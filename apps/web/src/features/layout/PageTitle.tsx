@@ -9,12 +9,12 @@ import type { Key } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
 
 const TITLES: Record<string, Key> = {
-  '/explorar': 'nav.explorar',
+  '/explore': 'nav.explorar',
   '/packs': 'nav.packs',
   '/setup': 'nav.setup',
-  '/como-funciona': 'nav.como',
-  '/selo': 'tit.selo',
-  '/apoie': 'tit.apoie',
+  '/how-it-works': 'nav.como',
+  '/badge': 'tit.selo',
+  '/support': 'tit.apoie',
 }
 
 /** "Explore · Specialist Agent"; the home page and the routes without their own title keep only the brand. */

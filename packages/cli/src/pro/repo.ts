@@ -6,7 +6,7 @@ import { dirname, join, relative } from 'node:path'
 import { c, say, tilde } from '../ui.ts'
 
 /** Site support page: donations by Pix and GitHub Sponsors. Pro has not opened yet. */
-export const SUPPORT_URL = 'https://specialistagent.com.br/apoie'
+export const SUPPORT_URL = 'https://specialistagent.com.br/support'
 
 declare const __SA_SPONSORS__: string | undefined
 /**

@@ -24,7 +24,7 @@ R11. `npm run build` runs, in this order: `scripts/data.mjs`, the `apps/web` bui
 **Edge cases**
 R12. An Action called by another one accepts the `ref` input (tag or branch) and checks it out. "Lançar versão" passes the tag of the new version: the site goes out from the tag, not from the branch.
 R13. `publicar` requires the `gh-pages` branch on `origin`. Without it, `git fetch` fails and the script stops.
-R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `cursos.json`, `termos.html`, `terms.html`, `.well-known/security.txt` or `robots.txt` is missing. It does not require `CNAME`: only the Action (R3) and `publicar` (R5) require it.
+R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `courses.json`, `install.ps1`, `install.sh`, `badge/install.svg`, `terms.html`, `pt/terms.html`, `.well-known/security.txt`, `robots.txt`, a redirect page of an old address or an old file name is missing (`site/routes-and-static-export.md` R9). It does not require `CNAME`: only the Action (R3) and `publicar` (R5) require it.
 R15. GitHub Pages serves the notice pages with status 200, and the replaced `404.html` with 404 for unknown paths: a static host cannot answer 503, so the notice relies on `noindex` (`site/maintenance-mode.md` R6).
 
 ## Files
@@ -32,14 +32,14 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 - `.github/workflows/publicar-site.yml:33` — gate and triggers; `:17` `ref` input; `:47` build step with `MANUTENCAO=1`
 - `.github/workflows/lancar-versao.yml:237` — calls publishing with the tag
 - `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
-- `scripts/maintenance.mjs:22` — when the mode acts
+- `scripts/maintenance.mjs:23` — when the mode acts
 - `data/manutencao.json` — switch and text of the notice
-- `apps/web/scripts/post-build.mjs:32` — checks the export and copies the navigation files
+- `apps/web/scripts/post-build.mjs:48` — checks the export; it also makes the old file names and copies the navigation files
 - `package.json:12` — build order
 
 ## Tests
 
-- `apps/web/test/export.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/export.test.ts:12`). `npm test` never sets `MANUTENCAO`, so it always tests the real site.
+- `apps/web/test/export.test.ts` — exported site. It only skips when `index.html` is missing (`apps/web/test/export.test.ts:14`). `npm test` never sets `MANUTENCAO`, so it always tests the real site.
 - `tests/test-maintenance.mjs` — when the mode acts and what it changes in the export (R11).
 - `tests/test-publish-site.mjs` — the check before publishing by hand (R5); the git part has no test.
 

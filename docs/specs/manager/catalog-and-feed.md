@@ -16,7 +16,7 @@ R5. Both are fetched on start and once a day, catalog first. The feed comes from
 R6. When a new catalog arrives, the agent runs the scan again, because the link to the catalog may change.
 R7. Language: in English, the item texts come from the `en` block, when they exist (name, summary, what it does, how to use, note and install messages).
 R8. Cloud affiliate: shows in My PC only when there is an item that does not run, and in the drawer of an item that does not run. Without `afiliados.nuvem.url` in the feed, it is hidden. The notice is `afiliados.avisoEn` (in English) or `afiliados.aviso`, and without them the default text `ad.affiliate`; text with only spaces counts as missing, and the notice is never empty. The cloud name comes from `afiliados.nuvem.nome`, default `GPU`.
-R9. Support: the "Apoiar" (Support) link leads to `<site>/apoie`. Courses: the `<site>/#cursos` link only shows with `cursos` in the feed. `<site>` is the catalog's `site`, or `https://specialistagent.com.br` when it is missing.
+R9. Support: the "Apoiar" (Support) link leads to `<site>/support`. Courses: the `<site>/#cursos` link only shows with `cursos` in the feed. `<site>` is the catalog's `site`, or `https://specialistagent.com.br` when it is missing.
 R10. The manager shows no ads or sponsorship. From the feed, the window only reads `afiliados` and `cursos`; `apoio` and `app` are not used. Nothing from the feed changes the order, the stars or the suggestions.
 R11. The agent self-update reads another address, a fixed one (see `agent-self-update.md`).
 R12. Without `site` in the loaded catalog, neither the catalog nor the feed is fetched.

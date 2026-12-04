@@ -38,12 +38,12 @@ describe('Explore', () => {
   })
 
   it('opens with the filter from the link and accepts typos in the search', async () => {
-    history.replaceState(null, '', '/explorar?ia=cursor&novos=1')
+    history.replaceState(null, '', '/explore?ia=cursor&novos=1')
     render(<Providers><Explore /></Providers>)
     const withCursor = ITEM_ENTRIES.filter((e) => e.atr.alvo.includes('cursor')).length
     expect(count()).toBe(withCursor)
     expect(within(group(/^Funciona com$/)).getByRole('button', { name: /Cursor/, pressed: true })).toBeTruthy()
-    act(() => history.replaceState(null, '', '/explorar'))
+    act(() => history.replaceState(null, '', '/explore'))
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'playwrite' } })
     expect(screen.getAllByRole('button', { name: /Playwright MCP/ }).length).toBeGreaterThan(0)
     expect(location.search).toContain('q=playwrite')
@@ -59,13 +59,13 @@ describe('Explore', () => {
 
   it('a group closed by default opens when the link or the saved filter checks one of its values', () => {
     const details = (g: string) => screen.getByText(g, { selector: 'summary span' }).closest('details')!
-    history.replaceState(null, '', '/explorar?cat=design&seg=ok')
+    history.replaceState(null, '', '/explore?cat=design&seg=ok')
     const { unmount } = render(<Providers><Explore /></Providers>)
     expect(details('Categoria').open).toBe(true)
     expect(details('Segurança').open).toBe(true)
     expect(details('Licença').open).toBe(false)
     unmount()
-    history.replaceState(null, '', '/explorar')
+    history.replaceState(null, '', '/explore')
     act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { midia: ['video'] } }) })))
     render(<Providers><Explore /></Providers>)
     expect(details('Vídeo e prévia').open).toBe(true)
@@ -73,7 +73,7 @@ describe('Explore', () => {
   })
 
   it('the site never offers the `atualizar` status: no chip, and a link with it is rewritten without it', () => {
-    history.replaceState(null, '', '/explorar?estado=atualizar,nao&lang=pt')
+    history.replaceState(null, '', '/explore?estado=atualizar,nao&lang=pt')
     render(<Providers><Explore /></Providers>)
     const status = group(/^No meu computador$/)
     expect(within(status).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Instalado', 'Não instalado'])
@@ -103,7 +103,7 @@ describe('Explore', () => {
 
   it('the pre-paint script marks html.js, which the CSS uses to hide the panel body until the page is ready', () => {
     document.documentElement.classList.remove('js')
-    history.replaceState(null, '', '/explorar?lang=pt')
+    history.replaceState(null, '', '/explore?lang=pt')
     new Function(languageScript())()
     expect(document.documentElement.classList.contains('js')).toBe(true)
   })

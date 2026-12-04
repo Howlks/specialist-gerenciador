@@ -57,7 +57,7 @@ describe('terminal', () => {
     eq(buyUrl({ SPECIALIST_PRO_URL: 'https://loja.exemplo/pro' }), 'https://loja.exemplo/pro', 'link de compra opcional')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'javascript:alert(1)' }), null, 'recusa link de compra estranho')
     eq(buyUrl({ SPECIALIST_PRO_URL: 'http://loja.exemplo/pro' }), null, 'the buy link is https only')
-    ok(SUPPORT_URL === 'https://specialistagent.com.br/apoie', 'link da página de apoio')
+    ok(SUPPORT_URL === 'https://specialistagent.com.br/support', 'link da página de apoio')
     const proDir = join(TMP, 'pro')
     const put = (p, content) => {
       mkdirSync(dirname(p), { recursive: true })
@@ -187,7 +187,7 @@ describe('terminal', () => {
     o = sh('pc', '--vram', 'muito')
     ok(o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido')
     o = sh('pro')
-    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.includes('https://specialistagent.com.br/apoie'), 'pro diz que ainda não abriu e leva para o apoio')
+    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.split('\n').some((l) => l.trim() === 'https://specialistagent.com.br/support'), 'pro diz que ainda não abriu e leva para o apoio')
     o = sh('pro', 'xpto')
     ok(o.code === 1, 'pro com subcomando errado')
     o = sh('ollama')

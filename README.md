@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-completo-escuro-animado.svg"><img src="packages/brand/logos/logo-completo-animado.svg" alt="Specialist Agent" width="360"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
 <p align="center"><b>Turn your Claude Code into a specialist.</b><br>
 Your AI's package manager: install, update, enable and disable mods, skills, plugins and programs in one place.</p>
@@ -22,8 +22,8 @@ One command, the same way Claude Code is installed. No store, no administrator a
 
 | Where | Command |
 |---|---|
-| Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
-| Mac and Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
+| Windows (PowerShell) | `irm https://specialistagent.com.br/install.ps1 \| iex` |
+| Mac and Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/install.sh \| sh` |
 | Already have Node.js | `npx specialist-agent open` |
 
 The installer puts a small agent in your home folder, creates the shortcut and opens the manager in the browser, in its own window (in Chrome and Edge it can be installed as an app). The installers' code is in [apps/web/public](apps/web/public). To uninstall: `specialist-agent agent uninstall`.
@@ -111,19 +111,19 @@ How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 
 ## How the project sustains itself
 
-Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Apoie](https://specialistagent.com.br/apoie) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparencia) page.
+Specialist Agent is free and has no ads. It is funded by donations (Pix and GitHub Sponsors, on the [Support](https://specialistagent.com.br/support?lang=en) page) and by labeled affiliate links, which never change the order, the stars or the filters of the catalog. Everything is on the [transparency](https://specialistagent.com.br/transparency) page.
 
 ## Seal for your project
 
-A project in the catalog can put the seal in its README. It leads to the project's page on the site, where one click opens the manager with the plan (nothing is installed without confirmation). Generate the snippet for your project at [specialistagent.com.br/selo](https://specialistagent.com.br/selo?lang=en):
+A project in the catalog can put the seal in its README. It leads to the project's page on the site, where one click opens the manager with the plan (nothing is installed without confirmation). Generate the snippet for your project at [specialistagent.com.br/badge](https://specialistagent.com.br/badge?lang=en):
 
-[![Install with Specialist Agent](https://specialistagent.com.br/selo/install.svg)](https://specialistagent.com.br/explorar?item=superpowers)
+[![Install with Specialist Agent](https://specialistagent.com.br/badge/install.svg)](https://specialistagent.com.br/explore?item=superpowers)
 
 ```markdown
-[![Install with Specialist Agent](https://specialistagent.com.br/selo/install.svg)](https://specialistagent.com.br/explorar?item=<project id>)
+[![Install with Specialist Agent](https://specialistagent.com.br/badge/install.svg)](https://specialistagent.com.br/explore?item=<project id>)
 ```
 
-The Portuguese seal is `https://specialistagent.com.br/selo/instalar.svg` ("Instalar com Specialist Agent").
+The Portuguese seal is `https://specialistagent.com.br/badge/install-pt.svg` ("Instalar com Specialist Agent").
 
 ## Community
 
@@ -135,7 +135,7 @@ The Portuguese seal is `https://specialistagent.com.br/selo/instalar.svg` ("Inst
 
 ## Support
 
-Pix and GitHub Sponsors on the [Apoie](https://specialistagent.com.br/apoie?lang=en) page. Starring the repository and sending your setup to the showcase also help.
+Pix and GitHub Sponsors on the [Support](https://specialistagent.com.br/support?lang=en) page. Starring the repository and sending your setup to the showcase also help.
 
 ## Disclaimer
 
@@ -151,10 +151,10 @@ The code uses the [MIT](LICENSE) license. The catalog and the documentation use 
 
 O Specialist Agent é um gerenciador de pacotes de IA grátis, de código aberto e sem anúncios, para o Claude Code e para IA no seu computador, no Windows, no Mac e no Linux. Ele instala projetos famosos do GitHub (mods, skills, plugins, conectores MCP e programas) a partir de um catálogo com curadoria e packs prontos, confere o que roda no seu PC e deixa atualizar, ligar, desligar e remover tudo num gerenciador local que abre no navegador. O site e o gerenciador estão em português e em inglês.
 
-- Projetos do catálogo podem pôr o selo "Instalar com Specialist Agent" no README (`https://specialistagent.com.br/selo/instalar.svg`); gere o trecho em [specialistagent.com.br/selo](https://specialistagent.com.br/selo).
-- Instalar: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac e Linux), ou `npx specialist-agent open` com Node.js.
+- Projetos do catálogo podem pôr o selo "Instalar com Specialist Agent" no README (`https://specialistagent.com.br/badge/install-pt.svg`); gere o trecho em [specialistagent.com.br/badge](https://specialistagent.com.br/badge).
+- Instalar: `irm https://specialistagent.com.br/install.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/install.sh | sh` (Mac e Linux), ou `npx specialist-agent open` com Node.js.
 - Controle de contexto: `specialist-agent context` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `library` tira itens do contexto (com um manifesto, nada é apagado) e `profile video|web|dados|jogos` deixa ligado só o que a tarefa usa (`profile --restore` desfaz). O conector MCP traz `achar_skills`, `carregar_skill` e `ativar_perfil`, e `mcp --compact` dá respostas curtas.
 - Engenharia reversa, análise de malware e ferramentas parecidas de uso duplo são marcadas como **uso avançado** e mostram um aviso de risco no site, no gerenciador e no terminal antes de instalar qualquer coisa.
 - Dúvidas e ideias: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md). Contato: hello@howlks.com.
-- Apoio: Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/apoie). Links de afiliado são sempre sinalizados e nunca mudam a ordem do catálogo.
+- Apoio: Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/support). Links de afiliado são sempre sinalizados e nunca mudam a ordem do catálogo.
 - Licença: código em [MIT](LICENSE), catálogo e documentação em [CC BY 4.0](LICENSE-CONTENT.md); o nome e os logos não são licenciados ([BRAND.md](BRAND.md)). Não é afiliado à Anthropic.

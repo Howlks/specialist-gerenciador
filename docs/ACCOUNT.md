@@ -20,7 +20,7 @@ Done on 2026-12-03: the project, both clients, the two client IDs in `data/confi
 2. In **APIs & Services > Library**, search for **Google Drive API** and click **Enable**.
 3. In **Google Auth Platform > Branding** (OAuth consent screen), fill in:
    - app name: Specialist Agent; support email: yours;
-   - home page: `https://specialistagent.com.br`; privacy policy: `https://specialistagent.com.br/privacidade.html`; terms: `https://specialistagent.com.br/termos.html`;
+   - home page: `https://specialistagent.com.br`; privacy policy: `https://specialistagent.com.br/pt/privacy`; terms: `https://specialistagent.com.br/pt/terms`;
    - authorized domain: `specialistagent.com.br`.
 4. In **Audience**, choose **External** and then **Publish app** (leaves testing mode). Since the app only asks for non-sensitive scopes, Google does not require app verification.
 5. In **Data access**, add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.appdata`. Do not add others.

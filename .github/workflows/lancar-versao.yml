@@ -144,8 +144,8 @@ jobs:
             echo
             echo "Sem loja, sem administrador e sem aviso de segurança. Cole no terminal:"
             echo
-            echo "- **Windows (PowerShell):** \`irm https://specialistagent.com.br/instalar.ps1 | iex\`"
-            echo "- **Mac e Linux (Terminal):** \`curl -fsSL https://specialistagent.com.br/instalar.sh | sh\`"
+            echo "- **Windows (PowerShell):** \`irm https://specialistagent.com.br/install.ps1 | iex\`"
+            echo "- **Mac e Linux (Terminal):** \`curl -fsSL https://specialistagent.com.br/install.sh | sh\`"
             echo "- **Com Node.js:** \`npx specialist-agent open\`"
             echo
             echo "O gerenciador abre sozinho no navegador. Quem já tem o Specialist Agent recebe esta versão sozinho."

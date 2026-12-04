@@ -222,7 +222,7 @@ describe('Explore, setup and security', () => {
     expect(tutorialLink(undefined, 'Ollama').url).toBe('https://www.youtube.com/results?search_query=Ollama%20tutorial')
   })
   it('old links with # lead to the new pages', () => {
-    expect(hashRoute('#explorar')).toBe('/explorar')
+    expect(hashRoute('#explorar')).toBe('/explore')
     expect(hashRoute('#pacotes')).toBe('/packs')
     expect(hashRoute('#cursos/zero')).toBe('/')
     expect(hashRoute('#qualquer')).toBe('')
@@ -230,8 +230,8 @@ describe('Explore, setup and security', () => {
   it('published agent and the install command for each system', () => {
     expect(hasAgent({ agente: { url: '' } })).toBe(false)
     expect(hasAgent({ agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz' } })).toBe(true)
-    expect(installCommand('win', 'https://specialistagent.com.br/')).toBe('irm https://specialistagent.com.br/instalar.ps1 | iex')
-    expect(installCommand('mac', 'https://specialistagent.com.br')).toBe('curl -fsSL https://specialistagent.com.br/instalar.sh | sh')
+    expect(installCommand('win', 'https://specialistagent.com.br/')).toBe('irm https://specialistagent.com.br/install.ps1 | iex')
+    expect(installCommand('mac', 'https://specialistagent.com.br')).toBe('curl -fsSL https://specialistagent.com.br/install.sh | sh')
   })
 })
 

@@ -13,7 +13,7 @@ R2. Matrix of 4 cases, with the same names as before (`<sistema> (Node sistema|p
 R3. No case uses `SA_NODE_PROPRIO` (no longer read). In every case the installer ignores the Node on `PATH` (Node 18, the `node` inside `/.nvm/` or the usable Node 24) and downloads the official Node.js. Node 18 and the nvm link are only at the front of `PATH` in the install step. The nvm link is created and enters `PATH` only in that step; Node 18, put there by `setup-node`, stays in the `PATH` of the other steps behind Node 24, so `npm ci`, `npm pack` and the checks run on Node 24.
 R4. `SA_NO_NET=1` turns off the agent's network during the test. It stays that way: the agent update has a unit test, not this one.
 R5. Without `pacote`, builds the package with `npm pack -w specialist-agent`; with `pacote`, downloads the artifact and checks the sha256 of each file against `SHA256SUMS.txt` (with Node, the same on the three systems) instead of packing. It passes the local file in `SA_PACOTE`. The new home folder is written to `$GITHUB_ENV` by a `bash` step after `npm pack` and before installing (the name is built by Node, letter by letter), and it holds for all the following steps: install, check, `agent status`, `remover` and `--removido`. On Windows, the step also creates in it the Start menu, the Startup folder and the desktop, and points `APPDATA` there: Windows takes these folders from `%USERPROFILE%`, and `GetFolderPath` returns empty for a folder that does not exist, which would skip the shortcuts.
-R6. Mac and Linux run `sh apps/web/public/instalar.sh`. Windows runs `instalar.ps1` in PowerShell 5.1. With `SA_SEM_ABRIR=1`, the window does not open. No case uses `SA_SEM_INICIO`: autostart is always created and checked.
+R6. Mac and Linux run `sh apps/web/public/install.sh`. Windows runs `install.ps1` in PowerShell 5.1. With `SA_SEM_ABRIR=1`, the window does not open. No case uses `SA_SEM_INICIO`: autostart is always created and checked.
 R7. `scripts/check-agent.mjs` checks, with exit code 1 on any failure:
 
 - `agente.json` has the secret code as text of at least 43 characters (the code comes from `randomBytes(32)` in base64url; one sample cannot show entropy, so only the length is checked); on Mac and Linux, permission 600;
@@ -36,7 +36,7 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
 - `.github/workflows/testar-instalacao.yml` — workflow; `:32` — matrix; `:111` — home folder with an accent; `:182` — check after removal
 - `scripts/check-agent.mjs:28` — shortcut list; `:69` — `windowsState` (PATH, links and desktop); `:98` — check after removal; `:114` — preferences, desktop, links and PATH; `:139` — which Node the agent uses
-- `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — installers
+- `apps/web/public/install.sh`, `apps/web/public/install.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
 - `.github/workflows/lancar-versao.yml:117` — call before release, with the `pacote` artifact
 - `packages/cli/src/agent/installation.ts:238` — `configure`; `:531` — `remove`
@@ -47,4 +47,4 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
 ## Known failures
 
-- The test always uses the local package (`SA_PACOTE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/instalar.sh:149`, `apps/web/public/instalar.ps1:106`). The Release downloads without sign-in since the repository opened, but no case installs a published Release, the version being released has no Release yet when the test runs (the `lancar` job comes after it), and the default site (`specialistagent.com.br`) serves the 2026-11-20 build, whose `app.json` names 3.2.0, until the site is published again (`docs/PUBLISHING.md`, "What still blocks the launch").
+- The test always uses the local package (`SA_PACOTE`): the real path, which reads `app.json` from the site and downloads the `.tgz` from the Release checking the sha256, is never exercised. It cannot be served locally without weakening the installer: it only accepts a `https://github.com/...` address (`apps/web/public/install.sh:149`, `apps/web/public/install.ps1:106`). The Release downloads without sign-in since the repository opened, but no case installs a published Release, the version being released has no Release yet when the test runs (the `lancar` job comes after it), and the default site (`specialistagent.com.br`) serves the 2026-11-20 build, whose `app.json` names 3.2.0, until the site is published again (`docs/PUBLISHING.md`, "What still blocks the launch").

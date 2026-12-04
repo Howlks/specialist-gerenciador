@@ -1,4 +1,4 @@
 # Repository "Sponsor" button: GitHub Sponsors of the maintainer, and the site's support page, which also shows Pix.
 # Both come from apoio in data/config.json; keep this file in step with it.
 github: [HerbertJulio]
-custom: ["https://specialistagent.com.br/apoie"]
+custom: ["https://specialistagent.com.br/support"]

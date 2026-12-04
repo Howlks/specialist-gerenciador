@@ -1,4 +1,4 @@
-// The agent installers (public/instalar.sh and instalar.ps1): what they must not do.
+// The agent installers (public/install.sh and install.ps1): what they must not do.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,8 +8,8 @@ import { app } from '@/lib/i18n/texts/app'
 
 const read = (n: string) => readFileSync(join(__dirname, '..', 'public', n), 'utf8')
 
-describe('instalar.sh', () => {
-  const sh = read('instalar.sh')
+describe('install.sh', () => {
+  const sh = read('install.sh')
   it('extracts Node next to the old one and swaps only after it runs (an interrupted tar leaves no broken Node)', () => {
     expect(sh).not.toMatch(/tar -xzf "\$TMP\/\$ARQUIVO" -C "\$RAIZ\/node"/)
     expect(sh).toContain('-C "$NOVO_NODE"')
@@ -124,8 +124,8 @@ describe('instalar.sh', () => {
   })
 })
 
-describe('instalar.ps1', () => {
-  const ps = read('instalar.ps1')
+describe('install.ps1', () => {
+  const ps = read('install.ps1')
   it('stops the agent and fails if the old folder was not removed', () => {
     expect(ps).toContain('agent stop')
     expect(ps.indexOf('agent stop')).toBeLessThan(ps.indexOf('Move-Item -LiteralPath (Join-Path $pkg'))
@@ -210,7 +210,7 @@ describe('instalar.ps1', () => {
 
   it.skipIf(!onWindows)('real PowerShell: an unexpected error gets its own message and the run fails (file: exit 1; irm | iex: throws)', () => {
     const home = mkdtempSync(join(tmpdir(), 'sa-ps1-'))
-    const file = join(__dirname, '..', 'public', 'instalar.ps1')
+    const file = join(__dirname, '..', 'public', 'install.ps1')
     // Offline and in a temporary home folder: nothing is downloaded and nothing reaches the real home.
     const offline = ["function Invoke-RestMethod { throw 'offline (test)' }", "function Invoke-WebRequest { throw 'offline (test)' }", `$env:USERPROFILE = '${home}'`]
     const friendly = /(Algo deu errado|Something went wrong): offline \(test\)/

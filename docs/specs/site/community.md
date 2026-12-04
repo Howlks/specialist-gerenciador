@@ -19,7 +19,7 @@ R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
 R8. The home page shows up to 4 packs. The packs page shows all of them.
 R9. An empty showcase shows the invitation to send the first setup.
 R10. "Enviar meu setup" ("Send my setup") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
-R11. With an empty setup, the button warns and goes to `/explorar`.
+R11. With an empty setup, the button warns and goes to `/explore`.
 R12. The issue repository comes from `comunidade.repositorio` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
 R13. Per-item comments use giscus (see [item-drawer.md](item-drawer.md)).
 R14. A pack number that is not a number becomes 0. With number 0, the card key becomes the url.

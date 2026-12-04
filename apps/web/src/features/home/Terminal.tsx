@@ -31,7 +31,7 @@ export function Terminal() {
                 {T.t('apoio.btn')}
               </Button>
             )}
-            <Button href="/como-funciona">{T.t('nav.como')}</Button>
+            <Button href="/how-it-works">{T.t('nav.como')}</Button>
           </div>
         </div>
         <pre className={s.term}>{COMMANDS[T.lang].map((c) => `npx specialist-agent ${c}`).join('\n')}</pre>

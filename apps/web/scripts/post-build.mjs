@@ -1,21 +1,36 @@
 #!/usr/bin/env node
-// After next build: checks what GitHub Pages needs and also leaves each page at <rota>/index.html.
+// After next build: checks what GitHub Pages needs, makes the old file names and also leaves each page at <rota>/index.html.
 // Next writes the navigation data for /packs into a folder out/packs/; if the server treats /packs as
-// that folder, it finds the index.html in it. /termos.html and /termos keep working.
-import { copyFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+// that folder, it finds the index.html in it. /terms.html and /terms keep working, and so do /pt/terms.html and /pt/terms.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LEGACY_FILES, REDIRECTS } from "../src/lib/redirects.ts";
 
 const OUT = fileURLToPath(new URL("../out", import.meta.url));
 
-for (const name of readdirSync(OUT)) {
-  if (!name.endsWith(".html") || name === "index.html") continue;
-  const folder = join(OUT, name.slice(0, -5));
-  if (existsSync(folder) && statSync(folder).isDirectory() && !existsSync(join(folder, "index.html"))) copyFileSync(join(OUT, name), join(folder, "index.html"));
+// Old public file names (site/routes-and-static-export.md R19): a copy of the current file, never a second source.
+for (const [old, current] of Object.entries(LEGACY_FILES)) {
+  mkdirSync(dirname(join(OUT, old)), { recursive: true });
+  copyFileSync(join(OUT, current), join(OUT, old));
 }
 
-// Per-segment navigation data: the export writes out/explorar/__next.<grupo>/explorar/__PAGE__.txt, but the browser
-// requests out/explorar/__next.<grupo>.explorar.__PAGE__.txt (with dots). Without the copy, each top link gave a 404 in the console.
+const pageFolders = (d) => {
+  for (const name of readdirSync(d)) {
+    const path = join(d, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== "_next" && !name.startsWith("__next.")) pageFolders(path);
+      continue;
+    }
+    if (!name.endsWith(".html") || name === "index.html") continue;
+    const folder = join(d, name.slice(0, -5));
+    if (existsSync(folder) && statSync(folder).isDirectory() && !existsSync(join(folder, "index.html"))) copyFileSync(path, join(folder, "index.html"));
+  }
+};
+pageFolders(OUT);
+
+// Per-segment navigation data: the export writes out/explore/__next.<grupo>/explore/__PAGE__.txt, but the browser
+// requests out/explore/__next.<grupo>.explore.__PAGE__.txt (with dots). Without the copy, each top link gave a 404 in the console.
 const filesOf = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? filesOf(join(d, n)).map((f) => [n, ...f]) : [[n]]));
 const nextFolders = (d) => readdirSync(d).flatMap((n) => {
   const p = join(d, n);
@@ -29,7 +44,9 @@ for (const [parent, name] of nextFolders(OUT)) {
   }
 }
 
-const missing = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "cursos.json", "termos.html", "terms.html", ".well-known/security.txt", "robots.txt"].filter((f) => !existsSync(join(OUT, f)));
+const redirectPages = Object.keys(REDIRECTS).map((route) => route.slice(1) + ".html");
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES)];
+const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));
   process.exit(1);

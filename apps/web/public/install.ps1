@@ -1,6 +1,6 @@
 # Specialist Agent installer for Windows (PowerShell 5.1 or newer).
 #
-#   irm https://specialistagent.com.br/instalar.ps1 | iex
+#   irm https://specialistagent.com.br/install.ps1 | iex
 #
 # Installs into your home folder, without administrator:
 #   - its own official Node.js from nodejs.org, in a folder for the agent only (the Node of the computer is never used);

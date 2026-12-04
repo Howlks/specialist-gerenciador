@@ -1,5 +1,5 @@
 // Site courses: checks data/cursos.json and builds the public version.
-// The public version goes to catalog/cursos.json (the site publishes it at /cursos.json) and carries only what anyone
+// The public version goes to catalog/cursos.json (the site publishes it at /courses.json) and carries only what anyone
 // can see: titles, level, price, purchase link and the video of the preview lessons.
 // Paid lesson videos and PDFs stay only in the student area (Supabase). If someone puts them in data/cursos.json,
 // the build drops them, field by field.

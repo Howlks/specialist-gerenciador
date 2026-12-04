@@ -8,7 +8,7 @@ import { PageTitle, titleOf } from '@/features/layout/PageTitle'
 import { Packs } from '@/features/packs/Packs'
 import { EN, PT, Providers } from './support'
 
-const route = vi.hoisted(() => ({ atual: '/explorar' }))
+const route = vi.hoisted(() => ({ atual: '/explore' }))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => route.atual,
@@ -16,12 +16,12 @@ vi.mock('next/navigation', () => ({
 
 describe('tab title', () => {
   it('follows the language on every page', () => {
-    expect(titleOf('/explorar', EN, 'Specialist Agent')).toBe('Explore · Specialist Agent')
+    expect(titleOf('/explore', EN, 'Specialist Agent')).toBe('Explore · Specialist Agent')
     expect(titleOf('/setup/', EN, 'Specialist Agent')).toBe('My setup · Specialist Agent')
-    expect(titleOf('/como-funciona', EN, 'SA')).toBe('How it works · SA')
-    expect(titleOf('/selo', EN, 'SA')).toBe('README badge · SA')
-    expect(titleOf('/apoie', EN, 'SA')).toBe('Support us · SA')
-    expect(titleOf('/explorar', PT, 'SA')).toBe('Explorar · SA')
+    expect(titleOf('/how-it-works', EN, 'SA')).toBe('How it works · SA')
+    expect(titleOf('/badge', EN, 'SA')).toBe('README badge · SA')
+    expect(titleOf('/support', EN, 'SA')).toBe('Support us · SA')
+    expect(titleOf('/explore', PT, 'SA')).toBe('Explorar · SA')
     expect(titleOf('/', EN, 'SA')).toBe('SA')
   })
 

@@ -98,7 +98,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
           </div>
         )}
         <div>
-          <ExternalLink href={siteUrl(catalog) + (en ? '/security' : '/seguranca')} className={linkButtonClass('ghost')}>
+          <ExternalLink href={siteUrl(catalog) + (en ? '/security' : '/pt/security')} className={linkButtonClass('ghost')}>
             {t('seg.how')}
           </ExternalLink>
         </div>

@@ -35,11 +35,11 @@ describe('security section of the drawer', () => {
 describe('seal', () => {
   it('the snippet leads to the item (or pack) page on the site, never to a link that installs', () => {
     const t = sealSnippets('https://specialistagent.com.br/', { item: 'ollama' }, 'pt')
-    expect(t.markdown).toBe('[![Instalar com Specialist Agent](https://specialistagent.com.br/selo/instalar.svg)](https://specialistagent.com.br/explorar?item=ollama)')
-    expect(t.html).toBe('<a href="https://specialistagent.com.br/explorar?item=ollama"><img src="https://specialistagent.com.br/selo/instalar.svg" alt="Instalar com Specialist Agent" height="22"></a>')
+    expect(t.markdown).toBe('[![Instalar com Specialist Agent](https://specialistagent.com.br/badge/install-pt.svg)](https://specialistagent.com.br/explore?item=ollama)')
+    expect(t.html).toBe('<a href="https://specialistagent.com.br/explore?item=ollama"><img src="https://specialistagent.com.br/badge/install-pt.svg" alt="Instalar com Specialist Agent" height="22"></a>')
     const en = sealSnippets('', { pack: 'ia-local' }, 'en')
     expect(en.link).toBe('https://specialistagent.com.br/packs?pack=ia-local&lang=en')
-    expect(en.img).toBe('https://specialistagent.com.br/selo/install.svg')
+    expect(en.img).toBe('https://specialistagent.com.br/badge/install.svg')
     expect(`${t.markdown}${en.html}`).not.toMatch(/specialist-agent:\/\/|127\.0\.0\.1/)
   })
 
@@ -57,7 +57,7 @@ describe('seal', () => {
     render(<Providers><Seal /></Providers>)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Instalar com Specialist Agent/)
     const snippet = screen.getByLabelText('Trecho para colar no README')
-    expect(snippet.textContent).toContain('explorar?item=superpowers')
+    expect(snippet.textContent).toContain('/explore?item=superpowers')
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pack:ia-local' } })
     fireEvent.click(screen.getByRole('button', { name: 'HTML' }))
     expect(screen.getByLabelText('Trecho para colar no README').textContent).toMatch(/^<a href="https:\/\/specialistagent\.com\.br\/packs\?pack=ia-local">/)
@@ -71,18 +71,18 @@ describe('seal', () => {
     expect(screen.getByLabelText(/snippet|Trecho/i).textContent).toContain('[![Instalar com Specialist Agent]')
   })
   it('the seal link opens the item drawer; the sitemap has the page', async () => {
-    history.replaceState(null, '', '/explorar?item=ollama')
+    history.replaceState(null, '', '/explore?item=ollama')
     function Drawer() {
       return <output>{useDrawer().itemId || ''}</output>
     }
     render(<Providers><UrlEffects /><Drawer /></Providers>)
     await waitFor(() => expect(document.querySelector('output')!.textContent).toBe('ollama'))
-    expect(sitemapXml('https://specialistagent.com.br', '2026-11-01')).toContain('<loc>https://specialistagent.com.br/selo</loc>')
+    expect(sitemapXml('https://specialistagent.com.br', '2026-11-01')).toContain('<loc>https://specialistagent.com.br/badge</loc>')
     history.replaceState(null, '', '/')
   })
 
   it('the URL follows the drawer: opening and switching write ?item=, closing removes it, the rest stays', () => {
-    history.replaceState(null, '', '/explorar?tipo=skill&lang=pt#x')
+    history.replaceState(null, '', '/explore?tipo=skill&lang=pt#x')
     function Drawer() {
       const d = useDrawer()
       return (

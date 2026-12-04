@@ -15,7 +15,7 @@ body:
       options:
         - Site (specialistagent.com.br)
         - Gerenciador (janela no navegador)
-        - Instalador (instalar.ps1 ou instalar.sh)
+        - Instalador (install.ps1 ou install.sh)
         - Terminal (npx specialist-agent)
         - Conector MCP
         - Catálogo (comando de instalação de um item)
