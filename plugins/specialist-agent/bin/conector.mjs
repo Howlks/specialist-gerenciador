@@ -23,29 +23,29 @@ const after = (version, other) => {
  * The npx arguments for a CLI version. Compact (short tool descriptions and responses, the same as the router registers)
  * only from the first version that accepts `--compact`.
  */
-export function argumentosDoConector(versao = CLI_VERSION) {
-  const args = ['-y', `specialist-agent@${versao}`, 'mcp']
-  return after(versao, LAST_WITHOUT_COMPACT) ? [...args, '--compact'] : args
+export function connectorArgs(version = CLI_VERSION) {
+  const args = ['-y', `specialist-agent@${version}`, 'mcp']
+  return after(version, LAST_WITHOUT_COMPACT) ? [...args, '--compact'] : args
 }
 
 /** The command and the arguments of the connector on each system (`process.platform`). */
-export function comandoDoConector(plataforma = process.platform, versao = CLI_VERSION) {
-  const args = argumentosDoConector(versao)
-  return plataforma === 'win32' ? { comando: 'cmd', args: ['/c', 'npx', ...args] } : { comando: 'npx', args }
+export function connectorCommand(platform = process.platform, version = CLI_VERSION) {
+  const args = connectorArgs(version)
+  return platform === 'win32' ? { command: 'cmd', args: ['/c', 'npx', ...args] } : { command: 'npx', args }
 }
 
-function abrir() {
-  const { comando, args } = comandoDoConector()
-  const filho = spawn(comando, args, { stdio: 'inherit', windowsHide: true })
-  filho.on('error', (e) => {
+function start() {
+  const { command, args } = connectorCommand()
+  const child = spawn(command, args, { stdio: 'inherit', windowsHide: true })
+  child.on('error', (e) => {
     process.stderr.write(`specialist-agent: o npx não abriu / npx did not start (${e.message}). Node.js 20+.\n`)
     process.exit(1)
   })
-  filho.on('exit', (codigo, sinal) => process.exit(codigo ?? (sinal ? 1 : 0)))
-  for (const sinal of ['SIGINT', 'SIGTERM']) process.on(sinal, () => filho.kill(sinal))
+  child.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)))
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal))
 }
 
-function chamadoDireto() {
+function calledDirectly() {
   try {
     return realpathSync(process.argv[1] ?? '') === realpathSync(fileURLToPath(import.meta.url))
   } catch {
@@ -53,4 +53,4 @@ function chamadoDireto() {
   }
 }
 
-if (chamadoDireto()) abrir()
+if (calledDirectly()) start()

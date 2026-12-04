@@ -29,7 +29,7 @@ describe('roll back from the terminal', () => {
   it('shows the version and the plan code, and opens the confirmation in the manager without asking the agent for the change', async () => {
     const f = fakes()
     const lines: string[] = []
-    expect(await rollback({ alvo: 'roblox', chamar: f.chamar, abrir: f.abrir, dizer: (l = '') => void lines.push(l) })).toBe(0)
+    expect(await rollback({ target: 'roblox', call: f.chamar, open: f.abrir, say: (l = '') => void lines.push(l) })).toBe(0)
     expect(f.chamadas).toEqual(['boot'])
     expect(f.abertos).toEqual(['/?voltar=skill%3Aroblox-game'])
     expect(lines.join('\n')).toContain('9f2c1ab → 4d1e0b7')
@@ -45,7 +45,7 @@ describe('roll back from the terminal', () => {
     const run = async (key: string) => {
       const opened: string[] = []
       const lines: string[] = []
-      const code = await rollback({ alvo: key, chamar: async () => withKey(key), abrir: async (goTo) => (opened.push(goTo), 0), dizer: (l = '') => void lines.push(l) })
+      const code = await rollback({ target: key, call: async () => withKey(key), open: async (goTo) => (opened.push(goTo), 0), say: (l = '') => void lines.push(l) })
       return { code, opened, lines }
     }
     const ok = await run('skill:Minha Skill de ação')
@@ -62,7 +62,7 @@ describe('roll back from the terminal', () => {
 
   it('with no stored version, warns and opens nothing', async () => {
     const f = fakes()
-    expect(await rollback({ alvo: 'ollama', chamar: f.chamar, abrir: f.abrir, dizer: () => undefined })).toBe(1)
+    expect(await rollback({ target: 'ollama', call: f.chamar, open: f.abrir, say: () => undefined })).toBe(1)
     expect(f.abertos).toEqual([])
   })
 })

@@ -11,20 +11,20 @@ export const CONTEXT_TOOLS = [
     name: 'find_skills',
     description:
       "Find the user's stored skills, subagents, commands and MCP servers that fit a task. They live in the Specialist Agent library, out of the context, to save tokens. Local ranking, no network. Call it before work in a new area (video, web, data, games...); then call load_skill with an id.",
-    curta: 'Find stored skills, agents and MCP servers for a task (local, no network).',
+    short: 'Find stored skills, agents and MCP servers for a task (local, no network).',
     inputSchema: { type: 'object', properties: { task: { type: 'string', description: 'The task in a few words, e.g. "edit a video with captions"' }, limit: { type: 'number', minimum: 1, maximum: 10 } }, required: ['task'] },
   },
   {
     name: 'load_skill',
     description: 'Return the instructions of one item found by find_skills (progressive disclosure): follow them for this task. For a skill, also lists its other files to read when needed.',
-    curta: 'Load the instructions of an item from find_skills.',
+    short: 'Load the instructions of an item from find_skills.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
     name: 'activate_profile',
     description:
       "Preview a task profile (video, web, dados, jogos, dev, terminal, local, reversa or one of the user's) for this AI: what would come back from the library and what would be stored. It never changes the disk: tell the user to run the returned \"command\" in a terminal to apply it.",
-    curta: 'Preview a task profile (video, web, dados, jogos...). Never changes anything: returns the command for the user to run.',
+    short: 'Preview a task profile (video, web, dados, jogos...). Never changes anything: returns the command for the user to run.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
   },
 ]

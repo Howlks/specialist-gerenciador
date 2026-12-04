@@ -14,34 +14,34 @@ import type { OS } from '@specialist-agent/core/types'
 
 export interface AgentPaths {
   home: string
-  raiz: string
-  agente: string
-  carregador: string
-  atual: string
-  versoes: string
-  estado: string
+  root: string
+  agent: string
+  launcher: string
+  current: string
+  versions: string
+  state: string
   logs: string
   node: string
   bin: string
-  comando: string
+  command: string
 }
 
 export function agentPaths(os: OS, home: string = process.env.SA_HOME || homedir()): AgentPaths {
-  const raiz = join(home, '.specialist-agent')
-  const agente = join(raiz, 'agente')
-  const bin = os === 'win' ? join(raiz, 'bin') : join(home, '.local', 'bin')
+  const root = join(home, '.specialist-agent')
+  const agent = join(root, 'agente')
+  const bin = os === 'win' ? join(root, 'bin') : join(home, '.local', 'bin')
   return {
     home,
-    raiz,
-    agente,
-    carregador: join(agente, 'iniciar.mjs'),
-    atual: join(agente, 'atual.json'),
-    versoes: join(agente, 'versoes'),
-    estado: join(raiz, 'agente.json'),
-    logs: join(raiz, 'logs'),
-    node: join(raiz, 'node'),
+    root,
+    agent,
+    launcher: join(agent, 'iniciar.mjs'),
+    current: join(agent, 'atual.json'),
+    versions: join(agent, 'versoes'),
+    state: join(root, 'agente.json'),
+    logs: join(root, 'logs'),
+    node: join(root, 'node'),
     bin,
-    comando: join(bin, os === 'win' ? 'specialist-agent.cmd' : 'specialist-agent'),
+    command: join(bin, os === 'win' ? 'specialist-agent.cmd' : 'specialist-agent'),
   }
 }
 

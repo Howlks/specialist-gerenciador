@@ -19,9 +19,9 @@ export interface RpcMessage {
 
 export interface McpOptions {
   /** Short descriptions and responses without whitespace or empty fields: fewer tokens. */
-  compacto?: boolean
+  compact?: boolean
   /** Receives the client name (claude-code, cursor-vscode, codex-mcp-client) in initialize. */
-  cliente?: (name: string | undefined) => void
+  client?: (name: string | undefined) => void
   /** A router that names the 3.2.0 tool names is visible to the client's AI: tools/list also shows those names (legacy-tools.ts). */
   legacyTools?: () => boolean
 }
@@ -37,7 +37,7 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
   switch (msg.method) {
     case 'initialize': {
       const asked = msg.params?.protocolVersion
-      options.cliente?.(msg.params?.clientInfo?.name)
+      options.client?.(msg.params?.clientInfo?.name)
       return reply({ protocolVersion: asked && PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'specialist-agent', version } })
     }
     case 'notifications/initialized':
@@ -46,14 +46,14 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
     case 'ping':
       return reply({})
     case 'tools/list':
-      return reply({ tools: toolList(!!options.compacto, !!options.legacyTools?.()) })
+      return reply({ tools: toolList(!!options.compact, !!options.legacyTools?.()) })
     case 'tools/call': {
       const name = msg.params?.name || ''
       const fn = Object.hasOwn(tools, name) ? tools[name] : undefined
       if (!fn) return error(-32602, `Unknown tool: ${name}`)
       try {
         const out = await fn(msg.params?.arguments || {})
-        const text = options.compacto ? JSON.stringify(prune(out)) : JSON.stringify(out, null, 2)
+        const text = options.compact ? JSON.stringify(prune(out)) : JSON.stringify(out, null, 2)
         return reply({ content: [{ type: 'text', text }], isError: !!(out && out.error) })
       } catch (e) {
         return reply({ content: [{ type: 'text', text: 'Error: ' + (e instanceof Error ? e.message : String(e)) }], isError: true })
@@ -64,12 +64,12 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
   }
 }
 
-export async function runMcp(version: string, { compacto = false }: { compacto?: boolean } = {}): Promise<number> {
+export async function runMcp(version: string, { compacto: compact = false }: { compacto?: boolean } = {}): Promise<number> {
   const { catalog } = loadCliCatalog()
   let ai: Ai | null = null
   const tools = createTools({ catalog, ai: () => ai })
   const environment = { home: homedir(), project: process.cwd(), env: process.env, os: currentOS(process.platform) }
-  const options: McpOptions = { compacto, cliente: (name) => (ai = aiOfClient(name)), legacyTools: () => legacyRouterVisible(ai, environment) }
+  const options: McpOptions = { compact, client: (name) => (ai = aiOfClient(name)), legacyTools: () => legacyRouterVisible(ai, environment) }
   const rl = createInterface({ input: process.stdin })
   rl.on('line', (line) => {
     if (!line.trim()) return

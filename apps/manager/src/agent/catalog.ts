@@ -12,7 +12,7 @@ export { indexCatalog }
 export type FetchLike = (url: string, init?: { signal?: AbortSignal; redirect?: 'follow' | 'manual' | 'error'; headers?: Record<string, string> }) => Promise<Response>
 
 const time = (c: { atualizadoEm?: string } | null | undefined) => Date.parse(c?.atualizadoEm || '') || 0
-const parse = (text: string, origin: string, checarFuturo = true) => parseCatalogText(text, origin, { checarFuturo }) as Catalog
+const parse = (text: string, origin: string, checkFuture = true) => parseCatalogText(text, origin, { checkFuture }) as Catalog
 
 /** The bundled catalog: next to the package (dist/catalog.json) or, in source, at the repository root. */
 export function bundledCatalogText(): string {
@@ -68,7 +68,7 @@ export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Ca
   const site = current?.site
   if (!site || !httpsOrigin(site)) return null
   try {
-    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, siteEsperado: site })
+    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site })
     const cat = catalog as Catalog
     if (time(cat) <= time(current)) return null
     writeJson(ctx.catalogCache, JSON.parse(text))

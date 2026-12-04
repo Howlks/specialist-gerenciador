@@ -61,13 +61,13 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
   it('short tools/list: small descriptions and none for the parameters', async () => {
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }) })
     const normal: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1')
-    const short: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1', { compacto: true })
+    const short: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1', { compact: true })
     expect(short.result.tools.map((t: any) => t.name)).toEqual(TOOLS.map((t) => t.name))
     for (const n of ['find_skills', 'load_skill', 'activate_profile']) expect(short.result.tools.map((t: any) => t.name)).toContain(n)
     const size = (x: unknown) => JSON.stringify(x).length
     expect(size(short.result.tools)).toBeLessThan(size(normal.result.tools) * 0.6)
     expect(JSON.stringify(short.result.tools)).not.toContain('"description":"Words to search')
-    // The curta field is ours only: it does not go to the client.
+    // The short field is ours only: it does not go to the client.
     expect(normal.result.tools.every((t: any) => Object.keys(t).sort().join() === 'description,inputSchema,name')).toBe(true)
     expect(toolList(true).find((t) => t.name === 'install_plan')!.description).toMatch(/advancedUse/)
   })
@@ -75,14 +75,14 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
   it('short answer: no indentation, no nulls and no empty fields, but with the warnings', async () => {
     expect(prune({ a: null, b: '', c: [], d: {}, e: false, f: 0, tip: 'x', g: { h: null, i: 1 }, securityCheck: { x: 1 } })).toEqual({ e: false, f: 0, g: { i: 1 } })
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }) })
-    const call = (compacto: boolean) => handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1', { compacto }) as Promise<any>
+    const call = (compact: boolean) => handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search_catalog', arguments: { query: 'roblox' } } }, tools, 'v1', { compact }) as Promise<any>
     const normal = (await call(false)).result.content[0].text
     const short = (await call(true)).result.content[0].text
     expect(short).not.toContain('\n')
     expect(short.length).toBeLessThan(normal.length)
     expect(JSON.parse(short).items[0].id).toBe(JSON.parse(normal).items[0].id)
     const advanced = catalog.itens.find((m) => m.avancado)!
-    const plan = JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'install_plan', arguments: { ids: [advanced.id] } } }, tools, 'v1', { compacto: true })) as any).result.content[0].text)
+    const plan = JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'install_plan', arguments: { ids: [advanced.id] } } }, tools, 'v1', { compact: true })) as any).result.content[0].text)
     expect(plan.advancedUse.mustShowUser).toMatch(/explicit yes/)
   })
 })
@@ -95,7 +95,7 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     ctl.store(['cursor-web'], { ai: 'cursor' })
     let ai: 'claude' | 'cursor' | 'codex' | null = null
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }), controller: () => ctl, ai: () => ai })
-    const options = { compacto: true, cliente: (n: string | undefined) => (ai = aiOfClient(n)) }
+    const options = { compact: true, client: (n: string | undefined) => (ai = aiOfClient(n)) }
     const call = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', options)) as any).result.content[0].text)
 
     // Before initialize the client is unknown: nothing changes and the response lists the supported clients.

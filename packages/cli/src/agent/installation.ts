@@ -53,7 +53,7 @@ export const packageOf = (distDir: string) => dirname(distDir)
 /** The installed version this dist folder belongs to (~/.specialist-agent/agente/versoes/x.y.z/dist), or null. */
 export function folderVersion(distDir: string, c: AgentPaths): string | null {
   const pkg = resolve(packageOf(distDir))
-  return dirname(pkg) === resolve(c.versoes) ? pkg.slice(resolve(c.versoes).length + 1) : null
+  return dirname(pkg) === resolve(c.versions) ? pkg.slice(resolve(c.versions).length + 1) : null
 }
 
 function sizeKb(folder: string): number {
@@ -75,7 +75,7 @@ function sizeKb(folder: string): number {
 
 /** Copies the package in use (npx or another folder) to versoes/x.y.z. */
 export function copyPackage(pkgDir: string, c: AgentPaths, version: string): string {
-  const destination = join(c.versoes, version)
+  const destination = join(c.versions, version)
   if (resolve(pkgDir) === resolve(destination)) return destination
   removePath(destination)
   mkdirSync(destination, { recursive: true })
@@ -89,10 +89,10 @@ export function copyPackage(pkgDir: string, c: AgentPaths, version: string): str
 
 /** Writes the loader and points it to the version (keeping the previous one to go back to if the new one does not even open). Both via temporary file and rename. */
 export function markVersion(c: AgentPaths, versao: string) {
-  mkdirSync(c.agente, { recursive: true })
-  const anterior = currentVersion(c.agente)
-  writeText(c.carregador, LOADER)
-  writeText(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
+  mkdirSync(c.agent, { recursive: true })
+  const anterior = currentVersion(c.agent)
+  writeText(c.launcher, LOADER)
+  writeText(c.current, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
 
 /** What the user chose in `agent setup` (--no-autostart, --no-desktop, --no-protocol). An update via npx respects this. */
@@ -102,7 +102,7 @@ export interface Preferences {
   protocolo: boolean
 }
 
-const preferencesFile = (c: AgentPaths) => join(c.agente, 'preferencias.json')
+const preferencesFile = (c: AgentPaths) => join(c.agent, 'preferencias.json')
 
 /** The saved choices, or null (first installation, old installation or a file that cannot be read). */
 export function readPreferences(c: AgentPaths): Preferences | null {
@@ -116,7 +116,7 @@ export function readPreferences(c: AgentPaths): Preferences | null {
 }
 
 function writePreferences(c: AgentPaths, p: Preferences) {
-  mkdirSync(c.agente, { recursive: true })
+  mkdirSync(c.agent, { recursive: true })
   writeFileSync(preferencesFile(c), JSON.stringify(p) + '\n')
 }
 
@@ -124,13 +124,13 @@ export interface Configuration {
   os: OS
   c: AgentPaths
   node: string
-  versao: string
+  version: string
   /** dist folder of the version (where the icons come from). */
   distDir: string
-  inicioAutomatico: boolean
-  areaDeTrabalho: boolean
+  autoStart: boolean
+  desktop: boolean
   /** Registers the site's specialist-agent:// links (default: yes). */
-  protocolo?: boolean
+  protocol?: boolean
   run?: Run
 }
 
@@ -143,8 +143,8 @@ function writeExecutable(file: string, text: string) {
 /** Does the command file exist and is it the one the agent generated (not a link and not from another tool, like npm i -g)? */
 function isOurCommand(c: AgentPaths): boolean {
   try {
-    const st = lstatSync(c.comando)
-    return st.isFile() && isOurUnixCommand(readFileSync(c.comando, 'utf8'), c.carregador)
+    const st = lstatSync(c.command)
+    return st.isFile() && isOurUnixCommand(readFileSync(c.command, 'utf8'), c.launcher)
   } catch {
     return false
   }
@@ -163,8 +163,8 @@ const noFolderWarning = (folder: WindowsFolder, wasMissing: string | null) => `$
 
 /** Writes the terminal command (Mac and Linux) only if the spot is free or already ours. Returns the warning, or null if it wrote. */
 function writeUnixCommand(c: AgentPaths, node: string): string | null {
-  if (lstatSync(c.comando, { throwIfNoEntry: false }) && !isOurCommand(c)) return `${WARNING_PREFIX}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.comando} (não mexi nele)`
-  writeExecutable(c.comando, unixCommand(node, c.carregador))
+  if (lstatSync(c.command, { throwIfNoEntry: false }) && !isOurCommand(c)) return `${WARNING_PREFIX}o comando specialist-agent no terminal não foi criado: já existe outro arquivo em ${c.command} (não mexi nele)`
+  writeExecutable(c.command, unixCommand(node, c.launcher))
   return null
 }
 
@@ -188,7 +188,7 @@ const linuxAutostart = (c: AgentPaths) => join(c.home, '.config', 'autostart', '
 export const linkLinux = (c: AgentPaths) => join(c.home, '.local', 'share', 'applications', DESKTOP_LINK_LINUX)
 export const mimeappsLinux = (c: AgentPaths) => join(c.home, '.config', 'mimeapps.list')
 /** The app that receives the links on Mac lives inside the agent folder: it goes away when the agent goes away. */
-export const appLinkMac = (c: AgentPaths) => join(c.agente, `${NAME} Link.app`)
+export const appLinkMac = (c: AgentPaths) => join(c.agent, `${NAME} Link.app`)
 const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 
 /** Registers the specialist-agent:// links for this user only. Windows does it in the configure script (HKCU). */
@@ -197,7 +197,7 @@ function registerProtocol(o: Pick<Configuration, 'os' | 'c' | 'node'> & { run: R
   if (o.os === 'mac') {
     const app = appLinkMac(c)
     removePath(app)
-    const r = run('osacompile', ['-o', app, ...appleScriptLinkMac(o.node, c.carregador).flatMap((l) => ['-e', l])])
+    const r = run('osacompile', ['-o', app, ...appleScriptLinkMac(o.node, c.launcher).flatMap((l) => ['-e', l])])
     if (r.status !== 0) return false
     const plist = join(app, 'Contents', 'Info.plist')
     for (const cmd of plistLinkMac()) run('/usr/libexec/PlistBuddy', ['-c', cmd, plist])
@@ -208,7 +208,7 @@ function registerProtocol(o: Pick<Configuration, 'os' | 'c' | 'node'> & { run: R
   if (o.os === 'linux') {
     const file = linkLinux(c)
     mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, desktopLinkLinux({ node: o.node, carregador: c.carregador }))
+    writeFileSync(file, desktopLinkLinux({ node: o.node, launcher: c.launcher }))
     run('update-desktop-database', [dirname(file)])
     return run('xdg-mime', ['default', DESKTOP_LINK_LINUX, PROTOCOL_MIME]).status === 0
   }
@@ -242,74 +242,74 @@ export function configure(o: Configuration): string[] {
   let commandWarning: string | null = null
   /** Windows without the Startup folder: the autostart shortcut was not created. */
   let noAutostart = false
-  mkdirSync(c.agente, { recursive: true })
+  mkdirSync(c.agent, { recursive: true })
   for (const n of ['icone.png', 'icone.ico']) {
     const from = join(o.distDir, 'icones', n)
-    if (existsSync(from)) copyFileSync(from, join(c.agente, n))
+    if (existsSync(from)) copyFileSync(from, join(c.agent, n))
   }
-  const protocolo = o.protocolo !== false
-  const target = { node: o.node, carregador: c.carregador, versao: o.versao, agenteDir: c.agente, bin: c.bin, logs: c.logs, inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo }
+  const protocol = o.protocol !== false
+  const target = { node: o.node, launcher: c.launcher, version: o.version, agentDir: c.agent, bin: c.bin, logs: c.logs, autoStart: o.autoStart, desktop: o.desktop, protocol }
 
   if (os === 'win') {
     mkdirSync(c.bin, { recursive: true })
     // %USERPROFILE% only works in the .cmd when the installation is really in the home folder (not in a test SA_HOME).
     const profile = process.env.USERPROFILE && resolve(process.env.USERPROFILE).toLowerCase() === resolve(c.home).toLowerCase() ? c.home : undefined
-    writeFileSync(c.comando, windowsCommand(o.node, c.carregador, profile))
-    const copiaDoPath = join(c.raiz, 'path-antes.txt')
-    const script = windowsSetupScript({ ...target, icone: join(c.agente, 'icone.ico'), tamanhoKb: sizeKb(join(c.versoes, o.versao)), copiaDoPath })
+    writeFileSync(c.command, windowsCommand(o.node, c.launcher, profile))
+    const pathCopy = join(c.root, 'path-antes.txt')
+    const script = windowsSetupScript({ ...target, icon: join(c.agent, 'icone.ico'), sizeKb: sizeKb(join(c.versions, o.version)), pathCopy })
     const r = run('powershell.exe', [...PS, psEncoded(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
     // The script markers match on the whole line: one is the start of the other.
     const lines = linesFrom(r.stdout)
     // Special folder that does not exist: the shortcut there was skipped. Only a shortcut that was created goes into `done`.
     const noFolder = missingFolders(lines)
-    const shortcuts = [!noFolder.includes('Programs') && 'no menu Iniciar', o.areaDeTrabalho && !noFolder.includes('Desktop') && 'na área de trabalho'].filter(Boolean)
+    const shortcuts = [!noFolder.includes('Programs') && 'no menu Iniciar', o.desktop && !noFolder.includes('Desktop') && 'na área de trabalho'].filter(Boolean)
     if (shortcuts.length) done.push(`atalho ${shortcuts.join(' e ')}`)
     done.push('Specialist Agent em Configurações > Aplicativos (para desinstalar)')
     if (noFolder.includes('Programs')) done.push(noFolderWarning('Programs', 'o atalho de lá não foi criado'))
-    if (noFolder.includes('Desktop')) done.push(noFolderWarning('Desktop', o.areaDeTrabalho ? 'o atalho de lá não foi criado' : null))
-    if (noFolder.includes('Startup')) done.push(noFolderWarning('Startup', o.inicioAutomatico ? 'o agente não vai ligar sozinho quando você entrar no computador' : null))
+    if (noFolder.includes('Desktop')) done.push(noFolderWarning('Desktop', o.desktop ? 'o atalho de lá não foi criado' : null))
+    if (noFolder.includes('Startup')) done.push(noFolderWarning('Startup', o.autoStart ? 'o agente não vai ligar sozinho quando você entrar no computador' : null))
     noAutostart = noFolder.includes('Startup')
-    if (lines.includes(PATH_CHANGED_MARK)) done.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${copiaDoPath})`)
+    if (lines.includes(PATH_CHANGED_MARK)) done.push(`a pasta ${c.bin} entrou no PATH do seu usuário (o valor de antes ficou em ${pathCopy})`)
     else if (lines.includes(PATH_CHANGED_NO_COPY_MARK)) done.push(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`)
   } else if (os === 'mac') {
     const app = appMac(c)
     removePath(app)
     mkdirSync(join(app, 'Contents', 'Resources'), { recursive: true })
-    writeFileSync(join(app, 'Contents', 'Info.plist'), infoPlistMac(o.versao))
-    writeExecutable(join(app, 'Contents', 'MacOS', 'specialist-agent'), macExecutable(o.node, c.carregador))
-    const png = join(c.agente, 'icone.png')
+    writeFileSync(join(app, 'Contents', 'Info.plist'), infoPlistMac(o.version))
+    writeExecutable(join(app, 'Contents', 'MacOS', 'specialist-agent'), macExecutable(o.node, c.launcher))
+    const png = join(c.agent, 'icone.png')
     if (existsSync(png)) macIcon(png, join(app, 'Contents', 'Resources', 'icone.icns'), run)
     run('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-f', app])
     done.push(`o app ${NAME} em ~/Applications (Launchpad e Spotlight)`)
     mkdirSync(c.logs, { recursive: true })
     const plist = launchAgentFile(c)
-    if (o.inicioAutomatico) {
+    if (o.autoStart) {
       mkdirSync(dirname(plist), { recursive: true })
       writeFileSync(plist, launchAgentMac(target))
     } else removePath(plist)
     commandWarning = writeUnixCommand(c, o.node)
   } else {
-    const icon = join(c.agente, 'icone.png')
+    const icon = join(c.agent, 'icone.png')
     const shortcut = desktopLinux(c)
     mkdirSync(dirname(shortcut), { recursive: true })
     writeFileSync(shortcut, desktopOpenLinux(target, icon))
     run('update-desktop-database', [dirname(shortcut)])
     done.push(`${NAME} no menu de aplicativos`)
     const autostart = linuxAutostart(c)
-    if (o.inicioAutomatico) {
+    if (o.autoStart) {
       mkdirSync(dirname(autostart), { recursive: true })
       writeFileSync(autostart, desktopAutostartLinux(target))
     } else removePath(autostart)
     commandWarning = writeUnixCommand(c, o.node)
   }
-  if (!protocolo) {
+  if (!protocol) {
     if (os !== 'win') removeProtocol({ os, c, run })
   } else if (os === 'win' || registerProtocol({ os, c, node: o.node, run })) done.push('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)')
   else done.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
-  writePreferences(c, { inicioAutomatico: o.inicioAutomatico, areaDeTrabalho: o.areaDeTrabalho, protocolo })
-  if (o.inicioAutomatico && !noAutostart) done.push('o agente liga sozinho quando você entra no computador')
-  done.push(commandWarning || `o comando specialist-agent no terminal (${c.comando})`)
+  writePreferences(c, { inicioAutomatico: o.autoStart, areaDeTrabalho: o.desktop, protocolo: protocol })
+  if (o.autoStart && !noAutostart) done.push('o agente liga sozinho quando você entra no computador')
+  done.push(commandWarning || `o comando specialist-agent no terminal (${c.command})`)
   // The Node the installation brought (the agent's node/ folder) belongs to the agent only, even if a folder above has a version manager's name.
   if (!isInside(o.node, c.node, os) && managerNode(o.node)) done.push(`${WARNING_PREFIX}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent open" de novo, ou instale pelo site, que traz um Node só do agente`)
   return done
@@ -353,16 +353,16 @@ export interface Removal {
   os: OS
   c: AgentPaths
   /** Also deletes the settings, the registry and the logs (~/.specialist-agent). What was installed stays. */
-  tudo: boolean
+  all: boolean
   run?: Run
   /** Renames the agent folder (tests pass one that fails, as with a file in use). */
-  renomear?: (from: string, to: string) => void
+  rename?: (from: string, to: string) => void
   /** Wait between rename attempts (tests pass one that does not wait). */
-  esperar?: (ms: number) => void
+  wait?: (ms: number) => void
   /** Deletes the agent folder at the end, on Windows (tests pass one that fails, as with a file in use). */
-  apagar?: (folder: string) => void
+  erase?: (folder: string) => void
   /** Deletes folders about 2 seconds later, on Windows (tests pass one that only records the list). */
-  apagarDepois?: (folders: string[]) => void
+  eraseLater?: (folders: string[]) => void
 }
 
 const sleep = (ms: number) => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
@@ -388,56 +388,56 @@ export function renamePatiently(from: string, to: string, rename: (from: string,
 
 /** The removal stopped midway: `feito` holds what already went away and the message says what stayed. */
 export class PartialRemovalError extends Error {
-  feito: string[]
+  done: string[]
   constructor(message: string, done: string[]) {
     super(message)
     this.name = 'PartialRemovalError'
-    this.feito = done
+    this.done = done
   }
 }
 
 export interface StoredItems {
   /** Items in the library (manifesto.json). */
-  guardados: number
+  stored: number
   /** Skills in disabled/skills and connectors in disabled/mcp.json: only the window enables them. */
-  desligados: number
+  disabled: number
   /** Files that could not be read: they count as full. */
-  ilegiveis: string[]
+  unreadable: string[]
   /** Other user data in the folder: perfis.json, lixeira/ and conta/ (only those that exist and are not empty). */
-  outros: string[]
+  others: string[]
 }
 
 /** What the user stashed or disabled in ~/.specialist-agent that deleting the whole folder would lose. */
 export function storedItems(c: AgentPaths): StoredItems {
-  const r: StoredItems = { guardados: 0, desligados: 0, ilegiveis: [], outros: [] }
+  const r: StoredItems = { stored: 0, disabled: 0, unreadable: [], others: [] }
   const read = (file: string) => {
     if (!existsSync(file)) return null
     try {
       return readConfigJson(file)
     } catch {
-      r.ilegiveis.push(file)
+      r.unreadable.push(file)
       return null
     }
   }
-  const manifest = join(c.raiz, 'biblioteca', 'manifesto.json')
+  const manifest = join(c.root, 'biblioteca', 'manifesto.json')
   const m = read(manifest)
-  if (m && m.versao !== 1) r.ilegiveis.push(manifest)
-  else if (m && Array.isArray(m.guardados)) r.guardados = m.guardados.length
-  const mcp = join(c.raiz, 'disabled', 'mcp.json')
+  if (m && m.versao !== 1) r.unreadable.push(manifest)
+  else if (m && Array.isArray(m.guardados)) r.stored = m.guardados.length
+  const mcp = join(c.root, 'disabled', 'mcp.json')
   const off = read(mcp)
-  if (off) r.desligados += Object.keys(off).length
-  const skills = join(c.raiz, 'disabled', 'skills')
+  if (off) r.disabled += Object.keys(off).length
+  const skills = join(c.root, 'disabled', 'skills')
   try {
-    r.desligados += readdirSync(skills, { withFileTypes: true }).filter((d) => !d.name.startsWith('.')).length
+    r.disabled += readdirSync(skills, { withFileTypes: true }).filter((d) => !d.name.startsWith('.')).length
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.ilegiveis.push(skills)
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.unreadable.push(skills)
   }
-  if (existsSync(join(c.raiz, 'perfis.json'))) r.outros.push('perfis.json')
+  if (existsSync(join(c.root, 'perfis.json'))) r.others.push('perfis.json')
   for (const folder of ['lixeira', 'conta']) {
     try {
-      if (readdirSync(join(c.raiz, folder)).length) r.outros.push(folder + '/')
+      if (readdirSync(join(c.root, folder)).length) r.others.push(folder + '/')
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.ilegiveis.push(join(c.raiz, folder))
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.unreadable.push(join(c.root, folder))
     }
   }
   return r
@@ -446,13 +446,13 @@ export function storedItems(c: AgentPaths): StoredItems {
 /** The refusal message for "uninstall --all-data", or null when nothing is stashed or disabled. */
 export function refusesRemoveAll(c: AgentPaths): string | null {
   const g = storedItems(c)
-  if (!g.guardados && !g.desligados && !g.ilegiveis.length && !g.outros.length) return null
+  if (!g.stored && !g.disabled && !g.unreadable.length && !g.others.length) return null
   const n = (x: number) => `${x} ${x === 1 ? 'item' : 'itens'}`
   const lines = ['  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.']
-  if (g.guardados) lines.push(`    · ${n(g.guardados)} guardado${g.guardados === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`)
-  if (g.desligados) lines.push(`    · ${n(g.desligados)} desligado${g.desligados === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
-  if (g.outros.length) lines.push(`    · Também guardam dados seus: ${g.outros.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
-  for (const file of g.ilegiveis) lines.push(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
+  if (g.stored) lines.push(`    · ${n(g.stored)} guardado${g.stored === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`)
+  if (g.disabled) lines.push(`    · ${n(g.disabled)} desligado${g.disabled === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
+  if (g.others.length) lines.push(`    · Também guardam dados seus: ${g.others.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
+  for (const file of g.unreadable) lines.push(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
   lines.push('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.')
   return lines.join('\n')
 }
@@ -490,26 +490,26 @@ export function retryRemovalLine(node: string, loader: string, all: boolean): { 
  */
 function proveFolderFree(o: Removal): void {
   const { c } = o
-  const leaving = c.agente + '.saindo'
+  const leaving = c.agent + '.saindo'
   const reason = (e: unknown) => (e as NodeJS.ErrnoException).code || (e as Error).message
   // How to repeat with the folder stuck at agente.saindo: the .cmd and the shortcuts point to agente/ and do not open. The
   // loader opens from wherever it is, and remove puts the folder back right at the start. npx stays as a second way out.
   const repeat = () => {
-    const npx = `npx specialist-agent agent uninstall${o.tudo ? ' --all-data' : ''}`
+    const npx = `npx specialist-agent agent uninstall${o.all ? ' --all-data' : ''}`
     const loader = join(leaving, 'iniciar.mjs')
     if (!existsSync(loader)) return `Feche o Specialist Agent e rode: ${npx}`
-    const { linha, soCmd } = retryRemovalLine(process.execPath, loader, o.tudo)
+    const { linha, soCmd } = retryRemovalLine(process.execPath, loader, o.all)
     return `Feche o Specialist Agent e rode${soCmd ? ' no Prompt de Comando (cmd)' : ''}:\n    ${linha}\n  Quem tem o Node.js instalado no computador também pode rodar: ${npx}`
   }
   // Removal interrupted right in the middle of the proof: the folder kept the exit name. Rename it back and continue.
-  if (!existsSync(c.agente) && existsSync(leaving)) {
+  if (!existsSync(c.agent) && existsSync(leaving)) {
     try {
-      renamePatiently(leaving, c.agente, o.renomear, o.esperar)
+      renamePatiently(leaving, c.agent, o.rename, o.wait)
     } catch (e) {
       throw new Error(`uma remoção anterior deixou a pasta do agente em ${leaving} e não consegui devolver ao nome certo (${reason(e)}). ${repeat()}`)
     }
   }
-  if (!existsSync(c.agente)) return
+  if (!existsSync(c.agent)) return
   try {
     // Leftover from an old removal: with it in the way, the rename would fail as if the folder were in use.
     removePath(leaving)
@@ -517,12 +517,12 @@ function proveFolderFree(o: Removal): void {
     throw new Error(`não consegui apagar a sobra de uma remoção anterior (${reason(e)}): ${leaving}. Apague essa pasta à mão e tente de novo`)
   }
   try {
-    renamePatiently(c.agente, leaving, o.renomear, o.esperar)
+    renamePatiently(c.agent, leaving, o.rename, o.wait)
   } catch (e) {
-    throw new Error(`a pasta do agente está em uso (${reason(e)}): ${c.agente}. Feche o Specialist Agent e tente de novo`)
+    throw new Error(`a pasta do agente está em uso (${reason(e)}): ${c.agent}. Feche o Specialist Agent e tente de novo`)
   }
   try {
-    renamePatiently(leaving, c.agente, o.renomear, o.esperar)
+    renamePatiently(leaving, c.agent, o.rename, o.wait)
   } catch (e) {
     throw new Error(`a pasta do agente ficou em ${leaving}: troquei o nome para conferir se ela estava livre e não consegui devolver (${reason(e)}). Os atalhos e o comando no terminal não abrem enquanto ela estiver lá. ${repeat()}`)
   }
@@ -531,14 +531,14 @@ function proveFolderFree(o: Removal): void {
 export function remove(o: Removal): string[] {
   const { c, os } = o
   const run = o.run || runCommand
-  const refusal = o.tudo ? refusesRemoveAll(c) : null
+  const refusal = o.all ? refusesRemoveAll(c) : null
   if (refusal) throw new Error(refusal)
   const done: string[] = []
   if (os === 'win') proveFolderFree(o)
   // The manifest goes away with the folder: before that, removes from the AI configs the connector and the router skill the agent created.
-  if (o.tudo) done.push(...removeCreated(c, os))
+  if (o.all) done.push(...removeCreated(c, os))
   if (os === 'win') {
-    const r = run('powershell.exe', [...PS, psEncoded(windowsRemoveScript(c.bin, c.carregador))])
+    const r = run('powershell.exe', [...PS, psEncoded(windowsRemoveScript(c.bin, c.launcher))])
     const lines = linesFrom(r.stdout)
     // Special folder that does not exist: the script had no way to remove the shortcut there. Not a leftover, a warning.
     const noFolder = missingFolders(lines).map((p) => noFolderWarning(p, null))
@@ -567,18 +567,18 @@ export function remove(o: Removal): string[] {
     // with the others, right after.
     let remained = false
     try {
-      ;(o.apagar || removePath)(c.agente)
+      ;(o.erase || removePath)(c.agent)
     } catch {
       remained = true
-      done.push(`${WARNING_PREFIX}a pasta ${c.agente} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
+      done.push(`${WARNING_PREFIX}a pasta ${c.agent} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
     }
-    ;(o.apagarDepois || deleteLater)(o.tudo ? [c.raiz] : [c.bin, c.node, ...(remained ? [c.agente] : [])])
+    ;(o.eraseLater || deleteLater)(o.all ? [c.root] : [c.bin, c.node, ...(remained ? [c.agent] : [])])
   } else {
-    removePath(c.agente)
-    if (isOurCommand(c)) removePath(c.comando)
-    else if (lstatSync(c.comando, { throwIfNoEntry: false })) done.push(`${WARNING_PREFIX}o arquivo ${c.comando} não é do agente e ficou no lugar`)
-    removePath(o.tudo ? c.raiz : c.node)
+    removePath(c.agent)
+    if (isOurCommand(c)) removePath(c.command)
+    else if (lstatSync(c.command, { throwIfNoEntry: false })) done.push(`${WARNING_PREFIX}o arquivo ${c.command} não é do agente e ficou no lugar`)
+    removePath(o.all ? c.root : c.node)
   }
-  done.push(o.tudo ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
+  done.push(o.all ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
   return done
 }
