@@ -83,7 +83,7 @@ describe('My PC', () => {
     const failures: [AgentError, string][] = [
       [new AgentError('sem-agente'), 'the agent did not answer'],
       [new AgentError('sem-sessao'), 'open the window from the Specialist Agent shortcut'],
-      [new AgentError('erro', 'interno'), 'the agent hit an error'],
+      [new AgentError('erro', 'internal'), 'the agent hit an error'],
       [new AgentError('erro'), 'the agent hit an error'],
     ]
     for (const [error, text] of failures) {

@@ -1,7 +1,7 @@
 // One click on the site: specialist-agent:// link, detection that it opened and the usual path when it does not open.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { readLink } from '@specialist-agent/core/link'
+import { buildLink, readLink } from '@specialist-agent/core/link'
 import { CATALOG, itemById } from '@/lib/catalog'
 import { actionLink } from '@/features/app/links'
 import { openThroughProtocol, linkTargets, oneClickLink } from '@/features/app/protocol'
@@ -29,23 +29,25 @@ function fakeWindow() {
 
 describe('site links', () => {
   it('the whole pack goes as a combo, a large list as an SA- code, and the agent accepts both', () => {
-    expect(oneClickLink('instalar', ['ollama'], 'ia-local')).toBe('specialist-agent://instalar?ids=combo%3Aia-local')
-    expect(readLink(oneClickLink('instalar', ['ollama'], 'ia-local'), index)?.ids).toEqual(CATALOG.pacotes.find((p) => p.id === 'ia-local')!.mods)
+    // Until the owner's cutover (planned/english-names.md, P2) the buttons carry the 3.2.0 action name, which every agent reads.
+    expect(oneClickLink('install', ['ollama'], 'ia-local')).toBe(buildLink('install', ['combo:ia-local'], { legacy: true }))
+    expect(oneClickLink('install', ['ollama'], 'ia-local')).not.toBe(buildLink('install', ['combo:ia-local']))
+    expect(readLink(oneClickLink('install', ['ollama'], 'ia-local'), index)?.ids).toEqual(CATALOG.pacotes.find((p) => p.id === 'ia-local')!.mods)
     const many = CATALOG.itens.slice(0, 35).map((m) => m.id)
     expect(linkTargets(many)[0]!.startsWith('SA-')).toBe(true)
-    expect(readLink(oneClickLink('instalar', many), index)?.ids).toEqual(many)
-    expect(readLink(oneClickLink('remover', ['ollama']), index)).toEqual({ acao: 'remover', alvos: ['ollama'], ids: ['ollama'] })
+    expect(readLink(oneClickLink('install', many), index)?.ids).toEqual(many)
+    expect(readLink(oneClickLink('remove', ['ollama']), index)).toEqual({ action: 'remove', targets: ['ollama'], ids: ['ollama'] })
     expect(actionLink('remover', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remover=ollama')
   })
 
   it('opened when the page loses focus; not opened when nothing happens', async () => {
     const a = fakeWindow()
-    const p = openThroughProtocol('specialist-agent://instalar?ids=ollama', { w: a.w, espera: 1000 })
-    expect(a.href()).toBe('specialist-agent://instalar?ids=ollama')
+    const p = openThroughProtocol('specialist-agent://install?ids=ollama', { w: a.w, espera: 1000 })
+    expect(a.href()).toBe('specialist-agent://install?ids=ollama')
     a.sair()
     await expect(p).resolves.toBe(true)
     const b = fakeWindow()
-    await expect(openThroughProtocol('specialist-agent://instalar?ids=ollama', { w: b.w, espera: 10 })).resolves.toBe(false)
+    await expect(openThroughProtocol('specialist-agent://install?ids=ollama', { w: b.w, espera: 10 })).resolves.toBe(false)
   })
 })
 

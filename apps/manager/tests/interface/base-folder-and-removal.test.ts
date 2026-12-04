@@ -60,9 +60,9 @@ describe("the app's own trash in Settings", () => {
 })
 
 describe('pick the base folder', () => {
-  test('a folder the agent refuses (400 argumento) changes nothing and the window says why', async () => {
+  test('a folder the agent refuses (400 argument) changes nothing and the window says why', async () => {
     const demo = createDemoApi()
-    let answer: Error = new AgentError('erro', 'argumento')
+    let answer: Error = new AgentError('erro', 'argument')
     const api = { ...demo, pickFolder: async () => '/somente-leitura', settings: async () => Promise.reject(answer) } as never as typeof demo
     const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })
     const before = store.get().paths.base

@@ -21,7 +21,7 @@ function OpenManager({ ids }: { ids: readonly string[] }) {
       <span className="lbl">{T.t('app.haveQ')}</span>
       <div className="row-btns">
         {ids.length > 0 && (
-          <Button tamanho="sm" variante="pri" icone="app" onClick={() => void tentar('instalar', ids)} disabled={abrindo}>
+          <Button tamanho="sm" variante="pri" icone="app" onClick={() => void tentar('install', ids)} disabled={abrindo}>
             {T.t('uc.install')}
           </Button>
         )}

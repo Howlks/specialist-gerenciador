@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { ROUTES } from '../shared/routes.ts'
 import type { Lang } from '../shared/types.ts'
 import { type Account, createAccount } from './account/account.ts'
 import { createVault } from './account/vault.ts'
@@ -94,7 +95,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   const lang = () => resolveLang(settings.get().lang, systemLanguage())
   let porta = o.porta ?? DEFAULT_PORT
   // The URL carries a single-use entry code, never the secret code.
-  const urlEntrar = (goTo = '/') => `http://127.0.0.1:${porta}/entrar?c=${server.novoCodigoDeEntrada()}&ir=${encodeURIComponent(goTo)}`
+  const urlEntrar = (goTo = '/') => `http://127.0.0.1:${porta}${ROUTES.enter}?c=${server.novoCodigoDeEntrada()}&to=${encodeURIComponent(goTo)}`
   let account: Account | null = null
 
   const c = createController({

@@ -16,21 +16,21 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 
 import { PLAYER_ORIGINS } from '@specialist-agent/core/media'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
+import { CLAIM_FRAGMENT, COOKIE, ROUTES, WINDOW_HEADER } from '../shared/routes.ts'
 import { SITE_ORIGIN } from '../shared/site.ts'
 import type { Events } from './events.ts'
 import { writeText } from './files.ts'
+import { LEGACY_COOKIE, LEGACY_QUERY, LEGACY_WINDOW_HEADER, currentPath, fromLegacy, toLegacy } from './legacy-api.ts'
 import { type Log, errorText, errorTextWithoutPath } from './log.ts'
 
 export const DEFAULT_PORT = 47821
 /** How many consecutive ports the agent tries starting from the requested one, if the first is taken (another user, another program). */
 export const PORT_RANGE = 10
-export const COOKIE = 'sa_sessao'
+export { COOKIE, WINDOW_HEADER }
 /** The cookie carries the port in its name: two agents in the same browser (different ports) do not step on each other's cookie. */
 export const cookieName = (port: number) => `${COOKIE}_${port}`
-/** Minimum interval between two new windows requested through /api/nova-janela. */
+/** Minimum interval between two new windows requested through the new-window path. */
 const NEW_WINDOW_INTERVAL = 15e3
-/** Header with the window key: without it, nothing that changes the computer runs. */
-export const WINDOW_HEADER = 'x-sa-janela'
 const MAX_BODY = 1024 * 1024
 const ENTRY_VALIDITY = 120e3
 /** How many window keys stay valid (the newest ones). */
@@ -119,7 +119,7 @@ export function readCookie(header: string | undefined, name: string): string | n
       try {
         return decodeURIComponent(part.slice(i + 1).trim())
       } catch {
-        // malformed %: the same as a missing cookie (the window enters again through /entrar)
+        // malformed %: the same as a missing cookie (the window enters again through the entry path)
         return null
       }
     }
@@ -256,8 +256,9 @@ export function createLocalServer(o: ServerOptions) {
 
   /** The terminal and the MCP connector (secret code in Authorization). */
   const fromTerminal = (req: IncomingMessage) => sameCode(/^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''))?.[1], o.token)
-  /** The window (the cookie, which is not the secret code) or the terminal. */
-  const authenticated = (req: IncomingMessage) => fromTerminal(req) || (sameCode(readCookie(req.headers.cookie, cookieName(port)), cookie) && fromOwnWindow(req))
+  /** The window (the cookie, which is not the secret code; or the one 3.2.0 set) or the terminal. */
+  const withCookie = (req: IncomingMessage) => [cookieName(port), `${LEGACY_COOKIE}_${port}`].some((name) => sameCode(readCookie(req.headers.cookie, name), cookie))
+  const authenticated = (req: IncomingMessage) => fromTerminal(req) || (withCookie(req) && fromOwnWindow(req))
   /**
    * A cookie has no port scope: another local server, on another port, also receives it. It only counts if the request says it comes
    * from the window itself (Origin of this address or Sec-Fetch-Site: same-origin). Whoever only replays the cookie without that is refused.
@@ -266,8 +267,9 @@ export function createLocalServer(o: ServerOptions) {
     const origin = req.headers.origin
     return (!!origin && origins().has(origin)) || req.headers['sec-fetch-site'] === 'same-origin'
   }
-  /** Only a window opened through the entry path has the key. The cookie alone is never enough. */
-  const withWindowKey = (req: IncomingMessage) => windows.vale(req.headers[WINDOW_HEADER])
+  /** Only a window opened through the entry path has the key. The cookie alone is never enough. A 3.2.0 window sends the old header. */
+  const windowKey = (req: IncomingMessage) => req.headers[WINDOW_HEADER] ?? req.headers[LEGACY_WINDOW_HEADER]
+  const withWindowKey = (req: IncomingMessage) => windows.vale(windowKey(req))
 
   function newClaim() {
     const now = Date.now()
@@ -292,11 +294,11 @@ export function createLocalServer(o: ServerOptions) {
     try {
       rel = decodeURIComponent(route)
     } catch {
-      return json(res, 400, { erro: 'caminho' })
+      return json(res, 400, { error: 'path' })
     }
-    if (rel.includes('\0')) return json(res, 400, { erro: 'caminho' })
+    if (rel.includes('\0')) return json(res, 400, { error: 'path' })
     let file = resolve(root, '.' + normalize('/' + rel))
-    if (file !== root && !file.startsWith(root + sep)) return json(res, 403, { erro: 'caminho' })
+    if (file !== root && !file.startsWith(root + sep)) return json(res, 403, { error: 'path' })
     const isRegularFile = (p: string) => {
       try {
         return statSync(p).isFile()
@@ -306,7 +308,7 @@ export function createLocalServer(o: ServerOptions) {
     }
     if (!isRegularFile(file)) {
       // Window page (routes without an extension) falls back to index.html.
-      if (extname(rel)) return json(res, 404, { erro: 'nao-achei' })
+      if (extname(rel)) return json(res, 404, { error: 'not-found' })
       file = join(root, 'index.html')
       if (!existsSync(file)) return page(res, 404, 'Specialist Agent', 'A janela do gerenciador não veio neste pacote.')
     }
@@ -320,107 +322,121 @@ export function createLocalServer(o: ServerOptions) {
     createReadStream(file).on('error', () => res.destroy()).pipe(res)
   }
 
-  async function api(req: IncomingMessage, res: ServerResponse, route: string) {
-    if (!originOk(req)) return json(res, 403, { erro: 'origem' })
-    if (!authenticated(req)) return json(res, 401, { erro: 'sem-sessao' })
-    if (route === '/api/eventos' && req.method === 'GET') return o.eventos.conectar(res, o.versao)
+  /**
+   * The API. `legacy`: the request came on a 3.2.0 path (`legacy-api.ts`), so the reply keeps the 3.2.0 keys and error codes,
+   * the body is read with them and the events start with the old ready event.
+   */
+  async function api(req: IncomingMessage, res: ServerResponse, route: string, legacy: boolean) {
+    const reply = (status: number, body: unknown) => json(res, status, legacy ? toLegacy(body) : body)
+    if (!originOk(req)) return reply(403, { error: 'origin' })
+    if (!authenticated(req)) return reply(401, { error: 'no-session' })
+    if (route === ROUTES.events && req.method === 'GET') return o.eventos.conectar(res, o.versao, legacy)
     // The window checks whether the session is still valid (the 401 above already responds when it is not).
-    if (route === '/api/sessao' && req.method === 'GET') return json(res, 200, { ok: true })
-    if (req.method !== 'POST') return json(res, 405, { erro: 'metodo' })
-    if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return json(res, 415, { erro: 'tipo' })
+    if (route === ROUTES.session && req.method === 'GET') return reply(200, { ok: true })
+    if (req.method !== 'POST') return reply(405, { error: 'method' })
+    if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return reply(415, { error: 'content-type' })
     let body: unknown
     try {
       body = JSON.parse((await readBody(req)) || 'null')
     } catch (e) {
-      return json(res, errorText(e) === 'grande' ? 413 : 400, { erro: 'corpo' })
+      return reply(errorText(e) === 'grande' ? 413 : 400, { error: 'body' })
     }
-    const m = /^\/api\/chamar\/([A-Za-z]+)$/.exec(route)
+    if (legacy) body = fromLegacy(body)
+    const m = route.startsWith(ROUTES.call) ? /^([A-Za-z]+)$/.exec(route.slice(ROUTES.call.length)) : null
     if (m) {
       const metodo = m[1]!
-      if (!o.metodos.has(metodo)) return json(res, 404, { erro: 'metodo' })
+      if (!o.metodos.has(metodo)) return reply(404, { error: 'method' })
       const args = Array.isArray(body) ? body : []
       const idiomas = String(req.headers['accept-language'] || '')
         .split(',')
         .map((s) => s.split(';')[0]!.trim())
         .filter(Boolean)
       try {
-        const value = await o.chamar(metodo, args, { idiomas, confirmado: withWindowKey(req), soEstaJanela: () => windows.soEsta(req.headers[WINDOW_HEADER]) })
-        return json(res, 200, { ok: true, valor: value === undefined ? null : value })
+        const value = await o.chamar(metodo, args, { idiomas, confirmado: withWindowKey(req), soEstaJanela: () => windows.soEsta(windowKey(req)) })
+        return reply(200, { ok: true, value: value === undefined ? null : value })
       } catch (e) {
         // A change without the window key: the request became pending for the real window to confirm.
-        // "guardado" says whether the request really was stored (the window only promises that when it is true).
-        if (errorText(e) === 'confirmar') return json(res, 403, { ok: false, erro: 'confirmar', guardado: (e as { guardado?: unknown }).guardado === true })
+        // "stored" says whether the request really was stored (the window only promises that when it is true).
+        if (errorText(e) === 'confirm') return reply(403, { ok: false, error: 'confirm', stored: (e as { guardado?: unknown }).guardado === true })
         // An advanced-use plan without the read-the-warnings check: nothing was created.
-        if (errorText(e) === 'avisos') return json(res, 400, { ok: false, erro: 'avisos' })
+        if (errorText(e) === 'warnings') return reply(400, { ok: false, error: 'warnings' })
         // An invalid argument is the caller's error, not the agent's.
         if (e instanceof Error && e.name === 'ErroArgumento') {
           o.log.aviso('argumento recusado', { metodo, erro: errorText(e) })
-          return json(res, 400, { ok: false, erro: 'argumento' })
+          return reply(400, { ok: false, error: 'argument' })
         }
         // The cause stays in the log; the caller only receives a generic warning (the message may have user paths).
         o.log.erro('chamada falhou', { metodo, erro: errorTextWithoutPath(e, o.raizes?.()), codigo: (e as NodeJS.ErrnoException)?.code })
-        return json(res, 500, { ok: false, erro: 'interno' })
+        return reply(500, { ok: false, error: 'internal' })
       }
     }
     // The window exchanges the code that came in the URL # for its key (only once, within 2 minutes).
-    if (route === '/api/janela') {
-      const code = (body as { codigo?: unknown })?.codigo
+    if (route === ROUTES.window) {
+      const code = (body as { code?: unknown })?.code
       const until = typeof code === 'string' ? claims.get(code) : undefined
       if (typeof code === 'string') claims.delete(code)
-      if (!until || until < Date.now()) return json(res, 403, { erro: 'janela' })
-      return json(res, 200, { janela: windows.nova() })
+      if (!until || until < Date.now()) return reply(403, { error: 'window' })
+      return reply(200, { key: windows.nova() })
     }
     // A window without a key: the agent opens another one through the entry path, where the user confirms.
     // One window at a time: consecutive requests (from a tab without a key, or from whoever only has the cookie) merge into the one that just opened.
-    if (route === '/api/nova-janela') {
+    if (route === ROUTES.newWindow) {
       const now = Date.now()
       if (now - lastWindow >= NEW_WINDOW_INTERVAL) {
         lastWindow = now
         o.aoPedirJanela?.()
       }
-      return json(res, 200, { ok: true })
+      return reply(200, { ok: true })
     }
-    if (route === '/api/pedido') {
+    if (route === ROUTES.request) {
       const ids = (body as { ids?: unknown })?.ids
-      if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every((i) => typeof i === 'string' && i.length < 120)) return json(res, 400, { erro: 'ids' })
+      if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every((i) => typeof i === 'string' && i.length < 120)) return reply(400, { error: 'ids' })
       o.aoPedido?.(ids as string[])
-      return json(res, 200, { ok: true })
+      return reply(200, { ok: true })
     }
     // Opening a new window and shutting down: only the terminal (the secret code), never the cookie.
-    if (route === '/api/entrada' || route === '/api/desligar') {
-      if (!fromTerminal(req)) return json(res, 403, { erro: 'terminal' })
+    if (route === ROUTES.entry || route === ROUTES.shutdown) {
+      if (!fromTerminal(req)) return reply(403, { error: 'terminal' })
     }
-    if (route === '/api/entrada') return json(res, 200, { codigo: novoCodigoDeEntrada() })
-    if (route === '/api/desligar') {
-      json(res, 200, { ok: true })
+    if (route === ROUTES.entry) return reply(200, { code: novoCodigoDeEntrada() })
+    if (route === ROUTES.shutdown) {
+      reply(200, { ok: true })
       setTimeout(() => o.aoDesligar?.(), 50)
       return
     }
-    return json(res, 404, { erro: 'nao-achei' })
+    return reply(404, { error: 'not-found' })
   }
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     baseHeaders(res)
-    if (!hosts().has(String(req.headers.host || '').toLowerCase())) return json(res, 421, { erro: 'host' })
     const url = new URL(req.url || '/', `http://127.0.0.1:${port}`)
-    const route = url.pathname
-    if (route === '/saude') return json(res, 200, { app: 'specialist-agent', versao: o.versao, pid: process.pid })
-    if (route === '/entrar') {
+    // An old path is answered as the English one, in the 3.2.0 words (legacy-api.ts).
+    const old = currentPath(url.pathname)
+    const legacy = old !== null
+    const route = old ?? url.pathname
+    const reply = (status: number, body: unknown) => json(res, status, legacy ? toLegacy(body) : body)
+    if (!hosts().has(String(req.headers.host || '').toLowerCase())) return reply(421, { error: 'host' })
+    if (route === ROUTES.health) return reply(200, { app: 'specialist-agent', version: o.versao, pid: process.pid })
+    if (route === ROUTES.enter) {
       if (!redeemEntryCode(url.searchParams.get('c'))) {
         o.log.aviso('entrada recusada')
         return page(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent open</code> no terminal.')
       }
-      res.setHeader('Set-Cookie', `${cookieName(port)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
+      // The cookie of a 3.2.0 agent leaves: from now on the window uses the current one.
+      res.setHeader('Set-Cookie', [
+        `${cookieName(port)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`,
+        `${LEGACY_COOKIE}_${port}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
+      ])
       // The code that becomes the window key goes in the #: it stays only in the browser, never in a request nor in the cookie.
-      const destination = safeDestination(url.searchParams.get('ir')).split('#')[0]
-      res.writeHead(302, { Location: `${destination}#sa-janela=${newClaim()}`, 'Cache-Control': 'no-store' })
+      // The window this agent serves reads the current fragment, whichever path the entry came through.
+      const destination = safeDestination(url.searchParams.get(legacy ? LEGACY_QUERY.to! : 'to')).split('#')[0]
+      res.writeHead(302, { Location: `${destination}#${CLAIM_FRAGMENT}=${newClaim()}`, 'Cache-Control': 'no-store' })
       return res.end()
     }
-    if (route.startsWith('/api/')) return api(req, res, route)
-    if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { erro: 'metodo' })
+    if (route.startsWith('/api/')) return api(req, res, route, legacy)
+    if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405, { error: 'method' })
     return serveFile(req, res, route)
   }
-
   return {
     get porta() {
       return port
@@ -433,7 +449,7 @@ export function createLocalServer(o: ServerOptions) {
           const s = createServer((req, res) => {
             handle(req, res).catch((e) => {
               o.log.erro('pedido falhou', { erro: errorTextWithoutPath(e, o.raizes?.()) })
-              if (!res.headersSent) json(res, 500, { erro: 'interno' })
+              if (!res.headersSent) json(res, 500, { error: 'internal' })
               else res.destroy()
             })
           })

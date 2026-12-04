@@ -54,7 +54,7 @@ function createTgz(files: Record<string, string>): Buffer {
 function ask(port: number, route: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string; puro?: boolean } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
   const headers = { ...o.cabecalhos }
   if (headers.cookie && !o.puro) {
-    headers.cookie = headers.cookie.replace(/(^|; )sa_sessao=/g, `$1${cookieName(port)}=`)
+    headers.cookie = headers.cookie.replace(/(^|; )sa_session=/g, `$1${cookieName(port)}=`)
     headers['sec-fetch-site'] ??= 'same-origin'
   }
   return new Promise((ok, failure) => {
@@ -100,47 +100,47 @@ describe('agent server', () => {
   })
   afterAll(() => server.parar())
 
-  test('answers only on its own address (Host) and says who it is on /saude', async () => {
-    const r = await ask(port, '/saude')
+  test('answers only on its own address (Host) and says who it is on /health', async () => {
+    const r = await ask(port, '/health')
     expect(r.status).toBe(200)
-    expect(JSON.parse(r.corpo)).toMatchObject({ app: 'specialist-agent', versao: '9.9.9' })
-    expect((await ask(port, '/saude', { cabecalhos: { host: 'evil.example' } })).status).toBe(421)
+    expect(JSON.parse(r.corpo)).toMatchObject({ app: 'specialist-agent', version: '9.9.9' })
+    expect((await ask(port, '/health', { cabecalhos: { host: 'evil.example' } })).status).toBe(421)
     expect((await ask(port, '/', { cabecalhos: { host: `attacker.test:${port}` } })).status).toBe(421)
   })
 
-  test('entrar: single-use code (never the secret code in the URL), HttpOnly SameSite=Strict cookie and goes back only to this address', async () => {
-    const requestCode = async () => JSON.parse((await ask(port, '/api/entrada', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: '{}' })).corpo).codigo as string
+  test('enter: single-use code (never the secret code in the URL), HttpOnly SameSite=Strict cookie and goes back only to this address', async () => {
+    const requestCode = async () => JSON.parse((await ask(port, '/api/entry', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: '{}' })).corpo).code as string
     const code = await requestCode()
     expect(code).toMatch(/^[A-Za-z0-9_-]{32}$/)
-    const r = await ask(port, `/entrar?c=${code}&ir=${encodeURIComponent('/?instalar=a')}`)
+    const r = await ask(port, `/enter?c=${code}&to=${encodeURIComponent('/?instalar=a')}`)
     expect(r.status).toBe(302)
-    expect(r.cabecalhos.location).toMatch(/^\/\?instalar=a#sa-janela=[\w-]{32}$/)
+    expect(r.cabecalhos.location).toMatch(/^\/\?instalar=a#sa-window=[\w-]{32}$/)
     expect(String(r.cabecalhos['set-cookie'])).toMatch(/HttpOnly; SameSite=Strict; Path=\//)
     expect(String(r.cabecalhos['set-cookie'])).not.toContain(token)
-    expect((await ask(port, `/entrar?c=${code}`)).status).toBe(403)
-    expect((await ask(port, `/entrar?c=${server.novoCodigoDeEntrada()}&ir=//evil.example`)).cabecalhos.location).toMatch(/^\/#sa-janela=/)
-    expect((await ask(port, `/entrar?t=${token}`)).status).toBe(403)
-    expect((await ask(port, '/api/entrada', { metodo: 'POST', cabecalhos: json, corpo: '{}' })).status).toBe(401)
+    expect((await ask(port, `/enter?c=${code}`)).status).toBe(403)
+    expect((await ask(port, `/enter?c=${server.novoCodigoDeEntrada()}&to=//evil.example`)).cabecalhos.location).toMatch(/^\/#sa-window=/)
+    expect((await ask(port, `/enter?t=${token}`)).status).toBe(403)
+    expect((await ask(port, '/api/entry', { metodo: 'POST', cabecalhos: json, corpo: '{}' })).status).toBe(401)
   })
 
   test('the API asks for the code and refuses other sites', async () => {
     const corpo = JSON.stringify([['superpowers']])
-    expect((await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: json, corpo })).status).toBe(401)
-    expect((await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: session, origin: 'https://evil.example' }, corpo })).status).toBe(403)
-    expect((await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: session, 'sec-fetch-site': 'cross-site' }, corpo })).status).toBe(403)
-    expect((await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { cookie: session }, corpo })).status).toBe(415)
-    const ok = await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: session, origin: `http://127.0.0.1:${port}`, 'accept-language': 'pt-BR,pt;q=0.9' }, corpo })
+    expect((await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: json, corpo })).status).toBe(401)
+    expect((await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: session, origin: 'https://evil.example' }, corpo })).status).toBe(403)
+    expect((await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: session, 'sec-fetch-site': 'cross-site' }, corpo })).status).toBe(403)
+    expect((await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { cookie: session }, corpo })).status).toBe(415)
+    const ok = await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: session, origin: `http://127.0.0.1:${port}`, 'accept-language': 'pt-BR,pt;q=0.9' }, corpo })
     expect(ok.status).toBe(200)
-    expect(JSON.parse(ok.corpo)).toEqual({ ok: true, valor: { metodo: 'plan' } })
+    expect(JSON.parse(ok.corpo)).toEqual({ ok: true, value: { metodo: 'plan' } })
     expect(calls.at(-1)).toEqual(['plan', [['superpowers']], ['pt-BR', 'pt']])
-    expect((await ask(port, '/api/chamar/apagarTudo', { metodo: 'POST', cabecalhos: { ...json, cookie: session }, corpo })).status).toBe(404)
+    expect((await ask(port, '/api/call/apagarTudo', { metodo: 'POST', cabecalhos: { ...json, cookie: session }, corpo })).status).toBe(404)
   })
 
   test('the terminal and the MCP connector use the code in Authorization', async () => {
-    const r = await ask(port, '/api/pedido', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: JSON.stringify({ ids: ['context7'] }) })
+    const r = await ask(port, '/api/request', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: JSON.stringify({ ids: ['context7'] }) })
     expect(r.status).toBe(200)
     expect(requests.at(-1)).toEqual(['context7'])
-    expect((await ask(port, '/api/pedido', { metodo: 'POST', cabecalhos: { ...json, authorization: 'Bearer errado' }, corpo: '{"ids":["a"]}' })).status).toBe(401)
+    expect((await ask(port, '/api/request', { metodo: 'POST', cabecalhos: { ...json, authorization: 'Bearer errado' }, corpo: '{"ids":["a"]}' })).status).toBe(401)
   })
 
   test('the window comes with a CSP without outside frames, and nothing leaves its folder', async () => {
@@ -160,7 +160,7 @@ describe('agent server', () => {
 
   test('events arrive by SSE for whoever has the session', async () => {
     const received = await new Promise<string>((ok) => {
-      const req = request({ host: '127.0.0.1', port: port, path: '/api/eventos', headers: { host: `127.0.0.1:${port}`, cookie: `${cookieName(port)}=${cookieValue(token)}`, 'sec-fetch-site': 'same-origin' } }, (res) => {
+      const req = request({ host: '127.0.0.1', port: port, path: '/api/events', headers: { host: `127.0.0.1:${port}`, cookie: `${cookieName(port)}=${cookieValue(token)}`, 'sec-fetch-site': 'same-origin' } }, (res) => {
         let t = ''
         res.on('data', (p) => {
           t += p
@@ -173,8 +173,8 @@ describe('agent server', () => {
       })
       req.end()
     })
-    expect(received).toContain('event: pronto')
-    expect(received).toContain('"versao":"9.9.9"')
+    expect(received).toContain('event: ready')
+    expect(received).toContain('"version":"9.9.9"')
     expect(received).toContain('data: {"id":"j1"}')
   })
 
@@ -196,18 +196,18 @@ describe('agent server', () => {
 })
 
 describe('malformed cookie (R12)', () => {
-  test('sa_sessao with a % that decodeURIComponent refuses gives 401 sem-sessao, never 500, and the log records no failure', async () => {
+  test('sa_session with a % that decodeURIComponent refuses gives 401 no-session, never 500, and the log records no failure', async () => {
     const dir = tmp('sa-log-')
     const server = createLocalServer({ porta: 0, token: 'x'.repeat(43), versao: '9.9.9', uiDir: null, metodos: new Set(['plan']), chamar: async () => ({}), eventos: createEvents(), log: createLog({ dir }) })
     const port = await server.iniciar()
     try {
       for (const bad of [`${COOKIE}=%E0%A4%A`, `${COOKIE}=%`, `a=1; ${COOKIE}=%zz`]) {
-        const r = await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { 'content-type': 'application/json', cookie: bad }, corpo: '[]' })
-        expect([bad, r.status, JSON.parse(r.corpo).erro]).toEqual([bad, 401, 'sem-sessao'])
+        const r = await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { 'content-type': 'application/json', cookie: bad }, corpo: '[]' })
+        expect([bad, r.status, JSON.parse(r.corpo).error]).toEqual([bad, 401, 'no-session'])
       }
-      // The window comes in again through /entrar, which writes the right cookie.
+      // The window comes in again through /enter, which writes the right cookie.
       const code = server.novoCodigoDeEntrada()
-      const entered = await ask(port, `/entrar?c=${code}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
+      const entered = await ask(port, `/enter?c=${code}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
       expect(entered.status).toBe(302)
       expect(String(entered.cabecalhos['set-cookie'])).toContain(cookieName(port) + '=')
       const log = existsSync(join(dir, 'agente.log')) ? readFileSync(join(dir, 'agente.log'), 'utf8') : ''
@@ -219,7 +219,7 @@ describe('malformed cookie (R12)', () => {
 })
 
 describe('an open dialog does not block the agent (R9)', () => {
-  test('picking a folder and sending to the trash wait for the system program, and the other calls and /saude answer first', async () => {
+  test('picking a folder and sending to the trash wait for the system program, and the other calls and /health answer first', async () => {
     const waiting = new Map<string, (r: { status: number | null; stdout: string }) => void>()
     let deleted = false
     const target = 'C:\\Users\\a\\pasta velha'
@@ -240,22 +240,22 @@ describe('an open dialog does not block the agent (R9)', () => {
     const port = await server.iniciar()
     const header = { 'content-type': 'application/json', cookie: `${COOKIE}=${cookieValue(token)}` }
     try {
-      const folder = ask(port, '/api/chamar/pickFolder', { metodo: 'POST', cabecalhos: header, corpo: '[]' })
-      const junk = ask(port, '/api/chamar/trash', { metodo: 'POST', cabecalhos: header, corpo: '[]' })
+      const folder = ask(port, '/api/call/pickFolder', { metodo: 'POST', cabecalhos: header, corpo: '[]' })
+      const junk = ask(port, '/api/call/trash', { metodo: 'POST', cabecalhos: header, corpo: '[]' })
       let responded = 0
       void folder.then(() => responded++)
       void junk.then(() => responded++)
       while (waiting.size < 2) await new Promise((r) => setTimeout(r, 5))
       // Both dialogs are open: the agent still answers.
-      expect((await ask(port, '/saude')).status).toBe(200)
-      expect((await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: header, corpo: '[]' })).status).toBe(200)
+      expect((await ask(port, '/health')).status).toBe(200)
+      expect((await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: header, corpo: '[]' })).status).toBe(200)
       expect(responded).toBe(0)
       // The user picks the folder and the trash finishes.
       deleted = true
       waiting.get('pasta')!({ status: 0, stdout: 'C:\\nova\r\n' })
       waiting.get('lixeira')!({ status: 0, stdout: '' })
-      expect(JSON.parse((await folder).corpo).valor).toBe('C:\\nova')
-      expect(JSON.parse((await junk).corpo).valor).toBe(true)
+      expect(JSON.parse((await folder).corpo).value).toBe('C:\\nova')
+      expect(JSON.parse((await junk).corpo).value).toBe(true)
     } finally {
       await server.parar()
     }
@@ -755,17 +755,17 @@ describe('server: new window, errors, large body and ports (#130)', () => {
 
   test('a repeated cookie without saying it is from the window (no Origin or Sec-Fetch-Site) is refused; a cookie from another port too', async () => {
     const raw = { metodo: 'POST', corpo: '[]', puro: true }
-    expect((await ask(port, '/api/chamar/quebra', { ...raw, cabecalhos: { ...json, cookie: session(port) } })).status).toBe(401)
-    expect((await ask(port, '/api/chamar/quebra', { ...raw, cabecalhos: { ...json, cookie: session(port + 1), 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
-    expect((await ask(port, '/api/chamar/quebra', { ...raw, cabecalhos: { ...json, cookie: `${COOKIE}=${cookieValue(token)}`, 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
+    expect((await ask(port, '/api/call/quebra', { ...raw, cabecalhos: { ...json, cookie: session(port) } })).status).toBe(401)
+    expect((await ask(port, '/api/call/quebra', { ...raw, cabecalhos: { ...json, cookie: session(port + 1), 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
+    expect((await ask(port, '/api/call/quebra', { ...raw, cabecalhos: { ...json, cookie: `${COOKIE}=${cookieValue(token)}`, 'sec-fetch-site': 'same-origin' } })).status).toBe(401)
     // With the window's own Origin, it gets past the entry door (the fake call breaks: 500).
-    expect((await ask(port, '/api/chamar/quebra', { ...raw, cabecalhos: { ...json, cookie: session(port), origin: `http://127.0.0.1:${port}` } })).status).toBe(500)
+    expect((await ask(port, '/api/call/quebra', { ...raw, cabecalhos: { ...json, cookie: session(port), origin: `http://127.0.0.1:${port}` } })).status).toBe(500)
   })
 
-  test('/api/nova-janela merges back-to-back requests: a single window', async () => {
+  test('/api/new-window merges back-to-back requests: a single window', async () => {
     windows = 0
     for (let i = 0; i < 5; i++) {
-      const r = await ask(port, '/api/nova-janela', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '{}' })
+      const r = await ask(port, '/api/new-window', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '{}' })
       expect(r.status).toBe(200)
     }
     expect(windows).toBe(1)
@@ -777,9 +777,9 @@ describe('server: new window, errors, large body and ports (#130)', () => {
     const before = process.env.SA_HOME
     process.env.SA_HOME = home
     try {
-      const r = await ask(port, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
+      const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
       expect(r.status).toBe(500)
-      expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'interno' })
+      expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'internal' })
       expect(r.corpo).not.toContain('EACCES')
       const log = readFileSync(join(dir, 'agente.log'), 'utf8')
       expect(log).toContain('chamada falhou')
@@ -798,8 +798,8 @@ describe('server: new window, errors, large body and ports (#130)', () => {
     } catch (e) {
       error = e as Error
     }
-    const r = await ask(port, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
-    expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'interno' })
+    const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
+    expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'internal' })
     const last = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').at(-1)!)
     expect(last).toMatchObject({ nivel: 'erro', mensagem: 'chamada falhou', metodo: 'quebra', erro: 'JSON inválido' })
     expect(JSON.stringify(last)).not.toContain('segredo')
@@ -808,17 +808,17 @@ describe('server: new window, errors, large body and ports (#130)', () => {
   test('an invalid argument is 400 (the caller\'s error), not 500, and is not logged as an agent failure', async () => {
     const { ArgumentError } = await import('../../src/agent/rpc')
     error = new ArgumentError('lista')
-    const r = await ask(port, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
+    const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
     expect(r.status).toBe(400)
-    expect(JSON.parse(r.corpo)).toEqual({ ok: false, erro: 'argumento' })
+    expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'argument' })
     const lines = readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
     expect(lines.at(-1)).toMatchObject({ nivel: 'aviso', mensagem: 'argumento recusado' })
   })
 
   test('a body over 1 MB answers 413 (the connection is not dropped first)', async () => {
-    const r = await ask(port, '/api/chamar/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: JSON.stringify(['x'.repeat(2 * 1024 * 1024)]) })
+    const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: JSON.stringify(['x'.repeat(2 * 1024 * 1024)]) })
     expect(r.status).toBe(413)
-    expect(JSON.parse(r.corpo)).toEqual({ erro: 'corpo' })
+    expect(JSON.parse(r.corpo)).toEqual({ error: 'body' })
   })
 
   test('requested port busy: the agent starts on the next one and the cookie carries the port that worked', async () => {
@@ -831,8 +831,8 @@ describe('server: new window, errors, large body and ports (#130)', () => {
       expect(p).toBeLessThan(free + PORT_RANGE)
       expect(other.porta).toBe(p)
       // Answers on the new port (the Host matches it) and the cookie it hands out carries its name.
-      expect((await ask(p, '/saude')).status).toBe(200)
-      const e = await ask(p, `/entrar?c=${other.novoCodigoDeEntrada()}`)
+      expect((await ask(p, '/health')).status).toBe(200)
+      const e = await ask(p, `/enter?c=${other.novoCodigoDeEntrada()}`)
       expect(String(e.cabecalhos['set-cookie'])).toContain(`${cookieName(p)}=`)
     } finally {
       await other.parar()
@@ -840,9 +840,9 @@ describe('server: new window, errors, large body and ports (#130)', () => {
     }
   })
 
-  test('/api/sessao: 401 without a session, 200 with the window session', async () => {
-    expect((await ask(port, '/api/sessao')).status).toBe(401)
-    expect((await ask(port, '/api/sessao', { cabecalhos: { cookie: session(port), 'sec-fetch-site': 'same-origin' }, puro: true })).status).toBe(200)
+  test('/api/session: 401 without a session, 200 with the window session', async () => {
+    expect((await ask(port, '/api/session')).status).toBe(401)
+    expect((await ask(port, '/api/session', { cabecalhos: { cookie: session(port), 'sec-fetch-site': 'same-origin' }, puro: true })).status).toBe(200)
   })
 
   test('whole range busy: fails with EADDRINUSE', async (t) => {

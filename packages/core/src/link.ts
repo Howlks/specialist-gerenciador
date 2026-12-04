@@ -3,20 +3,31 @@
 // which starts the agent if needed and opens the manager with the plan. Nothing runs without the user confirming in the window.
 //
 // Format: specialist-agent://<action>?ids=<target>,<target>
-//   action: instalar, remover or desligar
+//   action: install, remove or disable
 //   target: catalog item id, combo:<pack id> or an SA- code
 // Anything else (another action, another parameter, user, port, #, id outside the catalog) rejects the whole link.
 import { decodeCode, encodeSetup } from './codes.ts'
 import type { CatalogIndex } from './types.ts'
 
 export const PROTOCOL = 'specialist-agent'
-export const LINK_ACTIONS = ['instalar', 'remover', 'desligar'] as const
+export const LINK_ACTIONS = ['install', 'remove', 'disable'] as const
 export type LinkAction = (typeof LINK_ACTIONS)[number]
 
+/**
+ * The 3.2.0 action names, kept only as hidden compatibility (planned/english-names.md, P2). Every agent reads them, and an
+ * installed 3.2.0 agent reads only them until it updates itself: so `readLink` accepts them for good, and the site still
+ * builds them (`buildLink` with `legacy`) until the owner moves it to the English ones. This file is the only source
+ * file that names them; packages/core/test/link.test.ts checks each one and that no other source file builds them.
+ */
+export const LEGACY_LINK_ACTIONS: Readonly<Record<string, LinkAction>> = { instalar: 'install', remover: 'remove', desligar: 'disable' }
+
+/** The window URL parameter of each action (a public contract that keeps its 3.2.0 name until planned/english-names.md P3). */
+const WINDOW_PARAMETER: Readonly<Record<LinkAction, string>> = { install: 'instalar', remove: 'remover', disable: 'desligar' }
+
 export interface LinkRequest {
-  acao: LinkAction
+  action: LinkAction
   /** The targets as they came (ids, combo:<id> and SA- codes), without repeats. */
-  alvos: string[]
+  targets: string[]
   /** The catalog items the targets ask for, without repeats. */
   ids: string[]
 }
@@ -45,8 +56,9 @@ export function readLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'pack
     return null
   }
   if (u.protocol !== PROTOCOL + ':' || u.username || u.password || u.port || u.hash) return null
-  const acao = u.hostname.toLowerCase()
-  if (!isLinkAction(acao) || (u.pathname !== '' && u.pathname !== '/')) return null
+  const host = u.hostname.toLowerCase()
+  const action = isLinkAction(host) ? host : Object.hasOwn(LEGACY_LINK_ACTIONS, host) ? LEGACY_LINK_ACTIONS[host]! : null
+  if (!action || (u.pathname !== '' && u.pathname !== '/')) return null
   const keys = [...u.searchParams.keys()]
   if (keys.length !== 1 || keys[0] !== 'ids') return null
   const parts = String(u.searchParams.get('ids') || '')
@@ -54,7 +66,7 @@ export function readLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'pack
     .map((x) => x.trim())
     .filter(Boolean)
   if (!parts.length || parts.length > MAX_TARGETS) return null
-  const alvos: string[] = []
+  const targets: string[] = []
   const ids: string[] = []
   const add = (id: string) => {
     if (!ids.includes(id)) ids.push(id)
@@ -64,29 +76,33 @@ export function readLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'pack
     const combo = COMBO.exec(lower)
     if (ID.test(lower) && index.byId[lower]) {
       add(lower)
-      if (!alvos.includes(lower)) alvos.push(lower)
+      if (!targets.includes(lower)) targets.push(lower)
     } else if (combo && index.packById[combo[1]!]) {
       index.packById[combo[1]!]!.mods.forEach(add)
-      if (!alvos.includes(lower)) alvos.push(lower)
+      if (!targets.includes(lower)) targets.push(lower)
     } else if (CODE.test(part)) {
       const fromCode = decodeCode(part)
       if (!fromCode.length || !fromCode.every((id) => index.byId[id])) return null
       fromCode.forEach(add)
-      if (!alvos.includes(part)) alvos.push(part)
+      if (!targets.includes(part)) targets.push(part)
     } else return null
   }
   if (!ids.length || ids.length > MAX_IDS) return null
-  return { acao, alvos, ids }
+  return { action, targets, ids }
 }
 
-/** Builds the link the site opens. The targets go separated by commas, each one encoded. */
-export function buildLink(action: LinkAction, targets: readonly string[]): string {
-  return `${PROTOCOL}://${action}?ids=${targets.map(encodeURIComponent).join(',')}`
+/**
+ * Builds a link. The targets go separated by commas, each one encoded. `legacy`: the action under its 3.2.0 name, which
+ * every installed agent reads (the site, until the owner moves it to the English names; planned/english-names.md P2).
+ */
+export function buildLink(action: LinkAction, targets: readonly string[], { legacy = false }: { legacy?: boolean } = {}): string {
+  const name = legacy ? Object.keys(LEGACY_LINK_ACTIONS).find((old) => LEGACY_LINK_ACTIONS[old] === action)! : action
+  return `${PROTOCOL}://${name}?ids=${targets.map(encodeURIComponent).join(',')}`
 }
 
 /** Where the manager window goes: the install plan or the confirmation to remove or disable. */
-export function requestPath(p: Pick<LinkRequest, 'acao' | 'ids'>): string {
+export function requestPath(p: Pick<LinkRequest, 'action' | 'ids'>): string {
   const list = p.ids.map(encodeURIComponent).join(',')
-  if (p.acao === 'instalar') return p.ids.length > MAX_IDS_IN_URL ? '/?codigo=' + encodeURIComponent(encodeSetup(p.ids)) : '/?instalar=' + list
-  return `/?${p.acao}=${list}`
+  if (p.action === 'install') return p.ids.length > MAX_IDS_IN_URL ? '/?codigo=' + encodeURIComponent(encodeSetup(p.ids)) : `/?${WINDOW_PARAMETER.install}=${list}`
+  return `/?${WINDOW_PARAMETER[p.action]}=${list}`
 }

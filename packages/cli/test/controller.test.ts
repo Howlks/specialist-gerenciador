@@ -1,6 +1,6 @@
-// The controller in the terminal (context, library, profile) and in the MCP connector (achar_skills, carregar_skill,
-// ativar_perfil, --compact), over the specialist-context library with the manager's router and connector. Everything in
-// a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex are not touched.
+// The controller in the terminal (context, library, profile) and in the MCP connector (find_skills, load_skill,
+// activate_profile, --compact), over the specialist-context library with the manager's router and connector. Everything in
+// a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex are not touched. The 3.2.0 tool names: legacy-tools.test.ts.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -63,7 +63,7 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
     const normal: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1')
     const short: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, tools, 'v1', { compacto: true })
     expect(short.result.tools.map((t: any) => t.name)).toEqual(TOOLS.map((t) => t.name))
-    for (const n of ['achar_skills', 'carregar_skill', 'ativar_perfil']) expect(short.result.tools.map((t: any) => t.name)).toContain(n)
+    for (const n of ['find_skills', 'load_skill', 'activate_profile']) expect(short.result.tools.map((t: any) => t.name)).toContain(n)
     const size = (x: unknown) => JSON.stringify(x).length
     expect(size(short.result.tools)).toBeLessThan(size(normal.result.tools) * 0.6)
     expect(JSON.stringify(short.result.tools)).not.toContain('"description":"Words to search')
@@ -88,7 +88,7 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
 })
 
 describe('MCP connector: find, load and activate a profile', { timeout: 30000 }, () => {
-  it('the AI comes from initialize; achar_skills finds in the library and carregar_skill returns the instructions', async () => {
+  it('the AI comes from initialize; find_skills finds in the library and load_skill returns the instructions', async () => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog })
     ctl.store(['remotion-video', 'vid@mkt', 'game-designer', 'postgres'], { ai: 'claude' })
@@ -101,67 +101,67 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     // Before initialize the client is unknown: nothing changes and the response lists the supported clients.
     const photo = () => snapshot(fakeHome.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
-    const noInit = { ativar: await call('ativar_perfil', { nome: 'video' }), achar: await call('achar_skills', { tarefa: 'video with captions' }), carregar: await call('carregar_skill', { id: 'claude:skill:remotion-video' }) }
-    expect(noInit.ativar.error).toMatch(/claude-code.*cursor.*codex/)
-    // In compact mode the empty list is pruned; without it, itens: [] and the warning come out.
-    expect(await tools.achar_skills!({ tarefa: 'video with captions' })).toMatchObject({ itens: [], aviso: expect.stringMatching(/claude-code.*cursor.*codex/) })
-    expect(noInit.achar.aviso).toMatch(/claude-code.*cursor.*codex/)
-    expect(noInit.carregar.error).toMatch(/claude-code.*cursor.*codex/)
+    const noInit = { activate: await call('activate_profile', { name: 'video' }), find: await call('find_skills', { task: 'video with captions' }), load: await call('load_skill', { id: 'claude:skill:remotion-video' }) }
+    expect(noInit.activate.error).toMatch(/claude-code.*cursor.*codex/)
+    // In compact mode the empty list is pruned; without it, items: [] and the notice come out.
+    expect(await tools.find_skills!({ task: 'video with captions' })).toMatchObject({ items: [], notice: expect.stringMatching(/claude-code.*cursor.*codex/) })
+    expect(noInit.find.notice).toMatch(/claude-code.*cursor.*codex/)
+    expect(noInit.load.error).toMatch(/claude-code.*cursor.*codex/)
     expect(photo()).toEqual(before)
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'xyz' } } }, tools, 'v1', options)
-    expect((await call('ativar_perfil', { nome: 'video' })).error).toMatch(/claude-code/)
-    expect((await call('achar_skills', { tarefa: 'video' })).aviso).toMatch(/cursor/)
+    expect((await call('activate_profile', { name: 'video' })).error).toMatch(/claude-code/)
+    expect((await call('find_skills', { task: 'video' })).notice).toMatch(/cursor/)
     expect(photo()).toEqual(before)
 
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', clientInfo: { name: 'claude-code' } } }, tools, 'v1', options)
-    const found = await call('achar_skills', { tarefa: 'video with captions' })
-    expect(found.itens.map((i: any) => i.id)).toEqual(expect.arrayContaining(['claude:skill:remotion-video', 'claude:skill:vid:subtitles']))
-    expect(found.itens.find((i: any) => i.id === 'claude:skill:remotion-video')).toMatchObject({ nome: 'remotion-video', tipo: 'skill' })
-    expect(found.perfil).toBe('video')
-    expect(found.dica).toBeUndefined()
-    const skill = await call('carregar_skill', { id: 'claude:skill:remotion-video' })
-    expect(skill).toMatchObject({ id: 'claude:skill:remotion-video', nome: 'remotion-video', tipo: 'skill' })
-    expect(skill.instrucoes).toMatch(/Instruções de remotion-video/)
-    expect(skill.arquivos).toEqual(['rules/timing.md'])
-    expect(skill.pasta).toBe(join(fakeHome.home, '.specialist-agent', 'biblioteca', 'claude', 'skill', 'remotion-video'))
-    // The replies keep the manager's keys and words: the kind as in the ids, and its own tool names, never the library's.
-    const agent = await call('carregar_skill', { id: 'claude:agente:game-designer' })
-    expect(agent).toMatchObject({ tipo: 'agente', instrucoes: 'You design games.' })
-    expect(agent.nota).toBeTruthy()
-    const server = await call('carregar_skill', { id: 'claude:mcp:postgres' })
-    expect(server).toMatchObject({ tipo: 'mcp', comoLigar: 'specialist-agent library return claude:mcp:postgres (vale na próxima sessão)' })
-    expect(server.ligado).toBe(false)
-    const plugin = await call('carregar_skill', { id: 'claude:plugin:vid@mkt' })
-    expect(plugin.partes).toEqual(expect.arrayContaining([{ id: 'claude:agente:vid:editor', nome: 'vid:editor', tipo: 'agente' }]))
-    const missing = await call('carregar_skill', { id: 'nada' })
-    expect(missing.error).toBe('Não achei "nada". Use achar_skills primeiro.')
-    for (const reply of [agent, server, plugin, missing]) expect(JSON.stringify(reply)).not.toMatch(/find_skills|load_skill|activate_profile|specialist-context/)
-    expect((await call('carregar_skill', {})).error).toBeTruthy()
-    expect((await call('achar_skills', { tarefa: '' })).error).toBeTruthy()
+    const found = await call('find_skills', { task: 'video with captions' })
+    expect(found.items.map((i: any) => i.id)).toEqual(expect.arrayContaining(['claude:skill:remotion-video', 'claude:skill:vid:subtitles']))
+    expect(found.items.find((i: any) => i.id === 'claude:skill:remotion-video')).toMatchObject({ name: 'remotion-video', kind: 'skill' })
+    for (const i of found.items) expect(Object.keys(i).filter((k) => !['id', 'kind', 'name', 'summary'].includes(k))).toEqual([])
+    expect(found.profile).toBe('video')
+    expect(found.tip).toBeUndefined()
+    const skill = await call('load_skill', { id: 'claude:skill:remotion-video' })
+    expect(skill).toMatchObject({ id: 'claude:skill:remotion-video', name: 'remotion-video', kind: 'skill' })
+    expect(skill.instructions).toMatch(/Instruções de remotion-video/)
+    expect(skill.files).toEqual(['rules/timing.md'])
+    expect(skill.folder).toBe(join(fakeHome.home, '.specialist-agent', 'biblioteca', 'claude', 'skill', 'remotion-video'))
+    // The replies are the library's, with its keys and tool names, which are the connector's own.
+    const agent = await call('load_skill', { id: 'claude:agente:game-designer' })
+    expect(agent).toMatchObject({ kind: 'agent', instructions: 'You design games.' })
+    expect(agent.note).toBeTruthy()
+    const server = await call('load_skill', { id: 'claude:mcp:postgres' })
+    expect(server).toMatchObject({ kind: 'mcp', howToEnable: 'specialist-agent library return claude:mcp:postgres (vale na próxima sessão)' })
+    expect(server.enabled).toBe(false)
+    const plugin = await call('load_skill', { id: 'claude:plugin:vid@mkt' })
+    expect(plugin.parts).toEqual(expect.arrayContaining([{ id: 'claude:agente:vid:editor', name: 'vid:editor', kind: 'agent' }]))
+    const missing = await call('load_skill', { id: 'nada' })
+    expect(missing.error).toBe('Não achei "nada". Use find_skills primeiro.')
+    for (const reply of [found, skill, agent, server, plugin, missing]) expect(JSON.stringify(reply)).not.toMatch(/achar_skills|carregar_skill|ativar_perfil|specialist-context/)
+    expect((await call('load_skill', {})).error).toBeTruthy()
+    expect((await call('find_skills', { task: '' })).error).toBeTruthy()
 
     // Cursor asks: it sees its own library.
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'cursor-vscode' } } }, tools, 'v1', options)
-    expect((await call('achar_skills', { tarefa: 'tailwind landing page' })).itens[0].id).toBe('cursor:skill:cursor-web')
+    expect((await call('find_skills', { task: 'tailwind landing page' })).items[0].id).toBe('cursor:skill:cursor-web')
 
     await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, tools, 'v1', options)
     // The connector never changes the disk: it returns what the profile would enable and stash, and the command the user runs (R4).
     const beforeProfile = photo()
-    const profile = await call('ativar_perfil', { nome: 'video' })
-    expect(profile.perfil).toBe('video')
-    expect(profile.ligados).toContain('claude:skill:remotion-video')
-    expect(profile.guardados).toBeGreaterThan(0)
-    expect(profile.economia).toBeDefined()
-    expect(profile.comando).toBe('specialist-agent profile video')
-    expect(profile.voltar).toBeUndefined()
-    expect(profile.confirmado).toBeUndefined()
-    // "confirmado: true" does not exist: the AI does not confirm for them.
-    const tried = await call('ativar_perfil', { nome: 'video', confirmado: true })
-    expect(tried.comando).toBe('specialist-agent profile video')
+    const profile = await call('activate_profile', { name: 'video' })
+    expect(profile.profile).toBe('video')
+    expect(profile.enabled).toContain('claude:skill:remotion-video')
+    expect(profile.stored).toBeGreaterThan(0)
+    expect(profile.savings).toBeDefined()
+    expect(profile.command).toBe('specialist-agent profile video')
+    expect(profile.confirmed).toBeUndefined()
+    // "confirmed: true" does not exist: the AI does not confirm for them.
+    const tried = await call('activate_profile', { name: 'video', confirmed: true })
+    expect(tried.command).toBe('specialist-agent profile video')
     expect(photo()).toEqual(beforeProfile)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(false)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
     expect(ctl.library.read().profiles).toEqual({})
-    expect((await call('ativar_perfil', { nome: 'nao-existe' })).error).toMatch(/Perfil desconhecido/)
+    expect((await call('activate_profile', { name: 'nao-existe' })).error).toMatch(/Perfil desconhecido/)
   })
 })
 
@@ -188,7 +188,10 @@ describe("the manager's router and connector over the library", { timeout: 30000
 
     const all = snapshot(fakeHome.home)
     expect(Object.keys(all).some((rel) => rel.includes('specialist-context'))).toBe(false)
-    expect(Object.values(all).some((text) => text.includes('specialist-context') || text.includes('find_skills'))).toBe(false)
+    expect(Object.values(all).some((text) => text.includes('specialist-context'))).toBe(false)
+    // The router names the English tools only; the 3.2.0 names are only answered (legacy-tools.ts).
+    expect(managerRouterSkill()).toMatch(/find_skills[\s\S]*load_skill[\s\S]*activate_profile/)
+    expect(Object.values(all).some((text) => /achar_skills|carregar_skill|ativar_perfil/.test(text))).toBe(false)
     // The router and the connector are the manager's: they never go to the library.
     expect(() => ctl.store(['specialist-roteador'], { ai: 'claude' })).toThrow(/Não achei/)
     expect(ctl.items('claude').find((i) => i.kind === 'mcp' && i.name === 'specialist-agent')!.manageable).toBe(false)

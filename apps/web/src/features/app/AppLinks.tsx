@@ -21,20 +21,20 @@ interface Props {
   remover?: readonly string[]
 }
 
-type Failure = { acao: 'instalar' | 'remover'; href: string } | null
+type Failure = { action: 'install' | 'remove'; href: string } | null
 
 /** Tries the specialist-agent:// link and, if the page does not lose focus, stores the usual path. */
 export function useOneClick() {
   const { app } = useConfig()
   const [falha, setFailure] = useState<Failure>(null)
   const [abrindo, setOpening] = useState(false)
-  async function tentar(acao: 'instalar' | 'remover', target: readonly string[], combo?: string) {
+  async function tentar(action: 'install' | 'remove', target: readonly string[], combo?: string) {
     if (!target.length || abrindo) return
     setFailure(null)
     setOpening(true)
-    const opened = await openThroughProtocol(oneClickLink(acao, target, acao === 'instalar' ? combo : undefined))
+    const opened = await openThroughProtocol(oneClickLink(action, target, action === 'install' ? combo : undefined))
     setOpening(false)
-    if (!opened) setFailure({ acao, href: acao === 'instalar' ? installLink(target, app.porta) : actionLink('remover', target, app.porta) })
+    if (!opened) setFailure({ action, href: action === 'install' ? installLink(target, app.porta) : actionLink('remover', target, app.porta) })
   }
   return { tentar, falha, abrindo }
 }
@@ -47,7 +47,7 @@ export function OneClickFailure({ falha }: { falha: Failure }) {
     <p className={s.falha} role="status">
       {T.t('uc.fail')}{' '}
       <a className="link" href={falha.href} target="_blank" rel="noopener">
-        {T.t(falha.acao === 'instalar' ? 'app.openWith' : 'uc.openRemove')}
+        {T.t(falha.action === 'install' ? 'app.openWith' : 'uc.openRemove')}
       </a>
     </p>
   )
@@ -58,7 +58,7 @@ export function AppLinks({ ids, pergunta, combo, remover }: Props) {
   const { abrir } = useWindows()
   const onPhone = useOnPhone()
   const { tentar: tryAction, falha, abrindo } = useOneClick()
-  const attempt = (action: 'instalar' | 'remover') => tryAction(action, action === 'instalar' ? ids : remover || [], combo)
+  const attempt = (action: 'install' | 'remove') => tryAction(action, action === 'install' ? ids : remover || [], combo)
   const howTo = (
     <button type="button" className="link" onClick={() => abrir('app')}>
       <Icon nome="terminal" />
@@ -77,13 +77,13 @@ export function AppLinks({ ids, pergunta, combo, remover }: Props) {
     <div className={s.links}>
       {pergunta && <span className="note">{T.t('app.haveQ')}</span>}
       {ids.length > 0 && (
-        <button type="button" className="link" onClick={() => void attempt('instalar')} disabled={abrindo}>
+        <button type="button" className="link" onClick={() => void attempt('install')} disabled={abrindo}>
           <Icon nome="app" />
           {T.t('uc.install')}
         </button>
       )}
       {remover && remover.length > 0 && (
-        <button type="button" className="link" onClick={() => void attempt('remover')} disabled={abrindo}>
+        <button type="button" className="link" onClick={() => void attempt('remove')} disabled={abrindo}>
           <Icon nome="x" />
           {T.t('uc.remove')}
         </button>

@@ -42,7 +42,7 @@ const fetchUrl = async (url, init = {}) => {
 /** fetch does not allow changing the Host: here it goes through Node's http, as a DNS rebinding attack would. */
 const statusWithHost = (port, host) =>
   new Promise((end) => {
-    const r = request({ host: "127.0.0.1", port: port, path: "/saude", headers: { host } }, (res) => {
+    const r = request({ host: "127.0.0.1", port: port, path: "/health", headers: { host } }, (res) => {
       res.resume();
       end(res.statusCode);
     });
@@ -97,7 +97,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (process.argv.includes("--removido")) {
   // On Windows the folder only goes away after the agent closes (the Node in use cannot be deleted before): wait up to 30 s.
-  for (let i = 0; i < 30 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/saude"))); i++) await sleep(1000);
+  for (let i = 0; i < 30 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/health"))); i++) await sleep(1000);
   ok(!existsSync(ROOT), "the whole ~/.specialist-agent is gone (agent, own Node, data and agente.json)");
   for (const a of [...shortcuts, ...linkFiles]) ok(!existsSync(a), `saiu: ${a}`);
   if (os === "win") {
@@ -106,7 +106,7 @@ if (process.argv.includes("--removido")) {
     ok(!!win && !win.path, "the bin folder left the user PATH");
     ok(!!win && !win.protocol, "the specialist-agent:// links left the registry");
   }
-  ok(!(await fetchUrl("http://127.0.0.1:47821/saude")), "a porta 47821 fechou");
+  ok(!(await fetchUrl("http://127.0.0.1:47821/health")), "a porta 47821 fechou");
   process.exit(failures ? 1 : 0);
 }
 
@@ -131,11 +131,11 @@ const auth = { authorization: `Bearer ${state.token}`, "content-type": "applicat
 
 ok(typeof state.token === "string" && state.token.length >= 43, "código secreto de 256 bits guardado em agente.json");
 if (os !== "win") ok((Number(execFileSync("stat", os === "mac" ? ["-f", "%Lp", join(ROOT, "agente.json")] : ["-c", "%a", join(ROOT, "agente.json")]).toString().trim()) || 0) === 600, "agente.json só o usuário lê (600)");
-const health = await fetchUrl(`${base}/saude`);
+const health = await fetchUrl(`${base}/health`);
 const s = health && (await health.json());
-ok(s?.app === "specialist-agent" && s.versao === version, `agente no ar na versão ${version}`);
+ok(s?.app === "specialist-agent" && s.version === version, `agente no ar na versão ${version}`);
 
-/** The executable of the agent process (the pid comes from /saude), with the links resolved. */
+/** The executable of the agent process (the pid comes from /health), with the links resolved. */
 function executable(pid) {
   if (!Number.isInteger(pid)) return "";
   try {
@@ -182,29 +182,29 @@ ok(page?.status === 200 && (await page.text()).includes('id="root"'), "serve a j
 ok(/frame-ancestors 'none'/.test(page?.headers.get("content-security-policy") || ""), "a janela não pode ficar dentro de outro site");
 ok((await fetchUrl(`${base}/manifest.webmanifest`))?.status === 200, "manifesto para instalar como app");
 
-ok((await fetchUrl(`${base}/api/chamar/boot`, { method: "POST", headers: { "content-type": "application/json" }, body: "[]" }))?.status === 401, "API sem o código: recusada");
-ok((await fetchUrl(`${base}/api/chamar/boot`, { method: "POST", headers: { ...auth, origin: "https://evil.example" }, body: "[]" }))?.status === 403, "API chamada por outro site: recusada");
+ok((await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: { "content-type": "application/json" }, body: "[]" }))?.status === 401, "API sem o código: recusada");
+ok((await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: { ...auth, origin: "https://evil.example" }, body: "[]" }))?.status === 403, "API chamada por outro site: recusada");
 ok((await statusWithHost(state.porta, "evil.example")) === 421, "Host de fora (DNS rebinding): recusado");
-const boot = await fetchUrl(`${base}/api/chamar/boot`, { method: "POST", headers: auth, body: "[]" });
+const boot = await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: auth, body: "[]" });
 const b = boot && (await boot.json());
-ok(b?.ok && b.valor.version === version && b.valor.catalog.itens.length > 50, "API com o código: responde (versão e catálogo)");
+ok(b?.ok && b.value.version === version && b.value.catalog.itens.length > 50, "API com o código: responde (versão e catálogo)");
 
-const entry = await fetchUrl(`${base}/api/entrada`, { method: "POST", headers: auth, body: "{}" });
-const { codigo } = (entry && (await entry.json())) || {};
-const entered = await fetchUrl(`${base}/entrar?c=${codigo}&ir=%2F`);
+const entry = await fetchUrl(`${base}/api/entry`, { method: "POST", headers: auth, body: "{}" });
+const { code } = (entry && (await entry.json())) || {};
+const entered = await fetchUrl(`${base}/enter?c=${code}&to=%2F`);
 ok(entered?.status === 302 && /HttpOnly; SameSite=Strict/.test(entered.headers.get("set-cookie") || ""), "código de entrada abre a sessão (cookie HttpOnly, SameSite=Strict)");
-ok((await fetchUrl(`${base}/entrar?c=${codigo}`))?.status === 403, "o código de entrada vale uma vez só");
+ok((await fetchUrl(`${base}/enter?c=${code}`))?.status === 403, "o código de entrada vale uma vez só");
 const cookie = (entered?.headers.get("set-cookie") || "").split(";")[0];
 ok(!cookie.includes(state.token), "o cookie da janela não é o código secreto");
 // The cookie only works for whoever says it comes from the window itself (Origin of this address): the browser sends this on its own, Node's fetch does not.
 const fromWindow = { "content-type": "application/json", cookie, origin: base };
-ok((await fetchUrl(`${base}/api/chamar/install`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify([["context7"]]) }))?.status === 401, "o cookie repetido sem Origin (fora da janela): recusado");
-const cookieOnly = await fetchUrl(`${base}/api/chamar/install`, { method: "POST", headers: fromWindow, body: JSON.stringify([["context7"]]) });
+ok((await fetchUrl(`${base}/api/call/install`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify([["context7"]]) }))?.status === 401, "o cookie repetido sem Origin (fora da janela): recusado");
+const cookieOnly = await fetchUrl(`${base}/api/call/install`, { method: "POST", headers: fromWindow, body: JSON.stringify([["context7"]]) });
 ok(cookieOnly?.status === 403, "só com o cookie, instalar vira pedido para confirmar na janela (nada roda)");
-ok((await fetchUrl(`${base}/api/entrada`, { method: "POST", headers: fromWindow, body: "{}" }))?.status === 403, "o cookie não abre janela nova");
+ok((await fetchUrl(`${base}/api/entry`, { method: "POST", headers: fromWindow, body: "{}" }))?.status === 403, "o cookie não abre janela nova");
 
 const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === "IPv4" && !i.internal).map((i) => i.address);
-for (const ip of ips.slice(0, 3)) ok(!(await fetchUrl(`http://${ip}:${state.porta}/saude`)), `não responde pela rede (${ip})`);
+for (const ip of ips.slice(0, 3)) ok(!(await fetchUrl(`http://${ip}:${state.porta}/health`)), `não responde pela rede (${ip})`);
 
 /**
  * On Windows, the shortcut must point to what exists: Node (TargetPath) and the loader (the first argument, in

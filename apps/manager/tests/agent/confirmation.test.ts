@@ -18,7 +18,7 @@ const tmp = () => tempFolder('sa-confirma-')
 function ask(port: number, route: string, o: { metodo?: string; cabecalhos?: Record<string, string>; corpo?: string } = {}): Promise<{ status: number; cabecalhos: Record<string, string | string[] | undefined>; corpo: string }> {
   const headers = { ...o.cabecalhos }
   if (headers.cookie) {
-    headers.cookie = headers.cookie.replace(/(^|; )sa_sessao=/g, `$1${cookieName(port)}=`)
+    headers.cookie = headers.cookie.replace(/(^|; )sa_session=/g, `$1${cookieName(port)}=`)
     headers['sec-fetch-site'] ??= 'same-origin'
   }
   return new Promise((ok, failure) => {
@@ -91,16 +91,16 @@ describe('window confirmation', () => {
   let port = 0
   const json = { 'content-type': 'application/json' }
   const cookie = `${COOKIE}=${cookieValue(token)}`
-  const call = (method: string, args: unknown[], extra: Record<string, string> = {}) => ask(port, `/api/chamar/${method}`, { metodo: 'POST', cabecalhos: { ...json, cookie, ...extra }, corpo: JSON.stringify(args) })
+  const call = (method: string, args: unknown[], extra: Record<string, string> = {}) => ask(port, `/api/call/${method}`, { metodo: 'POST', cabecalhos: { ...json, cookie, ...extra }, corpo: JSON.stringify(args) })
 
   /** The real path: the terminal asks for an entry code, the window comes in and trades the code after the # for the key. */
   async function openWindow() {
-    const entry = JSON.parse((await ask(port, '/api/entrada', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: '{}' })).corpo).codigo
-    const r = await ask(port, `/entrar?c=${entry}&ir=/`)
-    const codigo = /#sa-janela=([\w-]+)$/.exec(String(r.cabecalhos.location))![1]!
-    const j = await ask(port, '/api/janela', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ codigo }) })
+    const entry = JSON.parse((await ask(port, '/api/entry', { metodo: 'POST', cabecalhos: { ...json, authorization: `Bearer ${token}` }, corpo: '{}' })).corpo).code
+    const r = await ask(port, `/enter?c=${entry}&to=/`)
+    const codigo = /#sa-window=([\w-]+)$/.exec(String(r.cabecalhos.location))![1]!
+    const j = await ask(port, '/api/window', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ code: codigo }) })
     expect(j.status).toBe(200)
-    return { chave: JSON.parse(j.corpo).janela as string, codigo }
+    return { chave: JSON.parse(j.corpo).key as string, codigo }
   }
 
   beforeAll(async () => {
@@ -120,7 +120,7 @@ describe('window confirmation', () => {
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)
-      expect([method, r.status, JSON.parse(r.corpo).erro]).toEqual([method, 403, 'confirmar'])
+      expect([method, r.status, JSON.parse(r.corpo).error]).toEqual([method, 403, 'confirm'])
     }
     expect(fila).toEqual([])
     expect(installedAgent).toBe(false)
@@ -130,12 +130,12 @@ describe('window confirmation', () => {
   })
 
   test('the cookie does not open a new window, does not redeem a made-up code and does not shut down the agent', async () => {
-    expect((await ask(port, '/api/entrada', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(403)
-    expect((await ask(port, '/api/desligar', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(403)
-    expect((await ask(port, '/api/janela', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ codigo: 'x'.repeat(32) }) })).status).toBe(403)
+    expect((await ask(port, '/api/entry', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(403)
+    expect((await ask(port, '/api/shutdown', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(403)
+    expect((await ask(port, '/api/window', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ code: 'x'.repeat(32) }) })).status).toBe(403)
     expect((await call('install', [['ollama']], { [WINDOW_HEADER]: 'chave-inventada-'.repeat(3) })).status).toBe(403)
     // The secret code does not work as a cookie (the cookie is another value).
-    expect((await ask(port, '/api/chamar/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${token}` }, corpo: '[["ollama"]]' })).status).toBe(401)
+    expect((await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${token}` }, corpo: '[["ollama"]]' })).status).toBe(401)
     expect(fila).toEqual([])
   })
 
@@ -147,7 +147,7 @@ describe('window confirmation', () => {
     expect((await call('remove', [plugin.key], { [WINDOW_HEADER]: chave })).status).toBe(200)
     expect(fila.at(-1)!.kind).toBe('remove')
     // The code after the # works only once.
-    expect((await ask(port, '/api/janela', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ codigo }) })).status).toBe(403)
+    expect((await ask(port, '/api/window', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: JSON.stringify({ code: codigo }) })).status).toBe(403)
   })
 
   test('the key stays valid after a restart; a window without a key asks the agent for another', async () => {
@@ -155,9 +155,9 @@ describe('window confirmation', () => {
     const other = createLocalServer(options)
     const p2 = await other.iniciar()
     try {
-      const r = await ask(p2, '/api/chamar/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie, [WINDOW_HEADER]: chave }, corpo: JSON.stringify([plugin.key, false]) })
+      const r = await ask(p2, '/api/call/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie, [WINDOW_HEADER]: chave }, corpo: JSON.stringify([plugin.key, false]) })
       expect(r.status).toBe(200)
-      expect((await ask(p2, '/api/nova-janela', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(200)
+      expect((await ask(p2, '/api/new-window', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(200)
       expect(askedWindow).toBe(1)
     } finally {
       await other.parar()
@@ -170,13 +170,13 @@ describe('window confirmation', () => {
     const toggle = (key: string) => call('toggle', [plugin.key, false], { [WINDOW_HEADER]: key })
     expect((await toggle(b.chave)).status).toBe(200)
     // Without a key it changes nothing: 403, as any change.
-    expect(JSON.parse((await call('revokeWindows', [])).corpo).erro).toBe('confirmar')
+    expect(JSON.parse((await call('revokeWindows', [])).corpo).error).toBe('confirm')
     expect((await toggle(b.chave)).status).toBe(200)
     const r = await call('revokeWindows', [], { [WINDOW_HEADER]: a.chave })
     expect(r.status).toBe(200)
-    expect(JSON.parse(r.corpo).valor).toBeGreaterThanOrEqual(1)
+    expect(JSON.parse(r.corpo).value).toBeGreaterThanOrEqual(1)
     expect((await toggle(a.chave)).status).toBe(200)
-    expect(JSON.parse((await toggle(b.chave)).corpo).erro).toBe('confirmar')
+    expect(JSON.parse((await toggle(b.chave)).corpo).error).toBe('confirm')
     expect(JSON.parse(readFileSync(arquivoJanelas, 'utf8')).janelas).toHaveLength(1)
   })
 
@@ -184,12 +184,12 @@ describe('window confirmation', () => {
     const { chave } = await openWindow()
     const newToken = 'u'.repeat(43)
     const toggle = (p: number, tk: string, key: string) =>
-      ask(p, '/api/chamar/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${cookieValue(tk)}`, [WINDOW_HEADER]: key }, corpo: JSON.stringify([plugin.key, false]) })
+      ask(p, '/api/call/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${cookieValue(tk)}`, [WINDOW_HEADER]: key }, corpo: JSON.stringify([plugin.key, false]) })
     const other = createLocalServer({ ...options, token: newToken })
     const p2 = await other.iniciar()
     try {
       const r = await toggle(p2, newToken, chave)
-      expect([r.status, JSON.parse(r.corpo).erro]).toEqual([403, 'confirmar'])
+      expect([r.status, JSON.parse(r.corpo).error]).toEqual([403, 'confirm'])
     } finally {
       await other.parar()
     }
@@ -214,7 +214,7 @@ describe('window confirmation', () => {
     for (const ids of [['perigo'], ['a1', 'a2'], ['ollama', 'perigo']]) {
       for (const args of [[ids], [ids, false]]) {
         const r = await call('install', args, { [WINDOW_HEADER]: chave })
-        expect([ids, r.status, JSON.parse(r.corpo).erro]).toEqual([ids, 400, 'avisos'])
+        expect([ids, r.status, JSON.parse(r.corpo).error]).toEqual([ids, 400, 'warnings'])
       }
     }
     expect({ fila: fila.length, pendentes: pendentes.length }).toEqual(before)
@@ -225,12 +225,12 @@ describe('window confirmation', () => {
     expect(fila.length).toBe(before.fila + 3)
     // Without the key, it is still 403 and the request stays pending for the window.
     const r = await call('install', [['perigo'], true])
-    expect([r.status, JSON.parse(r.corpo).erro]).toEqual([403, 'confirmar'])
+    expect([r.status, JSON.parse(r.corpo).error]).toEqual([403, 'confirm'])
   })
 
   test('install runs only the plan the window showed: one that changed since plan fails with 400 and creates no job (install-plan R20)', async () => {
     const { chave } = await openWindow()
-    const shown = JSON.parse((await call('plan', [['ollama']])).corpo).valor.firma as string
+    const shown = JSON.parse((await call('plan', [['ollama']])).corpo).value.firma as string
     expect(shown).toMatch(/^[0-9a-f]{64}$/)
     const before = fila.length
     // The same plan runs.
@@ -240,10 +240,10 @@ describe('window confirmation', () => {
     c.ops.installPlan = ((ids: string[]) => ({ ...original(ids), steps: [{ k: 'exec', file: 'git', args: ['clone', 'https://example.com/x'] }] })) as never
     try {
       const r = await call('install', [['ollama'], false, shown], { [WINDOW_HEADER]: chave })
-      expect([r.status, JSON.parse(r.corpo).erro]).toEqual([400, 'argumento'])
+      expect([r.status, JSON.parse(r.corpo).error]).toEqual([400, 'argument'])
       expect(fila.length).toBe(before + 1)
       // The new plan has another fingerprint, and that one runs.
-      const now = JSON.parse((await call('plan', [['ollama']])).corpo).valor.firma as string
+      const now = JSON.parse((await call('plan', [['ollama']])).corpo).value.firma as string
       expect(now).not.toBe(shown)
       expect((await call('install', [['ollama'], false, now], { [WINDOW_HEADER]: chave })).status).toBe(200)
     } finally {
@@ -267,7 +267,7 @@ describe('window confirmation', () => {
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)
-      expect([method, r.status, JSON.parse(r.corpo).erro]).toEqual([method, 403, 'confirmar'])
+      expect([method, r.status, JSON.parse(r.corpo).error]).toEqual([method, 403, 'confirm'])
     }
     expect({ efeitos: efeitos.length, ajustes: savedSettings.length, pendentes: pendentes.length, base: ctx.base }).toEqual(before)
     // A setting without a base also changes something: only with the key (#131).
@@ -291,12 +291,12 @@ describe('window confirmation', () => {
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)
-      expect([method, r.status, JSON.parse(r.corpo).erro]).toEqual([method, 403, 'confirmar'])
+      expect([method, r.status, JSON.parse(r.corpo).error]).toEqual([method, 403, 'confirm'])
     }
   })
 
   test('the 403 says whether the request was really stored: only when there is a catalog item (#131)', async () => {
-    const stored = async (method: string, args: unknown[]) => JSON.parse((await call(method, args)).corpo).guardado
+    const stored = async (method: string, args: unknown[]) => JSON.parse((await call(method, args)).corpo).stored
     expect(await stored('install', [['ollama']])).toBe(true)
     expect(await stored('install', [['id-que-nao-existe']])).toBe(false)
     expect(await stored('update', [[plugin.key]])).toBe(true)

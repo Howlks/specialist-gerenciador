@@ -10,7 +10,12 @@ export function linkTargets(ids: readonly string[], combo?: string): string[] {
   return ids.length > 30 ? [encodeSetup(ids)] : [...ids]
 }
 
-export const oneClickLink = (action: LinkAction, ids: readonly string[], combo?: string) => buildLink(action, linkTargets(ids, combo))
+/**
+ * The link of a button. It carries the 3.2.0 action name (`legacy`): an installed 3.2.0 agent rejects the English one without
+ * showing anything, and the page still counts the click as opened, so "Não abriu?" would never show. Every newer agent reads
+ * both. The switch to the English names is an owner step of docs/specs/planned/english-names.md (P2).
+ */
+export const oneClickLink = (action: LinkAction, ids: readonly string[], combo?: string) => buildLink(action, linkTargets(ids, combo), { legacy: true })
 
 /** Opens the link. Resolves true when the page loses focus (the system asked or opened the manager). */
 export function openThroughProtocol(link: string, { espera = 1500, w = window }: { espera?: number; w?: Window } = {}): Promise<boolean> {
