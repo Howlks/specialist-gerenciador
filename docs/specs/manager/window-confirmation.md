@@ -45,7 +45,7 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 
 - `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:228` and `:276` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:320` — each call keeps its own language and key.
 - `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:105` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:255` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
-- `apps/manager/tests/agent/agent.test.ts:792` — an invalid argument answers 400 `argument` and becomes a warning in the log (R8).
+- `apps/manager/tests/agent/agent.test.ts:793` — an invalid argument answers 400 `argument` and becomes a warning in the log (R8).
 
 ## Known failures
 

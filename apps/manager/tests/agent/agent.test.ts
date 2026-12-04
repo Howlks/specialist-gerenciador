@@ -674,8 +674,9 @@ describe('log', () => {
     writeFileSync(join(file + '.1', 'dentro.txt'), 'x')
     const log = createLog({ dir })
     log.info('depois')
-    expect(statSync(file).size).toBeLessThan(1024)
-    expect(JSON.parse(readFileSync(file, 'utf8').trim()).message).toBe('depois')
+    const text = readFileSync(file, 'utf8')
+    expect(Buffer.byteLength(text)).toBeLessThan(1024)
+    expect(JSON.parse(text.trim()).message).toBe('depois')
     // And a normal rotation still renames.
     const other = tmp()
     writeFileSync(join(other, 'agente.log'), 'y'.repeat(1024 * 1024 + 10))
