@@ -344,15 +344,25 @@ function isInside(filePath: string, folder: string, os: OS): boolean {
   return !!rel && rel.split(/[\\/]/)[0] !== '..' && !isAbsolute(rel)
 }
 
-/** cmd line that waits about 2 seconds (this process and the .cmd that called it exit) and deletes the folders. */
+/** How many times the separate cmd tries to delete, about 2 seconds apart. */
+export const DELETE_TRIES = 15
+
+/**
+ * cmd line that waits about 2 seconds (this process and the .cmd that called it exit) and deletes the folders. While one is
+ * still there (a file in use: antivirus, a process still ending), it tries again every 2 seconds, `DELETE_TRIES` times in
+ * all, and exits as soon as every folder is gone (`exit` ends the cmd, and the loop with it).
+ */
 export function deleteLaterLine(folders: string[]): string {
-  return `"ping -n 3 127.0.0.1 >nul & ${folders.map((p) => `rmdir /s /q "${p}"`).join(' & ')}"`
+  const q = folders.map((p) => `"${p}"`)
+  const gone = q.map((p) => `if not exist ${p} `).join('')
+  return `"for /l %i in (1,1,${DELETE_TRIES}) do (ping -n 3 127.0.0.1 >nul & ${q.map((p) => `rmdir /s /q ${p}`).join(' & ')} & ${gone}exit)"`
 }
 
 /** On Windows, the Node in use is locked and the .cmd that called remove still reads its own file:
- *  deleting now breaks the terminal ("The system cannot find the path specified."). Deletes right after, separately. */
-function deleteLater(folders: string[]) {
-  const p = spawn('cmd.exe', ['/d', '/s', '/c', deleteLaterLine(folders)], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
+ *  deleting now breaks the terminal ("The system cannot find the path specified."). Deletes right after, separately, from the
+ *  home folder: the terminal's current folder could be one of those being deleted, and the cmd would hold it. */
+function deleteLater(folders: string[], cwd: string) {
+  const p = spawn('cmd.exe', ['/d', '/s', '/c', deleteLaterLine(folders)], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true, cwd })
   p.on('error', () => undefined)
   p.unref()
 }
@@ -369,7 +379,7 @@ export interface Removal {
   wait?: (ms: number) => void
   /** Deletes the agent folder at the end, on Windows (tests pass one that fails, as with a file in use). */
   erase?: (folder: string) => void
-  /** Deletes folders about 2 seconds later, on Windows (tests pass one that only records the list). */
+  /** Deletes folders about 2 seconds later, trying again for about 30 s, on Windows (tests pass one that only records the list). */
   eraseLater?: (folders: string[]) => void
 }
 
@@ -580,7 +590,7 @@ export function remove(o: Removal): string[] {
       remained = true
       done.push(`${WARNING_PREFIX}a pasta ${c.agent} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
     }
-    ;(o.eraseLater || deleteLater)(o.all ? [c.root] : [c.bin, c.node, ...(remained ? [c.agent] : [])])
+    ;(o.eraseLater || ((folders) => deleteLater(folders, c.home)))(o.all ? [c.root] : [c.bin, c.node, ...(remained ? [c.agent] : [])])
   } else {
     removePath(c.agent)
     if (isOurCommand(c)) removePath(c.command)

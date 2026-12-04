@@ -28,18 +28,18 @@ R7. `scripts/check-agent.mjs` checks, with exit code 1 on any failure:
 - with `--node=proprio` or `--node=sistema`: `~/.specialist-agent/node` exists, the executable of the agent process (pid from `/health`) is the Node from there and the terminal command points to it; with `--node=sistema`, also: the agent process and the terminal command do not use the system Node on `PATH` (the Node running the check).
 
 R8. Then it runs `agent status` and `agent uninstall --all-data` through the installed command (on Windows, through `pwsh`).
-R9. `check-agent.mjs --removido` waits up to 30 seconds for `~/.specialist-agent` to go (on Windows the folder only goes away after the agent closes), then checks that the whole `~/.specialist-agent` (agent, own Node, data and `agente.json`), the same files as R7, the links registration, the desktop shortcut, the `bin` folder in the user `PATH` and the uninstall entry (Windows) and port 47821 are gone.
-R10. On failure, the agent log is printed.
+R9. `check-agent.mjs --removido` waits up to 40 seconds for `~/.specialist-agent` to go and port 47821 to close: `agent uninstall` returns only after the agent's process ended (`core/cli-open-and-agent.md` R28), and on Windows the separate `cmd` deletes the folder about 2 seconds later and keeps trying for about 30 seconds while a file is in use (R16 there). The wait is longer than those tries, so a correct removal never fails the check. Then it checks that the whole `~/.specialist-agent` (agent, own Node, data and `agente.json`), the same files as R7, the links registration, the desktop shortcut, the `bin` folder in the user `PATH` and the uninstall entry (Windows) and port 47821 are gone.
+R10. On failure, the agent log is printed. `--all-data` has already deleted the log, so when `~/.specialist-agent` is still there, `--removido` lists what is left inside it (up to 40 paths): the file a process still holds is the clue.
 R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 
 ## Files
 
 - `.github/workflows/testar-instalacao.yml` — workflow; `:32` — matrix; `:111` — home folder with an accent; `:182` — check after removal
-- `scripts/check-agent.mjs:28` — shortcut list; `:69` — `windowsState` (PATH, links and desktop); `:98` — check after removal; `:114` — preferences, desktop, links and PATH; `:139` — which Node the agent uses
+- `scripts/check-agent.mjs:28` — shortcut list; `:69` — `windowsState` (PATH, links and desktop); `:99` — `leftovers`, what is left after a failed removal (R10); `:119` — check after removal; `:138` — preferences, desktop, links and PATH; `:163` — which Node the agent uses
 - `apps/web/public/install.sh`, `apps/web/public/install.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
 - `.github/workflows/lancar-versao.yml:117` — call before release, with the `pacote` artifact
-- `packages/cli/src/agent/installation.ts:246` — `configure`; `:539` — `remove`
+- `packages/cli/src/agent/installation.ts:246` — `configure`; `:549` — `remove`
 
 ## Tests
 

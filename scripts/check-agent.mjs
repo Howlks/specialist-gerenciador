@@ -10,7 +10,7 @@
 //              registration, PATH entry or open port is left.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
-import { existsSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir, networkInterfaces } from "node:os";
 import { join, resolve, sep } from "node:path";
 
@@ -95,10 +95,34 @@ const linkFiles = { win: [], mac: [join(ROOT, "agente", "Specialist Agent Link.a
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Up to `max` paths left inside a folder (relative), for the failure message. */
+function leftovers(dir, max = 40) {
+  const out = [];
+  const walk = (d) => {
+    let names = [];
+    try {
+      names = readdirSync(d, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const n of names) {
+      if (out.length >= max) return;
+      const p = join(d, n.name);
+      out.push(p.slice(dir.length + 1) + (n.isDirectory() ? sep : ""));
+      if (n.isDirectory()) walk(p);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
 if (process.argv.includes("--removido")) {
-  // On Windows the folder only goes away after the agent closes (the Node in use cannot be deleted before): wait up to 30 s.
-  for (let i = 0; i < 30 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/health"))); i++) await sleep(1000);
+  // The uninstall returns once the agent's process has ended, and on Windows a separate cmd deletes the folder about 2 s later,
+  // trying again for about 30 s while a file is in use (core/cli-open-and-agent.md R16, R28): wait a little longer than that.
+  for (let i = 0; i < 40 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/health"))); i++) await sleep(1000);
   ok(!existsSync(ROOT), "the whole ~/.specialist-agent is gone (agent, own Node, data and agente.json)");
+  // --all-data already deleted the agent log: what is left (the file a process still holds) is the clue.
+  if (existsSync(ROOT)) console.log(`  left in ${ROOT}:\n${leftovers(ROOT).map((p) => `    ${p}`).join("\n") || "    (empty)"}`);
   for (const a of [...shortcuts, ...linkFiles]) ok(!existsSync(a), `saiu: ${a}`);
   if (os === "win") {
     ok(!uninstallKey(), "saiu de Configurações > Aplicativos");

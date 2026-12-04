@@ -1,7 +1,7 @@
 // The running agent: knowing whether it is up, starting it in the background, stopping it and sending requests.
 import { spawn } from 'node:child_process'
 import { fromLegacy, legacyPath } from '@specialist-agent/manager/agent/legacy-api'
-import { lockOwner, readState } from '@specialist-agent/manager/agent/state'
+import { lockOwner, processAlive, readState } from '@specialist-agent/manager/agent/state'
 import { DEFAULT_PORT } from '@specialist-agent/manager/agent/server'
 import { ROUTES } from '@specialist-agent/manager/shared/routes'
 
@@ -149,17 +149,42 @@ export async function callAgent(a: Pick<StateAgent, 'port' | 'token' | 'pid'>, r
   return (await postAgent(a.port, a.token, route, body, { f })).ok
 }
 
-export async function shutDown(a: Pick<StateAgent, 'port' | 'token' | 'pid'>, f: typeof fetch = fetch): Promise<boolean> {
-  // Is it still the same process answering? Another one on the port is not the agent, and stopping it is not our job.
-  const same = async () => (await health(a.port, f))?.pid === a.pid
-  try {
-    await callAgent(a, ROUTES.shutdown, {}, f)
-  } catch {
-    return !(await same())
+export interface Stopping {
+  /** Does the process still exist? (tests pass their own) */
+  alive?: (pid: number) => boolean
+  /** How long an agent that answered the request may go on answering /health before it counts as not stopping. */
+  answeringMs?: number
+  /** Overall limit: a busy agent that does not answer, or a process still ending after its port closed. */
+  ms?: number
+  /** Pause between rounds (tests pass a short one). */
+  pause?: (ms: number) => Promise<unknown>
+}
+
+/**
+ * Stops the state's agent and waits for its process to end: only that counts. The port closes before the process ends (on exit,
+ * Node waits for a thread still reading the hardware, seconds on a busy Windows, and the agent's Node stays locked until then),
+ * and a busy agent misses the health limit while still running. Taking either for "stopped" made the removal delete the folder
+ * of a live agent, or leave it behind on Windows.
+ */
+export async function shutDown(a: Pick<StateAgent, 'port' | 'token' | 'pid'>, f: typeof fetch = fetch, o: Stopping = {}): Promise<boolean> {
+  const alive = o.alive || processAlive
+  const pause = o.pause || wait
+  const end = Date.now() + (o.ms ?? 30000)
+  let answeredAt = 0
+  for (;;) {
+    if (!alive(a.pid)) return true
+    // The secret code only goes right after the port answered with the state's pid: another program on the port gets nothing.
+    if ((await health(a.port, f))?.pid === a.pid) {
+      if (!answeredAt) {
+        try {
+          await postAgent(a.port, a.token, ROUTES.shutdown, {}, { f })
+          answeredAt = Date.now()
+        } catch {
+          // No answer (busy, or the request was lost): asked again the next time the agent answers.
+        }
+      } else if (Date.now() - answeredAt > (o.answeringMs ?? 10000)) return false
+    }
+    if (Date.now() >= end) return !alive(a.pid)
+    await pause(250)
   }
-  for (let i = 0; i < 40; i++) {
-    if (!(await same())) return true
-    await wait(250)
-  }
-  return false
 }

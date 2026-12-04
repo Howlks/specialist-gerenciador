@@ -50,8 +50,11 @@ describe('shortcuts and autostart', () => {
     expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain('if ($sobras.Count) {')
     expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain('exit 1')
     expect(windowsCommand('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
-    // The .cmd that called remove is still running: the folders go away later, with each path in quotes.
-    expect(deleteLaterLine(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe('"ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N""')
+    // The .cmd that called remove is still running: the folders go away later, with each path in quotes, and the cmd tries again
+    // every 2 s while one is still there, 15 times at most (core/cli-open-and-agent.md R16).
+    expect(deleteLaterLine(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe(
+      '"for /l %i in (1,1,15) do (ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N" & if not exist "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" if not exist "C:\\N" exit)"',
+    )
   })
 
   it('Mac: an app that opens the manager and a LaunchAgent that lets the update restart', () => {
@@ -97,6 +100,42 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(outside).toContain('if defined SA_PAGINA chcp %SA_PAGINA% >nul')
     expect(outside.endsWith('exit /b %SA_SAIDA%\r\n')).toBe(true)
   })
+
+  // The CI flake: the agent's Node was still ending when the single rmdir ran, and ~/.specialist-agent stayed for good.
+  it.skipIf(outsideWindows)('the separate cmd tries again while a file is held, deletes once it is free and stops early', async () => {
+    const dir = join(tmp(), 'Tom & Ana (casa) Conceição')
+    const node = join(dir, 'node')
+    const bin = join(dir, 'bin')
+    const make = () => {
+      for (const p of [node, bin]) mkdirSync(p, { recursive: true })
+      writeFileSync(join(node, 'node.exe'), 'x')
+      writeFileSync(join(bin, 'specialist-agent.cmd'), 'x')
+    }
+    const deleteNow = () =>
+      new Promise<{ ms: number; status: number | null }>((ok) => {
+        const t0 = Date.now()
+        const p = spawn('cmd.exe', ['/d', '/s', '/c', deleteLaterLine([bin, node])], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
+        p.on('close', (status) => ok({ ms: Date.now() - t0, status }))
+      })
+    // Another program holds node.exe for 5 s without sharing delete, like a Node that is still ending.
+    make()
+    const locker = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `$f = [IO.File]::Open(${quote(join(node, 'node.exe'))}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('preso'); Start-Sleep -Seconds 5; $f.Close()`], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true })
+    try {
+      await new Promise<void>((ok) => locker.stdout!.on('data', (d) => String(d).includes('preso') && ok()))
+      const held = await deleteNow()
+      expect([existsSync(bin), existsSync(node)]).toEqual([false, false])
+      // The first try (about 2 s) failed on the held file: only a later one deleted it.
+      expect(held.ms).toBeGreaterThan(3500)
+      expect(held.ms).toBeLessThan(25000)
+    } finally {
+      locker.kill()
+    }
+    // Nothing held: one try, and the cmd ends right after it.
+    make()
+    const free = await deleteNow()
+    expect([existsSync(bin), existsSync(node)]).toEqual([false, false])
+    expect(free.ms).toBeLessThan(3500)
+  }, 60000)
 
   it.skipIf(outsideWindows)('the .cmd really runs in a folder with an accent, through both paths, and returns the exit code', () => {
     const profile = join(tmp(), 'João Sá')
