@@ -1,15 +1,15 @@
 // Sign in with Google on the site, through Google Identity Services (token model, no server).
 // The token lasts about 1 hour. After that, a click on "Sincronizar" asks for another: if the user already authorized,
 // the Google window opens and closes by itself.
-// Important: call `preparar()` early (when the page opens) and `entrar()` directly in the click, with no await before,
+// Important: call `prepare()` early (when the page opens) and `signIn()` directly in the click, with no await before,
 // otherwise the browser blocks the Google window.
 import { SCOPES, AccountError, URLS, fetchUser, revoke, hasDriveScope, type User } from './google.ts'
 
 export interface WebSession {
-  usuario: User
+  user: User
   accessToken: string
   /** Date in milliseconds when the token expires. */
-  expiraEm: number
+  expiresAt: number
 }
 
 interface TokenResponse {
@@ -37,31 +37,31 @@ export interface GoogleOAuth2 {
 export interface WebLoginOptions {
   clientId: string
   /** Where to store the session. Default: localStorage (goes away if the browser blocks it). */
-  armazenamento?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
   /** Loads the Google library. In the tests, a fake one. */
-  carregar?: () => Promise<GoogleOAuth2>
+  load?: () => Promise<GoogleOAuth2>
   fetch?: typeof fetch
-  agora?: () => number
+  now?: () => number
 }
 
 export interface WebLogin {
   /** Starts loading the Google library. Call when the page opens. */
-  preparar(): Promise<void>
+  prepare(): Promise<void>
   /** Stored session with a valid token, or null. */
-  sessao(): WebSession | null
+  session(): WebSession | null
   /** Last account used in this browser, even with the token expired (to show "Continuar como…"). */
-  ultimoUsuario(): User | null
+  lastUser(): User | null
   /** Opens the Google window. Call it directly in the click. */
-  entrar(): Promise<WebSession>
+  signIn(): Promise<WebSession>
   /**
    * Valid token or AccountError('signed-out'). With `forceNew` (Google refused the stored token, a 401), the session
    * is marked as expired and it fails with `signed-out`: the token model cannot renew without a click.
    */
   token(forceNew?: boolean): Promise<string>
   /** Revokes the access and deletes the session from this browser. */
-  sair(): Promise<void>
+  signOut(): Promise<void>
   /** Notifies when the session changes (also in another tab). Returns the function to stop listening. */
-  aoMudar(fn: (s: WebSession | null) => void): () => void
+  onChange(fn: (s: WebSession | null) => void): () => void
 }
 
 /** Where the session is stored; the same name as STORAGE_KEYS.account in core/storage-keys.ts, which moves a 3.2.0-era key here. */
@@ -86,7 +86,7 @@ export function loadGIS(doc: Document = document, timeoutMs = 15_000): Promise<G
       script.defer = true
       doc.head.appendChild(script)
     }
-    const timer = setTimeout(() => reject(new AccountError('network', 'não consegui carregar o login do Google')), timeoutMs)
+    const timer = setTimeout(() => reject(new AccountError('network', 'could not load the Google sign-in')), timeoutMs)
     const check = () => {
       const g = ready()
       if (g) {
@@ -97,13 +97,13 @@ export function loadGIS(doc: Document = document, timeoutMs = 15_000): Promise<G
     script.addEventListener('load', check, { once: true })
     script.addEventListener('error', () => {
       clearTimeout(timer)
-      reject(new AccountError('network', 'não consegui carregar o login do Google'))
+      reject(new AccountError('network', 'could not load the Google sign-in'))
     })
     check()
   })
 }
 
-function defaultStorage(): WebLoginOptions['armazenamento'] {
+function defaultStorage(): WebLoginOptions['storage'] {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage
   } catch {
@@ -112,11 +112,11 @@ function defaultStorage(): WebLoginOptions['armazenamento'] {
 }
 
 export function createWebLogin(op: WebLoginOptions): WebLogin {
-  if (!op.clientId) throw new AccountError('config', 'falta o client ID do Google')
-  const storage = op.armazenamento === undefined ? defaultStorage() : op.armazenamento
+  if (!op.clientId) throw new AccountError('config', 'the Google client ID is missing')
+  const storage = op.storage === undefined ? defaultStorage() : op.storage
   const f = op.fetch || globalThis.fetch
-  const now = op.agora || Date.now
-  const load = op.carregar || (() => loadGIS())
+  const now = op.now || Date.now
+  const load = op.load || (() => loadGIS())
   const listeners = new Set<(s: WebSession | null) => void>()
   let loading: Promise<void> | null = null
   let pending: { resolve: (s: WebSession) => void; reject: (e: unknown) => void } | null = null
@@ -150,7 +150,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
   let persisted = false
 
   const validSession = (s: Partial<WebSession> | null): WebSession | null =>
-    s && s.usuario && s.accessToken && typeof s.expiraEm === 'number' && s.expiraEm - EXPIRY_MARGIN_MS > now() ? (s as WebSession) : null
+    s && s.user && s.accessToken && typeof s.expiresAt === 'number' && s.expiresAt - EXPIRY_MARGIN_MS > now() ? (s as WebSession) : null
 
   async function onToken(r: TokenResponse) {
     const p = pending
@@ -158,15 +158,15 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     if (!p) return
     try {
       if (r.error || !r.access_token) {
-        throw new AccountError(r.error === 'access_denied' ? 'denied' : 'google', r.error_description || r.error || 'sem token')
+        throw new AccountError(r.error === 'access_denied' ? 'denied' : 'google', r.error_description || r.error || 'no token')
       }
       if (!hasDriveScope(r.scope)) {
         // The token was granted without the Drive permission: it is of no use, so it goes back to Google.
         await revoke(r.access_token, f)
-        throw new AccountError('denied', 'a permissão da pasta do app no Drive ficou desmarcada')
+        throw new AccountError('denied', 'the permission for the app folder on Drive was left unchecked')
       }
-      const usuario = await fetchUser(r.access_token, f)
-      const s: WebSession = { usuario, accessToken: r.access_token, expiraEm: now() + Number(r.expires_in || 3600) * 1000 }
+      const user = await fetchUser(r.access_token, f)
+      const s: WebSession = { user, accessToken: r.access_token, expiresAt: now() + Number(r.expires_in || 3600) * 1000 }
       save(s)
       p.resolve(s)
     } catch (e) {
@@ -174,7 +174,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     }
   }
 
-  function preparar(): Promise<void> {
+  function prepare(): Promise<void> {
     if (!loading) {
       loading = load().then((g) => {
         client = g.initTokenClient({
@@ -199,37 +199,37 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     return new Promise((resolve, reject) => {
       pending?.reject(new AccountError('canceled'))
       pending = { resolve, reject }
-      const hint = readStored()?.usuario?.email
+      const hint = readStored()?.user?.email
       client!.requestAccessToken(hint ? { prompt: '', login_hint: hint } : { prompt: '' })
     })
   }
 
-  function entrar(): Promise<WebSession> {
+  function signIn(): Promise<WebSession> {
     // Already loaded: asks right away, still inside the click.
     if (client) return requestToken()
-    return preparar().then(requestToken)
+    return prepare().then(requestToken)
   }
 
   const current = (): WebSession | null => (persisted ? validSession(readStored()) : validSession(memory) || validSession(readStored()))
 
   async function token(forceNew = false): Promise<string> {
     const s = current()
-    if (!s) throw new AccountError('signed-out', 'o login venceu')
+    if (!s) throw new AccountError('signed-out', 'the sign-in expired')
     if (forceNew) {
       // The stored token was refused: it expires now (the user stays for "Continuar como…") and every tab shows "Sincronizar".
-      save({ ...s, expiraEm: 0 })
+      save({ ...s, expiresAt: 0 })
       throw new AccountError('signed-out', 'Google refused the stored token')
     }
     return s.accessToken
   }
 
-  async function sair() {
+  async function signOut() {
     const s = readStored() || memory
     if (s?.accessToken) await revoke(s.accessToken, f)
     save(null)
   }
 
-  function aoMudar(fn: (s: WebSession | null) => void) {
+  function onChange(fn: (s: WebSession | null) => void) {
     listeners.add(fn)
     const otherTab = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) fn(validSession(readStored()))
@@ -243,13 +243,13 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
   }
 
   return {
-    preparar,
-    sessao: current,
-    ultimoUsuario: () => (readStored()?.usuario as User | undefined) || null,
-    entrar,
+    prepare,
+    session: current,
+    lastUser: () => (readStored()?.user as User | undefined) || null,
+    signIn,
     token,
-    sair,
-    aoMudar,
+    signOut,
+    onChange,
   }
 }
 

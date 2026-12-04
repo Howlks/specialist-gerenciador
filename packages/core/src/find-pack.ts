@@ -72,10 +72,10 @@ export interface FindPackOptions<I extends FindPackItem, P extends FindPackPack>
   items: readonly I[]
   /** Category and theme labels of the catalog, in Portuguese and in English. */
   labels: {
-    categorias?: Readonly<Record<string, string>>
-    categoriasEn?: Readonly<Record<string, string>>
-    temas: Readonly<Record<string, string>>
-    temasEn?: Readonly<Record<string, string>>
+    categories?: Readonly<Record<string, string>>
+    categoriesEn?: Readonly<Record<string, string>>
+    themes: Readonly<Record<string, string>>
+    themesEn?: Readonly<Record<string, string>>
   }
   /** Item name in the user's language. */
   nameOf: (m: I) => string
@@ -134,7 +134,7 @@ function categoryPoints(g: string, synonyms: readonly (readonly [string, readonl
 
 export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: string, op: FindPackOptions<I, P>): FindResult {
   const g = ' ' + lower(goal) + ' '
-  const { score, tema } = categoryPoints(g, categoryTests([op.labels.categorias, op.labels.categoriasEn]))
+  const { score, tema } = categoryPoints(g, categoryTests([op.labels.categories, op.labels.categoriesEn]))
   const stems = [...new Set(g.split(/[^a-z0-9]+/).filter((w) => (w.length > 3 || SHORT_WORDS.has(w)) && !STOP_WORDS.has(w)).map((w) => w.slice(0, 5)))]
   // a stem counts when a word of the compared text starts with it (stems only have a-z and 0-9)
   const stemTests = stems.map((w) => new RegExp('(?:^|[^a-z0-9])' + w))
@@ -150,7 +150,7 @@ export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: s
       const theme = p.tema || ''
       const s =
         hits([p.name, p.goal, p.pitch, p.en?.name, p.en?.goal, p.en?.pitch].join(' ')) * 2 +
-        hits((op.labels.temas[theme] || '') + ' ' + (op.labels.temasEn?.[theme] || '')) * 1.5 +
+        hits((op.labels.themes[theme] || '') + ' ' + (op.labels.themesEn?.[theme] || '')) * 1.5 +
         (tema[theme] || 0) +
         hits(mods.map((m) => m.name + ' ' + op.nameOf(m)).join(' ')) +
         (c / Math.max(1, mods.length)) * 1.5

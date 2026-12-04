@@ -23,10 +23,10 @@ describe('storage keys of an older site', () => {
   })
 
   it('the Google session stored under the old key still signs in, and moves to the English key', () => {
-    const session = { usuario: { email: 'a@b.c', nome: 'A' }, accessToken: 't', expiraEm: Date.now() + 3_600_000 }
+    const session = { user: { email: 'a@b.c', nome: 'A' }, accessToken: 't', expiresAt: Date.now() + 3_600_000 }
     localStorage.setItem(old(STORAGE_KEYS.account), JSON.stringify(session))
-    const login = createWebLogin({ clientId: 'id', armazenamento: browserStorage(), carregar: async () => ({ initTokenClient: () => ({ requestAccessToken: () => undefined }) }) })
-    expect(login.sessao()).toEqual(session)
+    const login = createWebLogin({ clientId: 'id', storage: browserStorage(), load: async () => ({ initTokenClient: () => ({ requestAccessToken: () => undefined }) }) })
+    expect(login.session()).toEqual(session)
     expect(localStorage.getItem(STORAGE_KEYS.account)).toBe(JSON.stringify(session))
     expect(localStorage.getItem(old(STORAGE_KEYS.account))).toBeNull()
   })

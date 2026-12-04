@@ -28,7 +28,7 @@ R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-account` 
 R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
 R15. An account error becomes a 6 s toast. The `signed-out` error marks the session as expired.
 R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy.
-R17. If the merge changes the local setup and a change came from another device, the `account.recebido` toast shows.
+R17. If the merge changes the local setup and a change came from another device, the `account.received` toast shows.
 R18. Signing in or out in one tab changes the session in the other tabs (`storage` event of `sa-account`).
 R19. When the page opens, the Google script starts loading right away. With no response in 15 s, it becomes the `network` error.
 R20. A new sign-in uses `prompt: ''` and the last e-mail as `login_hint`: if the user already authorized, the popup opens and closes on its own.

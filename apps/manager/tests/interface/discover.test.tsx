@@ -40,7 +40,7 @@ describe('Discover', () => {
     const n = Number(skill.textContent!.replace(/\D+/g, ''))
     fireEvent.click(skill)
     expect(total()).toBe(n)
-    expect(location.hash).toBe('#descobrir?tipo=skill')
+    expect(location.hash).toBe('#descobrir?kind=skill')
     fireEvent.click(within(group('Tipo')).getByRole('button', { name: /^Plugin/ }))
     expect(total()).toBeGreaterThan(n)
     fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo' }))
@@ -66,11 +66,11 @@ describe('Discover', () => {
     expect((within(group('Tipo')).getByRole('button', { name: /^Plugin/ }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(skill)
     expect(within(group('Tipo')).getByRole('button', { name: /^Skill/ }).getAttribute('aria-pressed')).toBe('false')
-    expect(location.hash).not.toContain('tipo=skill')
+    expect(location.hash).not.toContain('kind=skill')
   })
 
   test('the #descobrir link opens the screen with the filter, and the free disk shows in My PC', async () => {
-    history.replaceState(null, '', '/#descobrir?ia=cursor&so=linux')
+    history.replaceState(null, '', '/#descobrir?ai=cursor&os=linux')
     await mount()
     expect(await screen.findByRole('heading', { level: 1, name: 'Descobrir' })).toBeTruthy()
     expect(within(group('Funciona com')).getByRole('button', { name: /^Cursor/, pressed: true })).toBeTruthy()

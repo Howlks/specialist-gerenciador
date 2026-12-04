@@ -329,9 +329,9 @@ export interface AppUpdateState {
 export type AccountErrorCode = 'signed-out' | 'canceled' | 'timeout' | 'denied' | 'network' | 'google' | 'config' | 'disk'
 
 export interface AccountUser {
-  nome: string
+  name: string
   email: string
-  foto?: string
+  picture?: string
 }
 
 /** Google account and sync with Drive. The tokens never reach the window. */

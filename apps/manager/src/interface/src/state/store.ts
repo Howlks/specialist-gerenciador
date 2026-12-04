@@ -119,7 +119,7 @@ export function createStore(initial: UiState): Store {
   }
 }
 
-/** #descobrir?tipo=skill&so=win opens Discover with that filter (the link can be saved and opened again). */
+/** #descobrir?kind=skill&os=win opens Discover with that filter (the link can be saved and opened again). */
 export const DISCOVER_HASH = '#descobrir'
 export function discoverFromUrl(hash = typeof location === 'undefined' ? '' : location.hash): Filter | null {
   if (!hash.startsWith(DISCOVER_HASH)) return null

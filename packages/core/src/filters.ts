@@ -20,9 +20,9 @@ export const NETWORKS = ['online', 'offline'] as const
 /** livre: no account at all; claude: only the Claude account; conta: another account; chave: an API key; pago: a paid program. */
 export const ACCESS_TYPES = ['livre', 'claude', 'conta', 'chave', 'pago'] as const
 /** Download size: up to 10 MB, up to 100 MB, up to 1 GB and over 1 GB. */
-export const SIZES = ['ate10', 'ate100', 'ate1g', 'mais1g'] as const
+export const SIZES = ['upto10', 'upto100', 'upto1g', 'over1g'] as const
 export const STATUSES = ['instalado', 'nao', 'atualizar'] as const
-export const SORT_ORDERS = ['relevancia', 'estrelas', 'atualizado', 'tamanho', 'nome', 'contrib', 'novos'] as const
+export const SORT_ORDERS = ['relevance', 'stars', 'updated', 'size', 'name', 'contrib', 'newest'] as const
 /** Updated in the last N days. */
 export const DAY_STEPS = [0, 7, 30, 90, 180, 365] as const
 export const STAR_STEPS = [0, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000] as const
@@ -31,12 +31,12 @@ export const CONTRIB_STEPS = [0, 5, 20, 50, 100, 300] as const
 export type SortOrder = (typeof SORT_ORDERS)[number]
 
 /** Value groups (several values in the same group add up; different groups intersect). */
-export const FACETS = ['tipo', 'alvo', 'uso', 'cat', 'env', 'so', 'gpu', 'licenca', 'seg', 'midia', 'linguagem', 'tamanho', 'rede', 'acesso', 'estado'] as const
+export const FACETS = ['kind', 'target', 'use', 'cat', 'env', 'os', 'gpu', 'license', 'security', 'media', 'language', 'size', 'network', 'access', 'status'] as const
 export type Facet = (typeof FACETS)[number]
 
 /** Fixed values of each group. The others (type, category, environment, license, language) come from the catalog. */
 export const FIXED_VALUES: Partial<Record<Facet, readonly string[]>> = {
-  alvo: TARGETS, uso: USES, so: SYSTEMS, gpu: GPUS, seg: SECURITY_LEVELS, midia: MEDIA_TYPES, rede: NETWORKS, acesso: ACCESS_TYPES, tamanho: SIZES, estado: STATUSES,
+  target: TARGETS, use: USES, os: SYSTEMS, gpu: GPUS, security: SECURITY_LEVELS, media: MEDIA_TYPES, network: NETWORKS, access: ACCESS_TYPES, size: SIZES, status: STATUSES,
 }
 
 const CATEGORY_USES: Record<string, readonly string[]> = {
@@ -48,29 +48,29 @@ const KIND_ORDER = ['plugin', 'mod', 'skill', 'mcp', 'app', 'cli', 'lib']
 
 /** The attributes of an item or pack that the filters use. Lists: an item can have several values. */
 export interface Attributes {
-  tipo: string[]
-  alvo: string[]
-  uso: string[]
+  kind: string[]
+  target: string[]
+  use: string[]
   cat: string[]
   env: string[]
-  so: string[]
+  os: string[]
   gpu: string[]
-  licenca: string[]
-  seg: string[]
-  midia: string[]
-  linguagem: string[]
-  tamanho: string[]
-  rede: string[]
-  acesso: string[]
-  estrelas: number
-  contribuidores: number
+  license: string[]
+  security: string[]
+  media: string[]
+  language: string[]
+  size: string[]
+  network: string[]
+  access: string[]
+  stars: number
+  contributors: number
   /** Last push (ms), 0 if not provided. */
   push: number
   /** Repository creation (ms), 0 if not provided. */
-  criado: number
+  created: number
   /** Megabytes to download and install, or null if it cannot be known. */
-  tamanhoMb: number | null
-  apoio: boolean
+  sizeMb: number | null
+  funding: boolean
 }
 
 /** An item or pack ready to filter: attributes and the search words. */
@@ -79,18 +79,18 @@ export interface Entry {
   /** Pack (attributes summed from the items) or item. */
   pack: boolean
   /** Name in Portuguese and in English (sort by name). */
-  nome: string
-  nomeEn: string
-  atr: Attributes
+  name: string
+  nameEn: string
+  attrs: Attributes
   /** Ids of the items (the item itself or the pack items): installed, fits on the PC. */
-  itens: string[]
-  busca: SearchFields
+  items: string[]
+  search: SearchFields
 }
 
 export interface SearchFields {
-  nome: string[]
+  name: string[]
   tags: string[]
-  texto: string[]
+  text: string[]
 }
 
 /** Catalog fields beyond the base type: the ones the filters read (all optional). */
@@ -125,7 +125,7 @@ function downloadsRepository(m: CatalogItem): boolean {
 
 export function sizeBand(mb: number | null): string {
   if (mb == null || !Number.isFinite(mb)) return UNKNOWN
-  return mb <= 10 ? 'ate10' : mb <= 100 ? 'ate100' : mb <= 1024 ? 'ate1g' : 'mais1g'
+  return mb <= 10 ? 'upto10' : mb <= 100 ? 'upto100' : mb <= 1024 ? 'upto1g' : 'over1g'
 }
 
 /** Packs of the "reversa" theme (reverse engineering and security) that have the item, when it is in no other one. */
@@ -166,16 +166,16 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>,
   uses.push(...toList(m.usos).filter((u) => (USES as readonly string[]).includes(u)))
 
   const level = m.seg?.revisado?.nivel || m.seg?.nivel
-  const midia: string[] = []
+  const media: string[] = []
   const videos = Array.isArray(m.videos) ? m.videos : []
-  if (videos.length) midia.push('video')
-  for (const v of videos) if (v.idioma === 'pt' || v.idioma === 'en') midia.push(`video-${v.idioma}`)
-  if (m.previa) midia.push('previa')
+  if (videos.length) media.push('video')
+  for (const v of videos) if (v.idioma === 'pt' || v.idioma === 'en') media.push(`video-${v.idioma}`)
+  if (m.previa) media.push('previa')
 
   // Size: the free space the item asks for (with models), or the repository when it is the only thing downloaded.
   const disk = typeof m.disco === 'number' && m.disco > 0 ? m.disco * 1024 : null
   const repoKb = typeof gh.tamanho === 'number' && gh.tamanho >= 0 ? gh.tamanho : null
-  const tamanhoMb = disk ?? (!hasModels && repoKb != null && downloadsRepository(m) ? Math.max(0.01, repoKb / 1024) : null)
+  const sizeMb = disk ?? (!hasModels && repoKb != null && downloadsRepository(m) ? Math.max(0.01, repoKb / 1024) : null)
 
   const offline = m.offline === 1 || m.offline === true ? true : m.offline === 0 || m.offline === false ? false : null
   const network = offline === true ? 'offline' : offline === false || claude ? 'online' : runsLocally ? 'offline' : UNKNOWN
@@ -184,26 +184,26 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>,
   const access = explicitAccess ?? (claude ? 'claude' : runsLocally ? 'livre' : UNKNOWN)
 
   return {
-    tipo: [m.kind],
-    alvo: uniq(target),
-    uso: uniq(uses),
+    kind: [m.kind],
+    target: uniq(target),
+    use: uniq(uses),
     cat: [...m.cats],
     env: [...m.env],
-    so: SYSTEMS.filter((o) => !m.os || m.os[o as OS]),
+    os: SYSTEMS.filter((o) => !m.os || m.os[o as OS]),
     gpu: gpusOf(m, byId),
-    licenca: [gh.licenca || UNKNOWN],
-    seg: [level || UNKNOWN],
-    midia,
-    linguagem: [typeof gh.linguagem === 'string' && gh.linguagem ? gh.linguagem : UNKNOWN],
-    tamanho: [sizeBand(tamanhoMb)],
-    rede: [network],
-    acesso: [access],
-    estrelas: gh.estrelas || 0,
-    contribuidores: gh.contribuidores || 0,
+    license: [gh.licenca || UNKNOWN],
+    security: [level || UNKNOWN],
+    media,
+    language: [typeof gh.linguagem === 'string' && gh.linguagem ? gh.linguagem : UNKNOWN],
+    size: [sizeBand(sizeMb)],
+    network: [network],
+    access: [access],
+    stars: gh.estrelas || 0,
+    contributors: gh.contribuidores || 0,
     push: toTime(gh.push),
-    criado: toTime(gh.criado),
-    tamanhoMb,
-    apoio: !!gh.apoio,
+    created: toTime(gh.criado),
+    sizeMb,
+    funding: !!gh.apoio,
   }
 }
 
@@ -216,40 +216,40 @@ const ACCESS_WORST_FIRST = ['pago', 'chave', 'conta', UNKNOWN, 'claude', 'livre'
  */
 export function packAttributes(items: readonly Attributes[], pack?: { videos?: unknown; previa?: unknown }): Attributes {
   const union = (k: keyof Attributes) => uniq(items.flatMap((a) => a[k] as string[]))
-  const inAll = (k: 'so') => SYSTEMS.filter((o) => items.every((a) => a[k].includes(o)))
+  const inAll = (k: 'os') => SYSTEMS.filter((o) => items.every((a) => a[k].includes(o)))
   const ANY_GPU = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'nenhuma']
   const gpu = items.length ? ANY_GPU.filter((g) => items.every((a) => a.gpu.includes('nenhuma') || a.gpu.includes(g))) : []
-  const worst = (k: 'seg' | 'acesso', order: string[]) => {
+  const worst = (k: 'security' | 'access', order: string[]) => {
     const vs = union(k)
     return [order.find((v) => vs.includes(v)) || UNKNOWN]
   }
-  const networks = union('rede')
-  const midia = union('midia')
-  if (Array.isArray(pack?.videos) && pack.videos.length && !midia.includes('video')) midia.push('video')
-  if (pack?.previa && !midia.includes('previa')) midia.push('previa')
-  const sizes = items.map((a) => a.tamanhoMb)
-  const tamanhoMb = sizes.length && sizes.every((t) => t != null) ? sizes.reduce((n: number, t) => n + (t as number), 0) : null
+  const networks = union('network')
+  const media = union('media')
+  if (Array.isArray(pack?.videos) && pack.videos.length && !media.includes('video')) media.push('video')
+  if (pack?.previa && !media.includes('previa')) media.push('previa')
+  const sizes = items.map((a) => a.sizeMb)
+  const sizeMb = sizes.length && sizes.every((t) => t != null) ? sizes.reduce((n: number, t) => n + (t as number), 0) : null
   return {
-    tipo: union('tipo'),
-    alvo: union('alvo'),
-    uso: union('uso'),
+    kind: union('kind'),
+    target: union('target'),
+    use: union('use'),
     cat: union('cat'),
     env: union('env'),
-    so: inAll('so'),
+    os: inAll('os'),
     gpu: gpu.includes('nenhuma') ? gpu : gpu.length ? gpu : [UNKNOWN],
-    licenca: union('licenca'),
-    seg: worst('seg', SECURITY_WORST_FIRST),
-    midia,
-    linguagem: union('linguagem'),
-    tamanho: [sizeBand(tamanhoMb)],
-    rede: [networks.includes('online') ? 'online' : networks.length && networks.every((r) => r === 'offline') ? 'offline' : UNKNOWN],
-    acesso: worst('acesso', ACCESS_WORST_FIRST),
-    estrelas: items.reduce((n, a) => n + a.estrelas, 0),
-    contribuidores: items.reduce((n, a) => n + a.contribuidores, 0),
+    license: union('license'),
+    security: worst('security', SECURITY_WORST_FIRST),
+    media,
+    language: union('language'),
+    size: [sizeBand(sizeMb)],
+    network: [networks.includes('online') ? 'online' : networks.length && networks.every((r) => r === 'offline') ? 'offline' : UNKNOWN],
+    access: worst('access', ACCESS_WORST_FIRST),
+    stars: items.reduce((n, a) => n + a.stars, 0),
+    contributors: items.reduce((n, a) => n + a.contributors, 0),
     push: Math.max(0, ...items.map((a) => a.push)),
-    criado: Math.max(0, ...items.map((a) => a.criado)),
-    tamanhoMb,
-    apoio: items.some((a) => a.apoio),
+    created: Math.max(0, ...items.map((a) => a.created)),
+    sizeMb,
+    funding: items.some((a) => a.funding),
   }
 }
 
@@ -299,7 +299,7 @@ function matchScore(term: string, word: string): number {
   return 0
 }
 
-const WEIGHTS: [keyof SearchFields, number][] = [['nome', 3], ['tags', 2], ['texto', 1]]
+const WEIGHTS: [keyof SearchFields, number][] = [['name', 3], ['tags', 2], ['text', 1]]
 
 /**
  * Scorer for a search: compares each typed word only once with each known word (the vocabulary of
@@ -343,19 +343,19 @@ export function itemEntries(cat: Catalog): Entry[] {
   const label = labelsOf(cat, en)
   return cat.itens.map((item) => {
     const m = item as FilterableItem
-    const atr = itemAttributes(item, cat, byId)
+    const attrs = itemAttributes(item, cat, byId)
     const e = (m.en || {}) as Record<string, unknown>
     return {
       id: m.id,
       pack: false,
-      nome: m.name,
-      nomeEn: typeof e.name === 'string' && e.name ? e.name : m.name,
-      atr,
-      itens: [m.id],
-      busca: {
-        nome: wordsOf(m.name, e.name, m.id, m.repo.split('/')),
-        tags: wordsOf(m.cats.map((c) => label('categorias', c)), label('tipos', m.kind), m.kind, atr.uso, atr.linguagem.filter((l) => l !== UNKNOWN)),
-        texto: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.poderes), toList(e.poderes)),
+      name: m.name,
+      nameEn: typeof e.name === 'string' && e.name ? e.name : m.name,
+      attrs,
+      items: [m.id],
+      search: {
+        name: wordsOf(m.name, e.name, m.id, m.repo.split('/')),
+        tags: wordsOf(m.cats.map((c) => label('categorias', c)), label('tipos', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
+        text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.poderes), toList(e.poderes)),
       },
     }
   })
@@ -373,14 +373,14 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
     return {
       id: p.id,
       pack: true,
-      nome: p.name,
-      nomeEn: typeof e.name === 'string' && e.name ? e.name : p.name,
-      atr: packAttributes(members.map((d) => d.atr), x),
-      itens: members.map((d) => d.id),
-      busca: {
-        nome: wordsOf(p.name, e.name, p.id),
-        tags: wordsOf(label('temas', String(p.tema || '')), members.map((d) => d.busca.nome), members.flatMap((d) => d.busca.tags)),
-        texto: wordsOf(x.goal, x.pitch, e.goal, e.pitch),
+      name: p.name,
+      nameEn: typeof e.name === 'string' && e.name ? e.name : p.name,
+      attrs: packAttributes(members.map((d) => d.attrs), x),
+      items: members.map((d) => d.id),
+      search: {
+        name: wordsOf(p.name, e.name, p.id),
+        tags: wordsOf(label('temas', String(p.tema || '')), members.map((d) => d.search.name), members.flatMap((d) => d.search.tags)),
+        text: wordsOf(x.goal, x.pitch, e.goal, e.pitch),
       },
     }
   })
@@ -393,152 +393,152 @@ export interface Filter {
   /** Per group, the chosen values (they add up within the group). */
   f: Partial<Record<Facet, string[]>>
   /** Stars: minimum and maximum (0 = no limit). */
-  estrelasMin: number
-  estrelasMax: number
+  minStars: number
+  maxStars: number
   contrib: number
   /** Updated in the last N days (0 = any date). */
-  dias: number
+  days: number
   /** Only what runs on this PC (memory, GPU and disk). */
-  cabe: boolean
+  fits: boolean
   /** Also shows the new projects (below the star threshold). */
-  novos: boolean
+  newProjects: boolean
   /** Only projects that accept support. */
-  apoio: boolean
-  ordem: SortOrder
+  funding: boolean
+  order: SortOrder
 }
 
-export const emptyFilter = (): Filter => ({ q: '', f: {}, estrelasMin: 0, estrelasMax: 0, contrib: 0, dias: 0, cabe: false, novos: false, apoio: false, ordem: 'relevancia' })
+export const emptyFilter = (): Filter => ({ q: '', f: {}, minStars: 0, maxStars: 0, contrib: 0, days: 0, fits: false, newProjects: false, funding: false, order: 'relevance' })
 
 export interface FilterContext {
-  agora: number
-  /** Projects with fewer stars stay hidden until "novos" is enabled. 0 = shows all. */
-  limiteEstrelas?: number
+  now: number
+  /** Projects with fewer stars stay hidden until `newProjects` is enabled. 0 = shows all. */
+  starThreshold?: number
   /** The item does not run on this PC (memory, GPU or disk). Without PC info, nothing is left out. */
-  naoCabe?: (id: string) => boolean
+  doesNotFit?: (id: string) => boolean
   /** Status on the computer: installed, with an update, or null (not installed). */
-  estado?: (id: string) => 'instalado' | 'atualizar' | null
+  status?: (id: string) => 'instalado' | 'atualizar' | null
   /** Sort by name in the page language. */
   lang?: 'pt' | 'en'
 }
 
-type Rule = Facet | 'q' | 'estrelas' | 'contrib' | 'dias' | 'cabe' | 'novos' | 'apoio'
+type Rule = Facet | 'q' | 'stars' | 'contrib' | 'days' | 'fits' | 'newProjects' | 'funding'
 
 /** Status of an entry: instalado (all items), atualizar (some has an update) or nao. */
 function statusOf(e: Entry, c: FilterContext): string[] {
-  if (!c.estado) return []
-  const st = e.itens.map((id) => c.estado!(id))
+  if (!c.status) return []
+  const st = e.items.map((id) => c.status!(id))
   if (st.some((s) => s === 'atualizar')) return ['atualizar', 'instalado']
   return st.length && st.every((s) => s) ? ['instalado'] : ['nao']
 }
 
-const valuesOf = (e: Entry, k: Facet, c: FilterContext): string[] => (k === 'estado' ? statusOf(e, c) : e.atr[k])
+const valuesOf = (e: Entry, k: Facet, c: FilterContext): string[] => (k === 'status' ? statusOf(e, c) : e.attrs[k])
 
 /** Rules the entry does not meet (empty = passes). */
 function failedRules(e: Entry, f: Filter, c: FilterContext, points: number): Rule[] {
   const out: Rule[] = []
-  const a = e.atr
+  const a = e.attrs
   if (f.q.trim() && !points) out.push('q')
   for (const k of FACETS) {
     const wanted = f.f[k]
     if (wanted?.length && !valuesOf(e, k, c).some((v) => wanted.includes(v))) out.push(k)
   }
-  if ((f.estrelasMin && a.estrelas < f.estrelasMin) || (f.estrelasMax && a.estrelas > f.estrelasMax)) out.push('estrelas')
-  if (f.contrib && a.contribuidores < f.contrib) out.push('contrib')
-  if (f.dias && (!a.push || c.agora - a.push > f.dias * 864e5)) out.push('dias')
-  if (f.cabe && c.naoCabe && e.itens.some((id) => c.naoCabe!(id))) out.push('cabe')
-  if (!f.novos && c.limiteEstrelas && !e.pack && a.estrelas < c.limiteEstrelas) out.push('novos')
-  if (f.apoio && !a.apoio) out.push('apoio')
+  if ((f.minStars && a.stars < f.minStars) || (f.maxStars && a.stars > f.maxStars)) out.push('stars')
+  if (f.contrib && a.contributors < f.contrib) out.push('contrib')
+  if (f.days && (!a.push || c.now - a.push > f.days * 864e5)) out.push('days')
+  if (f.fits && c.doesNotFit && e.items.some((id) => c.doesNotFit!(id))) out.push('fits')
+  if (!f.newProjects && c.starThreshold && !e.pack && a.stars < c.starThreshold) out.push('newProjects')
+  if (f.funding && !a.funding) out.push('funding')
   return out
 }
 
 export interface Counts {
   /** Per group and value: how many show up when that value is checked, with all the other filters. */
   f: Record<Facet, Record<string, number>>
-  cabe: number
-  apoio: number
+  fits: number
+  funding: number
   /** Hidden new projects that would show up when showing the new ones. */
-  novos: number
-  dias: Record<number, number>
-  estrelas: Record<number, number>
+  newProjects: number
+  days: Record<number, number>
+  stars: Record<number, number>
 }
 
 export interface FilterResult {
-  lista: Entry[]
-  contagens: Counts
+  list: Entry[]
+  counts: Counts
   /** Search points of each entry in the list (for the sort by relevance). */
-  pontos: Map<string, number>
+  points: Map<string, number>
 }
 
 const comparator = (order: SortOrder, points: Map<string, number>, c: FilterContext) => {
   const en = c.lang === 'en'
-  const name = (e: Entry) => (en ? e.nomeEn : e.nome)
-  const size = (e: Entry) => e.atr.tamanhoMb ?? Infinity
-  const byStars = (a: Entry, b: Entry) => b.atr.estrelas - a.atr.estrelas
+  const name = (e: Entry) => (en ? e.nameEn : e.name)
+  const size = (e: Entry) => e.attrs.sizeMb ?? Infinity
+  const byStars = (a: Entry, b: Entry) => b.attrs.stars - a.attrs.stars
   const table: Record<SortOrder, (a: Entry, b: Entry) => number> = {
-    relevancia: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || byStars(a, b),
-    estrelas: byStars,
-    atualizado: (a, b) => b.atr.push - a.atr.push || byStars(a, b),
-    tamanho: (a, b) => size(a) - size(b) || byStars(a, b),
-    nome: (a, b) => name(a).localeCompare(name(b), en ? 'en' : 'pt-BR'),
-    contrib: (a, b) => b.atr.contribuidores - a.atr.contribuidores || byStars(a, b),
-    novos: (a, b) => b.atr.criado - a.atr.criado || byStars(a, b),
+    relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || byStars(a, b),
+    stars: byStars,
+    updated: (a, b) => b.attrs.push - a.attrs.push || byStars(a, b),
+    size: (a, b) => size(a) - size(b) || byStars(a, b),
+    name: (a, b) => name(a).localeCompare(name(b), en ? 'en' : 'pt-BR'),
+    contrib: (a, b) => b.attrs.contributors - a.attrs.contributors || byStars(a, b),
+    newest: (a, b) => b.attrs.created - a.attrs.created || byStars(a, b),
   }
-  return table[order] || table.relevancia
+  return table[order] || table.relevance
 }
 
 /** Filters, counts each value of each group and sorts. */
 export function filterEntries(entries: readonly Entry[], f: Filter, c: FilterContext): FilterResult {
-  const contagens: Counts = {
+  const counts: Counts = {
     f: Object.fromEntries(FACETS.map((k) => [k, {}])) as Record<Facet, Record<string, number>>,
-    cabe: 0, apoio: 0, novos: 0,
-    dias: Object.fromEntries(DAY_STEPS.map((d) => [d, 0])),
-    estrelas: Object.fromEntries(STAR_STEPS.map((d) => [d, 0])),
+    fits: 0, funding: 0, newProjects: 0,
+    days: Object.fromEntries(DAY_STEPS.map((d) => [d, 0])),
+    stars: Object.fromEntries(STAR_STEPS.map((d) => [d, 0])),
   }
-  const pontos = new Map<string, number>()
-  const lista: Entry[] = []
+  const points = new Map<string, number>()
+  const list: Entry[] = []
   const countValues = (k: Facet, e: Entry) => {
-    for (const v of valuesOf(e, k, c)) contagens.f[k][v] = (contagens.f[k][v] || 0) + 1
+    for (const v of valuesOf(e, k, c)) counts.f[k][v] = (counts.f[k][v] || 0) + 1
   }
   const scorer = createScorer(f.q)
   for (const e of entries) {
-    const p = scorer(e.busca)
+    const p = scorer(e.search)
     const failed = failedRules(e, f, c, p)
     if (!failed.length) {
-      lista.push(e)
-      pontos.set(e.id, p)
+      list.push(e)
+      points.set(e.id, p)
     }
     // Count for a value: the entries that only fail (if they fail) in that value's own group.
     const onlyFailure = failed.length === 1 ? failed[0] : failed.length ? null : undefined
     for (const k of FACETS) if (onlyFailure === undefined || onlyFailure === k) countValues(k, e)
-    if (onlyFailure === undefined || onlyFailure === 'cabe') if (!c.naoCabe || !e.itens.some((id) => c.naoCabe!(id))) contagens.cabe++
-    if ((onlyFailure === undefined || onlyFailure === 'apoio') && e.atr.apoio) contagens.apoio++
-    if (onlyFailure === 'novos') contagens.novos++
-    if (onlyFailure === undefined || onlyFailure === 'dias') for (const d of DAY_STEPS) if (!d || (e.atr.push && c.agora - e.atr.push <= d * 864e5)) contagens.dias[d]!++
-    if (onlyFailure === undefined || onlyFailure === 'estrelas') for (const s of STAR_STEPS) if (e.atr.estrelas >= s && (!f.estrelasMax || e.atr.estrelas <= f.estrelasMax)) contagens.estrelas[s]!++
+    if (onlyFailure === undefined || onlyFailure === 'fits') if (!c.doesNotFit || !e.items.some((id) => c.doesNotFit!(id))) counts.fits++
+    if ((onlyFailure === undefined || onlyFailure === 'funding') && e.attrs.funding) counts.funding++
+    if (onlyFailure === 'newProjects') counts.newProjects++
+    if (onlyFailure === undefined || onlyFailure === 'days') for (const d of DAY_STEPS) if (!d || (e.attrs.push && c.now - e.attrs.push <= d * 864e5)) counts.days[d]!++
+    if (onlyFailure === undefined || onlyFailure === 'stars') for (const s of STAR_STEPS) if (e.attrs.stars >= s && (!f.maxStars || e.attrs.stars <= f.maxStars)) counts.stars[s]!++
   }
-  lista.sort(comparator(f.ordem, pontos, c))
-  return { lista, contagens, pontos }
+  list.sort(comparator(f.order, points, c))
+  return { list, counts, points }
 }
 
 /** How many filters are on (the search and the sort do not count). */
 export function activeFilterCount(f: Filter): number {
   const groups = FACETS.reduce((n, k) => n + (f.f[k]?.length || 0), 0)
-  return groups + (f.estrelasMin ? 1 : 0) + (f.estrelasMax ? 1 : 0) + (f.contrib ? 1 : 0) + (f.dias ? 1 : 0) + (f.cabe ? 1 : 0) + (f.novos ? 1 : 0) + (f.apoio ? 1 : 0)
+  return groups + (f.minStars ? 1 : 0) + (f.maxStars ? 1 : 0) + (f.contrib ? 1 : 0) + (f.days ? 1 : 0) + (f.fits ? 1 : 0) + (f.newProjects ? 1 : 0) + (f.funding ? 1 : 0)
 }
 
 /** Values of a group that exist in the catalog, in display order. */
 export function facetValues(k: Facet, entries: readonly Entry[], cat?: { tipos?: object; categorias?: object; ambientes?: object }): string[] {
-  if (k === 'estado') return [...STATUSES]
+  if (k === 'status') return [...STATUSES]
   const fixed = FIXED_VALUES[k]
-  if (fixed) return !entries.some((e) => e.atr[k].includes(UNKNOWN)) ? [...fixed] : [...fixed, UNKNOWN]
-  if (k === 'tipo') {
+  if (fixed) return !entries.some((e) => e.attrs[k].includes(UNKNOWN)) ? [...fixed] : [...fixed, UNKNOWN]
+  if (k === 'kind') {
     const kinds = Object.keys(cat?.tipos || {})
     return cat ? [...KIND_ORDER.filter((t) => kinds.includes(t)), ...kinds.filter((t) => !KIND_ORDER.includes(t))] : [...KIND_ORDER]
   }
   if (k === 'cat') return Object.keys(cat?.categorias || {})
   if (k === 'env') return Object.keys(cat?.ambientes || {})
   const tally = new Map<string, number>()
-  for (const e of entries) for (const v of e.atr[k]) tally.set(v, (tally.get(v) || 0) + 1)
+  for (const e of entries) for (const v of e.attrs[k]) tally.set(v, (tally.get(v) || 0) + 1)
   // License and language: the most common first, "não informado" at the end.
   return [...tally.entries()].sort((a, b) => (a[0] === UNKNOWN ? 1 : b[0] === UNKNOWN ? -1 : b[1] - a[1] || a[0].localeCompare(b[0]))).map(([v]) => v)
 }
@@ -546,24 +546,24 @@ export function facetValues(k: Facet, entries: readonly Entry[], cat?: { tipos?:
 // ---------- address (URL) ----------
 
 const URL_KEYS: Record<Facet, string> = {
-  tipo: 'tipo', alvo: 'ia', uso: 'uso', cat: 'cat', env: 'onde', so: 'so', gpu: 'placa', licenca: 'lic', seg: 'seg', midia: 'midia', linguagem: 'ling', tamanho: 'tam', rede: 'rede', acesso: 'conta', estado: 'estado',
+  kind: 'kind', target: 'ai', use: 'use', cat: 'cat', env: 'env', os: 'os', gpu: 'gpu', license: 'license', security: 'security', media: 'media', language: 'language', size: 'size', network: 'network', access: 'access', status: 'status',
 }
 const URL_VALUE = /^[\w.+#?-]{1,40}$/
 
 /** Filter for the URL: only what differs from the default, values separated by commas. */
 export function toParams(f: Filter, base?: URLSearchParams): URLSearchParams {
   const p = new URLSearchParams(base)
-  for (const k of ['q', 'ordem', 'emin', 'emax', 'contrib', 'dias', 'cabe', 'novos', 'apoio', ...Object.values(URL_KEYS)]) p.delete(k)
+  for (const k of ['q', 'order', 'min-stars', 'max-stars', 'contrib', 'days', 'fits', 'new', 'funding', ...Object.values(URL_KEYS)]) p.delete(k)
   if (f.q.trim()) p.set('q', f.q.trim())
   for (const k of FACETS) if (f.f[k]?.length) p.set(URL_KEYS[k], f.f[k]!.join(','))
-  if (f.estrelasMin) p.set('emin', String(f.estrelasMin))
-  if (f.estrelasMax) p.set('emax', String(f.estrelasMax))
+  if (f.minStars) p.set('min-stars', String(f.minStars))
+  if (f.maxStars) p.set('max-stars', String(f.maxStars))
   if (f.contrib) p.set('contrib', String(f.contrib))
-  if (f.dias) p.set('dias', String(f.dias))
-  if (f.cabe) p.set('cabe', '1')
-  if (f.novos) p.set('novos', '1')
-  if (f.apoio) p.set('apoio', '1')
-  if (f.ordem !== 'relevancia') p.set('ordem', f.ordem)
+  if (f.days) p.set('days', String(f.days))
+  if (f.fits) p.set('fits', '1')
+  if (f.newProjects) p.set('new', '1')
+  if (f.funding) p.set('funding', '1')
+  if (f.order !== 'relevance') p.set('order', f.order)
   return p
 }
 
@@ -582,20 +582,20 @@ export function fromParams(p: URLSearchParams): Filter {
     const n = Math.round(Number(p.get(k)))
     return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0
   }
-  f.estrelasMin = num('emin', 10_000_000)
-  f.estrelasMax = num('emax', 10_000_000)
+  f.minStars = num('min-stars', 10_000_000)
+  f.maxStars = num('max-stars', 10_000_000)
   f.contrib = num('contrib', 100_000)
-  f.dias = num('dias', 3650)
-  f.cabe = p.get('cabe') === '1'
-  f.novos = p.get('novos') === '1'
-  f.apoio = p.get('apoio') === '1'
-  const order = p.get('ordem') as SortOrder | null
-  if (order && (SORT_ORDERS as readonly string[]).includes(order)) f.ordem = order
+  f.days = num('days', 3650)
+  f.fits = p.get('fits') === '1'
+  f.newProjects = p.get('new') === '1'
+  f.funding = p.get('funding') === '1'
+  const order = p.get('order') as SortOrder | null
+  if (order && (SORT_ORDERS as readonly string[]).includes(order)) f.order = order
   return f
 }
 
 /** The URL has some filter (to know whether it rules or the saved filter applies). */
-export const hasFilterInUrl = (p: URLSearchParams) => ['q', 'ordem', 'emin', 'emax', 'contrib', 'dias', 'cabe', 'novos', 'apoio', ...Object.values(URL_KEYS)].some((k) => p.has(k))
+export const hasFilterInUrl = (p: URLSearchParams) => ['q', 'order', 'min-stars', 'max-stars', 'contrib', 'days', 'fits', 'new', 'funding', ...Object.values(URL_KEYS)].some((k) => p.has(k))
 
 /** Turns a value in a group on or off. */
 export function toggle(f: Filter, k: Facet, v: string): Filter {
@@ -608,5 +608,5 @@ export function toggle(f: Filter, k: Facet, v: string): Filter {
 }
 
 /** Needs more free space than the disk has (only when both are known). */
-export const notEnoughDisk = (attrs: Pick<Attributes, 'tamanhoMb'>, freeGb: number | null | undefined) =>
-  freeGb != null && Number.isFinite(freeGb) && freeGb >= 0 && attrs.tamanhoMb != null && attrs.tamanhoMb / 1024 > freeGb
+export const notEnoughDisk = (attrs: Pick<Attributes, 'sizeMb'>, freeGb: number | null | undefined) =>
+  freeGb != null && Number.isFinite(freeGb) && freeGb >= 0 && attrs.sizeMb != null && attrs.sizeMb / 1024 > freeGb

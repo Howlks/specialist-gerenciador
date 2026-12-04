@@ -140,9 +140,9 @@ describe('cloud affiliate notice (item 3)', () => {
 describe('"novos" filter in Descobrir (item 4)', () => {
   afterEach(() => history.replaceState(null, '', '/'))
 
-  test('the link with novos=1 shows the chip, which turns the filter off and removes the count', async () => {
+  test('the link with new=1 shows the chip, which turns the filter off and removes the count', async () => {
     const m = await setup()
-    m.store.set({ filters: { ...m.store.get().filters, discover: { ...m.store.get().filters.discover, novos: true } } })
+    m.store.set({ filters: { ...m.store.get().filters, discover: { ...m.store.get().filters.discover, newProjects: true } } })
     render(
       <AppProvider store={m.store} api={m.api}>
         <DiscoverBody />
@@ -151,7 +151,7 @@ describe('"novos" filter in Descobrir (item 4)', () => {
     expect(screen.getByRole('button', { name: /^Filtros \(1\)/ })).toBeTruthy()
     const chip = screen.getByRole('button', { name: /Mostrar projetos novos/, pressed: true })
     fireEvent.click(chip)
-    expect(m.store.get().filters.discover.novos).toBe(false)
+    expect(m.store.get().filters.discover.newProjects).toBe(false)
     expect(screen.queryByRole('button', { name: /Mostrar projetos novos/ })).toBeNull()
     expect(screen.getByRole('button', { name: /^Filtros$/ })).toBeTruthy()
   })

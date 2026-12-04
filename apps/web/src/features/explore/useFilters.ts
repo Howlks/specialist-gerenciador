@@ -56,6 +56,6 @@ export function useFilters({ salvar = true, normalizar = forSite }: Options = {}
     [salvar, normalizar],
   )
   // Clears the search and all filters; the chosen order stays.
-  const limpar = useCallback(() => mudar((a) => ({ ...emptyFilter(), ordem: a.ordem })), [mudar])
+  const limpar = useCallback(() => mudar((a) => ({ ...emptyFilter(), order: a.order })), [mudar])
   return { f, mudar, limpar }
 }

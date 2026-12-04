@@ -14,18 +14,18 @@ export interface DriveOptions {
 
 export interface ProfileFile {
   id: string
-  perfil: Profile
-  /** Every copy in Drive is unreadable (invalid JSON): perfil is empty and the next write goes over id. */
-  corrompido?: true
+  profile: Profile
+  /** Every copy in Drive is unreadable (invalid JSON): profile is empty and the next write goes over id. */
+  corrupted?: true
 }
 
 export interface Drive {
   /** Reads the profile. If there are duplicate copies (two devices creating at the same time), merges them all into the newest one and deletes the others, corrupted ones included. */
-  ler(): Promise<ProfileFile | null>
+  read(): Promise<ProfileFile | null>
   /** Writes and returns the file id. Without an id, creates it. */
-  gravar(profile: Profile, id?: string | null): Promise<string>
+  write(profile: Profile, id?: string | null): Promise<string>
   /** Deletes the profile from Drive ("Apagar meus dados" button). */
-  apagar(): Promise<void>
+  erase(): Promise<void>
 }
 
 interface ListItem {
@@ -42,13 +42,13 @@ export function createDrive(op: DriveOptions): Drive {
     headers.set('Authorization', `Bearer ${token}`)
     const r = await request(f, url, { ...init, headers })
     if (r.status === 401 && attempt === 0) return call(url, init, 1)
-    if (r.status === 401) throw new AccountError('signed-out', 'o Google recusou o acesso', 401)
+    if (r.status === 401) throw new AccountError('signed-out', 'Google refused the access', 401)
     if (r.status === 403) {
       const reason = await r.text().catch(() => '')
-      if (/insufficient|scope|permission/i.test(reason)) throw new AccountError('denied', 'sem permissão para a pasta do app no Drive', 403)
-      throw new AccountError('google', 'o Drive limitou o acesso, tente de novo em instantes', 403)
+      if (/insufficient|scope|permission/i.test(reason)) throw new AccountError('denied', 'no permission for the app folder on Drive', 403)
+      throw new AccountError('google', 'Drive rate-limited the access, try again in a moment', 403)
     }
-    if (!r.ok && r.status !== 404) throw new AccountError('google', `o Drive respondeu ${r.status}`, r.status)
+    if (!r.ok && r.status !== 404) throw new AccountError('google', `Drive answered ${r.status}`, r.status)
     return r
   }
 
@@ -60,14 +60,14 @@ export function createDrive(op: DriveOptions): Drive {
       orderBy: 'modifiedTime desc',
       pageSize: '10',
     })
-    const r = await call(`${URLS.arquivos}?${q}`)
+    const r = await call(`${URLS.files}?${q}`)
     const d = (await r.json()) as { files?: ListItem[] }
     return (d.files || []).filter((x) => x && typeof x.id === 'string')
   }
 
   // null: the file is gone (404). CORRUPTED: the file is there, but it is not JSON.
   async function download(id: string): Promise<Profile | typeof CORRUPTED | null> {
-    const r = await call(`${URLS.arquivos}/${encodeURIComponent(id)}?alt=media`)
+    const r = await call(`${URLS.files}/${encodeURIComponent(id)}?alt=media`)
     if (r.status === 404) return null
     const text = await r.text()
     try {
@@ -78,13 +78,13 @@ export function createDrive(op: DriveOptions): Drive {
   }
 
   async function remove(id: string) {
-    await call(`${URLS.arquivos}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    await call(`${URLS.files}/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
 
-  async function gravar(profile: Profile, id?: string | null): Promise<string> {
+  async function write(profile: Profile, id?: string | null): Promise<string> {
     const body = JSON.stringify(profile)
     if (id) {
-      const r = await call(`${URLS.envio}/${encodeURIComponent(id)}?uploadType=media&fields=id`, {
+      const r = await call(`${URLS.upload}/${encodeURIComponent(id)}?uploadType=media&fields=id`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         body: body,
@@ -96,7 +96,7 @@ export function createDrive(op: DriveOptions): Drive {
     const multipart =
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${boundary}--`
-    const r = await call(`${URLS.envio}?uploadType=multipart&fields=id`, {
+    const r = await call(`${URLS.upload}?uploadType=multipart&fields=id`, {
       method: 'POST',
       headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
       body: multipart,
@@ -104,32 +104,32 @@ export function createDrive(op: DriveOptions): Drive {
     return ((await r.json()) as { id: string }).id
   }
 
-  async function ler(): Promise<ProfileFile | null> {
+  async function read(): Promise<ProfileFile | null> {
     const files = await list()
-    let perfil: Profile | null = null
+    let profile: Profile | null = null
     // Copies that still exist, from the newest: the ones read and the corrupted ones.
     const found: string[] = []
     for (const item of files) {
       const got = await download(item.id)
       if (got === null) continue
       found.push(item.id)
-      if (got !== CORRUPTED) perfil = perfil ? merge(perfil, got) : got
+      if (got !== CORRUPTED) profile = profile ? merge(profile, got) : got
     }
     const newest = found[0]
     if (!newest) return null
-    if (!perfil) {
+    if (!profile) {
       // Nothing readable: keeps the newest copy for the next write to go over it, instead of creating another file.
       for (const id of found.slice(1)) await remove(id).catch(() => undefined)
-      return { id: newest, perfil: emptyProfile(), corrompido: true }
+      return { id: newest, profile: emptyProfile(), corrupted: true }
     }
-    if (found.length === 1) return { id: newest, perfil }
+    if (found.length === 1) return { id: newest, profile }
     // Duplicate or corrupted copies: writes the merge to the newest one and deletes the others.
-    const id = await gravar(perfil, newest)
+    const id = await write(profile, newest)
     for (const other of found.slice(1)) await remove(other).catch(() => undefined)
-    return { id, perfil }
+    return { id, profile }
   }
 
-  async function apagar() {
+  async function erase() {
     // The listing comes in pages of 10: lists again until nothing is left (bounded, in case Drive keeps answering).
     for (let round = 0; round < 20; round++) {
       const files = await list()
@@ -138,28 +138,28 @@ export function createDrive(op: DriveOptions): Drive {
     }
   }
 
-  return { ler, gravar, apagar }
+  return { read, write, erase }
 }
 
 export interface SyncResult {
   /** The merged profile, which site and app start using. */
-  perfil: Profile
+  profile: Profile
   id: string
   /** Drive received changes from this device. */
-  enviado: boolean
+  sent: boolean
   /** Changes arrived from another device. */
-  recebido: boolean
+  received: boolean
 }
 
 /** Reads Drive, merges with the local profile and writes if something changed. */
 export async function syncProfile(drive: Drive, local: Profile): Promise<SyncResult> {
-  const remote = await drive.ler()
-  if (!remote || remote.corrompido) {
-    const id = await drive.gravar(local, remote?.id)
-    return { perfil: local, id, enviado: true, recebido: false }
+  const remote = await drive.read()
+  if (!remote || remote.corrupted) {
+    const id = await drive.write(local, remote?.id)
+    return { profile: local, id, sent: true, received: false }
   }
-  const merged = merge(local, remote.perfil)
-  const enviado = !sameContent(merged, remote.perfil)
-  const id = enviado ? await drive.gravar(merged, remote.id) : remote.id
-  return { perfil: merged, id, enviado, recebido: !sameContent(merged, local) }
+  const merged = merge(local, remote.profile)
+  const sent = !sameContent(merged, remote.profile)
+  const id = sent ? await drive.write(merged, remote.id) : remote.id
+  return { profile: merged, id, sent, received: !sameContent(merged, local) }
 }

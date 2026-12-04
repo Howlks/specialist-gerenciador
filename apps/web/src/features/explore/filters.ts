@@ -8,7 +8,7 @@ import type { Translator } from '@/lib/i18n/translate'
 export const ITEM_ENTRIES = itemEntries(CATALOG as unknown as Catalog)
 export const PACK_ENTRIES = packEntries(CATALOG as unknown as Catalog, ITEM_ENTRIES)
 
-const OLD_ORDER: Record<string, SortOrder> = { stars: 'estrelas', contrib: 'contrib', updated: 'atualizado', newest: 'novos', name: 'nome' }
+const OLD_ORDER: Record<string, SortOrder> = { stars: 'stars', contrib: 'contrib', updated: 'updated', newest: 'newest', name: 'name' }
 const OLD_STEPS = { stars: [0, 500, 1000, 5000, 10000, 25000, 50000, 100000], contrib: [0, 5, 20, 50, 100, 300] }
 const texts = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
@@ -17,17 +17,17 @@ export function fromSaved(raw: Record<string, unknown> | null): Filter {
   if (!raw) return emptyFilter()
   if (raw.v === 2 && typeof raw.p === 'string') return { ...fromParams(new URLSearchParams(raw.p)), q: '' }
   const f = emptyFilter()
-  const groups: [string, keyof Filter['f']][] = [['env', 'env'], ['kind', 'tipo'], ['cats', 'cat']]
+  const groups: [string, keyof Filter['f']][] = [['env', 'env'], ['kind', 'kind'], ['cats', 'cat']]
   for (const [old, current] of groups) if (texts(raw[old]).length) f.f[current] = texts(raw[old])
   const step = (k: 'stars' | 'contrib') => OLD_STEPS[k][Math.round(Number(raw[k]) || 0)] || 0
-  f.estrelasMin = step('stars')
+  f.minStars = step('stars')
   f.contrib = step('contrib')
-  f.apoio = raw.funding === true
-  f.dias = raw.recent === true ? 90 : 0
-  if (raw.perm === true) f.f.licenca = ['MIT', 'Apache-2.0']
-  f.cabe = raw.fits === true
-  f.novos = raw.novos === true
-  f.ordem = OLD_ORDER[String(raw.sort)] || 'relevancia'
+  f.funding = raw.funding === true
+  f.days = raw.recent === true ? 90 : 0
+  if (raw.perm === true) f.f.license = ['MIT', 'Apache-2.0']
+  f.fits = raw.fits === true
+  f.newProjects = raw.novos === true
+  f.order = OLD_ORDER[String(raw.sort)] || 'relevance'
   // Goes through the URL to keep only valid values.
   return fromParams(toParams(f))
 }
@@ -36,7 +36,7 @@ export function fromSaved(raw: Record<string, unknown> | null): Filter {
 export const toSave = (f: Filter) => ({ v: 2, p: toParams({ ...f, q: '' }).toString() })
 
 /** Values the site never offers: it does not know installed versions, so only the manager reports `atualizar`. */
-export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { estado: ['atualizar'] }
+export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { status: ['atualizar'] }
 
 /** What the site keeps from the link or the saved filter: the values it never offers are dropped. */
 export function forSite(f: Filter): Filter {
@@ -55,7 +55,7 @@ export function forSite(f: Filter): Filter {
 /** Packs: on top of the site rule, no `novos` sort order and no "projetos novos" box (a pack has no star threshold). */
 export function forPacks(f: Filter): Filter {
   const g = forSite(f)
-  return g.novos || g.ordem === 'novos' ? { ...g, novos: false, ordem: g.ordem === 'novos' ? 'relevancia' : g.ordem } : g
+  return g.newProjects || g.order === 'newest' ? { ...g, newProjects: false, order: g.order === 'newest' ? 'relevance' : g.order } : g
 }
 
 export type License = { t: string; k: 'perm' | 'copy' | 'none'; d: string }

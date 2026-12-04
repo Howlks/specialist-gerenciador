@@ -37,9 +37,9 @@ function SignedIn() {
   return (
     <>
       <div className={s.who}>
-        {user.foto ? <img className={s.avatar} src={user.foto} alt={t('acc.photo', user.nome)} referrerPolicy="no-referrer" /> : <span className={s.avatar}><Icon name="user" /></span>}
+        {user.picture ? <img className={s.avatar} src={user.picture} alt={t('acc.photo', user.name)} referrerPolicy="no-referrer" /> : <span className={s.avatar}><Icon name="user" /></span>}
         <div className={s.name}>
-          <b>{user.nome}</b>
+          <b>{user.name}</b>
           <small>{user.email}</small>
         </div>
         <span className={s.synced}>{account.lastSync ? t('acc.synced', rel(account.lastSync)) : t('acc.never')}</span>

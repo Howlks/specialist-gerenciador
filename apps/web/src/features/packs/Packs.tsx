@@ -53,9 +53,9 @@ function Official() {
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
   useThemeInUrl(theme)
-  const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, limiteEstrelas: 0 }), [f, ctx])
-  const passing = r.lista.flatMap((x) => packById(x.id) ?? [])
-  const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.ordem !== 'relevancia'
+  const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { ...ctx, starThreshold: 0 }), [f, ctx])
+  const passing = r.list.flatMap((x) => packById(x.id) ?? [])
+  const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.order !== 'relevance'
   const ofTheme = passing.filter((p) => !theme || p.tema === theme)
   const filterBox = useFilterBox()
   return (
@@ -72,8 +72,8 @@ function Official() {
             <Icon nome="search" />
             <input type="search" placeholder={T.t('pk.qph')} aria-label={T.t('pk.qaria')} autoComplete="off" value={f.q} onChange={(ev) => mudar((x) => ({ ...x, q: ev.target.value }))} />
           </label>
-          <select aria-label={filterText('ordem', T.lang)} value={f.ordem} onChange={(ev) => mudar((x) => ({ ...x, ordem: ev.target.value as SortOrder }))}>
-            {SORT_ORDERS.filter((o) => o !== 'novos').map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
+          <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(ev) => mudar((x) => ({ ...x, order: ev.target.value as SortOrder }))}>
+            {SORT_ORDERS.filter((o) => o !== 'newest').map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
           </select>
         </div>
         <ThemeChips packs={passing} />
@@ -83,7 +83,7 @@ function Official() {
             <span className="row-btns">
               {activeFilterCount(f) + (f.q ? 1 : 0) > 0 && (
                 <button type="button" className="link" onClick={limpar}>
-                  {filterText('limpar', T.lang)}
+                  {filterText('clear', T.lang)}
                 </button>
               )}
               <CopyFilterButton />
@@ -95,9 +95,9 @@ function Official() {
         ) : (
           <Empty>
             <span>
-              {filterText('nenhum', T.lang)}{' '}
+              {filterText('none', T.lang)}{' '}
               <button type="button" className="link" onClick={limpar}>
-                {filterText('limpar', T.lang)}
+                {filterText('clear', T.lang)}
               </button>
             </span>
           </Empty>

@@ -68,7 +68,7 @@ export interface Profile {
 }
 
 // Limits so a strange file in Drive does not lock up the site or the app.
-export const LIMITS = { escolhas: 3000, dispositivos: 24, instalados: 3000, web: 600, texto: 200 } as const
+export const LIMITS = { choices: 3000, devices: 24, installed: 3000, web: 600, text: 200 } as const
 /** Removal marks older than this go away in the cleanup. */
 export const REMOVAL_MARK_DAYS = 120
 
@@ -78,7 +78,7 @@ const EPOCH = '1970-01-01T00:00:00.000Z'
 
 const iso = (now: Date = new Date()) => now.toISOString()
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
-const text = (x: unknown, max: number = LIMITS.texto): string | undefined =>
+const text = (x: unknown, max: number = LIMITS.text): string | undefined =>
   typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : undefined
 const parseDate = (x: unknown): string | undefined => {
   if (typeof x !== 'string') return undefined
@@ -101,7 +101,7 @@ function normalizeInstalled(key: string, x: unknown): InstalledItem | null {
   const nome = text(x.nome)
   const tipo = text(x.tipo, 24)
   if (!nome || !tipo) return null
-  const item: InstalledItem = { chave: key.slice(0, LIMITS.texto), nome, tipo, ativo: x.ativo !== false }
+  const item: InstalledItem = { chave: key.slice(0, LIMITS.text), nome, tipo, ativo: x.ativo !== false }
   if (isValidId(x.itemId)) item.itemId = x.itemId
   const version = text(x.versao, 40)
   if (version) item.versao = version
@@ -129,7 +129,7 @@ function normalizeDevice(id: string, x: unknown): Device | null {
   if (!so || !vistoEm) return null
   const instalados: Record<string, InstalledItem> = {}
   if (isObject(x.instalados)) {
-    for (const [key, v] of Object.entries(x.instalados).slice(0, LIMITS.instalados)) {
+    for (const [key, v] of Object.entries(x.instalados).slice(0, LIMITS.installed)) {
       const item = normalizeInstalled(key, v)
       if (item) instalados[item.chave] = item
     }
@@ -152,7 +152,7 @@ export function normalizeProfile(raw: unknown, now: Date = new Date()): Profile 
   p.atualizadoEm = parseDate(raw.atualizadoEm) || EPOCH
   const cutoff = now.getTime() - REMOVAL_MARK_DAYS * 864e5
   if (isObject(raw.escolhas)) {
-    for (const [id, v] of Object.entries(raw.escolhas).slice(0, LIMITS.escolhas)) {
+    for (const [id, v] of Object.entries(raw.escolhas).slice(0, LIMITS.choices)) {
       if (!isValidId(id) || !isObject(v)) continue
       const em = parseDate(v.em)
       if (!em) continue
@@ -162,7 +162,7 @@ export function normalizeProfile(raw: unknown, now: Date = new Date()): Profile 
     }
   }
   if (isObject(raw.dispositivos)) {
-    for (const [id, v] of Object.entries(raw.dispositivos).slice(0, LIMITS.dispositivos)) {
+    for (const [id, v] of Object.entries(raw.dispositivos).slice(0, LIMITS.devices)) {
       const d = normalizeDevice(id, v)
       if (d) p.dispositivos[id] = d
     }
@@ -175,9 +175,9 @@ export function normalizeProfile(raw: unknown, now: Date = new Date()): Profile 
       if (!em) continue
       const on = v.on !== false
       if (!on && Date.parse(em) < cutoff) continue
-      const upload: WebUpload = { nome: text(v.nome) || name.slice(0, LIMITS.texto), on, em }
+      const upload: WebUpload = { nome: text(v.nome) || name.slice(0, LIMITS.text), on, em }
       if (isValidId(v.itemId)) upload.itemId = v.itemId
-      p.web[name.slice(0, LIMITS.texto)] = upload
+      p.web[name.slice(0, LIMITS.text)] = upload
     }
   }
   if (isObject(raw.idioma) && (raw.idioma.valor === 'pt' || raw.idioma.valor === 'en')) {
@@ -229,8 +229,8 @@ const byOnThenNewest = (a: { on: boolean; em: string }, b: { on: boolean; em: st
 
 /** Applies the count limits (R2) to a profile, so a write never goes past what a read accepts. */
 export function capProfile(p: Profile): Profile {
-  const escolhas = capMap(p.escolhas, LIMITS.escolhas, byOnThenNewest)
-  const dispositivos = capMap(p.dispositivos, LIMITS.dispositivos, (a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
+  const escolhas = capMap(p.escolhas, LIMITS.choices, byOnThenNewest)
+  const dispositivos = capMap(p.dispositivos, LIMITS.devices, (a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
   const web = capMap(p.web, LIMITS.web, byOnThenNewest)
   if (escolhas === p.escolhas && dispositivos === p.dispositivos && web === p.web) return p
   return { ...p, escolhas, dispositivos, web }
@@ -298,7 +298,7 @@ export function saveDevice(p: Profile, d: Device, now: Date = new Date()): Profi
 
 /** Marks a skill as uploaded to (or withdrawn from) Claude.ai. `name` is `<item key>/<skill name>`. */
 export function saveWebUpload(p: Profile, name: string, upload: { itemId?: string; on: boolean }, now: Date = new Date()): Profile {
-  const key = String(name || '').trim().slice(0, LIMITS.texto)
+  const key = String(name || '').trim().slice(0, LIMITS.text)
   if (!key.includes('/')) return p
   const current = p.web[key]
   if (current && current.on === upload.on && current.itemId === upload.itemId) return p

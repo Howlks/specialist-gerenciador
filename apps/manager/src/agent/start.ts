@@ -170,12 +170,12 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     // Running from source (without the package build), the values do not exist: the account stays hidden.
     clientId: typeof __SA_GOOGLE_CLIENT_ID__ === 'undefined' ? '' : __SA_GOOGLE_CLIENT_ID__,
     clientSecret: typeof __SA_GOOGLE_SECRET__ === 'undefined' ? '' : __SA_GOOGLE_SECRET__,
-    cofre: createVault(join(ctx.contaDir, 'conta.json')),
+    vault: createVault(join(ctx.contaDir, 'conta.json')),
     local: createLocalProfile(ctx.contaDir),
     fetch: (url, init) => fetch(url, init),
     openBrowser: (url) => sistema.abrirUrl(url),
     lang,
-    device: () => ({ nome: hostname(), os: ctx.os, app: o.versao, entries: c.entries, pc: c.hw?.pc }),
+    device: () => ({ name: hostname(), os: ctx.os, app: o.versao, entries: c.entries, pc: c.hw?.pc }),
     knownItem: (id) => !!c.index.byId[id],
     emit: (s) => eventos.emitir('account', s),
   })

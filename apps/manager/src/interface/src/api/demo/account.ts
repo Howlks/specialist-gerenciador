@@ -3,7 +3,7 @@ import type { SaCalls } from '../../../../shared/api'
 import type { AccountState, Entry } from '../../../../shared/types'
 
 const CHOSEN = ['context7', 'impeccable', 'comfyui']
-const USER = { nome: 'Você', email: 'voce@exemplo.com' }
+const USER = { name: 'Você', email: 'voce@exemplo.com' }
 
 export function createDemoAccount(emit: (a: AccountState) => void, entries: () => Entry[], signedIn: boolean) {
   let dismissed = new Set<string>()

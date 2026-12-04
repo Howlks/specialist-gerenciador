@@ -8,38 +8,38 @@ import { Button } from '@/components/Button'
 import { useAccount } from './AccountProvider'
 import s from './AccountButton.module.css'
 
-export function AccountMenu({ id, fechar, verComputadores }: { id: string; fechar: () => void; verComputadores: () => void }) {
+export function AccountMenu({ id, close, showComputers }: { id: string; close: () => void; showComputers: () => void }) {
   const T = useT()
   const account = useAccount()
   const [confirming, setConfirming] = useState(false)
-  const u = account.usuario
+  const u = account.user
   return (
     <div id={id} className={s.menu} role="group" aria-label={T.t('account.menuAria', { x: u?.email || '' })}>
-      <div className={s.quem}>
+      <div className={s.who}>
         <b>{u?.nome}</b>
         <span className="note">{u?.email}</span>
-        <span className="note">{account.ultimaSinc ? T.t('account.sincronizado', { h: time(account.ultimaSinc, T.lang) }) : T.t('account.nuncaSinc')}</span>
+        <span className="note">{account.lastSync ? T.t('account.synced', { h: time(account.lastSync, T.lang) }) : T.t('account.neverSynced')}</span>
       </div>
-      <div className={s.acoes}>
-        <Button tamanho="sm" icone="refresh" disabled={account.sincronizando} onClick={() => (account.ativa ? void account.sincronizar() : account.entrar())}>
-          {T.t(account.sincronizando ? 'account.sincronizando' : 'account.sincronizar')}
+      <div className={s.actions}>
+        <Button tamanho="sm" icone="refresh" disabled={account.syncing} onClick={() => (account.active ? void account.sync() : account.signIn())}>
+          {T.t(account.syncing ? 'account.syncing' : 'account.sync')}
         </Button>
-        <Button tamanho="sm" icone="app" onClick={verComputadores}>
-          {T.t('account.computadores')}
+        <Button tamanho="sm" icone="app" onClick={showComputers}>
+          {T.t('account.computers')}
         </Button>
-        <Button tamanho="sm" icone="entrar" onClick={() => void account.sair().then(fechar)}>
-          {T.t('account.sair')}
+        <Button tamanho="sm" icone="entrar" onClick={() => void account.signOut().then(close)}>
+          {T.t('account.signOut')}
         </Button>
         {!confirming ? (
-          <Button tamanho="sm" icone="x" className={s.perigo} onClick={() => setConfirming(true)}>
-            {T.t('account.apagar')}
+          <Button tamanho="sm" icone="x" className={s.danger} onClick={() => setConfirming(true)}>
+            {T.t('account.erase')}
           </Button>
         ) : (
-          <div className={s.confirmar} role="alert">
-            <span>{T.t('account.apagarQ')}</span>
+          <div className={s.confirm} role="alert">
+            <span>{T.t('account.eraseQuestion')}</span>
             <div className="row-btns">
-              <Button tamanho="sm" variante="pri" onClick={() => void account.apagar().then((ok) => ok && (setConfirming(false), fechar()))}>
-                {T.t('account.apagarSim')}
+              <Button tamanho="sm" variante="pri" onClick={() => void account.erase().then((ok) => ok && (setConfirming(false), close()))}>
+                {T.t('account.eraseConfirm')}
               </Button>
               <Button tamanho="sm" onClick={() => setConfirming(false)} autoFocus>
                 {T.t('ui.cancel')}
@@ -48,7 +48,7 @@ export function AccountMenu({ id, fechar, verComputadores }: { id: string; fecha
           </div>
         )}
       </div>
-      <p className="note">{T.t('account.nota')}</p>
+      <p className="note">{T.t('account.note')}</p>
     </div>
   )
 }

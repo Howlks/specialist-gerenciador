@@ -43,7 +43,7 @@ specialist-agent/
 | Package | What it has | Where it runs |
 |---|---|---|
 | `@specialist-agent/core` | `catalog` (validation, index, search), `codes` (SA- codes), `resolve` (targets and dependencies), `hardware` (GPU and the "runs on your PC" verdict), `prereqs`, `plan` (install steps per system), `types`. In `node/`: hardware detection, program checks and reading the catalog from disk. | browser and Node; `node/*` Node only |
-| `@specialist-agent/sync` | `perfil` (format, validation and merge), `drive` (read, write, sync), `web` (sign-in in the browser), `node` (sign-in in the agent with PKCE), `google` (scopes and errors) | browser and Node |
+| `@specialist-agent/sync` | `profile` (format, validation and merge), `drive` (read, write, sync), `web` (sign-in in the browser), `node` (sign-in in the agent with PKCE), `google` (scopes and errors) | browser and Node |
 | `@specialist-agent/manager` (private) | `src/agent` (local server, security, scan, queue, update, account), `src/interface` (screens and PWA), `src/shared` (API contract) | agent: Node 20+; window: browser |
 | `specialist-agent` (cli) | commands `open`, `agent`, `catalog`, `combos`, `install`, `link`, `rollback`, `pc`, `pro`, `mcp`, `context`, `library`, `profile` (the Portuguese names of earlier versions are hidden aliases, `docs/specs/core/cli-commands.md` R21); agent install with shortcuts and autostart on each system | Node 20+ |
 | `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site and manager |

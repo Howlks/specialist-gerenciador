@@ -39,7 +39,7 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
   const T = useT()
   const notify = useToast()
   const { abrir } = useWindows()
-  const { pc, termo } = useAppState()
+  const { pc, disclaimerAccepted } = useAppState()
   const hasApp = useHasApp()
   const [open, setOpen] = useState<boolean | null>(null)
   const [downloading, setDownloading] = useState(false)
@@ -51,7 +51,7 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
   const ctx = { T, marca: pc.brand, data: shortDate(T.lang) }
   const script = lista.length && !linux ? (os === 'win' ? genWin(lista, ctx) : genMac(lista, ctx)) : ''
   const download = async () => {
-    if (!termo) return notify(T.t('dl.termoFirst'))
+    if (!disclaimerAccepted) return notify(T.t('dl.termoFirst'))
     if (!lista.length) return notify(T.t('dl.nothing'))
     setDownloading(true)
     try {
@@ -68,7 +68,7 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
     }
   }
   const copyScript = async () => {
-    if (!termo) return notify(T.t('copy.termoFirst'))
+    if (!disclaimerAccepted) return notify(T.t('copy.termoFirst'))
     const r = await copy(script, pre.current)
     notify(T.t(r === 'ok' ? 'copy.ok' : r === 'selecionado' ? 'copy.sel' : 'copy.fail'))
   }
@@ -95,7 +95,7 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
         )}
         {!linux && (
           <label className="check">
-            <input type="checkbox" checked={termo} onChange={(e) => changeState((x) => ({ ...x, termo: e.target.checked }))} />
+            <input type="checkbox" checked={disclaimerAccepted} onChange={(e) => changeState((x) => ({ ...x, disclaimerAccepted: e.target.checked }))} />
             <span>
               <Rich texto={T.t('set.termo')} pecas={{ link: <button type="button" className="link" onClick={() => abrir('termo')}>{T.t('set.termoLink')}</button> }} />
             </span>
@@ -104,10 +104,10 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
         {linux ? null : lista.length ? (
           <>
             <div className="row-btns">
-              <Button variante="pri" icone="dl" disabled={!termo || downloading} onClick={() => void download()}>
+              <Button variante="pri" icone="dl" disabled={!disclaimerAccepted || downloading} onClick={() => void download()}>
                 {T.t('set.dl')}
               </Button>
-              <Button icone="copy" disabled={!termo} onClick={() => void copyScript()}>
+              <Button icone="copy" disabled={!disclaimerAccepted} onClick={() => void copyScript()}>
                 {T.t('set.copy')}
               </Button>
             </div>

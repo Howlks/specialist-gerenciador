@@ -17,9 +17,9 @@ const RAM = ['4', '8', '16', '32', '64', '128']
 const DISK = ['10', '20', '50', '100', '200', '500', '1000']
 
 /** Changes a field by hand: the detected GPU and the warning go away, because they no longer apply. */
-export function changeField(pc: PC, field: 'os' | 'brand' | 'vram' | 'ram' | 'disco', value: string): PC {
+export function changeField(pc: PC, field: 'os' | 'brand' | 'vram' | 'ram' | 'disk', value: string): PC {
   // The disk space does not change the detected GPU.
-  if (field === 'disco') return { ...pc, disco: value }
+  if (field === 'disk') return { ...pc, disk: value }
   const updated = { ...pc, [field]: value, note: '', src: 'manual' } as PC
   if (field === 'brand') {
     if (value === 'none') updated.vram = '0'
@@ -38,7 +38,7 @@ export function changeField(pc: PC, field: 'os' | 'brand' | 'vram' | 'ram' | 'di
  */
 export function withDetection(pc: PC, d: Omit<PC, 'src'>): PC {
   const next: PC = { ...d, ram: d.ram || pc.ram, src: 'auto' }
-  if (pc.disco) next.disco = pc.disco
+  if (pc.disk) next.disk = pc.disk
   return next
 }
 
@@ -64,7 +64,7 @@ export function PCDialog() {
   const notify = useToast()
   const { janela, fechar } = useWindows()
   const { pc } = useAppState()
-  const change = (field: 'os' | 'brand' | 'vram' | 'ram' | 'disco') => (v: string) => savePC(changeField(pc, field, v))
+  const change = (field: 'os' | 'brand' | 'vram' | 'ram' | 'disk') => (v: string) => savePC(changeField(pc, field, v))
   const detect = () => {
     const d = autodetect()
     if (d.brand) {
@@ -114,9 +114,9 @@ export function PCDialog() {
           {unknownOption}
           {gbOptions(RAM, pc.ram)}
         </Field>
-        <Field rotulo={T.t('pc.fDisco')} valor={pc.disco || ''} aoMudar={change('disco')}>
+        <Field rotulo={T.t('pc.fDisco')} valor={pc.disk || ''} aoMudar={change('disk')}>
           {unknownOption}
-          {gbOptions(DISK, pc.disco || '')}
+          {gbOptions(DISK, pc.disk || '')}
         </Field>
       </div>
       <details className={s.ajuda}>

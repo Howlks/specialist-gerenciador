@@ -32,7 +32,7 @@ describe('dictionary', () => {
       ...['nvidia', 'amd', 'intel', 'apple', 'none'].flatMap((b) => [`pc.b.${b}`, `pc.o.${b}`]),
       ...['nvidia', 'amd', 'intel', 'apple'].map((b) => `pc.bl.${b}`),
       'pc.int.amd', 'pc.int.intel', 'pc.noteVar', 'pc.noteApple', 'pc.noteIntel',
-      ...['win', 'mac', 'linux'].flatMap((o) => [`os.${o}`, `app.step1.${o}`, `app.step3.${o}`]),
+      ...['win', 'mac', 'linux'].flatMap((o) => [`os.${o}`, `app.step1.${o}`, `app.step3.${o}`, `account.os.${o}`]),
       ...['f1', 'f2', 'f3', 'f4', 'f5'].flatMap((f) => [`ab.${f}T`, `ab.${f}D`]),
       ...['1', '2', '3', '4'].flatMap((n) => [`trust.${n}T`, `trust.${n}D`]),
       ...['canceled', 'denied', 'network', 'google', 'signed-out'].map((c) => `account.error.${c}`),

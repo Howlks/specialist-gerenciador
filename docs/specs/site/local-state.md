@@ -8,7 +8,7 @@ There is no server. Without `localStorage`, the state only lives in the open tab
 
 ## Rules
 
-R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `termo`, `notice`, `os`, `f`, `lang`, `tema`, `incl`.
+R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `disclaimerAccepted`, `notice`, `os`, `f`, `lang`, `theme`, `incl`.
 R2. On read, each field is checked. What does not fit goes back to the default: empty list, `''`, `false` or `null` (`f`).
 R3. On read, `setup` and `have` keep only ids that exist in the catalog, without repeats. On write there is no filter: `alternar` and `adicionar` only accept catalog ids, but `trocarTudo` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
 R4. `os` accepts `win` or `mac`. `pc.os` accepts `win`, `mac`, `linux` or `mobile`.
@@ -20,7 +20,7 @@ R9. Read or write errors are swallowed: nothing breaks in a private tab. Invalid
 R10. The Google account uses two other keys: `sa-account` and `sa-profile` (`sa-conta` and `sa-perfil` before `planned/english-names.md` P3, which move on the first read) (see [site-google-account.md](site-google-account.md)).
 R11. `pc.brand` accepts `nvidia`, `amd`, `intel`, `apple` or `none`. `pc.src` accepts `auto`, `manual` or `ia`. `pc.note` only goes in if it is an object with `k` as text. `pc.lap` becomes 0 or 1. `pc.vram`, `pc.ram` and `pc.gpu` accept any text.
 R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon integrada` become `''`. The `(notebook)` suffix leaves the name and `pc.lap` becomes 1.
-R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `tema` accepts any text. `termo`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
+R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `theme` accepts any text. `disclaimerAccepted`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
 R14. `savePC` writes `pc` and changes `os` when `pc.os` is `win` or `mac`.
 R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`, stays empty when `pc.os` is `linux` (there is no Linux script: `site/scripts-and-zip.md` R1); else, `win`.
 R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)).
