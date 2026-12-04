@@ -3,24 +3,30 @@
 import { studentAreaOn, commentsOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
 import { appPrivacy } from './app'
 
+const LIMITED_USE_URL = "https://developers.google.com/terms/api-services-user-data-policy";
+
 const googleAccount = {
   pt: `
-<h2>0. Conta Google (opcional)</h2>
+<h2 id="conta">0. Conta Google (opcional)</h2>
 <ul>
 <li>Entrar com o Google é opcional. Serve só para o seu Meu setup aparecer igual no site e no app dos seus computadores.</li>
 <li>Pedimos o seu nome, e-mail e foto (para mostrar com qual conta você entrou) e a permissão <code>drive.appdata</code>, que dá acesso apenas a uma pasta oculta do próprio app no seu Google Drive. Não vemos nem mexemos em nenhum outro arquivo seu.</li>
 <li>O arquivo <code>specialist-agent.json</code> fica no seu Drive, na sua conta. Ele guarda as suas escolhas do Meu setup, os computadores onde você usa o app (nome, sistema, um resumo do PC e o que está instalado) e as skills preparadas para o Claude.ai. Nada disso passa por servidor nosso: o site e o app falam direto com o Google.</li>
 <li>No site, o acesso dura cerca de uma hora e fica guardado só no seu navegador. Ao sair, o acesso é revogado no Google.</li>
+<li>No app para o computador, a permissão fica num arquivo dentro da sua pasta de usuário, que só o seu usuário lê, até você sair da conta.</li>
 <li>Para apagar tudo, use "Apagar meus dados do Drive" no menu da conta, ou abra drive.google.com &gt; Configurações &gt; Gerenciar apps, escolha o Specialist Agent e apague os dados ocultos. Para tirar a permissão, acesse <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>O uso que o Specialist Agent faz das informações recebidas das APIs do Google segue a <a href="${LIMITED_USE_URL}">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</li>
 </ul>`,
   en: `
-<h2>0. Google account (optional)</h2>
+<h2 id="conta">0. Google account (optional)</h2>
 <ul>
 <li>Signing in with Google is optional. It only makes your My setup show up the same on the website and in the app on your computers.</li>
 <li>We ask for your name, email and picture (to show which account you signed in with) and the <code>drive.appdata</code> permission, which only gives access to a hidden folder of the app itself in your Google Drive. We can't see or touch any other file of yours.</li>
 <li>The <code>specialist-agent.json</code> file lives in your Drive, in your account. It stores your My setup choices, the computers where you use the app (name, system, a PC summary and what is installed) and the skills prepared for Claude.ai. None of it goes through our servers: the website and the app talk straight to Google.</li>
 <li>On the website, access lasts about an hour and is stored only in your browser. When you sign out, access is revoked at Google.</li>
+<li>In the desktop app, the permission is kept in a file inside your user folder, readable only by your user, until you sign out.</li>
 <li>To delete everything, use "Delete my data from Drive" in the account menu, or open drive.google.com &gt; Settings &gt; Manage apps, pick Specialist Agent and delete the hidden data. To remove the permission, go to <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>Specialist Agent's use and transfer of information received from Google APIs adheres to the <a href="${LIMITED_USE_URL}">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
 </ul>`,
 }
 
@@ -92,9 +98,75 @@ function privacyDonations(lang: "pt" | "en", s: { sponsors: boolean; pix: boolea
   const pt = lang !== "en";
   const parts = [
     s.sponsors && (pt ? "Apoios pelo GitHub Sponsors são processados pelo GitHub. Não recebemos dados de cartão." : "GitHub Sponsors payments are processed by GitHub. We don't receive card data."),
-    s.pix && (pt ? "Pagamentos por Pix são processados pelo seu banco. No Pix, vemos o nome de quem pagou, como em qualquer Pix." : "Pix payments are processed by your bank. With Pix, we see the payer's name, as with any Pix transfer."),
+    s.pix && (pt ? "Pagamentos por Pix são processados pelo seu banco. No Pix, vemos o nome de quem pagou e parte do CPF, como em qualquer Pix." : "Pix payments are processed by your bank. With Pix, we see the payer's name and part of their CPF, as with any Pix transfer."),
   ].filter(Boolean);
   return `<h2>7. ${pt ? "Apoios" : "Donations"}</h2>\n<p>${parts.join(" ")}</p>\n`;
+}
+
+interface Features {
+  account: boolean;
+  comments: boolean;
+  sponsors: boolean;
+  pix: boolean;
+  student: boolean;
+}
+
+// What each use of personal data is for, its legal basis (LGPD art. 7) and how long it is kept (art. 9, I and II).
+// Only the features turned on are listed.
+function legalBases(lang: "pt" | "en", f: Features) {
+  const pt = lang !== "en";
+  const items = [
+    pt
+      ? "Mensagens que você manda para o contato: para responder. Base legal: legítimo interesse (art. 7º, IX) e, quando é um pedido sobre os seus dados, cumprimento de obrigação legal (art. 7º, II). Guardamos enquanto forem úteis para o atendimento e pelo tempo que a lei exigir."
+      : "Messages you send to the contact: to answer them. Legal basis: legitimate interest (art. 7, IX) and, for a request about your data, compliance with a legal obligation (art. 7, II). We keep them while they are useful for the answer and for as long as the law requires.",
+    f.account &&
+      (pt
+        ? "Conta Google: para o seu Meu setup aparecer igual em todo lugar. Base legal: o seu consentimento (art. 7º, I), que você retira saindo da conta e apagando os dados do Drive (item {{ref:conta}}). Os dados ficam no seu Drive até você apagar."
+        : "Google account: to show your My setup the same everywhere. Legal basis: your consent (art. 7, I), which you withdraw by signing out and deleting the Drive data (section {{ref:conta}}). The data stays in your Drive until you delete it."),
+    f.comments &&
+      (pt
+        ? "Comentários: você publica no GitHub, e nós só moderamos. Base legal: legítimo interesse (art. 7º, IX). Ficam lá até serem apagados."
+        : "Comments: you publish them on GitHub, and we only moderate them. Legal basis: legitimate interest (art. 7, IX). They stay there until deleted."),
+    f.sponsors &&
+      (pt
+        ? "GitHub Sponsors: o GitHub nos mostra o seu usuário do GitHub, o valor e, se você permitir, o seu e-mail. Usamos para agradecer e para as contas do projeto. Base legal: legítimo interesse e cumprimento de obrigação legal (art. 7º, IX e II)."
+        : "GitHub Sponsors: GitHub shows us your GitHub username, the amount and, if you allow it, your email. We use them to thank you and for the project's accounts. Legal basis: legitimate interest and compliance with a legal obligation (art. 7, IX and II)."),
+    f.pix &&
+      (pt
+        ? "Pix: o extrato com o nome e parte do CPF de quem pagou fica guardado pelo prazo da lei fiscal, em geral 5 anos. Base legal: cumprimento de obrigação legal (art. 7º, II)."
+        : "Pix: the bank statement with the payer's name and part of their CPF is kept for the period set by tax law, usually 5 years. Legal basis: compliance with a legal obligation (art. 7, II)."),
+    f.student &&
+      (pt
+        ? "Área do aluno: o seu e-mail e as matrículas, para liberar as aulas. Base legal: execução de contrato (art. 7º, V). Ficam guardados enquanto você tiver matrícula, ou até você pedir para apagar."
+        : "Student area: your email and enrollments, to unlock the lessons. Legal basis: performance of a contract (art. 7, V). They are kept while you are enrolled, or until you ask us to delete them."),
+  ].filter(Boolean);
+  const title = pt ? "Para que usamos dados, base legal e prazos" : "What we use data for, legal basis and retention";
+  return `\n<h2>0. ${title}</h2>\n<ul>\n${items.map((x) => `<li>${x}</li>`).join("\n")}\n</ul>`;
+}
+
+// The outside services and where they are (international transfer, LGPD art. 33 and Resolution CD/ANPD 19/2024).
+function outsideBrazil(lang: "pt" | "en", f: Features) {
+  const pt = lang !== "en";
+  const github = [
+    pt ? "o site (GitHub Pages), o código e as versões do app" : "the website (GitHub Pages), the code and the app releases",
+    f.comments && (pt ? "os comentários" : "the comments"),
+    f.sponsors && "GitHub Sponsors",
+  ].filter(Boolean) as string[];
+  const githubList = github.length > 1 ? `${github.slice(0, -1).join(", ")} ${pt ? "e" : "and"} ${github[github.length - 1]}` : github[0];
+  const items = [
+    pt ? `GitHub (GitHub, Inc., Estados Unidos): ${githubList}.` : `GitHub (GitHub, Inc., United States): ${githubList}.`,
+    pt ? "npm (do GitHub, Estados Unidos): entrega o conector que as IAs usam." : "npm (owned by GitHub, United States): delivers the connector the AIs use.",
+    pt ? "Node.js (nodejs.org): o instalador baixa o Node.js de lá quando o computador não tem." : "Node.js (nodejs.org): the installer downloads Node.js from there when the computer doesn't have it.",
+    f.account && (pt ? "Google (Google LLC, Estados Unidos): a entrada com o Google e o arquivo no seu Drive." : "Google (Google LLC, United States): signing in with Google and the file in your Drive."),
+    f.comments && (pt ? "giscus (giscus.app): o quadro de comentários, só depois do clique." : "giscus (giscus.app): the comment box, only after you click."),
+    f.student && (pt ? "Supabase: hospeda a área do aluno." : "Supabase: hosts the student area."),
+    pt ? "YouTube e Instagram: só quando você dá play num vídeo." : "YouTube and Instagram: only when you play a video.",
+  ].filter(Boolean);
+  const title = pt ? "Serviços de terceiros e dados fora do Brasil" : "Third-party services and data outside Brazil";
+  const closing = pt
+    ? "Esses serviços tratam dados principalmente nos Estados Unidos. Por isso, os dados técnicos da conexão, como o IP, e o que você envia a eles podem ser tratados fora do Brasil, conforme a política de cada um. Nós não vendemos nem repassamos dados pessoais a ninguém."
+    : "These services process data mainly in the United States. So technical connection data, such as your IP address, and what you send them may be processed outside Brazil, under each one's policy. We don't sell or pass personal data on to anyone.";
+  return `\n<h2>0. ${title}</h2>\n<ul>\n${items.map((x) => `<li>${x}</li>`).join("\n")}\n</ul>\n<p>${closing}</p>`;
 }
 
 export function privacyPage(ctx: LegalContext): GeneratedPage {
@@ -104,7 +176,10 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const aluno = studentAreaOn(cfg);
   const courses = privacyCourses(lang, { aluno, video: hasVideo(ctx), login: loginMethods(cfg) }) + (accountOn(cfg) ? googleAccount[lang] : "") + (commentsOn(cfg) ? comments[lang] : "");
   const host = esc(siteHost(cfg));
-  const donations = privacyDonations(lang, supportChannels(cfg));
+  const support = supportChannels(cfg);
+  const donations = privacyDonations(lang, support);
+  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: aluno };
+  const usesAndServices = legalBases(lang, features) + outsideBrazil(lang, features);
   if (lang === "en") {
     const analytics = cfg.analytics
       ? `<p>We use cookie-free visit statistics (${esc(cfg.analytics)}) to know how many people use the website and which pages are opened most. These numbers don't identify you.</p>`
@@ -113,6 +188,7 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
 <p>This policy explains which data ${n} processes and why, in line with Brazil's General Data Protection Law (LGPD, Law 13,709/2018).</p>
 <h2 id="responsavel">1. Who is responsible for the data</h2>
 <p>${responsibleParty(cfg, lang)}. Privacy contact: ${contact(cfg, lang)}.</p>
+<p>As a small-scale processing agent, the person responsible does not appoint a data protection officer (Resolution CD/ANPD 2/2022, article 11). The contact above is the channel for privacy matters and for your rights.</p>
 <h2>2. What stays on your device</h2>
 <ul>
 <li>${aluno ? "The catalog doesn't ask you to sign up. Only the student area, for people taking a course, uses your email (see section {{ref:cursos}})." : "The website doesn't ask you to sign up."}</li>
@@ -123,16 +199,17 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
 <h2>3. The desktop app</h2>
 ${appPrivacy.en(host)}
 <h2 id="hospedagem">4. Hosting and access logs</h2>
-<p>As with any website, the hosting service may log technical access data, such as IP address, date, time and browser, for security and to comply with the law. When the law requires it, these logs are kept confidential for the legal period (Brazil's Internet Civil Framework, article 15).</p>
+<p>The website is hosted on GitHub Pages. As with any website, GitHub logs technical data about visitors, such as the IP address, for security, under its own privacy policy. We don't receive or keep these logs.</p>
 <h2>5. Analytics</h2>
 ${analytics}
 <h2>6. External and affiliate links</h2>
 <p>The catalog links to third-party websites, such as GitHub. Some links are affiliate links and are flagged. When you click, the destination website may use its own cookies, according to its policy.</p>
-${donations}${courses}
+<p>Some pages show authors' profile pictures, which come from GitHub: when the page loads, GitHub receives technical connection data, such as your IP address. Creators' videos (YouTube in privacy-enhanced mode, or Instagram) only load after you click; from then on, that service's rules apply.</p>
+${donations}${courses}${usesAndServices}
 <h2>8. Your rights</h2>
-<p>You can ask for access to, correction or deletion of personal data we hold about you, among other rights under article 18 of the LGPD, through the contact above. You can also contact Brazil's National Data Protection Authority (ANPD).</p>
+<p>You can ask for confirmation that we process your data, access, correction, anonymization, blocking or deletion, portability, information about who we share data with, and withdrawal of consent, among other rights under article 18 of the LGPD, through the contact above. Requests are free and we answer within 15 days. We may ask you to confirm that the request is really yours. You can also complain to Brazil's National Data Protection Authority (ANPD).</p>
 <h2>9. Children</h2>
-<p>The website is not made for children and does not knowingly collect their data.</p>
+<p>${n} is made for people who set up programming and AI tools, not for children and teenagers. The website has no chat and no advertising profile, and does not knowingly collect their data. The Google account and the comments follow Google's and GitHub's minimum ages. If you learn that we hold a child's data, write to the contact above and we will delete it.</p>
 <h2>10. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
 <p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
@@ -145,6 +222,7 @@ ${donations}${courses}
 <p>Esta política explica, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018), quais dados o ${n} trata e por quê.</p>
 <h2 id="responsavel">1. Quem cuida dos dados</h2>
 <p>${responsibleParty(cfg, lang)}. Contato para assuntos de privacidade: ${contact(cfg, lang)}.</p>
+<p>Como agente de tratamento de pequeno porte, o responsável não indica encarregado de dados (Resolução CD/ANPD nº 2/2022, art. 11). O contato acima é o canal para assuntos de privacidade e para os seus direitos.</p>
 <h2>2. O que fica só no seu aparelho</h2>
 <ul>
 <li>${aluno ? "O catálogo não pede cadastro. Só a área do aluno, para quem faz um curso, usa o seu e-mail (veja o item {{ref:cursos}})." : "O site não pede cadastro."}</li>
@@ -155,16 +233,17 @@ ${donations}${courses}
 <h2>3. O app para o computador</h2>
 ${appPrivacy.pt(host)}
 <h2 id="hospedagem">4. Hospedagem e registros de acesso</h2>
-<p>Como em qualquer site, o serviço de hospedagem pode registrar dados técnicos de acesso, como endereço IP, data, hora e navegador, para segurança e para cumprir a lei. Quando a lei exige, esses registros são guardados em sigilo pelo prazo legal (Marco Civil da Internet, art. 15).</p>
+<p>O site é hospedado no GitHub Pages. Como em qualquer site, o GitHub registra dados técnicos de quem visita, como o endereço IP, por segurança, conforme a política de privacidade dele. Nós não recebemos nem guardamos esses registros.</p>
 <h2>5. Estatísticas</h2>
 ${analytics}
 <h2>6. Links externos e de afiliado</h2>
 <p>O catálogo leva a sites de terceiros, como o GitHub. Alguns links são de afiliado e aparecem sinalizados. Ao clicar, o site de destino pode usar cookies próprios, conforme a política dele.</p>
-${donations}${courses}
+<p>Algumas páginas mostram a foto de perfil de autores, que vem do GitHub: ao carregar a página, o GitHub recebe dados técnicos da conexão, como o IP. Vídeos de criadores (YouTube, no modo de privacidade aprimorada, ou Instagram) só carregam depois que você clica; a partir daí, valem as regras do serviço.</p>
+${donations}${courses}${usesAndServices}
 <h2>8. Seus direitos</h2>
-<p>Você pode pedir acesso, correção ou exclusão de dados pessoais que tenhamos sobre você, entre outros direitos do art. 18 da LGPD, pelo contato acima. Também pode falar com a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<p>Você pode pedir a confirmação de que tratamos dados seus, acesso, correção, anonimização, bloqueio ou exclusão, portabilidade, informação sobre com quem compartilhamos e a revogação do consentimento, entre outros direitos do art. 18 da LGPD, pelo contato acima. O pedido é gratuito e respondemos em até 15 dias. Podemos pedir uma confirmação de que o pedido é mesmo seu. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 <h2>9. Crianças</h2>
-<p>O site não é feito para crianças e não coleta dados delas de propósito.</p>
+<p>O ${n} é feito para quem configura ferramentas de programação e de IA, não para crianças e adolescentes. O site não tem chat nem perfil de publicidade e não coleta dados deles de propósito. A conta Google e os comentários seguem as idades mínimas do Google e do GitHub. Se você souber que temos dados de uma criança, escreva para o contato acima e nós apagamos.</p>
 <h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
   return { titulo: "Política de privacidade", descricao: `Como o ${cfg.marca.nome} trata dados pessoais.`, corpo: renumber(body) };

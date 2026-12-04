@@ -43,13 +43,13 @@ describe('legal pages', () => {
     expect(student).toContain('veja o item 8')
     // giscus is on in data/config.json, so the Comments section comes right after Courses.
     expect(student).toContain('<h2>9. Comentários</h2>')
-    expect(consecutive(numbers(student)) && numbers(student).length === 12).toBe(true)
+    expect(consecutive(numbers(student)) && numbers(student).length === 14).toBe(true)
     expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).corpo).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
     const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).corpo
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
-    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 11).toBe(true)
+    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 13).toBe(true)
   })
   it('terms: 7 days to withdraw only when a course is for sale', () => {
     const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).corpo
@@ -211,5 +211,59 @@ describe('no ads, and comments only when turned on', () => {
         expect(consecutive(numbers(pg))).toBe(true)
       }
     }
+  })
+})
+
+describe('LGPD review (site/legal-pages.md R22 to R27)', () => {
+  const OFF = { ...NO_ACCOUNT, ...NO_SUPPORT, comunidade: { repositorio: '', giscus: { repo: '', repoId: '', categoria: '', categoriaId: '' } } }
+  it('privacy lists purpose, legal basis and retention only for the uses turned on (R22)', () => {
+    const all = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).corpo
+    for (const use of ['Mensagens que você manda', 'Conta Google:', 'Comentários:', 'GitHub Sponsors:', 'Pix:', 'Área do aluno:']) expect(all).toContain(use)
+    expect(all).toMatch(/art\. 7º, I\)/)
+    const bare = privacyPage(ctx('pt', OFF)).corpo
+    expect(bare).toContain('Mensagens que você manda')
+    for (const use of ['Conta Google:', 'Comentários:', 'GitHub Sponsors:', 'Pix:', 'Área do aluno:']) expect(bare).not.toContain(use)
+    expect(privacyPage(ctx('en', OFF)).corpo).toContain('What we use data for, legal basis and retention')
+  })
+  it('privacy names the outside services and that they are mainly in the United States (R23)', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const pg = privacyPage(ctx(lang)).corpo
+      for (const s of ['GitHub, Inc.', 'npm', 'nodejs.org', 'Google LLC', 'giscus.app', 'YouTube']) expect(pg).toContain(s)
+      expect(pg).toMatch(lang === 'pt' ? /principalmente nos Estados Unidos/ : /mainly in the United States/)
+      expect(pg).toMatch(/<code>npx<\/code>/)
+      expect(privacyPage(ctx(lang, OFF)).corpo).not.toMatch(/Google LLC|giscus/)
+    }
+  })
+  it('hosting logs are GitHub Pages logs the project does not keep, with no Marco Civil promise (R24)', () => {
+    const pt = privacyPage(ctx('pt')).corpo
+    expect(pt).toContain('O site é hospedado no GitHub Pages')
+    expect(pt).toContain('Nós não recebemos nem guardamos esses registros')
+    expect(pt).not.toContain('Marco Civil')
+    expect(privacyPage(ctx('en')).corpo).not.toContain('Civil Framework')
+  })
+  it('the contact is the privacy channel with no DPO, and rights are free with a 15-day answer (R25)', () => {
+    const pt = privacyPage(ctx('pt')).corpo
+    expect(pt).toContain('Resolução CD/ANPD nº 2/2022, art. 11')
+    expect(pt).toContain('respondemos em até 15 dias')
+    expect(privacyPage(ctx('en')).corpo).toContain('we answer within 15 days')
+  })
+  it('the Google account section has the Limited Use sentence and where the app keeps the permission (R26)', () => {
+    for (const lang of ['pt', 'en'] as const) {
+      const pg = privacyPage(ctx(lang)).corpo
+      expect(pg).toContain('https://developers.google.com/terms/api-services-user-data-policy')
+      expect(pg).toMatch(lang === 'pt' ? /Uso Limitado/ : /Limited Use/)
+      expect(privacyPage(ctx(lang, NO_ACCOUNT)).corpo).not.toContain('api-services-user-data-policy')
+    }
+  })
+  it('terms keep consumer rights, limit liability within the law and name Brazilian law; children section (R27)', () => {
+    const pt = termsPage(ctx('pt')).corpo
+    expect(pt).toContain('nos limites permitidos pela lei')
+    expect(pt).toMatch(/<h2>\d+\. Lei aplicável<\/h2>/)
+    expect(pt).toContain('Código de Defesa do Consumidor')
+    const en = termsPage(ctx('en')).corpo
+    expect(en).toContain('to the extent the law allows')
+    expect(en).toMatch(/<h2>\d+\. Applicable law<\/h2>/)
+    expect(consecutive(numbers(pt)) && consecutive(numbers(en))).toBe(true)
+    expect(privacyPage(ctx('pt')).corpo).toContain('não para crianças e adolescentes')
   })
 })
