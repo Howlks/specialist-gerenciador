@@ -22,7 +22,7 @@ import { useSetupActions } from '../setup/useSetup'
 import { packVideos } from '@specialist-agent/core/media'
 import { Videos } from '../media/VideoCard'
 import { Preview } from '../media/Preview'
-import m from '../media/Media.module.css'
+import media from '../media/Media.module.css'
 import s from './PackCard.module.css'
 
 function Progress({ n, total }: { n: number; total: number }) {
@@ -99,9 +99,9 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
           />
         </Notice>
       )}
-      <details className={m.more}>
+      <details className={media.more}>
         <summary>{T.t('pv.more')}</summary>
-        <div className={m.moreBody}>
+        <div className={media.moreBody}>
           <Preview
             preview={pack.previa}
             id={`preview-pack-${pack.id}`}

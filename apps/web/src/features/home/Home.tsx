@@ -44,7 +44,7 @@ export function Home() {
     <div className="screen">
       <Hero />
       <AiStrip />
-      <div className={q.linha}>
+      <div className={q.row}>
         <PCCard />
         <InstallCard />
       </div>
