@@ -1,4 +1,4 @@
-# Repository "Sponsor" button. It leads to the site's support page, which shows Pix and GitHub Sponsors
-# when they are configured in data/config.json (and "em breve" while they are not).
-# When the GitHub Sponsors profile is approved, add the line: github: [<sponsored account>]
+# Repository "Sponsor" button: GitHub Sponsors of the maintainer, and the site's support page, which also shows Pix.
+# Both come from apoio in data/config.json; keep this file in step with it.
+github: [HerbertJulio]
 custom: ["https://specialistagent.com.br/apoie"]

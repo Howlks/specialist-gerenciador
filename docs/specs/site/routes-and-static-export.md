@@ -43,7 +43,7 @@ R16. Publishing, by CI or by `npm run publish-site`, requires a non-empty `CNAME
 ## Tests
 
 - `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:12`): without the build first, R1-R4 and R7-R8 have no proof.
-- `apps/web/test/legal.test.ts:166` — sitemap, robots, CNAME and security.txt
+- `apps/web/test/legal.test.ts:168` — sitemap, robots, CNAME and security.txt
 - `apps/web/test/logic.test.ts:224` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
 - `apps/web/test/media.test.tsx:160` — content policy: `frame-src` origins and `object-src 'none'`
 - `tests/test-publish-site.mjs` — `npm run publish-site` refuses an empty `CNAME` (R16)

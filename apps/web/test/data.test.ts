@@ -124,7 +124,9 @@ describe('config sent to the browser', () => {
     expect(c.comunidade.repositorio).toBe('Howlks/specialist-gerenciador')
     expect(c.npm.versao).toBe('')
     expect(hasSupport(c)).toBe(true)
-    expect(hasSupport(buildPublicConfig(config))).toBe(false)
+    expect(hasSupport(buildPublicConfig({ ...config, apoio: { githubSponsors: '', pix: { chave: '' }, outros: [] } }))).toBe(false)
+    // Pix and GitHub Sponsors are on in data/config.json.
+    expect(hasSupport(buildPublicConfig(config))).toBe(true)
   })
   it('the manager port is an integer from 1 to 65535, otherwise 47821 (one-click R8)', () => {
     for (const porta of [-1, 0, 70000, 3.5, 'abc', '', null, undefined]) expect(buildPublicConfig({ app: { porta } }).app.porta, String(porta)).toBe(47821)

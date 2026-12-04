@@ -4,7 +4,7 @@
 
 ## What it does
 Shows how to support the project: Pix with a QR code generated in the browser, GitHub Sponsors, other links and marked affiliates.
-Today no support is turned on in `data/config.json`: the `/apoie` page shows "em breve" ("Coming soon").
+Today Pix and GitHub Sponsors are turned on in `data/config.json`; `outros` is empty.
 
 ## Rules
 R1. Everything comes from `apoio` in the config: `githubSponsors`, `pix` (`chave`, `nome`, `cidade`) and `outros` (only `https://` links; the others disappear).
@@ -50,4 +50,4 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - No test: `SupportBanner`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
 
 ## Known failures
-- Waits on the owner turning on a support channel in `apoio`: `.github/FUNDING.yml` points to `/apoie`, which today only shows "em breve".
+- None.
