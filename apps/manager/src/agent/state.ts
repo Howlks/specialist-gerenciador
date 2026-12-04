@@ -62,7 +62,8 @@ export function clearProcess(file: string, pid: number) {
 /** The agent lock file: only one agent per user. It sits next to agente.json and keeps the pid of whoever holds it. */
 export const lockFile = (stateFile: string) => stateFile + '.lock'
 
-const alive = (pid: number) => {
+/** Does the process still exist? On Windows, a process that has ended no longer counts, even while someone holds a handle to it. */
+export const processAlive = (pid: number) => {
   try {
     process.kill(pid, 0)
     return true
@@ -76,7 +77,7 @@ const alive = (pid: number) => {
 export function lockOwner(stateFile: string): number | null {
   try {
     const pid = Number(readFileSync(lockFile(stateFile), 'utf8').trim())
-    return Number.isInteger(pid) && pid > 0 && alive(pid) ? pid : null
+    return Number.isInteger(pid) && pid > 0 && processAlive(pid) ? pid : null
   } catch {
     return null
   }
