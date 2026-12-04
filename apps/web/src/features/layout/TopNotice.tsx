@@ -12,22 +12,22 @@ import s from './TopNotice.module.css'
 export function TopNotice() {
   const T = useT()
   const { notice } = useAppState()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   if (!useMounted() || notice) return null
   return (
     <div className={`${s.aviso} gutter`}>
       <div className={`wrap ${s.dentro}`}>
         <span>
-          <Rich texto={T.t('notice.txt')} />
+          <Rich text={T.t('notice.txt')} />
         </span>
         <span className="row-btns">
-          <a className="link" href={legalLink('transparencia', T.lang)}>
+          <a className="link" href={legalLink('transparency', T.lang)}>
             {T.t('notice.how')}
           </a>
-          <button type="button" className="link" onClick={() => abrir('termo')}>
+          <button type="button" className="link" onClick={() => open('terms')}>
             {T.t('notice.termo')}
           </button>
-          <Button tamanho="sm" onClick={() => changeState((e) => ({ ...e, notice: true }))}>
+          <Button size="sm" onClick={() => changeState((e) => ({ ...e, notice: true }))}>
             {T.t('notice.ok')}
           </Button>
         </span>

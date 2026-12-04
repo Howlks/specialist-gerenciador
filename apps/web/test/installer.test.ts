@@ -7,7 +7,7 @@ import { packageFiles, readme, batText } from '@/features/installer/package'
 import { genWin, winLines } from '@/features/installer/windows'
 import { EN, PT } from './support'
 
-const ctxPT = { T: PT, marca: 'nvidia' as const, data: '02/11/2026' }
+const ctxPT = { T: PT, brand: 'nvidia' as const, date: '02/11/2026' }
 const ctxEN = { ...ctxPT, T: EN }
 const asciiOnly = (s: string) => ![...s].some((c) => c.charCodeAt(0) > 127)
 const bashOk = (script: string) => {
@@ -63,7 +63,7 @@ describe('installer scripts', () => {
     const withTorch = ITEMS.find((m) => (m.i.all || []).some((c) => c.includes('{TORCH}')))
     if (!withTorch) return
     expect(winLines(withTorch, ctxPT).join('\n')).toContain('cuda')
-    expect(winLines(withTorch, { ...ctxPT, marca: 'amd' }).join('\n')).not.toContain('cuda')
+    expect(winLines(withTorch, { ...ctxPT, brand: 'amd' }).join('\n')).not.toContain('cuda')
   })
   it('texts with the item name variable are quoted and keep the variable (R16)', () => {
     const text = (x: string) => `Falhou "${x}" em $HOME com \`x\` e \\`
@@ -97,8 +97,8 @@ describe('installer scripts', () => {
     expect(readme([itemById('ollama')!], [], ctxEN).startsWith('SPECIALIST AGENT - INSTALLER')).toBe(true)
     expect(readme([itemById('ollama')!], [], ctxPT)).not.toContain('PLUGA')
     const files = packageFiles([itemById('ollama')!], [], ctxPT)
-    expect(files.map((a) => a.nome)).toEqual(['INSTALAR-WINDOWS.bat', 'instalar-windows.ps1', 'instalar-mac.sh', 'INSTALAR-MAC.command', 'LEIA-ME.txt'])
-    expect(files[1].conteudo.startsWith('﻿') && files[1].conteudo.includes('\r\n')).toBe(true)
-    expect(files.filter((a) => a.executavel).map((a) => a.nome)).toEqual(['instalar-mac.sh', 'INSTALAR-MAC.command'])
+    expect(files.map((a) => a.name)).toEqual(['INSTALAR-WINDOWS.bat', 'instalar-windows.ps1', 'instalar-mac.sh', 'INSTALAR-MAC.command', 'LEIA-ME.txt'])
+    expect(files[1].content.startsWith('﻿') && files[1].content.includes('\r\n')).toBe(true)
+    expect(files.filter((a) => a.executable).map((a) => a.name)).toEqual(['instalar-mac.sh', 'INSTALAR-MAC.command'])
   })
 })

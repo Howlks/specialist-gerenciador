@@ -43,7 +43,7 @@ function CopyLine({ text, okKey, label, className, children }: { text: string; o
         {text}
       </p>
       {children}
-      <Button tamanho="sm" icone="copy" aria-label={label} onClick={() => void run()}>
+      <Button size="sm" icon="copy" aria-label={label} onClick={() => void run()}>
         {T.t('app.copy')}
       </Button>
     </>
@@ -58,7 +58,7 @@ export function AskYourAi() {
   if (!npm.versao) return null
   const command = commandSystem(pc.os, browser) === 'win' ? winMcp(CONNECT_COMMAND) : CONNECT_COMMAND
   return (
-    <Section id="askYourAi" titulo={T.t('ask.h')} sub={T.t('ask.sub')}>
+    <Section id="askYourAi" title={T.t('ask.h')} sub={T.t('ask.sub')}>
       <div className={s.connect}>
         <span className="lbl">{T.t('ask.connect')}</span>
         <div className={s.commandRow}>

@@ -10,7 +10,7 @@ export function ComputersDialog({ open, close }: { open: boolean; close: () => v
   const T = useT()
   const account = useAccount()
   return (
-    <Dialog aberto={open} aoFechar={close} titulo={T.t('account.computers')}>
+    <Dialog open={open} onClose={close} title={T.t('account.computers')}>
       {account.devices.length === 0 && <p className="note">{T.t('account.noComputers')}</p>}
       <ul className={s.list}>
         {account.devices.map((d) => {
@@ -26,7 +26,7 @@ export function ComputersDialog({ open, close }: { open: boolean; close: () => v
                 <ul className={s.items}>
                   {items.map((x) => {
                     const m = x.itemId ? itemById(x.itemId) : undefined
-                    return <li key={x.chave}>{(m ? T.nome(m) : x.nome) + (x.versao ? ` · ${x.versao}` : '') + (x.ativo ? '' : ` (${T.t('mk.st.off')})`)}</li>
+                    return <li key={x.chave}>{(m ? T.name(m) : x.nome) + (x.versao ? ` · ${x.versao}` : '') + (x.ativo ? '' : ` (${T.t('mk.st.off')})`)}</li>
                   })}
                 </ul>
               </details>

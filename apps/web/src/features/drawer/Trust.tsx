@@ -34,9 +34,9 @@ export function Trust({ item }: { item: Item }) {
         ))}
       </div>
       <p className="note">{L.d}</p>
-      {item.house ? <Notice tipo="casa">{T.t('dr.house')}</Notice> : null}
+      {item.house ? <Notice kind="casa">{T.t('dr.house')}</Notice> : null}
       {!hasSecurity && item.gh.estrelas < STAR_THRESHOLD && <Notice>{T.t('dr.new')}</Notice>}
-      {!hasSecurity && daysSince(item.gh.push, T.agora) > 365 && <Notice>{T.t('dr.stale')}</Notice>}
+      {!hasSecurity && daysSince(item.gh.push, T.now) > 365 && <Notice>{T.t('dr.stale')}</Notice>}
     </div>
   )
 }

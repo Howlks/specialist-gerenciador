@@ -2,19 +2,19 @@
 // Windows any screen can open: My PC, Support, Terms and App.
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 
-export type WindowId = 'pc' | 'apoio' | 'termo' | 'app'
+export type WindowId = 'pc' | 'support' | 'terms' | 'app'
 
 interface Value {
-  janela: WindowId | null
-  abrir: (j: WindowId) => void
-  fechar: () => void
+  current: WindowId | null
+  open: (j: WindowId) => void
+  close: () => void
 }
 
-const Context = createContext<Value>({ janela: null, abrir: () => undefined, fechar: () => undefined })
+const Context = createContext<Value>({ current: null, open: () => undefined, close: () => undefined })
 
 export function WindowsProvider({ children }: { children: ReactNode }) {
-  const [janela, setWindow] = useState<WindowId | null>(null)
-  const value = useMemo(() => ({ janela, abrir: setWindow, fechar: () => setWindow(null) }), [janela])
+  const [current, setWindow] = useState<WindowId | null>(null)
+  const value = useMemo(() => ({ current, open: setWindow, close: () => setWindow(null) }), [current])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

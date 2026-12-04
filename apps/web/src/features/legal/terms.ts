@@ -88,7 +88,7 @@ ${appTerms.en(n, host)}
 <li>Help in issues, discussions and e-mail is given in good faith, when possible, with no guaranteed deadline, except the deadlines the website promises in writing, such as those of the privacy policy and the security page.</li>
 </ul>
 <h2>7. How the project is funded</h2>
-<p>The catalog is free and has no ads. ${funding.en(names)} None of this changes the catalog order. The details are on the <a href="${"/" + PAGES.transparencia.en}">transparency page</a>.</p>
+<p>The catalog is free and has no ads. ${funding.en(names)} None of this changes the catalog order. The details are on the <a href="${"/" + PAGES.transparency.en}">transparency page</a>.</p>
 ${donations}${courses}
 <h2>8. Ethical use</h2>
 <p>Use the projects legally. Clone someone's voice or face only with that person's permission. Download and use only content you have the right to use. Use the reverse engineering tools only on software, apps, sites and devices that are yours or that you are authorized to analyze, for security, study or interoperability, never to pirate software, get around copy protection or cheat in online games.</p>
@@ -138,7 +138,7 @@ ${appTerms.pt(n, host)}
 <li>A ajuda em issues, discussões e e-mail é dada por boa vontade, quando possível, sem prazo garantido, salvo os prazos que o site promete por escrito, como os da política de privacidade e da página de segurança.</li>
 </ul>
 <h2>7. Como o projeto se mantém</h2>
-<p>O catálogo é grátis e não tem anúncios. ${funding.pt(names)} Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="${"/" + PAGES.transparencia.pt}">página de transparência</a>.</p>
+<p>O catálogo é grátis e não tem anúncios. ${funding.pt(names)} Nada disso muda a ordem da vitrine. Os detalhes estão na <a href="${"/" + PAGES.transparency.pt}">página de transparência</a>.</p>
 ${donations}${courses}
 <h2>8. Uso ético</h2>
 <p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar. As ferramentas de engenharia reversa são para programas, apps, sites e aparelhos seus ou que você tem autorização para analisar, para segurança, estudo ou compatibilidade, nunca para piratear, burlar proteção contra cópia ou trapacear em jogos online.</p>
@@ -151,7 +151,7 @@ ${donations}${courses}
 <p>Estes termos podem mudar. A data no topo mostra a última atualização.</p>
 <h2 id="contato">12. Contato</h2>
 <p>Responsável: ${responsibleParty(cfg, lang)}. Fale com a gente ${contactPhrase(cfg, lang, "em")}.</p>`;
-  const titulo = lang === "en" ? "Terms of use" : "Termos de uso";
-  const descricao = lang === "en" ? `Terms of use for ${cfg.marca.nome}.` : `Termos de uso do ${cfg.marca.nome}.`;
-  return { titulo, descricao, corpo: renumber(body) };
+  const title = lang === "en" ? "Terms of use" : "Termos de uso";
+  const description = lang === "en" ? `Terms of use for ${cfg.marca.nome}.` : `Termos de uso do ${cfg.marca.nome}.`;
+  return { title, description, body: renumber(body) };
 }

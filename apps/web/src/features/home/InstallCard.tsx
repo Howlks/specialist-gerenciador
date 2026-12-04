@@ -13,18 +13,18 @@ import { QuickCard, quickClasses as q } from './QuickCard'
 function InstallAgent() {
   const T = useT()
   const { app } = useConfig()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   const phone = useOnPhone()
   return (
-    <QuickCard icone="app" titulo={T.t('app.cardH')}>
+    <QuickCard icon="app" title={T.t('app.cardH')}>
       <p className="note">{T.t('qa.appSub')}</p>
-      <InstallCommand compacto />
+      <InstallCommand compact />
       <div className={`row-btns ${q.pe}`}>
-        <Button tamanho="sm" onClick={() => abrir('app')}>
+        <Button size="sm" onClick={() => open('app')}>
           {T.t('qa.appSee')}
         </Button>
         {!phone && (
-          <Button tamanho="sm" icone="app" href={managerAddress(app.porta)} externo>
+          <Button size="sm" icon="app" href={managerAddress(app.porta)} external>
             {T.t('qa.appOpen')}
           </Button>
         )}
@@ -36,7 +36,7 @@ function NoApp() {
   const T = useT()
   const { npm } = useConfig()
   return (
-    <QuickCard icone="dl" titulo={T.t('qa.instH')}>
+    <QuickCard icon="dl" title={T.t('qa.instH')}>
       <p className="note">{T.t('qa.instSub')}</p>
       {npm.versao && (
         <>
@@ -45,7 +45,7 @@ function NoApp() {
         </>
       )}
       <div className={`row-btns ${q.pe}`}>
-        <Button tamanho="sm" variante="pri" href="/setup">
+        <Button size="sm" variant="pri" href="/setup">
           {T.t('qa.instBtn')}
         </Button>
       </div>

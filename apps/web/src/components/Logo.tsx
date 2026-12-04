@@ -33,9 +33,9 @@ export function CubeParts({ cls }: { cls: Record<'topo' | 'esq' | 'dir' | 'f1' |
 
 const CLASSES = { topo: `${s.parte} ${s.topo}`, esq: `${s.parte} ${s.esq}`, dir: `${s.parte} ${s.dir}`, f1: `${s.parte} ${s.faixa} ${s.f1}`, f2: `${s.parte} ${s.faixa} ${s.f2}` }
 
-export function Logo({ rotulo, animada, href = '/' }: { rotulo: string; animada?: boolean; href?: string }) {
+export function Logo({ label, animated, href = '/' }: { label: string; animated?: boolean; href?: string }) {
   return (
-    <Link className={[s.marca, animada && s.intro].filter(Boolean).join(' ')} href={href} aria-label={rotulo}>
+    <Link className={[s.marca, animated && s.intro].filter(Boolean).join(' ')} href={href} aria-label={label}>
       <svg viewBox="5 10.9 54 54" aria-hidden="true">
         <CubeParts cls={CLASSES} />
       </svg>

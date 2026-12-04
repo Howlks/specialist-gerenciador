@@ -25,35 +25,35 @@ function InstalledMark({ info }: { info: InstalledInfo }) {
   const extra = info.src === 'app' ? (info.on === false ? s.off : CLASS_BY_STATUS[info.st || ''] || '') : ''
   return (
     <span className={[s.mk, s.inst, extra].filter(Boolean).join(' ')} title={tip(info, T)}>
-      <Icon nome="check" />
+      <Icon name="check" />
       {installedLabel(info, T)}
     </span>
   )
 }
 
-export function ItemMarks({ id, depois, semSetup }: { id: string; depois?: ReactNode; semSetup?: boolean }) {
+export function ItemMarks({ id, after, semSetup }: { id: string; after?: ReactNode; semSetup?: boolean }) {
   const T = useT()
   const { setup } = useAppState()
   const info = useInstalled()(id)
   const pcs = useAccount().computersWith(id)
   const inSetup = !semSetup && setup.includes(id)
-  if (!inSetup && !info && !pcs.length && !depois) return null
+  if (!inSetup && !info && !pcs.length && !after) return null
   return (
     <div className={s.marcas}>
       {inSetup && (
         <span className={`${s.mk} ${s.sel}`}>
-          <Icon nome="plug" />
+          <Icon name="plug" />
           {T.t('mk.sel')}
         </span>
       )}
       {info && <InstalledMark info={info} />}
       {pcs.length > 0 && (
         <span className={`${s.mk} ${s.pc}`} title={pcs.join(', ')}>
-          <Icon nome="app" />
+          <Icon name="app" />
           {pcs.length === 1 ? T.t('account.installedOn', { x: pcs[0] }) : T.t('account.installedOnCount', { n: pcs.length })}
         </span>
       )}
-      {depois}
+      {after}
     </div>
   )
 }

@@ -12,7 +12,7 @@ import s from './Footer.module.css'
 export function Footer() {
   const T = useT()
   const config = useConfig()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   const hasApp = useHasApp()
   const slogan = (T.en && config.marca.sloganEn) || config.marca.slogan
   return (
@@ -20,7 +20,7 @@ export function Footer() {
       <div className="wrap">
         <div className={s.colunas}>
           <div>
-            <Logo rotulo={T.t('brand.aria')} />
+            <Logo label={T.t('brand.aria')} />
             <p className={`note ${s.slogan}`}>{slogan}</p>
           </div>
           <div>
@@ -29,7 +29,7 @@ export function Footer() {
             <Link href="/packs">{T.t('nav.packs')}</Link>
             <Link href="/setup">{T.t('nav.setup')}</Link>
             {hasApp && (
-              <button type="button" onClick={() => abrir('app')}>
+              <button type="button" onClick={() => open('app')}>
                 {T.t('foot.app')}
               </button>
             )}
@@ -39,10 +39,10 @@ export function Footer() {
           <div>
             <b>{T.t('foot.project')}</b>
             <Link href="/support">{T.t('foot.support')}</Link>
-            <a href={legalLink('transparencia', T.lang)}>{T.t('foot.transp')}</a>
-            <a href={legalLink('termos', T.lang)}>{T.t('foot.terms')}</a>
-            <a href={legalLink('privacidade', T.lang)}>{T.t('foot.privacy')}</a>
-            <a href={legalLink('seguranca', T.lang)}>{T.t('foot.security')}</a>
+            <a href={legalLink('transparency', T.lang)}>{T.t('foot.transp')}</a>
+            <a href={legalLink('terms', T.lang)}>{T.t('foot.terms')}</a>
+            <a href={legalLink('privacy', T.lang)}>{T.t('foot.privacy')}</a>
+            <a href={legalLink('security', T.lang)}>{T.t('foot.security')}</a>
           </div>
         </div>
         <div className={s.legal}>

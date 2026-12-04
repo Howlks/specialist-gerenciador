@@ -29,7 +29,7 @@ function HomePacks() {
   const theme = useSelectedTheme()
   const list = (theme ? PACKS.filter((p) => p.tema === theme) : PACKS).slice(0, 4)
   return (
-    <Section id="homePacks" titulo={T.t('home.packsH')} sub={T.t('home.packsSub')} acao={<Link className="link" href="/packs">{T.t('home.packsAll')}</Link>}>
+    <Section id="homePacks" title={T.t('home.packsH')} sub={T.t('home.packsSub')} action={<Link className="link" href="/packs">{T.t('home.packsAll')}</Link>}>
       <ThemeChips />
       <ItemGrid>
         {list.map((p) => <PackCard key={p.id} pack={p} />)}
@@ -56,8 +56,8 @@ export function Home() {
       <Highlights />
       <Terminal />
       {COMMUNITY_PACKS.length > 0 && (
-        <Section id="homeCommunity" titulo={T.t('home.commH')} sub={T.t('home.commSub')} acao={<Link className="link" href="/packs">{T.t('home.commAll')}</Link>}>
-          <Community limite={4} />
+        <Section id="homeCommunity" title={T.t('home.commH')} sub={T.t('home.commSub')} action={<Link className="link" href="/packs">{T.t('home.commAll')}</Link>}>
+          <Community limit={4} />
         </Section>
       )}
       <Faq />

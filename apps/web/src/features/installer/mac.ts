@@ -16,7 +16,7 @@ const PRE_MAC: Record<string, string> = {
 export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
   const i = m.i
-  const n = shq(c.T.nome(m))
+  const n = shq(c.T.name(m))
   const f = ' || ERRO=1'
   L.push(`passo "${n}"`)
   // No Mac version, or a one-line install with no Mac command: skipped, as in the core plan.
@@ -42,7 +42,7 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     if (i.pipLocal) L.push(`uv pip install --upgrade --torch-backend=auto .${f}`)
     for (const cmd of i.all || []) {
       const k = marketplace(cmd, seen)
-      if (k !== 2) L.push(cmd.replace(/\{TORCH\}/g, torch('mac', c.marca)) + (k ? '' : f))
+      if (k !== 2) L.push(cmd.replace(/\{TORCH\}/g, torch('mac', c.brand)) + (k ? '' : f))
     }
     const msg = message(m, 'mac', c.T)
     if (msg) L.push(`echo "${shq(msg)}"`)
@@ -58,7 +58,7 @@ function header(list: readonly Item[], c: ScriptContext): string[] {
   return [
     '#!/bin/bash',
     '# ' + t('sw.titleMac'),
-    '# ' + t('sw.made', { d: c.data, x: list.map((m) => c.T.nome(m)).join(', ') }),
+    '# ' + t('sw.made', { d: c.date, x: list.map((m) => c.T.name(m)).join(', ') }),
     '# ' + t('sw.from', { r: fn.readme }),
     '',
     'BASE="$HOME/SpecialistAgent"',

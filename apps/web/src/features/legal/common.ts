@@ -30,9 +30,9 @@ export interface LegalContext {
 }
 
 export interface GeneratedPage {
-  titulo: string
-  descricao: string
-  corpo: string
+  title: string
+  description: string
+  body: string
 }
 
 export const esc = (t: unknown) =>
@@ -107,21 +107,21 @@ export const accountOn = (cfg: LegalConfig) => !!(String(cfg.conta?.googleClient
 export const UI = {
   pt: {
     nav: ['Termos', 'Privacidade', 'Transparência', 'Segurança'],
-    outro: { nome: 'English', lang: 'en', hreflang: 'en' },
-    atualizado: (d: string) => `Atualizado em ${d}.`,
-    rodape: (n: string) => `${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.`,
-    inicio: '/',
-    responsavel: 'o responsável pelo projeto',
-    contato: 'pelos canais do projeto no GitHub',
+    other: { name: 'English', lang: 'en', hreflang: 'en' },
+    updated: (d: string) => `Atualizado em ${d}.`,
+    footer: (n: string) => `${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os projetos do catálogo pertencem aos seus autores.`,
+    home: '/',
+    owner: 'o responsável pelo projeto',
+    contact: 'pelos canais do projeto no GitHub',
   },
   en: {
     nav: ['Terms', 'Privacy', 'Transparency', 'Security'],
-    outro: { nome: 'Português', lang: 'pt-BR', hreflang: 'pt-BR' },
-    atualizado: (d: string) => `Updated on ${d}.`,
-    rodape: (n: string) => `${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors.`,
-    inicio: '/?lang=en',
-    responsavel: 'the project owner',
-    contato: "through the project's channels on GitHub",
+    other: { name: 'Português', lang: 'pt-BR', hreflang: 'pt-BR' },
+    updated: (d: string) => `Updated on ${d}.`,
+    footer: (n: string) => `${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Catalog projects belong to their authors.`,
+    home: '/?lang=en',
+    owner: 'the project owner',
+    contact: "through the project's channels on GitHub",
   },
 } as const
 
@@ -138,7 +138,7 @@ export const repoOwner = (cfg: LegalConfig) => normalizeRepo(cfg.comunidade?.rep
 
 export function responsibleParty(cfg: LegalConfig, lang: 'pt' | 'en') {
   const r = cfg.responsavel || {}
-  const parts = [esc(r.nome || UI[lang].responsavel)]
+  const parts = [esc(r.nome || UI[lang].owner)]
   if (r.cnpj) parts.push('CNPJ ' + esc(r.cnpj))
   else if (r.nome) parts.push(lang === 'en' ? 'a private individual' : 'pessoa física')
   return parts.join(', ')
@@ -150,7 +150,7 @@ export function responsibleParty(cfg: LegalConfig, lang: 'pt' | 'en') {
  */
 export function individualNote(cfg: LegalConfig, lang: 'pt' | 'en') {
   if (!isIndividual(cfg)) return ''
-  const who = esc(cfg.responsavel?.nome || UI[lang].responsavel)
+  const who = esc(cfg.responsavel?.nome || UI[lang].owner)
   const org = esc(repoOwner(cfg))
   return lang === 'en'
     ? `${esc(cfg.marca.nome)} is a personal project kept by ${who}, a private individual. ${org} is the name of the project's organization on GitHub, not a company: it has no company registration (CNPJ) and sells no products or services.`
@@ -164,7 +164,7 @@ export function individualNote(cfg: LegalConfig, lang: 'pt' | 'en') {
 export function contact(cfg: LegalConfig, lang: 'pt' | 'en') {
   const email = cfg.responsavel?.email
   if (email) return `<a href="mailto:${esc(email)}">${esc(email)}</a>`
-  return `<a href="https://github.com/${esc(normalizeRepo(cfg.comunidade?.repositorio))}/issues">${UI[lang].contato}</a>`
+  return `<a href="https://github.com/${esc(normalizeRepo(cfg.comunidade?.repositorio))}/issues">${UI[lang].contact}</a>`
 }
 
 /**

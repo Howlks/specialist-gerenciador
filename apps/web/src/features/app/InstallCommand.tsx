@@ -17,7 +17,7 @@ import s from './AppCard.module.css'
 
 type System = 'win' | 'mac' | 'linux'
 
-export function InstallCommand({ compacto }: { compacto?: boolean }) {
+export function InstallCommand({ compact }: { compact?: boolean }) {
   const T = useT()
   const notify = useToast()
   const { marca } = useConfig()
@@ -37,42 +37,42 @@ export function InstallCommand({ compacto }: { compacto?: boolean }) {
   return (
     <div className={s.comando}>
       <Segmented<System>
-        rotulo={T.t('app.osPick')}
-        valor={os}
-        aoMudar={setChosen}
-        opcoes={(['win', 'mac', 'linux'] as const).map((v) => ({ valor: v, rotulo: T.osN(v) }))}
+        label={T.t('app.osPick')}
+        value={os}
+        onChange={setChosen}
+        options={(['win', 'mac', 'linux'] as const).map((v) => ({ value: v, label: T.osN(v) }))}
       />
       <div className={s.linhaComando}>
         <pre ref={field} className={s.cmd} tabIndex={0} aria-label={T.t('app.cmdAria', { os: T.osN(os) })}>
           {command}
         </pre>
-        <Button tamanho="sm" variante="pri" icone="copy" onClick={() => void copyCommand()}>
+        <Button size="sm" variant="pri" icon="copy" onClick={() => void copyCommand()}>
           {T.t('app.copy')}
         </Button>
       </div>
-      {!compacto && (
+      {!compact && (
         <ol className={s.passos}>
           <li>
-            <Rich texto={T.t(`app.step1.${os}`)} />
+            <Rich text={T.t(`app.step1.${os}`)} />
           </li>
           <li>{T.t('app.step2')}</li>
           <li>{T.t(`app.step3.${os}`)}</li>
         </ol>
       )}
       <p className="note">{T.t('app.safe')}</p>
-      {!compacto && (
+      {!compact && (
         <details className={s.ajuda}>
           <summary>{T.t('app.whatQ')}</summary>
           <p>{T.t('app.what1')}</p>
           <p>{T.t('app.what2')}</p>
           <p>
-            <Rich texto={T.t('app.what3')} />{' '}
+            <Rich text={T.t('app.what3')} />{' '}
             <a href={INSTALLER_SOURCE} target="_blank" rel="noopener">
               {T.t('app.source')}
             </a>
           </p>
           <p>
-            <Rich texto={T.t('app.npx')} />
+            <Rich text={T.t('app.npx')} />
           </p>
         </details>
       )}

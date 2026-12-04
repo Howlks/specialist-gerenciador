@@ -33,7 +33,7 @@ export function AccountButton({ className }: { className?: string }) {
   const u = account.user
   if (!u) {
     return (
-      <Button tamanho="sm" icone="entrar" className={className} onClick={account.signIn} aria-label={T.t('account.signIn')}>
+      <Button size="sm" icon="enter" className={className} onClick={account.signIn} aria-label={T.t('account.signIn')}>
         <span className={s.long}>{T.t('account.signIn')}</span>
         <span className={s.short}>{T.t('account.signInShort')}</span>
       </Button>
@@ -42,7 +42,7 @@ export function AccountButton({ className }: { className?: string }) {
   return (
     <div ref={box} className={[s.account, className].filter(Boolean).join(' ')}>
       {!account.active && (
-        <Button tamanho="sm" icone="refresh" onClick={account.signIn} aria-label={T.t('account.expiredAria')}>
+        <Button size="sm" icon="refresh" onClick={account.signIn} aria-label={T.t('account.expiredAria')}>
           {T.t('account.expired')}
         </Button>
       )}

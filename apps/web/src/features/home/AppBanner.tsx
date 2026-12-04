@@ -15,7 +15,7 @@ const POINTS: [string, IconName][] = [['f1', 'list'], ['f2', 'refresh'], ['f3', 
 export function AppBanner() {
   const T = useT()
   const { app } = useConfig()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   if (!useHasApp()) return null
   return (
     <section className={s.faixa} aria-labelledby="faixaApp">
@@ -29,7 +29,7 @@ export function AppBanner() {
         <ul className={s.lista}>
           {POINTS.map(([f, icon]) => (
             <li key={f}>
-              <Icon nome={icon} />
+              <Icon name={icon} />
               <div>
                 <b>{T.t(`ab.${f}T` as 'ab.f1T')}</b>
                 <span>{T.t(`ab.${f}D` as 'ab.f1D')}</span>
@@ -38,10 +38,10 @@ export function AppBanner() {
           ))}
         </ul>
         <div className={`row-btns ${s.cta}`}>
-          <Button variante="pri" icone="terminal" onClick={() => abrir('app')}>
+          <Button variant="pri" icon="terminal" onClick={() => open('app')}>
             {T.t('hero.ctaApp')}
           </Button>
-          <Button icone="app" href={managerAddress(app.porta)} externo>
+          <Button icon="app" href={managerAddress(app.porta)} external>
             {T.t('qa.appOpen')}
           </Button>
         </div>

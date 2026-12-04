@@ -54,7 +54,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       </head>
       <body>
-        <Frame config={config} agoraInicial={Date.now()}>
+        <Frame config={config} initialNow={Date.now()}>
           {children}
         </Frame>
         <Analytics config={config.analytics} />

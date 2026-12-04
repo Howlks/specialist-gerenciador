@@ -14,22 +14,22 @@ import s from './AppCard.module.css'
 function OpenManager({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app } = useConfig()
-  const { tentar, falha, abrindo } = useOneClick()
+  const { tryOpen, failure, opening } = useOneClick()
   const href = ids.length ? (ids.length > 30 ? setupLink(ids, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
   return (
     <div className={s.tem}>
       <span className="lbl">{T.t('app.haveQ')}</span>
       <div className="row-btns">
         {ids.length > 0 && (
-          <Button tamanho="sm" variante="pri" icone="app" onClick={() => void tentar('install', ids)} disabled={abrindo}>
+          <Button size="sm" variant="pri" icon="app" onClick={() => void tryOpen('install', ids)} disabled={opening}>
             {T.t('uc.install')}
           </Button>
         )}
-        <Button tamanho="sm" icone={ids.length ? 'ext' : 'app'} href={href} externo>
+        <Button size="sm" icon={ids.length ? 'ext' : 'app'} href={href} external>
           {T.t(ids.length ? 'app.openWith' : 'app.open')}
         </Button>
       </div>
-      <OneClickFailure falha={falha} />
+      <OneClickFailure failure={failure} />
       <p className="note">{T.t(ids.length ? 'uc.note' : 'app.openNote')}</p>
     </div>
   )

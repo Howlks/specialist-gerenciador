@@ -16,7 +16,7 @@ export function AlreadyHave({ item }: { item: Item }) {
     const m = itemById(item.id)
     if (!m) return
     changeState((e) => ({ ...e, have: has ? e.have.filter((x) => x !== item.id) : [...e.have, item.id] }))
-    notify(T.t(has ? 'toast.haveOff' : 'toast.haveOn', { x: T.nome(m) }))
+    notify(T.t(has ? 'toast.haveOff' : 'toast.haveOn', { x: T.name(m) }))
   }
   return (
     <div className={[s.caixa, has && s.sim].filter(Boolean).join(' ')}>
@@ -24,7 +24,7 @@ export function AlreadyHave({ item }: { item: Item }) {
         <b>{T.t(has ? 'have.yes' : 'have.q')}</b>
         <span className="note">{T.t('have.note')}</span>
       </div>
-      <Button tamanho="sm" icone={has ? 'check' : 'have'} aria-pressed={has} onClick={toggle}>
+      <Button size="sm" icon={has ? 'check' : 'have'} aria-pressed={has} onClick={toggle}>
         {T.t('have.btn')}
       </Button>
     </div>

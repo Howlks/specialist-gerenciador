@@ -137,12 +137,12 @@ describe('video card', () => {
 
 describe('preview on screen', () => {
   it('without a preview, it says what it installs and does', () => {
-    render(<Providers><Preview id="p" resumo="Instala 3 itens: Ollama, Open WebUI, AnythingLLM." /></Providers>)
+    render(<Providers><Preview id="p" summary="Instala 3 itens: Ollama, Open WebUI, AnythingLLM." /></Providers>)
     expect(screen.getByRole('heading', { name: 'Ainda sem prévia' })).toBeTruthy()
     expect(screen.getByText(/Instala 3 itens/)).toBeTruthy()
   })
   it('with a preview, before and after with alt, and the credit', () => {
-    render(<Providers><Preview id="p" previa={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} resumo="" /></Providers>)
+    render(<Providers><Preview id="p" preview={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} summary="" /></Providers>)
     expect(screen.getAllByRole('img').map((i) => i.getAttribute('src'))).toEqual(['/previas/agencia/antes.webp', '/previas/agencia/depois.webp'])
     expect(screen.getByText(/feitas pelo Specialist Agent/)).toBeTruthy()
     const clip = document.querySelector('video')!

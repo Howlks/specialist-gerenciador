@@ -1,6 +1,6 @@
 // Stroke icons, the same as the old site. They are fixed drawings of the project itself.
 const IC = {
-  entrar: '<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M13.5 8l4 4-4 4M17.5 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  enter: '<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M13.5 8l4 4-4 4M17.5 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   plug: '<path d="M9 2.5v5M15 2.5v5M6.5 7.5h11v3.5a5.5 5.5 0 0 1-11 0zM12 16.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   star: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z" fill="currentColor"/>',
@@ -38,6 +38,6 @@ const IC = {
 
 export type IconName = keyof typeof IC
 
-export function Icon({ nome, className }: { nome: IconName; className?: string }) {
-  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={className} dangerouslySetInnerHTML={{ __html: IC[nome] }} />
+export function Icon({ name, className }: { name: IconName; className?: string }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={className} dangerouslySetInnerHTML={{ __html: IC[name] }} />
 }

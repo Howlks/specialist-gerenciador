@@ -22,14 +22,14 @@ import { PageTitle } from './PageTitle'
 
 interface Props {
   config: PublicConfig
-  agoraInicial: number
+  initialNow: number
   children: ReactNode
 }
 
-export function Frame({ config, agoraInicial, children }: Props) {
+export function Frame({ config, initialNow, children }: Props) {
   return (
     <ConfigProvider config={config}>
-      <LanguageProvider agoraInicial={agoraInicial}>
+      <LanguageProvider initialNow={initialNow}>
         <ToastProvider>
           <WindowsProvider>
             <AccountProvider>

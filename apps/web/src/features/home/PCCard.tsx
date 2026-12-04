@@ -14,7 +14,7 @@ export function PCCard() {
   const T = useT()
   const pc = usePC()
   const verdictOf = useVerdict()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   const router = useRouter()
   const account = { ok: 0, slow: 0, no: 0, none: 0 }
   for (const m of ITEMS) {
@@ -27,7 +27,7 @@ export function PCCard() {
     router.push('/explore?fits=1')
   }
   return (
-    <QuickCard icone="chip" titulo={T.t('pc.myPC')}>
+    <QuickCard icon="chip" title={T.t('pc.myPC')}>
       {pcIsKnown(pc) && <p className={q.sub}>{longPc(pc, T)}</p>}
       {knows ? (
         <>
@@ -46,7 +46,7 @@ export function PCCard() {
         <p className="note">{pc.os === 'mobile' ? T.t('pcs.mobile') : T.t('pcs.tell')}</p>
       )}
       <div className={`row-btns ${q.pe}`}>
-        <Button tamanho="sm" icone="chip" onClick={() => abrir('pc')}>
+        <Button size="sm" icon="chip" onClick={() => open('pc')}>
           {T.t('pcs.adjust')}
         </Button>
         {pcIsKnown(pc) && (

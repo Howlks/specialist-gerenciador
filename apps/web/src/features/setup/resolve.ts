@@ -6,7 +6,7 @@ import type { Translator } from '@/lib/i18n/translate'
 export interface ResolvedSetup {
   ids: string[]
   /** dependency -> item that pulled it in */
-  porque: Record<string, string>
+  reason: Record<string, string>
 }
 
 const BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((m) => [m.id, m]))
@@ -14,7 +14,7 @@ const BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((m) => [m.id, m
 /** The same rule as the CLI and the app (core package). */
 export function resolveSetup(setup: readonly string[]): ResolvedSetup {
   const { ids, why } = resolveDeps(setup, BY_ID)
-  return { ids, porque: why }
+  return { ids, reason: why }
 }
 
 export const setupItems = (setup: readonly string[]): Item[] => resolveSetup(setup).ids.flatMap((id) => itemById(id) ?? [])
@@ -22,7 +22,7 @@ export const setupItems = (setup: readonly string[]): Item[] => resolveSetup(set
 export interface ContextInfo {
   total: number
   k: 'ok' | 'slow' | 'no'
-  rotulo: string
+  label: string
   pct: number
 }
 
@@ -32,7 +32,7 @@ export function contextInfo(list: readonly Item[], T: Translator): ContextInfo {
   return {
     total: n,
     k: n <= 4 ? 'ok' : n <= 8 ? 'slow' : 'no',
-    rotulo: n === 0 ? T.t('ctx.none') : n <= 4 ? T.t('ctx.light') : n <= 8 ? T.t('ctx.mid') : T.t('ctx.heavy'),
+    label: n === 0 ? T.t('ctx.none') : n <= 4 ? T.t('ctx.light') : n <= 8 ? T.t('ctx.mid') : T.t('ctx.heavy'),
     pct: Math.max(4, Math.min(100, Math.round((n / 12) * 100))),
   }
 }

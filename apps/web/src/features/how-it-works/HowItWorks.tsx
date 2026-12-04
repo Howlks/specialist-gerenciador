@@ -32,7 +32,7 @@ export function HowItWorks() {
       <div className={s.confianca}>
         <h2>{T.t('cf.trustH')}</h2>
         <p>{T.t('cf.trustD')}</p>
-        <a className="link" href={legalLink('seguranca', T.lang)}>
+        <a className="link" href={legalLink('security', T.lang)}>
           {T.t('trust.link')}
         </a>
       </div>

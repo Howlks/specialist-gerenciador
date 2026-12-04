@@ -16,7 +16,7 @@ export function AdvancedNotice({ item }: { item: Item }) {
   if (!isAdvancedEntry(item) && !packs.length) return null
   const network = T.tx(item, 'rede')
   return (
-    <Notice tipo="no">
+    <Notice kind="no">
       <div className={s.corpo} role="note" aria-label={T.t('adv.h')}>
         <b>{T.t('adv.h')}</b>
         {isAdvancedEntry(item) && <p>{T.tx(item, 'risco')}</p>}
@@ -36,32 +36,32 @@ export function AdvancedNotice({ item }: { item: Item }) {
   )
 }
 
-function Links({ itens }: { itens: Item[] }) {
+function Links({ items }: { items: Item[] }) {
   const T = useT()
-  const { abrirItem } = useDrawer()
-  return itens.map((m, i) => (
+  const { openItem } = useDrawer()
+  return items.map((m, i) => (
     <Fragment key={m.id}>
       {i > 0 && ', '}
-      <button type="button" className="link" onClick={() => abrirItem(m.id)}>
-        {T.nome(m)}
+      <button type="button" className="link" onClick={() => openItem(m.id)}>
+        {T.name(m)}
       </button>
     </Fragment>
   ))
 }
 
 /** On the pack card: the pack's risk (when it is advanced use) and the marked items it has. */
-export function AdvancedPackNotice({ pack, itens }: { pack: Pack; itens: Item[] }) {
+export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Item[] }) {
   const T = useT()
-  const checked = itens.filter(isAdvancedEntry)
+  const checked = items.filter(isAdvancedEntry)
   if (!isAdvancedEntry(pack) && !checked.length) return null
   return (
-    <Notice tipo="no">
+    <Notice kind="no">
       <div className={s.corpo}>
         <b>{T.t('adv.h')}</b>
         {isAdvancedEntry(pack) && <p>{T.tx(pack, 'risco')}</p>}
         {checked.length > 0 && (
           <p>
-            <Rich texto={T.t('adv.items')} pecas={{ x: <Links itens={checked} /> }} />
+            <Rich text={T.t('adv.items')} parts={{ x: <Links items={checked} /> }} />
           </p>
         )}
       </div>
@@ -70,13 +70,13 @@ export function AdvancedPackNotice({ pack, itens }: { pack: Pack; itens: Item[] 
 }
 
 /** In the My setup install panel: the list of advanced-use items, with the link to each one's warning. */
-export function AdvancedSetupNotice({ itens }: { itens: Item[] }) {
+export function AdvancedSetupNotice({ items }: { items: Item[] }) {
   const T = useT()
-  const checked = itens.filter(advancedItem)
+  const checked = items.filter(advancedItem)
   if (!checked.length) return null
   return (
-    <Notice tipo="no">
-      <Rich texto={T.t('adv.setup')} pecas={{ x: <Links itens={checked} /> }} />
+    <Notice kind="no">
+      <Rich text={T.t('adv.setup')} parts={{ x: <Links items={checked} /> }} />
     </Notice>
   )
 }

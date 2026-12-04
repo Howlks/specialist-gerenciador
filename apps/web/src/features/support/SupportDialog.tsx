@@ -28,7 +28,7 @@ export function Pix() {
         <b>{T.t('apoio.pixT')}</b>
         <span className="note">{T.t('apoio.pixNote')}</span>
         <textarea ref={field} rows={4} readOnly aria-label={T.t('apoio.pixAria')} value={code} />
-        <Button tamanho="sm" icone="copy" onClick={() => void copy(code, field.current).then((r) => notify(T.t(r === 'ok' ? 'copy.ok' : 'copy.sel')))}>
+        <Button size="sm" icon="copy" onClick={() => void copy(code, field.current).then((r) => notify(T.t(r === 'ok' ? 'copy.ok' : 'copy.sel')))}>
           {T.t('apoio.pixCopy')}
         </Button>
         <span className="note">{T.t('apoio.pixKey', { x: apoio.pix.chave })}</span>
@@ -39,11 +39,11 @@ export function Pix() {
 
 export function SupportDialog() {
   const T = useT()
-  const { janela, fechar } = useWindows()
+  const { current, close } = useWindows()
   const { apoio } = useConfig()
   const gh: ReactNode = apoio.githubSponsors ? (
     <>
-      <Button variante="pri" icone="heart" href={`https://github.com/sponsors/${encodeURIComponent(apoio.githubSponsors)}`} externo>
+      <Button variant="pri" icon="heart" href={`https://github.com/sponsors/${encodeURIComponent(apoio.githubSponsors)}`} external>
         {T.t('apoio.gh')}
       </Button>
       <p className="note">{T.t('apoio.ghNote')}</p>
@@ -51,17 +51,17 @@ export function SupportDialog() {
   ) : null
   const pix = apoio.pix.chave ? <Pix /> : null
   return (
-    <Dialog aberto={janela === 'apoio'} aoFechar={fechar} titulo={T.t('apoio.h')}>
+    <Dialog open={current === 'support'} onClose={close} title={T.t('apoio.h')}>
       <p className="note">{T.t('apoio.note')}</p>
       <div className={s.corpo}>
         {T.en ? gh : pix}
         {T.en ? pix : gh}
         {apoio.outros.map((o) => (
-          <Button key={o.url} icone="ext" href={o.url} externo>
+          <Button key={o.url} icon="ext" href={o.url} external>
             {o.nome || T.t('apoio.other')}
           </Button>
         ))}
-        <a className="link" href="/support" onClick={fechar}>
+        <a className="link" href="/support" onClick={close}>
           {T.t('apoio.page')}
         </a>
       </div>

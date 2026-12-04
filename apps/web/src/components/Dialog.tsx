@@ -6,42 +6,42 @@ import { CloseButton } from './CloseButton'
 import s from './Dialog.module.css'
 
 interface Props {
-  aberto: boolean
-  aoFechar: () => void
-  titulo: ReactNode
-  largo?: boolean
-  acoes?: ReactNode
+  open: boolean
+  onClose: () => void
+  title: ReactNode
+  wide?: boolean
+  actions?: ReactNode
   children: ReactNode
 }
 
-export function Dialog({ aberto, aoFechar, titulo, largo, acoes, children }: Props) {
+export function Dialog({ open, onClose, title, wide, actions, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   const T = useT()
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (aberto && !d.open) d.showModal()
-    else if (!aberto && d.open) d.close()
-  }, [aberto])
+    if (open && !d.open) d.showModal()
+    else if (!open && d.open) d.close()
+  }, [open])
   return (
     <dialog
       ref={ref}
-      className={[s.dialogo, largo && s.largo].filter(Boolean).join(' ')}
+      className={[s.dialogo, wide && s.largo].filter(Boolean).join(' ')}
       aria-labelledby={id}
-      onClose={aoFechar}
+      onClose={onClose}
       onClick={(e) => {
-        if (e.target === e.currentTarget) aoFechar()
+        if (e.target === e.currentTarget) onClose()
       }}
     >
-      {aberto && (
+      {open && (
         <div className={s.corpo}>
           <div className={s.topo}>
-            <h2 id={id}>{titulo}</h2>
-            <CloseButton aoClicar={aoFechar} rotulo={T.t('ui.close')} />
+            <h2 id={id}>{title}</h2>
+            <CloseButton onClick={onClose} label={T.t('ui.close')} />
           </div>
           {children}
-          {acoes && <div className={s.acoes}>{acoes}</div>}
+          {actions && <div className={s.acoes}>{actions}</div>}
         </div>
       )}
     </dialog>

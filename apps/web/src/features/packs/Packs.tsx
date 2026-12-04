@@ -22,9 +22,9 @@ import e from '../explore/Explore.module.css'
 import s from './Packs.module.css'
 
 /** No filter: packs grouped by theme. With a filter or a chosen theme: only the ones that pass, in the requested order. */
-function List({ packs, agrupar }: { packs: readonly Pack[]; agrupar: boolean }) {
+function List({ packs, grouped }: { packs: readonly Pack[]; grouped: boolean }) {
   const T = useT()
-  if (!agrupar) return <ItemGrid>{packs.map((p) => <PackCard key={p.id} pack={p} />)}</ItemGrid>
+  if (!grouped) return <ItemGrid>{packs.map((p) => <PackCard key={p.id} pack={p} />)}</ItemGrid>
   const noTheme = packs.filter((p) => !THEMES.includes(p.tema))
   return (
     <div className={s.grupos}>
@@ -35,10 +35,10 @@ function List({ packs, agrupar }: { packs: readonly Pack[]; agrupar: boolean }) 
           <div key={id}>
             <h3 className={s.grupoTitulo} style={{ '--c': themeColor(id) } as CSSProperties}>
               <i />
-              {T.temaL(id)}
+              {T.themeL(id)}
               <span>{list.length}</span>
             </h3>
-            <ItemGrid>{list.map((p) => <PackCard key={p.id} pack={p} nivel={4} />)}</ItemGrid>
+            <ItemGrid>{list.map((p) => <PackCard key={p.id} pack={p} level={4} />)}</ItemGrid>
           </div>
         )
       })}
@@ -49,7 +49,7 @@ function List({ packs, agrupar }: { packs: readonly Pack[]; agrupar: boolean }) 
 
 function Official() {
   const T = useT()
-  const { f, mudar, limpar } = useFilters({ salvar: false, normalizar: forPacks })
+  const { f, change, clear } = useFilters({ save: false, normalize: forPacks })
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
   useThemeInUrl(theme)
@@ -64,15 +64,15 @@ function Official() {
         <summary className={buttonClasses()}>
           {T.t('ex.filters')} {activeFilterCount(f) ? `(${activeFilterCount(f)})` : ''}
         </summary>
-        <FilterPanel f={f} mudar={mudar} limpar={limpar} r={r} entradas={PACK_ENTRIES} packs />
+        <FilterPanel f={f} change={change} clear={clear} r={r} entries={PACK_ENTRIES} packs />
       </details>
       <div className={s.coluna}>
         <div className={e.barra}>
           <label className={e.busca}>
-            <Icon nome="search" />
-            <input type="search" placeholder={T.t('pk.qph')} aria-label={T.t('pk.qaria')} autoComplete="off" value={f.q} onChange={(ev) => mudar((x) => ({ ...x, q: ev.target.value }))} />
+            <Icon name="search" />
+            <input type="search" placeholder={T.t('pk.qph')} aria-label={T.t('pk.qaria')} autoComplete="off" value={f.q} onChange={(ev) => change((x) => ({ ...x, q: ev.target.value }))} />
           </label>
-          <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(ev) => mudar((x) => ({ ...x, order: ev.target.value as SortOrder }))}>
+          <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(ev) => change((x) => ({ ...x, order: ev.target.value as SortOrder }))}>
             {SORT_ORDERS.filter((o) => o !== 'newest').map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
           </select>
         </div>
@@ -82,7 +82,7 @@ function Official() {
           {(withFilter || !!theme) && (
             <span className="row-btns">
               {activeFilterCount(f) + (f.q ? 1 : 0) > 0 && (
-                <button type="button" className="link" onClick={limpar}>
+                <button type="button" className="link" onClick={clear}>
                   {filterText('clear', T.lang)}
                 </button>
               )}
@@ -91,12 +91,12 @@ function Official() {
           )}
         </div>
         {ofTheme.length ? (
-          <List packs={ofTheme} agrupar={!withFilter && !theme} />
+          <List packs={ofTheme} grouped={!withFilter && !theme} />
         ) : (
           <Empty>
             <span>
               {filterText('none', T.lang)}{' '}
-              <button type="button" className="link" onClick={limpar}>
+              <button type="button" className="link" onClick={clear}>
                 {filterText('clear', T.lang)}
               </button>
             </span>
@@ -111,12 +111,12 @@ export function Packs() {
   const T = useT()
   return (
     <div className="tela">
-      <SectionHeader titulo={T.t('pk.h')} sub={T.t('pk.sub')} principal />
-      <Section id="oficiais" titulo={T.t('pk.offH')} sub={T.t('pk.offSub')}>
+      <SectionHeader title={T.t('pk.h')} sub={T.t('pk.sub')} primary />
+      <Section id="oficiais" title={T.t('pk.offH')} sub={T.t('pk.offSub')}>
         <Official />
       </Section>
       <ImportCode />
-      <Section id="comunidade" titulo={T.t('pk.commH')} sub={T.t('pk.commSub')}>
+      <Section id="comunidade" title={T.t('pk.commH')} sub={T.t('pk.commSub')}>
         <Community />
       </Section>
     </div>

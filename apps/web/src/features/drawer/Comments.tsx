@@ -58,10 +58,10 @@ export function Comments({ item }: { item: Item }) {
         <div ref={box} className="giscus" />
       ) : (
         <div className="row-btns">
-          <Button tamanho="sm" icone="people" onClick={() => setOpen(true)}>
+          <Button size="sm" icon="people" onClick={() => setOpen(true)}>
             {T.t('coment.btn')}
           </Button>
-          <Button tamanho="sm" icone="github" href={`https://github.com/${g.repo}/discussions`} externo>
+          <Button size="sm" icon="github" href={`https://github.com/${g.repo}/discussions`} external>
             {T.t('coment.github')}
           </Button>
         </div>

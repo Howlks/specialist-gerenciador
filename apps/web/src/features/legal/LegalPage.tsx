@@ -14,10 +14,10 @@ import s from './LegalLayout.module.css'
 
 type Lang = 'pt' | 'en'
 const GENERATORS: Record<LegalPageId, (ctx: LegalContext) => GeneratedPage> = {
-  termos: termsPage,
-  privacidade: privacyPage,
-  transparencia: transparencyPage,
-  seguranca: securityPage,
+  terms: termsPage,
+  privacy: privacyPage,
+  transparency: transparencyPage,
+  security: securityPage,
 }
 const CFG = RAW_CONFIG as LegalConfig
 const PARTS = { topo: '', esq: '', dir: '', f1: '', f2: '' }
@@ -25,26 +25,26 @@ const PARTS = { topo: '', esq: '', dir: '', f1: '', f2: '' }
 const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang })
 
 export function legalMetadata(page: LegalPageId, lang: Lang): Metadata {
-  const { titulo, descricao } = buildPage(page, lang)
+  const { title, description } = buildPage(page, lang)
   const url = String(CFG.marca.url || '').replace(/\/$/, '')
   const p = PAGES[page]
   return {
-    title: `${titulo} · ${CFG.marca.nome}`,
-    description: descricao,
+    title: `${title} · ${CFG.marca.nome}`,
+    description: description,
     alternates: url ? { canonical: `${url}/${p[lang]}`, languages: { 'pt-BR': `${url}/${p.pt}`, en: `${url}/${p.en}`, 'x-default': `${url}/${p.pt}` } } : undefined,
     icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/apple-touch-icon.png' },
   }
 }
 
-export function LegalPage({ pagina, lang }: { pagina: LegalPageId; lang: Lang }) {
+export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
   const ui = UI[lang]
   const other: Lang = lang === 'en' ? 'pt' : 'en'
-  const { titulo, corpo } = buildPage(pagina, lang)
+  const { title, body } = buildPage(page, lang)
   return (
     <div className={s.pagina}>
       <div className={s.wrap}>
         <header className={s.topo}>
-          <a className={s.marca} href={ui.inicio}>
+          <a className={s.marca} href={ui.home}>
             <svg viewBox="5 10.9 54 54" aria-hidden="true">
               <CubeParts cls={PARTS} />
             </svg>
@@ -54,21 +54,21 @@ export function LegalPage({ pagina, lang }: { pagina: LegalPageId; lang: Lang })
           </a>
           <nav className={s.nav}>
             {PAGE_ORDER.map((p, i) => (
-              <a key={p} href={`/${PAGES[p][lang]}`} aria-current={p === pagina ? 'page' : undefined}>
+              <a key={p} href={`/${PAGES[p][lang]}`} aria-current={p === page ? 'page' : undefined}>
                 {ui.nav[i]}
               </a>
             ))}
-            <a className={s.idioma} href={`/${PAGES[pagina][other]}`} hrefLang={ui.outro.hreflang} lang={ui.outro.lang}>
-              {ui.outro.nome}
+            <a className={s.idioma} href={`/${PAGES[page][other]}`} hrefLang={ui.other.hreflang} lang={ui.other.lang}>
+              {ui.other.name}
             </a>
           </nav>
         </header>
         <main>
-          <h1 className={s.titulo}>{titulo}</h1>
-          <p className={s.muted}>{ui.atualizado(longDate(CATALOG.atualizadoEm, lang))}</p>
-          <div className={s.corpo} dangerouslySetInnerHTML={{ __html: corpo }} />
+          <h1 className={s.titulo}>{title}</h1>
+          <p className={s.muted}>{ui.updated(longDate(CATALOG.atualizadoEm, lang))}</p>
+          <div className={s.corpo} dangerouslySetInnerHTML={{ __html: body }} />
         </main>
-        <footer className={s.rodape}>{ui.rodape(CFG.marca.nome)}</footer>
+        <footer className={s.rodape}>{ui.footer(CFG.marca.nome)}</footer>
       </div>
     </div>
   )

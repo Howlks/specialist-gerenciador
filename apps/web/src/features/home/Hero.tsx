@@ -16,17 +16,17 @@ import s from './Hero.module.css'
 function HeroButtons() {
   const T = useT()
   const { pc } = useAppState()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   const browser = useMounted() ? browserSystem() : ''
   const install = useHasApp() && pc.os !== 'mobile' && browser !== 'mobile'
   return (
     <div className={s.cta}>
       {install && (
-        <Button variante="pri" icone="terminal" onClick={() => abrir('app')}>
+        <Button variant="pri" icon="terminal" onClick={() => open('app')}>
           {T.t('hero.ctaApp')}
         </Button>
       )}
-      <Button variante={install ? undefined : 'pri'} href="/packs">
+      <Button variant={install ? undefined : 'pri'} href="/packs">
         {T.t('hero.ctaPacks')}
       </Button>
       <Button href="/explore">
@@ -46,7 +46,7 @@ export function Hero() {
           <span>{T.t('hero.eyebrow')}</span>
         </span>
         <h1>
-          <Rich texto={T.t('hero.h1')} />
+          <Rich text={T.t('hero.h1')} />
         </h1>
         <p className={s.lede}>{T.t('hero.lede')}</p>
         <FindBox />

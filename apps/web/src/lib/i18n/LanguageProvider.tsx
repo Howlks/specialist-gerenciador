@@ -7,18 +7,18 @@ import { createTranslator, type Translator } from './translate'
 
 interface LanguageValue {
   T: Translator
-  trocar: (l: Language) => void
+  setLanguage: (l: Language) => void
   /** The user's language was already detected (before that, the Portuguese of the generated HTML applies). */
-  pronto: boolean
+  ready: boolean
 }
 
-const Context = createContext<LanguageValue>({ T: createTranslator('pt', 0), trocar: () => undefined, pronto: false })
+const Context = createContext<LanguageValue>({ T: createTranslator('pt', 0), setLanguage: () => undefined, ready: false })
 
 /** `agoraInicial` is the build time: the HTML and the hydration use the same one, with no difference in relative dates. */
-export function LanguageProvider({ agoraInicial, children }: { agoraInicial: number; children: ReactNode }) {
+export function LanguageProvider({ initialNow, children }: { initialNow: number; children: ReactNode }) {
   const [lang, setLang] = useState<Language>('pt')
-  const [now, setNow] = useState(agoraInicial)
-  const [pronto, setReady] = useState(false)
+  const [now, setNow] = useState(initialNow)
+  const [ready, setReady] = useState(false)
   useEffect(() => {
     setLang(detectLang({ ...browserHints(), saved: readState().lang }))
     setNow(Date.now())
@@ -29,7 +29,7 @@ export function LanguageProvider({ agoraInicial, children }: { agoraInicial: num
     root.lang = lang === 'en' ? 'en' : 'pt-BR'
     root.classList.remove('idioma-pendente')
   }, [lang])
-  const trocar = useCallback((l: Language) => {
+  const setLanguage = useCallback((l: Language) => {
     setLang(l)
     changeState((e) => ({ ...e, lang: l }))
     try {
@@ -42,7 +42,7 @@ export function LanguageProvider({ agoraInicial, children }: { agoraInicial: num
       // no history
     }
   }, [])
-  const value = useMemo(() => ({ T: createTranslator(lang, now), trocar, pronto }), [lang, now, trocar, pronto])
+  const value = useMemo(() => ({ T: createTranslator(lang, now), setLanguage, ready }), [lang, now, setLanguage, ready])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

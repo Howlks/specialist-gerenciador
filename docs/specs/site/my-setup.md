@@ -7,7 +7,7 @@ Shows what the user plugged in, with the dependencies, grouped by where it works
 The side panel leads to installation: the manager, the warnings and the scripts.
 
 ## Rules
-R1. Plugging an item in and out (`alternar`) writes to `setup` and shows a toast. When plugging in, the toast names the direct dependencies (`deps`) not yet in the setup.
+R1. Plugging an item in and out (`toggle`) writes to `setup` and shows a toast. When plugging in, the toast names the direct dependencies (`deps`) not yet in the setup.
 R2. Dependencies are resolved by the core package: each one comes before whatever needs it.
 R3. Groups: Claude Code on the PC (item without `app`), programs (`app`), Claude in the browser (`chat`) and Claude Code on the web (`ccweb`). An item can show in more than one.
 R4. The header shows the total with dependencies and how many are already installed.
@@ -21,7 +21,7 @@ R11. The scripts are collapsed when the manager card shows (agent published, on 
 R12. The ruler in the footer shows on the pages of the `(site)` group with a non-empty setup, except on `/setup`. It shows up to 12 sockets, "+N" for the rest and the total with dependencies. The legal pages and the not-found page have no ruler.
 R13. The header shows, next to the link, how many items were chosen (without dependencies), when there are any.
 R14. With the account connected, the setup syncs 2 s after each change, including "Limpar"; "Desfazer" writes again (see [site-google-account.md](site-google-account.md)).
-R15. Package, code, link and "Ache o seu pack" ("Find your pack") come in through `adicionar`: an unknown or repeated id stays out. The toast counts the new ones or says `toast.already`, without naming dependencies.
+R15. Package, code, link and "Ache o seu pack" ("Find your pack") come in through `add`: an unknown or repeated id stays out. The toast counts the new ones or says `toast.already`, without naming dependencies.
 R16. In the row, the unplug X only shows on the chosen item. A dependency pulled by another item does not leave on its own and shows whose it is.
 R17. "Compartilhar" ("Share") shows the setup code (`setupCode`, with the brand prefix).
 R18. The "Abrir o gerenciador" ("Open the manager") link goes to the manager address with no items, to `installLink` with up to 30 items and to `setupLink` (code) above 30.

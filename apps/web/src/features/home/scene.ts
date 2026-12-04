@@ -5,12 +5,12 @@ const COLOR = ['#F07B1F', '#FFB25E', '#C7570F']
 interface Point { x: number; y: number; r: number; a: number; s: number; d: number; c: string }
 interface Orbit { rx: number; ry: number; r: number; v: number; a: number; c: string; o: number; t: { x: number; y: number; b: boolean }[] }
 
-export interface Scene { parar: () => void }
+export interface Scene { stop: () => void }
 
 export function startScene(root: HTMLElement, back: HTMLCanvasElement, front: HTMLCanvasElement, cube: Element, onEnable: () => void): Scene {
   const bc = back.getContext('2d')
   const fc = front.getContext('2d')
-  if (!bc || !fc) return { parar: () => undefined }
+  if (!bc || !fc) return { stop: () => undefined }
   let W = 0, H = 0, cx = 0, cy = 0, cw = 104, color = '#888', visible = true, on = false, frame = 0
   let points: Point[] = []
   let orbits: Orbit[] = []
@@ -86,7 +86,7 @@ export function startScene(root: HTMLElement, back: HTMLCanvasElement, front: HT
   theme.addEventListener('change', changeTheme)
   frame = requestAnimationFrame(step)
   return {
-    parar() {
+    stop() {
       cancelAnimationFrame(frame); ro.disconnect(); io.disconnect()
       document.removeEventListener('visibilitychange', tab); theme.removeEventListener('change', changeTheme)
     },

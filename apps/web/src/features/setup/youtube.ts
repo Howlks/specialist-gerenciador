@@ -7,8 +7,8 @@ export function youTubeId(v: unknown): string {
 }
 
 /** The item tutorial or, with no video, a YouTube search. */
-export function tutorialLink(video: string | undefined, name: string): { url: string; temVideo: boolean } {
+export function tutorialLink(video: string | undefined, name: string): { url: string; hasVideo: boolean } {
   const id = youTubeId(video)
-  if (id) return { url: `https://www.youtube.com/watch?v=${id}`, temVideo: true }
-  return { url: `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' tutorial')}`, temVideo: false }
+  if (id) return { url: `https://www.youtube.com/watch?v=${id}`, hasVideo: true }
+  return { url: `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' tutorial')}`, hasVideo: false }
 }

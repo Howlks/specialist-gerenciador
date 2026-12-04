@@ -3,13 +3,13 @@ import { Icon, type IconName } from '@/components/Icon'
 import s from './QuickCard.module.css'
 
 /** Square card on the home page (My PC, App). */
-export function QuickCard({ icone, titulo, rotuloPara, children }: { icone: IconName; titulo: ReactNode; rotuloPara?: string; children: ReactNode }) {
-  const Title = rotuloPara ? 'label' : 'div'
+export function QuickCard({ icon, title, labelFor, children }: { icon: IconName; title: ReactNode; labelFor?: string; children: ReactNode }) {
+  const Title = labelFor ? 'label' : 'div'
   return (
     <div className={s.cartao}>
-      <Title className={s.titulo} htmlFor={rotuloPara}>
-        <Icon nome={icone} />
-        <span>{titulo}</span>
+      <Title className={s.titulo} htmlFor={labelFor}>
+        <Icon name={icon} />
+        <span>{title}</span>
       </Title>
       {children}
     </div>

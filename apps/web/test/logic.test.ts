@@ -193,7 +193,7 @@ describe('Explore, setup and security', () => {
     const withDep = ITEMS.find((m) => m.deps.length)!
     const r = resolveSetup([withDep.id])
     expect(r.ids.indexOf(withDep.deps[0])).toBeLessThan(r.ids.indexOf(withDep.id))
-    expect(r.porque[withDep.deps[0]]).toBe(withDep.id)
+    expect(r.reason[withDep.deps[0]]).toBe(withDep.id)
     const pack = PACKS.find((p) => p.mods.length > 1)!
     const list = pack.mods.slice(0, 2).map((id) => itemById(id)!)
     expect(forInstall(list, (id) => id === pack.mods[0], false).map((m) => m.id)).toEqual([pack.mods[1]])
