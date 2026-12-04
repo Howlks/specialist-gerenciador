@@ -62,9 +62,9 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
 
   const error = useCallback(
     (e: unknown) => {
-      const code = isAccountError(e) ? (e.codigo === 'tempo' ? 'rede' : e.codigo) : 'google'
-      if (code === 'sem-login') setActive(false)
-      if (code !== 'config') notify(T.t(`conta.erro.${code}` as Key), 6000)
+      const code = isAccountError(e) ? (e.code === 'timeout' ? 'network' : e.code) : 'google'
+      if (code === 'signed-out') setActive(false)
+      if (code !== 'config') notify(T.t(`account.error.${code}` as Key), 6000)
     },
     [notify, T],
   )
@@ -84,7 +84,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
       const ids = profileSetup(r.perfil)
       if (!sameList(ids, readState().setup)) {
         changeState((e) => ({ ...e, setup: ids }))
-        if (r.recebido) notify(T.t('conta.recebido'))
+        if (r.recebido) notify(T.t('account.recebido'))
       }
       ready.current = true
       setLastSync(Date.now())
@@ -159,7 +159,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     setUser(null)
     setActive(false)
     ready.current = false
-    notify(T.t('conta.saiu'))
+    notify(T.t('account.saiu'))
   }, [login, notify, T])
 
   // Deletes the Drive file and signs out as "Sair" does: a session left open would write the file again on the next sync.
@@ -176,7 +176,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     setUser(null)
     setActive(false)
     ready.current = false
-    notify(T.t('conta.apagado'))
+    notify(T.t('account.apagado'))
     return true
   }, [login, notify, T, error])
 

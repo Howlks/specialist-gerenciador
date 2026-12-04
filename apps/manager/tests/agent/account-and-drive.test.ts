@@ -83,7 +83,7 @@ describe('Google account and Drive (#139)', () => {
     accounts.push(conta)
     await conta.start()
     expect(g.renovacoes).toBe(2)
-    expect(conta.get()).toMatchObject({ user: null, chosen: [], error: 'sem-login', busy: null })
+    expect(conta.get()).toMatchObject({ user: null, chosen: [], error: 'signed-out', busy: null })
     expect(cofre.valor).toBeNull()
     expect(g.revogados).toBe(0)
     expect(local.limpou).toBe(0)
@@ -104,7 +104,7 @@ describe('Google account and Drive (#139)', () => {
     g.recusar = true
     cofre.leituraFalha = true
     await conta.sync()
-    expect(conta.get()).toMatchObject({ user: null, error: 'sem-login', busy: null })
+    expect(conta.get()).toMatchObject({ user: null, error: 'signed-out', busy: null })
     expect(cofre.valor).toBe(STORED)
     expect(g.revogados).toBe(0)
     // The read comes back and the next start is still signed in.
@@ -124,7 +124,7 @@ describe('Google account and Drive (#139)', () => {
     expect(conta.get().user?.nome).toBe('Ana')
     g.recusar = true
     const state = await conta.erase()
-    expect(state).toMatchObject({ user: null, chosen: [], error: 'sem-login', busy: null })
+    expect(state).toMatchObject({ user: null, chosen: [], error: 'signed-out', busy: null })
     expect(cofre.valor).toBeNull()
     expect(g.revogados).toBe(0)
     expect(local.limpou).toBe(0)
@@ -138,7 +138,7 @@ describe('Google account and Drive (#139)', () => {
     accounts.push(conta)
     await conta.start()
     offline = true
-    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'rede', busy: null })
+    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'network', busy: null })
     expect(cofre.valor).toBe(STORED)
   })
 
@@ -165,12 +165,12 @@ describe('Google account and Drive (#139)', () => {
     accounts.push(conta)
     await conta.start()
     cofre.apagarFalha = true
-    expect(await conta.signOut()).toMatchObject({ user: { nome: 'Ana' }, error: 'disco', busy: null })
+    expect(await conta.signOut()).toMatchObject({ user: { nome: 'Ana' }, error: 'disk', busy: null })
     expect(cofre.valor).toBe(STORED)
     expect(local.limpou).toBe(0)
     expect(g.revogados).toBe(0)
     // The same on "Apagar": Drive's file is gone, but the vault stays, and so does the user.
-    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'disco', busy: null })
+    expect(await conta.erase()).toMatchObject({ user: { nome: 'Ana' }, error: 'disk', busy: null })
     expect(local.limpou).toBe(0)
   })
 
@@ -220,12 +220,12 @@ describe('Google account and Drive (#139)', () => {
     offline = true
     conta.onFocus()
     await conta.sync()
-    expect(conta.get()).toMatchObject({ error: 'rede', busy: null })
+    expect(conta.get()).toMatchObject({ error: 'network', busy: null })
     const afterFailure = calls
     // Two focus events right after the failure: none goes to Google, and the error bar stays.
     conta.onFocus()
     conta.onFocus()
-    expect(conta.get()).toMatchObject({ error: 'rede', busy: null })
+    expect(conta.get()).toMatchObject({ error: 'network', busy: null })
     expect(calls).toBe(afterFailure)
     // More than 2 minutes after the attempt, the focus tries again.
     clock.mockReturnValue(now + 6 * 60e3)

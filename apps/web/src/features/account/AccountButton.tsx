@@ -33,20 +33,20 @@ export function AccountButton({ className }: { className?: string }) {
   const u = account.usuario
   if (!u) {
     return (
-      <Button tamanho="sm" icone="entrar" className={className} onClick={account.entrar} aria-label={T.t('conta.entrar')}>
-        <span className={s.longo}>{T.t('conta.entrar')}</span>
-        <span className={s.curto}>{T.t('conta.entrarCurto')}</span>
+      <Button tamanho="sm" icone="entrar" className={className} onClick={account.entrar} aria-label={T.t('account.entrar')}>
+        <span className={s.longo}>{T.t('account.entrar')}</span>
+        <span className={s.curto}>{T.t('account.entrarCurto')}</span>
       </Button>
     )
   }
   return (
     <div ref={box} className={[s.conta, className].filter(Boolean).join(' ')}>
       {!account.ativa && (
-        <Button tamanho="sm" icone="refresh" onClick={account.entrar} aria-label={T.t('conta.vencidoAria')}>
-          {T.t('conta.vencido')}
+        <Button tamanho="sm" icone="refresh" onClick={account.entrar} aria-label={T.t('account.vencidoAria')}>
+          {T.t('account.vencido')}
         </Button>
       )}
-      <button type="button" className={[s.avatar, !account.ativa && s.vencida].filter(Boolean).join(' ')} aria-expanded={open} aria-controls={id} aria-label={T.t('conta.menuAria', { x: u.email })} onClick={() => setOpen((a) => !a)}>
+      <button type="button" className={[s.avatar, !account.ativa && s.vencida].filter(Boolean).join(' ')} aria-expanded={open} aria-controls={id} aria-label={T.t('account.menuAria', { x: u.email })} onClick={() => setOpen((a) => !a)}>
         {u.foto ? <img src={u.foto} alt="" referrerPolicy="no-referrer" /> : (u.nome || u.email).charAt(0).toUpperCase()}
       </button>
       {open && <AccountMenu id={id} fechar={() => setOpen(false)} verComputadores={() => (setOpen(false), setPcs(true))} />}

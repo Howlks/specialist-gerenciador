@@ -211,7 +211,7 @@ describe('malformed cookie (R12)', () => {
       expect(entered.status).toBe(302)
       expect(String(entered.cabecalhos['set-cookie'])).toContain(cookieName(port) + '=')
       const log = existsSync(join(dir, 'agente.log')) ? readFileSync(join(dir, 'agente.log'), 'utf8') : ''
-      expect(log).not.toContain('pedido falhou')
+      expect(log).not.toContain('request failed')
     } finally {
       await server.parar()
     }
@@ -644,18 +644,18 @@ describe('log', () => {
   test('one JSON line per event, without the code', () => {
     const dir = tmp()
     const log = createLog({ dir, agora: () => new Date('2026-11-02T10:00:00Z') })
-    log.info('agente no ar', { porta: 47821 })
+    log.info('agent up', { port: 47821 })
     const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
-    expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', nivel: 'info', servico: 'specialist-agent', mensagem: 'agente no ar', porta: 47821 })
+    expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', level: 'info', service: 'specialist-agent', message: 'agent up', port: 47821 })
   })
 
   test('an extra field with the name of a fixed field is dropped: it does not forge the message nor the level (R2)', () => {
     const dir = tmp()
-    createLog({ dir }).info('x', { mensagem: 'y', nivel: 'erro', pid: 1, ts: 'ontem', servico: 'outro', porta: 1 })
+    createLog({ dir }).info('x', { message: 'y', level: 'error', pid: 1, ts: 'yesterday', service: 'other', port: 1 })
     const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
-    expect(line).toMatchObject({ nivel: 'info', servico: 'specialist-agent', pid: process.pid, mensagem: 'x', porta: 1 })
+    expect(line).toMatchObject({ level: 'info', service: 'specialist-agent', pid: process.pid, message: 'x', port: 1 })
     expect(line.ts).not.toBe('ontem')
-    expect(Object.keys(line)).toEqual(['ts', 'nivel', 'servico', 'pid', 'mensagem', 'porta'])
+    expect(Object.keys(line)).toEqual(['ts', 'level', 'service', 'pid', 'message', 'port'])
   })
 
   test('the logs folder is only the user\'s (700) and the file 600, on Mac and Linux (R1)', (t) => {
@@ -674,8 +674,9 @@ describe('log', () => {
     writeFileSync(join(file + '.1', 'dentro.txt'), 'x')
     const log = createLog({ dir })
     log.info('depois')
-    expect(statSync(file).size).toBeLessThan(1024)
-    expect(JSON.parse(readFileSync(file, 'utf8').trim()).mensagem).toBe('depois')
+    const text = readFileSync(file, 'utf8')
+    expect(Buffer.byteLength(text)).toBeLessThan(1024)
+    expect(JSON.parse(text.trim()).message).toBe('depois')
     // And a normal rotation still renames.
     const other = tmp()
     writeFileSync(join(other, 'agente.log'), 'y'.repeat(1024 * 1024 + 10))
@@ -692,7 +693,7 @@ describe('log', () => {
       parse = e
     }
     expect(errorText(parse)).toContain('segredo')
-    expect(errorTextWithoutPath(parse)).toBe('JSON inválido')
+    expect(errorTextWithoutPath(parse)).toBe('invalid JSON')
     // Wrapped by the read before rewriting, with the path: neither the piece nor the path is left.
     const file = join(homedir(), '.claude', 'settings.json')
     const wrapped = new Error(`O JSON de ${file} não é válido (${(parse as Error).message}). Não mudei nada nele.`)
@@ -782,7 +783,7 @@ describe('server: new window, errors, large body and ports (#130)', () => {
       expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'internal' })
       expect(r.corpo).not.toContain('EACCES')
       const log = readFileSync(join(dir, 'agente.log'), 'utf8')
-      expect(log).toContain('chamada falhou')
+      expect(log).toContain('call failed')
       expect(log).toContain('EACCES')
       expect(log).not.toContain(home)
       expect(log).toContain('~')
@@ -801,18 +802,18 @@ describe('server: new window, errors, large body and ports (#130)', () => {
     const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
     expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'internal' })
     const last = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').at(-1)!)
-    expect(last).toMatchObject({ nivel: 'erro', mensagem: 'chamada falhou', metodo: 'quebra', erro: 'JSON inválido' })
+    expect(last).toMatchObject({ level: 'error', message: 'call failed', method: 'quebra', error: 'invalid JSON' })
     expect(JSON.stringify(last)).not.toContain('segredo')
   })
 
   test('an invalid argument is 400 (the caller\'s error), not 500, and is not logged as an agent failure', async () => {
     const { ArgumentError } = await import('../../src/agent/rpc')
-    error = new ArgumentError('lista')
+    error = new ArgumentError('list')
     const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
     expect(r.status).toBe(400)
     expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'argument' })
     const lines = readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
-    expect(lines.at(-1)).toMatchObject({ nivel: 'aviso', mensagem: 'argumento recusado' })
+    expect(lines.at(-1)).toMatchObject({ level: 'warn', message: 'argument refused' })
   })
 
   test('a body over 1 MB answers 413 (the connection is not dropped first)', async () => {
@@ -878,7 +879,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
       const { startAgent } = await import('../../src/agent/start')
       await expect(startAgent({ versao: '9.9.9', distDir: home, porta: 0 })).rejects.toThrow()
       const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
-      expect(log).toContain('o agente não subiu')
+      expect(log).toContain('the agent did not start')
       expect(existsSync(lockFile(state))).toBe(false)
     })
   })
@@ -917,7 +918,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
       const { startAgent } = await import('../../src/agent/start')
       await expect(startAgent({ versao: '9.9.9', distDir: home, porta: range.base })).rejects.toMatchObject({ code: 'EADDRINUSE' })
       const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
-      expect(log).toContain('o agente não subiu')
+      expect(log).toContain('the agent did not start')
       expect(log).toContain('EADDRINUSE')
     } finally {
       if (before === undefined) delete process.env.SA_HOME

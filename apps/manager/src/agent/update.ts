@@ -90,7 +90,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       if (!manual && d.auto()) void download()
       return state
     } catch (e) {
-      d.log.aviso('não consegui procurar versão nova', { erro: errorTextWithoutPath(e) })
+      d.log.warn('could not check for a new version', { error: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'procura', percent: null })
     }
   }
@@ -137,13 +137,13 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
       remove(final)
       renameSync(join(tmp, 'package'), final)
       remove(tmp)
-      d.log.info('versão nova pronta', { versao: v.versao })
+      d.log.info('new version ready', { version: v.versao })
       const ready = set({ status: 'ready', percent: 100 })
       talvezInstalar()
       return ready
     } catch (e) {
       remove(tmp)
-      d.log.erro('a atualização falhou', { versao: v.versao, erro: errorTextWithoutPath(e) })
+      d.log.error('update failed', { version: v.versao, error: errorTextWithoutPath(e) })
       return set({ status: 'error', falha: 'download', percent: null })
     }
   }
@@ -158,7 +158,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     // The downloaded version left the disk (the user, an antivirus): switching to it would not open, and the loader would
     // mark a good version as bad for good. Back to "available", so the banner offers the download again.
     if (!existsSync(join(d.dir!, 'versoes', newVersion.versao, 'dist', 'specialist-agent.mjs'))) {
-      d.log.aviso('a versão baixada sumiu do disco', { versao: newVersion.versao })
+      d.log.warn('the downloaded version left the disk', { version: newVersion.versao })
       set({ status: 'available', percent: null, falha: null })
       return false
     }
@@ -173,7 +173,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     // proof 0: the new one has not yet confirmed that it started (the agent clears this once it is up).
     const ruins = readCurrent(d.dir!).ruins
     writeText(file, JSON.stringify({ versao: newVersion.versao, anterior: d.versao, prova: 0, ...(ruins?.length ? { ruins } : {}) }) + '\n')
-    d.log.info('reiniciando na versão nova', { de: d.versao, para: newVersion.versao })
+    d.log.info('restarting on the new version', { from: d.versao, to: newVersion.versao })
     setTimeout(() => {
       // A job started in these 300 ms would be killed by the restart: undoes the switch.
       if (d.ocupado?.()) {

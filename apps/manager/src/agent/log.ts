@@ -6,11 +6,11 @@ import { join } from 'node:path'
 
 const LIMIT = 1024 * 1024
 
-export type Level = 'info' | 'aviso' | 'erro'
+export type Level = 'info' | 'warn' | 'error'
 export type Log = Record<Level, (message: string, extra?: Record<string, unknown>) => void>
 
 /** The fixed fields of a line: an `extra` field with one of these names is dropped, so it cannot forge them. */
-const FIXED = new Set(['ts', 'nivel', 'servico', 'pid', 'mensagem'])
+const FIXED = new Set(['ts', 'level', 'service', 'pid', 'message'])
 
 export function createLog({ dir, console: noConsole = false, agora = () => new Date() }: { dir: string | null; console?: boolean; agora?: () => Date }): Log {
   const file = dir ? join(dir, 'agente.log') : null
@@ -37,9 +37,9 @@ export function createLog({ dir, console: noConsole = false, agora = () => new D
     }
   }
 
-  function write(nivel: Level, mensagem: string, extra?: Record<string, unknown>) {
+  function write(level: Level, text: string, extra?: Record<string, unknown>) {
     const rest = extra ? Object.fromEntries(Object.entries(extra).filter(([k]) => !FIXED.has(k))) : {}
-    const line = JSON.stringify({ ts: agora().toISOString(), nivel, servico: 'specialist-agent', pid: process.pid, mensagem, ...rest }) + '\n'
+    const line = JSON.stringify({ ts: agora().toISOString(), level, service: 'specialist-agent', pid: process.pid, message: text, ...rest }) + '\n'
     if (noConsole) process.stderr.write(line)
     if (!file) return
     try {
@@ -56,7 +56,7 @@ export function createLog({ dir, console: noConsole = false, agora = () => new D
     }
   }
 
-  return { info: (m, e) => write('info', m, e), aviso: (m, e) => write('aviso', m, e), erro: (m, e) => write('erro', m, e) }
+  return { info: (m, e) => write('info', m, e), warn: (m, e) => write('warn', m, e), error: (m, e) => write('error', m, e) }
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -75,11 +75,11 @@ const JSON_PIECE = /(?:Unexpected token '[\s\S]{1,2}', )?(?:\.\.\.)?"[\s\S]*?"(?
 
 /**
  * The error text for the log: the paths under the home folder, SA_HOME, CLAUDE_CONFIG_DIR and the `roots` (the base folder)
- * become "~", and the piece of a file that JSON.parse quotes becomes "JSON inválido". Both before the 300-character cut, so a
+ * become "~", and the piece of a file that JSON.parse quotes becomes "invalid JSON". Both before the 300-character cut, so a
  * cut never leaves half of a path or of a piece.
  */
 export function errorTextWithoutPath(e: unknown, roots: (string | undefined)[] = []): string {
-  let t = message(e).replace(JSON_PIECE, 'JSON inválido')
+  let t = message(e).replace(JSON_PIECE, 'invalid JSON')
   // The longest first: a root inside another (CLAUDE_CONFIG_DIR inside the home folder) is replaced whole.
   const all = [...roots, ...homeRoots()].filter((r): r is string => !!r && r.length > 1).sort((a, b) => b.length - a.length)
   for (const r of all) t = t.split(r).join('~').split(r.replace(/\\/g, '/')).join('~')

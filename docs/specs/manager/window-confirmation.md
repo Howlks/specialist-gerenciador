@@ -15,7 +15,7 @@ R4. The pending request of `update`, `toggle` and `remove` is by catalog item. T
 R5. With no window connected, the agent opens a new window on the pending request.
 R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
 R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync`, `accountFocus` and `trashInfo`. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something and go on without a key (R18).
-R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argument`; the name of the check (`texto`, `lista`, `alvo`) only goes to the log, as a warning.
+R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argument`; the name of the check (`text`, `list`, `target`) only goes to the log, as a warning.
 R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request. With the key, a `rollback` that comes back `null` (no saved version, or no way to restore it) makes the window say "Não há mais uma versão anterior para voltar" (There is no previous version to roll back to anymore), not the generic error.
 R10. In the window, the 403 `confirm` closes the open modal and shows the banner "Esta janela não foi aberta pelo atalho" (This window wasn't opened from the Specialist Agent shortcut), with the "Abrir o gerenciador" (Open the manager) button (`POST /api/new-window`).
 R11. A window marked as having no key stops opening pending requests: the new window is the one that confirms.
@@ -45,7 +45,7 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 
 - `apps/manager/tests/agent/confirmation.test.ts` — with the cookie only nothing runs; with the key the same call runs; the key works after a restart; `:228` and `:276` — settings, open, `.zip`, Drive data, metadata and lists ask for the key (R1); `:320` — each call keeps its own language and key.
 - `apps/manager/tests/interface/window.test.tsx` — the call comes back empty, the banner shows and the button asks for another window; `:105` — after the 403, no "Na fila" (Queued), the screen stays and the item does not stay busy (R17); `:255` — a `rollback` with the key that comes back `null` says there is no previous version (R9).
-- `apps/manager/tests/agent/agent.test.ts:792` — an invalid argument answers 400 `argument` and becomes a warning in the log (R8).
+- `apps/manager/tests/agent/agent.test.ts:793` — an invalid argument answers 400 `argument` and becomes a warning in the log (R8).
 
 ## Known failures
 

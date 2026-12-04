@@ -29,7 +29,7 @@ export function createDemoAccount(emit: (a: AccountState) => void, entries: () =
     },
     accountCancel: async () => {
       if (loginTimer) clearTimeout(loginTimer)
-      return set({ busy: null, error: 'cancelado' })
+      return set({ busy: null, error: 'canceled' })
     },
     accountLogout: async () => set({ user: null, lastSync: null, error: null }),
     accountSync: async () => {

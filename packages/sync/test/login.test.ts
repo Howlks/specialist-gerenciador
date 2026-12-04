@@ -69,7 +69,7 @@ describe('sign-in in the desktop app', () => {
     await login.sair()
     expect(g.revogados).toEqual(['refresh-1'])
     expect(cofre.get()).toBeNull()
-    await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+    await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
   it('without the Drive permission, refuses and revokes', async () => {
@@ -84,7 +84,7 @@ describe('sign-in in the desktop app', () => {
         void globalThis.fetch(`${u.searchParams.get('redirect_uri')}/?code=x&state=${u.searchParams.get('state')}`)
       },
     })
-    await expect(login.entrar()).rejects.toMatchObject({ codigo: 'negado' })
+    await expect(login.entrar()).rejects.toMatchObject({ code: 'denied' })
     expect(g.revogados).toEqual(['refresh-1'])
   })
 
@@ -106,12 +106,12 @@ describe('sign-in in the desktop app', () => {
     await login.esquecer()
     expect(g.revogados).toEqual([])
     expect(cofre.get()).toBeNull()
-    await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+    await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
   it('cancel gives up on the sign-in in progress', async () => {
     const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', cofre: memoryVault(), fetch: fakeGoogle().f, abrirNavegador: () => setTimeout(() => login.cancelar(), 5) })
-    await expect(login.entrar()).rejects.toMatchObject({ codigo: 'cancelado' })
+    await expect(login.entrar()).rejects.toMatchObject({ code: 'canceled' })
   })
 })
 
@@ -147,7 +147,7 @@ describe('sign-in on the site', () => {
     now += 3600_000
     expect(login.sessao()).toBeNull()
     expect(login.ultimoUsuario()?.email).toBe('ana@exemplo.com')
-    await expect(login.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+    await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
     await login.sair()
     expect(g.revogados).toEqual(['web-1'])
     expect(seen).toEqual(['Ana', null])
@@ -157,7 +157,7 @@ describe('sign-in on the site', () => {
     const gis = fakeGis({ access_token: 'w', expires_in: 3600, scope: 'openid email' })
     const g = fakeGoogle()
     const login = createWebLogin({ clientId: 'id', armazenamento: memory(), carregar: async () => gis.g, fetch: g.f })
-    await expect(login.entrar()).rejects.toMatchObject({ codigo: 'negado' })
+    await expect(login.entrar()).rejects.toMatchObject({ code: 'denied' })
     expect(g.revogados).toEqual(['w'])
     expect(login.sessao()).toBeNull()
   })
@@ -172,7 +172,7 @@ describe('sign-in on the site', () => {
     expect(a.sessao()?.accessToken).toBe('web-1')
     await a.sair()
     expect(b.sessao()).toBeNull()
-    await expect(b.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+    await expect(b.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
   it('a token refused by Google (token(true) after a 401) expires the session and keeps the last user', async () => {
@@ -184,12 +184,12 @@ describe('sign-in on the site', () => {
     a.aoMudar((s) => seen.push(s?.accessToken ?? null))
     await a.entrar()
     expect(await a.token()).toBe('web-1')
-    await expect(a.token(true)).rejects.toMatchObject({ codigo: 'sem-login' })
+    await expect(a.token(true)).rejects.toMatchObject({ code: 'signed-out' })
     expect(a.sessao()).toBeNull()
     expect(b.sessao()).toBeNull()
     expect(a.ultimoUsuario()?.email).toBe('ana@exemplo.com')
     expect(seen).toEqual(['web-1', null])
-    await expect(a.token()).rejects.toMatchObject({ codigo: 'sem-login' })
+    await expect(a.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
   it('a storage that refuses the write keeps the session in this tab', async () => {

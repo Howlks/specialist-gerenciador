@@ -42,10 +42,10 @@ export function createDrive(op: DriveOptions): Drive {
     headers.set('Authorization', `Bearer ${token}`)
     const r = await request(f, url, { ...init, headers })
     if (r.status === 401 && attempt === 0) return call(url, init, 1)
-    if (r.status === 401) throw new AccountError('sem-login', 'o Google recusou o acesso', 401)
+    if (r.status === 401) throw new AccountError('signed-out', 'o Google recusou o acesso', 401)
     if (r.status === 403) {
       const reason = await r.text().catch(() => '')
-      if (/insufficient|scope|permission/i.test(reason)) throw new AccountError('negado', 'sem permissão para a pasta do app no Drive', 403)
+      if (/insufficient|scope|permission/i.test(reason)) throw new AccountError('denied', 'sem permissão para a pasta do app no Drive', 403)
       throw new AccountError('google', 'o Drive limitou o acesso, tente de novo em instantes', 403)
     }
     if (!r.ok && r.status !== 404) throw new AccountError('google', `o Drive respondeu ${r.status}`, r.status)

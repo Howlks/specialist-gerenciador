@@ -326,7 +326,7 @@ export interface AppUpdateState {
 }
 
 /** `disco`: signing out could not delete the vault, so the user stays signed in. */
-export type AccountErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config' | 'disco'
+export type AccountErrorCode = 'signed-out' | 'canceled' | 'timeout' | 'denied' | 'network' | 'google' | 'config' | 'disk'
 
 export interface AccountUser {
   nome: string

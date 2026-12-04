@@ -67,7 +67,7 @@ export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
     // One agent per user: without this, the port range would let two start together and one would be orphaned.
     const owner = takeLock(ctx.estadoAgente, process.pid)
     if (owner !== null) {
-      log.aviso('já há um agente deste usuário', { pid: owner })
+      log.warn('an agent of this user is already running', { pid: owner })
       throw new AgentAlreadyRunning(owner)
     }
     locked = true
@@ -75,7 +75,7 @@ export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   } catch (e) {
     if (locked) releaseLock(ctx.estadoAgente, process.pid)
     // In the background nobody sees the terminal: any startup failure leaves the cause in the log.
-    if (!(e instanceof AgentAlreadyRunning)) log.erro('o agente não subiu', { codigo: (e as NodeJS.ErrnoException)?.code, erro: errorTextWithoutPath(e, [ctx.base]) })
+    if (!(e instanceof AgentAlreadyRunning)) log.error('the agent did not start', { code: (e as NodeJS.ErrnoException)?.code, error: errorTextWithoutPath(e, [ctx.base]) })
     throw e
   }
 }
@@ -125,7 +125,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   async function shutDown(code: number | null) {
     if (shuttingDown) return
     shuttingDown = true
-    log.info('desligando')
+    log.info('stopping')
     c.exec.killAll()
     account?.stop()
     atualizacao.stop()
@@ -208,15 +208,15 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   }
   // Death by the process itself (signal, process.exit): the lock goes with it.
   process.once('exit', () => releaseLock(ctx.estadoAgente, process.pid))
-  log.info('agente no ar', { porta, versao: o.versao, instalado: !!installed })
+  log.info('agent up', { port: porta, version: o.versao, installed: !!installed })
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(signal, () => void shutDown(0))
   if (installed) {
     try {
       confirmVersion(installed, o.versao)
       cleanVersions(installed, o.versao)
-      if (o.carregador && updateLoader(installed, o.carregador)) log.info('carregador atualizado')
+      if (o.carregador && updateLoader(installed, o.carregador)) log.info('loader updated')
     } catch (e) {
-      log.aviso('não limpei as versões antigas', { erro: errorTextWithoutPath(e) })
+      log.warn('could not clean the old versions', { error: errorTextWithoutPath(e) })
     }
   }
 
@@ -231,7 +231,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     c.scheduleChecks()
     account?.start().catch(() => undefined)
     atualizacao.start()
-  })().catch((e) => log.erro('falha ao carregar', { erro: errorTextWithoutPath(e, [ctx.base]) }))
+  })().catch((e) => log.error('loading failed', { error: errorTextWithoutPath(e, [ctx.base]) }))
 
   return { porta, urlEntrar, parar: () => shutDown(null) }
 }

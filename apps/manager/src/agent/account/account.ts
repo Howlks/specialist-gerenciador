@@ -43,7 +43,7 @@ export function createAccount(d: AccountDeps) {
     d.emit(state)
     return state
   }
-  const codeOf = (e: unknown): AccountErrorCode => (e instanceof AccountError ? e.codigo : 'rede')
+  const codeOf = (e: unknown): AccountErrorCode => (e instanceof AccountError ? e.code : 'network')
 
   function getLogin(): DesktopLogin | null {
     if (!configured) return null
@@ -60,7 +60,7 @@ export function createAccount(d: AccountDeps) {
    */
   async function lost(l: DesktopLogin, e: unknown) {
     if (e instanceof AccountError && e.status === 401) await l.esquecer().catch(() => undefined)
-    return set({ busy: null, error: 'sem-login', user: null, chosen: [] })
+    return set({ busy: null, error: 'signed-out', user: null, chosen: [] })
   }
 
   async function runSync() {
@@ -78,7 +78,7 @@ export function createAccount(d: AccountDeps) {
       set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.perfil) })
     } catch (e) {
       const code = codeOf(e)
-      if (code === 'sem-login') await lost(l, e)
+      if (code === 'signed-out') await lost(l, e)
       else set({ busy: null, error: code })
     }
   }
@@ -144,7 +144,7 @@ export function createAccount(d: AccountDeps) {
     try {
       await (revoke ? l.sair() : l.esquecer())
     } catch {
-      return set({ busy: null, error: 'disco' })
+      return set({ busy: null, error: 'disk' })
     }
     d.local.clear()
     return set({ busy: null, user: null, lastSync: null, chosen: [], error: null })
@@ -159,7 +159,7 @@ export function createAccount(d: AccountDeps) {
       await drive(l).apagar()
     } catch (e) {
       const code = codeOf(e)
-      return code === 'sem-login' ? lost(l, e) : set({ busy: null, error: code })
+      return code === 'signed-out' ? lost(l, e) : set({ busy: null, error: code })
     }
     return signOut(true)
   }

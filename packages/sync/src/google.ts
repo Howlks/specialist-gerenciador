@@ -23,38 +23,38 @@ export interface User {
 }
 
 /**
- * sem-login: needs to sign in again · cancelado: the user closed the window · tempo: took too long
- * negado: did not grant the Drive permission · rede: no internet · google: Google answered with an error
+ * signed-out: needs to sign in again · canceled: the user closed the window · timeout: took too long
+ * denied: did not grant the Drive permission · network: no internet · google: Google answered with an error
  * config: the client ID is missing (the sign-in stays hidden in that case)
  */
-export type ErrorCode = 'sem-login' | 'cancelado' | 'tempo' | 'negado' | 'rede' | 'google' | 'config'
+export type ErrorCode = 'signed-out' | 'canceled' | 'timeout' | 'denied' | 'network' | 'google' | 'config'
 
 export class AccountError extends Error {
-  readonly codigo: ErrorCode
+  readonly code: ErrorCode
   readonly status?: number
   constructor(code: ErrorCode, message?: string, status?: number) {
     super(message || code)
     this.name = 'AccountError'
-    this.codigo = code
+    this.code = code
     if (status !== undefined) this.status = status
   }
 }
 
 export const isAccountError = (e: unknown): e is AccountError => e instanceof AccountError
 
-/** Makes the request and turns a network failure into AccountError('rede'). */
+/** Makes the request and turns a network failure into AccountError('network'). */
 export async function request(f: typeof fetch, url: string, init?: RequestInit): Promise<Response> {
   try {
     return await f(url, init)
   } catch (e) {
-    throw new AccountError('rede', e instanceof Error ? e.message : 'falha de rede')
+    throw new AccountError('network', e instanceof Error ? e.message : 'falha de rede')
   }
 }
 
 /** Name, e-mail and photo of the Google account. */
 export async function fetchUser(accessToken: string, f: typeof fetch = globalThis.fetch): Promise<User> {
   const r = await request(f, URLS.usuario, { headers: { Authorization: `Bearer ${accessToken}` } })
-  if (r.status === 401) throw new AccountError('sem-login', 'token recusado', 401)
+  if (r.status === 401) throw new AccountError('signed-out', 'token recusado', 401)
   if (!r.ok) throw new AccountError('google', `userinfo respondeu ${r.status}`, r.status)
   const d = (await r.json()) as { sub?: string; email?: string; name?: string; given_name?: string; picture?: string }
   if (!d.sub) throw new AccountError('google', 'userinfo sem identificação')
