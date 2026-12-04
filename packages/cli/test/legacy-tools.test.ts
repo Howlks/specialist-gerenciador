@@ -66,7 +66,7 @@ describe('the 3.2.0 tool names', () => {
     expect(await t.ativar_perfil!({ nome: 'video' })).toEqual(await t.activate_profile!({ name: 'video' }))
     expect(calls.at(-1)).toEqual(['profile', 'video', 'claude', { simulate: true }])
     // Through the connector, even when tools/list does not show the old name (no old router).
-    const reply: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'achar_skills', arguments: { tarefa: 'video' } } }, t, 'v1', { compacto: true })
+    const reply: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'achar_skills', arguments: { tarefa: 'video' } } }, t, 'v1', { compact: true })
     expect(reply.result.isError).toBe(false)
     expect(JSON.parse(reply.result.content[0].text)).toEqual({ items: [{ id: 'claude:skill:x', name: 'x', kind: 'skill', summary: 'Does x.' }], profile: 'video' })
     // An inherited name is not a tool.
@@ -78,7 +78,7 @@ describe('the 3.2.0 tool names', () => {
 
   it('tools/list shows the old names only when asked, after the English tools, with the old parameters and one short line each', async () => {
     const t = tools(fakeController().ctl)
-    const list = async (legacy: boolean, compacto = true) => ((await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, t, 'v1', { compacto, legacyTools: () => legacy })) as any).result.tools as { name: string; description: string; inputSchema: any }[]
+    const list = async (legacy: boolean, compact = true) => ((await handleMessage({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, t, 'v1', { compact, legacyTools: () => legacy })) as any).result.tools as { name: string; description: string; inputSchema: any }[]
     const without = await list(false)
     expect(without.some((x) => OLD_NAMES.test(x.name))).toBe(false)
     const withOld = await list(true)

@@ -69,56 +69,56 @@ export function findRollback(boot: Pick<BootData, 'state'>, target: string): { e
 }
 
 export interface Rollback {
-  alvo: string
-  chamar: CallRpc
+  target: string
+  call: CallRpc
   /** Opens the manager at the given path (the confirmation). */
-  abrir: (goTo: string) => Promise<number>
-  dizer: (l?: string) => void
+  open: (goTo: string) => Promise<number>
+  say: (l?: string) => void
   /** Error message (in the terminal, in red on stderr); without it, goes to dizer. */
-  falhar?: (l: string) => void
+  fail?: (l: string) => void
 }
 
 export async function rollback(o: Rollback): Promise<number> {
   let boot: BootData
   try {
-    boot = (await o.chamar('boot', [])) as BootData
+    boot = (await o.call('boot', [])) as BootData
   } catch (err) {
-    const fail = o.falhar || o.dizer
+    const fail = o.fail || o.say
     fail(`  Não consegui ler o estado do agente: ${err instanceof Error ? err.message : String(err)}. Veja se ele está no ar: ${CLI} agent status`)
     return 1
   }
-  const finding = findRollback(boot, o.alvo)
+  const finding = findRollback(boot, o.target)
   if (!finding) {
-    o.dizer(`  Não há versão anterior guardada para "${o.alvo}". Ela é guardada a cada atualização feita pelo gerenciador.`)
+    o.say(`  Não há versão anterior guardada para "${o.target}". Ela é guardada a cada atualização feita pelo gerenciador.`)
     return 1
   }
   const { entry: e, prev } = finding
   // The window reads the rollback parameter with the same check: a key it would ignore does not open the window to say "confirme lá".
   if (!isRollbackKey(e.key)) {
-    const fail = o.falhar || o.dizer
+    const fail = o.fail || o.say
     // JSON quotes and escapes the key: a control character never reaches the terminal as is.
     fail(`  A chave ${JSON.stringify(e.key)} tem caracteres que a janela não aceita. Volte a versão pelo gerenciador.`)
     return 1
   }
   const to = prev.version || prev.commit?.slice(0, 7) || '?'
   const now = e.version || e.commit?.slice(0, 7) || '?'
-  o.dizer(`  ${c.bold(e.name)}: ${now} → ${to} (guardada em ${prev.at.slice(0, 10)})`)
-  if (prev.code) o.dizer(c.dim(`  Código do plano: ${prev.code}`))
-  if (prev.how === 'pagina') o.dizer(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
+  o.say(`  ${c.bold(e.name)}: ${now} → ${to} (guardada em ${prev.at.slice(0, 10)})`)
+  if (prev.code) o.say(c.dim(`  Código do plano: ${prev.code}`))
+  if (prev.how === 'pagina') o.say(c.yellow('  Este tipo não volta sozinho: o gerenciador abre a página da versão para você baixar.'))
   // The sentence only comes out after the window opened: if it does not open, openAt already explained why.
-  const isOpen = await o.abrir(`/?${windowParameter('rollback')}=${encodeURIComponent(e.key)}`)
-  if (isOpen === 0) o.dizer('  Confirme a volta no gerenciador.')
+  const isOpen = await o.open(`/?${windowParameter('rollback')}=${encodeURIComponent(e.key)}`)
+  if (isOpen === 0) o.say('  Confirme a volta no gerenciador.')
   return isOpen
 }
 
 export async function cmdRollback(rest: string[], flags: Flags): Promise<number> {
   if (rest.length !== 1) throw new UsageError(`Diga o que voltar: ${CLI} rollback <id do catálogo ou chave>`)
   const paths = agentPaths(currentOS(process.platform))
-  const ag = await agentFromState(paths.estado)
+  const ag = await agentFromState(paths.state)
   if (!ag) {
     fail(`  O agente está desligado. Ligue com: ${CLI} agent start`)
     return 1
   }
   say()
-  return rollback({ alvo: rest[0]!, chamar: agentRpc(ag.porta, ag.token), abrir: (goTo) => openAt(goTo, flags), dizer: say, falhar: fail })
+  return rollback({ target: rest[0]!, call: agentRpc(ag.port, ag.token), open: (goTo) => openAt(goTo, flags), say: say, fail: fail })
 }

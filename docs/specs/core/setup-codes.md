@@ -31,7 +31,7 @@ R10. The community showcase takes the first code out of the issue text with the 
 
 ## Tests
 
-- `packages/core/test/core.test.ts:85` — round trip, `PLUG-`, `PAC-`, `sa-`, code from the old site, invalid shape (`SA-%%%`), odd id, `isSetupCode`
+- `packages/core/test/core.test.ts:88` — round trip, `PLUG-`, `PAC-`, `sa-`, code from the old site, invalid shape (`SA-%%%`), odd id, `isSetupCode`
 - `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
 - `apps/web/test/data.test.ts:155-170` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link

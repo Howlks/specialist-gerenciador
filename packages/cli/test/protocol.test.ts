@@ -45,7 +45,7 @@ function pkg() {
 const decode = (b64: string) => Buffer.from(b64, 'base64').toString('utf16le')
 
 describe('Windows: a user key (HKCU), never a machine key', () => {
-  const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', carregador: 'C:\\A\\iniciar.mjs', versao: '3.2.0', agenteDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', inicioAutomatico: true, areaDeTrabalho: true, icone: 'C:\\A\\icone.ico', tamanhoKb: 1 }
+  const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', launcher: 'C:\\A\\iniciar.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', autoStart: true, desktop: true, icon: 'C:\\A\\icone.ico', sizeKb: 1 }
 
   it('the configure script registers specialist-agent:// in HKCU\\Software\\Classes', () => {
     const s = windowsSetupScript(target)
@@ -59,7 +59,7 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
   })
 
   it('without the protocol, configure removes the key; remove always removes it', () => {
-    const without = windowsSetupScript({ ...target, protocolo: false })
+    const without = windowsSetupScript({ ...target, protocol: false })
     expect(without).not.toContain('URL Protocol')
     expect(without).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
     expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
@@ -68,13 +68,13 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
   it('configure and remove send the script to a fake PowerShell', () => {
     const c = agentPaths('win', tmp())
     const { run, chamadas } = fake()
-    const done = configure({ os: 'win', c, node: 'C:\\node.exe', versao: '3.2.0', distDir: pkg(), inicioAutomatico: false, areaDeTrabalho: false, run })
+    const done = configure({ os: 'win', c, node: 'C:\\node.exe', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
     expect(chamadas).toHaveLength(1)
     expect(chamadas[0]!.cmd).toBe('powershell.exe')
     expect(decode(chamadas[0]!.args.at(-1)!)).toContain('HKCU:\\Software\\Classes\\specialist-agent')
     expect(done.join(' ')).toContain('specialist-agent://')
     const r = fake()
-    remove({ os: 'win', c, tudo: false, run: r.run })
+    remove({ os: 'win', c, all: false, run: r.run })
     expect(decode(r.chamadas[0]!.args.at(-1)!)).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent'")
   })
 })
@@ -95,9 +95,9 @@ describe('Mac: an applet with "on open location" inside the agent folder', () =>
     const { run, chamadas } = fake((cmd, args) => {
       if (cmd === 'osacompile') mkdirSync(join(args[1]!, 'Contents'), { recursive: true })
     })
-    const done = configure({ os: 'mac', c, node: '/usr/local/bin/node', versao: '3.2.0', distDir: pkg(), inicioAutomatico: false, areaDeTrabalho: false, run })
+    const done = configure({ os: 'mac', c, node: '/usr/local/bin/node', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
     const app = appLinkMac(c)
-    expect(app.startsWith(c.agente)).toBe(true)
+    expect(app.startsWith(c.agent)).toBe(true)
     const osa = chamadas.find((x) => x.cmd === 'osacompile')!
     expect(osa.args.slice(0, 2)).toEqual(['-o', app])
     expect(osa.args).toContain('on open location linkUrl')
@@ -107,7 +107,7 @@ describe('Mac: an applet with "on open location" inside the agent folder', () =>
     expect(chamadas.some((x) => x.cmd.endsWith('lsregister') && x.args[0] === '-f' && x.args[1] === app)).toBe(true)
     expect(done.join(' ')).toContain('specialist-agent://')
     const r = fake()
-    remove({ os: 'mac', c, tudo: false, run: r.run })
+    remove({ os: 'mac', c, all: false, run: r.run })
     expect(r.chamadas.some((x) => x.cmd.endsWith('lsregister') && x.args[0] === '-u' && x.args[1] === app)).toBe(true)
     expect(existsSync(app)).toBe(false)
   })
@@ -115,14 +115,14 @@ describe('Mac: an applet with "on open location" inside the agent folder', () =>
   it('if osacompile fails, it warns and goes on without the link', () => {
     const c = agentPaths('mac', tmp())
     const run: Run = (cmd) => ({ status: cmd === 'osacompile' ? 1 : 0, stdout: '', stderr: '' })
-    const done = configure({ os: 'mac', c, node: '/n', versao: '3.2.0', distDir: pkg(), inicioAutomatico: false, areaDeTrabalho: false, run })
+    const done = configure({ os: 'mac', c, node: '/n', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
     expect(done.join(' ')).toContain('não foram registrados')
   })
 })
 
 describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
   it('the .desktop carries %u without quotes and the scheme in MimeType', () => {
-    const d = desktopLinkLinux({ node: '/home/a/node', carregador: '/home/a/$x.mjs' })
+    const d = desktopLinkLinux({ node: '/home/a/node', launcher: '/home/a/$x.mjs' })
     expect(d).toContain('Exec="/home/a/node" "/home/a/\\$x.mjs" "link" %u\n')
     expect(d).toContain('MimeType=x-scheme-handler/specialist-agent;')
     expect(d).toContain('NoDisplay=true')
@@ -136,12 +136,12 @@ describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
   it('configure writes the .desktop and calls xdg-mime; remove deletes it and cleans mimeapps.list', () => {
     const c = agentPaths('linux', tmp())
     const { run, chamadas } = fake()
-    configure({ os: 'linux', c, node: '/usr/bin/node', versao: '3.2.0', distDir: pkg(), inicioAutomatico: false, areaDeTrabalho: false, run })
+    configure({ os: 'linux', c, node: '/usr/bin/node', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
     expect(readFileSync(linkLinux(c), 'utf8')).toContain('x-scheme-handler/specialist-agent')
     expect(chamadas).toContainEqual({ cmd: 'xdg-mime', args: ['default', 'specialist-agent-link.desktop', 'x-scheme-handler/specialist-agent'] })
     mkdirSync(dirname(mimeappsLinux(c)), { recursive: true })
     writeFileSync(mimeappsLinux(c), '[Default Applications]\nx-scheme-handler/specialist-agent=specialist-agent-link.desktop\ntext/html=firefox.desktop\n')
-    remove({ os: 'linux', c, tudo: false, run: fake().run })
+    remove({ os: 'linux', c, all: false, run: fake().run })
     expect(existsSync(linkLinux(c))).toBe(false)
     expect(readFileSync(mimeappsLinux(c), 'utf8')).toBe('[Default Applications]\ntext/html=firefox.desktop\n')
   })
@@ -149,7 +149,7 @@ describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
   it('with --no-protocol, it does not register', () => {
     const c = agentPaths('linux', tmp())
     const { run, chamadas } = fake()
-    configure({ os: 'linux', c, node: '/n', versao: '3.2.0', distDir: pkg(), inicioAutomatico: false, areaDeTrabalho: false, protocolo: false, run })
+    configure({ os: 'linux', c, node: '/n', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, protocol: false, run })
     expect(existsSync(linkLinux(c))).toBe(false)
     expect(chamadas.some((x) => x.cmd === 'xdg-mime')).toBe(false)
   })

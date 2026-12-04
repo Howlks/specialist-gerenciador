@@ -46,7 +46,7 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 
 ## Tests
 
-- `packages/core/test/core.test.ts:131` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
+- `packages/core/test/core.test.ts:134` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
 - `packages/core/test/install-plan.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
 - `packages/core/test/install-plan.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/clone-folder.test.ts`, `packages/cli/test/clone-folder.test.ts` and `apps/manager/tests/agent/install-plan.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
 - No test for `found: null` (R16).

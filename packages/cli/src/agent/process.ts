@@ -44,7 +44,7 @@ export async function health(port: number, f: typeof fetch = fetch): Promise<Hea
 
 /** This user's agent: the process the state file names (pid) and that answers on the port written in it. */
 export interface StateAgent {
-  porta: number
+  port: number
   token: string
   pid: number
   health: Health
@@ -57,9 +57,9 @@ export interface StateAgent {
 export async function agentFromState(stateFile: string, f: typeof fetch = fetch): Promise<StateAgent | null> {
   const state = readState(stateFile)
   if (!state || typeof state.pid !== 'number') return null
-  const porta = state.porta || DEFAULT_PORT
-  const s = await health(porta, f)
-  return s && s.pid === state.pid ? { porta, token: state.token, pid: state.pid, health: s } : null
+  const port = state.porta || DEFAULT_PORT
+  const s = await health(port, f)
+  return s && s.pid === state.pid ? { port, token: state.token, pid: state.pid, health: s } : null
 }
 
 /**
@@ -142,16 +142,16 @@ export async function postAgent(port: number, token: string, route: string, body
 }
 
 /** Request with the session code, only to the state's agent. */
-export async function callAgent(a: Pick<StateAgent, 'porta' | 'token' | 'pid'>, route: string, body: unknown, f: typeof fetch = fetch) {
+export async function callAgent(a: Pick<StateAgent, 'port' | 'token' | 'pid'>, route: string, body: unknown, f: typeof fetch = fetch) {
   // The secret code only goes to whoever has the state's pid.
-  const s = await health(a.porta, f)
+  const s = await health(a.port, f)
   if (!s || s.pid !== a.pid) throw new Error('a porta não é do agente deste usuário')
-  return (await postAgent(a.porta, a.token, route, body, { f })).ok
+  return (await postAgent(a.port, a.token, route, body, { f })).ok
 }
 
-export async function shutDown(a: Pick<StateAgent, 'porta' | 'token' | 'pid'>, f: typeof fetch = fetch): Promise<boolean> {
+export async function shutDown(a: Pick<StateAgent, 'port' | 'token' | 'pid'>, f: typeof fetch = fetch): Promise<boolean> {
   // Is it still the same process answering? Another one on the port is not the agent, and stopping it is not our job.
-  const same = async () => (await health(a.porta, f))?.pid === a.pid
+  const same = async () => (await health(a.port, f))?.pid === a.pid
   try {
     await callAgent(a, ROUTES.shutdown, {}, f)
   } catch {

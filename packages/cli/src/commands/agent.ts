@@ -32,22 +32,22 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
   const paths = agentPaths(os)
   // This user's agent is the process the state names (pid). Another program on the port does not count.
   // A busy agent (the first read of the computer, for example) is slow to answer: waits a little before treating it as stopped.
-  const fromUser = () => agentFromStatePatiently(paths.estado)
+  const fromUser = () => agentFromStatePatiently(paths.state)
 
   if (action === 'start') {
     const isUp = await fromUser()
     if (isUp) {
-      say(`  O agente já está no ar (versão ${isUp.health.version}, http://127.0.0.1:${isUp.porta}).`)
+      say(`  O agente já está no ar (versão ${isUp.health.version}, http://127.0.0.1:${isUp.port}).`)
       return 0
     }
     if (flags.background) {
       startInBackground(process.argv[1]!, process.env, paths.home)
-      const s = await waitForAgent(paths.estado)
+      const s = await waitForAgent(paths.state)
       if (!s) {
         fail(`  O agente não ligou. Veja ${tilde(join(paths.logs, 'agente.log'))}`)
         return 1
       }
-      say(c.green(`  ✓ Agente no ar em http://127.0.0.1:${s.porta}`))
+      say(c.green(`  ✓ Agente no ar em http://127.0.0.1:${s.port}`))
       return 0
     }
     try {
@@ -70,7 +70,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
   if (action === 'stop') {
     const ag = await fromUser()
     if (!ag) {
-      const doubt = await agentWithoutState(paths.estado)
+      const doubt = await agentWithoutState(paths.state)
       if (doubt) {
         fail(`  Não desliguei nada: ${doubt}.`)
         return 1
@@ -88,23 +88,23 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
 
   if (action === 'status') {
     const isUp = await fromUser()
-    const installed = existsSync(paths.carregador) ? currentVersion(paths.agente) : null
+    const installed = existsSync(paths.launcher) ? currentVersion(paths.agent) : null
     say(`  ${c.bold(BRAND)}`)
-    say(`  Agente: ${isUp ? c.green(`no ar, versão ${isUp.health.version}, http://127.0.0.1:${isUp.porta}`) : c.dim('desligado')}`)
-    say(`  Instalação: ${installed ? `versão ${installed} em ${tilde(paths.agente)}` : c.dim(`não instalado (instale com ${CLI} open)`)}`)
+    say(`  Agente: ${isUp ? c.green(`no ar, versão ${isUp.health.version}, http://127.0.0.1:${isUp.port}`) : c.dim('desligado')}`)
+    say(`  Instalação: ${installed ? `versão ${installed} em ${tilde(paths.agent)}` : c.dim(`não instalado (instale com ${CLI} open)`)}`)
     say(`  Registro: ${tilde(join(paths.logs, 'agente.log'))}`)
     return 0
   }
 
   if (action === 'setup') {
     // Called by the installer after unpacking the package in versoes/x.y.z.
-    const versao = folderVersion(DIST, paths)
-    if (!versao) {
-      fail(`  Rode a partir da instalação (${tilde(paths.versoes)}/<versão>). Para instalar pelo npm: npx ${CLI} open`)
+    const version = folderVersion(DIST, paths)
+    if (!version) {
+      fail(`  Rode a partir da instalação (${tilde(paths.versions)}/<versão>). Para instalar pelo npm: npx ${CLI} open`)
       return 1
     }
-    markVersion(paths, versao)
-    const done = configure({ os, c: paths, node: process.execPath, versao, distDir: join(paths.versoes, versao, 'dist'), inicioAutomatico: !flags.noAutostart, areaDeTrabalho: os === 'win' && !flags.noDesktop, protocolo: !flags.noProtocol })
+    markVersion(paths, version)
+    const done = configure({ os, c: paths, node: process.execPath, version, distDir: join(paths.versions, version, 'dist'), autoStart: !flags.noAutostart, desktop: os === 'win' && !flags.noDesktop, protocol: !flags.noProtocol })
     done.forEach((f) => say(f.startsWith(WARNING_PREFIX) ? c.yellow('  ! ') + f.slice(WARNING_PREFIX.length) : c.green('  ✓ ') + f))
     return 0
   }
@@ -126,7 +126,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
     }
     stopped = true
   } else {
-    const doubt = await agentWithoutState(paths.estado)
+    const doubt = await agentWithoutState(paths.state)
     if (doubt) {
       fail(`  Não removi nada: ${doubt}. Desligue o agente e tente de novo.`)
       return 1
@@ -134,12 +134,12 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
   }
   let done: string[]
   try {
-    done = remove({ os, c: paths, tudo: !!flags.allData })
+    done = remove({ os, c: paths, all: !!flags.allData })
   } catch (e) {
     if (e instanceof PartialRemovalError) {
       // Part of it already went away (shortcuts, connector): saying "não removi nada" would be a lie.
       fail(`  A remoção parou no meio${stopped ? ' (o agente foi desligado)' : ''}: ${e.message}`)
-      e.feito.forEach((f) => say(f.startsWith(WARNING_PREFIX) ? c.yellow('    ! ' + f.slice(WARNING_PREFIX.length)) : c.dim('    · já saiu: ' + f)))
+      e.done.forEach((f) => say(f.startsWith(WARNING_PREFIX) ? c.yellow('    ! ' + f.slice(WARNING_PREFIX.length)) : c.dim('    · já saiu: ' + f)))
       return 1
     }
     fail(`  ${stopped ? 'O agente foi desligado, mas não removi nada' : 'Não removi nada'}: ${e instanceof Error ? e.message : String(e)}`)

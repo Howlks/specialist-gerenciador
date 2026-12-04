@@ -35,8 +35,8 @@ describe('Claude Code marketplace', () => {
   type Launcher = {
     CLI_VERSION: string
     LAST_WITHOUT_COMPACT: string
-    argumentosDoConector: (v?: string) => string[]
-    comandoDoConector: (p?: string, v?: string) => { comando: string; args: string[] }
+    connectorArgs: (v?: string) => string[]
+    connectorCommand: (p?: string, v?: string) => { command: string; args: string[] }
   }
   const launcher = () => import(pathToFileURL(CONNECTOR).href) as Promise<Launcher>
 
@@ -46,10 +46,10 @@ describe('Claude Code marketplace', () => {
     const l = await launcher()
     // Pinned to the CLI version: scripts/version.mjs --aplicar writes both.
     expect(l.CLI_VERSION).toBe(CLI.version)
-    const args = l.argumentosDoConector()
+    const args = l.connectorArgs()
     expect(args.slice(0, 3)).toEqual(['-y', PINNED, 'mcp'])
-    expect(l.comandoDoConector('win32')).toEqual({ comando: 'cmd', args: ['/c', 'npx', ...args] })
-    for (const p of ['linux', 'darwin']) expect(l.comandoDoConector(p)).toEqual({ comando: 'npx', args })
+    expect(l.connectorCommand('win32')).toEqual({ command: 'cmd', args: ['/c', 'npx', ...args] })
+    for (const p of ['linux', 'darwin']) expect(l.connectorCommand(p)).toEqual({ command: 'npx', args })
     expect(readFileSync(join(ROOT, 'packages', 'cli', 'src', 'help.ts'), 'utf8')).toContain('npx -y ${CLI} mcp --compact')
     expect(CLI.name).toBe('specialist-agent')
   })
@@ -59,10 +59,10 @@ describe('Claude Code marketplace', () => {
   it('passes --compact only to a CLI version that accepts it', async () => {
     const l = await launcher()
     expect(l.LAST_WITHOUT_COMPACT).toBe('3.2.0')
-    for (const v of ['3.1.1', '3.2.0']) expect(l.argumentosDoConector(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp'])
-    for (const v of ['3.2.1', '3.3.0', '4.0.0', '3.10.0']) expect(l.argumentosDoConector(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp', '--compact'])
-    expect(l.comandoDoConector('win32', '3.2.0').args).not.toContain('--compact')
-    const { positional, flags } = parseArgs(l.argumentosDoConector('9.9.9').slice(2))
+    for (const v of ['3.1.1', '3.2.0']) expect(l.connectorArgs(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp'])
+    for (const v of ['3.2.1', '3.3.0', '4.0.0', '3.10.0']) expect(l.connectorArgs(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp', '--compact'])
+    expect(l.connectorCommand('win32', '3.2.0').args).not.toContain('--compact')
+    const { positional, flags } = parseArgs(l.connectorArgs('9.9.9').slice(2))
     expect(COMMANDS[positional[0]!]).toBe('mcp')
     expect(() => checkFlags('mcp', flags)).not.toThrow()
     expect(flags).toEqual({ compact: true })
@@ -70,7 +70,7 @@ describe('Claude Code marketplace', () => {
 
   // A fake npx at the start of PATH: the launcher has to pass on the arguments, the output and the exit code.
   it('the launcher opens the system npx and exits with its code', async () => {
-    const args = (await launcher()).argumentosDoConector()
+    const args = (await launcher()).connectorArgs()
     const dir = tempFolder('sa-conector-')
     if (process.platform === 'win32') writeFileSync(join(dir, 'npx.cmd'), '@echo off\r\necho ARGS %*\r\nexit /b 7\r\n')
     else {

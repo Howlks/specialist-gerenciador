@@ -33,7 +33,7 @@ describe('busy agent', () => {
     const state = fakeHome(process.pid)
     const { f, chamadas } = busyFetch(3)
     const a = await agentFromStatePatiently(state, 5000, f)
-    expect(a).toMatchObject({ porta: 47999, token: TOKEN, pid: process.pid })
+    expect(a).toMatchObject({ port: 47999, token: TOKEN, pid: process.pid })
     expect(chamadas()).toBe(4)
   })
 

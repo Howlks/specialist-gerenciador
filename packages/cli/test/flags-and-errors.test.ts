@@ -81,7 +81,7 @@ describe('rollback: agent errors, confirmation order and usage', () => {
     const lines: string[] = []
     const failures: string[] = []
     const opened: string[] = []
-    const r = await rollback({ alvo: 'roblox', chamar: agentRpc(1, 'x', fakeFetch(respond as () => Promise<Response>)), abrir: async (goTo) => (opened.push(goTo), 0), dizer: (l = '') => void lines.push(l), falhar: (l) => void failures.push(l) })
+    const r = await rollback({ target: 'roblox', call: agentRpc(1, 'x', fakeFetch(respond as () => Promise<Response>)), open: async (goTo) => (opened.push(goTo), 0), say: (l = '') => void lines.push(l), fail: (l) => void failures.push(l) })
     expect(r).toBe(1)
     expect(failures.join('\n')).toContain(sentence)
     expect(failures.join('\n')).toContain('agent status')
@@ -89,8 +89,8 @@ describe('rollback: agent errors, confirmation order and usage', () => {
   })
 
   it('a good agent answer goes on to the confirmation', async () => {
-    const chamar = agentRpc(1, 'x', fakeFetch(async () => new Response(JSON.stringify({ ok: true, valor: boot }))))
-    expect(await rollback({ alvo: 'roblox', chamar, abrir: async () => 0, dizer: () => undefined })).toBe(0)
+    const call = agentRpc(1, 'x', fakeFetch(async () => new Response(JSON.stringify({ ok: true, valor: boot }))))
+    expect(await rollback({ target: 'roblox', call, open: async () => 0, say: () => undefined })).toBe(0)
   })
 
   it('only asks to confirm after the window opened', async () => {
@@ -99,10 +99,10 @@ describe('rollback: agent errors, confirmation order and usage', () => {
       lines.push('<abriu>')
       return r
     }
-    expect(await rollback({ alvo: 'roblox', chamar: async () => boot, abrir: () => open(0), dizer: (l = '') => void lines.push(l) })).toBe(0)
+    expect(await rollback({ target: 'roblox', call: async () => boot, open: () => open(0), say: (l = '') => void lines.push(l) })).toBe(0)
     expect(lines.findIndex((l) => l.includes('Confirme'))).toBeGreaterThan(lines.indexOf('<abriu>'))
     lines.length = 0
-    expect(await rollback({ alvo: 'roblox', chamar: async () => boot, abrir: () => open(1), dizer: (l = '') => void lines.push(l) })).toBe(1)
+    expect(await rollback({ target: 'roblox', call: async () => boot, open: () => open(1), say: (l = '') => void lines.push(l) })).toBe(1)
     expect(lines.join('\n')).not.toContain('Confirme')
   })
 
@@ -148,7 +148,7 @@ describe('MCP connector: targets with the core rule', () => {
 
   it('install_plan with pacote: builds the plan and brings the advanced-use pack warning', async () => {
     const catalog = loadCliCatalog().catalog
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true, ...noLookups })
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async () => true, ...noLookups })
     const plan = (await tools.install_plan!({ ids: ['pacote:reversa-ctf'] })) as any
     expect(plan.error).toBeUndefined()
     expect(plan.advancedUse.packs.some((p: any) => p.id === 'reversa-ctf')).toBe(true)
@@ -162,7 +162,7 @@ describe('MCP connector: targets with the core rule', () => {
     const regular = { ...ctf, id: 'comum-ctf', avancado: 0 } as typeof ctf
     const catalog = { ...base, pacotes: [...base.pacotes, regular] }
     expect(advancedPacksFor(ctf.mods, catalog.pacotes).map((p) => p.id)).not.toContain('reversa-ctf')
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => true, ...noLookups })
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async () => true, ...noLookups })
     const plan = (await tools.install_plan!({ ids: ['pacote:reversa-ctf'] })) as any
     expect(plan.error).toBeUndefined()
     expect(plan.advancedUse.packs.map((p: any) => p.id)).toContain('reversa-ctf')

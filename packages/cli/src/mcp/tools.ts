@@ -78,37 +78,37 @@ const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
 export const TOOLS = [
   {
     name: 'search_catalog',
-    curta: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
+    short: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
     description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco). Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
     name: 'get_item',
-    curta: 'Details of one catalog item, with its risk warning when advancedUse.',
+    short: 'Details of one catalog item, with its risk warning when advancedUse.',
     description: 'Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis and the packs it belongs to.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
     name: 'list_packs',
-    curta: 'List ready-made packs, optionally by theme.',
+    short: 'List ready-made packs, optionally by theme.',
     description: 'List the ready-made packs (combos of items), optionally by theme: terminal, jogos (games), design, midia (video/voice/image), dev, local, reversa (reverse engineering).',
     inputSchema: { type: 'object', properties: { theme: { type: 'string' } } },
   },
   {
     name: 'check_pc',
-    curta: 'Check which catalog apps run on this PC.',
+    short: 'Check which catalog apps run on this PC.',
     description: "Detect this computer's graphics card and memory and say how many catalog apps run well, at the limit, or not at all.",
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'install_plan',
-    curta: 'Install commands for items, packs (pack:<id>) or an SA- code. Runs nothing; show advancedUse warnings and get a yes first.',
+    short: 'Install commands for items, packs (pack:<id>) or an SA- code. Runs nothing; show advancedUse warnings and get a yes first.',
     description: 'Show the exact install commands for items or packs (use "pack:<id>" for a pack, or an SA- share code) on this system, including dependencies. Nothing is executed. When advancedUse is not null, show its risk warnings to the user and get an explicit yes before installing.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
   {
     name: 'open_in_app',
-    curta: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after the user agreed.',
+    short: 'Send items to the Specialist Agent manager, which asks the user to confirm. Only after the user agreed.',
     description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
@@ -128,7 +128,7 @@ const noDescriptions = (e: unknown): unknown => {
  * conversation). `legacy`: a router that names the 3.2.0 tool names is visible to the client's AI, so those names are listed too.
  */
 export const toolList = (compact = false, legacy = false) => {
-  const list = TOOLS.map((t) => ({ name: t.name, description: compact ? t.curta : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
+  const list = TOOLS.map((t) => ({ name: t.name, description: compact ? t.short : t.description, inputSchema: compact ? noDescriptions(t.inputSchema) : t.inputSchema }))
   return legacy ? [...list, ...legacyToolList(list)] : list
 }
 
@@ -177,7 +177,7 @@ const AGENT: AgentProbes = {
   running: (stateFile) => agentFromState(stateFile),
   ask: askAgent,
   installed: existsSync,
-  start: (c) => startInBackground(c.carregador, process.env, c.home),
+  start: (c) => startInBackground(c.launcher, process.env, c.home),
   wait: (stateFile) => waitForAgent(stateFile),
 }
 
@@ -185,10 +185,10 @@ const AGENT: AgentProbes = {
 export async function askManager(ids: string[], os: OS, agent: AgentProbes = AGENT): Promise<AskResult> {
   const c = agent.paths(os)
   // A running agent that refuses is not started again.
-  if (await agent.running(c.estado)) return (await agent.ask(c, ids)) ? 'sent' : 'refused'
-  if (!agent.installed(c.carregador)) return 'not-installed'
+  if (await agent.running(c.state)) return (await agent.ask(c, ids)) ? 'sent' : 'refused'
+  if (!agent.installed(c.launcher)) return 'not-installed'
   agent.start(c)
-  if (!(await agent.wait(c.estado))) return 'not-started'
+  if (!(await agent.wait(c.state))) return 'not-started'
   return (await agent.ask(c, ids)) ? 'sent' : 'refused'
 }
 
@@ -198,7 +198,7 @@ export interface ToolOptions {
   lang?: Lang
   detect?: () => PC
   /** Delivers the request to the manager (in the test, a fake function). `true` counts as `sent` and `false` as `not-installed`. */
-  pedir?: (ids: string[], os: OS) => Promise<boolean | AskResult>
+  request?: (ids: string[], os: OS) => Promise<boolean | AskResult>
   /** Whether a command exists on this computer (in the test, a fake function). */
   has?: (cmd: string) => boolean
   /** Whether a prerequisite is installed: true, false or null (cannot check). In the test, a fake function. */
@@ -219,7 +219,7 @@ export function createTools({
   os = currentOS(process.platform),
   lang = mcpLang(),
   detect = () => detectHardware({ os }),
-  pedir = askManager,
+  request = askManager,
   has = (cmd) => commandExists(cmd, os),
   hasPrereq: prereqFound = (id) => hasPrereq(id, os),
   controller = openController,
@@ -302,7 +302,7 @@ export function createTools({
       const { ids: list, unknown } = expandIds(ids, index)
       if (!list.length) return { error: 'No known ids.', unknown }
       if (list.length > MAX_REQUEST_IDS) return { error: `Too many items: ${list.length} after expanding the packs, and the manager takes at most ${MAX_REQUEST_IDS} per request. Send fewer ids.`, unknown }
-      const answer = await pedir(list, os)
+      const answer = await request(list, os)
       const reason: AskResult = answer === true ? 'sent' : answer === false ? 'not-installed' : answer
       const run = `npx specialist-agent open ${list.join(' ')}`
       const messages: Record<AskResult, string> = {

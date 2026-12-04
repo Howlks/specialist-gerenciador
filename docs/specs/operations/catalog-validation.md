@@ -36,7 +36,7 @@ R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`
 ## Tests
 
 - `apps/web/test/data.test.ts` — inconsistent catalog stops the build, a public catalog the core refuses stops it too, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
-- `packages/core/test/core.test.ts:337` — the `one` rule of R7: an empty line only for a system off in `os`
+- `packages/core/test/core.test.ts:340` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `npm test` runs the script on the real catalog
 

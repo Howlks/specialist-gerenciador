@@ -17,10 +17,10 @@ import { reportUnknown } from './install.ts'
  * Where the window goes: combos and SA- codes become the item ids, which is what the manager understands.
  * The `from` parameter (`terminal`) makes the plan not say the request came from the site.
  */
-export function openDestination(targets: string[], catalog: Catalog): { ir: string; unknown: Unknown[] } {
-  if (!targets.length) return { ir: '/', unknown: [] }
+export function openDestination(targets: string[], catalog: Catalog): { goTo: string; unknown: Unknown[] } {
+  if (!targets.length) return { goTo: '/', unknown: [] }
   const { ids, unknown } = resolveTargets(targets, indexCatalog(catalog))
-  return { ir: `/?${windowParameter('install')}=${ids.map(encodeURIComponent).join(',')}&${windowParameter('from')}=terminal`, unknown }
+  return { goTo: `/?${windowParameter('install')}=${ids.map(encodeURIComponent).join(',')}&${windowParameter('from')}=terminal`, unknown }
 }
 
 export async function cmdOpen(targets: string[], flags: Flags): Promise<number> {
@@ -32,24 +32,24 @@ export async function cmdOpen(targets: string[], flags: Flags): Promise<number> 
       reportUnknown(destination.unknown, (t) => suggest(t, catalog))
       return 1
     }
-    goTo = destination.ir
+    goTo = destination.goTo
   }
   return openAt(goTo, flags)
 }
 
-/** Starts the agent if needed and opens the window at "ir" (the plan or the confirmation of a request). */
-export async function openAt(ir: string, flags: Flags): Promise<number> {
+/** Starts the agent if needed and opens the window at `goTo` (the plan or the confirmation of a request). */
+export async function openAt(goTo: string, flags: Flags): Promise<number> {
   const os = currentOS(process.platform)
   const paths = agentPaths(os)
   say()
-  const r = await openManager({ os, c: paths, dist: DIST, versao: packageVersion(), ir, janela: !flags.noWindow, semInstalar: !!process.env.SA_SEM_INSTALAR, dizer: (l) => say('  ' + l) })
+  const r = await openManager({ os, c: paths, dist: DIST, version: packageVersion(), goTo, window: !flags.noWindow, noInstall: !!process.env.SA_SEM_INSTALAR, say: (l) => say('  ' + l) })
   if (!r.ok) {
-    if (r.motivo === 'sem-janela') fail(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`)
-    else if (r.motivo === 'nao-desligou') fail('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.')
+    if (r.reason === 'no-window') fail(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`)
+    else if (r.reason === 'not-stopped') fail('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.')
     else fail(`  O agente não ligou. Veja o registro em ${tilde(join(paths.logs, 'agente.log'))}`)
     return 1
   }
   say(c.green(`  ✓ ${BRAND} no ar em ${r.url}`) + c.dim(flags.noWindow ? '' : ' · abrindo o gerenciador'))
-  if (r.instalou) say(c.dim(`  Para abrir de novo, use o atalho ${BRAND} do computador ou ${CLI} open.`))
+  if (r.installed) say(c.dim(`  Para abrir de novo, use o atalho ${BRAND} do computador ou ${CLI} open.`))
   return 0
 }

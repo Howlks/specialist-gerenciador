@@ -63,8 +63,8 @@ function checkInstall(i: unknown): string {
 }
 
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
-/** `checarFuturo`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
-export function validateCatalog(cat: unknown, { checarFuturo = false }: { checarFuturo?: boolean } = {}): string[] {
+/** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
+export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFuture?: boolean } = {}): string[] {
   const e: string[] = []
   if (!isObj(cat)) return ['o arquivo não é um objeto JSON']
   if (typeof cat.versao !== 'number') e.push('falta o campo "versao"')
@@ -75,7 +75,7 @@ export function validateCatalog(cat: unknown, { checarFuturo = false }: { checar
   if (cat.atualizadoEm != null) {
     const t = typeof cat.atualizadoEm === 'string' ? Date.parse(cat.atualizadoEm) : NaN
     if (Number.isNaN(t)) e.push('"atualizadoEm" não é uma data válida')
-    else if (checarFuturo && t > Date.now() + DAY_MS) e.push('"atualizadoEm" está no futuro')
+    else if (checkFuture && t > Date.now() + DAY_MS) e.push('"atualizadoEm" está no futuro')
   }
   if (!Array.isArray(cat.itens) || !cat.itens.length) e.push('falta a lista "itens"')
   if (!Array.isArray(cat.pacotes)) e.push('falta a lista "pacotes"')
@@ -145,7 +145,7 @@ export class CatalogError extends Error {
   }
 }
 
-export function parseCatalogText(text: string, source: string, opts: { checarFuturo?: boolean } = {}): Catalog {
+export function parseCatalogText(text: string, source: string, opts: { checkFuture?: boolean } = {}): Catalog {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -205,7 +205,7 @@ async function readLimited(res: Response): Promise<string> {
 /** Downloads a new catalog, only over https, and checks the format before using it. */
 export async function downloadCatalog(
   url: string,
-  { fetchImpl = globalThis.fetch, timeoutMs = 15000, siteEsperado }: { fetchImpl?: typeof fetch; timeoutMs?: number; siteEsperado?: string } = {},
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string } = {},
 ): Promise<{ catalog: Catalog; text: string }> {
   let u: URL
   try {
@@ -243,9 +243,9 @@ export async function downloadCatalog(
   // A fetch that follows redirects on its own (ignoring `redirect: 'manual'`) still cannot land on http.
   if (res.url && !res.url.startsWith('https:')) throw new CatalogError('o endereço redirecionou para fora do https')
   const text = await readLimited(res)
-  const catalog = parseCatalogText(text, 'o catálogo baixado', { checarFuturo: true })
+  const catalog = parseCatalogText(text, 'o catálogo baixado', { checkFuture: true })
   // A catalog that points to another site cannot change where the next ones come from.
-  if (siteEsperado && httpsOrigin(catalog.site) !== httpsOrigin(siteEsperado)) throw new CatalogError('o catálogo baixado aponta para outro site')
+  if (expectedSite && httpsOrigin(catalog.site) !== httpsOrigin(expectedSite)) throw new CatalogError('o catálogo baixado aponta para outro site')
   return { catalog, text }
 }
 
@@ -291,9 +291,9 @@ export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pic
 
 const squash = (s: unknown) => norm(s).replace(/[\s_-]+/g, '')
 const ALIASES: Record<string, Record<string, string>> = {
-  tipo: { programa: 'app', programas: 'app', program: 'app', modelo: 'lib', model: 'lib', conector: 'mcp', connector: 'mcp', comando: 'cli', terminal: 'cli' },
-  onde: { navegador: 'chat', browser: 'chat', web: 'ccweb', codeweb: 'ccweb', pc: 'ccpc', code: 'ccpc', claudecode: 'ccpc', programa: 'app', program: 'app' },
-  categoria: {},
+  type: { programa: 'app', programas: 'app', program: 'app', modelo: 'lib', model: 'lib', conector: 'mcp', connector: 'mcp', comando: 'cli', terminal: 'cli' },
+  where: { navegador: 'chat', browser: 'chat', web: 'ccweb', codeweb: 'ccweb', pc: 'ccpc', code: 'ccpc', claudecode: 'ccpc', programa: 'app', program: 'app' },
+  category: {},
 }
 
 /** Accepts the id ("app") or the name ("Programa"), ignoring accents and case. */

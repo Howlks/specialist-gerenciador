@@ -24,7 +24,7 @@ R8. `--compact` keeps `guia` whole: `prune` only removes empty fields, `tip`, `d
 R9. `get_item` and `install_plan` still make no network request, do not write to disk and do not run anything (`core/mcp-connector.md` R7). The guide uses only the loaded catalog.
 
 **What the AI is told to do**
-R10. The description and the `curta` of `get_item` and of `install_plan` tell the AI, before asking to install, to explain with `guia`: what the item is and how it works; what changes on the computer, one effect at a time (folder, connector, program, installer that downloads and runs a script, command); what the check read and did not read, saying the sentence "the code was not read" when `leu.codigo` is `nao-leu`. The one for `open_in_app` starts to say "only after explaining the item and the user agreed". The texts are fixed and in English, and never contain "safe", "secure" or "seguro"; the seal is called "analisado" ("analyzed") (`AGENTS.md`).
+R10. The description and the `short` of `get_item` and of `install_plan` tell the AI, before asking to install, to explain with `guia`: what the item is and how it works; what changes on the computer, one effect at a time (folder, connector, program, installer that downloads and runs a script, command); what the check read and did not read, saying the sentence "the code was not read" when `leu.codigo` is `nao-leu`. The one for `open_in_app` starts to say "only after explaining the item and the user agreed". The texts are fixed and in English, and never contain "safe", "secure" or "seguro"; the seal is called "analisado" ("analyzed") (`AGENTS.md`).
 R11. The explanation does not replace the advanced-use warning: `advancedUse` still asks for an explicit yes (`core/mcp-connector.md` R17). The guide does not change `advancedUse`, `security` or `level`.
 
 **Changes in other specs**
@@ -35,7 +35,7 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 - `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
 - `packages/core/src/types.ts:111` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
 - `packages/cli/src/mcp/tools.ts:245` — `get_item` with `guia` (R1 to R4); `:276` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
-- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `curta` (R10); `:136` — `prune` (R3, R8)
+- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `short` (R10); `:136` — `prune` (R3, R8)
 - `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together
 
 ## Tests

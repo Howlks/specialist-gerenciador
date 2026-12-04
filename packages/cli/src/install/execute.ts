@@ -124,7 +124,7 @@ export function executePlan(plan: Plan): Summary {
     // Without the base folder nothing runs: every active item gets a problem and the summary comes out anyway.
     say(c.red('  Nada foi instalado.'))
     const summary: Summary = { ok: [], manual: [], skipped: plan.items.filter((it) => it.status === 'skip'), failed: plan.items.filter((it) => it.status !== 'skip') }
-    printSummary(summary, plan, { semPasta: true })
+    printSummary(summary, plan, { noFolder: true })
     return summary
   }
   extendPath(plan.os, plan.home)
@@ -140,7 +140,7 @@ export function executePlan(plan: Plan): Summary {
   const summary: Summary = { ok: [], manual: [], skipped: [], failed: [] }
   const active = plan.items.filter((it) => it.status !== 'skip')
   let n = 0
-  let comSobras = false
+  let withLeftovers = false
   for (const it of plan.items) {
     if (it.status === 'skip') {
       summary.skipped.push(it)
@@ -162,7 +162,7 @@ export function executePlan(plan: Plan): Summary {
       summary.failed.push(it)
       say(c.red(`    Algo deu errado em ${it.m.name}.`))
       if (ran.length) {
-        comSobras = true
+        withLeftovers = true
         say(c.yellow('    Não desfiz o que já tinha rodado antes do erro. Ficou no lugar:'))
         for (const s of ran) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
       }
@@ -174,19 +174,19 @@ export function executePlan(plan: Plan): Summary {
       say(c.green(`    ✓ ${it.m.name} pronto.`))
     }
   }
-  printSummary(summary, plan, { comSobras })
+  printSummary(summary, plan, { withLeftovers })
   return summary
 }
 
-function printSummary(s: Summary, plan: Plan, { semPasta = false, comSobras = false }: { semPasta?: boolean; comSobras?: boolean } = {}) {
+function printSummary(s: Summary, plan: Plan, { noFolder = false, withLeftovers = false }: { noFolder?: boolean; withLeftovers?: boolean } = {}) {
   const list = (items: PlannedItem[]) => items.map((it) => it.m.name).join(', ')
   say()
   say('  ' + c.bold('Resumo'))
   if (s.ok.length) say(c.green(wrap(`Prontos: ${list(s.ok)}`, 4)))
   if (s.manual.length) say(c.yellow(wrap(`Termine pela página ou pasta indicada: ${list(s.manual)}`, 4)))
   if (s.skipped.length) say(c.dim(wrap(`Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}`, 4)))
-  if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um${comSobras ? ' e o que ficou no lugar' : ''}.`, 4)))
-  if (semPasta) return
+  if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um${withLeftovers ? ' e o que ficou no lugar' : ''}.`, 4)))
+  if (noFolder) return
   say(`    Tudo ficou na pasta ${tilde(plan.base)}`)
   const usage = [...s.ok, ...s.manual].filter((it) => it.m.run)
   if (usage.length) {

@@ -110,10 +110,10 @@ describe('terminal', () => {
   it('open with a combo, an SA- code and an unknown id', () => {
     const { catalog } = loadCliCatalog()
     const channel = indexCatalog(catalog).packById['canal']!.mods
-    eq(openDestination(['combo:canal'], catalog), { ir: '/?instalar=' + channel.join(',') + '&de=terminal', unknown: [] }, 'combo: vira os itens que o gerenciador entende')
-    eq(openDestination([encodeSetup(['kokoro', 'ollama'])], catalog).ir, '/?instalar=kokoro,ollama&de=terminal', 'código SA- vira os itens')
+    eq(openDestination(['combo:canal'], catalog), { goTo: '/?instalar=' + channel.join(',') + '&de=terminal', unknown: [] }, 'combo: vira os itens que o gerenciador entende')
+    eq(openDestination([encodeSetup(['kokoro', 'ollama'])], catalog).goTo, '/?instalar=kokoro,ollama&de=terminal', 'código SA- vira os itens')
     eq(openDestination(['olama'], catalog).unknown.map((u) => u.target), ['olama'], 'id desconhecido volta para avisar')
-    eq(openDestination([], catalog).ir, '/', 'sem itens abre o início')
+    eq(openDestination([], catalog).goTo, '/', 'sem itens abre o início')
   })
 
   it('arguments', async () => {
@@ -198,7 +198,7 @@ describe('terminal', () => {
   it('MCP connector: search, plan and request to the manager', async () => {
     const { catalog } = loadCliCatalog()
     const requests: string[][] = []
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), pedir: async (ids) => (requests.push(ids), true), has: () => false, hasPrereq: () => false })
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: 'nvidia', vram: 8, ram: 16 }), request: async (ids) => (requests.push(ids), true), has: () => false, hasPrereq: () => false })
     const init: any = await handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, tools, 'v1')
     ok(init.result.protocolVersion === '2025-06-18' && init.result.capabilities.tools, 'mcp: initialize responde com tools')
     ok((await handleMessage({ jsonrpc: '2.0', method: 'notifications/initialized' }, tools, 'v1')) === null, 'mcp: notificação não tem resposta')
@@ -210,7 +210,7 @@ describe('terminal', () => {
     ok(plan.items.length >= 3 && plan.unknown.some((u: any) => u.target === 'nao-existe') && plan.system === 'win', 'mcp: plano expande o pack e avisa id desconhecido')
     const app: any = await tools.open_in_app({ ids: ['emil'] })
     ok(app.sent && requests[0]?.join() === 'emil', 'mcp: manda o pedido para o gerenciador (o agente local)')
-    const noAgent: any = await createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), pedir: async () => false }).open_in_app({ ids: ['emil'] })
+    const noAgent: any = await createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async () => false }).open_in_app({ ids: ['emil'] })
     ok(!noAgent.sent && noAgent.message.includes('npx specialist-agent open emil'), 'mcp: sem o gerenciador, explica como instalar')
     ok(((await tools.get_item({ id: 'ollama' })) as any).runsOnThisPC.verdict, 'mcp: detalhe diz se roda no PC')
     const x64: any = await tools.get_item({ id: 'x64dbg-mcp' })
@@ -253,7 +253,7 @@ describe('terminal', () => {
     const noBrew: any = await createTools({ ...base, os: 'linux', has: () => false, hasPrereq: () => false }).install_plan({ ids: ['yt-dlp'] })
     eq(noBrew.items[0].status, 'manual', 'without brew on Linux: manual')
 
-    const send = async (answer: any) => (await createTools({ ...base, os: 'win', pedir: async () => answer }).open_in_app({ ids: ['emil'] })) as any
+    const send = async (answer: any) => (await createTools({ ...base, os: 'win', request: async () => answer }).open_in_app({ ids: ['emil'] })) as any
     const notStarted = await send('not-started')
     ok(!notStarted.sent && notStarted.reason === 'not-started' && /did not start/.test(notStarted.message) && !/not installed/.test(notStarted.message), 'installed agent that did not start')
     const refused = await send('refused')
@@ -266,7 +266,7 @@ describe('terminal', () => {
     let called = 0
     const extra = Array.from({ length: MAX_REQUEST_IDS + 1 }, (_, i) => ({ ...catalog.itens[0]!, id: `extra-${i}`, deps: [] }))
     const big = { ...catalog, itens: [...catalog.itens, ...extra] }
-    const tooMany: any = await createTools({ ...base, catalog: big, os: 'win', pedir: async () => (called++, true) }).open_in_app({ ids: extra.map((m) => m.id) })
+    const tooMany: any = await createTools({ ...base, catalog: big, os: 'win', request: async () => (called++, true) }).open_in_app({ ids: extra.map((m) => m.id) })
     ok(/at most 200/.test(tooMany.error) && called === 0, 'more than 200 ids: an error, without calling the manager')
   })
 
@@ -274,7 +274,7 @@ describe('terminal', () => {
     // A fake agent: whether it runs, whether the loader exists, whether it comes up after the start and whether it accepts.
     const agentWith = (o: { running: boolean; installed: boolean; comesUp: boolean; accepts: boolean }) => {
       const calls: string[] = []
-      const paths = { estado: 'estado.json', carregador: 'carregador.mjs', home: 'home' } as unknown as ReturnType<AgentProbes['paths']>
+      const paths = { state: 'estado.json', launcher: 'carregador.mjs', home: 'home' } as unknown as ReturnType<AgentProbes['paths']>
       const agent: AgentProbes = {
         paths: (os) => (calls.push(`paths:${os}`), paths),
         running: async (f) => (calls.push(`running:${f}`), o.running ? {} : null),

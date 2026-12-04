@@ -44,8 +44,8 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 
 ## Tests
 
-- `packages/core/test/core.test.ts:318` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
-- `packages/core/test/core.test.ts:62-70` — `resolveChoice` and `matchesSearch`. The same file checks the build's `one` rule (R21).
+- `packages/core/test/core.test.ts:321` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
+- `packages/core/test/core.test.ts:62-73` — `resolveChoice` and `matchesSearch`. The same file checks the build's `one` rule (R21).
 - No test: the 15 s limit, R17, R18, R19 and the `--update` gate. No test proves that the validation runs in the browser.
 
 ## Known failures

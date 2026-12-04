@@ -18,15 +18,15 @@ export const PROTOCOL_MIME = `x-scheme-handler/${PROTOCOL}`
 
 export interface Target {
   node: string
-  carregador: string
-  versao: string
-  agenteDir: string
+  launcher: string
+  version: string
+  agentDir: string
   bin: string
   logs: string
-  inicioAutomatico: boolean
-  areaDeTrabalho: boolean
+  autoStart: boolean
+  desktop: boolean
   /** Registers the specialist-agent:// links (default: yes). */
-  protocolo?: boolean
+  protocol?: boolean
 }
 
 // ---------- Windows ----------
@@ -148,21 +148,21 @@ function ownShortcutLines(loader: string): string[] {
  * Creates the configure shortcuts. Without the requested shortcut (--no-desktop, --no-autostart), what a previous configuration
  * created goes away. A missing special folder does not stop the script: the shortcut there is skipped, with the SEM-PASTA line.
  */
-export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'inicioAutomatico' | 'areaDeTrabalho'> & { icone: string }, folders?: WindowsFolders): string[] {
-  const arg = (...parts: string[]) => psText(`"${a.carregador}" ${parts.join(' ')}`)
+export function windowsShortcutLines(a: Pick<Target, 'node' | 'launcher' | 'autoStart' | 'desktop'> & { icon: string }, folders?: WindowsFolders): string[] {
+  const arg = (...parts: string[]) => psText(`"${a.launcher}" ${parts.join(' ')}`)
   const create = (folder: WindowsFolder, name: string, argumentList: string) => `Atalho ${psText(folder)} ${psText(name)} ${argumentList}`
   const takeOut = (folder: WindowsFolder, name: string) => `SemAtalho ${psText(folder)} ${psText(name)}`
   return [
     '$ws = New-Object -ComObject WScript.Shell',
     ...folderLinesOf(folders),
-    ...ownShortcutLines(a.carregador),
+    ...ownShortcutLines(a.launcher),
     'function Atalho($pasta, $nome, $argumentos) {',
     '  $arquivo = ArquivoDoAtalho $pasta $nome',
     '  if (-not $arquivo) { return }',
     '  $s = $ws.CreateShortcut($arquivo)',
     `  $s.TargetPath = ${psText(a.node)}`,
     '  $s.Arguments = $argumentos',
-    `  $s.IconLocation = ${psText(a.icone)}`,
+    `  $s.IconLocation = ${psText(a.icon)}`,
     '  $s.WorkingDirectory = $env:USERPROFILE',
     '  $s.WindowStyle = 7',
     `  $s.Description = ${psText('Gerenciador de pacotes de IA para o Claude Code')}`,
@@ -173,8 +173,8 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'in
     '  if ($arquivo -and (DoAgente $arquivo)) { Remove-Item -LiteralPath $arquivo -ErrorAction SilentlyContinue }',
     '}',
     create('Programs', OPEN_SHORTCUT, arg('open')),
-    a.areaDeTrabalho ? create('Desktop', OPEN_SHORTCUT, arg('open')) : takeOut('Desktop', OPEN_SHORTCUT),
-    a.inicioAutomatico ? create('Startup', AUTOSTART_SHORTCUT, arg('agent', 'start', '--background')) : takeOut('Startup', AUTOSTART_SHORTCUT),
+    a.desktop ? create('Desktop', OPEN_SHORTCUT, arg('open')) : takeOut('Desktop', OPEN_SHORTCUT),
+    a.autoStart ? create('Startup', AUTOSTART_SHORTCUT, arg('agent', 'start', '--background')) : takeOut('Startup', AUTOSTART_SHORTCUT),
   ]
 }
 
@@ -209,7 +209,7 @@ export function windowsHeader(preference: 'Stop' | 'SilentlyContinue'): string[]
   ]
 }
 
-export function windowsSetupScript(a: Target & { icone: string; tamanhoKb: number; copiaDoPath?: string }): string {
+export function windowsSetupScript(a: Target & { icon: string; sizeKb: number; pathCopy?: string }): string {
   return [
     ...windowsHeader('Stop'),
     ...windowsShortcutLines(a),
@@ -217,18 +217,18 @@ export function windowsSetupScript(a: Target & { icone: string; tamanhoKb: numbe
     `$k = ${psText(WINDOWS_KEY)}`,
     'New-Item -Path $k -Force | Out-Null',
     `Set-ItemProperty -Path $k -Name DisplayName -Value ${psText(NAME)}`,
-    `Set-ItemProperty -Path $k -Name DisplayVersion -Value ${psText(a.versao)}`,
+    `Set-ItemProperty -Path $k -Name DisplayVersion -Value ${psText(a.version)}`,
     `Set-ItemProperty -Path $k -Name Publisher -Value ${psText(EDITOR)}`,
-    `Set-ItemProperty -Path $k -Name DisplayIcon -Value ${psText(a.icone)}`,
-    `Set-ItemProperty -Path $k -Name InstallLocation -Value ${psText(a.agenteDir)}`,
-    `Set-ItemProperty -Path $k -Name UninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agent uninstall`)}`,
-    `Set-ItemProperty -Path $k -Name QuietUninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agent uninstall`)}`,
+    `Set-ItemProperty -Path $k -Name DisplayIcon -Value ${psText(a.icon)}`,
+    `Set-ItemProperty -Path $k -Name InstallLocation -Value ${psText(a.agentDir)}`,
+    `Set-ItemProperty -Path $k -Name UninstallString -Value ${psText(`"${a.node}" "${a.launcher}" agent uninstall`)}`,
+    `Set-ItemProperty -Path $k -Name QuietUninstallString -Value ${psText(`"${a.node}" "${a.launcher}" agent uninstall`)}`,
     `Set-ItemProperty -Path $k -Name URLInfoAbout -Value 'https://specialistagent.com.br'`,
     'Set-ItemProperty -Path $k -Name NoModify -Value 1 -Type DWord',
     'Set-ItemProperty -Path $k -Name NoRepair -Value 1 -Type DWord',
-    `Set-ItemProperty -Path $k -Name EstimatedSize -Value ${Math.max(1, Math.round(a.tamanhoKb))} -Type DWord`,
-    ...(a.protocolo === false ? windowsRemoveProtocolLines() : windowsProtocolLines(a.node, a.carregador, a.icone)),
-    ...windowsPathLines(a.bin, a.copiaDoPath ?? `${a.agenteDir}\\path-antes.txt`),
+    `Set-ItemProperty -Path $k -Name EstimatedSize -Value ${Math.max(1, Math.round(a.sizeKb))} -Type DWord`,
+    ...(a.protocol === false ? windowsRemoveProtocolLines() : windowsProtocolLines(a.node, a.launcher, a.icon)),
+    ...windowsPathLines(a.bin, a.pathCopy ?? `${a.agentDir}\\path-antes.txt`),
   ].join('\n')
 }
 
@@ -310,7 +310,7 @@ export function infoPlistMac(version: string): string {
 export const macExecutable = (node: string, loader: string) => `#!/bin/sh\n# Abre o gerenciador do Specialist Agent (liga o agente se precisar).\nexec ${sh(node)} ${sh(loader)} open "$@"\n`
 
 /** LaunchAgent: starts the agent on login. AbandonProcessGroup lets the update restart the agent. */
-export function launchAgentMac(a: Pick<Target, 'node' | 'carregador' | 'logs'>): string {
+export function launchAgentMac(a: Pick<Target, 'node' | 'launcher' | 'logs'>): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -319,7 +319,7 @@ export function launchAgentMac(a: Pick<Target, 'node' | 'carregador' | 'logs'>):
   <key>ProgramArguments</key>
   <array>
     <string>${xml(a.node)}</string>
-    <string>${xml(a.carregador)}</string>
+    <string>${xml(a.launcher)}</string>
     <string>agent</string>
     <string>start</string>
   </array>
@@ -373,13 +373,13 @@ export const plistLinkMac = (): string[] => [
  *  a lone % becomes a field code, like %u or %f). */
 const execDesktop = (args: string[]) => args.map((a) => '"' + a.replace(/[\\"`$]/g, (m) => '\\' + m).replace(/%/g, '%%') + '"').join(' ')
 
-export function desktopOpenLinux(a: Pick<Target, 'node' | 'carregador'>, icon: string): string {
+export function desktopOpenLinux(a: Pick<Target, 'node' | 'launcher'>, icon: string): string {
   return `[Desktop Entry]
 Type=Application
 Name=${NAME}
 Comment=Gerenciador de pacotes de IA para o Claude Code
 Comment[en]=AI package manager for Claude Code
-Exec=${execDesktop([a.node, a.carregador, 'open'])}
+Exec=${execDesktop([a.node, a.launcher, 'open'])}
 Icon=${icon}
 Terminal=false
 Categories=Development;Utility;
@@ -387,12 +387,12 @@ StartupNotify=false
 `
 }
 
-export function desktopAutostartLinux(a: Pick<Target, 'node' | 'carregador'>): string {
+export function desktopAutostartLinux(a: Pick<Target, 'node' | 'launcher'>): string {
   return `[Desktop Entry]
 Type=Application
 Name=${NAME} (agente)
 Comment=Liga o agente do Specialist Agent ao entrar na sessão
-Exec=${execDesktop([a.node, a.carregador, 'agent', 'start', '--background'])}
+Exec=${execDesktop([a.node, a.launcher, 'agent', 'start', '--background'])}
 Terminal=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
@@ -400,12 +400,12 @@ X-GNOME-Autostart-enabled=true
 }
 
 /** Receives the specialist-agent:// links (x-scheme-handler). %u stays unquoted, as the specification asks. */
-export function desktopLinkLinux(a: Pick<Target, 'node' | 'carregador'>): string {
+export function desktopLinkLinux(a: Pick<Target, 'node' | 'launcher'>): string {
   return `[Desktop Entry]
 Type=Application
 Name=${NAME} (links)
 Comment=Abre os links specialist-agent:// do site no gerenciador
-Exec=${execDesktop([a.node, a.carregador, 'link'])} %u
+Exec=${execDesktop([a.node, a.launcher, 'link'])} %u
 Terminal=false
 NoDisplay=true
 MimeType=${PROTOCOL_MIME};

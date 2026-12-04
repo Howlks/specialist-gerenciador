@@ -72,14 +72,14 @@ function fakeOldAgent(pid = 1): Promise<number> {
 function fakeHome(porta: number, withToken = true) {
   const home = tempFolder('sa-cli-abrir-')
   const c = agentPaths('linux', home)
-  mkdirSync(c.agente, { recursive: true })
-  writeFileSync(c.carregador, '// x')
-  writeFileSync(c.atual, '{"versao":"2.0.0"}')
-  writeFileSync(c.estado, JSON.stringify(withToken ? { token: TOKEN, porta, pid: 1 } : { porta, pid: 1 }))
+  mkdirSync(c.agent, { recursive: true })
+  writeFileSync(c.launcher, '// x')
+  writeFileSync(c.current, '{"versao":"2.0.0"}')
+  writeFileSync(c.state, JSON.stringify(withToken ? { token: TOKEN, porta, pid: 1 } : { porta, pid: 1 }))
   return { home, c }
 }
 
-const opening = (c: ReturnType<typeof agentPaths>, dist: string) => ({ os: 'linux' as const, c, dist, versao: '2.0.0', ir: '/', janela: false, semInstalar: false, dizer: () => undefined, run: () => ({ status: 0, stdout: '', stderr: '' }) })
+const opening = (c: ReturnType<typeof agentPaths>, dist: string) => ({ os: 'linux' as const, c, dist, version: '2.0.0', goTo: '/', window: false, noInstall: false, say: () => undefined, run: () => ({ status: 0, stdout: '', stderr: '' }) })
 
 const pkg = (version: string) => {
   const pkg = tempFolder('sa-pkg-')
@@ -93,7 +93,7 @@ describe('open with an old agent running', () => {
   it('without the session code, or if the agent does not shut down, it does not count as open', async () => {
     const port = await fakeAgent('1.0.0')
     const dist = pkg('2.0.0')
-    expect(await openManager(opening(fakeHome(port).c, dist))).toEqual({ ok: false, motivo: 'nao-desligou' })
+    expect(await openManager(opening(fakeHome(port).c, dist))).toEqual({ ok: false, reason: 'not-stopped' })
   }, 30000)
 })
 
@@ -103,12 +103,12 @@ describe('an update through npx respects the choices', () => {
   it('whoever refused autostart does not get it back; with no stored choice, the default applies', async () => {
     const port = await fakeAgent('3.0.0')
     const refused = fakeHome(port)
-    writeFileSync(join(refused.c.agente, 'preferencias.json'), JSON.stringify({ inicioAutomatico: false, areaDeTrabalho: false, protocolo: false }))
-    const r = await openManager({ ...opening(refused.c, pkg('3.0.0')), versao: '3.0.0' })
+    writeFileSync(join(refused.c.agent, 'preferencias.json'), JSON.stringify({ inicioAutomatico: false, areaDeTrabalho: false, protocolo: false }))
+    const r = await openManager({ ...opening(refused.c, pkg('3.0.0')), version: '3.0.0' })
     expect(r.ok).toBe(true)
     expect(existsSync(autostart(refused.home))).toBe(false)
     const defaultValue = fakeHome(port)
-    await openManager({ ...opening(defaultValue.c, pkg('3.0.0')), versao: '3.0.0' })
+    await openManager({ ...opening(defaultValue.c, pkg('3.0.0')), version: '3.0.0' })
     expect(existsSync(autostart(defaultValue.home))).toBe(true)
   }, 30000)
 })
@@ -121,7 +121,7 @@ describe('remove with a running agent that does not shut down', () => {
     process.env.SA_HOME = home
     try {
       expect(await cmdAgent(['uninstall'], {})).toBe(1)
-      expect(existsSync(c.agente)).toBe(true)
+      expect(existsSync(c.agent)).toBe(true)
     } finally {
       if (before === undefined) delete process.env.SA_HOME
       else process.env.SA_HOME = before
@@ -134,9 +134,9 @@ describe('the secret code only goes to whoever the state names (#130)', () => {
     const porta = await fakeAgent('1.0.0', 0, 7)
     const { home, c } = fakeHome(porta) // the state says pid 1; the one answering is pid 7
     authorizations.length = 0
-    expect(await agentFromState(c.estado)).toBeNull()
+    expect(await agentFromState(c.state)).toBeNull()
     expect(await askAgent(c, ['x'])).toBe(false)
-    const target = { porta, token: TOKEN, pid: 1 }
+    const target = { port: porta, token: TOKEN, pid: 1 }
     await expect(callAgent(target, '/api/request', { ids: ['x'] })).rejects.toThrow()
     // Whoever is on the port is no longer the agent: nothing to stop.
     expect(await shutDown(target)).toBe(true)
@@ -154,15 +154,15 @@ describe('the secret code only goes to whoever the state names (#130)', () => {
   it('a state without a pid (or without a code) names no one', async () => {
     const porta = await fakeAgent('1.0.0')
     const { c } = fakeHome(porta, false)
-    expect(await agentFromState(c.estado)).toBeNull()
-    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta }))
-    expect(await agentFromState(c.estado)).toBeNull()
+    expect(await agentFromState(c.state)).toBeNull()
+    writeFileSync(c.state, JSON.stringify({ token: TOKEN, porta }))
+    expect(await agentFromState(c.state)).toBeNull()
   })
 
   it('the port comes from the state and the pid matches: it is the user\'s agent', async () => {
     const porta = await fakeAgent('2.0.0')
     const { c } = fakeHome(porta)
-    expect(await agentFromState(c.estado)).toMatchObject({ porta, token: TOKEN, pid: 1, health: { version: '2.0.0' } })
+    expect(await agentFromState(c.state)).toMatchObject({ port: porta, token: TOKEN, pid: 1, health: { version: '2.0.0' } })
     authorizations.length = 0
     expect(await askAgent(c, ['x'])).toBe(true)
     expect(authorizations).toEqual([`Bearer ${TOKEN}`])
@@ -171,9 +171,9 @@ describe('the secret code only goes to whoever the state names (#130)', () => {
   it('waitForAgent follows the state: the port the agent wrote later is the one that counts', async () => {
     const porta = await fakeAgent('2.0.0')
     const { c } = fakeHome(porta)
-    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: porta + 1, pid: 1 })) // wrong port at first
-    setTimeout(() => writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta, pid: 1 })), 400)
-    expect((await waitForAgent(c.estado, 5000))?.porta).toBe(porta)
+    writeFileSync(c.state, JSON.stringify({ token: TOKEN, porta: porta + 1, pid: 1 })) // wrong port at first
+    setTimeout(() => writeFileSync(c.state, JSON.stringify({ token: TOKEN, porta, pid: 1 })), 400)
+    expect((await waitForAgent(c.state, 5000))?.port).toBe(porta)
   })
 })
 
@@ -233,7 +233,7 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
       expect(await cmdAgent(['stop'], {})).toBe(1)
       expect(await cmdAgent(['uninstall'], {})).toBe(1)
       expect(await cmdAgent(['uninstall'], { allData: true })).toBe(1)
-      expect(existsSync(c.agente)).toBe(true)
+      expect(existsSync(c.agent)).toBe(true)
     })
   }, 60000)
 
@@ -245,7 +245,7 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
       return t.skip()
     }
     const { home, c } = fakeHome(port)
-    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 })) // no pid
+    writeFileSync(c.state, JSON.stringify({ token: TOKEN, porta: 1 })) // no pid
     await withHome(home, async () => {
       expect(await cmdAgent(['stop'], {})).toBe(0)
     })
@@ -253,12 +253,12 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
 
   it('the lock names a live agent that the state does not find: stop and remove refuse', async () => {
     const { home, c } = fakeHome(1) // port 1: nobody answers
-    writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 }))
-    writeFileSync(c.estado + '.lock', String(process.pid)) // a live process
+    writeFileSync(c.state, JSON.stringify({ token: TOKEN, porta: 1 }))
+    writeFileSync(c.state + '.lock', String(process.pid)) // a live process
     await withHome(home, async () => {
       expect(await cmdAgent(['stop'], {})).toBe(1)
       expect(await cmdAgent(['uninstall'], {})).toBe(1)
-      expect(existsSync(c.agente)).toBe(true)
+      expect(existsSync(c.agent)).toBe(true)
     })
   })
 })
