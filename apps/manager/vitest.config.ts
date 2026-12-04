@@ -16,6 +16,7 @@ export default defineConfig({
     env: { TZ: 'America/Sao_Paulo', LANG: 'pt_BR.UTF-8' },
     // The jsdom screens take longer on a busy machine: the default 5 s limit fails tests that pass.
     testTimeout: 30000,
-    css: { modules: { classNameStrategy: 'non-scoped' } },
+    // global.css?raw keeps its text: a test checks the reduced motion rules (installed-screen.md R26). Other CSS stays empty.
+    css: { include: [/styles\/global\.css\?raw$/], modules: { classNameStrategy: 'non-scoped' } },
   },
 })

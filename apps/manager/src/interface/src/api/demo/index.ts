@@ -15,7 +15,7 @@ import { demoChangelog, demoPrevious } from './versions'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?scenario=account,update,clean (clean: no affiliate) */
+/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run (clean: no affiliate; first-run: the first read and check) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
 /** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
@@ -45,7 +45,25 @@ export function createDemoApi(): SaApi {
   const previous = demoPrevious(entries)
   const ignored: Record<string, string> = {}
   const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
-  const state = (): ScanState => ({ entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
+  // `first-run` scenario: the window opens before the first read and the first check (the loading panels of Installed).
+  let phase: 'reading' | 'checking' | 'ready' = scenario('first-run') ? 'reading' : 'ready'
+  const state = (): ScanState => {
+    if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null }
+    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck }
+    return phase === 'checking' ? { ...s, statuses: {}, checking: true, lastCheck: null } : s
+  }
+  let loading: Promise<void> | null = null
+  async function firstRun() {
+    await wait(3000)
+    phase = 'checking'
+    emit('state', state())
+    for (let k = 0; k <= entries.length; k++) {
+      emit('progress', { kind: 'check', done: k, total: entries.length })
+      await wait(700)
+    }
+    phase = 'ready'
+    emit('state', state())
+  }
   const jobs = createDemoJobs((j) => emit('job', j), autoLang)
   const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('account'))
   const find = (key: string) => entries.find((e) => e.key === key)
@@ -56,7 +74,10 @@ export function createDemoApi(): SaApi {
   }
 
   return {
-    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }),
+    boot: async () => {
+      if (phase === 'reading' && !loading) loading = firstRun()
+      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
+    },
     scan: async () => state(),
     check: async () => {
       for (let k = 1; k <= entries.length; k += 3) {

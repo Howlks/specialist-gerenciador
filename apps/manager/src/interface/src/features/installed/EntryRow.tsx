@@ -14,10 +14,12 @@ interface Props {
   name: string
   kindLabel: string
   busy: boolean
+  /** Programs and folders tab: without the switch and uses cells (the table is lean). */
+  lean?: boolean
 }
 
 /** A row of the installed list: enable and disable, status, usage and shortcuts. */
-export function EntryRow({ entry: e, name, kindLabel, busy }: Props) {
+export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
   const { t } = useI18n()
   const a = useActions()
   const scan = useUi((s) => s.scan)
@@ -30,7 +32,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy }: Props) {
   }
   return (
     <Row off={e.enabled === false} onOpen={() => a.openEntry(e.key)}>
-      <div>{e.can.toggle && <Switch checked={e.enabled !== false} label={t('toggle', name)} busy={busy} onChange={() => void a.toggle(e.key)} />}</div>
+      {!lean && <div>{e.can.toggle && <Switch checked={e.enabled !== false} label={t('toggle', name)} busy={busy} onChange={() => void a.toggle(e.key)} />}</div>}
       <div className={cell.nm}>
         <b>
           {name}
@@ -65,7 +67,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy }: Props) {
       <div>
         <StatusPill entry={e} />
       </div>
-      <div className={cell.uses}>{u ? u.uses ? <b>{u.uses}</b> : '0' : '—'}</div>
+      {!lean && <div className={cell.uses}>{u ? u.uses ? <b>{u.uses}</b> : '0' : '—'}</div>}
       <div className={cell.acts}>
         {statusOf(scan, e) === 'atualizar' && e.can.update && <IconButton icon="up" label={t('a.update')} disabled={busy} onClick={stop(() => void a.update([e.key]))} />}
         {e.path && <IconButton icon="folder" label={t('a.folder')} onClick={stop(() => a.open({ path: e.path || '' }))} />}

@@ -31,7 +31,7 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:97` — the screen
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:89` — filter in the `#`
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:32` — the card
-- `apps/manager/src/interface/src/state/store.ts:124` — reading `#discover`
+- `apps/manager/src/interface/src/state/store.ts:126` — reading `#discover`
 - `apps/manager/src/interface/src/hooks/useVerdict.ts` — PC verdict
 - `apps/manager/src/interface/src/lib/verdict.ts:36` — the core's verdict with the window's text
 - `packages/core/src/filters.ts` — the filter

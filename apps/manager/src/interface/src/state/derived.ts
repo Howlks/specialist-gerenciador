@@ -22,10 +22,10 @@ export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
 
 export const activeJobs = (jobs: Job[]) => jobs.filter(isActiveJob).length
 
-export function counts(scan: ScanState) {
+export function counts(scan: ScanState, entries: readonly Entry[] = scan.entries) {
   // upAllowed: the ones with an update that can be updated from here (can.update), the ones "Atualizar tudo" sends.
-  const n = { all: scan.entries.length, up: 0, upAllowed: 0, off: 0, dead: 0, stale: 0 }
-  for (const e of scan.entries) {
+  const n = { all: entries.length, up: 0, upAllowed: 0, off: 0, dead: 0, stale: 0 }
+  for (const e of entries) {
     const s = statusOf(scan, e)
     if (s === 'atualizar') n.up++
     if (s === 'atualizar' && e.can.update) n.upAllowed++
@@ -118,3 +118,12 @@ export function removeNote(e: Entry, os: OS): string {
 
 export const versionText = (e: Entry) =>
   e.version && e.version !== 'latest' ? 'v' + e.version.replace(/^v/, '') : e.version === 'latest' ? 'latest' : e.commit ? e.commit.slice(0, 7) : '—'
+
+/** Tabs of Installed: what can be switched on and off, and the rest (programs, folders and items marked by hand). */
+export type InstalledTab = 'switchable' | 'other'
+
+/** Installed tab of an entry. */
+export const tabOf = (e: Entry): InstalledTab => (e.can.toggle ? 'switchable' : 'other')
+
+/** First check: a check is running and no entry has a status yet (the screen shows the panel, not the list). */
+export const isFirstCheck = (scan: ScanState) => scan.checking && scan.entries.length > 0 && !scan.entries.some((e) => statusOf(scan, e))

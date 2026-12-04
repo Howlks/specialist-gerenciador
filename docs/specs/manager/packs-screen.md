@@ -31,7 +31,7 @@ R15. Installing a pack does not apply any context controller profile. The defaul
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — preview or summary
 - `packages/core/src/media.ts:59` — order and choice of the pack's videos
-- `apps/manager/src/interface/src/state/store.ts:152` — theme filter in memory
+- `apps/manager/src/interface/src/state/store.ts:155` — theme filter in memory
 - `apps/manager/src/interface/src/i18n/pt/base.ts:155` — button and progress texts
 
 ## Tests

@@ -131,10 +131,11 @@ describe('window in demo mode', () => {
     expect(await screen.findByRole('heading', { name: 'Escolhidos no site' })).toBeTruthy()
   })
 
-  test('while looking for what is installed, shows the cube and the explanation', async () => {
+  test('while reading what is installed, shows the loading panel with the explanation and the bar', async () => {
     const { store } = await mount()
     act(() => store.set((s) => ({ scan: { ...s.scan, entries: [], scannedAt: null } })))
-    expect(await screen.findByRole('heading', { name: /Procurando/ })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Lendo o que está instalado neste computador' })).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'Lendo o que está instalado neste computador' })).toBeTruthy()
   })
 
   test('new agent version: ready to restart, available to download or, outside the installation, how to update', async () => {

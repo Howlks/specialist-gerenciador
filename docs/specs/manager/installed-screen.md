@@ -4,21 +4,21 @@
 
 ## What it does
 
-It is the start screen. It lists everything the scan found, with version, status and usage. From here the user enables, disables, updates, opens the folder and reaches the details.
+It is the start screen. It lists everything the scan found, with version, status and usage, in two tabs: what can be switched on and off, and the programs and folders. From here the user enables, disables, updates, opens the folder and reaches the details. While the agent reads the computer or runs the first check, a loading panel says what is going on.
 
 ## Rules
 
 R1. The top shows the total, how many have an update and how many are disabled.
 R2. "Verificar" (Check for updates) asks for the full check and shows the progress. The button's `title` carries the time of the last check. If the check fails, the button goes back to normal and the `err.check` warning shows.
 R3. Warnings at the top: no `claude` command (with the button to install `claude-code`, if the catalog has it); installed items with the `risco` seal, with all their names and the button that opens the first one.
-R4. Before the first read, it shows the warnings and "procurando" (Checking) with the animation. With nothing installed, it shows the warnings, "Escolhidos no site" (Chosen on the website), the empty state with the button to Packs and the suggestions.
+R4. Before the first read (no `scannedAt`), the body shows the warnings and, under them, the loading panel: the cube, "Lendo o que está instalado neste computador" (Reading what is installed on this computer), the line with what is read (Claude Code plugins and skills, connectors, mods and programs) and a bar with no known end. With nothing installed, it shows the warnings, "Escolhidos no site" (Chosen on the website), the empty state with the button to Packs and the suggestions.
 R5. "Escolhidos no site" (Chosen on the website) shows with an account signed in and My setup items that are missing here (see `google-account.md`). Each item has "Instalar" (Install) and "Dispensar" (Dismiss), and the row opens the drawer of the catalog item. "Instalar todos" (install all) only shows with more than 1 item.
 R6. Search by translated name, name, id and description, case-insensitive.
-R7. Status filter: all, with update, disabled, discontinued, stale. Each chip shows the count. Only those with at least 1 show.
-R8. Type filter: all, plugin, mod, skill, MCP, app. Everything that is not plugin, mod, skill or MCP counts as app. Each chip shows the count. Only types with at least 1 show.
-R9. This screen's filters live only in memory; they do not go to the URL.
+R7. Status filter: all, with update, disabled, discontinued, stale. Each chip shows the count in the open tab (R27). Only those with at least 1 show.
+R8. Type filter: all, plugin, mod, skill, MCP, app. Everything that is not plugin, mod, skill or MCP counts as app. Each chip shows the count in the open tab. Only types with at least 1 show.
+R9. This screen's filters and the open tab live only in memory; they do not go to the URL.
 R10. Order: worst status first (discontinued, update, stale, up to date, unknown); then, name.
-R11. Columns: enable switch (only for those that accept it), name with source, type, version, status, uses and actions.
+R11. Columns: enable switch, name with source, type, version, status, uses and actions. The "Programas e pastas" (Programs and folders) tab has no switch and no uses column (R28).
 R12. The version shows `v<versão>`, `latest`, the first 7 characters of the commit or `—`.
 R13. Uses follow the period chosen on the Usage screen and show the number or `0`. They show `—` when usage has not loaded yet, when the item is a mod or a plugin without an inventory, and when the source is not plugin, skill or MCP.
 R14. Row actions: update (if there is an update and `can.update`), open the folder (if there is a folder) and details. The whole row opens the drawer.
@@ -29,27 +29,40 @@ R18. Tip in the footer with 3 or more items unused in 30 days.
 R19. "Combina com o que você tem" (goes well with what you have): up to 2 almost complete packs (fewer missing items first), each one through its first missing item; then items from the same categories, not archived and that run on the PC, up to a total of 4. With fewer than 3 suggestions, it fills up to 4 with a fixed list of popular items, also only those not archived and that run on the PC, under the label "Escolhas da curadoria" (Curated picks): it is a hand-made list, not an install count (that one is `planned/install-ranking.md`).
 R20. There is no bulk selection in the table.
 R21. "Atualizar tudo (n)" (Update all (n)) shows with 1 or more items in the `atualizar` status that have `can.update`, and `n` counts only those; with none, the button does not show, like the row's "Atualizar" (Update). The click sends those to the queue, without a modal, and opens the Fila (Activity) screen when the job is created. A single item's "Atualizar" (Update) only shows "Na fila" (Queued) when the job is created. With no job (403 `confirm` or no step), the screen stays where it was.
-R22. If nothing is left after search and filters, the table shows the `f.none` row.
+R22. If nothing is left after search and filters, the table shows the `f.none` row (with a search that only finds items in the other tab, see R29).
 R23. If the call to the agent fails (agent down or error) in update, update all, enable/disable, remove, mark as done, confirm the install, cancel, answer or clear the queue, the window shows the `err.action` warning, without a loose rejection: the screen stays where it was, the remove modal stays open and the item does not stay busy.
+R24. First check (a check is running and no entry has a status yet): the body shows the warnings and the panel "Procurando atualizações" (Looking for updates), with the cube, a bar that fills with `progress.check` and "12 de 40" (12 of 40); before the first count, the bar has no known end and there is no count. "Ver a lista agora" (Show the list now) hides the panel until this check ends; that choice lives only in memory, and the next check with no status shows the panel again.
+R25. A check with the list on screen (statuses already known, or the panel hidden by R24) shows a thin strip above the tabs with the same text, count and bar; the list stays usable. The panels and the strip are a `status` region; each bar is a `progressbar` with its value when the total is known.
+R26. With reduced motion (`prefers-reduced-motion: reduce`) nothing moves, but the loading signs (spinners, the cube and the bar with no known end) switch to a slow opacity pulse, so the user still sees work going on. Only the elements marked `data-pulse` are exempt from the global rule that stops animations.
+R27. Tabs: "Plugins, skills e conectores" (Plugins, skills and connectors) holds the entries with `can.toggle`; "Programas e pastas" (Programs and folders) holds the rest (programs, folders and items marked by hand). Each tab shows its count. The tab bar only shows when both have items; the open tab starts as the first one with items. The top counts (R1) and "Atualizar tudo" (Update all, R21) cover both tabs.
+R28. "Programas e pastas" (Programs and folders) shows, under the tab bar, the note that these items are not switched on and off here and that, to take one out, the user opens it and uses "Remover" (Remove). Its table has no switch column and no uses column (there they are always `—`, R13).
+R29. Search and the type and status chips apply to the open tab. Changing tab keeps the search and sets type and status back to all. With a search, if the open tab has no match and the other one has, the empty row says how many are in the other tab and has a button that opens it.
+R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-selected` and `aria-controls`, and `tabpanel`; the left and right arrows open the previous and next tab, Home and End the first and the last; only the open tab is in the Tab order.
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body
-- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:18` — search, filters and order
-- `apps/manager/src/interface/src/features/installed/EntryRow.tsx:20` — the row
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:143` and `:153` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:25` — `CheckStrip` (R25)
+- `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
+- `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
+- `apps/manager/src/interface/src/components/Table.tsx:9` — `Table` (the lean table of R28)
+- `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage
-- `apps/manager/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:126` — `tabOf`; `:129` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/store.ts:46` — `installed` (filters and open tab); `:74` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:157` — check; `:166` — update; `:171` — update all; `:178` — enable/disable; `:295` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
+- `apps/manager/src/interface/src/api/demo/index.ts:49` — `phase` (the `first-run` demo scenario: the first read and the first check)
 - `apps/manager/src/agent/rpc.ts:148` — `update`; `:162` — `toggle` in the agent
 
 ## Tests
 
-- `apps/manager/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; checking state; the row opens the drawer.
+- `apps/manager/tests/interface/app.test.tsx` — list with status and "Atualizar tudo" (Update all); enable and disable with the item busy; the first read panel; the row opens the drawer.
+- `apps/manager/tests/interface/installed-loading-and-tabs.test.tsx` — the first read panel under the warnings, with the bar with no known end (R4); the first check panel with its count, "Ver a lista agora" (Show the list now), the strip and the panel back on the next check (R24, R25); a check with statuses known shows only the strip (R25); the reduced motion rule and the marked spinner (R26); tabs with their counts, columns and note (R27, R28); chips that follow the tab and the search kept on a tab change (R29); the search that points to the other tab (R29); arrows, Home and End (R30); one group with no tab bar (R27); the new texts in English.
 - `apps/manager/tests/interface/window.test.tsx:126` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); the label of the fixed list (R19); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
-- The rest of the suggestions, the table filters and "Escolhidos no site" (Chosen on the website) on this screen have no test.
+- The rest of the suggestions, the status and type filters themselves and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures
 
