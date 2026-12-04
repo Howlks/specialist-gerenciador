@@ -8,7 +8,7 @@ Today Pix and GitHub Sponsors are turned on in `data/config.json`; `outros` is e
 
 ## Rules
 R1. Everything comes from `apoio` in the config: `githubSponsors`, `pix` (`chave`, `nome`, `cidade`) and `outros` (only `https://` links; the others disappear).
-R2. With no support turned on (`hasSupport` false), the top button, the home banner and the "Apoiar" ("Support") button of the home Terminal section do not show. The last one also only exists with `npm.versao`.
+R2. With no support turned on (`hasSupport` false), the top button and the home banner do not show.
 R3. The `/support` page always exists. What is not turned on shows as "em breve" ("Coming soon"), with no broken link.
 R4. `/support` is the only page where the text "em breve" can appear.
 R5. Pix: the site builds the "copia e cola" (BR Code) with a CRC16 at the end. There is no server.
@@ -34,7 +34,6 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/support/SupportDialog.tsx:40` — support window and the `Pix` block
 - `apps/web/src/features/support/Support.tsx:59` — the `/support` page and its affiliates
 - `apps/web/src/features/support/SupportBanner.tsx` — home banner
-- `apps/web/src/features/home/Terminal.tsx:28` — support button of the Terminal section
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/support`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
 - `apps/web/src/lib/config.ts:86` — `hasSupport`
@@ -47,7 +46,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/test/texts.test.ts` — "em breve" only on the Apoie page
 - `apps/web/test/legal.test.ts` — the legal pages name only the channels turned on (R21)
 - `apps/web/test/data.test.ts` — the accepted and refused Pix keys, and the build stopping on a wrong one (R20)
-- No test: `SupportBanner`, the `Terminal` support button, the window, the on-demand QR loading and the drawer affiliates.
+- No test: `SupportBanner`, the window, the on-demand QR loading and the drawer affiliates.
 
 ## Known failures
 - None.

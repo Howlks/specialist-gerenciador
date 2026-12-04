@@ -1,5 +1,6 @@
 'use client'
-// "Ache o seu pack" in the home page hero: the user says what they want to do and the result opens in a window.
+// "Ache o seu pack" in the home page browse block: the user says what they want to do and the result opens in a window.
+// It is word matching in the browser (the core's findPack): no AI, and the text goes nowhere. The line under the field says so.
 import { useState } from 'react'
 import { itemById, packById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -92,11 +93,14 @@ export function FindBox() {
         {T.t('assist.heroLabel')}
       </label>
       <form className={s.row} onSubmit={(e) => (e.preventDefault(), search(goal))}>
-        <input id="goal" type="text" autoComplete="off" placeholder={T.t('assist.phShort')} value={goal} onChange={(e) => setGoal(e.target.value)} />
+        <input id="goal" type="text" autoComplete="off" placeholder={T.t('assist.phShort')} value={goal} aria-describedby="goalHow" onChange={(e) => setGoal(e.target.value)} />
         <Button type="submit" variant="pri">
           {T.t('assist.btn')}
         </Button>
       </form>
+      <p id="goalHow" className={`note ${s.pe}`}>
+        {T.t('assist.how')}
+      </p>
       <div className={s.ideas}>
         <span className="note">{T.t('assist.try')}</span>
         {IDEAS.map((k) => (
@@ -105,7 +109,6 @@ export function FindBox() {
           </button>
         ))}
       </div>
-      <p className={`note ${s.pe}`}>{T.t('assist.noteShort')}</p>
       <div aria-live="polite">
         {nothing && <Notice>{T.t('assist.none')}</Notice>}
         {finding && !open && (

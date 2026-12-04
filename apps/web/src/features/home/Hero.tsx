@@ -1,37 +1,43 @@
 'use client'
-// Top of the home page: headline, the "find your pack" box, buttons (the install one only with the agent published) and the catalog numbers.
-import { ITEMS, totalStars } from '@/lib/catalog'
-import { useAppState } from '@/lib/state'
+// Top of the home page: headline, the buttons (install only with the agent published, connect only with the CLI on npm),
+// the one-line note and, on the right, the example conversation.
+import { ITEMS } from '@/lib/catalog'
+import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Rich } from '@/lib/i18n/Rich'
-import { useMounted } from '@/lib/useMounted'
 import { Button } from '@/components/Button'
-import { useHasApp } from '../app/useHasApp'
+import { useHasApp, useOnPhone } from '../app/useHasApp'
 import { useWindows } from '../windows/WindowsProvider'
-import { browserSystem } from '../my-pc/detection'
-import { FindBox } from '../find-pack/FindBox'
-import { LogoScene } from './LogoScene'
+import { HeroDemo } from './demo/HeroDemo'
 import s from './Hero.module.css'
 
-function HeroButtons() {
+/** Install (the window with the command) and connect (the third step), or the packs and Explore when they do not apply. */
+export function StartButtons() {
   const T = useT()
-  const { pc } = useAppState()
+  const { npm } = useConfig()
   const { open } = useWindows()
-  const browser = useMounted() ? browserSystem() : ''
-  const install = useHasApp() && pc.os !== 'mobile' && browser !== 'mobile'
+  const phone = useOnPhone()
+  const install = useHasApp() && !phone
   return (
     <div className={s.cta}>
-      {install && (
-        <Button variant="pri" icon="terminal" onClick={() => open('app')}>
+      {install ? (
+        <Button variant="pri" size="lg" icon="terminal" onClick={() => open('app')}>
           {T.t('hero.ctaApp')}
         </Button>
+      ) : (
+        <Button variant="pri" size="lg" href="/packs">
+          {T.t('hero.ctaPacks')}
+        </Button>
       )}
-      <Button variant={install ? undefined : 'pri'} href="/packs">
-        {T.t('hero.ctaPacks')}
-      </Button>
-      <Button href="/explore">
-        {T.t('hero.ctaExplore')}
-      </Button>
+      {npm.versao ? (
+        <Button size="lg" icon="plug" href="#connect">
+          {T.t('hero.ctaConnect')}
+        </Button>
+      ) : (
+        <Button size="lg" href="/explore">
+          {T.t('hero.ctaExplore')}
+        </Button>
+      )}
     </div>
   )
 }
@@ -40,7 +46,7 @@ export function Hero() {
   const T = useT()
   return (
     <div className={s.hero}>
-      <div>
+      <div className={s.text}>
         <span className={s.kicker}>
           <i />
           <span>{T.t('hero.eyebrow')}</span>
@@ -48,19 +54,11 @@ export function Hero() {
         <h1>
           <Rich text={T.t('hero.h1')} />
         </h1>
-        <p className={s.lede}>{T.t('hero.lede')}</p>
-        <FindBox />
-        <HeroButtons />
-        <div className={s.facts}>
-          <span>
-            <b>{ITEMS.length}</b> {T.t('facts.projects')}
-          </span>
-          <span>
-            <b>{T.num(totalStars())}</b> {T.t('facts.stars')}
-          </span>
-        </div>
+        <p className={s.lede}>{T.t('hero.lede', { n: ITEMS.length })}</p>
+        <StartButtons />
+        <p className={s.note}>{T.t('hero.note')}</p>
       </div>
-      <LogoScene />
+      <HeroDemo />
     </div>
   )
 }

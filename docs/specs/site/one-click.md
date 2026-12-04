@@ -21,14 +21,14 @@ R9. The manager card also offers the direct local address: `?install=` up to 30 
 R10. While a link is opening, the buttons are disabled.
 R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. This holds on the manager card, in the drawer and on the pack card, which keep the "Como instalar" button (R18). The phone is `pc.os = mobile` or, after the page mounts, a phone browser.
 R12. Item drawer: "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") for the item, always both, whether the item is installed or not.
-R13. With no agent published, the home page shows the scripts path and, with version 3 on npm, `npx specialist-agent`.
+R13. With no agent published, the first of the home page's three steps shows the scripts path and, with version 3 on npm, `npx specialist-agent` ([home-page.md](home-page.md) R16).
 R14. The agent refuses the whole link if any part is outside the format. Limits and accepted format: `docs/specs/core/specialist-agent-links.md`.
 R15. Pack card: nothing installed, Install carries `combo:<pack id>`. Partly installed, Install carries the missing ones and Remove carries the installed ones. All installed, only Remove.
 R16. My setup panel: the manager card with the items to install. It has Install and the "Abrir com o gerenciador" link, with no Remove.
 R17. "Como instalar" ("How to install") window and empty My setup: the manager card with no items. There is no Install or Remove, only the link to the manager address.
 R18. Drawer and pack card always show the "Como instalar" ("How to install") button, which opens that window.
 R19. The link code and the card's `?code=` (R9) always use the core's `SA-` prefix. The config has no prefix setting (`site/setup-code-and-sharing.md` R1).
-R20. With the agent published, the home page shows the install command and the "Abrir o gerenciador" ("Open the manager") button. On a phone, that button disappears.
+R20. With the agent published, the first of the home page's three steps shows the install command and the "Abrir o gerenciador" ("Open the manager") button, and the hero and the closing band show "Instalar o Specialist Agent" ("Install Specialist Agent"). On a phone, those two buttons disappear.
 
 ## Files
 
@@ -40,7 +40,7 @@ R20. With the agent published, the home page shows the install command and the "
 - `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
 - `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
 - `apps/web/src/features/drawer/ItemDrawer.tsx:88` — item buttons
-- `apps/web/src/features/home/InstallCard.tsx:13` — home page card
+- `apps/web/src/features/home/Steps.tsx:45` — `Install`, the first home page step; `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the install button of the hero and the closing band
 - `packages/core/src/link.ts:47` — link reading in the agent
 
 ## Tests
@@ -49,7 +49,7 @@ R20. With the agent published, the home page shows the install command and the "
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?code=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:70` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
-- `apps/web/test/components.test.tsx:213` — home page with and without the agent (only `InstallCard`, `AppBanner` and `Terminal`)
+- `apps/web/test/components.test.tsx:215` — home page without the agent; `:221` — with the agent (only `Hero` and `Steps`)
 - No test: `AppLinks` and `AppCard` buttons with and without the agent, the manager card on a phone, where they show (R12, R15 to R18), Remove without `combo` (R5).
 
 ## Known failures
