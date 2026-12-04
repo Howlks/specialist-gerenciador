@@ -5,7 +5,7 @@
 // The app keeps the list of what was taken, with a content hash of each skill: when the installed skill changes
 // after the upload (an update), the screen asks to send it again.
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { remove } from 'specialist-context'
 import type { Entry, WebExportResult, WebFile, WebFileState, WebRecord } from '../shared/types.ts'
@@ -75,13 +75,19 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
   // SHA-256 of each file already read, while its size and date stay the same: listing does not read every skill again.
   const known = new Map<string, { size: number; mtime: number; sha: string }>()
 
+  // Size, date and content come from the same open file: the file cannot change between the check and the read.
   function fileSha(path: string, data?: Buffer) {
-    const st = statSync(path)
-    const hit = known.get(path)
-    if (!data && hit && hit.size === st.size && hit.mtime === st.mtimeMs) return hit.sha
-    const sha = sha256(data ?? readFileSync(path))
-    known.set(path, { size: st.size, mtime: st.mtimeMs, sha })
-    return sha
+    const fd = openSync(path, 'r')
+    try {
+      const st = fstatSync(fd)
+      const hit = known.get(path)
+      if (!data && hit && hit.size === st.size && hit.mtime === st.mtimeMs) return hit.sha
+      const sha = sha256(data ?? readFileSync(fd))
+      known.set(path, { size: st.size, mtime: st.mtimeMs, sha })
+      return sha
+    } finally {
+      closeSync(fd)
+    }
   }
 
   /** Content hash of the skill folder now, or null when it cannot be read. */

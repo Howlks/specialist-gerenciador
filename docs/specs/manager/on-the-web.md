@@ -35,8 +35,8 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 
 - `apps/manager/src/agent/web.ts:18` — folder, exclusions and limit
 - `apps/manager/src/agent/web.ts:50` — `contentHash` (R18); `:62` — `fileState` (R20)
-- `apps/manager/src/agent/web.ts:109` — `upToDate`; `:121` — `exportSkills`, building only what is stale and picking the name
-- `apps/manager/src/agent/web.ts:198` — `list` with the state; `:207` — `markSent`; `:224` — `forget`, per skill
+- `apps/manager/src/agent/web.ts:115` — `upToDate`; `:127` — `exportSkills`, building only what is stale and picking the name
+- `apps/manager/src/agent/web.ts:204` — `list` with the state; `:213` — `markSent`; `:230` — `forget`, per skill
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
