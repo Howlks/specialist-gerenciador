@@ -41,8 +41,8 @@ R25. `setup` warns when the Node of the shortcuts is in the folder of a version 
 - `packages/cli/src/agent/paths.ts:29` — folders and loader
 - `packages/cli/src/agent/process.ts` — `health`, `agentFromState`, `agentWithoutState`, `waitForAgent`, `shutDown`; `:53` — `agentFromStatePatiently` (R12)
 - `apps/manager/src/agent/state.ts` — `takeLock`, `releaseLock`, `lockOwner`
-- `packages/core/src/node/controlador/copiar.ts:87` — `copiarPasta`, the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:80` — `copyPackage` (R3)
-- `packages/cli/src/agent/installation.ts:241` — `configure`; `:325` — `managerNode`; `:482` — `retryRemovalLine` (the line to repeat the removal, R24); `:494` — `proveFolderFree` (the folder proof, R24); `:534` — `remove`
+- `copyTree` of the `specialist-context` library ([copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/copy.ts#L89)), the copy without `fs.cpSync`; `packages/cli/src/agent/installation.ts:77` — `copyPackage` (R3)
+- `packages/cli/src/agent/installation.ts:238` — `configure`; `:322` — `managerNode`; `:479` — `retryRemovalLine` (the line to repeat the removal, R24); `:491` — `proveFolderFree` (the folder proof, R24); `:531` — `remove`
 - `packages/cli/src/agent/systems.ts` — scripts per system; `:43` — `windowsCommand`; `:73` and `:91` — user PATH; `:151` and `:186` — Windows shortcuts and the missing folder; `:203` — `windowsHeader`, the start of both scripts; `:212` — `windowsSetupScript`; `:258` — `windowsRemoveScript`
 - `apps/manager/src/agent/system.ts:99` — `psText`, the single-quoted text of the scripts
 - `packages/cli/src/commands/agent.ts:28` — `cmdAgent`
@@ -50,7 +50,7 @@ R25. `setup` warns when the Node of the shortcuts is in the folder of a version 
 
 ## Tests
 
-- `packages/core/test/copy.test.ts` and the describe "copy the package to the home folder" of `packages/cli/test/agent.test.ts` — a whole folder in a path with an accent and a space, a single file, a target that already exists and a shortcut that goes as a shortcut (R3)
+- The library's `test/core/remove-copy.test.ts` and the describe "copy the package to the home folder" of `packages/cli/test/agent.test.ts` — a whole folder in a path with an accent and a space, a single file, a target that already exists and a shortcut that goes as a shortcut (R3)
 - `packages/cli/test/agent.test.ts` — shortcuts, install, setup and removal in a fake folder; the text of the `.cmd` (R2), the warnings for the PATH, for a missing special folder and for the Node (R14, R25), and the removal on Windows with a fake PowerShell (R24): the folder proof, the rename back that fails and the repeat line (with and without quotes, with `--all-data`, without the loader), the interrupted removal, the PowerShell that fails and the list of what is deleted later. Only on Windows, with the real `cmd` and PowerShell: runs the `.cmd` in a folder with an accent and in a folder with `!` (with `cmd /v:on` and `/v:off`); runs the line to repeat the removal with the real loader in `agente.saindo` and a fake version that only gives the folder back (in `cmd`; in PowerShell too, when the line has no quotes); runs the PATH lines on a test-only registry key (with it, the script does not get the broadcast that reloads the user's environment); creates and removes shortcuts in temporary folders, with a missing folder, with a shortcut of the agent held open by another program (a leftover) and with the user's shortcuts of the same name pointing elsewhere (kept, R14); checks that the script's error and a path with an accent reach Node readable; and passes the whole scripts only through the syntax parser
 - `packages/cli/test/atomic-write.test.ts` — `markVersion` replaces the files whole and the loader fixes an unreadable `atual.json` (R3, R6)
 - `packages/cli/test/protocol.test.ts` — protocol registration per system

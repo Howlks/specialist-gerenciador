@@ -3,12 +3,9 @@ import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { IAS } from '@specialist-agent/core/controlador/tipos'
-import { apagar } from '@specialist-agent/core/node/controlador/apagar'
-import { gravarTexto, lerConfigJson } from '@specialist-agent/core/node/controlador/arquivos'
-import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
-import { copiarPasta } from '@specialist-agent/core/node/controlador/copiar'
+import { createContextController } from '@specialist-agent/core/node/context-controller'
 import type { OS } from '@specialist-agent/core/types'
+import { AIS, copyTree, readConfigJson, remove as removePath, writeText } from 'specialist-context'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
 import { psEncoded } from '@specialist-agent/manager/agent/system'
 import { LOADER, type AgentPaths } from './paths.ts'
@@ -80,12 +77,12 @@ function sizeKb(folder: string): number {
 export function copyPackage(pkgDir: string, c: AgentPaths, version: string): string {
   const destination = join(c.versoes, version)
   if (resolve(pkgDir) === resolve(destination)) return destination
-  apagar(destination)
+  removePath(destination)
   mkdirSync(destination, { recursive: true })
   for (const item of ['dist', 'package.json', 'README.md', 'LICENSE']) {
     const from = join(pkgDir, item)
-    // No fs.cpSync: on Windows it crashes the process when the home folder has an accent (see copiar.ts).
-    if (existsSync(from)) copiarPasta(from, join(destination, item))
+    // No fs.cpSync: on Windows it crashes the process when the home folder has an accent (see copyTree in specialist-context).
+    if (existsSync(from)) copyTree(from, join(destination, item))
   }
   return destination
 }
@@ -94,8 +91,8 @@ export function copyPackage(pkgDir: string, c: AgentPaths, version: string): str
 export function markVersion(c: AgentPaths, versao: string) {
   mkdirSync(c.agente, { recursive: true })
   const anterior = currentVersion(c.agente)
-  gravarTexto(c.carregador, LOADER)
-  gravarTexto(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
+  writeText(c.carregador, LOADER)
+  writeText(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
 
 /** What the user chose in `agent setup` (--no-autostart, --no-desktop, --no-protocol). An update via npx respects this. */
@@ -174,14 +171,14 @@ function writeUnixCommand(c: AgentPaths, node: string): string | null {
 /** Mac .icns icon from the PNG, with macOS's own tools (sips and iconutil). */
 function macIcon(png: string, destination: string, run: Run) {
   const iconset = join(tmpdir(), `sa-icone-${process.pid}.iconset`)
-  apagar(iconset)
+  removePath(iconset)
   mkdirSync(iconset, { recursive: true })
   for (const n of [16, 32, 128, 256, 512]) {
     run('sips', ['-z', String(n), String(n), png, '--out', join(iconset, `icon_${n}x${n}.png`)])
     run('sips', ['-z', String(n * 2), String(n * 2), png, '--out', join(iconset, `icon_${n}x${n}@2x.png`)])
   }
   run('iconutil', ['-c', 'icns', iconset, '-o', destination])
-  apagar(iconset)
+  removePath(iconset)
 }
 
 const appMac = (c: AgentPaths) => join(c.home, 'Applications', `${NAME}.app`)
@@ -199,7 +196,7 @@ function registerProtocol(o: Pick<Configuration, 'os' | 'c' | 'node'> & { run: R
   const { c, run } = o
   if (o.os === 'mac') {
     const app = appLinkMac(c)
-    apagar(app)
+    removePath(app)
     const r = run('osacompile', ['-o', app, ...appleScriptLinkMac(o.node, c.carregador).flatMap((l) => ['-e', l])])
     if (r.status !== 0) return false
     const plist = join(app, 'Contents', 'Info.plist')
@@ -224,9 +221,9 @@ function removeProtocol(o: { os: OS; c: AgentPaths; run: Run }) {
   if (o.os === 'mac') {
     const app = appLinkMac(c)
     if (existsSync(app)) run(LSREGISTER, ['-u', app])
-    apagar(app)
+    removePath(app)
   } else if (o.os === 'linux') {
-    apagar(linkLinux(c))
+    removePath(linkLinux(c))
     const mime = mimeappsLinux(c)
     if (existsSync(mime)) {
       const before = readFileSync(mime, 'utf8')
@@ -277,7 +274,7 @@ export function configure(o: Configuration): string[] {
     else if (lines.includes(PATH_CHANGED_NO_COPY_MARK)) done.push(`a pasta ${c.bin} entrou no PATH do seu usuário (ele estava vazio antes)`)
   } else if (os === 'mac') {
     const app = appMac(c)
-    apagar(app)
+    removePath(app)
     mkdirSync(join(app, 'Contents', 'Resources'), { recursive: true })
     writeFileSync(join(app, 'Contents', 'Info.plist'), infoPlistMac(o.versao))
     writeExecutable(join(app, 'Contents', 'MacOS', 'specialist-agent'), macExecutable(o.node, c.carregador))
@@ -290,7 +287,7 @@ export function configure(o: Configuration): string[] {
     if (o.inicioAutomatico) {
       mkdirSync(dirname(plist), { recursive: true })
       writeFileSync(plist, launchAgentMac(target))
-    } else apagar(plist)
+    } else removePath(plist)
     commandWarning = writeUnixCommand(c, o.node)
   } else {
     const icon = join(c.agente, 'icone.png')
@@ -303,7 +300,7 @@ export function configure(o: Configuration): string[] {
     if (o.inicioAutomatico) {
       mkdirSync(dirname(autostart), { recursive: true })
       writeFileSync(autostart, desktopAutostartLinux(target))
-    } else apagar(autostart)
+    } else removePath(autostart)
     commandWarning = writeUnixCommand(c, o.node)
   }
   if (!protocolo) {
@@ -416,7 +413,7 @@ export function storedItems(c: AgentPaths): StoredItems {
   const read = (file: string) => {
     if (!existsSync(file)) return null
     try {
-      return lerConfigJson(file)
+      return readConfigJson(file)
     } catch {
       r.ilegiveis.push(file)
       return null
@@ -462,14 +459,14 @@ export function refusesRemoveAll(c: AgentPaths): string | null {
 
 /** Removes from the AIs what the agent created (connector, router skill). What the user changed later stays. An unreadable file stops everything. */
 function removeCreated(c: AgentPaths, os: OS): string[] {
-  const ctl = criarControlador({ home: c.home, projeto: null, os, catalog: null })
+  const ctl = createContextController({ home: c.home, project: null, os, catalog: null })
   const done: string[] = []
   // Checks all AIs before removing anything: an unreadable file in any of them stops everything, without changing anything.
-  for (const ai of IAS) ctl.biblioteca.conferirCriados(ai)
-  for (const ai of IAS) {
-    const r = ctl.biblioteca.removerCriados(ai)
-    if (r.removidos.length) done.push(`${ai}: tirei ${r.removidos.join(', ')}`)
-    for (const m of r.mantidos) done.push(`${WARNING_PREFIX}${ai}: ${m} foi mudado por você e ficou no lugar`)
+  for (const ai of AIS) ctl.library.checkCreated(ai)
+  for (const ai of AIS) {
+    const r = ctl.library.removeCreated(ai)
+    if (r.removed.length) done.push(`${ai}: tirei ${r.removed.join(', ')}`)
+    for (const m of r.kept) done.push(`${WARNING_PREFIX}${ai}: ${m} foi mudado por você e ficou no lugar`)
   }
   return done
 }
@@ -515,7 +512,7 @@ function proveFolderFree(o: Removal): void {
   if (!existsSync(c.agente)) return
   try {
     // Leftover from an old removal: with it in the way, the rename would fail as if the folder were in use.
-    apagar(leaving)
+    removePath(leaving)
   } catch (e) {
     throw new Error(`não consegui apagar a sobra de uma remoção anterior (${reason(e)}): ${leaving}. Apague essa pasta à mão e tente de novo`)
   }
@@ -556,12 +553,12 @@ export function remove(o: Removal): string[] {
     removeProtocol({ os, c, run })
     const uid = typeof process.getuid === 'function' ? process.getuid() : 0
     run('launchctl', ['bootout', `gui/${uid}/${MAC_LABEL}`])
-    apagar(launchAgentFile(c))
-    apagar(appMac(c))
+    removePath(launchAgentFile(c))
+    removePath(appMac(c))
     done.push(`o app ${NAME}, o início automático e os links specialist-agent://`)
   } else {
-    apagar(desktopLinux(c))
-    apagar(linuxAutostart(c))
+    removePath(desktopLinux(c))
+    removePath(linuxAutostart(c))
     removeProtocol({ os, c, run })
     done.push('o atalho e o início automático')
   }
@@ -570,17 +567,17 @@ export function remove(o: Removal): string[] {
     // with the others, right after.
     let remained = false
     try {
-      ;(o.apagar || apagar)(c.agente)
+      ;(o.apagar || removePath)(c.agente)
     } catch {
       remained = true
       done.push(`${WARNING_PREFIX}a pasta ${c.agente} não apagou agora (arquivo em uso). Tento de novo em instantes; se ela continuar aí, apague à mão`)
     }
     ;(o.apagarDepois || deleteLater)(o.tudo ? [c.raiz] : [c.bin, c.node, ...(remained ? [c.agente] : [])])
   } else {
-    apagar(c.agente)
-    if (isOurCommand(c)) apagar(c.comando)
+    removePath(c.agente)
+    if (isOurCommand(c)) removePath(c.comando)
     else if (lstatSync(c.comando, { throwIfNoEntry: false })) done.push(`${WARNING_PREFIX}o arquivo ${c.comando} não é do agente e ficou no lugar`)
-    apagar(o.tudo ? c.raiz : c.node)
+    removePath(o.tudo ? c.raiz : c.node)
   }
   done.push(o.tudo ? 'o agente e os dados dele (~/.specialist-agent)' : 'o agente (os seus ajustes ficam em ~/.specialist-agent)')
   return done

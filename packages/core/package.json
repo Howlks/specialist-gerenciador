@@ -13,5 +13,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
     "test": "vitest run"
+  },
+  "devDependencies": {
+    "specialist-context": "2.0.0"
   }
 }

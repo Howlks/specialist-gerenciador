@@ -16,7 +16,7 @@ R4. The session's `tokens` is `input_tokens` + `cache_creation_input_tokens` + `
 R5. Each session comes out as `{ projeto, tokens, expira }`: `projeto` is the last segment of `cwd` (or `null`), `expira` is an ISO instant. The list goes from the largest `tokens` to the smallest, with up to 5 sessions; `total` adds up all warm ones. No full path, message text or session id leaves. Nothing is written.
 
 **When it warns**
-R6. `avisoDeCache(itens, sessoes)` returns `{ sessoes, tokens, maior }` (how many, the `total` and the largest `tokens`) or `null`. It is `null` when there is no warm session, when the change is in an AI other than `claude`, or when all items are `mcp`, `plugin` or `agente`: those only apply in a new session (`reiniciar`, `packages/core/src/node/controlador/controlador.ts:279`) and the open session stays as it is. With `--ai all`, only the `claude` items count.
+R6. `avisoDeCache(itens, sessoes)` returns `{ sessoes, tokens, maior }` (how many, the `total` and the largest `tokens`) or `null`. It is `null` when there is no warm session, when the change is in an AI other than `claude`, or when all items are `mcp`, `plugin` or `agente`: those only apply in a new session (`reiniciar`, [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)) and the open session stays as it is. With `--ai all`, only the `claude` items count.
 R7. In the window, the item's `kind` `mcp` or `plugin` counts as in R6. Another `kind` (`skill`) gives a warning.
 
 **Where it shows**
@@ -30,13 +30,13 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 
 ## Files
 
-- `packages/core/src/node/controlador/sessoes.ts` (new) — `sessoesAbertas` and `avisoDeCache` (R1 to R7)
+- `specialist-context: src/core/node/controller/sessoes.ts` (new) — `sessoesAbertas` and `avisoDeCache` (R1 to R7)
 - `apps/manager/src/agent/rpc.ts` — `sessoes` call next to the ones that do not require the key, with `claudeDir` from `apps/manager/src/agent/env.ts:54` (R8)
 - `apps/manager/src/shared/api.ts:26` — `SaCalls` with `sessoes` (R8)
 - `apps/manager/src/interface/src/state/actions.ts:178` — `toggle`; `:190` — `disableIdle` (R11)
 - `apps/manager/src/interface/src/features/perfis/` (new, from `profiles-screen`) — the text in the profile modals (R9); the bulk modal (R10)
 - `apps/manager/src/interface/src/api/demo/index.ts` — sample `sessoes`; `i18n/pt/base.ts` and `i18n/en/base.ts` — texts (R14)
-- `packages/cli/src/commands/perfil.ts:63` — the line in the plan (R12); `packages/cli/src/mcp/controlador.ts` — `cache` (R13)
+- `packages/cli/src/commands/profile.ts:69` — the line in the plan (R12); `packages/cli/src/mcp/context-tools.ts` — `cache` (R13)
 
 ## Tests
 
@@ -46,7 +46,7 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 
 ## Known failures
 
-- Today nothing warns: `apps/manager/src/interface/src/state/actions.ts:178` enables and disables with no text, and `packages/cli/src/commands/perfil.ts:63` applies without showing the effect on the session.
+- Today nothing warns: `apps/manager/src/interface/src/state/actions.ts:178` enables and disables with no text, and `packages/cli/src/commands/profile.ts:69` applies without showing the effect on the session.
 - The warning for a single enable or disable arrives together with the job, not before it. Asking for confirmation there changes the choice of `manager/window-confirmation.md` R13 and is not in this spec; the user can still cancel from the "Fila" ("Activity") screen.
 - suspected: the history format (`message.usage`, `cache_creation.ephemeral_1h_input_tokens`) belongs to Claude Code and may change without notice. A line that does not match what is expected is ignored (R2), and the warning goes away instead of being wrong.
 - suspected: `agora` minus the `timestamp` does not see a cache renewed by another window on the same computer after the last line written. The warning stays at the limit, never above the prompt size.

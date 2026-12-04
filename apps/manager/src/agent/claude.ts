@@ -2,7 +2,7 @@
 // Uses the official command line (claude plugin ..., claude mcp ...) and, if it is missing, the files.
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { conectoresDoPlugin } from '@specialist-agent/core/node/controlador/conectores-de-plugin'
+import { pluginServers } from 'specialist-context'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { ConfigError, type GitInfo, editConfig, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
@@ -162,7 +162,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       }
     }
     const manifest = readJson<{ name?: string; description?: string; mcpServers?: unknown } | null>(join(installPath, '.claude-plugin', 'plugin.json'), {}) || {}
-    const mcp = conectoresDoPlugin(installPath, [manifest.mcpServers, id ? marketplaceEntry(id)?.entry.mcpServers : undefined].flat())
+    const mcp = pluginServers(installPath,[manifest.mcpServers, id ? marketplaceEntry(id)?.entry.mcpServers : undefined].flat())
     return {
       name: manifest.name || null,
       description: manifest.description || null,

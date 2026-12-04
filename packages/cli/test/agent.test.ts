@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { criarControlador } from '@specialist-agent/core/node/controlador/controlador'
+import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { describe, expect, it } from 'vitest'
 import { LOADER, agentPaths } from '../src/agent/paths.ts'
 import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, folderVersion } from '../src/agent/installation.ts'
@@ -863,11 +863,11 @@ describe('remove --all-data: other data and the connector (#124)', () => {
 
   it('--all-data removes the connector and the router skill from the AIs, even with an active profile and nothing stashed', () => {
     const { home, c } = fakeHome()
-    const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
-    ctl.garantirRoteador('cursor')
+    const ctl = createContextController({ home, project: null, env: {}, os: 'linux', catalog: null })
+    ctl.ensureRouter('cursor')
     const mcp = join(home, '.cursor', 'mcp.json')
     expect(JSON.parse(readFileSync(mcp, 'utf8')).mcpServers['specialist-agent']).toBeDefined()
-    ctl.biblioteca.definirPerfil('cursor', { ativo: 'dev', antes: [], em: '2026-01-01T00:00:00.000Z' })
+    ctl.library.setProfile('cursor', { active: 'dev', before: [], at: '2026-01-01T00:00:00.000Z' })
     const done = remove({ os: 'linux', c, tudo: true, run: noRun })
     expect(existsSync(c.raiz)).toBe(false)
     expect(existsSync(mcp) ? JSON.parse(readFileSync(mcp, 'utf8')).mcpServers?.['specialist-agent'] : undefined).toBeUndefined()
@@ -876,9 +876,9 @@ describe('remove --all-data: other data and the connector (#124)', () => {
 
   it('an unreadable file in any AI stops everything before removing the connector from another', () => {
     const { home, c } = fakeHome()
-    const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
-    ctl.garantirRoteador('claude')
-    ctl.garantirRoteador('cursor')
+    const ctl = createContextController({ home, project: null, env: {}, os: 'linux', catalog: null })
+    ctl.ensureRouter('claude')
+    ctl.ensureRouter('cursor')
     const claudeJson = join(home, '.claude.json')
     const before = existsSync(claudeJson) ? readFileSync(claudeJson, 'utf8') : null
     writeFileSync(join(home, '.cursor', 'mcp.json'), '{ quebrado')
@@ -901,7 +901,7 @@ describe('remove --all-data: other data and the connector (#124)', () => {
 
   it('without --all-data the connector stays', () => {
     const { home, c } = fakeHome()
-    criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null }).garantirRoteador('cursor')
+    createContextController({ home, project: null, env: {}, os: 'linux', catalog: null }).ensureRouter('cursor')
     remove({ os: 'linux', c, tudo: false, run: noRun })
     expect(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers['specialist-agent']).toBeDefined()
   })

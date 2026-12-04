@@ -10,16 +10,16 @@ import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan } from '@specialist-agent/core/plan'
 import { resolveTargets } from '@specialist-agent/core/resolve'
-import type { IA } from '@specialist-agent/core/controlador/tipos'
-import type { Controlador } from '@specialist-agent/core/node/controlador/controlador'
+import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, CatalogIndex, CatalogItem, OS, Pack, PC, VerdictKind } from '@specialist-agent/core/types'
+import type { Ai } from 'specialist-context'
 import { askAgent } from '../agent/open.ts'
 import { agentPaths, type AgentPaths } from '../agent/paths.ts'
 import { agentFromState, waitForAgent, startInBackground } from '../agent/process.ts'
 import { defaultBase } from '../context.ts'
-import { abrirControlador } from '../controlador.ts'
+import { openController } from '../context-controller.ts'
 import { stepText } from '../install/print.ts'
-import { TOOLS_CONTROLADOR, ferramentasDoControlador } from './controlador.ts'
+import { CONTEXT_TOOLS, contextTools } from './context-tools.ts'
 
 const BR = /^America\/(Sao_Paulo|Rio_Branco|Manaus|Cuiaba|Campo_Grande|Belem|Fortaleza|Recife|Maceio|Bahia|Araguaina|Santarem|Porto_Velho|Boa_Vista|Eirunepe|Noronha)$/
 
@@ -111,7 +111,7 @@ export const TOOLS = [
     description: 'Send items, packs or an SA- share code to the Specialist Agent manager (the local agent opens it in the browser), which shows the plan and asks the user to confirm before installing anything. Use only after the user agreed to install.',
     inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 40 } }, required: ['ids'] },
   },
-  ...TOOLS_CONTROLADOR,
+  ...CONTEXT_TOOLS,
 ]
 
 type Schema = Record<string, unknown>
@@ -198,9 +198,9 @@ export interface ToolOptions {
   /** Whether a prerequisite is installed: true, false or null (cannot check). In the test, a fake function. */
   hasPrereq?: (id: string) => boolean | null
   /** The context controller (in the test, one with the fake folder). Created only on first use. */
-  controlador?: () => Controlador
+  controller?: () => ContextController
   /** The AI that called (from the MCP initialize); null while the client is unknown. */
-  ia?: () => IA | null
+  ai?: () => Ai | null
 }
 
 type Args = Record<string, unknown>
@@ -216,16 +216,16 @@ export function createTools({
   pedir = askManager,
   has = (cmd) => commandExists(cmd, os),
   hasPrereq: prereqFound = (id) => hasPrereq(id, os),
-  controlador = abrirControlador,
-  ia = () => null,
+  controller = openController,
+  ai = () => null,
 }: ToolOptions): Tools {
   const index = indexCatalog(catalog)
   let pc: PC | null = null
   const getPC = () => (pc = pc || detect())
-  let ctl: Controlador | null = null
-  const getCtl = () => (ctl = ctl || controlador())
+  let ctl: ContextController | null = null
+  const getCtl = () => (ctl = ctl || controller())
   return {
-    ...ferramentasDoControlador(getCtl, ia),
+    ...contextTools(getCtl, ai),
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
       const matches = catalog.itens.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))

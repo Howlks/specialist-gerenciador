@@ -39,7 +39,7 @@ R11. Permission: `contents: read`. No secrets. 20-minute limit per case.
 - `apps/web/public/instalar.sh`, `apps/web/public/instalar.ps1` — installers
 - `.github/workflows/validar.yml:6` — triggers; `:27` — call
 - `.github/workflows/lancar-versao.yml:117` — call before release, with the `pacote` artifact
-- `packages/cli/src/agent/installation.ts:241` — `configure`; `:534` — `remove`
+- `packages/cli/src/agent/installation.ts:238` — `configure`; `:531` — `remove`
 
 ## Tests
 

@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
-import { ErroOrigemFicou } from '@specialist-agent/core/node/controlador/arquivos'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
+import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, Lang, PC, Plan } from '../shared/types.ts'
 import { localize } from './catalog.ts'
@@ -133,8 +133,8 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
             return claude.setSkill(e.id, on)
           } catch (err) {
             // The folder went whole to the other side, but the source one stayed (in use): the step fails and says what to delete.
-            if (!(err instanceof ErroOrigemFicou)) throw err
-            log('! ' + T.skillLeftBehind(err.origem, err.destino, err.causa))
+            if (!(err instanceof SourceLeftError)) throw err
+            log('! ' + T.skillLeftBehind(err.source, err.target, err.cause))
             return { ok: false }
           }
         }),
