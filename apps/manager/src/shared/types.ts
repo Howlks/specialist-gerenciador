@@ -96,7 +96,7 @@ export interface PreviousVersion {
 }
 
 /** How it goes back: git reset --keep, npm install -g package@version, pip with the stored versions or the version page. */
-export type RollbackHow = 'git' | 'npm' | 'pip' | 'pagina'
+export type RollbackHow = 'git' | 'npm' | 'pip' | 'page'
 
 export interface PreviousInfo extends PreviousVersion {
   how: RollbackHow
@@ -201,7 +201,7 @@ export interface Plan {
   torch: string
   base: string
   /** Fingerprint of what the plan runs (steps and items): `install` refuses a plan that changed since it was shown. */
-  firma?: string
+  fingerprint?: string
 }
 
 /** The computer as the core detection returns it. */
@@ -215,20 +215,20 @@ export interface Hardware {
   pc: PC | null
   prereqs: Record<string, boolean | null>
   /** Free GB on the disk of the base folder (null = could not read). */
-  discoLivre?: number | null
+  freeDisk?: number | null
   /** The last detection did not respond: the reason. The rest is from the last read that worked (or empty). */
-  erro?: HwError
+  error?: HwError
 }
 
 /**
- * Why the detection did not respond: `motivo` is the message of what the thread threw; `codigo`, the code with which the thread
- * exited silently; `chamada`, only in the window, the agent call that failed (no agent, no session or agent error). Without
+ * Why the detection did not respond: `reason` is the message of what the thread threw; `code`, the code with which the thread
+ * exited silently; `call`, only in the window, the agent call that failed (no agent, no session or agent error). Without
  * any of the three, the agent did not send the result. The window builds the text in its own language.
  */
 export interface HwError {
-  motivo?: string
-  codigo?: number
-  chamada?: 'no-agent' | 'no-session' | 'error'
+  reason?: string
+  code?: number
+  call?: 'no-agent' | 'no-session' | 'error'
 }
 
 export interface UsageTotals {
@@ -281,7 +281,7 @@ export interface WebRecord {
 
 export type WebExportResult =
   | { ok: true; files: WebFile[]; folder: string }
-  | { ok: false; code: 'sem-item' | 'sem-skill' | 'grande'; name?: string }
+  | { ok: false; code: 'no-item' | 'no-skill' | 'too-large'; name?: string }
 
 export interface Paths {
   base: string
@@ -307,7 +307,7 @@ export interface Progress {
   total: number
   label?: string
   /** The usage read ended without a result: the window releases the button and shows the error. */
-  erro?: boolean
+  error?: boolean
 }
 
 /**
@@ -322,7 +322,7 @@ export interface AppUpdateState {
   /** Without automatic update: the user updates through the install command. */
   manual: boolean
   /** Why it did not proceed: the check or the download failed, or there is a job in the queue and the switch was refused. */
-  falha?: 'procura' | 'download' | 'fila' | 'ruim' | null
+  failure?: 'check' | 'download' | 'queue' | 'bad' | null
 }
 
 /** `disco`: signing out could not delete the vault, so the user stays signed in. */

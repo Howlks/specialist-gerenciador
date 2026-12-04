@@ -8,17 +8,17 @@ import type { Env } from './env.ts'
 import { which } from './exec.ts'
 
 export interface System {
-  abrirUrl(url: string): boolean
-  abrirPasta(filePath: string): boolean
-  revelar(filePath: string): boolean
+  openUrl(url: string): boolean
+  openFolder(filePath: string): boolean
+  reveal(filePath: string): boolean
   /**
    * true: went to the system trash; text: was kept in the app's own folder, at that path; false: it did not go. With the
    * job cancelled (`signal`), it stops without the app's own folder: the folder stays where it was.
    */
-  lixeira(filePath: string, signal?: AbortSignal): Promise<boolean | string>
-  escolherPasta(initial: string, title: string): Promise<string | null>
+  trash(filePath: string, signal?: AbortSignal): Promise<boolean | string>
+  pickFolder(initial: string, title: string): Promise<string | null>
   /** Opens the manager address in an app window (Chrome, Edge or Brave); without them, in the default browser. */
-  abrirJanela(url: string): Promise<boolean>
+  openWindow(url: string): Promise<boolean>
 }
 
 type Spawn = (cmd: string, args: string[], opts: SpawnOptions) => { on(ev: 'error', fn: () => void): unknown; unref(): void }
@@ -67,7 +67,7 @@ interface Deps {
   env: Env
   home: string
   /** The app's own folder for when the system trash is not accessible. */
-  lixeiraPropria: string
+  ownTrash: string
   spawn?: Spawn
   run?: Run
   /**
@@ -75,9 +75,9 @@ interface Deps {
    * dies with its cancel; without it, the same as `run`.
    */
   trashRun?: Run
-  existe?: (p: string) => boolean
-  ehPasta?: (p: string) => boolean
-  achar?: (cmd: string) => string | null
+  exists?: (p: string) => boolean
+  isFolder?: (p: string) => boolean
+  find?: (cmd: string) => string | null
 }
 
 /** Only web addresses (and the Windows program list, used to uninstall programs). */
@@ -131,15 +131,15 @@ export function windowsTrashScript(filePath: string): string {
 }
 
 /** Browsers with an app window mode (--app), in each system's order of preference. */
-export function appBrowsers(os: OS, env: Env, home: string): { nome: string; caminho: string }[] {
+export function appBrowsers(os: OS, env: Env, home: string): { name: string; path: string }[] {
   if (os === 'win') {
     const pf = env.ProgramFiles || 'C:\\Program Files'
     const pf86 = env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
     const local = env.LOCALAPPDATA || join(home, 'AppData', 'Local')
     return [
-      ...[pf, pf86, local].map((b) => ({ nome: 'chrome', caminho: join(b, 'Google', 'Chrome', 'Application', 'chrome.exe') })),
-      ...[pf86, pf].map((b) => ({ nome: 'edge', caminho: join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe') })),
-      ...[pf, local].map((b) => ({ nome: 'brave', caminho: join(b, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe') })),
+      ...[pf, pf86, local].map((b) => ({ name: 'chrome', path: join(b, 'Google', 'Chrome', 'Application', 'chrome.exe') })),
+      ...[pf86, pf].map((b) => ({ name: 'edge', path: join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe') })),
+      ...[pf, local].map((b) => ({ name: 'brave', path: join(b, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe') })),
     ]
   }
   if (os === 'mac') {
@@ -149,9 +149,9 @@ export function appBrowsers(os: OS, env: Env, home: string): { nome: string; cam
       ['edge', 'Microsoft Edge.app/Contents/MacOS/Microsoft Edge'],
       ['brave', 'Brave Browser.app/Contents/MacOS/Brave Browser'],
       ['chromium', 'Chromium.app/Contents/MacOS/Chromium'],
-    ].flatMap(([name, rel]) => apps.map((a) => ({ nome: name!, caminho: join(a, rel!) })))
+    ].flatMap(([name, rel]) => apps.map((a) => ({ name: name!, path: join(a, rel!) })))
   }
-  return ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'].map((c) => ({ nome: c, caminho: c }))
+  return ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'].map((c) => ({ name: c, path: c }))
 }
 
 /** On Windows, the default browser (ProgId of https). Chrome, Edge and Brave open in an app window. */
@@ -167,9 +167,9 @@ export async function windowsDefault(run: Run): Promise<'chrome' | 'edge' | 'bra
 
 export function createSystem(d: Deps): System {
   const { os } = d
-  const exists = d.existe || existsSync
+  const exists = d.exists || existsSync
   const isFolder =
-    d.ehPasta ||
+    d.isFolder ||
     ((p: string) => {
       try {
         return statSync(p).isDirectory()
@@ -180,7 +180,7 @@ export function createSystem(d: Deps): System {
   const sp: Spawn = d.spawn || ((cmd, args, opts) => spawn(cmd, args, opts))
   const run: Run = d.run || runProgram
   const trashRun: Run = d.trashRun || run
-  const find = d.achar || ((cmd: string) => which(cmd, { os, path: String(d.env.PATH || d.env.Path || '') }))
+  const find = d.find || ((cmd: string) => which(cmd, { os, path: String(d.env.PATH || d.env.Path || '') }))
 
   function detached(cmd: string, args: string[]) {
     try {
@@ -193,26 +193,26 @@ export function createSystem(d: Deps): System {
     }
   }
 
-  function abrirUrl(url: string) {
+  function openUrl(url: string) {
     const ok = allowedUrl(url, os)
     if (!ok) return false
     if (os === 'win') return detached('rundll32.exe', ['url.dll,FileProtocolHandler', ok])
     return detached(os === 'mac' ? 'open' : 'xdg-open', [ok])
   }
 
-  function abrirPasta(filePath: string): boolean {
+  function openFolder(filePath: string): boolean {
     if (!filePath || !exists(filePath)) return false
     // A program found on the PATH (ollama.exe) or a Mac app: opening it would run the program. Shows it in the folder.
-    if (!isFolder(filePath) || (os === 'mac' && /\.app\/?$/i.test(filePath))) return revelar(filePath)
+    if (!isFolder(filePath) || (os === 'mac' && /\.app\/?$/i.test(filePath))) return reveal(filePath)
     if (os === 'win') return detached('explorer.exe', [filePath])
     return detached(os === 'mac' ? 'open' : 'xdg-open', [filePath])
   }
 
-  function revelar(filePath: string): boolean {
+  function reveal(filePath: string): boolean {
     if (!filePath || !exists(filePath)) return false
     if (os === 'win') return detached('explorer.exe', ['/select,' + filePath])
     if (os === 'mac') return detached('open', ['-R', filePath])
-    return abrirPasta(dirname(filePath))
+    return openFolder(dirname(filePath))
   }
 
   /**
@@ -222,7 +222,7 @@ export function createSystem(d: Deps): System {
    */
   function moveToOwn(filePath: string): string | false {
     const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(filePath)}`
-    for (const folder of [d.lixeiraPropria, join(dirname(filePath), '.sa-lixeira')]) {
+    for (const folder of [d.ownTrash, join(dirname(filePath), '.sa-lixeira')]) {
       try {
         mkdirSync(folder, { recursive: true })
         renameSync(filePath, join(folder, name))
@@ -234,7 +234,7 @@ export function createSystem(d: Deps): System {
     return false
   }
 
-  async function lixeira(filePath: string, signal?: AbortSignal): Promise<boolean | string> {
+  async function trash(filePath: string, signal?: AbortSignal): Promise<boolean | string> {
     if (!filePath || !exists(filePath) || signal?.aborted) return false
     if (os === 'win') {
       if ((await trashRun('powershell.exe', [...PS, psEncoded(windowsTrashScript(filePath))])).status === 0 && !exists(filePath)) return true
@@ -255,7 +255,7 @@ export function createSystem(d: Deps): System {
     return moveToOwn(filePath)
   }
 
-  async function escolherPasta(initial: string, title: string) {
+  async function pickFolder(initial: string, title: string) {
     if (os === 'win') {
       const script = [
         '[Console]::OutputEncoding = [Text.Encoding]::UTF8',
@@ -286,7 +286,7 @@ export function createSystem(d: Deps): System {
     return null
   }
 
-  async function abrirJanela(url: string): Promise<boolean> {
+  async function openWindow(url: string): Promise<boolean> {
     const ok = allowedUrl(url, os)
     if (!ok) return false
     const list = appBrowsers(os, d.env, d.home)
@@ -294,15 +294,15 @@ export function createSystem(d: Deps): System {
     if (os === 'win') {
       const defaultValue = await windowsDefault(run)
       // Chrome, Edge or Brave as default: opens in it. Another browser: Edge, which comes with Windows.
-      if (defaultValue && defaultValue !== 'outro') chosen = [...list.filter((n) => n.nome === defaultValue), ...list.filter((n) => n.nome !== defaultValue)]
-      else chosen = [...list.filter((n) => n.nome === 'edge'), ...list.filter((n) => n.nome !== 'edge')]
+      if (defaultValue && defaultValue !== 'outro') chosen = [...list.filter((n) => n.name === defaultValue), ...list.filter((n) => n.name !== defaultValue)]
+      else chosen = [...list.filter((n) => n.name === 'edge'), ...list.filter((n) => n.name !== 'edge')]
     }
     for (const n of chosen) {
-      const filePath = os === 'linux' ? find(n.caminho) : exists(n.caminho) ? n.caminho : null
+      const filePath = os === 'linux' ? find(n.path) : exists(n.path) ? n.path : null
       if (filePath && detached(filePath, [`--app=${ok}`, '--window-size=1280,840'])) return true
     }
-    return abrirUrl(ok)
+    return openUrl(ok)
   }
 
-  return { abrirUrl, abrirPasta, revelar, lixeira, escolherPasta, abrirJanela }
+  return { openUrl, openFolder, reveal, trash, pickFolder, openWindow }
 }

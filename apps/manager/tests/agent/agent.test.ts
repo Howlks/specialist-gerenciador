@@ -78,27 +78,27 @@ describe('agent server', () => {
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
   writeFileSync(join(ui, 'assets', 'app-123.js'), 'console.log(1)')
   writeFileSync(join(base, 'segredo.txt'), 'não pode sair')
-  const eventos = createEvents()
+  const events = createEvents()
   const calls: unknown[][] = []
   const requests: string[][] = []
   const server = createLocalServer({
-    porta: 0,
+    port: 0,
     token,
-    versao: '9.9.9',
+    version: '9.9.9',
     uiDir: ui,
-    metodos: new Set(['boot', 'plan']),
-    chamar: async (metodo, args, ctx) => (calls.push([metodo, args, ctx.idiomas]), { metodo }),
-    eventos,
+    methods: new Set(['boot', 'plan']),
+    call: async (metodo, args, ctx) => (calls.push([metodo, args, ctx.languages]), { metodo }),
+    events,
     log: noLog,
-    aoPedido: (ids) => requests.push(ids),
+    onRequest: (ids) => requests.push(ids),
   })
   let port = 0
   const session = `${COOKIE}=${cookieValue(token)}`
   const json = { 'content-type': 'application/json' }
   beforeAll(async () => {
-    port = await server.iniciar()
+    port = await server.start()
   })
-  afterAll(() => server.parar())
+  afterAll(() => server.stop())
 
   test('answers only on its own address (Host) and says who it is on /health', async () => {
     const r = await ask(port, '/health')
@@ -118,7 +118,7 @@ describe('agent server', () => {
     expect(String(r.cabecalhos['set-cookie'])).toMatch(/HttpOnly; SameSite=Strict; Path=\//)
     expect(String(r.cabecalhos['set-cookie'])).not.toContain(token)
     expect((await ask(port, `/enter?c=${code}`)).status).toBe(403)
-    expect((await ask(port, `/enter?c=${server.novoCodigoDeEntrada()}&to=//evil.example`)).cabecalhos.location).toMatch(/^\/#sa-window=/)
+    expect((await ask(port, `/enter?c=${server.newEntryCode()}&to=//evil.example`)).cabecalhos.location).toMatch(/^\/#sa-window=/)
     expect((await ask(port, `/enter?t=${token}`)).status).toBe(403)
     expect((await ask(port, '/api/entry', { metodo: 'POST', cabecalhos: json, corpo: '{}' })).status).toBe(401)
   })
@@ -169,7 +169,7 @@ describe('agent server', () => {
             ok(t)
           }
         })
-        setTimeout(() => eventos.emitir('job', { id: 'j1' } as never), 50)
+        setTimeout(() => events.emit('job', { id: 'j1' } as never), 50)
       })
       req.end()
     })
@@ -198,22 +198,22 @@ describe('agent server', () => {
 describe('malformed cookie (R12)', () => {
   test('sa_session with a % that decodeURIComponent refuses gives 401 no-session, never 500, and the log records no failure', async () => {
     const dir = tmp('sa-log-')
-    const server = createLocalServer({ porta: 0, token: 'x'.repeat(43), versao: '9.9.9', uiDir: null, metodos: new Set(['plan']), chamar: async () => ({}), eventos: createEvents(), log: createLog({ dir }) })
-    const port = await server.iniciar()
+    const server = createLocalServer({ port: 0, token: 'x'.repeat(43), version: '9.9.9', uiDir: null, methods: new Set(['plan']), call: async () => ({}), events: createEvents(), log: createLog({ dir }) })
+    const port = await server.start()
     try {
       for (const bad of [`${COOKIE}=%E0%A4%A`, `${COOKIE}=%`, `a=1; ${COOKIE}=%zz`]) {
         const r = await ask(port, '/api/call/plan', { metodo: 'POST', cabecalhos: { 'content-type': 'application/json', cookie: bad }, corpo: '[]' })
         expect([bad, r.status, JSON.parse(r.corpo).error]).toEqual([bad, 401, 'no-session'])
       }
       // The window comes in again through /enter, which writes the right cookie.
-      const code = server.novoCodigoDeEntrada()
+      const code = server.newEntryCode()
       const entered = await ask(port, `/enter?c=${code}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
       expect(entered.status).toBe(302)
       expect(String(entered.cabecalhos['set-cookie'])).toContain(cookieName(port) + '=')
       const log = existsSync(join(dir, 'agente.log')) ? readFileSync(join(dir, 'agente.log'), 'utf8') : ''
       expect(log).not.toContain('request failed')
     } finally {
-      await server.parar()
+      await server.stop()
     }
   })
 })
@@ -225,19 +225,19 @@ describe('an open dialog does not block the agent (R9)', () => {
     const target = 'C:\\Users\\a\\pasta velha'
     // The fake run only ends when the test says so: like the Windows dialog open in front of the user.
     const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((end) => waiting.set(args[0] === '-STA' ? 'pasta' : 'lixeira', end))
-    const system = createSystem({ os: 'win', env: {}, home: tmp(), lixeiraPropria: tmp(), run, existe: (p) => p === target && !deleted, ehPasta: () => true })
+    const system = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: tmp(), run, exists: (p) => p === target && !deleted, isFolder: () => true })
     const token = 'x'.repeat(43)
     const server = createLocalServer({
-      porta: 0,
+      port: 0,
       token,
-      versao: '9.9.9',
+      version: '9.9.9',
       uiDir: null,
-      metodos: new Set(['pickFolder', 'trash', 'plan']),
-      chamar: async (method) => (method === 'pickFolder' ? system.escolherPasta('C:\\base', 'Escolha') : method === 'trash' ? system.lixeira(target) : { ok: 1 }),
-      eventos: createEvents(),
+      methods: new Set(['pickFolder', 'trash', 'plan']),
+      call: async (method) => (method === 'pickFolder' ? system.pickFolder('C:\\base', 'Escolha') : method === 'trash' ? system.trash(target) : { ok: 1 }),
+      events: createEvents(),
       log: noLog,
     })
-    const port = await server.iniciar()
+    const port = await server.start()
     const header = { 'content-type': 'application/json', cookie: `${COOKIE}=${cookieValue(token)}` }
     try {
       const folder = ask(port, '/api/call/pickFolder', { metodo: 'POST', cabecalhos: header, corpo: '[]' })
@@ -257,7 +257,7 @@ describe('an open dialog does not block the agent (R9)', () => {
       expect(JSON.parse((await folder).corpo).value).toBe('C:\\nova')
       expect(JSON.parse((await junk).corpo).value).toBe(true)
     } finally {
-      await server.parar()
+      await server.stop()
     }
   })
 })
@@ -293,7 +293,7 @@ describe('agent package', () => {
     const d = tmp()
     expect(extractTgz(createTgz({ 'package/dist/a.mjs': 'ok', 'package/package.json': '{}' }), d)).toHaveLength(2)
     expect(readFileSync(join(d, 'package', 'dist', 'a.mjs'), 'utf8')).toBe('ok')
-    expect(() => extractTgz(createTgz({ '../fora.txt': 'x' }), tmp())).toThrow('caminho')
+    expect(() => extractTgz(createTgz({ '../fora.txt': 'x' }), tmp())).toThrow('unexpected path')
     expect(safePath('/etc/passwd')).toBeNull()
     expect(safePath('C:/Windows/x')).toBeNull()
     expect(safePath('package/../../x')).toBeNull()
@@ -327,7 +327,7 @@ describe('agent update', () => {
     (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(hash))) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
 
   test('reads the site feed and drops what is not from the Releases', () => {
-    expect(readAgentFeed(feed('a'.repeat(64)))).toEqual({ versao: '3.3.0', url, sha256: 'a'.repeat(64) })
+    expect(readAgentFeed(feed('a'.repeat(64)))).toEqual({ version: '3.3.0', url, sha256: 'a'.repeat(64) })
     expect(readAgentFeed(feed('curto'))).toBeNull()
     expect(readAgentFeed({ app: { versao: '3.3.0', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } })).toBeNull()
   })
@@ -336,7 +336,7 @@ describe('agent update', () => {
     const dir = tmp()
     const states: AppUpdateState[] = []
     let restarted = 0
-    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: (s) => states.push(s), log: noLog, reiniciar: () => restarted++ })
+    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: (s) => states.push(s), log: noLog, restart: () => restarted++ })
     expect((await a.check()).status).toBe('available')
     expect((await a.download()).status).toBe('ready')
     expect(existsSync(join(dir, 'versoes', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
@@ -349,7 +349,7 @@ describe('agent update', () => {
   test('a downloaded version that left the disk is not installed: atual.json stays and the download is offered again (R10)', async () => {
     const dir = tmp()
     let restarted = 0
-    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, reiniciar: () => restarted++ })
+    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
     await a.check()
     expect((await a.download()).status).toBe('ready')
     const before = existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null
@@ -368,13 +368,13 @@ describe('agent update', () => {
     const dir = tmp()
     let free = false
     let restarted = 0
-    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => true, podeReiniciar: () => free, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, reiniciar: () => restarted++ })
+    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => true, canRestart: () => free, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
     await a.check()
     await new Promise((r) => setTimeout(r, 50))
     expect(a.get().status).toBe('ready')
     expect(currentVersion(dir)).not.toBe('3.3.0')
     free = true
-    expect(a.talvezInstalar()).toBe(true)
+    expect(a.maybeInstall()).toBe(true)
     expect(currentVersion(dir)).toBe('3.3.0')
     await new Promise((r) => setTimeout(r, 400))
     expect(restarted).toBe(1)
@@ -392,7 +392,7 @@ describe('agent update', () => {
       await new Promise((r) => setTimeout(r, 30))
       return new Response(pkg)
     }) as unknown as typeof fetch
-    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => true, fetch: slow, emit: () => undefined, log: noLog, reiniciar: () => undefined })
+    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => true, fetch: slow, emit: () => undefined, log: noLog, restart: () => undefined })
     await Promise.all([a.check(), a.check()])
     await new Promise((r) => setTimeout(r, 200))
     expect(downloaded).toBe(1)
@@ -402,7 +402,7 @@ describe('agent update', () => {
 
   test('a package that does not match the sha256 does not get in', async () => {
     const dir = tmp()
-    const a = createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fakeFetch('b'.repeat(64)), emit: () => undefined, log: noLog, reiniciar: () => undefined })
+    const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch('b'.repeat(64)), emit: () => undefined, log: noLog, restart: () => undefined })
     await a.check()
     expect((await a.download()).status).toBe('error')
     expect(existsSync(join(dir, 'versoes', '3.3.0'))).toBe(false)
@@ -410,26 +410,26 @@ describe('agent update', () => {
   })
 
   test('running outside the installation, it only notifies', async () => {
-    const a = createSelfUpdate({ versao: '3.2.0', dir: null, auto: () => true, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, reiniciar: () => undefined })
+    const a = createSelfUpdate({ version: '3.2.0', dir: null, auto: () => true, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => undefined })
     expect(await a.check()).toMatchObject({ status: 'available', manual: true })
     expect((await a.download()).status).toBe('available')
   })
 
   const base = (dir: string | null, fetchFn: typeof fetch, extra: Partial<Parameters<typeof createSelfUpdate>[0]> = {}) =>
-    createSelfUpdate({ versao: '3.2.0', dir, auto: () => false, fetch: fetchFn, emit: () => undefined, log: noLog, reiniciar: () => undefined, ...extra })
+    createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fetchFn, emit: () => undefined, log: noLog, restart: () => undefined, ...extra })
 
   test('a search that fails (network, HTTP error, invalid feed) becomes an error, not "up to date"', async () => {
     const dir = tmp()
     const network = (async () => {
       throw new Error('sem rede')
     }) as unknown as typeof fetch
-    expect(await base(dir, network).check()).toMatchObject({ status: 'error', falha: 'procura' })
+    expect(await base(dir, network).check()).toMatchObject({ status: 'error', failure: 'check' })
     const http = (async () => new Response('x', { status: 503 })) as unknown as typeof fetch
-    expect(await base(dir, http).check()).toMatchObject({ status: 'error', falha: 'procura' })
+    expect(await base(dir, http).check()).toMatchObject({ status: 'error', failure: 'check' })
     const invalid = (async () => new Response('{"app":{}}')) as unknown as typeof fetch
-    expect(await base(dir, invalid).check()).toMatchObject({ status: 'error', falha: 'procura' })
+    expect(await base(dir, invalid).check()).toMatchObject({ status: 'error', failure: 'check' })
     // good feed with no new version is still "latest"
-    expect((await createSelfUpdate({ versao: '3.3.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, reiniciar: () => undefined }).check()).status).toBe('latest')
+    expect((await createSelfUpdate({ version: '3.3.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => undefined }).check()).status).toBe('latest')
   })
 
   test('SA_NO_NET: searching does not go to the network', async () => {
@@ -460,24 +460,24 @@ describe('agent update', () => {
     }) as unknown as typeof fetch
     const a = base(dir, full)
     await a.check()
-    expect(await a.download()).toMatchObject({ status: 'error', falha: 'download' })
+    expect(await a.download()).toMatchObject({ status: 'error', failure: 'download' })
     expect(existsSync(join(dir, 'versoes', '3.3.0'))).toBe(false)
     // content-length already above the ceiling: rejects without reading the body
     const declared = (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(sha256(pkg)))) : new Response(pkg, { headers: { 'content-length': String(MAX_PACKAGE + 1) } }))) as unknown as typeof fetch
     const b = base(dir, declared)
     await b.check()
-    expect(await b.download()).toMatchObject({ status: 'error', falha: 'download' })
+    expect(await b.download()).toMatchObject({ status: 'error', failure: 'download' })
   })
 
   test('with a job in the queue, install is refused and nothing is written', async () => {
     const dir = tmp()
     let busy = true
     let restarted = 0
-    const a = base(dir, fakeFetch(sha256(pkg)), { ocupado: () => busy, reiniciar: () => restarted++ })
+    const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy, restart: () => restarted++ })
     await a.check()
     await a.download()
     expect(a.install()).toBe(false)
-    expect(a.get()).toMatchObject({ status: 'ready', falha: 'fila' })
+    expect(a.get()).toMatchObject({ status: 'ready', failure: 'queue' })
     expect(currentVersion(dir)).toBeNull()
     busy = false
     expect(a.install()).toBe(true)
@@ -491,7 +491,7 @@ describe('agent update', () => {
     writeFileSync(join(dir, 'atual.json'), '{"versao":"3.2.0"}\n')
     let busy = false
     let restarted = 0
-    const a = base(dir, fakeFetch(sha256(pkg)), { ocupado: () => busy, reiniciar: () => restarted++ })
+    const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy, restart: () => restarted++ })
     await a.check()
     await a.download()
     expect(a.install()).toBe(true)
@@ -499,7 +499,7 @@ describe('agent update', () => {
     await new Promise((r) => setTimeout(r, 400))
     expect(restarted).toBe(0)
     expect(currentVersion(dir)).toBe('3.2.0')
-    expect(a.get().falha).toBe('fila')
+    expect(a.get().failure).toBe('queue')
   })
 
   test('a version the loader abandoned stays marked and is not offered again', async () => {
@@ -510,25 +510,25 @@ describe('agent update', () => {
     expect(isBadVersion(dir, '3.3.0')).toBe(true)
     expect(isBadVersion(dir, '3.4.0')).toBe(false)
     // the screen does not say "you are on the newest": it warns that this version did not open here
-    expect(a.get()).toMatchObject({ status: 'latest', version: '3.3.0', falha: 'ruim' })
+    expect(a.get()).toMatchObject({ status: 'latest', version: '3.3.0', failure: 'bad' })
   })
 
   test('the queue failure goes away when the queue empties', async () => {
     const dir = tmp()
     let busy = true
-    const a = base(dir, fakeFetch(sha256(pkg)), { ocupado: () => busy })
+    const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy })
     await a.check()
     await a.download()
     expect(a.install()).toBe(false)
-    expect(a.get().falha).toBe('fila')
+    expect(a.get().failure).toBe('queue')
     busy = false
-    expect(a.get().falha).toBeNull()
+    expect(a.get().failure).toBeNull()
   })
 
   test('cancelling the switch without an earlier atual.json leaves the version in use, without proof', async () => {
     const dir = tmp()
     let busy = false
-    const a = base(dir, fakeFetch(sha256(pkg)), { ocupado: () => busy })
+    const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy })
     await a.check()
     await a.download()
     expect(a.install()).toBe(true)
@@ -574,11 +574,11 @@ describe('agent update', () => {
 describe('what the agent asks of the system', () => {
   test('opens only web addresses, without going through a shell', () => {
     const called: [string, string[]][] = []
-    const s = createSystem({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (called.push([c, a]), { on: () => undefined, unref: () => undefined }), run: async () => ({ status: 1, stdout: '' }), existe: () => false })
-    expect(s.abrirUrl('https://specialistagent.com.br/?a=1&b=2')).toBe(true)
+    const s = createSystem({ os: 'win', env: {}, home: 'C:\\U', ownTrash: 'C:\\L', spawn: (c, a) => (called.push([c, a]), { on: () => undefined, unref: () => undefined }), run: async () => ({ status: 1, stdout: '' }), exists: () => false })
+    expect(s.openUrl('https://specialistagent.com.br/?a=1&b=2')).toBe(true)
     expect(called[0]).toEqual(['rundll32.exe', ['url.dll,FileProtocolHandler', 'https://specialistagent.com.br/?a=1&b=2']])
-    expect(s.abrirUrl('file:///C:/Windows/System32/calc.exe')).toBe(false)
-    expect(s.abrirUrl('javascript:alert(1)')).toBe(false)
+    expect(s.openUrl('file:///C:/Windows/System32/calc.exe')).toBe(false)
+    expect(s.openUrl('javascript:alert(1)')).toBe(false)
     expect(allowedUrl('ms-settings:appsfeatures', 'win')).toBe('ms-settings:appsfeatures')
     expect(allowedUrl('ms-settings:appsfeatures', 'mac')).toBeNull()
   })
@@ -587,20 +587,20 @@ describe('what the agent asks of the system', () => {
     expect(await windowsDefault(async () => ({ status: 0, stdout: '    ProgId    REG_SZ    ChromeHTML\r\n' }))).toBe('chrome')
     expect(await windowsDefault(async () => ({ status: 0, stdout: '    ProgId    REG_SZ    FirefoxURL-308046B0AF4A39CB\r\n' }))).toBe('outro')
     const called: string[] = []
-    const edge = appBrowsers('win', {}, 'C:\\U').find((n) => n.nome === 'edge')!.caminho
-    const s = createSystem({ os: 'win', env: {}, home: 'C:\\U', lixeiraPropria: 'C:\\L', spawn: (c, a) => (called.push(c, ...a), { on: () => undefined, unref: () => undefined }), run: async () => ({ status: 0, stdout: 'ProgId    REG_SZ    FirefoxURL' }), existe: (p) => p === edge })
-    expect(await s.abrirJanela('http://127.0.0.1:47821/')).toBe(true)
+    const edge = appBrowsers('win', {}, 'C:\\U').find((n) => n.name === 'edge')!.path
+    const s = createSystem({ os: 'win', env: {}, home: 'C:\\U', ownTrash: 'C:\\L', spawn: (c, a) => (called.push(c, ...a), { on: () => undefined, unref: () => undefined }), run: async () => ({ status: 0, stdout: 'ProgId    REG_SZ    FirefoxURL' }), exists: (p) => p === edge })
+    expect(await s.openWindow('http://127.0.0.1:47821/')).toBe(true)
     expect(called).toEqual([edge, '--app=http://127.0.0.1:47821/', '--window-size=1280,840'])
   })
 
   test('opening the folder of a program shows the file, without running the program', () => {
     const called: [string, string[]][] = []
     const system = (os: 'win' | 'mac' | 'linux') =>
-      createSystem({ os, env: {}, home: '/u', lixeiraPropria: '/l', spawn: (c, a) => (called.push([c, a]), { on: () => undefined, unref: () => undefined }), existe: () => true, ehPasta: (p) => !p.endsWith('.exe') && p !== '/usr/bin/ollama' })
-    expect(system('win').abrirPasta('C:\\P\\Ollama\\ollama.exe')).toBe(true)
-    expect(system('win').abrirPasta('C:\\P\\Ollama')).toBe(true)
-    expect(system('mac').abrirPasta('/Applications/LM Studio.app')).toBe(true)
-    expect(system('linux').abrirPasta('/usr/bin/ollama')).toBe(true)
+      createSystem({ os, env: {}, home: '/u', ownTrash: '/l', spawn: (c, a) => (called.push([c, a]), { on: () => undefined, unref: () => undefined }), exists: () => true, isFolder: (p) => !p.endsWith('.exe') && p !== '/usr/bin/ollama' })
+    expect(system('win').openFolder('C:\\P\\Ollama\\ollama.exe')).toBe(true)
+    expect(system('win').openFolder('C:\\P\\Ollama')).toBe(true)
+    expect(system('mac').openFolder('/Applications/LM Studio.app')).toBe(true)
+    expect(system('linux').openFolder('/usr/bin/ollama')).toBe(true)
     expect(called).toEqual([
       ['explorer.exe', ['/select,C:\\P\\Ollama\\ollama.exe']],
       ['explorer.exe', ['C:\\P\\Ollama']],
@@ -643,7 +643,7 @@ describe('what the window can change', () => {
 describe('log', () => {
   test('one JSON line per event, without the code', () => {
     const dir = tmp()
-    const log = createLog({ dir, agora: () => new Date('2026-11-02T10:00:00Z') })
+    const log = createLog({ dir, now: () => new Date('2026-11-02T10:00:00Z') })
     log.info('agent up', { port: 47821 })
     const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
     expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', level: 'info', service: 'specialist-agent', message: 'agent up', port: 47821 })
@@ -736,23 +736,23 @@ describe('server: new window, errors, large body and ports (#130)', () => {
   let error: Error = new Error('x')
   const dir = tmp('sa-log130-')
   const server = createLocalServer({
-    porta: 0,
+    port: 0,
     token,
-    versao: '9.9.9',
+    version: '9.9.9',
     uiDir: null,
-    metodos: new Set(['quebra']),
-    chamar: async () => {
+    methods: new Set(['quebra']),
+    call: async () => {
       throw error
     },
-    eventos: createEvents(),
+    events: createEvents(),
     log: createLog({ dir }),
-    aoPedirJanela: () => void windows++,
+    onWindowRequest: () => void windows++,
   })
   let port = 0
   beforeAll(async () => {
-    port = await server.iniciar()
+    port = await server.start()
   })
-  afterAll(() => server.parar())
+  afterAll(() => server.stop())
 
   test('a repeated cookie without saying it is from the window (no Origin or Sec-Fetch-Site) is refused; a cookie from another port too', async () => {
     const raw = { metodo: 'POST', corpo: '[]', puro: true }
@@ -825,18 +825,18 @@ describe('server: new window, errors, large body and ports (#130)', () => {
   test('requested port busy: the agent starts on the next one and the cookie carries the port that worked', async () => {
     const occupant = createNetServer()
     const free = await new Promise<number>((ok) => occupant.listen(0, '127.0.0.1', () => ok((occupant.address() as { port: number }).port)))
-    const other = createLocalServer({ porta: free, token, versao: '9.9.9', uiDir: null, metodos: new Set(), chamar: async () => null, eventos: createEvents(), log: noLog })
+    const other = createLocalServer({ port: free, token, version: '9.9.9', uiDir: null, methods: new Set(), call: async () => null, events: createEvents(), log: noLog })
     try {
-      const p = await other.iniciar()
+      const p = await other.start()
       expect(p).toBeGreaterThan(free)
       expect(p).toBeLessThan(free + PORT_RANGE)
-      expect(other.porta).toBe(p)
+      expect(other.port).toBe(p)
       // Answers on the new port (the Host matches it) and the cookie it hands out carries its name.
       expect((await ask(p, '/health')).status).toBe(200)
-      const e = await ask(p, `/enter?c=${other.novoCodigoDeEntrada()}`)
+      const e = await ask(p, `/enter?c=${other.newEntryCode()}`)
       expect(String(e.cabecalhos['set-cookie'])).toContain(`${cookieName(p)}=`)
     } finally {
-      await other.parar()
+      await other.stop()
       occupant.close()
     }
   })
@@ -849,9 +849,9 @@ describe('server: new window, errors, large body and ports (#130)', () => {
   test('whole range busy: fails with EADDRINUSE', async (t) => {
     const range = await occupyRange()
     if (!range) return t.skip() // no free range on this machine: shows up as skipped, not as passed
-    const other = createLocalServer({ porta: range.base, token, versao: '9.9.9', uiDir: null, metodos: new Set(), chamar: async () => null, eventos: createEvents(), log: noLog })
+    const other = createLocalServer({ port: range.base, token, version: '9.9.9', uiDir: null, methods: new Set(), call: async () => null, events: createEvents(), log: noLog })
     try {
-      await expect(other.iniciar()).rejects.toMatchObject({ code: 'EADDRINUSE' })
+      await expect(other.start()).rejects.toMatchObject({ code: 'EADDRINUSE' })
     } finally {
       range.liberar()
     }
@@ -877,7 +877,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
       const state = join(home, '.specialist-agent', 'agente.json')
       mkdirSync(state, { recursive: true }) // a folder in place of the file: ensureToken cannot write
       const { startAgent } = await import('../../src/agent/start')
-      await expect(startAgent({ versao: '9.9.9', distDir: home, porta: 0 })).rejects.toThrow()
+      await expect(startAgent({ version: '9.9.9', distDir: home, port: 0 })).rejects.toThrow()
       const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
       expect(log).toContain('the agent did not start')
       expect(existsSync(lockFile(state))).toBe(false)
@@ -890,7 +890,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
       mkdirSync(join(home, '.specialist-agent'), { recursive: true })
       writeFileSync(lockFile(state), String(process.ppid))
       const { startAgent } = await import('../../src/agent/start')
-      await expect(startAgent({ versao: '9.9.9', distDir: home, porta: 0 })).rejects.toMatchObject({ code: 'AGENTE_JA_NO_AR', pid: process.ppid })
+      await expect(startAgent({ version: '9.9.9', distDir: home, port: 0 })).rejects.toMatchObject({ code: 'AGENTE_JA_NO_AR', pid: process.ppid })
       // The other one's lock is still its own.
       expect(readFileSync(lockFile(state), 'utf8')).toBe(String(process.ppid))
     })
@@ -916,7 +916,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
     process.env.SA_HOME = home
     try {
       const { startAgent } = await import('../../src/agent/start')
-      await expect(startAgent({ versao: '9.9.9', distDir: home, porta: range.base })).rejects.toMatchObject({ code: 'EADDRINUSE' })
+      await expect(startAgent({ version: '9.9.9', distDir: home, port: range.base })).rejects.toMatchObject({ code: 'EADDRINUSE' })
       const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
       expect(log).toContain('the agent did not start')
       expect(log).toContain('EADDRINUSE')

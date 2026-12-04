@@ -32,7 +32,7 @@ test('the plan warnings come from what the agent sent: risk, PyTorch, unknown an
       items: [a!, b!].map((m) => ({ id: m.id, name: m.name, status: 'install' as const, reason: null, why: null })),
       prereqs: [],
       warnings: [
-        { k: 'risco', ids: [a!.id] },
+        { k: 'risk', ids: [a!.id] },
         { k: 'none', ids: [b!.id] },
         { k: 'new', ids: [b!.id] },
         { k: 'torch', ids: [a!.id] },

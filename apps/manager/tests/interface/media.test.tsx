@@ -57,7 +57,7 @@ describe('preview and videos in the manager', () => {
     const show = (p: PreviewData) =>
       render(
         <AppProvider store={store} api={api}>
-          <Preview previa={p} resumo="Resumo do item" />
+          <Preview preview={p} summary="Resumo do item" />
         </AppProvider>,
       ).container
     let box = show(preview('/previas/n8n/antes.webp', '/previas/n8n/depois.webp', '/previas/n8n/clipe.mp4'))

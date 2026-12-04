@@ -25,14 +25,14 @@ import type {
 
 export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
 
-// pedido: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
-// pedido false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
+// request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
+// request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
 type Modal =
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; pedido?: boolean }
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; request?: boolean }
   | { type: 'web'; files: WebFile[]; folder: string }
   | { type: 'remove'; key: string }
-  | { type: 'rollback'; key: string; pedido?: boolean }
-  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; pedido?: boolean }
+  | { type: 'rollback'; key: string; request?: boolean }
+  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean }
   | { type: 'erase' }
 
 type DrawerTarget = { key: string } | { id: string }
@@ -46,7 +46,7 @@ export interface Filters {
   installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string }
   /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
   discover: Filter
-  packs: { tema: string }
+  packs: { theme: string }
 }
 
 export interface UiState {
@@ -67,7 +67,7 @@ export interface UiState {
   hw: Hardware | null
   usage: UsageByDays | null
   /** The last usage reading did not respond (the screen leaves the "lendo" and shows the error). */
-  usageErro: boolean
+  usageError: boolean
   usageDays: 7 | 30 | 90
   progress: Partial<Record<Progress['kind'], Progress | null>>
   filters: Filters
@@ -119,8 +119,8 @@ export function createStore(initial: UiState): Store {
   }
 }
 
-/** #descobrir?kind=skill&os=win opens Discover with that filter (the link can be saved and opened again). */
-export const DISCOVER_HASH = '#descobrir'
+/** #discover?kind=skill&os=win opens Discover with that filter (the link can be saved and opened again). */
+export const DISCOVER_HASH = '#discover'
 export function discoverFromUrl(hash = typeof location === 'undefined' ? '' : location.hash): Filter | null {
   if (!hash.startsWith(DISCOVER_HASH)) return null
   return fromParams(new URLSearchParams(hash.slice(DISCOVER_HASH.length).replace(/^[?]/, '')))
@@ -146,10 +146,10 @@ export function initialState(b: BootData): UiState {
     jobs: b.jobs || [],
     hw: b.hw,
     usage: b.usage,
-    usageErro: false,
+    usageError: false,
     usageDays: 30,
     progress: {},
-    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: discoverFromUrl() || emptyFilter(), packs: { tema: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '' }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

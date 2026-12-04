@@ -64,7 +64,7 @@ export function createController(d: Deps) {
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
   const ownTrash = createOwnTrash(ctx, web)
-  const versoes = createVersions({ ctx, exec, fetch: d.fetch })
+  const versions = createVersions({ ctx, exec, fetch: d.fetch })
 
   let catalog: Catalog = loadCatalog(ctx).cat
   let index = indexOf(catalog)
@@ -83,7 +83,7 @@ export function createController(d: Deps) {
   /** The previous version of each thing that can be rolled back. */
   function previous(): Record<string, PreviousInfo> {
     const out: Record<string, PreviousInfo> = {}
-    for (const [k, v] of Object.entries(versoes.todas())) {
+    for (const [k, v] of Object.entries(versions.all())) {
       const how = rollbackHow(v, lastScan?.entries.find((e) => e.key === k))
       if (how) out[k] = { ...v, how }
     }
@@ -92,7 +92,7 @@ export function createController(d: Deps) {
 
   const stateForWindow = (): ScanState => ({
     entries: lastScan?.entries || [],
-    statuses: withSkipped(statuses, versoes.ignoradas()),
+    statuses: withSkipped(statuses, versions.ignored()),
     previous: previous(),
     scannedAt: lastScan?.scannedAt || null,
     claudeCli: lastScan ? lastScan.claudeCli : null,
@@ -108,13 +108,13 @@ export function createController(d: Deps) {
     // Before the read: the things in a job and the newest stored version of each one. A job that ends in the middle
     // of the read leaves the read with the version from before it.
     const before = alive()
-    const desde = versoes.todas()
+    const since = versions.all()
     lastScan = await scanner.scan(catalog, registry.get())
     // A stored version that is already the one in use leaves the list: an update that changed nothing (failed, cancelled, lost on
     // restart) or a rollback that already happened (including one done by the user). Left out are the things of a job alive
     // at some point of the read (the update will still run, the rollback will still remove the used one, or the read is from
     // before them) and those that got a new stored version during it.
-    await versoes.conferir(lastScan.entries, index.byId, { desde, vivo: (key) => before.has(key) || alive().has(key) })
+    await versions.check(lastScan.entries, index.byId, { since, alive: (key) => before.has(key) || alive().has(key) })
     pushState()
     return lastScan
   }
@@ -144,19 +144,19 @@ export function createController(d: Deps) {
    * Runs a thread. Without a useful answer, `erro` gives the reason: the message of what the thread threw or the code with which it
    * exited silently. The window builds the text in its own language.
    */
-  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; erro: HwError | null }> {
+  function runWorker<T>(file: string, data: unknown, onMessage: (m: unknown) => T | null | undefined): Promise<{ result: T | null; error: HwError | null }> {
     return new Promise((resolve) => {
-      const reason = (e: unknown): HwError => ({ motivo: String((e as Error)?.message || e) })
+      const reason = (e: unknown): HwError => ({ reason: String((e as Error)?.message || e) })
       let w: Worker
       try {
         w = new Worker(join(d.here, file), { workerData: data })
       } catch (e) {
-        return resolve({ result: null, erro: reason(e) })
+        return resolve({ result: null, error: reason(e) })
       }
       let result: T | null = null
       w.on('message', (m) => (result = onMessage(m) ?? result))
-      w.on('error', (e) => resolve({ result, erro: result ? null : reason(e) }))
-      w.on('exit', (code) => resolve({ result, erro: result ? null : { codigo: code } }))
+      w.on('error', (e) => resolve({ result, error: result ? null : reason(e) }))
+      w.on('exit', (code) => resolve({ result, error: result ? null : { code: code } }))
     })
   }
 
@@ -172,7 +172,7 @@ export function createController(d: Deps) {
   }
 
   /** Sends the PC to the window again (the entered GPU changed). */
-  function mostrarHw() {
+  function resendHw() {
     if (hw) send('hw', withGpu(hw))
   }
 
@@ -181,29 +181,29 @@ export function createController(d: Deps) {
   /** The key of the read that is in `hw`. */
   let currentHwKey = ''
   /** The detection that is running and the key it was requested with. */
-  let readingHw: { chave: string; p: Promise<Hardware | null> } | null = null
+  let readingHw: { key: string; p: Promise<Hardware | null> } | null = null
 
   function detectHw(refresh = false): Promise<Hardware | null> {
-    const chave = hwReadKey()
+    const key = hwReadKey()
     // A read with another base folder or another PATH (the window asked before the login shell PATH arrived) is no good.
-    if (hw && !refresh && currentHwKey === chave) return Promise.resolve(withGpu(hw))
+    if (hw && !refresh && currentHwKey === key) return Promise.resolve(withGpu(hw))
     // A request in the middle of a detection (the startup one, another click on "Detectar de novo"): waits for the same one, without another thread.
-    if (readingHw && readingHw.chave === chave) return readingHw.p
+    if (readingHw && readingHw.key === key) return readingHw.p
     // The base folder or the PATH changed midway: detects again after the one that is running.
     const before = readingHw?.p
     const p: Promise<Hardware | null> = (before ? before.then(readHw, readHw) : readHw()).finally(() => {
       if (readingHw?.p === p) readingHw = null
     })
-    readingHw = { chave, p }
+    readingHw = { key, p }
     return p
   }
 
   async function readHw() {
     const key = hwReadKey()
-    const { result, erro } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
+    const { result, error } = await runWorker<Hardware>('hw-worker.mjs', { os: ctx.os, path: exec.path, pathKey: pathKey(process.env), base: ctx.base }, (m) => m as Hardware)
     currentHwKey = key
     // The thread crashed: the window receives the reason and keeps the last read that worked (if any).
-    hw = result || { ...(hw || { pc: null, prereqs: {}, discoLivre: null }), erro: erro || {} }
+    hw = result || { ...(hw || { pc: null, prereqs: {}, freeDisk: null }), error: error || {} }
     send('hw', withGpu(hw))
     return withGpu(hw)
   }
@@ -222,7 +222,7 @@ export function createController(d: Deps) {
       pushState()
     } else {
       // No result (the thread crashed after sending progress): the window releases the button and shows the error, instead of "reading".
-      send('progress', { kind: 'usage', done: 0, total: 0, erro: true })
+      send('progress', { kind: 'usage', done: 0, total: 0, error: true })
     }
     return usage
   }
@@ -242,7 +242,7 @@ export function createController(d: Deps) {
     // The history of what changed outlives the queue, which lives only in memory: no command line, no path, no output.
     d.log?.info('job', { action: job.kind, ids: job.targets, result: job.state, source: typeof meta.source === 'string' ? meta.source : 'window' })
     if (job.kind === 'install') for (const [id, r] of Object.entries(job.results)) if (r === 'ok') registry.mark(id, 'app')
-    if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versoes.usada(key)
+    if (job.kind === 'rollback') for (const [key, r] of Object.entries(job.results)) if (r === 'ok') versions.markUsed(key)
     // The rescan also removes the stored version that ended up equal to the one in use (an update that changed nothing).
     await rescan()
     d.onChanged?.()
@@ -285,7 +285,7 @@ export function createController(d: Deps) {
     web,
     ownTrash,
     ops,
-    versoes,
+    versions,
     jobs,
     send,
     rescan,
@@ -293,7 +293,7 @@ export function createController(d: Deps) {
     stateForWindow,
     checkUpdates,
     detectHw,
-    mostrarHw,
+    resendHw,
     refreshUsage,
     handleRequest,
     refreshRemote,

@@ -12,7 +12,7 @@ describe('skip version without being able to write', () => {
     const api = {
       ...demo,
       ignoreVersion: async () => {
-        throw new Error('não consegui gravar versoes-anteriores.json (ENOSPC)')
+        throw new Error('could not write versoes-anteriores.json (ENOSPC)')
       },
     } as never as typeof demo
     const store = createStore({ ...initialState(await demo.boot()), lang: 'pt' })

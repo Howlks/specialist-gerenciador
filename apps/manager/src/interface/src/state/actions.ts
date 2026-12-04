@@ -41,8 +41,8 @@ export function createActions(store: Store, api: SaApi) {
     }
   }
 
-  /** pedido: the plan is the one of the pending request of the agent (closing the plan discards it). */
-  async function openPlan(ids: string[], from: RequestOrigin, pedido = false) {
+  /** request: the plan is the one of the pending request of the agent (closing the plan discards it). */
+  async function openPlan(ids: string[], from: RequestOrigin, request = false) {
     const requests = [...new Set(ids)]
     const known = requests.filter((id) => get().byId[id])
     // Link from the site, the terminal or the connector with an id outside the catalog (or an invalid code): warns instead of vanishing.
@@ -51,10 +51,10 @@ export function createActions(store: Store, api: SaApi) {
     // The pending request that does not open (all outside) or whose plan fails has already warned: it leaves the agent, otherwise it comes back on every window.
     const discard = () => void api.dismissRequest().catch(() => undefined)
     if (!known.length) {
-      if (pedido) discard()
+      if (request) discard()
       return
     }
-    set({ modal: { type: 'plan', ids: known, from, plan: null, ...(pedido ? { pedido } : {}) } })
+    set({ modal: { type: 'plan', ids: known, from, plan: null, ...(request ? { request } : {}) } })
     // Still this plan? The user may have closed it with Esc, or another modal may have come in, while the agent was building it.
     const isOpen = () => {
       const m = get().modal
@@ -68,7 +68,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = isOpen()
       if (!m) return
       set({ modal: null })
-      if (m.pedido) discard()
+      if (m.request) discard()
       toast(tr()('err.plan'))
     }
   }
@@ -96,12 +96,12 @@ export function createActions(store: Store, api: SaApi) {
 
   /** Asks the agent for the PC. Without an answer, the screen shows the reason with the previous reading (if any), instead of staying on "lendo". */
   async function readHw(refresh: boolean, before: Hardware | null) {
-    const noResponse = (erro: HwError): Hardware => ({ ...(before || { pc: null, prereqs: {}, discoLivre: null }), erro })
+    const noResponse = (error: HwError): Hardware => ({ ...(before || { pc: null, prereqs: {}, freeDisk: null }), error })
     try {
       set({ hw: (await api.hw(refresh)) || noResponse({}) })
     } catch (e) {
       // The client message is a code ('no-agent', 'internal'...): the screen translates it by the code of the call.
-      set({ hw: noResponse(e instanceof AgentError ? { chamada: e.code } : { motivo: String((e as Error)?.message || e) }) })
+      set({ hw: noResponse(e instanceof AgentError ? { call: e.code } : { reason: String((e as Error)?.message || e) }) })
     }
   }
 
@@ -124,8 +124,8 @@ export function createActions(store: Store, api: SaApi) {
       // The call ended: the progress the thread sent along the way cannot leave the button stuck on "Lendo".
       if (view === 'usage' && !get().usage)
         api.usage(false).then(
-          (usage) => set((s) => ({ usage: usage || s.usage, usageErro: !usage, progress: { ...s.progress, usage: null } })),
-          () => set((s) => ({ usageErro: true, progress: { ...s.progress, usage: null } })),
+          (usage) => set((s) => ({ usage: usage || s.usage, usageError: !usage, progress: { ...s.progress, usage: null } })),
+          () => set((s) => ({ usageError: true, progress: { ...s.progress, usage: null } })),
         )
       if (view === 'pc' && !get().hw) void readHw(false, null)
     },
@@ -139,7 +139,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       // Canceling the plan, the bulk confirmation or the roll back one of the pending request discards it in the agent:
       // otherwise it comes back in the next window. A URL request is not the pending one and discards nothing.
-      if (m && 'pedido' in m && m.pedido) void api.dismissRequest().catch(() => undefined)
+      if (m && 'request' in m && m.request) void api.dismissRequest().catch(() => undefined)
       set({ modal: null })
     },
     setFilter<K extends keyof Filters>(group: K, patch: Partial<Filters[K]>) {
@@ -148,10 +148,10 @@ export function createActions(store: Store, api: SaApi) {
     togglePreHelp: (id: string) => set((s) => ({ preHelp: toggled(s.preHelp, id) })),
     setUsageDays: (usageDays: 7 | 30 | 90) => set({ usageDays }),
     refreshUsage() {
-      set((s) => ({ usageErro: false, progress: { ...s.progress, usage: { kind: 'usage', done: 0, total: 1 } } }))
+      set((s) => ({ usageError: false, progress: { ...s.progress, usage: { kind: 'usage', done: 0, total: 1 } } }))
       api.usage(true).then(
-        (usage) => set((s) => ({ usage: usage || s.usage, usageErro: !usage, progress: { ...s.progress, usage: null } })),
-        () => set((s) => ({ usageErro: true, progress: { ...s.progress, usage: null } })),
+        (usage) => set((s) => ({ usage: usage || s.usage, usageError: !usage, progress: { ...s.progress, usage: null } })),
+        () => set((s) => ({ usageError: true, progress: { ...s.progress, usage: null } })),
       )
     },
     check() {
@@ -222,7 +222,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       if (m?.type !== 'plan') return
       withNotify()
-      if (!(await api.install(m.ids, warningsRead, m.plan?.firma).catch(() => refusedPlan(store, api, toast, m)))) return
+      if (!(await api.install(m.ids, warningsRead, m.plan?.fingerprint).catch(() => refusedPlan(store, api, toast, m)))) return
       // Closes only this plan: the new job may have already closed a plan of a replaced request, and the waiting request
       // may already be open in its place. The waiting one loses the items that became jobs.
       const current = get().modal
@@ -254,7 +254,7 @@ export function createActions(store: Store, api: SaApi) {
       // Without the window key the call comes back empty: nothing was generated.
       if (!r) return
       if (r.ok) set({ web: (await api.webList()) || get().web, drawer: null, modal: { type: 'web', files: r.files, folder: r.folder } })
-      else toast(r.code === 'grande' ? tr()('web.big', r.name || '') : tr()('web.noSkill'))
+      else toast(r.code === 'too-large' ? tr()('web.big', r.name || '') : tr()('web.noSkill'))
     },
     async webForget(key: string) {
       const web = await api.webForget(key)
@@ -300,10 +300,10 @@ export function createActions(store: Store, api: SaApi) {
  */
 async function refusedPlan(store: Store, api: SaApi, toast: (text: string) => void, m: { ids: string[]; plan: Plan | null }): Promise<null> {
   const t = translator(store.get().lang).t
-  const shown = m.plan?.firma
+  const shown = m.plan?.fingerprint
   const plan = shown ? await api.plan(m.ids).catch(() => null) : null
   const open = store.get().modal
-  if (plan && plan.firma !== shown && open?.type === 'plan' && open.ids === m.ids) {
+  if (plan && plan.fingerprint !== shown && open?.type === 'plan' && open.ids === m.ids) {
     store.set({ modal: { ...open, plan } })
     toast(t('err.planChanged'))
   } else toast(t('err.action'))

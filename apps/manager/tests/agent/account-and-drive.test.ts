@@ -259,8 +259,8 @@ describe('Google account and Drive (#139)', () => {
     const onFocus = vi.fn()
     const state = { configured: true, user: null }
     const account = { onFocus, get: () => state }
-    const rpc = createRpc({ c: {}, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account, sistema: {}, autoLang: () => 'pt' } as never)
-    expect(await rpc.chamar('accountFocus', [], { confirmado: false } as never)).toBe(state)
+    const rpc = createRpc({ c: {}, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account, system: {}, autoLang: () => 'pt' } as never)
+    expect(await rpc.call('accountFocus', [], { confirmed: false } as never)).toBe(state)
     expect(onFocus).toHaveBeenCalledTimes(1)
   })
 })

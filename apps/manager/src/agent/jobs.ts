@@ -119,12 +119,12 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     log(j, '$ ' + (s.k === 'shell' ? s.cmd : [s.file, ...(s.args || [])].join(' ')))
     // Two limits per step: with no output at all and in total. When one is exceeded, the job's processes die and the step
     // ends with an error, as in an exception.
-    const state: { parou: string | null } = { parou: null }
+    const state: { stopped: string | null } = { stopped: null }
     let idle: ReturnType<typeof setTimeout> | null = null
     const killJob = (reason: string) => {
-      if (state.parou) return
-      state.parou = reason
-      if (exec.matarGrupo) exec.matarGrupo(j.id)
+      if (state.stopped) return
+      state.stopped = reason
+      if (exec.killGroup) exec.killGroup(j.id)
       else exec.killAll()
     }
     const armIdle = () => {
@@ -146,7 +146,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       clearTimeout(total)
       if (idle) clearTimeout(idle)
     }
-    if (state.parou) throw new Error(state.parou)
+    if (state.stopped) throw new Error(state.stopped)
     if (r.missing) log(j, r.err ? `! ${s.file || 'shell'}: ${r.err}` : `! ${s.file || 'shell'}: not found`)
     if (s.refreshPath && exec.refreshPath) await exec.refreshPath().catch(() => undefined)
     return r.code === 0 || !!s.lenient
@@ -246,7 +246,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     running = next
     try {
       // Each job is one operation: the configuration files get the .sa-bak copy once per job.
-      await inOperation(() => (exec.comGrupo ? exec.comGrupo(next.id, () => runJob(next)) : runJob(next)))
+      await inOperation(() => (exec.withGroup ? exec.withGroup(next.id, () => runJob(next)) : runJob(next)))
     } finally {
       running = null
       setImmediate(pump)
@@ -288,7 +288,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       j.abort.abort()
       j.answer?.(null)
       // Only this job's processes: what was opened outside the queue (the scan, the update check) goes on.
-      if (exec.matarGrupo) exec.matarGrupo(j.id)
+      if (exec.killGroup) exec.killGroup(j.id)
       else exec.killAll()
       send(j)
       return true
@@ -306,7 +306,7 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
   }
 
   /** Denies whatever waits for approval (nobody is watching). */
-  function negarAprovacoes() {
+  function denyApprovals() {
     for (const j of jobs) {
       if (j.state !== 'waiting' || !j.answer) continue
       log(j, '! Nenhuma janela aberta para aprovar: negado. / No window open to approve: denied.')
@@ -318,5 +318,5 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     for (let i = jobs.length - 1; i >= 0; i--) if (!LIVE.includes(jobs[i]!.state)) jobs.splice(i, 1)
   }
 
-  return { add, cancel, answer, list: () => jobs.map(pub), busy: () => !!running, clearFinished, negarAprovacoes }
+  return { add, cancel, answer, list: () => jobs.map(pub), busy: () => !!running, clearFinished, denyApprovals }
 }

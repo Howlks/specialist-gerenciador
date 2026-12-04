@@ -14,7 +14,7 @@ export function AgentConnection() {
   }, [])
   if (!dropped) return null
   return (
-    <div className={s.conexao} role="status">
+    <div className={s.connection} role="status">
       {t('conn.lost')}
     </div>
   )

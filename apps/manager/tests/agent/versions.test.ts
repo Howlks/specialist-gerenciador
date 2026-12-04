@@ -32,11 +32,11 @@ const exec = { tool: async (cmd: string, args: string[]) => ({ code: 0, err: '',
 
 describe('what is stored before updating', () => {
   test('commit, npm version and plugin version; "latest" and nothing do not count', () => {
-    expect(capture(skill, byId.roblox, { codigo: 'SA-x' })).toMatchObject({ commit: SHA, version: null, repo: 'brockmartin/roblox-game-skill', code: 'SA-x' })
-    expect(capture(npmProg, byId.ccusage, { codigo: 'SA-x' })).toMatchObject({ npm: 'ccusage', version: '15.2.0' })
-    expect(capture(plugin, byId.superpowers, { codigo: '' })?.version).toBe('6.3.1')
-    expect(capture(mcp, null, { codigo: '' })).toBeNull()
-    expect(capture({ ...skill, commit: 'não é commit' }, null, { codigo: '' })).toBeNull()
+    expect(capture(skill, byId.roblox, { code: 'SA-x' })).toMatchObject({ commit: SHA, version: null, repo: 'brockmartin/roblox-game-skill', code: 'SA-x' })
+    expect(capture(npmProg, byId.ccusage, { code: 'SA-x' })).toMatchObject({ npm: 'ccusage', version: '15.2.0' })
+    expect(capture(plugin, byId.superpowers, { code: '' })?.version).toBe('6.3.1')
+    expect(capture(mcp, null, { code: '' })).toBeNull()
+    expect(capture({ ...skill, commit: 'não é commit' }, null, { code: '' })).toBeNull()
   })
 
   test('pip: only the item\'s packages, with the freeze version', () => {
@@ -47,38 +47,38 @@ describe('what is stored before updating', () => {
   test('keeps up to 5 per item, with the SA- code of the plan; rollback removes the used one; skip stays written', async () => {
     const ctx = { data: tmp() }
     let day = 1
-    const v = createVersions({ ctx, exec: exec as never, agora: () => new Date(`2026-11-0${day++}T12:00:00Z`) })
-    const code = await v.antesDeAtualizar([skill, folder], byId)
+    const v = createVersions({ ctx, exec: exec as never, now: () => new Date(`2026-11-0${day++}T12:00:00Z`) })
+    const code = await v.beforeUpdate([skill, folder], byId)
     expect(decodeCode(code)).toEqual(['roblox', 'kokoro'])
-    expect(v.anterior(folder.key)?.pip).toEqual({ kokoro: '0.9.4', soundfile: '0.12.1' })
-    for (let i = 0; i < 6; i++) await v.antesDeAtualizar([{ ...skill, commit: String(i).repeat(40) }], byId)
+    expect(v.previous(folder.key)?.pip).toEqual({ kokoro: '0.9.4', soundfile: '0.12.1' })
+    for (let i = 0; i < 6; i++) await v.beforeUpdate([{ ...skill, commit: String(i).repeat(40) }], byId)
     const saved = JSON.parse(readFileSync(versionsFile(ctx), 'utf8'))
     expect(saved.anteriores[skill.key]).toHaveLength(5)
-    expect(v.anterior(skill.key)?.commit).toBe('5'.repeat(40))
-    v.usada(skill.key)
-    expect(v.anterior(skill.key)?.commit).toBe('4'.repeat(40))
-    v.ignorar(plugin.key, '6.4.2')
-    expect(createVersions({ ctx }).ignoradas()).toEqual({ [plugin.key]: '6.4.2' })
-    v.ignorar(plugin.key, null)
-    expect(createVersions({ ctx }).ignoradas()).toEqual({})
+    expect(v.previous(skill.key)?.commit).toBe('5'.repeat(40))
+    v.markUsed(skill.key)
+    expect(v.previous(skill.key)?.commit).toBe('4'.repeat(40))
+    v.ignore(plugin.key, '6.4.2')
+    expect(createVersions({ ctx }).ignored()).toEqual({ [plugin.key]: '6.4.2' })
+    v.ignore(plugin.key, null)
+    expect(createVersions({ ctx }).ignored()).toEqual({})
   })
 })
 
 describe('roll back version', () => {
-  const saved = (e: Entry, extra = {}) => ({ ...capture(e, byId[e.itemId || ''], { codigo: 'SA-x' })!, ...extra })
+  const saved = (e: Entry, extra = {}) => ({ ...capture(e, byId[e.itemId || ''], { code: 'SA-x' })!, ...extra })
 
   test('git rolls back with reset --keep (nothing is deleted), npm with package@version, pip with the stored versions', () => {
     expect(rollbackHow(saved(skill), skill)).toBe('git')
     expect(rollbackSteps(saved(skill), skill, T)[1]).toMatchObject({ k: 'exec', file: 'git', args: ['-C', expect.stringContaining('roblox-game'), 'reset', '--keep', SHA] })
     expect(rollbackSteps(saved(npmProg), npmProg, T)[1]).toEqual({ k: 'exec', file: 'npm', args: ['install', '-g', 'ccusage@15.2.0'], label: 'Voltar ccusage' })
-    const p = { ...capture(folder, byId.kokoro, { codigo: '', pip: { kokoro: '0.9.4', soundfile: '0.12.1' } })! }
+    const p = { ...capture(folder, byId.kokoro, { code: '', pip: { kokoro: '0.9.4', soundfile: '0.12.1' } })! }
     expect(rollbackHow(p, folder)).toBe('pip')
     expect(rollbackSteps(p, folder, T)[1]).toMatchObject({ k: 'shell', cmd: 'uv pip install --torch-backend=auto "kokoro==0.9.4" "soundfile==0.12.1"', cwd: folder.path })
   })
 
   test('plugin and program without npm: the version page on GitHub, as a manual step', () => {
     const v = saved(plugin)
-    expect(rollbackHow(v, plugin)).toBe('pagina')
+    expect(rollbackHow(v, plugin)).toBe('page')
     expect(rollbackSteps(v, plugin, T)[1]).toEqual({ k: 'open', url: versionPage('obra/superpowers', '6.3.1'), label: 'Baixe 6.3.1 de Superpowers' })
     expect(versionPage('obra/superpowers', '6.3.1')).toBe('https://github.com/obra/superpowers/releases?q=6.3.1&expanded=true')
     expect(rollbackHow(v, skill)).toBeNull()
@@ -137,7 +137,7 @@ describe('what\'s new', () => {
 
 describe('window calls', () => {
   function setup() {
-    const versoes = createVersions({ ctx: { data: tmp() } })
+    const versions = createVersions({ ctx: { data: tmp() } })
     const jobs: { kind: string; steps: unknown[]; targets: string[] }[] = []
     const ordem: string[] = []
     const entries = [skill, plugin]
@@ -145,7 +145,7 @@ describe('window calls', () => {
       index: { byId },
       catalog: {},
       hw: null,
-      versoes: { ...versoes, antesDeAtualizar: async (l: Entry[], b: Record<string, CatalogItem>) => (ordem.push('guardou'), versoes.antesDeAtualizar(l, b)) },
+      versions: { ...versions, beforeUpdate: async (l: Entry[], b: Record<string, CatalogItem>) => (ordem.push('guardou'), versions.beforeUpdate(l, b)) },
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
       ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
       jobs: { add: (j: { kind: string; steps: unknown[]; targets: string[] }) => (ordem.push('fila'), jobs.push(j), { id: '1', ...j }) },
@@ -159,10 +159,10 @@ describe('window calls', () => {
       stateForWindow: () => ({ ok: true }),
     }
     const settings = { get: () => ({ lang: 'pt' }) }
-    const rpc = createRpc({ c, ctx: {}, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    const rpc = createRpc({ c, ctx: {}, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     // Like the real window: with the window key.
-    const janela = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
-    return { rpc, jobs, ordem, versoes, janela, c }
+    const janela = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
+    return { rpc, jobs, ordem, versions, janela, c }
   }
 
   test('update stores the version before queueing; rollback uses the stored one', async () => {
@@ -170,7 +170,7 @@ describe('window calls', () => {
     await janela('update', [skill.key])
     expect(ordem).toEqual(['guardou', 'fila'])
     // Without the window key, a rollback becomes a pending request and nothing goes to the queue.
-    await expect(rpc.chamar('rollback', [skill.key], { idiomas: [], confirmado: false })).rejects.toThrow('confirm')
+    await expect(rpc.call('rollback', [skill.key], { languages: [], confirmed: false })).rejects.toThrow('confirm')
     expect(c.pedidos.at(-1)).toEqual([[skill.key], 'link', 'rollback'])
     expect(jobs).toHaveLength(1)
     const job = await janela('rollback', skill.key)
@@ -180,12 +180,12 @@ describe('window calls', () => {
   })
 
   test('skip checks the key and the version', async () => {
-    const { rpc, versoes, janela } = setup()
+    const { rpc, versions, janela } = setup()
     // Without the window key, not even the metadata changes (#131).
-    await expect(rpc.chamar('ignoreVersion', [plugin.key, '6.4.2'], { idiomas: [], confirmado: false })).rejects.toThrow('confirm')
-    expect(versoes.ignoradas()).toEqual({})
+    await expect(rpc.call('ignoreVersion', [plugin.key, '6.4.2'], { languages: [], confirmed: false })).rejects.toThrow('confirm')
+    expect(versions.ignored()).toEqual({})
     await janela('ignoreVersion', plugin.key, '6.4.2')
-    expect(versoes.ignoradas()).toEqual({ [plugin.key]: '6.4.2' })
+    expect(versions.ignored()).toEqual({ [plugin.key]: '6.4.2' })
     await expect(janela('ignoreVersion', plugin.key, '6.4.2; rm -rf /')).rejects.toThrow()
     await expect(janela('ignoreVersion', 'nao:existe', '1.0')).rejects.toThrow()
   })

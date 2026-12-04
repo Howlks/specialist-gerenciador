@@ -32,15 +32,15 @@ describe('pending request in the agent', () => {
       openUrl: () => undefined,
       trash: async () => false,
     })
-    const rpc = createRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
+    const rpc = createRpc({ c, ctx, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     // The rest of a partly covered request also goes to the windows.
     c.pendingRequest = { ids: ['x'], from: 'link' }
     expect(events).toEqual([{ ev: 'request', data: { ids: ['x'], from: 'link' } }])
     // Cancelling in the window (dismissRequest) also removes the request: the other windows close its modal.
-    await rpc.chamar('dismissRequest', [], { idiomas: [], confirmado: false })
+    await rpc.call('dismissRequest', [], { languages: [], confirmed: false })
     expect(c.pendingRequest).toBeNull()
     expect(events.slice(1)).toEqual([{ ev: 'request', data: null }])
-    await rpc.chamar('dismissRequest', [], { idiomas: [], confirmado: false })
+    await rpc.call('dismissRequest', [], { languages: [], confirmed: false })
     expect(events).toHaveLength(2)
   })
 
@@ -66,8 +66,8 @@ describe('pending request in the agent', () => {
       },
       jobs: { add: (j: object) => ({ id: '1', ...j }) },
     }
-    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true })
+    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true })
 
     // Installing another item does not delete the request to remove Superpowers.
     pending = { ids: ['superpowers'], from: 'link', action: 'remove' }
@@ -112,8 +112,8 @@ describe('pending request in the agent', () => {
       },
       jobs: { add: (j: { kind: string; meta?: { source?: string } }) => (added.push(j), { id: '1', ...j }) },
     }
-    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    const appWindow = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true })
+    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true })
     await appWindow('install', ['ollama'], false)
     c.pendingRequest = { ids: ['ollama'], from: 'app' }
     await appWindow('install', ['ollama'], false)

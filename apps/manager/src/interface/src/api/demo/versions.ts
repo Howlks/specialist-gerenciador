@@ -7,7 +7,7 @@ export function demoPrevious(entries: Entry[]): Record<string, PreviousInfo> {
   const skill = entries.find((e) => e.key === 'skill:roblox-game')
   if (skill) out[skill.key] = { key: skill.key, itemId: skill.itemId, name: skill.name, source: skill.source, version: null, commit: '4d1e0b7a9c2f3e4d5c6b7a8f9e0d1c2b3a4f5e6d', npm: null, repo: 'brockmartin/roblox-game-skill', at, code: 'SA-cm9ibG94', how: 'git' }
   const prog = entries.find((e) => e.key === 'program:yt-dlp')
-  if (prog) out[prog.key] = { key: prog.key, itemId: prog.itemId, name: prog.name, source: prog.source, version: '2026.09.30', commit: null, npm: null, repo: 'yt-dlp/yt-dlp', at, code: 'SA-eXQtZGxw', how: 'pagina' }
+  if (prog) out[prog.key] = { key: prog.key, itemId: prog.itemId, name: prog.name, source: prog.source, version: '2026.09.30', commit: null, npm: null, repo: 'yt-dlp/yt-dlp', at, code: 'SA-eXQtZGxw', how: 'page' }
   return out
 }
 

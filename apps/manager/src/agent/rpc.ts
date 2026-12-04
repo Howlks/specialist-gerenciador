@@ -22,9 +22,9 @@ interface RpcDeps {
   ctx: Ctx
   settings: SettingsStore
   registry: RegistryStore
-  atualizacao: SelfUpdate
+  selfUpdate: SelfUpdate
   account: Account
-  sistema: System
+  system: System
   /** For the version notes on GitHub. */
   fetch?: FetchLike
   /** Language of the system or of the browser that called. */
@@ -85,18 +85,18 @@ export function validTarget(t: unknown): OpenTarget {
 }
 
 export function createRpc(d: RpcDeps) {
-  const { c, ctx, settings, registry, account, atualizacao } = d
+  const { c, ctx, settings, registry, account, selfUpdate } = d
   // The context of each call lives only inside it: after an await, the language and the window key are still
   // its own, even with another call running at the same time.
   const context = new AsyncLocalStorage<CallContext>()
-  const call = {
-    get atual(): CallContext | undefined {
+  const callScope = {
+    get current(): CallContext | undefined {
       return context.getStore()
     },
   }
   const lang = (): Lang => {
     const s = settings.get().lang
-    return s === 'pt' || s === 'en' ? s : d.autoLang(call.atual)
+    return s === 'pt' || s === 'en' ? s : d.autoLang(callScope.current)
   }
   const T = () => texts(lang())
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
@@ -104,7 +104,7 @@ export function createRpc(d: RpcDeps) {
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {
-    if (call.atual?.confirmado) return
+    if (callScope.current?.confirmed) return
     const stored = !!action && ids.length > 0 && c.handleRequest(ids, 'link', action) === true
     throw new NeedsConfirmation(stored)
   }
@@ -115,7 +115,7 @@ export function createRpc(d: RpcDeps) {
       version: c.version(),
       os: ctx.os,
       lang: lang(),
-      autoLang: d.autoLang(call.atual),
+      autoLang: d.autoLang(callScope.current),
       settings: settings.get(),
       catalog: c.catalog,
       feed: c.feed,
@@ -126,18 +126,18 @@ export function createRpc(d: RpcDeps) {
       jobs: c.jobs.list(),
       paths: paths(),
       request: c.pendingRequest,
-      update: atualizacao.get(),
+      update: selfUpdate.get(),
       account: account.get(),
     }),
     scan: async () => (await c.rescan(), c.stateForWindow()),
     check: async () => (await c.checkUpdates({ refresh: true }), c.stateForWindow()),
     plan: async (ids) => {
       const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
-      return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), firma: await planFingerprint(p) }
+      return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), fingerprint: await planFingerprint(p) }
     },
-    install: async (ids, warningsRead, firma) => {
+    install: async (ids, warningsRead, fingerprint) => {
       inWindow('install', stringList(ids))
-      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), firma)
+      const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), fingerprint)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('warnings')
@@ -155,9 +155,9 @@ export function createRpc(d: RpcDeps) {
       const steps = list.flatMap((e) => c.ops.updateSteps(e, c.index.byId[e.itemId || ''] || null, opts()))
       if (!steps.length) return null
       // Stores the version in use of each one (and the plan's SA- code) for "Voltar versão". If it was not saved, the job starts with the warning.
-      await c.versoes.antesDeAtualizar(list, c.index.byId)
+      await c.versions.beforeUpdate(list, c.index.byId)
       const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
-      return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versoes.naoGravado(), T()), ...steps], targets: list.map((e) => e.key), meta: { source } })
+      return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versions.unsaved(), T()), ...steps], targets: list.map((e) => e.key), meta: { source } })
     },
     toggle: async (key, on) => {
       const e = c.entryByKey(text(key))
@@ -177,7 +177,7 @@ export function createRpc(d: RpcDeps) {
     },
     rollback: async (key) => {
       const e = c.entryByKey(text(key))
-      const v = e ? c.versoes.anterior(e.key) : null
+      const v = e ? c.versions.previous(e.key) : null
       if (!e || !v) return null
       inWindow('rollback', [e.key])
       const source = handled('rollback', [e.key])
@@ -191,7 +191,7 @@ export function createRpc(d: RpcDeps) {
       if (!c.entryByKey(k)) throw new ArgumentError('key')
       const v = version === null ? null : text(version, 64)
       if (v !== null && !/^[\w.+-]{1,64}$/.test(v)) throw new ArgumentError('version')
-      c.versoes.ignorar(k, v)
+      c.versions.ignore(k, v)
       c.pushState()
       return c.stateForWindow()
     },
@@ -199,7 +199,7 @@ export function createRpc(d: RpcDeps) {
       const e = c.entryByKey(text(key))
       if (!e) return null
       const f = process.env.SA_NO_NET ? undefined : d.fetch
-      return whatsNew(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versoes.anterior(e.key), f, lang())
+      return whatsNew(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versions.previous(e.key), f, lang())
     },
     // Everything that changes something (even metadata and the job list) only runs through the window with the key: the cookie and the Bearer only read.
     cancel: async (id) => (inWindow(null), c.jobs.cancel(text(id))),
@@ -240,8 +240,8 @@ export function createRpc(d: RpcDeps) {
         // The free disk in My PC is that of the base folder: another folder may be on another disk.
         c.detectHw(true).catch(() => undefined)
       }
-      if (valid.placa !== undefined) c.mostrarHw()
-      if (valid.autoUpdate !== undefined) atualizacao.setAuto(s.autoUpdate)
+      if (valid.placa !== undefined) c.resendHw()
+      if (valid.autoUpdate !== undefined) selfUpdate.setAuto(s.autoUpdate)
       return { settings: s, lang: lang(), paths: paths() }
     },
     mark: async (id, on) => {
@@ -256,13 +256,13 @@ export function createRpc(d: RpcDeps) {
     open: async (target) => {
       inWindow(null)
       const t = validTarget(target)
-      if ('url' in t) return d.sistema.abrirUrl(t.url)
-      if ('path' in t) return d.sistema.abrirPasta(t.path)
-      return d.sistema.revelar(t.reveal)
+      if ('url' in t) return d.system.openUrl(t.url)
+      if ('path' in t) return d.system.openFolder(t.path)
+      return d.system.reveal(t.reveal)
     },
     // Copying belongs to the window itself (browser clipboard).
     copy: async () => false,
-    pickFolder: async () => (inWindow(null), d.sistema.escolherPasta(ctx.base, T().pickFolder)),
+    pickFolder: async () => (inWindow(null), d.system.pickFolder(ctx.base, T().pickFolder)),
     decode: async (code) => {
       const t = text(code, 2000)
       return isSetupCode(t) ? decodeCode(t).filter((id) => c.index.byId[id]) : null
@@ -273,8 +273,8 @@ export function createRpc(d: RpcDeps) {
     webExport: async (key) => {
       inWindow(null)
       const e = c.entryByKey(text(key))
-      if (!e) return { ok: false, code: 'sem-item' }
-      const r = c.web.exportar(e)
+      if (!e) return { ok: false, code: 'no-item' }
+      const r = c.web.exportSkills(e)
       if (r.ok) account.webSent(r.files.map((f) => `${e.key}/${f.name}`), e.itemId, true)
       return r
     },
@@ -286,9 +286,9 @@ export function createRpc(d: RpcDeps) {
       if (before) account.webSent(before.files.map((f) => `${before.key}/${f.name}`), before.itemId, false)
       return list
     },
-    updateCheck: async () => atualizacao.check(),
-    updateDownload: async () => atualizacao.download(),
-    updateInstall: async () => (inWindow(null), atualizacao.install()),
+    updateCheck: async () => selfUpdate.check(),
+    updateDownload: async () => selfUpdate.download(),
+    updateInstall: async () => (inWindow(null), selfUpdate.install()),
     accountLogin: async () => (inWindow(null), account.signIn()),
     accountCancel: async () => account.cancel(),
     accountLogout: async () => (inWindow(null), account.signOut()),
@@ -297,13 +297,13 @@ export function createRpc(d: RpcDeps) {
     accountErase: async () => (inWindow(null), account.erase()),
     accountDismiss: async (itemId) => (inWindow(null), account.dismiss(text(itemId, 200))),
     // "Desconectar as outras janelas": only the calling window keeps its key; the tabs and the installed app enter again.
-    revokeWindows: async () => (inWindow(null), call.atual?.soEstaJanela?.() ?? 0),
+    revokeWindows: async () => (inWindow(null), callScope.current?.onlyThisWindow?.() ?? 0),
     // The app's own trash: reading the size is free; emptying deletes for good, so only with the key, after the window's confirmation.
     trashInfo: async () => c.ownTrash.info(),
     emptyTrash: async () => (inWindow(null), c.ownTrash.empty()),
   }
 
-  const metodos = new Set(Object.keys(handlers))
+  const methods = new Set(Object.keys(handlers))
 
   /**
    * Confirmed by the window, the job handles the items of the pending request with the same action: they leave the request. With no item
@@ -320,13 +320,13 @@ export function createRpc(d: RpcDeps) {
     return SOURCE[p.from]
   }
 
-  async function chamar(method: string, args: unknown[], callCtx: CallContext) {
+  async function call(method: string, args: unknown[], callCtx: CallContext) {
     const fn = handlers[method as keyof SaCalls] as ((...a: unknown[]) => unknown) | undefined
     if (!fn) throw new ArgumentError('method')
     return context.run(callCtx, () => inOperation(() => fn(...args)))
   }
 
-  return { metodos, chamar, handlers }
+  return { methods, call, handlers }
 }
 
 /** What a plan runs, as the window shows it: SHA-256 of the steps without `run` and of each item with its status. */
@@ -337,11 +337,11 @@ export async function planFingerprint(p: { steps: readonly object[]; items: read
 }
 
 /**
- * What runs on `install` is what the window showed: with `firma` (the fingerprint of the plan it showed) and the catalog, the PC
+ * What runs on `install` is what the window showed: with `fingerprint` (that of the plan it showed) and the catalog, the PC
  * or the `placa` setting changed since `plan`, the call fails with `plan-changed` (400) and creates no job; the window then
- * shows the new plan. Without `firma` (a window from before it), the plan built now runs, as before.
+ * shows the new plan. Without `fingerprint` (a window from before it), the plan built now runs, as before.
  */
-async function samePlan<P extends Parameters<typeof planFingerprint>[0]>(p: P, firma: unknown): Promise<P> {
-  if (firma != null && text(firma, 64) !== (await planFingerprint(p))) throw new ArgumentError('plan-changed')
+async function samePlan<P extends Parameters<typeof planFingerprint>[0]>(p: P, shown: unknown): Promise<P> {
+  if (shown != null && text(shown, 64) !== (await planFingerprint(p))) throw new ArgumentError('plan-changed')
   return p
 }

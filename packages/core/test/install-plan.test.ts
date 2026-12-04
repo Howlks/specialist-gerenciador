@@ -40,7 +40,7 @@ it('notices: risk in the security analysis, only items not skipped, PyTorch, ver
   const ids = cat.itens.map((m) => m.id)
   const plan = buildPlan(ids, cat, index, { os: 'win', base: BASE, home: H, join, pc: { os: 'win', brand: 'nvidia', vram: 8, ram: 16 } })
   const idsFor = (k: string) => plan.notices.find((n) => n.k === k)?.items.map((x) => x.m.id)
-  expect(idsFor('risco')).toEqual(['arriscado'])
+  expect(idsFor('risk')).toEqual(['arriscado'])
   expect(idsFor('new')).toEqual(['meio-novo'])
   expect(idsFor('torch')).toEqual(['torch'])
   expect(plan.notices.flatMap((n) => n.items.map((x) => x.m.id))).not.toContain('pulado')
@@ -48,7 +48,7 @@ it('notices: risk in the security analysis, only items not skipped, PyTorch, ver
   expect(plan.warnings).toContain('Projetos novos, com menos de 200 estrelas: MEIO-NOVO. Confira o código antes de instalar.')
   expect(plan.warnings).toContain('Programas com PyTorch vão usar a versão para placa NVIDIA (cuda).')
   // Without a PC, no verdict. With an unknown PC, the program that asks for a GPU goes to "não sei"; what is not a program stays out.
-  expect(planNotices(plan.items, cat, index, { pc: null, torch: 'cpu' }).map((n) => n.k)).toEqual(['risco', 'new', 'torch'])
+  expect(planNotices(plan.items, cat, index, { pc: null, torch: 'cpu' }).map((n) => n.k)).toEqual(['risk', 'new', 'torch'])
   const unknownPc = planNotices(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })
   expect(unknownPc.find((n) => n.k === 'none')?.items.map((x) => x.m.id)).toEqual(['pesado'])
   expect(planWarnings(plan.items, cat, index, { pc: { os: 'win' }, torch: 'cpu' })).toContain('Não sei se rodam no seu PC: PESADO. Veja com: specialist-agent pc')

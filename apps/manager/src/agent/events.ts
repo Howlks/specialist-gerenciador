@@ -21,7 +21,7 @@ export function createEvents() {
     }
   }
 
-  function emitir<E extends SaEvent>(event: E, data: SaEvents[E]) {
+  function emit<E extends SaEvent>(event: E, data: SaEvents[E]) {
     const text = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
     for (const res of windows) write(res, text)
   }
@@ -30,7 +30,7 @@ export function createEvents() {
    * A window connected: it keeps receiving until it closes. The ready event carries the version, so the window reloads after an
    * update. A 3.2.0 window (old events path, `legacy`) gets it under its old name and key, or it would never reload.
    */
-  function conectar(res: ServerResponse, versao: string, legacy = false) {
+  function connect(res: ServerResponse, versao: string, legacy = false) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' })
     windows.add(res)
     const ready = legacy ? LEGACY_EVENTS[READY_EVENT]! : READY_EVENT
@@ -45,7 +45,7 @@ export function createEvents() {
     pulse.unref?.()
   }
 
-  function fechar() {
+  function close() {
     for (const res of windows) res.end()
     windows.clear()
     if (pulse) clearInterval(pulse)
@@ -53,12 +53,12 @@ export function createEvents() {
   }
 
   return {
-    emitir,
-    conectar,
-    fechar,
-    janelas: () => windows.size,
+    emit,
+    connect,
+    close,
+    windows: () => windows.size,
     /** Notifies when the last window closes. */
-    aoFicarSemJanelas: (fn: () => void) => {
+    onNoWindows: (fn: () => void) => {
       noWindows = fn
     },
   }

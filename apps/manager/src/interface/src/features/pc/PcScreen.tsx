@@ -65,11 +65,11 @@ export function PcBody() {
         {/* With no PC read, the entered GPU has nowhere to go: no "informado por você" on a value that is not its own. */}
         <Tile label={t('pc.gpu')} value={gpu} valueStyle={{ fontSize: 14 }} sub={h && reportedGpu?.gpu ? t('pc.informed') : h?.source ? t('pc.source', h.source) : ''} />
         <Tile label={t('pc.vram')} value={vram} sub={h && reportedGpu?.vram != null ? t('pc.informed') : h?.approx ? t('pc.approx') : undefined} />
-        <Tile label={t('pc.disk')} value={hw.discoLivre != null ? hw.discoLivre + ' GB' : '—'} />
+        <Tile label={t('pc.disk')} value={hw.freeDisk != null ? hw.freeDisk + ' GB' : '—'} />
       </Tiles>
-      {hw.erro && <Note icon="alert">{t('pc.failed', hw.erro.chamada ? t(CALL[hw.erro.chamada]) : hw.erro.motivo || (hw.erro.codigo != null ? t('pc.exited', hw.erro.codigo) : t('pc.noAnswer'))) + (h ? ' ' + t('pc.lastRead') : '')}</Note>}
-      {h?.source === 'erro' && <Note icon="alert">{t('pc.error', h.note || '')}</Note>}
-      {h?.source !== 'erro' && !reportedGpu && (h?.approx || h?.note) && <Note icon="info">{t('pc.check')}</Note>}
+      {hw.error && <Note icon="alert">{t('pc.failed', hw.error.call ? t(CALL[hw.error.call]) : hw.error.reason || (hw.error.code != null ? t('pc.exited', hw.error.code) : t('pc.noAnswer'))) + (h ? ' ' + t('pc.lastRead') : '')}</Note>}
+      {h?.source === 'error' && <Note icon="alert">{t('pc.error', h.note || '')}</Note>}
+      {h?.source !== 'error' && !reportedGpu && (h?.approx || h?.note) && <Note icon="info">{t('pc.check')}</Note>}
       <FixGpu />
       <SectionHeader title={t('pc.runs')} sub={t('pc.runsSub', apps.length)} />
       <Tiles>

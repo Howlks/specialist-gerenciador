@@ -41,10 +41,10 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
       <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
       <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} onPick={a.openItem} />
-      <details className={m.mais}>
+      <details className={m.more}>
         <summary>{t('pv.more')}</summary>
-        <div className={m.maisCorpo}>
-          <Preview previa={p.previa} resumo={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
+        <div className={m.moreBody}>
+          <Preview preview={p.previa} summary={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
           <Videos videos={packVideos(p, mods.map((id) => byId[id]!), lang)} />
         </div>
       </details>
@@ -68,7 +68,7 @@ export function PacksBody() {
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const entries = useUi((st) => st.scan.entries)
-  const theme = useUi((st) => st.filters.packs.tema)
+  const theme = useUi((st) => st.filters.packs.theme)
   const have = useMemo(() => installedIds(entries), [entries])
   const all = catalog.pacotes
   const count = (x: string) => all.filter((p) => p.tema === x).length
@@ -76,11 +76,11 @@ export function PacksBody() {
   return (
     <>
       <Chips>
-        <Chip pressed={theme === 'all'} count={all.length} onClick={() => a.setFilter('packs', { tema: 'all' })}>
+        <Chip pressed={theme === 'all'} count={all.length} onClick={() => a.setFilter('packs', { theme: 'all' })}>
           {t('f.all')}
         </Chip>
         {themes.map((x) => (
-          <Chip key={x} pressed={theme === x} count={count(x)} onClick={() => a.setFilter('packs', { tema: x })}>
+          <Chip key={x} pressed={theme === x} count={count(x)} onClick={() => a.setFilter('packs', { theme: x })}>
             {lab('temas', x)}
           </Chip>
         ))}

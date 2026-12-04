@@ -59,11 +59,11 @@ const modeOf = (file: string): number | null => {
  * the requested one). It is specialist-context's write: the temporary file goes away if the write fails, and what a crashed process left goes away on the
  * next write of the same file.
  */
-export function writeText(file: string, text: string, { mode, esperado }: { mode?: number; esperado?: string | null } = {}) {
-  writeTextAtomic(file, text, { mode, expected: esperado })
+export function writeText(file: string, text: string, { mode, expected }: { mode?: number; expected?: string | null } = {}) {
+  writeTextAtomic(file, text, { mode, expected: expected })
 }
 
-export function writeJson(file: string, data: unknown, opts: { mode?: number; esperado?: string | null } = {}) {
+export function writeJson(file: string, data: unknown, opts: { mode?: number; expected?: string | null } = {}) {
   writeText(file, JSON.stringify(data, null, 2) + '\n', opts)
 }
 
@@ -75,9 +75,9 @@ export const inOperation = <T>(fn: () => T): T => operationCopies.run(new Set(),
  * Rewrites a configuration file of another tool (~/.claude.json, settings.json). On the first write of the
  * file in the operation, keeps <file>.sa-bak with the previous content and the same mode. A new file has no copy.
  */
-export function writeConfig(file: string, data: unknown, { esperado }: { esperado?: string | null } = {}) {
-  // With `esperado` (the text read before the change), a file that another program rewrote midway is not touched.
-  if (esperado !== undefined) checkUnchanged(file, esperado)
+export function writeConfig(file: string, data: unknown, { expected }: { expected?: string | null } = {}) {
+  // With `expected` (the text read before the change), a file that another program rewrote midway is not touched.
+  if (expected !== undefined) checkUnchanged(file, expected)
   const completed = operationCopies.getStore()
   if (!completed?.has(file)) {
     completed?.add(file)
@@ -87,7 +87,7 @@ export function writeConfig(file: string, data: unknown, { esperado }: { esperad
       if (withMode) chmodSync(file + '.sa-bak', mode)
     }
   }
-  writeJson(file, data, { esperado })
+  writeJson(file, data, { expected })
 }
 
 /** How many times `editConfig` reads again and redoes the change when another program writes to the file midway. */
@@ -104,7 +104,7 @@ export function editConfig(file: string, change: (data: Record<string, unknown>)
       const text = readTextStrict(file)
       const data = readConfigJson(file, text)
       change(data)
-      writeConfig(file, data, { esperado: text })
+      writeConfig(file, data, { expected: text })
       return
     } catch (e) {
       if (e instanceof ChangedMeanwhileError && attempt < EDIT_ATTEMPTS) continue

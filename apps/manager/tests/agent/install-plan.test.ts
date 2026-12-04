@@ -70,10 +70,10 @@ test('the fingerprint of a real plan is the same on every build, and changes whe
   const { ops } = opsFor()
   const index = indexCatalog(cat)
   const m = cat.itens.find((x) => x.os.linux && hasTorch(x))!
-  const firma = (pc: PC | null) => planFingerprint(ops.installPlan([m.id], cat, index, { lang: 'pt', pc }))
-  expect(await firma(nvidia)).toBe(await firma(nvidia))
+  const fingerprint = (pc: PC | null) => planFingerprint(ops.installPlan([m.id], cat, index, { lang: 'pt', pc }))
+  expect(await fingerprint(nvidia)).toBe(await fingerprint(nvidia))
   // Another GPU turns {TORCH} into another wheel: another command, another plan.
-  expect(await firma(null)).not.toBe(await firma(nvidia))
+  expect(await fingerprint(null)).not.toBe(await fingerprint(nvidia))
 })
 test('in the queue, a folder that already exists is only reused if it is a clone of the same address', async () => {
   const URL = 'https://github.com/dono/projeto'

@@ -25,20 +25,20 @@ export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }
     )
   }
   return (
-    <details className={s.novidades} onToggle={(ev) => toggleOpen((ev.currentTarget as HTMLDetailsElement).open)}>
+    <details className={s.changes} onToggle={(ev) => toggleOpen((ev.currentTarget as HTMLDetailsElement).open)}>
       <summary>
         {t('cl.h')}
         {name ? `: ${name}` : ''}
       </summary>
       {state === 'carregando' && (
-        <p className={s.nota}>
+        <p className={s.note}>
           <Spinner /> {t('cl.loading')}
         </p>
       )}
       {state === 'pronto' && (
-        <div className={s.corpo}>
+        <div className={s.body}>
           {log?.title && <b>{log.title}</b>}
-          {log?.notes ? <pre className={s.notas}>{log.notes}</pre> : <p className={s.nota}>{t('cl.none')}</p>}
+          {log?.notes ? <pre className={s.notes}>{log.notes}</pre> : <p className={s.note}>{t('cl.none')}</p>}
           <ActionsRow>
             {log?.compare && <ExternalLink href={log.compare}>{t('cl.compare')}</ExternalLink>}
             {log?.url && <ExternalLink href={log.url}>{t('cl.release')}</ExternalLink>}
@@ -58,7 +58,7 @@ export function VersionActions({ entryKey }: { entryKey: string }) {
   const newVersion = info?.status === 'atualizar' ? info.latest : undefined
   if (!prev && !newVersion && !info?.ignored) return null
   return (
-    <div className={s.acoes}>
+    <div className={s.actions}>
       {info?.ignored && <Note icon="info">{t('ig.badge', info.ignored)}</Note>}
       <ActionsRow>
         {prev && (
@@ -97,8 +97,8 @@ export function RollbackModal({ entryKey }: { entryKey: string }) {
     <Modal labelledBy="rb-h" width={480} onClose={a.closeModal}>
       <ModalHeader id="rb-h" title={t('rb.title', nameOf(e, entries, byId, i18n))} sub={t('rb.sub', target, rel(prev.at))} />
       <ModalBody>
-        {prev.how === 'pagina' && <Note icon="hand">{t('rb.manual')}</Note>}
-        {prev.code && <p className={s.codigo}>{t('rb.code', prev.code)}</p>}
+        {prev.how === 'page' && <Note icon="hand">{t('rb.manual')}</Note>}
+        {prev.code && <p className={s.code}>{t('rb.code', prev.code)}</p>}
       </ModalBody>
       <ModalFooter>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>

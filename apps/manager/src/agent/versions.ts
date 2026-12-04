@@ -57,7 +57,7 @@ export function freezeVersions(output: string, packages: string[]): Record<strin
 }
 
 /** The version in use of an installed thing, before updating. Returns null when there is nothing to store. */
-export function capture(e: Entry, m: CatalogItem | null | undefined, extra: { pip?: Record<string, string>; codigo: string; agora?: Date }): PreviousVersion | null {
+export function capture(e: Entry, m: CatalogItem | null | undefined, extra: { pip?: Record<string, string>; code: string; now?: Date }): PreviousVersion | null {
   const commit = e.commit && COMMIT.test(e.commit) ? e.commit : null
   const version = e.version && e.version !== 'latest' && VERSION.test(e.version) ? e.version : null
   const pip = extra.pip && Object.keys(extra.pip).length ? extra.pip : undefined
@@ -72,8 +72,8 @@ export function capture(e: Entry, m: CatalogItem | null | undefined, extra: { pi
     npm: e.npm || null,
     pip,
     repo: repoOf(e, m),
-    at: (extra.agora || new Date()).toISOString(),
-    code: extra.codigo,
+    at: (extra.now || new Date()).toISOString(),
+    code: extra.code,
   }
 }
 
@@ -118,7 +118,7 @@ export const planCode = (entries: Entry[]) => {
   return ids.length ? encodeSetup(ids) : ''
 }
 
-export type RollbackMethod = 'git' | 'npm' | 'pip' | 'pagina' | null
+export type RollbackMethod = 'git' | 'npm' | 'pip' | 'page' | null
 
 /** How this thing goes back to the stored version (null = it does not go back on its own nor through a page). */
 export function rollbackHow(v: PreviousVersion | null | undefined, e: Entry | null | undefined): RollbackMethod {
@@ -126,7 +126,7 @@ export function rollbackHow(v: PreviousVersion | null | undefined, e: Entry | nu
   if ((e.source === 'skill' || e.source === 'folder') && v.commit && e.path) return 'git'
   if (e.source === 'folder' && v.pip) return 'pip'
   if (e.source === 'program' && v.npm && v.version) return 'npm'
-  if ((e.source === 'program' || e.source === 'plugin') && v.version && v.repo) return 'pagina'
+  if ((e.source === 'program' || e.source === 'plugin') && v.version && v.repo) return 'page'
   return null
 }
 
@@ -146,7 +146,7 @@ export function rollbackSteps(v: PreviousVersion, e: Entry, T: { rollback: (x: s
   }
   if (how === 'pip') return [header, pipStep(v.pip!, e.path || '', T.rollback(e.name))]
   if (how === 'npm') return [header, { k: 'exec', file: 'npm', args: ['install', '-g', `${v.npm}@${v.version}`], label: T.rollback(e.name) }]
-  if (how === 'pagina') return [header, { k: 'open', url: versionPage(v.repo!, target), label: T.rollbackPage(e.name, target) }]
+  if (how === 'page') return [header, { k: 'open', url: versionPage(v.repo!, target), label: T.rollbackPage(e.name, target) }]
   return []
 }
 
@@ -168,22 +168,22 @@ export function withSkipped(statuses: Record<string, StatusInfo>, skippedVersion
   return out
 }
 
-export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 'tool'>; fetch?: FetchLike; agora?: () => Date }) {
-  const arquivo = versionsFile(o.ctx)
+export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 'tool'>; fetch?: FetchLike; now?: () => Date }) {
+  const file = versionsFile(o.ctx)
   const read = (): VersionsFile => {
-    const d = readJson<Partial<VersionsFile> | null>(arquivo, null)
+    const d = readJson<Partial<VersionsFile> | null>(file, null)
     return { versao: 1, anteriores: d?.anteriores || {}, ignoradas: d?.ignoradas || {} }
   }
   let data = read()
   // The last write failed: what is in memory is not yet on disk and disappears if the agent restarts.
-  let unsaved: { arquivo: string; erro: string } | null = null
+  let unsaved: { file: string; error: string } | null = null
   /** Writes everything that is in memory. A write that succeeds also takes what a previous one did not write. */
   const write = (): boolean => {
     try {
-      writeJson(arquivo, data)
+      writeJson(file, data)
       unsaved = null
     } catch (e) {
-      unsaved = { arquivo, erro: (e as NodeJS.ErrnoException).code || (e as Error).message || String(e) }
+      unsaved = { file, error: (e as NodeJS.ErrnoException).code || (e as Error).message || String(e) }
     }
     return !unsaved
   }
@@ -199,7 +199,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
   }
 
   /** The newest of each item (the stored object itself: it serves to see whether the top changed). */
-  function todas(): Record<string, PreviousVersion> {
+  function all(): Record<string, PreviousVersion> {
     const out: Record<string, PreviousVersion> = {}
     for (const [k, l] of Object.entries(data.anteriores)) if (l[0]) out[k] = l[0]
     return out
@@ -209,7 +209,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
   const preparing = new Set<string>()
   // Per key: the stored version whose pip was already read different from the current one, with the .venv mark at that time. While
   // both do not change, pip is not read again (a folder with only pip would go through it on every read).
-  const pipDiffers = new Map<string, { topo: PreviousVersion; marca: string }>()
+  const pipDiffers = new Map<string, { top: PreviousVersion; mark: string }>()
 
   /**
    * Removes from the top the stored version equal to the one in use: the update changed nothing (failed, was cancelled, the
@@ -219,30 +219,30 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
    * `vivo` says whether the thing is, or was during the read, in a job. Both rules apply again after each
    * wait, because an update may store a version or finish midway.
    */
-  async function conferir(entries: Entry[], byId: Record<string, CatalogItem>, o: { desde?: Record<string, PreviousVersion>; vivo?: (key: string) => boolean } = {}): Promise<boolean> {
-    const since = o.desde || todas()
+  async function check(entries: Entry[], byId: Record<string, CatalogItem>, o: { since?: Record<string, PreviousVersion>; alive?: (key: string) => boolean } = {}): Promise<boolean> {
+    const since = o.since || all()
     let changed = false
     for (const e of entries) {
-      const topo = data.anteriores[e.key]?.[0]
+      const top = data.anteriores[e.key]?.[0]
       // Stays: the one that changed since before the read (the read may be from before it), the one that was just stored for
       // an update that will still enter the queue and the one of a thing in a job.
-      const stays = () => data.anteriores[e.key]?.[0] !== topo || since[e.key] !== topo || preparing.has(e.key) || !!o.vivo?.(e.key)
-      if (!topo || stays()) continue
+      const stays = () => data.anteriores[e.key]?.[0] !== top || since[e.key] !== top || preparing.has(e.key) || !!o.alive?.(e.key)
+      if (!top || stays()) continue
       const m = e.itemId ? byId[e.itemId] : null
       // A different version or commit is already enough: does not even read pip.
-      const noPip = capture(e, m, { codigo: '' })
-      if ((noPip?.version ?? null) !== topo.version || (noPip?.commit ?? null) !== topo.commit) continue
+      const noPip = capture(e, m, { code: '' })
+      if ((noPip?.version ?? null) !== top.version || (noPip?.commit ?? null) !== top.commit) continue
       let pip: Record<string, string> | undefined
-      if (topo.pip) {
-        const marca = pipMark(e.path)
+      if (top.pip) {
+        const mark = pipMark(e.path)
         const seen = pipDiffers.get(e.key)
-        if (marca && seen && seen.topo === topo && seen.marca === marca) continue
+        if (mark && seen && seen.top === top && seen.mark === mark) continue
         pip = await pipOf(e, m)
-        if (marca && pip && !sameVersion({ ...topo, pip }, topo)) pipDiffers.set(e.key, { topo, marca })
+        if (mark && pip && !sameVersion({ ...top, pip }, top)) pipDiffers.set(e.key, { top, mark })
       }
-      const current = capture(e, m, { pip, codigo: '' })
+      const current = capture(e, m, { pip, code: '' })
       // Without the current pip (uv missing or failed), it cannot say it is the same: stays.
-      if (!current || !sameVersion(current, topo) || stays()) continue
+      if (!current || !sameVersion(current, top) || stays()) continue
       data.anteriores[e.key]!.shift()
       if (!data.anteriores[e.key]!.length) delete data.anteriores[e.key]
       changed = true
@@ -253,13 +253,13 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
 
   return {
     /** Before updating: stores the version in use of each thing and returns the plan's SA- code. */
-    async antesDeAtualizar(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
-      const codigo = planCode(entries)
+    async beforeUpdate(entries: Entry[], byId: Record<string, CatalogItem>): Promise<string> {
+      const code = planCode(entries)
       for (const e of entries) preparing.add(e.key)
       try {
         for (const e of entries) {
           const m = e.itemId ? byId[e.itemId] : null
-          const v = capture(e, m, { pip: await pipOf(e, m), codigo, agora: o.agora?.() })
+          const v = capture(e, m, { pip: await pipOf(e, m), code, now: o.now?.() })
           if (!v) continue
           const list = (data.anteriores[e.key] || []).filter((x) => !sameVersion(x, v))
           data.anteriores[e.key] = [v, ...list].slice(0, MAX_PREVIOUS)
@@ -269,35 +269,35 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
         // Right after, the job enters the queue and its things are left out of the check for being in a live job.
         for (const e of entries) preparing.delete(e.key)
       }
-      return codigo
+      return code
     },
     /** On each read of what is installed (except the things of a job live during it): the stored one equal to the one in use leaves the list. */
-    conferir,
-    anterior: (key: string): PreviousVersion | null => data.anteriores[key]?.[0] || null,
+    check,
+    previous: (key: string): PreviousVersion | null => data.anteriores[key]?.[0] || null,
     /** The newest of each item, for the window. */
-    todas,
+    all,
     /** After rolling back: the used version leaves the top of the list. */
-    usada(key: string) {
+    markUsed(key: string) {
       const l = data.anteriores[key]
       if (!l?.length) return
       l.shift()
       if (!l.length) delete data.anteriores[key]
       write()
     },
-    ignoradas: () => ({ ...data.ignoradas }),
+    ignored: () => ({ ...data.ignoradas }),
     /** Without being able to save, the choice does not count and the error goes up: the window does not show a mark that disappears on restart. */
-    ignorar(key: string, version: string | null) {
+    ignore(key: string, version: string | null) {
       const before = data.ignoradas[key]
       if (version) data.ignoradas[key] = version
       else delete data.ignoradas[key]
       if (write()) return
       if (before === undefined) delete data.ignoradas[key]
       else data.ignoradas[key] = before
-      throw new Error(`não consegui gravar ${arquivo} (${unsaved!.erro})`)
+      throw new Error(`could not write ${file} (${unsaved!.error})`)
     },
     /** The file and the error of the last write, if it failed (the stored versions are only valid until the agent restarts); otherwise null. */
-    naoGravado: () => unsaved,
-    recarregar() {
+    unsaved: () => unsaved,
+    reload() {
       data = read()
     },
   }
@@ -351,7 +351,7 @@ export async function whatsNew(e: Entry, m: CatalogItem | null | undefined, stat
  * The warning step that opens the update job when the version in use was not saved to disk: a line in the
  * log with the file and the error. The update goes on; the stored version is valid until the agent restarts. Saved: nothing.
  */
-export function unsavedWarning(failure: { arquivo: string; erro: string } | null, T: { keepVersionWarning: string; keepVersionFailed: (file: string, error: string) => string }): RunStep[] {
+export function unsavedWarning(failure: { file: string; error: string } | null, T: { keepVersionWarning: string; keepVersionFailed: (file: string, error: string) => string }): RunStep[] {
   if (!failure) return []
-  return [{ k: 'fn', label: T.keepVersionWarning, lenient: true, run: (log) => (log('! ' + T.keepVersionFailed(failure.arquivo, failure.erro) + '\n'), { ok: true }) }]
+  return [{ k: 'fn', label: T.keepVersionWarning, lenient: true, run: (log) => (log('! ' + T.keepVersionFailed(failure.file, failure.error) + '\n'), { ok: true }) }]
 }

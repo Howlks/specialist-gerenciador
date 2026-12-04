@@ -18,8 +18,8 @@ describe('clear the queue', () => {
       },
       send: (ev: string, data: unknown) => void sent.push({ ev, data }),
     }
-    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    const r = await rpc.chamar('clearJobs', [], { idiomas: [], confirmado: true })
+    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const r = await rpc.call('clearJobs', [], { languages: [], confirmed: true })
     expect(r).toEqual([list[0]])
     expect(sent).toEqual([{ ev: 'jobs', data: [list[0]] }])
   })
@@ -28,8 +28,8 @@ describe('clear the queue', () => {
     const sent: unknown[] = []
     let cleaned = false
     const c = { jobs: { clearFinished: () => void (cleaned = true), list: () => [] }, send: (...a: unknown[]) => void sent.push(a) }
-    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-    await rpc.chamar('clearJobs', [], { idiomas: [], confirmado: false }).catch(() => undefined)
+    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    await rpc.call('clearJobs', [], { languages: [], confirmed: false }).catch(() => undefined)
     expect(cleaned).toBe(false)
     expect(sent).toEqual([])
   })

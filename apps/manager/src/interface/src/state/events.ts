@@ -33,7 +33,7 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     // Another window cleared the queue: the list of the agent holds.
     api.on('jobs', (jobs) => set({ jobs })),
     // Usage reading that ended without a result: releases the button and replaces the "lendo" with the error.
-    api.on('progress', (p) => set((s) => (p.kind === 'usage' && p.erro ? { usageErro: true, progress: { ...s.progress, usage: null } } : { progress: { ...s.progress, [p.kind]: p } }))),
+    api.on('progress', (p) => set((s) => (p.kind === 'usage' && p.error ? { usageError: true, progress: { ...s.progress, usage: null } } : { progress: { ...s.progress, [p.kind]: p } }))),
     api.on('hw', (hw) => set({ hw })),
     api.on('usage', (usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } }))),
     api.on('catalog', (catalog) => set({ catalog, byId: indexById(catalog) })),

@@ -26,7 +26,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
     const pkg = typeof x.pacote === 'string' ? x.pacote.trim() : ''
     const advisories = Array.isArray(x.falhas) ? x.falhas.filter((a): a is string => typeof a === 'string' && !!a.trim()).slice(0, 5) : []
     return (
-      <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risco, x.nivel === 'info' && s.info)}>
+      <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risk, x.nivel === 'info' && s.info)}>
         <Icon name={x.nivel === 'info' ? 'info' : 'alert'} />
         <span>
           {tl('sega.' + x.id, limit)}
@@ -62,12 +62,12 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
   return (
     <div>
       <h3>{t('seg.title')}</h3>
-      <div className={cx(s.seg, TONE_CLASS[SECURITY_TONE[n]])}>
-        <div className={s.segTop}>
+      <div className={cx(s.security, TONE_CLASS[SECURITY_TONE[n]])}>
+        <div className={s.securityTop}>
           <SecurityBadge item={m} />
           <span className={s.small}>{t('seg.when', sg.verificadoEm ? relDay(sg.verificadoEm) : '—')}</span>
         </div>
-        <div className={s.segGrid}>
+        <div className={s.securityGrid}>
           {sg.checks.map((c) => (
             <div key={c.id} className={s.check}>
               {c.ok === true ? (
@@ -94,7 +94,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
         )}
         {note && (
           <div className={s.review}>
-            <b>{t('seg.revisado')}</b> {note}
+            <b>{t('seg.reviewed')}</b> {note}
           </div>
         )}
         <div>

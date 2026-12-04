@@ -152,7 +152,7 @@ export interface PlannedItem extends ItemPlan {
  * Plan warning type: risk in the security analysis, does not run on the PC, at the limit, unknown whether it runs,
  * large models, new project and PyTorch version.
  */
-export type PlanNoticeKind = 'risco' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch'
+export type PlanNoticeKind = 'risk' | 'no' | 'slow' | 'none' | 'models' | 'new' | 'torch'
 
 export interface PlanNotice {
   k: PlanNoticeKind
@@ -170,7 +170,7 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
     if (list.length) out.push({ k, items: list })
   }
   const active = items.filter((it) => it.status !== 'skip').map((it) => it.m)
-  add('risco', active.filter((m) => securityLevel(m) === 'risco').map((m) => ({ m })))
+  add('risk', active.filter((m) => securityLevel(m) === 'risco').map((m) => ({ m })))
   if (pc) {
     const judged = active.filter((m) => m.env.includes('app') || m.req.from).map((m) => ({ m, v: verdict(m, pc, index.byId) }))
     const pick = (k: string) => judged.filter((x) => x.v.k === k)
@@ -193,7 +193,7 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'limiteEstrelas
   const list = names(items.map((x) => x.m))
   const withWhy = items.map((x) => `${x.m.name} (${x.d})`).join(', ')
   switch (k) {
-    case 'risco':
+    case 'risk':
       return `A análise de segurança achou risco em: ${list}. Leia os alertas do item antes de instalar.`
     case 'no':
       return `Não rodam bem no seu PC: ${withWhy}. Dá para instalar, mas vai falhar ou ficar muito lento.`

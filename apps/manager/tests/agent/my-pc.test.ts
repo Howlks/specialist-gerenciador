@@ -40,8 +40,8 @@ function setup(hw: string, usage = "post({ type: 'done', totals: {} })") {
     openUrl: () => undefined,
     trash: async () => false,
   })
-  const rpc = createRpc({ c, ctx, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: () => 'pt' } as never)
-  const janela = (method: string, ...args: unknown[]) => rpc.chamar(method, args, { idiomas: [], confirmado: true }) as Promise<any>
+  const rpc = createRpc({ c, ctx, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  const janela = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
   const trocarHw = (body: string) => writeFileSync(join(here, 'hw-worker.mjs'), head + body)
   return { c, ctx, settings, eventos, janela, trocarHw, inicios: () => readFileSync(starts, 'utf8').length }
 }
@@ -51,7 +51,7 @@ const DETECTION = 10_000
 
 const PC_OK = "{ os: 'linux', brand: 'nvidia', vram: 4, ram: 16, name: 'GeForce', source: 'teste', approx: true, note: '' }"
 /** Returns the folder the agent asked to measure in place of the number, to check it. */
-const BASE_ECHO = `post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, base: workerData.base })`
+const BASE_ECHO = `post({ pc: ${PC_OK}, prereqs: {}, freeDisk: 1, base: workerData.base })`
 
 describe('My PC in the agent', () => {
   test('detection receives the base folder, and changing the base folder detects again with it', async () => {
@@ -84,21 +84,21 @@ describe('My PC in the agent', () => {
   test('a thread that throws or exits silently: the PC comes with the reason and the previous read, never null', async () => {
     const { c, trocarHw, eventos } = setup("throw new Error('placa travou')")
     const empty = await c.detectHw()
-    expect(empty).toMatchObject({ pc: null, prereqs: {}, erro: { motivo: 'placa travou' } })
-    expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { erro: { motivo: 'placa travou' } } })
+    expect(empty).toMatchObject({ pc: null, prereqs: {}, error: { reason: 'placa travou' } })
+    expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { error: { reason: 'placa travou' } } })
     trocarHw(BASE_ECHO)
     const ok = await c.detectHw(true)
-    expect(ok?.erro).toBeUndefined()
+    expect(ok?.error).toBeUndefined()
     expect(ok?.pc?.brand).toBe('nvidia')
     trocarHw('process.exit(3)')
     const dropped = await c.detectHw(true)
     // Only the code: the text is built in the window, in its language.
-    expect(dropped).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, erro: { codigo: 3 } })
-    expect(dropped?.erro?.motivo).toBeUndefined()
+    expect(dropped).toMatchObject({ pc: { brand: 'nvidia', vram: 4 }, error: { code: 3 } })
+    expect(dropped?.error?.reason).toBeUndefined()
   })
 
   test('requests during a detection wait for the same thread; changing the base folder midway detects again afterwards', async () => {
-    const SLOW = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, base: workerData.base }), 300)`
+    const SLOW = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, freeDisk: 1, base: workerData.base }), 300)`
     const { c, ctx, janela, inicios } = setup(SLOW)
     const start = c.detectHw()
     const click = c.detectHw(true)
@@ -121,7 +121,7 @@ describe('My PC in the agent', () => {
   })
 
   test('a detection made before the login shell PATH does not count after it arrives', async () => {
-    const PATH_ECHO = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, discoLivre: 1, path: workerData.path }), 200)`
+    const PATH_ECHO = `setTimeout(() => post({ pc: ${PC_OK}, prereqs: {}, freeDisk: 1, path: workerData.path }), 200)`
     const { c, inicios } = setup(PATH_ECHO)
     const pathOf = (h: Hardware | null) => (h as (Hardware & { path: string }) | null)?.path
     // The window opens My PC while the start is still looking for the login shell's PATH.
@@ -152,7 +152,7 @@ describe('My PC in the agent', () => {
     const progress = eventos.filter((e) => e.ev === 'progress').map((e) => e.data)
     expect(progress).toEqual([
       { kind: 'usage', done: 1, total: 5 },
-      { kind: 'usage', done: 0, total: 0, erro: true },
+      { kind: 'usage', done: 0, total: 0, error: true },
     ])
     expect(eventos.some((e) => e.ev === 'usage')).toBe(false)
   })

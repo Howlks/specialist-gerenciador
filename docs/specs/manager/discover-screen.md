@@ -15,8 +15,8 @@ R4. Groups, in this order: status, type, target, use, system, GPU, environment, 
 R5. Each value shows the count. A value with zero is disabled, unless it is checked: a checked value whose count drops to 0 can still be unchecked.
 R6. In category, license and language, only values with results or already checked show.
 R7. Ranges: stars from and to, minimum contributors, days since the last change, and "aceita apoio" (accepts sponsorship). "Estrelas de" (stars from) and "dias" (days) show the count on each option; "estrelas até" (stars to) and contributors do not.
-R8. The filter lives in the window's `#`: `#descobrir?<parameters>`, or plain `#descobrir` with no filter. The change uses `history.replaceState` and does not create a history entry. Reloading or saving the link opens the screen with it.
-R9. Opening the window already with `#descobrir…` starts on this screen. The filter survives only in a window that already has the session: entering through `/enter` drops the `#` of the destination (`session-and-window-key.md` R7).
+R8. The filter lives in the window's `#`: `#discover?<parameters>`, or plain `#discover` with no filter. The change uses `history.replaceState` and does not create a history entry. Reloading or saving the link opens the screen with it.
+R9. Opening the window already with `#discover…` starts on this screen. The filter survives only in a window that already has the session: entering through `/enter` drops the `#` of the destination (`session-and-window-key.md` R7).
 R10. "Estado" (status) has `instalado`, `nao` and `atualizar`, from the scan and the last check. An item with an update also matches `instalado`.
 R11. "Não cabe" (does not fit): the PC verdict is "não roda" (Won't run), or the item needs more disk than is free. With no free disk read, disk is ignored. With no PC read, the verdict is "configure seu PC" (Set up your PC) and the item only drops out by disk. The verdict is the core's (`my-pc.md`, R14): a Mac without RAM entered gives `none`, as in the core, and does not drop out.
 R12. The reference date for the time filters is the catalog's `atualizadoEm`.
@@ -31,7 +31,7 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:97` — the screen
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:89` — filter in the `#`
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:32` — the card
-- `apps/manager/src/interface/src/state/store.ts:124` — reading `#descobrir`
+- `apps/manager/src/interface/src/state/store.ts:124` — reading `#discover`
 - `apps/manager/src/interface/src/hooks/useVerdict.ts` — PC verdict
 - `apps/manager/src/interface/src/lib/verdict.ts:36` — the core's verdict with the window's text
 - `packages/core/src/filters.ts` — the filter
@@ -39,7 +39,7 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 
 ## Tests
 
-- `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#descobrir` link opens with the filter.
+- `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#discover` link opens with the filter.
 - `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).

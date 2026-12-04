@@ -10,7 +10,7 @@ import { AgentError } from '../../src/interface/src/api/http'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
-const ERROR: Hardware = { pc: { os: 'win', brand: '', vram: null, ram: null, name: '', source: 'erro', note: 'o PowerShell não respondeu' }, prereqs: {}, discoLivre: null }
+const ERROR: Hardware = { pc: { os: 'win', brand: '', vram: null, ram: null, name: '', source: 'error', note: 'o PowerShell não respondeu' }, prereqs: {}, freeDisk: null }
 
 /** Opens My PC with the demo API, replacing the calls with `over` and the PC data that came at boot. */
 async function openMyPc(over: Partial<SaApi> = {}, hw?: Hardware | null, lang: 'pt' | 'en' = 'pt', settings: Partial<Settings> = {}) {
@@ -102,13 +102,13 @@ describe('My PC', () => {
   })
 
   test('with no read at all and the thread down: the reason in place of "Detectando"', async () => {
-    await openMyPc({ hw: async () => ({ pc: null, prereqs: {}, discoLivre: null, erro: { codigo: 1 } }) }, null)
+    await openMyPc({ hw: async () => ({ pc: null, prereqs: {}, freeDisk: null, error: { code: 1 } }) }, null)
     expect(await screen.findByText('A detecção não respondeu: a thread terminou sem resposta (código 1).')).toBeTruthy()
     expect(screen.queryByText('Detectando o seu computador')).toBeNull()
   })
 
   test('the thread down and the agent without a result show in the window language', async () => {
-    await openMyPc({ hw: async () => ({ pc: null, prereqs: {}, discoLivre: null, erro: { codigo: 1 } }) }, null, 'en')
+    await openMyPc({ hw: async () => ({ pc: null, prereqs: {}, freeDisk: null, error: { code: 1 } }) }, null, 'en')
     expect(await screen.findByText('Detection did not answer: the thread ended without an answer (code 1).')).toBeTruthy()
     cleanup()
     await openMyPc({ hw: async () => null }, null, 'en')
@@ -116,7 +116,7 @@ describe('My PC', () => {
   })
 
   test('without a PC read, the reported GPU does not show as "informado por você"', async () => {
-    const noPc: Hardware = { pc: null, prereqs: {}, discoLivre: null, erro: { codigo: 1 } }
+    const noPc: Hardware = { pc: null, prereqs: {}, freeDisk: null, error: { code: 1 } }
     await openMyPc({ hw: async () => noPc }, noPc, 'pt', { placa: { gpu: 'nvidia', vram: 12 } })
     expect(await screen.findByText('Não identificada')).toBeTruthy()
     expect(screen.queryByText('informado por você')).toBeNull()
@@ -136,7 +136,7 @@ describe('My PC', () => {
     await openUsage(api)
     fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
     await screen.findByText('Lendo 1 de 5')
-    avisar({ kind: 'usage', done: 0, total: 0, erro: true })
+    avisar({ kind: 'usage', done: 0, total: 0, error: true })
     expect(await screen.findByText('Não deu para ler o histórico do Claude Code')).toBeTruthy()
     expect(((await screen.findByRole('button', { name: 'Ler de novo' })) as HTMLButtonElement).disabled).toBe(false)
   })
@@ -173,7 +173,7 @@ describe('My PC', () => {
   })
 
   test('approximate memory asks to check', async () => {
-    const approx: Hardware = { pc: { os: 'win', brand: 'amd', vram: 4, ram: 32, name: 'AMD Radeon', source: 'Windows', approx: true, note: 'O Windows só informa até 4 GB.' }, prereqs: {}, discoLivre: 50 }
+    const approx: Hardware = { pc: { os: 'win', brand: 'amd', vram: 4, ram: 32, name: 'AMD Radeon', source: 'Windows', approx: true, note: 'O Windows só informa até 4 GB.' }, prereqs: {}, freeDisk: 50 }
     await openMyPc({}, approx)
     expect(screen.getByText('Confira a placa e a memória dela. Se estiverem erradas, corrija abaixo.')).toBeTruthy()
     expect(screen.getByText('valor aproximado')).toBeTruthy()

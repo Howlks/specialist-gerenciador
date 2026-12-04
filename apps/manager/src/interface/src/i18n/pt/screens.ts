@@ -159,7 +159,7 @@ export const screens = {
   'w.models': (l) => `Baixam modelos de IA de vários GB na primeira vez: ${l}. Deixe espaço livre no disco.`,
   'w.none': (l) => `Não sei se rodam no seu PC: ${l}. Veja a tela Meu PC.`,
   'w.new': (l, n) => `Projetos novos, com menos de ${n} estrelas: ${l}. Confira o código antes.`,
-  'w.risco': (l) => `A análise de segurança achou risco em: ${l}. Leia os alertas do item antes de instalar.`,
+  'w.risk': (l) => `A análise de segurança achou risco em: ${l}. Leia os alertas do item antes de instalar.`,
   'w.torch': (cuda) => `Programas com PyTorch vão usar a versão ${cuda ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`,
   'plan.loading': 'Montando o plano',
   'plan.title': (n) => (n === 1 ? 'Instalar 1 item' : `Instalar ${n} itens`),

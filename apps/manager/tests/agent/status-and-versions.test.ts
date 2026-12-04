@@ -169,68 +169,68 @@ describe('previous versions', () => {
     const v = createVersions({ ctx: { data: tmp() }, exec: withFreeze(() => kv) as never })
     for (const x of ['0.9.1', '0.9.2', '0.9.3']) {
       kv = x
-      await v.antesDeAtualizar([folder], byId)
+      await v.beforeUpdate([folder], byId)
     }
     kv = '0.9.2'
-    await v.antesDeAtualizar([folder], byId)
-    expect(v.todas()[folder.key]?.pip).toEqual({ kokoro: '0.9.2', soundfile: '0.12.1' })
+    await v.beforeUpdate([folder], byId)
+    expect(v.all()[folder.key]?.pip).toEqual({ kokoro: '0.9.2', soundfile: '0.12.1' })
     // Only the repeated one (0.9.2) left the middle of the list: the others follow behind it.
-    v.usada(folder.key)
-    expect(v.anterior(folder.key)?.pip?.kokoro).toBe('0.9.3')
-    v.usada(folder.key)
-    expect(v.anterior(folder.key)?.pip?.kokoro).toBe('0.9.1')
+    v.markUsed(folder.key)
+    expect(v.previous(folder.key)?.pip?.kokoro).toBe('0.9.3')
+    v.markUsed(folder.key)
+    expect(v.previous(folder.key)?.pip?.kokoro).toBe('0.9.1')
     const v2 = createVersions({ ctx: { data: tmp() }, exec: withFreeze(() => kv) as never })
     const withCommit: Entry = { ...folder, commit: SHA, remote: 'https://github.com/hexgrad/kokoro' }
     kv = '1.0.0'
-    await v2.antesDeAtualizar([withCommit], byId)
+    await v2.beforeUpdate([withCommit], byId)
     kv = '1.1.0'
-    await v2.antesDeAtualizar([withCommit], byId)
-    v2.usada(folder.key)
-    expect(v2.anterior(folder.key)?.pip?.kokoro).toBe('1.0.0')
+    await v2.beforeUpdate([withCommit], byId)
+    v2.markUsed(folder.key)
+    expect(v2.previous(folder.key)?.pip?.kokoro).toBe('1.0.0')
   })
 
   test('an update that changed nothing: the stored version equal to the one in use leaves and the useful one goes back to the top', async () => {
     const ctx = { data: tmp() }
     const v = createVersions({ ctx })
     const old = { ...skill, itemId: 'x', commit: NEW }
-    await v.antesDeAtualizar([old], byId)
+    await v.beforeUpdate([old], byId)
     // Updated from NEW to SHA; then a second update fails and stays on SHA.
     const current = { ...old, commit: SHA }
-    await v.antesDeAtualizar([current], byId)
-    expect(v.anterior(skill.key)?.commit).toBe(SHA)
-    expect(await v.conferir([current], byId)).toBe(true)
-    expect(v.anterior(skill.key)?.commit).toBe(NEW)
-    expect(createVersions({ ctx }).anterior(skill.key)?.commit).toBe(NEW)
+    await v.beforeUpdate([current], byId)
+    expect(v.previous(skill.key)?.commit).toBe(SHA)
+    expect(await v.check([current], byId)).toBe(true)
+    expect(v.previous(skill.key)?.commit).toBe(NEW)
+    expect(createVersions({ ctx }).previous(skill.key)?.commit).toBe(NEW)
     // An update that changed something: the stored one stays.
-    await v.antesDeAtualizar([current], byId)
-    expect(await v.conferir([{ ...current, commit: '2'.repeat(40) }], byId)).toBe(false)
-    expect(v.anterior(skill.key)?.commit).toBe(SHA)
+    await v.beforeUpdate([current], byId)
+    expect(await v.check([{ ...current, commit: '2'.repeat(40) }], byId)).toBe(false)
+    expect(v.previous(skill.key)?.commit).toBe(SHA)
   })
 
   test('a folder with pip: without the current pip there is no way to know whether it is the same, and the version stays', async () => {
     let failure = false
     const exec = { tool: async () => (failure ? { code: 1, out: '', err: 'sem uv' } : { code: 0, err: '', out: 'kokoro==0.9.1\nsoundfile==0.12.1\n' }) }
     const v = createVersions({ ctx: { data: tmp() }, exec: exec as never })
-    await v.antesDeAtualizar([folder], byId)
+    await v.beforeUpdate([folder], byId)
     failure = true
-    expect(await v.conferir([folder], byId)).toBe(false)
+    expect(await v.check([folder], byId)).toBe(false)
     failure = false
-    expect(await v.conferir([folder], byId)).toBe(true)
-    expect(v.anterior(folder.key)).toBeNull()
+    expect(await v.check([folder], byId)).toBe(true)
+    expect(v.previous(folder.key)).toBeNull()
   })
 
   test('manual rollback (plugin through the page): leaves the list when the version in use becomes equal to the stored one', async () => {
     const ctx = { data: tmp() }
     const v = createVersions({ ctx })
-    await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
-    await v.antesDeAtualizar([{ ...plug, version: '1.1.0' }], byId)
+    await v.beforeUpdate([{ ...plug, version: '1.0.0' }], byId)
+    await v.beforeUpdate([{ ...plug, version: '1.1.0' }], byId)
     // On 1.2.0; the rollback to 1.1.0 ended as a manual step.
-    expect(await v.conferir([{ ...plug, version: '1.2.0' }], byId)).toBe(false)
-    expect(v.anterior(plug.key)?.version).toBe('1.1.0')
+    expect(await v.check([{ ...plug, version: '1.2.0' }], byId)).toBe(false)
+    expect(v.previous(plug.key)?.version).toBe('1.1.0')
     // The user downloaded 1.1.0: the next read removes the used one and "Voltar" offers 1.0.0.
-    expect(await v.conferir([{ ...plug, version: '1.1.0' }], byId)).toBe(true)
-    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
-    expect(createVersions({ ctx }).anterior(plug.key)?.version).toBe('1.0.0')
+    expect(await v.check([{ ...plug, version: '1.1.0' }], byId)).toBe(true)
+    expect(v.previous(plug.key)?.version).toBe('1.0.0')
+    expect(createVersions({ ctx }).previous(plug.key)?.version).toBe('1.0.0')
   })
 
   test('the version being stored for an update does not leave during a read in the middle', async () => {
@@ -239,30 +239,30 @@ describe('previous versions', () => {
     const v = createVersions({ ctx: { data: tmp() }, exec: exec as never })
     const currentPlug = { ...plug, version: '1.0.0' }
     // Stores the plugin (right away) and waits for the folder's pip.
-    const storing = v.antesDeAtualizar([currentPlug, folder], byId)
+    const storing = v.beforeUpdate([currentPlug, folder], byId)
     await new Promise((r) => setTimeout(r, 10))
-    expect(await v.conferir([currentPlug], byId)).toBe(false)
+    expect(await v.check([currentPlug], byId)).toBe(false)
     loose!()
     await storing
-    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
+    expect(v.previous(plug.key)?.version).toBe('1.0.0')
   })
 
   test('an update stored in the middle of the check does not leave because of the read from before it', async () => {
     let hold: Promise<void> | null = null
     const exec = { tool: async () => (await hold, { code: 0, err: '', out: 'kokoro==0.9.2\nsoundfile==0.12.1\n' }) }
     const v = createVersions({ ctx: { data: tmp() }, exec: exec as never })
-    await v.antesDeAtualizar([folder, { ...plug, version: '0.9.0' }], byId)
+    await v.beforeUpdate([folder, { ...plug, version: '0.9.0' }], byId)
     const currentPlug = { ...plug, version: '1.0.0' }
     // The read (plugin on 1.0.0) waits for the folder's pip; meanwhile, the plugin update stores 1.0.0.
     let release: (() => void) | null = null
     hold = new Promise((r) => (release = r))
-    const checking = v.conferir([folder, currentPlug], byId)
+    const checking = v.check([folder, currentPlug], byId)
     await new Promise((r) => setTimeout(r, 10))
     hold = null
-    await v.antesDeAtualizar([currentPlug], byId)
+    await v.beforeUpdate([currentPlug], byId)
     release!()
     await checking
-    expect(v.anterior(plug.key)?.version).toBe('1.0.0')
+    expect(v.previous(plug.key)?.version).toBe('1.0.0')
   })
 
   test('a folder with a different pip already read: does not read the pip again until .venv changes', async () => {
@@ -274,41 +274,41 @@ describe('previous versions', () => {
     let reads = 0
     const exec = { tool: async () => (reads++, { code: 0, err: '', out: `kokoro==${kv}\nsoundfile==0.12.1\n` }) }
     const v = createVersions({ ctx: { data: tmp() }, exec: exec as never })
-    await v.antesDeAtualizar([here], byId)
+    await v.beforeUpdate([here], byId)
     // Updated to 0.9.2: the first read sees a different pip and the following ones do not even call uv.
     kv = '0.9.2'
     reads = 0
     utimesSync(sp, new Date(1_000_000), new Date(1_000_000))
-    expect(await v.conferir([here], byId)).toBe(false)
-    expect(await v.conferir([here], byId)).toBe(false)
+    expect(await v.check([here], byId)).toBe(false)
+    expect(await v.check([here], byId)).toBe(false)
     expect(reads).toBe(1)
-    expect(v.anterior(here.key)?.pip?.kokoro).toBe('0.9.1')
+    expect(v.previous(here.key)?.pip?.kokoro).toBe('0.9.1')
     // The user went back to 0.9.1 outside the app: site-packages changed, the pip is read again and the stored one leaves.
     kv = '0.9.1'
     utimesSync(sp, new Date(2_000_000), new Date(2_000_000))
-    expect(await v.conferir([here], byId)).toBe(true)
+    expect(await v.check([here], byId)).toBe(true)
     expect(reads).toBe(2)
-    expect(v.anterior(here.key)).toBeNull()
+    expect(v.previous(here.key)).toBeNull()
   })
 
   test('what\'s new by commit starts at the commit in use, not at the one stored before the last update', async () => {
     const v = createVersions({ ctx: { data: tmp() } })
-    await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NEW }], byId)
-    const c = await whatsNew({ ...skill, commit: SHA }, byId.x, { status: 'atualizar', latest: '3333333' }, v.anterior(skill.key), undefined, 'pt')
+    await v.beforeUpdate([{ ...skill, itemId: 'x', commit: NEW }], byId)
+    const c = await whatsNew({ ...skill, commit: SHA }, byId.x, { status: 'atualizar', latest: '3333333' }, v.previous(skill.key), undefined, 'pt')
     expect(c?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...3333333`)
-    const without = await whatsNew({ ...skill, commit: undefined }, byId.x, { status: 'atualizar', latest: '3333333' }, v.anterior(skill.key), undefined, 'pt')
+    const without = await whatsNew({ ...skill, commit: undefined }, byId.x, { status: 'atualizar', latest: '3333333' }, v.previous(skill.key), undefined, 'pt')
     expect(without?.compare).toBe(`https://github.com/dono/x/compare/${NEW}...3333333`)
   })
 
   test('what\'s new for a finished job (Fila): starts at the version stored before the update', async () => {
     const v = createVersions({ ctx: { data: tmp() } })
     // On NEW, updated to SHA: the stored one is NEW and the one in use, SHA.
-    await v.antesDeAtualizar([{ ...skill, itemId: 'x', commit: NEW }], byId)
+    await v.beforeUpdate([{ ...skill, itemId: 'x', commit: NEW }], byId)
     const after = { ...skill, commit: SHA }
-    const done = await whatsNew(after, byId.x, { status: 'atualizado' }, v.anterior(skill.key), undefined, 'pt')
+    const done = await whatsNew(after, byId.x, { status: 'atualizado' }, v.previous(skill.key), undefined, 'pt')
     expect(done?.compare).toBe(`https://github.com/dono/x/compare/${NEW}...HEAD`)
     // Before the check runs again, the status still says "atualizar" to the version already in use.
-    const stillOld = await whatsNew(after, byId.x, { status: 'atualizar', latest: SHA.slice(0, 7) }, v.anterior(skill.key), undefined, 'pt')
+    const stillOld = await whatsNew(after, byId.x, { status: 'atualizar', latest: SHA.slice(0, 7) }, v.previous(skill.key), undefined, 'pt')
     expect(stillOld?.compare).toBe(`https://github.com/dono/x/compare/${NEW}...${SHA.slice(0, 7)}`)
     // With no stored version, the one in use counts.
     expect((await whatsNew(after, byId.x, { status: 'atualizado' }, null, undefined, 'pt'))?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...HEAD`)
@@ -316,10 +316,10 @@ describe('previous versions', () => {
 
   test('what\'s new by version: the "de" follows the same rule', async () => {
     const v = createVersions({ ctx: { data: tmp() } })
-    await v.antesDeAtualizar([{ ...plug, version: '1.0.0' }], byId)
-    const pending = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizar', latest: '1.2.0' }, v.anterior(plug.key), undefined, 'pt')
+    await v.beforeUpdate([{ ...plug, version: '1.0.0' }], byId)
+    const pending = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizar', latest: '1.2.0' }, v.previous(plug.key), undefined, 'pt')
     expect(pending?.from).toBe('1.1.0')
-    const done = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizado', latest: '1.1.0' }, v.anterior(plug.key), undefined, 'pt')
+    const done = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizado', latest: '1.1.0' }, v.previous(plug.key), undefined, 'pt')
     expect(done?.from).toBe('1.0.0')
   })
 })
@@ -362,27 +362,27 @@ describe('previous versions in the agent (queue and read of what is installed)',
   async function withHistory(c: ReturnType<typeof agent>['c'], home: string) {
     skillNoCommit(home, C0)
     await c.rescan()
-    await c.versoes.antesDeAtualizar(c.entries, c.index.byId)
+    await c.versions.beforeUpdate(c.entries, c.index.byId)
     skillNoCommit(home, C1)
     await c.rescan()
-    await c.versoes.antesDeAtualizar(c.entries, c.index.byId)
+    await c.versions.beforeUpdate(c.entries, c.index.byId)
   }
 
   test('an update that ends without changing the commit: the stored one leaves and the useful one goes back to the top', async () => {
     const home = tmp()
     const { c, depoisDaTarefa } = agent(home)
     await withHistory(c, home)
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    expect(c.versions.previous(KEY)?.commit).toBe(C1)
     // A read in the middle, with the job still in the queue, does not touch the stored one.
     let release: (() => void) | null = null
     c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => new Promise((r) => (release = () => r({ ok: false }))) }] })
     await new Promise((r) => setTimeout(r, 20))
     await c.rescan()
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    expect(c.versions.previous(KEY)?.commit).toBe(C1)
     const end = depoisDaTarefa()
     release!()
     await end
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+    expect(c.versions.previous(KEY)?.commit).toBe(C0)
   })
 
   test('an update cancelled in the queue: the stored one leaves as soon as it leaves the queue', async () => {
@@ -396,7 +396,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
     const end = depoisDaTarefa()
     expect(c.jobs.cancel(job.id)).toBe(true)
     await end
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+    expect(c.versions.previous(KEY)?.commit).toBe(C0)
     release!()
   })
 
@@ -421,16 +421,16 @@ describe('previous versions in the agent (queue and read of what is installed)',
     await reading
     await end
     expect(c.entries.find((e) => e.key === KEY)?.commit).toBe(C2)
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    expect(c.versions.previous(KEY)?.commit).toBe(C1)
   })
 
   test('the agent restarted with the update lost: the first read removes the stored one', async () => {
     const home = tmp()
     await withHistory(agent(home).c, home)
     const { c } = agent(home)
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    expect(c.versions.previous(KEY)?.commit).toBe(C1)
     await c.rescan()
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+    expect(c.versions.previous(KEY)?.commit).toBe(C0)
   })
 
   test('rollback with an ok result: only the used version leaves (the read after it does not remove one more)', async () => {
@@ -442,7 +442,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
     const end = depoisDaTarefa()
     c.jobs.add({ kind: 'rollback', title: 'x', targets: [KEY], steps: [{ k: 'header', key: KEY, label: 'x' }, { k: 'fn', label: 'git reset', run: () => (skillNoCommit(home, C1), { ok: true }) }] })
     await end
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+    expect(c.versions.previous(KEY)?.commit).toBe(C0)
   })
 
   test('rollback done by the person: the next read removes the version already in use', async () => {
@@ -452,10 +452,10 @@ describe('previous versions in the agent (queue and read of what is installed)',
     // Really updated from C1 to C2: the stored one stays.
     skillNoCommit(home, C2)
     await c.rescan()
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C1)
+    expect(c.versions.previous(KEY)?.commit).toBe(C1)
     // The user went back to C1 outside the app: "Voltar" now offers C0.
     skillNoCommit(home, C1)
     await c.rescan()
-    expect(c.versoes.anterior(KEY)?.commit).toBe(C0)
+    expect(c.versions.previous(KEY)?.commit).toBe(C0)
   })
 })

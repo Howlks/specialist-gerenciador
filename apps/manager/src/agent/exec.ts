@@ -122,7 +122,7 @@ export type Exec = ReturnType<typeof createExec>
 /** After SIGTERM, how long to wait before SIGKILL (and before letting go of a process that does not close its output). */
 const GRACE_MS = 3000
 
-export function createExec({ os, env, home, path, carenciaMs = GRACE_MS }: { os: OS; env: Env; home: string; path?: string; carenciaMs?: number }) {
+export function createExec({ os, env, home, path, graceMs = GRACE_MS }: { os: OS; env: Env; home: string; path?: string; graceMs?: number }) {
   let PATH = path || buildPath({ os, home, env })
   // Each process keeps the queue job that opened it (the fn step too): cancelling kills only its own.
   const children = new Map<ChildProcess, string | undefined>()
@@ -154,7 +154,7 @@ export function createExec({ os, env, home, path, carenciaMs = GRACE_MS }: { os:
           } catch {
             // already finished
           }
-        }, carenciaMs)
+        }, graceMs)
         t.unref()
         killTimers.set(child, t)
       }
@@ -224,7 +224,7 @@ export function createExec({ os, env, home, path, carenciaMs = GRACE_MS }: { os:
       c.on('error', (e: NodeJS.ErrnoException) => finish({ code: null, error: e.code || e.message, missing: e.code === 'ENOENT' }))
       c.on('close', (code, signal) => finish({ code, signal }))
       // A grandchild that inherited the output can hold 'close' forever: after 'exit' it only waits a little.
-      c.on('exit', (code, signal) => setTimeout(() => finish({ code, signal }), carenciaMs).unref())
+      c.on('exit', (code, signal) => setTimeout(() => finish({ code, signal }), graceMs).unref())
       if (input != null) c.stdin?.end(input)
       else c.stdin?.end()
     })
@@ -273,13 +273,13 @@ export function createExec({ os, env, home, path, carenciaMs = GRACE_MS }: { os:
       for (const c of children.keys()) kill(c)
     },
     /** Everything opened inside fn (including after await) is tagged with the group. */
-    comGrupo: <T>(group: string, fn: () => T): T => currentGroup.run(group, fn),
+    withGroup: <T>(group: string, fn: () => T): T => currentGroup.run(group, fn),
     /** Kills only the processes opened with the group; the others go on. */
-    matarGrupo(group: string) {
+    killGroup(group: string) {
       for (const [c, g] of children) if (g === group) kill(c)
     },
   }
 }
 
 /** What the other parts need from the runner (the tests pass a fake one). */
-export type ExecLike = Pick<Exec, 'has' | 'which' | 'tool' | 'shell' | 'killAll'> & Partial<Pick<Exec, 'refreshPath' | 'comGrupo' | 'matarGrupo'>>
+export type ExecLike = Pick<Exec, 'has' | 'which' | 'tool' | 'shell' | 'killAll'> & Partial<Pick<Exec, 'refreshPath' | 'withGroup' | 'killGroup'>>

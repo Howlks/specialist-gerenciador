@@ -69,8 +69,8 @@ export async function openManager(o: Opening): Promise<Result> {
     // Single-use entry code: the secret code never goes in the URL. An agent older than the English paths gets its old entry path.
     const r = await postAgent(port, isUp.token, ROUTES.entry, {})
     const code = r.ok && typeof r.json?.code === 'string' ? r.json.code : null
-    const system = createSystem({ os: o.os, env: process.env, home: o.c.home, lixeiraPropria: join(o.c.root, 'lixeira') })
-    if (!code || !system.abrirJanela(entryAddress(url, code, o.goTo, r.legacy))) o.say(`Abra no navegador: ${url}`)
+    const system = createSystem({ os: o.os, env: process.env, home: o.c.home, ownTrash: join(o.c.root, 'lixeira') })
+    if (!code || !system.openWindow(entryAddress(url, code, o.goTo, r.legacy))) o.say(`Abra no navegador: ${url}`)
   }
   return { ok: true, port, installed, url }
 }

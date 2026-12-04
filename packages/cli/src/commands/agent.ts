@@ -51,8 +51,8 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
       return 0
     }
     try {
-      const a = await startAgent({ versao: packageVersion(), distDir: DIST, console: !!process.stderr.isTTY, carregador: LOADER })
-      say(c.green(`  ✓ ${BRAND} no ar em http://127.0.0.1:${a.porta}`) + c.dim(' · Ctrl+C para desligar'))
+      const a = await startAgent({ version: packageVersion(), distDir: DIST, console: !!process.stderr.isTTY, launcher: LOADER })
+      say(c.green(`  ✓ ${BRAND} no ar em http://127.0.0.1:${a.port}`) + c.dim(' · Ctrl+C para desligar'))
     } catch (e) {
       const code = (e as NodeJS.ErrnoException)?.code
       // A second agent of the same user does not start: the first one stays up, so it is not a failure.

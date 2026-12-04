@@ -28,14 +28,14 @@ export interface Ctx {
   catalogCache: string
   base: string
   /** Where the agent is installed: the loader, the current version and the previous ones. */
-  agenteDir: string
+  agentDir: string
   /** Port, process and the session secret code (only the user reads it). */
-  estadoAgente: string
+  agentStateFile: string
   logsDir: string
   /** Google account folder (profile, computer id and the vault). */
-  contaDir: string
+  accountDir: string
   /** Where removed folders go when the system has no accessible trash. */
-  lixeira: string
+  trashDir: string
 }
 
 export function createEnv({ home = homedir(), os = currentOS(process.platform), env = process.env, base }: { home?: string; os?: OS; env?: Env; base?: string } = {}): Ctx {
@@ -62,10 +62,10 @@ export function createEnv({ home = homedir(), os = currentOS(process.platform), 
     feedCache: join(data, 'app-feed.json'),
     catalogCache: join(data, 'catalog.json'),
     base: base || join(home, BASE_DIR_NAME),
-    agenteDir: join(data, 'agente'),
-    estadoAgente: join(data, 'agente.json'),
+    agentDir: join(data, 'agente'),
+    agentStateFile: join(data, 'agente.json'),
     logsDir: join(data, 'logs'),
-    contaDir: join(data, 'conta'),
-    lixeira: join(data, 'lixeira'),
+    accountDir: join(data, 'conta'),
+    trashDir: join(data, 'lixeira'),
   }
 }

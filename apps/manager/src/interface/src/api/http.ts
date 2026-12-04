@@ -182,7 +182,7 @@ export function createHttpApi(base = ''): SaApi {
 
   return {
     ...calls,
-    async pedirJanela() {
+    async requestWindow() {
       await fetch(`${base}${ROUTES.newWindow}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', credentials: 'same-origin' }).catch(() => undefined)
     },
     on<E extends SaEvent>(ev: E, fn: (data: SaEvents[E]) => void) {

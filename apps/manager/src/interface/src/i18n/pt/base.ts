@@ -12,7 +12,7 @@ export const base = {
   'seg.tip.risco': 'A análise achou algo perigoso. Não recomendamos instalar.',
   'seg.when': (r) => `analisado ${r}`,
   'seg.goodToKnow': 'Bom saber',
-  'seg.revisado': 'Revisado pela curadoria.',
+  'seg.reviewed': 'Revisado pela curadoria.',
   'seg.how': 'Como analisamos',
   'seg.packRisk': 'Um item deste pack não passou na análise de segurança.',
   'seg.installedRisk': (names) => `${names.length === 1 ? names[0] + ' não passou' : names.length + ' itens instalados não passaram'} na análise de segurança desta semana. Veja o que foi achado e considere desativar ou remover.`,

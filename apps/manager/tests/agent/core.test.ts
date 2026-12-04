@@ -609,10 +609,10 @@ describe('queue: cancel and time limits (R10, R11)', () => {
       os: 'win',
       env: {},
       home,
-      lixeiraPropria: join(home, 'lixeira'),
+      ownTrash: join(home, 'lixeira'),
       trashRun: (_cmd, _args, input) => ((trashStarted = true), exec.run(process.execPath, ['-e', LONG], { input }).then((r) => ({ status: r.code, stdout: r.out }))),
     })
-    const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.lixeira(p, signal), registry: { unmark() {} } })
+    const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.trash(p, signal), registry: { unmark() {} } })
     const folder = join(home, 'SpecialistAgent', 'comfyui')
     mkdirSync(folder, { recursive: true })
     const jobs = createJobs({ exec })
@@ -652,8 +652,8 @@ describe('queue: cancel and time limits (R10, R11)', () => {
         ...noExec,
         tool: runs as ExecLike['tool'],
         shell: runs as ExecLike['shell'],
-        comGrupo: (_g, fn) => fn(),
-        matarGrupo: (g) => {
+        withGroup: (_g, fn) => fn(),
+        killGroup: (g) => {
           mortos.push(g)
           release.splice(0).forEach((f) => f())
         },
@@ -741,7 +741,7 @@ describe('issue 127: Windows shell, stubborn process and approval without an ans
 
   // Grandchild that holds the output: on Windows only with a bash-like shell (Git Bash); without bash the test does not apply.
   // The System32 bash.exe is only the WSL shortcut: with no distribution installed it exists and exits with an error.
-  const bash = () => createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
+  const bash = () => createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), graceMs: 200 })
   const withBash = bash().has('bash') && spawnSync('bash', ['-c', 'echo ok'], { encoding: 'utf8', timeout: 20000, windowsHide: true }).stdout?.trim() === 'ok'
 
   test.skipIf(!withBash)('the step ends when the process exits but a grandchild holds the output open', async () => {
@@ -766,7 +766,7 @@ describe('issue 127: Windows shell, stubborn process and approval without an ans
   })
 
   test.skipIf(process.platform === 'win32')('a process that ignores SIGTERM gets SIGKILL when the time runs out', async () => {
-    const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), carenciaMs: 200 })
+    const exec = createExec({ os: currentOS(process.platform), env: process.env, home: tmp(), graceMs: 200 })
     const t0 = Date.now()
     // The limit is loose so node has already installed the SIGTERM handler (slow CI).
     const r = await exec.run(process.execPath, ['-e', "process.on('SIGTERM',()=>{});setTimeout(()=>{},60000)"], { timeout: 1500 })
@@ -797,7 +797,7 @@ describe('issue 127: Windows shell, stubborn process and approval without an ans
 
     test('denyApprovals (last window closed) denies right away', async () => {
       const { jobs, ver } = await asksApproval()
-      jobs.negarAprovacoes()
+      jobs.denyApprovals()
       await vi.advanceTimersByTimeAsync(1)
       expect(ver().state).toBe('error')
       expect(jobs.busy()).toBe(false)

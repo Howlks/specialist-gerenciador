@@ -45,7 +45,7 @@ function controller() {
   const c = {
     index,
     catalog: { pacotes: [{ id: 'marcado', avancado: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
-    web: { exportar: () => (efeitos.push('webExport'), { ok: true, files: [] }), forget: () => (efeitos.push('webForget'), []), get: () => null },
+    web: { exportSkills: () => (efeitos.push('webExport'), { ok: true, files: [] }), forget: () => (efeitos.push('webForget'), []), get: () => null },
     hw: null,
     detectHw: async () => null,
     pendingRequest: null as unknown,
@@ -64,7 +64,7 @@ function controller() {
       toggleSteps: () => [{ k: 'header', key: plugin.key }],
       removeSteps: () => [{ k: 'header', key: plugin.key }],
     },
-    versoes: { antesDeAtualizar: async () => '', anterior: () => null, naoGravado: () => null },
+    versions: { beforeUpdate: async () => '', previous: () => null, unsaved: () => null },
     jobs: { add: (j: { kind: string; targets: string[] }) => (fila.push(j), { id: String(fila.length), ...j }), answer: () => true },
   }
   return { c, fila, pendentes, efeitos }
@@ -75,18 +75,18 @@ describe('window confirmation', () => {
   const ui = join(tmp(), 'interface')
   mkdirSync(ui, { recursive: true })
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
-  const arquivoJanelas = join(tmp(), 'janelas.json')
+  const windowsFile = join(tmp(), 'janelas.json')
   const { c, fila, pendentes, efeitos } = controller()
-  const atualizacao = { install: async () => ((installedAgent = true), true) }
+  const selfUpdate = { install: async () => ((installedAgent = true), true) }
   let installedAgent = false
   const savedSettings: Record<string, unknown>[] = []
   const ctx = { base: '/base', home: '/casa' }
   const settings = { get: () => ({ lang: 'pt' }), set: (p: Record<string, unknown>) => (savedSettings.push(p), { lang: 'pt', ...p }) }
   const account = { erase: async () => (efeitos.push('accountErase'), {}), webSent: () => undefined }
-  const sistema = { abrirPasta: () => (efeitos.push('open'), true), abrirUrl: () => true, revelar: () => true }
-  const rpc = createRpc({ c, ctx, settings, registry: {}, atualizacao, account, sistema, autoLang: () => 'pt' } as never)
+  const system = { openFolder: () => (efeitos.push('open'), true), openUrl: () => true, reveal: () => true }
+  const rpc = createRpc({ c, ctx, settings, registry: {}, selfUpdate, account, system, autoLang: () => 'pt' } as never)
   let askedWindow = 0
-  const options = { porta: 0, token, versao: '9.9.9', uiDir: ui, metodos: rpc.metodos, chamar: rpc.chamar, eventos: createEvents(), log: createLog({ dir: null }), arquivoJanelas, aoPedirJanela: () => void askedWindow++ }
+  const options = { port: 0, token, version: '9.9.9', uiDir: ui, methods: rpc.methods, call: rpc.call, events: createEvents(), log: createLog({ dir: null }), windowsFile, onWindowRequest: () => void askedWindow++ }
   const server = createLocalServer(options)
   let port = 0
   const json = { 'content-type': 'application/json' }
@@ -104,9 +104,9 @@ describe('window confirmation', () => {
   }
 
   beforeAll(async () => {
-    port = await server.iniciar()
+    port = await server.start()
   })
-  afterAll(() => server.parar())
+  afterAll(() => server.stop())
 
   test('with only the valid cookie, nothing runs: each change becomes a pending request and answers 403', async () => {
     const attempts: [string, unknown[]][] = [
@@ -153,14 +153,14 @@ describe('window confirmation', () => {
   test('the key stays valid after a restart; a window without a key asks the agent for another', async () => {
     const { chave } = await openWindow()
     const other = createLocalServer(options)
-    const p2 = await other.iniciar()
+    const p2 = await other.start()
     try {
       const r = await ask(p2, '/api/call/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie, [WINDOW_HEADER]: chave }, corpo: JSON.stringify([plugin.key, false]) })
       expect(r.status).toBe(200)
       expect((await ask(p2, '/api/new-window', { metodo: 'POST', cabecalhos: { ...json, cookie }, corpo: '{}' })).status).toBe(200)
       expect(askedWindow).toBe(1)
     } finally {
-      await other.parar()
+      await other.stop()
     }
   })
 
@@ -177,7 +177,7 @@ describe('window confirmation', () => {
     expect(JSON.parse(r.corpo).value).toBeGreaterThanOrEqual(1)
     expect((await toggle(a.chave)).status).toBe(200)
     expect(JSON.parse((await toggle(b.chave)).corpo).error).toBe('confirm')
-    expect(JSON.parse(readFileSync(arquivoJanelas, 'utf8')).janelas).toHaveLength(1)
+    expect(JSON.parse(readFileSync(windowsFile, 'utf8')).janelas).toHaveLength(1)
   })
 
   test('a key stops working when the secret code changes; a file from before the fingerprint keeps its keys', async () => {
@@ -186,24 +186,24 @@ describe('window confirmation', () => {
     const toggle = (p: number, tk: string, key: string) =>
       ask(p, '/api/call/toggle', { metodo: 'POST', cabecalhos: { ...json, cookie: `${COOKIE}=${cookieValue(tk)}`, [WINDOW_HEADER]: key }, corpo: JSON.stringify([plugin.key, false]) })
     const other = createLocalServer({ ...options, token: newToken })
-    const p2 = await other.iniciar()
+    const p2 = await other.start()
     try {
       const r = await toggle(p2, newToken, chave)
       expect([r.status, JSON.parse(r.corpo).error]).toEqual([403, 'confirm'])
     } finally {
-      await other.parar()
+      await other.stop()
     }
     // janelas.json written before the fingerprint: the key goes on working and the file gets the fingerprint.
     const old = join(tmp(), 'janelas.json')
     const key = 'k'.repeat(43)
     writeFileSync(old, JSON.stringify({ janelas: [createHash('sha256').update(key).digest('hex')] }))
-    const third = createLocalServer({ ...options, arquivoJanelas: old })
-    const p3 = await third.iniciar()
+    const third = createLocalServer({ ...options, windowsFile: old })
+    const p3 = await third.start()
     try {
       expect((await toggle(p3, token, key)).status).toBe(200)
       expect(JSON.parse(readFileSync(old, 'utf8')).de).toMatch(/^[0-9a-f]{64}$/)
     } finally {
-      await third.parar()
+      await third.stop()
     }
   })
 
@@ -230,7 +230,7 @@ describe('window confirmation', () => {
 
   test('install runs only the plan the window showed: one that changed since plan fails with 400 and creates no job (install-plan R20)', async () => {
     const { chave } = await openWindow()
-    const shown = JSON.parse((await call('plan', [['ollama']])).corpo).value.firma as string
+    const shown = JSON.parse((await call('plan', [['ollama']])).corpo).value.fingerprint as string
     expect(shown).toMatch(/^[0-9a-f]{64}$/)
     const before = fila.length
     // The same plan runs.
@@ -243,7 +243,7 @@ describe('window confirmation', () => {
       expect([r.status, JSON.parse(r.corpo).error]).toEqual([400, 'argument'])
       expect(fila.length).toBe(before + 1)
       // The new plan has another fingerprint, and that one runs.
-      const now = JSON.parse((await call('plan', [['ollama']])).corpo).value.firma as string
+      const now = JSON.parse((await call('plan', [['ollama']])).corpo).value.fingerprint as string
       expect(now).not.toBe(shown)
       expect((await call('install', [['ollama'], false, now], { [WINDOW_HEADER]: chave })).status).toBe(200)
     } finally {
@@ -327,7 +327,7 @@ describe('context of each call (#130)', () => {
     const gate = new Promise<void>((ok) => (release = ok))
     // The first call waits here; the second goes straight through.
     let first = true
-    c.versoes.antesDeAtualizar = async () => {
+    c.versions.beforeUpdate = async () => {
       if (first) {
         first = false
         await gate
@@ -335,8 +335,8 @@ describe('context of each call (#130)', () => {
       return ''
     }
     const settings = { get: () => ({ lang: 'auto' }) }
-    const rpc = createRpc({ c, ctx: {}, settings, registry: {}, atualizacao: {}, account: {}, sistema: {}, autoLang: (ctx?: { idiomas: string[] }) => (ctx?.idiomas[0] === 'en' ? 'en' : 'pt') } as never)
-    const call = (language: string) => rpc.chamar('update', [[plugin.key]], { idiomas: [language], confirmado: true })
+    const rpc = createRpc({ c, ctx: {}, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: (ctx?: { languages: string[] }) => (ctx?.languages[0] === 'en' ? 'en' : 'pt') } as never)
+    const call = (language: string) => rpc.call('update', [[plugin.key]], { languages: [language], confirmed: true })
     const a = call('en')
     await new Promise((r) => setTimeout(r, 10))
     await call('pt')

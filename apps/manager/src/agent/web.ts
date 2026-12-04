@@ -58,9 +58,9 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     return []
   }
 
-  function exportar(entry: Pick<Entry, 'key' | 'source' | 'path'> & Partial<Entry>): WebExportResult {
+  function exportSkills(entry: Pick<Entry, 'key' | 'source' | 'path'> & Partial<Entry>): WebExportResult {
     const dirs = skillDirs(entry)
-    if (!dirs.length) return { ok: false, code: 'sem-skill' }
+    if (!dirs.length) return { ok: false, code: 'no-skill' }
     const folder = join(ctx.base, WEB_FOLDER)
     mkdirSync(folder, { recursive: true })
     const files: WebFile[] = []
@@ -79,11 +79,11 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
       return target
     }
     // Measures everything before writing: a large skill does not leave a stray .zip from the previous ones.
-    const lists = dirs.map((d) => ({ d, nome: basename(d), lista: listFiles(d) }))
-    const large = lists.find((x) => x.lista.reduce((n, f) => n + f.size, 0) > LIMIT)
-    if (large) return { ok: false, code: 'grande', name: large.nome }
+    const lists = dirs.map((d) => ({ d, name: basename(d), fileList: listFiles(d) }))
+    const large = lists.find((x) => x.fileList.reduce((n, f) => n + f.size, 0) > LIMIT)
+    if (large) return { ok: false, code: 'too-large', name: large.name }
     // Builds all the .zip files in memory before writing: an unreadable file (EPERM) does not leave a stray .zip from the previous skills.
-    const ready = lists.map(({ d, nome, lista }) => ({ nome, zip: zipFiles(lista.map((f) => ({ name: nome + '/' + relative(d, f.path).split(sep).join('/'), data: readFileSync(f.path) })), now()) }))
+    const ready = lists.map(({ d, name, fileList }) => ({ nome: name, zip: zipFiles(fileList.map((f) => ({ name: name + '/' + relative(d, f.path).split(sep).join('/'), data: readFileSync(f.path) })), now()) }))
     try {
       for (const { nome, zip } of ready) {
         const target = targetFor(nome)
@@ -138,5 +138,5 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     return list()
   }
 
-  return { skillDirs, exportar, list, forget, get: (key: string) => load().itens[key] || null }
+  return { skillDirs, exportSkills, list, forget, get: (key: string) => load().itens[key] || null }
 }

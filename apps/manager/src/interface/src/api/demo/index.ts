@@ -15,9 +15,9 @@ import { demoChangelog, demoPrevious } from './versions'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?cenario=conta,atualizacao,limpo (limpo: no affiliate) */
-const scenario = (name: string) => new URLSearchParams(location.search).get('cenario')?.split(',').includes(name) ?? false
-/** Version offered in the `atualizacao` scenario: the next minor of the app version, always higher than it. */
+/** Scenarios for the screenshots: ?scenario=account,update,clean (clean: no affiliate) */
+const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
+/** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
   const [maj = 0, min = 0] = v.split(/[.-]/).map(Number)
   return `${maj}.${min + 1}.0`
@@ -41,13 +41,13 @@ export function createDemoApi(): SaApi {
   const withGpu = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
   const registry: Registry = { versao: 1, items: {} }
   let web: WebRecord[] = []
-  let update: AppUpdateState = scenario('atualizacao') ? { status: 'ready', version: nextVersion(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
+  let update: AppUpdateState = scenario('update') ? { status: 'ready', version: nextVersion(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
   const previous = demoPrevious(entries)
   const ignored: Record<string, string> = {}
   const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
   const state = (): ScanState => ({ entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck })
   const jobs = createDemoJobs((j) => emit('job', j), autoLang)
-  const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('conta'))
+  const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('account'))
   const find = (key: string) => entries.find((e) => e.key === key)
   const en = () => autoLang === 'en'
   const done = (fn: () => void) => () => {
@@ -56,7 +56,7 @@ export function createDemoApi(): SaApi {
   }
 
   return {
-    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('limpo') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }),
+    boot: async () => ({ version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }),
     scan: async () => state(),
     check: async () => {
       for (let k = 1; k <= entries.length; k += 3) {
@@ -167,7 +167,7 @@ export function createDemoApi(): SaApi {
     webExport: async (key) => {
       const e = find(key)
       const names = !e ? [] : e.source === 'skill' ? [e.id] : e.source === 'plugin' ? e.inventory?.skills || [] : []
-      if (!e || !names.length) return { ok: false, code: 'sem-skill' }
+      if (!e || !names.length) return { ok: false, code: 'no-skill' }
       const folder = paths.base + paths.sep + 'Para a web'
       const files = names.map((n) => ({ name: n, file: folder + paths.sep + n + '.zip', size: 4096 + n.length * 911 }))
       web = [{ key, name: e.name, itemId: e.itemId || null, files, at: new Date().toISOString() }, ...web.filter((w) => w.key !== key)]

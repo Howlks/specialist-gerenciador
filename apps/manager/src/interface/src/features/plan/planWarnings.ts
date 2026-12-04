@@ -8,8 +8,8 @@ export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat:
   return (plan.warnings || []).map((w) => {
     const l = names(w.ids)
     switch (w.k) {
-      case 'risco':
-        return t('w.risco', l)
+      case 'risk':
+        return t('w.risk', l)
       case 'no':
         return t('w.no', l)
       case 'slow':
