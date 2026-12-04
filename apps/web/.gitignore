@@ -2,6 +2,7 @@
 out/
 next-env.d.ts
 *.tsbuildinfo
-# copied from packages/brand/logos by scripts/prepare.mjs
+# copied from packages/brand (logos and fonts) by scripts/prepare.mjs
 public/*.svg
 public/apple-touch-icon.png
+public/fonts/

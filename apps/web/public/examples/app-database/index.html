@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; frame-src 'none'; connect-src 'self'">
+<title data-en="Bike workshop work orders · Example · Specialist Agent">Ordens de serviço de uma oficina de bicicletas · Exemplo · Specialist Agent</title>
+<meta name="description" content="Um app completo feito por IA: ordens de serviço de uma oficina de bicicletas fictícia, com quadro de etapas, busca, edição e banco de dados no seu navegador." data-en-content="A complete app made by AI: work orders for a fictional bike workshop, with a stage board, search, editing and a database inside your browser.">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/examples/shared/example.css">
+<link rel="stylesheet" href="style.css">
+<script src="/examples/shared/example.js"></script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div id="sa-bar" role="region" data-pack="app-banco" data-pack-pt="App completo com banco de dados" data-pack-en="Full app with a database" data-relation="made" data-made-pt="Feito no Claude Code com a skill Frontend Design, do pack App completo com banco de dados. Os dados ficam num banco IndexedDB dentro do seu navegador, não num servidor. As outras peças do pack não foram usadas." data-made-en="Made in Claude Code with the Frontend Design skill from the Full app with a database pack. The data lives in an IndexedDB database inside your browser, not on a server. The pack&#39;s other items were not used."></div>
+
+<main id="app" class="app" aria-labelledby="app-title">
+  <div class="side">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.2" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17" stroke="currentColor" stroke-width="1.3"/><circle cx="16" cy="16" r="4.6" fill="var(--tag)" stroke="currentColor" stroke-width="2"/></svg>
+      <span class="brand-text"><span class="brand-name">Cubo &amp; Raio</span><span class="brand-sub" data-en="Bike workshop">Oficina de bicicletas</span></span>
+    </div>
+    <section class="overview" id="overview" aria-labelledby="ov-title">
+      <h2 class="eyebrow" id="ov-title" data-en="Overview">Resumo</h2>
+      <div class="ov-body" id="ovBody"></div>
+    </section>
+    <section class="store" aria-labelledby="store-title">
+      <h2 class="eyebrow" id="store-title" data-en="Data">Dados</h2>
+      <p class="store-line"><svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="3.8" rx="5.2" ry="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 3.8v8.4c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V3.8M2.8 8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span id="storeText"></span></p>
+      <div class="store-actions">
+        <button type="button" class="btn-quiet" id="resetBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Reset sample data">Restaurar dados de exemplo</span></button>
+        <button type="button" class="btn-quiet" id="keysBtn" aria-keyshortcuts="Shift+?"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 7h1M7.5 7h1M11 7h1M5 10h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span data-en="Keyboard shortcuts">Atalhos de teclado</span><kbd>?</kbd></button>
+      </div>
+    </section>
+  </div>
+
+  <header class="top">
+    <div class="top-title">
+      <h1 id="app-title" data-en="Work orders">Ordens de serviço</h1>
+      <p class="top-sub" id="topSub"></p>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.4 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="q" data-en="Search orders">Buscar ordens</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-keyshortcuts="/" placeholder="Buscar cliente, bicicleta, serviço…" data-en-placeholder="Search customer, bike, job…">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <button type="button" class="btn btn-primary new-btn" id="newBtn" aria-keyshortcuts="N"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="new-long" data-en="New order">Nova ordem</span><span class="new-short" data-en="New">Nova</span><kbd aria-hidden="true">N</kbd></button>
+  </header>
+
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Visualização" data-en-aria-label="View">
+      <button type="button" data-view="board" aria-pressed="true" aria-keyshortcuts="B"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.5" width="3.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="6.3" y="2.5" width="3.4" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="10.8" y="2.5" width="3.4" height="9.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span data-en="Board">Quadro</span><kbd aria-hidden="true">B</kbd></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-keyshortcuts="L"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8.5M5.5 8h8.5M5.5 12h8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="2.6" cy="4" r=".9" fill="currentColor"/><circle cx="2.6" cy="8" r=".9" fill="currentColor"/><circle cx="2.6" cy="12" r=".9" fill="currentColor"/></svg><span data-en="List">Lista</span><kbd aria-hidden="true">L</kbd></button>
+    </div>
+    <p class="chips" id="chips"></p>
+    <p class="sort-note" id="sortNote"></p>
+  </div>
+
+  <div class="work" id="work">
+    <p class="result-line" id="resultLine" role="status"></p>
+    <div class="ptabs" id="ptabs" role="group" aria-label="Etapa visível" data-en-aria-label="Visible stage"></div>
+    <div class="board" id="board"></div>
+    <div class="list" id="list" hidden></div>
+    <div class="empty-all" id="emptyAll" hidden>
+      <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="30" cy="52" r="20" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="90" cy="52" r="20" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M30 52 48 26h30l12 26M48 26l14 26h-32M62 52l16-26M44 20h10M74 20h8l-4 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="62" cy="52" r="3" fill="var(--tag)" stroke="currentColor" stroke-width="1.6"/></svg>
+      <h2 data-en="No orders yet">Nenhuma ordem por aqui</h2>
+      <p data-en="Create the first order or bring the samples back.">Crie a primeira ordem ou traga os exemplos de volta.</p>
+      <div class="empty-actions">
+        <button type="button" class="btn btn-primary" data-empty="new"><span data-en="New order">Nova ordem</span><kbd aria-hidden="true">N</kbd></button>
+        <button type="button" class="btn" data-empty="reset"><span data-en="Reset sample data">Restaurar dados de exemplo</span></button>
+      </div>
+    </div>
+    <p class="sr-only" id="cardHint" data-en="Enter opens. Shift plus left or right arrow moves to another stage. Delete removes.">Enter abre. Shift com seta para os lados muda de etapa. Delete exclui.</p>
+  </div>
+</main>
+
+<aside class="drawer" id="drawer" aria-labelledby="drTitle" hidden></aside>
+
+<dialog class="dlg dlg-form" id="formDlg" aria-labelledby="formTitle">
+  <form id="orderForm" novalidate>
+    <header class="dlg-h">
+      <h2 id="formTitle"></h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fechar" data-en-aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="dlg-body">
+      <p class="form-err" id="formErr" role="alert"></p>
+      <div class="grid2">
+        <div class="field">
+          <label for="fCustomer" data-en="Customer">Cliente</label>
+          <input id="fCustomer" name="customer" maxlength="40" autocomplete="off" placeholder="Ex.: Renata P." data-en-placeholder="E.g. Renata P." aria-describedby="eCustomer">
+          <p class="err" id="eCustomer"></p>
+        </div>
+        <div class="field">
+          <label for="fType" data-en="Bike type">Tipo de bicicleta</label>
+          <select id="fType" name="type"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fBike" data-en="Bike">Bicicleta</label>
+        <input id="fBike" name="bike" maxlength="60" autocomplete="off" placeholder="Ex.: Speed 700c · azul" data-en-placeholder="E.g. Road 700c · blue" aria-describedby="eBike">
+        <p class="err" id="eBike"></p>
+      </div>
+      <div class="field">
+        <label for="fService" data-en="Job">Serviço</label>
+        <input id="fService" name="service" maxlength="80" autocomplete="off" placeholder="Ex.: Troca de corrente" data-en-placeholder="E.g. Chain swap" aria-describedby="eService">
+        <p class="err" id="eService"></p>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="fDue" data-en="Due date">Prazo</label>
+          <input id="fDue" name="due" type="date" aria-describedby="eDue">
+          <p class="err" id="eDue"></p>
+        </div>
+        <div class="field">
+          <label for="fStatus" data-en="Stage">Etapa</label>
+          <select id="fStatus" name="status"></select>
+        </div>
+        <div class="field field-check">
+          <label class="check"><input type="checkbox" id="fUrgent" name="urgent"><span data-en="Urgent">Urgente</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fTasks"><span data-en="Tasks">Tarefas</span> <span class="hint" data-en="one per line">uma por linha</span></label>
+        <textarea id="fTasks" name="tasks" rows="4" aria-describedby="eTasks"></textarea>
+        <p class="err" id="eTasks"></p>
+      </div>
+      <fieldset class="field parts-f">
+        <legend data-en="Parts">Peças</legend>
+        <div class="part-rows" id="partRows"></div>
+        <button type="button" class="btn-quiet add-part" id="addPart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span data-en="Add part">Adicionar peça</span></button>
+      </fieldset>
+      <div class="field">
+        <label for="fNotes" data-en="Notes">Observações</label>
+        <textarea id="fNotes" name="notes" rows="3" maxlength="400"></textarea>
+      </div>
+    </div>
+    <footer class="dlg-f">
+      <span class="dlg-hint"><kbd>Ctrl</kbd><kbd>Enter</kbd> <span data-en="saves">salva</span></span>
+      <button type="button" class="btn" data-close data-en="Cancel">Cancelar</button>
+      <button type="submit" class="btn btn-primary" id="saveBtn" data-en="Save order">Salvar ordem</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="dlg dlg-keys" id="keysDlg" aria-labelledby="keysTitle">
+  <header class="dlg-h">
+    <h2 id="keysTitle" data-en="Keyboard shortcuts">Atalhos de teclado</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Fechar" data-en-aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="dlg-body">
+    <dl class="keys">
+      <div><dt><kbd>N</kbd></dt><dd data-en="New order">Nova ordem</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd data-en="Search">Buscar</dd></div>
+      <div><dt><kbd>B</kbd> <kbd>L</kbd></dt><dd data-en="Board or list">Quadro ou lista</dd></div>
+      <div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd data-en="Walk between orders">Andar entre as ordens</dd></div>
+      <div><dt><kbd>Shift</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd data-en="Move the order to another stage">Mudar a ordem de etapa</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd data-en="Open details">Abrir detalhes</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd data-en="Edit the open order">Editar a ordem aberta</dd></div>
+      <div><dt><kbd>Del</kbd></dt><dd data-en="Delete (you can undo)">Excluir (dá para desfazer)</dd></div>
+      <div><dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd data-en="Undo">Desfazer</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd data-en="Close panel or clear search">Fechar painel ou limpar busca</dd></div>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg-confirm" id="resetDlg" aria-labelledby="resetTitle" aria-describedby="resetText">
+  <div class="dlg-body">
+    <h2 id="resetTitle" data-en="Reset sample data?">Restaurar os dados de exemplo?</h2>
+    <p id="resetText" data-en="This deletes the orders saved in this browser and puts the sample orders back.">Isso apaga as ordens salvas neste navegador e coloca as ordens de exemplo de volta.</p>
+  </div>
+  <footer class="dlg-f">
+    <button type="button" class="btn" data-close data-en="Cancel">Cancelar</button>
+    <button type="button" class="btn btn-primary" id="resetGo" data-en="Reset">Restaurar</button>
+  </footer>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" class="toast-undo" id="toastUndo"><span data-en="Undo">Desfazer</span><kbd aria-hidden="true">Ctrl Z</kbd></button></div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<footer class="about">
+  <h2 class="eyebrow" data-en="About this example">Sobre este exemplo</h2>
+  <p data-en="Example made by an AI in Claude Code for the Specialist Agent site. Cubo & Raio is a made-up bike workshop: the names and orders are invented and nothing here is a real offer. The data lives in an IndexedDB database inside your browser; nothing goes to a server.">Exemplo feito por uma IA no Claude Code para o site do Specialist Agent. A Cubo &amp; Raio é uma oficina de bicicletas inventada: os nomes e as ordens são fictícios e nada aqui é uma oferta real. Os dados ficam num banco IndexedDB dentro do seu navegador; nada vai para um servidor.</p>
+</footer>
+</body>
+</html>

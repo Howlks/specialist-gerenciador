@@ -1,0 +1,40 @@
+/* Slim top bar of the example pages (/examples/<slug>/). Dark in every theme, so it reads the same on any example.
+   The example's own styles never use the .sa- prefix. */
+html.sa-pending body{visibility:hidden}
+@media (prefers-reduced-motion:reduce){html.sa-pending body{visibility:visible}}
+:root{--sa-bar-h:48px}
+#sa-bar{position:sticky;top:0;z-index:1000;height:var(--sa-bar-h);font:500 13.5px/1.2 "Figtree","Segoe UI",system-ui,-apple-system,sans-serif;color:#e8eaed;-webkit-font-smoothing:antialiased;letter-spacing:0}
+#sa-bar *,#sa-bar *::before,#sa-bar *::after{box-sizing:border-box}
+#sa-bar::before{content:"";position:absolute;inset:0;background:rgba(14,15,18,.84);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.08)}
+.sa-bar-row{position:relative;height:100%;display:flex;align-items:center;gap:14px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));max-width:1440px;margin:0 auto}
+.sa-home{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;flex:none}
+.sa-home svg{width:22px;height:22px;display:block}
+.sa-what{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
+.sa-made{color:#9aa1a9;flex:none}
+.sa-dot{color:#565d65;flex:none}
+.sa-pack{color:#f2f3f5;text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0;border-radius:4px}
+.sa-pack:hover{color:#f2a372}
+.sa-rel{color:#9aa1a9;font-weight:500}
+#sa-bar button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;margin:0}
+.sa-how{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12)!important;color:#d6d9dd!important;flex:none}
+.sa-how:hover{border-color:rgba(255,255,255,.28)!important;color:#fff!important}
+.sa-how[aria-expanded="true"]{background:rgba(232,137,74,.14)!important;border-color:rgba(232,137,74,.55)!important;color:#f2a372!important}
+.sa-how svg{width:15px;height:15px;flex:none}
+.sa-lang{display:inline-flex;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.12);flex:none}
+.sa-lang button{height:26px;min-width:34px;padding:0 9px;border-radius:999px;font:600 11.5px/1 "JetBrains Mono",ui-monospace,Consolas,monospace!important;letter-spacing:.04em;color:#9aa1a9!important}
+.sa-lang button[aria-pressed="true"]{background:#e8eaed!important;color:#121417!important}
+.sa-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border-radius:999px;background:#e8894a;color:#1c1008;text-decoration:none;font-weight:700;flex:none}
+.sa-back:hover{background:#f2a372}
+.sa-back svg{width:15px;height:15px}
+.sa-short{display:none}
+#sa-bar a:focus-visible,#sa-bar button:focus-visible{outline:2px solid #f2a372;outline-offset:2px}
+.sa-panel{position:absolute;top:calc(100% + 8px);right:max(16px,env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 32px));padding:16px 18px;border-radius:14px;background:#191c20;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;animation:sa-in .18s cubic-bezier(.2,.8,.2,1)}
+.sa-panel[hidden]{display:none}
+.sa-panel-title{margin:0;font:600 11px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#9aa1a9}
+.sa-panel-text{margin:0;font-size:14px;line-height:1.55;color:#e8eaed}
+.sa-panel-link{color:#f2a372;text-decoration:none;font-weight:600;font-size:13.5px;align-self:flex-start}
+.sa-panel-link:hover{text-decoration:underline}
+@keyframes sa-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.sa-how span{display:none}.sa-how{width:32px;padding:0;justify-content:center}.sa-dot,.sa-pack{display:none}}
+@media (max-width:420px){.sa-long{display:none}.sa-short{display:inline}.sa-bar-row{gap:8px}.sa-made{font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.sa-panel{animation:none}}
