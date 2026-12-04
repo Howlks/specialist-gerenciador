@@ -142,7 +142,7 @@ describe('legal pages', () => {
   it('security: the check runs every day, and every per-level warning text is on the page', () => {
     const levelKeys = Object.keys(TEXTS).filter((k) => /^seg\.f\.[^.]+\.(risco|atencao|info)$/.test(k))
     expect(levelKeys.length).toBeGreaterThanOrEqual(5)
-    for (const k of ['cf.trustD', 'trust.1T', 'trust.1D'] as const) expect(TEXTS[k].join(' ')).not.toMatch(/semana|week/i)
+    for (const k of ['how.trustD', 'trust.1T', 'trust.1D'] as const) expect(TEXTS[k].join(' ')).not.toMatch(/semana|week/i)
     for (const lang of ['pt', 'en'] as const) {
       const pg = securityPage(ctx(lang)).body
       expect(pg).not.toMatch(/toda semana|every week/i)
@@ -298,10 +298,10 @@ describe('kept by a private individual, donations only (site/legal-pages.md R28)
     expect(transparencyPage(ctx('pt')).body).toContain('presentes voluntários, sem contrapartida')
     expect(privacyPage(ctx('pt')).body).toContain('<h2>7. Doações</h2>')
     expect(privacyPage(ctx('pt')).body).toMatch(/Doações por Pix [^<]*vão para a conta da pessoa responsável \(item 1\)/)
-    expect(TEXTS['apoie.doarSub'][0]).toContain('pessoa física')
-    expect(TEXTS['apoio.note'][1]).toContain('buys nothing in return')
+    expect(TEXTS['supportPage.donateSub'][0]).toContain('pessoa física')
+    expect(TEXTS['support.note'][1]).toContain('buys nothing in return')
     // Nothing for sale is announced on /support until there is a company.
-    expect(Object.keys(TEXTS)).not.toContain('apoie.breveSub')
+    expect(Object.keys(TEXTS)).not.toContain('supportPage.soonSub')
   })
   it('terms cover the third-party projects, the specialist, backups, seals, a free service and severability', () => {
     const pt = termsPage(ctx('pt')).body

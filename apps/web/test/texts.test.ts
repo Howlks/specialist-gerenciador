@@ -19,7 +19,7 @@ describe('dictionary', () => {
     expect(Object.entries(TEXTS).filter(([k, v]) => k.startsWith('sw.') && v.some((s) => /["$`\\]/.test(s)))).toEqual([])
   })
   it('no "em breve" or "coming soon", outside the Support page (donations not yet turned on, Pro and courses)', () => {
-    expect(Object.entries(TEXTS).filter(([k, v]) => !k.startsWith('apoie.') && /em breve|coming soon/i.test(v.join(' ')))).toEqual([])
+    expect(Object.entries(TEXTS).filter(([k, v]) => !k.startsWith('supportPage.') && /em breve|coming soon/i.test(v.join(' ')))).toEqual([])
   })
   it('keys built in the code exist', () => {
     const dynamicKeys = [

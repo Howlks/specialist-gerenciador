@@ -25,7 +25,7 @@ export function Footer() {
           </div>
           <div>
             <b>{T.t('foot.product')}</b>
-            <Link href="/explore">{T.t('nav.explorar')}</Link>
+            <Link href="/explore">{T.t('nav.explore')}</Link>
             <Link href="/packs">{T.t('nav.packs')}</Link>
             <Link href="/setup">{T.t('nav.setup')}</Link>
             {hasApp && (
@@ -33,7 +33,7 @@ export function Footer() {
                 {T.t('foot.app')}
               </button>
             )}
-            <Link href="/how-it-works">{T.t('nav.como')}</Link>
+            <Link href="/how-it-works">{T.t('nav.how')}</Link>
             <Link href="/badge">{T.t('foot.badge')}</Link>
           </div>
           <div>

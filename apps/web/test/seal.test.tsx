@@ -117,6 +117,6 @@ describe('one click, compared with doing it by hand', () => {
     expect(within(table).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Tarefa', 'Com o gerenciador', 'À mão'])
     expect(within(table).getAllByRole('rowheader').map((c) => c.textContent)).toEqual(['Instalar', 'Ligar e desligar', 'Remover', 'Voltar versão', 'Roda no meu PC?', 'O que vai rodar', 'Atualizações'])
     expect(screen.getByText(/não instala nada sem você confirmar/)).toBeTruthy()
-    for (const l of ['install', 'toggle', 'remove', 'rollback', 'pc', 'plan', 'updates']) for (const p of ['row', 'app', 'hand']) expect(hasKey(`uc.${p}.${l}`)).toBe(true)
+    for (const l of ['install', 'toggle', 'remove', 'rollback', 'pc', 'plan', 'updates']) for (const p of ['row', 'app', 'hand']) expect(hasKey(`oneClick.${p}.${l}`)).toBe(true)
   })
 })

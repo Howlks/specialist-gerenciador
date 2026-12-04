@@ -114,7 +114,7 @@ export function PCDialog() {
           {unknownOption}
           {gbOptions(RAM, pc.ram)}
         </Field>
-        <Field label={T.t('pc.fDisco')} value={pc.disk || ''} onChange={change('disk')}>
+        <Field label={T.t('pc.fDisk')} value={pc.disk || ''} onChange={change('disk')}>
           {unknownOption}
           {gbOptions(DISK, pc.disk || '')}
         </Field>

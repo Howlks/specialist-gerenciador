@@ -177,7 +177,7 @@ export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
         {!packs && (
           <label className="check">
             <input type="checkbox" checked={f.newProjects} onChange={(e) => change((x) => ({ ...x, newProjects: e.target.checked }))} />
-            <span>{T.t('ex.f.novos')}</span>
+            <span>{T.t('ex.f.new')}</span>
           </label>
         )}
       </Group>

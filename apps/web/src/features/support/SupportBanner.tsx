@@ -15,11 +15,11 @@ export function SupportBanner() {
   return (
     <div className={s.band}>
       <div>
-        <b>{T.t('home.apoioH')}</b>
-        <p className="note">{T.t('home.apoioSub')}</p>
+        <b>{T.t('home.supportH')}</b>
+        <p className="note">{T.t('home.supportSub')}</p>
       </div>
       <Button variant="pri" icon="heart" onClick={() => open('support')}>
-        {T.t('apoio.btn')}
+        {T.t('support.btn')}
       </Button>
     </div>
   )

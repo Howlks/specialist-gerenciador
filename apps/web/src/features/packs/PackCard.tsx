@@ -104,9 +104,9 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
         <div className={m.moreBody}>
           <Preview
             preview={pack.previa}
-            id={`previa-pack-${pack.id}`}
+            id={`preview-pack-${pack.id}`}
             level={child}
-            summary={T.t('pv.emptyPack', { n: items.length, lista: items.map((x) => T.name(x)).join(', '), goal: T.tx(pack, 'goal') })}
+            summary={T.t('pv.emptyPack', { n: items.length, list: items.map((x) => T.name(x)).join(', '), goal: T.tx(pack, 'goal') })}
           />
           <Videos videos={packVideos(pack, items, T.lang)} id={`videos-pack-${pack.id}`} level={child} />
         </div>

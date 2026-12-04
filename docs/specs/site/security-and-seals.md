@@ -20,7 +20,7 @@ R8. The finding's file shows. The package finding shows its package (`pacote`) a
 R9. Item in `risco`: warning on the pack card and in the My setup panel; 5 points less in "Ache o seu pack" ("Find your pack").
 R10. The Explore `seg` filter uses the level with the review already applied.
 R11. An item in `risco` (with the review) becomes advanced use at build time: it gets `avancado: 1` and the risk text in pt and en, and leaves the regular packs. A pack whose items are all at risk becomes advanced use with the risk text instead of being emptied: it keeps its items and its id. The site shows the tag and the "Uso avançado" ("Advanced use") warning, but no button is blocked; the manager and the terminal ask for acceptance. A review to `ok` undoes this. An item that was already advanced use keeps its own risk text.
-R12. The `/pt/security` and `/security` pages explain the 8 checks with the seal texts and the 22 warnings with the general text `seg.f.<id>` and, under each one, its per-level texts `seg.f.<id>.<nivel>` when they exist, labeled with `seg.nv.<nivel>`. They say the check runs every day, like the home page texts (`cf.trustD`, `trust.1T`, `trust.1D`).
+R12. The `/pt/security` and `/security` pages explain the 8 checks with the seal texts and the 22 warnings with the general text `seg.f.<id>` and, under each one, its per-level texts `seg.f.<id>.<nivel>` when they exist, labeled with `seg.nv.<nivel>`. They say the check runs every day, like the home page texts (`how.trustD`, `trust.1T`, `trust.1D`).
 
 ### README seal (`/badge`)
 R13. Two SVG images of our own: `/badge/install-pt.svg` (Portuguese) and `/badge/install.svg` (English). The old `/selo/instalar.svg` and `/selo/install.svg` stay served for good, as copies (`site/routes-and-static-export.md` R19).
@@ -31,7 +31,7 @@ R16. The seal language follows the page's until the user picks another.
 ### Security seal texts in the drawer
 R17. The finding text first uses the level key (`seg.f.<id>.<nivel>`), then the general one. An id outside the 22 falls to `seg.f.outro`, with the id in the text.
 R18. With a seal, the drawer's "Confiança" section does not repeat the new project and stale warnings.
-R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.revisado`, `seg.link`, `seg.packRisk`, `seg.setRisk`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never verified, safe or guaranteed. The risk warnings the build writes on the item and on the pack (`risco`, `en.risco`, `scripts/public-catalog.mjs:27-30`), the `selo.r3` of the `/badge` page and the descriptions of `search_catalog` and `get_item` in the MCP also speak of "análise de segurança" ("security analysis").
+R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.reviewed`, `seg.link`, `seg.packRisk`, `seg.setRisk`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never verified, safe or guaranteed. The risk warnings the build writes on the item and on the pack (`risco`, `en.risco`, `scripts/public-catalog.mjs:27-30`), the `seal.r3` of the `/badge` page and the descriptions of `search_catalog` and `get_item` in the MCP also speak of "análise de segurança" ("security analysis").
 
 ## Files
 - `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:37`, `summaryKey`
@@ -49,7 +49,7 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - `apps/web/test/texts.test.ts` — 8 checks and 22 warnings with the same ids as the check
 - `apps/web/test/legal.test.ts` — security page: the 8 checks, every per-level warning text in both languages, and "every day" (R12)
 - `apps/web/test/seal.test.tsx` — snippet, images, page and `?item=`; the package and advisory ids of a package finding in the drawer (R8)
-- `apps/web/test/texts-and-ci.test.ts` — seal texts and `selo.r3` without verified, safe or guaranteed (R19)
+- `apps/web/test/texts-and-ci.test.ts` — seal texts and `seal.r3` without verified, safe or guaranteed (R19)
 - `tests/test-security.mjs:144` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
 - `tests/test-security.mjs:166` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
 - `packages/cli/test/cli.test.ts:40` — `search_catalog` and `get_item` say "security analysis" (R19)

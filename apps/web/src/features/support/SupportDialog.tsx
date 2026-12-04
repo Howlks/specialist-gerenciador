@@ -23,15 +23,15 @@ export function Pix() {
   }, [code])
   return (
     <div className={s.pix}>
-      {qr && <img alt={T.t('apoio.qrAlt')} src={qr} />}
+      {qr && <img alt={T.t('support.qrAlt')} src={qr} />}
       <div className={s.pixText}>
-        <b>{T.t('apoio.pixT')}</b>
-        <span className="note">{T.t('apoio.pixNote')}</span>
-        <textarea ref={field} rows={4} readOnly aria-label={T.t('apoio.pixAria')} value={code} />
+        <b>{T.t('support.pixT')}</b>
+        <span className="note">{T.t('support.pixNote')}</span>
+        <textarea ref={field} rows={4} readOnly aria-label={T.t('support.pixAria')} value={code} />
         <Button size="sm" icon="copy" onClick={() => void copy(code, field.current).then((r) => notify(T.t(r === 'ok' ? 'copy.ok' : 'copy.sel')))}>
-          {T.t('apoio.pixCopy')}
+          {T.t('support.pixCopy')}
         </Button>
-        <span className="note">{T.t('apoio.pixKey', { x: apoio.pix.chave })}</span>
+        <span className="note">{T.t('support.pixKey', { x: apoio.pix.chave })}</span>
       </div>
     </div>
   )
@@ -44,25 +44,25 @@ export function SupportDialog() {
   const gh: ReactNode = apoio.githubSponsors ? (
     <>
       <Button variant="pri" icon="heart" href={`https://github.com/sponsors/${encodeURIComponent(apoio.githubSponsors)}`} external>
-        {T.t('apoio.gh')}
+        {T.t('support.gh')}
       </Button>
-      <p className="note">{T.t('apoio.ghNote')}</p>
+      <p className="note">{T.t('support.ghNote')}</p>
     </>
   ) : null
   const pix = apoio.pix.chave ? <Pix /> : null
   return (
-    <Dialog open={current === 'support'} onClose={close} title={T.t('apoio.h')}>
-      <p className="note">{T.t('apoio.note')}</p>
+    <Dialog open={current === 'support'} onClose={close} title={T.t('support.h')}>
+      <p className="note">{T.t('support.note')}</p>
       <div className={s.body}>
         {T.en ? gh : pix}
         {T.en ? pix : gh}
         {apoio.outros.map((o) => (
           <Button key={o.url} icon="ext" href={o.url} external>
-            {o.nome || T.t('apoio.other')}
+            {o.nome || T.t('support.other')}
           </Button>
         ))}
         <a className="link" href="/support" onClick={close}>
-          {T.t('apoio.page')}
+          {T.t('support.page')}
         </a>
       </div>
     </Dialog>

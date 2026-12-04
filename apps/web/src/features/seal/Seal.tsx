@@ -20,7 +20,7 @@ function Snippet({ text, label }: { text: string; label: string }) {
   const field = useRef<HTMLPreElement>(null)
   const copySnippet = async () => {
     const r = await copy(text, field.current)
-    notify(T.t(r === 'ok' ? 'selo.copied' : 'app.copyManual'))
+    notify(T.t(r === 'ok' ? 'seal.copied' : 'app.copyManual'))
   }
   return (
     <div className={s.snippet}>
@@ -47,25 +47,25 @@ export function Seal() {
   return (
     <div className="screen">
       <div>
-        <h1 className={s.title}>{T.t('selo.h')}</h1>
-        <p className={s.lede}>{T.t('selo.lede')}</p>
+        <h1 className={s.title}>{T.t('seal.h')}</h1>
+        <p className={s.lede}>{T.t('seal.lede')}</p>
       </div>
       <div className={s.example}>
         <img src={SEAL_FILE[lang]} alt={lang === 'en' ? 'Install with Specialist Agent' : 'Instalar com Specialist Agent'} height={22} />
       </div>
-      <section className={s.box} aria-labelledby="selo-gerar">
-        <h2 id="selo-gerar">{T.t('selo.makeH')}</h2>
+      <section className={s.box} aria-labelledby="seal-make">
+        <h2 id="seal-make">{T.t('seal.makeH')}</h2>
         <label className={s.field}>
-          <span className="lbl">{T.t('selo.pick')}</span>
+          <span className="lbl">{T.t('seal.pick')}</span>
           <select value={target} onChange={(e) => setTarget(e.target.value)}>
-            <optgroup label={T.t('selo.items')}>
+            <optgroup label={T.t('seal.items')}>
               {ITEMS.map((m) => (
                 <option key={m.id} value={`item:${m.id}`}>
                   {T.name(m)}
                 </option>
               ))}
             </optgroup>
-            <optgroup label={T.t('selo.packs')}>
+            <optgroup label={T.t('seal.packs')}>
               {PACKS.map((p) => (
                 <option key={p.id} value={`pack:${p.id}`}>
                   {T.tx(p, 'name')}
@@ -75,24 +75,24 @@ export function Seal() {
           </select>
         </label>
         <div className={s.row}>
-          <Segmented<Language> label={T.t('selo.lang')} value={lang} onChange={setLang} options={[{ value: 'pt', label: 'Português' }, { value: 'en', label: 'English' }]} />
-          <Segmented<Format> label={T.t('selo.format')} value={format} onChange={setFormat} options={[{ value: 'markdown', label: 'Markdown' }, { value: 'html', label: 'HTML' }]} />
+          <Segmented<Language> label={T.t('seal.lang')} value={lang} onChange={setLang} options={[{ value: 'pt', label: 'Português' }, { value: 'en', label: 'English' }]} />
+          <Segmented<Format> label={T.t('seal.format')} value={format} onChange={setFormat} options={[{ value: 'markdown', label: 'Markdown' }, { value: 'html', label: 'HTML' }]} />
         </div>
-        <Snippet text={format === 'markdown' ? t.markdown : t.html} label={T.t('selo.codeAria')} />
+        <Snippet text={format === 'markdown' ? t.markdown : t.html} label={T.t('seal.codeAria')} />
         <p className="note">
-          {T.t('selo.goes')}{' '}
+          {T.t('seal.goes')}{' '}
           <a className="link" href={t.link}>
             {t.link.replace(/^https?:\/\//, '')}
           </a>
         </p>
       </section>
-      <section className={s.box} aria-labelledby="selo-regras">
-        <h2 id="selo-regras">{T.t('selo.rulesH')}</h2>
+      <section className={s.box} aria-labelledby="seal-rules">
+        <h2 id="seal-rules">{T.t('seal.rulesH')}</h2>
         <ul className={s.rules}>
-          <li>{T.t('selo.r1')}</li>
-          <li>{T.t('selo.r2')}</li>
-          <li>{T.t('selo.r3')}</li>
-          <li>{T.t('selo.r4')}</li>
+          <li>{T.t('seal.r1')}</li>
+          <li>{T.t('seal.r2')}</li>
+          <li>{T.t('seal.r3')}</li>
+          <li>{T.t('seal.r4')}</li>
         </ul>
       </section>
     </div>

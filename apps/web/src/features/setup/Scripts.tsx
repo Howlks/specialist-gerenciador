@@ -51,7 +51,7 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
   const ctx = { T, brand: pc.brand, date: shortDate(T.lang) }
   const script = list.length && !linux ? (os === 'win' ? genWin(list, ctx) : genMac(list, ctx)) : ''
   const download = async () => {
-    if (!disclaimerAccepted) return notify(T.t('dl.termoFirst'))
+    if (!disclaimerAccepted) return notify(T.t('dl.termsFirst'))
     if (!list.length) return notify(T.t('dl.nothing'))
     setDownloading(true)
     try {
@@ -68,7 +68,7 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
     }
   }
   const copyScript = async () => {
-    if (!disclaimerAccepted) return notify(T.t('copy.termoFirst'))
+    if (!disclaimerAccepted) return notify(T.t('copy.termsFirst'))
     const r = await copy(script, pre.current)
     notify(T.t(r === 'ok' ? 'copy.ok' : r === 'selecionado' ? 'copy.sel' : 'copy.fail'))
   }
@@ -97,7 +97,7 @@ export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Ite
           <label className="check">
             <input type="checkbox" checked={disclaimerAccepted} onChange={(e) => changeState((x) => ({ ...x, disclaimerAccepted: e.target.checked }))} />
             <span>
-              <Rich text={T.t('set.termo')} parts={{ link: <button type="button" className="link" onClick={() => openWindow('terms')}>{T.t('set.termoLink')}</button> }} />
+              <Rich text={T.t('set.terms')} parts={{ link: <button type="button" className="link" onClick={() => openWindow('terms')}>{T.t('set.termsLink')}</button> }} />
             </span>
           </label>
         )}

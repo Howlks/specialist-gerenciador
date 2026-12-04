@@ -66,7 +66,7 @@ export function SecuritySection({ item }: { item: Item }) {
       )}
       {strong.length > 0 && (
         <div>
-          <span className="lbl">{T.t('seg.achadosH')}</span>
+          <span className="lbl">{T.t('seg.findingsH')}</span>
           <FindingsList list={strong} />
         </div>
       )}

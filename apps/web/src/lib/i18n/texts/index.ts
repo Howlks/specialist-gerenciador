@@ -1,5 +1,5 @@
 // Site dictionary: "key": ["português", "english"]. Keys ending in ".1" are the singular.
-// {nome} is replaced on the fly: t("ex.count", { n: 5 }). Script texts (sw.*, bat.*, cmd.*) only in ASCII English.
+// {name} is replaced on the fly: t("ex.count", { n: 5 }). Script texts (sw.*, bat.*, cmd.*) only in ASCII English.
 import { findPacks } from './find'
 import { support } from './support'
 import { app } from './app'
