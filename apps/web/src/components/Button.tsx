@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import s from './Button.module.css'
 
-type Variant = 'pri' | 'feito' | undefined
+type Variant = 'pri' | 'done' | undefined
 type Size = 'sm' | 'lg' | 'big' | undefined
 
 interface Common {
@@ -29,7 +29,7 @@ function Content({ icon, sub, children }: Pick<Common, 'icon' | 'sub' | 'childre
     <>
       {icon && <Icon name={icon} />}
       {sub ? (
-        <span className={s.rotulo}>
+        <span className={s.label}>
           {children}
           <small>{sub}</small>
         </span>

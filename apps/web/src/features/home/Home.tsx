@@ -41,7 +41,7 @@ function HomePacks() {
 export function Home() {
   const T = useT()
   return (
-    <div className="tela">
+    <div className="screen">
       <Hero />
       <AiStrip />
       <div className={q.linha}>

@@ -13,7 +13,7 @@ export function LanguageSelector({ className }: { className?: string }) {
     notify(createTranslator(l).t('lang.changed'))
   }
   return (
-    <div className={[s.idioma, className].filter(Boolean).join(' ')} role="group" aria-label="Idioma / Language">
+    <div className={[s.language, className].filter(Boolean).join(' ')} role="group" aria-label="Idioma / Language">
       <button type="button" lang="pt-BR" aria-label="Português" aria-pressed={T.lang === 'pt'} onClick={() => choose('pt')}>
         PT
       </button>

@@ -19,7 +19,7 @@ export function AlreadyHave({ item }: { item: Item }) {
     notify(T.t(has ? 'toast.haveOff' : 'toast.haveOn', { x: T.name(m) }))
   }
   return (
-    <div className={[s.caixa, has && s.sim].filter(Boolean).join(' ')}>
+    <div className={[s.box, has && s.yes].filter(Boolean).join(' ')}>
       <div>
         <b>{T.t(has ? 'have.yes' : 'have.q')}</b>
         <span className="note">{T.t('have.note')}</span>

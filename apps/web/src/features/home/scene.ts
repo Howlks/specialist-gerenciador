@@ -28,7 +28,7 @@ export function startScene(root: HTMLElement, back: HTMLCanvasElement, front: HT
       cv.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     color = getComputedStyle(root).color
-    lines = Array.from(root.querySelectorAll('[data-etiqueta] span'), (el) => {
+    lines = Array.from(root.querySelectorAll('[data-tag] span'), (el) => {
       const b = el.getBoundingClientRect()
       const x = b.left - r.left + b.width / 2, y = b.top - r.top + b.height / 2
       const dx = cx - x, dy = cy - y, l = Math.sqrt(dx * dx + dy * dy) || 1

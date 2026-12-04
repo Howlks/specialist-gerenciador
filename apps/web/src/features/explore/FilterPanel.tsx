@@ -30,12 +30,12 @@ function Group({ title, active, open, children }: { title: string; active: numbe
     if (checked) setExpanded(true)
   }, [checked])
   return (
-    <details className={s.grupo} open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
+    <details className={s.group} open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
       <summary>
         <span>{title}</span>
-        {active > 0 && <span className={s.valor}>{active}</span>}
+        {active > 0 && <span className={s.value}>{active}</span>}
       </summary>
-      <div className={s.grupoCorpo}>{children}</div>
+      <div className={s.groupBody}>{children}</div>
     </details>
   )
 }
@@ -87,8 +87,8 @@ export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
   }
   const num = (v: number) => T.num(v)
   return (
-    <div className={s.filtros}>
-      <div className={s.topoFiltros}>
+    <div className={s.filters}>
+      <div className={s.filtersTop}>
         <b>{filterText('filters', lang)}{n ? ` (${n})` : ''}</b>
         {(n > 0 || f.q) && (
           <Button size="sm" onClick={clear}>
@@ -96,7 +96,7 @@ export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
           </Button>
         )}
       </div>
-      <div className={s.marcas}>
+      <div className={s.marks}>
         <label className="check" title={filterText('fitsHint', lang)}>
           <input type="checkbox" checked={f.fits} onChange={(e) => change((x) => ({ ...x, fits: e.target.checked }))} />
           <span>
@@ -118,7 +118,7 @@ export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
       {facets('env')}
       {facets('cat')}
       <Group title={filterText('stars', lang)} active={(f.minStars ? 1 : 0) + (f.maxStars ? 1 : 0) + (f.contrib ? 1 : 0)}>
-        <div className={s.faixa}>
+        <div className={s.range}>
           <label>
             <span>{filterText('from', lang)}</span>
             <select value={f.minStars} onChange={(e) => change((x) => ({ ...x, minStars: Number(e.target.value) }))}>
@@ -140,7 +140,7 @@ export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
             </select>
           </label>
         </div>
-        <label className={s.faixaUma}>
+        <label className={s.rangeOne}>
           <span>{filterText('contrib', lang)}</span>
           <select value={f.contrib} onChange={(e) => change((x) => ({ ...x, contrib: Number(e.target.value) }))}>
             {CONTRIB_STEPS.map((v) => (

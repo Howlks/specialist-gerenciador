@@ -20,7 +20,7 @@ export function ImportCode() {
     add(ids, T.t('toast.setupCode'))
   }
   return (
-    <div className={s.importar}>
+    <div className={s.import}>
       <label htmlFor="codigo">{T.t('pk.codeL')}</label>
       <form onSubmit={(e) => (e.preventDefault(), load())}>
         <input id="codigo" placeholder="SA-..." autoComplete="off" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} />

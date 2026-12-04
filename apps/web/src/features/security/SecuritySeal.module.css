@@ -1,4 +1,4 @@
-.selo{--k:var(--ok);display:inline-flex;align-items:center;gap:4px;font:700 10.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));background:color-mix(in srgb,var(--k) 8%,transparent);border-radius:5px;padding:4px 6px;white-space:nowrap}
-.selo svg{width:12px;height:12px;flex:none;margin:-3px 0}
+.seal{--k:var(--ok);display:inline-flex;align-items:center;gap:4px;font:700 10.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));background:color-mix(in srgb,var(--k) 8%,transparent);border-radius:5px;padding:4px 6px;white-space:nowrap}
+.seal svg{width:12px;height:12px;flex:none;margin:-3px 0}
 .atencao{--k:var(--slow)}
 .risco{--k:var(--no)}

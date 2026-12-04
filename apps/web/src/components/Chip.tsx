@@ -17,12 +17,12 @@ export function Chip({ active, onClick, color, count, title, disabled, children 
   const style = color ? ({ '--c': color } as CSSProperties) : undefined
   const content = (
     <>
-      {color && <i className={s.ponto} />}
+      {color && <i className={s.dot} />}
       {children}
       {count !== undefined && <span className={s.n}>{count}</span>}
     </>
   )
-  if (!onClick) return <span className={`${s.chip} ${s.fixo}`} style={style} title={title}>{content}</span>
+  if (!onClick) return <span className={`${s.chip} ${s.fixed}`} style={style} title={title}>{content}</span>
   return (
     <button type="button" className={s.chip} style={style} title={title} aria-pressed={!!active} disabled={disabled && !active} onClick={onClick}>
       {content}
@@ -32,7 +32,7 @@ export function Chip({ active, onClick, color, count, title, disabled, children 
 
 export function Chips({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className={s.lista} role={label ? 'group' : undefined} aria-label={label}>
+    <div className={s.list} role={label ? 'group' : undefined} aria-label={label}>
       {children}
     </div>
   )

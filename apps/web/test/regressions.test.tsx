@@ -40,7 +40,7 @@ describe('PT and EN buttons', () => {
   // jsdom does not compute layout: the test reads the CSS and checks the minimum size at every screen width.
   it('are at least 24 × 24 px', () => {
     const css = readFileSync(join(__dirname, '..', 'src', 'features', 'layout', 'LanguageSelector.module.css'), 'utf8')
-    const rules = [...css.matchAll(/\.idioma button\{([^}]*)\}/g)].map((m) => m[1]!)
+    const rules = [...css.matchAll(/\.language button\{([^}]*)\}/g)].map((m) => m[1]!)
     expect(rules.length).toBeGreaterThan(1)
     const px = (rule: string, prop: string) => Number(new RegExp(`(?:^|;)${prop}:([0-9]+)px`).exec(rule)?.[1] ?? NaN)
     expect(px(rules[0]!, 'min-height')).toBeGreaterThanOrEqual(24)
@@ -75,7 +75,7 @@ describe('touch targets', () => {
     const rule = (text: string, selector: string) => new RegExp(`(^|\n)${selector.replace(/[.[\]]/g, '\$&')}\{[^}]*min-height:(2[4-9]|[3-9]\d)px`).test(text)
     expect(rule(css('app', 'globals.css'), '.link')).toBe(true)
     expect(rule(css('app', 'globals.css'), 'summary')).toBe(true)
-    expect(rule(css('features', 'catalog', 'ItemCard.module.css'), '.nome')).toBe(true)
+    expect(rule(css('features', 'catalog', 'ItemCard.module.css'), '.name')).toBe(true)
     expect(rule(css('features', 'legal', 'LegalLayout.module.css'), '.nav a')).toBe(true)
   })
 })

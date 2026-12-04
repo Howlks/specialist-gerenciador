@@ -39,7 +39,7 @@ export function ItemMarks({ id, after, semSetup }: { id: string; after?: ReactNo
   const inSetup = !semSetup && setup.includes(id)
   if (!inSetup && !info && !pcs.length && !after) return null
   return (
-    <div className={s.marcas}>
+    <div className={s.marks}>
       {inSetup && (
         <span className={`${s.mk} ${s.sel}`}>
           <Icon name="plug" />
@@ -59,5 +59,5 @@ export function ItemMarks({ id, after, semSetup }: { id: string; after?: ReactNo
 }
 
 export function MarksNote({ children }: { children: ReactNode }) {
-  return <span className={s.nota}>{children}</span>
+  return <span className={s.note}>{children}</span>
 }

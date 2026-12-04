@@ -20,10 +20,10 @@ export function ItemTags({ item }: { item: Item }) {
   return (
     <>
       <Tag>{T.kindL(item.kind)}</Tag>
-      {item.official ? <Tag kind="oficial">{T.t('tag.official')}</Tag> : null}
-      {item.house ? <Tag kind="casa">{T.t('tag.house')}</Tag> : null}
-      {item.gh.estrelas < STAR_THRESHOLD && <Tag kind="novo">{T.t('tag.new')}</Tag>}
-      {advancedItem(item) && <Tag kind="avancado">{T.t('adv.tag')}</Tag>}
+      {item.official ? <Tag kind="official">{T.t('tag.official')}</Tag> : null}
+      {item.house ? <Tag kind="house">{T.t('tag.house')}</Tag> : null}
+      {item.gh.estrelas < STAR_THRESHOLD && <Tag kind="new">{T.t('tag.new')}</Tag>}
+      {advancedItem(item) && <Tag kind="advanced">{T.t('adv.tag')}</Tag>}
     </>
   )
 }
@@ -37,8 +37,8 @@ export function ItemCard({ item }: { item: Item }) {
   const on = setup.includes(item.id)
   const name = T.name(item)
   return (
-    <article className={[s.cartao, on && s.ligado].filter(Boolean).join(' ')} onClick={() => openItem(item.id)}>
-      <div className={s.topo}>
+    <article className={[s.card, on && s.on].filter(Boolean).join(' ')} onClick={() => openItem(item.id)}>
+      <div className={s.top}>
         <ItemTags item={item} />
         <button
           type="button"
@@ -54,14 +54,14 @@ export function ItemCard({ item }: { item: Item }) {
           {T.t(on ? 'card.plugged' : 'card.plug')}
         </button>
       </div>
-      <button type="button" className={s.nome} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>
+      <button type="button" className={s.name} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>
         {name}
       </button>
       <div className={s.repo}>{item.repo}</div>
-      <span className={s.fita}>{T.tx(item, 'sub')}</span>
-      <p className={s.oque}>{T.tx(item, 'what')}</p>
+      <span className={s.ribbon}>{T.tx(item, 'sub')}</span>
+      <p className={s.what}>{T.tx(item, 'what')}</p>
       <Cables env={item.env} />
-      <div className={s.numeros}>
+      <div className={s.numbers}>
         <span title={T.t('st.stars')}>
           <Icon name="star" />
           {T.num(item.gh.estrelas)}
@@ -85,5 +85,5 @@ export function ItemCard({ item }: { item: Item }) {
 }
 
 export function ItemGrid({ children }: { children: ReactNode }) {
-  return <div className={s.grade}>{children}</div>
+  return <div className={s.grid}>{children}</div>
 }

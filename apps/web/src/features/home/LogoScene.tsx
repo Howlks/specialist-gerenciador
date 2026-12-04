@@ -6,7 +6,7 @@ import { CubeParts } from '@/components/Logo'
 import { startScene } from './scene'
 import s from './LogoScene.module.css'
 
-const PARTS = { topo: `${s.parte} ${s.topo}`, esq: `${s.parte} ${s.esq}`, dir: `${s.parte} ${s.dir}`, f1: `${s.parte} ${s.faixa} ${s.f1}`, f2: `${s.parte} ${s.faixa} ${s.f2}` }
+const PARTS = { top: `${s.part} ${s.top}`, left: `${s.part} ${s.left}`, right: `${s.part} ${s.right}`, f1: `${s.part} ${s.stripe} ${s.f1}`, f2: `${s.part} ${s.stripe} ${s.f2}` }
 const LABELS = [['Skills', s.e1], ['Plugins', s.e2], ['MCP', s.e3], ['Mods', s.e4]] as const
 
 export function LogoScene() {
@@ -25,19 +25,19 @@ export function LogoScene() {
     return () => scene.stop()
   }, [])
   return (
-    <div className={s.arte}>
-      <div ref={root} className={[s.cena, on && s.ligada].filter(Boolean).join(' ')} aria-hidden="true">
-        <canvas ref={back} className={s.atras} />
-        <div className={s.brilho} />
+    <div className={s.art}>
+      <div ref={root} className={[s.scene, on && s.lit].filter(Boolean).join(' ')} aria-hidden="true">
+        <canvas ref={back} className={s.back} />
+        <div className={s.glow} />
         {LABELS.map(([name, cls]) => (
-          <div key={name} className={`${s.etiqueta} ${cls}`} data-etiqueta>
+          <div key={name} className={`${s.tag} ${cls}`} data-tag>
             <span>{name}</span>
           </div>
         ))}
-        <svg ref={cube} className={s.cubo} viewBox="5 10.9 54 54">
+        <svg ref={cube} className={s.cube} viewBox="5 10.9 54 54">
           <CubeParts cls={PARTS} />
         </svg>
-        <canvas ref={front} className={s.frente} />
+        <canvas ref={front} className={s.front} />
       </div>
     </div>
   )

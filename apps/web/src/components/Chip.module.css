@@ -1,8 +1,8 @@
 .chip{font:13px/1.55 var(--body);border:1px solid var(--line2);background:var(--raise);border-radius:999px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.fixo{cursor:default}
-.ponto{width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint));display:block}
+.fixed{cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint));display:block}
 .n{font:600 11px/1.55 var(--mono);color:var(--muted);background:var(--panel);border-radius:999px;padding:0 6px;min-width:20px;text-align:center}
 .chip[aria-pressed="true"] .n{background:color-mix(in srgb,var(--bg) 20%,transparent);color:inherit}
-.lista{display:flex;flex-wrap:wrap;gap:5px}
+.list{display:flex;flex-wrap:wrap;gap:5px}
 .chip:disabled{opacity:.45;cursor:default}

@@ -1,3 +1,3 @@
-.corpo{display:flex;flex-direction:column;gap:4px}
-.corpo>b{color:var(--no)}
-.corpo p{margin:0}
+.body{display:flex;flex-direction:column;gap:4px}
+.body>b{color:var(--no)}
+.body p{margin:0}

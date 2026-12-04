@@ -17,22 +17,22 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
   const platform = videoPlatform(video.url)
   if (!player || !platform) return null
   return (
-    <figure className={s.video} data-plataforma={platform}>
+    <figure className={s.video} data-platform={platform}>
       {playing ? (
-        <div className={s.quadro}>
+        <div className={s.frame}>
           <iframe src={player} title={video.titulo} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         </div>
       ) : (
-        <button type="button" className={s.capa} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
-          <span className={s.botaoPlay} aria-hidden="true">
+        <button type="button" className={s.cover} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
+          <span className={s.playButton} aria-hidden="true">
             <Icon name="play" />
           </span>
           <b>{video.titulo}</b>
-          <span className={s.criador}>{video.criador}</span>
+          <span className={s.creator}>{video.criador}</span>
           <small>{PLATFORM_NAME[platform]}</small>
         </button>
       )}
-      <figcaption className={s.legenda}>
+      <figcaption className={s.caption}>
         <a className="link" href={video.url} target="_blank" rel="noopener">
           {T.t('vd.original')}
         </a>
@@ -51,7 +51,7 @@ export function Videos({ videos, id, level = 3 }: { videos: readonly CreatorVide
   const H = `h${level}` as const
   if (!videos.length) return null
   return (
-    <section className={s.secao} aria-labelledby={id}>
+    <section className={s.section} aria-labelledby={id}>
       <H id={id} className="h4">
         {T.t('vd.h')}
       </H>

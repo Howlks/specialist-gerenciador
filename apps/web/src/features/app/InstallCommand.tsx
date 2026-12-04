@@ -35,14 +35,14 @@ export function InstallCommand({ compact }: { compact?: boolean }) {
   // On a phone there is nothing to install: only the warning to open the site on the computer.
   if (pc.os === 'mobile' || browser === 'mobile') return <p className="note">{T.t('app.mobile')}</p>
   return (
-    <div className={s.comando}>
+    <div className={s.command}>
       <Segmented<System>
         label={T.t('app.osPick')}
         value={os}
         onChange={setChosen}
         options={(['win', 'mac', 'linux'] as const).map((v) => ({ value: v, label: T.osN(v) }))}
       />
-      <div className={s.linhaComando}>
+      <div className={s.commandLine}>
         <pre ref={field} className={s.cmd} tabIndex={0} aria-label={T.t('app.cmdAria', { os: T.osN(os) })}>
           {command}
         </pre>
@@ -51,7 +51,7 @@ export function InstallCommand({ compact }: { compact?: boolean }) {
         </Button>
       </div>
       {!compact && (
-        <ol className={s.passos}>
+        <ol className={s.steps}>
           <li>
             <Rich text={T.t(`app.step1.${os}`)} />
           </li>
@@ -61,7 +61,7 @@ export function InstallCommand({ compact }: { compact?: boolean }) {
       )}
       <p className="note">{T.t('app.safe')}</p>
       {!compact && (
-        <details className={s.ajuda}>
+        <details className={s.help}>
           <summary>{T.t('app.whatQ')}</summary>
           <p>{T.t('app.what1')}</p>
           <p>{T.t('app.what2')}</p>

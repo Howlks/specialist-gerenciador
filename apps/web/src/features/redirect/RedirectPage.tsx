@@ -22,7 +22,7 @@ export function redirectMetadata(from: OldRoute): Metadata {
 export function RedirectPage({ from }: { from: OldRoute }) {
   const to = REDIRECTS[from]
   return (
-    <main className={s.pagina}>
+    <main className={s.page}>
       {/* React places the meta in <head>. The script runs while the page is read, before the refresh. */}
       <meta httpEquiv="refresh" content={`0; url=${to}`} />
       <script dangerouslySetInnerHTML={{ __html: redirectScript(to) }} />

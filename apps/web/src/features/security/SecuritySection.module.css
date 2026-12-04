@@ -1,7 +1,7 @@
-.secao{display:flex;flex-direction:column;gap:12px}
-.caixa{border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
-.caixa b{color:var(--vc)}
-.caixa span{font-size:13px;color:var(--muted)}
+.section{display:flex;flex-direction:column;gap:12px}
+.box{border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.box b{color:var(--vc)}
+.box span{font-size:13px;color:var(--muted)}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;font-size:13.5px}
 @media (max-width:460px){.checks{grid-template-columns:1fr}}
 .ck{display:flex;gap:8px;align-items:flex-start;min-width:0;line-height:1.35}
@@ -10,9 +10,9 @@
 .no>i{--k:var(--no)}
 .na>i{--k:var(--faint)}
 .na>span{color:var(--muted)}
-.achados{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.ach{--k:var(--slow);border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 9%,transparent);border-radius:6px;padding:7px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.findings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.finding{--k:var(--slow);border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 9%,transparent);border-radius:6px;padding:7px 10px;font-size:13.5px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .risco{--k:var(--no)}
 .info{--k:var(--line2);background:var(--raise)}
-.ach code{font:12px/1.45 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.finding code{font:12px/1.45 var(--mono);color:var(--muted);overflow-wrap:anywhere}
 .link{align-self:flex-start}

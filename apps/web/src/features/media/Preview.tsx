@@ -20,7 +20,7 @@ export function Preview({ preview, id, summary, level = 3 }: Props) {
   const en = T.en
   if (!preview)
     return (
-      <section className={s.vazia} aria-labelledby={id}>
+      <section className={s.empty} aria-labelledby={id}>
         <H id={id} className="h4">
           {T.t('pv.emptyH')}
         </H>
@@ -30,12 +30,12 @@ export function Preview({ preview, id, summary, level = 3 }: Props) {
   const c = preview.credito
   const license = c.licenca === 'proprio' ? T.t('pv.own') : c.licenca
   return (
-    <section className={s.secao} aria-labelledby={id}>
+    <section className={s.section} aria-labelledby={id}>
       <H id={id} className="h4">
         {T.t('pv.h')}
       </H>
       <p className="note">{en ? preview.tarefaEn : preview.tarefa}</p>
-      <div className={s.antesDepois}>
+      <div className={s.beforeAfter}>
         <figure>
           <img src={preview.antes.src} alt={en ? preview.antes.altEn : preview.antes.alt} loading="lazy" decoding="async" />
           <figcaption>{T.t('pv.before')}</figcaption>
@@ -47,7 +47,7 @@ export function Preview({ preview, id, summary, level = 3 }: Props) {
       </div>
       {preview.clipe && (
         <video
-          className={s.clipe}
+          className={s.clip}
           src={preview.clipe.src}
           poster={preview.depois.src}
           muted
@@ -58,7 +58,7 @@ export function Preview({ preview, id, summary, level = 3 }: Props) {
           aria-label={en ? preview.clipe.altEn : preview.clipe.alt}
         />
       )}
-      <p className={s.credito}>
+      <p className={s.credit}>
         {T.t('pv.credit', { a: c.autor, l: license })}
         {c.fonte && (
           <>

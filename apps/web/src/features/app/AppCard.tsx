@@ -17,7 +17,7 @@ function OpenManager({ ids }: { ids: readonly string[] }) {
   const { tryOpen, failure, opening } = useOneClick()
   const href = ids.length ? (ids.length > 30 ? setupLink(ids, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
   return (
-    <div className={s.tem}>
+    <div className={s.have}>
       <span className="lbl">{T.t('app.haveQ')}</span>
       <div className="row-btns">
         {ids.length > 0 && (
@@ -42,7 +42,7 @@ export function AppCard({ ids }: { ids: readonly string[] }) {
   if (!hasAgent(app)) return null
   if (onPhone) return <p className="note">{T.t('app.mobile')}</p>
   return (
-    <div className={s.cartao}>
+    <div className={s.card}>
       <div className={s.cab}>
         <b>{T.t('app.cardH')}</b>
       </div>

@@ -13,7 +13,7 @@ export function SupportBanner() {
   const { open } = useWindows()
   if (!hasSupport(config)) return null
   return (
-    <div className={s.faixa}>
+    <div className={s.band}>
       <div>
         <b>{T.t('home.apoioH')}</b>
         <p className="note">{T.t('home.apoioSub')}</p>

@@ -55,10 +55,10 @@ function Content({ item, onClose }: { item: Item; onClose: () => void }) {
         </div>
         <CloseButton onClick={onClose} label={T.t('ui.close')} />
       </div>
-      <span className={s.fita}>{T.tx(item, 'sub')}</span>
+      <span className={s.ribbon}>{T.tx(item, 'sub')}</span>
       <p>{T.tx(item, 'what')}</p>
       {powers.length > 0 && (
-        <ul className={s.poderes}>
+        <ul className={s.powers}>
           {powers.map((x) => <li key={x}>{x}</li>)}
         </ul>
       )}
@@ -67,7 +67,7 @@ function Content({ item, onClose }: { item: Item; onClose: () => void }) {
       <AdvancedNotice item={item} />
       <Cables env={item.env} />
       <ItemMarks id={item.id} />
-      <div className={s.caixa} style={{ '--vc': VERDICT_COLOR[v.k] } as CSSProperties}>
+      <div className={s.box} style={{ '--vc': VERDICT_COLOR[v.k] } as CSSProperties}>
         <b>{v.t}</b>
         <span>{v.d}</span>
         {(item.env.includes('app') || item.req.from) && (

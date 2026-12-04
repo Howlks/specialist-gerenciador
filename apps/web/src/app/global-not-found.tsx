@@ -16,7 +16,7 @@ export default function GlobalNotFound() {
         <meta httpEquiv="Content-Security-Policy" content={CSP_SITE} />
       </head>
       <body>
-        <main className={s.pagina}>
+        <main className={s.page}>
           <h1>Página não encontrada</h1>
           <p lang="en">Page not found.</p>
           <p>

@@ -19,11 +19,11 @@ export function MockApp() {
   const T = useT()
   return (
     <div className={s.mock} role="img" aria-label={T.t('ab.mockAria')}>
-      <div className={s.barra}>
+      <div className={s.bar}>
         <i /><i /><i />
         <span>Specialist Agent</span>
       </div>
-      <div className={s.abas}>
+      <div className={s.tabs}>
         <span className={s.on}>{T.t('ab.tabInst')}<b>12</b></span>
         <span>{T.t('ab.tabUpd')}<b>1</b></span>
         <span>{T.t('ab.tabUse')}</span>
@@ -34,23 +34,23 @@ export function MockApp() {
         if (!m) return null
         const name = T.name(m)
         return (
-          <div key={id} className={[s.linha, !on && s.desligado].filter(Boolean).join(' ')}>
-            <span className={s.icone} style={{ '--c': itemColor(m) } as CSSProperties}>{name.charAt(0).toUpperCase()}</span>
-            <span className={s.nome}>
+          <div key={id} className={[s.row, !on && s.disabled].filter(Boolean).join(' ')}>
+            <span className={s.icon} style={{ '--c': itemColor(m) } as CSSProperties}>{name.charAt(0).toUpperCase()}</span>
+            <span className={s.name}>
               <b>{name}</b>
               <small>{T.kindL(m.kind)} · v{version}</small>
             </span>
-            <span className={[s.pilula, on ? st !== 'ok' && s[st] : s.off].filter(Boolean).join(' ')}>{T.t(on ? STATUS_LABEL[st] : 'ab.pOff')}</span>
-            <span className={[s.chave, on && s.chaveOn].filter(Boolean).join(' ')} />
+            <span className={[s.pill, on ? st !== 'ok' && s[st] : s.off].filter(Boolean).join(' ')}>{T.t(on ? STATUS_LABEL[st] : 'ab.pOff')}</span>
+            <span className={[s.switch, on && s.switchOn].filter(Boolean).join(' ')} />
           </div>
         )
       })}
-      <div className={s.uso}>
+      <div className={s.usage}>
         <small>{T.t('ab.useH')}</small>
         {USAGE.map(([id, n]) => {
           const m = itemById(id)
           return m ? (
-            <div key={id} className={s.barraUso}>
+            <div key={id} className={s.usageBar}>
               <span>{T.name(m)}</span>
               <i style={{ '--w': `${Math.round((n / 34) * 100)}%` } as CSSProperties} />
               <b>{n}×</b>

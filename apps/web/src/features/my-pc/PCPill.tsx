@@ -10,8 +10,8 @@ export function PCPill({ className }: { className?: string }) {
   const pc = usePC()
   const { open } = useWindows()
   return (
-    <button type="button" className={[s.pilula, className].filter(Boolean).join(' ')} onClick={() => open('pc')} aria-label={T.t('pc.aria')}>
-      <span className={[s.ponto, pcIsKnown(pc) && s.ok].filter(Boolean).join(' ')} />
+    <button type="button" className={[s.pill, className].filter(Boolean).join(' ')} onClick={() => open('pc')} aria-label={T.t('pc.aria')}>
+      <span className={[s.dot, pcIsKnown(pc) && s.ok].filter(Boolean).join(' ')} />
       <span>{shortPc(pc, T)}</span>
     </button>
   )

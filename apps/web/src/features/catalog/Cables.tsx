@@ -10,15 +10,15 @@ export function Cables({ env }: { env: readonly Environment[] }) {
   const all = THREE_CLAUDES.every((e) => env.includes(e))
   const rest = ENVIRONMENT_ORDER.filter((e) => env.includes(e) && !(all && THREE_CLAUDES.includes(e)))
   return (
-    <div className={s.cabos}>
+    <div className={s.cables}>
       {all && (
-        <span className={`${s.cabo} ${s.todos}`} title={T.t('env.allTitle')}>
+        <span className={`${s.cable} ${s.todos}`} title={T.t('env.allTitle')}>
           <i />
           {T.t('env.all')}
         </span>
       )}
       {rest.map((e) => (
-        <span key={e} className={s.cabo} style={{ '--c': ENVIRONMENT_COLOR[e] } as CSSProperties} title={T.envL(e, 'nome')}>
+        <span key={e} className={s.cable} style={{ '--c': ENVIRONMENT_COLOR[e] } as CSSProperties} title={T.envL(e, 'nome')}>
           <i />
           {T.envL(e, 'curto')}
         </span>

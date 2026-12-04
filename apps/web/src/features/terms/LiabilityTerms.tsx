@@ -10,7 +10,7 @@ import s from './LiabilityTerms.module.css'
 export function LiabilityTerms() {
   const T = useT()
   return (
-    <div className={s.termo}>
+    <div className={s.terms}>
       <ol>
         {liabilitySentences(T).map((x) => <li key={x}>{x}</li>)}
       </ol>

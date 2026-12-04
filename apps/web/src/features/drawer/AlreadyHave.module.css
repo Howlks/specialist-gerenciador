@@ -1,5 +1,5 @@
-.caixa{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--raise)}
-.caixa>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
-.caixa b{font-size:14.5px}
-.sim{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
-.sim b{color:var(--ok)}
+.box{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--raise)}
+.box>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
+.box b{font-size:14.5px}
+.yes{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.yes b{color:var(--ok)}

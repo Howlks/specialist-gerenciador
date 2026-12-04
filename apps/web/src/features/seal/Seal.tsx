@@ -23,7 +23,7 @@ function Snippet({ text, label }: { text: string; label: string }) {
     notify(T.t(r === 'ok' ? 'selo.copied' : 'app.copyManual'))
   }
   return (
-    <div className={s.trecho}>
+    <div className={s.snippet}>
       <pre ref={field} tabIndex={0} aria-label={label}>
         {text}
       </pre>
@@ -45,17 +45,17 @@ export function Seal() {
   const [type, id] = target.split(':') as ['item' | 'pack', string]
   const t = sealSnippets(marca.url, type === 'pack' ? { pack: id } : { item: id }, lang)
   return (
-    <div className="tela">
+    <div className="screen">
       <div>
-        <h1 className={s.titulo}>{T.t('selo.h')}</h1>
+        <h1 className={s.title}>{T.t('selo.h')}</h1>
         <p className={s.lede}>{T.t('selo.lede')}</p>
       </div>
-      <div className={s.exemplo}>
+      <div className={s.example}>
         <img src={SEAL_FILE[lang]} alt={lang === 'en' ? 'Install with Specialist Agent' : 'Instalar com Specialist Agent'} height={22} />
       </div>
-      <section className={s.caixa} aria-labelledby="selo-gerar">
+      <section className={s.box} aria-labelledby="selo-gerar">
         <h2 id="selo-gerar">{T.t('selo.makeH')}</h2>
-        <label className={s.campo}>
+        <label className={s.field}>
           <span className="lbl">{T.t('selo.pick')}</span>
           <select value={target} onChange={(e) => setTarget(e.target.value)}>
             <optgroup label={T.t('selo.items')}>
@@ -74,7 +74,7 @@ export function Seal() {
             </optgroup>
           </select>
         </label>
-        <div className={s.linha}>
+        <div className={s.row}>
           <Segmented<Language> label={T.t('selo.lang')} value={lang} onChange={setLang} options={[{ value: 'pt', label: 'Português' }, { value: 'en', label: 'English' }]} />
           <Segmented<Format> label={T.t('selo.format')} value={format} onChange={setFormat} options={[{ value: 'markdown', label: 'Markdown' }, { value: 'html', label: 'HTML' }]} />
         </div>
@@ -86,9 +86,9 @@ export function Seal() {
           </a>
         </p>
       </section>
-      <section className={s.caixa} aria-labelledby="selo-regras">
+      <section className={s.box} aria-labelledby="selo-regras">
         <h2 id="selo-regras">{T.t('selo.rulesH')}</h2>
-        <ul className={s.regras}>
+        <ul className={s.rules}>
           <li>{T.t('selo.r1')}</li>
           <li>{T.t('selo.r2')}</li>
           <li>{T.t('selo.r3')}</li>

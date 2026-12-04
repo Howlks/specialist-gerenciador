@@ -1,7 +1,7 @@
-.corpo{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.body{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .pix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;width:100%}
 .pix img{width:168px;height:168px;image-rendering:pixelated;background:#fff;border-radius:10px;padding:6px}
 .pix textarea{width:100%;font:500 11.5px/1.4 var(--mono);border:1px solid var(--line2);border-radius:8px;padding:8px;background:var(--code);color:var(--ink);resize:none}
-.pixTexto{display:flex;flex-direction:column;gap:8px;min-width:0}
-.pixTexto button{align-self:flex-start}
+.pixText{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pixText button{align-self:flex-start}
 @media (max-width:520px){.pix{grid-template-columns:1fr}.pix img{justify-self:center}}

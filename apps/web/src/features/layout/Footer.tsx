@@ -16,9 +16,9 @@ export function Footer() {
   const hasApp = useHasApp()
   const slogan = (T.en && config.marca.sloganEn) || config.marca.slogan
   return (
-    <footer className={`${s.rodape} gutter`}>
+    <footer className={`${s.footer} gutter`}>
       <div className="wrap">
-        <div className={s.colunas}>
+        <div className={s.columns}>
           <div>
             <Logo label={T.t('brand.aria')} />
             <p className={`note ${s.slogan}`}>{slogan}</p>

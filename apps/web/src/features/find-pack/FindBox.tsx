@@ -27,7 +27,7 @@ function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
   const pack = r.pack ? packById(r.pack) : undefined
   const items = r.ids.flatMap((id) => itemById(id) ?? [])
   return (
-    <div className={s.resultado}>
+    <div className={s.result}>
       {pack && (
         <>
           <span className="lbl">{T.t('assist.packH')}</span>
@@ -37,16 +37,16 @@ function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
       {items.length > 0 && (
         <>
           <span className="lbl">{T.t(pack ? 'assist.alsoH' : 'assist.itemsH')}</span>
-          <ul className={s.escolhas}>
+          <ul className={s.choices}>
             {items.map((m) => {
               const v = verdictOf(m)
               return (
                 <li key={m.id}>
-                  <button type="button" className={s.nome} onClick={() => (onClose(), openItem(m.id))}>
+                  <button type="button" className={s.name} onClick={() => (onClose(), openItem(m.id))}>
                     {T.name(m)}
                   </button>
                   <span className="note">{T.tx(m, 'sub')}</span>
-                  <div className={s.estado}>
+                  <div className={s.status}>
                     <VerdictRow k={v.k} text={v.t} hint={v.d} />
                     <SecuritySeal item={m} />
                   </div>
@@ -91,16 +91,16 @@ export function FindBox() {
         <Icon name="search" />
         {T.t('assist.heroLabel')}
       </label>
-      <form className={s.linha} onSubmit={(e) => (e.preventDefault(), search(goal))}>
+      <form className={s.row} onSubmit={(e) => (e.preventDefault(), search(goal))}>
         <input id="goal" type="text" autoComplete="off" placeholder={T.t('assist.phShort')} value={goal} onChange={(e) => setGoal(e.target.value)} />
         <Button type="submit" variant="pri">
           {T.t('assist.btn')}
         </Button>
       </form>
-      <div className={s.ideias}>
+      <div className={s.ideas}>
         <span className="note">{T.t('assist.try')}</span>
         {IDEAS.map((k) => (
-          <button key={k} type="button" className={s.ideia} onClick={() => (setGoal(T.t(k)), search(T.t(k)))}>
+          <button key={k} type="button" className={s.idea} onClick={() => (setGoal(T.t(k)), search(T.t(k)))}>
             {T.t(k)}
           </button>
         ))}
@@ -109,14 +109,14 @@ export function FindBox() {
       <div aria-live="polite">
         {nothing && <Notice>{T.t('assist.none')}</Notice>}
         {finding && !open && (
-          <button type="button" className={`link ${s.denovo}`} onClick={() => setOpen(true)}>
+          <button type="button" className={`link ${s.again}`} onClick={() => setOpen(true)}>
             <Icon name="spark" />
             {T.t('assist.again')}
           </button>
         )}
       </div>
       <Dialog open={open && !!finding} onClose={() => setOpen(false)} title={T.t('assist.resH')} wide>
-        <p className={`note ${s.pedido}`}>{T.t('assist.for', { x: finding?.goal || '' })}</p>
+        <p className={`note ${s.request}`}>{T.t('assist.for', { x: finding?.goal || '' })}</p>
         {finding && <Result r={finding} onClose={() => setOpen(false)} />}
       </Dialog>
     </div>

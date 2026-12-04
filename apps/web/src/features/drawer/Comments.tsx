@@ -49,7 +49,7 @@ export function Comments({ item }: { item: Item }) {
   }, [open, on, g.repo, g.repoId, g.categoria, g.categoriaId, item.id, T.en])
   if (!on) return null
   return (
-    <section className={s.secao} aria-labelledby="comentarios-h">
+    <section className={s.section} aria-labelledby="comentarios-h">
       <h3 id="comentarios-h" className="h4">
         {T.t('coment.h')}
       </h3>

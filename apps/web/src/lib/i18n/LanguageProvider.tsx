@@ -27,7 +27,7 @@ export function LanguageProvider({ initialNow, children }: { initialNow: number;
   useEffect(() => {
     const root = document.documentElement
     root.lang = lang === 'en' ? 'en' : 'pt-BR'
-    root.classList.remove('idioma-pendente')
+    root.classList.remove('lang-pending')
   }, [lang])
   const setLanguage = useCallback((l: Language) => {
     setLang(l)

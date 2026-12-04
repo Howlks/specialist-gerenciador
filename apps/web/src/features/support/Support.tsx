@@ -14,13 +14,13 @@ import s from './Support.module.css'
 function Card({ title, sub, brief, children }: { title: string; sub: string; brief?: boolean; children?: ReactNode }) {
   const T = useT()
   return (
-    <article className={s.cartao} aria-label={title}>
-      <div className={s.cartaoCab}>
+    <article className={s.card} aria-label={title}>
+      <div className={s.cardHead}>
         <h3>{title}</h3>
-        {brief && <span className={s.breve}>{T.t('apoie.breve')}</span>}
+        {brief && <span className={s.soon}>{T.t('apoie.breve')}</span>}
       </div>
       <p className="note">{sub}</p>
-      {brief ? <p className={s.breveNota}>{T.t('apoie.breveNota')}</p> : children}
+      {brief ? <p className={s.soonNote}>{T.t('apoie.breveNota')}</p> : children}
     </article>
   )
 }
@@ -33,25 +33,25 @@ function Affiliates() {
   if (!T.en && a.amazonTag) list.push({ name: T.t('apoie.afilAmazon'), url: `https://www.amazon.com.br/?tag=${encodeURIComponent(a.amazonTag)}` })
   if (!T.en && a.lojaPecas.url) list.push({ name: T.t('apoie.afilLoja') + (a.lojaPecas.nome ? ` (${a.lojaPecas.nome})` : ''), url: a.lojaPecas.url })
   return (
-    <section className={s.secao} aria-labelledby="apoie-afil">
+    <section className={s.section} aria-labelledby="apoie-afil">
       <h2 id="apoie-afil">{T.t('apoie.afilH')}</h2>
       <p className="note">{T.t('apoie.afilSub')}</p>
       {list.length ? (
-        <ul className={s.afiliados}>
+        <ul className={s.affiliates}>
           {list.map((l) => (
             <li key={l.url}>
               <a href={l.url} target="_blank" rel="sponsored noopener">
                 {l.name}
                 <Icon name="ext" />
               </a>
-              <span className={s.tagAfiliado}>{T.t('apoie.afilTag')}</span>
+              <span className={s.affiliateTag}>{T.t('apoie.afilTag')}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className={s.breveNota}>{T.t('apoie.afilNenhum')}</p>
+        <p className={s.soonNote}>{T.t('apoie.afilNenhum')}</p>
       )}
-      <p className={s.aviso}>{(T.en && a.avisoEn) || a.aviso || T.t('afil.default')}</p>
+      <p className={s.notice}>{(T.en && a.avisoEn) || a.aviso || T.t('afil.default')}</p>
     </section>
   )
 }
@@ -74,15 +74,15 @@ export function Support() {
     </Card>
   )
   return (
-    <div className="tela">
+    <div className="screen">
       <div>
-        <h1 className={s.titulo}>{T.t('apoie.h')}</h1>
+        <h1 className={s.title}>{T.t('apoie.h')}</h1>
         <p className={s.lede}>{T.t('apoie.lead')}</p>
       </div>
-      <section className={s.secao} aria-labelledby="apoie-doar">
+      <section className={s.section} aria-labelledby="apoie-doar">
         <h2 id="apoie-doar">{T.t('apoie.doarH')}</h2>
         <p className="note">{T.t('apoie.doarSub')}</p>
-        <div className={s.grade}>{T.en ? [gh, pix] : [pix, gh]}</div>
+        <div className={s.grid}>{T.en ? [gh, pix] : [pix, gh]}</div>
         {apoio.outros.length > 0 && (
           <div className="row-btns">
             {apoio.outros.map((o) => (
@@ -94,11 +94,11 @@ export function Support() {
         )}
       </section>
       <Affiliates />
-      <section className={s.secao} aria-labelledby="apoie-ads">
+      <section className={s.section} aria-labelledby="apoie-ads">
         <h2 id="apoie-ads">{T.t('apoie.semAdsH')}</h2>
         <p className="note">{T.t('apoie.semAdsSub')}</p>
       </section>
-      <section className={s.secao} aria-labelledby="apoie-ajudar">
+      <section className={s.section} aria-labelledby="apoie-ajudar">
         <h2 id="apoie-ajudar">{T.t('apoie.ajudarH')}</h2>
         <div className="row-btns">
           <Button icon="github" href={repo} external>
