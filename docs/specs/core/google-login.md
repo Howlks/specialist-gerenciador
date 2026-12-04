@@ -59,4 +59,4 @@ R25. The installed-app secret goes inside the published package (`__SA_GOOGLE_SE
 
 ## Known failures
 
-- Waits on the owner, outside the repository: `conta.googleClientIdWeb` and `conta.googleClientIdDesktop` are empty in `data/config.json`, and the secret `SA_GOOGLE_DESKTOP_SECRET` does not exist, until the Google OAuth clients are created (`docs/ACCOUNT.md`): the account shows nowhere today.
+None.

@@ -6,7 +6,7 @@
 
 With the account connected, the site's My setup shows in the manager and what the manager installed shows on the site.
 The data stays in a file in the app's hidden folder in the user's own Google Drive. There is no server of ours.
-Today the button is hidden: `conta.googleClientIdWeb` is empty in `data/config.json`.
+`conta.googleClientIdWeb` is filled in `data/config.json` since 2026-12-03, so the button shows from the next site publication; while maintenance is on, the pages that would show it are replaced by the notice.
 The step by step to turn it on is in `docs/ACCOUNT.md`.
 The language is not synced: the site takes it from the address (`core/synced-profile-and-drive.md` R1).
 
