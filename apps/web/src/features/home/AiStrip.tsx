@@ -30,7 +30,7 @@ export function AiStrip() {
         {AI_TARGETS.map((a) => (
           <li key={a.id}>
             <Link href={a.href}>
-              <b>{valueLabel('alvo', a.id, T.lang)}</b>
+              <b>{valueLabel('target', a.id, T.lang)}</b>
               <span>{T.tn('home.aiN', a.count)}</span>
             </Link>
           </li>
