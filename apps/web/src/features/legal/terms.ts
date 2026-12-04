@@ -54,7 +54,7 @@ export function termsPage(ctx: LegalContext): GeneratedPage {
 <ul>
 <li>The installer shows the commands before running them. Review what it will do and each project's page.</li>
 <li>You install and use everything at your own risk. The catalog relies on public signals, such as stars, which are not a security audit.</li>
-<li>${n} is provided as is, without warranty. The people behind it are not liable for data loss, damage to your computer, costs, failures, misuse or license violations related to downloaded projects.</li>
+<li>${n} is provided as is, without warranty, to the extent the law allows. To the same extent, the people behind it are not liable for data loss, damage to your computer, costs, failures, misuse or license violations related to downloaded projects.</li>
 </ul>
 <h2>4. The desktop app</h2>
 ${appTerms.en(n, host)}
@@ -65,6 +65,8 @@ ${courses}
 <p>Use the projects legally. Clone someone's voice or face only with that person's permission. Download and use only content you have the right to use. Use the reverse engineering tools only on software, apps, sites and devices that are yours or that you are authorized to analyze, for security, study or interoperability, never to pirate software, get around copy protection or cheat in online games.</p>
 <h2>7. Trademarks</h2>
 <p>${n} is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic. Project names belong to their owners.</p>
+<h2>8. Applicable law</h2>
+<p>These terms are governed by Brazilian law. Nothing in them takes away rights the law gives you, such as those in Brazil's Consumer Protection Code.</p>
 <h2>8. Changes</h2>
 <p>These terms may change. The date at the top shows the latest update.</p>
 <h2>9. Contact</h2>
@@ -84,7 +86,7 @@ ${courses}
 <ul>
 <li>O instalador mostra os comandos antes de rodar. Confira o que ele vai fazer e a página de cada projeto.</li>
 <li>Você instala e usa por sua conta e risco. A vitrine usa sinais públicos, como estrelas, que não são auditoria de segurança.</li>
-<li>O ${n} é oferecido como está, sem garantia. Os responsáveis não respondem por perda de dados, danos ao computador, custos, falhas, uso indevido ou violação de licenças ligados aos projetos baixados.</li>
+<li>O ${n} é oferecido como está, sem garantia, nos limites permitidos pela lei. Nesses mesmos limites, os responsáveis não respondem por perda de dados, danos ao computador, custos, falhas, uso indevido ou violação de licenças ligados aos projetos baixados.</li>
 </ul>
 <h2>4. O app para o computador</h2>
 ${appTerms.pt(n, host)}
@@ -95,6 +97,8 @@ ${courses}
 <p>Use os projetos de forma legal. Clonar a voz ou o rosto de alguém, só com autorização da pessoa. Baixe e use só conteúdo que você tem direito de usar. As ferramentas de engenharia reversa são para programas, apps, sites e aparelhos seus ou que você tem autorização para analisar, para segurança, estudo ou compatibilidade, nunca para piratear, burlar proteção contra cópia ou trapacear em jogos online.</p>
 <h2>7. Marcas</h2>
 <p>O ${n} não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic. Os nomes dos projetos pertencem aos seus donos.</p>
+<h2>8. Lei aplicável</h2>
+<p>Estes termos seguem as leis do Brasil. Nada neles tira direitos que a lei garante a você, como os do Código de Defesa do Consumidor.</p>
 <h2>8. Mudanças</h2>
 <p>Estes termos podem mudar. A data no topo mostra a última atualização.</p>
 <h2>9. Contato</h2>

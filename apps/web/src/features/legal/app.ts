@@ -31,6 +31,8 @@ export const appPrivacy = {
 <li>O Specialist Agent roda no seu computador e não pede cadastro.</li>
 <li>Ele lê as configurações do Claude Code (<code>~/.claude</code> e <code>~/.claude.json</code>) e o histórico local das sessões (<code>~/.claude/projects</code>) só no seu computador, para mostrar o que está instalado e as suas estatísticas de uso. Nada disso é enviado para nós nem para ninguém.</li>
 <li>Para procurar atualizações, ele consulta o GitHub (pelo git) e o site ${host} (os arquivos catalog.json e app.json), sem enviar identificadores. Como em qualquer acesso, esses serviços podem registrar dados técnicos da conexão, como o endereço IP (veja o item {{ref:hospedagem}}).</li>
+<li>O instalador baixa o agente das Releases do GitHub e, se o computador não tem Node.js, baixa o Node.js de nodejs.org.</li>
+<li>O conector que o Specialist Agent liga nas IAs (Claude Code, Cursor e Codex) é iniciado pela própria IA com o <code>npx</code>, que busca o pacote <code>specialist-agent</code> no registro do npm. O npm pode registrar dados técnicos da conexão, como o IP.</li>
 <li>O agente só escuta no endereço local 127.0.0.1, e a conversa entre ele e o gerenciador não sai do seu computador. O site não lê o que você tem instalado.</li>
 <li>O Specialist Agent não tem telemetria: não mede o seu uso, não envia relatórios e não rastreia você.</li>
 <li>Links de afiliado que aparecem no gerenciador são sinalizados, como no site.</li>
@@ -40,6 +42,8 @@ export const appPrivacy = {
 <li>Specialist Agent runs on your computer and doesn't ask you to sign up.</li>
 <li>It reads your Claude Code settings (<code>~/.claude</code> and <code>~/.claude.json</code>) and your local session history (<code>~/.claude/projects</code>) only on your computer, to show what is installed and your usage statistics. None of it is sent to us or to anyone else.</li>
 <li>To check for updates, it contacts GitHub (through git) and the ${host} website (the catalog.json and app.json files), without sending identifiers. As with any connection, these services may log technical connection data, such as your IP address (see section {{ref:hospedagem}}).</li>
+<li>The installer downloads the agent from the GitHub Releases and, if the computer has no Node.js, downloads Node.js from nodejs.org.</li>
+<li>The connector Specialist Agent turns on in the AIs (Claude Code, Cursor and Codex) is started by the AI itself with <code>npx</code>, which fetches the <code>specialist-agent</code> package from the npm registry. npm may log technical connection data, such as your IP address.</li>
 <li>The agent only listens on the local address 127.0.0.1, and the conversation between it and the manager never leaves your computer. The website doesn't read what you have installed.</li>
 <li>Specialist Agent has no telemetry: it doesn't measure your usage, send reports or track you.</li>
 <li>Affiliate links shown in the manager are labeled, just like on the website.</li>

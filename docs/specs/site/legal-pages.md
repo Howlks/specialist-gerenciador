@@ -28,6 +28,12 @@ R18. Terms, privacy and security in English say the Portuguese version prevails.
 R19. Each language has its own root, with its own `<html lang>` (`pt-BR` or `en`) and the CSP in a `meta` tag.
 R20. Cross-references between sections ("veja o item 8") are written as `{{ref:<id>}}` and computed after renumbering, from the `<h2 id>` of the section (`responsavel`, `hospedagem`, `cursos`, `responsabilidade`). A reference with no section stops the build.
 R21. The legal pages name only the support channels turned on in `apoio` (GitHub Sponsors, Pix, other links), with the same rules as the site (`buildPublicConfig`). With none, transparency and terms say donations are not open yet, and privacy has no Donations section; with only other links, privacy has none either.
+R22. Privacy has "Para que usamos dados, base legal e prazos" ("What we use data for, legal basis and retention"): one item per use, each with its purpose, its LGPD art. 7 basis and how long the data is kept. The contact is always there; Google account, comments, GitHub Sponsors, Pix and the student area only when they are on.
+R23. Privacy has "Serviços de terceiros e dados fora do Brasil" ("Third-party services and data outside Brazil"): GitHub (with the comments and Sponsors when on), npm, Node.js, Google (with the account), giscus (with the comments), Supabase (with the student area), YouTube and Instagram. It says they process data mainly in the United States and that nothing is sold or passed on. The desktop app section names the installer's downloads (GitHub Releases, nodejs.org) and the connector the AI starts with `npx` from the npm registry; the links section names the authors' pictures that come from GitHub and the videos that only load after a click.
+R24. Hosting: the site is on GitHub Pages, GitHub keeps the visitors' IP logs, and the project does not receive or keep them. No Marco Civil art. 15 promise: that article binds legal entities, and the logs are GitHub's.
+R25. The responsible party is a small-scale processing agent and does not appoint a data protection officer (Resolution CD/ANPD 2/2022, art. 11): the privacy contact is the channel. The rights section lists the art. 18 rights, says requests are free and answered within 15 days (art. 19), and that the request may need to be confirmed.
+R26. With the Google account on, privacy says where the desktop app keeps the permission (a file only the user reads) and carries the Google API Services User Data Policy sentence about Limited Use, with its link.
+R27. Terms: "as is" and the liability limits hold "to the extent the law allows", and an "Lei aplicável" ("Applicable law") section says Brazilian law applies and that the rights the law gives, such as those of the Consumer Protection Code, are not taken away. Privacy's children section: made for people who set up programming and AI tools, no chat and no advertising profile, Google's and GitHub's minimum ages, deletion on request.
 
 ## Files
 - `apps/web/src/features/legal/LegalPage.tsx:27` — metadata (canonical and hreflang) and page
@@ -42,10 +48,12 @@ R21. The legal pages name only the support channels turned on in `apoio` (GitHub
 - `apps/web/src/features/layout/TopNotice.tsx:12` — top notice
 
 ## Tests
-- `apps/web/test/legal.test.ts` — responsible party, optional sections (courses, Google account, comments, donations), numbering, cross-references with every optional section on and off (R20), 7 days only with a sale (R9), contact with no e-mail (R4), host from `marca.url` (R7), support channels (R21), security, security.txt, no ads
+- `apps/web/test/legal.test.ts` — responsible party, optional sections (courses, Google account, comments, donations), numbering, cross-references with every optional section on and off (R20), 7 days only with a sale (R9), contact with no e-mail (R4), host from `marca.url` (R7), support channels (R21), the LGPD review items (R22 to R27), security, security.txt, no ads
 - `apps/web/test/data.test.ts` — the browser config carries neither the responsible party nor keys
 - `apps/web/test/export.test.ts` — pages in both languages, linked to each other; no secret on the site. Only runs with `apps/web/out` generated (line 14); without a build, it is skipped.
 - No test: `canonical` and `x-default` (R2), stats text (R5), R11, R14, R15, R17 to R19.
 
 ## Known failures
-- Waits on the owner: a lawyer's review of the terms and privacy texts, before paid courses (`checkout`) or the Google account go live. Until then the pages describe a free tool with no sign-up.
+- No lawyer has reviewed the texts. On 2026-12-04 they were checked against public LGPD checklists (art. 9 elements, ANPD resolutions 2/2022, 18/2024 and 19/2024, the ECA Digital, the CDC), which gave R22 to R27. Two points still need a lawyer: which art. 33 mechanism covers the data that reaches GitHub, Google and npm in the United States (the page only informs, R23), and whether the liability limits hold under the CDC for a free service funded by affiliates and donations.
+- Paid courses: Decree 7,962/2013 asks for the name, CPF or CNPJ and an address on the site before a sale. `responsavel.cnpj` is empty, and the build does not stop a `checkout` without it.
+- The ECA Digital (Law 15,211/2025) analysis is not written down: the site is not aimed at children and has no open interaction, purchases or profiling, but saying so on the page does not by itself take a service out of the law.
