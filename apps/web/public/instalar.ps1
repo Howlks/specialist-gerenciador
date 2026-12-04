@@ -7,7 +7,7 @@
 #   - the agent, downloaded from the GitHub Releases and checked against the sha256 the site publishes;
 #   - the shortcuts (Start menu and desktop), the autostart and the entry in Settings > Apps.
 # The code is open: https://github.com/Howlks/specialist-gerenciador
-# To uninstall: Settings > Apps > Specialist Agent, or specialist-agent agente remover
+# To uninstall: Settings > Apps > Specialist Agent, or specialist-agent agent uninstall
 # (This file stays ASCII-only: the accents in the messages go as \uXXXX.)
 
 # Returns $true only when everything was installed: every error shows its message and returns $false.
@@ -66,7 +66,7 @@ function Install-SpecialistAgent {
       New-Item -ItemType Directory -Path $raiz -Force | Out-Null
       # The agent runs on this Node: it stops before the swap. The old folder moves aside by rename, the new one goes in
       # and only then the old one is deleted. If the new one does not go in, the old one comes back.
-      if (Test-Path -LiteralPath $carregador) { try { & (Join-Path $pasta.FullName 'node.exe') $carregador agente parar *> $null } catch { } }
+      if (Test-Path -LiteralPath $carregador) { try { & (Join-Path $pasta.FullName 'node.exe') $carregador agent stop *> $null } catch { } }
       $pastaNode = Join-Path $raiz 'node'
       $velhoNode = Join-Path $raiz 'node.velho'
       if (Test-Path -LiteralPath $velhoNode) { Remove-Item -LiteralPath $velhoNode -Recurse -Force -ErrorAction SilentlyContinue }
@@ -129,7 +129,7 @@ function Install-SpecialistAgent {
     $destino = Join-Path $raiz "agente\versoes\$versao"
     New-Item -ItemType Directory -Path (Split-Path $destino) -Force | Out-Null
     # Stops the agent (it uses the version folder) and only then swaps; if the old folder does not go away, stops with an error.
-    if (Test-Path -LiteralPath $carregador) { try { & $node $carregador agente parar *> $null } catch { } }
+    if (Test-Path -LiteralPath $carregador) { try { & $node $carregador agent stop *> $null } catch { } }
     # Swaps without losing the version: the old one moves aside by rename (fails without deleting anything), the new one goes in
     # and only then the old one is deleted. If the new one does not go in, the old one comes back.
     $velho = "$destino.velho"
@@ -153,13 +153,13 @@ function Install-SpecialistAgent {
     }
     if ($guardou) { Remove-Item -LiteralPath $velho -Recurse -Force -ErrorAction SilentlyContinue }
 
-    $configurar = @('agente', 'configurar')
-    if ($env:SA_SEM_INICIO) { $configurar += '--sem-inicio' }
+    $configurar = @('agent', 'setup')
+    if ($env:SA_SEM_INICIO) { $configurar += '--no-autostart' }
     & $node (Join-Path $destino 'dist\specialist-agent.mjs') @configurar | Out-Host
     if ($LASTEXITCODE -ne 0) { Erro 'N\u00e3o consegui criar os atalhos.' 'Could not create the shortcuts.'; return $false }
 
-    $abrir = @('abrir')
-    if ($env:SA_SEM_ABRIR) { $abrir += '--sem-janela' }
+    $abrir = @('open')
+    if ($env:SA_SEM_ABRIR) { $abrir += '--no-window' }
     & $node $carregador @abrir | Out-Host
     if ($LASTEXITCODE -ne 0) { Erro 'O agente n\u00e3o ligou. Veja o registro em %USERPROFILE%\.specialist-agent\logs\agente.log' 'The agent did not start. See %USERPROFILE%\.specialist-agent\logs\agente.log'; return $false }
     Diga 'Pronto. Da pr\u00f3xima vez, abra pelo atalho Specialist Agent no menu Iniciar.' 'Done. Next time, open it from the Specialist Agent shortcut in the Start menu.'

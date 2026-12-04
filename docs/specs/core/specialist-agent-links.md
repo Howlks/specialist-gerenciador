@@ -19,13 +19,13 @@ R8. Rejects: an id or pack outside the catalog; an `SA-` code that does not deco
 R9. `readLink` returns `acao`, `alvos` and `ids`, without repeats. Ids and combos go into `alvos` in lowercase; the `SA-` code goes as it came. `ids` are the items the targets ask for.
 R10. `buildLink` encodes each target with `encodeURIComponent` and joins them with commas.
 R11. `requestPath`: install becomes `/?instalar=<ids>`; with more than 30 ids it becomes `/?codigo=SA-...`. Remove and disable become `/?remover=` and `/?desligar=`.
-R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--ajuda` (`-h`) shows the help and exits with 0; with `--versao` (`-v`) only the version shows and the link does not run (`packages/cli/src/run.ts:113`). Any other flag or extra argument exits with 1.
+R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--help` (`-h`) shows the help and exits with 0; with `--version` (`-v`) only the version shows and the link does not run (`packages/cli/src/run.ts:113`). Any other flag or extra argument exits with 1.
 R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agente` on Mac, `.desktop` with `xdg-mime` on Linux.
 R14. Action, id and combo are case-insensitive. The code is case-sensitive: only uppercase `SA-` is valid, and `PLUG-` and `PAC-` are rejected.
 R15. The value of `ids` is decoded (`%20` and `+` become spaces), split at the commas, and each part has the spaces at its ends trimmed. Empty parts (`a,,b`) are ignored.
 R16. Valid link: shows the action and the ids in the terminal and calls `openAt` with the `requestPath`. Invalid link: shows "Link inválido" and exits with 1.
 R17. The registered command: on Windows `"<node>" "<carregador>" link "%1"`; on Mac the applet receives the link through `on open location` and passes `quoted form` to `link`; on Linux `Exec=... "link" %u`, with `%u` unquoted.
-R18. On uninstall and with `--sem-protocolo`, the registration is removed: on Windows the HKCU key is deleted; on Mac `lsregister -u` and the applet is deleted; on Linux the `.desktop` is deleted and the scheme line is removed from `mimeapps.list`.
+R18. On uninstall and with `--no-protocol`, the registration is removed: on Windows the HKCU key is deleted; on Mac `lsregister -u` and the applet is deleted; on Linux the `.desktop` is deleted and the scheme line is removed from `mimeapps.list`.
 R19. On Mac, if `osacompile` fails, the install goes on without the link and warns that the links were not registered.
 
 ## Files
@@ -33,7 +33,7 @@ R19. On Mac, if `osacompile` fails, the install goes on without the link and war
 - `packages/core/src/link.ts:38` — `readLink`
 - `packages/core/src/link.ts:83` — `buildLink` and `requestPath` (`:88`)
 - `packages/cli/src/commands/link.ts:11` — the `link` command
-- `packages/cli/src/args.ts:126` — `checkFlags`, which always accepts `ajuda` and `versao`
+- `packages/cli/src/args.ts:144` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
 - `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
 - `packages/cli/src/agent/installation.ts:198` — `registerProtocol` and `removeProtocol` (`:222`)
@@ -41,9 +41,9 @@ R19. On Mac, if `osacompile` fails, the install goes on without the link and war
 ## Tests
 
 - `packages/core/test/link.test.ts` — allowlist, limits, lowercase, codes, `PLUG-` rejected
-- `packages/cli/test/protocol.test.ts` — registration and removal per system, `osacompile` failure, `link` command with an extra argument and `--tudo`
+- `packages/cli/test/protocol.test.ts` — registration and removal per system, `osacompile` failure, `link` command with an extra argument and `--all-data`
 - `packages/cli/test/flags-and-errors.test.ts` — `link <url> -v` only shows the version (R12).
-- No test: spaces at the ends, empty `#`/`@`/`:`, `--ajuda` on `link`.
+- No test: spaces at the ends, empty `#`/`@`/`:`, `--help` on `link`.
 
 ## Known failures
 

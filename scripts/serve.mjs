@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local server, with no dependencies, to view the exported site (apps/web/out) as on GitHub Pages.
-// Usage: npm run build && npm run servir   (opens at http://localhost:4321)
+// Usage: npm run build && npm run serve   (opens at http://localhost:4321)
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";

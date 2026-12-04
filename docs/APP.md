@@ -15,13 +15,13 @@ There is no store, developer account, signed installer or administrator along th
 |---|---|
 | Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
 | Mac and Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
-| Anyone who already has Node.js 20 or newer | `npx specialist-agent abrir` |
+| Anyone who already has Node.js 20 or newer | `npx specialist-agent open` |
 
 The site shows the right command for the visitor's system. The installer (the code is in `apps/web/public`):
 
 1. always uses its own Node.js in `~/.specialist-agent/node`, only for the agent, never the computer's one, which can move or go away and break the shortcuts. It downloads the official Node.js from `nodejs.org/dist/latest-v24.x`, checks it against `SHASUMS256.txt`, and on each run replaces it when a newer one is out. The one exception is Linux with musl (Alpine), where the official Node.js does not run: there it uses the computer's Node.js if it is 20 or newer. An install made before with the computer's Node.js keeps working until the installer runs again;
 2. reads the site's `/app.json` (version, package address and sha256), downloads the package from the GitHub Releases (it only accepts an address of this repository) and checks the sha256. The site and the package come from the same repository: the sha256 catches a broken or swapped download, not a compromised repository;
-3. keeps the package in `~/.specialist-agent/agente/versoes/<versão>` and runs `specialist-agent agente configurar`, which creates the shortcut, the autostart and the terminal command;
+3. keeps the package in `~/.specialist-agent/agente/versoes/<versão>` and runs `specialist-agent agent setup`, which creates the shortcut, the autostart and the terminal command;
 4. starts the agent and opens the window.
 
 | | Windows | Mac | Linux |
@@ -29,9 +29,9 @@ The site shows the right command for the visitor's system. The installer (the co
 | Shortcut | Start menu and desktop | `~/Applications/Specialist Agent.app` (shows in Launchpad) | applications menu |
 | Starts when you log in | Startup folder | LaunchAgent `br.com.specialistagent.agente` | `~/.config/autostart` |
 | `specialist-agent` command in the terminal | `~\.specialist-agent\bin`, added to the user PATH | `~/.local/bin` | `~/.local/bin` |
-| Uninstall | **Settings > Apps** or `specialist-agent agente remover` | `specialist-agent agente remover` | `specialist-agent agente remover` |
+| Uninstall | **Settings > Apps** or `specialist-agent agent uninstall` | `specialist-agent agent uninstall` | `specialist-agent agent uninstall` |
 
-`remover` removes the agent, the shortcuts and the autostart. With `--tudo`, it also deletes the settings and the log. The skills, plugins and programs the manager installed stay where they are.
+`uninstall` removes the agent, the shortcuts and the autostart. With `--all-data`, it also deletes the settings and the log. The skills, plugins and programs the manager installed stay where they are.
 
 ## Security
 
@@ -78,7 +78,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 
 ### Roll back, skip version and what's new
 
-- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/versoes-anteriores.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent voltar <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
+- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/versoes-anteriores.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
 - **Skip a version.** In the drawer of an item with an update, **Ignorar a versão X** (Ignore version X) hides the warning until a version different from X comes out. **Voltar a avisar** (Notify me again) undoes it.
 - **What's new.** In the drawer and in each update in the **Fila** (Activity), **Novidades da versão** (What's new) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
 
@@ -117,7 +117,7 @@ The site never talks to the agent. The **Instalar com um clique** (Install in on
 | `specialist-agent://remover?ids=ollama` | the remove confirmation |
 | `specialist-agent://desligar?ids=context7` | the disable confirmation |
 
-- **Only for the user.** `agente configurar` (which the installers call) registers the link in the user's account: `HKCU\Software\Classes\specialist-agent` on Windows, a small app with `CFBundleURLTypes` inside `~/.specialist-agent/agente` on Mac (made with the system's own `osacompile`) and `~/.local/share/applications/specialist-agent-link.desktop` with `x-scheme-handler/specialist-agent` on Linux. Nothing goes to the whole computer. To skip registering: `specialist-agent agente configurar --sem-protocolo`. `agente remover` removes the registration.
+- **Only for the user.** `agent setup` (which the installers call) registers the link in the user's account: `HKCU\Software\Classes\specialist-agent` on Windows, a small app with `CFBundleURLTypes` inside `~/.specialist-agent/agente` on Mac (made with the system's own `osacompile`) and `~/.local/share/applications/specialist-agent-link.desktop` with `x-scheme-handler/specialist-agent` on Linux. Nothing goes to the whole computer. To skip registering: `specialist-agent agent setup --no-protocol`. `agent uninstall` removes the registration.
 - **Allowlist.** The `specialist-agent link <link>` command only accepts the three actions, the `ids` parameter and targets that exist in the catalog (`id`, `combo:<id>` or an `SA-` code). Anything extra (another parameter, user, port, `#`, an extra argument or a flag) refuses the whole link.
 - **Always with confirmation.** The link starts the agent, if it is stopped, and opens the window on the plan or the confirmation. Nothing is installed, removed or disabled before the user's click.
 - **Without the link.** If the page does not lose focus right after the click (old agent or not installed), the site shows the usual path: `http://127.0.0.1:47821/?instalar=...` (or `?codigo=SA-...`, `?remover=...`, `?desligar=...`) and how to install. On Windows, the Node terminal may flash for a moment when the link opens.
@@ -130,7 +130,7 @@ The CLI has an MCP connector. Enabled in Claude Code, Claude itself searches the
 claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp
 ```
 
-Versions after 3.2.0 also take `--compacto` (short tool descriptions and responses, fewer tokens); 3.2.0, the current npm release, refuses it.
+Versions after 3.2.0 also take `--compact` (short tool descriptions and responses, fewer tokens); 3.2.0, the current npm release, refuses it.
 
 It can also be enabled through the Claude Code plugin format: the repository carries a marketplace (`.claude-plugin/marketplace.json`) with the `specialist-agent` plugin (`plugins/specialist-agent`), which enables the same connector.
 
@@ -145,14 +145,14 @@ To test straight from the code, before a release: `claude mcp add --scope user s
 
 | Command | What it does |
 |---|---|
-| `specialist-agent abrir [itens]` | starts the agent, if needed, and opens the manager (with items, it opens their plan) |
-| `specialist-agent agente status` | shows whether it is running, the version and where the log is |
-| `specialist-agent agente iniciar [--fundo]` | starts the agent in the terminal or in the background |
-| `specialist-agent agente parar` | stops the agent |
-| `specialist-agent agente configurar` | creates the shortcuts, the autostart and the `specialist-agent://` links again (`--sem-inicio`, `--sem-atalho`, `--sem-protocolo`) |
-| `specialist-agent voltar <id>` | shows the version from before the last update and opens the manager to confirm the rollback |
+| `specialist-agent open [itens]` | starts the agent, if needed, and opens the manager (with items, it opens their plan) |
+| `specialist-agent agent status` | shows whether it is running, the version and where the log is |
+| `specialist-agent agent start [--background]` | starts the agent in the terminal or in the background |
+| `specialist-agent agent stop` | stops the agent |
+| `specialist-agent agent setup` | creates the shortcuts, the autostart and the `specialist-agent://` links again (`--no-autostart`, `--no-desktop`, `--no-protocol`) |
+| `specialist-agent rollback <id>` | shows the version from before the last update and opens the manager to confirm the rollback |
 | `specialist-agent link <link>` | what the system runs on a `specialist-agent://` link from the site: checks it, starts the agent and opens the plan |
-| `specialist-agent agente remover [--tudo]` | uninstalls |
+| `specialist-agent agent uninstall [--all-data]` | uninstalls |
 
 ## Run on your computer
 
@@ -162,10 +162,10 @@ It needs Node.js 24 (or 22.22 and later). Everything from the project root:
 npm install
 npm run app                 # builds the package and opens the manager from the code, without installing anything
 npm run app -- --instalar   # really installs, as npx does the first time
-npm run app:previa          # the window in a single HTML file, with sample data
+npm run app:preview         # the window in a single HTML file, with sample data
 ```
 
-If an installed agent is already running, that one answers: stop it first with `specialist-agent agente parar`. Inside `apps/manager`:
+If an installed agent is already running, that one answers: stop it first with `specialist-agent agent stop`. Inside `apps/manager`:
 
 ```bash
 npm test               # agent and screen tests

@@ -164,16 +164,16 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          "$HOME/.local/bin/specialist-agent" agente status
-          "$HOME/.local/bin/specialist-agent" agente remover --tudo
+          "$HOME/.local/bin/specialist-agent" agent status
+          "$HOME/.local/bin/specialist-agent" agent uninstall --all-data
       - name: O comando no terminal e a desinstalação (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $cmd = Join-Path $env:USERPROFILE '.specialist-agent\bin\specialist-agent.cmd'
-          & $cmd agente status
+          & $cmd agent status
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $cmd agente remover --tudo
+          & $cmd agent uninstall --all-data
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Conferir a desinstalação
         shell: bash

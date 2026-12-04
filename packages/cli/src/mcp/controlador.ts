@@ -66,7 +66,7 @@ export function ferramentasDoControlador(ctl: () => Controlador, ia: () => IA | 
           guardados: r.guardar.length,
           economia: r.economia,
           reiniciar: r.reiniciar ? 'MCP servers, plugins and subagents change in a new session.' : null,
-          comando: `specialist-agent perfil ${r.perfil}`,
+          comando: `specialist-agent profile ${r.perfil}`,
           aviso: 'Nothing was changed. Ask the user to run "comando" in a terminal to apply the profile.',
         }
       } catch (e) {

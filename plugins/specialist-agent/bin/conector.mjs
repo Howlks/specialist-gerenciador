@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launcher of the plugin's MCP connector: opens `npx -y specialist-agent@<CLI_VERSION> mcp` (with `--compacto` when that
+// Launcher of the plugin's MCP connector: opens `npx -y specialist-agent@<CLI_VERSION> mcp` (with `--compact` when that
 // version has it) with the input and the output tied to this process and exits with its code. On Windows npx is a .cmd, which
 // only opens through cmd.exe.
 import { spawn } from 'node:child_process'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 /** The released CLI this plugin starts. `node scripts/version.mjs --aplicar` writes it with the version of packages/cli/package.json. */
 export const CLI_VERSION = '3.2.0'
-/** The last released CLI without `mcp --compacto`: it refuses the flag ("Opção desconhecida") and the connector would not start. */
+/** The last released CLI without `mcp --compact`: it refuses the flag ("Opção desconhecida") and the connector would not start. */
 export const LAST_WITHOUT_COMPACT = '3.2.0'
 
 const parts = (v) => String(v).split('.').map((n) => Number.parseInt(n, 10) || 0)
@@ -21,11 +21,11 @@ const after = (version, other) => {
 
 /**
  * The npx arguments for a CLI version. Compact (short tool descriptions and responses, the same as the router registers)
- * only from the first version that accepts `--compacto`.
+ * only from the first version that accepts `--compact`.
  */
 export function argumentosDoConector(versao = CLI_VERSION) {
   const args = ['-y', `specialist-agent@${versao}`, 'mcp']
-  return after(versao, LAST_WITHOUT_COMPACT) ? [...args, '--compacto'] : args
+  return after(versao, LAST_WITHOUT_COMPACT) ? [...args, '--compact'] : args
 }
 
 /** The command and the arguments of the connector on each system (`process.platform`). */

@@ -19,12 +19,12 @@ describe('shortcuts and autostart', () => {
     const s = windowsSetupScript({ ...target, icone: 'C:\\A\\icone.ico', tamanhoKb: 2048 })
     expect(s).toContain("$s.TargetPath = 'C:\\Users\\Ana D''Ávila\\node.exe'")
     expect(s).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
-    expect(s).toContain("Atalho 'Programs' 'Specialist Agent' '\"C:\\Users\\Ana D''Ávila\\.specialist-agent\\agente\\iniciar.mjs\" abrir'")
+    expect(s).toContain("Atalho 'Programs' 'Specialist Agent' '\"C:\\Users\\Ana D''Ávila\\.specialist-agent\\agente\\iniciar.mjs\" open'")
     expect(s).toContain("Atalho 'Desktop' 'Specialist Agent' ")
     expect(s).toContain("Atalho 'Startup' 'Specialist Agent (agente)' ")
-    expect(s).toContain('agente iniciar --fundo')
+    expect(s).toContain('agent start --background')
     expect(s).toContain('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SpecialistAgent')
-    expect(s).toContain('agente remover')
+    expect(s).toContain('agent uninstall')
     expect(s).not.toContain('HKLM')
     // Without autostart and without shortcut, what a previous configuration created goes away (#128).
     const nothing = windowsSetupScript({ ...target, inicioAutomatico: false, areaDeTrabalho: false, icone: 'x', tamanhoKb: 1 })
@@ -56,20 +56,21 @@ describe('shortcuts and autostart', () => {
 
   it('Mac: an app that opens the manager and a LaunchAgent that lets the update restart', () => {
     expect(infoPlistMac('3.2.0')).toContain('<key>LSUIElement</key><true/>')
-    expect(macExecutable("/Users/ana/n'ode", '/Users/ana/x.mjs')).toContain("exec '/Users/ana/n'\\''ode' '/Users/ana/x.mjs' abrir")
+    expect(macExecutable("/Users/ana/n'ode", '/Users/ana/x.mjs')).toContain("exec '/Users/ana/n'\\''ode' '/Users/ana/x.mjs' open")
     const plist = launchAgentMac({ node: '/a&b/node', carregador: '/c/iniciar.mjs', logs: '/l' })
     expect(plist).toContain('<string>/a&amp;b/node</string>')
     expect(plist).toContain('<key>AbandonProcessGroup</key><true/>')
     expect(plist).toContain('<key>KeepAlive</key><false/>')
+    expect(plist).toContain('<string>/c/iniciar.mjs</string>\n    <string>agent</string>\n    <string>start</string>\n  </array>')
   })
 
   it('Linux: a menu entry and session autostart with the Exec escaped', () => {
-    expect(desktopOpenLinux({ node: '/home/a/node', carregador: '/home/a/$x.mjs' }, '/i.png')).toContain('Exec="/home/a/node" "/home/a/\\$x.mjs" "abrir"')
-    expect(desktopAutostartLinux({ node: '/n', carregador: '/c' })).toContain('"agente" "iniciar" "--fundo"')
+    expect(desktopOpenLinux({ node: '/home/a/node', carregador: '/home/a/$x.mjs' }, '/i.png')).toContain('Exec="/home/a/node" "/home/a/\\$x.mjs" "open"')
+    expect(desktopAutostartLinux({ node: '/n', carregador: '/c' })).toContain('"agent" "start" "--background"')
   })
 
   it('Linux: % in the path becomes %% in Exec (otherwise it is a field code)', () => {
-    expect(desktopOpenLinux({ node: '/home/a/100%/node', carregador: '/home/a/%u.mjs' }, '/i.png')).toContain('Exec="/home/a/100%%/node" "/home/a/%%u.mjs" "abrir"')
+    expect(desktopOpenLinux({ node: '/home/a/100%/node', carregador: '/home/a/%u.mjs' }, '/i.png')).toContain('Exec="/home/a/100%%/node" "/home/a/%%u.mjs" "open"')
   })
 })
 
@@ -219,11 +220,11 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(cfg(true, true)).toEqual([0, '', []])
     expect(exist()).toEqual([true, true, true])
     const readBack = rawPs([...windowsHeader('Stop'), `$s = (New-Object -ComObject WScript.Shell).CreateShortcut(${quote(lnk.Startup)})`, '[Console]::Out.WriteLine($s.TargetPath)', '[Console]::Out.WriteLine($s.Arguments)'])
-    expect(linesFrom(readBack.stdout)).toEqual([process.execPath, `"${target.carregador}" agente iniciar --fundo`])
+    expect(linesFrom(readBack.stdout)).toEqual([process.execPath, `"${target.carregador}" agent start --background`])
     // Without the requested shortcut, what the previous configuration created goes away.
     expect(cfg(false, false)).toEqual([0, '', []])
     expect(exist()).toEqual([true, false, false])
-    // Desktop missing: the script does not stop (it used to, even with --sem-atalho) and warns.
+    // Desktop missing: the script does not stop (it used to, even with --no-desktop) and warns.
     const noDesktop = { ...folders, Desktop: '' }
     expect(cfg(false, true, noDesktop)).toEqual([0, '', ['SEM-PASTA Desktop']])
     expect(cfg(true, true, noDesktop)).toEqual([0, '', ['SEM-PASTA Desktop']])
@@ -253,7 +254,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     }
   }, 180000)
 
-  it.skipIf(outsideWindows)("a shortcut with the agent's name that points elsewhere is the user's: --sem-atalho and remove leave it, and it is not a leftover", () => {
+  it.skipIf(outsideWindows)("a shortcut with the agent's name that points elsewhere is the user's: --no-desktop and remove leave it, and it is not a leftover", () => {
     const dir = tmp()
     const folders = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
     for (const p of Object.values(folders)) mkdirSync(p)
@@ -262,8 +263,8 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     // The user's own shortcuts, with the same names, to another program; one of them points to a loader in another folder.
     const foreign = (file: string, args: string) =>
       rawPs([...windowsHeader('Stop'), `$s = (New-Object -ComObject WScript.Shell).CreateShortcut(${quote(file)})`, `$s.TargetPath = ${quote(process.execPath)}`, `$s.Arguments = ${quote(args)}`, '$s.Save()'])
-    expect(foreign(lnk.Desktop, '"C:\\outro\\app.mjs" abrir').status).toBe(0)
-    expect(foreign(lnk.Startup, `"${join(dir, 'outra', 'iniciar.mjs')}" agente iniciar --fundo`).status).toBe(0)
+    expect(foreign(lnk.Desktop, '"C:\\outro\\app.mjs" open').status).toBe(0)
+    expect(foreign(lnk.Startup, `"${join(dir, 'outra', 'iniciar.mjs')}" agent start --background`).status).toBe(0)
     const r = rawPs([...windowsHeader('Stop'), ...windowsShortcutLines({ ...target, areaDeTrabalho: false, inicioAutomatico: false }, folders)])
     expect([r.status, r.stderr]).toEqual([0, ''])
     expect([existsSync(lnk.Programs), existsSync(lnk.Desktop), existsSync(lnk.Startup)]).toEqual([true, true, true])
@@ -410,7 +411,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(error).toBeInstanceOf(PartialRemovalError)
     expect((error as Error).message).toContain('PATH, HKCU:\\Software\\Classes\\specialist-agent')
     // The message says the folders stay in place, and they really do.
-    expect((error as Error).message).toContain('As pastas do agente continuam no lugar: rode o remover de novo.')
+    expect((error as Error).message).toContain('As pastas do agente continuam no lugar: rode o uninstall de novo.')
     expect((error as Error).message).not.toContain('.saindo')
     expect(existsSync(join(c.agente, 'versoes'))).toBe(true)
     expect(existsSync(c.agente + '.saindo')).toBe(false)
@@ -466,8 +467,8 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     // Whoever installed from the site has no npx: the first way out is the loader left in agente.saindo, with the Node in use.
     const byFolder = retryRemovalLine(process.execPath, join(leaving, 'iniciar.mjs'), false).linha
     expect((error as Error).message).toContain(byFolder)
-    expect((error as Error).message.indexOf(byFolder)).toBeLessThan((error as Error).message.indexOf('npx specialist-agent agente remover'))
-    expect((error as Error).message).toContain('npx specialist-agent agente remover')
+    expect((error as Error).message.indexOf(byFolder)).toBeLessThan((error as Error).message.indexOf('npx specialist-agent agent uninstall'))
+    expect((error as Error).message).toContain('npx specialist-agent agent uninstall')
     expect((error as Error).message).not.toContain('continuam no lugar')
     expect(calls).toEqual([])
     expect(after).toEqual([])
@@ -483,13 +484,13 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     } catch (e) {
       other = e
     }
-    expect((other as Error).message).toMatch(/agente\.saindo[\s\S]*npx specialist-agent agente remover --tudo/)
-    // Whoever asked for --tudo repeats with --tudo.
+    expect((other as Error).message).toMatch(/agente\.saindo[\s\S]*npx specialist-agent agent uninstall --all-data/)
+    // Whoever asked for --all-data repeats with --all-data.
     expect((other as Error).message).toContain(retryRemovalLine(process.execPath, join(leaving, 'iniciar.mjs'), true).linha)
     expect(calls).toEqual([])
     // Without the loader in the exit folder, the message does not promise what does not open: only npx remains.
     rmSync(join(leaving, 'iniciar.mjs'))
-    expect(() => remove({ os: 'win', c, tudo: false, apagarDepois, run: noRun, renomear: stuck, esperar: () => undefined })).toThrow(/rode: npx specialist-agent agente remover$/)
+    expect(() => remove({ os: 'win', c, tudo: false, apagarDepois, run: noRun, renomear: stuck, esperar: () => undefined })).toThrow(/rode: npx specialist-agent agent uninstall$/)
     writeFileSync(join(leaving, 'iniciar.mjs'), LOADER)
     // Put back under the right name, the removal continues; with PowerShell failing, the folder really is in place.
     expect(() => remove({ os: 'win', c, tudo: false, apagarDepois, run: () => ({ status: 1, stdout: 'PATH\r\n', stderr: '' }) })).toThrow(/As pastas do agente continuam no lugar/)
@@ -507,12 +508,12 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
   it('the line to retry remove only carries quotes when the path needs them, and then they are cmd quotes', () => {
     const node = 'C:\\Users\\João\\.specialist-agent\\node\\node.exe'
     const loader = 'C:\\Users\\João\\.specialist-agent\\agente.saindo\\iniciar.mjs'
-    expect(retryRemovalLine(node, loader, false)).toEqual({ linha: `${node} ${loader} agente remover`, soCmd: false })
-    expect(retryRemovalLine(node, loader, true).linha).toBe(`${node} ${loader} agente remover --tudo`)
+    expect(retryRemovalLine(node, loader, false)).toEqual({ linha: `${node} ${loader} agent uninstall`, soCmd: false })
+    expect(retryRemovalLine(node, loader, true).linha).toBe(`${node} ${loader} agent uninstall --all-data`)
     // Space, & or parentheses: with quotes cmd opens it; PowerShell would read the line as a string, not as a command.
     for (const folder of ['C:\\Program Files\\nodejs', 'C:\\Tom & Ana', 'C:\\Node (x86)', "C:\\D'Ávila", 'C:\\a$b']) {
       const n = folder + '\\node.exe'
-      expect(retryRemovalLine(n, loader, false), folder).toEqual({ linha: `"${n}" "${loader}" agente remover`, soCmd: true })
+      expect(retryRemovalLine(n, loader, false), folder).toEqual({ linha: `"${n}" "${loader}" agent uninstall`, soCmd: true })
     }
     expect(retryRemovalLine(node, 'C:\\Users\\João Sá\\.specialist-agent\\agente.saindo\\iniciar.mjs', false).soCmd).toBe(true)
   })
@@ -557,7 +558,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
       const arrived = join(c.agente, 'chegou.json')
       const check = (where: string, r: { status: number | null; stderr: string }) => {
         expect(r.status, `${name}, ${where}: ${r.stderr}`).toBe(0)
-        expect(JSON.parse(readFileSync(arrived, 'utf8')), `${name}, ${where}`).toEqual(['agente', 'remover'])
+        expect(JSON.parse(readFileSync(arrived, 'utf8')), `${name}, ${where}`).toEqual(['agent', 'uninstall'])
         expect(existsSync(leaving), `${name}, ${where}`).toBe(false)
       }
       expect(existsSync(c.agente)).toBe(false)
@@ -622,7 +623,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(others).toBe(1)
   })
 
-  it('remove: when all goes well, the agent folder goes at once and the others are left for later (bin and node; with --tudo, the root)', () => {
+  it('remove: when all goes well, the agent folder goes at once and the others are left for later (bin and node; with --all-data, the root)', () => {
     const c = agentPaths('win', tmp())
     mkdirSync(join(c.agente, 'versoes', '3.2.0'), { recursive: true })
     const after: string[][] = []
@@ -755,7 +756,7 @@ describe('terminal command from another source (Linux, fake folder)', () => {
   })
 })
 
-describe('remove --tudo does not delete what the user stashed (R3)', () => {
+describe('remove --all-data does not delete what the user stashed (R3)', () => {
   const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts')
   const noRun = () => ({ status: 0, stdout: '', stderr: '' })
   const fakeHome = () => {
@@ -774,7 +775,7 @@ describe('remove --tudo does not delete what the user stashed (R3)', () => {
     mkdirSync(join(c.raiz, 'disabled'), { recursive: true })
     writeFileSync(join(c.raiz, 'disabled', 'mcp.json'), JSON.stringify({ supabase: {}, figma: {} }))
   }
-  const command = (home: string, ...args: string[]) => spawnSync(process.execPath, [MAIN, 'agente', ...args], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', SA_HOME: home, HOME: home, USERPROFILE: home }, timeout: 60000 })
+  const command = (home: string, ...args: string[]) => spawnSync(process.execPath, [MAIN, 'agent', ...args], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', SA_HOME: home, HOME: home, USERPROFILE: home }, timeout: 60000 })
 
   it('counts what is stashed and what is disabled; an unreadable file counts as full', () => {
     const { c } = fakeHome()
@@ -790,15 +791,15 @@ describe('remove --tudo does not delete what the user stashed (R3)', () => {
     expect(r.desligados).toBe(1)
   })
 
-  it('with a stashed or disabled item, --tudo exits with 1 and nothing disappears, and the message says what to do', () => {
+  it('with a stashed or disabled item, --all-data exits with 1 and nothing disappears, and the message says what to do', () => {
     for (const build of [[stored], [disabledSkill], [disabledMcp], [stored, disabledSkill, disabledMcp]]) {
       const { home, c } = fakeHome()
       for (const m of build) m(c)
-      const r = command(home, 'remover', '--tudo')
+      const r = command(home, 'uninstall', '--all-data')
       expect(r.status).toBe(1)
       const output = r.stdout + r.stderr
-      if (build.includes(stored)) expect(output).toContain('biblioteca devolver --todos')
-      else expect(output).not.toContain('biblioteca devolver')
+      if (build.includes(stored)) expect(output).toContain('library return --all')
+      else expect(output).not.toContain('library return')
       if (build.includes(disabledSkill) || build.includes(disabledMcp)) expect(output).toContain('ligue na janela')
       else expect(output).not.toContain('ligue na janela')
       expect(output).toMatch(/\d+ (item|itens)/)
@@ -814,13 +815,13 @@ describe('remove --tudo does not delete what the user stashed (R3)', () => {
     const { home, c } = fakeHome()
     mkdirSync(join(c.raiz, 'biblioteca'), { recursive: true })
     writeFileSync(join(c.raiz, 'biblioteca', 'manifesto.json'), '{"versao":2}')
-    const r = command(home, 'remover', '--tudo')
+    const r = command(home, 'uninstall', '--all-data')
     expect(r.status).toBe(1)
     expect(r.stdout + r.stderr).toContain('manifesto.json')
     expect(existsSync(c.agente)).toBe(true)
   }, 30000)
 
-  it('without --tudo, remove does not look at what was stashed; with no item, --tudo deletes the whole folder', () => {
+  it('without --all-data, remove does not look at what was stashed; with no item, --all-data deletes the whole folder', () => {
     const { c } = fakeHome()
     stored(c)
     disabledMcp(c)
@@ -833,7 +834,7 @@ describe('remove --tudo does not delete what the user stashed (R3)', () => {
   })
 })
 
-describe('remove --tudo: other data and the connector (#124)', () => {
+describe('remove --all-data: other data and the connector (#124)', () => {
   const noRun = () => ({ status: 0, stdout: '', stderr: '' })
   type C = ReturnType<typeof agentPaths>
   const fakeHome = () => {
@@ -860,7 +861,7 @@ describe('remove --tudo: other data and the connector (#124)', () => {
     expect(storedItems(empty.c).outros).toEqual([])
   })
 
-  it('--tudo removes the connector and the router skill from the AIs, even with an active profile and nothing stashed', () => {
+  it('--all-data removes the connector and the router skill from the AIs, even with an active profile and nothing stashed', () => {
     const { home, c } = fakeHome()
     const ctl = criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null })
     ctl.garantirRoteador('cursor')
@@ -894,11 +895,11 @@ describe('remove --tudo: other data and the connector (#124)', () => {
     let msg = ''
     try { remove({ os: 'linux', c, tudo: true, run: noRun }) } catch (e) { msg = (e as Error).message }
     expect(msg).toContain('perfis.json')
-    expect(msg).not.toContain('biblioteca devolver')
+    expect(msg).not.toContain('library return')
     expect(msg).not.toContain('ligue na janela')
   })
 
-  it('without --tudo the connector stays', () => {
+  it('without --all-data the connector stays', () => {
     const { home, c } = fakeHome()
     criarControlador({ home, projeto: null, env: {}, os: 'linux', catalog: null }).garantirRoteador('cursor')
     remove({ os: 'linux', c, tudo: false, run: noRun })

@@ -25,7 +25,7 @@ R12. The content policy goes in a meta tag on the pages of the `(site)` group, o
 R13. The hash redirect only runs on the pages of the `(site)` group, once per load, after the language is ready. It does not exist on the legal pages or on the 404.
 R14. `.nojekyll`, `instalar.ps1`, `instalar.sh`, `og.png`, `selo/` and `vendor/` (`jszip.min.js`, `qrcode.js`) come from `apps/web/public/`, versioned. The logos, `favicon.svg` and `apple-touch-icon.png` come from `packages/brand/logos/`, through the R6 copy.
 R15. `next.config.ts` uses `trailingSlash: false` (each page comes out as `<rota>.html` at the root of `out/`) and `images.unoptimized` (no Next image optimization).
-R16. Publishing, by CI or by `npm run publicar`, requires a non-empty `CNAME`: the site is only published to its own domain (`marca.url`), and an empty `CNAME` on `gh-pages` would drop it. An empty `CNAME` (R5) is only for serving on the computer.
+R16. Publishing, by CI or by `npm run publish-site`, requires a non-empty `CNAME`: the site is only published to its own domain (`marca.url`), and an empty `CNAME` on `gh-pages` would drop it. An empty `CNAME` (R5) is only for serving on the computer.
 
 ## Files
 
@@ -46,7 +46,7 @@ R16. Publishing, by CI or by `npm run publicar`, requires a non-empty `CNAME`: t
 - `apps/web/test/legal.test.ts:166` — sitemap, robots, CNAME and security.txt
 - `apps/web/test/logic.test.ts:224` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
 - `apps/web/test/media.test.tsx:160` — content policy: `frame-src` origins and `object-src 'none'`
-- `tests/test-publish-site.mjs` — `npm run publicar` refuses an empty `CNAME` (R16)
+- `tests/test-publish-site.mjs` — `npm run publish-site` refuses an empty `CNAME` (R16)
 - No test for `base-uri`, or for R13, R14 and R15.
 
 ## Known failures

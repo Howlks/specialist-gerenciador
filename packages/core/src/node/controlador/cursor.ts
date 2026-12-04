@@ -37,9 +37,9 @@ export function criarCursor(amb: Ambiente): Adaptador {
     const agentesDoCursor = !codexPresente()
     return [
       ...skills(p.skills, true),
-      ...skills(p.agentes, agentesDoCursor, agentesDoCursor ? undefined : 'pasta dividida com o Codex: use --ia codex'),
-      ...skills(p.claude, false, 'pasta do Claude Code: use --ia claude'),
-      ...skills(p.codex, false, 'pasta do Codex: use --ia codex'),
+      ...skills(p.agentes, agentesDoCursor, agentesDoCursor ? undefined : 'pasta dividida com o Codex: use --ai codex'),
+      ...skills(p.claude, false, 'pasta do Claude Code: use --ai claude'),
+      ...skills(p.codex, false, 'pasta do Codex: use --ai codex'),
       ...mcpsDeJson(lerJson<{ mcpServers?: Record<string, ConfigMcp> }>(p.mcp, {}).mcpServers, { ia: 'cursor', escopo: 'usuario', arquivo: p.mcp, gerenciavel: true }, medidas),
       ...(proj
         ? [
@@ -63,7 +63,7 @@ export function criarCursor(amb: Ambiente): Adaptador {
       const temConector = !!lerJson<{ mcpServers?: Record<string, ConfigMcp> }>(p.mcp, {}).mcpServers?.[NOME_CONECTOR]
       const registro = { alavanca: { modo: 'json' as const, arquivo: p.mcp, chave: ['mcpServers', NOME_CONECTOR] }, valor: comandoDoConector(amb.os) as ConfigMcp }
       const conector = temConector ? null : registro
-      // Com --projeto, vira uma regra do projeto (.cursor/rules); sem, uma skill do usuário (vale em todos os projetos).
+      // Com --project, vira uma regra do projeto (.cursor/rules); sem, uma skill do usuário (vale em todos os projetos).
       if (projeto && proj) {
         const arquivo = join(proj, '.cursor', 'rules', `${NOME_ROTEADOR}.mdc`)
         return { arquivo, texto: regraRoteador(), jaVisivel: existe(arquivo), conector, registro }

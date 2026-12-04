@@ -60,7 +60,7 @@ npm run typecheck  # checks the types
 - Commits in the [Conventional Commits](https://www.conventionalcommits.org) pattern: `feat(catalogo): ...`, `fix(agente): ...`, `docs: ...`. The type decides the next version (`feat` and `fix` release a version; `docs`, `chore`, `ci`, `test` do not).
 - Sign the commits with `git commit -s` ([Developer Certificate of Origin](https://developercertificate.org)): the `Signed-off-by` line says you have the right to send that code.
 - Never send a key, password, token or `.env` file.
-- Text for users always in Portuguese and in English. Code and documentation in English; public contracts (catalog keys, `SA_*` variables, CLI commands and flags, URL parameters, file names in the home folder, i18n keys, issue labels) keep their names.
+- Text for users always in Portuguese and in English. Code and documentation in English; public contracts (catalog keys, `SA_*` variables, URL parameters, file names in the home folder, i18n keys, issue labels) keep their names. CLI commands, subcommands and flags are in English; the Portuguese names of earlier versions are hidden aliases only (`docs/specs/core/cli-commands.md` R21).
 - No `next/*` outside `apps/web`, and no hard-coded color outside the brand tokens.
 
 ## License of contributions

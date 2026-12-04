@@ -1,4 +1,4 @@
-// Advanced use in the terminal: the --sim gate runs here, with executePlan replaced by a fake.
+// Advanced use in the terminal: the --yes gate runs here, with executePlan replaced by a fake.
 // No real install command runs in this test, not even if the gate breaks.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,27 +20,27 @@ afterEach(() => {
   execute.mockClear()
 })
 
-describe('advanced use: --sim is not enough', () => {
-  it('a flagged item with --sim and without --avancado: refuses and runs nothing', async () => {
+describe('advanced use: --yes is not enough', () => {
+  it('a flagged item with --yes and without --advanced: refuses and runs nothing', async () => {
     const text = output()
-    expect(await cmdInstall(['universal-modder'], { sim: true })).toBe(1)
+    expect(await cmdInstall(['universal-modder'], { yes: true })).toBe(1)
     expect(execute).not.toHaveBeenCalled()
-    expect(text()).toMatch(/Uso avançado: leia antes de instalar[\s\S]*--sim --avancado/)
+    expect(text()).toMatch(/Uso avançado: leia antes de instalar[\s\S]*--yes --advanced/)
   })
   it('an item only in advanced-use packs (Ghidra) also asks for confirmation, with the pack warning', async () => {
     const text = output()
-    expect(await cmdInstall(['ghidra'], { sim: true })).toBe(1)
+    expect(await cmdInstall(['ghidra'], { yes: true })).toBe(1)
     expect(execute).not.toHaveBeenCalled()
     expect(text()).toMatch(/Pack Programas do PC por dentro/)
   })
-  it('with --sim --avancado, it goes on to the installation (here, the fake executePlan)', async () => {
+  it('with --yes --advanced, it goes on to the installation (here, the fake executePlan)', async () => {
     output()
-    expect(await cmdInstall(['universal-modder'], { sim: true, avancado: true })).toBe(0)
+    expect(await cmdInstall(['universal-modder'], { yes: true, advanced: true })).toBe(0)
     expect(execute).toHaveBeenCalledTimes(1)
   })
-  it('a regular item with --sim installs without asking for --avancado', async () => {
+  it('a regular item with --yes installs without asking for --advanced', async () => {
     output()
-    expect(await cmdInstall(['emil'], { sim: true })).toBe(0)
+    expect(await cmdInstall(['emil'], { yes: true })).toBe(0)
     expect(execute).toHaveBeenCalledTimes(1)
   })
 })

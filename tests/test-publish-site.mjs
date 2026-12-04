@@ -1,4 +1,4 @@
-// Publishing by hand (npm run publicar): the check before touching gh-pages.
+// Publishing by hand (npm run publish-site): the check before touching gh-pages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";

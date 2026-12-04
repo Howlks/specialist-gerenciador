@@ -1,4 +1,4 @@
-// specialist-agent contexto: what each AI loads in every conversation, how much it costs in tokens and where to save.
+// specialist-agent context: what each AI loads in every conversation, how much it costs in tokens and where to save.
 import { formatarTokens } from '@specialist-agent/core/controlador/tokens'
 import { NOME_IA, type IA, type ItemContexto } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador, Resumo } from '@specialist-agent/core/node/controlador/controlador'
@@ -40,26 +40,26 @@ export function mostrarResumo(r: Resumo, { todos = false }: { todos?: boolean } 
     }
     const resto = visiveis.length - lista.length
     const zero = r.itens.length - visiveis.length
-    if (resto > 0 || zero > 0) say(c.dim(`    ${[resto > 0 ? `mais ${resto} com custo` : '', zero > 0 ? `${zero} sem custo` : ''].filter(Boolean).join(' e ')}: veja com --todos`))
+    if (resto > 0 || zero > 0) say(c.dim(`    ${[resto > 0 ? `mais ${resto} com custo` : '', zero > 0 ? `${zero} sem custo` : ''].filter(Boolean).join(' e ')}: veja com --all`))
   }
   say(`    Sempre carregado: ${c.bold('~' + formatarTokens(r.total) + ' tokens')}${r.biblioteca.itens ? c.dim(`   na biblioteca: ${r.biblioteca.itens} (~${formatarTokens(r.biblioteca.tokens)})`) : ''}`)
 }
 
 export async function contexto(ctl: Controlador, flags: Flags): Promise<number> {
-  const pedida = lerIa(flagText(flags, 'ia'))
-  const ias: IA[] = pedida && pedida !== 'todas' ? [pedida] : ctl.presentes()
+  const pedida = lerIa(flagText(flags, 'ai'))
+  const ias: IA[] = pedida && pedida !== 'all' ? [pedida] : ctl.presentes()
   if (!ias.length) {
     say(`  Não achei Claude Code, Cursor nem Codex neste computador (${['~/.claude', '~/.cursor', '~/.codex'].join(', ')}).`)
     return 0
   }
-  if (flags.medir) {
+  if (flags.measure) {
     say(c.dim('  Medindo os conectores MCP (liga cada um, pede a lista de ferramentas e desliga)...'))
     for (const m of await ctl.medir(ias)) say(m.erro ? c.yellow(`    ${m.nome}: ${m.erro}`) : `    ${m.nome}: ${m.ferramentas} ferramentas`)
   }
   const resumos = ctl.contexto(ias)
   say()
   say(`  ${c.bold('Contexto que carrega em toda conversa')} ${c.dim('(estimativa: ~4 caracteres por token; ~ = conector ainda não medido)')}`)
-  for (const r of resumos) mostrarResumo(r, { todos: !!flags.todos })
+  for (const r of resumos) mostrarResumo(r, { todos: !!flags.all })
   const recs = ctl.recomendacoes(resumos)
   if (recs.length) {
     say()
@@ -70,10 +70,10 @@ export async function contexto(ctl: Controlador, flags: Flags): Promise<number> 
     }
   }
   say()
-  say(c.dim(`  Perfis por tarefa (só o que a tarefa usa fica ligado): ${CLI} perfil`))
-  if (!flags.medir && resumos.some((r) => r.itens.some((i) => i.estimado && i.ligado))) say(c.dim(`  Custo real dos conectores MCP: ${CLI} contexto --medir`))
+  say(c.dim(`  Perfis por tarefa (só o que a tarefa usa fica ligado): ${CLI} profile`))
+  if (!flags.measure && resumos.some((r) => r.itens.some((i) => i.estimado && i.ligado))) say(c.dim(`  Custo real dos conectores MCP: ${CLI} context --measure`))
   say()
   return 0
 }
 
-export const cmdContexto = (_rest: string[], flags: Flags) => contexto(abrirControlador(), flags)
+export const cmdContext = (_rest: string[], flags: Flags) => contexto(abrirControlador(), flags)

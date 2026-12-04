@@ -28,7 +28,7 @@ R17. `POST /api/nova-janela` calls `aoPedirJanela` (the agent opens a window thr
 R18. When the last SSE connection closes, the server calls `aoFicarSemJanelas` (the agent uses it for the automatic version switch).
 R19. Unhandled error in a request: 500 `{erro: "interno"}` and log `pedido falhou` (request failed); if the headers were already sent, the connection is cut. `keepAliveTimeout` is 5 s.
 R20. The window cookie has no port scope (cookies ignore ports): another local server on a different port of `127.0.0.1` that the user visits also receives it. With the `Origin`/`Sec-Fetch-Site` check (R4), a forged request can read the state and create a pending request, never change the computer without the window key (`session-and-window-key.md` R15, R20). A process of the same user can already read the secret code in `agente.json`; taking the session out of the cookie would cost a new entry on every tab and in the installed app.
-R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) only reaches an agent on the default port. With the agent on another port of the range (R1), the `specialist-agent://` link, the terminal (`abrir`) and the shortcut, which read the port from `agente.json`, still reach it.
+R21. The site's fallback link (`http://127.0.0.1:<app.porta>/?instalar=…`) only reaches an agent on the default port. With the agent on another port of the range (R1), the `specialist-agent://` link, the terminal (`open`) and the shortcut, which read the port from `agente.json`, still reach it.
 
 ## Files
 

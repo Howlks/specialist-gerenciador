@@ -33,7 +33,7 @@ export function noAgentScreen(root: HTMLElement, code: ErrorCode) {
   hint.className = 'sem-agente-dica'
   hint.textContent = t.terminal + ' '
   const cmd = document.createElement('code')
-  cmd.textContent = 'specialist-agent abrir'
+  cmd.textContent = 'specialist-agent open'
   hint.appendChild(cmd)
   const b = document.createElement('button')
   b.type = 'button'

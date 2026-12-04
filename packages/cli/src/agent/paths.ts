@@ -115,7 +115,7 @@ const consertar = () => {
   }
   instaladas.sort(ordem)
   if (!instaladas.length) {
-    console.error('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent abrir')
+    console.error('Não consegui ler ' + arquivo + ' e não achei nenhuma versão instalada. Instale de novo: npx specialist-agent open')
     process.exit(1)
   }
   let subiu = null

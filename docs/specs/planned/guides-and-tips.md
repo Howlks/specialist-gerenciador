@@ -30,8 +30,8 @@ R12. The blocks only inform: they do not enable, install or write anything. Inst
 R13. The new texts (types, effects and layers) exist in Portuguese and English on the site and in the manager, never with "seguro", "safe" or "secure" (`planned/security-phase-2.md` R15; the seal says "analisado" ("analyzed")).
 
 **Profile, in the terminal**
-R14. `perfil <id> --explicar` (new flag, `packages/cli/src/args.ts:82`) prints and exits with 0 without changing anything, also without `--simular`. The AI follows `--ia`. With `--restaurar`, with no name, or with `fixar` or `soltar`, it is a usage error. An unknown profile gives the error of `core/controller-profiles.md` R17. Changes `core/controller-profiles.md` R14 and the table of `core/cli-commands.md`.
-R15. The output has five parts, in this order. **What it is**: `nome` and `descricao`. **How it works**: fixed text (enables what matches, stashes the rest in the library without deleting anything, `perfil --restaurar` goes back; `core/controller-profiles.md` R10 and R11). **What changes**: the "Liga", "Guarda" and "Ficam" lines and the savings from `mostrarMudanca` (`packages/cli/src/commands/biblioteca.ts:16`). **Files that change**: without repetition, the `caminho` or the `arquivo` of the `alavanca` of each item of `ligar` and `guardar` (when it has one) and the library folder. **Security of what it enables** (R16).
+R14. `profile <id> --explain` (new flag, `packages/cli/src/args.ts:100`) prints and exits with 0 without changing anything, also without `--dry-run`. The AI follows `--ai`. With `--restore`, with no name, or with `pin` or `unpin`, it is a usage error. An unknown profile gives the error of `core/controller-profiles.md` R17. Changes `core/controller-profiles.md` R14 and the table of `core/cli-commands.md`.
+R15. The output has five parts, in this order. **What it is**: `nome` and `descricao`. **How it works**: fixed text (enables what matches, stashes the rest in the library without deleting anything, `profile --restore` goes back; `core/controller-profiles.md` R10 and R11). **What changes**: the "Liga", "Guarda" and "Ficam" lines and the savings from `mostrarMudanca` (`packages/cli/src/commands/biblioteca.ts:16`). **Files that change**: without repetition, the `caminho` or the `arquivo` of the `alavanca` of each item of `ligar` and `guardar` (when it has one) and the library folder. **Security of what it enables** (R16).
 R16. For each item of `ligar` with `catalogo`, the catalog's effective level applies (the review wins). The part counts `ok`, `atencao`, `risco` and "sem análise" (no `catalogo` or no `seg`) and lists the names of `atencao` and `risco`. What is already enabled is not included.
 R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item counts as "sem análise", the output says the catalog did not load and the other four parts come out the same.
 
@@ -39,8 +39,8 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 
 - `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:76` — `itemSteps`, the source of the effects
 - `packages/core/src/controlador/catalogo.ts:14` — `nomeMcp`, which becomes exported (R4)
-- `packages/core/src/controlador/explicar.ts` (new) — files that change and security count (R15, R16); `packages/core/src/node/controlador/controlador.ts:205` — `planoPerfil`, base of the new `explicarPerfil`
-- `packages/cli/src/commands/perfil.ts:36` and `packages/cli/src/args.ts:82` — `--explicar` (R14)
+- `packages/core/src/controlador/explicar.ts` (new) — files that change and security count (R15, R16); `packages/core/src/node/controlador/controlador.ts:206` — `planoPerfil`, base of the new `explicarPerfil`
+- `packages/cli/src/commands/perfil.ts:36` and `packages/cli/src/args.ts:100` — `--explain` (R14)
 - `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
 - `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:34` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:46` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `features/security/SecuritySection.tsx:14` — blocks (R11, R9); `apps/manager/src/shared/catalog.ts` — type; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
@@ -51,7 +51,7 @@ R17. Without a loaded catalog (`packages/cli/src/controlador.ts:13`), every item
 - **What it read:** `packages/core/test/guia.test.ts` — null `conteudo` gives `nao-leu` in `instrucoes` and `codigo`, without `seg` gives `leu: null`, `pacotes` only with `npx` or `uvx` in the plan, the review wins (R8).
 - **Catalog and texts:** `apps/web/test/data.test.ts` — the build refuses `tipos` without `tiposInfo` in pt or en (R1). `apps/web/test/texts.test.ts` and `apps/manager/tests/agent/texts.test.ts` — keys in both languages and without "seguro", "safe" or "secure" (R13).
 - **Screens:** `apps/web/test/components.test.tsx` — the blocks in the drawer, `os` changing the text, "O que muda" going away with `have`, catalog without `tiposInfo` (R2, R9, R10). `apps/manager/tests/interface/app.test.tsx` — installed item without "O que muda"; no click on the block calls the agent (R11, R12).
-- **Profile:** `packages/cli/test/controller.test.ts` — `perfil video --explicar` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restaurar` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
+- **Profile:** `packages/cli/test/controller.test.ts` — `profile video --explain` in the fake home has the five parts and leaves the home unchanged (`snapshot`); `--restore` together exits with 1; without a catalog, everything "sem análise" (R14 to R17).
 
 ## Known failures
 

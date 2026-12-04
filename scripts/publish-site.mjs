@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Publishes the exported site (apps/web/out) to the gh-pages branch, which GitHub Pages serves at specialistagent.com.br. Free.
 // Does not erase the history: each publish becomes a new commit on gh-pages, so you can go back.
-// Usage: npm run build && npm run publicar
+// Usage: npm run build && npm run publish-site
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";

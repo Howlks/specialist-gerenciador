@@ -115,7 +115,7 @@ describe('Claude Code adapter', { timeout: 30000 }, () => {
     expect(r.arquivo).toBe(join(home.home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'))
     expect(r.jaVisivel).toBe(false)
     expect(r.conector!.alavanca).toEqual({ modo: 'json', arquivo: join(home.home, '.claude.json'), chave: ['mcpServers', 'specialist-agent'] })
-    expect(r.conector!.valor.args).toContain('--compacto')
+    expect(r.conector!.valor.args).toContain('--compact')
     expect(criarClaude({ ...env, os: 'win' }).roteador().conector!.valor.command).toBe('cmd')
   })
 
@@ -153,7 +153,7 @@ describe('Cursor adapter', { timeout: 30000 }, () => {
     expect(items['cursor:projeto:instrucoes:AGENTS.md']!.tokens).toBeGreaterThan(0)
   })
 
-  it('router: user skill, or a project .mdc rule with --projeto', () => {
+  it('router: user skill, or a project .mdc rule with --project', () => {
     const r = cursor.roteador()
     expect(r.arquivo).toBe(join(home.home, '.cursor', 'skills', 'specialist-roteador', 'SKILL.md'))
     expect(r.conector!.alavanca).toEqual({ modo: 'json', arquivo: join(home.home, '.cursor', 'mcp.json'), chave: ['mcpServers', 'specialist-agent'] })
@@ -217,7 +217,7 @@ describe('Codex adapter', { timeout: 30000 }, () => {
 })
 
 describe('Specialist Agent connector on Windows: cmd /c npx (R14)', () => {
-  const ARGS = ['-y', 'specialist-agent', 'mcp', '--compacto']
+  const ARGS = ['-y', 'specialist-agent', 'mcp', '--compact']
 
   it('Cursor and Codex with os: win register cmd /c npx, like Claude Code; outside Windows it stays npx', () => {
     const home = createFakeHome()

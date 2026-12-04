@@ -1,5 +1,5 @@
-// The controller in the terminal (contexto, biblioteca, perfil) and in the MCP connector (achar_skills, carregar_skill,
-// ativar_perfil, --compacto). Everything in a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex
+// The controller in the terminal (context, library, profile) and in the MCP connector (achar_skills, carregar_skill,
+// ativar_perfil, --compact). Everything in a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex
 // are not touched.
 import { describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
@@ -25,22 +25,21 @@ function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
 }
 
 describe('arguments', () => {
-  it('new commands and flags, with English aliases', () => {
-    expect(COMMANDS.contexto).toBe('contexto')
-    expect(COMMANDS.context).toBe('contexto')
-    expect(COMMANDS.library).toBe('biblioteca')
-    expect(COMMANDS.profile).toBe('perfil')
-    expect(parseArgs(['perfil', 'video', '--ia', 'cursor', '--simular']).flags).toEqual({ ia: 'cursor', simular: true })
-    expect(parseArgs(['mcp', '--compact']).flags).toEqual({ compacto: true })
-    expect(() => checkFlags('mcp', { compacto: true })).not.toThrow()
-    expect(() => checkFlags('contexto', { restaurar: true })).toThrow(UsageError)
-    expect(() => parseArgs(['contexto', '--ia'])).toThrow(/Falta o valor/)
+  it('context, library and profile, and their flags', () => {
+    expect(COMMANDS.context).toBe('context')
+    expect(COMMANDS.library).toBe('library')
+    expect(COMMANDS.profile).toBe('profile')
+    expect(parseArgs(['profile', 'video', '--ai', 'cursor', '--dry-run']).flags).toEqual({ ai: 'cursor', dryRun: true })
+    expect(parseArgs(['mcp', '--compact']).flags).toEqual({ compact: true })
+    expect(() => checkFlags('mcp', { compact: true })).not.toThrow()
+    expect(() => checkFlags('context', { restore: true })).toThrow(UsageError)
+    expect(() => parseArgs(['context', '--ai'])).toThrow(/Falta o valor/)
   })
 
-  it('--ia and the MCP client name become the right AI', () => {
+  it('--ai and the MCP client name become the right AI', () => {
     expect(lerIa(undefined)).toBeUndefined()
     expect(lerIa('Claude-Code')).toBe('claude')
-    expect(lerIa('all')).toBe('todas')
+    expect(lerIa('all')).toBe('all')
     expect(() => lerIa('chatgpt')).toThrow(/IA desconhecida/)
     expect(iaDoCliente('claude-code')).toBe('claude')
     expect(iaDoCliente('cursor-vscode')).toBe('cursor')
@@ -130,12 +129,12 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     expect(profile.ligados).toContain('claude:skill:remotion-video')
     expect(profile.guardados).toBeGreaterThan(0)
     expect(profile.economia).toBeDefined()
-    expect(profile.comando).toBe('specialist-agent perfil video')
+    expect(profile.comando).toBe('specialist-agent profile video')
     expect(profile.voltar).toBeUndefined()
     expect(profile.confirmado).toBeUndefined()
     // "confirmado: true" does not exist: the AI does not confirm for them.
     const tried = await call('ativar_perfil', { nome: 'video', confirmado: true })
-    expect(tried.comando).toBe('specialist-agent perfil video')
+    expect(tried.comando).toBe('specialist-agent profile video')
     expect(photo()).toEqual(beforeProfile)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(false)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
@@ -147,67 +146,67 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
 describe('terminal: context, library and profile', { timeout: 120000 }, () => {
   it('context shows a table per AI, the total and where to save', () => {
     const fakeHome = createFakeHome()
-    const r = run(fakeHome, 'contexto')
+    const r = run(fakeHome, 'context')
     expect(r.code).toBe(0)
-    for (const t of ['Claude Code', 'Cursor', 'Codex', 'Sempre carregado', 'remotion-video', 'Para gastar menos', 'biblioteca guardar cursor:mcp:figma']) expect(r.out).toContain(t)
-    const only = run(fakeHome, 'contexto', '--ia', 'codex')
+    for (const t of ['Claude Code', 'Cursor', 'Codex', 'Sempre carregado', 'remotion-video', 'Para gastar menos', 'library store cursor:mcp:figma']) expect(r.out).toContain(t)
+    const only = run(fakeHome, 'context', '--ai', 'codex')
     expect(only.out).toContain('Codex')
     expect(only.out).not.toContain('Cursor  ')
-    expect(run(fakeHome, 'contexto', 'x').code).toBe(1)
+    expect(run(fakeHome, 'context', 'x').code).toBe(1)
   })
 
-  it('profile enables and disables, and --restaurar leaves everything as before', () => {
+  it('profile enables and disables, and --restore leaves everything as before', () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
-    const yes = run(fakeHome, 'perfil', 'video', '--simular')
+    const yes = run(fakeHome, 'profile', 'video', '--dry-run')
     expect(yes.out).toMatch(/simulação/)
     expect(photo()).toEqual(before)
-    const p = run(fakeHome, 'perfil', 'video')
+    const p = run(fakeHome, 'profile', 'video')
     expect(p.code).toBe(0)
     expect(p.out).toMatch(/Guarda \(\d+\)/)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui'))).toBe(false)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'))).toBe(true)
-    expect(run(fakeHome, 'biblioteca').out).toContain('claude:skill:frontend-ui')
-    expect(run(fakeHome, 'contexto', '--ia', 'claude').out).toContain('perfil: video')
-    expect(run(fakeHome, 'perfil').out).toMatch(/ativo Claude Code: video/)
-    const rollback = run(fakeHome, 'perfil', '--restaurar')
+    expect(run(fakeHome, 'library').out).toContain('claude:skill:frontend-ui')
+    expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
+    expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
+    const rollback = run(fakeHome, 'profile', '--restore')
     expect(rollback.out).toContain('Voltou ao que era antes dos perfis')
     expect(photo()).toEqual(before)
-    expect(run(fakeHome, 'perfil', 'xyz').code).toBe(1)
+    expect(run(fakeHome, 'profile', 'xyz').code).toBe(1)
   })
 
-  it('library without --ia checks the targets: nonexistent or ambiguous exits with 1 and nothing changes (R13)', () => {
+  it('library without --ai checks the targets: nonexistent or ambiguous exits with 1 and nothing changes (R13)', () => {
     const fakeHome = createFakeHome()
     const photo = () => snapshot(fakeHome.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
-    const nonexistent = run(fakeHome, 'biblioteca', 'guardar', 'frontend-ui', 'nao-existe')
+    const nonexistent = run(fakeHome, 'library', 'store', 'frontend-ui', 'nao-existe')
     expect(nonexistent.code).toBe(1)
     expect(nonexistent.out + nonexistent.err).toContain('Não achei "nao-existe"')
     expect(photo()).toEqual(before)
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'))).toBe(true)
-    expect(run(fakeHome, 'biblioteca', 'devolver', 'frontend-ui').code).toBe(1)
+    expect(run(fakeHome, 'library', 'return', 'frontend-ui').code).toBe(1)
     writeFileSync(join(fakeHome.home, '.claude', 'commands', 'frontend-ui.md'), '---\ndescription: Abre a UI\n---\n\nAbra.\n')
-    const ambiguous = run(fakeHome, 'biblioteca', 'guardar', 'remotion-video', 'frontend-ui')
+    const ambiguous = run(fakeHome, 'library', 'store', 'remotion-video', 'frontend-ui')
     expect(ambiguous.code).toBe(1)
     expect(ambiguous.out + ambiguous.err).toContain('claude:comando:frontend-ui, claude:skill:frontend-ui')
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(true)
     // A target that exists only in one AI applies only to it.
-    expect(run(fakeHome, 'biblioteca', 'guardar', 'cursor-web', 'blender').code).toBe(0)
+    expect(run(fakeHome, 'library', 'store', 'cursor-web', 'blender').code).toBe(0)
     expect(existsSync(join(fakeHome.home, '.cursor', 'skills', 'cursor-web'))).toBe(false)
   })
 
   it('library stashes and restores by name, and pinning applies to the profiles', () => {
     const fakeHome = createFakeHome()
     const toml = readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')
-    expect(run(fakeHome, 'biblioteca', 'guardar', 'blender', '--ia', 'codex').code).toBe(0)
+    expect(run(fakeHome, 'library', 'store', 'blender', '--ai', 'codex').code).toBe(0)
     expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')).toMatch(/\[mcp_servers\.blender\]\nenabled = false/)
-    expect(run(fakeHome, 'biblioteca', 'devolver', 'blender', '--ia', 'codex').code).toBe(0)
+    expect(run(fakeHome, 'library', 'return', 'blender', '--ai', 'codex').code).toBe(0)
     expect(readFileSync(join(fakeHome.home, '.codex', 'config.toml'), 'utf8')).toBe(toml)
-    expect(run(fakeHome, 'biblioteca', 'guardar').code).toBe(1)
-    expect(run(fakeHome, 'biblioteca', 'jogar').code).toBe(1)
-    expect(run(fakeHome, 'perfil', 'fixar', 'caveman').out).toContain('caveman')
-    run(fakeHome, 'perfil', 'dados')
+    expect(run(fakeHome, 'library', 'store').code).toBe(1)
+    expect(run(fakeHome, 'library', 'jogar').code).toBe(1)
+    expect(run(fakeHome, 'profile', 'pin', 'caveman').out).toContain('caveman')
+    run(fakeHome, 'profile', 'dados')
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'caveman', 'SKILL.md'))).toBe(true)
   })
 })

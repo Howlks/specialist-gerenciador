@@ -45,7 +45,7 @@ specialist-agent/
 | `@specialist-agent/core` | `catalog` (validation, index, search), `codes` (SA- codes), `resolve` (targets and dependencies), `hardware` (GPU and the "runs on your PC" verdict), `prereqs`, `plan` (install steps per system), `types`. In `node/`: hardware detection, program checks and reading the catalog from disk. | browser and Node; `node/*` Node only |
 | `@specialist-agent/sync` | `perfil` (format, validation and merge), `drive` (read, write, sync), `web` (sign-in in the browser), `node` (sign-in in the agent with PKCE), `google` (scopes and errors) | browser and Node |
 | `@specialist-agent/manager` (private) | `src/agent` (local server, security, scan, queue, update, account), `src/interface` (screens and PWA), `src/shared` (API contract) | agent: Node 20+; window: browser |
-| `specialist-agent` (cli) | commands `abrir`, `agente`, `catalogo`, `combos`, `instalar`, `link`, `voltar`, `pc`, `pro`, `mcp`, `contexto`, `biblioteca`, `perfil`; agent install with shortcuts and autostart on each system | Node 20+ |
+| `specialist-agent` (cli) | commands `open`, `agent`, `catalog`, `combos`, `install`, `link`, `rollback`, `pc`, `pro`, `mcp`, `context`, `library`, `profile` (the Portuguese names of earlier versions are hidden aliases, `docs/specs/core/cli-commands.md` R21); agent install with shortcuts and autostart on each system | Node 20+ |
 | `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site and manager |
 
 ## Conventions
@@ -114,7 +114,7 @@ flowchart LR
     cli -->|"starts the agent, asks for the window<br/>and hands over requests"| ger
     cli -->|"controller: profiles and library"| ias
     ias -->|"starts specialist-agent mcp<br/>over stdio"| cli
-    cli -->|"catalogo --atualizar<br/>downloads /catalog.json"| site
+    cli -->|"catalog --update<br/>downloads /catalog.json"| site
     npm -->|"npx specialist-agent"| cli
 
     ger -->|"reads /app.json and /catalog.json"| site
@@ -273,20 +273,20 @@ sequenceDiagram
 
 ### Apply a profile through the controller in Claude Code, Cursor and Codex
 
-`specialist-agent perfil <nome> --ia todas` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/biblioteca`), without deleting anything. The MCP connector does the same for a single AI, through the `ativar_perfil` tool.
+`specialist-agent profile <nome> --ai all` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/biblioteca`), without deleting anything. The MCP connector does the same for a single AI, through the `ativar_perfil` tool.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor P as User
-    participant T as Terminal (CLI perfil)
+    participant T as Terminal (CLI profile)
     participant K as Controller (core/node/controlador)
     participant B as Library (manifesto.json)
     participant CC as Claude Code (~/.claude, ~/.claude.json)
     participant CU as Cursor (~/.cursor)
     participant CX as Codex (~/.codex)
 
-    P->>T: specialist-agent perfil video --ia todas
+    P->>T: specialist-agent profile video --ai all
     T->>K: abrirControlador with home, current folder and catalog
     K->>K: presentes() keeps the AIs whose folder exists
     Note over K: default profiles in the code + the user's perfis.json<br/>an item enters by incluir, itensCatalogo, tags or words
@@ -314,7 +314,7 @@ sequenceDiagram
 
     K-->>T: token savings, errors and whether a restart is needed
     T-->>P: lists what it enabled and stashed<br/>warns that MCP, plugins and agents change in a new session
-    Note over P,T: undo: perfil --restaurar restores the state from before the first profile
+    Note over P,T: undo: profile --restore restores the state from before the first profile
 
     opt through the AI, via the MCP connector
         P->>CC: asks to activate the profile
@@ -325,7 +325,7 @@ sequenceDiagram
 ```
 
 - Each write uses a temporary file and a rename; the record in the manifest comes before the change and is removed if the change fails (`biblioteca.ts`).
-- The AI comes from `--ia` (default: Claude Code, or the first one present). In MCP it comes from the `clientInfo.name` of `initialize`, and `ativar_perfil` never changes the disk: it returns what would change and the terminal command ([MCP connector](specs/core/mcp-connector.md), R9).
+- The AI comes from `--ai` (default: Claude Code, or the first one present). In MCP it comes from the `clientInfo.name` of `initialize`, and `ativar_perfil` never changes the disk: it returns what would change and the terminal command ([MCP connector](specs/core/mcp-connector.md), R9).
 - Cursor also reads `~/.claude/skills` and `~/.codex/skills`, but only as read-only: what lives there is not stashed by it.
 
 ### Publish a version

@@ -20,7 +20,7 @@ export const app = {
   "app.what2": ["Cria o atalho, liga o agente quando você entra no computador e abre o gerenciador no navegador, em janela própria. No Chrome e no Edge dá para instalar como app.", "It creates the shortcut, starts the agent when you log in and opens the manager in your browser, in its own window. Chrome and Edge can install it as an app."],
   "app.what3": ["O agente escuta só no endereço local 127.0.0.1 e só aceita a própria janela, com um código secreto criado na instalação. <b>Código aberto:</b>", "The agent only listens on the local address 127.0.0.1 and only accepts its own window, with a secret code created at install time. <b>Open source:</b>"],
   "app.source": ["ver os instaladores", "see the installers"],
-  "app.npx": ["Já tem o Node.js? Também dá para usar <code>npx specialist-agent abrir</code>. Para desinstalar: <code>specialist-agent agente remover</code>.", "Already have Node.js? You can also use <code>npx specialist-agent abrir</code>. To uninstall: <code>specialist-agent agente remover</code>."],
+  "app.npx": ["Já tem o Node.js? Também dá para usar <code>npx specialist-agent open</code>. Para desinstalar: <code>specialist-agent agent uninstall</code>.", "Already have Node.js? You can also use <code>npx specialist-agent open</code>. To uninstall: <code>specialist-agent agent uninstall</code>."],
   "app.haveQ": ["Já tem o Specialist Agent?", "Already have Specialist Agent?"],
   "app.open": ["Abrir o gerenciador", "Open the manager"],
   "app.openWith": ["Abrir no gerenciador", "Open in the manager"],

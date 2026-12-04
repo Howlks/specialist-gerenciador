@@ -70,7 +70,7 @@ export function issueBody({ sections, failed }) {
   const parts = [
     `Projetos populares que ainda não estão no catálogo. Marque o que vale testar.
 
-Para cada um: conferir o README, a licença e o jeito de instalar no Windows e no Mac. Se entrar, adicione em \`data/catalogo.json\` e rode \`npm run atualizar\`. Se não servir, coloque em \`data/ignorados.json\` para não aparecer de novo.
+Para cada um: conferir o README, a licença e o jeito de instalar no Windows e no Mac. Se entrar, adicione em \`data/catalogo.json\` e rode \`npm run update-stats\`. Se não servir, coloque em \`data/ignorados.json\` para não aparecer de novo.
 `,
   ];
   if (failed.length) parts.push(`${failed.length} busca(s) falharam / ${failed.length} search(es) failed: ${failed.join(", ")}\n`);

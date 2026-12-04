@@ -4,7 +4,7 @@
 
 ## What it does
 
-Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `instalar`, `catalogo <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager's window use the same rule through `verdictCode` and turn each code into their own texts, in Portuguese or English.
+Detects the computer's GPU and memory and says whether each item runs well on it. The rule is in `packages/core` and applies in the terminal (`pc`, `install`, `catalog <id>`) and in the MCP connector (`check_pc`, `get_item`). The site and the manager's window use the same rule through `verdictCode` and turn each code into their own texts, in Portuguese or English.
 
 ## Rules
 
@@ -27,7 +27,7 @@ R16. `--gpu` with a brand different from the detected one clears the name and le
 R17. The site reads the GPU name through WebGL (`WEBGL_debug_renderer_info`, otherwise `RENDERER`). The RAM comes from `navigator.deviceMemory`, only when it is less than 8. On a phone, it does not read the GPU.
 R18. A phone (system `mobile`, which only the site passes): an item with `app` gives `none` (code `mobile`) before any other rule except `req.from`. The type of the PC the verdict reads (`VerdictPC`) accepts `mobile`; `parseOS` and `currentOS` do not.
 R19. The `no` verdict does not block the install: the plan only shows the warning "Dá para instalar, mas vai falhar ou ficar muito lento." ("You can install them, but they will fail or be very slow.").
-R20. `catalogo <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--sistema` set to another one.
+R20. `catalog <id>` shows the verdict with the detected PC. It does not accept `--gpu`, `--vram` or `--ram`, and judges the real system even with `--os` set to another one.
 R21. MCP: `check_pc` counts only items with `app` and with `req.v` or `req.r`, and does not accept overrides. The PC is detected once and kept for the session.
 R22. The GPU memory tables (`GPU_TABLES`: NVIDIA desktop and laptop, the two sizes of a desktop model, AMD RX and Intel Arc) and the Apple chip pattern (`APPLE_CHIP`, `M1` to `M9`) are exported for the site, which reads the browser's GPU name with them: a new generation needs a row only here. A desktop model sold with two sizes gets the note "Existe versão de 8 ou 12 GB. Confira."; a laptop model gets none.
 R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the verdict (`k`), the reason (`code`: `mobile`, `os`, `osWsl`, `addon`, `any`, `cfg`, `macRam`, `cpuFast`, `cpu`, `brand`, `min`, `minMac`, `lim`, `ram` or `ok`), the numbers for the text (`params`) and the items inherited through `req.from`, the nearest first. `verdict` is its Portuguese wrapper for the terminal and the MCP connector, with the same texts as before; the site maps each code to its `vd.*` keys, and the manager's window to its `v.*` keys.
@@ -38,7 +38,7 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `packages/core/src/node/hardware.ts:119` — `detectHardware`; `:74` `nvidia-smi`; `:40` — the registry query
 - `packages/core/src/hardware.ts:137` — `parseWinRegistryVram`; `:148` — `parseWinVideo`
 - `packages/core/src/plan.ts:177` — warning for an item that does not run
-- `packages/cli/src/commands/catalog.ts:117` — verdict in `catalogo <id>`
+- `packages/cli/src/commands/catalog.ts:117` — verdict in `catalog <id>`
 - `packages/cli/src/mcp/tools.ts:259` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser

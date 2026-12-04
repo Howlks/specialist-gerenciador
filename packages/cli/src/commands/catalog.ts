@@ -1,4 +1,4 @@
-// specialist-agent catalogo [search] [flags] and catalogo <id>
+// specialist-agent catalog [search] [flags] and catalog <id>
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, isNew, kindLabel, licenseInfo, matchesSearch, resolveChoice, whereLong } from '@specialist-agent/core/catalog'
@@ -28,9 +28,9 @@ function choices(value: string | undefined, dict: Record<string, string | Enviro
 
 function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number {
   const cat = res.catalog
-  const types = choices(flagText(flags, 'tipo'), cat.tipos, 'tipo')
-  const cats = choices(flagText(flags, 'categoria'), cat.categorias, 'categoria')
-  const locations = choices(flagText(flags, 'onde'), cat.ambientes, 'onde')
+  const types = choices(flagText(flags, 'type'), cat.tipos, 'type')
+  const cats = choices(flagText(flags, 'category'), cat.categorias, 'category')
+  const locations = choices(flagText(flags, 'where'), cat.ambientes, 'where')
   const match = cat.itens.filter(
     (m) =>
       matchesSearch(m, terms, cat) &&
@@ -38,7 +38,7 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
       (!cats || m.cats.some((k) => cats.includes(k))) &&
       (!locations || m.env.some((e) => locations.includes(e))),
   )
-  const hidden = flags.todos ? [] : match.filter((m) => isNew(m, cat) && m.kind !== 'mod')
+  const hidden = flags.all ? [] : match.filter((m) => isNew(m, cat) && m.kind !== 'mod')
   const list = match.filter((m) => !hidden.includes(m)).sort(byStars)
   say()
   say('  ' + c.bold(`Catálogo do ${BRAND}`) + c.dim(` · ${list.length} de ${cat.itens.length} projetos · ${catalogNote(res)}`))
@@ -51,7 +51,7 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
   if (filters.length) say('  ' + c.dim('Filtro: ' + filters.join(' · ')))
   say()
   if (!list.length) {
-    say(hidden.length ? `  Nada entre os projetos mais estrelados. Há ${hidden.length} projeto(s) novo(s) com esse filtro: use --todos.` : '  Nada encontrado. Tente outra palavra ou tire os filtros.')
+    say(hidden.length ? `  Nada entre os projetos mais estrelados. Há ${hidden.length} projeto(s) novo(s) com esse filtro: use --all.` : '  Nada encontrado. Tente outra palavra ou tire os filtros.')
     say()
     return 0
   }
@@ -60,10 +60,10 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
   if (hidden.length) {
     const n = hidden.length
     const what = n === 1 ? '1 projeto novo, com menos de X estrelas, ficou de fora' : `${n} projetos novos, com menos de X estrelas, ficaram de fora`
-    say(c.dim(wrap(what.replace('X', String(cat.limiteEstrelas)) + '. Para ver: --todos', 2)))
+    say(c.dim(wrap(what.replace('X', String(cat.limiteEstrelas)) + '. Para ver: --all', 2)))
   }
-  say(`  Detalhes  ${CLI} catalogo <id>`)
-  say(`  Instalar  ${CLI} instalar <id>`)
+  say(`  Detalhes  ${CLI} catalog <id>`)
+  say(`  Instalar  ${CLI} install <id>`)
   say()
   return 0
 }
@@ -135,7 +135,7 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   if (st.status === 'skip') say(`    Nada: ${st.reason}.`)
   else printSteps(st.steps, '    ')
   say()
-  say(`  Instalar  ${CLI} instalar ${m.id}`)
+  say(`  Instalar  ${CLI} install ${m.id}`)
   say()
   return 0
 }
@@ -144,9 +144,9 @@ export async function cmdCatalog(terms: string[], flags: Flags): Promise<number>
   const res = await getCatalog(flags)
   const cat = res.catalog
   const index = indexCatalog(cat)
-  if (terms.length === 1 && !flags.tipo && !flags.categoria && !flags.onde) {
+  if (terms.length === 1 && !flags.type && !flags.category && !flags.where) {
     const id = terms[0]!.toLowerCase()
-    const system = flagText(flags, 'sistema')
+    const system = flagText(flags, 'os')
     if (index.byId[id]) return showItem(index.byId[id], cat, index, system ? parseOS(system) : null)
     const combo = id.replace(/^combo:/, '')
     if (index.packById[combo]) return showCombo(index.packById[combo], cat, index)

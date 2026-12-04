@@ -15,7 +15,7 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 1. Read the README, the license and the way to install on Windows and on Mac.
 2. If it gets in, add the project to `data/catalogo.json` (see the format below).
 3. If it does not fit, put the `dono/projeto` (owner/project) in `data/ignorados.json` so it does not show up again.
-4. Run `npm run atualizar` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
+4. Run `npm run update-stats` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
 
 ## Format of a project
 
@@ -116,6 +116,6 @@ Where the warning shows:
 
 - **Site:** "Uso avançado" (Advanced use) seal on the card, full warning on the item page, warning on the pack card (including a regular pack that has a marked item) and in the install panel of My setup.
 - **Manager:** seal in Discover, in the drawer and in the pack; in the install plan, the install button is only enabled after the "Li os avisos de uso avançado" (I read the advanced-use warnings) checkbox.
-- **Terminal:** the warning prints before the install question. With `--sim`, the terminal refuses and asks for `--sim --avancado`. `catalogo <id>` and `combos` show the seal, and the MCP connector returns the warning in `get_item` and `install_plan`.
+- **Terminal:** the warning prints before the install question. With `--yes`, the terminal refuses and asks for `--yes --advanced`. `catalog <id>` and `combos` show the seal, and the MCP connector returns the warning in `get_item` and `install_plan`.
 
 Before saving, run `npm test`. It warns about a repeated id, a wrong category, a pack with an item that does not exist, an incomplete install and an advanced-use warning without the Portuguese or English text.

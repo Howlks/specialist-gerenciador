@@ -1,4 +1,4 @@
-// specialist-agent voltar <id or key>: rolls an item back to the version saved before the last update.
+// specialist-agent rollback <id or key>: rolls an item back to the version saved before the last update.
 // The terminal shows which version it goes to, from when and the plan code, and opens the manager at the confirmation:
 // like every change, it only runs after the user clicks in the window.
 import type { BootData, Entry, PreviousInfo } from '@specialist-agent/manager/shared/types'
@@ -74,7 +74,7 @@ export async function rollback(o: Rollback): Promise<number> {
     boot = (await o.chamar('boot', [])) as BootData
   } catch (err) {
     const fail = o.falhar || o.dizer
-    fail(`  Não consegui ler o estado do agente: ${err instanceof Error ? err.message : String(err)}. Veja se ele está no ar: ${CLI} agente status`)
+    fail(`  Não consegui ler o estado do agente: ${err instanceof Error ? err.message : String(err)}. Veja se ele está no ar: ${CLI} agent status`)
     return 1
   }
   const finding = findRollback(boot, o.alvo)
@@ -102,11 +102,11 @@ export async function rollback(o: Rollback): Promise<number> {
 }
 
 export async function cmdRollback(rest: string[], flags: Flags): Promise<number> {
-  if (rest.length !== 1) throw new UsageError(`Diga o que voltar: ${CLI} voltar <id do catálogo ou chave>`)
+  if (rest.length !== 1) throw new UsageError(`Diga o que voltar: ${CLI} rollback <id do catálogo ou chave>`)
   const paths = agentPaths(currentOS(process.platform))
   const ag = await agentFromState(paths.estado)
   if (!ag) {
-    fail(`  O agente está desligado. Ligue com: ${CLI} agente iniciar`)
+    fail(`  O agente está desligado. Ligue com: ${CLI} agent start`)
     return 1
   }
   say()

@@ -8,7 +8,7 @@
 #   - the agent, downloaded from the GitHub Releases and checked against the sha256 the site publishes;
 #   - the "Specialist Agent" app (Applications on Mac, the applications menu on Linux) and the autostart.
 # The code is open: https://github.com/Howlks/specialist-gerenciador
-# To uninstall: specialist-agent agente remover
+# To uninstall: specialist-agent agent uninstall
 set -eu
 
 SITE="${SA_SITE:-https://specialistagent.com.br}"
@@ -122,7 +122,7 @@ if [ -z "$NODE" ]; then
     tar -xzf "$TMP/$ARQUIVO" -C "$NOVO_NODE" --strip-components=1 || falha "Não consegui extrair o Node.js (disco cheio?). Nada foi instalado." "Could not extract Node.js (disk full?). Nothing was installed."
     "$NOVO_NODE/bin/node" -v >/dev/null 2>&1 || falha "O Node.js baixado não roda neste computador. Nada foi instalado." "The downloaded Node.js does not run on this computer. Nothing was installed."
     # The agent runs on this Node: it stops before the swap.
-    if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NOVO_NODE/bin/node" "$RAIZ/agente/iniciar.mjs" agente parar >/dev/null 2>&1 || true; fi
+    if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NOVO_NODE/bin/node" "$RAIZ/agente/iniciar.mjs" agent stop >/dev/null 2>&1 || true; fi
     # Swap by rename: the old folder goes away at once (never half done) and comes back if the new one does not go in.
     if [ -e "$RAIZ/node" ]; then mv "$RAIZ/node" "$VELHO_NODE" || falha "Não consegui trocar o Node.js. Nada foi alterado." "Could not replace Node.js. Nothing was changed."; fi
     mv "$NOVO_NODE" "$RAIZ/node" || falha "Não consegui instalar o Node.js. Nada foi alterado." "Could not install Node.js. Nothing was changed."
@@ -168,20 +168,20 @@ DESTINO="$RAIZ/agente/versoes/$VERSAO"
 mkdir -p "$RAIZ/agente/versoes"
 # Prepares alongside, stops the agent (it reads dist, interface and catalog from the folder) and only then swaps: the next open starts the new one.
 mv "$TMP/pkg/package" "$NOVO_PKG" || falha "Não consegui copiar o pacote do agente (disco cheio?). Nada foi alterado." "Could not copy the agent package (disk full?). Nothing was changed."
-if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NODE" "$RAIZ/agente/iniciar.mjs" agente parar >/dev/null 2>&1 || true; fi
+if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NODE" "$RAIZ/agente/iniciar.mjs" agent stop >/dev/null 2>&1 || true; fi
 # The version in use moves out by rename and is only deleted after the new one is in; if the new one does not go in, the old one comes back.
 if [ -e "$DESTINO" ]; then mv "$DESTINO" "$VELHO_PKG" || falha "Não consegui trocar a versão instalada. Nada foi alterado." "Could not replace the installed version. Nothing was changed."; fi
 mv "$NOVO_PKG" "$DESTINO" || falha "Não consegui trocar a versão instalada. Nada foi alterado." "Could not replace the installed version. Nothing was changed."
 rm -rf "$VELHO_PKG"
 
-set -- agente configurar
-if [ -n "${SA_SEM_INICIO:-}" ]; then set -- "$@" --sem-inicio; fi
+set -- agent setup
+if [ -n "${SA_SEM_INICIO:-}" ]; then set -- "$@" --no-autostart; fi
 "$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@" || falha "Não consegui criar os atalhos." "Could not create the shortcuts."
 
 if [ -n "${SA_SEM_ABRIR:-}" ]; then
-  "$NODE" "$RAIZ/agente/iniciar.mjs" abrir --sem-janela || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agente.log" "The agent did not start. See ~/.specialist-agent/logs/agente.log"
+  "$NODE" "$RAIZ/agente/iniciar.mjs" open --no-window || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agente.log" "The agent did not start. See ~/.specialist-agent/logs/agente.log"
 else
-  "$NODE" "$RAIZ/agente/iniciar.mjs" abrir || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agente.log" "The agent did not start. See ~/.specialist-agent/logs/agente.log"
+  "$NODE" "$RAIZ/agente/iniciar.mjs" open || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agente.log" "The agent did not start. See ~/.specialist-agent/logs/agente.log"
 fi
 
 case ":$PATH:" in

@@ -45,8 +45,8 @@ export async function agentFromState(stateFile: string, f: typeof fetch = fetch)
 
 /**
  * Like `agentFromState`, with patience for a busy agent. Right after starting, the first read of the computer
- * can hold the agent longer than the /saude limit, and it looked stopped: `agente status` said "desligado" and
- * `agente remover` refused because it found an agent the state does not name. If the lock belongs to a live process and the state
+ * can hold the agent longer than the /saude limit, and it looked stopped: `agent status` said "desligado" and
+ * `agent uninstall` refused because it found an agent the state does not name. If the lock belongs to a live process and the state
  * names that same process, asks again for up to `ms`. The secret code still goes only to whoever answers with the
  * state's pid.
  */
@@ -85,7 +85,7 @@ export async function waitForAgent(stateFile: string, ms = 15000, f: typeof fetc
 
 /** Starts the agent without a terminal window and without holding the terminal. */
 export function startInBackground(entry: string, env: NodeJS.ProcessEnv = process.env, cwd?: string) {
-  const p = spawn(process.execPath, [entry, 'agente', 'iniciar'], { detached: true, stdio: 'ignore', windowsHide: true, env, cwd })
+  const p = spawn(process.execPath, [entry, 'agent', 'start'], { detached: true, stdio: 'ignore', windowsHide: true, env, cwd })
   p.on('error', () => undefined)
   p.unref()
 }

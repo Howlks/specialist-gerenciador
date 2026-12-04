@@ -136,7 +136,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     await shutDown(null)
     const loader = join(ctx.agenteDir, 'iniciar.mjs')
     // SA_PROVA: only this launch counts as the first attempt of the new version (the loader uses up the proof).
-    spawn(process.execPath, [loader, 'agente', 'iniciar'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROVA: '1' } }).unref()
+    spawn(process.execPath, [loader, 'agent', 'start'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROVA: '1' } }).unref()
     process.exit(0)
   }
 

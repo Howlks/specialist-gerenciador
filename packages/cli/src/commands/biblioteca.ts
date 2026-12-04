@@ -1,10 +1,11 @@
-// specialist-agent biblioteca: stashes items outside the context (~/.specialist-agent/biblioteca) and restores them when you want.
+// specialist-agent library: stashes items outside the context (~/.specialist-agent/biblioteca) and restores them when you want.
 // Nothing is deleted: each item goes with its way back in the manifest.
 import { formatarTokens } from '@specialist-agent/core/controlador/tokens'
 import { NOME_IA, type IA, type ItemContexto } from '@specialist-agent/core/controlador/tipos'
 import type { Controlador, ResultadoMudanca } from '@specialist-agent/core/node/controlador/controlador'
-import { UsageError, flagText, type Flags } from '../args.ts'
+import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { abrirControlador, lerIa } from '../controlador.ts'
+import { LEGACY_LIBRARY_ACTIONS } from '../legacy-names.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
 
 const nomes = (lista: readonly ItemContexto[], max = 12) => {
@@ -12,7 +13,7 @@ const nomes = (lista: readonly ItemContexto[], max = 12) => {
   return n.length > max ? `${n.slice(0, max).join(', ')} e mais ${n.length - max}` : n.join(', ')
 }
 
-/** Shows what changed (or would change, with --simular). */
+/** Shows what changed (or would change, with --dry-run). */
 export function mostrarMudanca(r: ResultadoMudanca): void {
   const titulo = r.perfil ? `Perfil ${c.bold(r.perfil)} no ${NOME_IA[r.ia]}` : NOME_IA[r.ia]
   say()
@@ -41,42 +42,49 @@ function listar(ctl: Controlador, ias: readonly IA[]): number {
   }
   if (!total) say(c.dim('    Vazia. Tudo o que está instalado carrega em toda conversa.'))
   say()
-  say(c.dim(`  Guardar:  ${CLI} biblioteca guardar <id ou nome> [--ia claude]   (ids em: ${CLI} contexto)`))
-  say(c.dim(`  Devolver: ${CLI} biblioteca devolver <id ou nome>   ou   --todos`))
+  say(c.dim(`  Guardar:  ${CLI} library store <id ou nome> [--ai claude]   (ids em: ${CLI} context)`))
+  say(c.dim(`  Devolver: ${CLI} library return <id ou nome>   ou   --all`))
   say()
   return 0
 }
 
-const ACOES: Record<string, 'guardar' | 'devolver' | 'roteador' | 'listar'> = {
-  guardar: 'guardar', adicionar: 'guardar', add: 'guardar', store: 'guardar',
-  devolver: 'devolver', return: 'devolver',
-  roteador: 'roteador', router: 'roteador',
-  listar: 'listar', list: 'listar',
+export type LibraryAction = 'store' | 'return' | 'router' | 'list'
+
+/** The English actions (`add` is an English alias of `store`) and the hidden Portuguese ones. */
+export const LIBRARY_ACTIONS: Readonly<Record<string, LibraryAction>> = {
+  ...LEGACY_LIBRARY_ACTIONS,
+  store: 'store', add: 'store',
+  return: 'return',
+  router: 'router',
+  list: 'list',
 }
+
+/** The verb in the Portuguese messages ("Nada para guardar."). */
+const VERB: Record<'store' | 'return', string> = { store: 'guardar', return: 'devolver' }
 
 export async function biblioteca(ctl: Controlador, rest: string[], flags: Flags): Promise<number> {
   const [primeira, ...alvos] = rest
-  const acao = primeira ? ACOES[primeira.toLowerCase()] : 'listar'
-  if (!acao) throw new UsageError(`Ação desconhecida: ${primeira}. Use guardar, devolver ou roteador.`)
-  // Only the router reads --projeto: in the other actions the flag would be thrown away without warning.
-  if (flags.projeto && acao !== 'roteador') throw new UsageError(`A opção --projeto só serve para ${CLI} biblioteca roteador.`)
-  const pedida = lerIa(flagText(flags, 'ia'))
-  const ias = pedida && pedida !== 'todas' ? [pedida] : ctl.presentes()
-  if (acao === 'listar') return listar(ctl, ias)
-  if (acao === 'roteador') {
+  const acao = primeira ? lookUp(LIBRARY_ACTIONS, primeira) : 'list'
+  if (!acao) throw new UsageError(`Ação desconhecida: ${primeira}. Use store, return, router ou list.`)
+  // Only the router reads --project: in the other actions the flag would be thrown away without warning.
+  if (flags.project && acao !== 'router') throw new UsageError(`A opção --project só serve para ${CLI} library router.`)
+  const pedida = lerIa(flagText(flags, 'ai'))
+  const ias = pedida && pedida !== 'all' ? [pedida] : ctl.presentes()
+  if (acao === 'list') return listar(ctl, ias)
+  if (acao === 'router') {
     for (const ia of ias) {
-      const criados = ctl.garantirRoteador(ia, { projeto: !!flags.projeto })
+      const criados = ctl.garantirRoteador(ia, { projeto: !!flags.project })
       say(criados.length ? `  ${NOME_IA[ia]}: ${criados.map(tilde).join(', ')}` : c.dim(`  ${NOME_IA[ia]}: o roteador já estava lá.`))
     }
     return 0
   }
-  if (!alvos.length && !flags.todos) throw new UsageError(`Diga o que ${acao}: ${CLI} biblioteca ${acao} <id ou nome>, ou --todos.`)
-  const opcoes = { ia: pedida, todos: !!flags.todos, simular: !!flags.simular }
-  const resultados = acao === 'guardar' ? ctl.guardar(alvos, opcoes) : ctl.devolver(alvos, opcoes)
-  if (!resultados.length) say(c.dim(`  Nada para ${acao}.`))
+  if (!alvos.length && !flags.all) throw new UsageError(`Diga o que ${VERB[acao]}: ${CLI} library ${acao} <id ou nome>, ou --all.`)
+  const opcoes = { ia: pedida, todos: !!flags.all, simular: !!flags.dryRun }
+  const resultados = acao === 'store' ? ctl.guardar(alvos, opcoes) : ctl.devolver(alvos, opcoes)
+  if (!resultados.length) say(c.dim(`  Nada para ${VERB[acao]}.`))
   resultados.forEach(mostrarMudanca)
   say()
   return resultados.some((r) => r.erros.length) ? 1 : 0
 }
 
-export const cmdBiblioteca = (rest: string[], flags: Flags) => biblioteca(abrirControlador(), rest, flags)
+export const cmdLibrary = (rest: string[], flags: Flags) => biblioteca(abrirControlador(), rest, flags)

@@ -58,7 +58,7 @@ export async function cmdPC(flags: Flags): Promise<number> {
     say(wrap(groups.none.map((x) => x.m.name).join(', '), 4))
   }
   say()
-  say(`  Detalhes de um programa  ${CLI} catalogo <id>`)
+  say(`  Detalhes de um programa  ${CLI} catalog <id>`)
   if (pcKnown(pc) && flags.gpu == null && flags.vram == null) say(c.dim(`  A detecção errou? Informe: ${CLI} pc --gpu nvidia --vram 8 --ram 16`))
   say()
   return 0

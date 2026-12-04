@@ -11,7 +11,7 @@ Specialist Agent installs programs on people's computers, so any flaw matters. T
 1. Prefer GitHub's **private reporting**: the **Security > Report a vulnerability** tab in this repository (<https://github.com/Howlks/specialist-gerenciador/security/advisories/new>).
 2. If private reporting is not available, write to **hello@howlks.com** with the subject "Security: Specialist Agent".
 
-Describe what happens, the steps to reproduce, the version (`specialist-agent --versao`) and the system. Do not send other people's personal data.
+Describe what happens, the steps to reproduce, the version (`specialist-agent --version`) and the system. Do not send other people's personal data.
 
 ## What to expect
 

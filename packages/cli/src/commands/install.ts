@@ -1,4 +1,4 @@
-// specialist-agent instalar <targets> [--simular] [--sim] [--sistema win|mac|linux]
+// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
@@ -29,20 +29,20 @@ export const hasInPreview = (os: OS) => (cmd: string) => IN_PREVIEW[os].includes
 export function reportUnknown(unknown: ReturnType<typeof resolveTargets>['unknown'], suggestFor: (t: string) => string[]) {
   for (const u of unknown) {
     if (u.kind === 'code') fail(`  O código ${u.target} não é válido. Confira se copiou ele inteiro.`)
-    else if (u.fromCode) fail(`  O código tem "${u.target}", que não está neste catálogo. Rode com --atualizar ou tire esse item.`)
+    else if (u.fromCode) fail(`  O código tem "${u.target}", que não está neste catálogo. Rode com --update ou tire esse item.`)
     else {
       fail(`  Não achei "${u.target}" no catálogo.`)
       const tips = suggestFor(u.target)
       if (tips.length) say(`  Você quis dizer: ${tips.join(', ')}?`)
     }
   }
-  say(`  Nada foi instalado. Veja os ids com: ${CLI} catalogo`)
+  say(`  Nada foi instalado. Veja os ids com: ${CLI} catalog`)
 }
 
 export async function cmdInstall(targets: string[], flags: Flags): Promise<number> {
   if (!targets.length) {
     fail('  Diga o que instalar.')
-    say(`  Exemplos: ${CLI} instalar ollama   ·   ${CLI} instalar combo:canal`)
+    say(`  Exemplos: ${CLI} install ollama   ·   ${CLI} install combo:canal`)
     return 1
   }
   const res = await getCatalog(flags)
@@ -54,10 +54,10 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
     return 1
   }
   const here = currentOS(process.platform)
-  const system = flagText(flags, 'sistema')
+  const system = flagText(flags, 'os')
   const os = system ? parseOS(system) : here
-  // --sistema is only for viewing the plan: even when equal to this system, without --simular it is refused (on every system).
-  if (system && !flags.simular) throw new UsageError('--sistema só funciona junto com --simular (para ver o plano de outro sistema).')
+  // --os is only for viewing the plan: even when equal to this system, without --dry-run it is refused (on every system).
+  if (system && !flags.dryRun) throw new UsageError('--os só funciona junto com --dry-run (para ver o plano de outro sistema).')
   const preview = os !== here
   const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
@@ -84,7 +84,7 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   )
   printPlan(plan, { catalogNote: 'Catálogo com ' + catalogNote(res) + (preview ? `. Simulação para ${OS_NAMES[os]}: os pré-requisitos aparecem como se faltassem.` : '') })
   const active = plan.items.filter((it) => it.status !== 'skip')
-  // Advanced use: the warning always appears before the question, and --sim alone is not enough to install.
+  // Advanced use: the warning always appears before the question, and --yes alone is not enough to install.
   const advItems = advancedItems(
     active.map((it) => it.m.id),
     index.byId,
@@ -100,18 +100,18 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
     say(`  Nada para instalar no ${OS_NAMES[os]}.`)
     return 0
   }
-  if (flags.simular) {
+  if (flags.dryRun) {
     say()
-    say(c.bold('  Simulação: nada foi instalado.') + c.dim(` Para instalar, rode sem --simular.`))
+    say(c.bold('  Simulação: nada foi instalado.') + c.dim(` Para instalar, rode sem --dry-run.`))
     return 0
   }
-  if (flags.sim && advanced && !flags.avancado) {
+  if (flags.yes && advanced && !flags.advanced) {
     say()
     fail('  Nada foi instalado: o plano tem uso avançado.')
-    say(wrap('Leia os avisos acima. Para instalar sem perguntar, rode de novo com --sim --avancado.', 2))
+    say(wrap('Leia os avisos acima. Para instalar sem perguntar, rode de novo com --yes --advanced.', 2))
     return 1
   }
-  if (!flags.sim) {
+  if (!flags.yes) {
     say()
     if (!isYes(await ask(advanced ? '  Leu os avisos de uso avançado e quer instalar agora? [s/N] ' : '  Instalar agora? [s/N] '))) {
       say('  Cancelado. Nada foi instalado.')

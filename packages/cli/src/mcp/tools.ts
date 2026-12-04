@@ -285,7 +285,7 @@ export function createTools({
         unknown,
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
         items: plan.items.map((it) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map(stepText) })),
-        howToInstall: `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent instalar ${list.join(' ')}`,
+        howToInstall: `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${list.join(' ')}`,
       }
     },
     async open_in_app({ ids }) {
@@ -294,11 +294,11 @@ export function createTools({
       if (list.length > MAX_REQUEST_IDS) return { error: `Too many items: ${list.length} after expanding the packs, and the manager takes at most ${MAX_REQUEST_IDS} per request. Send fewer ids.`, unknown }
       const answer = await pedir(list, os)
       const reason: AskResult = answer === true ? 'sent' : answer === false ? 'not-installed' : answer
-      const run = `npx specialist-agent abrir ${list.join(' ')}`
+      const run = `npx specialist-agent open ${list.join(' ')}`
       const messages: Record<AskResult, string> = {
         sent: 'The Specialist Agent manager is showing the plan. The user confirms there before anything is installed.',
         'not-installed': `The Specialist Agent manager is not installed on this computer. Ask the user to install it from https://specialistagent.com.br (one command), or to run: ${run}`,
-        'not-started': `The Specialist Agent manager is installed, but it did not start. Ask the user to run: ${run} (and, if it still does not open: npx specialist-agent agente status).`,
+        'not-started': `The Specialist Agent manager is installed, but it did not start. Ask the user to run: ${run} (and, if it still does not open: npx specialist-agent agent status).`,
         refused: `The Specialist Agent manager is running, but it refused the request. Ask the user to run: ${run}`,
       }
       return { sent: reason === 'sent', reason, ids: list, unknown, message: messages[reason] }

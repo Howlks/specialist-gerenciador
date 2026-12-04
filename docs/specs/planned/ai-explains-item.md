@@ -20,7 +20,7 @@ R6. The top of `install_plan` gains `comoFunciona`, an object from `kind` to tex
 R7. `guiaDoItem` accepts `plano` (an `ItemPlan`, `packages/core/src/plan.ts:69`) in `opcoes`: with it, it uses its `status` and `steps` and does not call `itemSteps`; without it, it calls as today. Without `os`, `guia.ts` does not build `status` or `efeitos`; `disco`, `acesso` and `leu` come from the pure functions `discoDe`, `acessoDe` and `leuDe`, which `guiaDoItem` already uses and `guia.ts` starts to export. Changes `planned/guides-and-tips.md` R3.
 
 **Compact mode and network**
-R8. `--compacto` keeps `guia` whole: `prune` only removes empty fields, `tip`, `dica` and `securityCheck`. `securityCheck` stays cut; `guia.leu` is its short form.
+R8. `--compact` keeps `guia` whole: `prune` only removes empty fields, `tip`, `dica` and `securityCheck`. `securityCheck` stays cut; `guia.leu` is its short form.
 R9. `get_item` and `install_plan` still make no network request, do not write to disk and do not run anything (`core/mcp-connector.md` R7). The guide uses only the loaded catalog.
 
 **What the AI is told to do**

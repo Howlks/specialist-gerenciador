@@ -18,7 +18,7 @@ R7. Each pack: valid and unique id that does not start like a setup code, name, 
 R8. `normalizeCatalog` fills: `limiteEstrelas` 500, `os` all 1, empty `deps`, `need`, `cats`, empty `req`, zeroed `gh`.
 R9. `loadCatalog` uses the package's catalog. The cache `~/.specialist-agent/catalog.json` is used only when its `atualizadoEm` is greater or equal, compared as dates (`Date.parse`): an offset or milliseconds do not change the instant, and on a tie the cache wins. The manager keeps the package's catalog on a tie (`manager/catalog-and-feed.md` R1); equal dates mean the same build, so both are the same catalog.
 R10. A broken cache is ignored and the terminal warns (`cacheProblem`).
-R11. In the terminal, the download only happens with `--atualizar` (or `--update`). The address is `SPECIALIST_CATALOG_URL` or `<site>/catalog.json`, without a double slash. `catalogUrl` does not require https: the rejection is in `downloadCatalog`.
+R11. In the terminal, the download only happens with `--update`. The address is `SPECIALIST_CATALOG_URL` or `<site>/catalog.json`, without a double slash. `catalogUrl` does not require https: the rejection is in `downloadCatalog`.
 R12. `downloadCatalog` rejects an address that is not https before connecting and waits up to 15 s in all. It follows redirects by hand (`redirect: 'manual'`), at most 3: each new address, resolved against the current one, must be https before any request goes to it; a redirect without `location`, or one the runtime hides (`opaqueredirect`), is an error. It rejects a response that is not `ok` and a final `res.url` outside https. The 5 MB limit counts bytes: a declared `content-length` above it stops before reading, and the body is read in pieces and cut as soon as it goes past it.
 R13. The downloaded catalog goes through the same validation before it is used. `saveCache` writes to a temporary file and renames it.
 R14. A download failure does not stop the command: the terminal warns, shows up to 5 validation problems and goes on with the catalog it already has.
@@ -26,7 +26,7 @@ R15. `matchesSearch` requires every word, ignoring accents; if nothing matches, 
 R16. `resolveChoice` accepts an id, a label or an alias (`programa`, `conector`, `pc`...), ignoring accents and with a simple plural.
 R17. The other ways to install: `cmd` is a non-empty list of non-empty texts; `one` accepts `win` and `mac` as text or missing; `open` accepts `win` and `mac` as http or https, and `msg` as text; `info` requires a non-empty `msg`; `pip` requires `dir` as in R5 and a non-empty `pkgs`. A `t` outside the list is rejected.
 R18. Without an address (no `SPECIALIST_CATALOG_URL` and no `site`), the terminal warns and goes on without downloading.
-R19. With `--atualizar`, the downloaded valid catalog is used and written to the cache even when its `atualizadoEm` is lower than the package's. On the next run, R9 goes back to the package's catalog.
+R19. With `--update`, the downloaded valid catalog is used and written to the cache even when its `atualizadoEm` is lower than the package's. On the next run, R9 goes back to the package's catalog.
 R20. `SPECIALIST_CATALOG_URL` is trusted as the user's own choice. The site is the trust root for the catalog at this stage: the downloaded catalog has no hash and no signature, so whoever controls the site can change the install commands. The hash of the catalog is `planned/security-phase-2.md` R5 and the signature `planned/signing-and-sbom.md` R14.
 R21. In `one`, an empty or missing `win` or `mac` means there is no command for that system: the plan skips the item there (`core/install-plan.md`). The core accepts both missing; the build requires both keys as text, at least one of them with a command, and an empty line only for a system turned off in `os` (`win` for Windows, `mac` for Mac and Linux, since Linux runs the Mac line) (`scripts/validate.mjs:16`, `:25`).
 
@@ -39,14 +39,14 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 - `packages/core/src/catalog.ts:206` — `downloadCatalog`; `:174` — `readLimited` (bytes)
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
-- `packages/cli/src/context.ts:55` — `getCatalog` (`--atualizar`)
-- `packages/cli/src/args.ts:37` — `--atualizar` and `--update`
+- `packages/cli/src/context.ts:55` — `getCatalog` (`--update`)
+- `packages/cli/src/args.ts:51` — `--update`
 
 ## Tests
 
 - `packages/core/test/core.test.ts:318` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
 - `packages/core/test/core.test.ts:62-70` — `resolveChoice` and `matchesSearch`. The same file checks the build's `one` rule (R21).
-- No test: the 15 s limit, R17, R18, R19 and the `--atualizar` gate. No test proves that the validation runs in the browser.
+- No test: the 15 s limit, R17, R18, R19 and the `--update` gate. No test proves that the validation runs in the browser.
 
 ## Known failures
 

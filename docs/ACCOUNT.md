@@ -31,7 +31,7 @@ Done on 2026-12-03: the project, both clients, the two client IDs in `data/confi
 
 ### Optional: name and logo on the Google screen
 
-Without brand verification, the Google screen shows the domain instead of the name and logo. To show the name and logo, request brand verification in **Branding** (free): Google asks you to prove the domain is yours through [Google Search Console](https://search.google.com/search-console), with a TXT record at Registro.br.
+Without brand verification, the Google screen shows the domain instead of the name and logo. To show the name and logo, request brand verification in **Branding** (free): Google asks you to prove the domain is yours through [Google Search Console](https://search.google.com/search-console), with a TXT record in the domain's DNS, which is hosted at Hostinger.
 
 ## How it works inside
 

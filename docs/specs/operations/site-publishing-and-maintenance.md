@@ -15,7 +15,7 @@ R3. Steps: `npm ci`, `npm run build` with `MANUTENCAO=1` (the only step that app
 R4. Permission: `contents: write`. One run at a time. 20-minute limit.
 
 **Publishing by hand**
-R5. `npm run build && npm run publicar`. The script checks the four files and refuses an empty `CNAME`, like the Action (`site/routes-and-static-export.md` R16), deletes everything in `gh-pages` (except `.git`), copies `apps/web/out` over it and pushes. The effect is the same as `clean`.
+R5. `npm run build && npm run publish-site`. The script checks the four files and refuses an empty `CNAME`, like the Action (`site/routes-and-static-export.md` R16), deletes everything in `gh-pages` (except `.git`), copies `apps/web/out` over it and pushes. The effect is the same as `clean`.
 R6. Each publish is a new commit on `gh-pages`. A site equal to the published one: it does nothing.
 
 **Build**
@@ -35,7 +35,7 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 - `scripts/maintenance.mjs:22` — when the mode acts
 - `data/manutencao.json` — switch and text of the notice
 - `apps/web/scripts/post-build.mjs:32` — checks the export and copies the navigation files
-- `package.json:13` — build order
+- `package.json:12` — build order
 
 ## Tests
 

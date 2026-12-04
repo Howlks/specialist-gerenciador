@@ -19,7 +19,7 @@ R8. "Avisar quando uma tarefa terminar" (Notify me when a task finishes): when t
 R9. "Atualizar sozinho" (Update automatically) only shows when the agent runs from the install. Turning it on with a version available starts the download.
 R10. The automatic check row shows how long ago the last one was.
 R11. "Sobre" (About): version, update status, "Procurar agora" (Check now) or "Reiniciar e atualizar" (Restart and update) button, and website link.
-R12. "Dados" (data): opens `~/.specialist-agent`. "Desinstalar" (uninstall): shows and copies `specialist-agent agente remover`.
+R12. "Dados" (data): opens `~/.specialist-agent`. "Desinstalar" (uninstall): shows and copies `specialist-agent agent uninstall`.
 R13. The window texts exist in Portuguese and English, with the same keys.
 R14. Outside a window call, the agent's `auto` follows only the system language and the time zone, never the browser.
 R15. The chosen language becomes the `lang` attribute of `<html>`: `en` or `pt-BR`.

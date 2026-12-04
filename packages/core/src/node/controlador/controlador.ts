@@ -169,7 +169,7 @@ export function criarControlador(op: OpcoesControlador = {}) {
     })
   }
 
-  /** Onde economizar: conectores pesados fora do perfil ativo, o conector sem --compacto e a busca de ferramentas. */
+  /** Onde economizar: conectores pesados fora do perfil ativo, o conector sem --compact e a busca de ferramentas. */
   function recomendacoes(resumos: readonly Resumo[]): Recomendacao[] {
     const out: Recomendacao[] = []
     for (const r of resumos) {
@@ -180,7 +180,7 @@ export function criarControlador(op: OpcoesControlador = {}) {
         out.push({
           ia: r.ia,
           texto: `O conector ${i.nome} custa ~${i.tokens} tokens por conversa${i.estimado ? ' (estimativa)' : ''}${ativo ? ` e não está no perfil ${ativo.id}` : ''}.`,
-          comando: `biblioteca guardar ${i.id}`,
+          comando: `library store ${i.id}`,
           economia: i.tokens,
         })
       }
@@ -188,8 +188,9 @@ export function criarControlador(op: OpcoesControlador = {}) {
       const conector = r.itens.find((i) => i.tipo === 'mcp' && i.nome === NOME_CONECTOR && i.ligado)
       const config = conector ? adaptadores[r.ia].conectores().find((c) => c.nome === NOME_CONECTOR)?.config : undefined
       const linha = config ? [config.command, ...(config.args || [])].filter(Boolean).join(' ') : ''
-      if (conector && !/--compacto\b/.test(linha) && /specialist-agent\b.*\bmcp\b/.test(linha)) {
-        out.push({ ia: r.ia, texto: 'O conector do Specialist Agent roda sem --compacto: as respostas dele saem mais longas.', comando: undefined, economia: 0 })
+      // --compacto: the Portuguese name (a hidden alias of --compact) that a connector written before the English names still carries.
+      if (conector && !/--compacto?\b/.test(linha) && /specialist-agent\b.*\bmcp\b/.test(linha)) {
+        out.push({ ia: r.ia, texto: 'O conector do Specialist Agent roda sem --compact: as respostas dele saem mais longas.', comando: undefined, economia: 0 })
       }
       const busca = amb.env.ENABLE_TOOL_SEARCH
       if (r.ia === 'claude' && busca && busca !== 'true' && busca !== '1' && r.itens.some((i) => i.tipo === 'mcp' && i.ligado)) {
@@ -322,7 +323,7 @@ export function criarControlador(op: OpcoesControlador = {}) {
     const exato = itens.filter((i) => i.id.toLowerCase() === a)
     return exato.length ? exato : itens.filter((i) => i.nome.toLowerCase() === a || i.id.toLowerCase().endsWith(':' + a))
   }
-  const NAO_ACHEI = (alvo: string) => ERRO(`Não achei "${alvo}". Veja os ids com: specialist-agent contexto`)
+  const NAO_ACHEI = (alvo: string) => ERRO(`Não achei "${alvo}". Veja os ids com: specialist-agent context`)
   const AMBIGUO = (alvo: string, achados: readonly ItemContexto[]) => ERRO(`"${alvo}" é ambíguo: ${achados.map((i) => i.id).sort().join(', ')}`)
 
   function resolver(alvos: readonly string[], itens: readonly ItemContexto[]): ItemContexto[] {
@@ -333,14 +334,14 @@ export function criarControlador(op: OpcoesControlador = {}) {
     })
   }
 
-  const iasDe = (ia?: IA | 'todas') => (!ia || ia === 'todas' ? presentes() : [ia])
+  const iasDe = (ia?: IA | 'all') => (!ia || ia === 'all' ? presentes() : [ia])
 
   /** Guarda itens (por id ou nome) na biblioteca. Com todos, guarda tudo o que pode, menos os fixos. */
-  function guardar(alvos: readonly string[], opcoes: { ia?: IA | 'todas'; todos?: boolean; simular?: boolean } = {}): ResultadoMudanca[] {
+  function guardar(alvos: readonly string[], opcoes: { ia?: IA | 'all'; todos?: boolean; simular?: boolean } = {}): ResultadoMudanca[] {
     return bib.operacao(() => guardarAqui(alvos, opcoes))
   }
 
-  function guardarAqui(alvos: readonly string[], { ia, todos = false, simular = false }: { ia?: IA | 'todas'; todos?: boolean; simular?: boolean }): ResultadoMudanca[] {
+  function guardarAqui(alvos: readonly string[], { ia, todos = false, simular = false }: { ia?: IA | 'all'; todos?: boolean; simular?: boolean }): ResultadoMudanca[] {
     const fixos = new Set(configPerfis().fixos)
     const podem = new Map(iasDe(ia).map((x) => [x, universo(x).filter((i) => i.gerenciavel && i.ligado && !i.naBiblioteca)] as const))
     // Os alvos são conferidos todos antes de mudar qualquer coisa.
@@ -355,13 +356,13 @@ export function criarControlador(op: OpcoesControlador = {}) {
   }
 
   /**
-   * Resolve os alvos de todas as IAs antes de mudar qualquer coisa. Com --ia de uma IA só, cada alvo tem de existir
-   * nela. Sem --ia (ou com todas), cada alvo vale onde ele existe: não existir em nenhuma IA presente, ou ser
+   * Resolve os alvos de todas as IAs antes de mudar qualquer coisa. Com --ai de uma IA só, cada alvo tem de existir
+   * nela. Sem --ai (ou com all), cada alvo vale onde ele existe: não existir em nenhuma IA presente, ou ser
    * ambíguo dentro de uma delas, é erro, e nada muda, nem os outros alvos.
    */
-  function resolverEntre(alvos: readonly string[], porIa: ReadonlyMap<IA, readonly ItemContexto[]>, pedida?: IA | 'todas'): Map<IA, ItemContexto[]> {
+  function resolverEntre(alvos: readonly string[], porIa: ReadonlyMap<IA, readonly ItemContexto[]>, pedida?: IA | 'all'): Map<IA, ItemContexto[]> {
     const out = new Map<IA, ItemContexto[]>([...porIa.keys()].map((ia) => [ia, []]))
-    if (pedida && pedida !== 'todas') {
+    if (pedida && pedida !== 'all') {
       for (const [ia, itens] of porIa) out.set(ia, resolver(alvos, itens))
       return out
     }
@@ -381,11 +382,11 @@ export function criarControlador(op: OpcoesControlador = {}) {
     return out
   }
 
-  function devolver(alvos: readonly string[], opcoes: { ia?: IA | 'todas'; todos?: boolean; simular?: boolean } = {}): ResultadoMudanca[] {
+  function devolver(alvos: readonly string[], opcoes: { ia?: IA | 'all'; todos?: boolean; simular?: boolean } = {}): ResultadoMudanca[] {
     return bib.operacao(() => devolverAqui(alvos, opcoes))
   }
 
-  function devolverAqui(alvos: readonly string[], { ia, todos = false, simular = false }: { ia?: IA | 'todas'; todos?: boolean; simular?: boolean }): ResultadoMudanca[] {
+  function devolverAqui(alvos: readonly string[], { ia, todos = false, simular = false }: { ia?: IA | 'all'; todos?: boolean; simular?: boolean }): ResultadoMudanca[] {
     const guardadosPorIa = new Map(iasDe(ia).map((x) => [x, universo(x).filter((i) => i.naBiblioteca)] as const))
     const escolhidos = todos || !alvos.length ? null : resolverEntre(alvos, guardadosPorIa, ia)
     return [...guardadosPorIa].flatMap(([x, guardados]) => {
@@ -439,7 +440,7 @@ export function criarControlador(op: OpcoesControlador = {}) {
         tipo: item.tipo,
         ligado: item.ligado && !item.naBiblioteca,
         ...(item.partes?.length ? { partes: item.partes.map((p) => ({ id: p.id, nome: p.nome, tipo: p.tipo })) } : {}),
-        comoLigar: item.naBiblioteca ? `specialist-agent biblioteca devolver ${item.id} (vale na próxima sessão), ou ativar_perfil` : null,
+        comoLigar: item.naBiblioteca ? `specialist-agent library return ${item.id} (vale na próxima sessão), ou ativar_perfil` : null,
       }
     }
     const arquivo = parte ? parte.parte.arquivo : item!.instrucoes
