@@ -8,7 +8,7 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 
 | I want to... | Where |
 |---|---|
-| Ask a question | Discussions > Dúvidas (Questions) |
+| Ask a question | Discussions > Duvidas (Questions) |
 | Request a feature or a pack that does not exist yet | Discussions > Ideias (Ideas) |
 | Suggest a GitHub project for the catalog | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) (Suggest a project) |
 | Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) (Send a pack) already filled in) |

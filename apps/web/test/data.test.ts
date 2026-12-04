@@ -135,9 +135,14 @@ describe('config sent to the browser', () => {
 })
 
 describe('comments (giscus)', () => {
+  it('on in the repository config, with the Pacotes category of this repository', () => {
+    expect(config.comunidade.giscus).toEqual({ repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDORV50oA', categoria: 'Pacotes', categoriaId: 'DIC_kwDORV50oM4DMnDF' })
+    expect(buildPublicConfig(config).comunidade.giscus).toEqual(config.comunidade.giscus)
+    expect(giscusOn(buildPublicConfig(config))).toBe(true)
+  })
   it('off with an empty config; on only with the four fields valid', () => {
-    expect(config.comunidade.giscus).toEqual({ repo: '', repoId: '', categoria: '', categoriaId: '' })
-    expect(giscusOn(buildPublicConfig(config))).toBe(false)
+    expect(giscusOn(buildPublicConfig({}))).toBe(false)
+    expect(giscusOn(buildPublicConfig({ comunidade: { giscus: { repo: '', repoId: '', categoria: '', categoriaId: '' } } }))).toBe(false)
     const g = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
     expect(giscusOn(buildPublicConfig({ comunidade: { giscus: g } }))).toBe(true)
     expect(giscusOn(buildPublicConfig({ comunidade: { giscus: { ...g, categoriaId: '' } } }))).toBe(false)

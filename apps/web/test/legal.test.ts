@@ -37,13 +37,15 @@ describe('legal pages', () => {
     const student = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX })).corpo
     expect(student).toContain('<h2 id="cursos">8. Cursos</h2>')
     expect(student).toContain('veja o item 8')
-    expect(consecutive(numbers(student)) && numbers(student).length === 11).toBe(true)
+    // giscus is on in data/config.json, so the Comments section comes right after Courses.
+    expect(student).toContain('<h2>9. Comentários</h2>')
+    expect(consecutive(numbers(student)) && numbers(student).length === 12).toBe(true)
     expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX })).corpo).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
     const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).corpo
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
-    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 10).toBe(true)
+    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 11).toBe(true)
   })
   it('terms: 7 days to withdraw only when a course is for sale', () => {
     const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).corpo
@@ -191,13 +193,15 @@ describe('no ads, and comments only when turned on', () => {
       expect(privacyPage(ctx(lang, PIX)).corpo).toMatch(/<h2>\d+\. (Apoios|Donations)/)
     }
   })
-  it('privacy gets the comments section only with giscus configured', () => {
-    expect(privacyPage(ctx('pt')).corpo).not.toContain('giscus')
+  it('privacy gets the comments section only with giscus configured (on in data/config.json)', () => {
+    const off = { comunidade: { repositorio: '', giscus: { repo: '', repoId: '', categoria: '', categoriaId: '' } } }
     const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_x1', categoria: 'Pacotes', categoriaId: 'DIC_x1' }
     for (const lang of ['pt', 'en'] as const) {
-      const pg = privacyPage(ctx(lang, { comunidade: { repositorio: '', giscus } })).corpo
-      expect(pg).toContain('giscus.app')
-      expect(consecutive(numbers(pg))).toBe(true)
+      expect(privacyPage(ctx(lang, off)).corpo).not.toContain('giscus')
+      for (const pg of [privacyPage(ctx(lang)).corpo, privacyPage(ctx(lang, { comunidade: { repositorio: '', giscus } })).corpo]) {
+        expect(pg).toContain('giscus.app')
+        expect(consecutive(numbers(pg))).toBe(true)
+      }
     }
   })
 })
