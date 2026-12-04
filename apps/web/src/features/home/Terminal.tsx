@@ -15,19 +15,19 @@ const COMMANDS = { pt: ['catalog', 'combos', 'install agentes-jogo', 'pc'], en: 
 export function Terminal() {
   const T = useT()
   const config = useConfig()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   const { npm } = config
   if (!npm.versao) return null
   return (
-    <Section id="terminal" titulo={T.t('home.casaH')}>
+    <Section id="terminal" title={T.t('home.casaH')}>
       <div className={s.casa}>
         <div>
-          <Tag tipo="casa">{T.t('tag.house')}</Tag>
+          <Tag kind="casa">{T.t('tag.house')}</Tag>
           <h3>{T.t('casa.h')}</h3>
           <p className={`note ${s.texto}`}>{T.t('casa.p')}</p>
           <div className={`row-btns ${s.botoes}`}>
             {hasSupport(config) && (
-              <Button icone="heart" onClick={() => abrir('apoio')}>
+              <Button icon="heart" onClick={() => open('support')}>
                 {T.t('apoio.btn')}
               </Button>
             )}

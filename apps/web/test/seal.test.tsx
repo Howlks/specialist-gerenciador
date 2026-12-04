@@ -87,10 +87,10 @@ describe('seal', () => {
       const d = useDrawer()
       return (
         <>
-          <button onClick={() => d.abrirItem('ollama')}>a</button>
-          <button onClick={() => d.abrirItem('superpowers')}>b</button>
-          <button onClick={() => d.abrirItem('nao-existe')}>c</button>
-          <button onClick={d.fecharItem}>x</button>
+          <button onClick={() => d.openItem('ollama')}>a</button>
+          <button onClick={() => d.openItem('superpowers')}>b</button>
+          <button onClick={() => d.openItem('nao-existe')}>c</button>
+          <button onClick={d.closeItem}>x</button>
         </>
       )
     }

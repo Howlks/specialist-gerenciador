@@ -28,7 +28,7 @@ import { Providers } from './support'
 
 describe('Rich', () => {
   it('replaces <b>, <em> and {markers} without innerHTML', () => {
-    const { container } = render(<Rich texto="<b>Oi</b> {x} e <em>tchau</em>" pecas={{ x: <i>meio</i> }} />)
+    const { container } = render(<Rich text="<b>Oi</b> {x} e <em>tchau</em>" parts={{ x: <i>meio</i> }} />)
     expect(container.innerHTML).toBe('<b>Oi</b> <i>meio</i> e <em>tchau</em>')
   })
 })
@@ -148,13 +148,13 @@ describe('My setup', () => {
 describe('drawer', () => {
   it('Esc closes the drawer, but not while a window (native <dialog>) is open over it', () => {
     let closed = 0
-    const { rerender } = render(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button><dialog><button>janela</button></dialog></Drawer>)
+    const { rerender } = render(<Drawer open onClose={() => closed++} label="Item"><button>dentro</button><dialog><button>janela</button></dialog></Drawer>)
     const dialog = document.querySelector('dialog')!
     dialog.setAttribute('open', '')
     fireEvent.keyDown(screen.getByRole('button', { name: 'janela' }), { key: 'Escape' })
     expect(closed).toBe(0)
     dialog.removeAttribute('open')
-    rerender(<Drawer aberta aoFechar={() => closed++} rotulo="Item"><button>dentro</button></Drawer>)
+    rerender(<Drawer open onClose={() => closed++} label="Item"><button>dentro</button></Drawer>)
     fireEvent.keyDown(screen.getByRole('button', { name: 'dentro' }), { key: 'Escape' })
     expect(closed).toBe(1)
   })
@@ -182,7 +182,7 @@ describe('scripts on Linux (scripts-and-zip R1)', () => {
   })
   it('My setup on a Linux PC: a note instead of the Windows script; Mac picked by hand gives the Mac script', () => {
     act(() => changeState((e) => ({ ...e, os: '', pc: { ...e.pc, os: 'linux' } })))
-    render(<Providers><Scripts lista={[itemById('ollama')!]} pulados={[]} principal /></Providers>)
+    render(<Providers><Scripts list={[itemById('ollama')!]} skipped={[]} primary /></Providers>)
     expect(screen.getByText(/Não há script para Linux: os scripts são só para Windows e Mac/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Baixar instalador' })).toBeNull()
     expect(screen.queryByRole('checkbox', { name: /Li e aceito/ })).toBeNull()
@@ -194,7 +194,7 @@ describe('scripts on Linux (scripts-and-zip R1)', () => {
   })
   it('with the manager published, the note points to it, in the box and in the drawer', () => {
     act(() => changeState((e) => ({ ...e, os: '', pc: { ...e.pc, os: 'linux' } })))
-    render(<Providers config={withAgent}><Scripts lista={[itemById('ollama')!]} pulados={[]} principal={false} /><ScriptItem item={itemById('ollama')!} /></Providers>)
+    render(<Providers config={withAgent}><Scripts list={[itemById('ollama')!]} skipped={[]} primary={false} /><ScriptItem item={itemById('ollama')!} /></Providers>)
     expect(screen.getByText(/instale com o comando do Specialist Agent acima/)).toBeTruthy()
     expect(screen.getByText(/instale pelo Specialist Agent \(botão Como instalar\)/)).toBeTruthy()
     expect(document.querySelector('pre')).toBeNull()
@@ -261,8 +261,8 @@ describe('My PC window', () => {
     try {
       changeState((e) => ({ ...e, pc: { os: 'win', brand: 'amd', vram: '8', ram: '32', disk: '200', gpu: '', lap: 0, note: '', src: 'manual' } }))
       function OpenPC() {
-        const { abrir } = useWindows()
-        useEffect(() => abrir('pc'), [abrir])
+        const { open } = useWindows()
+        useEffect(() => open('pc'), [open])
         return null
       }
       render(<Providers><OpenPC /><PCDialog /></Providers>)

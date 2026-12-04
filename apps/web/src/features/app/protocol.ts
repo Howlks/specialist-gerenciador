@@ -18,14 +18,14 @@ export function linkTargets(ids: readonly string[], combo?: string): string[] {
 export const oneClickLink = (action: LinkAction, ids: readonly string[], combo?: string) => buildLink(action, linkTargets(ids, combo), { legacy: true })
 
 /** Opens the link. Resolves true when the page loses focus (the system asked or opened the manager). */
-export function openThroughProtocol(link: string, { espera = 1500, w = window }: { espera?: number; w?: Window } = {}): Promise<boolean> {
+export function openThroughProtocol(link: string, { waitMs = 1500, w = window }: { waitMs?: number; w?: Window } = {}): Promise<boolean> {
   return new Promise((resolve) => {
     let end = false
     const onLeave = () => finish(true)
     const onView = () => {
       if (w.document.visibilityState === 'hidden') finish(true)
     }
-    const timeout = setTimeout(() => finish(false), espera)
+    const timeout = setTimeout(() => finish(false), waitMs)
     function finish(ok: boolean) {
       if (end) return
       end = true

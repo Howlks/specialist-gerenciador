@@ -19,11 +19,11 @@ import s from './FindBox.module.css'
 
 const IDEAS = ['assist.ideaS1', 'assist.ideaS2', 'assist.ideaS3', 'assist.ideaS4'] as const
 
-function Result({ r, fechar }: { r: FindResult; fechar: () => void }) {
+function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
   const T = useT()
   const verdictOf = useVerdict()
-  const { abrirItem } = useDrawer()
-  const { adicionar } = useSetupActions()
+  const { openItem } = useDrawer()
+  const { add } = useSetupActions()
   const pack = r.pack ? packById(r.pack) : undefined
   const items = r.ids.flatMap((id) => itemById(id) ?? [])
   return (
@@ -42,12 +42,12 @@ function Result({ r, fechar }: { r: FindResult; fechar: () => void }) {
               const v = verdictOf(m)
               return (
                 <li key={m.id}>
-                  <button type="button" className={s.nome} onClick={() => (fechar(), abrirItem(m.id))}>
-                    {T.nome(m)}
+                  <button type="button" className={s.nome} onClick={() => (onClose(), openItem(m.id))}>
+                    {T.name(m)}
                   </button>
                   <span className="note">{T.tx(m, 'sub')}</span>
                   <div className={s.estado}>
-                    <VerdictRow k={v.k} texto={v.t} dica={v.d} />
+                    <VerdictRow k={v.k} text={v.t} hint={v.d} />
                     <SecuritySeal item={m} />
                   </div>
                 </li>
@@ -55,7 +55,7 @@ function Result({ r, fechar }: { r: FindResult; fechar: () => void }) {
             })}
           </ul>
           <div className="row-btns">
-            <Button variante={pack ? undefined : 'pri'} icone="plug" onClick={() => (fechar(), adicionar(r.ids, T.t('toast.setupPick')))}>
+            <Button variant={pack ? undefined : 'pri'} icon="plug" onClick={() => (onClose(), add(r.ids, T.t('toast.setupPick')))}>
               {T.tn('assist.plugN', items.length)}
             </Button>
           </div>
@@ -70,7 +70,7 @@ export function FindBox() {
   const notify = useToast()
   const verdictOf = useVerdict()
   const [goal, setGoal] = useState('')
-  const [finding, setFinding] = useState<(FindResult & { objetivo: string }) | null>(null)
+  const [finding, setFinding] = useState<(FindResult & { goal: string }) | null>(null)
   const [nothing, setNothing] = useState(false)
   const [open, setOpen] = useState(false)
   const search = (text: string) => {
@@ -82,18 +82,18 @@ export function FindBox() {
       return setNothing(true)
     }
     setNothing(false)
-    setFinding({ ...r, objetivo: t })
+    setFinding({ ...r, goal: t })
     setOpen(true)
   }
   return (
     <div className={s.box}>
       <label className={s.label} htmlFor="goal">
-        <Icon nome="search" />
+        <Icon name="search" />
         {T.t('assist.heroLabel')}
       </label>
       <form className={s.linha} onSubmit={(e) => (e.preventDefault(), search(goal))}>
         <input id="goal" type="text" autoComplete="off" placeholder={T.t('assist.phShort')} value={goal} onChange={(e) => setGoal(e.target.value)} />
-        <Button type="submit" variante="pri">
+        <Button type="submit" variant="pri">
           {T.t('assist.btn')}
         </Button>
       </form>
@@ -110,14 +110,14 @@ export function FindBox() {
         {nothing && <Notice>{T.t('assist.none')}</Notice>}
         {finding && !open && (
           <button type="button" className={`link ${s.denovo}`} onClick={() => setOpen(true)}>
-            <Icon nome="spark" />
+            <Icon name="spark" />
             {T.t('assist.again')}
           </button>
         )}
       </div>
-      <Dialog aberto={open && !!finding} aoFechar={() => setOpen(false)} titulo={T.t('assist.resH')} largo>
-        <p className={`note ${s.pedido}`}>{T.t('assist.for', { x: finding?.objetivo || '' })}</p>
-        {finding && <Result r={finding} fechar={() => setOpen(false)} />}
+      <Dialog open={open && !!finding} onClose={() => setOpen(false)} title={T.t('assist.resH')} wide>
+        <p className={`note ${s.pedido}`}>{T.t('assist.for', { x: finding?.goal || '' })}</p>
+        {finding && <Result r={finding} onClose={() => setOpen(false)} />}
       </Dialog>
     </div>
   )

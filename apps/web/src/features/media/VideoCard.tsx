@@ -25,7 +25,7 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
       ) : (
         <button type="button" className={s.capa} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
           <span className={s.botaoPlay} aria-hidden="true">
-            <Icon nome="play" />
+            <Icon name="play" />
           </span>
           <b>{video.titulo}</b>
           <span className={s.criador}>{video.criador}</span>
@@ -46,9 +46,9 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
 }
 
 /** List of creator videos, with the notice that the player only loads on click. */
-export function Videos({ videos, id, nivel = 3 }: { videos: readonly CreatorVideo[]; id: string; nivel?: 3 | 4 | 5 }) {
+export function Videos({ videos, id, level = 3 }: { videos: readonly CreatorVideo[]; id: string; level?: 3 | 4 | 5 }) {
   const T = useT()
-  const H = `h${nivel}` as const
+  const H = `h${level}` as const
   if (!videos.length) return null
   return (
     <section className={s.secao} aria-labelledby={id}>

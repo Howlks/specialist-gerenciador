@@ -13,7 +13,7 @@ export function findPack(goal: string, T: Translator, level: (m: Item) => Verdic
     packs: PACKS,
     items: ITEMS,
     labels: { categories: CATALOG.categorias, categoriesEn: CATALOG.en.categorias, themes: CATALOG.temas, themesEn: CATALOG.en.temas },
-    nameOf: (m) => T.nome(m),
+    nameOf: (m) => T.name(m),
     verdictOf: level,
     risky: (m) => securityLevel(m) === 'risco',
     starThreshold: STAR_THRESHOLD,

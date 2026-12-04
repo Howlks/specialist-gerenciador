@@ -20,9 +20,9 @@ export function LiabilityTerms() {
 
 export function LiabilityTermsDialog() {
   const T = useT()
-  const { janela, fechar } = useWindows()
+  const { current, close } = useWindows()
   return (
-    <Dialog aberto={janela === 'termo'} aoFechar={fechar} titulo={T.t('termo.h')} acoes={<Button variante="pri" onClick={fechar}>{T.t('ui.close')}</Button>}>
+    <Dialog open={current === 'terms'} onClose={close} title={T.t('termo.h')} actions={<Button variant="pri" onClick={close}>{T.t('ui.close')}</Button>}>
       <LiabilityTerms />
     </Dialog>
   )

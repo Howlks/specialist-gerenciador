@@ -10,7 +10,7 @@ import s from './SupportBanner.module.css'
 export function SupportBanner() {
   const T = useT()
   const config = useConfig()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   if (!hasSupport(config)) return null
   return (
     <div className={s.faixa}>
@@ -18,7 +18,7 @@ export function SupportBanner() {
         <b>{T.t('home.apoioH')}</b>
         <p className="note">{T.t('home.apoioSub')}</p>
       </div>
-      <Button variante="pri" icone="heart" onClick={() => abrir('apoio')}>
+      <Button variant="pri" icon="heart" onClick={() => open('support')}>
         {T.t('apoio.btn')}
       </Button>
     </div>

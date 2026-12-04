@@ -21,27 +21,27 @@ export function AccountMenu({ id, close, showComputers }: { id: string; close: (
         <span className="note">{account.lastSync ? T.t('account.synced', { h: time(account.lastSync, T.lang) }) : T.t('account.neverSynced')}</span>
       </div>
       <div className={s.actions}>
-        <Button tamanho="sm" icone="refresh" disabled={account.syncing} onClick={() => (account.active ? void account.sync() : account.signIn())}>
+        <Button size="sm" icon="refresh" disabled={account.syncing} onClick={() => (account.active ? void account.sync() : account.signIn())}>
           {T.t(account.syncing ? 'account.syncing' : 'account.sync')}
         </Button>
-        <Button tamanho="sm" icone="app" onClick={showComputers}>
+        <Button size="sm" icon="app" onClick={showComputers}>
           {T.t('account.computers')}
         </Button>
-        <Button tamanho="sm" icone="entrar" onClick={() => void account.signOut().then(close)}>
+        <Button size="sm" icon="enter" onClick={() => void account.signOut().then(close)}>
           {T.t('account.signOut')}
         </Button>
         {!confirming ? (
-          <Button tamanho="sm" icone="x" className={s.danger} onClick={() => setConfirming(true)}>
+          <Button size="sm" icon="x" className={s.danger} onClick={() => setConfirming(true)}>
             {T.t('account.erase')}
           </Button>
         ) : (
           <div className={s.confirm} role="alert">
             <span>{T.t('account.eraseQuestion')}</span>
             <div className="row-btns">
-              <Button tamanho="sm" variante="pri" onClick={() => void account.erase().then((ok) => ok && (setConfirming(false), close()))}>
+              <Button size="sm" variant="pri" onClick={() => void account.erase().then((ok) => ok && (setConfirming(false), close()))}>
                 {T.t('account.eraseConfirm')}
               </Button>
-              <Button tamanho="sm" onClick={() => setConfirming(false)} autoFocus>
+              <Button size="sm" onClick={() => setConfirming(false)} autoFocus>
                 {T.t('ui.cancel')}
               </Button>
             </div>

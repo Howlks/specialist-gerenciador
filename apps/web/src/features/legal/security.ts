@@ -15,7 +15,7 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
     (["risco", "atencao", "info"] as const)
       .filter((nv) => hasKey(`seg.f.${id}.${nv}`))
       .map((nv) => `<li><b>${esc(text("seg.nv." + nv, lang))}:</b> ${esc(text(`seg.f.${id}.${nv}`, lang))}</li>`);
-  const notices = SECURITY_IDS.achados
+  const notices = SECURITY_IDS.findings
     .map((id) => {
       const sub = levels(id);
       return `<li>${esc(text("seg.f." + id, lang))}${sub.length ? `\n<ul>\n${sub.join("\n")}\n</ul>\n` : ""}</li>`;
@@ -25,7 +25,7 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
   const repo = String(cfg.comunidade?.repositorio || "").trim();
   const code = /^https:\/\/\S+$/.test(repo) ? ` <a href="${esc(repo)}">${esc(repo.replace(/^https:\/\//, ""))}</a>` : "";
   if (lang === "en") {
-    const corpo = `
+    const body = `
 <p>${n} brings together projects made by other people. This page explains, with no fine print, what we do so you can install with peace of mind, what the automatic check looks at and what it can't guarantee.</p>
 <h2>1. Curation</h2>
 <ul>
@@ -76,9 +76,9 @@ ${notices}
 </ul>
 <p class="muted">Security contact in the standard format: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
 <p class="muted">This is a translation of the Portuguese page. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return { titulo: "Security", descricao: `How ${cfg.marca.nome} checks catalog projects and protects the people who install them.`, corpo };
+    return { title: "Security", description: `How ${cfg.marca.nome} checks catalog projects and protects the people who install them.`, body };
   }
-  const corpo = `
+  const body = `
 <p>O ${n} junta projetos feitos por outras pessoas. Esta página explica, sem letra miúda, o que fazemos para você instalar com tranquilidade, o que a checagem automática olha e o que ela não consegue garantir.</p>
 <h2>1. Curadoria</h2>
 <ul>
@@ -128,5 +128,5 @@ ${notices}
 <li>Se o problema estiver no código de um projeto do catálogo, avise também os autores dele no GitHub.</li>
 </ul>
 <p class="muted">Contato de segurança no formato padrão: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>`;
-  return { titulo: "Segurança", descricao: `Como o ${cfg.marca.nome} checa os projetos do catálogo e protege quem instala.`, corpo };
+  return { title: "Segurança", description: `Como o ${cfg.marca.nome} checa os projetos do catálogo e protege quem instala.`, body };
 }

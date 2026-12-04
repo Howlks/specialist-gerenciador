@@ -8,9 +8,9 @@ import s from './PCPill.module.css'
 export function PCPill({ className }: { className?: string }) {
   const T = useT()
   const pc = usePC()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   return (
-    <button type="button" className={[s.pilula, className].filter(Boolean).join(' ')} onClick={() => abrir('pc')} aria-label={T.t('pc.aria')}>
+    <button type="button" className={[s.pilula, className].filter(Boolean).join(' ')} onClick={() => open('pc')} aria-label={T.t('pc.aria')}>
       <span className={[s.ponto, pcIsKnown(pc) && s.ok].filter(Boolean).join(' ')} />
       <span>{shortPc(pc, T)}</span>
     </button>

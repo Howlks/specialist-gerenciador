@@ -32,7 +32,7 @@ export function MockApp() {
       {ROWS.map(([id, version, st, on]) => {
         const m = itemById(id)
         if (!m) return null
-        const name = T.nome(m)
+        const name = T.name(m)
         return (
           <div key={id} className={[s.linha, !on && s.desligado].filter(Boolean).join(' ')}>
             <span className={s.icone} style={{ '--c': itemColor(m) } as CSSProperties}>{name.charAt(0).toUpperCase()}</span>
@@ -51,7 +51,7 @@ export function MockApp() {
           const m = itemById(id)
           return m ? (
             <div key={id} className={s.barraUso}>
-              <span>{T.nome(m)}</span>
+              <span>{T.name(m)}</span>
               <i style={{ '--w': `${Math.round((n / 34) * 100)}%` } as CSSProperties} />
               <b>{n}×</b>
             </div>

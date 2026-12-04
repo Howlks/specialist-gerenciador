@@ -12,7 +12,7 @@ export function transparencyPage(ctx: LegalContext): GeneratedPage {
   // With no CNPJ the money goes to a private individual, and the GitHub organization is not a company (legal-pages R28).
   const who = individualNote(cfg, lang);
   if (lang === "en") {
-    const corpo = `
+    const body = `
 <p>${n} is free, open source and ad-free. This page shows, with no fine print, where the money that keeps the project going comes from and what is never for sale.</p>
 ${who ? `<p>${who} ${names ? "Donations and affiliate commissions are received by this person, as an individual." : "Affiliate commissions are received by this person, as an individual."}</p>\n` : ""}<h2>Where the money comes from</h2>
 <ul>
@@ -37,9 +37,9 @@ ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video less
 <li>An affiliate program is dropped if the product becomes unsafe or misleading.</li>
 </ul>
 <p class="muted">This page follows the guidelines of Conar, Brazil's advertising self-regulation council, which treats affiliate commissions as advertising.</p>`;
-    return { titulo: "Transparency", descricao: `How ${cfg.marca.nome} is funded.`, corpo };
+    return { title: "Transparency", description: `How ${cfg.marca.nome} is funded.`, body };
   }
-  const corpo = `
+  const body = `
 <p>O ${n} é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
 ${who ? `<p>${who} ${names ? "As doações e as comissões de afiliado são recebidas por essa pessoa, como pessoa física." : "As comissões de afiliado são recebidas por essa pessoa, como pessoa física."}</p>\n` : ""}<h2>De onde vem o dinheiro</h2>
 <ul>
@@ -64,5 +64,5 @@ ${sale ? "<li><b>Cursos.</b> Cursos feitos pelo responsável pelo projeto, com a
 <li>O programa sai do ar se o produto ficar inseguro ou enganoso.</li>
 </ul>
 <p class="muted">Esta página segue o guia do Conar, que trata comissão de afiliado como publicidade.</p>`;
-  return { titulo: "Transparência", descricao: `Como o ${cfg.marca.nome} se mantém.`, corpo };
+  return { title: "Transparência", description: `Como o ${cfg.marca.nome} se mantém.`, body };
 }

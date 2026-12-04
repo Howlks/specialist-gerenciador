@@ -21,7 +21,7 @@ function prerequisite(n: string, c: ScriptContext): string {
 export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
   const i = m.i
-  const n = psQuote(c.T.nome(m))
+  const n = psQuote(c.T.name(m))
   const chk = ' ; if ($LASTEXITCODE -ne 0) { $erro = $true }'
   L.push(`Passo "${n}"`)
   // No Windows version, or a one-line install with no Windows command: skipped, as in the core plan.
@@ -50,7 +50,7 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     for (const cmd of i.all || []) {
       const k = marketplace(cmd, seen)
       if (k === 2) continue
-      L.push(winMcp(cmd).replace(/\{TORCH\}/g, torch('win', c.marca)) + (k ? '' : chk))
+      L.push(winMcp(cmd).replace(/\{TORCH\}/g, torch('win', c.brand)) + (k ? '' : chk))
     }
     const msg = message(m, 'win', c.T)
     if (msg) L.push(`Write-Host "${psQuote(msg)}" -ForegroundColor Yellow`)
@@ -65,7 +65,7 @@ function header(list: readonly Item[], c: ScriptContext): string[] {
   const fn = fileNames(c.T)
   return [
     '# ' + t('sw.titleWin'),
-    '# ' + t('sw.made', { d: c.data, x: list.map((m) => c.T.nome(m)).join(', ') }),
+    '# ' + t('sw.made', { d: c.date, x: list.map((m) => c.T.name(m)).join(', ') }),
     '# ' + t('sw.from', { r: fn.readme }),
     '',
     '$ErrorActionPreference = "Continue"',

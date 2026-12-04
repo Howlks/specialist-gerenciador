@@ -11,7 +11,7 @@ import s from './Community.module.css'
 
 function CommunityCard({ pack }: { pack: CommunityPack }) {
   const T = useT()
-  const { adicionar } = useSetupActions()
+  const { add } = useSetupActions()
   const items = pack.itens.flatMap((id) => itemById(id) ?? [])
   return (
     <article className={s.pack}>
@@ -24,10 +24,10 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
         </span>
       </div>
       <div className={s.mini}>
-        {items.map((m) => <span key={m.id}>{T.nome(m)}</span>)}
+        {items.map((m) => <span key={m.id}>{T.name(m)}</span>)}
       </div>
       <div className={s.acoes}>
-        <Button tamanho="sm" variante="pri" icone="plug" onClick={() => adicionar(pack.itens, pack.titulo)}>
+        <Button size="sm" variant="pri" icon="plug" onClick={() => add(pack.itens, pack.titulo)}>
           {T.t('comm.usar')}
         </Button>
         <a className="link" href={pack.url} target="_blank" rel="noopener">
@@ -38,9 +38,9 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
   )
 }
 
-export function Community({ limite }: { limite?: number }) {
+export function Community({ limit }: { limit?: number }) {
   const T = useT()
-  const list = limite ? COMMUNITY_PACKS.slice(0, limite) : COMMUNITY_PACKS
+  const list = limit ? COMMUNITY_PACKS.slice(0, limit) : COMMUNITY_PACKS
   if (!list.length) {
     return (
       <Empty>

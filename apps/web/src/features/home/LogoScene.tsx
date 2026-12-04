@@ -22,7 +22,7 @@ export function LogoScene() {
     }
     if (!root.current || !back.current || !front.current || !cube.current || typeof ResizeObserver === 'undefined') return
     const scene = startScene(root.current, back.current, front.current, cube.current, () => setOn(true))
-    return () => scene.parar()
+    return () => scene.stop()
   }, [])
   return (
     <div className={s.arte}>

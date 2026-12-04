@@ -5,11 +5,11 @@ import { useToast } from '@/components/Toast'
 import s from './LanguageSelector.module.css'
 
 export function LanguageSelector({ className }: { className?: string }) {
-  const { T, trocar } = useLanguage()
+  const { T, setLanguage } = useLanguage()
   const notify = useToast()
   const choose = (l: 'pt' | 'en') => {
     if (l === T.lang) return
-    trocar(l)
+    setLanguage(l)
     notify(createTranslator(l).t('lang.changed'))
   }
   return (

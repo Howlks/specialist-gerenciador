@@ -14,18 +14,18 @@ export interface Translator {
   lang: Language
   en: boolean
   /** "Now" used in relative dates: the build time until the page hydrates, then the browser's. */
-  agora: number
+  now: number
   t(k: Key, v?: Vars): string
   /** Plural: uses the ".1" key when n is 1. */
   tn(k: Key, n: number, v?: Vars): string
   /** Text of an item or pack in the page language. */
   tx(o: WithEn | Item | Pack | undefined, field: TextField): string
-  nome(m: Item): string
-  poderes(m: Item): string[]
+  name(m: Item): string
+  powers(m: Item): string[]
   catL(id: string): string
   kindL(id: string): string
   preL(id: string): string
-  temaL(id: string): string
+  themeL(id: string): string
   preInfo(id: string): string
   envL(id: string, field: 'nome' | 'curto' | 'desc'): string
   lvlL(v: string): string
@@ -40,7 +40,7 @@ const fill = (s: string, v?: Vars) =>
 
 const nonEmpty = (x: unknown): x is string => typeof x === 'string' && x.trim() !== ''
 
-export function createTranslator(lang: Language, agora = Date.now()): Translator {
+export function createTranslator(lang: Language, now = Date.now()): Translator {
   const en = lang === 'en'
   const blockEn = CATALOG.en || {}
   const t = (k: Key, v?: Vars) => {
@@ -61,22 +61,22 @@ export function createTranslator(lang: Language, agora = Date.now()): Translator
   return {
     lang,
     en,
-    agora,
+    now,
     t,
     tn: (k, n, v) => {
       const one = `${String(k)}.1`
       return t(n === 1 && hasKey(one) ? one : k, { n, ...v })
     },
     tx,
-    nome: (m) => tx(m, 'name') || m.name,
-    poderes: (m) => {
+    name: (m) => tx(m, 'name') || m.name,
+    powers: (m) => {
       const list = en && Array.isArray(m.en?.poderes) && m.en.poderes.length ? m.en.poderes : m.poderes || []
       return list.filter(nonEmpty)
     },
     catL: (id) => label(CATALOG.categorias, blockEn.categorias, id),
     kindL: (id) => label(CATALOG.tipos, blockEn.tipos, id),
     preL: (id) => label(CATALOG.prerequisitos, blockEn.prerequisitos, id),
-    temaL: (id) => label(CATALOG.temas, blockEn.temas, id),
+    themeL: (id) => label(CATALOG.temas, blockEn.temas, id),
     preInfo: (id) => (en && blockEn.prerequisitosInfo?.[id]) || CATALOG.prerequisitosInfo[id] || '',
     envL: (id, field) => {
       const e = en ? blockEn.ambientes?.[id]?.[field] : undefined
@@ -96,7 +96,7 @@ export function createTranslator(lang: Language, agora = Date.now()): Translator
       return hasKey(key) ? t(key) : o
     },
     num: (n) => shortNumber(n, lang),
-    rel: (iso) => relativeTime(iso, lang, t('rel.today'), agora),
+    rel: (iso) => relativeTime(iso, lang, t('rel.today'), now),
     data: (iso) => longDate(iso, lang),
   }
 }

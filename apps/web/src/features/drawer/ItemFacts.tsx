@@ -9,12 +9,12 @@ import { howToUse } from '../installer/common'
 
 function ItemLink({ id }: { id: string }) {
   const T = useT()
-  const { abrirItem } = useDrawer()
+  const { openItem } = useDrawer()
   const m = itemById(id)
   if (!m) return null
   return (
-    <button type="button" className="link" onClick={() => abrirItem(id)}>
-      {T.nome(m)}
+    <button type="button" className="link" onClick={() => openItem(id)}>
+      {T.name(m)}
     </button>
   )
 }
@@ -41,7 +41,7 @@ export function ItemFacts({ item }: { item: Item }) {
   if (item.deps.length) lines.push([T.t('dr.deps'), joinLinks(item.deps)])
   const usedBy = ITEMS.filter((x) => x.deps.includes(item.id)).map((x) => x.id)
   if (usedBy.length) lines.push([T.t('dr.usedBy'), joinLinks(usedBy)])
-  if (item.run) lines.push([T.t('dr.run'), howToUse(item, os, { T, marca: pc.brand })])
+  if (item.run) lines.push([T.t('dr.run'), howToUse(item, os, { T, brand: pc.brand })])
   if (item.note) lines.push([T.t('dr.note'), T.tx(item, 'note')])
   return (
     <dl className="kv">

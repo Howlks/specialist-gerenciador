@@ -10,7 +10,7 @@ There is no server. Without `localStorage`, the state only lives in the open tab
 
 R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `disclaimerAccepted`, `notice`, `os`, `f`, `lang`, `theme`, `incl`.
 R2. On read, each field is checked. What does not fit goes back to the default: empty list, `''`, `false` or `null` (`f`).
-R3. On read, `setup` and `have` keep only ids that exist in the catalog, without repeats. On write there is no filter: `alternar` and `adicionar` only accept catalog ids, but `trocarTudo` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
+R3. On read, `setup` and `have` keep only ids that exist in the catalog, without repeats. On write there is no filter: `toggle` and `add` only accept catalog ids, but `replaceAll` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
 R4. `os` accepts `win` or `mac`. `pc.os` accepts `win`, `mac`, `linux` or `mobile`.
 R5. On read, `pc.disco` only goes in with 1 to 5 digits; otherwise the field leaves `pc`. On write, `changeField` writes the chosen value without checking (`PCDialog.tsx:22`); the window only offers the fixed sizes or `''`, which the read drops as unknown.
 R6. Unknown fields (from old versions) are kept on write. They are read again whenever another tab writes the key.

@@ -18,44 +18,44 @@ function writeUrl(f: Filter) {
 
 export interface FiltersApi {
   f: Filter
-  mudar: (update: Filter | ((f: Filter) => Filter)) => void
-  limpar: () => void
+  change: (update: Filter | ((f: Filter) => Filter)) => void
+  clear: () => void
 }
 
 interface Options {
   /** Stores the filter in this browser (Explore stores it; Packs only use the URL). */
-  salvar?: boolean
+  save?: boolean
   /** Drops what this screen does not offer, on open and on every change (default: the site rule).
    *  Returns the same object when nothing changes. Keep it a module-level function: it is an effect dependency. */
-  normalizar?: (f: Filter) => Filter
+  normalize?: (f: Filter) => Filter
 }
 
-export function useFilters({ salvar = true, normalizar = forSite }: Options = {}): FiltersApi {
+export function useFilters({ save = true, normalize = forSite }: Options = {}): FiltersApi {
   const [f, setF] = useState<Filter>(emptyFilter)
   const current = useRef(f)
   useEffect(() => {
     const p = new URLSearchParams(location.search)
     const fromUrl = hasFilterInUrl(p)
-    const read = fromUrl ? fromParams(p) : salvar ? fromSaved(readState().f) : emptyFilter()
-    current.current = normalizar(read)
+    const read = fromUrl ? fromParams(p) : save ? fromSaved(readState().f) : emptyFilter()
+    current.current = normalize(read)
     setF(current.current)
     // The saved filter also goes into the URL: the copied link shows what is on the screen.
     // A link with values this screen does not offer is rewritten without them.
     if (!fromUrl || current.current !== read) writeUrl(current.current)
-  }, [salvar, normalizar])
-  const mudar = useCallback(
+  }, [save, normalize])
+  const change = useCallback(
     (update: Filter | ((f: Filter) => Filter)) => {
-      const next = normalizar(typeof update === 'function' ? update(current.current) : update)
+      const next = normalize(typeof update === 'function' ? update(current.current) : update)
       current.current = next
       setF(next)
       writeUrl(next)
       // The search is not saved: typing does not rewrite the state.
       const saved = toSave(next)
-      if (salvar && readState().f?.p !== saved.p) changeState((e) => ({ ...e, f: saved }))
+      if (save && readState().f?.p !== saved.p) changeState((e) => ({ ...e, f: saved }))
     },
-    [salvar, normalizar],
+    [save, normalize],
   )
   // Clears the search and all filters; the chosen order stays.
-  const limpar = useCallback(() => mudar((a) => ({ ...emptyFilter(), order: a.order })), [mudar])
-  return { f, mudar, limpar }
+  const clear = useCallback(() => change((a) => ({ ...emptyFilter(), order: a.order })), [change])
+  return { f, change, clear }
 }

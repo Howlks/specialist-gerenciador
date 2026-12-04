@@ -21,19 +21,19 @@ import s from './Explore.module.css'
 const LONG_FACETS: readonly Facet[] = ['cat', 'license', 'language']
 const OPEN_FACETS: readonly Facet[] = ['kind', 'target', 'use', 'os']
 
-function Group({ titulo, ativos, aberto, children }: { titulo: string; ativos: number; aberto?: boolean; children: ReactNode }) {
-  const [expanded, setExpanded] = useState(!!aberto || ativos > 0)
+function Group({ title, active, open, children }: { title: string; active: number; open?: boolean; children: ReactNode }) {
+  const [expanded, setExpanded] = useState(!!open || active > 0)
   // The filter from the link or the saved one arrives after the first render: a group that gains a
   // checked value opens. A closed group has no visible values to check, so this never reopens one the user closed.
-  const checked = ativos > 0
+  const checked = active > 0
   useEffect(() => {
     if (checked) setExpanded(true)
   }, [checked])
   return (
     <details className={s.grupo} open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
       <summary>
-        <span>{titulo}</span>
-        {ativos > 0 && <span className={s.valor}>{ativos}</span>}
+        <span>{title}</span>
+        {active > 0 && <span className={s.valor}>{active}</span>}
       </summary>
       <div className={s.grupoCorpo}>{children}</div>
     </details>
@@ -42,18 +42,18 @@ function Group({ titulo, ativos, aberto, children }: { titulo: string; ativos: n
 
 interface Props {
   f: Filter
-  mudar: (update: Filter | ((f: Filter) => Filter)) => void
-  limpar: () => void
+  change: (update: Filter | ((f: Filter) => Filter)) => void
+  clear: () => void
   r: FilterResult
-  entradas: readonly Entry[]
+  entries: readonly Entry[]
   /** Packs: no "projetos novos" (it only applies to items). */
   packs?: boolean
 }
 
-export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
+export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
   const T = useT()
   const { pc } = useAppState()
-  const { abrir } = useWindows()
+  const { open } = useWindows()
   const lang = T.lang
   const n = activeFilterCount(f)
   const label = (k: Facet, v: string) =>
@@ -61,22 +61,22 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
   const facets = (k: Facet) => {
     const counts = r.counts.f[k]
     const checked = f.f[k] || []
-    const values = facetValues(k, entradas, CATALOG).filter(
+    const values = facetValues(k, entries, CATALOG).filter(
       (v) => !SITE_HIDDEN_VALUES[k]?.includes(v) && (checked.includes(v) || counts[v] || !LONG_FACETS.includes(k)),
     )
     if (!values.length) return null
     return (
-      <Group key={k} titulo={groupLabel(k, lang)} ativos={checked.length} aberto={OPEN_FACETS.includes(k)}>
-        <Chips rotulo={groupLabel(k, lang)}>
+      <Group key={k} title={groupLabel(k, lang)} active={checked.length} open={OPEN_FACETS.includes(k)}>
+        <Chips label={groupLabel(k, lang)}>
           {values.map((v) => (
             <Chip
               key={v}
-              ativo={checked.includes(v)}
-              contagem={counts[v] || 0}
-              desligado={!counts[v]}
-              cor={k === 'env' ? ENVIRONMENT_COLOR[v as Environment] : undefined}
+              active={checked.includes(v)}
+              count={counts[v] || 0}
+              disabled={!counts[v]}
+              color={k === 'env' ? ENVIRONMENT_COLOR[v as Environment] : undefined}
               title={k === 'env' ? `${T.envL(v, 'nome')}. ${T.envL(v, 'desc')}` : undefined}
-              aoClicar={() => mudar((x) => toggle(x, k, v))}
+              onClick={() => change((x) => toggle(x, k, v))}
             >
               {label(k, v)}
             </Chip>
@@ -91,20 +91,20 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
       <div className={s.topoFiltros}>
         <b>{filterText('filters', lang)}{n ? ` (${n})` : ''}</b>
         {(n > 0 || f.q) && (
-          <Button tamanho="sm" onClick={limpar}>
+          <Button size="sm" onClick={clear}>
             {filterText('clear', lang)}
           </Button>
         )}
       </div>
       <div className={s.marcas}>
         <label className="check" title={filterText('fitsHint', lang)}>
-          <input type="checkbox" checked={f.fits} onChange={(e) => mudar((x) => ({ ...x, fits: e.target.checked }))} />
+          <input type="checkbox" checked={f.fits} onChange={(e) => change((x) => ({ ...x, fits: e.target.checked }))} />
           <span>
             {filterText('fits', lang)} <span className={s.n}>{r.counts.fits}</span>
           </span>
         </label>
         {!pcIsKnown(pc) && (
-          <button type="button" className="link" onClick={() => abrir('pc')}>
+          <button type="button" className="link" onClick={() => open('pc')}>
             {T.t('pcs.adjust')}
           </button>
         )}
@@ -117,11 +117,11 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
       {facets('gpu')}
       {facets('env')}
       {facets('cat')}
-      <Group titulo={filterText('stars', lang)} ativos={(f.minStars ? 1 : 0) + (f.maxStars ? 1 : 0) + (f.contrib ? 1 : 0)}>
+      <Group title={filterText('stars', lang)} active={(f.minStars ? 1 : 0) + (f.maxStars ? 1 : 0) + (f.contrib ? 1 : 0)}>
         <div className={s.faixa}>
           <label>
             <span>{filterText('from', lang)}</span>
-            <select value={f.minStars} onChange={(e) => mudar((x) => ({ ...x, minStars: Number(e.target.value) }))}>
+            <select value={f.minStars} onChange={(e) => change((x) => ({ ...x, minStars: Number(e.target.value) }))}>
               {STAR_STEPS.map((v) => (
                 <option key={v} value={v}>
                   {v ? num(v) : filterText('any', lang)} ({r.counts.stars[v] ?? 0})
@@ -131,7 +131,7 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
           </label>
           <label>
             <span>{filterText('upTo', lang)}</span>
-            <select value={f.maxStars} onChange={(e) => mudar((x) => ({ ...x, maxStars: Number(e.target.value) }))}>
+            <select value={f.maxStars} onChange={(e) => change((x) => ({ ...x, maxStars: Number(e.target.value) }))}>
               {[0, ...STAR_STEPS.slice(1)].map((v) => (
                 <option key={v} value={v}>
                   {v ? num(v) : filterText('any', lang)}
@@ -142,7 +142,7 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
         </div>
         <label className={s.faixaUma}>
           <span>{filterText('contrib', lang)}</span>
-          <select value={f.contrib} onChange={(e) => mudar((x) => ({ ...x, contrib: Number(e.target.value) }))}>
+          <select value={f.contrib} onChange={(e) => change((x) => ({ ...x, contrib: Number(e.target.value) }))}>
             {CONTRIB_STEPS.map((v) => (
               <option key={v} value={v}>
                 {v ? T.t('ex.orMore', { n: num(v) }) : filterText('any', lang)}
@@ -151,8 +151,8 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
           </select>
         </label>
       </Group>
-      <Group titulo={filterText('days', lang)} ativos={f.days ? 1 : 0}>
-        <select aria-label={filterText('days', lang)} value={f.days} onChange={(e) => mudar((x) => ({ ...x, days: Number(e.target.value) }))}>
+      <Group title={filterText('days', lang)} active={f.days ? 1 : 0}>
+        <select aria-label={filterText('days', lang)} value={f.days} onChange={(e) => change((x) => ({ ...x, days: Number(e.target.value) }))}>
           {DAY_STEPS.map((d) => (
             <option key={d} value={d}>
               {daysLabel(d, lang)} ({r.counts.days[d] ?? 0})
@@ -167,16 +167,16 @@ export function FilterPanel({ f, mudar, limpar, r, entradas, packs }: Props) {
       {facets('access')}
       {facets('license')}
       {facets('language')}
-      <Group titulo={filterText('more', lang)} ativos={(f.funding ? 1 : 0) + (f.newProjects ? 1 : 0)}>
+      <Group title={filterText('more', lang)} active={(f.funding ? 1 : 0) + (f.newProjects ? 1 : 0)}>
         <label className="check">
-          <input type="checkbox" checked={f.funding} onChange={(e) => mudar((x) => ({ ...x, funding: e.target.checked }))} />
+          <input type="checkbox" checked={f.funding} onChange={(e) => change((x) => ({ ...x, funding: e.target.checked }))} />
           <span>
             {filterText('funding', lang)} <span className={s.n}>{r.counts.funding}</span>
           </span>
         </label>
         {!packs && (
           <label className="check">
-            <input type="checkbox" checked={f.newProjects} onChange={(e) => mudar((x) => ({ ...x, newProjects: e.target.checked }))} />
+            <input type="checkbox" checked={f.newProjects} onChange={(e) => change((x) => ({ ...x, newProjects: e.target.checked }))} />
             <span>{T.t('ex.f.novos')}</span>
           </label>
         )}

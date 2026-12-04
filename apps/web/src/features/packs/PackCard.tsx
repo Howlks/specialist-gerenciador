@@ -39,16 +39,16 @@ function Progress({ n, total }: { n: number; total: number }) {
 }
 
 /** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). */
-export function PackCard({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
-  const H = `h${nivel}` as const
-  const child = (nivel + 1) as 4 | 5
+export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
+  const H = `h${level}` as const
+  const child = (level + 1) as 4 | 5
   const T = useT()
   const { setup } = useAppState()
   const installed = useInstalled()
   const verdictOf = useVerdict()
   const hasApp = useHasApp()
-  const { abrirItem } = useDrawer()
-  const { adicionar } = useSetupActions()
+  const { openItem } = useDrawer()
+  const { add } = useSetupActions()
   const items = pack.mods.flatMap((id) => itemById(id) ?? [])
   const missing = items.filter((m) => !installed(m.id))
   const nInst = items.length - missing.length
@@ -60,9 +60,9 @@ export function PackCard({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
   return (
     <article className={s.pack} id={`pack-${pack.id}`}>
       <div className={s.topo}>
-        {CATALOG.temas[pack.tema] && <ThemeTag cor={themeColor(pack.tema)}>{T.temaL(pack.tema)}</ThemeTag>}
-        {pack.house ? <Tag tipo="casa">{T.t('tag.housePack')}</Tag> : null}
-        {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag tipo="avancado">{T.t('adv.tag')}</Tag> : null}
+        {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{T.themeL(pack.tema)}</ThemeTag>}
+        {pack.house ? <Tag kind="casa">{T.t('tag.housePack')}</Tag> : null}
+        {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="avancado">{T.t('adv.tag')}</Tag> : null}
       </div>
       <H className={s.nome}>{name}</H>
       {phrase && <p className={s.frase}>{phrase}</p>}
@@ -73,25 +73,25 @@ export function PackCard({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
           const sel = setup.includes(m.id)
           return (
             <span key={m.id} className={inst ? s.inst : sel ? s.sel : undefined} style={{ '--c': itemColor(m) } as CSSProperties}>
-              {inst ? <Icon nome="check" /> : <i />}
-              {T.nome(m)}
+              {inst ? <Icon name="check" /> : <i />}
+              {T.name(m)}
               {inst ? <span className="sr"> ({T.t('mk.inst')})</span> : sel ? <span className="sr"> ({T.t('mk.sel')})</span> : null}
             </span>
           )
         })}
       </div>
-      <VerdictRow k={k} texto={T.t(`pk.${k}`)} />
-      <AdvancedPackNotice pack={pack} itens={items} />
+      <VerdictRow k={k} text={T.t(`pk.${k}`)} />
+      <AdvancedPackNotice pack={pack} items={items} />
       {risk.length > 0 && (
-        <Notice tipo="no">
+        <Notice kind="no">
           <Rich
-            texto={T.t('seg.packRisk')}
-            pecas={{
+            text={T.t('seg.packRisk')}
+            parts={{
               x: risk.map((m, i) => (
                 <Fragment key={m.id}>
                   {i > 0 && ', '}
-                  <button type="button" className="link" onClick={() => abrirItem(m.id)}>
-                    {T.nome(m)}
+                  <button type="button" className="link" onClick={() => openItem(m.id)}>
+                    {T.name(m)}
                   </button>
                 </Fragment>
               )),
@@ -103,23 +103,23 @@ export function PackCard({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
         <summary>{T.t('pv.more')}</summary>
         <div className={m.maisCorpo}>
           <Preview
-            previa={pack.previa}
+            preview={pack.previa}
             id={`previa-pack-${pack.id}`}
-            nivel={child}
-            resumo={T.t('pv.emptyPack', { n: items.length, lista: items.map((x) => T.nome(x)).join(', '), goal: T.tx(pack, 'goal') })}
+            level={child}
+            summary={T.t('pv.emptyPack', { n: items.length, lista: items.map((x) => T.name(x)).join(', '), goal: T.tx(pack, 'goal') })}
           />
-          <Videos videos={packVideos(pack, items, T.lang)} id={`videos-pack-${pack.id}`} nivel={child} />
+          <Videos videos={packVideos(pack, items, T.lang)} id={`videos-pack-${pack.id}`} level={child} />
         </div>
       </details>
       {nInst > 0 && <Progress n={nInst} total={items.length} />}
       <div className={s.acoes}>
         {!missing.length ? (
           <span className={buttonClasses('feito', 'sm')}>
-            <Icon nome="check" />
+            <Icon name="check" />
             {T.t('pk.allInst')}
           </span>
         ) : (
-          <Button tamanho="sm" variante="pri" icone="plug" onClick={() => adicionar(missing.map((m) => m.id), name)}>
+          <Button size="sm" variant="pri" icon="plug" onClick={() => add(missing.map((m) => m.id), name)}>
             {nInst ? T.tn('pk.addMiss', missing.length) : T.t('pk.plug')}
           </Button>
         )}
@@ -128,7 +128,7 @@ export function PackCard({ pack, nivel = 3 }: { pack: Pack; nivel?: 3 | 4 }) {
         <AppLinks
           ids={missing.length ? pending : []}
           combo={missing.length === items.length ? pack.id : undefined}
-          remover={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
+          remove={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
         />
       )}
     </article>

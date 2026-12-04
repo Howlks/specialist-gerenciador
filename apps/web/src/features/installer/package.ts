@@ -29,16 +29,16 @@ export function readme(list: readonly Item[], skipped: readonly Item[], c: Scrip
   const t = T.t
   const fn = fileNames(T)
   const chat = list.filter((m) => m.env.includes('chat'))
-  const L = [t('rd.title'), t('rd.made', { d: c.data }), '', t('rd.what', { n: list.length })]
-  for (const m of list) L.push(`- ${T.nome(m)} · github.com/${m.repo} · ${m.env.map((e) => T.envL(e, 'nome')).join(', ')}`)
+  const L = [t('rd.title'), t('rd.made', { d: c.date }), '', t('rd.what', { n: list.length })]
+  for (const m of list) L.push(`- ${T.name(m)} · github.com/${m.repo} · ${m.env.map((e) => T.envL(e, 'nome')).join(', ')}`)
   if (skipped.length) {
     L.push('', t('rd.skipped', { n: skipped.length }))
-    for (const m of skipped) L.push('- ' + T.nome(m))
+    for (const m of skipped) L.push('- ' + T.name(m))
   }
   L.push('', t('rd.winH'), t('rd.win1'), t('rd.win2', { f: fn.bat }), t('rd.win3'), '', t('rd.macH'), t('rd.mac1'), t('rd.mac2', { f: fn.cmd }), t('rd.mac3', { f: fn.sh }), '', t('rd.folder', { log: fn.log }), t('rd.remove'))
   if (chat.length) {
     L.push('', t('rd.chatH'))
-    for (const m of chat) L.push(`- ${T.nome(m)}: ${m.chat === 'builtin' ? t('rd.chatBuiltin') : t('rd.chatZip', { r: m.repo })}`)
+    for (const m of chat) L.push(`- ${T.name(m)}: ${m.chat === 'builtin' ? t('rd.chatBuiltin') : t('rd.chatZip', { r: m.repo })}`)
   }
   L.push('', t('rd.termoH'))
   liabilitySentences(T).forEach((x, ix) => L.push(`${ix + 1}. ${x}`))
@@ -46,19 +46,19 @@ export function readme(list: readonly Item[], skipped: readonly Item[], c: Scrip
 }
 
 export interface ZipFile {
-  nome: string
-  conteudo: string
-  executavel?: boolean
+  name: string
+  content: string
+  executable?: boolean
 }
 
 /** The .zip files, with the right line endings for each system and a BOM in the Windows files. */
 export function packageFiles(list: readonly Item[], skipped: readonly Item[], c: ScriptContext): ZipFile[] {
   const fn = fileNames(c.T)
   return [
-    { nome: fn.bat, conteudo: batText(c.T) },
-    { nome: fn.ps1, conteudo: '﻿' + genWin(list, c).replace(/\n/g, '\r\n') },
-    { nome: fn.sh, conteudo: genMac(list, c) + '\n', executavel: true },
-    { nome: fn.cmd, conteudo: commandText(c.T), executavel: true },
-    { nome: fn.readme, conteudo: '﻿' + readme(list, skipped, c).replace(/\n/g, '\r\n') },
+    { name: fn.bat, content: batText(c.T) },
+    { name: fn.ps1, content: '﻿' + genWin(list, c).replace(/\n/g, '\r\n') },
+    { name: fn.sh, content: genMac(list, c) + '\n', executable: true },
+    { name: fn.cmd, content: commandText(c.T), executable: true },
+    { name: fn.readme, content: '﻿' + readme(list, skipped, c).replace(/\n/g, '\r\n') },
   ]
 }

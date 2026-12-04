@@ -3,36 +3,36 @@ import type { CSSProperties, ReactNode } from 'react'
 import s from './Chip.module.css'
 
 interface Props {
-  ativo?: boolean
-  aoClicar?: () => void
-  cor?: string
-  contagem?: number
+  active?: boolean
+  onClick?: () => void
+  color?: string
+  count?: number
   title?: string
   /** No result with this value: it looks dimmed and does not click (unless it is already checked). */
-  desligado?: boolean
+  disabled?: boolean
   children: ReactNode
 }
 
-export function Chip({ ativo, aoClicar, cor, contagem, title, desligado, children }: Props) {
-  const style = cor ? ({ '--c': cor } as CSSProperties) : undefined
+export function Chip({ active, onClick, color, count, title, disabled, children }: Props) {
+  const style = color ? ({ '--c': color } as CSSProperties) : undefined
   const content = (
     <>
-      {cor && <i className={s.ponto} />}
+      {color && <i className={s.ponto} />}
       {children}
-      {contagem !== undefined && <span className={s.n}>{contagem}</span>}
+      {count !== undefined && <span className={s.n}>{count}</span>}
     </>
   )
-  if (!aoClicar) return <span className={`${s.chip} ${s.fixo}`} style={style} title={title}>{content}</span>
+  if (!onClick) return <span className={`${s.chip} ${s.fixo}`} style={style} title={title}>{content}</span>
   return (
-    <button type="button" className={s.chip} style={style} title={title} aria-pressed={!!ativo} disabled={desligado && !ativo} onClick={aoClicar}>
+    <button type="button" className={s.chip} style={style} title={title} aria-pressed={!!active} disabled={disabled && !active} onClick={onClick}>
       {content}
     </button>
   )
 }
 
-export function Chips({ children, rotulo }: { children: ReactNode; rotulo?: string }) {
+export function Chips({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className={s.lista} role={rotulo ? 'group' : undefined} aria-label={rotulo}>
+    <div className={s.lista} role={label ? 'group' : undefined} aria-label={label}>
       {children}
     </div>
   )

@@ -17,5 +17,5 @@ export const pc = (p: Partial<PC>): PC => ({ os: '', brand: '', vram: '', ram: '
 export function Providers({ children, config = buildPublicConfig({}) }: { children: ReactNode; config?: PublicConfig }) {
   const layers = [DrawerProvider, AccountProvider, WindowsProvider, ToastProvider]
   const inside = layers.reduce<ReactNode>((child, Layer) => createElement(Layer, null, child), children)
-  return createElement(ConfigProvider, { config }, createElement(LanguageProvider, { agoraInicial: Date.now() }, inside))
+  return createElement(ConfigProvider, { config }, createElement(LanguageProvider, { initialNow: Date.now() }, inside))
 }

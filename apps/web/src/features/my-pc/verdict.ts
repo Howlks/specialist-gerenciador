@@ -53,7 +53,7 @@ export const corePC = (p: PC) => ({
 export function verdict(m: Item, p: PC, T: Translator): Verdict {
   const v = verdictCode(m, corePC(p), itemById)
   const [t, d] = TEXTS[v.code](v.params, T)
-  return { k: v.k, t, d: v.from.map((b) => T.t('vd.from', { x: T.nome(b) }) + ' ').join('') + d }
+  return { k: v.k, t, d: v.from.map((b) => T.t('vd.from', { x: T.name(b) }) + ' ').join('') + d }
 }
 
 /** Summary of a pack: the worst case among the items (a Claude add-on counts as ok). */

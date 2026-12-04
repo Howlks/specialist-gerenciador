@@ -6,11 +6,11 @@ import { itemExists } from '@/lib/catalog'
 
 interface Value {
   itemId: string | null
-  abrirItem: (id: string) => void
-  fecharItem: () => void
+  openItem: (id: string) => void
+  closeItem: () => void
 }
 
-const Context = createContext<Value>({ itemId: null, abrirItem: () => undefined, fecharItem: () => undefined })
+const Context = createContext<Value>({ itemId: null, openItem: () => undefined, closeItem: () => undefined })
 
 function writeItemUrl(id: string | null) {
   try {
@@ -26,16 +26,16 @@ function writeItemUrl(id: string | null) {
 
 export function DrawerProvider({ children }: { children: ReactNode }) {
   const [itemId, setItemId] = useState<string | null>(null)
-  const abrirItem = useCallback((id: string) => {
+  const openItem = useCallback((id: string) => {
     if (!itemExists(id)) return
     setItemId(id)
     writeItemUrl(id)
   }, [])
-  const fecharItem = useCallback(() => {
+  const closeItem = useCallback(() => {
     setItemId(null)
     writeItemUrl(null)
   }, [])
-  const value = useMemo(() => ({ itemId, abrirItem, fecharItem }), [itemId, abrirItem, fecharItem])
+  const value = useMemo(() => ({ itemId, openItem, closeItem }), [itemId, openItem, closeItem])
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

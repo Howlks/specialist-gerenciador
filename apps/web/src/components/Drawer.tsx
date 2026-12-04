@@ -22,25 +22,25 @@ function trapTab(e: KeyboardEvent, box: HTMLElement | null) {
 }
 
 interface Props {
-  aberta: boolean
-  aoFechar: () => void
-  rotulo: string
+  open: boolean
+  onClose: () => void
+  label: string
   /** Changes when the content changes (another item), to scroll back to the top. */
-  chave?: string
+  contentKey?: string
   children: ReactNode
 }
 
-export function Drawer({ aberta, aoFechar, rotulo, chave, children }: Props) {
+export function Drawer({ open, onClose, label, contentKey, children }: Props) {
   const ref = useRef<HTMLElement>(null)
   const opener = useRef<Element | null>(null)
   useEffect(() => {
-    if (!aberta) return
+    if (!open) return
     opener.current = document.activeElement
     document.body.style.overflow = 'hidden'
     const esc = (e: KeyboardEvent) => {
       // A window (native <dialog>) open over the drawer handles its own Esc and Tab.
       if (document.querySelector('dialog[open]')) return
-      if (e.key === 'Escape') aoFechar()
+      if (e.key === 'Escape') onClose()
       else trapTab(e, ref.current)
     }
     document.addEventListener('keydown', esc)
@@ -50,19 +50,19 @@ export function Drawer({ aberta, aoFechar, rotulo, chave, children }: Props) {
       const before = opener.current
       if (before instanceof HTMLElement && document.contains(before)) before.focus()
     }
-  }, [aberta, aoFechar])
+  }, [open, onClose])
   useEffect(() => {
     const g = ref.current
-    if (aberta && g) {
+    if (open && g) {
       g.scrollTop = 0
       g.focus()
     }
-  }, [aberta, chave])
-  if (!aberta) return null
+  }, [open, contentKey])
+  if (!open) return null
   return (
     <>
-      <div className={s.fundo} onClick={aoFechar} aria-hidden="true" />
-      <aside ref={ref} className={s.gaveta} tabIndex={-1} aria-label={rotulo} role="dialog" aria-modal="true">
+      <div className={s.fundo} onClick={onClose} aria-hidden="true" />
+      <aside ref={ref} className={s.gaveta} tabIndex={-1} aria-label={label} role="dialog" aria-modal="true">
         {children}
       </aside>
     </>

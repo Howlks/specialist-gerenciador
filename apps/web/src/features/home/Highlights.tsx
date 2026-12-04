@@ -67,7 +67,7 @@ export function Highlights() {
     buttons.current[to]?.focus()
   }
   return (
-    <Section id="homeHighlights" titulo={T.t('home.hlH')} acao={<Link className="link" href={tab.href}>{T.t(tab.all)}</Link>}>
+    <Section id="homeHighlights" title={T.t('home.hlH')} action={<Link className="link" href={tab.href}>{T.t(tab.all)}</Link>}>
       <div className={s.tabs} role="tablist" aria-labelledby="homeHighlights" onKeyDown={onKey}>
         {tabs.map((t, i) => (
           <button

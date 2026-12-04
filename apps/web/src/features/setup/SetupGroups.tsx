@@ -8,11 +8,11 @@ import { SetupRow } from './SetupRow'
 import s from './MySetup.module.css'
 import l from './SetupRow.module.css'
 
-function Group({ cor, titulo, sub, children }: { cor: string; titulo: string; sub: string; children: ReactNode }) {
+function Group({ color, title, sub, children }: { color: string; title: string; sub: string; children: ReactNode }) {
   return (
-    <div className={s.grupo} style={{ '--c': cor } as CSSProperties}>
+    <div className={s.grupo} style={{ '--c': color } as CSSProperties}>
       <div className={s.grupoCab}>
-        <b>{titulo}</b>
+        <b>{title}</b>
         <small className="note">{sub}</small>
       </div>
       {children}
@@ -20,35 +20,35 @@ function Group({ cor, titulo, sub, children }: { cor: string; titulo: string; su
   )
 }
 
-export function SetupGroups({ lista, porque }: { lista: Item[]; porque: Record<string, string> }) {
+export function SetupGroups({ list, reason }: { list: Item[]; reason: Record<string, string> }) {
   const T = useT()
-  const forClaude = lista.filter((m) => !m.env.includes('app'))
-  const programs = lista.filter((m) => m.env.includes('app'))
-  const chat = lista.filter((m) => m.env.includes('chat'))
-  const web = lista.filter((m) => m.env.includes('ccweb'))
+  const forClaude = list.filter((m) => !m.env.includes('app'))
+  const programs = list.filter((m) => m.env.includes('app'))
+  const chat = list.filter((m) => m.env.includes('chat'))
+  const web = list.filter((m) => m.env.includes('ccweb'))
   return (
     <>
       {forClaude.length > 0 && (
-        <Group cor="var(--e-ccpc)" titulo={T.t('set.gCcpc')} sub={T.t('set.gCcpcSub')}>
-          {forClaude.map((m) => <SetupRow key={m.id} item={m} puxadoPor={porque[m.id]} />)}
+        <Group color="var(--e-ccpc)" title={T.t('set.gCcpc')} sub={T.t('set.gCcpcSub')}>
+          {forClaude.map((m) => <SetupRow key={m.id} item={m} pulledBy={reason[m.id]} />)}
         </Group>
       )}
       {programs.length > 0 && (
-        <Group cor="var(--e-app)" titulo={T.t('set.gApp')} sub={T.t('set.gAppSub')}>
-          {programs.map((m) => <SetupRow key={m.id} item={m} puxadoPor={porque[m.id]} />)}
+        <Group color="var(--e-app)" title={T.t('set.gApp')} sub={T.t('set.gAppSub')}>
+          {programs.map((m) => <SetupRow key={m.id} item={m} pulledBy={reason[m.id]} />)}
         </Group>
       )}
       {chat.length > 0 && (
-        <Group cor="var(--e-chat)" titulo={T.t('set.gChat')} sub={T.t('set.gChatSub')}>
+        <Group color="var(--e-chat)" title={T.t('set.gChat')} sub={T.t('set.gChatSub')}>
           {chat.map((m) => (
             <div key={m.id} className={l.linha}>
               <div className={l.corpo}>
-                <b>{T.nome(m)}</b>
+                <b>{T.name(m)}</b>
                 <small>
                   {m.chat === 'builtin' ? (
                     T.t('set.chatBuiltin')
                   ) : (
-                    <Rich texto={T.t('set.chatZip')} pecas={{ link: <a href={`https://github.com/${m.repo}`} target="_blank" rel="noopener">github.com/{m.repo}</a> }} />
+                    <Rich text={T.t('set.chatZip')} parts={{ link: <a href={`https://github.com/${m.repo}`} target="_blank" rel="noopener">github.com/{m.repo}</a> }} />
                   )}
                 </small>
               </div>
@@ -62,12 +62,12 @@ export function SetupGroups({ lista, porque }: { lista: Item[]; porque: Record<s
         </Group>
       )}
       {web.length > 0 && (
-        <Group cor="var(--e-ccweb)" titulo={T.t('set.gWeb')} sub={T.t('set.gWebSub')}>
+        <Group color="var(--e-ccweb)" title={T.t('set.gWeb')} sub={T.t('set.gWebSub')}>
           <div className={s.mini}>
             {web.map((m) => (
               <span key={m.id}>
                 <i />
-                {T.nome(m)}
+                {T.name(m)}
               </span>
             ))}
           </div>

@@ -31,13 +31,13 @@ export function SystemSelector() {
   const os = useScriptSystem()
   return (
     <Segmented<ScriptSystem>
-      rotulo={T.t('set.os')}
-      valor={os}
-      opcoes={[
-        { valor: 'win', rotulo: 'Windows' },
-        { valor: 'mac', rotulo: 'Mac' },
+      label={T.t('set.os')}
+      value={os}
+      options={[
+        { value: 'win', label: 'Windows' },
+        { value: 'mac', label: 'Mac' },
       ]}
-      aoMudar={(o) => o !== 'linux' && changeState((e) => ({ ...e, os: o }))}
+      onChange={(o) => o !== 'linux' && changeState((e) => ({ ...e, os: o }))}
     />
   )
 }
@@ -47,7 +47,7 @@ export function ScriptItem({ item }: { item: Item }) {
   const { pc } = useAppState()
   const hasApp = useHasApp()
   const os = useScriptSystem()
-  const ctx = { T, marca: pc.brand, data: shortDate(T.lang) }
+  const ctx = { T, brand: pc.brand, date: shortDate(T.lang) }
   return (
     <div>
       <div className={s.codigoCab}>

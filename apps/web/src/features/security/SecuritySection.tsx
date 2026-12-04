@@ -9,11 +9,11 @@ import { Icon } from '@/components/Icon'
 import { SECURITY_COLOR, findings, orderedChecks, shortCommit, securityDate, checkStatus, findingLevel, securityLevel, reviewNote, findingText, summaryKey } from './security'
 import s from './SecuritySection.module.css'
 
-function FindingsList({ lista }: { lista: SecurityFinding[] }) {
+function FindingsList({ list }: { list: SecurityFinding[] }) {
   const T = useT()
   return (
     <ul className={s.achados}>
-      {lista.map((a, i) => {
+      {list.map((a, i) => {
         const nv = findingLevel(a)
         const file = typeof a.arquivo === 'string' ? a.arquivo.trim() : ''
         const pkg = typeof a.pacote === 'string' ? a.pacote.trim() : ''
@@ -50,7 +50,7 @@ export function SecuritySection({ item }: { item: Item }) {
   const d = securityDate(item, T)
   const v = shortCommit(item)
   const note = reviewNote(item, T)
-  const { fortes, info } = findings(item)
+  const { strong, info } = findings(item)
   const checks = orderedChecks(item)
   return (
     <div className={s.secao}>
@@ -60,20 +60,20 @@ export function SecuritySection({ item }: { item: Item }) {
         {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
       </div>
       {note && (
-        <Notice tipo="casa">
+        <Notice kind="casa">
           <b>{T.t('seg.revH')}.</b> {note}
         </Notice>
       )}
-      {fortes.length > 0 && (
+      {strong.length > 0 && (
         <div>
           <span className="lbl">{T.t('seg.achadosH')}</span>
-          <FindingsList lista={fortes} />
+          <FindingsList list={strong} />
         </div>
       )}
       {info.length > 0 && (
         <div>
           <span className="lbl">{T.t('seg.infoH')}</span>
-          <FindingsList lista={info} />
+          <FindingsList list={info} />
         </div>
       )}
       {checks.length > 0 && (
@@ -85,7 +85,7 @@ export function SecuritySection({ item }: { item: Item }) {
               return (
                 <li key={c.id} className={[s.ck, st !== 'ok' && s[st]].filter(Boolean).join(' ')} title={T.t(`seg.cd.${c.id}` as 'seg.cd.origem')}>
                   <i aria-hidden="true">
-                    <Icon nome={st === 'ok' ? 'check' : st === 'no' ? 'x' : 'dash'} />
+                    <Icon name={st === 'ok' ? 'check' : st === 'no' ? 'x' : 'dash'} />
                   </i>
                   <span>
                     {T.t(`seg.c.${c.id}` as 'seg.c.origem')}
@@ -97,7 +97,7 @@ export function SecuritySection({ item }: { item: Item }) {
           </ul>
         </div>
       )}
-      <a className={`link ${s.link}`} href={legalLink('seguranca', T.lang)}>
+      <a className={`link ${s.link}`} href={legalLink('security', T.lang)}>
         {T.t('seg.link')}
       </a>
     </div>

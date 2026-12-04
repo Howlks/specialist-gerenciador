@@ -21,7 +21,7 @@ export function Ruler() {
         <div className={s.esq}>
           <div className={s.tomadas} aria-hidden="true">
             {list.slice(0, 12).map((m) => (
-              <span key={m.id} className={s.tomada} style={{ '--c': itemColor(m) } as CSSProperties} title={T.nome(m)}>
+              <span key={m.id} className={s.tomada} style={{ '--c': itemColor(m) } as CSSProperties} title={T.name(m)}>
                 <i />
               </span>
             ))}
@@ -29,7 +29,7 @@ export function Ruler() {
           </div>
           <b>{T.tn('regua.n', list.length)}</b>
         </div>
-        <Button tamanho="sm" href="/setup" className={s.botao}>
+        <Button size="sm" href="/setup" className={s.botao}>
           {T.t('regua.btn')}
         </Button>
       </div>

@@ -20,10 +20,10 @@ export function ItemTags({ item }: { item: Item }) {
   return (
     <>
       <Tag>{T.kindL(item.kind)}</Tag>
-      {item.official ? <Tag tipo="oficial">{T.t('tag.official')}</Tag> : null}
-      {item.house ? <Tag tipo="casa">{T.t('tag.house')}</Tag> : null}
-      {item.gh.estrelas < STAR_THRESHOLD && <Tag tipo="novo">{T.t('tag.new')}</Tag>}
-      {advancedItem(item) && <Tag tipo="avancado">{T.t('adv.tag')}</Tag>}
+      {item.official ? <Tag kind="oficial">{T.t('tag.official')}</Tag> : null}
+      {item.house ? <Tag kind="casa">{T.t('tag.house')}</Tag> : null}
+      {item.gh.estrelas < STAR_THRESHOLD && <Tag kind="novo">{T.t('tag.new')}</Tag>}
+      {advancedItem(item) && <Tag kind="avancado">{T.t('adv.tag')}</Tag>}
     </>
   )
 }
@@ -31,13 +31,13 @@ export function ItemTags({ item }: { item: Item }) {
 export function ItemCard({ item }: { item: Item }) {
   const T = useT()
   const { setup } = useAppState()
-  const { abrirItem } = useDrawer()
-  const { alternar } = useSetupActions()
+  const { openItem } = useDrawer()
+  const { toggle } = useSetupActions()
   const v = useVerdict()(item)
   const on = setup.includes(item.id)
-  const name = T.nome(item)
+  const name = T.name(item)
   return (
-    <article className={[s.cartao, on && s.ligado].filter(Boolean).join(' ')} onClick={() => abrirItem(item.id)}>
+    <article className={[s.cartao, on && s.ligado].filter(Boolean).join(' ')} onClick={() => openItem(item.id)}>
       <div className={s.topo}>
         <ItemTags item={item} />
         <button
@@ -47,14 +47,14 @@ export function ItemCard({ item }: { item: Item }) {
           aria-label={T.t(on ? 'card.unplugAria' : 'card.plugAria', { x: name })}
           onClick={(e) => {
             e.stopPropagation()
-            alternar(item.id)
+            toggle(item.id)
           }}
         >
-          <Icon nome={on ? 'check' : 'plug'} />
+          <Icon name={on ? 'check' : 'plug'} />
           {T.t(on ? 'card.plugged' : 'card.plug')}
         </button>
       </div>
-      <button type="button" className={s.nome} onClick={(e) => (e.stopPropagation(), abrirItem(item.id))}>
+      <button type="button" className={s.nome} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>
         {name}
       </button>
       <div className={s.repo}>{item.repo}</div>
@@ -63,20 +63,20 @@ export function ItemCard({ item }: { item: Item }) {
       <Cables env={item.env} />
       <div className={s.numeros}>
         <span title={T.t('st.stars')}>
-          <Icon nome="star" />
+          <Icon name="star" />
           {T.num(item.gh.estrelas)}
         </span>
         <span title={T.t('st.contrib')}>
-          <Icon nome="people" />
+          <Icon name="people" />
           {item.gh.contribuidores}
         </span>
         <span title={T.t('st.updated')}>
-          <Icon nome="clock" />
+          <Icon name="clock" />
           {T.rel(item.gh.push)}
         </span>
       </div>
       <div className={s.pe}>
-        <VerdictRow k={v.k} texto={v.t} dica={v.d} />
+        <VerdictRow k={v.k} text={v.t} hint={v.d} />
         <SecuritySeal item={item} />
       </div>
       <ItemMarks id={item.id} />

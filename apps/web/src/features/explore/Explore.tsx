@@ -47,7 +47,7 @@ export function useFilterContext(): FilterContext {
   return useMemo(() => {
     const free = pc.disk ? Number(pc.disk) : null
     return {
-      now: T.agora,
+      now: T.now,
       starThreshold: STAR_THRESHOLD,
       lang: T.lang,
       doesNotFit: (id: string) => {
@@ -70,7 +70,7 @@ export function CopyFilterButton() {
     )
   }
   return (
-    <Button tamanho="sm" icone="copy" onClick={copy}>
+    <Button size="sm" icon="copy" onClick={copy}>
       {filterText('copy', T.lang)}
     </Button>
   )
@@ -78,28 +78,28 @@ export function CopyFilterButton() {
 
 export function Explore() {
   const T = useT()
-  const { f, mudar, limpar } = useFilters()
+  const { f, change, clear } = useFilters()
   const ctx = useFilterContext()
   const filterBox = useFilterBox()
   const r = useMemo(() => filterEntries(ITEM_ENTRIES, f, ctx), [f, ctx])
   const n = activeFilterCount(f)
   return (
     <div className="tela">
-      <SectionHeader titulo={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.atualizadoEm) })} principal />
+      <SectionHeader title={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.atualizadoEm) })} primary />
       <div className={s.ex}>
         <details className={s.caixa} {...filterBox}>
           <summary className={buttonClasses()}>
             {T.t('ex.filters')} {n ? `(${n})` : ''}
           </summary>
-          <FilterPanel f={f} mudar={mudar} limpar={limpar} r={r} entradas={ITEM_ENTRIES} />
+          <FilterPanel f={f} change={change} clear={clear} r={r} entries={ITEM_ENTRIES} />
         </details>
         <div>
           <div className={s.barra}>
             <label className={s.busca}>
-              <Icon nome="search" />
-              <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={f.q} onChange={(e) => mudar((x) => ({ ...x, q: e.target.value }))} />
+              <Icon name="search" />
+              <input type="search" placeholder={T.t('ex.qph')} aria-label={T.t('ex.qaria')} autoComplete="off" value={f.q} onChange={(e) => change((x) => ({ ...x, q: e.target.value }))} />
             </label>
-            <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(e) => mudar((x) => ({ ...x, order: e.target.value as SortOrder }))}>
+            <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(e) => change((x) => ({ ...x, order: e.target.value as SortOrder }))}>
               {SORT_ORDERS.map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
             </select>
           </div>
@@ -110,7 +110,7 @@ export function Explore() {
                 <>
                   {' · '}
                   {T.tn('ex.hidden', r.counts.newProjects)}{' '}
-                  <button type="button" className="link" onClick={() => mudar((x) => ({ ...x, newProjects: true }))}>
+                  <button type="button" className="link" onClick={() => change((x) => ({ ...x, newProjects: true }))}>
                     {T.t('ex.show')}
                   </button>
                 </>
@@ -118,7 +118,7 @@ export function Explore() {
             </p>
             {(n > 0 || f.q) && (
               <span className="row-btns">
-                <Button tamanho="sm" onClick={limpar}>
+                <Button size="sm" onClick={clear}>
                   {filterText('clear', T.lang)}
                 </Button>
                 <CopyFilterButton />
@@ -131,7 +131,7 @@ export function Explore() {
             <Empty>
               <span>
                 {T.t('ex.none')}{' '}
-                <button type="button" className="link" onClick={limpar}>
+                <button type="button" className="link" onClick={clear}>
                   {filterText('clear', T.lang)}
                 </button>
               </span>

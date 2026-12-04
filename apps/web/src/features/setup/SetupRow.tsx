@@ -19,9 +19,9 @@ import s from './SetupRow.module.css'
 function MoreDetails({ item }: { item: Item }) {
   const T = useT()
   const { os, pc } = useAppState()
-  const { abrirItem } = useDrawer()
-  const powers = T.poderes(item)
-  const usage = howToUse(item, os === 'mac' ? 'mac' : 'win', { T, marca: pc.brand })
+  const { openItem } = useDrawer()
+  const powers = T.powers(item)
+  const usage = howToUse(item, os === 'mac' ? 'mac' : 'win', { T, brand: pc.brand })
   const note = T.tx(item, 'note')
   const tutorial = tutorialLink(videosToShow(item.videos, T.lang).find((v) => videoPlatform(v.url) === 'youtube')?.url, item.name)
   return (
@@ -52,10 +52,10 @@ function MoreDetails({ item }: { item: Item }) {
           </div>
         )}
         <div className="row-btns">
-          <Button tamanho="sm" icone="play" href={tutorial.url} externo>
-            {T.t(tutorial.temVideo ? 'set.detVideo' : 'set.detSearch')}
+          <Button size="sm" icon="play" href={tutorial.url} external>
+            {T.t(tutorial.hasVideo ? 'set.detVideo' : 'set.detSearch')}
           </Button>
-          <Button tamanho="sm" onClick={() => abrirItem(item.id)}>
+          <Button size="sm" onClick={() => openItem(item.id)}>
             {T.t('set.detAll')}
           </Button>
         </div>
@@ -64,29 +64,29 @@ function MoreDetails({ item }: { item: Item }) {
   )
 }
 
-export function SetupRow({ item, puxadoPor }: { item: Item; puxadoPor?: string }) {
+export function SetupRow({ item, pulledBy }: { item: Item; pulledBy?: string }) {
   const T = useT()
   const { incl } = useAppState()
-  const { abrirItem } = useDrawer()
-  const { alternar } = useSetupActions()
+  const { openItem } = useDrawer()
+  const { toggle } = useSetupActions()
   const installed = useInstalled()(item.id)
   const v = useVerdict()(item)
-  const parent = puxadoPor ? itemById(puxadoPor) : undefined
+  const parent = pulledBy ? itemById(pulledBy) : undefined
   return (
     <div className={s.linha}>
       <div className={s.corpo}>
-        <button type="button" className={s.nome} onClick={() => abrirItem(item.id)}>
-          {T.nome(item)}
+        <button type="button" className={s.nome} onClick={() => openItem(item.id)}>
+          {T.name(item)}
         </button>
         <small>
           {T.kindL(item.kind)} · {item.repo}
-          {parent && <> · <span className={s.dep}>{T.t('set.depOf', { x: T.nome(parent) })}</span></>}
+          {parent && <> · <span className={s.dep}>{T.t('set.depOf', { x: T.name(parent) })}</span></>}
         </small>
-        <VerdictRow k={v.k} texto={v.t} dica={v.d} />
-        <ItemMarks id={item.id} semSetup depois={installed && !incl ? <MarksNote>{T.t('set.skippedShort')}</MarksNote> : undefined} />
+        <VerdictRow k={v.k} text={v.t} hint={v.d} />
+        <ItemMarks id={item.id} semSetup after={installed && !incl ? <MarksNote>{T.t('set.skippedShort')}</MarksNote> : undefined} />
         <MoreDetails item={item} />
       </div>
-      {!parent && <CloseButton pequeno rotulo={T.t('card.unplugAria', { x: T.nome(item) })} aoClicar={() => alternar(item.id)} />}
+      {!parent && <CloseButton small label={T.t('card.unplugAria', { x: T.name(item) })} onClick={() => toggle(item.id)} />}
     </div>
   )
 }

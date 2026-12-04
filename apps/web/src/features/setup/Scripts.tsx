@@ -28,17 +28,17 @@ function Steps({ os }: { os: 'win' | 'mac' }) {
     <ol className={s.passos}>
       {keys.map((k) => (
         <li key={k}>
-          <Rich texto={T.t(k)} pecas={{ f: <b>{os === 'win' ? fn.bat : fn.cmd}</b> }} />
+          <Rich text={T.t(k)} parts={{ f: <b>{os === 'win' ? fn.bat : fn.cmd}</b> }} />
         </li>
       ))}
     </ol>
   )
 }
 
-export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados: Item[]; principal: boolean }) {
+export function Scripts({ list, skipped, primary }: { list: Item[]; skipped: Item[]; primary: boolean }) {
   const T = useT()
   const notify = useToast()
-  const { abrir } = useWindows()
+  const { open: openWindow } = useWindows()
   const { pc, disclaimerAccepted } = useAppState()
   const hasApp = useHasApp()
   const [open, setOpen] = useState<boolean | null>(null)
@@ -48,17 +48,17 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
   // Linux has no script: the box says so and points to the manager instead of offering the Windows one.
   const linux = system === 'linux'
   const os = system === 'mac' ? 'mac' : 'win'
-  const ctx = { T, marca: pc.brand, data: shortDate(T.lang) }
-  const script = lista.length && !linux ? (os === 'win' ? genWin(lista, ctx) : genMac(lista, ctx)) : ''
+  const ctx = { T, brand: pc.brand, date: shortDate(T.lang) }
+  const script = list.length && !linux ? (os === 'win' ? genWin(list, ctx) : genMac(list, ctx)) : ''
   const download = async () => {
     if (!disclaimerAccepted) return notify(T.t('dl.termoFirst'))
-    if (!lista.length) return notify(T.t('dl.nothing'))
+    if (!list.length) return notify(T.t('dl.nothing'))
     setDownloading(true)
     try {
       const fn = fileNames(T)
       const zip = await newZip()
       const folder = zip.folder(fn.dir)
-      for (const a of packageFiles(lista, pulados, ctx)) folder.file(a.nome, a.conteudo, a.executavel ? { unixPermissions: '755' } : undefined)
+      for (const a of packageFiles(list, skipped, ctx)) folder.file(a.name, a.content, a.executable ? { unixPermissions: '755' } : undefined)
       downloadFile(await zip.generateAsync({ type: 'blob', platform: 'UNIX' }), fn.zip)
       notify(T.t('dl.done', { r: fn.readme }))
     } catch {
@@ -72,11 +72,11 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
     const r = await copy(script, pre.current)
     notify(T.t(r === 'ok' ? 'copy.ok' : r === 'selecionado' ? 'copy.sel' : 'copy.fail'))
   }
-  const needed = prerequisites(lista, os)
+  const needed = prerequisites(list, os)
   return (
-    <details className={s.caixa} open={open ?? principal} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className={s.caixa} open={open ?? primary} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
-        <b>{T.t(principal ? 'set.scriptsH' : 'set.scriptsQ')}</b>
+        <b>{T.t(primary ? 'set.scriptsH' : 'set.scriptsQ')}</b>
         <span className="note">{T.t('set.scriptsSub')}</span>
       </summary>
       <div className={s.corpo}>
@@ -97,17 +97,17 @@ export function Scripts({ lista, pulados, principal }: { lista: Item[]; pulados:
           <label className="check">
             <input type="checkbox" checked={disclaimerAccepted} onChange={(e) => changeState((x) => ({ ...x, disclaimerAccepted: e.target.checked }))} />
             <span>
-              <Rich texto={T.t('set.termo')} pecas={{ link: <button type="button" className="link" onClick={() => abrir('termo')}>{T.t('set.termoLink')}</button> }} />
+              <Rich text={T.t('set.termo')} parts={{ link: <button type="button" className="link" onClick={() => openWindow('terms')}>{T.t('set.termoLink')}</button> }} />
             </span>
           </label>
         )}
-        {linux ? null : lista.length ? (
+        {linux ? null : list.length ? (
           <>
             <div className="row-btns">
-              <Button variante="pri" icone="dl" disabled={!disclaimerAccepted || downloading} onClick={() => void download()}>
+              <Button variant="pri" icon="dl" disabled={!disclaimerAccepted || downloading} onClick={() => void download()}>
                 {T.t('set.dl')}
               </Button>
-              <Button icone="copy" disabled={!disclaimerAccepted} onClick={() => void copyScript()}>
+              <Button icon="copy" disabled={!disclaimerAccepted} onClick={() => void copyScript()}>
                 {T.t('set.copy')}
               </Button>
             </div>

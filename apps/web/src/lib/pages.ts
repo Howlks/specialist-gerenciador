@@ -3,12 +3,12 @@
 import type { Language } from './i18n/detect'
 
 export const PAGES = {
-  termos: { pt: 'pt/terms', en: 'terms' },
-  privacidade: { pt: 'pt/privacy', en: 'privacy' },
-  transparencia: { pt: 'pt/transparency', en: 'transparency' },
-  seguranca: { pt: 'pt/security', en: 'security' },
+  terms: { pt: 'pt/terms', en: 'terms' },
+  privacy: { pt: 'pt/privacy', en: 'privacy' },
+  transparency: { pt: 'pt/transparency', en: 'transparency' },
+  security: { pt: 'pt/security', en: 'security' },
 } as const
 
 export type LegalPage = keyof typeof PAGES
-export const PAGE_ORDER: readonly LegalPage[] = ['termos', 'privacidade', 'transparencia', 'seguranca']
+export const PAGE_ORDER: readonly LegalPage[] = ['terms', 'privacy', 'transparency', 'security']
 export const legalLink = (p: LegalPage, lang: Language) => `/${PAGES[p][lang]}`

@@ -8,9 +8,9 @@ type Variant = 'pri' | 'feito' | undefined
 type Size = 'sm' | 'lg' | 'big' | undefined
 
 interface Common {
-  variante?: Variant
-  tamanho?: Size
-  icone?: IconName
+  variant?: Variant
+  size?: Size
+  icon?: IconName
   /** Smaller second line, only in the "big" size. */
   sub?: ReactNode
   className?: string
@@ -18,16 +18,16 @@ interface Common {
 }
 
 type AsButton = Common & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & { href?: undefined }
-type AsLink = Common & { href: string; externo?: boolean; rel?: string; onClick?: () => void; 'aria-label'?: string }
+type AsLink = Common & { href: string; external?: boolean; rel?: string; onClick?: () => void; 'aria-label'?: string }
 
 export function buttonClasses(variant?: Variant, size?: Size, extra?: string) {
   return [s.btn, variant && s[variant], size && s[size], extra].filter(Boolean).join(' ')
 }
 
-function Content({ icone, sub, children }: Pick<Common, 'icone' | 'sub' | 'children'>) {
+function Content({ icon, sub, children }: Pick<Common, 'icon' | 'sub' | 'children'>) {
   return (
     <>
-      {icone && <Icon nome={icone} />}
+      {icon && <Icon name={icon} />}
       {sub ? (
         <span className={s.rotulo}>
           {children}
@@ -41,13 +41,13 @@ function Content({ icone, sub, children }: Pick<Common, 'icone' | 'sub' | 'child
 }
 
 export function Button(props: AsButton | AsLink) {
-  const cls = buttonClasses(props.variante, props.tamanho, props.className)
+  const cls = buttonClasses(props.variant, props.size, props.className)
   if (props.href !== undefined) {
-    const { href, externo, rel, onClick } = props
-    const content = <Content icone={props.icone} sub={props.sub}>{props.children}</Content>
+    const { href, external, rel, onClick } = props
+    const content = <Content icon={props.icon} sub={props.sub}>{props.children}</Content>
     if (/^(https?:|mailto:)/.test(href)) {
       return (
-        <a className={cls} href={href} target={externo ? '_blank' : undefined} rel={rel ?? (externo ? 'noopener' : undefined)} onClick={onClick} aria-label={props['aria-label']}>
+        <a className={cls} href={href} target={external ? '_blank' : undefined} rel={rel ?? (external ? 'noopener' : undefined)} onClick={onClick} aria-label={props['aria-label']}>
           {content}
         </a>
       )
@@ -58,10 +58,10 @@ export function Button(props: AsButton | AsLink) {
       </Link>
     )
   }
-  const { variante: _v, tamanho: _t, icone, sub, className: _c, children, type, ...rest } = props
+  const { variant: _v, size: _t, icon, sub, className: _c, children, type, ...rest } = props
   return (
     <button type={type ?? 'button'} className={cls} {...rest}>
-      <Content icone={icone} sub={sub}>{children}</Content>
+      <Content icon={icon} sub={sub}>{children}</Content>
     </button>
   )
 }

@@ -42,11 +42,11 @@ export function withDetection(pc: PC, d: Omit<PC, 'src'>): PC {
   return next
 }
 
-function Field({ rotulo, valor, aoMudar, children }: { rotulo: string; valor: string; aoMudar: (v: string) => void; children: ReactNode }) {
+function Field({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
   return (
     <label>
-      <span>{rotulo}</span>
-      <select value={valor} onChange={(e) => aoMudar(e.target.value)}>
+      <span>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
       </select>
     </label>
@@ -62,7 +62,7 @@ function gbOptions(list: string[], current: string) {
 export function PCDialog() {
   const T = useT()
   const notify = useToast()
-  const { janela, fechar } = useWindows()
+  const { current, close } = useWindows()
   const { pc } = useAppState()
   const change = (field: 'os' | 'brand' | 'vram' | 'ram' | 'disk') => (v: string) => savePC(changeField(pc, field, v))
   const detect = () => {
@@ -75,7 +75,7 @@ export function PCDialog() {
   const source = pc.src === 'auto' ? T.t('pc.srcAuto') : pc.src ? T.t('pc.srcManual') : ''
   const unknownOption = <option value="">{T.t('pc.dunno')}</option>
   return (
-    <Dialog aberto={janela === 'pc'} aoFechar={fechar} titulo={T.t('pc.myPC')} acoes={<Button variante="pri" onClick={fechar}>{T.t('ui.done')}</Button>}>
+    <Dialog open={current === 'pc'} onClose={close} title={T.t('pc.myPC')} actions={<Button variant="pri" onClick={close}>{T.t('ui.done')}</Button>}>
       <p className="note">{T.t('pc.dlgNote')}</p>
       <div className={s.detectado}>
         {pc.gpu || pc.brand ? (
@@ -93,28 +93,28 @@ export function PCDialog() {
         </span>
       </div>
       <div className={s.campos}>
-        <Field rotulo={T.t('pc.fOs')} valor={pc.os === 'mobile' ? '' : pc.os} aoMudar={change('os')}>
+        <Field label={T.t('pc.fOs')} value={pc.os === 'mobile' ? '' : pc.os} onChange={change('os')}>
           {unknownOption}
           <option value="win">Windows</option>
           <option value="mac">Mac</option>
           <option value="linux">Linux</option>
         </Field>
-        <Field rotulo={T.t('pc.fBrand')} valor={pc.brand} aoMudar={change('brand')}>
+        <Field label={T.t('pc.fBrand')} value={pc.brand} onChange={change('brand')}>
           {unknownOption}
           {(['nvidia', 'amd', 'intel', 'apple', 'none'] as const).map((b) => (
             <option key={b} value={b}>{T.t(`pc.o.${b}`)}</option>
           ))}
         </Field>
-        <Field rotulo={T.t('pc.fVram')} valor={pc.vram} aoMudar={change('vram')}>
+        <Field label={T.t('pc.fVram')} value={pc.vram} onChange={change('vram')}>
           {unknownOption}
           <option value="0">{T.t('pc.o.int')}</option>
           {gbOptions(VRAM, pc.vram)}
         </Field>
-        <Field rotulo={T.t('pc.fRam')} valor={pc.ram} aoMudar={change('ram')}>
+        <Field label={T.t('pc.fRam')} value={pc.ram} onChange={change('ram')}>
           {unknownOption}
           {gbOptions(RAM, pc.ram)}
         </Field>
-        <Field rotulo={T.t('pc.fDisco')} valor={pc.disk || ''} aoMudar={change('disk')}>
+        <Field label={T.t('pc.fDisco')} value={pc.disk || ''} onChange={change('disk')}>
           {unknownOption}
           {gbOptions(DISK, pc.disk || '')}
         </Field>

@@ -18,11 +18,11 @@ export function Affiliates({ item, v }: { item: Item; v: Verdict }) {
   const T = useT()
   const { afiliados: a } = useConfig()
   if (!item.env.includes('app') || !(v.k === 'no' || v.k === 'slow')) return null
-  const links: { url: string; texto: string }[] = []
-  if (a.nuvem.url) links.push({ url: a.nuvem.url, texto: T.t('afil.cloud') + (a.nuvem.nome ? ` (${a.nuvem.nome})` : '') })
+  const links: { url: string; text: string }[] = []
+  if (a.nuvem.url) links.push({ url: a.nuvem.url, text: T.t('afil.cloud') + (a.nuvem.nome ? ` (${a.nuvem.nome})` : '') })
   const q = T.en ? '' : partSearch(item)
-  if (q && a.amazonTag) links.push({ url: `https://www.amazon.com.br/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(a.amazonTag)}`, texto: T.t('afil.see', { x: q }) })
-  else if (q && a.lojaPecas.url) links.push({ url: a.lojaPecas.url, texto: a.lojaPecas.nome ? T.t('afil.partsAt', { x: a.lojaPecas.nome }) : T.t('afil.parts') })
+  if (q && a.amazonTag) links.push({ url: `https://www.amazon.com.br/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(a.amazonTag)}`, text: T.t('afil.see', { x: q }) })
+  else if (q && a.lojaPecas.url) links.push({ url: a.lojaPecas.url, text: a.lojaPecas.nome ? T.t('afil.partsAt', { x: a.lojaPecas.nome }) : T.t('afil.parts') })
   if (!links.length) return null
   return (
     <div className={s.caixa}>
@@ -30,8 +30,8 @@ export function Affiliates({ item, v }: { item: Item; v: Verdict }) {
       <span className="note">{T.t('afil.p')}</span>
       <div className="row-btns">
         {links.map((l) => (
-          <Button key={l.url} tamanho="sm" icone="ext" href={l.url} externo rel="sponsored noopener">
-            {l.texto}
+          <Button key={l.url} size="sm" icon="ext" href={l.url} external rel="sponsored noopener">
+            {l.text}
           </Button>
         ))}
       </div>

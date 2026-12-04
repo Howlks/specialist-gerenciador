@@ -43,12 +43,12 @@ describe('site links', () => {
 
   it('opened when the page loses focus; not opened when nothing happens', async () => {
     const a = fakeWindow()
-    const p = openThroughProtocol('specialist-agent://install?ids=ollama', { w: a.w, espera: 1000 })
+    const p = openThroughProtocol('specialist-agent://install?ids=ollama', { w: a.w, waitMs: 1000 })
     expect(a.href()).toBe('specialist-agent://install?ids=ollama')
     a.sair()
     await expect(p).resolves.toBe(true)
     const b = fakeWindow()
-    await expect(openThroughProtocol('specialist-agent://install?ids=ollama', { w: b.w, espera: 10 })).resolves.toBe(false)
+    await expect(openThroughProtocol('specialist-agent://install?ids=ollama', { w: b.w, waitMs: 10 })).resolves.toBe(false)
   })
 })
 
@@ -58,7 +58,7 @@ describe('Install and Remove buttons', () => {
     const { AppLinks } = await import('@/features/app/AppLinks')
     render(
       <Providers>
-        <AppLinks ids={[itemById('ollama')!.id]} remover={['ollama']} />
+        <AppLinks ids={[itemById('ollama')!.id]} remove={['ollama']} />
       </Providers>,
     )
     // jsdom does not navigate to specialist-agent://: the page does not lose focus and the time runs out.
@@ -82,7 +82,7 @@ describe('Install and Remove buttons', () => {
     const pack = CATALOG.pacotes.find((p) => p.id === 'ia-local')!
     render(
       <Providers config={withAgent}>
-        <AppLinks ids={['ollama']} pergunta remover={['ollama']} />
+        <AppLinks ids={['ollama']} ask remove={['ollama']} />
         <PackCard pack={pack} />
       </Providers>,
     )

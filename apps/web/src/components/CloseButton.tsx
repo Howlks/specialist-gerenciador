@@ -1,10 +1,10 @@
 import { Icon } from './Icon'
 import s from './CloseButton.module.css'
 
-export function CloseButton({ aoClicar, rotulo, pequeno }: { aoClicar: () => void; rotulo: string; pequeno?: boolean }) {
+export function CloseButton({ onClick, label, small }: { onClick: () => void; label: string; small?: boolean }) {
   return (
-    <button type="button" className={[s.x, pequeno && s.sm].filter(Boolean).join(' ')} onClick={aoClicar} aria-label={rotulo}>
-      <Icon nome="x" />
+    <button type="button" className={[s.x, small && s.sm].filter(Boolean).join(' ')} onClick={onClick} aria-label={label}>
+      <Icon name="x" />
     </button>
   )
 }

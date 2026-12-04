@@ -24,7 +24,7 @@ describe('dictionary', () => {
   it('keys built in the code exist', () => {
     const dynamicKeys = [
       ...SECURITY_IDS.checks.flatMap((id) => [`seg.c.${id}`, `seg.cd.${id}`]),
-      ...SECURITY_IDS.achados.map((id) => `seg.f.${id}`),
+      ...SECURITY_IDS.findings.map((id) => `seg.f.${id}`),
       ...['ok', 'atencao', 'risco'].flatMap((k) => [`seg.b.${k}`, `seg.sum.${k}`, `seg.sum.rev.${k}`]),
       ...['risco', 'atencao', 'info'].map((k) => `seg.nv.${k}`),
       ...['ok', 'no', 'na'].map((k) => `seg.st.${k}`),
@@ -41,10 +41,10 @@ describe('dictionary', () => {
   })
   it('security: the 8 checks and the 22 warnings, the same ids as the check', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
-    expect(SECURITY_IDS.achados).toHaveLength(22)
+    expect(SECURITY_IDS.findings).toHaveLength(22)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
     // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
-    expect([...SECURITY_IDS.achados].sort()).toEqual([...FINDING_IDS].sort())
+    expect([...SECURITY_IDS.findings].sort()).toEqual([...FINDING_IDS].sort())
     const pairs = [...SECURITY_IDS.checks.map((id) => `seg.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `seg.b.${k}`)]
     expect(pairs.filter((k) => hasKey(k) && TEXTS[k][0] === TEXTS[k][1])).toEqual([])
   })

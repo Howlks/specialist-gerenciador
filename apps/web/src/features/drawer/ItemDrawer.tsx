@@ -31,15 +31,15 @@ import { ScriptItem } from './ScriptItem'
 import { useDrawer } from './DrawerProvider'
 import s from './ItemDrawer.module.css'
 
-function Content({ item, fechar }: { item: Item; fechar: () => void }) {
+function Content({ item, onClose }: { item: Item; onClose: () => void }) {
   const T = useT()
   const { setup } = useAppState()
-  const { abrir } = useWindows()
-  const { alternar } = useSetupActions()
+  const { open } = useWindows()
+  const { toggle } = useSetupActions()
   const hasApp = useHasApp()
   const v = useVerdict()(item)
   const on = setup.includes(item.id)
-  const powers = T.poderes(item)
+  const powers = T.powers(item)
   return (
     <>
       <div className={s.cab}>
@@ -48,12 +48,12 @@ function Content({ item, fechar }: { item: Item; fechar: () => void }) {
             <ItemTags item={item} />
             <SecuritySeal item={item} />
           </div>
-          <h2>{T.nome(item)}</h2>
+          <h2>{T.name(item)}</h2>
           <a className={s.repo} href={`https://github.com/${item.repo}`} target="_blank" rel="noopener">
             github.com/{item.repo}
           </a>
         </div>
-        <CloseButton aoClicar={fechar} rotulo={T.t('ui.close')} />
+        <CloseButton onClick={onClose} label={T.t('ui.close')} />
       </div>
       <span className={s.fita}>{T.tx(item, 'sub')}</span>
       <p>{T.tx(item, 'what')}</p>
@@ -62,7 +62,7 @@ function Content({ item, fechar }: { item: Item; fechar: () => void }) {
           {powers.map((x) => <li key={x}>{x}</li>)}
         </ul>
       )}
-      <Preview previa={item.previa} id={`previa-${item.id}`} resumo={T.t('pv.emptyItem', { tipo: T.kindL(item.kind), what: T.tx(item, 'what') })} />
+      <Preview preview={item.previa} id={`previa-${item.id}`} summary={T.t('pv.emptyItem', { tipo: T.kindL(item.kind), what: T.tx(item, 'what') })} />
       <Videos videos={videosToShow(item.videos, T.lang)} id={`videos-${item.id}`} />
       <AdvancedNotice item={item} />
       <Cables env={item.env} />
@@ -71,21 +71,21 @@ function Content({ item, fechar }: { item: Item; fechar: () => void }) {
         <b>{v.t}</b>
         <span>{v.d}</span>
         {(item.env.includes('app') || item.req.from) && (
-          <button type="button" className="link" onClick={() => abrir('pc')}>
+          <button type="button" className="link" onClick={() => open('pc')}>
             {T.t('pcs.adjust')}
           </button>
         )}
       </div>
       <Affiliates item={item} v={v} />
       <div className="row-btns">
-        <Button variante="pri" icone={on ? 'check' : 'plug'} onClick={() => alternar(item.id)}>
+        <Button variant="pri" icon={on ? 'check' : 'plug'} onClick={() => toggle(item.id)}>
           {T.t(on ? 'dr.plugged' : 'dr.plug')}
         </Button>
-        <Button icone="ext" href={`https://github.com/${item.repo}`} externo>
+        <Button icon="ext" href={`https://github.com/${item.repo}`} external>
           {T.t('dr.github')}
         </Button>
       </div>
-      {hasApp && <AppLinks ids={[item.id]} pergunta remover={[item.id]} />}
+      {hasApp && <AppLinks ids={[item.id]} ask remove={[item.id]} />}
       <AlreadyHave item={item} />
       <SecuritySection item={item} />
       <Trust item={item} />
@@ -98,11 +98,11 @@ function Content({ item, fechar }: { item: Item; fechar: () => void }) {
 
 export function ItemDrawer() {
   const T = useT()
-  const { itemId, fecharItem } = useDrawer()
+  const { itemId, closeItem } = useDrawer()
   const item = itemId ? itemById(itemId) : undefined
   return (
-    <Drawer aberta={!!item} aoFechar={fecharItem} rotulo={T.t('dr.aria')} chave={itemId || ''}>
-      {item && <Content item={item} fechar={fecharItem} />}
+    <Drawer open={!!item} onClose={closeItem} label={T.t('dr.aria')} contentKey={itemId || ''}>
+      {item && <Content item={item} onClose={closeItem} />}
     </Drawer>
   )
 }

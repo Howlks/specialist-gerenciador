@@ -14,20 +14,20 @@ import s from './Seal.module.css'
 
 type Format = 'markdown' | 'html'
 
-function Snippet({ texto, rotulo }: { texto: string; rotulo: string }) {
+function Snippet({ text, label }: { text: string; label: string }) {
   const T = useT()
   const notify = useToast()
   const field = useRef<HTMLPreElement>(null)
   const copySnippet = async () => {
-    const r = await copy(texto, field.current)
+    const r = await copy(text, field.current)
     notify(T.t(r === 'ok' ? 'selo.copied' : 'app.copyManual'))
   }
   return (
     <div className={s.trecho}>
-      <pre ref={field} tabIndex={0} aria-label={rotulo}>
-        {texto}
+      <pre ref={field} tabIndex={0} aria-label={label}>
+        {text}
       </pre>
-      <Button tamanho="sm" variante="pri" icone="copy" onClick={() => void copySnippet()}>
+      <Button size="sm" variant="pri" icon="copy" onClick={() => void copySnippet()}>
         {T.t('app.copy')}
       </Button>
     </div>
@@ -61,7 +61,7 @@ export function Seal() {
             <optgroup label={T.t('selo.items')}>
               {ITEMS.map((m) => (
                 <option key={m.id} value={`item:${m.id}`}>
-                  {T.nome(m)}
+                  {T.name(m)}
                 </option>
               ))}
             </optgroup>
@@ -75,10 +75,10 @@ export function Seal() {
           </select>
         </label>
         <div className={s.linha}>
-          <Segmented<Language> rotulo={T.t('selo.lang')} valor={lang} aoMudar={setLang} opcoes={[{ valor: 'pt', rotulo: 'Português' }, { valor: 'en', rotulo: 'English' }]} />
-          <Segmented<Format> rotulo={T.t('selo.format')} valor={format} aoMudar={setFormat} opcoes={[{ valor: 'markdown', rotulo: 'Markdown' }, { valor: 'html', rotulo: 'HTML' }]} />
+          <Segmented<Language> label={T.t('selo.lang')} value={lang} onChange={setLang} options={[{ value: 'pt', label: 'Português' }, { value: 'en', label: 'English' }]} />
+          <Segmented<Format> label={T.t('selo.format')} value={format} onChange={setFormat} options={[{ value: 'markdown', label: 'Markdown' }, { value: 'html', label: 'HTML' }]} />
         </div>
-        <Snippet texto={format === 'markdown' ? t.markdown : t.html} rotulo={T.t('selo.codeAria')} />
+        <Snippet text={format === 'markdown' ? t.markdown : t.html} label={T.t('selo.codeAria')} />
         <p className="note">
           {T.t('selo.goes')}{' '}
           <a className="link" href={t.link}>

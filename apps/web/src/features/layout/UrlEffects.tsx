@@ -28,30 +28,30 @@ export function hashRoute(hash: string): string {
 
 export function UrlEffects() {
   const router = useRouter()
-  const { T, pronto } = useLanguage()
-  const { adicionar } = useSetupActions()
-  const { abrirItem } = useDrawer()
+  const { T, ready } = useLanguage()
+  const { add } = useSetupActions()
+  const { openItem } = useDrawer()
   const done = useRef(false)
   // only on the first page open, after the language is known (the warning comes out in the right language)
   useEffect(() => {
-    if (!pronto || done.current) return
+    if (!ready || done.current) return
     done.current = true
     detectOnFirstVisit()
     const u = new URL(location.href)
     const code = u.searchParams.get('setup')
     if (code) {
       const ids = codeIds(code)
-      if (ids.length) adicionar(ids, T.t('toast.setupLink'))
+      if (ids.length) add(ids, T.t('toast.setupLink'))
       u.searchParams.delete('setup')
       history.replaceState(history.state, '', u.pathname + u.search + u.hash)
     }
     // Seal links: ?item=<id> opens the item drawer; ?pack=<id> scrolls to the pack card.
     const item = u.searchParams.get('item')
-    if (item && itemExists(item)) abrirItem(item)
+    if (item && itemExists(item)) openItem(item)
     const pack = u.searchParams.get('pack')
     if (pack && packById(pack)) setTimeout(() => document.getElementById(`pack-${pack}`)?.scrollIntoView({ block: 'center' }), 300)
     const destination = hashRoute(u.hash)
     if (destination) router.replace(destination + u.search)
-  }, [pronto, T, adicionar, router, abrirItem])
+  }, [ready, T, add, router, openItem])
   return null
 }

@@ -18,16 +18,16 @@ export const QUESTIONS: readonly Question[] = [
   { q: 'faq.freeQ', a: 'faq.freeA', link: { href: '/support', label: 'faq.freeL' } },
   { q: 'faq.changeQ', a: 'faq.changeA', link: { href: '/how-it-works', label: 'faq.changeL' } },
   { q: 'faq.aisQ', a: 'faq.aisA', link: { href: '/explore', label: 'faq.aisL' } },
-  { q: 'faq.sealQ', a: 'faq.sealA', link: { legal: 'seguranca', label: 'faq.sealL' } },
+  { q: 'faq.sealQ', a: 'faq.sealA', link: { legal: 'security', label: 'faq.sealL' } },
   { q: 'faq.undoQ', a: 'faq.undoA' },
-  { q: 'faq.dataQ', a: 'faq.dataA', link: { legal: 'privacidade', label: 'faq.dataL' } },
-  { q: 'faq.whoQ', a: 'faq.whoA', link: { legal: 'transparencia', label: 'faq.whoL' } },
+  { q: 'faq.dataQ', a: 'faq.dataA', link: { legal: 'privacy', label: 'faq.dataL' } },
+  { q: 'faq.whoQ', a: 'faq.whoA', link: { legal: 'transparency', label: 'faq.whoL' } },
 ]
 
 export function Faq() {
   const T = useT()
   return (
-    <Section id="homeFaq" titulo={T.t('faq.h')}>
+    <Section id="homeFaq" title={T.t('faq.h')}>
       <div className={s.list}>
         {QUESTIONS.map((x) => (
           <details key={x.q} className={s.item}>

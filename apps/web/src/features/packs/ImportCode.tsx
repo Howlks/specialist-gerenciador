@@ -11,13 +11,13 @@ import s from './Packs.module.css'
 export function ImportCode() {
   const T = useT()
   const notify = useToast()
-  const { adicionar } = useSetupActions()
+  const { add } = useSetupActions()
   const [code, setCode] = useState('')
   const load = () => {
     const ids = codeIds(code)
     if (!ids.length) return notify(T.t('import.bad'))
     setCode('')
-    adicionar(ids, T.t('toast.setupCode'))
+    add(ids, T.t('toast.setupCode'))
   }
   return (
     <div className={s.importar}>

@@ -50,8 +50,8 @@ const comments = {
 </ul>`,
 }
 
-function privacyCourses(lang: "pt" | "en", { aluno, video, login = ["google", "email"] }: { aluno: boolean; video: boolean; login?: string[] }) {
-  if (!aluno && !video) return "";
+function privacyCourses(lang: "pt" | "en", { student, video, login = ["google", "email"] }: { student: boolean; video: boolean; login?: string[] }) {
+  if (!student && !video) return "";
   const pt = lang !== "en";
   const items: string[] = [];
   const google = login.includes("google");
@@ -67,7 +67,7 @@ function privacyCourses(lang: "pt" | "en", { aluno, video, login = ["google", "e
       : pt
         ? "Só quem faz um curso precisa entrar. O acesso é por um link enviado ao seu e-mail, sem senha."
         : "Only people taking a course need to sign in. Access is through a link sent to your email, with no password.";
-  if (aluno) {
+  if (student) {
     items.push(signInMethods);
     if (google)
       items.push(
@@ -173,12 +173,12 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const { cfg } = ctx;
   const lang = language(ctx);
   const n = esc(cfg.marca.nome);
-  const aluno = studentAreaOn(cfg);
-  const courses = privacyCourses(lang, { aluno, video: hasVideo(ctx), login: loginMethods(cfg) }) + (accountOn(cfg) ? googleAccount[lang] : "") + (commentsOn(cfg) ? comments[lang] : "");
+  const student = studentAreaOn(cfg);
+  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + (accountOn(cfg) ? googleAccount[lang] : "") + (commentsOn(cfg) ? comments[lang] : "");
   const host = esc(siteHost(cfg));
   const support = supportChannels(cfg);
   const donations = privacyDonations(lang, support);
-  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: aluno };
+  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
   const usesAndServices = legalBases(lang, features) + outsideBrazil(lang, features);
   if (lang === "en") {
     const analytics = cfg.analytics
@@ -191,7 +191,7 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
 <p>As a small-scale processing agent, the person responsible does not appoint a data protection officer (Resolution CD/ANPD 2/2022, article 11). The contact above is the channel for privacy matters and for your rights.</p>
 <h2>2. What stays on your device</h2>
 <ul>
-<li>${aluno ? "The catalog doesn't ask you to sign up. Only the student area, for people taking a course, uses your email (see section {{ref:cursos}})." : "The website doesn't ask you to sign up."}</li>
+<li>${student ? "The catalog doesn't ask you to sign up. Only the student area, for people taking a course, uses your email (see section {{ref:cursos}})." : "The website doesn't ask you to sign up."}</li>
 <li>Your setup, filters, computer settings, the items you marked as installed and your language choice are stored in your browser and are not sent to us.</li>
 <li>Graphics card detection uses information the browser itself provides, and it also stays on your device.</li>
 <li>If you connect the website to the desktop app, your browser only remembers that you connected before.</li>
@@ -213,7 +213,7 @@ ${donations}${courses}${usesAndServices}
 <h2>10. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
 <p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return { titulo: "Privacy policy", descricao: `How ${cfg.marca.nome} handles personal data.`, corpo: renumber(body) };
+    return { title: "Privacy policy", description: `How ${cfg.marca.nome} handles personal data.`, body: renumber(body) };
   }
   const analytics = cfg.analytics
     ? `<p>Usamos estatísticas de visita sem cookies (${esc(cfg.analytics)}) para saber quantas pessoas usam o site e quais páginas mais abrem. Esses números não identificam você.</p>`
@@ -225,7 +225,7 @@ ${donations}${courses}${usesAndServices}
 <p>Como agente de tratamento de pequeno porte, o responsável não indica encarregado de dados (Resolução CD/ANPD nº 2/2022, art. 11). O contato acima é o canal para assuntos de privacidade e para os seus direitos.</p>
 <h2>2. O que fica só no seu aparelho</h2>
 <ul>
-<li>${aluno ? "O catálogo não pede cadastro. Só a área do aluno, para quem faz um curso, usa o seu e-mail (veja o item {{ref:cursos}})." : "O site não pede cadastro."}</li>
+<li>${student ? "O catálogo não pede cadastro. Só a área do aluno, para quem faz um curso, usa o seu e-mail (veja o item {{ref:cursos}})." : "O site não pede cadastro."}</li>
 <li>O seu setup, os filtros, a configuração do computador, o que você marcou como instalado e a escolha de idioma ficam guardados no seu navegador e não são enviados para nós.</li>
 <li>A detecção da placa de vídeo usa uma informação que o próprio navegador fornece e também fica no aparelho.</li>
 <li>Se você conectar o site ao app para o computador, o navegador guarda só a lembrança de que vocês já se conectaram.</li>
@@ -246,5 +246,5 @@ ${donations}${courses}${usesAndServices}
 <p>O ${n} é feito para quem configura ferramentas de programação e de IA, não para crianças e adolescentes. O site não tem chat nem perfil de publicidade e não coleta dados deles de propósito. A conta Google e os comentários seguem as idades mínimas do Google e do GitHub. Se você souber que temos dados de uma criança, escreva para o contato acima e nós apagamos.</p>
 <h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
-  return { titulo: "Política de privacidade", descricao: `Como o ${cfg.marca.nome} trata dados pessoais.`, corpo: renumber(body) };
+  return { title: "Política de privacidade", description: `Como o ${cfg.marca.nome} trata dados pessoais.`, body: renumber(body) };
 }

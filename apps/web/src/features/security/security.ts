@@ -67,12 +67,12 @@ export function findingText(a: SecurityFinding, T: Translator): string {
   const specific = `seg.f.${a.id}.${findingLevel(a)}`
   if (hasKey(specific)) return T.t(specific)
   const general = `seg.f.${a.id}`
-  return (SECURITY_IDS.achados as readonly string[]).includes(a.id) && hasKey(general) ? T.t(general) : T.t('seg.f.outro', { x: a.id })
+  return (SECURITY_IDS.findings as readonly string[]).includes(a.id) && hasKey(general) ? T.t(general) : T.t('seg.f.outro', { x: a.id })
 }
 
-export function findings(m: Item): { fortes: SecurityFinding[]; info: SecurityFinding[] } {
+export function findings(m: Item): { strong: SecurityFinding[]; info: SecurityFinding[] } {
   const list = (Array.isArray(m.seg?.achados) ? m.seg.achados : []).filter((a) => a && typeof a.id === 'string')
-  return { fortes: list.filter((a) => a.nivel !== 'info'), info: list.filter((a) => a.nivel === 'info') }
+  return { strong: list.filter((a) => a.nivel !== 'info'), info: list.filter((a) => a.nivel === 'info') }
 }
 
 export function reviewNote(m: Item, T: Translator): string {

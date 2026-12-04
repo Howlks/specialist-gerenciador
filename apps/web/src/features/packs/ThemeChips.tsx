@@ -46,13 +46,13 @@ export function ThemeChips({ packs = PACKS }: { packs?: readonly Pack[] }) {
   const current = useSelectedTheme()
   const choose = (v: string) => changeState((e) => ({ ...e, theme: v }))
   return (
-    <Chips rotulo={T.t('pk.themesAria')}>
-      <Chip ativo={current === ''} aoClicar={() => choose('')} contagem={packs.length}>
+    <Chips label={T.t('pk.themesAria')}>
+      <Chip active={current === ''} onClick={() => choose('')} count={packs.length}>
         {T.t('pk.all')}
       </Chip>
       {THEMES.map((id) => (
-        <Chip key={id} ativo={current === id} aoClicar={() => choose(id)} cor={themeColor(id)} contagem={packs.filter((p) => p.tema === id).length}>
-          {T.temaL(id)}
+        <Chip key={id} active={current === id} onClick={() => choose(id)} color={themeColor(id)} count={packs.filter((p) => p.tema === id).length}>
+          {T.themeL(id)}
         </Chip>
       ))}
     </Chips>

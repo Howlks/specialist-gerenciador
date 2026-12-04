@@ -15,21 +15,21 @@ import { setupItems, forInstall, resolveSetup } from './resolve'
 import { useSetupActions } from './useSetup'
 import s from './MySetup.module.css'
 
-function EmptySetup({ desfazer }: { desfazer: (() => void) | null }) {
+function EmptySetup({ undo }: { undo: (() => void) | null }) {
   const T = useT()
   return (
     <div className={s.setup}>
       <div className={s.principal}>
-        <Empty titulo={T.t('set.emptyH')} principal>
+        <Empty title={T.t('set.emptyH')} primary>
           <p>{T.t('set.emptySub')}</p>
           <div className="row-btns">
-            <Button variante="pri" href="/explore">{T.t('set.emptyExplore')}</Button>
+            <Button variant="pri" href="/explore">{T.t('set.emptyExplore')}</Button>
             <Button href="/packs">{T.t('set.emptyPacks')}</Button>
           </div>
-          {desfazer && (
+          {undo && (
             <p className="note">
               {T.t('set.clearedUndo')}{' '}
-              <button type="button" className="link" onClick={desfazer} autoFocus>
+              <button type="button" className="link" onClick={undo} autoFocus>
                 {T.t('set.undo')}
               </button>
             </p>
@@ -46,21 +46,21 @@ export function MySetup() {
   const notify = useToast()
   const { setup, incl } = useAppState()
   const installed = useInstalled()
-  const { trocarTudo } = useSetupActions()
+  const { replaceAll } = useSetupActions()
   const [before, setBefore] = useState<string[] | null>(null)
   const [sharing, setSharing] = useState(false)
   if (!setup.length) {
-    const undo = before?.length ? () => (trocarTudo(before), setBefore(null), notify(T.t('set.restored'))) : null
-    return <EmptySetup desfazer={undo} />
+    const undo = before?.length ? () => (replaceAll(before), setBefore(null), notify(T.t('set.restored'))) : null
+    return <EmptySetup undo={undo} />
   }
-  const { porque } = resolveSetup(setup)
+  const { reason } = resolveSetup(setup)
   const all = setupItems(setup)
   const installedItems = all.filter((m) => installed(m.id))
   const toInstall = forInstall(all, (id) => !!installed(id), incl)
   const clear = () => {
     setBefore(setup)
     setSharing(false)
-    trocarTudo([])
+    replaceAll([])
     notify(T.t('set.cleared'))
   }
   return (
@@ -75,18 +75,18 @@ export function MySetup() {
             </p>
           </div>
           <div className="row-btns">
-            <Button tamanho="sm" icone="share" onClick={() => setSharing(true)}>
+            <Button size="sm" icon="share" onClick={() => setSharing(true)}>
               {T.t('set.share')}
             </Button>
-            <Button tamanho="sm" onClick={clear}>
+            <Button size="sm" onClick={clear}>
               {T.t('set.clear')}
             </Button>
           </div>
         </div>
-        {sharing && <Share codigo={setupCode(setup)} />}
-        <SetupGroups lista={all} porque={porque} />
+        {sharing && <Share code={setupCode(setup)} />}
+        <SetupGroups list={all} reason={reason} />
       </div>
-      <InstallPanel todos={all} aInstalar={toInstall} instalados={installedItems} />
+      <InstallPanel todos={all} toInstall={toInstall} installed={installedItems} />
     </div>
   )
 }

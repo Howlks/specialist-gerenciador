@@ -24,7 +24,7 @@ const NO_SUPPORT = { apoio: { githubSponsors: '', pix: { chave: '' }, outros: []
 describe('legal pages', () => {
   it('privacy shows the responsible party and covers the desktop app', () => {
     for (const lang of ['pt', 'en'] as const) {
-      for (const pg of [privacyPage(ctx(lang)).corpo, termsPage(ctx(lang)).corpo]) {
+      for (const pg of [privacyPage(ctx(lang)).body, termsPage(ctx(lang)).body]) {
         expect(pg).toContain('~/.claude/projects')
         expect(pg).toContain('~/.claude.json')
         expect(pg).toContain('127.0.0.1')
@@ -32,34 +32,34 @@ describe('legal pages', () => {
         expect(pg).toMatch(/telemetr/)
       }
     }
-    expect(privacyPage(ctx('pt')).corpo).toContain(String(config.responsavel.nome))
-    expect(privacyPage(ctx('en')).titulo).toBe('Privacy policy')
-    expect(termsPage(ctx('pt')).corpo).not.toMatch(/sem fins lucrativos/)
+    expect(privacyPage(ctx('pt')).body).toContain(String(config.responsavel.nome))
+    expect(privacyPage(ctx('en')).title).toBe('Privacy policy')
+    expect(termsPage(ctx('pt')).body).not.toMatch(/sem fins lucrativos/)
   })
   it('courses section only with a student area; numbering always in order', () => {
-    expect(privacyPage(ctx('pt')).corpo).not.toContain('Cursos</h2>')
-    const student = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).corpo
+    expect(privacyPage(ctx('pt')).body).not.toContain('Cursos</h2>')
+    const student = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body
     expect(student).toContain('<h2 id="cursos">8. Cursos</h2>')
     expect(student).toContain('veja o item 8')
     // giscus is on in data/config.json, so the Comments section comes right after Courses.
     expect(student).toContain('<h2>9. Comentários</h2>')
     expect(consecutive(numbers(student)) && numbers(student).length === 14).toBe(true)
-    expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).corpo).toContain('<h2 id="cursos">8. Courses</h2>')
+    expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
-    const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).corpo
+    const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).body
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
     expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 13).toBe(true)
   })
   it('terms: 7 days to withdraw only when a course is for sale', () => {
-    const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).corpo
+    const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).body
     expect(sale).toContain('art. 49')
     expect(sale).toContain('<h2>8. Cursos</h2>')
     expect(consecutive(numbers(sale))).toBe(true)
-    expect(termsPage(ctx('pt')).corpo).not.toContain('art. 49')
+    expect(termsPage(ctx('pt')).body).not.toContain('art. 49')
     // Student area on and no course for sale: the Courses section, without the 7 days (R9).
     for (const lang of ['pt', 'en'] as const) {
-      const student = termsPage(ctx(lang, { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).corpo
+      const student = termsPage(ctx(lang, { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).body
       expect(student).toMatch(/Cursos<\/h2>|Courses<\/h2>/)
       expect(student).not.toMatch(/art\. 49|article 49|7 dias|7 days/)
     }
@@ -67,20 +67,20 @@ describe('legal pages', () => {
   it('with no e-mail, the contact keeps the sentence whole and links to the community repository issues (R4)', () => {
     const noEmail = { responsavel: { nome: 'Fulano' }, comunidade: { repositorio: 'https://github.com/someone/repo' } }
     for (const lang of ['pt', 'en'] as const) {
-      const pages = [termsPage(ctx(lang, noEmail)).corpo, securityPage(ctx(lang, noEmail)).corpo, privacyPage(ctx(lang, noEmail)).corpo]
+      const pages = [termsPage(ctx(lang, noEmail)).body, securityPage(ctx(lang, noEmail)).body, privacyPage(ctx(lang, noEmail)).body]
       const all = pages.join('\n')
       expect(all).not.toMatch(/em pelos|at through|para pelos|to through|mailto:/)
       for (const pg of pages) expect(pg).toContain('<a href="https://github.com/someone/repo/issues">')
     }
-    expect(termsPage(ctx('pt', noEmail)).corpo).toContain('Fale com a gente <a href="https://github.com/someone/repo/issues">pelos canais do projeto no GitHub</a>.')
-    expect(securityPage(ctx('en', noEmail)).corpo).toContain(`Write to us <a href="https://github.com/someone/repo/issues">through the project's channels on GitHub</a> and tell us`)
-    expect(termsPage(ctx('pt', { responsavel: { nome: 'Fulano' } })).corpo).toContain('<a href="https://github.com/Howlks/specialist-gerenciador/issues">')
-    expect(termsPage(ctx('en')).corpo).toContain(`Contact us at <a href="mailto:${config.responsavel.email}">`)
-    expect(securityPage(ctx('pt')).corpo).toContain(`Escreva para <a href="mailto:${config.responsavel.email}">`)
+    expect(termsPage(ctx('pt', noEmail)).body).toContain('Fale com a gente <a href="https://github.com/someone/repo/issues">pelos canais do projeto no GitHub</a>.')
+    expect(securityPage(ctx('en', noEmail)).body).toContain(`Write to us <a href="https://github.com/someone/repo/issues">through the project's channels on GitHub</a> and tell us`)
+    expect(termsPage(ctx('pt', { responsavel: { nome: 'Fulano' } })).body).toContain('<a href="https://github.com/Howlks/specialist-gerenciador/issues">')
+    expect(termsPage(ctx('en')).body).toContain(`Contact us at <a href="mailto:${config.responsavel.email}">`)
+    expect(securityPage(ctx('pt')).body).toContain(`Escreva para <a href="mailto:${config.responsavel.email}">`)
   })
   it('the agent passages name the host of marca.url', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const pages = termsPage(ctx(lang, { marca: { nome: 'X', url: 'https://example.org' } })).corpo + privacyPage(ctx(lang, { marca: { nome: 'X', url: 'https://example.org' } })).corpo
+      const pages = termsPage(ctx(lang, { marca: { nome: 'X', url: 'https://example.org' } })).body + privacyPage(ctx(lang, { marca: { nome: 'X', url: 'https://example.org' } })).body
       expect(pages).toContain('example.org (')
       expect(pages).not.toContain('specialistagent.com.br')
     }
@@ -91,7 +91,7 @@ describe('legal pages', () => {
     for (const extra of combos) {
       for (const lang of ['pt', 'en'] as const) {
         for (const sale of [[], [{ checkout: 'https://pay.example' }]]) {
-          for (const pg of [privacyPage(ctx(lang, extra, sale)).corpo, termsPage(ctx(lang, extra, sale)).corpo]) {
+          for (const pg of [privacyPage(ctx(lang, extra, sale)).body, termsPage(ctx(lang, extra, sale)).body]) {
             expect(pg).not.toContain('{{ref:')
             const ids = new Map([...pg.matchAll(/<h2 id="([\w-]+)">(\d+)\. /g)].map((m) => [m[1]!, m[2]!]))
             const refs = [...pg.matchAll(/(?:veja o item|contato do item|responsabilidade do item|see section|contact in section|liability rules in section) (\d+)/g)].map((m) => m[1]!)
@@ -110,11 +110,11 @@ describe('legal pages', () => {
     expect(() => renumber('<h2>1. A</h2> {{ref:nada}}')).toThrow(/nada/)
   })
   it('Google account in privacy only with sign-in configured, with drive.appdata and how to delete', () => {
-    expect(privacyPage(ctx('pt', NO_ACCOUNT)).corpo).not.toContain('drive.appdata')
+    expect(privacyPage(ctx('pt', NO_ACCOUNT)).body).not.toContain('drive.appdata')
     // data/config.json has both client IDs since 2026-12-03, so the real privacy policy has the section.
-    expect(privacyPage(ctx('pt')).corpo).toContain('drive.appdata')
-    const pt = privacyPage(ctx('pt', { conta: { googleClientIdWeb: 'x.apps.googleusercontent.com' } })).corpo
-    const en = privacyPage(ctx('en', { conta: { googleClientIdDesktop: 'y.apps.googleusercontent.com' } })).corpo
+    expect(privacyPage(ctx('pt')).body).toContain('drive.appdata')
+    const pt = privacyPage(ctx('pt', { conta: { googleClientIdWeb: 'x.apps.googleusercontent.com' } })).body
+    const en = privacyPage(ctx('en', { conta: { googleClientIdDesktop: 'y.apps.googleusercontent.com' } })).body
     for (const pg of [pt, en]) {
       expect(pg).toContain('drive.appdata')
       expect(pg).toContain('specialist-agent.json')
@@ -127,24 +127,24 @@ describe('legal pages', () => {
     expect(en).toContain('Google account')
   })
   it('terms link to transparency; security with the 8 checks, contact, deadline and security.txt', () => {
-    expect(termsPage(ctx('pt')).corpo).toContain('href="/pt/transparency"')
-    expect(termsPage(ctx('en')).corpo).toContain('href="/transparency"')
+    expect(termsPage(ctx('pt')).body).toContain('href="/pt/transparency"')
+    expect(termsPage(ctx('en')).body).toContain('href="/transparency"')
     for (const lang of ['pt', 'en'] as const) {
-      const pg = securityPage(ctx(lang)).corpo
+      const pg = securityPage(ctx(lang)).body
       const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
       for (const id of SECURITY_IDS.checks) expect(pg).toContain(esc(TEXTS[`seg.c.${id}` as keyof typeof TEXTS][lang === 'en' ? 1 : 0]))
       expect(pg).toContain('mailto:' + config.responsavel.email)
       expect(pg).toContain('72')
       expect(pg).toContain('/.well-known/security.txt')
     }
-    expect(transparencyPage(ctx('en')).titulo).toBe('Transparency')
+    expect(transparencyPage(ctx('en')).title).toBe('Transparency')
   })
   it('security: the check runs every day, and every per-level warning text is on the page', () => {
     const levelKeys = Object.keys(TEXTS).filter((k) => /^seg\.f\.[^.]+\.(risco|atencao|info)$/.test(k))
     expect(levelKeys.length).toBeGreaterThanOrEqual(5)
     for (const k of ['cf.trustD', 'trust.1T', 'trust.1D'] as const) expect(TEXTS[k].join(' ')).not.toMatch(/semana|week/i)
     for (const lang of ['pt', 'en'] as const) {
-      const pg = securityPage(ctx(lang)).corpo
+      const pg = securityPage(ctx(lang)).body
       expect(pg).not.toMatch(/toda semana|every week/i)
       expect(pg).toMatch(lang === 'en' ? /every day/ : /todo dia/)
       const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
@@ -162,7 +162,7 @@ describe('public files', () => {
     expect(sec).toContain('Preferred-Languages: pt, en\n')
     expect(sec).toContain(`Canonical: ${config.marca.url}/.well-known/security.txt\n`)
     expect(sec).toContain(`Policy: ${config.marca.url}/security\n`)
-    expect(buildSecurityTxt({ cfg, agora: new Date('2026-11-01T15:00:00Z') })).toContain('Expires: 2027-11-01T00:00:00.000Z')
+    expect(buildSecurityTxt({ cfg, now: new Date('2026-11-01T15:00:00Z') })).toContain('Expires: 2027-11-01T00:00:00.000Z')
     expect(buildSecurityTxt({ cfg: { marca: { nome: 'x', url: 'https://x.example' } } }).startsWith('Contact: https://x.example/security')).toBe(true)
     expect(buildSecurityTxt({ cfg: { marca: { nome: 'x' } } })).toBe('')
   })
@@ -180,34 +180,34 @@ describe('public files', () => {
 describe('no ads, and comments only when turned on', () => {
   it('transparency and terms cover donations and affiliates, with no paid sponsorship or Pro for sale', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const pg = transparencyPage(ctx(lang, SPONSORS_AND_PIX)).corpo + termsPage(ctx(lang, SPONSORS_AND_PIX)).corpo
+      const pg = transparencyPage(ctx(lang, SPONSORS_AND_PIX)).body + termsPage(ctx(lang, SPONSORS_AND_PIX)).body
       expect(pg).toMatch(/Pix/)
       expect(pg).toContain('GitHub Sponsors')
       expect(pg).toMatch(/afiliado|affiliate/)
       expect(pg).not.toMatch(/Patrocinado|Sponsored|Anuncie|advertise|Versão Pro|Pro version/)
     }
-    expect(transparencyPage(ctx('pt')).corpo).toContain('href="/support"')
+    expect(transparencyPage(ctx('pt')).body).toContain('href="/support"')
   })
   it('the legal pages name only the support channels turned on in apoio (R21)', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const none = [transparencyPage(ctx(lang, NO_SUPPORT)), termsPage(ctx(lang, NO_SUPPORT)), privacyPage(ctx(lang, NO_SUPPORT))].map((p) => p.corpo).join('\n')
+      const none = [transparencyPage(ctx(lang, NO_SUPPORT)), termsPage(ctx(lang, NO_SUPPORT)), privacyPage(ctx(lang, NO_SUPPORT))].map((p) => p.body).join('\n')
       expect(none).not.toMatch(/Pix|GitHub Sponsors/)
       expect(none).toMatch(/ainda não estão abertas|not open yet/)
-      expect(privacyPage(ctx(lang, NO_SUPPORT)).corpo).not.toMatch(/<h2>\d+\. (Doações|Donations)/)
+      expect(privacyPage(ctx(lang, NO_SUPPORT)).body).not.toMatch(/<h2>\d+\. (Doações|Donations)/)
       // The real config names both channels.
-      expect(privacyPage(ctx(lang)).corpo).toMatch(/GitHub Sponsors[\s\S]*Pix/)
-      const pix = [transparencyPage(ctx(lang, PIX)), termsPage(ctx(lang, PIX)), privacyPage(ctx(lang, PIX))].map((p) => p.corpo).join('\n')
+      expect(privacyPage(ctx(lang)).body).toMatch(/GitHub Sponsors[\s\S]*Pix/)
+      const pix = [transparencyPage(ctx(lang, PIX)), termsPage(ctx(lang, PIX)), privacyPage(ctx(lang, PIX))].map((p) => p.body).join('\n')
       expect(pix).toMatch(/Pix/)
       expect(pix).not.toContain('GitHub Sponsors')
-      expect(privacyPage(ctx(lang, PIX)).corpo).toMatch(/<h2>\d+\. (Doações|Donations)/)
+      expect(privacyPage(ctx(lang, PIX)).body).toMatch(/<h2>\d+\. (Doações|Donations)/)
     }
   })
   it('privacy gets the comments section only with giscus configured (on in data/config.json)', () => {
     const off = { comunidade: { repositorio: '', giscus: { repo: '', repoId: '', categoria: '', categoriaId: '' } } }
     const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_x1', categoria: 'Pacotes', categoriaId: 'DIC_x1' }
     for (const lang of ['pt', 'en'] as const) {
-      expect(privacyPage(ctx(lang, off)).corpo).not.toContain('giscus')
-      for (const pg of [privacyPage(ctx(lang)).corpo, privacyPage(ctx(lang, { comunidade: { repositorio: '', giscus } })).corpo]) {
+      expect(privacyPage(ctx(lang, off)).body).not.toContain('giscus')
+      for (const pg of [privacyPage(ctx(lang)).body, privacyPage(ctx(lang, { comunidade: { repositorio: '', giscus } })).body]) {
         expect(pg).toContain('giscus.app')
         expect(consecutive(numbers(pg))).toBe(true)
       }
@@ -218,93 +218,93 @@ describe('no ads, and comments only when turned on', () => {
 describe('LGPD review (site/legal-pages.md R22 to R27)', () => {
   const OFF = { ...NO_ACCOUNT, ...NO_SUPPORT, comunidade: { repositorio: '', giscus: { repo: '', repoId: '', categoria: '', categoriaId: '' } } }
   it('privacy lists purpose, legal basis and retention only for the uses turned on (R22)', () => {
-    const all = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).corpo
+    const all = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).body
     for (const use of ['Mensagens que você manda', 'Conta Google:', 'Comentários:', 'GitHub Sponsors:', 'Pix:', 'Área do aluno:']) expect(all).toContain(use)
     expect(all).toMatch(/art\. 7º, I\)/)
-    const bare = privacyPage(ctx('pt', OFF)).corpo
+    const bare = privacyPage(ctx('pt', OFF)).body
     expect(bare).toContain('Mensagens que você manda')
     for (const use of ['Conta Google:', 'Comentários:', 'GitHub Sponsors:', 'Pix:', 'Área do aluno:']) expect(bare).not.toContain(use)
-    expect(privacyPage(ctx('en', OFF)).corpo).toContain('What we use data for, legal basis and retention')
+    expect(privacyPage(ctx('en', OFF)).body).toContain('What we use data for, legal basis and retention')
   })
   it('privacy names the outside services and that they are mainly in the United States (R23)', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const pg = privacyPage(ctx(lang)).corpo
+      const pg = privacyPage(ctx(lang)).body
       for (const s of ['GitHub, Inc.', 'npm', 'nodejs.org', 'Google LLC', 'giscus.app', 'YouTube']) expect(pg).toContain(s)
       expect(pg).toMatch(lang === 'pt' ? /principalmente nos Estados Unidos/ : /mainly in the United States/)
       expect(pg).toMatch(/<code>npx<\/code>/)
-      expect(privacyPage(ctx(lang, OFF)).corpo).not.toMatch(/Google LLC|giscus/)
+      expect(privacyPage(ctx(lang, OFF)).body).not.toMatch(/Google LLC|giscus/)
     }
   })
   it('hosting logs are GitHub Pages logs the project does not keep, with no Marco Civil promise (R24)', () => {
-    const pt = privacyPage(ctx('pt')).corpo
+    const pt = privacyPage(ctx('pt')).body
     expect(pt).toContain('O site é hospedado no GitHub Pages')
     expect(pt).toContain('Nós não recebemos nem guardamos esses registros')
     expect(pt).not.toContain('Marco Civil')
-    expect(privacyPage(ctx('en')).corpo).not.toContain('Civil Framework')
+    expect(privacyPage(ctx('en')).body).not.toContain('Civil Framework')
   })
   it('the contact is the privacy channel with no DPO, and rights are free with a 15-day answer (R25)', () => {
-    const pt = privacyPage(ctx('pt')).corpo
+    const pt = privacyPage(ctx('pt')).body
     expect(pt).toContain('Resolução CD/ANPD nº 2/2022, art. 11')
     expect(pt).toContain('respondemos em até 15 dias')
-    expect(privacyPage(ctx('en')).corpo).toContain('we answer within 15 days')
+    expect(privacyPage(ctx('en')).body).toContain('we answer within 15 days')
   })
   it('the Google account section has the Limited Use sentence and where the app keeps the permission (R26)', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const pg = privacyPage(ctx(lang)).corpo
+      const pg = privacyPage(ctx(lang)).body
       expect(pg).toContain('https://developers.google.com/terms/api-services-user-data-policy')
       expect(pg).toMatch(lang === 'pt' ? /Uso Limitado/ : /Limited Use/)
-      expect(privacyPage(ctx(lang, NO_ACCOUNT)).corpo).not.toContain('api-services-user-data-policy')
+      expect(privacyPage(ctx(lang, NO_ACCOUNT)).body).not.toContain('api-services-user-data-policy')
     }
   })
   it('terms keep consumer rights, limit liability within the law and name Brazilian law; children section (R27)', () => {
-    const pt = termsPage(ctx('pt')).corpo
+    const pt = termsPage(ctx('pt')).body
     expect(pt).toContain('nos limites permitidos pela lei')
     expect(pt).toMatch(/<h2>\d+\. Lei aplicável<\/h2>/)
     expect(pt).toContain('Código de Defesa do Consumidor')
-    const en = termsPage(ctx('en')).corpo
+    const en = termsPage(ctx('en')).body
     expect(en).toContain('to the extent the law allows')
     expect(en).toMatch(/<h2>\d+\. Applicable law<\/h2>/)
     expect(consecutive(numbers(pt)) && consecutive(numbers(en))).toBe(true)
-    expect(privacyPage(ctx('pt')).corpo).toContain('não para crianças e adolescentes')
+    expect(privacyPage(ctx('pt')).body).toContain('não para crianças e adolescentes')
   })
 })
 describe('kept by a private individual, donations only (site/legal-pages.md R28)', () => {
   const CNPJ = { responsavel: { nome: 'Empresa Ltda', cnpj: '12.345.678/0001-95', email: 'x@example.org' } }
   it('with no CNPJ, terms, transparency and privacy say a private individual keeps the project and Howlks is not a company', () => {
-    for (const pg of [termsPage(ctx('pt')).corpo, transparencyPage(ctx('pt')).corpo]) {
+    for (const pg of [termsPage(ctx('pt')).body, transparencyPage(ctx('pt')).body]) {
       expect(pg).toContain(`${config.responsavel.nome}, pessoa física`)
       expect(pg).toContain('Howlks é o nome da organização do projeto no GitHub, não uma empresa')
     }
-    for (const pg of [termsPage(ctx('en')).corpo, transparencyPage(ctx('en')).corpo]) {
+    for (const pg of [termsPage(ctx('en')).body, transparencyPage(ctx('en')).body]) {
       expect(pg).toContain('a private individual')
       expect(pg).toContain('Howlks is the name of the project')
     }
-    expect(privacyPage(ctx('pt')).corpo).toContain(`${config.responsavel.nome}, pessoa física.`)
-    expect(transparencyPage(ctx('pt')).corpo).toContain('As doações e as comissões de afiliado são recebidas por essa pessoa')
+    expect(privacyPage(ctx('pt')).body).toContain(`${config.responsavel.nome}, pessoa física.`)
+    expect(transparencyPage(ctx('pt')).body).toContain('As doações e as comissões de afiliado são recebidas por essa pessoa')
     // With a CNPJ the pages name the company and drop the individual note.
     for (const lang of ['pt', 'en'] as const) {
-      const pages = [termsPage(ctx(lang, CNPJ)), transparencyPage(ctx(lang, CNPJ)), privacyPage(ctx(lang, CNPJ))].map((p) => p.corpo).join('\n')
+      const pages = [termsPage(ctx(lang, CNPJ)), transparencyPage(ctx(lang, CNPJ)), privacyPage(ctx(lang, CNPJ))].map((p) => p.body).join('\n')
       expect(pages).not.toMatch(/pessoa física|private individual|não uma empresa|not a company/)
       expect(pages).toContain('CNPJ 12.345.678/0001-95')
     }
   })
   it('donations are gifts with nothing in return, with a way to return one sent by mistake', () => {
-    const pt = termsPage(ctx('pt')).corpo
+    const pt = termsPage(ctx('pt')).body
     expect(pt).toContain('As doações são presentes voluntários para a pessoa física que mantém o projeto')
     expect(pt).toContain('não compram produto, serviço, suporte, prioridade nem posição na vitrine')
     expect(pt).toContain('combinar a devolução')
-    expect(termsPage(ctx('en')).corpo).toContain('Donations are voluntary gifts to the private individual')
-    expect(termsPage(ctx('pt', NO_SUPPORT)).corpo).not.toContain('presentes voluntários')
-    expect(transparencyPage(ctx('pt')).corpo).toContain('presentes voluntários, sem contrapartida')
-    expect(privacyPage(ctx('pt')).corpo).toContain('<h2>7. Doações</h2>')
-    expect(privacyPage(ctx('pt')).corpo).toMatch(/Doações por Pix [^<]*vão para a conta da pessoa responsável \(item 1\)/)
+    expect(termsPage(ctx('en')).body).toContain('Donations are voluntary gifts to the private individual')
+    expect(termsPage(ctx('pt', NO_SUPPORT)).body).not.toContain('presentes voluntários')
+    expect(transparencyPage(ctx('pt')).body).toContain('presentes voluntários, sem contrapartida')
+    expect(privacyPage(ctx('pt')).body).toContain('<h2>7. Doações</h2>')
+    expect(privacyPage(ctx('pt')).body).toMatch(/Doações por Pix [^<]*vão para a conta da pessoa responsável \(item 1\)/)
     expect(TEXTS['apoie.doarSub'][0]).toContain('pessoa física')
     expect(TEXTS['apoio.note'][1]).toContain('buys nothing in return')
     // Nothing for sale is announced on /support until there is a company.
     expect(Object.keys(TEXTS)).not.toContain('apoie.breveSub')
   })
   it('terms cover the third-party projects, the specialist, backups, seals, a free service and severability', () => {
-    const pt = termsPage(ctx('pt')).corpo
+    const pt = termsPage(ctx('pt')).body
     for (const s of [
       'licença MIT',
       'não controla esses projetos',
@@ -321,7 +321,7 @@ describe('kept by a private individual, donations only (site/legal-pages.md R28)
     ])
       expect(pt).toContain(s)
     expect(pt).toContain('href="https://github.com/Howlks/specialist-gerenciador"')
-    const en = termsPage(ctx('en')).corpo
+    const en = termsPage(ctx('en')).body
     for (const s of ['MIT license', 'has no control over these projects', "The specialist's suggestions", 'not professional advice', 'Back up your files', 'the rest still applies']) expect(en).toContain(s)
     expect(consecutive(numbers(pt)) && consecutive(numbers(en))).toBe(true)
   })

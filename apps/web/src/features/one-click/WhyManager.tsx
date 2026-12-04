@@ -10,7 +10,7 @@ const ROWS = ['install', 'toggle', 'remove', 'rollback', 'pc', 'plan', 'updates'
 export function WhyManager({ id = 'umClique' }: { id?: string }) {
   const T = useT()
   return (
-    <Section id={id} titulo={T.t('uc.whyH')} sub={T.t('uc.whySub')}>
+    <Section id={id} title={T.t('uc.whyH')} sub={T.t('uc.whySub')}>
       <div className={s.rolagem}>
         <table className={s.tabela}>
           <caption className="sr">{T.t('uc.tableCap')}</caption>
