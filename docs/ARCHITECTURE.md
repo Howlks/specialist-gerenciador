@@ -33,7 +33,7 @@ specialist-agent/
         └── packages/sync (Google + Drive appDataFolder) ──┘
 ```
 
-- The **manager** has two parts. The agent (`apps/manager/src/agent`) runs in Node in the home folder, only listens on `127.0.0.1:47821` and does the work: scan, install, update, remove, account and its own update. The window (`src/interface`) is React and talks to the agent over HTTP (`/api/chamar/<método>`, with the types in `src/shared/api.ts`) and through events (`/api/eventos`, Server-Sent Events). The security rules are in [APP.md](APP.md#security).
+- The **manager** has two parts. The agent (`apps/manager/src/agent`) runs in Node in the home folder, only listens on `127.0.0.1:47821` and does the work: scan, install, update, remove, account and its own update. The window (`src/interface`) is React and talks to the agent over HTTP (`/api/call/<method>`, with the paths in `src/shared/routes.ts` and the types in `src/shared/api.ts`) and through events (`/api/events`, Server-Sent Events). The agent still answers the 3.2.0 Portuguese paths for older windows and terminals, through one table (`src/agent/legacy-api.ts`). The security rules are in [APP.md](APP.md#security).
 - The **npm package** (`packages/cli`) bundles the terminal, the MCP connector, the agent and the already built window into a single file, with esbuild. It is the same `.tgz` that goes to the Release and that the site installers (`apps/web/public/install.ps1` and `install.sh`) download and check by sha256.
 - The **site** and the **manager** use `packages/sync` to sign in with Google and keep the profile in the user's Drive. What the user picks on the site shows up in the manager; what the manager installed shows up on the site. Details in [ACCOUNT.md](ACCOUNT.md).
 - The site never talks to the agent: its buttons open a `specialist-agent://` link (registered only for the user) or, without it, the manager in a tab (`http://127.0.0.1:47821/?instalar=...`). The manager shows the plan and asks for confirmation. The link parsing lives in `packages/core/src/link.ts`.
@@ -129,7 +129,7 @@ flowchart LR
 
 - There is no project server: the site is static, the agent runs on the user's computer and the synced profile lives in the user's Drive ([ACCOUNT.md](ACCOUNT.md)).
 - The agent only listens on `127.0.0.1`. The site never calls it: the `specialist-agent://` link goes through the operating system to the `specialist-agent link` command.
-- The terminal and the MCP connector do not install anything either: they ask the agent (`POST /api/pedido`), and the window shows the plan.
+- The terminal and the MCP connector do not install anything either: they ask the agent (`POST /api/request`), and the window shows the plan.
 
 ### Blocks
 
@@ -191,7 +191,7 @@ flowchart TB
     cli -->|"esbuild: agent and workers"| agente
     cli -->|"Vite: dist/interface"| janela
 
-    janela -.->|"HTTP /api/chamar and SSE /api/eventos<br/>on 127.0.0.1:47821"| agente
+    janela -.->|"HTTP /api/call and SSE /api/events<br/>on 127.0.0.1:47821"| agente
     agente --> workers
     shared --- janela
     shared --- agente
@@ -226,7 +226,7 @@ sequenceDiagram
     participant F as Job queue
 
     P->>S: clicks Instalar com um clique (Install in one click)
-    S->>S: builds specialist-agent://instalar?ids=...<br/>(a pack becomes combo:id, above 30 ids it becomes an SA- code)
+    S->>S: builds the install link, specialist-agent://...?ids=...<br/>(a pack becomes combo:id, above 30 ids it becomes an SA- code;<br/>the action keeps its 3.2.0 name until the cutover in planned/english-names.md)
     S->>SO: opens the link and waits 1500 ms for the focus loss
     Note over S: without focus loss "Não abriu?" shows<br/>with the manager's local address
     SO->>C: specialist-agent link "specialist-agent://..."
@@ -234,27 +234,27 @@ sequenceDiagram
     alt link outside the allowlist
         C-->>P: "Link inválido" and exit 1
     end
-    C->>A: GET /saude
+    C->>A: GET /health
     alt agent stopped
-        C->>A: starts the agent in the background and waits for /saude for up to 15 s
+        C->>A: starts the agent in the background and waits for /health for up to 15 s
     end
-    C->>A: POST /api/entrada (Bearer with the secret code from agente.json)
+    C->>A: POST /api/entry (Bearer with the secret code from agente.json)
     A-->>C: single-use entry code (lasts 2 min)
-    C->>SO: opens the browser at /entrar?c=código&ir=/?instalar=ids
+    C->>SO: opens the browser at /enter?c=code&to=/?instalar=ids
     SO->>J: opens the window
-    J->>A: GET /entrar?c=código
-    A-->>J: cookie sa_sessao_<porta> and redirects to /?instalar=ids with the claim in the URL fragment (sa-janela)
-    J->>A: POST /api/janela with the claim
+    J->>A: GET /enter?c=code
+    A-->>J: cookie sa_session_<port> and redirects to /?instalar=ids with the claim in the URL fragment (sa-window)
+    J->>A: POST /api/window with the claim
     A-->>J: window key (kept in localStorage)
-    J->>A: POST /api/chamar/boot
+    J->>A: POST /api/call/boot
     A-->>J: catalog, state, pending request
-    J->>A: POST /api/chamar/plan with the ids
+    J->>A: POST /api/call/plan with the ids
     A-->>J: install plan (items, prerequisites, steps), from core/plan
     J-->>P: shows the plan and asks for confirmation
     alt the user cancels
         J->>A: dismissRequest and nothing is installed
     else the user confirms
-        J->>A: POST /api/chamar/install with X-SA-Janela
+        J->>A: POST /api/call/install with X-SA-Window
         A->>A: checks the window key
         A->>F: creates the install job with the plan's steps
         loop each step (git, claude plugin, npm, copy)
@@ -273,7 +273,7 @@ sequenceDiagram
 
 ### Apply a profile through the controller in Claude Code, Cursor and Codex
 
-`specialist-agent profile <nome> --ai all` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/biblioteca`), without deleting anything. The MCP connector does the same for a single AI, through the `ativar_perfil` tool.
+`specialist-agent profile <nome> --ai all` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/biblioteca`), without deleting anything. The MCP connector shows the same for a single AI, through the `activate_profile` tool, and returns the command the user runs.
 
 ```mermaid
 sequenceDiagram
@@ -318,14 +318,14 @@ sequenceDiagram
 
     opt through the AI, via the MCP connector
         P->>CC: asks to activate the profile
-        CC->>T: ativar_perfil(nome) tool over stdio (specialist-agent mcp)
+        CC->>T: activate_profile(name) tool over stdio (specialist-agent mcp)
         T->>K: applyProfile, simulated, only on the AI of clientInfo.name (Claude Code, Cursor or Codex)
         K-->>CC: enabled, stashed, savings, restart
     end
 ```
 
 - Each write uses a temporary file and a rename; the record in the manifest comes before the change and is removed if the change fails (the library's `library.ts`).
-- The AI comes from `--ai` (default: Claude Code, or the first one present). In MCP it comes from the `clientInfo.name` of `initialize`, and `ativar_perfil` never changes the disk: it returns what would change and the terminal command ([MCP connector](specs/core/mcp-connector.md), R9).
+- The AI comes from `--ai` (default: Claude Code, or the first one present). In MCP it comes from the `clientInfo.name` of `initialize`, and `activate_profile` never changes the disk: it returns what would change and the terminal command ([MCP connector](specs/core/mcp-connector.md), R9).
 - Cursor also reads `~/.claude/skills` and `~/.codex/skills`, but only as read-only: what lives there is not stashed by it.
 
 ### Publish a version

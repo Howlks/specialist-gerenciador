@@ -10,8 +10,8 @@ The site does not talk to the computer: it only opens a link. The install plan a
 ## Rules
 
 R1. The buttons only appear with the agent published. The config only accepts an `app.agente.url` from a Release of `Howlks/specialist-gerenciador` or of `HerbertJulio/specialist-agent` (the old name, owner transition) ending in `.tgz`, with a 64-hex `sha256` (the rule of `operations/supply-chain.md` R4). `Howlks/specialist-agent` is another repository and is refused. Otherwise the url is empty and there is no agent.
-R2. Format: `specialist-agent://<instalar|remover>?ids=<alvo>,<alvo>`. The site does not generate `desligar`.
-R3. A target is an item id, `combo:<id do pack>` or an `SA-` code.
+R2. Format: `specialist-agent://<action>?ids=<target>,<target>`, with the install and remove actions; the site does not generate disable. The buttons write the 3.2.0 names of the actions (`buildLink` with `legacy`, `core/specialist-agent-links.md` R2): an installed 3.2.0 agent knows only those, refuses an English link without showing anything, and the page would count the click as opened (R6), so "Não abriu?" would never show. Every newer agent reads both. Switching the site to the English names is an owner step of `docs/specs/planned/english-names.md` (P2), once the 3.2.0 installs have updated.
+R3. A target is an item id, `combo:<pack id>` or an `SA-` code.
 R4. A whole pack goes as `combo:<id>`. A list with more than 30 ids goes as an `SA-` code, in Install and in Remove.
 R5. Remove never uses `combo`: it carries the ids, or the `SA-` code above 30 ids (R4).
 R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened. Detection is an approximation (browsers do not tell whether a `specialist-agent://` handler exists): a browser prompt that does not take focus counts as not opened, so "Não abriu?" may show while the manager still opens after the prompt.
@@ -23,7 +23,7 @@ R11. On a phone there is no Install or Remove button: only the notice to open th
 R12. Item drawer: "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") for the item, always both, whether the item is installed or not.
 R13. With no agent published, the home page shows the scripts path and, with version 3 on npm, `npx specialist-agent`.
 R14. The agent refuses the whole link if any part is outside the format. Limits and accepted format: `docs/specs/core/specialist-agent-links.md`.
-R15. Pack card: nothing installed, Install carries `combo:<id do pack>`. Partly installed, Install carries the missing ones and Remove carries the installed ones. All installed, only Remove.
+R15. Pack card: nothing installed, Install carries `combo:<pack id>`. Partly installed, Install carries the missing ones and Remove carries the installed ones. All installed, only Remove.
 R16. My setup panel: the manager card with the items to install. It has Install and the "Abrir com o gerenciador" link, with no Remove.
 R17. "Como instalar" ("How to install") window and empty My setup: the manager card with no items. There is no Install or Remove, only the link to the manager address.
 R18. Drawer and pack card always show the "Como instalar" ("How to install") button, which opens that window.
@@ -32,7 +32,7 @@ R20. With the agent published, the home page shows the install command and the "
 
 ## Files
 
-- `apps/web/src/features/app/protocol.ts:8` — link targets; `:16` open and detect by focus
+- `apps/web/src/features/app/protocol.ts:8` — link targets; `:18` the button link, with the 3.2.0 action names (R2); `:21` open and detect by focus
 - `apps/web/src/features/app/AppLinks.tsx:27` — attempt and fallback path; `:56` drawer and pack buttons, with the phone notice
 - `apps/web/src/features/app/links.ts:7` — local addresses; `:21` agent published
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:45` port
@@ -41,11 +41,11 @@ R20. With the agent published, the home page shows the install command and the "
 - `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
 - `apps/web/src/features/drawer/ItemDrawer.tsx:88` — item buttons
 - `apps/web/src/features/home/InstallCard.tsx:13` — home page card
-- `packages/core/src/link.ts:38` — link reading in the agent
+- `packages/core/src/link.ts:49` — link reading in the agent
 
 ## Tests
 
-- `apps/web/test/one-click.test.tsx` — combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack card (R11)
+- `apps/web/test/one-click.test.tsx` — the 3.2.0 action names on the buttons (R2), combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack card (R11)
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?codigo=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:70` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule

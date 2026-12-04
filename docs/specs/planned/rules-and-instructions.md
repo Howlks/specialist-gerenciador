@@ -22,7 +22,7 @@ R8. An instruction file, rule or import that exists and cannot be read (an error
 
 **Stash and enable by profile**
 R9. Only Claude Code's user rule (R4) is manageable, through the `arquivo` lever. Instructions, `.cursorrules`, a project rule and an `ilegivel` item never go to the library: `library store` gives an error with the `motivo`. Cursor and Codex have no user rule in a file (`core/controller-adapters.md` R12).
-R10. The user rule uses today's paths: `library store|return <id>` and `profile`. The profile stashes the enabled rule it does not want and that costs more than 0, and restores the one it wants (`matches` by name, description and tags); a rule with cost 0 stays. `library return` does not overwrite (`core/controller-library.md` R5). The stashed rule is still found by `achar_skills` (type `regra`) and read by `carregar_skill`.
+R10. The user rule uses today's paths: `library store|return <id>` and `profile`. The profile stashes the enabled rule it does not want and that costs more than 0, and restores the one it wants (`matches` by name, description and tags); a rule with cost 0 stays. `library return` does not overwrite (`core/controller-library.md` R5). The stashed rule is still found by `find_skills` (kind `rule`) and read by `load_skill`.
 R11. The `reiniciar` of the result of `library store`, `library return` and `profile` also applies when a rule changes: the output says it applies in a new session. Changes `core/controller-profiles.md` R16.
 
 **Install from the catalog**

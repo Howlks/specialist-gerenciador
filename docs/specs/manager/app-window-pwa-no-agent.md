@@ -16,11 +16,11 @@ R5. External links (`ExternalLink`), in the app: the click calls `open({url})` a
 R6. Opening the folder of an app or of a Mac app shows the file in the folder, without running it.
 R7. PWA: `standalone` manifest (also in `display_override`), `lang` `pt-BR`, icons of 192 and 512 and one 512 `maskable`. "Instalar como app" (Install as app) shows in the sidebar when the browser offers it and the window is not yet the installed app.
 R8. The service worker is only registered on `127.0.0.1` or `localhost`, and not in the demo.
-R9. The service worker caches `/`, the manifest, the icon and `/assets/`. It never caches `/api/`, `/entrar` or `/saude`. It ignores requests that are not `GET` and those from another origin.
+R9. The service worker caches `/`, the manifest, the icon and `/assets/`. It never caches `/api/`, `/enter` or `/health`, nor the 3.2.0 entry and health paths (`local-server.md` R22): the service worker cannot import the table, so it is the one file besides it that lists them. It ignores requests that are not `GET` and those from another origin.
 R10. Navigation: network first; with no network, the cached page. On every new cached page, it deletes the `/assets/` that the HTML does not cite.
 R11. Without the agent (network failure in `boot`), the window shows "O agente está desligado". Without a session (401), "Entre pelo atalho". Any other error, "Algo deu errado". Always with the `specialist-agent open` command and "Tentar de novo", which reloads the page.
 R12. This screen does not use React and picks the language from the browser: Portuguese if any language starts with `pt`, otherwise English.
-R13. The window receives events through SSE. If the connection drops, the banner "Sem conexão com o agente. Tentando de novo..." (Lost connection to the agent. Retrying...) shows. When the agent comes back (`pronto` event), the page reloads.
+R13. The window receives events through SSE. If the connection drops, the banner "Sem conexão com o agente. Tentando de novo..." (Lost connection to the agent. Retrying...) shows. When the agent comes back (`ready` event), the page reloads.
 R14. Shortcuts: `Esc` closes the modal or, with no modal, the drawer. `Ctrl/Cmd+F` focuses the screen's search (`main input[data-search]`); without that field, the browser search opens.
 R15. Side menu: "Instalados" (Installed), "Na web" (On the web), "Descobrir" (Discover), "Packs", "Uso" (Usage), "Fila" (Activity), "Meu PC" (My PC), "Ajustes" (Settings). Installed shows the number of updates (or the total); Fila (Activity) shows the active jobs.
 R16. Side footer: "Apoiar" (Support) (`<site>/support`), "Cursos" (Courses) (`<site>/#cursos`, only if the feed brings `cursos`) and "Site" (Website). No ads.
@@ -29,10 +29,10 @@ R18. The no-agent screen sets the title `Specialist Agent` and says to open it f
 R19. The new service worker takes over at once (`skipWaiting` and `clients.claim`) and, on activation, deletes caches with another name.
 R20. Every successful navigation, on any path, writes the HTML under the `/` key. With no network, any path receives that `/`.
 R21. The SSE connection only opens on the first `api.on()`, which `App` does on mount, after `boot`.
-R22. After a drop, any `pronto` reloads the page. The version that `pronto` brings is not read.
+R22. After a drop, any `ready` reloads the page. The version that `ready` brings is not read. A 3.2.0 window still open gets `pronto` on its old events path, so it reloads into the current window too (`local-server.md` R22).
 R23. The `appinstalled` event hides "Instalar como app" (Install as app). After `installAsApp`, the prompt is discarded, even if the user declines.
 R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
-R25. When the browser gives up on the event stream for good (`CLOSED`, for example after a 401), the window waits 3 s and calls `/api/sessao`: a 401 reloads the page (no-session screen, R11); otherwise, or with no answer, it opens the stream again. A common drop, which the browser reconnects on its own, opens no second stream.
+R25. When the browser gives up on the event stream for good (`CLOSED`, for example after a 401), the window waits 3 s and calls `/api/session`: a 401 reloads the page (no-session screen, R11); otherwise, or with no answer, it opens the stream again. A common drop, which the browser reconnects on its own, opens no second stream.
 
 ## Files
 
@@ -52,7 +52,7 @@ R25. When the browser gives up on the event stream for good (`CLOSED`, for examp
 - `apps/manager/tests/agent/agent.test.ts` — web addresses only, app window on the Windows default, app folder without running it.
 - `apps/manager/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
 - `apps/manager/tests/interface/window.test.tsx` — a link opens only with `http:` or `https:`, with `noopener,noreferrer` (R5).
-- `apps/manager/tests/interface/events.test.ts` — the stream given up with a valid session reopens and reloads on `pronto`, with 401 it reloads, with no agent it keeps trying, and a common drop opens no other stream (R13, R22, R25).
+- `apps/manager/tests/interface/events.test.ts` — the stream given up with a valid session reopens and reloads on `ready`, with 401 it reloads, with no agent it keeps trying, and a common drop opens no other stream (R13, R22, R25).
 - PWA, service worker, no-agent screen and `ExternalLink` have no test.
 
 ## Known failures
