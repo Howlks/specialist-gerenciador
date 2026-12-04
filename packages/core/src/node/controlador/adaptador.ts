@@ -33,7 +33,7 @@ export interface ConfigMcp {
   [k: string]: unknown
 }
 
-/** Ferramentas medidas de cada conector (contexto --medir), pela impressão digital da configuração. */
+/** Ferramentas medidas de cada conector (context --measure), pela impressão digital da configuração. */
 export type Medidas = Record<string, { ferramentas: FerramentaMcp[]; em: string }>
 
 /** Impressão digital da configuração (comando, argumentos e endereço; nunca as variáveis de ambiente). */

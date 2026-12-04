@@ -1,5 +1,5 @@
-// Flags and errors of the terminal commands: --versao together with a command, --projeto outside the router,
-// an agent error in voltar and the MCP connector with the core targets. Nothing really runs.
+// Flags and errors of the terminal commands: --version together with a command, --project outside the router,
+// an agent error in rollback and the MCP connector with the core targets. Nothing really runs.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
@@ -22,15 +22,15 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('--versao together with a command', () => {
-  it('catalogo -v only shows the version and does not list the catalog', async () => {
-    expect(await run(['catalogo', '-v'])).toBe(0)
+describe('--version together with a command', () => {
+  it('catalog -v only shows the version and does not list the catalog', async () => {
+    expect(await run(['catalog', '-v'])).toBe(0)
     expect(output).toHaveLength(1)
     expect(output[0]).toMatch(/^Specialist Agent \S+$/)
   })
 
-  it('instalar <target> --version shows the version without checking the target or installing', async () => {
-    expect(await run(['instalar', 'nao-existe', '--version'])).toBe(0)
+  it('install <target> --version shows the version without checking the target or installing', async () => {
+    expect(await run(['install', 'nao-existe', '--version'])).toBe(0)
     expect(output.join('\n')).toMatch(/^Specialist Agent \S+$/)
     expect(errors).toEqual([])
   })
@@ -42,30 +42,30 @@ describe('--versao together with a command', () => {
     expect(errors).toEqual([])
   })
 
-  it('--ajuda beats --versao', async () => {
-    expect(await run(['catalogo', '-v', '-h'])).toBe(0)
+  it('--help beats --version', async () => {
+    expect(await run(['catalog', '-v', '-h'])).toBe(0)
     expect(output.length).toBeGreaterThan(1)
   })
 })
 
-describe('biblioteca --projeto', () => {
+describe('library --project', () => {
   // The fake controller has nothing: the refusal comes before any read or change.
   const empty = {} as never
 
-  it.each([['guardar', 'x'], ['devolver', 'x'], ['listar'], []])('refuses --projeto in "%s", which does not read the flag', async (...rest) => {
-    await expect(biblioteca(empty, rest as string[], { projeto: true })).rejects.toThrow(UsageError)
-    await expect(biblioteca(empty, rest as string[], { projeto: true })).rejects.toThrow('--projeto só serve para')
+  it.each([['store', 'x'], ['return', 'x'], ['list'], []])('refuses --project in "%s", which does not read the flag', async (...rest) => {
+    await expect(biblioteca(empty, rest as string[], { project: true })).rejects.toThrow(UsageError)
+    await expect(biblioteca(empty, rest as string[], { project: true })).rejects.toThrow('--project só serve para')
   })
 
-  it('accepts --projeto in the router', async () => {
+  it('accepts --project in the router', async () => {
     const requests: unknown[] = []
     const ctl = { presentes: () => ['claude'], garantirRoteador: (_ai: string, o: unknown) => (requests.push(o), []) } as never
-    expect(await biblioteca(ctl, ['roteador'], { projeto: true })).toBe(0)
+    expect(await biblioteca(ctl, ['router'], { project: true })).toBe(0)
     expect(requests).toEqual([{ projeto: true }])
   })
 })
 
-describe('voltar: agent errors, confirmation order and usage', () => {
+describe('rollback: agent errors, confirmation order and usage', () => {
   const entry = { key: 'skill:roblox-game', itemId: 'roblox', name: 'Roblox', version: '2.0.0' }
   const boot = { state: { entries: [entry], previous: { [entry.key]: { version: '1.0.0', at: '2026-11-06T12:00:00Z', how: 'git' } } } }
   const fakeFetch = (respond: () => Promise<Response>) => (async () => respond()) as unknown as typeof fetch
@@ -84,7 +84,7 @@ describe('voltar: agent errors, confirmation order and usage', () => {
     const r = await rollback({ alvo: 'roblox', chamar: agentRpc(1, 'x', fakeFetch(respond as () => Promise<Response>)), abrir: async (goTo) => (opened.push(goTo), 0), dizer: (l = '') => void lines.push(l), falhar: (l) => void failures.push(l) })
     expect(r).toBe(1)
     expect(failures.join('\n')).toContain(sentence)
-    expect(failures.join('\n')).toContain('agente status')
+    expect(failures.join('\n')).toContain('agent status')
     expect(opened).toEqual([])
   })
 
@@ -110,13 +110,13 @@ describe('voltar: agent errors, confirmation order and usage', () => {
     await expect(cmdRollback([], {})).rejects.toThrow('<id do catálogo ou chave>')
   })
 
-  it('the voltar help and the general help cite the id and the key', async () => {
-    expect(await run(['voltar', '-h'])).toBe(0)
-    expect(output.join('\n')).toContain('voltar <id ou chave>')
-    expect(output.join('\n')).toContain('voltar skill:')
+  it('the rollback help and the general help cite the id and the key', async () => {
+    expect(await run(['rollback', '-h'])).toBe(0)
+    expect(output.join('\n')).toContain('rollback <id ou chave>')
+    expect(output.join('\n')).toContain('rollback skill:')
     output.length = 0
-    expect(await run(['--ajuda'])).toBe(0)
-    expect(output.join('\n')).toContain('voltar <id ou chave>')
+    expect(await run(['--help'])).toBe(0)
+    expect(output.join('\n')).toContain('rollback <id ou chave>')
   })
 })
 

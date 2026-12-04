@@ -38,7 +38,7 @@ describe('instalar.sh', () => {
     expect(sh).toMatch(/baixar\(\) \{ buscar "\$1" "\$2" \|\| falha /)
   })
   it('each step that can fail has a message of its own (R14)', () => {
-    const steps = ['tar -xzf "$PACOTE" -C "$TMP/pkg"', 'VERSAO="$("$NODE" -p', 'mv "$TMP/pkg/package" "$NOVO_PKG"', 'mv "$DESTINO" "$VELHO_PKG"', 'mv "$NOVO_PKG" "$DESTINO"', '"$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@"', 'iniciar.mjs" abrir --sem-janela', 'iniciar.mjs" abrir ||', 'mv "$RAIZ/node" "$VELHO_NODE"', 'mv "$NOVO_NODE" "$RAIZ/node"']
+    const steps = ['tar -xzf "$PACOTE" -C "$TMP/pkg"', 'VERSAO="$("$NODE" -p', 'mv "$TMP/pkg/package" "$NOVO_PKG"', 'mv "$DESTINO" "$VELHO_PKG"', 'mv "$NOVO_PKG" "$DESTINO"', '"$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@"', 'iniciar.mjs" open --no-window', 'iniciar.mjs" open ||', 'mv "$RAIZ/node" "$VELHO_NODE"', 'mv "$NOVO_NODE" "$RAIZ/node"']
     for (const step of steps) {
       const line = sh.split(/\r?\n/).find((l) => l.includes(step))
       expect(line, step).toMatch(/\|\| falha "[^"]+" "[^"]+"(; fi)?$/)
@@ -53,10 +53,16 @@ describe('instalar.sh', () => {
     expect(sh.indexOf('versao_valida "$VERSAO" "$VERSAO_APP" || falha')).toBeLessThan(sh.indexOf('DESTINO="$RAIZ/agente/versoes/$VERSAO"'))
     expect(sh).toContain('console.log(g.url + " " + g.sha256 + " " + a.versao)')
   })
+  it('runs the English commands: agent stop, agent setup [--no-autostart] and open [--no-window]', () => {
+    expect(sh).toContain('set -- agent setup')
+    expect(sh).toContain('set -- "$@" --no-autostart; fi')
+    expect(sh).toContain('iniciar.mjs" open --no-window ||')
+    expect(sh).not.toMatch(/iniciar\.mjs" (?:abrir|agente)|agente (?:configurar|parar|remover)|--sem-/)
+  })
   it('stops the agent before swapping the Node folder and the version folder', () => {
-    expect(sh.indexOf('agente parar')).toBeLessThan(sh.indexOf('mv "$RAIZ/node" "$VELHO_NODE"'))
-    expect(sh.lastIndexOf('agente parar')).toBeGreaterThan(sh.indexOf('mv "$TMP/pkg/package" "$NOVO_PKG"'))
-    expect(sh.lastIndexOf('agente parar')).toBeLessThan(sh.indexOf('mv "$NOVO_PKG" "$DESTINO"'))
+    expect(sh.indexOf('agent stop')).toBeLessThan(sh.indexOf('mv "$RAIZ/node" "$VELHO_NODE"'))
+    expect(sh.lastIndexOf('agent stop')).toBeGreaterThan(sh.indexOf('mv "$TMP/pkg/package" "$NOVO_PKG"'))
+    expect(sh.lastIndexOf('agent stop')).toBeLessThan(sh.indexOf('mv "$NOVO_PKG" "$DESTINO"'))
   })
   it('real sh: node_em_dia and versao_valida', () => {
     const fns = sh.slice(sh.indexOf('node_em_dia() {'), sh.indexOf("printf '\\n'"))
@@ -121,8 +127,8 @@ describe('instalar.sh', () => {
 describe('instalar.ps1', () => {
   const ps = read('instalar.ps1')
   it('stops the agent and fails if the old folder was not removed', () => {
-    expect(ps).toContain('agente parar')
-    expect(ps.indexOf('agente parar')).toBeLessThan(ps.indexOf('Move-Item -LiteralPath (Join-Path $pkg'))
+    expect(ps).toContain('agent stop')
+    expect(ps.indexOf('agent stop')).toBeLessThan(ps.indexOf('Move-Item -LiteralPath (Join-Path $pkg'))
     expect(ps.indexOf('Remove-Item -LiteralPath $destino')).toBeGreaterThan(ps.indexOf('Move-Item -LiteralPath (Join-Path $pkg'))
     expect(ps.indexOf('Rename-Item -LiteralPath $destino')).toBeLessThan(ps.indexOf('Move-Item -LiteralPath (Join-Path $pkg'))
     expect(ps).toContain('Rename-Item -LiteralPath $velho')
@@ -153,7 +159,7 @@ describe('instalar.ps1', () => {
   it('always uses its own Node, never the system one (R3), and stops the agent before swapping it', () => {
     expect(ps).not.toMatch(/Get-Command node\b/)
     expect(ps).not.toContain('SA_NODE_PROPRIO')
-    expect(ps.indexOf('agente parar')).toBeLessThan(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'"))
+    expect(ps.indexOf('agent stop')).toBeLessThan(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'"))
     expect(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'")).toBeLessThan(ps.indexOf('Move-Item -LiteralPath $pasta.FullName -Destination $pastaNode'))
   })
 
@@ -162,6 +168,14 @@ describe('instalar.ps1', () => {
     expect(ps).toContain("$sha -cnotmatch '^[0-9a-f]{64}$'")
     expect(ps).toContain('.Hash.ToLower() -cne $sha')
     expect(ps).not.toMatch(/ -(?:not)?match '\^\[0-9a-f\]\{64\}/)
+  })
+
+  it('runs the English commands: agent stop, agent setup [--no-autostart] and open [--no-window]', () => {
+    expect(ps).toContain("$configurar = @('agent', 'setup')")
+    expect(ps).toContain("$configurar += '--no-autostart'")
+    expect(ps).toContain("$abrir = @('open')")
+    expect(ps).toContain("$abrir += '--no-window'")
+    expect(ps).not.toMatch(/'(?:abrir|agente|configurar)'|agente (?:configurar|parar|remover)|--sem-/)
   })
 
   it('native output goes to the host, so it does not pollute the result of Install-SpecialistAgent', () => {

@@ -9,7 +9,8 @@ import { Tag } from '@/components/Tag'
 import { useWindows } from '../windows/WindowsProvider'
 import s from './Terminal.module.css'
 
-const COMMANDS = { pt: ['catalogo', 'combos', 'instalar agentes-jogo', 'pc'], en: ['catalog', 'packs', 'install agentes-jogo', 'pc'] }
+// The commands are in English in both languages, as the CLI names them.
+const COMMANDS = { pt: ['catalog', 'combos', 'install agentes-jogo', 'pc'], en: ['catalog', 'packs', 'install agentes-jogo', 'pc'] }
 
 export function Terminal() {
   const T = useT()

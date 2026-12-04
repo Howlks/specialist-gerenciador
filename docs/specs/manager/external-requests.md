@@ -13,7 +13,7 @@ R2. The agent drops what it does not know: in roll back, a key that is not in th
 R3. There is only one pending request. A new request replaces the previous one, which is not announced unless its modal is open (R18).
 R4. Accepted request: `request` event to the open windows. With no open window, the agent opens one.
 R5. The pending request goes in `boot`. A window opened later still shows it.
-R6. Window URL parameters, in this precedence: `?voltar=<chave>` (source `link`), `?remover=a,b` or `?desligar=a,b` (source `site`; `?desligar=` comes from the `specialist-agent://desligar` link, the website has no button for it), `?instalar=a,b` and `?codigo=SA-…` (source `site`; with `&de=terminal`, which the terminal `abrir` adds, source `app`). The URL is cleared right after.
+R6. Window URL parameters, in this precedence: `?voltar=<chave>` (source `link`), `?remover=a,b` or `?desligar=a,b` (source `site`; `?desligar=` comes from the `specialist-agent://desligar` link, the website has no button for it), `?instalar=a,b` and `?codigo=SA-…` (source `site`; with `&de=terminal`, which the terminal `open` adds, source `app`). The URL is cleared right after.
 R7. URL lists: comma-separated, no empty entries, at most 200.
 R8. `?voltar` only accepts a key of 1 to 200 characters without control characters (`ROLLBACK_KEY_RE`, `core/cli-rollback.md` R14) and opens the roll back confirmation, if there is a saved version for that key.
 R9. `?codigo` is decoded by the agent (`decode`), which returns only catalog ids. A code that opens no item becomes a "não achei" (not found) warning, with the first 80 characters.

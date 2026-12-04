@@ -16,7 +16,7 @@ R4. The session's `tokens` is `input_tokens` + `cache_creation_input_tokens` + `
 R5. Each session comes out as `{ projeto, tokens, expira }`: `projeto` is the last segment of `cwd` (or `null`), `expira` is an ISO instant. The list goes from the largest `tokens` to the smallest, with up to 5 sessions; `total` adds up all warm ones. No full path, message text or session id leaves. Nothing is written.
 
 **When it warns**
-R6. `avisoDeCache(itens, sessoes)` returns `{ sessoes, tokens, maior }` (how many, the `total` and the largest `tokens`) or `null`. It is `null` when there is no warm session, when the change is in an AI other than `claude`, or when all items are `mcp`, `plugin` or `agente`: those only apply in a new session (`reiniciar`, `packages/core/src/node/controlador/controlador.ts:279`) and the open session stays as it is. With `--ia todas`, only the `claude` items count.
+R6. `avisoDeCache(itens, sessoes)` returns `{ sessoes, tokens, maior }` (how many, the `total` and the largest `tokens`) or `null`. It is `null` when there is no warm session, when the change is in an AI other than `claude`, or when all items are `mcp`, `plugin` or `agente`: those only apply in a new session (`reiniciar`, `packages/core/src/node/controlador/controlador.ts:279`) and the open session stays as it is. With `--ai all`, only the `claude` items count.
 R7. In the window, the item's `kind` `mcp` or `plugin` counts as in R6. Another `kind` (`skill`) gives a warning.
 
 **Where it shows**
@@ -24,7 +24,7 @@ R8. The window's `sessoes()` call does not require the key: it answers `{ sessoe
 R9. The apply-profile modal and the back-to-the-previous-state modal (`planned/profiles-screen.md` R15 and R17) call `sessoes()` when they open and, with a warning (R6), show: "N sessão(ões) aberta(s): a troca reprocessa até X tokens uma vez, sem o cache". With `economia` greater than 0, the next line says "e poupa ~Y tokens em cada mensagem". "Confirmar" does not wait for the call, and its failure goes away with no error.
 R10. The bulk enable or disable modal (`manager/window-confirmation.md` R12) shows the same text, with the batch items in R6.
 R11. Enabling or disabling an item and "Desativar todos" (no modal, R13 there) go straight to the queue. The window calls `sessoes()` at the same time and, with a warning, shows the R9 text in a toast, besides the "Na fila" ("Queued"). Changes `window-confirmation.md` R13.
-R12. Terminal: `perfil <nome>` and `perfil --restaurar`, with the plan printed and before the `[s/N]`, show the line "Sessão aberta: N, até X tokens reprocessados" when R6 gives a warning. `--simular` shows the line too. Changes `core/controller-profiles.md` R16.
+R12. Terminal: `profile <nome>` and `profile --restore`, with the plan printed and before the `[s/N]`, show the line "Sessão aberta: N, até X tokens reprocessados" when R6 gives a warning. `--dry-run` shows the line too. Changes `core/controller-profiles.md` R16.
 R13. MCP: `ativar_perfil` and `restaurar_contexto` carry `cache` in the answer, the R6 object or `null`. The answer is not blocked by it. Changes `planned/advisor.md` R13 and `planned/profiles-screen.md` R23.
 R14. The texts come out in Portuguese and in English. Demo mode returns a sample session in `sessoes()`, so the modals show the warning.
 
@@ -42,7 +42,7 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 
 - **Sessions and warning (R1 to R7):** `packages/core/test/sessoes.test.ts` (new) — fake home (`packages/core/test/fake-home.ts`) with histories: a session at 4 minutes and one at 6 minutes (the second left out); a 1-hour session with `ephemeral_1h_input_tokens` and without; sidechain and subfolder ignored; a 1 MB file with the `usage` at the end; without `usage` ignored; sum of `tokens`; 6 sessions give 5 in the list and `total` of the 6; `cwd` comes out only as the last segment; `snapshot` equal before and after; `avisoDeCache` gives `null` with only `mcp`, `plugin` and `agente`, with AI `cursor` and with no session, and gives a warning with one `skill`.
 - **Window (R8 to R11, R14):** `apps/manager/tests/agent/confirmation.test.ts` (changes) — `sessoes` without the key answers 200 and creates no request. `apps/manager/tests/interface/perfis.test.tsx` (new, from `profiles-screen`) and `apps/manager/tests/interface/window.test.tsx` (changes) — profile modal with the text and the savings; `Confirmar` free with `sessoes()` failing; bulk with the warning; enabling an `mcp` without a warning and a `skill` with a warning, besides the "Na fila".
-- **Terminal and MCP (R12, R13):** `packages/cli/test/perfil-janela.test.ts` (new, from `profiles-screen`) — the line before the `[s/N]` and in `--simular`. `packages/cli/test/controller.test.ts` (changes) — `cache` in `ativar_perfil` and `restaurar_contexto`, and `null` with no session.
+- **Terminal and MCP (R12, R13):** `packages/cli/test/perfil-janela.test.ts` (new, from `profiles-screen`) — the line before the `[s/N]` and in `--dry-run`. `packages/cli/test/controller.test.ts` (changes) — `cache` in `ativar_perfil` and `restaurar_contexto`, and `null` with no session.
 
 ## Known failures
 

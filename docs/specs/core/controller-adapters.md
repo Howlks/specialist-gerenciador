@@ -22,7 +22,7 @@ R7. Router: `~/.claude/skills/specialist-roteador/SKILL.md`. Connector: `mcpServ
 R8. Reads: `~/.cursor/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/mcp.json`. The Claude Code and Codex folders are fixed: it ignores `CLAUDE_CONFIG_DIR` and `CODEX_HOME`.
 R9. `~/.claude/skills` and `~/.codex/skills` are read-only. `~/.agents/skills` is read-only when Codex exists.
 R10. Reads from the project: skills in `.cursor`, `.agents`, `.claude`, `.codex`; `.cursor/rules/*.mdc`; `.cursor/mcp.json`; `AGENTS.md`.
-R11. Writes: moves skills from `~/.cursor/skills` and, when Codex does not exist, from `~/.agents/skills`; edits `~/.cursor/mcp.json`. Router as a skill in `~/.cursor/skills` or, with `--projeto` and an open project, as `.cursor/rules/specialist-roteador.mdc`. The connector always goes to `~/.cursor/mcp.json`.
+R11. Writes: moves skills from `~/.cursor/skills` and, when Codex does not exist, from `~/.agents/skills`; edits `~/.cursor/mcp.json`. Router as a skill in `~/.cursor/skills` or, with `--project` and an open project, as `.cursor/rules/specialist-roteador.mdc`. The connector always goes to `~/.cursor/mcp.json`.
 R12. Cursor's user rules live outside files: they are not read.
 
 **Codex**
@@ -62,7 +62,7 @@ R23. Codex: each `AGENTS.md` counts at most 32 KiB.
 
 - Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`cursor.ts:64`, `codex.ts:72`).
 - Suspected: Cursor does not create a router when it sees Claude Code's; if the Claude library empties, the router disappears and Cursor is left without one (`cursor.ts:71`).
-- Cursor: `--projeto` without an open project creates the user skill without warning (`cursor.ts:67`).
+- Cursor: `--project` without an open project creates the user skill without warning (`cursor.ts:67`).
 - Suspected: a user plugin missing from `enabledPlugins` is treated as enabled (`packages/core/src/node/controlador/claude.ts:96`).
 - Suspected: connectors from the project's `.mcp.json` count as enabled without checking `enabledMcpjsonServers` or `enableAllProjectMcpServers` (`packages/core/src/node/controlador/claude.ts:159`).
 - Codex with `mcp_servers` as an inline table or a dotted key: the connectors are not listed (`codex.ts:24`), the router does not find `specialist-agent` (`codex.ts:71`) and the writing appends `[mcp_servers.specialist-agent]` (`packages/core/src/node/controlador/biblioteca.ts:287`, `packages/core/src/node/controlador/biblioteca.ts:289`). This defines the same key twice and leaves `config.toml` invalid.

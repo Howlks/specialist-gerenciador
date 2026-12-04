@@ -21,7 +21,7 @@ R7. `SA_GOOGLE_DESKTOP_SECRET` (optional): secret of the Google installed app, r
 R8. npm uses no secret: publishing is through OIDC.
 
 **Runtime environment variables**
-R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--atualizar`.
+R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--update`.
 R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (`https:` only, like the catalog; any other scheme is ignored): repository and page of Pro.
 R11. `SA_HOME`: changes the agent's home folder. `SA_SEM_INSTALAR`: runs the agent from the package, without copying. The Pro folder is always at `~/.specialist-agent/pro`.
 R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode (with `ligada: true` in `data/manutencao.json`); the build step of "Publicar o site" sets it, and so does a local publish by hand.

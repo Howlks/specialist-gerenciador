@@ -18,7 +18,7 @@ R7. PWA: `standalone` manifest (also in `display_override`), `lang` `pt-BR`, ico
 R8. The service worker is only registered on `127.0.0.1` or `localhost`, and not in the demo.
 R9. The service worker caches `/`, the manifest, the icon and `/assets/`. It never caches `/api/`, `/entrar` or `/saude`. It ignores requests that are not `GET` and those from another origin.
 R10. Navigation: network first; with no network, the cached page. On every new cached page, it deletes the `/assets/` that the HTML does not cite.
-R11. Without the agent (network failure in `boot`), the window shows "O agente está desligado". Without a session (401), "Entre pelo atalho". Any other error, "Algo deu errado". Always with the `specialist-agent abrir` command and "Tentar de novo", which reloads the page.
+R11. Without the agent (network failure in `boot`), the window shows "O agente está desligado". Without a session (401), "Entre pelo atalho". Any other error, "Algo deu errado". Always with the `specialist-agent open` command and "Tentar de novo", which reloads the page.
 R12. This screen does not use React and picks the language from the browser: Portuguese if any language starts with `pt`, otherwise English.
 R13. The window receives events through SSE. If the connection drops, the banner "Sem conexão com o agente. Tentando de novo..." (Lost connection to the agent. Retrying...) shows. When the agent comes back (`pronto` event), the page reloads.
 R14. Shortcuts: `Esc` closes the modal or, with no modal, the drawer. `Ctrl/Cmd+F` focuses the screen's search (`main input[data-search]`); without that field, the browser search opens.

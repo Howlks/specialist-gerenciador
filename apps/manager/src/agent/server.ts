@@ -408,7 +408,7 @@ export function createLocalServer(o: ServerOptions) {
     if (route === '/entrar') {
       if (!redeemEntryCode(url.searchParams.get('c'))) {
         o.log.aviso('entrada recusada')
-        return page(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent abrir</code> no terminal.')
+        return page(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent open</code> no terminal.')
       }
       res.setHeader('Set-Cookie', `${cookieName(port)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
       // The code that becomes the window key goes in the #: it stays only in the browser, never in a request nor in the cookie.

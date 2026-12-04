@@ -12,7 +12,7 @@ const urlList = (v: string) =>
 
 /**
  * Reads the request from the URL (which is cleared right after): ?instalar=a,b or ?codigo=SA-... open the plan; ?remover=a, ?desligar=a
- * and ?voltar=<chave> open the confirmation. ?de=terminal marks the request from the terminal `abrir` (source app), which the plan
+ * and ?voltar=<chave> open the confirmation. ?de=terminal marks the request from the terminal `open` (source app), which the plan
  * must not show as coming from the site.
  */
 export async function requestFromUrl(api: SaApi): Promise<PlanRequest | null> {

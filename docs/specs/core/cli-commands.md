@@ -4,64 +4,67 @@
 
 ## What it does
 
-The npm package `specialist-agent` (version 3.2.0) has a single executable. Commands and flags are in Portuguese, with English aliases. Each command accepts only its own flags. The details of `abrir`, `agente`, `instalar`, `link`, `voltar`, `pro`, `mcp`, `contexto`, `biblioteca` and `perfil` are in the specs of those commands, in this folder.
+The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `link`, `rollback`, `pro`, `mcp`, `context`, `library` and `profile` are in the specs of those commands, in this folder.
 
 ## Rules
 
-R1. Commands, aliases and flags (`-y` is `--sim`):
+R1. Commands, aliases and flags (`-y` is `--yes`):
 
 | Command (aliases) | Flags | Does |
 |---|---|---|
-| `abrir [itens]` (`app`, `gerenciador`, `manager`, `open`) | `--sem-janela` | installs and starts the agent, opens the manager |
-| `agente [status\|iniciar\|parar\|configurar\|remover]` (`agent`) | `--fundo`, `--tudo`, `--sem-inicio`, `--sem-atalho`, `--sem-protocolo` | manages the local agent |
-| `catalogo [busca\|id]` (`catálogo`, `catalog`) | `--todos`, `--atualizar`, `--tipo`, `--categoria`, `--onde`, `--sistema` | lists or shows details |
-| `combos [id]` (`combo`, `packs`, `pacotes`) | `--atualizar` | lists packs or shows details |
-| `instalar <alvos>` (`install`) | `--sim`, `--simular`, `--atualizar`, `--gpu`, `--vram`, `--ram`, `--sistema`, `--avancado` | plan and execution |
+| `open [items]` (`app`, `manager`) | `--no-window` | installs and starts the agent, opens the manager |
+| `agent [status\|start\|stop\|setup\|uninstall]` | `--background`, `--all-data`, `--no-autostart`, `--no-desktop`, `--no-protocol` | manages the local agent |
+| `catalog [search\|id]` | `--all`, `--update`, `--type`, `--category`, `--where`, `--os` | lists or shows details |
+| `combos [id]` (`combo`, `packs`) | `--update` | lists packs or shows details |
+| `install <targets>` | `--yes`, `--dry-run`, `--update`, `--gpu`, `--vram`, `--ram`, `--os`, `--advanced` | plan and execution |
 | `link <url>` | none | receives the link from the site |
-| `voltar <id>` (`rollback`) | none | opens the roll-back confirmation |
+| `rollback <id>` | none | opens the roll-back confirmation |
 | `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware and verdicts |
-| `pro [instalar] [nome]` | `--sim` | Pro (closed by default) |
-| `mcp` (`conector`) | `--compacto` | MCP server over stdio |
-| `contexto` (`context`) | `--ia`, `--medir`, `--todos` | always-on cost per AI |
-| `biblioteca [guardar\|devolver\|roteador\|listar]` (`library`) | `--ia`, `--todos`, `--simular`, `--projeto` | stashes and restores items |
-| `perfil [nome\|fixar X\|soltar X]` (`perfis`, `profile`) | `--ia`, `--simular`, `--restaurar` | profiles per task |
-| `ajuda [comando]` (`help`), `versao` (`versão`, `version`) | none | |
+| `pro [install] [name]` | `--yes` | Pro (closed by default) |
+| `mcp` | `--compact` | MCP server over stdio |
+| `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
+| `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
+| `profile [name\|pin X\|unpin X]` | `--ai`, `--dry-run`, `--restore` | profiles per task |
+| `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
-R3. Flags with a value: `--tipo`, `--categoria`, `--onde`, `--gpu`, `--vram`, `--ram`, `--sistema`, `--ia`. They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--tipo -h`) is accepted.
-R4. `--ia` accepts `claude` (or `claude-code`), `cursor`, `codex`, `todas` (or `all`), case-insensitive.
-R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--versao` and without `--ajuda`, shows only the version. Without a command, a flag of another command is not checked.
-R6. An unknown command exits with 1. If it is an item id, it suggests `catalogo <id>` and `instalar <id>`; if it is a pack id, it suggests `combos <id>`.
-R7. Without `--todos`, `catalogo` hides a project with fewer than `limiteEstrelas` stars (except the `mod` ones).
-R8. `pc` and `contexto` do not accept a positional argument.
+R3. Flags with a value: `--type`, `--category`, `--where`, `--gpu`, `--vram`, `--ram`, `--os`, `--ai`. They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--type -h`) is accepted.
+R4. `--ai` accepts `claude` (or `claude-code`), `cursor`, `codex` and `all`, case-insensitive.
+R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--version` and without `--help`, shows only the version. Without a command, a flag of another command is not checked.
+R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <id>` and `install <id>`; if it is a pack id, it suggests `combos <id>`.
+R7. Without `--all`, `catalog` hides a project with fewer than `limiteEstrelas` stars (except the `mod` ones).
+R8. `pc` and `context` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
-R10. There is no terminal command to update or remove a catalog item: `voltar` and `link` only open the confirmation in the manager. `biblioteca guardar`/`devolver` and `perfil` take installed items out of the AI context and put them back, straight from the terminal.
-R11. `--ajuda`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `ajuda` with an unknown command shows the general help.
-R12. `--versao`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--ajuda` wins (R11).
+R10. There is no terminal command to update or remove a catalog item: `rollback` and `link` only open the confirmation in the manager. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
+R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.
+R12. `--version`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--help` wins (R11).
 R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` plus one letter (`-h`, `-v`, `-y`); `-abc` becomes an argument.
-R14. English names: `--all`, `--update`, `--yes`, `--dry-run`, `--help`, `--version`, `--background`, `--all-data`, `--no-autostart`, `--no-window`, `--no-desktop`, `--no-protocol`, `--type`, `--category`, `--where`, `--os`, `--advanced`, `--ai`, `--measure`, `--restore`, `--compact`, `--project`. `--gpu` accepts `--placa`.
-R15. `catalogo` with a single term and without `--tipo`, `--categoria` or `--onde`: an item id shows the details; a pack id (or `combo:<id>`) shows the combo. Otherwise, it lists. `--sistema` only changes the details.
-R16. `agente` without an action runs `status`; aliases: `start`/`ligar`, `stop`/`desligar`, `estado`, `setup`, `desinstalar`/`uninstall`. `biblioteca` without an action lists; aliases: `adicionar`/`add`/`store`, `return`, `router`, `list`. Unknown action: usage and exit 1.
-R17. `--atualizar` on `catalogo`, `combos` and `instalar` downloads the new catalog before running.
+R14. Short forms: `-y` is `--yes`, `-h` is `--help` and `-v` is `--version`. No other flag has a second name, apart from the hidden ones of R21. Messages always show the English name, also when the flag was typed with a hidden name.
+R15. `catalog` with a single term and without `--type`, `--category` or `--where`: an item id shows the details; a pack id (or `combo:<id>`) shows the combo. Otherwise, it lists. `--os` only changes the details.
+R16. `agent` without an action runs `status`; `remove` is an alias of `uninstall`. The name shown is `uninstall` because 3.2.0 already accepts it, so the same command also works on an agent that has not updated yet. `library` without an action lists; `add` is an alias of `store`. Unknown action: usage and exit 1.
+R17. `--update` on `catalog`, `combos` and `install` downloads the new catalog before running.
 R18. With Node older than 20, exits with 1 before reading the arguments.
-R19. `--projeto` only works on `biblioteca roteador`. On `guardar`, `devolver`, `listar` or without an action, it is a usage error (`--projeto só serve para … biblioteca roteador`) and exits with 1, before reading or changing anything.
-R20. `catalogo <id> --sistema <outro>` shows the steps as if Homebrew were installed and every other program were missing (`packages/cli/src/commands/catalog.ts:131`).
+R19. `--project` only works on `library router`. On `store`, `return`, `list` or without an action, it is a usage error (`--project só serve para … library router`) and exits with 1, before reading or changing anything.
+R20. `catalog <id> --os <outro>` shows the steps as if Homebrew were installed and every other program were missing (`packages/cli/src/commands/catalog.ts:131`).
+R21. Commands, subcommands and flags are in English, and so are the fixed values of `--ai` (R4). The Portuguese names of earlier versions (`abrir`, `agente iniciar --fundo`, `biblioteca guardar`, `--simular`, `--ia todas`...) are hidden aliases of the English ones, kept only for installs made before this version: the 3.2.0 shortcuts, autostart and Apps entry, the installers published before it and old notes still call them. They live in `packages/cli/src/legacy-names.ts` and nowhere else. They never show: not in the help, the errors, the suggestions, the docs, the site or the manager window, and nothing the package writes runs them (shortcuts, `.desktop` files, launchd plists, the registry protocol handler, the installers, the workflows and the scripts use the English names). A new command, subcommand or flag gets only an English name.
 
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:11` — commands and aliases; `:35` flag names; `:68` flags per command
+- `packages/cli/src/args.ts:15` — commands and English aliases; `:34` every accepted name; `:49` flag names; `:86` flags per command
+- `packages/cli/src/legacy-names.ts:14` — the hidden Portuguese names (R21)
 - `packages/cli/src/run.ts:92` — dispatch, help, version and error handling
-- `packages/cli/src/help.ts:219` — help texts
-- `packages/cli/src/commands/biblioteca.ts:62` — `--projeto` only on the router
-- `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `ajuda` and `versao` (in `run.ts`); `item-lines.ts` is a helper
+- `packages/cli/src/help.ts:220` — help texts
+- `packages/cli/src/commands/biblioteca.ts:70` — `--project` only on the router
+- `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:120` — `parseArgs`: aliases, unknown flag, missing value
-- `packages/cli/test/cli.test.ts:126` — real commands: no command, `ajuda instalar`, `--version`, `versão`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:33-37` — `checkFlags` and `--ia`
-- `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--projeto` outside the router (R19)
+- `packages/cli/test/cli.test.ts:120` — `parseArgs`: short flag, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:126` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
+- `packages/cli/test/controller.test.ts:33-37` — `checkFlags` and `--ai`
+- `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--project` outside the router (R19)
+- `packages/cli/test/legacy-names.test.ts` — every Portuguese name reaches its English command, subcommand or flag; none shows in the help of any command or in the errors, also when typed (R14, R21)
 - No test: exit 1 for a flag of another command, `--`.
 
 ## Known failures

@@ -6,7 +6,7 @@
 //              (Windows) the bin folder in the user PATH exist;
 //   --node=proprio: the installer downloaded its own Node, and the running agent and the terminal command use it;
 //   --node=sistema: the same, with a usable system Node on the PATH: the agent and the terminal command do not use it;
-//   --removido: after "agente remover --tudo", the whole ~/.specialist-agent is gone, and no shortcut, autostart, link
+//   --removido: after "agent uninstall --all-data", the whole ~/.specialist-agent is gone, and no shortcut, autostart, link
 //              registration, PATH entry or open port is left.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";

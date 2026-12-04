@@ -1,4 +1,4 @@
-// Where the terminal finds the catalog and the version, and how it updates the catalog with --atualizar.
+// Where the terminal finds the catalog and the version, and how it updates the catalog with --update.
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -51,11 +51,11 @@ export function catalogNote(res: LoadedCatalog): string {
   return res.source === 'cache' ? `${when}, cópia baixada em ${tilde(res.path)}` : when
 }
 
-/** Loads the catalog. With --atualizar, downloads a new one first (never without asking). */
+/** Loads the catalog. With --update, downloads a new one first (never without asking). */
 export async function getCatalog(flags: Flags): Promise<LoadedCatalog> {
   let res = loadCliCatalog()
   if (res.cacheProblem) say(c.yellow(`  A cópia baixada do catálogo (${tilde(res.cacheProblem)}) está com problema; usei a que vem com o programa.`))
-  if (!flags.atualizar) return res
+  if (!flags.update) return res
   const url = catalogUrl(res.catalog, process.env)
   if (!url) {
     say(c.yellow(wrap('Não há endereço para baixar um catálogo novo. Defina a variável SPECIALIST_CATALOG_URL com um endereço https.', 2)))

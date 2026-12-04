@@ -1,5 +1,5 @@
 // Mede quanto um conector MCP custa: liga o servidor (stdio), pede a lista de ferramentas e desliga.
-// Só roda com "contexto --medir". Conectores remotos (url) ficam na estimativa: pedem login.
+// Só roda com "context --measure". Conectores remotos (url) ficam na estimativa: pedem login.
 import { spawn } from 'node:child_process'
 import type { FerramentaMcp } from '../../controlador/tokens.ts'
 import type { ConfigMcp, Medidas } from './adaptador.ts'

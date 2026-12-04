@@ -4,7 +4,7 @@
 
 ## What it does
 
-Estimates how many tokens each skill, agent, command, plugin, MCP connector and instructions file costs in every conversation. `specialist-agent contexto` shows the table per AI and recommends where to save. It is an estimate for comparison, not an exact measure.
+Estimates how many tokens each skill, agent, command, plugin, MCP connector and instructions file costs in every conversation. `specialist-agent context` shows the table per AI and recommends where to save. It is an estimate for comparison, not an exact measure.
 
 ## Rules
 
@@ -19,11 +19,11 @@ R8. Plugin: sum of the parts (skills, agents, commands) plus the plugin's MCP co
 R9. Measured connector: the JSON of name, description and schema of each tool.
 R10. Unmeasured connector: an estimate of 10 tools of 150 tokens (full) or of 8 tokens (names only), marked with `~`.
 R11. Claude Code with tool search on counts only the names: `mcp__<servidor>__<ferramenta>` plus 1 token per tool. On means `ENABLE_TOOL_SEARCH` missing, empty, `true` or `1`, read from the environment and then from the `settings.json` of the AI's folder (the project's is not read). `auto` and any other value count full. `alwaysLoad: true` counts full.
-R12. `contexto --medir` takes the user's connectors, enabled or disabled, and measures all of them at the same time: starts the process, does `initialize` and `tools/list` (up to 10 pages, 20 s for each) and kills the process. A remote connector shows in the list as an error.
+R12. `context --measure` takes the user's connectors, enabled or disabled, and measures all of them at the same time: starts the process, does `initialize` and `tools/list` (up to 10 pages, 20 s for each) and kills the process. A remote connector shows in the list as an error.
 R13. The measurements live in `~/.specialist-agent/mcp-medidas.json`, keyed by the fingerprint of command, arguments and address. Connectors that only differ in `env` share the same measurement. The configuration and the environment variables are never written.
 R14. A remote connector (`url`) is not measured. Specialist Agent's own connector is not measured.
-R15. The table hides items with cost 0 (except the library ones) and shows 12 lines per AI; `--todos` shows everything. States: `ligado`, `desligado`, `biblioteca`, `projeto`, `sempre`, `fixo`, `outra IA` (enabled, disabled, library, project, always, pinned, other AI).
-R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compacto` (the plugin's connector has it for every CLI version after 3.2.0, `plugin-and-marketplace.md` R3); `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
+R15. The table hides items with cost 0 (except the library ones) and shows 12 lines per AI; `--all` shows everything. States: `ligado`, `desligado`, `biblioteca`, `projeto`, `sempre`, `fixo`, `outra IA` (enabled, disabled, library, project, always, pinned, other AI).
+R16. Recommendations: a manageable enabled connector with 300 tokens or more and outside the active profile; the Specialist Agent connector without `--compact` (the plugin's connector has it for every CLI version after 3.2.0, `plugin-and-marketplace.md` R3); `ENABLE_TOOL_SEARCH` turned off. Ordered by savings; the screen shows at most 8.
 R17. Codex: in each folder (`CODEX_HOME` and project), a non-empty `AGENTS.override.md` takes the place of `AGENTS.md`. Each file counts only its first 32,768 characters.
 R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `outra IA` (other AI). `~/.agents/skills` is only manageable by Cursor when Codex is not installed.
 
@@ -47,8 +47,8 @@ R18. Cursor: lists the skills of `~/.claude/skills` and `~/.codex/skills` as `ou
 
 ## Known failures
 
-- `--medir` only measures the user's connectors. Plugin and project connectors stay estimated (`packages/core/src/node/controlador/controlador.ts:426`).
-- `--medir` also starts connectors that the user disabled (`enabled = false` in Codex, `disabledMcpServers` in Claude Code) and tries the remote ones only to get an error (`codex.ts:69`, `packages/core/src/node/controlador/claude.ts:174`, `medir.ts:12`).
+- `--measure` only measures the user's connectors. Plugin and project connectors stay estimated (`packages/core/src/node/controlador/controlador.ts:426`).
+- `--measure` also starts connectors that the user disabled (`enabled = false` in Codex, `disabledMcpServers` in Claude Code) and tries the remote ones only to get an error (`codex.ts:69`, `packages/core/src/node/controlador/claude.ts:174`, `medir.ts:12`).
 - The Codex cut counts characters, but the comment says 32 KiB: text with accents goes over the real limit in bytes (`codex.ts:11`, `adaptador.ts:178`). Suspected: the Codex limit applies to the sum of the files, and the code cuts each one separately.
 - The `ENABLE_TOOL_SEARCH` recommendation reads only the environment; the calculation also reads `settings.json` (`packages/core/src/node/controlador/controlador.ts:194`, `packages/core/src/node/controlador/claude.ts:59`).
 - A plugin with a not-yet-measured connector does not get the `~` in the table (`packages/cli/src/commands/contexto.ts:38` only looks at `estimado`, which the plugin does not have in `packages/core/src/node/controlador/claude.ts:106`).

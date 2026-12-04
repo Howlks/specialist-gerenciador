@@ -14,7 +14,7 @@ AI package manager: catalog, local manager, terminal and context controller. The
 - Commits in English, in the conventional commits format, without mentioning AI. One branch per piece of work, with a PR; never a force push.
 - Dependencies with an exact version, published at least 7 days ago. Actions pinned by commit.
 - Business rules live in `packages/core`, only once. Site, manager and terminal use the same ones.
-- All code and documentation are in English; public contracts (catalog keys, `SA_*` variables, CLI commands and flags, URL parameters, file names in the home folder, i18n keys, issue labels) keep their names.
+- All code and documentation are in English; public contracts (catalog keys, `SA_*` variables, URL parameters, file names in the home folder, i18n keys, issue labels) keep their names. CLI commands, subcommands and flags are in English; the Portuguese names of earlier versions stay accepted only as hidden aliases (`packages/cli/src/legacy-names.ts`, `docs/specs/core/cli-commands.md` R21) and never show in the help, messages, docs or anything the package writes. A new command or flag gets only an English name.
 - Every screen text in Portuguese and English.
 - Nothing changes on the user's machine without the user confirming. Another tool's configuration file is never rewritten if it could not be read.
 - The security seal says "analisado" (analyzed), never "seguro" (safe).

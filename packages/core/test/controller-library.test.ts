@@ -42,7 +42,7 @@ describe('library: stash and restore', { timeout: 30000 }, () => {
     expect(r!.economia).toBeGreaterThan(0)
     // The router went in with the connector.
     expect(existsSync(join(casa.home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'))).toBe(true)
-    expect(json(join(casa.home, '.claude.json')).mcpServers['specialist-agent'].args).toContain('--compacto')
+    expect(json(join(casa.home, '.claude.json')).mcpServers['specialist-agent'].args).toContain('--compact')
     const [d] = ctl.devolver([], { ia: 'claude', todos: true })
     expect(ids(d!.ligar)).toEqual(['claude:agente:game-designer', 'claude:comando:deploy', 'claude:skill:remotion-video'])
     // Empty library: the router and the connector leave, and everything is as before, byte for byte.
@@ -81,7 +81,7 @@ describe('library: stash and restore', { timeout: 30000 }, () => {
     expect(tabelaPorCaminho(lerToml(toml), ['mcp_servers', 'blender'])!.valores.enabled).toBe(false)
     expect(toml).toContain('# conectores')
     // The Codex router: skill in ~/.agents/skills and the connector table.
-    expect(tabelaPorCaminho(lerToml(toml), ['mcp_servers', 'specialist-agent'])!.valores.args).toContain('--compacto')
+    expect(tabelaPorCaminho(lerToml(toml), ['mcp_servers', 'specialist-agent'])!.valores.args).toContain('--compact')
     expect(existsSync(join(casa.home, '.agents', 'skills', 'specialist-roteador', 'SKILL.md'))).toBe(true)
     ctl.devolver(['codex:mcp:blender'])
     expect(foto()).toEqual(before)
@@ -117,7 +117,7 @@ describe('library: stash and restore', { timeout: 30000 }, () => {
     expect(ctl.biblioteca.ler().guardados).toEqual([])
   })
 
-  it('--simular changes nothing', () => {
+  it('--dry-run changes nothing', () => {
     const { ctl, foto } = freshHome()
     const before = foto()
     const [r] = ctl.guardar([], { ia: 'claude', todos: true, simular: true })
@@ -217,7 +217,7 @@ describe('on-demand router: find and load', { timeout: 30000 }, () => {
     expect(s.arquivos).toEqual(['rules/timing.md'])
     expect(String(s.pasta)).toMatch(/biblioteca/)
     const mcp = ctl.carregar('claude:mcp:postgres', { ia: 'claude' }) as Record<string, unknown>
-    expect(mcp.comoLigar).toMatch(/biblioteca devolver/)
+    expect(mcp.comoLigar).toMatch(/specialist-agent library return /)
     expect(ctl.carregar('nada', { ia: 'claude' })).toEqual({ erro: 'Não achei "nada". Use achar_skills primeiro.' })
   })
 
@@ -241,7 +241,7 @@ describe('context and recommendations', { timeout: 30000 }, () => {
     expect(ctl.presentes()).toEqual(['claude', 'cursor', 'codex'])
     // Without measuring, the Cursor connector (whole schemas) shows up as heavy.
     const rec = ctl.recomendacoes(ctl.contexto(['cursor']))
-    expect(rec[0]!.comando).toBe('biblioteca guardar cursor:mcp:figma')
+    expect(rec[0]!.comando).toBe('library store cursor:mcp:figma')
     // Measures with a fake connector: the cost becomes the real one.
     const server = join(casa.raiz, 'servidor.mjs')
     write(server, FAKE_SERVER)
@@ -403,11 +403,11 @@ describe('configuration: never lose it and always have a way back (R1, R2)', { t
   })
 })
 
-describe('stash and restore without --ia check the targets as with a single AI (R13)', { timeout: 30000 }, () => {
+describe('stash and restore without --ai check the targets as with a single AI (R13)', { timeout: 30000 }, () => {
   it('a target that exists in no present AI: error, and the other targets do not change either', () => {
     const { casa, ctl, foto } = freshHome()
     const before = foto()
-    for (const requested of [undefined, 'todas' as const]) {
+    for (const requested of [undefined, 'all' as const]) {
       expect(() => ctl.guardar(['frontend-ui', 'nao-existe'], { ia: requested }), String(requested)).toThrow('Não achei "nao-existe"')
       expect(() => ctl.guardar(['nao-existe'], { ia: requested })).toThrow(/Não achei/)
       expect(foto()).toEqual(before)
@@ -468,12 +468,12 @@ describe('the connector npx registration on Windows (R14) and the secret kept ou
     const win = withOs(casa, 'win')
     win.garantirRoteador('cursor')
     win.garantirRoteador('codex')
-    expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'] })
+    expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compact'] })
     const t = tabelaPorCaminho(lerToml(read(toml)), ['mcp_servers', 'specialist-agent'])!
     expect(t.valores.command).toBe('cmd')
-    expect(t.valores.args).toEqual(['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'])
+    expect(t.valores.args).toEqual(['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compact'])
     expect(read(toml)).toContain('# conectores')
-    expect(win.biblioteca.ler().criados.find((c) => c.ia === 'cursor' && c.alavanca.modo === 'json')!.valor).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compacto'] })
+    expect(win.biblioteca.ler().criados.find((c) => c.ia === 'cursor' && c.alavanca.modo === 'json')!.valor).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compact'] })
     // A second time changes nothing.
     const before = read(mcpCursor)
     win.garantirRoteador('cursor')
@@ -495,12 +495,12 @@ describe('the connector npx registration on Windows (R14) and the secret kept ou
     // Specialist created it, the user changed it later: it stays.
     rmSync(mcpCursor)
     withOs(casa, 'linux').garantirRoteador('cursor')
-    const edited = { command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compacto', '--extra'] }
+    const edited = { command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compact', '--extra'] }
     writeFileSync(mcpCursor, JSON.stringify({ mcpServers: { 'specialist-agent': edited } }))
     withOs(casa, 'win').garantirRoteador('cursor')
     expect(json(mcpCursor).mcpServers['specialist-agent']).toEqual(edited)
     withOs(casa, 'linux').garantirRoteador('codex')
-    writeFileSync(toml, read(toml).replace('"--compacto"', '"--compacto", "--extra"'))
+    writeFileSync(toml, read(toml).replace('"--compact"', '"--compact", "--extra"'))
     const before = read(toml)
     withOs(casa, 'win').garantirRoteador('codex')
     expect(read(toml)).toBe(before)
@@ -570,15 +570,17 @@ describe('the connector npx registration on Windows (R14) and the secret kept ou
       cfg.mcpServers['specialist-agent'] = { type: 'stdio', command: 'npx', args }
       writeFileSync(file, JSON.stringify(cfg))
       const ctl = withOs(casa, 'linux')
-      return ctl.recomendacoes(ctl.contexto(['claude'])).filter((r) => /--compacto/.test(r.texto))
+      return ctl.recomendacoes(ctl.contexto(['claude'])).filter((r) => /--compact/.test(r.texto))
     }
     expect(build(['-y', 'specialist-agent', 'mcp'])).toHaveLength(1)
+    expect(build(['-y', 'specialist-agent', 'mcp', '--compact'])).toHaveLength(0)
+    // The Portuguese name, a hidden alias, is compact too: no advice to add what is already there.
     expect(build(['-y', 'specialist-agent', 'mcp', '--compacto'])).toHaveLength(0)
     // On Windows the command is cmd /c npx: the configuration is what says so.
     const cfg = json(file)
     cfg.mcpServers['specialist-agent'] = { type: 'stdio', command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp'] }
     writeFileSync(file, JSON.stringify(cfg))
     const ctl = withOs(casa, 'win')
-    expect(ctl.recomendacoes(ctl.contexto(['claude'])).filter((r) => /--compacto/.test(r.texto))).toHaveLength(1)
+    expect(ctl.recomendacoes(ctl.contexto(['claude'])).filter((r) => /--compact/.test(r.texto))).toHaveLength(1)
   })
 })

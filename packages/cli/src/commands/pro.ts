@@ -1,13 +1,17 @@
-// specialist-agent pro [instalar] [name...]
+// specialist-agent pro [install] [name...]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
-import type { Flags } from '../args.ts'
+import { lookUp, type Flags } from '../args.ts'
+import { LEGACY_PRO_ACTIONS } from '../legacy-names.ts'
 import { SUPPORT_URL, buyUrl, copyPackFiles, listPacks, planPackCopy, proRepo, PRO_DIR, syncProRepo, type CopyFile, type Decision, type ProPack } from '../pro/repo.ts'
 import { BRAND, CLI, ask, c, fail, isInteractive, isYes, norm, say, tilde, wrap } from '../ui.ts'
 
 type Env = Record<string, string | undefined>
+
+/** The English subcommand and the hidden Portuguese one. */
+export const PRO_ACTIONS: Readonly<Record<string, 'install'>> = { ...LEGACY_PRO_ACTIONS, install: 'install' }
 
 function printProInfo(env: Env) {
   const buy = buyUrl(env)
@@ -20,8 +24,8 @@ function printProInfo(env: Env) {
   if (buy) say(`    Pro  ${buy}`)
   say()
   say('  ' + c.bold('Quem já tem acesso ao repositório do Pro'))
-  say(`    ${CLI} pro instalar          ${c.dim('baixa o Pro e instala no projeto aberto')}`)
-  say(`    ${CLI} pro instalar <nome>   ${c.dim('instala um pacote direto')}`)
+  say(`    ${CLI} pro install           ${c.dim('baixa o Pro e instala no projeto aberto')}`)
+  say(`    ${CLI} pro install <nome>    ${c.dim('instala um pacote direto')}`)
   say()
 }
 
@@ -31,7 +35,7 @@ function explainAccess(env: Env, error?: string) {
   say(wrap(`O ${BRAND} Pro ainda não abriu, e o repositório dele é privado. Se você já recebeu acesso:`, 2))
   say(wrap('1. Aceite o convite que chegou no e-mail da sua conta do GitHub.', 4))
   say(wrap('2. Entre no GitHub neste computador. O jeito mais fácil é instalar o GitHub CLI e rodar gh auth login e depois gh auth setup-git.', 4))
-  say(wrap(`3. Rode de novo: ${CLI} pro instalar`, 4))
+  say(wrap(`3. Rode de novo: ${CLI} pro install`, 4))
   say(`  Para apoiar o projeto: ${SUPPORT_URL}`)
   if (buy) say(`  Pro: ${buy}`)
   const last = String(error || '').trim().split(/\r?\n/).filter(Boolean).pop()
@@ -56,7 +60,7 @@ async function choosePacks(packs: ProPack[], names: string[]): Promise<ProPack[]
   packs.forEach((p, n) => say(`    ${n + 1}. ${p.name}${p.description ? c.dim(' · ' + p.description) : ''}`))
   if (!isInteractive()) {
     say()
-    say(`  Diga qual instalar: ${CLI} pro instalar <nome>`)
+    say(`  Diga qual instalar: ${CLI} pro install <nome>`)
     return null
   }
   const a = norm(await ask('  Quais instalar? Digite os números separados por vírgula, ou todos: '))
@@ -125,7 +129,7 @@ async function proInstall(names: string[], flags: Flags, env: Env): Promise<numb
   const project = process.cwd()
   const files = planPackCopy(chosen, project)
   printCopyPlan(chosen, files, project)
-  if (!flags.sim && isInteractive() && !isYes(await ask('  Continuar? [s/N] '))) {
+  if (!flags.yes && isInteractive() && !isYes(await ask('  Continuar? [s/N] '))) {
     say('  Cancelado. Nada foi copiado.')
     return 0
   }
@@ -144,8 +148,8 @@ export async function runPro(sub: string | undefined, names: string[], flags: Fl
     printProInfo(env)
     return 0
   }
-  if (!['instalar', 'install'].includes(norm(sub))) {
-    fail(`  Não conheço "pro ${sub}". Use ${CLI} pro ou ${CLI} pro instalar.`)
+  if (lookUp(PRO_ACTIONS, norm(sub)) !== 'install') {
+    fail(`  Não conheço "pro ${sub}". Use ${CLI} pro ou ${CLI} pro install.`)
     return 1
   }
   return proInstall(names, flags, env)

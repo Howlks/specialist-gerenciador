@@ -226,7 +226,8 @@ describe('no "em breve": what appears depends on the config', () => {
   })
   it('npx only with version 3 on npm; Pro never appears for sale', () => {
     const { container } = render(<Providers config={buildPublicConfig({ pro: { proUrl: 'https://pro.example', proPreco: 'R$ 29' } }, { versao: '3.0.0' })}><Terminal /></Providers>)
-    expect(container.textContent).toContain('npx specialist-agent catalogo')
+    expect(container.textContent).toContain('npx specialist-agent install agentes-jogo')
+    expect(container.textContent).not.toMatch(/specialist-agent (?:catalogo|instalar)/)
     expect(container.textContent).not.toMatch(/Pro|R\$ 29/)
     expect(container.querySelector('a[href="https://pro.example"]')).toBeNull()
   })

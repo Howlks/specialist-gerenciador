@@ -50,22 +50,22 @@ describe('Claude Code marketplace', () => {
     expect(args.slice(0, 3)).toEqual(['-y', PINNED, 'mcp'])
     expect(l.comandoDoConector('win32')).toEqual({ comando: 'cmd', args: ['/c', 'npx', ...args] })
     for (const p of ['linux', 'darwin']) expect(l.comandoDoConector(p)).toEqual({ comando: 'npx', args })
-    expect(readFileSync(join(ROOT, 'packages', 'cli', 'src', 'help.ts'), 'utf8')).toContain('npx -y ${CLI} mcp --compacto')
+    expect(readFileSync(join(ROOT, 'packages', 'cli', 'src', 'help.ts'), 'utf8')).toContain('npx -y ${CLI} mcp --compact')
     expect(CLI.name).toBe('specialist-agent')
   })
 
-  // 3.2.0, the newest release on npm when the flag came in, stops with "Opção desconhecida: --compacto": the plugin must not
+  // 3.2.0, the newest release on npm when the flag came in, stops with "Opção desconhecida: --compact": the plugin must not
   // pass it to that version, and every later version (built from this source) accepts every argument the launcher passes.
-  it('passes --compacto only to a CLI version that accepts it', async () => {
+  it('passes --compact only to a CLI version that accepts it', async () => {
     const l = await launcher()
     expect(l.LAST_WITHOUT_COMPACT).toBe('3.2.0')
     for (const v of ['3.1.1', '3.2.0']) expect(l.argumentosDoConector(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp'])
-    for (const v of ['3.2.1', '3.3.0', '4.0.0', '3.10.0']) expect(l.argumentosDoConector(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp', '--compacto'])
-    expect(l.comandoDoConector('win32', '3.2.0').args).not.toContain('--compacto')
+    for (const v of ['3.2.1', '3.3.0', '4.0.0', '3.10.0']) expect(l.argumentosDoConector(v)).toEqual(['-y', `specialist-agent@${v}`, 'mcp', '--compact'])
+    expect(l.comandoDoConector('win32', '3.2.0').args).not.toContain('--compact')
     const { positional, flags } = parseArgs(l.argumentosDoConector('9.9.9').slice(2))
     expect(COMMANDS[positional[0]!]).toBe('mcp')
     expect(() => checkFlags('mcp', flags)).not.toThrow()
-    expect(flags).toEqual({ compacto: true })
+    expect(flags).toEqual({ compact: true })
   })
 
   // A fake npx at the start of PATH: the launcher has to pass on the arguments, the output and the exit code.

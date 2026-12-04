@@ -24,4 +24,4 @@ export const skillRoteador = () => `---\nname: ${NOME_ROTEADOR}\ndescription: ${
 export const regraRoteador = () => `---\ndescription: ${JSON.stringify(DESCRICAO_ROTEADOR)}\nalwaysApply: false\n---\n\n${CORPO}`
 
 /** Argumentos do conector com a saída curta. */
-export const ARGS_CONECTOR = ['-y', 'specialist-agent', 'mcp', '--compacto']
+export const ARGS_CONECTOR = ['-y', 'specialist-agent', 'mcp', '--compact']

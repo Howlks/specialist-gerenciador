@@ -29,7 +29,7 @@ R11. The new texts exist in Portuguese and English on the site and in the manage
 R12. Installing a reference setup is installing the pack: `combo:<id>`, `pack:<id>`, the plan, each item's seal, the advanced-use warning and the confirmation are the usual ones (`core/install-plan.md`, `manager/install-plan-and-advanced-use.md`). `fonte`, `resumo` and `fora` never go into a command, plan or setup code: the `SA-` code carries only ids. An item at `risco` leaves the pack as in `core/catalog-format.md` R19.
 
 **Terminal and connector**
-R13. `combos` marks the reference setup with "referência" and the author in the list. `combos --referencia` lists only those; the flag only works in `combos` (`packages/cli/src/args.ts:70`). `combos <id>` prints after the goal: summary, source (author, title, link), "Conferido em", "Fora do catálogo" and the fixed text of R9, with the stale-source warning in yellow. With no catalog with a setup, `--referencia` says "Nenhum setup de referência." and exits with 0. Changes `core/cli-commands.md`.
+R13. `combos` marks the reference setup with "referência" and the author in the list. `combos --reference` lists only those; the flag only works in `combos` (`packages/cli/src/args.ts:90`). `combos <id>` prints after the goal: summary, source (author, title, link), "Conferido em", "Fora do catálogo" and the fixed text of R9, with the stale-source warning in yellow. With no catalog with a setup, `--reference` says "Nenhum setup de referência." and exits with 0. Changes `core/cli-commands.md`.
 R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, url, title, checkedAt, summary, outsideCatalog, stale }` in the client's language, from `referenciaDoPack`, and accepts `theme: "referencia"`. The tool description cites the theme. `install_plan` and `open_in_app` do not change. Changes the table in `core/mcp-connector.md`.
 
 ## Files
@@ -41,7 +41,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - `data/catalogo.json` — `temas.referencia` and `en.temas.referencia` (R3)
 - `apps/web/src/features/packs/PackCard.tsx:61-69` — tag and source block (R9, R10); `apps/web/src/lib/i18n/texts/packs.ts` — texts
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24-64` — the same on the card; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
-- `packages/cli/src/commands/combos.ts:11`, `:27` and `packages/cli/src/args.ts:70` — list, detail and `--referencia` (R13)
+- `packages/cli/src/commands/combos.ts:11`, `:27` and `packages/cli/src/args.ts:90` — list, detail and `--reference` (R13)
 - `packages/cli/src/mcp/tools.ts:91-95`, `:255` — `reference` and the description (R14)
 - `docs/CURATION.md:72` — "Reference setup" section: public source with no sign-in, summary in curation's own words, no copied text or file, check again every 180 days, takedown request handled the same day, no name of a person without a public source
 
@@ -51,7 +51,7 @@ R14. `list_packs` (MCP) returns `reference` on each pack: `null` or `{ author, u
 - **Core:** `packages/core/test/referencia.test.ts` (new) — pack without `fonte` gives `null`; language and fallback to Portuguese; control (`\u001b[31m`) becomes a space; `velha` on day 180 and on day 181; `isomorphic.test.ts` keeps passing (R6). `packages/core/test/filters.test.ts` — find the pack by author and by summary; a regular pack unchanged (R7).
 - **Screens:** `apps/web/test/components.test.tsx` — card with all blocks, the link's `target` and `rel`, no `<img>`, `<iframe>` or `fetch`, stale-source warning, regular pack with nothing new; with no setup in the catalog there is no chip or group (R8 to R10). `apps/manager/tests/interface/referencia.test.tsx` (new) — the same on the card, and no click calls the agent (R8 to R10). `apps/web/test/texts.test.ts` and `apps/manager/tests/agent/texts.test.ts` — keys in both languages and without the words of R11.
 - **Install:** `packages/cli/test/cli.test.ts` — the plan of the setup's `combo:<id>` is that of the `mods`; a `resumo` with `; rm -rf` is only printed; the `SA-` does not carry `fonte` (R12).
-- **Terminal and connector:** `packages/cli/test/cli.test.ts` — `combos`, `combos --referencia`, `combos <id>` with a fake catalog, `--referencia` on another command is a usage error, text without control characters. Test of `list_packs` with `reference` and `theme: "referencia"` (R13, R14).
+- **Terminal and connector:** `packages/cli/test/cli.test.ts` — `combos`, `combos --reference`, `combos <id>` with a fake catalog, `--reference` on another command is a usage error, text without control characters. Test of `list_packs` with `reference` and `theme: "referencia"` (R13, R14).
 
 ## Known failures
 

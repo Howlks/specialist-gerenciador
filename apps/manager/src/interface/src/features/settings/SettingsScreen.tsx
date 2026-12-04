@@ -16,7 +16,7 @@ import { TopBar } from '../shell/TopBar'
 import { OwnTrashRow } from './OwnTrashRow'
 import { SettingRow, SettingsList, SwitchRow, legalClass } from './SettingRow'
 
-const REMOVE = 'specialist-agent agente remover'
+const REMOVE = 'specialist-agent agent uninstall'
 
 export function SettingsTop() {
   const { t } = useI18n()

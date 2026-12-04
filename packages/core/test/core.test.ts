@@ -59,10 +59,10 @@ describe('core', () => {
     for (const id of ['framepack', 'ltx-desktop', 'upscayl', 'ollama', 'whisper', 'buzz', 'comfyui', 'comfyui-mcp', 'claude-motion', 'remotion-skills', 'rtvc', 'kokoro', 'threejs-game', 'terminal-browser', 'claude-squad', 'yt-dlp', 'roblox', 'voice-pro', 'yt-auto-dub', 'dyad']) {
       ok(!!byId[id], `o item ${id} existe`)
     }
-    eq(resolveChoice('Programa', cat.tipos, 'tipo'), 'app', '--tipo aceita o nome "Programa"')
-    eq(resolveChoice('conector mcp', cat.tipos, 'tipo'), 'mcp', '--tipo aceita "conector mcp"')
-    eq(resolveChoice('vídeo', cat.categorias, 'categoria'), 'video', '--categoria aceita acento')
-    eq(resolveChoice('navegador', cat.ambientes, 'onde'), 'chat', '--onde aceita "navegador"')
+    eq(resolveChoice('Programa', cat.tipos, 'tipo'), 'app', '--type aceita o nome "Programa"')
+    eq(resolveChoice('conector mcp', cat.tipos, 'tipo'), 'mcp', '--type aceita "conector mcp"')
+    eq(resolveChoice('vídeo', cat.categorias, 'categoria'), 'video', '--category aceita acento')
+    eq(resolveChoice('navegador', cat.ambientes, 'onde'), 'chat', '--where aceita "navegador"')
     eq(resolveChoice('xyz', cat.tipos, 'tipo'), null, 'valor desconhecido devolve null')
     ok(matchesSearch(byId.kokoro, ['voz'], cat), 'a busca "voz" acha o Kokoro')
     ok(!matchesSearch(byId.ollama, ['voz', 'piano'], cat), 'a busca exige todas as palavras')
@@ -312,7 +312,7 @@ describe('core', () => {
     eq(applyOverrides({ os: 'win', brand: 'nvidia', vram: 8, ram: 8 }, { gpu: 'amd' }).vram, null, 'trocar a marca sem --vram deixa a memória em aberto')
     throws(() => applyOverrides({} as any, { gpu: 'voodoo' }), '--gpu inválido dá erro', (e) => e.userInput)
     throws(() => applyOverrides({} as any, { vram: 'muito' }), '--vram inválido dá erro', (e) => e.userInput)
-    eq(parseOS('Windows'), 'win', '--sistema aceita "Windows"')
+    eq(parseOS('Windows'), 'win', '--os aceita "Windows"')
   })
 
   it('catalog validation and update', async () => {

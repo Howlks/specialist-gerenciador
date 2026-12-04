@@ -31,7 +31,7 @@ export const custoMcpCheio = (ferramentas: readonly FerramentaMcp[]): number => 
 export const custoMcpNomes = (servidor: string, ferramentas: readonly FerramentaMcp[]): number =>
   ferramentas.reduce((s, t) => s + estimarTokens(`mcp__${servidor}__${t.name}`) + 1, 0)
 
-/** Conector ainda não medido: uma média (10 ferramentas de ~150 tokens). "contexto --medir" troca pelo valor real. */
+/** Conector ainda não medido: uma média (10 ferramentas de ~150 tokens). "context --measure" troca pelo valor real. */
 export const MCP_SEM_MEDIDA = { ferramentas: 10, porFerramenta: 150, porNome: 8 }
 
 /** 1234 → "1,2 mil"; 950 → "950". */

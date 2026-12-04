@@ -85,6 +85,7 @@ describe('Mac: an applet with "on open location" inside the agent folder', () =>
     expect(lines[0]).toBe('on open location linkUrl')
     expect(lines[1]).toContain('quoted form of "/Users/ana \\"x\\"/node"')
     expect(lines[1]).toContain('" link " & quoted form of linkUrl')
+    expect(lines[4]).toContain('" open > /dev/null 2>&1 &"')
     expect(plistLinkMac()).toContain('Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string specialist-agent')
     expect(plistLinkMac()).toContain('Add :LSUIElement bool true')
   })
@@ -145,7 +146,7 @@ describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
     expect(readFileSync(mimeappsLinux(c), 'utf8')).toBe('[Default Applications]\ntext/html=firefox.desktop\n')
   })
 
-  it('with --sem-protocolo, it does not register', () => {
+  it('with --no-protocol, it does not register', () => {
     const c = agentPaths('linux', tmp())
     const { run, chamadas } = fake()
     configure({ os: 'linux', c, node: '/n', versao: '3.2.0', distDir: pkg(), inicioAutomatico: false, areaDeTrabalho: false, protocolo: false, run })
@@ -166,10 +167,10 @@ describe('link command', () => {
     let o = sh('link', 'specialist-agent://apagar?ids=ollama')
     expect(o.code).toBe(1)
     expect(o.out).toContain('Link inválido')
-    o = sh('link', 'specialist-agent://instalar?ids=ollama', 'agente', 'remover')
+    o = sh('link', 'specialist-agent://instalar?ids=ollama', 'agent', 'uninstall')
     expect(o.code).toBe(1)
     expect(o.out).toContain('só um endereço')
-    o = sh('link', 'specialist-agent://instalar?ids=ollama', '--tudo')
+    o = sh('link', 'specialist-agent://instalar?ids=ollama', '--all-data')
     expect(o.code).toBe(1)
     expect(o.out).toContain('não serve para o comando link')
     o = sh('link', 'https://exemplo.com/?ids=ollama')

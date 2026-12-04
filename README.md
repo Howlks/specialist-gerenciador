@@ -24,9 +24,9 @@ One command, the same way Claude Code is installed. No store, no administrator a
 |---|---|
 | Windows (PowerShell) | `irm https://specialistagent.com.br/instalar.ps1 \| iex` |
 | Mac and Linux (Terminal) | `curl -fsSL https://specialistagent.com.br/instalar.sh \| sh` |
-| Already have Node.js | `npx specialist-agent abrir` |
+| Already have Node.js | `npx specialist-agent open` |
 
-The installer puts a small agent in your home folder, creates the shortcut and opens the manager in the browser, in its own window (in Chrome and Edge it can be installed as an app). The installers' code is in [apps/web/public](apps/web/public). To uninstall: `specialist-agent agente remover`.
+The installer puts a small agent in your home folder, creates the shortcut and opens the manager in the browser, in its own window (in Chrome and Edge it can be installed as an app). The installers' code is in [apps/web/public](apps/web/public). To uninstall: `specialist-agent agent uninstall`.
 
 <p align="center"><img src="docs/capturas/pt-1-instalados.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
 
@@ -49,11 +49,11 @@ Each installed skill, agent, command, plugin and MCP connector puts its descript
 
 | Command | What it does |
 |---|---|
-| `specialist-agent contexto` | a table per AI with the token cost of each item and the always-loaded total, and where to save; `--medir` starts the MCP connectors and measures the real tools |
-| `specialist-agent biblioteca guardar <item>` | moves the item to `~/.specialist-agent/biblioteca` with a manifest (nothing is deleted); `devolver` puts it back as it was |
-| `specialist-agent perfil video` | enables only what is for video and stashes the rest (`video`, `web`, `dados`, `jogos`, `dev`... come from the catalog themes); `perfil --restaurar` goes back to how it was |
+| `specialist-agent context` | a table per AI with the token cost of each item and the always-loaded total, and where to save; `--measure` starts the MCP connectors and measures the real tools |
+| `specialist-agent library store <item>` | moves the item to `~/.specialist-agent/biblioteca` with a manifest (nothing is deleted); `library return` puts it back as it was |
+| `specialist-agent profile video` | enables only what is for video and stashes the rest (`video`, `web`, `dados`, `jogos`, `dev`... come from the catalog themes); `profile --restore` goes back to how it was |
 
-With something stashed, a one-line router (a skill) and the MCP connector with `--compacto` come in. The AI calls `achar_skills` with the task (local ranking, no network and no model), `carregar_skill` to read only the instructions it will use and `ativar_perfil` to switch profiles. Only the user's items change: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` and the connectors in `~/.claude.json`), Cursor (`~/.cursor/skills` and `~/.cursor/mcp.json`) and Codex (`~/.agents/skills` and `enabled = false` in `~/.codex/config.toml`). What belongs to the project only shows in the count.
+With something stashed, a one-line router (a skill) and the MCP connector with `--compact` come in. The AI calls `achar_skills` with the task (local ranking, no network and no model), `carregar_skill` to read only the instructions it will use and `ativar_perfil` to switch profiles. Only the user's items change: Claude Code (`~/.claude/skills`, `agents`, `commands`, `enabledPlugins` and the connectors in `~/.claude.json`), Cursor (`~/.cursor/skills` and `~/.cursor/mcp.json`) and Codex (`~/.agents/skills` and `enabled = false` in `~/.codex/config.toml`). What belongs to the project only shows in the count.
 
 ## How it is organized
 
@@ -152,8 +152,8 @@ The code uses the [MIT](LICENSE) license. The catalog and the documentation use 
 O Specialist Agent é um gerenciador de pacotes de IA grátis, de código aberto e sem anúncios, para o Claude Code e para IA no seu computador, no Windows, no Mac e no Linux. Ele instala projetos famosos do GitHub (mods, skills, plugins, conectores MCP e programas) a partir de um catálogo com curadoria e packs prontos, confere o que roda no seu PC e deixa atualizar, ligar, desligar e remover tudo num gerenciador local que abre no navegador. O site e o gerenciador estão em português e em inglês.
 
 - Projetos do catálogo podem pôr o selo "Instalar com Specialist Agent" no README (`https://specialistagent.com.br/selo/instalar.svg`); gere o trecho em [specialistagent.com.br/selo](https://specialistagent.com.br/selo).
-- Instalar: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac e Linux), ou `npx specialist-agent abrir` com Node.js.
-- Controle de contexto: `specialist-agent contexto` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `biblioteca` tira itens do contexto (com um manifesto, nada é apagado) e `perfil video|web|dados|jogos` deixa ligado só o que a tarefa usa (`perfil --restaurar` desfaz). O conector MCP traz `achar_skills`, `carregar_skill` e `ativar_perfil`, e `mcp --compacto` dá respostas curtas.
+- Instalar: `irm https://specialistagent.com.br/instalar.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/instalar.sh | sh` (Mac e Linux), ou `npx specialist-agent open` com Node.js.
+- Controle de contexto: `specialist-agent context` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `library` tira itens do contexto (com um manifesto, nada é apagado) e `profile video|web|dados|jogos` deixa ligado só o que a tarefa usa (`profile --restore` desfaz). O conector MCP traz `achar_skills`, `carregar_skill` e `ativar_perfil`, e `mcp --compact` dá respostas curtas.
 - Engenharia reversa, análise de malware e ferramentas parecidas de uso duplo são marcadas como **uso avançado** e mostram um aviso de risco no site, no gerenciador e no terminal antes de instalar qualquer coisa.
 - Dúvidas e ideias: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md). Contato: hello@howlks.com.
 - Apoio: Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/apoie). Links de afiliado são sempre sinalizados e nunca mudam a ordem do catálogo.

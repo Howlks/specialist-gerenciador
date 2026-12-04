@@ -1,4 +1,7 @@
-// Argument parsing: commands in Portuguese with English aliases.
+// Argument parsing. Commands, subcommands and flags are in English; the Portuguese names of earlier versions are
+// hidden aliases, listed only in legacy-names.ts.
+import { LEGACY_COMMANDS, LEGACY_FLAGS } from './legacy-names.ts'
+
 export class UsageError extends Error {
   constructor(message: string) {
     super(message)
@@ -6,82 +9,97 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'app' | 'agente' | 'catalogo' | 'combos' | 'instalar' | 'link' | 'voltar' | 'pc' | 'pro' | 'mcp' | 'contexto' | 'biblioteca' | 'perfil' | 'ajuda' | 'versao'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'help' | 'version'
 
-export const COMMANDS: Record<string, Command> = {
-  app: 'app', gerenciador: 'app', manager: 'app', abrir: 'app', open: 'app',
-  agente: 'agente', agent: 'agente',
-  catalogo: 'catalogo', 'catálogo': 'catalogo', catalog: 'catalogo',
-  combos: 'combos', combo: 'combos', packs: 'combos', pacotes: 'combos',
-  instalar: 'instalar', install: 'instalar',
+/** The English names: each command and the English aliases the help shows. */
+const ENGLISH_COMMANDS: Record<string, Command> = {
+  open: 'open', app: 'open', manager: 'open',
+  agent: 'agent',
+  catalog: 'catalog',
+  combos: 'combos', combo: 'combos', packs: 'combos',
+  install: 'install',
   link: 'link',
-  voltar: 'voltar', rollback: 'voltar',
+  rollback: 'rollback',
   pc: 'pc', doctor: 'pc',
   pro: 'pro',
-  mcp: 'mcp', conector: 'mcp',
-  contexto: 'contexto', context: 'contexto',
-  biblioteca: 'biblioteca', library: 'biblioteca',
-  perfil: 'perfil', perfis: 'perfil', profile: 'perfil',
-  ajuda: 'ajuda', help: 'ajuda',
-  versao: 'versao', 'versão': 'versao', version: 'versao',
+  mcp: 'mcp',
+  context: 'context',
+  library: 'library',
+  profile: 'profile',
+  help: 'help',
+  version: 'version',
+}
+
+/** Every name the parser accepts: the English ones and the hidden Portuguese aliases. */
+export const COMMANDS: Readonly<Record<string, Command>> = { ...LEGACY_COMMANDS, ...ENGLISH_COMMANDS }
+
+/** A name in a table of names, case-insensitive, without reaching the object's own properties (`constructor`, `toString`). */
+export const lookUp = <T>(table: Readonly<Record<string, T>>, name: string): T | undefined => {
+  const key = name.toLowerCase()
+  return Object.hasOwn(table, key) ? table[key] : undefined
 }
 
 export type Flag =
-  | 'todos' | 'atualizar' | 'sim' | 'simular' | 'ajuda' | 'versao'
-  | 'fundo' | 'tudo' | 'semInicio' | 'semJanela' | 'semAtalho' | 'semProtocolo'
-  | 'tipo' | 'categoria' | 'onde' | 'gpu' | 'vram' | 'ram' | 'sistema' | 'avancado'
-  | 'ia' | 'medir' | 'restaurar' | 'compacto' | 'projeto'
+  | 'all' | 'update' | 'yes' | 'dryRun' | 'help' | 'version'
+  | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
+  | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
+  | 'ai' | 'measure' | 'restore' | 'compact' | 'project'
 
-const FLAGS: Record<Flag, string[]> = {
-  todos: ['todos', 'all'],
-  atualizar: ['atualizar', 'update'],
-  sim: ['sim', 'yes', 'y'],
-  simular: ['simular', 'dry-run'],
-  ajuda: ['ajuda', 'help', 'h'],
-  versao: ['versao', 'versão', 'version', 'v'],
-  fundo: ['fundo', 'background'],
-  tudo: ['tudo', 'all-data'],
-  semInicio: ['sem-inicio', 'sem-início', 'no-autostart'],
-  semJanela: ['sem-janela', 'no-window'],
-  semAtalho: ['sem-atalho', 'no-desktop'],
-  semProtocolo: ['sem-protocolo', 'no-protocol'],
-  tipo: ['tipo', 'type'],
-  categoria: ['categoria', 'category'],
-  onde: ['onde', 'where'],
-  gpu: ['gpu', 'placa'],
+/** The English names of each flag, without the dashes. The first one is the name messages show. */
+const FLAGS: Record<Flag, readonly string[]> = {
+  all: ['all'],
+  update: ['update'],
+  yes: ['yes', 'y'],
+  dryRun: ['dry-run'],
+  help: ['help', 'h'],
+  version: ['version', 'v'],
+  background: ['background'],
+  allData: ['all-data'],
+  noAutostart: ['no-autostart'],
+  noWindow: ['no-window'],
+  noDesktop: ['no-desktop'],
+  noProtocol: ['no-protocol'],
+  type: ['type'],
+  category: ['category'],
+  where: ['where'],
+  gpu: ['gpu'],
   vram: ['vram'],
   ram: ['ram'],
-  sistema: ['sistema', 'os'],
-  avancado: ['avancado', 'avançado', 'advanced'],
-  ia: ['ia', 'ai'],
-  medir: ['medir', 'measure'],
-  restaurar: ['restaurar', 'restore'],
-  compacto: ['compacto', 'compact'],
-  projeto: ['projeto', 'project'],
+  os: ['os'],
+  advanced: ['advanced'],
+  ai: ['ai'],
+  measure: ['measure'],
+  restore: ['restore'],
+  compact: ['compact'],
+  project: ['project'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { tipo: 'app', categoria: 'voz', onde: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', sistema: 'win', ia: 'claude' }
-const LOOKUP: Record<string, Flag> = Object.fromEntries(
-  (Object.entries(FLAGS) as [Flag, string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])),
-)
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voz', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude' }
+const LOOKUP: Readonly<Record<string, Flag>> = {
+  ...LEGACY_FLAGS,
+  ...Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key]))),
+}
+
+/** The flag as messages show it: always the English name (`--dry-run`), whatever name was typed. */
+export const flagName = (key: Flag): string => '--' + FLAGS[key][0]
 
 /** Flags each command accepts (help and version apply to all). */
 const ALLOWED: Record<Command, Flag[]> = {
-  app: ['semJanela'],
-  agente: ['fundo', 'tudo', 'semInicio', 'semAtalho', 'semProtocolo'],
-  catalogo: ['todos', 'atualizar', 'tipo', 'categoria', 'onde', 'sistema'],
-  combos: ['atualizar'],
-  instalar: ['sim', 'simular', 'atualizar', 'gpu', 'vram', 'ram', 'sistema', 'avancado'],
-  // The link comes from the system (browser): no flags of its own and no leftover; run.ts handles --ajuda and --versao first (-v: only the version).
+  open: ['noWindow'],
+  agent: ['background', 'allData', 'noAutostart', 'noDesktop', 'noProtocol'],
+  catalog: ['all', 'update', 'type', 'category', 'where', 'os'],
+  combos: ['update'],
+  install: ['yes', 'dryRun', 'update', 'gpu', 'vram', 'ram', 'os', 'advanced'],
+  // The link comes from the system (browser): no flags of its own and no leftover; run.ts handles --help and --version first (-v: only the version).
   link: [],
-  voltar: [],
+  rollback: [],
   pc: ['gpu', 'vram', 'ram'],
-  pro: ['sim'],
-  mcp: ['compacto'],
-  contexto: ['ia', 'medir', 'todos'],
-  biblioteca: ['ia', 'todos', 'simular', 'projeto'],
-  perfil: ['ia', 'simular', 'restaurar'],
-  ajuda: [],
-  versao: [],
+  pro: ['yes'],
+  mcp: ['compact'],
+  context: ['ai', 'measure', 'all'],
+  library: ['ai', 'all', 'dryRun', 'project'],
+  profile: ['ai', 'dryRun', 'restore'],
+  help: [],
+  version: [],
 }
 
 export type Flags = Partial<Record<Flag, string | true>>
@@ -106,17 +124,17 @@ export function parseArgs(argv: readonly string[]): { positional: string[]; flag
       positional.push(a)
       continue
     }
-    const key = LOOKUP[name.toLowerCase()]
+    const key = lookUp(LOOKUP, name)
     if (!key) throw new UsageError(`Opção desconhecida: ${a}`)
     if (key in VALUE_FLAGS) {
       if (value === undefined) {
         value = argv[i + 1]
-        if (value === undefined || String(value).startsWith('--')) throw new UsageError(`Falta o valor de ${a}. Exemplo: ${a} ${VALUE_FLAGS[key]}`)
+        if (value === undefined || String(value).startsWith('--')) throw new UsageError(`Falta o valor de ${flagName(key)}. Exemplo: ${flagName(key)} ${VALUE_FLAGS[key]}`)
         i++
       }
       flags[key] = String(value)
     } else {
-      if (value !== undefined) throw new UsageError(`A opção --${name} não recebe valor.`)
+      if (value !== undefined) throw new UsageError(`A opção ${flagName(key)} não recebe valor.`)
       flags[key] = true
     }
   }
@@ -124,9 +142,9 @@ export function parseArgs(argv: readonly string[]): { positional: string[]; flag
 }
 
 export function checkFlags(command: Command, flags: Flags): void {
-  const ok = new Set<string>([...(ALLOWED[command] || []), 'ajuda', 'versao'])
-  const bad = Object.keys(flags).filter((k) => !ok.has(k))
-  if (bad.length) throw new UsageError(`A opção --${bad[0]} não serve para o comando ${command}.`)
+  const ok = new Set<string>([...(ALLOWED[command] || []), 'help', 'version'])
+  const bad = (Object.keys(flags) as Flag[]).filter((k) => !ok.has(k))
+  if (bad.length) throw new UsageError(`A opção ${flagName(bad[0]!)} não serve para o comando ${command}.`)
 }
 
 /** Value of a flag that takes text (or undefined). */

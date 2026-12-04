@@ -23,7 +23,7 @@
 //   2. every N and M is within the file length (and N <= M);
 //   3. every cited name is on a cited line: the last dotted segment of an identifier (or the
 //      whole name, when it is a file name like `AGENTS.md`), the whole text of any other
-//      single word (`sem-login`, `--todos`), or the first or last word of a name with spaces.
+//      single word (`sem-login`, `--all`), or the first or last word of a name with spaces.
 //      A last name followed by its own reference ("`x` e `y` (`:9`)") is checked on that one.
 // A problem suggests a new line number when the only cited name is an identifier with exactly
 // one declaration in the file (function, variable, class, type, method or export) and is not
@@ -279,7 +279,7 @@ const FILE_NAME = /\.(md|json|jsonc|toml|ya?ml|txt|ts|tsx|mjs|cjs|js|sh|ps1)$/;
 /**
  * The text that must be on a cited line: the last dotted segment of an identifier, a whole file
  * name, a whole single word (`sem-login`), or the first word of a name with spaces (`cmd /c npx`).
- * Flag dashes and URL or tag punctuation around a word are dropped: `--todos` is `todos`,
+ * Flag dashes and URL or tag punctuation around a word are dropped: `--all` is `all`,
  * `?setup=` is `setup`, `<html lang>` is `html`, `packs[]` is `packs`.
  */
 export function symbolName(symbol) {

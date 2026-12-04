@@ -37,7 +37,7 @@ function ensureInstallation(o: Opening): { entrada: string; instalou: boolean; t
   o.dizer(installed ? `Atualizando o agente de ${installed} para ${o.versao}...` : 'Instalando o Specialist Agent na sua pasta de usuário (sem administrador)...')
   copyPackage(packageOf(o.dist), c, o.versao)
   markVersion(c, o.versao)
-  // On a version change, what the user chose before applies (--sem-inicio, --sem-atalho, --sem-protocolo); on the first copy, the default.
+  // On a version change, what the user chose before applies (--no-autostart, --no-desktop, --no-protocol); on the first copy, the default.
   const pref = installed ? readPreferences(c) : null
   const done = configure({ os: o.os, c, node: process.execPath, versao: o.versao, distDir: join(c.versoes, o.versao, 'dist'), inicioAutomatico: pref ? pref.inicioAutomatico : true, areaDeTrabalho: pref ? pref.areaDeTrabalho : o.os === 'win', protocolo: pref ? pref.protocolo : true, run: o.run })
   done.forEach((f) => o.dizer(f.startsWith(WARNING_PREFIX) ? `  ! ${f.slice(WARNING_PREFIX.length)}` : `  ✓ ${f}`))

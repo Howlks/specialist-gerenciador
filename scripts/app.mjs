@@ -3,7 +3,7 @@
 // Installs nothing in the home folder: the agent runs straight from packages/cli/dist.
 //   npm run app -- --instalar   really installs, as npx does the first time
 // If an installed agent is already running, that one answers. To use the one from the code, stop it first:
-//   specialist-agent agente parar
+//   specialist-agent agent stop
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,5 +14,5 @@ const node = (args, env = process.env) => spawnSync(process.execPath, args, { st
 const install = process.argv.includes("--instalar");
 let output = node([join("scripts", "data.mjs")]);
 if (!output) output = node([join("packages", "cli", "scripts", "package.mjs")]);
-if (!output) output = node([join("packages", "cli", "dist", "specialist-agent.mjs"), "abrir"], install ? process.env : { ...process.env, SA_SEM_INSTALAR: "1" });
+if (!output) output = node([join("packages", "cli", "dist", "specialist-agent.mjs"), "open"], install ? process.env : { ...process.env, SA_SEM_INSTALAR: "1" });
 process.exit(output);

@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the `specialist-agent` package: the terminal, the MCP connector, the local agent and the manager window in a single `.tgz`. The same file goes to the GitHub Release and to npm. The package carries the catalog of its build day; the terminal (`--atualizar`) and the agent (the site feed) replace it with a newer one (R12).
+Builds the `specialist-agent` package: the terminal, the MCP connector, the local agent and the manager window in a single `.tgz`. The same file goes to the GitHub Release and to npm. The package carries the catalog of its build day; the terminal (`--update`) and the agent (the site feed) replace it with a newer one (R12).
 
 ## Rules
 

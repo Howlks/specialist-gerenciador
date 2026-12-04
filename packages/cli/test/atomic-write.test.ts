@@ -144,7 +144,7 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
     const m = build({}, '{"ver')
     const r = m.rodar()
     expect(r.status).not.toBe(0)
-    expect(r.stderr).toContain('npx specialist-agent abrir')
+    expect(r.stderr).toContain('npx specialist-agent open')
     expect(readFileSync(join(m.dir, 'atual.json'), 'utf8')).toBe('{"ver')
   })
 

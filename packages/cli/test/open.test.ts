@@ -87,7 +87,7 @@ describe('remove with a running agent that does not shut down', () => {
     const before = process.env.SA_HOME
     process.env.SA_HOME = home
     try {
-      expect(await cmdAgent(['remover'], {})).toBe(1)
+      expect(await cmdAgent(['uninstall'], {})).toBe(1)
       expect(existsSync(c.agente)).toBe(true)
     } finally {
       if (before === undefined) delete process.env.SA_HOME
@@ -110,7 +110,7 @@ describe('the secret code only goes to whoever the state names (#130)', () => {
     const before = process.env.SA_HOME
     process.env.SA_HOME = home
     try {
-      expect(await cmdAgent(['parar'], {})).toBe(0)
+      expect(await cmdAgent(['stop'], {})).toBe(0)
     } finally {
       if (before === undefined) delete process.env.SA_HOME
       else process.env.SA_HOME = before
@@ -165,9 +165,9 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
     }
     const { home, c } = fakeHome(port, false) // without the code, the state does not read
     await withHome(home, async () => {
-      expect(await cmdAgent(['parar'], {})).toBe(1)
-      expect(await cmdAgent(['remover'], {})).toBe(1)
-      expect(await cmdAgent(['remover'], { tudo: true })).toBe(1)
+      expect(await cmdAgent(['stop'], {})).toBe(1)
+      expect(await cmdAgent(['uninstall'], {})).toBe(1)
+      expect(await cmdAgent(['uninstall'], { allData: true })).toBe(1)
       expect(existsSync(c.agente)).toBe(true)
     })
   }, 60000)
@@ -182,7 +182,7 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
     const { home, c } = fakeHome(port)
     writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 })) // no pid
     await withHome(home, async () => {
-      expect(await cmdAgent(['parar'], {})).toBe(0)
+      expect(await cmdAgent(['stop'], {})).toBe(0)
     })
   })
 
@@ -191,8 +191,8 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
     writeFileSync(c.estado, JSON.stringify({ token: TOKEN, porta: 1 }))
     writeFileSync(c.estado + '.lock', String(process.pid)) // a live process
     await withHome(home, async () => {
-      expect(await cmdAgent(['parar'], {})).toBe(1)
-      expect(await cmdAgent(['remover'], {})).toBe(1)
+      expect(await cmdAgent(['stop'], {})).toBe(1)
+      expect(await cmdAgent(['uninstall'], {})).toBe(1)
       expect(existsSync(c.agente)).toBe(true)
     })
   })

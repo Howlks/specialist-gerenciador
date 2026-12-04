@@ -19,7 +19,7 @@ function showCombos(cat: Catalog, index: CatalogIndex): number {
   }
   say()
   say(`  Ver um combo  ${CLI} combos <id>`)
-  say(`  Instalar      ${CLI} instalar combo:<id>`)
+  say(`  Instalar      ${CLI} install combo:<id>`)
   say()
   return 0
 }
@@ -41,8 +41,8 @@ export function showCombo(p: Pack, cat: Catalog, index: CatalogIndex): number {
     extra.forEach((id) => say(`  ${index.byId[id]?.name}  ${c.dim(`${id} · porque ${index.byId[why[id]!]?.name} precisa`)}`))
   }
   say()
-  say(`  Instalar  ${CLI} instalar combo:${p.id}`)
-  say(`  Simular   ${CLI} instalar combo:${p.id} --simular`)
+  say(`  Instalar  ${CLI} install combo:${p.id}`)
+  say(`  Simular   ${CLI} install combo:${p.id} --dry-run`)
   say(`  Código    ${encodeSetup(p.mods)}`)
   say()
   return 0

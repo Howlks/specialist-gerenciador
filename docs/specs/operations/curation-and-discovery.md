@@ -12,7 +12,7 @@ Defines what the code does with the curation items and how curation finds candid
 R3. An archived project gets the `arquivado` finding (risk). If it is not archived, a project with no push for more than a year gets `parado` (caution). The two never come together.
 R4. An item or pack with `avancado: 1` needs the `risco` text, 20 to 500 letters, in Portuguese and in English. `risco` or `rede` without `avancado` is an error. Curation is who marks advanced use.
 R5. Support does not count in the order or in the seal. Only the optional filter "Só projetos que aceitam apoio" uses it, and only when the user turns it on.
-R6. The threshold is `curadoria.limiteEstrelas` in `data/config.json` (500 if missing). Below it, the item is hidden by default on the site (until "novos" (new) is turned on) and in the terminal (until `--todos`; `mod` is never hidden). Official items are hidden too.
+R6. The threshold is `curadoria.limiteEstrelas` in `data/config.json` (500 if missing). Below it, the item is hidden by default on the site (until "novos" (new) is turned on) and in the terminal (until `--all`; `mod` is never hidden). Official items are hidden too.
 
 **Discovery** (`scripts/discover.mjs`, or `npm run discover`)
 R7. Runs 8 searches on the GitHub API, each with a star floor: Claude Code (500), plugins (300), skills (300), agent skills (500), MCP connectors (1000), new projects with "claude" in the name or description (1000), voice (2000) and video (2000).

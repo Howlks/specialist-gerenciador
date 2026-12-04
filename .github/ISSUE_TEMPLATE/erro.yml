@@ -40,7 +40,7 @@ body:
     id: versao
     attributes:
       label: Versão
-      description: "Rode specialist-agent --versao, ou veja em Ajustes no gerenciador."
+      description: "Rode specialist-agent --version, ou veja em Ajustes no gerenciador."
       placeholder: "v3.2.0"
   - type: dropdown
     id: sistema

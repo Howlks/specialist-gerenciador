@@ -3,8 +3,9 @@ import { homedir } from 'node:os'
 import { criarControlador, type Controlador } from '@specialist-agent/core/node/controlador/controlador'
 import { IAS, type IA } from '@specialist-agent/core/controlador/tipos'
 import type { Catalog } from '@specialist-agent/core/types'
-import { UsageError } from './args.ts'
+import { UsageError, lookUp } from './args.ts'
 import { loadCliCatalog } from './context.ts'
+import { LEGACY_AI_VALUES } from './legacy-names.ts'
 
 export function abrirControlador(): Controlador {
   let catalog: Catalog | null = null
@@ -16,13 +17,13 @@ export function abrirControlador(): Controlador {
   return criarControlador({ home: homedir(), projeto: process.cwd(), catalog })
 }
 
-/** --ia claude | cursor | codex | todas */
-export function lerIa(valor: string | undefined): IA | 'todas' | undefined {
+/** --ai claude | cursor | codex | all (the Portuguese `todas` is a hidden alias of all) */
+export function lerIa(valor: string | undefined): IA | 'all' | undefined {
   if (valor === undefined) return undefined
   const v = valor.toLowerCase().replace(/^claude-?code$/, 'claude')
-  if (v === 'todas' || v === 'all') return 'todas'
+  if (v === 'all' || lookUp(LEGACY_AI_VALUES, v) === 'all') return 'all'
   if ((IAS as readonly string[]).includes(v)) return v as IA
-  throw new UsageError(`IA desconhecida: ${valor}. Use claude, cursor, codex ou todas.`)
+  throw new UsageError(`IA desconhecida: ${valor}. Use claude, cursor, codex ou all.`)
 }
 
 /** The MCP clients the controller supports, by the name they send in initialize. */

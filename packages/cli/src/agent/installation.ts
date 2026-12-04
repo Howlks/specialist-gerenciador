@@ -98,7 +98,7 @@ export function markVersion(c: AgentPaths, versao: string) {
   gravarTexto(c.atual, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
 }
 
-/** What the user chose in `agente configurar` (--sem-inicio, --sem-atalho, --sem-protocolo). An update via npx respects this. */
+/** What the user chose in `agent setup` (--no-autostart, --no-desktop, --no-protocol). An update via npx respects this. */
 export interface Preferences {
   inicioAutomatico: boolean
   areaDeTrabalho: boolean
@@ -314,7 +314,7 @@ export function configure(o: Configuration): string[] {
   if (o.inicioAutomatico && !noAutostart) done.push('o agente liga sozinho quando você entra no computador')
   done.push(commandWarning || `o comando specialist-agent no terminal (${c.comando})`)
   // The Node the installation brought (the agent's node/ folder) belongs to the agent only, even if a folder above has a version manager's name.
-  if (!isInside(o.node, c.node, os) && managerNode(o.node)) done.push(`${WARNING_PREFIX}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent abrir" de novo, ou instale pelo site, que traz um Node só do agente`)
+  if (!isInside(o.node, c.node, os) && managerNode(o.node)) done.push(`${WARNING_PREFIX}os atalhos usam o Node de um gerenciador de versões (${o.node}). Se essa versão sair ou mudar de lugar, eles param de abrir: rode "npx specialist-agent open" de novo, ou instale pelo site, que traz um Node só do agente`)
   return done
 }
 
@@ -446,17 +446,17 @@ export function storedItems(c: AgentPaths): StoredItems {
   return r
 }
 
-/** The refusal message for "remover --tudo", or null when nothing is stashed or disabled. */
+/** The refusal message for "uninstall --all-data", or null when nothing is stashed or disabled. */
 export function refusesRemoveAll(c: AgentPaths): string | null {
   const g = storedItems(c)
   if (!g.guardados && !g.desligados && !g.ilegiveis.length && !g.outros.length) return null
   const n = (x: number) => `${x} ${x === 1 ? 'item' : 'itens'}`
   const lines = ['  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.']
-  if (g.guardados) lines.push(`    · ${n(g.guardados)} guardado${g.guardados === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent biblioteca devolver --todos`)
+  if (g.guardados) lines.push(`    · ${n(g.guardados)} guardado${g.guardados === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`)
   if (g.desligados) lines.push(`    · ${n(g.desligados)} desligado${g.desligados === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
   if (g.outros.length) lines.push(`    · Também guardam dados seus: ${g.outros.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
   for (const file of g.ilegiveis) lines.push(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
-  lines.push('  Sem --tudo, o remover tira só o agente e deixa os seus dados.')
+  lines.push('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.')
   return lines.join('\n')
 }
 
@@ -482,7 +482,7 @@ function removeCreated(c: AgentPaths, os: OS): string[] {
 export function retryRemovalLine(node: string, loader: string, all: boolean): { linha: string; soCmd: boolean } {
   const soCmd = [node, loader].some((p) => !/^[\p{L}\p{N}_.:\\/-]+$/u.test(p))
   const arg = (p: string) => (soCmd ? `"${p}"` : p)
-  return { linha: `${arg(node)} ${arg(loader)} agente remover${all ? ' --tudo' : ''}`, soCmd }
+  return { linha: `${arg(node)} ${arg(loader)} agent uninstall${all ? ' --all-data' : ''}`, soCmd }
 }
 
 /**
@@ -498,7 +498,7 @@ function proveFolderFree(o: Removal): void {
   // How to repeat with the folder stuck at agente.saindo: the .cmd and the shortcuts point to agente/ and do not open. The
   // loader opens from wherever it is, and remove puts the folder back right at the start. npx stays as a second way out.
   const repeat = () => {
-    const npx = `npx specialist-agent agente remover${o.tudo ? ' --tudo' : ''}`
+    const npx = `npx specialist-agent agent uninstall${o.tudo ? ' --all-data' : ''}`
     const loader = join(leaving, 'iniciar.mjs')
     if (!existsSync(loader)) return `Feche o Specialist Agent e rode: ${npx}`
     const { linha, soCmd } = retryRemovalLine(process.execPath, loader, o.tudo)
@@ -549,7 +549,7 @@ export function remove(o: Removal): string[] {
       // The script writes one line for each thing that did not go away. With no line at all, it did not even finish.
       const leftovers = lines.filter((l) => !l.startsWith(`${NO_FOLDER_MARK} `))
       const remained = leftovers.length ? `ficou no Windows: ${leftovers.join(', ')}` : 'o PowerShell não terminou'
-      throw new PartialRemovalError(`não tirei tudo (${remained}). As pastas do agente continuam no lugar: rode o remover de novo.`, [...done, ...noFolder])
+      throw new PartialRemovalError(`não tirei tudo (${remained}). As pastas do agente continuam no lugar: rode o uninstall de novo.`, [...done, ...noFolder])
     }
     done.push('atalhos, início automático, os links specialist-agent:// e a entrada em Configurações > Aplicativos', ...noFolder)
   } else if (os === 'mac') {

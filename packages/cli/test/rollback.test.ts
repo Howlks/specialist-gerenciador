@@ -1,4 +1,4 @@
-// specialist-agent voltar: shows which version it goes to and opens the manager at the confirmation (nothing runs without the click
+// specialist-agent rollback: shows which version it goes to and opens the manager at the confirmation (nothing runs without the click
 // in the window). The agent and the window are fake: nothing really runs.
 import { describe, expect, it } from 'vitest'
 import { isRollbackKey } from '@specialist-agent/manager/shared/rollback-key'

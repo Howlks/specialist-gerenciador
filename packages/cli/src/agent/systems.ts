@@ -145,7 +145,7 @@ function ownShortcutLines(loader: string): string[] {
 }
 
 /**
- * Creates the configure shortcuts. Without the requested shortcut (--sem-atalho, --sem-inicio), what a previous configuration
+ * Creates the configure shortcuts. Without the requested shortcut (--no-desktop, --no-autostart), what a previous configuration
  * created goes away. A missing special folder does not stop the script: the shortcut there is skipped, with the SEM-PASTA line.
  */
 export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'inicioAutomatico' | 'areaDeTrabalho'> & { icone: string }, folders?: WindowsFolders): string[] {
@@ -172,9 +172,9 @@ export function windowsShortcutLines(a: Pick<Target, 'node' | 'carregador' | 'in
     '  $arquivo = ArquivoDoAtalho $pasta $nome',
     '  if ($arquivo -and (DoAgente $arquivo)) { Remove-Item -LiteralPath $arquivo -ErrorAction SilentlyContinue }',
     '}',
-    create('Programs', OPEN_SHORTCUT, arg('abrir')),
-    a.areaDeTrabalho ? create('Desktop', OPEN_SHORTCUT, arg('abrir')) : takeOut('Desktop', OPEN_SHORTCUT),
-    a.inicioAutomatico ? create('Startup', AUTOSTART_SHORTCUT, arg('agente', 'iniciar', '--fundo')) : takeOut('Startup', AUTOSTART_SHORTCUT),
+    create('Programs', OPEN_SHORTCUT, arg('open')),
+    a.areaDeTrabalho ? create('Desktop', OPEN_SHORTCUT, arg('open')) : takeOut('Desktop', OPEN_SHORTCUT),
+    a.inicioAutomatico ? create('Startup', AUTOSTART_SHORTCUT, arg('agent', 'start', '--background')) : takeOut('Startup', AUTOSTART_SHORTCUT),
   ]
 }
 
@@ -221,8 +221,8 @@ export function windowsSetupScript(a: Target & { icone: string; tamanhoKb: numbe
     `Set-ItemProperty -Path $k -Name Publisher -Value ${psText(EDITOR)}`,
     `Set-ItemProperty -Path $k -Name DisplayIcon -Value ${psText(a.icone)}`,
     `Set-ItemProperty -Path $k -Name InstallLocation -Value ${psText(a.agenteDir)}`,
-    `Set-ItemProperty -Path $k -Name UninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agente remover`)}`,
-    `Set-ItemProperty -Path $k -Name QuietUninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agente remover`)}`,
+    `Set-ItemProperty -Path $k -Name UninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agent uninstall`)}`,
+    `Set-ItemProperty -Path $k -Name QuietUninstallString -Value ${psText(`"${a.node}" "${a.carregador}" agent uninstall`)}`,
     `Set-ItemProperty -Path $k -Name URLInfoAbout -Value 'https://specialistagent.com.br'`,
     'Set-ItemProperty -Path $k -Name NoModify -Value 1 -Type DWord',
     'Set-ItemProperty -Path $k -Name NoRepair -Value 1 -Type DWord',
@@ -307,7 +307,7 @@ export function infoPlistMac(version: string): string {
 `
 }
 
-export const macExecutable = (node: string, loader: string) => `#!/bin/sh\n# Abre o gerenciador do Specialist Agent (liga o agente se precisar).\nexec ${sh(node)} ${sh(loader)} abrir "$@"\n`
+export const macExecutable = (node: string, loader: string) => `#!/bin/sh\n# Abre o gerenciador do Specialist Agent (liga o agente se precisar).\nexec ${sh(node)} ${sh(loader)} open "$@"\n`
 
 /** LaunchAgent: starts the agent on login. AbandonProcessGroup lets the update restart the agent. */
 export function launchAgentMac(a: Pick<Target, 'node' | 'carregador' | 'logs'>): string {
@@ -320,8 +320,8 @@ export function launchAgentMac(a: Pick<Target, 'node' | 'carregador' | 'logs'>):
   <array>
     <string>${xml(a.node)}</string>
     <string>${xml(a.carregador)}</string>
-    <string>agente</string>
-    <string>iniciar</string>
+    <string>agent</string>
+    <string>start</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><false/>
@@ -348,7 +348,7 @@ export function appleScriptLinkMac(node: string, loader: string): string[] {
     `  do shell script ${base} & " link " & quoted form of linkUrl & " > /dev/null 2>&1 &"`,
     'end open location',
     'on run',
-    `  do shell script ${base} & " abrir > /dev/null 2>&1 &"`,
+    `  do shell script ${base} & " open > /dev/null 2>&1 &"`,
     'end run',
   ]
 }
@@ -379,7 +379,7 @@ Type=Application
 Name=${NAME}
 Comment=Gerenciador de pacotes de IA para o Claude Code
 Comment[en]=AI package manager for Claude Code
-Exec=${execDesktop([a.node, a.carregador, 'abrir'])}
+Exec=${execDesktop([a.node, a.carregador, 'open'])}
 Icon=${icon}
 Terminal=false
 Categories=Development;Utility;
@@ -392,7 +392,7 @@ export function desktopAutostartLinux(a: Pick<Target, 'node' | 'carregador'>): s
 Type=Application
 Name=${NAME} (agente)
 Comment=Liga o agente do Specialist Agent ao entrar na sessão
-Exec=${execDesktop([a.node, a.carregador, 'agente', 'iniciar', '--fundo'])}
+Exec=${execDesktop([a.node, a.carregador, 'agent', 'start', '--background'])}
 Terminal=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
