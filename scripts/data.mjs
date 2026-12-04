@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
-import { checkCoursesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
+import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed } from "./feed-app.mjs";
 import { validateCatalog } from "./validate.mjs";
 
@@ -64,7 +64,7 @@ const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + err
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio)];
+  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);

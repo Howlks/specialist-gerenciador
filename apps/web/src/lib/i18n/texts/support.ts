@@ -1,8 +1,9 @@
-// Support (Pix and GitHub Sponsors), the Apoie page and the comments (giscus).
+// Support (Pix and GitHub Sponsors), the Apoie page and the comments (giscus). Donations are gifts to a private individual with
+// nothing in return, and nothing is announced for sale until there is a company (site/legal-pages.md R28).
 export const support = {
   "apoio.btn": ["Apoiar", "Support"],
   "apoio.h": ["Apoie o Specialist Agent", "Support Specialist Agent"],
-  "apoio.note": ["O catálogo, os packs e o instalador são grátis. O apoio paga o tempo de curadoria e mantém tudo atualizado.", "The catalog, packs and installer are free. Support pays for curation time and keeps everything up to date."],
+  "apoio.note": ["O catálogo, os packs e o instalador são grátis. O apoio é uma doação para a pessoa física que mantém o projeto: paga o tempo de curadoria e não compra nada em troca.", "The catalog, packs and installer are free. Support is a donation to the individual who keeps the project: it pays for curation time and buys nothing in return."],
   "apoio.gh": ["Apoiar pelo GitHub Sponsors", "Sponsor on GitHub"],
   "apoio.ghNote": ["O GitHub não cobra taxa de quem apoia com conta pessoal. Dá para apoiar todo mês ou uma vez.", "GitHub charges no fees on sponsorships from personal accounts. You can sponsor monthly or just once."],
   "apoio.pixT": ["Pix", "Pix (Brazil)"],
@@ -19,7 +20,7 @@ export const support = {
   "apoie.h": ["Apoie o Specialist Agent", "Support Specialist Agent"],
   "apoie.lead": ["O Specialist Agent é grátis, de código aberto e sem anúncios. O catálogo, os packs, o instalador e o gerenciador continuam grátis para todo mundo. Esta página mostra como o projeto se mantém.", "Specialist Agent is free, open source and ad-free. The catalog, packs, installer and manager stay free for everyone. This page shows how the project sustains itself."],
   "apoie.doarH": ["Doações", "Donations"],
-  "apoie.doarSub": ["Qualquer valor ajuda a pagar o tempo de curadoria e de manutenção. Quem doa não ganha posição no catálogo.", "Any amount helps pay for curation and maintenance time. Donors don't get a better spot in the catalog."],
+  "apoie.doarSub": ["Qualquer valor ajuda a pagar o tempo de curadoria e de manutenção. O Specialist Agent ainda não é uma empresa: as doações vão para a pessoa física que mantém o projeto. São presentes, sem contrapartida: não compram produto, suporte nem prioridade, e quem doa não ganha posição no catálogo.", "Any amount helps pay for curation and maintenance time. Specialist Agent is not a company yet: donations go to the individual who keeps the project. They are gifts with nothing in return: they don't buy any product, support or priority, and donors don't get a better spot in the catalog."],
   "apoie.ghH": ["GitHub Sponsors", "GitHub Sponsors"],
   "apoie.ghSub": ["Apoio mensal ou de uma vez, pelo cartão, com a sua conta do GitHub.", "Monthly or one-time support by card, with your GitHub account."],
   "apoie.pixH": ["Pix", "Pix (Brazil)"],
@@ -40,8 +41,6 @@ export const support = {
   "apoie.ajudarStar": ["Dê uma estrela no GitHub", "Star the project on GitHub"],
   "apoie.ajudarPack": ["Mande o seu setup para a vitrine", "Send your setup to the showcase"],
   "apoie.ajudarCodigo": ["Contribua com código ou com o catálogo", "Contribute code or catalog entries"],
-  "apoie.breveH": ["Em breve", "Coming soon"],
-  "apoie.breveSub": ["Uma versão Pro, com packs feitos pela casa, e cursos. O que já é grátis continua grátis.", "A Pro version, with in-house packs, and courses. What is free today stays free."],
   "apoie.transp": ["Os detalhes e as regras estão na página de transparência.", "The details and rules are on the transparency page."],
   "coment.btn": ["Ver comentários", "Show comments"],
   "coment.h": ["Comentários", "Comments"],

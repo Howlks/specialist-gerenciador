@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { checkSupportConfig, generateData, main, npmVersion, readInputs } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
-import { checkCoursesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
+import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
 import { buildAppFeed } from '../../../scripts/feed-app.mjs'
 import { giscusOn, buildPublicConfig, hasSupport } from '@/lib/config'
 
@@ -103,6 +103,17 @@ describe('data build', () => {
     expect(checkSupportConfig(undefined)).toEqual([])
     const base = { catalogo: { itens: [], pacotes: [] }, estatisticas: {}, config: { apoio: { pix: { chave: 'fulano' } } } }
     expect(() => generateData(base as never)).toThrow(/apoio\.pix\.chave/)
+  })
+  it('a course for sale or Pro turned on needs a CNPJ; with none, the build stops (legal-pages R28)', () => {
+    const sale = { versao: 1, cursos: [{ id: 'c1', checkout: 'https://pay.example' }, { id: 'c2', checkout: '' }] }
+    expect(checkSalesConfig({ responsavel: { cnpj: '' } }, sale)).toEqual([expect.stringContaining('course c1')])
+    expect(checkSalesConfig({ pro: { ligado: true } }, undefined)).toEqual([expect.stringContaining('pro.ligado')])
+    expect(checkSalesConfig({ responsavel: { cnpj: '12345678000195' }, pro: { ligado: true } }, sale)).toEqual([])
+    expect(checkSalesConfig({ pro: { ligado: false } }, { versao: 1, cursos: [{ id: 'c2' }] })).toEqual([])
+    // The real data sells nothing.
+    expect(checkSalesConfig(read('data/config.json'), read('data/cursos.json'))).toEqual([])
+    const base = { catalogo: { itens: [], pacotes: [] }, estatisticas: {}, config: { pro: { ligado: true } } }
+    expect(() => generateData(base as never)).toThrow(/pro\.ligado/)
   })
   it('npm: only version 3 or newer counts; without internet it is "not published"', async () => {
     const response = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch

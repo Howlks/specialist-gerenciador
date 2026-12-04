@@ -113,3 +113,22 @@ export function checkCoursesConfig(cfg) {
     errors.push('cursos.login: use ["google"], ["email"] ou ["google", "email"].');
   return errors;
 }
+
+/**
+ * Selling needs a company: with no `responsavel.cnpj`, the project is kept by a private individual and everything it
+ * receives is a donation (site/legal-pages.md R28). A course with a purchase link or Pro turned on (access in exchange
+ * for a sponsorship) stops the build until the CNPJ is in the config.
+ */
+export function checkSalesConfig(config, cursos) {
+  const cfg = config && typeof config === "object" ? config : {};
+  const cnpj = typeof cfg.responsavel?.cnpj === "string" ? cfg.responsavel.cnpj.trim() : "";
+  if (cnpj) return [];
+  const list = cursos && Array.isArray(cursos.cursos) ? cursos.cursos : [];
+  const errors = [];
+  for (const c of list)
+    if (c && typeof c.checkout === "string" && c.checkout.trim())
+      errors.push(`course ${c.id || "?"}: a purchase link (checkout) needs responsavel.cnpj in data/config.json. Until there is a company, the project only takes donations.`);
+  if (cfg.pro && cfg.pro.ligado === true)
+    errors.push("pro.ligado: Pro gives access in exchange for a sponsorship, which is a sale, so it needs responsavel.cnpj in data/config.json. Until there is a company, keep it false.");
+  return errors;
+}

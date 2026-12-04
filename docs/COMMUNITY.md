@@ -61,7 +61,7 @@ Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve"
 
 - **Pix:** the key is the maintainer's e-mail (an e-mail or a random key; never a CPF or a phone number, which would be public). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 after each change of key.
 - **GitHub Sponsors:** `apoio.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/support` page (`custom:`), where Pix is.
-- **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account.
+- **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account. Access in exchange for a sponsorship is a sale, so the data build refuses `true` while `responsavel.cnpj` is empty (`site/legal-pages.md` R28).
 
 ## Curation of community packs
 

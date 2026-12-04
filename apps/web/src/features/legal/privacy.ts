@@ -97,10 +97,10 @@ function privacyDonations(lang: "pt" | "en", s: { sponsors: boolean; pix: boolea
   if (!s.sponsors && !s.pix) return "";
   const pt = lang !== "en";
   const parts = [
-    s.sponsors && (pt ? "Apoios pelo GitHub Sponsors são processados pelo GitHub. Não recebemos dados de cartão." : "GitHub Sponsors payments are processed by GitHub. We don't receive card data."),
-    s.pix && (pt ? "Pagamentos por Pix são processados pelo seu banco. No Pix, vemos o nome de quem pagou e parte do CPF, como em qualquer Pix." : "Pix payments are processed by your bank. With Pix, we see the payer's name and part of their CPF, as with any Pix transfer."),
+    s.sponsors && (pt ? "Doações pelo GitHub Sponsors são processadas pelo GitHub. Não recebemos dados de cartão." : "Donations through GitHub Sponsors are processed by GitHub. We don't receive card data."),
+    s.pix && (pt ? "Doações por Pix são processadas pelo seu banco e vão para a conta da pessoa responsável (item {{ref:responsavel}}). No Pix, vemos o nome de quem doou e parte do CPF, como em qualquer Pix." : "Pix donations are processed by your bank and go to the account of the person responsible (section {{ref:responsavel}}). With Pix, we see the donor's name and part of their CPF, as with any Pix transfer."),
   ].filter(Boolean);
-  return `<h2>7. ${pt ? "Apoios" : "Donations"}</h2>\n<p>${parts.join(" ")}</p>\n`;
+  return `<h2>7. ${pt ? "Doações" : "Donations"}</h2>\n<p>${parts.join(" ")}</p>\n`;
 }
 
 interface Features {
@@ -133,8 +133,8 @@ function legalBases(lang: "pt" | "en", f: Features) {
         : "GitHub Sponsors: GitHub shows us your GitHub username, the amount and, if you allow it, your email. We use them to thank you and for the project's accounts. Legal basis: legitimate interest and compliance with a legal obligation (art. 7, IX and II)."),
     f.pix &&
       (pt
-        ? "Pix: o extrato com o nome e parte do CPF de quem pagou fica guardado pelo prazo da lei fiscal, em geral 5 anos. Base legal: cumprimento de obrigação legal (art. 7º, II)."
-        : "Pix: the bank statement with the payer's name and part of their CPF is kept for the period set by tax law, usually 5 years. Legal basis: compliance with a legal obligation (art. 7, II)."),
+        ? "Pix: o extrato com o nome e parte do CPF de quem doou fica guardado pelo prazo da lei fiscal, em geral 5 anos. Base legal: cumprimento de obrigação legal (art. 7º, II)."
+        : "Pix: the bank statement with the donor's name and part of their CPF is kept for the period set by tax law, usually 5 years. Legal basis: compliance with a legal obligation (art. 7, II)."),
     f.student &&
       (pt
         ? "Área do aluno: o seu e-mail e as matrículas, para liberar as aulas. Base legal: execução de contrato (art. 7º, V). Ficam guardados enquanto você tiver matrícula, ou até você pedir para apagar."

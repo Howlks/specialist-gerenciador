@@ -18,7 +18,7 @@ R8. If the QR is not generated, the copy code is still available.
 R9. In Portuguese, Pix comes first. In English, GitHub Sponsors. This holds on the page and in the window.
 R10. The Sponsors link is `https://github.com/sponsors/<nome>`.
 R11. Affiliate links always show marked, with `rel="sponsored"` and the notice, on `/support` and in the item drawer (drawer rules in `site/item-drawer.md`).
-R12. There are no ads and no Pro for sale. Pro and the courses only show as "em breve" ("Coming soon") on `/support`.
+R12. There are no ads and nothing for sale, and `/support` does not announce Pro or courses: until there is a company (CNPJ), everything received is a donation to the private individual who keeps the project, and the page and the window say so (`site/legal-pages.md` R28).
 R13. The footer always shows the link to `/support`, with or without support turned on.
 R14. The Pix key shows as text ("Chave Pix: …" ("Pix key: …")). The copy button, if the clipboard fails, selects the field and shows a toast.
 R15. The window always carries the "Ver todas as formas de apoiar" ("See every way to support") link to `/support`. It only opens with some support turned on (R2), so it has no empty state.
