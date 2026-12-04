@@ -40,7 +40,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 - `apps/web/src/features/community/submit.ts:5` — repository and issue link
 - `apps/web/src/features/community/SubmitButton.tsx:18` — send button
 - `apps/web/src/features/setup/useSetup.ts:26` — adding the items and the toast
-- `apps/web/src/features/home/Home.tsx:58` — home page section, only with packs
+- `apps/web/src/features/home/Home.tsx:52` — home page section, only with packs
 - `apps/web/src/lib/config.ts:65` — repository from the config
 
 ## Tests
