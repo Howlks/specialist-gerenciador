@@ -50,10 +50,10 @@ R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-sele
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:126` — `tabOf`; `:129` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:48` — `installed` (filters and open tab); `:76` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:302` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/store.ts:61` — `installed` (filters and open tab); `:89` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:356` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:50` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/interface/src/api/demo/index.ts:51` — `phase` (the `first-run` demo scenario: the first read and the first check)
 - `apps/manager/src/agent/rpc.ts:148` — `update`; `:162` — `toggle` in the agent
 
 ## Tests

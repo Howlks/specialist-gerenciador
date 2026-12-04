@@ -177,8 +177,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Conferir a desinstalação
         shell: bash
-        # On Windows the folder goes away right after the agent closes (the Node in use does not allow deleting it before):
-        # check-agent.mjs waits up to 30 s for ~/.specialist-agent to go.
+        # The uninstall returns once the agent's process has ended; on Windows a separate cmd deletes the folder about 2 s later
+        # and tries again for about 30 s while a file is in use: check-agent.mjs waits up to 40 s for ~/.specialist-agent to go.
         run: node scripts/check-agent.mjs --removido
       - name: Registro do agente (se algo falhou)
         if: failure()

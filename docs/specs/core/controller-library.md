@@ -23,7 +23,7 @@ R8. The manager's own files use the library's file operations, with the same rul
 - `packages/cli/src/context-controller.ts:23` — `readAi` (R4)
 - `packages/core/src/node/context-controller.ts:165` — `store`; `:166` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)
-- `packages/cli/src/agent/installation.ts:77` — `copyPackage`; `:469` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
+- `packages/cli/src/agent/installation.ts:77` — `copyPackage`; `:479` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
 - In the library: [library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts), [files.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/files.ts), [store-format.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/store-format.ts) (the Portuguese keys on disk), [copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/copy.ts) and [remove.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/remove.ts)
 
 ## Tests
@@ -32,7 +32,7 @@ R8. The manager's own files use the library's file operations, with the same rul
 - `packages/cli/test/controller.test.ts:297` — targets without `--ai`: missing or ambiguous exits with 1 and nothing changes; `:317` — store and return by name (R4, R7)
 - `packages/cli/test/flags-and-errors.test.ts` — `--project` outside the router (R6)
 - `apps/manager/tests/agent/atomic-write.test.ts` — the manager's writes and moves over the library, `SourceLeftError` (R8)
-- `packages/cli/test/agent.test.ts:879` — `--all-data` takes out the router and the connector in every AI (R8)
+- `packages/cli/test/agent.test.ts:918` — `--all-data` takes out the router and the connector in every AI (R8)
 - The library's own tests: `test/core/controller-library.test.ts`, `test/core/atomic-write.test.ts` and `test/core/remove-copy.test.ts`.
 
 ## Known failures

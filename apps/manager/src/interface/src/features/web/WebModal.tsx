@@ -1,40 +1,56 @@
-import type { WebFile } from '../../../../shared/types'
 import { Button, linkButtonClass } from '../../components/Button'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
-import { PlanItems } from '../plan/PlanItems'
-import { useActions, useI18n } from '../../state/context'
-import { webStepsClass } from './WebScreen'
+import { CLAUDE_SKILLS_URL } from '../../lib/claude-web'
+import { useActions, useI18n, useUi } from '../../state/context'
+import type { WebSendFile } from '../../state/store'
+import { GuideSteps, PathToPaste } from './WebGuide'
+import { fileName } from './rows'
+import s from './Web.module.css'
 
-/** Real name of the .zip in the folder (on a collision it gets the item in parentheses). */
-export const fileName = (filePath: string) => filePath.split(/[\\/]/).pop() || filePath
+export { fileName }
 
-/** After generating the .zip: where the file is and the steps to send it to Claude.ai. */
-export function WebModal({ files }: { files: WebFile[] }) {
-  const { t, tl, fmtSize } = useI18n()
+/** "Enviar todas" (on-the-web.md R21): the files ready in the folder, the steps and one "Já enviei" per file. */
+export function WebModal({ files, folder, copied }: { files: WebSendFile[]; folder: string; copied: boolean }) {
+  const { t, fmtSize } = useI18n()
   const a = useActions()
-  const first = files[0]
+  const web = useUi((st) => st.web)
+  const sent = (f: WebSendFile) => web.find((w) => w.key === f.key)?.files.find((x) => x.name === f.name)?.state === 'sent'
   return (
-    <Modal labelledBy="web-h" width={520} onClose={a.closeModal}>
+    <Modal labelledBy="web-h" width={560} onClose={a.closeModal}>
       <ModalHeader id="web-h" title={t('web.dlgH')} sub={t('web.dlgSub', files.length)} />
       <ModalBody>
-        <PlanItems items={files.map((f) => ({ key: f.file, icon: 'check', tone: 'ok', name: fileName(f.file), note: fmtSize(f.size) }))} />
-        <ol className={webStepsClass}>
-          {[2, 3].map((n) => (
-            <li key={n}>{tl('web.step' + n)}</li>
+        <GuideSteps many />
+        <PathToPaste path={folder} copied={copied} folder />
+        <ul className={s.check} aria-label={t('web.dlgH')}>
+          {files.map((f) => (
+            <li key={f.key + '\n' + f.name}>
+              <span>
+                <b>{fileName(f.file)}</b>
+                <small>{fmtSize(f.size)}</small>
+              </span>
+              {sent(f) ? (
+                <span className={s.done}>
+                  <Icon name="check" />
+                  {t('web.sentOk')}
+                </span>
+              ) : (
+                <Button small icon="check" onClick={() => void a.webMarkSent(f.key, [f.name])}>
+                  {t('web.markSent')}
+                </Button>
+              )}
+            </li>
           ))}
-        </ol>
+        </ul>
       </ModalBody>
       <ModalFooter>
-        {first && (
-          <Button icon="folder" onClick={() => a.open({ reveal: first.file })}>
-            {t('web.show')}
-          </Button>
-        )}
-        <ExternalLink href="https://claude.ai" className={linkButtonClass(undefined, false)}>
+        <Button icon="folder" onClick={() => a.open({ path: folder })}>
+          {t('web.showFolder')}
+        </Button>
+        <ExternalLink href={CLAUDE_SKILLS_URL} className={linkButtonClass(undefined, false)}>
           <Icon name="ext" />
-          {t('web.openClaude')}
+          {t('web.openAgain')}
         </ExternalLink>
         <Button variant="pri" onClick={a.closeModal}>
           {t('a.done')}

@@ -45,14 +45,14 @@ R23. The index keeps, per transcript, the folder where it ran: the `cwd` of the 
 - `apps/manager/src/agent/claude.ts:165` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:154` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
-- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:287` — `loadTokens` (R13)
+- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:341` — `loadTokens` (R13)
 - `apps/manager/src/agent/agent-sources.ts:68` — `resolveAgents`, the order of R19; `:22` — `agentFiles`; `:44` — `projectFolders`; `:10` — `BUILTIN_AGENTS`
 - `apps/manager/src/agent/usage.ts:73` — `headCwd` and `:234` — `agentFolders`, the folder of each transcript (R23)
 - `apps/manager/src/agent/controller.ts:303` — `agentSources`, with the folders of the last usage read
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)
-- `apps/manager/src/interface/src/state/actions.ts:109` — `loadAgentSources`; `:306` — `removeAgent`
+- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:360` — `removeAgent`
 
 ## Tests
 

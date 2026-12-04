@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { agentFromStatePatiently } from '../src/agent/process.ts'
+import { agentFromStatePatiently, shutDown } from '../src/agent/process.ts'
 import { tempFolder } from './temp-folder.ts'
 
 const TOKEN = 'x'.repeat(40)
@@ -51,5 +51,66 @@ describe('busy agent', () => {
       expect(chamadas()).toBe(1)
       expect(Date.now() - t0).toBeLessThan(1000)
     }
+  })
+})
+
+/** What a request to the fake agent gets: its answer, no answer in time, or the port closed. */
+type Reply = 'ok' | 'timeout' | 'closed'
+
+/** Fake agent behind fetch: each request to /health or /api/shutdown gets the next reply of its list (the last one repeats). */
+function scriptedAgent(health: Reply[], shutdown: Reply[]) {
+  const asked: string[] = []
+  const counts = { health: 0, shutdown: 0 }
+  const f = (async (url: string | URL, init?: RequestInit) => {
+    const path = new URL(String(url)).pathname
+    asked.push(`${init?.method || 'GET'} ${path}`)
+    const kind = path === '/health' ? 'health' : 'shutdown'
+    const list = kind === 'health' ? health : shutdown
+    const r = list[Math.min(counts[kind]++, list.length - 1)]
+    if (r === 'timeout') throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })
+    if (r === 'closed') throw new TypeError('fetch failed')
+    const body = kind === 'health' ? { app: 'specialist-agent', version: '3.3.0', pid: process.pid } : { ok: true }
+    return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+  }) as unknown as typeof fetch
+  return { f, asked }
+}
+
+const target = { port: 47999, token: TOKEN, pid: process.pid }
+const GET = 'GET /health'
+const POST = 'POST /api/shutdown'
+
+// The Windows CI flake: one /health past its limit, or the port closing, was taken for "stopped" and the removal deleted the
+// folder of an agent that was still running (or whose Node was still locked). Only the end of the process counts (R28).
+describe('stopping waits for the process to end', () => {
+  it('a busy agent is not taken as stopped: the request goes again when it answers, and only the end of the process counts', async () => {
+    const { f, asked } = scriptedAgent(['timeout', 'timeout', 'ok', 'ok', 'closed'], ['timeout', 'ok'])
+    let rounds = 0
+    // The process lives for 6 rounds: through the timeouts, the lost request and the port already closed.
+    expect(await shutDown(target, f, { alive: () => ++rounds < 7, pause: async () => undefined })).toBe(true)
+    expect(rounds).toBe(7)
+    // The secret code only went right after the port answered with the state's pid.
+    expect(asked).toEqual([GET, GET, GET, POST, GET, POST, GET, GET])
+  })
+
+  it('the port closed but the process did not end within the limit: not stopped', async () => {
+    const { f, asked } = scriptedAgent(['ok', 'closed'], ['ok'])
+    const t0 = Date.now()
+    expect(await shutDown(target, f, { alive: () => true, ms: 300, pause: (ms) => new Promise((r) => setTimeout(r, ms / 25)) })).toBe(false)
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(300)
+    expect(asked.filter((a) => a === POST)).toHaveLength(1)
+  })
+
+  it('an agent that answered the request and keeps answering is not stopping, and the request is not sent twice', async () => {
+    const { f, asked } = scriptedAgent(['ok'], ['ok'])
+    const t0 = Date.now()
+    expect(await shutDown(target, f, { alive: () => true, answeringMs: 100, ms: 20000, pause: (ms) => new Promise((r) => setTimeout(r, ms / 25)) })).toBe(false)
+    expect(Date.now() - t0).toBeLessThan(5000)
+    expect(asked.filter((a) => a === POST)).toHaveLength(1)
+  })
+
+  it('with the process already gone, nothing is sent', async () => {
+    const { f, asked } = scriptedAgent(['ok'], ['ok'])
+    expect(await shutDown(target, f, { alive: () => false })).toBe(true)
+    expect(asked).toEqual([])
   })
 })

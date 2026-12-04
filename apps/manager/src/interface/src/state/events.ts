@@ -28,7 +28,11 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
   }
 
   const offs = [
-    api.on('state', actions.applyScan),
+    // A new scan may come after an update: the "Na web" list compares the installed skills again (on-the-web.md R20).
+    api.on('state', (scan) => {
+      actions.applyScan(scan)
+      actions.refreshWeb()
+    }),
     api.on('job', onJob),
     // Another window cleared the queue: the list of the agent holds.
     api.on('jobs', (jobs) => set({ jobs })),

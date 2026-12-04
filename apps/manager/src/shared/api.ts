@@ -55,8 +55,12 @@ export interface SaCalls {
   decode(code: string): Promise<string[] | null>
   dismissRequest(): Promise<null>
   webList(): Promise<WebRecord[]>
+  /** Builds the item's .zip files when one is missing or out of date (on-the-web.md R10). */
   webExport(key: string): Promise<WebExportResult>
-  webForget(key: string): Promise<WebRecord[]>
+  /** "Já enviei" (on) or undoing it (off) for these skills of the item; returns the new list. */
+  webMarkSent(key: string, names: string[], on: boolean): Promise<WebRecord[]>
+  /** "Tirar da lista": the whole item, or only the named skill. */
+  webForget(key: string, name?: string | null): Promise<WebRecord[]>
   updateCheck(): Promise<AppUpdateState>
   updateDownload(): Promise<AppUpdateState>
   updateInstall(): Promise<boolean>
@@ -108,7 +112,7 @@ export interface SaApi extends SaCalls {
 const CALL_NAMES: Record<keyof SaCalls, true> = {
   boot: true, scan: true, check: true, plan: true, install: true, update: true, toggle: true, remove: true, rollback: true, ignoreVersion: true, changelog: true, cancel: true,
   answer: true, clearJobs: true, usage: true, hw: true, details: true, settings: true, mark: true, open: true, copy: true,
-  pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webForget: true,
+  pickFolder: true, decode: true, dismissRequest: true, webList: true, webExport: true, webMarkSent: true, webForget: true,
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,

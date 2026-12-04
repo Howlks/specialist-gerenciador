@@ -30,7 +30,7 @@ export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activ
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
 type Modal =
   | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; request?: boolean }
-  | { type: 'web'; files: WebFile[]; folder: string }
+  | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
   | { type: 'remove'; key: string }
   | { type: 'rollback'; key: string; request?: boolean }
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean }
@@ -38,6 +38,19 @@ type Modal =
   | { type: 'removeAgent'; name: string }
 
 type DrawerTarget = { key: string } | { id: string }
+
+/** A .zip ready to upload, with the item it belongs to (the checklist of "Enviar todas"). */
+export interface WebSendFile extends Pick<WebFile, 'name' | 'file' | 'size'> {
+  key: string
+}
+
+/** The guide in place after "Enviar para o Claude.ai": which skill, its .zip, and whether the path went to the clipboard. */
+export interface WebGuide {
+  key: string
+  name: string
+  file: string
+  copied: boolean
+}
 
 interface Toast {
   id: number
@@ -85,6 +98,8 @@ export interface UiState {
   /** Token cost of each item (null = loading). */
   details: Readonly<Record<string, { tokens: number | null } | null>>
   web: WebRecord[]
+  /** The skill whose upload guide is open on the "Na web" screen. */
+  webGuide: WebGuide | null
   /** Where each agent of the Usage screen comes from, by name (usage.md R19). */
   agentSources: Readonly<Record<string, AgentSource>>
   /** Items that were just enabled or disabled, before the job arrives. */
@@ -164,6 +179,7 @@ export function initialState(b: BootData): UiState {
     preHelp: new Set(),
     details: {},
     web: [],
+    webGuide: null,
     agentSources: {},
     pending: new Set(),
     toasts: [],
