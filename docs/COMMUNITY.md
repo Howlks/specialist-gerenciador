@@ -57,12 +57,11 @@ Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So
 
 ## Support: Pix and GitHub Sponsors
 
-Both live in `apoio` in `data/config.json`. Empty, the `/apoie` page shows "em breve" (Coming soon), with no link.
+Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/apoie` page, with no link. Both are on since 2026-12-04.
 
-- **Pix:** use a random key (never a CPF or a phone number). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 before announcing it.
-- **GitHub Sponsors:** `apoio.githubSponsors` is the **only** owner setting. It turns on the site's button. After filling it in, replace the `custom:` in `.github/FUNDING.yml` with `github: [<conta>]`.
+- **Pix:** the key is the maintainer's e-mail (an e-mail or a random key; never a CPF or a phone number, which would be public). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 after each change of key.
+- **GitHub Sponsors:** `apoio.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/apoie` page (`custom:`), where Pix is.
 - **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account.
-- **Pending owner decision:** sponsor the personal account (`HerbertJulio`) or the organization (`Howlks`). Until this is decided, the field stays empty and Pro stays closed.
 
 ## Curation of community packs
 

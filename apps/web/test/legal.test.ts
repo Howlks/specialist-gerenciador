@@ -18,6 +18,8 @@ const SPONSORS_AND_PIX = { apoio: { githubSponsors: 'someone', pix: { chave: 'ap
 const consecutive = (ns: number[]) => ns.every((n, i) => n === i + 1)
 // Sign-in is configured in data/config.json; tests about other sections turn it off so their numbering stays fixed.
 const NO_ACCOUNT = { conta: { googleClientIdWeb: '', googleClientIdDesktop: '' } }
+// Pix and GitHub Sponsors are on in data/config.json; tests about the text without donations turn them off.
+const NO_SUPPORT = { apoio: { githubSponsors: '', pix: { chave: '' }, outros: [] } }
 
 describe('legal pages', () => {
   it('privacy shows the responsible party and covers the desktop app', () => {
@@ -44,7 +46,7 @@ describe('legal pages', () => {
     expect(consecutive(numbers(student)) && numbers(student).length === 12).toBe(true)
     expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).corpo).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
-    const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT })).corpo
+    const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).corpo
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
     expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 11).toBe(true)
@@ -187,10 +189,12 @@ describe('no ads, and comments only when turned on', () => {
   })
   it('the legal pages name only the support channels turned on in apoio (R21)', () => {
     for (const lang of ['pt', 'en'] as const) {
-      const none = [transparencyPage(ctx(lang)), termsPage(ctx(lang)), privacyPage(ctx(lang))].map((p) => p.corpo).join('\n')
+      const none = [transparencyPage(ctx(lang, NO_SUPPORT)), termsPage(ctx(lang, NO_SUPPORT)), privacyPage(ctx(lang, NO_SUPPORT))].map((p) => p.corpo).join('\n')
       expect(none).not.toMatch(/Pix|GitHub Sponsors/)
       expect(none).toMatch(/ainda não estão abertas|not open yet/)
-      expect(privacyPage(ctx(lang)).corpo).not.toMatch(/<h2>\d+\. (Apoios|Donations)/)
+      expect(privacyPage(ctx(lang, NO_SUPPORT)).corpo).not.toMatch(/<h2>\d+\. (Apoios|Donations)/)
+      // The real config names both channels.
+      expect(privacyPage(ctx(lang)).corpo).toMatch(/GitHub Sponsors[\s\S]*Pix/)
       const pix = [transparencyPage(ctx(lang, PIX)), termsPage(ctx(lang, PIX)), privacyPage(ctx(lang, PIX))].map((p) => p.corpo).join('\n')
       expect(pix).toMatch(/Pix/)
       expect(pix).not.toContain('GitHub Sponsors')
