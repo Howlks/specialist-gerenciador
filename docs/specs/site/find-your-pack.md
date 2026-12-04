@@ -29,6 +29,7 @@ R16. Each theme synonym found adds 0.75 to the theme, up to 3.
 R17. Item score: stems in the name, translated name, `sub` and `what` (PT and EN) are worth 1.5 per hit; each category of the item adds 1.5 times its points (R15).
 R18. The item name closes the window and opens its drawer. With the window closed, the `assist.again` link reopens the last result.
 R19. A category label of the catalog (Portuguese and English) also counts as a synonym of its category, with the category weight, when no synonym of the table already covers it: a new category matches by its own name, and a label like "Dublagem", already covered by `dubl`, does not count twice. A theme matches by its own name through the stems (R6). A test requires a table entry for every catalog category and every theme with a pack, so a new one fails CI until it gets its synonyms.
+R20. The field sits in the home page hero, under the headline ([home-page.md](home-page.md) R1), with the label "O que você quer fazer com IA?" (What do you want to do with AI?).
 
 ## Files
 
@@ -38,8 +39,8 @@ R19. A category label of the catalog (Portuguese and English) also counts as a s
 - `packages/core/src/find-pack.ts:127` — `categoryPoints`, category and theme points
 - `packages/core/src/find-pack.ts:135` — `findPack`, stems and scoring of packs and items
 - `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
-- `apps/web/src/features/find-pack/FindCard.tsx:23` — result: pack, items and Plugar
-- `apps/web/src/features/find-pack/FindCard.tsx:69` — field, ideas, warning and window
+- `apps/web/src/features/find-pack/FindBox.tsx:22` — result: pack, items and Plugar
+- `apps/web/src/features/find-pack/FindBox.tsx:68` — field, ideas, warning and window
 
 ## Tests
 

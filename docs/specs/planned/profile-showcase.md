@@ -42,7 +42,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card and chips (R10 to R15); `apps/web/src/features/community/data.ts:17` — model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `urlEnviarPerfil` next to `submitPackUrl` (R10)
 - `apps/web/src/features/layout/Header.tsx:16`, `apps/web/src/features/layout/PageTitle.tsx:11` and `apps/web/src/lib/seo.ts:8` — route (R10)
-- `apps/web/src/features/packs/ImportCode.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/find-pack/FindCard.tsx:23` — link (R19)
+- `apps/web/src/features/packs/ImportCode.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/find-pack/FindBox.tsx:22` — link (R19)
 - `apps/web/src/lib/i18n/texts/index.ts:11` — adds `perfis.ts` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission
 
 ## Tests

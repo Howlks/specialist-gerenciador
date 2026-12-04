@@ -16,8 +16,8 @@ R4. The avatar only shows if it comes from `https://avatars.githubusercontent.co
 R5. The title is cut at 80 characters.
 R6. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
 R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
-R8. The home page shows up to 4 packs. The packs page shows all of them.
-R9. An empty showcase shows the invitation to send the first setup.
+R8. The home page shows up to 4 packs, and the section only appears with at least one approved pack. The packs page shows all of them.
+R9. An empty showcase shows the invitation to send the first setup (on the packs page; the home page hides the section, R8).
 R10. "Enviar meu setup" ("Send my setup") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
 R11. With an empty setup, the button warns and goes to `/explore`.
 R12. The issue repository comes from `comunidade.repositorio` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
@@ -40,7 +40,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 - `apps/web/src/features/community/submit.ts:5` — repository and issue link
 - `apps/web/src/features/community/SubmitButton.tsx:18` — send button
 - `apps/web/src/features/setup/useSetup.ts:26` — adding the items and the toast
-- `apps/web/src/features/home/Home.tsx:72` — home page section
+- `apps/web/src/features/home/Home.tsx:58` — home page section, only with packs
 - `apps/web/src/lib/config.ts:65` — repository from the config
 
 ## Tests

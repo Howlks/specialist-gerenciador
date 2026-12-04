@@ -1,5 +1,5 @@
 'use client'
-// Top of the home page: headline, buttons (the install one only with the agent published) and the catalog numbers.
+// Top of the home page: headline, the "find your pack" box, buttons (the install one only with the agent published) and the catalog numbers.
 import { ITEMS, totalStars } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -9,6 +9,7 @@ import { Button } from '@/components/Button'
 import { useHasApp } from '../app/useHasApp'
 import { useWindows } from '../windows/WindowsProvider'
 import { browserSystem } from '../my-pc/detection'
+import { FindBox } from '../find-pack/FindBox'
 import { LogoScene } from './LogoScene'
 import s from './Hero.module.css'
 
@@ -21,14 +22,14 @@ function HeroButtons() {
   return (
     <div className={s.cta}>
       {install && (
-        <Button variante="pri" tamanho="lg" icone="terminal" onClick={() => abrir('app')}>
+        <Button variante="pri" icone="terminal" onClick={() => abrir('app')}>
           {T.t('hero.ctaApp')}
         </Button>
       )}
-      <Button variante={install ? undefined : 'pri'} tamanho="lg" href="/packs">
+      <Button variante={install ? undefined : 'pri'} href="/packs">
         {T.t('hero.ctaPacks')}
       </Button>
-      <Button tamanho="lg" href="/explore">
+      <Button href="/explore">
         {T.t('hero.ctaExplore')}
       </Button>
     </div>
@@ -48,6 +49,7 @@ export function Hero() {
           <Rich texto={T.t('hero.h1')} />
         </h1>
         <p className={s.lede}>{T.t('hero.lede')}</p>
+        <FindBox />
         <HeroButtons />
         <div className={s.fatos}>
           <span>
@@ -55,9 +57,6 @@ export function Hero() {
           </span>
           <span>
             <b>{T.num(totalStars())}</b> {T.t('facts.stars')}
-          </span>
-          <span>
-            <b>4</b> {T.t('facts.places')}
           </span>
         </div>
       </div>
