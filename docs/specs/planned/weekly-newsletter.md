@@ -36,7 +36,7 @@ R12. `nav.boletim` goes into the site header and the pages go into the sitemap. 
 
 - `tests/test-boletim.mjs` (new), with two sets of fake data — seal that changed; new finding without `trecho`; item and pack that entered and left; 8 biggest gains; section with no change; rewrite that keeps the person's text; error without the old commit (R1 to R7).
 - `apps/web/test/newsletter.test.tsx` (new) — only `publicado: true` shows; order; feed with 20; HTML shown as text (R9, R10).
-- `apps/web/test/data.test.ts` — the three errors of R11. `apps/web/test/legal.test.ts:162` — sitemap (R12).
+- `apps/web/test/data.test.ts` — the three errors of R11. `apps/web/test/legal.test.ts:166` — sitemap (R12).
 - The Action (R8) has no test.
 
 ## Known failures

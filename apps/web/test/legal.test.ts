@@ -16,6 +16,8 @@ const numbers = (html: string) => [...html.matchAll(/<h2(?: id="[\w-]+")?>(\d+)\
 const PIX = { apoio: { githubSponsors: '', pix: { chave: 'apoio@example.org' } } }
 const SPONSORS_AND_PIX = { apoio: { githubSponsors: 'someone', pix: { chave: 'apoio@example.org' } } }
 const consecutive = (ns: number[]) => ns.every((n, i) => n === i + 1)
+// Sign-in is configured in data/config.json; tests about other sections turn it off so their numbering stays fixed.
+const NO_ACCOUNT = { conta: { googleClientIdWeb: '', googleClientIdDesktop: '' } }
 
 describe('legal pages', () => {
   it('privacy shows the responsible party and covers the desktop app', () => {
@@ -34,15 +36,15 @@ describe('legal pages', () => {
   })
   it('courses section only with a student area; numbering always in order', () => {
     expect(privacyPage(ctx('pt')).corpo).not.toContain('Cursos</h2>')
-    const student = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX })).corpo
+    const student = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).corpo
     expect(student).toContain('<h2 id="cursos">8. Cursos</h2>')
     expect(student).toContain('veja o item 8')
     // giscus is on in data/config.json, so the Comments section comes right after Courses.
     expect(student).toContain('<h2>9. Comentários</h2>')
     expect(consecutive(numbers(student)) && numbers(student).length === 12).toBe(true)
-    expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX })).corpo).toContain('<h2 id="cursos">8. Courses</h2>')
+    expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).corpo).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
-    const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' } })).corpo
+    const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT })).corpo
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
     expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 11).toBe(true)
@@ -105,7 +107,9 @@ describe('legal pages', () => {
     expect(() => renumber('<h2>1. A</h2> {{ref:nada}}')).toThrow(/nada/)
   })
   it('Google account in privacy only with sign-in configured, with drive.appdata and how to delete', () => {
-    expect(privacyPage(ctx('pt')).corpo).not.toContain('drive.appdata')
+    expect(privacyPage(ctx('pt', NO_ACCOUNT)).corpo).not.toContain('drive.appdata')
+    // data/config.json has both client IDs since 2026-12-03, so the real privacy policy has the section.
+    expect(privacyPage(ctx('pt')).corpo).toContain('drive.appdata')
     const pt = privacyPage(ctx('pt', { conta: { googleClientIdWeb: 'x.apps.googleusercontent.com' } })).corpo
     const en = privacyPage(ctx('en', { conta: { googleClientIdDesktop: 'y.apps.googleusercontent.com' } })).corpo
     for (const pg of [pt, en]) {

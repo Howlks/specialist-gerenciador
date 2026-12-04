@@ -86,7 +86,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 - [Discover screen](manager/discover-screen.md)
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
-- [Google account](manager/google-account.md) — partial
+- [Google account](manager/google-account.md)
 - [Install plan and advanced use](manager/install-plan-and-advanced-use.md)
 - [Install, update, enable, disable and remove](manager/install-update-toggle-remove.md)
 - [Installed screen](manager/installed-screen.md)

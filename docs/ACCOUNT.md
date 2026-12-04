@@ -14,7 +14,7 @@ No password, conversation, personal file or browsing history. The `drive.appdata
 
 ## Turn on sign-in (once, about 10 minutes, free)
 
-While the fields below are empty, the sign-in button does not show on the site or in the manager.
+Done on 2026-12-03: the project, both clients, the two client IDs in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret exist, and the app is published ("In production"). The site shows the button from its next publication, and the manager from the next version built by **Lançar versão**. The steps below stay as the record of how it was set up. While the fields are empty, the sign-in button does not show on the site or in the manager.
 
 1. Open [console.cloud.google.com](https://console.cloud.google.com) with your Google account and create a project named **Specialist Agent**.
 2. In **APIs & Services > Library**, search for **Google Drive API** and click **Enable**.

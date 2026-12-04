@@ -1,10 +1,10 @@
 # Google account
 
-> Status: partial · Area: manager
+> Status: ready · Area: manager
 
 ## What it does
 
-Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot of this computer with the app's hidden folder in Google Drive. The tokens stay only in the agent; the window never sees them. Today the account is hidden, because the package ships without the Google credentials. The profile format and the sign-in live in `packages/sync`. The language is not synced: the manager keeps its own setting (`core/synced-profile-and-drive.md` R1). Neither are the library and the profiles of the context controller, which live only on this computer (`planned/git-backup.md`).
+Signing in with the Google account syncs "Meu setup" (My setup) and the snapshot of this computer with the app's hidden folder in Google Drive. The tokens stay only in the agent; the window never sees them. The package built by "Lançar versão" carries the Google credentials (`conta.googleClientIdDesktop` and the `SA_GOOGLE_DESKTOP_SECRET` secret, both set since 2026-12-03); version 3.2.0 and a run from the source code have none, so the account is hidden there. The profile format and the sign-in live in `packages/sync`. The language is not synced: the manager keeps its own setting (`core/synced-profile-and-drive.md` R1). Neither are the library and the profiles of the context controller, which live only on this computer (`planned/git-backup.md`).
 
 ## Rules
 
@@ -52,4 +52,4 @@ R17. Without sign-in, "Dispensar" (Dismiss) and the upload record from "Na web" 
 
 ## Known failures
 
-- Does not work in production: `googleClientIdDesktop` is empty in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret does not exist in the repository.
+None.
