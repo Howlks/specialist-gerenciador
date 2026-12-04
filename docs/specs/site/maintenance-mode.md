@@ -5,7 +5,7 @@
 ## What it does
 Replaces the pages of the published site with a maintenance notice in Portuguese and English.
 The legal pages, the redirect pages of the old addresses and the files that the manager and the installers read stay online.
-Today it is on: `data/manutencao.json:2` has `"ligada": true`. It stays on until the site opens (see `docs/specs/operations/site-publishing-and-maintenance.md`).
+Today it is off: `data/manutencao.json:2` has `"ligada": false` since 2026-12-04, when the site opened (see `docs/specs/operations/site-publishing-and-maintenance.md`). The mode stays available for a later outage.
 The publishing that uses this mode is in `docs/specs/operations/site-publishing-and-maintenance.md` and in `docs/specs/operations/versioning-and-release.md`.
 
 ## Rules
