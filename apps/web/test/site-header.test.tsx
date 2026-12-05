@@ -11,6 +11,7 @@ import { STATE_KEY } from '@/lib/storage'
 import { Header, MENU_ID, ROUTES } from '@/features/layout/Header'
 import { TopNotice } from '@/features/layout/TopNotice'
 import { noticeScript } from '@/features/layout/notice-script'
+import { scriptValue } from '@/lib/inline-script'
 import { Providers } from './support'
 
 /** jsdom has no <dialog> methods: an open attribute is enough. */
@@ -129,6 +130,18 @@ describe('top notice', () => {
     } finally {
       root.classList.remove('notice-ok')
     }
+  })
+
+  it('the scripts before the first paint carry values that cannot close the script tag or end a line (R16)', () => {
+    const line = String.fromCharCode(0x2028)
+    const paragraph = String.fromCharCode(0x2029)
+    const value = ['</script><script>x()</script><!--', `a${line}b${paragraph}c`]
+    const out = scriptValue(value)
+    expect(out).not.toMatch(/[<>]/)
+    expect(out.includes(line) || out.includes(paragraph)).toBe(false)
+    expect(JSON.parse(out)).toEqual(value)
+    expect(new Function(`return ${out}`)()).toEqual(value)
+    expect(noticeScript()).toContain(JSON.stringify(STATE_KEY))
   })
 
   it('"Entendi" closes it and it stays closed', () => {

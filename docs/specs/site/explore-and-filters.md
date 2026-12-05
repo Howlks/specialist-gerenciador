@@ -55,7 +55,7 @@ R33. The note about hidden new projects (R4) is the first line of the results.
 - `apps/web/src/features/explore/FilterShell.module.css:6` — sticky bar and its band; `:68` — sticky column; `:76` — list hidden by `html.filter-wait`
 - `apps/web/src/features/explore/ActiveFilters.tsx:28` — `activeFilters`, the chips in the panel order; `:75` — `ActiveFilters` (R11, R28)
 - `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the modal sheet (R27)
-- `apps/web/src/features/explore/filter-script.ts:7` — `filterWaitScript`, run before the first paint (R32)
+- `apps/web/src/features/explore/filter-script.ts:8` — `filterWaitScript`, run before the first paint (R32)
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk

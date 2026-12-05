@@ -48,7 +48,7 @@ R29. Terms, for a free tool kept by one person: the code is open under the MIT l
 - `apps/web/src/lib/pages.ts:5` — address of each page in each language (Portuguese under `/pt/`)
 - `apps/web/src/lib/data.server.ts:7` and `apps/web/src/lib/config.ts:18` — raw config on the server and `PublicConfig` (built in `config.ts:50`)
 - `apps/web/src/features/terms/LiabilityTerms.tsx:21` and `apps/web/src/features/installer/package.ts:21` — disclaimer window and `liabilitySentences`, also used by `readme`
-- `apps/web/src/features/layout/TopNotice.tsx:13` — top notice; `apps/web/src/features/layout/notice-script.ts:6` — hidden before the first paint (R15)
+- `apps/web/src/features/layout/TopNotice.tsx:13` — top notice; `apps/web/src/features/layout/notice-script.ts:7` — hidden before the first paint (R15)
 
 ## Tests
 - `apps/web/test/legal.test.ts` — responsible party, optional sections (courses, Google account, comments, donations), numbering, cross-references with every optional section on and off (R20), 7 days only with a sale (R9), contact with no e-mail (R4), host from `marca.url` (R7), support channels (R21), the LGPD review items (R22 to R27), the private individual and donations (R28), the terms items (R29), security, security.txt, no ads
