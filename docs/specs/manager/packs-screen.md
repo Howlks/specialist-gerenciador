@@ -23,6 +23,7 @@ R12. Videos, up to 4: if the pack has `videos`, only its valid ones; otherwise, 
 R13. (Defensive: the catalog validation refuses a pack with no item or with an id outside the catalog, `packages/core/src/catalog.ts:117`.) A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0 installed), bar at 0% and "Pack completo" (Pack complete).
 R14. Only the catalog packs show here. Community packs (`data/comunidade.json`) show only on the site (`site/community.md`).
 R15. Installing a pack does not apply any context controller profile. The default profile of a theme already lists the items of that theme's packs (`perfisPadrao`); applying it is done on the Perfis screen (`planned/profiles-screen.md`).
+R16. The videos in "Prévia e vídeos" use the drawer's card (`drawer-and-media.md` R17 and R27): the PT or EN badge, and the YouTube thumbnail from `i.ytimg.com` only with the feed switch `app.videoThumbnails` on (off, the text card). The section starts closed and the thumbnails are lazy, so the window only asks for them when "Prévia e vídeos" opens.
 
 ## Files
 
@@ -37,6 +38,7 @@ R15. Installing a pack does not apply any context controller profile. The defaul
 ## Tests
 
 - `apps/manager/tests/interface/media.test.tsx` — preview and item videos inside "Prévia e vídeos" (Preview and videos).
+- `apps/manager/tests/interface/drawer-tabs.test.tsx` — the YouTube thumbnails in "Prévia e vídeos" only with the switch on, with no referrer (R16).
 - `apps/manager/tests/interface/app.test.tsx` — the screen opens with the title.
 - The filter, the progress, the buttons and the advanced-use warning have no test of their own.
 

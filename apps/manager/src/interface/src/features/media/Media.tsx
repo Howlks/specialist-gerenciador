@@ -87,9 +87,9 @@ function VideoCard({ video }: { video: CreatorVideo }) {
         </button>
       )}
       <figcaption className={s.caption}>
-        {video.idioma && (
+        {(video.idioma === 'pt' || video.idioma === 'en') && (
           <span className={s.lang}>
-            <span aria-hidden="true">{video.idioma.toUpperCase()}</span>
+            <span aria-hidden="true">{video.idioma === 'en' ? 'EN' : 'PT'}</span>
             <span className={s.sr}>{t(video.idioma === 'en' ? 'vd.inEn' : 'vd.inPt')}</span>
           </span>
         )}

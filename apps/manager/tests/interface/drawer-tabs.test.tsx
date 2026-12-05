@@ -33,7 +33,7 @@ describe('drawer tabs', () => {
     const { store } = await mount()
     store.set({ drawer: { id: 'n8n' } })
     const drawer = await screen.findByRole('dialog', { name: 'n8n' })
-    expect(tabNames(drawer)).toEqual(['Visão geral', 'Instalar', 'Vídeos2', 'Segurança', 'Detalhes'])
+    expect(tabNames(drawer)).toEqual(['Visão geral', 'Instalar', 'Vídeos 2', 'Segurança', 'Detalhes'])
     expect(within(drawer).getByRole('tablist').getAttribute('aria-label')).toBe('Seções do item')
     expect(selected(drawer).textContent).toBe('Visão geral')
     // The tab list is in the header, outside the body that scrolls; the body is the panel of the selected tab.
@@ -75,6 +75,26 @@ describe('drawer tabs', () => {
     store.set({ drawer: { key: 'skill:roblox-game' } })
     await waitFor(() => expect(screen.getByRole('dialog').getAttribute('aria-label')).not.toBe('n8n'))
     expect(selected(screen.getByRole('dialog')).textContent).toBe('Visão geral')
+  })
+
+  test('closing and opening again starts on Visão geral, for the same thing and after another (R24)', async () => {
+    const { store } = await mount()
+    store.set({ drawer: { id: 'n8n' } })
+    let drawer = await screen.findByRole('dialog', { name: 'n8n' })
+    fireEvent.click(within(drawer).getByRole('tab', { name: 'Detalhes' }))
+    expect(selected(drawer).textContent).toBe('Detalhes')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    store.set({ drawer: { id: 'n8n' } })
+    drawer = await screen.findByRole('dialog', { name: 'n8n' })
+    expect(selected(drawer).textContent).toBe('Visão geral')
+    // A, then B without picking a tab, then A again.
+    fireEvent.click(within(drawer).getByRole('tab', { name: 'Detalhes' }))
+    store.set({ drawer: { key: 'skill:roblox-game' } })
+    await waitFor(() => expect(screen.getByRole('dialog').getAttribute('aria-label')).not.toBe('n8n'))
+    store.set({ drawer: { id: 'n8n' } })
+    drawer = await screen.findByRole('dialog', { name: 'n8n' })
+    expect(selected(drawer).textContent).toBe('Visão geral')
   })
 
   test('installed thing outside the catalog: only Visão geral, Instalar and Detalhes (R26)', async () => {
@@ -137,6 +157,18 @@ describe('videos tab', () => {
     expect(titles).toEqual(['pt-BR', 'en'])
   })
 
+  test('language badge: only for pt or en, like the title lang (R17)', async () => {
+    const { store } = await mount()
+    const n8n = store.get().byId.n8n!
+    const videos = n8n.videos!.map((v, i) => ({ ...v, idioma: (i ? 7 : 'es') as unknown as 'pt' }))
+    store.set({ byId: { ...store.get().byId, n8n: { ...n8n, videos } }, drawer: { id: 'n8n' } })
+    const drawer = await screen.findByRole('dialog', { name: 'n8n' })
+    fireEvent.click(within(drawer).getByRole('tab', { name: /^Vídeos/ }))
+    expect(within(drawer).getAllByRole('button', { name: /Assistir aqui/ })).toHaveLength(2)
+    expect(within(drawer).queryByText(/^Vídeo em/)).toBeNull()
+    expect(within(drawer).queryByText('ES')).toBeNull()
+  })
+
   test('switch off (default): the text card, no request to YouTube before the click (R27)', async () => {
     const drawer = await openVideos()
     expect(drawer.querySelector('img')).toBeNull()
@@ -161,5 +193,24 @@ describe('videos tab', () => {
     expect(within(drawer).getAllByRole('button', { name: /Assistir aqui/ })).toHaveLength(2)
     // The player still only loads on click.
     expect(drawer.querySelector('iframe')).toBeNull()
+  })
+
+  test('packs screen: the same card, thumbnails only with the switch on and "Prévia e vídeos" open (R27, packs-screen.md R16)', async () => {
+    const openPack = async (feed?: (f: Feed) => Feed) => {
+      await mount(feed)
+      fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /Packs/ }))
+      const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('IA grátis no seu PC'))!
+      return card
+    }
+    let card = await openPack()
+    fireEvent.click(within(card).getByText('Prévia e vídeos'))
+    expect(within(card).getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(2)
+    expect(card.querySelector('img[src^="https://i.ytimg.com/"]')).toBeNull()
+    cleanup()
+    card = await openPack((f) => ({ ...f, app: { ...f.app, videoThumbnails: true } }))
+    fireEvent.click(within(card).getByText('Prévia e vídeos'))
+    const thumbs = card.querySelectorAll('img[src^="https://i.ytimg.com/"]')
+    expect(thumbs.length).toBeGreaterThanOrEqual(1)
+    expect(thumbs[0]!.getAttribute('referrerpolicy')).toBe('no-referrer')
   })
 })

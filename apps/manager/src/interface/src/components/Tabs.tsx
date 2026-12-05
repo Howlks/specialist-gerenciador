@@ -58,7 +58,12 @@ export function Tabs<T extends string>({ label, tabs, active, onPick, idPrefix, 
           onClick={() => pick(i, false)}
         >
           {t.label}
-          {t.count != null && <span className={s.count}>{t.count}</span>}
+          {t.count != null && (
+            <>
+              {' '}
+              <span className={s.count}>{t.count}</span>
+            </>
+          )}
         </button>
       ))}
     </div>

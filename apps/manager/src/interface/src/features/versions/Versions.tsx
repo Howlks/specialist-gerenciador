@@ -49,13 +49,13 @@ export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }
   )
 }
 
-/** In the drawer: roll back and skip the new version (or warn again). */
 /** Whether the version actions have something to show for this entry (the drawer hides an empty "Instalar" tab). */
 export function hasVersionActions(scan: Pick<ScanState, 'previous' | 'statuses'>, entryKey: string) {
   const info = scan.statuses[entryKey]
   return !!scan.previous?.[entryKey] || (info?.status === 'atualizar' && !!info.latest) || !!info?.ignored
 }
 
+/** In the drawer: roll back and skip the new version (or warn again). */
 export function VersionActions({ entryKey }: { entryKey: string }) {
   const { t } = useI18n()
   const a = useActions()

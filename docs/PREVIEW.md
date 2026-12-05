@@ -91,7 +91,7 @@ In a pack without `videos`, the site and the manager show, for each item, its fi
 
 - The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/manager/src/agent/server.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
 - The player frame uses `referrerpolicy="strict-origin-when-cross-origin"`: YouTube receives only the page's origin, never the path. In the manager, the `Referrer-Policy` is the same, because YouTube refuses to play without a referrer.
-- Before the click, the only request to YouTube is the thumbnail from `i.ytimg.com`, which sets no cookie: on the site, and in the manager only with `app.videoThumbnails` on (both drawers only ask for it when the "Vídeos" tab opens). Nothing goes to Instagram.
+- Before the click, the only request to YouTube is the thumbnail from `i.ytimg.com`, which sets no cookie: on the site, and in the manager only with `app.videoThumbnails` on. Both drawers only ask for it when the "Vídeos" tab opens, and the manager's packs screen when a pack's "Prévia e vídeos" opens (`docs/specs/manager/packs-screen.md` R16). Nothing goes to Instagram.
 
 ## After a change
 

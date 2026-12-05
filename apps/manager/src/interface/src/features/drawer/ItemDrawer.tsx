@@ -68,18 +68,23 @@ function Panel({ tab, entry: e, item: m, installed, manageKey }: { tab: DrawerTa
 }
 
 export function ItemDrawer() {
+  const target = useUi((s) => s.drawer)
+  if (!target) return null
+  // The tab state lives in a child keyed by what is open: closing unmounts it, so every opening (the same thing again
+  // or another key or id) starts on "Visão geral" (R24).
+  const targetKey = 'key' in target ? 'key:' + target.key : 'id:' + target.id
+  return <OpenDrawer key={targetKey} target={target} />
+}
+
+function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   const i18n = useI18n()
   const { t, tx, lab, fmtNum, lang } = i18n
   const a = useActions()
-  const target = useUi((s) => s.drawer)
   const scan = useUi((s) => s.scan)
   const byId = useUi((s) => s.byId)
   const catalog = useUi((s) => s.catalog)
-  // The tab belongs to what is open: another key or id opens on "Visão geral" (R24).
-  const [picked, setPicked] = useState<{ target: string; tab: DrawerTab }>({ target: '', tab: 'overview' })
-  if (!target) return null
+  const [picked, setPicked] = useState<DrawerTab>('overview')
   const entries = scan.entries
-  const targetKey = 'key' in target ? 'key:' + target.key : 'id:' + target.id
   const e = 'key' in target ? entries.find((x) => x.key === target.key) || null : null
   const m = byId['id' in target ? target.id : e?.itemId || ''] || null
   if (!e && !m) return null
@@ -88,11 +93,9 @@ export function ItemDrawer() {
   const installed = !!m && installedIds(entries).has(m.id)
   const manageKey = !e && m ? entries.find((x) => x.itemId === m.id)?.key || null : null
   const tabs: TabItem<DrawerTab>[] = drawerTabs({ entry: e, item: m, lang, scan }).map((x) => ({ ...x, label: t(TAB_LABEL[x.id]) }))
-  const wanted = picked.target === targetKey ? picked.tab : 'overview'
-  const tab = tabs.some((x) => x.id === wanted) ? wanted : 'overview'
+  const tab = tabs.some((x) => x.id === picked) ? picked : 'overview'
   return (
     <Drawer
-      key={targetKey}
       title={name}
       closeLabel={t('a.close')}
       onClose={a.closeDrawer}
@@ -105,7 +108,7 @@ export function ItemDrawer() {
           {m && <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />}
         </>
       }
-      nav={<Tabs label={t('dr.tabs')} tabs={tabs} active={tab} onPick={(x) => setPicked({ target: targetKey, tab: x })} idPrefix={TAB_PREFIX} panelId={PANEL} />}
+      nav={<Tabs label={t('dr.tabs')} tabs={tabs} active={tab} onPick={setPicked} idPrefix={TAB_PREFIX} panelId={PANEL} />}
       bodyProps={{ id: PANEL, role: 'tabpanel', 'aria-labelledby': TAB_PREFIX + tab, tabIndex: 0 }}
       scrollKey={tab}
     >
