@@ -25,7 +25,11 @@ export interface PublicConfig {
   analytics: { nome: string; token: string }
   /** The local agent: version and the Release package (empty before the first published version). */
   app: { versao: string; agente: { url: string; sha256: string }; porta: number }
-  conta: { googleClientIdWeb: string }
+  /**
+   * googlePickerAppId: the Google Cloud project number for the Picker; googlePickerKey: the browser key, only from the
+   * build variable SA_GOOGLE_PICKER_KEY (never from the repository). Either one empty hides the Drive share (site/drive-share.md R1).
+   */
+  conta: { googleClientIdWeb: string; googlePickerAppId: string; googlePickerKey: string }
   /** Version 3 or newer of the CLI on npm; empty while it is not published yet. */
   npm: { versao: string }
   /** The product repository on GitHub and its stars and forks at build time (null when the data step had no internet). */
@@ -61,7 +65,12 @@ function port(x: unknown): number {
   return typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= 65535 ? p : 47821
 }
 
-export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unknown = {}): PublicConfig {
+/** What the site build reads from its environment: only the Picker browser key. */
+export interface BuildEnv {
+  SA_GOOGLE_PICKER_KEY?: string
+}
+
+export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unknown = {}, env: BuildEnv = {}): PublicConfig {
   const c = obj(config)
   const brand = obj(c.marca)
   const support = obj(c.apoio)
@@ -79,7 +88,11 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
     comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus), discord: discordInvite(obj(c.comunidade).discord) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
     app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
-    conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
+    conta: {
+      googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb),
+      googlePickerAppId: /^\d{4,24}$/.test(txt(obj(c.conta).googlePickerAppId)) ? txt(obj(c.conta).googlePickerAppId) : '',
+      googlePickerKey: /^[\w-]{20,100}$/.test(txt(env.SA_GOOGLE_PICKER_KEY)) ? txt(env.SA_GOOGLE_PICKER_KEY) : '',
+    },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
     github: githubRepo(repo),
     contributors: readContributors(obj(repo).contributors),
@@ -107,6 +120,9 @@ export const giscusOn = (c: Pick<PublicConfig, 'comunidade'>) => {
   const g = c.comunidade.giscus
   return !!(g.repo && g.repoId && g.categoria && g.categoriaId)
 }
+
+/** Sending and opening a pack through Drive: the account, the Picker app id and the browser key (site/drive-share.md R1). */
+export const driveShareOn = (c: Pick<PublicConfig, 'conta'>) => !!(c.conta.googleClientIdWeb && c.conta.googlePickerAppId && c.conta.googlePickerKey)
 
 export const hasSupport = (c: PublicConfig) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)
 

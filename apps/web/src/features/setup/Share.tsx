@@ -6,6 +6,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { copy } from '@/lib/external-scripts'
 import { Button } from '@/components/Button'
 import { useToast } from '@/components/Toast'
+import { SaveToDrive } from '../drive/DriveButtons'
 import s from './MySetup.module.css'
 
 /** The shared pack page of a code: `<origin>/pack?c=<code>`. */
@@ -26,6 +27,8 @@ export function Share({ code }: { code: string }) {
         {T.t('share.copyLink')}
       </Button>
       <span className="note">{T.t('share.linkNote')}</span>
+      {/* Only with the Drive share on and the account connected (site/drive-share.md R1, R4). */}
+      <SaveToDrive code={code} link={link} />
     </div>
   )
 }

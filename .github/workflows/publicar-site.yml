@@ -44,9 +44,12 @@ jobs:
       - run: npm ci
       # MANUTENCAO=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/manutencao.json
       # has "ligada": true). It holds when "Lançar versão" calls this workflow too; the tests never set it.
+      # SA_GOOGLE_PICKER_KEY: the Google Picker browser key, a repository variable (never in the repository); empty keeps
+      # "Salvar no Google Drive" and "Abrir um pack do Drive" hidden (docs/specs/site/drive-share.md R1).
       - name: Gerar os dados e o site
         env:
           MANUTENCAO: "1"
+          SA_GOOGLE_PICKER_KEY: ${{ vars.SA_GOOGLE_PICKER_KEY }}
         run: npm run build
       - name: Conferir que o site tem o domínio e a página inicial
         run: test -s apps/web/out/index.html && test -s apps/web/out/CNAME && test -f apps/web/out/.nojekyll && test -s apps/web/out/catalog.json

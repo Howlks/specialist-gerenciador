@@ -165,9 +165,9 @@ describe('preview on screen', () => {
 })
 
 describe('site content policy', () => {
-  it('frames only from the official player, Google sign-in and giscus', () => {
+  it('frames only from the official player, Google sign-in, the Google Picker and giscus', () => {
     const frames = CSP_SITE.split('; ').find((d) => d.startsWith('frame-src'))!
-    expect(frames.split(' ').slice(1).sort()).toEqual(['https://accounts.google.com', 'https://giscus.app', 'https://www.instagram.com', 'https://www.youtube-nocookie.com'])
+    expect(frames.split(' ').slice(1).sort()).toEqual(['https://accounts.google.com', 'https://docs.google.com', 'https://giscus.app', 'https://www.instagram.com', 'https://www.youtube-nocookie.com'])
     expect(CSP_SITE).toContain("object-src 'none'")
     expect(CSP_SITE).not.toMatch(/youtube\.com(?!-)|\*/)
   })
