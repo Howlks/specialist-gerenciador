@@ -33,7 +33,7 @@ R20. Free disk only counts in the "cabe no meu PC" filter, not in the verdict.
 R21. Intel with no Arc model gets the `pc.noteIntel` note and `vram` `0`. AMD with no RX model gets `vram` `0`. Apple gets the `pc.noteApple` note and an empty `vram`.
 R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac, leaves it empty on Linux (there is no Linux script: `site/scripts-and-zip.md` R1) and sets it to `win` in the other cases (phone, unknown).
 R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto`, keeping the free disk and, when the detection has no RAM, the RAM already set. With no brand, it only warns and does not write.
-R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window.
+R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window. Its name is the text on it; with the PC known, screen readers also hear ", meu PC: configurar" (", my PC: set it up") after it.
 R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
 R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`, `ok`). `addon` counts as `ok`.
 R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`) and without Intel or Radeon is `apple`. "Apple GPU" alone, which Safari shows on every Mac (Intel ones included), leaves the brand unknown.
@@ -53,7 +53,7 @@ R28. The long description (window and cards) joins with ` · `: the GPU model or
 - `apps/web/test/logic.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
 - `apps/web/test/logic.test.ts:113` — every model of the core GPU tables read with the core memory and the two-size note; `M6` is Apple and "Apple GPU" alone is not (R27)
 - `apps/web/test/logic.test.ts:133` — every catalog item on 7 PCs (phone, Mac without RAM and unknown PC included): the same verdict and the same Portuguese texts as the core
-- `apps/web/test/components.test.tsx:251` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
+- `apps/web/test/components.test.tsx:266` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
 - `packages/core/test/core.test.ts:253` — the phone (R25) and the `req.from` chain in the core
 - `apps/web/test/logic.test.ts:157` — the short description and part of the long one (R24, R28): only the system name is checked
 - No test of detection on page open or of `addon` with `req.from`.

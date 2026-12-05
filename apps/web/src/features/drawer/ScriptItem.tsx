@@ -49,21 +49,21 @@ export function ScriptItem({ item }: { item: Item }) {
   const os = useScriptSystem()
   const ctx = { T, brand: pc.brand, date: shortDate(T.lang) }
   return (
-    <div>
+    <section className={s.block} aria-labelledby="dr-script">
       <div className={s.codeHead}>
-        <h3 className="h4">{T.t('dr.script')}</h3>
+        <h3 id="dr-script" className={s.h}>
+          {T.t('dr.script')}
+        </h3>
         <SystemSelector />
       </div>
       {os === 'linux' ? (
         <p className="note">{T.t(hasApp ? 'set.noLinuxApp' : 'set.noLinuxOnly')}</p>
       ) : (
         <>
-          <pre>{ascii((os === 'mac' ? macLines(item, ctx) : winLines(item, ctx)).join('\n'))}</pre>
-          <p className="note" style={{ marginTop: 6 }}>
-            {T.t('dr.scriptNote')}
-          </p>
+          <pre className={s.script}>{ascii((os === 'mac' ? macLines(item, ctx) : winLines(item, ctx)).join('\n'))}</pre>
+          <p className="note">{T.t('dr.scriptNote')}</p>
         </>
       )}
-    </div>
+    </section>
   )
 }

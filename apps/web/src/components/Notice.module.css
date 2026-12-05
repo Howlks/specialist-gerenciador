@@ -1,4 +1,4 @@
-.notice{border-left:3px solid var(--slow);padding:7px 10px;background:color-mix(in srgb,var(--slow) 10%,transparent);border-radius:6px;font-size:13.5px}
-.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 9%,transparent)}
-.house{border-left-color:var(--e-ccweb);background:color-mix(in srgb,var(--e-ccweb) 10%,transparent)}
-.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.notice{--k:var(--slow);border:1px solid color-mix(in srgb,var(--k) 34%,var(--line));padding:8px 12px;background:color-mix(in srgb,var(--k) 8%,transparent);border-radius:var(--r-sm);font-size:13.5px}
+.no{--k:var(--no)}
+.house{--k:var(--e-ccweb)}
+.ok{--k:var(--ok)}

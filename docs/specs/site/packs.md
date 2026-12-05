@@ -24,20 +24,23 @@ R14. A pack or item for advanced use shows the tag and the risk warning.
 R15. `?pack=<id>` of a pack that exists scrolls to the `#pack-<id>` card, 300 ms after opening, on any page.
 R16. Pack videos: the pack's own or, with none, the first of each item. At most 4.
 R17. The search finds by pack name and id (weight 3), by theme and by item names and tags (weight 2), and by goal and tagline (weight 1).
-R18. "Limpar" ("Clear") clears the search and the filters and keeps the sort order. It shows with a filter or a search. "Copiar filtro" shows with a filter, search, sort order or theme.
-R19. The pack count is read live. An empty list shows "nenhum" with "Limpar" ("Clear").
-R20. The filter panel starts collapsed on a small screen and expanded on the others, with no open flash before the page is ready (as Explore R15).
+R18. The active filters are removable chips with "Limpar tudo" ("Clear all"), as in Explore R11 and R28. "Copiar link do filtro" ("Copy filter link") shows with a filter, search, sort order or theme.
+R19. The count "N packs" stays in the stuck bar. The screen reader hears "N packs encontrados" ("N packs found") once the change stops (Explore R29). It counts the packs of the chosen theme. An empty list shows "nenhum" with "Limpar" ("Clear").
+R20. The bar, the column and the sheet are Explore's (Explore R15, R26, R27, R30 to R32). The bar sticks only while the official packs are on the screen; the setup code and the community showcase come after it.
 R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
 R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.
 R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?theme=` on open wins over the saved theme and becomes the chosen one. The home page keeps the theme only in the local state.
+R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows it at the end of its card: the poster, "Exemplo feito com este pack" (Example made with this pack), or "Exemplo relacionado" (Related example) when none of the pack's items made it, the example's title and its honest caption ([example-pages.md](example-pages.md) R5). The title is the link to the example page in the page language, and it covers the whole card, so the card is one click and the link's name is the title on screen; the focus ring goes around the card.
 
 ## Files
-- `apps/web/src/features/packs/Packs.tsx:50` — list, filters and theme
+- `apps/web/src/features/packs/Packs.tsx:49` — `Official`, list, filters and theme, in `FilterShell`; `:21` — `PACK_ORDERS`, without `newest` (R5)
+- `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, chips, column and sheet (R18 to R20)
 - `apps/web/src/features/packs/PackCard.tsx:42` — card
+- `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
-- `apps/web/src/features/explore/useFilters.ts:33` — filter in the URL and "Limpar"
-- `apps/web/src/features/explore/filters.ts:56` — `forPacks`, what the packs screen drops (R5)
+- `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, filter in the URL and "Limpar"
+- `apps/web/src/features/explore/filters.ts:61` — `forPacks`, what the packs screen drops (R5)
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
 - `apps/web/src/features/layout/UrlEffects.tsx:51` — `?pack=`
@@ -45,10 +48,10 @@ R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, wi
 - `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests
-- `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24)
+- `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24); the bar's count and chips and the sheet on a small screen (R18, R20)
 - `packages/core/test/filters.test.ts:65` — pack attributes
 - `tests/test-security.mjs:148` — an at-risk item becomes advanced and leaves the regular pack; `:170` — a pack with all items at risk becomes advanced (R23)
-- `apps/web/test/components.test.tsx` — advanced use warnings
+- `apps/web/test/components.test.tsx` — advanced use warnings; the example on the card, made with the pack or only related (R25)
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card
 

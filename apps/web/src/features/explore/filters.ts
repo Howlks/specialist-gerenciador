@@ -1,5 +1,6 @@
 // Site filters with the core package rule (the same as the manager): catalog entries, saved filter and license.
 import { fromParams, itemEntries, packEntries, emptyFilter, toParams, type Facet, type Filter, type SortOrder } from '@specialist-agent/core/filters'
+import { valueLabel } from '@specialist-agent/core/filter-texts'
 import type { Catalog } from '@specialist-agent/core/types'
 import { CATALOG } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
@@ -34,6 +35,10 @@ export function fromSaved(raw: Record<string, unknown> | null): Filter {
 
 /** How the filter is saved: the same text as the URL, without the search. */
 export const toSave = (f: Filter) => ({ v: 2, p: toParams({ ...f, q: '' }).toString() })
+
+/** Name of a value on the screen: type, category and environment use the catalog's own names. */
+export const facetValueLabel = (k: Facet, v: string, T: Translator) =>
+  k === 'kind' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'curto') : valueLabel(k, v, T.lang)
 
 /** Values the site never offers: it does not know installed versions, so only the manager reports `atualizar`. */
 export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { status: ['atualizar'] }

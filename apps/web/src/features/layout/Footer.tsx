@@ -7,6 +7,7 @@ import { legalLink } from '@/lib/pages'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
 import { useWindows } from '../windows/WindowsProvider'
+import { GitHubStars } from './GitHubStars'
 import s from './Footer.module.css'
 
 export function Footer() {
@@ -22,6 +23,9 @@ export function Footer() {
           <div>
             <Logo label={T.t('brand.aria')} />
             <p className={`note ${s.slogan}`}>{slogan}</p>
+            <div className={s.gh}>
+              <GitHubStars />
+            </div>
           </div>
           <div>
             <b>{T.t('foot.product')}</b>

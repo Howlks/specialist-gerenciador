@@ -31,7 +31,7 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 - `apps/manager/src/agent/ops.ts:57` — install plan
 - `apps/manager/src/agent/ops.ts:93` — update, enable, disable and remove steps
-- `apps/manager/src/agent/claude.ts:233` — plugin; `:266` — skill; `:275` — connector; `:293-296` — `~/.claude.json` without `claude`
+- `apps/manager/src/agent/claude.ts:259` — plugin; `:292` — skill; `:301` — connector; `:319-322` — `~/.claude.json` without `claude`
 - `apps/manager/src/agent/system.ts:237` — trash; `:111` — the Windows Recycle Bin script; `:223` — own folder and `.sa-lixeira`
 - `apps/manager/src/agent/rpc.ts:134` — the `plan`, `install`, `update`, `toggle`, `remove` calls
 - `apps/manager/src/agent/scanner.ts:70` — permissions (`can`) of each type

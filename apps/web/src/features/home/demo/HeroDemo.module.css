@@ -1,97 +1,141 @@
-.demo{display:flex;flex-direction:column;gap:12px;min-width:0}
+.demo{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;min-width:0}
 .label{flex:1 0 100%;display:inline-flex;align-items:center;gap:8px;font:600 11.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--copper);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--copper) 18%,transparent)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-.tabs button{border:1px solid var(--line2);background:var(--raise);color:var(--muted);border-radius:999px;padding:5px 12px;min-height:32px;font:600 13px/1.4 var(--body);cursor:pointer;white-space:nowrap}
+.tabs button{border:1px solid var(--line2);background:var(--raise);color:var(--muted);border-radius:var(--r-pill);padding:5px 12px;min-height:32px;font:600 13px/1.4 var(--body);cursor:pointer;white-space:nowrap;transition:color var(--dur-2),border-color var(--dur-2),background-color var(--dur-2)}
 .tabs button:hover{color:var(--ink);border-color:var(--faint)}
 .tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--copper);background:var(--copper-soft)}
 .ais{gap:2px;padding:2px;border:1px solid var(--line2);border-radius:10px;background:var(--raise)}
 .ais button{border:0;border-radius:8px;background:transparent;min-height:30px}
 .ais button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 
-.window{container-type:inline-size;min-width:0;border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--surface);color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.45),var(--shadow)}
-.bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--raise);font:500 12.5px/1 var(--mono);color:var(--muted);min-width:0}
+/* The window: a fixed height per width, so the page below never moves while the script plays or the scenario changes. */
+.window{display:flex;flex-direction:column;height:520px;min-width:0;border:1px solid var(--line2);border-radius:var(--r-lg);overflow:hidden;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg)}
+@media (max-width:1100px){.window{height:500px}}
+@media (max-width:560px){.window{height:468px}}
+.bar{flex:none;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--raise);font:500 12px/1 var(--mono);color:var(--muted);min-width:0}
 .dots{display:flex;gap:6px;flex:none}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--line2);display:block}
-.title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid color-mix(in srgb,var(--copper) 50%,var(--line));color:var(--copper);border-radius:999px;padding:4px 9px;font:600 11.5px/1.2 var(--mono)}
-.chip svg{width:13px;height:13px;flex:none}
-.body{display:flex;min-width:0}
-.talk{flex:1;min-width:0;display:flex;flex-direction:column;container-type:inline-size}
-.stack{display:grid;padding:16px;min-width:0}
-.stack>ol{grid-area:1/1}
+.title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid color-mix(in srgb,var(--copper) 45%,var(--line));color:var(--copper);border-radius:var(--r-pill);padding:4px 9px;font:600 11px/1.2 var(--mono)}
+.chip svg{width:12px;height:12px;flex:none}
+@media (max-width:420px){.chip{display:none}.title{text-align:left}}
+.body{flex:1;min-height:0;display:flex;min-width:0}
+.talk{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;container-type:inline-size}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 8px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;mask-image:linear-gradient(to bottom,transparent 0,#000 14px)}
 
 .lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;min-width:0;font-size:14px;line-height:1.5}
-.lines:not([data-active]){visibility:hidden}
+.lines>li{animation:rise var(--dur-3) var(--ease-out) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .req{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .who{flex:none;font-weight:700;color:var(--copper)}
 .req p{margin:0;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .ghost{color:transparent}
-.caret{display:inline-block;width:.5em;height:1.05em;margin-left:1px;vertical-align:text-bottom;background:var(--copper);animation:blink 1s steps(1) infinite}
+.caret,.caretIdle{display:inline-block;width:.5em;height:1.05em;margin-left:1px;vertical-align:text-bottom;background:var(--copper);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .call{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 10px;align-items:start;min-width:0}
-.mark{grid-row:span 2;width:18px;height:21px;display:grid;place-items:center;color:var(--ok)}
+.mark{grid-row:span 2;width:18px;height:21px;display:grid;place-items:center;color:var(--ok);flex:none}
 .mark svg{width:16px;height:16px}
 .spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--copper);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tool{font:500 12.5px/1.7 var(--mono);color:var(--muted);overflow-wrap:anywhere;min-width:0}
 .server{color:var(--copper)}
 .res{min-width:0;color:var(--ink);overflow-wrap:anywhere}
-.call[data-state="wait"],.close[data-state="wait"]{visibility:hidden}
 .call[data-state="run"] .res{visibility:hidden}
 @container (min-width:560px){
   .call{grid-template-columns:18px max-content minmax(0,1fr)}
   .mark{grid-row:auto}
 }
-.result{min-width:0}
-.media{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0;max-width:640px}
-.frame{position:relative;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--copper) 14%,var(--panel)),var(--panel))}
-.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
-.frame video.on{opacity:1}
-.wait{position:absolute;inset:0;display:grid;place-items:center;font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.playBtn{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(12,14,16,.7);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
-.playBtn svg{width:16px;height:16px}
-.playBtn:hover{background:rgba(12,14,16,.9)}
-.caption{font-size:12.5px;line-height:1.45;color:var(--muted)}
-.caption b{color:var(--ink);font-weight:600}
-.close{display:flex;gap:10px;align-items:flex-start;min-width:0}
-.close .mark{grid-row:auto}
-.close p{margin:0;min-width:0;font-weight:600;overflow-wrap:anywhere}
+
+/* The result: being built (the real poster, blurred, with the progress line), then sharp and playing. */
+.result{display:flex;flex-direction:column;gap:10px;min-width:0}
+.step{display:flex;gap:10px;align-items:center;min-width:0;font:600 13px/1.4 var(--body)}
+.step .mark{height:18px}
+.stepText{min-width:0}
+.result[data-state="build"] .stepText{color:var(--muted)}
+.media{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;max-width:620px}
+.frame{position:relative;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel);isolation:isolate}
+.poster,.video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.poster{transition:filter .9s var(--ease-out),transform .9s var(--ease-out),opacity .5s .4s}
+.video{opacity:0;transition:opacity .6s var(--ease-out)}
+.result[data-state="build"] .poster{filter:blur(14px) saturate(.55) brightness(.6);transform:scale(1.08)}
+.result[data-state="ready"] .video{opacity:1}
+.result[data-state="ready"] .poster{opacity:0}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%) -100% 0/200% 100% no-repeat;opacity:0}
+.result[data-state="build"] .frame::after{opacity:1;animation:sweep 1.6s linear infinite}
+@keyframes sweep{to{background-position:100% 0}}
+.building{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;display:flex;flex-direction:column;gap:10px;font:600 13px/1.3 var(--body);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.progress{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.progress i{display:block;height:100%;background:#e8894a;transform-origin:left;transition:transform .12s linear}
+.playBtn{position:absolute;right:10px;bottom:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(12,14,16,.66);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:background-color var(--dur-2)}
+.playBtn svg{width:15px;height:15px}
+.playBtn:hover{background:rgba(12,14,16,.88)}
+.caption{display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.made{min-width:0}
+/* How it was made (to the panel on the example page) and the example itself. */
+.links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-width:0}
+.how{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;min-height:24px;padding:2px 0;color:var(--ink);text-decoration:none;min-width:0}
+.howWord{font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent);text-underline-offset:3px;transition:text-decoration-color var(--dur-2)}
+.how:hover .howWord{text-decoration-color:currentColor}
+.howMeta{font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.open{display:inline-flex;align-items:center;gap:5px;flex:none;font-weight:600;color:var(--copper);text-decoration:none;min-height:24px}
+.open:hover{text-decoration:underline;text-underline-offset:3px}
+.open svg{width:13px;height:13px}
+/* The steps of the real work: the skill, MCP server or tool in plain ink (the connector keeps the copper). */
+.work .server{color:var(--ink);font-weight:600}
+
+/* The input at the bottom of every look. */
+.input{flex:none;display:flex;align-items:center;gap:8px;margin:8px 16px 16px;border:1px solid var(--line2);border-radius:12px;padding:9px 9px 9px 12px;font-size:13.5px;color:var(--muted);background:var(--raise);min-height:42px}
+.input>span:first-child:not(.prompt){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.send{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);opacity:.35}
+.send svg{width:14px;height:14px}
+.prompt{color:#e8894a;font-weight:700}
 
 /* Claude Code: a terminal, dark in both themes. */
-.window[data-look="terminal"]{background:#0f1114;color:#e6e8eb;border-color:#2a2f35}
-[data-look="terminal"] .bar{background:#16191d;border-color:#262a30;color:#a3aab2}
-[data-look="terminal"] .dots i{background:#3a4047}
+.window[data-look="terminal"]{background:#0e1013;color:#e6e8eb;border-color:#262b31}
+[data-look="terminal"] .bar{background:#15181c;border-color:#23272d;color:#9aa1a9}
+[data-look="terminal"] .dots i{background:#363c43}
+[data-look="terminal"] .chip{border-color:#4a3526;color:#e8894a}
 [data-look="terminal"] .lines{font:13px/1.6 var(--mono)}
 [data-look="terminal"] .req p{font-weight:500;color:#f2f3f5}
-[data-look="terminal"] .who,[data-look="terminal"] .server,[data-look="terminal"] .caret{color:#e8894a}
-[data-look="terminal"] .caret{background:#e8894a}
-[data-look="terminal"] .tool,[data-look="terminal"] .caption,[data-look="terminal"] .wait{color:#a3aab2}
-[data-look="terminal"] .res{color:#d6d9dd}
+[data-look="terminal"] .who,[data-look="terminal"] .server{color:#e8894a}
+[data-look="terminal"] .caret,[data-look="terminal"] .caretIdle{background:#e8894a}
+[data-look="terminal"] .tool,[data-look="terminal"] .caption,[data-look="terminal"] .result[data-state="build"] .stepText{color:#9aa1a9}
+[data-look="terminal"] .res{color:#d4d8dc}
 [data-look="terminal"] .mark{color:#6ac48d}
-[data-look="terminal"] .spin{border-color:#3a4047;border-top-color:#e8894a}
-[data-look="terminal"] .caption b,[data-look="terminal"] .close p{color:#f2f3f5}
-[data-look="terminal"] .close p{font-weight:500}
-[data-look="terminal"] .frame{border-color:#262a30;background:linear-gradient(135deg,#2a1d14,#16191d)}
+[data-look="terminal"] .spin{border-color:#363c43;border-top-color:#e8894a}
+[data-look="terminal"] .step{font:500 13px/1.4 var(--mono);color:#f2f3f5}
+[data-look="terminal"] .frame{border-color:#262b31;background:#15181c}
+[data-look="terminal"] .open{color:#f0a06a}
+[data-look="terminal"] .work .server,[data-look="terminal"] .how{color:#eef0f2}
+[data-look="terminal"] .howWord{text-decoration-color:rgba(238,240,242,.3)}
+[data-look="terminal"] .howMeta{color:#8b929a}
+[data-look="terminal"] .scroll{scrollbar-color:#363c43 transparent}
+[data-look="terminal"] .input{background:transparent;border-color:#2c3138;border-radius:8px;font:13px/1 var(--mono);color:#9aa1a9}
 
-/* Cursor and Codex: the person's message in a bubble, a fake input at the bottom. */
+/* Cursor and Codex: the person's message in a bubble. */
 [data-look="editor"] .who,[data-look="chat"] .who{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 [data-look="editor"] .req,[data-look="chat"] .req{justify-content:flex-end}
-[data-look="editor"] .req p,[data-look="chat"] .req p{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:88%}
-.input{margin:0 16px 16px;border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font-size:13.5px;color:var(--muted);background:var(--raise)}
+[data-look="editor"] .req p,[data-look="chat"] .req p{background:var(--panel);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;max-width:88%;font-weight:500}
 
 /* Cursor: an editor with the chat on the right. */
-.editor{flex:0 0 36%;display:flex;min-width:0;border-right:1px solid var(--line);background:var(--panel)}
-.tree{flex:0 0 76px;display:flex;flex-direction:column;gap:10px;padding:16px 10px;border-right:1px solid var(--line)}
-.tree i{display:block;height:7px;border-radius:4px;background:var(--line2)}
-.tree i:nth-child(2n){width:70%;margin-left:12px}
-.code{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px;padding:16px 14px}
-.code i{display:block;height:7px;border-radius:4px;background:color-mix(in srgb,var(--copper) 35%,var(--line))}
-.code i:nth-child(3n){background:color-mix(in srgb,var(--e-ccweb) 40%,var(--line));margin-left:14px}
-@container (max-width:760px){.tree{display:none}}
-@container (max-width:620px){.editor{display:none}}
+.editor{flex:0 0 40%;display:flex;min-width:0;border-right:1px solid var(--line);background:var(--panel);font:12px/1.7 var(--mono);color:var(--muted)}
+.tree{flex:0 0 118px;display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-right:1px solid var(--line);min-width:0}
+.tree span{padding:1px 8px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treeHead{font-weight:600;color:var(--ink);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin-bottom:4px}
+.fileOn{background:color-mix(in srgb,var(--copper) 14%,transparent);color:var(--ink)}
+.code{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.tabFile{align-self:flex-start;padding:7px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--surface);background:var(--surface);color:var(--ink)}
+.code pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 14px;font:12px/1.75 var(--mono);color:var(--muted);white-space:pre;overflow:hidden;max-height:none}
+.code pre b{font-weight:500;color:var(--copper)}
+.code pre i{font-style:normal;color:var(--e-ccweb,var(--ink))}
+.code pre u{text-decoration:none;color:var(--ok)}
+.paneHead{flex:none;padding:10px 18px 0;font:600 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:1280px) and (min-width:1101px){.tree{display:none}}
+@media (max-width:760px){.tree{display:none}}
+@media (max-width:640px){.editor{display:none}}
 
 /* Codex: a chat page, the conversation in a centered column. */
-[data-look="chat"] .stack{width:100%;max-width:600px;margin:0 auto}
-[data-look="chat"] .input{width:calc(100% - 32px);max-width:568px;align-self:center}
+[data-look="chat"] .lines{width:100%;max-width:600px;margin:0 auto}
+[data-look="chat"] .input{width:calc(100% - 32px);max-width:600px;align-self:center;border-radius:var(--r-xl);padding-left:16px}

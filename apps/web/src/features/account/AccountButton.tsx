@@ -9,7 +9,8 @@ import { ComputersDialog } from './ComputersDialog'
 import { AccountMenu } from './AccountMenu'
 import s from './AccountButton.module.css'
 
-export function AccountButton({ className }: { className?: string }) {
+/** `short`: always the short label ("Entrar"), for the header row, where the space is counted; the name stays the full one. */
+export function AccountButton({ className, short = false }: { className?: string; short?: boolean }) {
   const T = useT()
   const account = useAccount()
   const [open, setOpen] = useState(false)
@@ -33,9 +34,9 @@ export function AccountButton({ className }: { className?: string }) {
   const u = account.user
   if (!u) {
     return (
-      <Button size="sm" icon="enter" className={className} onClick={account.signIn} aria-label={T.t('account.signIn')}>
-        <span className={s.long}>{T.t('account.signIn')}</span>
-        <span className={s.short}>{T.t('account.signInShort')}</span>
+      <Button size="sm" icon="enter" className={className} onClick={account.signIn} aria-label={T.t('account.signIn')} title={short ? T.t('account.signIn') : undefined}>
+        {!short && <span className={s.long}>{T.t('account.signIn')}</span>}
+        <span className={short ? undefined : s.short}>{T.t('account.signInShort')}</span>
       </Button>
     )
   }

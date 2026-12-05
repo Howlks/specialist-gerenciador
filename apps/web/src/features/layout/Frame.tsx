@@ -19,6 +19,7 @@ import { UrlEffects } from './UrlEffects'
 import { Ruler } from './Ruler'
 import { Footer } from './Footer'
 import { PageTitle } from './PageTitle'
+import { BackToTop } from './BackToTop'
 
 interface Props {
   config: PublicConfig
@@ -43,6 +44,7 @@ export function Frame({ config, initialNow, children }: Props) {
                 </main>
                 <Footer />
                 <Ruler />
+                <BackToTop />
                 <ItemDrawer />
                 <PCDialog />
                 <SupportDialog />

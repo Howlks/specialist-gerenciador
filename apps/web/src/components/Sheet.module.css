@@ -1,0 +1,22 @@
+/* Phone: a sheet that rises from the bottom. From 600 px: a floating panel that slides in from the right.
+   Enter and exit animate with @starting-style and the discrete transition of display/overlay (no JS timers);
+   with prefers-reduced-motion the global rule turns the transitions off. */
+.sheet{position:fixed;inset:auto 0 0;margin:0;padding:0;border:0;border-top:1px solid var(--line);width:100%;max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--s8));background:var(--surface);color:var(--ink);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--shadow-lg);overflow:hidden;outline:none;transform:translateY(100%);transition:transform var(--dur-2) var(--ease-in-out),overlay var(--dur-2) allow-discrete,display var(--dur-2) allow-discrete}
+.sheet[open]{display:flex;flex-direction:column;transform:none;transition-duration:var(--dur-3);transition-timing-function:var(--ease-out)}
+@starting-style{.sheet[open]{transform:translateY(100%)}}
+.sheet::backdrop{background:var(--scrim);opacity:0;transition:opacity var(--dur-2) var(--ease-out),overlay var(--dur-2) allow-discrete,display var(--dur-2) allow-discrete}
+.sheet[open]::backdrop{opacity:1}
+@starting-style{.sheet[open]::backdrop{opacity:0}}
+.inner{display:flex;flex-direction:column;flex:1;min-height:0}
+.grip{display:block;width:36px;height:4px;border-radius:var(--r-pill);background:var(--line2);margin:var(--s2) auto 0;flex:none}
+.head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) max(var(--s5),env(safe-area-inset-right,0px)) var(--s3) max(var(--s5),env(safe-area-inset-left,0px));flex:none}
+.title{display:flex;align-items:center;gap:var(--s2);font:600 var(--fs-lg)/1.2 var(--display);letter-spacing:-.01em}
+.body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 max(var(--s5),env(safe-area-inset-right,0px)) var(--s4) max(var(--s5),env(safe-area-inset-left,0px))}
+.foot{flex:none;display:flex;gap:var(--s2);padding:var(--s3) max(var(--s5),env(safe-area-inset-right,0px)) calc(var(--s3) + env(safe-area-inset-bottom,0px)) max(var(--s5),env(safe-area-inset-left,0px));border-top:1px solid var(--line);background:var(--surface)}
+@media (min-width:600px){
+  .sheet{inset:var(--s3) max(var(--s3),env(safe-area-inset-right,0px)) var(--s3) auto;width:min(420px,calc(100% - 2 * var(--s3)));height:auto;max-height:none;border:1px solid var(--line);border-radius:var(--r-xl);transform:translateX(calc(100% + var(--s6)))}
+  @starting-style{.sheet[open]{transform:translateX(calc(100% + var(--s6)))}}
+  .grip{display:none}
+  .head{padding-top:var(--s4)}
+  .foot{padding-bottom:var(--s4)}
+}

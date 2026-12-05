@@ -1,0 +1,7 @@
+.cube{position:relative;aspect-ratio:1;width:100%;isolation:isolate}
+.cube::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--copper) 26%,transparent),transparent 68%);z-index:-1;filter:blur(6px)}
+.still,.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.still{padding:17%;overflow:visible;filter:drop-shadow(0 14px 22px rgba(199,87,15,.28));transition:opacity .6s var(--ease-out)}
+.gl{opacity:0;transition:opacity .6s var(--ease-out);touch-action:pan-y}
+.cube[data-live] .gl{opacity:1}
+.cube[data-live] .still{opacity:0}

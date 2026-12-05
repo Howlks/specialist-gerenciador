@@ -12,16 +12,16 @@ The order, from the top: hero with the example conversation, "Funciona com" (Wor
 ### Hero
 
 R1. The hero has a short eyebrow, the headline, one paragraph with the number of catalog projects, two buttons and a one-line note (free, open source, nothing installs without the person's OK). The first button is "Instalar o Specialist Agent" (Install Specialist Agent), which opens the "Como instalar" window, when the agent is published and the page is not on a phone ([one-click.md](one-click.md) R11); otherwise it is "Ver packs prontos" (See ready-made packs), to `/packs`. The second is "Conectar à sua IA" (Connect to your AI), a link to step 3 (`#connect`), when version 3 or newer of the CLI is on npm; otherwise it is "Explorar o catálogo" (Explore the catalog), to `/explore`.
-R2. Next to the text (under it, up to 1100 px wide) is the example conversation, labelled "Exemplo de conversa" (Example conversation). Above its window there are two tab rows: the scenario ("Site 3D", "Vídeo dublado", "Jogo na Godot", "IA no seu PC") and the AI ("Claude Code", "Cursor", "Codex").
-R3. Each scenario is a catalog pack, by id: `agencia`, `dublagem`, `jogos-godot` and `imagem`. A scenario whose pack is missing from the catalog stops the page and its test, so a removed pack cannot leave a dead example.
-R4. The window plays the script of the scenario: the person's request, typed in; one line per connector call, each with a check and a short result; the result clip; and a closing line with what to ask next. The calls are `search_catalog` (the pack name and its item count), `check_pc` (how an example PC runs the items), `install_plan` (the item names and "nada roda sem você confirmar", nothing runs without your OK) and `open_in_app` (the items installed after the person confirmed in the manager). The pack name, the item names and the counts come from the catalog, in the page language, never from fixed text.
+R2. Next to the text (under it, up to 1100 px wide) is the example conversation, labelled "Exemplo de conversa" (Example conversation). Above its window there are two tab rows: the scenario ("Site 3D", "Jogo no navegador", "Imagens com IA", "App com banco") and the AI ("Claude Code", "Cursor", "Codex").
+R3. Each scenario is a real example ([example-pages.md](example-pages.md) R1) with its catalog pack: `agencia`, `jogo`, `imagem` and `app-banco`. A scenario whose example or pack is missing stops the page and its test, so a removed pack cannot leave a dead example.
+R4. The window plays the script of the scenario: the person's request, typed in; one line per connector call, each with a check and a short result; the second message, which is the example's real prompt, shortened; one line per skill, MCP server or tool that really made the example, in order, with what it did (`EXAMPLES[].steps`, the same tools as the example's story, [example-pages.md](example-pages.md) R12); and the result. The calls are `search_catalog` (the pack name and its item count), `check_pc` (how an example PC runs the items), `install_plan` (the item names and "nada roda sem você confirmar", nothing runs without your OK) and `open_in_app` (the items installed after the person confirmed in the manager). The pack name, the item names and the counts come from the catalog, in the page language, never from fixed text.
 R5. The `check_pc` line uses a fixed example PC (Windows, NVIDIA with 8 GB, 16 GB of RAM) and says "PC de exemplo" (Example PC); it never shows the visitor's own PC. The verdict of each item is the core's (`verdictCode`), with a Claude add-on counted as running well.
 R6. The AI tab changes only the look of the window: a terminal for Claude Code, dark in both themes; an editor with the chat on the right for Cursor, whose editor part hides when the window is narrower than 620 px; and a chat page for Codex. The looks are generic shapes with the product name as text only: no logo and no copied interface. ChatGPT is not offered: the connector runs only over stdio on the computer ([../core/mcp-connector.md](../core/mcp-connector.md) R1), which the ChatGPT app does not reach.
 R7. Both tab rows follow the tabs pattern of R21. The window is one tab panel, labelled by the selected scenario and the selected AI.
 R8. Motion: the script plays only while at least 20% of the demo is on the screen and the browser tab is visible. Until the person picks a tab, the scenarios take turns, and the turn waits while the pointer or the keyboard focus is on the demo. Picking a scenario starts its script from the beginning and stops the turns; picking an AI keeps the point of the script.
 R9. With "reduce motion" (`prefers-reduced-motion: reduce`), the window shows the final state at once, with no typing, and the clip stays stopped on its poster with a play button.
-R10. One clip per scenario: muted, looping, `playsinline`, webm first with an mp4 fallback and a webp poster, at most 600 KB per file, all listed in one data file (`DEMO_MEDIA`) so that a real recording can replace them. The video element exists only once the request is typed, and before the clip shows only its poster loads (`preload="none"`). Its box keeps the 16:9 proportion before the video loads and all four scripts take the same space, so nothing below the window moves when the script plays or the scenario changes. A button on the clip plays or pauses it.
-R11. Each clip has a caption that says what it shows and that it is an illustration of the kind of result made for this page, never a recording of the pack.
+R10. The result is the recording of the example ([example-pages.md](example-pages.md) R11), muted, looping and `playsinline`. It exists in the window only from the step that makes it: it appears in place "being built" (the real poster, blurred, with a progress line and "Montando o resultado…", Building the result…), then sharpens into the playing clip, so it is never an empty box. The window has a fixed height per width (520 px, 500 px up to 1100 px, 468 px up to 560 px); the conversation scrolls inside it, follows the newest line unless the person scrolled up, and starts from the top on a new scenario, so nothing below the window moves. With reduce motion only the poster loads (`preload="none"`). A button on the clip plays or pauses it.
+R11. Under the clip: the honest caption (`exampleCaption`, [example-pages.md](example-pages.md) R5); "Como foi feito" (How it was made) with the number of prompts and the date, which opens the example page at its story (`#how-it-was-made`); and "Abrir o exemplo" (Open the example). Both links carry the page language, and each name starts with the words on screen (for screen readers, "Como foi feito" adds the example's title before the count and the date).
 
 ### Works with
 
@@ -50,18 +50,18 @@ R24. The answers never call a seal "seguro" (safe): the seal question says the c
 
 ### Closing band and widths
 
-R25. The page ends with a closing band before the footer: a headline, one line and the two hero buttons (R1).
+R25. The page ends with a closing band before the footer: the logo cube, a headline, one line, the two hero buttons (R1) and the GitHub stars ([github-stars.md](github-stars.md)). The cube is decoration, hidden from screen readers. The still SVG logo is drawn first; the 3D cube (WebGL, the same colors, turning slowly and leaning a little toward the pointer) loads only after the first paint, when the band comes within 240 px of the screen, at an idle moment, so it never weighs on the first paint (LCP) or moves the page (CLS). It draws only while on the screen and the tab is visible, with the pixel ratio capped at 2. With reduce motion or without WebGL the still logo stays; turning reduce motion on while the page is open stops the cube and shows the still logo, and turning it off lets it turn again. If the GPU drops the WebGL context (a phone often does after the tab was in the background), the cube stops and the still logo comes back. Up to 1180 px the buttons go under the text; up to 700 px everything is one column.
 R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 px, in the dark and the light theme. Grids use `minmax(0, 1fr)` or `min(100%, N)` columns, long words and commands wrap, and the only thing that scrolls sideways is the row of category chips (R14). The one-click comparison table becomes one block per row up to 640 px, with the row name on its own line.
+R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbounded, is about a third wider than the system fonts, so until it arrives the headings use "Unbounded Fallback": the system Arial with `size-adjust` and Unbounded's ascent and descent, measured so a heading breaks its lines where Unbounded does. Without Arial (Android) the system font stays, as before.
 
 ## Files
 
 - `apps/web/src/features/home/Home.tsx:43` — order of the sections; `:52` — community only with packs
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
-- `apps/web/src/features/home/demo/scenarios.ts:22` — `SCENARIOS`, each one a pack (R3); `:33` — `AIS` (R6); `:42` — `EXAMPLE_PC` (R5); `:74` — `buildScript`, the lines from the catalog (R4); `:99` — `timeline`
-- `apps/web/src/features/home/demo/media.ts:15` — `DEMO_MEDIA`, the clip files (R10)
-- `apps/web/src/features/home/demo/HeroDemo.tsx:29` — `Tabs` (R7, R21); `:64` — `Clip` (R10); `:168` — `Chrome`, the look of each AI (R6); `:206` — `running`, when the script plays (R8); `:207` — `at`, the final state with reduce motion (R9); `:229` — the turn of the scenarios
-- `apps/web/src/features/home/demo/HeroDemo.module.css` — the three looks, the stacked scripts and the widths of the window
-- `apps/web/public/demo/` — the clips and posters (R10, R11)
+- `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
+- `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:158` — `Transcript`, the calls and the steps (R4); `:201` — `Chrome`, the look of each AI (R6); `:281` — `running`, when the script plays (R8); `:282` — `at`, the final state with reduce motion (R9)
+- `apps/web/src/features/home/demo/HeroDemo.module.css` — the three looks and the fixed height of the window (R10)
+- `apps/web/src/features/examples/examples.ts` — `EXAMPLES`, the steps, the clips and `MAKING_OF_ANCHOR` (R4, R10, R11)
 - `apps/web/src/features/home/AiStrip.tsx:12` — counts as Explore shows them; `:15` — AIs, counts and links
 - `apps/web/src/features/home/Browse.tsx:27` — `BROWSE_CATEGORIES`, the counts and lists of Explore (R13, R14); `:37` — `BrowseCard`; `:65` — `Browse`
 - `apps/web/src/features/find-pack/FindBox.tsx:101` — `goalHow`, the line that says how the field works (R13)
@@ -69,24 +69,31 @@ R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 p
 - `apps/web/src/features/home/AskYourAi.tsx:15` — `CONNECT_COMMAND`; `:18` — `REQUESTS`, the six requests; `:48` — `AskYourAi` (R19)
 - `apps/web/src/features/home/Highlights.tsx:26` — the three tabs; `:53` — tabs and keys
 - `apps/web/src/features/home/Faq.tsx:17` — questions and links
-- `apps/web/src/features/home/CtaBand.tsx:7` — `CtaBand` (R25)
+- `apps/web/src/features/home/CtaBand.tsx:10` — `CtaBand`, the cube, the buttons and the stars (R25)
+- `apps/web/src/components/LogoCube.tsx:12` — `LogoCube`, the still logo first and the 3D code after the first paint (R25)
+- `apps/web/src/components/cube-gl.ts:109` — `startCube`, the WebGL cube, null without WebGL (R25)
 - `apps/web/src/features/one-click/WhyManager.module.css` — the comparison table on a phone (R26)
+- `packages/brand/fonts/fonts.css` — "Unbounded Fallback"; `packages/brand/tokens.css:8` — `--display`, with the fallback right after Unbounded (R27)
 - `apps/web/src/lib/i18n/texts/home.ts` — texts (`hero.*`, `demo.*`, `browse.*`, `steps.*`, `cta.*`, `ask.*`, `faq.*`, `home.*`)
 
 ## Tests
 
-- `apps/web/test/home.test.tsx:74` — each scenario's pack exists and its lines (pack name, item names, counts, example PC) come from the catalog; every clip file exists (R3 to R5, R10)
-- `apps/web/test/home.test.tsx:98` — scenario and AI tabs: click, arrow keys, Home and End, one panel labelled by both (R2, R7, R21)
-- `apps/web/test/home.test.tsx:124` — the script types the request and then each call; the pointer on the demo stops the turn (R8)
-- `apps/web/test/home.test.tsx:143` — reduce motion: the final state at once, no caret, the clip paused with a play button (R9)
-- `apps/web/test/home.test.tsx:25` — the AI links and counts match Explore (R12)
-- `apps/web/test/home.test.tsx:166` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:179` — the line that says how the field works, and a category click (R13, R14)
-- `apps/web/test/home.test.tsx:191` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:205` — without npm (R18)
-- `apps/web/test/home.test.tsx:60` — "Peça direto" only with npm; `:64` — the six requests (R19)
-- `apps/web/test/home.test.tsx:36` — tab contents and links (R20); `:46` — click and arrow keys (R21)
-- `apps/web/test/home.test.tsx:214` — question links (R23)
-- `apps/web/test/components.test.tsx:215` — hero and steps without the agent; `:221` — with the agent; `:227` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
-- No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6) or the widths (R26), which were checked by hand in the browser.
+- `apps/web/test/home.test.tsx:75` — each scenario's example and pack exist, its lines (pack name, item names, counts, example PC) come from the catalog and its steps are the example's (R3 to R5)
+- `apps/web/test/home.test.tsx:108` — scenario and AI tabs: click, arrow keys, Home and End, one panel labelled by both (R2, R7, R21)
+- `apps/web/test/home.test.tsx:134` — the script types the request, each call, the second message and each step; the pointer on the demo stops the turn; the result exists only from its step and is never an empty box (R4, R8, R10)
+- `apps/web/test/home.test.tsx:182` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
+- `apps/web/test/home.test.tsx:194` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
+- `apps/web/test/home.test.tsx:26` — the AI links and counts match Explore (R12)
+- `apps/web/test/home.test.tsx:224` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:237` — the line that says how the field works, and a category click (R13, R14)
+- `apps/web/test/home.test.tsx:249` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:263` — without npm (R18)
+- `apps/web/test/home.test.tsx:61` — "Peça direto" only with npm; `:65` — the six requests (R19)
+- `apps/web/test/home.test.tsx:37` — tab contents and links (R20); `:47` — click and arrow keys (R21)
+- `apps/web/test/home.test.tsx:272` — question links (R23)
+- `apps/web/test/components.test.tsx:230` — hero and steps without the agent; `:236` — with the agent; `:242` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
+- `apps/web/test/home.test.tsx:284` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:324` — the heading, the buttons and the stars of the closing band (R25)
+- `apps/web/test/logo-cube.test.tsx` — the cube stops and the still logo shows when reduce motion is turned on, turns again when it is off, starts late when reduce motion was on at first, and the still logo comes back for good when the WebGL context is lost (R25)
+- `apps/web/test/home.test.tsx:333` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)
+- No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6), the widths (R26) or the line breaks of the fallback font (R27), which were checked by hand in the browser.
 
 ## Known failures
 
