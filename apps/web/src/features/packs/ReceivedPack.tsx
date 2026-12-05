@@ -1,7 +1,7 @@
 'use client'
 // The shared pack page (docs/specs/site/shared-pack.md): opens a setup code (?c=SA-...) as a pack, with each item's
 // seal, and only adds it to the setup when the user accepts. The code stays only in the URL: no request, no storage.
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { advancedItem, itemById, itemColor, type Item } from '@/lib/catalog'
 import { readCode, type ReadCode } from '@/lib/codes'
@@ -67,6 +67,10 @@ function Preview({ ids, missing }: ReadCode) {
   const verdictOf = useVerdict()
   const { add } = useSetupActions()
   const [choice, setChoice] = useState<'' | 'added' | 'declined'>('')
+  const result = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (choice) result.current?.focus()
+  }, [choice])
   const items = ids.flatMap((id) => itemById(id) ?? [])
   const { accepted, left } = splitByRisk(items)
   const acceptedIds = accepted.map((m) => m.id)
@@ -91,20 +95,23 @@ function Preview({ ids, missing }: ReadCode) {
       {accepted.length > 0 && <VerdictRow k={k} text={T.t(`pk.${k}`)} />}
       <AdvancedSetupNotice items={resolved} text="rp.adv" />
       {left.length > 0 && <Notice kind="no">{T.tn('rp.risk', left.length)}</Notice>}
-      {choice ? (
-        <p className={s.done}>
+      {choice && (
+        // The buttons that were clicked go away: the result takes the focus, so the keyboard and screen readers follow it.
+        <p className={s.done} tabIndex={-1} ref={result}>
           {T.t(choice === 'added' ? 'rp.added' : 'rp.declined')}{' '}
           <Link className="link" href="/setup">
             {T.t('rp.goSetup')}
           </Link>
         </p>
-      ) : accepted.length ? (
+      )}
+      {choice === 'added' ? null : accepted.length ? (
         <>
+          {/* After "Agora não" the add button stays, so the user can change their mind. */}
           <div className="row-btns">
             <Button variant="pri" icon="plug" onClick={accept}>
               {T.t('rp.add')}
             </Button>
-            <Button onClick={() => setChoice('declined')}>{T.t('rp.decline')}</Button>
+            {!choice && <Button onClick={() => setChoice('declined')}>{T.t('rp.decline')}</Button>}
           </div>
           <p className="note">{T.t('rp.note')}</p>
         </>

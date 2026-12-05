@@ -13,5 +13,6 @@
 .marks{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .noSeal{font:700 10.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:4px 6px;white-space:nowrap}
 .done{font-weight:600}
+.done:focus{outline:none}
 .paste{display:flex;flex-direction:column;gap:14px;max-width:520px}
 @media (max-width:560px){.row{flex-wrap:wrap}.marks{justify-content:flex-start;padding-left:19px}}

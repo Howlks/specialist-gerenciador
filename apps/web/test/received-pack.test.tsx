@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { itemById, type Item } from '@/lib/catalog'
+import { advancedItem, itemById, type Item } from '@/lib/catalog'
 import { setupCode } from '@/lib/codes'
 import { buildPublicConfig } from '@/lib/config'
 import { changeState, readState } from '@/lib/state'
@@ -12,6 +12,7 @@ import { TEXTS } from '@/lib/i18n/texts'
 import { sitemapXml } from '@/features/files/public-files'
 import { titleOf } from '@/features/layout/PageTitle'
 import { ReceivedPack, codeInUrl } from '@/features/packs/ReceivedPack'
+import { packVerdict, verdict } from '@/features/my-pc/verdict'
 import { securityLevel } from '@/features/security/security'
 import { resolveSetup } from '@/features/setup/resolve'
 import { metadata } from '@/app/(site)/pack/page'
@@ -121,17 +122,39 @@ describe('shared pack: items at risco (R4)', () => {
     expect(within(rowOf('ollama')).getByText('Risco')).toBeTruthy()
     expect(within(rowOf('ollama')).getByText('Fica de fora')).toBeTruthy()
     expect(within(rowOf('comfyui-mcp')).queryByText('Fica de fora')).toBeNull()
-    expect(screen.getByText(/1 item ficou de fora/).textContent).toContain('O código de outra pessoa não traz item com risco.')
+    expect(screen.getByText(/1 item ficou de fora/).textContent).toContain('Pelo código de outra pessoa, nenhum item com o selo Risco entra no seu setup.')
     fireEvent.click(screen.getByRole('button', { name: 'Pôr no meu setup' }))
     expect(readState().setup).toEqual(['comfyui-mcp'])
   })
 
-  it('an item that needs one at risco also stays out', () => {
+  it('an item that needs one at risco also stays out, and the dependencies, verdict and warning count only the rest', () => {
+    // A weak PC, so the verdict of the left-out items differs from the verdict of the ones that go in.
+    const pc = { os: 'win', brand: 'amd', vram: '2', ram: '4', disk: '200', gpu: '', lap: 0, note: '', src: 'manual' } as const
+    act(() => changeState((e) => ({ ...e, pc })))
     atRisk('comfyui')
-    openPage(setupCode(['comfyui-mcp', 'ollama']))
+    const all = ['comfyui-mcp', 'frida', 'ollama']
+    const accepted = ['frida', 'ollama']
+    openPage(setupCode(all))
     expect(within(rowOf('comfyui-mcp')).getByText('Fica de fora')).toBeTruthy()
+    for (const id of accepted) expect(within(rowOf(id)).queryByText('Fica de fora'), id).toBeNull()
+    const resolved = resolveSetup(accepted).ids.map((id) => itemById(id)!)
+    // Dependencies: only those of the items that go in; never the one at risco.
+    const deps = resolved.filter((m) => !accepted.includes(m.id))
+    const depsLine = screen.queryByText(/^E mais/)
+    if (deps.length) expect(depsLine?.textContent).toBe(PT.tn('rp.deps', deps.length, { x: deps.map((m) => PT.name(m)).join(', ') }))
+    else expect(depsLine).toBeNull()
+    expect(depsLine?.textContent ?? '').not.toContain(name('comfyui'))
+    // Advanced use: only the marked items that go in.
+    const adv = screen.getByText(/Uso avançado neste pack:/).textContent
+    expect(adv).toBe(PT.t('rp.adv', { x: resolved.filter(advancedItem).map((m) => PT.name(m)).join(', ') }))
+    expect(adv).not.toContain(name('comfyui-mcp'))
+    // The verdict of the items that go in, not the one with the left-out items.
+    const levelOf = (ids: string[]) => packVerdict(resolveSetup(ids).ids.map((id) => verdict(itemById(id)!, pc, PT).k))
+    expect(levelOf(accepted)).not.toBe(levelOf(all))
+    expect(screen.getByText(PT.t(`pk.${levelOf(accepted)}`))).toBeTruthy()
+    expect(screen.queryByText(PT.t(`pk.${levelOf(all)}`))).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Pôr no meu setup' }))
-    expect(readState().setup).toEqual(['ollama'])
+    expect(readState().setup).toEqual(accepted)
   })
 
   it('with every item at risco there is no button to add', () => {
@@ -157,15 +180,21 @@ describe('shared pack: accept and decline (R5, R8)', () => {
     expect(location.href).toBe(before)
   })
 
-  it('"Agora não" changes nothing and the URL stays the same', () => {
+  it('"Agora não" changes nothing, the URL stays the same and the user can still add', () => {
     const code = setupCode(['ollama', 'comfyui-mcp'])
     openPage(code)
     const before = location.href
     fireEvent.click(screen.getByRole('button', { name: 'Agora não' }))
     expect(readState().setup).toEqual([])
-    expect(screen.getByText(/Tudo bem: nada mudou no seu setup\./)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Pôr no meu setup' })).toBeNull()
+    const result = screen.getByText(/Tudo bem: nada mudou no seu setup\./)
+    // The result takes the focus that the clicked button had; the add button stays for a change of mind.
+    expect(document.activeElement).toBe(result)
+    expect(screen.queryByRole('button', { name: 'Agora não' })).toBeNull()
     expect(location.href).toBe(before)
+    fireEvent.click(screen.getByRole('button', { name: 'Pôr no meu setup' }))
+    expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])
+    expect(document.activeElement).toBe(screen.getByText(/Pronto: os itens estão no seu setup\./))
+    expect(screen.queryByRole('button', { name: 'Pôr no meu setup' })).toBeNull()
   })
 
   it('no request with the code and the code is not stored in the browser', () => {
