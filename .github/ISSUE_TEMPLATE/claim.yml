@@ -1,0 +1,41 @@
+name: Reivindicar um item
+description: "Você mantém um projeto do catálogo? Peça para revisar a descrição, os links e os vídeos dele."
+title: "Autoria: "
+labels: [claim]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este pedido mostra que você mantém o projeto. Vale uma destas provas:
+
+        - **Você é o dono do repositório:** abra esta issue com a conta do GitHub que é dona do repositório. Só vale para repositório de uma pessoa, não de uma organização.
+        - **Arquivo no repositório:** crie, na branch principal, o arquivo `.github/specialist-agent-claim` com o endereço desta issue. É a única prova aceita para repositório de organização. Crie o arquivo depois de abrir a issue e edite a issue para conferir de novo.
+
+        Um robô confere a prova e comenta aqui. Depois, a curadoria revisa e aprova. Com o pedido aprovado, você propõe por pull request a descrição, os links e os vídeos do item. A ordem, as estrelas e o selo continuam com a curadoria e com a análise automática.
+  - type: input
+    id: item
+    attributes:
+      label: "Item do catálogo"
+      description: "O endereço da página do item (/items/...) ou o id dele."
+      placeholder: "https://specialistagent.com.br/items/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: prova
+    attributes:
+      label: "Prova"
+      options:
+        - "Sou o dono do repositório"
+        - "Criei o arquivo .github/specialist-agent-claim"
+    validations:
+      required: true
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: Regras
+      description: "Veja o CONTRIBUTING.md."
+      options:
+        - label: Mantenho este projeto ou falo em nome de quem o mantém.
+          required: true
+        - label: Sei que o pedido não muda a ordem, as estrelas nem o selo do item.
+          required: true

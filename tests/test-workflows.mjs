@@ -1,5 +1,6 @@
 // The GitHub Actions workflows, read as text: gates, pinned actions, permissions, concurrency, bot pushes and secrets.
-// docs/specs/operations/gates-and-secrets.md (R1 to R4, R17 to R19, R24 to R27) and community-showcase.md (R12 to R18).
+// docs/specs/operations/gates-and-secrets.md (R1 to R4, R17 to R19, R24 to R27), community-showcase.md (R12 to R18),
+// author-claim.md (R10 to R12) and catalog-changes-feed.md (R8).
 // Nothing here runs a workflow: the files are parsed with a small reader for the subset of YAML they use.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +15,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "comunidade.yml", "descobrir-projetos.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml"];
 
 const indentOf = (line) => line.length - line.trimStart().length;
 const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
@@ -356,7 +357,7 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
       }
     }
   }
-  assert.equal(found, 4, "the three data robots and the release push");
+  assert.equal(found, 5, "the four data robots and the release push");
 });
 
 test("no secret, token or event data in a run line (gates-and-secrets R27; community-showcase R14)", () => {
@@ -385,4 +386,36 @@ test("every action outside the repository is pinned by commit, with the version 
     }
   }
   assert.ok(count > 20, `only ${count} uses lines found`);
+});
+
+test("the author claim: triggers, gate, write only on approval, permissions, limit and concurrency (author-claim R10 to R12)", () => {
+  const wf = byFile["claims.yml"];
+  const on = children(wf.on);
+  assert.deepEqual(wf.triggers, ["issues", "workflow_dispatch"]);
+  assert.deepEqual(list(children(on.issues.lines).types.value), ["opened", "edited", "reopened", "labeled"]);
+  assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
+  assert.deepEqual(wf.concurrency, { group: "claims", "cancel-in-progress": "false" });
+  const job = wf.jobs.check;
+  assert.equal(job.timeout, "10");
+  assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && contains\(github\.event\.issue\.labels\.\*\.name, 'claim'\)/);
+  // The record flag only goes with the aprovado label being added, or Run workflow; the data reach the script through env.
+  assert.match(wf.text, /APROVADO: \$\{\{ github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.action == 'labeled' && github\.event\.label\.name == 'aprovado'\) \}\}/);
+  assert.match(wf.text, /if \[ "\$APROVADO" = "true" \]; then\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md" --record\n\s*else\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md"\n/);
+  assert.equal(job.runs.filter((r) => /--record/.test(r)).length, 1);
+  assert.ok(job.runs.some((r) => /gh label create claim .*--force/.test(r)));
+  // It commits only data/catalogo.json, after the build validation.
+  const save = job.runs.find((r) => /git push/.test(r));
+  assert.ok(save.indexOf("node scripts/validate.mjs") < save.indexOf("git commit"));
+  assert.match(save, /git add data\/catalogo\.json\n/);
+});
+
+test("the catalog robots record the changes and commit data/changes.json (catalog-changes-feed R8)", () => {
+  for (const [file, job] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {
+    const runs = byFile[file].jobs[job].runs;
+    const at = (re) => runs.findIndex((r) => re.test(r));
+    const changes = at(/^node scripts\/changes\.mjs$/);
+    assert.ok(changes > at(/^node scripts\/security\.mjs$/), `${file}: changes after the security read`);
+    assert.ok(changes < at(/^node scripts\/build\.mjs$/), `${file}: changes before the catalog build`);
+    assert.ok(runs.some((r) => /git add [^\n]*data\/changes\.json/.test(r)), `${file}: data/changes.json in the commit`);
+  }
 });
