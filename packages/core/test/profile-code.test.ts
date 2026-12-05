@@ -66,6 +66,11 @@ describe('SAP- code', () => {
     expect(shapeOf({ palavras: ['duas palavras'] })).toEqual(shape)
     expect(shapeOf({ palavras: ['x'.repeat(25)] })).toEqual(shape)
     expect(shapeOf({ palavras: [''] })).toEqual(shape)
+    // No escape sequence, C1 code or bidi override reaches the terminal through a word or a category.
+    expect(shapeOf({ palavras: ['a\u001b[2J'] })).toEqual(shape)
+    expect(shapeOf({ palavras: ['a\u009b2J'] })).toEqual(shape)
+    expect(shapeOf({ palavras: ['abc\u202Etxt'] })).toEqual(shape)
+    expect(shapeOf({ categorias: ['a\u200Bb'] })).toEqual(shape)
     expect(shapeOf({ categorias: Array.from({ length: 21 }, (_, i) => `c${i}`) })).toEqual(shape)
     expect(shapeOf({ categorias: [3] })).toEqual(shape)
     expect(shapeOf({ ligados: [], guardados: [] })).toEqual(shape)
@@ -80,11 +85,15 @@ describe('SAP- code', () => {
     expect(sharedProfileProblem(base)).toBeNull()
   })
 
-  it('a control character becomes a space in nome and nota (R3)', () => {
+  it('a control character becomes a space and a format character goes away in nome and nota (R3)', () => {
     const read = shapeOf({ nome: 'Vídeo\u0007bom', nota: 'linha 1\nlinha 2\u001b[31m' }) as SharedProfile
     expect(read.nome).toBe('Vídeo bom')
     expect(read.nota).toBe('linha 1 linha 2 [31m')
     expect(shapeOf({ nome: '\u0000\u0001' })).toEqual({ error: 'shape' })
+    const bidi = shapeOf({ nome: 'abc\u202Etxt.exe', nota: 'C1\u009b2J e\u2028linha\u200B' }) as SharedProfile
+    expect(bidi.nome).toBe('abctxt.exe')
+    expect(bidi.nota).toBe('C1 2J e linha')
+    expect(shapeOf({ nome: '\u202E\u200B' })).toEqual({ error: 'shape' })
   })
 
   it('versao 2 gives version without reading the rest; an unknown field is dropped (R5)', () => {

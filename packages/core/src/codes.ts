@@ -75,11 +75,16 @@ export type SharedProfileProblem = 'id' | 'nome' | 'nota' | 'palavras' | 'catego
 
 const PROFILE_CODE_RE = /^SAP-([A-Za-z0-9_+/-]+={0,2})$/i
 const PROFILE_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/
-const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f]/g
-const WORD_RE = /^\S{1,24}$/u
+// Control characters (C0, DEL, C1) and line or paragraph separators break the printed line.
+const CONTROL_RE = /[\p{Cc}\p{Zl}\p{Zp}]/gu
+// Format characters (bidi marks and overrides, zero-width ones) can reorder or hide the printed text.
+const FORMAT_RE = /\p{Cf}/gu
+// A word or category: 1 to 24 characters, none of them a space, a control or a format character, so no escape
+// sequence and no bidi override reaches the terminal through them.
+const WORD_RE = /^[^\s\p{Cc}\p{Cf}]{1,24}$/u
 
-/** A control character becomes a space; the ends are trimmed. */
-const cleanText = (s: string) => s.replace(CONTROL_RE, ' ').trim()
+/** A control character becomes a space, a format character is removed; the ends are trimmed. */
+const cleanText = (s: string) => s.replace(CONTROL_RE, ' ').replace(FORMAT_RE, '').trim()
 const length = (s: string) => [...s].length
 const isTextList = (v: unknown, max: number) => Array.isArray(v) && v.length <= max && v.every((w) => typeof w === 'string' && WORD_RE.test(w))
 const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string' && ITEM_RE.test(x))

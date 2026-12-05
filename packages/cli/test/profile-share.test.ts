@@ -188,6 +188,18 @@ describe('profile export', { timeout: 30000 }, () => {
     expect(text()).toMatch(/no máximo 100/)
     expect(printed('SAP-')).toBe('')
   })
+
+  it('exits with 1 without a code when another field breaks R3, and names it (R11)', async () => {
+    const s = setup()
+    write(s.profilesFile, { versao: 1, perfis: { longo: { nome: 'N'.repeat(41), descricao: 'Nome comprido demais', itensCatalogo: ['new-skill'] } } })
+    expect(await s.run(['export', 'longo'])).toBe(1)
+    expect(text()).toMatch(/O perfil longo não cabe num código: o nome precisa ter de 1 a 40 letras/)
+    expect(text()).toMatch(/Nenhum código foi gerado/)
+    expect(printed('SAP-')).toBe('')
+    lines = []
+    expect(await s.run(['export', 'longo'], { format: 'sa' })).toBe(1)
+    expect(printed('SA-')).toBe('')
+  })
 })
 
 describe('profile import: preview', { timeout: 30000 }, () => {
@@ -198,12 +210,28 @@ describe('profile import: preview', { timeout: 30000 }, () => {
     expect(text()).toMatch(/não é válido/)
     expect(await s.run(['import', encodeSetup(['new-skill'])])).toBe(1)
     expect(text()).toMatch(/código SA-[\s\S]*install/)
-    expect(await s.run(['import', 'SAP-' + Buffer.from(JSON.stringify({ versao: 2 })).toString('base64url')])).toBe(1)
+    lines = []
+    expect(await s.run(['import', 'plug-' + encodeSetup(['new-skill']).slice(3)])).toBe(1)
+    expect(text()).toMatch(/código PLUG-: ele traz uma lista de itens/)
+    expect(await s.run(['import', 'SAP-' +Buffer.from(JSON.stringify({ versao: 2 })).toString('base64url')])).toBe(1)
     expect(text()).toMatch(/versão mais nova/)
     expect(await s.run(['import', encodeProfile(shared({ ligados: ['nao-existe', 'new-skill'] }))])).toBe(1)
     expect(text()).toMatch(/nao-existe[\s\S]*--update/)
+    // A program is never enabled or stashed (R9): a code that lists one is refused before the preview.
+    lines = []
+    expect(await s.run(['import', encodeProfile(shared({ guardados: ['video-app'] }))], { dryRun: true })).toBe(1)
+    expect(text()).toMatch(/pede para ligar ou guardar 1 programa: video-app[\s\S]*Nada mudou/)
+    expect(text()).not.toMatch(/Plano de instalação|Liga e guarda/)
     expect(s.asked).toEqual([])
     expect(s.photo()).toEqual(before)
+  })
+
+  it('a program that comes as a dependency is installed under its own heading, never enabled (R9, R16)', async () => {
+    const s = setup(fakeCatalog([skillItem('needs-app', { seg: { nivel: 'ok' }, deps: ['video-app'] })]))
+    expect(await s.run(['import', encodeProfile(shared({ ligados: ['needs-app'], guardados: [] }))], { dryRun: true })).toBe(0)
+    const out = text()
+    expect(out).toMatch(/Instala e deixa ligado \(1\): NEEDS-APP/)
+    expect(out).toMatch(/Instala, programa fora do contexto da IA \(1\): VIDEO-APP/)
   })
 
   it('--ai other than claude, --yes, and the flags outside their action are usage errors (R14, R20, R25)', async () => {

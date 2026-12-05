@@ -57,8 +57,8 @@ const PROBLEM_TEXT: Record<SharedProfileProblem, string> = {
   id: 'o id precisa ter letras minúsculas, números e hífens, até 32',
   nome: 'o nome precisa ter de 1 a 40 letras',
   nota: 'a descrição precisa ter de 1 a 280 letras',
-  palavras: 'são no máximo 60 palavras, cada uma com até 24 caracteres e sem espaço',
-  categorias: 'são no máximo 20 categorias, cada uma com até 24 caracteres e sem espaço',
+  palavras: 'são no máximo 60 palavras, cada uma com até 24 caracteres, sem espaço nem caractere de controle',
+  categorias: 'são no máximo 20 categorias, cada uma com até 24 caracteres, sem espaço nem caractere de controle',
   items: 'o código leva de 1 a 100 itens do catálogo, sem repetir',
 }
 
@@ -149,7 +149,8 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
       fail('  Este código foi feito por uma versão mais nova do Specialist Agent.')
       say(`  Atualize e rode de novo: npx ${CLI}@latest profile import <código>`)
     } else if (isSetupCode(code)) {
-      fail('  Este é um código SA-: ele traz uma lista de itens, não um perfil.')
+      const prefix = String(code).trim().split('-')[0]!.toUpperCase()
+      fail(`  Este é um código ${prefix}-: ele traz uma lista de itens, não um perfil.`)
       say(`  Para instalar os itens: ${CLI} install <código>`)
     } else fail('  Este código de perfil não é válido. Confira se copiou ele inteiro (começa com SAP-).')
     say('  Nada mudou.')
@@ -167,17 +168,26 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
     say(wrap(`Baixe o catálogo mais novo e tente de novo: ${CLI} profile import <código> --update. Nada mudou.`, 2))
     return 1
   }
+  // A profile only enables and stashes what goes into the AI (R9): a code that lists a program is refused.
+  const index = indexCatalog(catalog)
+  const programs = [...shared.ligados, ...shared.guardados].filter((x) => !inContext(index.byId[x]))
+  if (programs.length) {
+    fail(`  O código pede para ligar ou guardar ${plural(programs.length, 'programa', 'programas')}: ${programs.join(', ')}.`)
+    say(wrap('Um perfil só liga e guarda o que entra no contexto da IA (skills, plugins, mods e conectores MCP). Nada mudou.', 2))
+    return 1
+  }
 
   // What the profile would do: the id it gets, what is already in Claude Code and what the plan installs.
-  const index = indexCatalog(catalog)
-  const id = freeProfileId(shared.id, ctl.profiles().map((p) => p.id))
+  const id =freeProfileId(shared.id, ctl.profiles().map((p) => p.id))
   const profile = profileFromShared(shared, id, libraryCatalog)
   const installed = catalogIds(ctl.items(ai))
   const isInstalled = (x: string) => installed.has(x.toLowerCase())
   const everything = [...sides.enabled, ...sides.stashed]
   const toInstall = everything.filter((x) => !isInstalled(x))
-  const enabledNew = sides.enabled.filter((x) => !isInstalled(x))
-  const stashedNew = sides.stashed.filter((x) => !isInstalled(x))
+  // A program that comes as a dependency is installed but never enabled or stashed: it does not enter the context.
+  const enabledNew = sides.enabled.filter((x) => !isInstalled(x) && inContext(index.byId[x]))
+  const stashedNew = sides.stashed.filter((x) => !isInstalled(x) && inContext(index.byId[x]))
+  const programsNew = toInstall.filter((x) => !inContext(index.byId[x]))
   const change = ctl.applyProfile(profile, ai, { simulate: true })
   let plan: Plan | null = null
   if (toInstall.length) {
@@ -221,6 +231,7 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
   if (enabledNew.length) say(wrap(`${c.green('Instala e deixa ligado')} (${enabledNew.length}): ${names(enabledNew.map(nameOf))}`, 4))
   if (change.store.length) say(wrap(`${c.cyan('Guarda na biblioteca')} (${change.store.length}): ${itemNames(change.store)}`, 4))
   if (stashedNew.length) say(wrap(`${c.cyan('Instala e guarda na biblioteca')} (${stashedNew.length}): ${names(stashedNew.map(nameOf))}`, 4))
+  if (programsNew.length) say(wrap(`${c.dim('Instala, programa fora do contexto da IA')} (${programsNew.length}): ${names(programsNew.map(nameOf))}`, 4))
   if (change.pinned.length) say(wrap(c.dim(`Ficam (fixos ou com hooks): ${itemNames(change.pinned)}`), 4))
   if (!change.enable.length && !change.store.length && !toInstall.length) say(c.dim('    Nada a mudar.'))
   say()
