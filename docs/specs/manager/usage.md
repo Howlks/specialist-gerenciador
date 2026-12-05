@@ -52,7 +52,7 @@ R23. The index keeps, per transcript, the folder where it ran: the `cwd` of the 
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)
-- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:360` — `removeAgent`
+- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:386` — `removeAgent`
 
 ## Tests
 

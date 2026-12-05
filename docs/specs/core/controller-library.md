@@ -22,7 +22,7 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 - `packages/cli/src/commands/library.ts:64` — `library`; `:53` — `LIBRARY_ACTIONS`; `:16` — `showChange`, the result of a change
 - `packages/cli/src/context-controller.ts:40` — `readAi` (R4)
-- `packages/core/src/node/context-controller.ts:180` — `store`; `:181` — `unstore`; both give the router lines with the manager's names
+- `packages/core/src/node/context-controller.ts:256` — `store`; `:257` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)
 - `packages/cli/src/agent/installation.ts:77` — `copyPackage`; `:479` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
 - In the library: [library.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/library.ts), [files.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/files.ts), [store-format.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/store-format.ts) (the Portuguese keys on disk), [copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/copy.ts) and [remove.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/remove.ts)

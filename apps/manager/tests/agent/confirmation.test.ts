@@ -291,6 +291,7 @@ describe('window confirmation', () => {
       ['revokeWindows', []],
       ['emptyTrash', []],
       ['removeAgent', ['mine']],
+      ['saveSecurityReport', []],
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)

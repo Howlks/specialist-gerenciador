@@ -38,10 +38,11 @@ R27. Tabs: "Plugins, skills e conectores" (Plugins, skills and connectors) holds
 R28. "Programas e pastas" (Programs and folders) shows, under the tab bar, the note that these items are not switched on and off here and that, to take one out, the user opens it and uses "Remover" (Remove). Its table has no switch column and no uses column (there they are always `—`, R13).
 R29. Search and the type and status chips apply to the open tab. Changing tab keeps the search and sets type and status back to all. With a search, if the open tab has no match and the other one has, the empty row says how many are in the other tab and has a button that opens it.
 R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-selected` and `aria-controls`, and `tabpanel`; the left and right arrows open the previous and next tab, Home and End the first and the last; only the open tab is in the Tab order.
+R31. The top bar has "Relatório de segurança" (Security report), always: it opens the report view, without the window key; saving it asks for the key (`core/security-report.md` R9).
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:143` and `:153` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:147` and `:157` — `ReadPanel` and `CheckPanel` (R4, R24)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:25` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
@@ -50,11 +51,11 @@ R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-sele
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:130` — `tabOf`; `:133` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:61` — `installed` (filters and open tab); `:89` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/store.ts:64` — `installed` (filters and open tab); `:92` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:356` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:51` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:148` — `update`; `:162` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:52` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:152` — `update`; `:166` — `toggle` in the agent
 
 ## Tests
 
@@ -62,6 +63,7 @@ R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-sele
 - `apps/manager/tests/interface/installed-loading-and-tabs.test.tsx` — the first read panel under the warnings, with the bar with no known end (R4); the first check panel with its count, "Ver a lista agora" (Show the list now), the strip and the panel back on the next check (R24, R25); a check with statuses known shows only the strip (R25); the reduced motion rule and the marked spinner (R26); tabs with their counts, columns and note (R27, R28); chips that follow the tab and the search kept on a tab change (R29); the search that points to the other tab (R29); arrows, Home and End (R30); one group with no tab bar (R27); the new texts in English.
 - `apps/manager/tests/interface/window.test.tsx:126` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); the label of the fixed list (R19); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
+- `apps/manager/tests/interface/security-report.test.tsx` — the "Relatório de segurança" button opens the view (R31).
 - The rest of the suggestions, the status and type filters themselves and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures

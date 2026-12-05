@@ -33,6 +33,10 @@ export function InstalledTop() {
               {t('check.btn')}
             </Button>
           )}
+          {/* Reads only: no key needed to look; saving asks for it (security-report.md R9). */}
+          <Button icon="shield" onClick={() => void a.openSecurityReport()}>
+            {t('rep.btn')}
+          </Button>
           {/* Counts and sends only what can be updated from here; with none, the button disappears, like the "Atualizar" of the row. */}
           {n.upAllowed > 0 && (
             <Button variant="pri" icon="up" onClick={() => void a.updateAll()}>
