@@ -3,12 +3,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { buildPlan, hasTorch } from '@specialist-agent/core/plan'
+import type { Step } from '@specialist-agent/core/types'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { createJobs } from '../../src/agent/jobs'
-import { createOps } from '../../src/agent/ops'
+import { createOps, toJobStep } from '../../src/agent/ops'
 import { planFingerprint } from '../../src/agent/rpc'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, PC } from '../../src/shared/types'
@@ -105,13 +107,12 @@ test('in the queue, the steps to the analyzed commit only run right after a fres
   const URL = 'https://github.com/dono/projeto'
   const COMMIT = 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4'
   const calls: string[] = []
-  const exec: ExecLike = { ...noExec, tool: async (file, args) => (calls.push([file, ...args].join(' ')), { code: 0, out: '', err: '' }) }
+  const exec: ExecLike = { ...noExec, tool: async (file, args) => (calls.push([file, ...(args ?? [])].join(' ')), { code: 0, out: '', err: '' }) }
   const jobs = createJobs({ exec })
-  const { ops } = opsFor()
   const run = async (dir: string) => {
     calls.length = 0
-    const steps = [{ type: 'exec', file: 'git', args: ['clone', URL, dir], unlessExists: dir, cloneOf: URL } as const, ...checkoutSteps(dir, COMMIT, { afterClone: true })].map((s) => toJobStep(s))
-    expect(ops).toBeTruthy()
+    const clone: Step = { type: 'exec', file: 'git', args: ['clone', URL, dir], unlessExists: dir, cloneOf: URL }
+    const steps = [clone, ...checkoutSteps(dir, COMMIT, { afterClone: true })].map((s) => toJobStep(s))
     const j = jobs.add({ kind: 'install', title: 't', targets: [dir], steps: [{ k: 'header', itemId: 'a', label: 'A' }, ...steps] })
     for (let n = 0; n < 100 && ['queued', 'running'].includes(jobs.list().find((x) => x.id === j.id)!.state); n++) await new Promise((r) => setTimeout(r, 10))
     return jobs.list().find((x) => x.id === j.id)!
