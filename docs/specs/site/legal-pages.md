@@ -40,7 +40,7 @@ R29. Terms, for a free tool kept by one person: the code is open under the MIT l
 
 ## Files- `apps/web/src/features/legal/LegalPage.tsx:28` — metadata (canonical and hreflang) and page
 - `apps/web/src/features/legal/common.ts:52` — renumbering and cross-references; optional sections (`studentAreaOn`, `hasSale`, `supportChannels`…), `siteHost`, the private individual (`isIndividual`, `individualNote`), contact (`contactPhrase`) and footer
-- `scripts/courses.mjs:122` — `checkSalesConfig`: no course sale and no Pro without a CNPJ (R28)
+- `scripts/courses.mjs:140` — `checkSalesConfig`: no course sale and no Pro without a CNPJ (R28)
 - `apps/web/src/features/legal/terms.ts`, `privacy.ts`, `transparency.ts`, `security.ts` — texts
 - `apps/web/src/features/legal/app.ts` — passages about the local agent
 - `apps/web/src/features/legal/LegalRoot.tsx:8` — `<html lang>` and CSP

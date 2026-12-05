@@ -14,7 +14,7 @@ R4. Pack attributes come from the items. Type, AI, use, category, environment, l
 R5. The packs screen does not offer the `newest` sort order or the "projetos novos" box; `order=newest` and `new=1` from the URL are dropped on open, and the URL is rewritten without them.
 R6. The chosen theme stays in `theme` in the local state. The home page uses the same theme.
 R7. The theme chips show the count of packs that pass the filters.
-R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions.
+R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions, and the "Ver o pack" ("See the pack") link to the pack's own page ([pack-page.md](pack-page.md) R10).
 R9. Pack verdict: the worst among the items. A Claude add-on counts as ok.
 R10. An item marked "Já tenho" ("I have it") shows as installed. With some installed, the progress bar shows.
 R11. Main button: puts in the setup only the missing items. With nothing installed it says "Plugar pack" ("Plug in pack"); with some installed, "Plugar os N que faltam" ("Plug in the N missing"); with all installed, it becomes "Tudo instalado" ("All installed").
@@ -36,7 +36,7 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:49` — `Official`, list, filters and theme, in `FilterShell`; `:21` — `PACK_ORDERS`, without `newest` (R5)
 - `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, chips, column and sheet (R18 to R20)
-- `apps/web/src/features/packs/PackCard.tsx:42` — card
+- `apps/web/src/features/packs/PackCard.tsx` — card; its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackPreview`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, filter in the URL and "Limpar"
