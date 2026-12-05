@@ -94,8 +94,21 @@ describe('report in the terminal (security-report.md R1, R6, R8)', () => {
     expect(json.permissions.some((p: { rule: string; broad: boolean }) => p.rule === 'Bash' && p.broad)).toBe(true)
     expect(r.code).toBe(2)
     expectNothingPrivate([r.out], f)
-    // --update only asks for the catalog (the fake fetch fails, so nothing is saved).
-    for (const [url] of r.fetch.mock.calls as unknown as [unknown][]) expect(String(url)).toMatch(/catalog/i)
+  })
+
+  it('--update makes one request, for the catalog, and nothing else (R1)', async () => {
+    vi.stubEnv('SPECIALIST_CATALOG_URL', 'https://catalog.example.test/catalog.json')
+    try {
+      const f = createReportHome()
+      const r = await runReport(f, ['--json', '--update'])
+      // The fake fetch fails, so nothing is saved and the loaded catalog is used.
+      expect(r.fetch).toHaveBeenCalledTimes(1)
+      expect(String((r.fetch.mock.calls[0] as unknown as [unknown])[0])).toBe('https://catalog.example.test/catalog.json')
+      expect(r.log).toContain('Não consegui atualizar o catálogo')
+      expect(r.code).toBe(2)
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 
   it('--file writes Markdown; a file already there is only replaced with --overwrite', async () => {
@@ -137,14 +150,16 @@ describe('report through the real terminal', { timeout: 60000 }, () => {
     return { code: p.status, out: p.stdout, err: p.stderr }
   }
 
+  // Only Cursor here: reading Claude Code also reads the machine's managed policy (/etc/claude-code, ProgramData), which a
+  // spawned terminal cannot replace. The in-process tests above read Claude Code with a fake managed policy.
   it('exit codes 2, 0 with --no-fail and 1 with an argument; Portuguese by default', () => {
     const f = createReportHome()
-    const r = run(f, 'report')
+    const r = run(f, 'report', '--ai', 'cursor')
     expect(r.code).toBe(2)
     expect(r.out).toContain('Relatório de segurança do Specialist Agent')
     expectNothingPrivate([r.out, r.err], f)
-    expect(run(f, 'report', '--no-fail').code).toBe(0)
-    expect(run(f, 'report', 'extra').code).toBe(1)
+    expect(run(f, 'report', '--ai', 'cursor', '--no-fail').code).toBe(0)
+    expect(run(f, 'report', '--ai', 'cursor', 'extra').code).toBe(1)
     expect(run(f, 'help', 'report').out).toContain('--no-fail')
   })
 })

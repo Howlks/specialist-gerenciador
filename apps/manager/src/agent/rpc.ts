@@ -314,15 +314,15 @@ export function createRpc(d: RpcDeps) {
     emptyTrash: async () => (inWindow(null), c.ownTrash.empty()),
     // Where each agent of the usage log comes from: names, kinds and paths, never the content of a file (usage.md R19).
     agentSources: async (names) => c.agentSources(stringList(names, 50)),
-    // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
     // The security report: viewing reads only and is free; saving writes a file, so only with the key, then the folder (security-report.md R9).
-    securityReport: async () => reports.read(),
+    securityReport: async () => reports.read(lang()),
     saveSecurityReport: async () => {
       inWindow(null)
       const folder = await d.system.pickFolder(ctx.home, T().pickReportFolder)
       if (!folder) return { ok: false }
       return { ok: true, path: reports.save(folder, lang()) }
     },
+    // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
     removeAgent: async (name) => {
       inWindow(null)
       const [found] = c.agentSources([text(name, 200)])

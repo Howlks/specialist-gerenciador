@@ -20,9 +20,9 @@ R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: 
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:155` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:109` — `ROUTERS`, the library's adapter and the manager's router per AI; `:66` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:129` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
+- `packages/core/src/node/context-controller.ts:189` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:110` — `ROUTERS`, the library's adapter and the manager's router per AI; `:67` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:130` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/adapter.ts) in the library

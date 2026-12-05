@@ -5,10 +5,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { reportExitCode } from 'specialist-context'
-import { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME, useManagerLanguage } from '../src/node/context-controller.ts'
+import { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME, unreadableReason, useManagerLanguage } from '../src/node/context-controller.ts'
 import { inLanguage, reportCatalogDate, reportFileName, reportMarkdown, saveReportIn, writeReportFile } from '../src/node/security-report.ts'
 import { snapshot } from './fake-home.ts'
-import { allOutputs, createReportHome, expectNothingPrivate, reportController } from './report-home.ts'
+import { FAKE_KEYS, allOutputs, createReportHome, expectNothingPrivate, reportController } from './report-home.ts'
 import { tempFolder } from './temp-folder.ts'
 
 useManagerLanguage()
@@ -103,6 +103,44 @@ describe('security report over the fake home (security-report.md)', () => {
     const none = reportController(f, null).securityReport({ version: '3.6.0', catalogDate: reportCatalogDate(null) })
     expect(none.fromCatalog).toEqual([])
     expect(reportMarkdown(none, 'pt')).toContain('Catálogo: não carregado')
+  })
+})
+
+describe('the edge cases of what the report carries (security-report.md R1, R5, R8)', () => {
+  it('a settings file with broken JSON is listed as unreadable with a fixed reason, never a piece of the file (R2, R5)', () => {
+    const f = createReportHome()
+    // JSON.parse quotes the text around the error: here, the key right next to it.
+    writeFileSync(join(f.home, '.claude', 'settings.json'), `{ "env": { "API_KEY": ${FAKE_KEYS.anthropic} } }`)
+    writeFileSync(join(f.projeto, '.claude', 'settings.local.json'), `{ "permissions": { "allow": ["Bash"], "token": "${FAKE_KEYS.env}" `)
+    const r = reportController(f).securityReport({ projects: [f.projeto], version: '3.6.0' })
+    expect(r.unreadable).toEqual([
+      { file: '~/.claude/settings.json', error: 'Não consegui ler ~/.claude/settings.json (JSON inválido). Não mudei nada nele.' },
+      { file: '<projeto>/.claude/settings.local.json', error: 'Não consegui ler <projeto>/.claude/settings.local.json (JSON inválido). Não mudei nada nele.' },
+    ])
+    expectNothingPrivate(allOutputs(r), f)
+    // Nothing of an unreadable file is read: no hook or rule of the user's settings.
+    expect(r.hooks.some((h) => h.file === '~/.claude/settings.json')).toBe(false)
+    expect(inLanguage('en', () => reportController(f).securityReport({ version: '3.6.0' })).unreadable[0]!.error).toBe('Could not read ~/.claude/settings.json (invalid JSON). I changed nothing in it.')
+  })
+
+  it('a file system error keeps only its code', () => {
+    expect(unreadableReason('~/.claude/settings.json', 'Não consegui ler ~/.claude/settings.json (EACCES). Não mudei nada nele.')).toBe('Não consegui ler ~/.claude/settings.json (EACCES). Não mudei nada nele.')
+    expect(unreadableReason('~/.claude/agents/x.md', 'anything')).toContain('cabeçalho com "hooks"')
+  })
+
+  it('the manager connector loses only its own unpinned signal: a secret in it stays and gives exit 2 (R1, R8)', () => {
+    const f = createReportHome()
+    const file = join(f.home, '.claude.json')
+    const claudeJson = JSON.parse(readFileSync(file, 'utf8'))
+    for (const name of ['leaky', 'keyed', 'plainweb']) delete claudeJson.mcpServers[name]
+    claudeJson.mcpServers[MANAGER_SERVER_NAME] = { type: 'stdio', command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compact'], env: { API_KEY: FAKE_KEYS.env } }
+    writeFileSync(file, JSON.stringify(claudeJson))
+    const r = reportController(f).securityReport({ ais: ['claude'], projects: [f.projeto], version: '3.6.0' })
+    const mine = r.signals.filter((s) => s.item === MANAGER_SERVER_NAME)
+    expect(mine).toEqual([expect.objectContaining({ kind: 'secret', field: 'env.API_KEY' })])
+    expect(r.signals.some((s) => s.kind === 'secret' && s.item === 'hook PreToolUse')).toBe(true)
+    expect(reportExitCode({ atRisk: [], signals: mine })).toBe(2)
+    expectNothingPrivate(allOutputs(r), f)
   })
 })
 

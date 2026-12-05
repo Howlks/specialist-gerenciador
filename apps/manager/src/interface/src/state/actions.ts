@@ -366,9 +366,21 @@ export function createActions(store: Store, api: SaApi) {
     },
     /** "Salvar": the agent asks for the folder and writes a new Markdown file; only with the window key. */
     async saveSecurityReport() {
-      const r = await orWarning(api.saveSecurityReport())
-      // Without the window key the call comes back empty: the banner already says how to confirm. Closing the dialog changes nothing.
-      if (r?.ok) toast(tr()('rep.saved', r.path))
+      // One save at a time: a second click while the folder dialog is open would open another and write a second file.
+      const saving = (on: boolean) => {
+        const m = get().modal
+        if (m?.type === 'securityReport') set({ modal: { ...m, saving: on } })
+      }
+      const m = get().modal
+      if (m?.type === 'securityReport' && m.saving) return
+      saving(true)
+      try {
+        const r = await orWarning(api.saveSecurityReport())
+        // Without the window key the call comes back empty: the banner already says how to confirm. Closing the dialog changes nothing.
+        if (r?.ok) toast(tr()('rep.saved', r.path))
+      } finally {
+        saving(false)
+      }
     },
     /** After the confirmation: the agent finds the file again and moves it to the trash (usage.md R21). */
     async removeAgent(name: string) {

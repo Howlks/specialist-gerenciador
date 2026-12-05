@@ -115,7 +115,7 @@ export function ReportView({ r }: { r: SecurityReport }) {
   )
 }
 
-export function SecurityReportModal({ report, failed }: { report: SecurityReport | null; failed?: boolean }) {
+export function SecurityReportModal({ report, failed, saving }: { report: SecurityReport | null; failed?: boolean; saving?: boolean }) {
   const { t } = useI18n()
   const a = useActions()
   return (
@@ -144,7 +144,7 @@ export function SecurityReportModal({ report, failed }: { report: SecurityReport
       </ModalBody>
       <ModalFooter legal={t('rep.saveNote')}>
         <Button onClick={a.closeModal}>{t('a.close')}</Button>
-        <Button variant="pri" icon="folder" disabled={!report} onClick={() => void a.saveSecurityReport()}>
+        <Button variant="pri" icon="folder" disabled={!report || saving} aria-busy={saving || undefined} onClick={() => void a.saveSecurityReport()}>
           {t('rep.save')}
         </Button>
       </ModalFooter>

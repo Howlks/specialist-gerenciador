@@ -5,9 +5,10 @@
 // --compact`. The library protects both names and removes them on restore like its own. A router 3.2.0 wrote names the
 // old tool names; the connector still answers them (packages/cli/src/mcp/legacy-tools.ts).
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import {
   SERVER_NAME,
+  buildSecurityReport,
   claudePaths,
   codexPaths,
   createClaudeAdapter,
@@ -134,13 +135,46 @@ export function useManagerLanguage(env: Record<string, string | undefined> = pro
 const isManagerItem = (kind: ItemKind, name: string) =>
   ((kind === 'skill' || kind === 'rule') && name === MANAGER_ROUTER_NAME) || ((kind === 'mcp' || kind === 'plugin') && name.split('@')[0] === MANAGER_SERVER_NAME)
 
-/** A signal of the manager's connector: its own name, or a server of its plugin (`specialist-agent@x › name`). */
-const isManagerSignal = (s: ReportSignal) => s.kind !== 'bypass' && (s.item === MANAGER_SERVER_NAME || s.item.startsWith(`${MANAGER_SERVER_NAME}@`))
+/**
+ * The manager's own expected signal: its connector (or a server of its plugin, `specialist-agent@x › name`) runs
+ * `npx -y specialist-agent` without a version, on purpose. Only that one is left out: a plain-text secret or an http:
+ * address under the same name stays, and still makes the exit code 2 (R1, R8).
+ */
+const isManagerSignal = (s: ReportSignal) =>
+  s.kind === 'unpinned' && (s.item === MANAGER_SERVER_NAME || s.item.startsWith(`${MANAGER_SERVER_NAME}@`)) && (!s.field || s.field.replace(/@latest$/, '') === MANAGER_SERVER_NAME)
 
-/** The security report without the manager's own router and connector (security-report.md R1). */
+/** The name the manager's connector is read under, so the library does not skip it as its own old name. */
+const STAND_IN = 'specialist-agent-manager-connector'
+
+/** The file system codes a settings file that cannot be read may give; any other cause is the file's content. */
+const FS_CODES = ['EACCES', 'EPERM', 'EISDIR', 'ENOTDIR', 'ENOENT', 'EBUSY', 'ELOOP', 'EMFILE', 'ENFILE', 'EIO', 'ENAMETOOLONG']
+
+const UNREADABLE = {
+  pt: { json: 'JSON inválido', frontMatter: 'cabeçalho com "hooks" num formato de YAML que não consigo ler', line: (file: string, why: string) => `Não consegui ler ${file} (${why}). Não mudei nada nele.` },
+  en: { json: 'invalid JSON', frontMatter: 'front matter with "hooks" in a YAML form I cannot read', line: (file: string, why: string) => `Could not read ${file} (${why}). I changed nothing in it.` },
+}
+
+/**
+ * Why a settings or hooks file could not be read, as a fixed text. The library's message quotes JSON.parse, which shows
+ * a piece of the file around the error (part of a secret, sometimes): the report never carries file content (R5).
+ */
+export function unreadableReason(file: string, error: string): string {
+  const tx = UNREADABLE[language()]
+  const code = FS_CODES.find((c) => new RegExp(`\\b${c}\\b`).test(error))
+  return tx.line(file, code ?? (/\.md$/i.test(file) ? tx.frontMatter : tx.json))
+}
+
+/** The security report without the manager's own router and connector (security-report.md R1), and with fixed reasons for unreadable files (R5). */
 export function withoutManagerItems(r: SecurityReport): SecurityReport {
   const keep = (i: ReportItem) => !isManagerItem(i.kind, i.name)
-  return { ...r, fromCatalog: r.fromCatalog.filter(keep), atRisk: r.atRisk.filter(keep), outside: r.outside.filter(keep), signals: r.signals.filter((s) => !isManagerSignal(s)) }
+  return {
+    ...r,
+    fromCatalog: r.fromCatalog.filter(keep),
+    atRisk: r.atRisk.filter(keep),
+    outside: r.outside.filter(keep),
+    signals: r.signals.filter((s) => !isManagerSignal(s)),
+    unreadable: r.unreadable.map((u) => ({ file: u.file, error: unreadableReason(u.file, u.error) })),
+  }
 }
 
 export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapters' | 'cli' | 'catalog'> {
@@ -175,6 +209,26 @@ export function createContextController(options: ContextControllerOptions = {}) 
     })
   }
 
+  /**
+   * The signals of the manager's own connector (`specialist-agent`, also a plugin's server of that name). The library
+   * skips that name as its own old one, so the same pure `buildSecurityReport` reads it here under a stand-in name:
+   * a plain-text secret or an http: address in it still shows and still gives exit 2 (security-report.md R1, R8).
+   */
+  function managerSignals({ ais, projects = [] }: Parameters<typeof ctl.securityReport>[0]): ReportSignal[] {
+    const env = ctl.environment
+    const read = (Object.keys(ROUTERS) as Ai[]).filter((ai) => (!ais || ais.includes(ai)) && ctl.present().includes(ai))
+    const servers = read.flatMap((ai) => {
+      const base = ROUTERS[ai].create(env)
+      return (base.allServers?.() ?? base.servers())
+        .filter((s) => s.name === MANAGER_SERVER_NAME)
+        .map((s) => ({ ai, name: STAND_IN, config: s.config, ...(s.file ? { file: s.file } : {}), ...(s.plugin ? { plugin: s.plugin.id } : {}) }))
+    })
+    if (!servers.length) return []
+    const folders = [...new Set([...projects, ...(env.project ? [env.project] : [])].map((p) => resolve(p)))]
+    const r = buildSecurityReport({ date: '', version: '', catalogDate: null, catalog: null, items: [], servers, hooks: null, home: env.home, projects: folders })
+    return r.signals.map((s) => ({ ...s, item: s.item.split(STAND_IN).join(MANAGER_SERVER_NAME) }))
+  }
+
   /** The manager's connector is created by the router and leaves with it: never registered or removed as the person's. */
   const notManagerServer = (name: string) => {
     if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`), { userInput: true })
@@ -193,7 +247,10 @@ export function createContextController(options: ContextControllerOptions = {}) 
       return ctl.removeConnector(...a)
     },
     /** The security report of the AIs read, without the manager's router and connector. Reads only (security-report.md R1, R10). */
-    securityReport: (...a: Parameters<typeof ctl.securityReport>) => withoutManagerItems(ctl.securityReport(...a)),
+    securityReport: (...a: Parameters<typeof ctl.securityReport>) => {
+      const r = ctl.securityReport(...a)
+      return withoutManagerItems({ ...r, signals: [...r.signals, ...managerSignals(a[0])] })
+    },
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
     store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),

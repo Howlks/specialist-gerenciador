@@ -1,7 +1,7 @@
 // The security report in the agent (spec core/security-report.md R9): viewing needs no key, saving needs the window key
 // and the folder, and writes a new Markdown file without replacing one. On the fake home of the core tests, with a fake
 // managed policy; the folder dialog is replaced. The real ~/.claude, ~/.claude.json, ~/.cursor and ~/.codex are not touched.
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { FAKE_KEYS, createReportHome, expectNothingPrivate, reportCatalog } from '../../../../packages/core/test/report-home'
@@ -70,8 +70,19 @@ describe('security report calls', () => {
     await en.call('saveSecurityReport')
     expect(readFileSync(join(folder, readdirSync(folder)[0]!), 'utf8')).toMatch(/^# Specialist Agent security report/)
     const closed = agent('pt', () => null)
+    const before = snapshot(closed.f.raiz)
     expect(await closed.call('saveSecurityReport')).toEqual({ ok: false })
-    expect(existsSync(join(closed.f.home, 'specialist-agent-security-report.md'))).toBe(false)
+    expect(snapshot(closed.f.raiz)).toEqual(before)
+  })
+
+  test('an unreadable settings file: its reason in the window language, with no piece of the file (R5)', async () => {
+    const en = agent('en')
+    writeFileSync(join(en.f.home, '.claude', 'settings.json'), `{ "env": { "API_KEY": ${FAKE_KEYS.anthropic} } }`)
+    const r = (await en.call('securityReport', [], false)) as { unreadable: { file: string; error: string }[] }
+    expect(r.unreadable).toEqual([{ file: '~/.claude/settings.json', error: 'Could not read ~/.claude/settings.json (invalid JSON). I changed nothing in it.' }])
+    expectNothingPrivate([JSON.stringify(r)], en.f)
+    const pt = (await agent('pt').call('securityReport', [], false)) as { unreadable: unknown[] }
+    expect(pt.unreadable).toEqual([])
   })
 
   test('a file saved under the home folder comes back with ~', async () => {

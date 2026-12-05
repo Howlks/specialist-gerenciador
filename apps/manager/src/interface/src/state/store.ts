@@ -38,7 +38,7 @@ type Modal =
   | { type: 'erase' }
   | { type: 'removeAgent'; name: string }
   // report null: still reading; failed: the agent could not build it.
-  | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean }
+  | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
 
 type DrawerTarget = { key: string } | { id: string }
 

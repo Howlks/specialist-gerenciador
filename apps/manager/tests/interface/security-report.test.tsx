@@ -50,6 +50,24 @@ describe('security report view', () => {
     await screen.findByText(/Relatório salvo em ~\/Documentos/)
   })
 
+  test('Salvar stays off while a save runs: a second click asks the agent nothing', async () => {
+    let finish: (v: { ok: true; path: string }) => void = () => {}
+    const calls: number[] = []
+    await setup('pt', { saveSecurityReport: () => (calls.push(1), new Promise((resolve) => (finish = resolve))) })
+    fireEvent.click(await screen.findByRole('button', { name: /Relatório de segurança/ }))
+    const dialog = await screen.findByRole('dialog', { name: /Relatório de segurança/ })
+    await within(dialog).findByText('Data: 2026-12-05 · Versão: 3.6.0 · Catálogo: 2026-12-04')
+    const save = within(dialog).getByRole('button', { name: 'Salvar' }) as HTMLButtonElement
+    fireEvent.click(save)
+    await waitFor(() => expect(save.disabled).toBe(true))
+    expect(save.getAttribute('aria-busy')).toBe('true')
+    fireEvent.click(save)
+    expect(calls).toEqual([1])
+    finish({ ok: true, path: '~/r.md' })
+    await waitFor(() => expect(save.disabled).toBe(false))
+    expect(calls).toEqual([1])
+  })
+
   test('in English, and a report that fails to build says so', async () => {
     await setup('en', { securityReport: async () => Promise.reject(new Error('x')) })
     fireEvent.click(await screen.findByRole('button', { name: /Security report/ }))
