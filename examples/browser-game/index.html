@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; frame-src 'none'; connect-src 'self'">
+<title data-en="Vésper, a 3D browser game · Example · Specialist Agent">Vésper, um jogo 3D no navegador · Exemplo · Specialist Agent</title>
+<meta name="description" content="Vésper: plane por um cânion ao entardecer, colha a luz e desvie dos monólitos. Um jogo 3D em three.js feito por IA como exemplo." data-en-content="Vésper: glide through a canyon at dusk, gather the light and slip past the monoliths. A 3D three.js game made by an AI as an example.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e0b1c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/examples/shared/example.css">
+<link rel="stylesheet" href="style.css">
+<script src="/examples/shared/example.js"></script>
+<script>
+  // Browsers without import maps (or ?nogl=1 for testing) get the still fallback instead of the game.
+  (function () {
+    var q = location.search.indexOf('nogl=1') >= 0
+    var im = window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap')
+    if (q || !im) document.documentElement.classList.add('vs-nogl')
+  })()
+</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div id="sa-bar" role="region" data-pack="jogo" data-pack-pt="Jogo no navegador" data-pack-en="Browser game" data-relation="made" data-made-pt="Feito no Claude Code com a skill UI UX Pro Max e o Chrome DevTools MCP, do pack Jogo no navegador: a skill guiou os menus, o HUD e as telas, e o MCP abriu o jogo no Chrome, leu o console e testou as jogadas. As outras peças do pack não foram usadas." data-made-en="Made in Claude Code with the UI UX Pro Max skill and the Chrome DevTools MCP from the Browser game pack: the skill guided the menus, HUD and screens, and the MCP opened the game in Chrome, read the console and play-tested it. The pack&#39;s other items were not used."></div>
+<main class="vs">
+  <section class="stage" id="stage" data-mode="menu" tabindex="-1" aria-label="Vésper, jogo 3D" data-en-aria-label="Vésper, 3D game">
+    <canvas id="view" role="img" aria-label="Cena 3D: uma pequena nave plana por um cânion ao entardecer, entre monólitos escuros que flutuam, e colhe fragmentos de luz." data-en-aria-label="3D scene: a small craft glides through a canyon at dusk, between dark floating monoliths, gathering shards of light."></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-tl">
+        <p class="hud-label" data-en="Score">Pontos</p>
+        <p class="hud-score" id="score">0</p>
+        <div class="hud-row">
+          <span class="hull" id="hull" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="sr-only" id="hull-sr"></span>
+          <span class="mult" id="mult" aria-hidden="true">×1</span>
+          <span class="roll-ind ready" id="roll-ind" aria-hidden="true"></span>
+        </div>
+        <p class="hud-best"><span data-en="Best">Recorde</span> <span class="best-val">0</span></p>
+      </div>
+      <button class="roll-btn" id="btn-roll" type="button" aria-label="Giro: atravessa sem dano" data-en-aria-label="Barrel roll: pass through unharmed">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5v4.2h-4.2"/></svg>
+        <span data-en="Roll">Giro</span>
+      </button>
+      <p class="hint" id="hint" aria-hidden="true"></p>
+      <div class="toasts" id="toasts" aria-hidden="true"></div>
+    </div>
+
+    <div class="corner">
+      <button class="icon-btn" id="btn-pause" type="button" aria-label="Pausar (P)" data-en-aria-label="Pause (P)" title="Pausar (P)" data-en-title="Pause (P)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false" aria-label="Som (M)" data-en-aria-label="Sound (M)" title="Som (M)" data-en-title="Sound (M)">
+        <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path d="m16 10 4 4M20 10l-4 4"/></svg>
+      </button>
+    </div>
+
+    <div class="screen screen-start" id="scr-start">
+      <div class="panel panel-start">
+        <p class="kicker"><span data-en="A game by Quarto Crescente studio">Um jogo do estúdio Quarto Crescente</span></p>
+        <h1 class="title">Vésper</h1>
+        <p class="lede" data-en="Glide through the canyon at dusk. Gather the light, slip past the floating monoliths and fly a little farther every run.">Plane pelo cânion ao entardecer. Colha a luz, desvie dos monólitos que flutuam e voe um pouco mais longe a cada tentativa.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-play" type="button"><span data-en="Fly">Voar</span><kbd class="k-key">Enter</kbd></button>
+          <p class="best-line"><span data-en="Best">Recorde</span> <span class="best-val">0</span></p>
+        </div>
+        <ul class="controls ctl-keys">
+          <li><span class="keys"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span data-en="steer (or WASD)">pilotar (ou WASD)</span></li>
+          <li><span class="keys"><kbd data-en="Space">Espaço</kbd></span><span data-en="roll through unharmed">giro que atravessa sem dano</span></li>
+          <li><span class="keys"><kbd>P</kbd><kbd>M</kbd><kbd>R</kbd></span><span data-en="pause, sound, restart">pausa, som, recomeçar</span></li>
+        </ul>
+        <ul class="controls ctl-touch">
+          <li><span class="keys"><kbd data-en="Drag">Arraste</kbd></span><span data-en="your finger anywhere to steer">o dedo em qualquer ponto para pilotar</span></li>
+          <li><span class="keys"><kbd data-en="Roll">Giro</kbd></span><span data-en="passes through a monolith unharmed">atravessa um monólito sem dano</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="screen screen-pause" id="scr-pause" hidden>
+      <div class="panel panel-small">
+        <h2 class="kicker" data-en="Paused">Pausado</h2>
+        <p class="note" data-en="The canyon waits for you.">O cânion espera por você.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-resume" type="button"><span data-en="Continue">Continuar</span><kbd class="k-key">P</kbd></button>
+          <button class="btn btn-ghost" id="btn-restart" type="button"><span data-en="Restart">Recomeçar</span><kbd class="k-key">R</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen screen-over" id="scr-over" hidden>
+      <div class="panel panel-small panel-over">
+        <h2 class="kicker" data-en="Flight over">Fim de voo</h2>
+        <p class="o-score" id="o-score">0</p>
+        <p class="o-record" id="o-record" hidden><span data-en="New best">Novo recorde</span></p>
+        <p class="o-best" id="o-best-line"><span data-en="Best">Recorde</span> <span class="best-val">0</span></p>
+        <dl class="stats">
+          <div><dt data-en="Light gathered">Luz colhida</dt><dd id="o-shards">0</dd></div>
+          <div><dt data-en="Close calls">Por um triz</dt><dd id="o-near">0</dd></div>
+          <div><dt data-en="Flight time">Tempo de voo</dt><dd id="o-time">0:00</dd></div>
+        </dl>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-again" type="button"><span data-en="Fly again">Voar de novo</span><kbd class="k-key">R</kbd></button>
+          <button class="btn btn-ghost" id="btn-menu" type="button"><span data-en="Start screen">Início</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo" id="demo" hidden>
+      <span class="demo-dot" aria-hidden="true"></span>
+      <span class="demo-text" data-en="Demo · the AI is flying">Demonstração · a IA está pilotando</span>
+      <button class="btn btn-small" id="btn-take" type="button"><span data-en="Take the controls">Assumir o controle</span></button>
+    </div>
+
+    <div class="nogl" id="nogl">
+      <svg class="nogl-art" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="nogl-alt">
+        <title id="nogl-alt" data-en="Still image of the game: a small craft over a misty sea at sunset, between canyon walls and dark monoliths with lines of light.">Imagem parada do jogo: uma pequena nave sobre um mar de névoa ao pôr do sol, entre paredes de cânion e monólitos escuros com linhas de luz.</title>
+        <defs>
+          <linearGradient id="ng-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#100c26"/><stop offset=".38" stop-color="#3a2a63"/><stop offset=".62" stop-color="#b8667c"/><stop offset=".7" stop-color="#f0a283"/>
+          </linearGradient>
+          <linearGradient id="ng-sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a65d74"/><stop offset=".25" stop-color="#4a2c4d"/><stop offset="1" stop-color="#140d22"/>
+          </linearGradient>
+          <radialGradient id="ng-sun" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffe6c2"/><stop offset=".18" stop-color="#ffd2a0" stop-opacity=".9"/><stop offset="1" stop-color="#f0a283" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ng-shard" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#e9fffb"/><stop offset=".35" stop-color="#a9fff1" stop-opacity=".6"/><stop offset="1" stop-color="#a9fff1" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#ng-sky)"/>
+        <g fill="#fff4e8" opacity=".7"><circle cx="372" cy="60" r=".9"/><circle cx="431" cy="38" r="1.1"/><circle cx="404" cy="96" r=".8"/><circle cx="250" cy="70" r="1"/><circle cx="590" cy="52" r=".9"/><circle cx="356" cy="130" r=".7"/><circle cx="446" cy="118" r=".8"/></g>
+        <circle cx="400" cy="292" r="200" fill="url(#ng-sun)" opacity=".75"/>
+        <circle cx="400" cy="290" r="20" fill="#fff0d8"/>
+        <rect y="302" width="800" height="148" fill="url(#ng-sea)"/>
+        <path d="M394 303h12l40 147h-92z" fill="#ffd9ae" opacity=".12"/>
+        <g fill="#8a5470" opacity=".7"><path d="M0 170h90l20 40h50l14 92H0z"/><path d="M800 180h-80l-24 46h-52l-10 76h166z"/></g>
+        <g fill="#3a2440"><path d="M0 110l60-12 40 40 22 70 40 20 18 74H0z"/><path d="M800 120l-56-8-46 50-20 66-38 22-12 52h172z"/></g>
+        <g fill="#1d1428"><path d="M0 40l52 8 40 90 30 160 40 152H0z"/><path d="M800 30l-60 22-44 120-34 140-42 138h180z"/></g>
+        <g fill="#6d4462" opacity=".8"><rect x="381" y="246" width="6" height="40"/><rect x="414" y="240" width="7" height="46"/></g>
+        <g fill="#1d1530"><rect x="346" y="178" width="16" height="118"/><rect x="436" y="166" width="18" height="132"/></g>
+        <g stroke="#ffcf94" stroke-width="1.6"><path d="M354 192v92M445 180v104"/></g>
+        <g fill="#1d1530"><rect x="349" y="306" width="9" height="6"/><rect x="440" y="310" width="10" height="7"/></g>
+        <g><circle cx="400" cy="234" r="9" fill="url(#ng-shard)"/><circle cx="394" cy="214" r="8" fill="url(#ng-shard)"/><circle cx="402" cy="194" r="7" fill="url(#ng-shard)"/></g>
+        <g fill="#e9fffb"><path d="M400 228l2.6 6-2.6 6-2.6-6z"/><path d="M394 209l2.2 5-2.2 5-2.2-5z"/><path d="M402 189l2 5-2 5-2-5z"/></g>
+        <g transform="translate(400 262)"><path d="M0-9 5 3 27 8 5 7 0 10-5 7-27 8-5 3z" fill="#22182e"/><circle cy="8" r="2.6" fill="#a9fff1"/></g>
+      </svg>
+      <div class="panel panel-small panel-nogl">
+        <p class="kicker">Vésper</p>
+        <h2 class="nogl-title" data-en="This game needs WebGL">Este jogo precisa de WebGL</h2>
+        <p class="note" data-en="Your browser did not allow 3D graphics on this page. Try an up-to-date browser, or turn on hardware acceleration in its settings.">Seu navegador não liberou gráficos 3D nesta página. Tente um navegador atualizado ou ative a aceleração de hardware nas configurações.</p>
+      </div>
+    </div>
+
+    <noscript><p class="noscript">Este jogo precisa de JavaScript. · This game needs JavaScript.</p></noscript>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </section>
+
+  <footer class="about">
+    <h2 data-en="About this example">Sobre este exemplo</h2>
+    <p data-en="Vésper and the Quarto Crescente studio are fictional. This game was made by an AI in Claude Code as an example for the Specialist Agent site: every model, light and sound is built in code, with no downloaded assets. Nothing here is a real product or offer.">Vésper e o estúdio Quarto Crescente são fictícios. Este jogo foi feito por uma IA no Claude Code como exemplo para o site do Specialist Agent: cada modelo, luz e som é construído em código, sem arquivos baixados. Nada aqui é um produto ou uma oferta real.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -307,8 +307,7 @@
       "nivel": "info",
       "pacote": "npm:@playwright/mcp@0.0.85"
      }
-    ],
-    "commit": "b5b01ac4f889"
+    ]
    }
   },
   {
@@ -437,8 +436,7 @@
       "id": "sem-licenca",
       "nivel": "info"
      }
-    ],
-    "commit": "1780c5e5a552"
+    ]
    }
   },
   {
@@ -569,8 +567,7 @@
       "nivel": "info",
       "pacote": "npm:chrome-devtools-mcp@1.13.0"
      }
-    ],
-    "commit": "d643997c82e9"
+    ]
    }
   },
   {
@@ -678,8 +675,7 @@
       "nivel": "info",
       "pacote": "npm:skills@1.8.1"
      }
-    ],
-    "commit": "0f2e23b32bb1"
+    ]
    }
   },
   {
@@ -794,8 +790,7 @@
       "nivel": "info",
       "arquivo": "skills/floorplan/SKILL.md"
      }
-    ],
-    "commit": "5e3eaac96397"
+    ]
    }
   },
   {
@@ -909,8 +904,7 @@
       "nivel": "info",
       "pacote": "npm:skills@1.8.1"
      }
-    ],
-    "commit": "7e541aa4d736"
+    ]
    }
   },
   {
@@ -1023,8 +1017,7 @@
       "nivel": "info",
       "pacote": "npm:playwright@1.65.1"
      }
-    ],
-    "commit": "6f80380b9185"
+    ]
    }
   },
   {
@@ -1141,8 +1134,7 @@
       "nivel": "info",
       "arquivo": "plugin/hooks/hooks.json"
      }
-    ],
-    "commit": "707474d24d0d"
+    ]
    }
   },
   {
@@ -1249,8 +1241,7 @@
       "id": "novo",
       "nivel": "atencao"
      }
-    ],
-    "commit": "d12026c34452"
+    ]
    }
   },
   {
@@ -1355,8 +1346,7 @@
       "nivel": "info",
       "arquivo": "plugins/protect-mcp/hooks/hooks.json"
      }
-    ],
-    "commit": "9c61ab243def"
+    ]
    }
   },
   {
@@ -3852,8 +3842,7 @@
       "nivel": "info",
       "pacote": "npm:skills@1.8.1"
      }
-    ],
-    "commit": "8286774b22a2"
+    ]
    }
   },
   {
@@ -3961,8 +3950,7 @@
       "id": "novo",
       "nivel": "atencao"
      }
-    ],
-    "commit": "3f38c3f6cce3"
+    ]
    }
   },
   {
@@ -4074,8 +4062,7 @@
       "nivel": "info",
       "arquivo": "plugins/savvy-progress/hooks/hooks.json"
      }
-    ],
-    "commit": "c871c153ead5"
+    ]
    }
   },
   {
@@ -4187,8 +4174,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "cf0d39f3785d"
+    ]
    }
   },
   {
@@ -4304,8 +4290,7 @@
       "nivel": "info",
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
-    ],
-    "commit": "993543784801"
+    ]
    }
   },
   {
@@ -4417,8 +4402,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "3ce5b1c44ac9"
+    ]
    }
   },
   {
@@ -4530,8 +4514,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "771b3d8e13d1"
+    ]
    }
   },
   {
@@ -4645,8 +4628,7 @@
       "nivel": "info",
       "arquivo": "claude-code/mods/blast-radius/hooks/hooks.json"
      }
-    ],
-    "commit": "569c5283d9a0"
+    ]
    }
   },
   {
@@ -4759,8 +4741,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "b6c42326903a"
+    ]
    }
   },
   {
@@ -4878,8 +4859,7 @@
       "nivel": "info",
       "arquivo": "claude-code-plugin/hooks/hooks.json"
      }
-    ],
-    "commit": "e459febc2b74"
+    ]
    }
   },
   {
@@ -5131,8 +5111,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "22f0b463e7a5"
+    ]
    }
   },
   {
@@ -5274,7 +5253,6 @@
       "arquivo": "claude-mem-cursor/hooks/hooks.json"
      }
     ],
-    "commit": "0c488b54e761",
     "revisado": {
      "nivel": "atencao",
      "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
@@ -5534,8 +5512,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "4087030ad2dc"
+    "achados": []
    }
   },
   {
@@ -5657,8 +5634,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "8ba2ac945eba"
+    "achados": []
    }
   },
   {
@@ -5783,8 +5759,7 @@
       "nivel": "info",
       "pacote": "npm:@playwright/mcp@0.0.85"
      }
-    ],
-    "commit": "78eca85361ef"
+    ]
    }
   },
   {
@@ -5891,8 +5866,7 @@
       "nivel": "info",
       "arquivo": "skills/hud/SKILL.md"
      }
-    ],
-    "commit": "9d2b6fa4df43"
+    ]
    }
   },
   {
@@ -6213,8 +6187,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "e435a22574fe"
+    "achados": []
    }
   },
   {
@@ -6319,8 +6292,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "dec7e4188c0e"
+    ]
    }
   },
   {
@@ -6527,8 +6499,7 @@
       "nivel": "info",
       "arquivo": "packages/claude-code-plugin/commands/install-taskmaster.md"
      }
-    ],
-    "commit": "c0c98d367c55"
+    ]
    }
   },
   {
@@ -7048,8 +7019,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "ed74d115b7fb"
+    "achados": []
    }
   },
   {
@@ -7153,8 +7123,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "6b5299e8a83c"
+    "achados": []
    }
   },
   {
@@ -7278,8 +7247,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "9092ab905550"
+    "achados": []
    }
   },
   {
@@ -7396,8 +7364,7 @@
       "nivel": "info",
       "pacote": "npm:ruv-swarm@2.0.1"
      }
-    ],
-    "commit": "3a1479883b55"
+    ]
    }
   },
   {
@@ -7603,8 +7570,7 @@
       "nivel": "info",
       "arquivo": ".claude/docs/setup-requirements.md"
      }
-    ],
-    "commit": "abc0de79d6ce"
+    ]
    }
   },
   {
@@ -7714,8 +7680,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "3c4ac6c38e41"
+    ]
    }
   },
   {
@@ -7821,8 +7786,7 @@
       "nivel": "atencao",
       "arquivo": "skills/unity/unity-csharp-scripting/references/agent-checks.md"
      }
-    ],
-    "commit": "c6ca6c41c839"
+    ]
    }
   },
   {
@@ -11165,8 +11129,7 @@
       "nivel": "info",
       "arquivo": "cursor-plugin/hooks/hooks.json"
      }
-    ],
-    "commit": "1995764b4936"
+    ]
    }
   },
   {
@@ -11271,8 +11234,7 @@
       "nivel": "info",
       "arquivo": ".claude-plugin/plugin.json"
      }
-    ],
-    "commit": "b4ee71d557d9"
+    ]
    }
   },
   {
@@ -11570,8 +11532,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "d2ef2680594f"
+    "achados": []
    }
   },
   {
@@ -11671,8 +11632,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "39b723ceebf8"
+    "achados": []
    }
   },
   {
@@ -11780,8 +11740,7 @@
       "nivel": "info",
       "arquivo": "skills/unity-cli/SKILL.md"
      }
-    ],
-    "commit": "2d68641b2405"
+    ]
    }
   },
   {
@@ -11888,8 +11847,7 @@
       "nivel": "info",
       "arquivo": "hooks/hooks.json"
      }
-    ],
-    "commit": "0e27bde2b55c"
+    ]
    }
   },
   {
@@ -11992,8 +11950,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "ab6cb2c58b0d"
+    "achados": []
    }
   },
   {
@@ -12299,8 +12256,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "5914ce5bd9d1"
+    "achados": []
    }
   },
   {
@@ -12518,8 +12474,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "1209744fad78"
+    "achados": []
    }
   },
   {
@@ -12621,8 +12576,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "643c64f3edf9"
+    "achados": []
    }
   },
   {
@@ -12855,8 +12809,7 @@
       "nivel": "info",
       "pacote": "pypi:mcp-for-blender@2.2.9"
      }
-    ],
-    "commit": "8f40787fbde8"
+    ]
    }
   },
   {
@@ -13076,8 +13029,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "5dc63112ff44"
+    "achados": []
    }
   },
   {
@@ -13186,8 +13138,7 @@
       "nivel": "info",
       "arquivo": ".claude-plugin/plugin.json"
      }
-    ],
-    "commit": "9def814c655a"
+    ]
    }
   },
   {
@@ -13303,8 +13254,7 @@
       "nivel": "info",
       "pacote": "npm:skills@1.8.1"
      }
-    ],
-    "commit": "02d8931b626d"
+    ]
    }
   },
   {
@@ -13405,8 +13355,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "0c0c49bc168e"
+    "achados": []
    }
   },
   {
@@ -13524,8 +13473,7 @@
       "nivel": "info",
       "pacote": "npm:@mobilenext/mobile-mcp@1.0.17"
      }
-    ],
-    "commit": "ad3b42336d89"
+    ]
    }
   },
   {
@@ -13746,8 +13694,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "1e980252087b"
+    "achados": []
    }
   },
   {
@@ -13861,8 +13808,7 @@
       "nivel": "info",
       "arquivo": ".claude-plugin/plugin.json"
      }
-    ],
-    "commit": "391c2f0606a7"
+    ]
    }
   },
   {
@@ -14373,8 +14319,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "e26dc6a639b3"
+    "achados": []
    }
   },
   {
@@ -14585,8 +14530,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "562c0cf23c42"
+    "achados": []
    }
   },
   {
@@ -14813,8 +14757,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "9f4fce6f4990"
+    "achados": []
    }
   },
   {
@@ -14920,8 +14863,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "0c7cf8983099"
+    "achados": []
    }
   },
   {
@@ -15580,8 +15522,7 @@
       "nivel": "info",
       "pacote": "npm:skills@1.8.1"
      }
-    ],
-    "commit": "403faab3307b"
+    ]
    }
   },
   {
@@ -15785,8 +15726,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "291034081160"
+    "achados": []
    }
   },
   {
@@ -15993,8 +15933,7 @@
       "ok": true
      }
     ],
-    "achados": [],
-    "commit": "82010b292127"
+    "achados": []
    }
   },
   {
@@ -16109,8 +16048,7 @@
       "nivel": "info",
       "pacote": "npm:skills@1.8.1"
      }
-    ],
-    "commit": "a16e19a65260"
+    ]
    }
   }
  ],

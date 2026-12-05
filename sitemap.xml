@@ -85,4 +85,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/security"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/pt/security"/>
   </url>
+  <url><loc>https://specialistagent.com.br/examples/3d-landing/</loc><lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/examples/3d-landing/?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/examples/3d-landing/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/examples/3d-landing/"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/examples/browser-game/</loc><lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/examples/browser-game/?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/examples/browser-game/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/examples/browser-game/"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/examples/ai-images/</loc><lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/examples/ai-images/?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/examples/ai-images/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/examples/ai-images/"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/examples/app-database/</loc><lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/examples/app-database/?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/examples/app-database/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/examples/app-database/"/>
+  </url>
 </urlset>

@@ -1,7 +1,7 @@
-:HL["/_next/static/chunks/0pqvnxfzolgvo.css","style"]
+:HL["/_next/static/chunks/038x_74iu28uc.css","style"]
 :HC["/",""]
 :HL["/_next/static/chunks/18jjm_t0it9ge.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"como-funciona","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(redirects)","h":112,"c":"$Q2"}]]
-0:{"b":"YlYZK8j7mMCA_aYE--vLz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"FfJLvwS-TePVcr_9l1jOo","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
