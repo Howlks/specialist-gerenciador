@@ -1,0 +1,79 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "list-etag",
+  "pageInfo": { "totalResults": 9, "resultsPerPage": 9 },
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "v1",
+      "id": "ptVideo0001",
+      "snippet": { "publishedAt": "2026-11-28T14:00:00Z", "channelId": "UCaaaaaaaaaaaaaaaaaaaaa1", "title": "Como instalar o Ollama no Windows", "description": "Passo a passo para rodar modelos no seu PC.", "channelTitle": "Canal Um", "categoryId": "28", "liveBroadcastContent": "none", "defaultAudioLanguage": "pt-BR" },
+      "contentDetails": { "duration": "PT12M34S", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v2",
+      "id": "ptVideo0002",
+      "snippet": { "publishedAt": "2026-11-20T10:00:00Z", "channelId": "UCaaaaaaaaaaaaaaaaaaaaa2", "title": "IA local & grátis", "description": "Usando o OLLAMA com o Open WebUI.", "channelTitle": "Canal Dois", "categoryId": "28", "liveBroadcastContent": "none" },
+      "contentDetails": { "duration": "PT1H2M3S", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v3",
+      "id": "ptShort0003",
+      "snippet": { "publishedAt": "2026-11-25T10:00:00Z", "channelId": "UCaaaaaaaaaaaaaaaaaaaaa3", "title": "Ollama em 45 segundos #shorts", "description": "", "channelTitle": "Canal Três", "categoryId": "28", "liveBroadcastContent": "none" },
+      "contentDetails": { "duration": "PT45S", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v4",
+      "id": "ptLive00004",
+      "snippet": { "publishedAt": "2026-12-01T10:00:00Z", "channelId": "UCaaaaaaaaaaaaaaaaaaaaa4", "title": "AO VIVO: testando o Ollama", "description": "", "channelTitle": "Canal Quatro", "categoryId": "28", "liveBroadcastContent": "live" },
+      "contentDetails": { "duration": "P0D", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "uploaded", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v5",
+      "id": "enVideo0001",
+      "snippet": { "publishedAt": "2026-11-27T09:00:00Z", "channelId": "UCbbbbbbbbbbbbbbbbbbbbb1", "title": "Run LLMs locally with ollama", "description": "A full tutorial.", "channelTitle": "Channel One", "categoryId": "28", "liveBroadcastContent": "none", "defaultLanguage": "en" },
+      "contentDetails": { "duration": "PT8M", "dimension": "2d", "definition": "hd", "caption": "true", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v6",
+      "id": "enPriv00002",
+      "snippet": { "publishedAt": "2026-11-26T09:00:00Z", "channelId": "UCbbbbbbbbbbbbbbbbbbbbb2", "title": "Ollama review", "description": "", "channelTitle": "Channel Two", "categoryId": "28", "liveBroadcastContent": "none" },
+      "contentDetails": { "duration": "PT20M", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "unlisted", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v7",
+      "id": "enNoEmb0003",
+      "snippet": { "publishedAt": "2026-11-24T09:00:00Z", "channelId": "UCbbbbbbbbbbbbbbbbbbbbb3", "title": "Ollama vs LM Studio", "description": "", "channelTitle": "Channel Three", "categoryId": "28", "liveBroadcastContent": "none" },
+      "contentDetails": { "duration": "PT15M", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": true, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": false, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v8",
+      "id": "enVideo0004",
+      "snippet": { "publishedAt": "2026-11-23T09:00:00Z", "channelId": "UCbbbbbbbbbbbbbbbbbbbbb4", "title": "@someone <b>Ollama</b> [click](https://example.com) #12", "description": "", "channelTitle": "@chan_nel", "categoryId": "28", "liveBroadcastContent": "none", "defaultLanguage": "en" },
+      "contentDetails": { "duration": "PT5M", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    },
+    {
+      "kind": "youtube#video",
+      "etag": "v9",
+      "id": "enVideo0005",
+      "snippet": { "publishedAt": "2026-11-22T09:00:00Z", "channelId": "UCbbbbbbbbbbbbbbbbbbbbb5", "title": "Five things about Ollama", "description": "", "channelTitle": "Channel Five", "categoryId": "28", "liveBroadcastContent": "none" },
+      "contentDetails": { "duration": "PT10M", "dimension": "2d", "definition": "hd", "caption": "false", "licensedContent": false, "projection": "rectangular" },
+      "status": { "uploadStatus": "processed", "privacyStatus": "public", "license": "youtube", "embeddable": true, "publicStatsViewable": true, "madeForKids": false }
+    }
+  ]
+}

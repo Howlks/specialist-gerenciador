@@ -157,8 +157,10 @@ export const expiredComments = (comments, now) => comments.filter((c) => isRobot
 // The reason of a Google API error ("quotaExceeded", "keyInvalid"...), never its message, which could echo the request.
 async function errorReason(resp) {
   try {
-    const body = await resp.json();
-    return String(body?.error?.errors?.[0]?.reason || body?.error?.status || "");
+    const e = (await resp.json())?.error || {};
+    // The quota or key reason may sit in `errors` (keyInvalid) or in `details` (API_KEY_INVALID).
+    const reasons = [...(e.errors || []), ...(e.details || [])].map((x) => String(x?.reason || "")).filter(Boolean);
+    return reasons.find((r) => QUOTA.has(r) || /key/i.test(r)) || reasons[0] || String(e.status || "");
   } catch {
     return "";
   }
@@ -246,7 +248,10 @@ export async function runSuggestions({ key = "", fetchFn = fetch, now = Date.now
   const ids = found.flatMap((f) => f.candidates.map((c) => c.id));
   stats.candidates = ids.length;
   const details = new Map();
-  for (let n = 0; n < ids.length && !stop && stats.lists < MAX_LIST_CALLS; n += LIST_BATCH) {
+  // search.list has its own quota bucket: after a quotaExceeded there, videos.list still checks what was found. A refused
+  // key stops it too, and a quota error of videos.list itself stops the rest of the calls.
+  let listStop = Boolean(stop && !stop.quota);
+  for (let n = 0; n < ids.length && !listStop && stats.lists < MAX_LIST_CALLS; n += LIST_BATCH) {
     stats.lists++;
     try {
       const data = await call(listUrl(ids.slice(n, n + LIST_BATCH)), { key, fetchFn });
@@ -254,7 +259,7 @@ export async function runSuggestions({ key = "", fetchFn = fetch, now = Date.now
     } catch (error) {
       log(`Consulta de detalhes ${stats.lists} falhou: ${error.message}`);
       if (error.stop) {
-        stop = error;
+        listStop = true;
         stats.quota = stats.quota || error.quota;
       }
     }

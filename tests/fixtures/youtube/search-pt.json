@@ -1,0 +1,114 @@
+{
+  "kind": "youtube#searchListResponse",
+  "etag": "pt-etag",
+  "nextPageToken": "CAoQAA",
+  "regionCode": "BR",
+  "pageInfo": { "totalResults": 7, "resultsPerPage": 10 },
+  "items": [
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e1",
+      "id": { "kind": "youtube#video", "videoId": "ptVideo0001" },
+      "snippet": {
+        "publishedAt": "2026-11-28T14:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa1",
+        "title": "Como instalar o Ollama no Windows",
+        "description": "Passo a passo para rodar modelos no seu PC.",
+        "thumbnails": { "default": { "url": "https://i.ytimg.com/vi/ptVideo0001/default.jpg", "width": 120, "height": 90 } },
+        "channelTitle": "Canal Um",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-28T14:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e2",
+      "id": { "kind": "youtube#video", "videoId": "ptVideo0002" },
+      "snippet": {
+        "publishedAt": "2026-11-20T10:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa2",
+        "title": "IA local &amp; grátis",
+        "description": "Usando o OLLAMA com o Open WebUI.",
+        "thumbnails": {},
+        "channelTitle": "Canal Dois",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-20T10:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e3",
+      "id": { "kind": "youtube#video", "videoId": "ptShort0003" },
+      "snippet": {
+        "publishedAt": "2026-11-25T10:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa3",
+        "title": "Ollama em 45 segundos #shorts",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Canal Três",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-25T10:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e4",
+      "id": { "kind": "youtube#video", "videoId": "ptLive00004" },
+      "snippet": {
+        "publishedAt": "2026-12-01T10:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa4",
+        "title": "AO VIVO: testando o Ollama",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Canal Quatro",
+        "liveBroadcastContent": "live",
+        "publishTime": "2026-12-01T10:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e5",
+      "id": { "kind": "youtube#video", "videoId": "ptUnrel0005" },
+      "snippet": {
+        "publishedAt": "2026-11-22T10:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa5",
+        "title": "Receita de bolo de cenoura",
+        "description": "Fofinho e fácil.",
+        "thumbnails": {},
+        "channelTitle": "Canal Cinco",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-22T10:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e6",
+      "id": { "kind": "youtube#video", "videoId": "EXISTING001" },
+      "snippet": {
+        "publishedAt": "2026-11-21T10:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa6",
+        "title": "Ollama: o vídeo que já está no catálogo",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Canal Seis",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-21T10:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "e7",
+      "id": { "kind": "youtube#video", "videoId": "liveIdOld01" },
+      "snippet": {
+        "publishedAt": "2026-11-19T10:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa7",
+        "title": "Ollama: sugerido na semana passada",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Canal Sete",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-19T10:00:00Z"
+      }
+    }
+  ]
+}
