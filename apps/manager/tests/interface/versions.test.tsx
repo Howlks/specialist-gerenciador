@@ -26,6 +26,8 @@ describe('versions', () => {
     const { store } = await mount()
     store.set({ drawer: { key: 'skill:roblox-game' } })
     const drawer = await screen.findByRole('dialog')
+    // The version actions live in the drawer's "Instalar" tab (drawer-and-media.md R25).
+    fireEvent.click(within(drawer).getByRole('tab', { name: 'Instalar' }))
     fireEvent.click(within(drawer).getByRole('button', { name: 'Voltar versão' }))
     const modal = await screen.findByRole('dialog', { name: /para a versão anterior/ })
     expect(within(modal).getByText(/Volta para 4d1e0b7/)).toBeTruthy()
@@ -41,6 +43,8 @@ describe('versions', () => {
     const key = 'plugin:superpowers@claude-plugins-official'
     store.set({ drawer: { key } })
     const drawer = await screen.findByRole('dialog')
+    // The version actions live in the drawer's "Instalar" tab (drawer-and-media.md R25).
+    fireEvent.click(within(drawer).getByRole('tab', { name: 'Instalar' }))
     fireEvent.click(within(drawer).getByRole('button', { name: 'Ignorar a versão 6.4.2' }))
     await waitFor(() => expect(store.get().scan.statuses[key]).toMatchObject({ status: 'atualizado', ignored: '6.4.2' }))
     expect(await within(drawer).findByText('6.4.2 ignorada')).toBeTruthy()
@@ -53,6 +57,8 @@ describe('versions', () => {
     const key = 'plugin:superpowers@claude-plugins-official'
     store.set({ drawer: { key } })
     const drawer = await screen.findByRole('dialog')
+    // The version actions live in the drawer's "Instalar" tab (drawer-and-media.md R25).
+    fireEvent.click(within(drawer).getByRole('tab', { name: 'Instalar' }))
     expect(within(drawer).queryByText(/Brainstorm mais rápido/)).toBeNull()
     const det = within(drawer).getByText('Novidades da versão').closest('details')!
     det.open = true

@@ -52,4 +52,6 @@ export const resources = {
   'vd.note': 'The YouTube or Instagram player only loads when you click. The videos belong to the channels shown.',
   'vd.original': 'Open the original',
   'vd.channel': 'Channel',
+  'vd.inPt': 'Video in Portuguese',
+  'vd.inEn': 'Video in English',
 } satisfies Dict

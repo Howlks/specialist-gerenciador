@@ -77,6 +77,11 @@ describe('data build', () => {
     expect(fake.apoio.temPix).toBe(true)
     for (const s of [...Object.values(SECRETS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(text).not.toContain(s)
   })
+  it('app feed: the video thumbnails switch goes out only as true (manager/drawer-and-media.md R27)', () => {
+    expect(data.app.app).not.toHaveProperty('videoThumbnails')
+    expect(buildAppFeed({ config: { app: { videoThumbnails: true } } }).app.videoThumbnails).toBe(true)
+    for (const videoThumbnails of [false, 'true', 1, null, undefined]) expect(buildAppFeed({ config: { app: { videoThumbnails } } }).app, String(videoThumbnails)).not.toHaveProperty('videoThumbnails')
+  })
   it('courses: only public fields, no paid video or PDF', () => {
     const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'modulos']
     expect(data.cursos.cursos.every((c: object) => Object.keys(c).every((k) => fields.includes(k)))).toBe(true)

@@ -31,6 +31,7 @@ describe('preview and videos in the manager', () => {
     const drawer = await screen.findByRole('dialog', { name: 'n8n' })
     expect(within(drawer).getByText('Ainda sem prévia')).toBeTruthy()
     expect(drawer.querySelector('iframe')).toBeNull()
+    fireEvent.click(within(drawer).getByRole('tab', { name: /^Vídeos/ }))
     const buttons = within(drawer).getAllByRole('button', { name: /Assistir aqui/ })
     expect(buttons.length).toBeGreaterThanOrEqual(2)
     fireEvent.click(buttons[0]!)
