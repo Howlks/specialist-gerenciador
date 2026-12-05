@@ -17,6 +17,13 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 3. If it does not fit, put the `dono/projeto` (owner/project) in `data/ignorados.json` so it does not show up again.
 4. Run `npm run update-stats` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
 
+## Released commit
+
+The **Segurança do catálogo** Action reads each skill, plugin, mod and connector repository at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. The seal speaks for the **released** commit (`released`), not for the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have.
+
+- A newer commit held by a new finding shows in the run log and in the repository's `history`. Read the finding: if it is a false alarm, record the review in `data/seguranca-revisao.json`; if it is real, take the item out of the catalog.
+- After a rules change (`RULES_VERSION`), every repository is read again; review the items whose seal changed before the merge.
+
 ## Format of a project
 
 ```json

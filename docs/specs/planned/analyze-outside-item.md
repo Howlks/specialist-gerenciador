@@ -41,7 +41,7 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 ## Files
 
 - `scripts/seguranca-leitura.mjs` (new) — `varrerLidos`, `queryPackage` (taken from `scripts/security.mjs:58`), `checkPackages` (R8 limits) and `enderecoGithub` (R1); `scripts/seguranca-leitura.d.mts` (new) — types for `packages/`
-- `scripts/security.mjs:45-127` — starts importing those functions; `:213` — `main()` only runs when the file is the one called (done by `planned/security-phase-2.md`, which comes first; `planned/submit-by-url.md` builds on this spec and that one)
+- `scripts/security.mjs:45-133` — starts importing those functions; `:230` — `main()` only runs when the file is the one called (already done by `planned/security-phase-2.md`, which comes first; `planned/submit-by-url.md` builds on this spec and that one)
 - `scripts/security-rules.mjs:8`, `:153-154` — `FINDING_LEVEL`, `CODE` and `IGNORE` exported; `scripts/security-rules.mjs` — `foraDoCatalogo` (R10); constants `FONTE` and `BINARIO`, if `planned/full-catalog-scan.md` has not created them yet (R3)
 - `packages/core/src/node/analise.ts` (new) — `analisarPasta`, `analisarEndereco`, `analisarComando`, layers, label, cleanup and limits (R2 to R15)
 - `packages/cli/src/commands/analyze.ts` (new) — question, output and sentence per `id` (R1, R7, R13); `packages/cli/src/args.ts:12`, `:15`, `:49`, `:86` and `packages/cli/src/run.ts:77` — command and `--offline` flag; `packages/cli/src/help.ts:219` — help
@@ -60,7 +60,7 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 
 ## Known failures
 
-- Nothing in `scripts/` can be imported: `scanRepo` mixes clone and reading (`scripts/security.mjs:95-127`), `json` and `queryPackage` are private (`:45`, `:58`) and `main()` runs on import (`:213`).
+- `scripts/security.mjs` can be imported and exports `scanRepo`, but `scanRepo` mixes clone and reading (`scripts/security.mjs:98-133`), and `json` and `queryPackage` are private (`:46`, `:59`).
 - `buildSecurity` with empty `stats` produces `sem-licenca` and `novo` (`scripts/security-rules.mjs:119`, `:126`), `popular` false (`:133`) and `comandos` true when there is no command at all (`:100`). Without `repo`, `checksOrigin` gives `false` for any GitHub address (`:56`). R10 fixes this only for the outside item.
 - `FINDING_LEVEL`, `CODE` and `IGNORE` are private (`scripts/security-rules.mjs:8`, `:153-154`); only the finding ids are exported (`FINDING_IDS`), which the texts test compares with `apps/web/src/lib/i18n/security-ids.ts`.
 - An installed thing outside the catalog has no security information: `SecuritySection` comes out without `seg` (`apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:21`) and only the catalog part uses it (`apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:61`).

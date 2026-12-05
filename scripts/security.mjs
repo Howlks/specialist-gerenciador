@@ -4,7 +4,7 @@
 //      node scripts/security.mjs --forcar     (scans everything again)
 //      node scripts/security.mjs --so a,b     (only these ids)
 //      node scripts/security.mjs --falhar-em-risco   (does not write; exits with an error if any item ends up at risk)
-// Downloads only the small text files (shallow clone), looks for dangerous patterns and saves to data/seguranca.json.
+// Downloads only the small text files (shallow clone), looks for dangerous patterns and saves to data/seguranca.json (with the clone's commit, 30 days of history and the released commit).
 // The packages each item runs through npx or uvx are checked every time in the registry (npm, PyPI) and in the OSV vulnerability database:
 // a package can become dangerous without the repository changing. SA_NO_NET=1 skips this part.
 // The checks that do not depend on the code (source, license, maintenance...) are done in the build.
