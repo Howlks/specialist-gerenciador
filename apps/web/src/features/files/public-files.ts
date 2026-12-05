@@ -1,8 +1,8 @@
 // Public files generated at build: robots.txt, sitemap.xml, security.txt and CNAME.
 import { EXAMPLES, exampleHref } from '@/features/examples/examples'
-import { ITEMS } from '@/lib/catalog'
+import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
-import { itemRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
+import { itemRoute, packRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -35,6 +35,8 @@ export function sitemapXml(url: string, data: string): string {
     ...EXAMPLES.map((x) => ({ x: exampleHref(x.slug), pt: exampleHref(x.slug, 'pt'), en: exampleHref(x.slug, 'en'), locs: [exampleHref(x.slug)] })),
     // One page per catalog item (item-page.md R4).
     ...ITEMS.map((m) => group(itemRoute(m.id), [itemRoute(m.id)])),
+    // One page per official pack (pack-page.md R12).
+    ...PACKS.map((p) => group(packRoute(p.id), [packRoute(p.id)])),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')
   const entries = groups.flatMap((g) =>

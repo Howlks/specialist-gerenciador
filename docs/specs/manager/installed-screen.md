@@ -42,7 +42,7 @@ R31. The top bar has "Relatório de segurança" (Security report), always: it op
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:147` and `:157` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:149` and `:159` — `ReadPanel` and `CheckPanel` (R4, R24)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:25` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
@@ -50,12 +50,12 @@ R31. The top bar has "Relatório de segurança" (Security report), always: it op
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:130` — `tabOf`; `:133` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:66` — `installed` (filters and open tab); `:94` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:356` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:165` — `tabOf`; `:168` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/store.ts:68` — `installed` (filters and open tab); `:96` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:380` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
 - `apps/manager/src/interface/src/api/demo/index.ts:52` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:152` — `update`; `:166` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:157` — `update`; `:171` — `toggle` in the agent
 
 ## Tests
 

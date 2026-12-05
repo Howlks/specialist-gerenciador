@@ -11,7 +11,7 @@ Each official pack can have a cover, like the box of a game expansion. The cover
 R1. The cover is a versioned file at `apps/web/public/capas/<id>.png`, 1200 by 630 pixels and up to 200 KB. The theme cover is at `apps/web/public/capas/tema-<tema>.png`, with the same size.
 R2. The build stops, with the list of errors, when: the file name is not a pack id nor `tema-<key in temas>`; the image is not 1200 by 630; it is over 200 KB; or it is not PNG.
 R3. Order of choice, on the pack page and on the card: the pack cover; otherwise the theme's; otherwise `/og.png`. The choice happens at build time, with no network request.
-R4. The share image of `/packs/<id>` is the cover chosen in R3 (`planned/pack-page.md` R11).
+R4. The share image of `/packs/<id>` is the cover chosen in R3 (`site/pack-page.md` R11).
 R5. On the card, the cover goes above the name, cropped to 16 by 9, with an empty `alt`: the pack name is already in the card title.
 R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML.
 R7. The cover of an advanced-use pack does not replace or hide the tag and the risk warning (`site/packs.md` R14).

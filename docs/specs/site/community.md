@@ -16,7 +16,7 @@ R4. The avatar only shows if it comes from `https://avatars.githubusercontent.co
 R5. The title is cut at 80 characters.
 R6. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
 R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
-R8. The showcase is always visible, on the home page, on `/packs` and on `/community`. The home page shows up to 4 packs; the packs page and the community page show all of them.
+R8. The showcase is always visible, on the home page, on `/packs` and on `/community`. The home page shows up to 4 packs; the packs page and the community page show all of them. The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
 R9. An empty showcase, wherever it is (R8), shows the invitation to send the first pack and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style.
 R10. "Enviar meu pack" ("Submit my pack") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
 R11. With an empty setup, the button warns ("Plugue alguns itens antes de enviar.", "Plug in some items before submitting.") and goes to `/explore`.
@@ -35,7 +35,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 
 ## Files
 
-- `apps/web/src/features/community/data.ts:17` — check in the browser
+- `apps/web/src/features/community/data.ts:9` — `readCommunity`, check in the browser, through the core rule `readCommunityPacks` (`packages/core/src/community.ts:30`)
 - `apps/web/src/features/community/Community.tsx:12` — card and showcase
 - `apps/web/src/features/community/submit.ts:5` — repository and issue link
 - `apps/web/src/features/community/SubmitButton.tsx:19` — send button

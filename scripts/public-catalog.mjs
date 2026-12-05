@@ -37,13 +37,15 @@ function gateRisk(item) {
 
 export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
-  // `tok` comes only from the scan of the item's repository (catalog-security R28); one written by hand is dropped.
-  const itens = catalogo.itens.map(({ tok: _handWritten, ...item }) => {
+  // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
+  // stats run (catalog-format R22); one written by hand is dropped.
+  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({
       ...item,
       ...(tok !== undefined ? { tok } : {}),
+      ...(Number.isInteger(s.weekGain) ? { trending: s.weekGain } : {}),
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],
       need: item.need || [],

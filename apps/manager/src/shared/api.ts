@@ -33,12 +33,12 @@ export interface SaCalls {
   check(): Promise<ScanState>
   plan(ids: string[]): Promise<Plan>
   /** warningsRead: the "li os avisos" check (without it, an advanced-use plan fails with `warnings`); fingerprint: the shown plan's (a changed plan fails). */
-  install(ids: string[], warningsRead?: boolean, fingerprint?: string): Promise<Job | null>
-  update(keys: string[]): Promise<Job | null>
-  toggle(key: string, on: boolean): Promise<Job | null>
-  remove(key: string): Promise<Job | null>
+  install(ids: string[], warningsRead?: boolean, fingerprint?: string, from?: UrlSource): Promise<Job | null>
+  update(keys: string[], from?: UrlSource): Promise<Job | null>
+  toggle(key: string, on: boolean, from?: UrlSource): Promise<Job | null>
+  remove(key: string, from?: UrlSource): Promise<Job | null>
   /** Goes back to the version stored before the last update. */
-  rollback(key: string): Promise<Job | null>
+  rollback(key: string, from?: UrlSource): Promise<Job | null>
   /** Skips the version (or, with null, warns again). */
   ignoreVersion(key: string, version: string | null): Promise<ScanState>
   /** What's new of the update: version notes or compare link. */
@@ -83,7 +83,7 @@ export interface SaCalls {
   /** Where each agent of the usage log comes from (usage.md R19), resolved in the agent. */
   agentSources(names: string[]): Promise<AgentSource[]>
   /** Moves the user's or the project's file of this agent to the trash; the agent finds the file itself (usage.md R21). */
-  removeAgent(name: string): Promise<AgentRemoval>
+  removeAgent(name: string, id?: string): Promise<AgentRemoval>
   /** "Atualizar o Claude": one job that runs `claude update` (claude-code-version.md R10). null: no claude to update. */
   claudeUpdate(): Promise<Job | null>
   /** Windows, after a permission error: the same update in a PowerShell window with administrator rights (R12). Takes no argument. */
@@ -94,6 +94,18 @@ export interface SaCalls {
   securityReport(): Promise<SecurityReport>
   /** Asks for the folder and saves the report there as Markdown, under a new name; only with the window key. */
   saveSecurityReport(): Promise<SecurityReportSave>
+}
+
+/** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
+export type UrlSource = 'site' | 'terminal' | 'link'
+
+/**
+ * Started on the click, before any await (on-the-web.md R10): an empty tab and a clipboard write whose text comes later.
+ * `load` puts the address in the tab (null closes it); `copy` gives the text (null gives up) and says whether it went.
+ */
+export interface ClickHandoff {
+  load(url: string | null): void
+  copy(text: string | null): Promise<boolean>
 }
 
 export interface SaEvents {
@@ -118,6 +130,8 @@ export interface SaApi extends SaCalls {
   on<E extends SaEvent>(event: E, fn: (data: SaEvents[E]) => void): () => void
   /** Window without the key: asks the agent to open another one through the entry path, where it can confirm. */
   requestWindow?(): Promise<void>
+  /** Opens the empty tab and starts the copy on the click itself (on-the-web.md R10); missing where the window has no browser tab. */
+  openOnClick?(): ClickHandoff
 }
 
 // One name more or less here is a compile error.

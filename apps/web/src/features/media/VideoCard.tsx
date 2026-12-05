@@ -66,7 +66,7 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
 }
 
 /** List of creator videos, with the notice that the player only loads on click. */
-export function Videos({ videos, id, level = 3, heading = true }: { videos: readonly CreatorVideo[]; id: string; level?: 3 | 4 | 5; heading?: boolean }) {
+export function Videos({ videos, id, level = 3, heading = true }: { videos: readonly CreatorVideo[]; id: string; level?: 2 | 3 | 4 | 5; heading?: boolean }) {
   const T = useT()
   const H = `h${level}` as const
   if (!videos.length) return null

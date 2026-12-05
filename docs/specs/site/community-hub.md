@@ -26,12 +26,12 @@ R12. Every text of the page is in Portuguese and English.
 - `apps/web/src/features/community/CommunityHub.tsx:42` — `CommunityHub`, the sections and their conditions (R3 to R11)
 - `apps/web/src/features/community/CommunityHub.module.css` — the look
 - `apps/web/src/features/community/hub.ts:4` — `DISCUSSION_CATEGORIES`; `:12` — `discussionsUrl`; `:22` — `readContributors` (R6, R9)
-- `apps/web/src/features/community/data.ts:30` — `avatarSrc`, the avatar size (R10)
-- `apps/web/src/lib/config.ts:111` — `discordInvite` (R7)
+- `apps/web/src/features/community/data.ts:14` — `avatarSrc`, the avatar size (R10)
+- `apps/web/src/lib/config.ts:114` — `discordInvite` (R7)
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:9` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:61` — `mergeContributors`; `:97` — `contributorList` (R8)
+- `scripts/data.mjs:62` — `mergeContributors`; `:95` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests

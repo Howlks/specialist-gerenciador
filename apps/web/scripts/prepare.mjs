@@ -15,7 +15,7 @@ for (const name of readdirSync(LOGOS)) cpSync(join(LOGOS, name), join(WEB, "publ
 mkdirSync(join(WEB, "public", "fonts"), { recursive: true });
 for (const name of readdirSync(FONTS)) cpSync(join(FONTS, name), join(WEB, "public", "fonts", name));
 
-const missing = ["catalog.json", "app.json", "cursos.json", "npm.json", "repo.json"].filter((f) => !existsSync(join(ROOT, "catalog", f)));
+const missing = ["catalog.json", "app.json", "cursos.json", "npm.json", "repo.json", "community.json"].filter((f) => !existsSync(join(ROOT, "catalog", f)));
 if (missing.length) {
   console.error(`Faltam os dados em catalog/ (${missing.join(", ")}). Rode antes: npm run data`);
   process.exit(1);

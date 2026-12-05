@@ -3,7 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import { applyOverrides } from '@specialist-agent/core/hardware'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
-import { resolveAgents } from './agent-sources.ts'
+import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sources.ts'
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import type { Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
@@ -66,7 +66,8 @@ export function createController(d: Deps) {
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
-  const ownTrash = createOwnTrash(ctx, web)
+  // The `.sa-lixeira` of the user's and of each known project's agents folder count too (settings.md R20).
+  const ownTrash = createOwnTrash(ctx, web, () => agentTrashFolders([join(ctx.claudeDir, 'agents'), ...projectAgentDirs(agentFolders, ctx.home)]))
   const versions = createVersions({ ctx, exec, fetch: d.fetch })
 
   let catalog: Catalog = loadCatalog(ctx).cat
@@ -99,6 +100,7 @@ export function createController(d: Deps) {
     previous: previous(),
     scannedAt: lastScan?.scannedAt || null,
     claudeCli: lastScan ? lastScan.claudeCli : null,
+    ...(lastScan?.context ? { context: lastScan.context } : {}),
     checking,
     lastCheck: settings.get().lastCheck,
     claudeCode: claudeCode.state(),

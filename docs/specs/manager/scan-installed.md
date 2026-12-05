@@ -35,8 +35,8 @@ R17. A plugin from the `skills-dir` marketplace becomes `kind: 'skill'`. Two plu
 - `apps/manager/src/agent/files.ts` — reading git and frontmatter without running a command
 - `apps/manager/src/agent/store.ts:63` — "já tenho" (I have it) registry
 - `apps/manager/src/agent/ops.ts:154` — `forget` step on remove
-- `apps/manager/src/agent/rpc.ts:232` and `:255` — `settings` and `mark`
-- `apps/manager/src/agent/controller.ts:111` — `rescan`
+- `apps/manager/src/agent/rpc.ts:248` and `:271` — `settings` and `mark`
+- `apps/manager/src/agent/controller.ts:113` — `rescan`
 
 ## Tests
 

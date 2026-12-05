@@ -15,7 +15,7 @@ export function ModalRoot() {
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
-  if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} />
+  if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} id={modal.id} />
   if (modal.type === 'claudeUpdate') return <ClaudeUpdateModal />
   if (modal.type === 'claudeUpdateAdmin') return <ClaudeUpdateAdminModal />
   if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />

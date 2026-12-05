@@ -168,7 +168,7 @@ describe('public files', () => {
   })
   it('sitemap with the pages in both languages, robots and CNAME', () => {
     const sm = sitemapXml(config.marca.url, '2026-11-01')
-    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/?lang=en', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge']) expect(sm).toContain(`<loc>${config.marca.url}${u}</loc>`)
+    for (const u of ['/terms', '/privacy', '/transparency', '/pt/terms', '/?lang=en', '/pt/security', '/security', '/explore', '/support', '/how-it-works', '/badge', '/packs/agencia']) expect(sm).toContain(`<loc>${config.marca.url}${u}</loc>`)
     expect(sm).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(sm).toContain(`hreflang="en" href="${config.marca.url}/security"`)
     expect(robotsTxt(config.marca.url)).toContain(`Sitemap: ${config.marca.url}/sitemap.xml`)

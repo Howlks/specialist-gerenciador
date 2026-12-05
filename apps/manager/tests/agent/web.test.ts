@@ -311,3 +311,46 @@ test('on the web: webList compares with the installed items, webMarkSent and web
   expect(calls).toEqual([['list', p], ['markSent', p.key, ['a'], true, p], ['forget', p.key, 'a']])
   expect(sent).toEqual([[['plugin:p@m/a'], false]])
 })
+test('on the web: the top folder inside the .zip is the SKILL.md name when Claude.ai accepts it, else the folder; a .zip with another top folder is rebuilt (R3, R10)', () => {
+  const home = tempFolder('sa-web-raiz-')
+  const ctx = { data: join(home, '.specialist-agent'), base: join(home, 'SpecialistAgent') }
+  const skill = (folder: string, name: string) => {
+    const dir = join(home, '.claude', 'skills', folder)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'SKILL.md'), `---\nname: ${name}\ndescription: teste\n---\nOlá, mundo`)
+    return dir
+  }
+  const web = createWeb(ctx)
+  const named = skill('Pasta Diferente', '"pdf-tools"')
+  const r = web.exportSkills({ key: 'skill:Pasta Diferente', source: 'skill', name: 'PDF', path: named }, { onlyIfStale: true })
+  if (!r.ok) throw new Error('não gerou')
+  // The .zip file keeps the folder name; inside, the folder Claude.ai asks for.
+  expect(r.files[0]).toMatchObject({ name: 'Pasta Diferente', root: 'pdf-tools' })
+  expect(r.files[0]!.file.endsWith('Pasta Diferente.zip')).toBe(true)
+  expect(zipNames(readFileSync(r.files[0]!.file))).toEqual(['pdf-tools/SKILL.md'])
+  // Names Claude.ai refuses: the folder goes.
+  for (const bad of ['Com Espaço', 'claude-helper', 'my-anthropic-kit', 'a--b', 'x'.repeat(65), '']) {
+    const dir = skill('pasta-' + bad.length, bad)
+    const b = web.exportSkills({ key: 'skill:pasta-' + bad.length, source: 'skill', name: 'B', path: dir })
+    if (!b.ok) throw new Error('não gerou')
+    expect(b.files[0]!.root, bad).toBe('pasta-' + bad.length)
+  }
+  // Up to date while the name stays; a new name in SKILL.md rebuilds it with the new top folder.
+  const again = web.exportSkills({ key: 'skill:Pasta Diferente', source: 'skill', name: 'PDF', path: named }, { onlyIfStale: true })
+  expect(again.ok && again.files[0]!.root).toBe('pdf-tools')
+  writeFileSync(join(named, 'SKILL.md'), '---\nname: pdf-kit\n---\nOlá, mundo')
+  const renamed = web.exportSkills({ key: 'skill:Pasta Diferente', source: 'skill', name: 'PDF', path: named }, { onlyIfStale: true })
+  if (!renamed.ok) throw new Error('não gerou')
+  expect(zipNames(readFileSync(renamed.files[0]!.file))).toEqual(['pdf-kit/SKILL.md'])
+  // A record from before the field counts as the folder name: a skill whose name is the folder is not rebuilt for it.
+  const plain = skill('plain', 'plain')
+  const first = web.exportSkills({ key: 'skill:plain', source: 'skill', name: 'P', path: plain })
+  if (!first.ok) throw new Error('não gerou')
+  const db = JSON.parse(readFileSync(join(ctx.data, 'web.json'), 'utf8'))
+  delete db.itens['skill:plain'].files[0].root
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify(db))
+  const before = readFileSync(first.files[0]!.file)
+  const kept = web.exportSkills({ key: 'skill:plain', source: 'skill', name: 'P', path: plain }, { onlyIfStale: true })
+  expect(kept.ok && kept.files[0]!.root).toBeUndefined()
+  expect(readFileSync(first.files[0]!.file).equals(before)).toBe(true)
+})

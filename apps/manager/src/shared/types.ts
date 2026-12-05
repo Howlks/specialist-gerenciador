@@ -19,6 +19,8 @@ export interface Settings {
   lastCheck: string | null
   /** The GPU the user entered in My PC, on top of the detected one (like the terminal's --gpu and --vram). */
   placa?: ReportedGpu | null
+  /** The context window picked on the Usage screen (200000 or 1000000); null follows the model (usage.md R27). */
+  contextWindow?: number | null
 }
 
 /** Brand (nvidia, amd, intel, apple or none) and GPU memory in GB; whatever is missing follows the detected one. */
@@ -160,6 +162,14 @@ export interface ScanState {
   previous?: Record<string, PreviousInfo>
   /** The Claude Code version and the last Update Claude result (absent in an older agent). */
   claudeCode?: ClaudeCodeState | null
+  /** The default model in Claude Code's settings.json and its context window (usage.md R25, R26). */
+  context?: ContextInfo
+}
+
+export interface ContextInfo {
+  model: string | null
+  window: number
+  reason: 'model' | 'suffix' | 'older' | 'disabled' | 'unknown' | 'none'
 }
 
 export type StepKind = 'header' | 'mkdir' | 'exec' | 'shell' | 'copy' | 'open' | 'note' | 'fn'
@@ -296,6 +306,10 @@ export interface AgentSource {
   path?: string
   /** project: the project folder where it was found. */
   project?: string
+  /** user and project: the id of the file's line, a short hash of its path, which `removeAgent` takes (usage.md R21). */
+  id?: string
+  /** project: the files with the same name in other projects, in the order found, each with its line id (usage.md R19, R21). */
+  also?: { path: string; project: string; id: string }[]
 }
 
 /** `removeAgent`: whether the file left, and where it was kept when the system trash did not take it. */
@@ -341,6 +355,8 @@ export interface WebFile {
   size: number
   /** Content hash of the skill folder the .zip was built from (on-the-web.md R18). Missing in a record from before it. */
   hash?: string
+  /** The top folder inside the .zip: the SKILL.md `name` when valid, else the folder (on-the-web.md R3). Missing: the folder. */
+  root?: string
   /** "Já enviei": when the user said the .zip went to Claude.ai, and the content hash that went (R19). */
   sentAt?: string
   sentHash?: string
