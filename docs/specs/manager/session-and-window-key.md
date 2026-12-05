@@ -43,7 +43,7 @@ R21. A 3.2.0 window (still open, or the installed app before it reloads) sends t
 - `apps/manager/src/agent/start.ts:97` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:36` — exchange and storage of the key in the window
 - `apps/manager/src/interface/src/main.tsx:26` — order of the exchange when the window opens
-- `apps/manager/src/agent/rpc.ts:311` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row
+- `apps/manager/src/agent/rpc.ts:315` — `revokeWindows`; `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:141` — the Settings row
 
 ## Tests
 

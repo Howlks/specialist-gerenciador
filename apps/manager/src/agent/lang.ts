@@ -47,6 +47,7 @@ const PT = {
   pickFolder: 'Escolha a pasta dos programas do Specialist Agent',
   claudeUpdate: 'Atualizar o Claude Code',
   claudeUpdateAdmin: 'Atualizar o Claude Code como administrador',
+  pickReportFolder: 'Escolha a pasta onde salvar o relatório de segurança',
 }
 
 export type Texts = typeof PT
@@ -85,6 +86,7 @@ const EN: Texts = {
   pickFolder: 'Choose the folder for Specialist Agent apps',
   claudeUpdate: 'Update Claude Code',
   claudeUpdateAdmin: 'Update Claude Code as administrator',
+  pickReportFolder: 'Choose the folder to save the security report in',
 }
 
 // Texts of the core install steps, in English (the core uses Portuguese by default).

@@ -40,4 +40,4 @@ R10. No Action of its own: it runs by hand, or in the "Boletim" of the first wee
 - `data/seguranca.json` keeps only today's state: there is no history per quarter. The first report has nothing to compare with (R3).
 - The daily read covers `plugin`, `mod`, `skill` and `mcp` (`operations/catalog-security.md` R4): program, library and terminal tool only get in through package findings, until `planned/full-catalog-scan.md`.
 - Changing a rule bumps `RULES_VERSION` and changes the numbers without the items having changed: two reports with different versions are not directly comparable.
-- Outside this spec: a report of the user's machine (`planned/security-report.md`); charts.
+- Outside this spec: a report of the user's machine (`core/security-report.md`); charts.

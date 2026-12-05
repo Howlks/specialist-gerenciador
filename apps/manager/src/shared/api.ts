@@ -18,6 +18,8 @@ import type {
   Progress,
   Registry,
   ScanState,
+  SecurityReport,
+  SecurityReportSave,
   Settings,
   SettingsResult,
   UsageByDays,
@@ -88,6 +90,10 @@ export interface SaCalls {
   claudeUpdateAdmin(): Promise<Job | null>
   /** "Verificar de novo": reads the Claude Code version again (R2). */
   claudeCheck(): Promise<ScanState>
+  /** The security report of the AIs on this computer; reads only (security-report.md R9). */
+  securityReport(): Promise<SecurityReport>
+  /** Asks for the folder and saves the report there as Markdown, under a new name; only with the window key. */
+  saveSecurityReport(): Promise<SecurityReportSave>
 }
 
 export interface SaEvents {
@@ -123,6 +129,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
   claudeUpdate: true, claudeUpdateAdmin: true, claudeCheck: true,
+  securityReport: true, saveSecurityReport: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

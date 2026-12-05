@@ -10,6 +10,7 @@ import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_M
 import { createDemoAccount } from './account'
 import { browserLang, browserOS, demoAgentFiles, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
+import { demoSecurityReport } from './security-report'
 import { demoChangelog, demoPrevious } from './versions'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
@@ -250,6 +251,9 @@ export function createDemoApi(): SaApi {
       return jobs.run('claude-update', en() ? 'Update Claude Code as administrator' : 'Atualizar o Claude Code como administrador', [{ k: 'exec', file: 'powershell', args: ['claude update'] }], ['claude'], done(claudeUpdated))
     },
     claudeCheck: async () => state(),
+    securityReport: async () => demoSecurityReport({ version: desktopPkg.version, catalogDate: cat.atualizadoEm?.slice(0, 10) ?? null }),
+    // The demo writes nothing: it answers as if the file had been saved in the home folder.
+    saveSecurityReport: async () => ({ ok: true, path: `~/specialist-agent-security-report-${new Date().toISOString().slice(0, 10)}.md` }),
     ...account.calls,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]

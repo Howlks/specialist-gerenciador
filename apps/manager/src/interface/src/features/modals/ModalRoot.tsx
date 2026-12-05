@@ -2,6 +2,7 @@ import { useUi } from '../../state/context'
 import { PlanModal } from '../plan/PlanModal'
 import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
+import { SecurityReportModal } from '../installed/SecurityReport'
 import { BulkModal } from './BulkModal'
 import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
 
@@ -17,5 +18,6 @@ export function ModalRoot() {
   if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} />
   if (modal.type === 'claudeUpdate') return <ClaudeUpdateModal />
   if (modal.type === 'claudeUpdateAdmin') return <ClaudeUpdateAdminModal />
+  if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />
   return <EraseModal />
 }
