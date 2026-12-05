@@ -1,5 +1,5 @@
 .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--raise);border-radius:999px;padding:6px 12px 6px 9px;cursor:pointer;font:600 13.5px/1.55 var(--body);color:var(--ink);max-width:100%;min-width:0;flex:0 1 auto}
-.pill span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
 .ok{background:var(--ok)}
 @media (max-width:420px){.pill{padding:6px 10px 6px 8px;font-size:13px}}

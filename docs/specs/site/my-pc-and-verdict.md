@@ -33,7 +33,7 @@ R20. Free disk only counts in the "cabe no meu PC" filter, not in the verdict.
 R21. Intel with no Arc model gets the `pc.noteIntel` note and `vram` `0`. AMD with no RX model gets `vram` `0`. Apple gets the `pc.noteApple` note and an empty `vram`.
 R22. If the scripts' system (`os`) is empty, detection sets it to `mac` when the PC is a Mac, leaves it empty on Linux (there is no Linux script: `site/scripts-and-zip.md` R1) and sets it to `win` in the other cases (phone, unknown).
 R23. "Detectar de novo" ("Detect again"): if it finds the brand, it writes the detection with `src` `auto`, keeping the free disk and, when the detection has no RAM, the RAM already set. With no brand, it only warns and does not write.
-R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window.
+R24. The top pill shows the model and memory (`RTX 3060 · 12 GB`), the phone text, or the request to set it up. The dot gets the `ok` class with the PC known. Clicking opens the window. Its name is the text on it; with the PC known, screen readers also hear ", meu PC: configurar" (", my PC: set it up") after it.
 R25. A program (`env` with `app`) on a phone is `none`, with the `vd.pcT` text.
 R26. A pack summary is the worst case among its items (`no`, then `none`, `slow`, `ok`). `addon` counts as `ok`.
 R27. A GPU name with an Apple chip number (`M1` to `M9`, the core's `APPLE_CHIP`) and without Intel or Radeon is `apple`. "Apple GPU" alone, which Safari shows on every Mac (Intel ones included), leaves the brand unknown.

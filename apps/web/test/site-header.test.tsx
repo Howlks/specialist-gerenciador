@@ -93,6 +93,19 @@ describe('site header', () => {
     const btn = screen.getByRole('button', { name: 'Menu, 1 no setup' })
     expect(seen(btn)).toBe('Menu1')
   })
+
+  it('the PC pill and the language buttons are named from their text (my-pc-and-verdict.md R24, language.md R6)', () => {
+    changeState((e) => ({ ...e, pc: { os: 'win', brand: 'nvidia', vram: '12', ram: '32', disk: '200', gpu: 'RTX 3060', lap: 0, note: '', src: 'manual' } }))
+    const { unmount } = render(<Providers><Header /></Providers>)
+    const pill = screen.getByRole('button', { name: /^RTX 3060 · 12 GB, meu PC: configurar$/ })
+    expect(seen(pill)).toBe('RTX 3060 · 12 GB')
+    expect(screen.getByRole('button', { name: 'PT (Português)' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'EN (English)' }).getAttribute('aria-pressed')).toBe('false')
+    unmount()
+    changeState((e) => ({ ...e, pc: { ...e.pc, brand: '', vram: '', gpu: '', src: '' } }))
+    render(<Providers><Header /></Providers>)
+    expect(seen(screen.getByRole('button', { name: 'Configurar meu PC' }))).toBe('Configurar meu PC')
+  })
 })
 
 describe('top notice', () => {

@@ -1,6 +1,6 @@
 // My PC and the verdict for each program.
 export const pc = {
-  "pc.aria": ["Configurar meu PC", "Set up my PC"],
+  "pc.pillSr": [", meu PC: configurar", ", my PC: set it up"],
   "pc.myPC": ["Meu PC", "My PC"],
   "pc.mobile": ["Celular", "Phone"],
   "pc.setup": ["Configurar meu PC", "Set up my PC"],
