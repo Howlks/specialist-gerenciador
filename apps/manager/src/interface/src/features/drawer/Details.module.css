@@ -27,6 +27,11 @@
 .powers { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13px }
 .run { font-family: var(--mono); font-size: 12px; background: var(--code); padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; margin: 0 }
 .envs { font-size: 12px }
+.tools { margin: 8px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px }
+.tools li { display: grid; gap: 1px }
+.tools code { font-family: var(--mono); font-size: 12px; justify-self: start; background: var(--code); padding: 1px 6px; border-radius: 5px; word-break: break-all }
+.tools span { color: var(--muted) }
+.toolsH { margin: 12px 0 4px; font-size: 13px }
 @media (max-width: 760px) {
   .securityGrid { grid-template-columns: 1fr }
 }

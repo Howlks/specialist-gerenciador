@@ -116,7 +116,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (28)
+### core (29)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -127,6 +127,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [CLI: open and agent](core/cli-open-and-agent.md)
 - [CLI: pro](core/cli-pro.md)
 - [CLI: roll back](core/cli-rollback.md)
+- [Connector tools](core/connector-tools.md)
 - [Controller: adapters (Claude Code, Cursor, Codex)](core/controller-adapters.md) — partial
 - [Controller: cost measurement](core/controller-cost-measurement.md) — partial
 - [Controller: library](core/controller-library.md) — partial

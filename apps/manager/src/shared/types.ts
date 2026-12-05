@@ -1,4 +1,5 @@
 // Data that passes between the local agent and the manager window.
+import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Catalog, OS } from './catalog.ts'
@@ -59,6 +60,8 @@ export interface Entry {
   description?: string | null
   inventory?: Inventory
   tokens?: number
+  /** A connector measured by `context --measure` (mcp-medidas.json): its tools and cost (connector-tools.md R7). */
+  measured?: MeasuredConnector
   transport?: string
   alwaysLatest?: boolean
   venv?: boolean
