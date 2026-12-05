@@ -4,7 +4,7 @@
 
 ## What it does
 
-A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. The MCP tool `activate_profile` only shows what the profile would change.
+A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.1.0`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. The MCP tool `activate_profile` only shows what the profile would change.
 
 ## Rules
 

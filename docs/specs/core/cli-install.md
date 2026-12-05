@@ -39,16 +39,19 @@ R28. An item with status `manual` counts as manual in the summary even when ever
 R29. A folder that cannot be created (no permission, a file in the path) shows `Não consegui criar a pasta …` with the error code. In the `mkdir` step, only that item stops (R12). For the base folder, nothing runs: every active item shows under "Com problema" in the summary, without the folder line, and the exit is 1.
 R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had already run, the terminal says `Não desfiz o que já tinha rodado antes do erro` and lists those steps; the "Com problema" line of the summary also asks to check `o que ficou no lugar`. These do not count, because they changed nothing: the `mkdir` of a folder that already existed, the `exec` skipped by R14 or R31 and the `lenient` `shell` that gave an error (R20).
 R31. An `exec` step with `afterClone` (the fetch and checkout of the analyzed commit, `core/install-plan.md` R25, R26) runs only when the `unlessExists` step of that folder ran in the same item; when the clone was skipped by R14, it is skipped too and the folder stays at the commit it had. When it fails, the terminal removes the folder that the same item had just cloned and says `Apaguei a pasta <pasta>, que acabei de clonar: ela não chegou ao commit analisado.`; that clone is not listed among the leftovers of R30, and the next run clones again. If the folder cannot be removed, the terminal says so and asks to delete it before running again. The plan shows it with `(só num clone novo)`.
+R32. `--ai claude|cursor|codex` (default `claude`) is the AI the `skill`, `mcp`, `plugin` and `mod` items go into (`core/install-plan.md` R1); `all` is a usage error. With `cursor` or `codex` and without `--os`, an AI whose folder does not exist exits with 1 before the plan, with the folder (`O Cursor não está neste computador`). The plan opens with `Destino: <IA>` and each item shows its AI; a plan with nothing active says `Nada para instalar no <IA> (<sistema>)`. Rules: `planned/manage-cursor-and-codex.md` R16.
+R33. An `mcp` step registers the server with the library's `register` (`planned/manage-cursor-and-codex.md` R13): `Registrei <nome> em <arquivo>` counts as run; a key that already exists, or a server of that name stored in the library, is left as it is and the step is skipped; an error (unreadable file) stops the item.
 
 ## Files
 
-- `packages/cli/src/commands/install.ts:42` — `cmdInstall`
-- `packages/cli/src/commands/install.ts:18` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
-- `packages/cli/src/commands/install.ts:29` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:142` — `executePlan`
-- `packages/cli/src/install/execute.ts:65` — `runStep` (with `afterClone`, R31); `:81` — `runOne`; `:45` — `createFolder`
-- `packages/cli/src/install/execute.ts:15` and `:25` — `extendPath` and `refreshPath`
+- `packages/cli/src/commands/install.ts:44` — `cmdInstall`
+- `packages/cli/src/commands/install.ts:20` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
+- `packages/cli/src/commands/install.ts:31` — `reportUnknown`, unknown target messages
+- `packages/cli/src/install/execute.ts:168` — `executePlan`
+- `packages/cli/src/install/execute.ts:90` — `runStep` (with `afterClone`, R31); `:106` — `runOne`; `:47` — `createFolder`
+- `packages/cli/src/install/execute.ts:17` and `:27` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
+- `packages/cli/src/install/execute.ts:69` — `registerServer`, the `mcp` step (R33)
 
 ## Tests
 
@@ -56,6 +59,7 @@ R31. An `exec` step with `afterClone` (the fetch and checkout of the analyzed co
 - `packages/cli/test/advanced.test.ts` — `--yes` is not enough with advanced use
 - `packages/cli/test/plan-execution.test.ts` — folder of the `mkdir` step and base folder that cannot be created (R29), steps left in place after the error, without the folder that already existed, the skipped `exec` and the `lenient` `shell` with an error (R30)
 - `packages/cli/test/clone-folder.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
+- `packages/cli/test/install-ai.test.ts` — `--ai`: the destination in the plan, `all` and a missing AI, `--os`, the connector written in Cursor and Codex and left as it is the second time (R32, R33)
 - `packages/cli/test/pinned-clone.test.ts` — with real git on a local repository (`file://`): the fresh clone ends detached at the analyzed commit, not at HEAD; a folder that already had the clone stays where it was, without fetch or checkout; a commit the server does not have fails the item, removes the fresh clone, leaves it out of the leftovers and a retry clones again (R31)
 - `executePlan` and `runStep` (R11 to R13, R15, R16, R20 to R24, R28): no test.
 

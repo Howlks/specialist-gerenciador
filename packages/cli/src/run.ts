@@ -14,6 +14,7 @@ import { cmdLink } from './commands/link.ts'
 import { cmdRollback } from './commands/rollback.ts'
 import { cmdPC } from './commands/pc.ts'
 import { cmdProfile } from './commands/profile.ts'
+import { cmdRemove } from './commands/remove.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -67,6 +68,8 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
       return cmdCombos(rest, flags)
     case 'install':
       return cmdInstall(rest, flags)
+    case 'remove':
+      return cmdRemove(rest, flags)
     case 'link':
       return cmdLink(rest, flags)
     case 'rollback':
