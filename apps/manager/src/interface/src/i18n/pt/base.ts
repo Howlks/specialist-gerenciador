@@ -47,6 +47,8 @@ export const base = {
   'sega.pacote-inexistente': 'Roda um pacote que não existe no registro.',
   'sega.pacote-vulneravel': 'Roda um pacote com falha de segurança conhecida.',
   'sega.pacote-recente': 'Roda um pacote novo ou com versão recém-publicada.',
+  'sega.pos-instalacao': 'Roda um script sozinho ao ser instalado (postinstall).',
+  'sega.binario': 'Traz programas já compilados, que a análise não lê.',
   'side.courses': 'Cursos',
   'nav.installed': 'Instalados',
   'nav.discover': 'Descobrir',

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Weekly scan of the code of the catalog's skills, plugins, mods and connectors.
+// Daily scan of the code of every catalog item's repository, of any kind.
 // Usage: node scripts/security.mjs              (only what changed since last time)
 //      node scripts/security.mjs --forcar     (scans everything again)
 //      node scripts/security.mjs --so a,b     (only these ids)
@@ -15,11 +15,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
+import { scanFile, hookFindings, binaryFindings, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, byReadOrder, changedScripts, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
 const MAX_BLOB = 300 * 1024;
+const MAX_FILES = 1500;
 const MAX_FINDINGS = 12;
 const MAX_PACKAGES = 20;
 
@@ -105,29 +106,98 @@ export async function scanRepo(repo, { base = "https://github.com" } = {}) {
     if (!commit) return { erro: "clone" };
     // -z and core.quotePath=false: the real path, never git's C-quoted form ("caf\303\251"), even with accents.
     const ls = await run("git", ["-c", "core.quotePath=false", "ls-tree", "-r", "-l", "-z", commit], { cwd: r });
-    const files = [];
+    const tree = [];
     for (const line of ls.out.split("\0")) {
       const m = /^\d+ blob ([0-9a-f]+)\s+(\d+|-)\t(.+)$/s.exec(line);
-      if (!m) continue;
-      const size = Number(m[2]);
-      const caminho = m[3];
-      if (!(size <= MAX_BLOB) || !isRelevant(caminho)) continue;
-      files.push({ blob: m[1], caminho });
+      if (m) tree.push({ blob: m[1], size: Number(m[2]), caminho: m[3] });
     }
-    const readItems = [];
-    for (const a of files.slice(0, 1500)) {
+    const readBlob = async (a) => {
       const t = await run("git", ["cat-file", "-p", a.blob], { cwd: r, timeout: 30000 });
-      if (t.code === 0) readItems.push({ blob: a.blob, caminho: a.caminho, texto: t.out });
+      return t.code === 0 ? t.out : null;
+    };
+    // What is not read is counted (catalog-security R26): binaries, code in other languages, large files and the cut.
+    const leitura = { grandes: 0, limite: 0, binarios: tree.filter((a) => isBinary(a.caminho)).length, fonte: tree.filter((a) => isOtherSource(a.caminho)).length };
+    // The package.json files come first: the files their install scripts run are read wherever they are (R22).
+    const texts = new Map();
+    const cited = new Set();
+    const paths = new Set(tree.map((a) => a.caminho));
+    for (const a of tree) {
+      if (!isPackageJson(a.caminho) || !(a.size <= MAX_BLOB)) continue;
+      const texto = await readBlob(a);
+      if (texto == null) continue;
+      texts.set(a.caminho, texto);
+      for (const c of citedFiles(a.caminho, texto)) if (paths.has(c)) cited.add(c);
+    }
+    const files = [];
+    for (const a of tree) {
+      if (!isRelevant(a.caminho) && !cited.has(a.caminho)) continue;
+      if (!(a.size <= MAX_BLOB)) leitura.grandes++;
+      else files.push(a);
+    }
+    // Past 1,500, package.json and configuration first, then instructions, shell scripts and the rest (R24).
+    files.sort(byReadOrder);
+    leitura.limite = Math.max(0, files.length - MAX_FILES);
+    const readItems = [];
+    for (const a of files.slice(0, MAX_FILES)) {
+      const texto = texts.has(a.caminho) ? texts.get(a.caminho) : await readBlob(a);
+      if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
     }
     const findings = [];
     for (const a of readItems) {
-      for (const x of scanFile(a.caminho, a.texto, repo)) if (!repeated(findings, x)) findings.push(x);
+      for (const x of scanFile(a.caminho, a.texto, repo, { cited: cited.has(a.caminho) })) if (!repeated(findings, x)) findings.push(x);
     }
-    findings.push(...hookFindings(readItems));
+    findings.push(...hookFindings(readItems), ...binaryFindings(tree.map((a) => a.caminho)));
     const pacotes = [];
     for (const a of readItems) for (const p of packagesInFile(a.caminho, a.texto)) if (!pacotes.some((x) => x.eco === p.eco && x.nome === p.nome)) pacotes.push(p);
     const arquivosSha256 = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
-    return { commit, achados: findings.sort(bySeverity).slice(0, MAX_FINDINGS), arquivos: readItems.length, arquivosSha256, pacotes };
+    return { commit, achados: findings.sort(bySeverity).slice(0, MAX_FINDINGS), arquivos: readItems.length, arquivosSha256, leitura, pacotes };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * What changed between two commits of a repository (catalog-security R27): the instruction files added, removed or
+ * changed (up to 20) with the lines added plus removed in them, how many files the tree gained and lost, and the
+ * package.json scripts that are new or changed (up to 10). Fetches only the two commits (depth 1, blobs up to 300 KB).
+ * Returns null when a commit cannot be fetched.
+ */
+export async function summarizeChanges(repo, from, to, { base = "https://github.com" } = {}) {
+  if (!/^[0-9a-f]{40}$/.test(from || "") || !/^[0-9a-f]{40}$/.test(to || "")) return null;
+  const dir = mkdtempSync(join(tmpdir(), "sa-seg-diff-"));
+  try {
+    const c = await run("git", ["clone", "--quiet", "--depth", "1", `--filter=blob:limit=${MAX_BLOB}`, "--no-checkout", `${base}/${repo}`, "r"], { cwd: dir });
+    if (c.code !== 0) return null;
+    const r = join(dir, "r");
+    if ((await run("git", ["fetch", "--quiet", "--depth", "1", "origin", from, to], { cwd: r })).code !== 0) return null;
+    const git = (...args) => run("git", ["-c", "core.quotePath=false", ...args], { cwd: r, timeout: 30000 });
+    const ns = await git("diff", "--no-renames", "--name-status", "-z", from, to);
+    if (ns.code !== 0) return null;
+    const parts = ns.out.split("\0");
+    const changed = [];
+    for (let i = 0; i + 1 < parts.length; i += 2) if (parts[i]) changed.push({ status: parts[i][0], caminho: parts[i + 1] });
+    const instructionFiles = changed.filter((f) => isInstructions(f.caminho)).map((f) => f.caminho);
+    let lines = 0;
+    if (instructionFiles.length) {
+      const num = await git("diff", "--no-renames", "--numstat", "-z", from, to, "--", ...instructionFiles.map((p) => `:(literal)${p}`));
+      for (const entry of num.out.split("\0")) {
+        const m = /^(\d+|-)\t(\d+|-)\t/.exec(entry);
+        if (m) lines += (Number(m[1]) || 0) + (Number(m[2]) || 0);
+      }
+    }
+    const scripts = [];
+    for (const f of changed.filter((x) => (x.status === "A" || x.status === "M") && isPackageJson(x.caminho))) {
+      const after = await git("show", `${to}:${f.caminho}`);
+      if (after.code !== 0) continue;
+      const before = f.status === "M" ? await git("show", `${from}:${f.caminho}`) : null;
+      scripts.push(...changedScripts(f.caminho, before && before.code === 0 ? before.out : null, after.out));
+    }
+    return {
+      instructions: { files: instructionFiles.slice(0, 20), lines },
+      added: changed.filter((f) => f.status === "A").length,
+      removed: changed.filter((f) => f.status === "D").length,
+      scripts: scripts.slice(0, 10),
+    };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -187,14 +257,25 @@ async function main() {
   data.conteudo = data.conteudo || {};
   const repos = [...new Set(catalog.itens.filter((m) => shouldScan(m) && (!only || only.has(m.id))).map((m) => m.repo))];
   const today = new Date().toISOString().slice(0, 10);
+  const readData = (name, fallback) => (existsSync(join(ROOT, "data", name)) ? JSON.parse(readFileSync(join(ROOT, "data", name), "utf8")) : fallback);
+  const sizes = readData("estatisticas.json", { repos: {} }).repos || {};
+  const limitKb = readData("config.json", {}).curadoria?.limiteTamanhoKb;
   let doneItems = 0;
   let unchanged = 0;
+  let skippedBySize = 0;
   const queue = [...repos];
   const work = async () => {
     while (queue.length) {
       const repo = queue.shift();
-      const commit = await head(repo);
       const before = data.conteudo[repo];
+      // Over the size limit: not cloned, marked as skipped and looked at again on the next run (R25).
+      if (overSizeLimit(sizes[repo]?.tamanho, limitKb)) {
+        data.conteudo[repo] = skippedRecord(before, { today, rules: RULES_VERSION });
+        skippedBySize++;
+        console.log(`-  ${repo} (pulado: ${sizes[repo].tamanho} KB, acima de ${limitKb} KB)`);
+        continue;
+      }
+      const commit = await head(repo);
       // A record from before the full commit (12 hex) never matches, so it is read again.
       if (shouldSkip(before, commit, { rules: RULES_VERSION, force })) {
         unchanged++;
@@ -223,10 +304,18 @@ async function main() {
   for (const line of released.log) console.log(line);
   if (!process.env.SA_NO_NET) await checkPackages(catalog, data, only, today);
   if (args.includes("--falhar-em-risco")) return check(catalog, data);
+  // A released commit that just moved gets the summary of what changed against the previous one (R27).
+  for (const [repo, record] of Object.entries(data.conteudo)) {
+    const changes = record?.released?.changes;
+    if (!changes || changes.at !== today || changes.instructions) continue;
+    const diff = await summarizeChanges(repo, changes.from, record.released.commit);
+    if (diff) record.released = { ...record.released, changes: { ...changes, ...diff } };
+    console.log(`>  ${repo} · mudanças desde ${changes.from.slice(0, 7)}: ${diff ? `${diff.instructions.files.length} instrução(ões), +${diff.added} -${diff.removed} arquivo(s)` : "sem acesso aos dois commits"}${changes.findings.length ? `, achados novos: ${changes.findings.join(", ")}` : ""}`);
+  }
   data.atualizadoEm = today;
   const sorted = Object.fromEntries(Object.keys(data.conteudo).sort().map((k) => [k, data.conteudo[k]]));
   writeFileSync(FILE, JSON.stringify({ versao: 1, atualizadoEm: today, conteudo: sorted }, null, 1) + "\n");
-  console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Resultado em data/seguranca.json.`);
+  console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Pulados pelo tamanho: ${skippedBySize}. Resultado em data/seguranca.json.`);
 }
 
 // Runs only when called (node scripts/security.mjs); importing it, as the tests do, runs nothing. Both sides go through

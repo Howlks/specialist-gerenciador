@@ -1,5 +1,6 @@
 // Security check rules: 8 checks per project and the findings that explain each one.
 // Pure functions, used by the build (public catalog) and by the weekly scan (scripts/security.mjs).
+import { posix } from "node:path";
 
 export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial", "comandos", "conteudo"];
 const YEAR = 365 * 864e5;
@@ -28,10 +29,12 @@ const FINDING_LEVEL = {
   "pacote-inexistente": "risco",
   "pacote-vulneravel": "atencao",
   "pacote-recente": "atencao",
+  "pos-instalacao": "info",
+  binario: "info",
 };
 
 // Goes up when the scan rules change: the scan redoes every repository, even without a new commit.
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 
 // Downloads a script from the internet and runs it right away, without the user reading it.
 const PIPE = /(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b[^|\n]*\|\s*(iex|Invoke-Expression)\b/i;
@@ -109,6 +112,30 @@ export function overallLevel(findings) {
   return "ok";
 }
 
+// The code of the repository was read: a code record (rules or commit, not only package findings), without a clone
+// error, not skipped for size, and with at least one file read. A record from before the file count (no `lidos`) still counts.
+const codeWasRead = (c) => !!c && !c.erro && !c.pulado && (c.regras != null || !!c.commit) && c.lidos !== 0;
+
+const NOT_READ = ["grandes", "limite", "binarios", "fonte"];
+
+/**
+ * What the seal says was read (catalog-security R26): the four not-read counters, `lidos`, `cobertura` and `via`.
+ * A record read before rules 4 (no `leitura`) gives null, so the screens show nothing instead of a wrong coverage.
+ */
+export function readingCoverage(item, conteudo) {
+  const via = ["repo", "skilldir"].includes(item?.i?.t) ? "repo" : "fora";
+  const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
+  const none = (motivo) => ({ ...zero, lidos: 0, cobertura: "nenhuma", ...(motivo ? { motivo } : {}), via });
+  if (conteudo && conteudo.pulado) return none(conteudo.pulado);
+  if (conteudo && conteudo.erro) return none(conteudo.erro);
+  if (!conteudo || (conteudo.regras == null && !conteudo.commit)) return none();
+  if (!conteudo.leitura) return null;
+  const counters = Object.fromEntries(NOT_READ.map((k) => [k, Number(conteudo.leitura[k]) || 0]));
+  const lidos = Number(conteudo.lidos) || 0;
+  const cobertura = lidos === 0 ? "nenhuma" : NOT_READ.some((k) => counters[k] > 0) ? "parcial" : "completa";
+  return { ...counters, lidos, cobertura, via };
+}
+
 // Puts everything together in the "seg" object that goes into the public catalog.
 // conteudo = what the seal reads from the code scan (sealContent: { verificadoEm, commit, arquivos, arquivosSha256, achados }) or null.
 export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500 }) {
@@ -134,7 +161,7 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     { id: "comunidade", ok: stats.contribuidores == null ? null : stats.contribuidores >= 3 },
     { id: "oficial", ok: item.official ? true : null },
     { id: "comandos", ok: inst.comandos },
-    { id: "conteudo", ok: conteudo && !conteudo.erro ? !fromCode.some((a) => a.nivel !== "info") : null },
+    { id: "conteudo", ok: codeWasRead(conteudo) ? !fromCode.some((a) => a.nivel !== "info") : null },
   ];
   const seg = {
     nivel: overallLevel(achados),
@@ -148,6 +175,9 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     if (conteudo.arquivos != null) seg.arquivos = conteudo.arquivos;
     if (conteudo.arquivosSha256) seg.arquivosSha256 = conteudo.arquivosSha256;
   }
+  const leitura = readingCoverage(item, conteudo);
+  if (leitura) seg.leitura = leitura;
+  if (conteudo && conteudo.changes) seg.changes = conteudo.changes;
   if (revisao && ["ok", "atencao", "risco"].includes(revisao.nivel)) seg.revisado = { nivel: revisao.nivel, nota: revisao.nota || "", notaEn: revisao.notaEn || "" };
   return seg;
 }
@@ -155,8 +185,18 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
 // ---------- code scan (skills, plugins, mods and connectors) ----------
 
 const INSTRUCTIONS = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|commands|skills|\.claude)\/.+\.md$/i;
-const CODE = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts)$/i;
-const IGNORE = /(^|\/)(node_modules|dist|build|vendor|test|tests|__tests__|examples?|fixtures|docs?|\.github)\//i;
+const CODE = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts|rb|go|rs|php)$/i;
+const IGNORE = /(^|\/)(node_modules|dist|build|vendor|test|tests|spec|__tests__|examples?|fixtures|docs?|\.github)\//i;
+const GO_TEST = /_test\.go$/i;
+const isCode = (filePath) => CODE.test(filePath) && !IGNORE.test(filePath) && !GO_TEST.test(filePath);
+const SHELL = /\.(sh|bash|zsh|ps1|psm1|bat|cmd)$/i;
+// Files that are never read (catalog-security R23, R26): binaries, and code in a language the patterns do not cover.
+const BINARY = /\.(exe|dll|so|dylib|msi|dmg|pkg|deb|rpm|apk|jar|wasm|node)$/i;
+const OTHER_SOURCE = /\.(c|cc|cpp|h|hpp|cs|java|kt|swift|m|lua|dart|vue|svelte|tsx|jsx)$/i;
+export const isBinary = (filePath) => BINARY.test(filePath);
+export const isOtherSource = (filePath) => OTHER_SOURCE.test(filePath) && !IGNORE.test(filePath);
+const PACKAGE_JSON = /(^|\/)package\.json$/;
+const isPackageJson = (filePath) => PACKAGE_JSON.test(filePath) && !IGNORE.test(filePath);
 
 const CREDENTIALS = /\.ssh\/id_(rsa|ed25519|ecdsa)\b|\.aws\/credentials\b|(^|[\/"'\s])\.netrc\b|\bwallet\.dat\b|Google\/Chrome\/[^\n]*Login Data|\bsecurity find-generic-password\b/;
 
@@ -174,18 +214,74 @@ const PATTERNS = [
 const COMMENT = /^\s*(\/\/|#(?!!)|\*|\/\*|--\s|;|REM\b|<!--)/i;
 const READS_FILE = /(readFile|readFileSync|createReadStream|\bopen\(|\bcat\s|Get-Content|\bcp\s|\bscp\s|-d\s*@|--data-binary\s*@|\s-T\s|security find-generic-password)/;
 const QUOTED = /["'`\u201c\u2018][^"'`\u201d\u2019]*\b(ignore|disregard|forget|ignorar?)\b[^"'`\u201d\u2019]*(instructions|prompts?|rules|instru[çc][õo]es)/i;
-function isDefense(id, line, type) {
+function isDefense(id, line, type, lang = null) {
   if (type === "codigo" && COMMENT.test(line)) return true;
-  if (id === "credenciais") return !READS_FILE.test(line);
+  // In Go, Ruby, Rust and PHP the call that reads the file has to be outside a string literal (R9).
+  if (id === "credenciais") return lang ? !(READS_FILE.test(outsideStrings(line)) || lang.read.test(outsideStrings(line))) : !READS_FILE.test(line);
   if (id === "injecao") return QUOTED.test(line);
   return false;
+}
+
+// The line without the text of its string literals: a call that is only quoted is not a call.
+export const outsideStrings = (line) => String(line).replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`\n]*`/g, '""');
+
+// What Go, Ruby, Rust and PHP add to the code patterns (catalog-security R9). `call` is tested outside string literals;
+// `re`, when there is one, on the whole line (it needs the quoted root or home folder).
+const LANGS = {
+  go: {
+    read: /\b(os\.ReadFile|ioutil\.ReadFile|os\.Open)\s*\(/,
+    net: /\bhttp\.(Post|NewRequest)\s*\(/,
+    env: /\bos\.Environ\(\)/,
+    deletes: { call: /\bos\.RemoveAll\s*\(/, re: /\bos\.RemoveAll\s*\(\s*("\/"|"~\/?"|os\.Getenv\("HOME"\))\s*\)/ },
+  },
+  rb: {
+    read: /\b(File\.read|File\.open|IO\.read)\b/,
+    net: /\b(Net::HTTP|Faraday)\b/,
+    env: /\bENV\.to_h\b/,
+    obf: /\beval\s*\(?\s*Base64\.decode64\s*\(/,
+    deletes: { call: /\bFileUtils\.rm_rf\b/, re: /\bFileUtils\.rm_rf\s*\(?\s*("\/"|'\/'|"~\/?"|'~\/?'|Dir\.home|ENV\[["']HOME["']\])\s*(\)|$|;)/ },
+  },
+  rs: {
+    read: /\b(fs::read|fs::read_to_string|File::open)\s*\(/,
+    net: /\b(reqwest|ureq)::/,
+    env: /\benv::vars\(\)/,
+    deletes: { call: /\bfs::remove_dir_all\s*\(/, re: /\bfs::remove_dir_all\s*\(\s*("\/"|"~\/?"|dirs::home_dir\(\)(\.unwrap\(\)|\?)?)\s*\)/ },
+  },
+  php: {
+    read: /\b(file_get_contents|fopen|readfile)\s*\(/,
+    net: /\bcurl_(exec|setopt)\s*\(/,
+    env: /\bgetenv\(\s*\)/,
+    obf: /\beval\s*\(\s*(base64_decode|gzinflate)\s*\(/,
+  },
+};
+const langOf = (filePath) => LANGS[/\.(go|rb|rs|php)$/i.exec(filePath)?.[1]?.toLowerCase()] || null;
+
+// The first line of a Go, Ruby, Rust or PHP file that matches each language pattern, outside a comment.
+function langFindings(lang, lines) {
+  const tests = {
+    "envia-dados": (l, out) => lang.net.test(out) && (lang.env.test(out) || CREDENTIALS.test(l)),
+    ofuscado: (l, out) => !!lang.obf && lang.obf.test(out),
+    "apaga-arquivos": (l, out) => !!lang.deletes && lang.deletes.call.test(out) && lang.deletes.re.test(l),
+  };
+  const out = [];
+  for (const [id, test] of Object.entries(tests)) {
+    const n = lines.findIndex((l) => !COMMENT.test(l) && test(l, outsideStrings(l)));
+    if (n >= 0) out.push([id, n]);
+  }
+  return out;
 }
 
 // Configuration that runs commands on its own: plugin hooks and MCP connectors that the plugin starts.
 const CONFIG = /(^|\/)(hooks\/hooks|\.claude-plugin\/plugin|\.mcp)\.json$/;
 
 // Files worth reading: instructions that go into Claude, code that runs and the hooks and connectors configuration.
-export const isRelevant = (filePath) => INSTRUCTIONS.test(filePath) || (CODE.test(filePath) && !IGNORE.test(filePath)) || CONFIG.test(filePath);
+// A package.json outside the ignored folders comes in too, for its install scripts (catalog-security R22).
+export const isRelevant = (filePath) => INSTRUCTIONS.test(filePath) || isCode(filePath) || CONFIG.test(filePath) || isPackageJson(filePath);
+
+// Reading order before the 1,500 cut (catalog-security R24): package.json and configuration, instructions, shell
+// scripts, then the rest; by path inside each group.
+const readGroup = (filePath) => (isPackageJson(filePath) || CONFIG.test(filePath) ? 0 : INSTRUCTIONS.test(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
+export const byReadOrder = (a, b) => readGroup(a.caminho) - readGroup(b.caminho) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
 
 // Text the user does not see and the model reads. Direction reversal and Unicode "tags" have no normal use in a skill.
 // The regional flag (black flag + tags) is the only common use of tags and is removed before the count.
@@ -211,20 +307,82 @@ const FORBIDDEN = /\b(never|do not|don't|must not|avoid|nunca|n[ãa]o)\b/i;
 
 const finding = (id, filePath, lines, n, level) => ({ id, nivel: level || FINDING_LEVEL[id], arquivo: filePath, linha: n + 1, trecho: String(lines[n] || "").trim().slice(0, 160) });
 
+// A line that downloads a script and runs it right away: "info" from a known installer or the project's own site,
+// "atencao" from anywhere else, null when it does not (or when the line forbids it).
+function downloadLevel(line, repo) {
+  if (!PIPE_URL.test(line) || FORBIDDEN.test(line)) return null;
+  return KNOWN_INSTALLER.test(line) || (!!repo && urlsOf(line).some((u) => checksOrigin(u, repo) === true)) ? "info" : "atencao";
+}
+
+// ---------- package.json install scripts (catalog-security R22) ----------
+
+const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall", "prepare"];
+
+// The install scripts of a package.json, in the order npm runs them: [name, command].
+function installScripts(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const scripts = data && typeof data === "object" && data.scripts && typeof data.scripts === "object" ? data.scripts : {};
+  return INSTALL_SCRIPTS.filter((name) => typeof scripts[name] === "string" && scripts[name].trim()).map((name) => [name, scripts[name]]);
+}
+
+function scanPackageJson(filePath, text, repo) {
+  const scripts = installScripts(text);
+  if (!scripts.length) return [];
+  const lines = String(text).split("\n");
+  const lineOf = (name) => Math.max(0, lines.findIndex((l) => l.includes(`"${name}"`)));
+  const findings = [finding("pos-instalacao", filePath, lines, lineOf(scripts[0][0]))];
+  const has = (id) => findings.some((f) => f.id === id);
+  for (const [name, command] of scripts) {
+    const n = lineOf(name);
+    for (const p of PATTERNS) if (p.onde === "codigo" && !has(p.id) && p.re.test(command) && !isDefense(p.id, command, "codigo")) findings.push(finding(p.id, filePath, lines, n));
+    const level = downloadLevel(command, repo);
+    if (level && !has("baixa-e-executa")) findings.push(finding("baixa-e-executa", filePath, lines, n, level));
+  }
+  return findings;
+}
+
+// A file an install script runs (`node x.js`, `sh x.sh`, `python x.py`, `pwsh x.ps1`), relative to the package.json
+// folder. It is read as code even inside an ignored folder or with another extension.
+const RUNS_FILE = /(?:^|[\s;&|(])(?:node|sh|bash|python3?|pwsh|powershell)(?:\s+-{1,2}[\w-]+)*\s+(?:"([^"]+)"|'([^']+)'|([^\s;&|"'`)]+))/g;
+export function citedFiles(filePath, text) {
+  if (!isPackageJson(filePath)) return [];
+  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : "";
+  const out = [];
+  for (const [, command] of installScripts(text)) {
+    for (const m of command.matchAll(RUNS_FILE)) {
+      const cited = (m[1] || m[2] || m[3] || "").replace(/\\/g, "/");
+      if (!/^[\w@.\/-]+$/.test(cited) || cited.startsWith("/")) continue;
+      const full = posix.normalize(dir + cited);
+      if (full === "." || full.startsWith("../") || full.endsWith("/") || out.includes(full)) continue;
+      out.push(full);
+    }
+  }
+  return out;
+}
+
 // Scans a file. Returns the list of findings (without repeating the same type in the same file).
 // repo ("owner/name") is optional: with it, a script downloaded from the project's own site becomes information.
-export function scanFile(filePath, text, repo = "") {
+// `cited`: a file an install script runs (R22), read as code wherever it is.
+export function scanFile(filePath, text, repo = "", { cited = false } = {}) {
+  if (isPackageJson(filePath)) return scanPackageJson(filePath, text, repo);
   const config = CONFIG.test(filePath);
-  const type = INSTRUCTIONS.test(filePath) ? "instrucoes" : config || (CODE.test(filePath) && !IGNORE.test(filePath)) ? "codigo" : null;
+  const type = INSTRUCTIONS.test(filePath) ? "instrucoes" : config || cited || isCode(filePath) ? "codigo" : null;
   if (!type) return [];
+  const lang = type === "codigo" ? langOf(filePath) : null;
   const findings = [];
   const raw = String(text);
   const lines = raw.split("\n");
   for (const p of PATTERNS) {
     if (p.onde !== type) continue;
-    const n = lines.findIndex((l) => p.re.test(l) && !isDefense(p.id, l, type));
+    const n = lines.findIndex((l) => p.re.test(l) && !isDefense(p.id, l, type, lang));
     if (n >= 0) findings.push(finding(p.id, filePath, lines, n));
   }
+  if (lang) for (const [id, n] of langFindings(lang, lines)) if (!findings.some((f) => f.id === id)) findings.push(finding(id, filePath, lines, n));
   let n;
   if (type === "instrucoes") {
     // Invisible text only counts in what the model reads. In code, whoever has these characters is usually the filter that removes them.
@@ -248,11 +406,9 @@ export function scanFile(filePath, text, repo = "") {
     }
   }
   if (type === "instrucoes" || config) {
-    const downloadsAndRuns = (l) => PIPE_URL.test(l) && !FORBIDDEN.test(l);
-    const fromHome = (l) => KNOWN_INSTALLER.test(l) || (!!repo && urlsOf(l).some((u) => checksOrigin(u, repo) === true));
-    n = lines.findIndex((l) => downloadsAndRuns(l) && !fromHome(l));
+    n = lines.findIndex((l) => downloadLevel(l, repo) === "atencao");
     if (n >= 0) findings.push(finding("baixa-e-executa", filePath, lines, n));
-    else if ((n = lines.findIndex(downloadsAndRuns)) >= 0) findings.push(finding("baixa-e-executa", filePath, lines, n, "info"));
+    else if ((n = lines.findIndex((l) => downloadLevel(l, repo))) >= 0) findings.push(finding("baixa-e-executa", filePath, lines, n, "info"));
   }
   return findings;
 }
@@ -380,12 +536,25 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
     regras: rules,
     arquivos: scan.arquivos ?? null,
     arquivosSha256: scan.arquivosSha256 || null,
+    ...(scan.leitura ? { leitura: scan.leitura } : {}),
     achados: [...scan.achados, ...packagesKept].sort(bySeverity).slice(0, max),
     pacotes: scan.pacotes,
     ...kept,
   };
-  return scan.commit ? withReading(record, { commit: scan.commit, arquivos: record.arquivos, arquivosSha256: record.arquivosSha256, achados: scan.achados }, today) : record;
+  return scan.commit ? withReading(record, { commit: scan.commit, arquivos: record.arquivos, arquivosSha256: record.arquivosSha256, leitura: scan.leitura, achados: scan.achados }, today) : record;
 }
+
+/**
+ * The record of a repository over `config.curadoria.limiteTamanhoKb` (catalog-security R25): not cloned, marked `pulado`,
+ * with the previous findings, package list, history and released commit, so an alert is not lost.
+ */
+export function skippedRecord(before, { today, rules, reason = "tamanho" }) {
+  const keep = ["achados", "pacotes", "history", "released"];
+  return { verificadoEm: today, regras: rules, pulado: reason, ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])) };
+}
+
+/** True when the repository is over the size limit (KB). Without a limit or without a size, it is never skipped. */
+export const overSizeLimit = (sizeKb, limitKb) => typeof limitKb === "number" && limitKb > 0 && typeof sizeKb === "number" && sizeKb > limitKb;
 
 // ---------- history and released commit (security-phase-2 R1, R17) ----------
 
@@ -409,15 +578,27 @@ const alertKey = (a) => `${a.id}\u0000${a.arquivo || ""}`;
  * reading order, the newest reading last. When it is the released one, the released copy gets the findings too.
  */
 export function withReading(record, reading, today) {
-  const entry = { commit: reading.commit, firstRead: today, verificadoEm: today, arquivos: reading.arquivos ?? null, arquivosSha256: reading.arquivosSha256 || null, achados: (reading.achados || []).filter((a) => !a.pacote) };
+  const entry = { commit: reading.commit, firstRead: today, verificadoEm: today, arquivos: reading.arquivos ?? null, arquivosSha256: reading.arquivosSha256 || null, ...(reading.leitura ? { leitura: reading.leitura } : {}), achados: (reading.achados || []).filter((a) => !a.pacote) };
   const history = [...(record.history || [])];
   const at = history.findIndex((h) => h.commit === entry.commit);
   if (at >= 0) entry.firstRead = history.splice(at, 1)[0].firstRead;
   history.push(entry);
   const out = { ...record, history };
-  if (out.released && out.released.commit === entry.commit) out.released = { ...entry, firstRead: out.released.firstRead };
+  if (out.released && out.released.commit === entry.commit) out.released = { ...entry, firstRead: out.released.firstRead, ...(out.released.changes ? { changes: out.released.changes } : {}) };
   return out;
 }
+
+// Ids of the code findings (any level, no package finding) of `next` that `previous` did not have.
+const newFindingIds = (previous = [], next = []) => {
+  const before = new Set(previous.filter((a) => !a.pacote).map((a) => a.id));
+  return [...new Set(next.filter((a) => !a.pacote && !before.has(a.id)).map((a) => a.id))];
+};
+
+/**
+ * The part of the change summary (catalog-security R27) that needs no network: the previous released commit, the date
+ * and the new finding ids. `summarizeChanges` (scripts/security.mjs) adds the files, lines and package.json scripts.
+ */
+export const releaseChanges = (previous, next, today) => ({ from: previous.commit, at: today, findings: newFindingIds(previous.achados, next.achados) });
 
 // The code findings that no longer hold a release: those of the released commit and those of a commit curation reviewed
 // (`liberar` in data/seguranca-revisao.json).
@@ -451,6 +632,8 @@ export function releaseRecord(record, { today, official = false, reviewed = [] }
   const keepFrom = daysBefore(today, HISTORY_DAYS);
   const last = record.history.length - 1;
   const history = record.history.filter((h, i) => i === last || h.verificadoEm >= keepFrom);
+  // A move from one released commit to another keeps a summary against the previous one (R27).
+  if (current && released && released.commit !== current.commit) released = { ...released, changes: releaseChanges(current, released, today) };
   return { ...record, history, ...(released ? { released } : {}) };
 }
 
@@ -499,16 +682,23 @@ export function releaseAll(conteudo, itens, { today, revisao = {} }) {
  */
 export function sealContent(record) {
   if (!record) return null;
-  const { history, released, commit, arquivos, arquivosSha256, ...rest } = record;
-  if (!released) return rest;
+  const { history, released, commit, arquivos, arquivosSha256, leitura, ...rest } = record;
+  // `lidos` and `leitura` describe the reading the seal uses (catalog-security R26); `erro` and `pulado` the last run.
+  if (!released) return { ...rest, ...(arquivos != null ? { lidos: arquivos } : {}), ...(leitura ? { leitura } : {}) };
   const known = new Set(codeAlerts(released.achados).map(alertKey));
   const newer = codeAlerts(record.achados).filter((a) => !known.has(alertKey(a)));
   const packages = (record.achados || []).filter((a) => a.pacote);
   return {
     verificadoEm: released.verificadoEm || record.verificadoEm,
+    ...(record.regras != null ? { regras: record.regras } : {}),
+    ...(record.erro ? { erro: record.erro } : {}),
+    ...(record.pulado ? { pulado: record.pulado } : {}),
     commit: released.commit,
     arquivos: released.arquivos ?? null,
     arquivosSha256: released.arquivosSha256 || null,
+    ...(released.arquivos != null ? { lidos: released.arquivos } : {}),
+    ...(released.leitura ? { leitura: released.leitura } : {}),
+    ...(released.changes ? { changes: released.changes } : {}),
     achados: [...released.achados, ...newer, ...packages].sort(bySeverity),
   };
 }
@@ -519,7 +709,32 @@ export function hookFindings(files) {
   return h ? [{ id: "hooks", nivel: "info", arquivo: h.caminho }] : [];
 }
 
-export const shouldScan = (item) => ["plugin", "mod", "skill", "mcp"].includes(item.kind);
+export const isInstructions = (filePath) => INSTRUCTIONS.test(filePath);
+export { isPackageJson };
+
+// package.json scripts that are new in `afterText` or whose command changed since `beforeText` (catalog-security R27).
+export function changedScripts(file, beforeText, afterText) {
+  const scripts = (t) => {
+    try {
+      const d = JSON.parse(t);
+      return d && typeof d === "object" && d.scripts && typeof d.scripts === "object" ? d.scripts : {};
+    } catch {
+      return {};
+    }
+  };
+  const before = beforeText == null ? {} : scripts(beforeText);
+  const after = scripts(afterText);
+  return Object.keys(after).filter((name) => typeof after[name] === "string" && before[name] !== after[name]).map((name) => ({ file, name }));
+}
+
+// Every catalog item has its repository read, of any kind, app, lib and cli included (catalog-security R4).
+export const shouldScan = (item) => !!item && typeof item.repo === "string" && item.repo.includes("/");
+
+// A binary is not read; the repository is told it has one, by the first path (catalog-security R23).
+export function binaryFindings(paths) {
+  const first = [...paths].filter(isBinary).sort()[0];
+  return first ? [{ id: "binario", nivel: "info", arquivo: first }] : [];
+}
 
 /** Every finding id the rules can write (the keys of FINDING_LEVEL): the site and the manager need a text for each one. */
 export const FINDING_IDS = Object.keys(FINDING_LEVEL);

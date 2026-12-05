@@ -10,7 +10,8 @@
   "email": "hello@howlks.com"
  },
  "curadoria": {
-  "limiteEstrelas": 500
+  "limiteEstrelas": 500,
+  "limiteTamanhoKb": 1000000
  },
  "apoio": {
   "githubSponsors": "HerbertJulio",

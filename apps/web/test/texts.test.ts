@@ -38,9 +38,11 @@ describe('dictionary', () => {
     ]
     expect(dynamicKeys.filter((k) => !hasKey(k))).toEqual([])
   })
-  it('security: the 8 checks and the 22 warnings, the same ids as the check', () => {
+  it('security: the 8 checks and the 24 warnings, the same ids as the check', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
-    expect(SECURITY_IDS.findings).toHaveLength(22)
+    expect(SECURITY_IDS.findings).toHaveLength(24)
+    // Every item has its repository read now (catalog-security R4): the check text no longer leaves programs out.
+    expect(TEXTS['seg.cd.conteudo'].join(' ')).not.toMatch(/Programas não passam|Apps aren't scanned|skills e dos plugins/)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
     // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
     expect([...SECURITY_IDS.findings].sort()).toEqual([...FINDING_IDS].sort())
