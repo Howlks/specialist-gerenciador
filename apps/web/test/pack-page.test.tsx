@@ -144,15 +144,16 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(communityVariations({ mods: [] }, list)).toEqual([])
   })
 
-  it('courses by packs[]: only the courses that cite the pack, with their texts', () => {
+  it('courses by packs[]: only the open courses that cite the pack, with their texts', () => {
     const courses = readCourses({ cursos: [
       { id: 'a', status: 'aberto', titulo: 'Curso A', subtitulo: 'Sub', nivel: 'Iniciante', en: { titulo: 'Course A' }, packs: ['agencia', 'dev'] },
-      { id: 'b', status: 'em-breve', titulo: 'Curso B', packs: ['dev'] },
-      { id: 'c', status: 'em-breve', titulo: 'Curso C' },
+      { id: 'b', status: 'aberto', titulo: 'Curso B', packs: ['dev'] },
+      { id: 'c', status: 'em-breve', titulo: 'Curso C', packs: ['dev'] },
       { id: 'd', titulo: '' },
     ] })
     expect(courses.map((c) => c.id)).toEqual(['a', 'b', 'c'])
     expect(packCourses('agencia', courses).map((c) => c.id)).toEqual(['a'])
+    // A course not open yet does not show: only /support announces what is not open (site/support.md R4).
     expect(packCourses('dev', courses).map((c) => c.id)).toEqual(['a', 'b'])
     expect(packCourses('canal', courses)).toEqual([])
     expect(courses[0].en?.titulo).toBe('Course A')

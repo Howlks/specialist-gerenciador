@@ -135,9 +135,7 @@ function LearnPanel({ videos, courses }: { videos: ReturnType<typeof packVideos>
               <li key={c.id}>
                 <b>{courseText(c, 'titulo', T.en)}</b>
                 {courseText(c, 'subtitulo', T.en) && <span className="note">{courseText(c, 'subtitulo', T.en)}</span>}
-                <span className={s.meta}>
-                  {[courseText(c, 'nivel', T.en), c.status === 'aberto' ? T.t('pp.course.aberto') : T.t('pp.course.em-breve')].filter(Boolean).join(' · ')}
-                </span>
+                {courseText(c, 'nivel', T.en) && <span className={s.meta}>{courseText(c, 'nivel', T.en)}</span>}
               </li>
             ))}
           </ul>

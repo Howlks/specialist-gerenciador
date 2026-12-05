@@ -74,8 +74,6 @@ export const packs = {
   "pp.notReadNote": ["A análise diária não leu o código deste item.", "The daily analysis did not read this item's code."],
   "pp.noFindings": ["Nenhum achado", "No findings"],
   "pp.coursesH": ["Cursos", "Courses"],
-  "pp.course.em-breve": ["Em breve", "Coming soon"],
-  "pp.course.aberto": ["Inscrições abertas", "Open for enrollment"],
   "pp.commH": ["Variações da comunidade", "Community variations"],
   "pp.commIntro": ["Variações deste pack enviadas pela comunidade e aprovadas pela curadoria: cada uma traz todos os itens dele e mais alguns.", "Variations of this pack sent by the community and approved by the curators: each one has all of its items and a few more."],
   "pp.commEmpty": ["Ainda não há variações deste pack. Monte a sua no setup e envie para a curadoria.", "There are no variations of this pack yet. Build yours in your setup and send it to the curators."],

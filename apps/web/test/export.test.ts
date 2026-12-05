@@ -117,7 +117,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('pt/privacy.html')).toContain(`<link rel="canonical" href="${config.marca.url}/pt/privacy"`)
     expect(read('pt/privacy.html')).toContain(config.responsavel.nome)
   })
-  // The search goes through every file of the exported site; on Windows it takes longer than the default 5 seconds.
+  // The search goes through every file of the exported site; with a page per item and per pack, on Windows it takes longer than the default limit.
   it('"em breve" only on the Support page, no ads, and no config secret on the site', () => {
     const texts = all(OUT).filter((f) => /\.(html|js|txt)$/.test(f))
     const js = texts.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
@@ -129,5 +129,5 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(js).not.toMatch(/"responsavel"|supabaseAnonKey|googleClientIdDesktop/)
     if (config.responsavel.cnpj) expect(js).not.toContain(config.responsavel.cnpj)
     expect(js).not.toContain('window.claude')
-  }, 30000)
+  }, 120000)
 })

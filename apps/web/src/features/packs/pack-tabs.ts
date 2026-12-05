@@ -39,8 +39,8 @@ export function readCourses(raw: unknown): PackCourse[] {
 
 export const COURSES = readCourses(publicCourses)
 
-/** The courses that cite the pack in `packs[]` (R4). */
-export const packCourses = (packId: string, courses: readonly PackCourse[] = COURSES): PackCourse[] => courses.filter((c) => c.packs.includes(packId))
+/** The open courses that cite the pack in `packs[]`; a course not open yet does not show, since only /support may announce what is not open (R4, site/support.md R4). */
+export const packCourses = (packId: string, courses: readonly PackCourse[] = COURSES): PackCourse[] => courses.filter((c) => c.status === 'aberto' && c.packs.includes(packId))
 
 /** The most community variations the "Comunidade" tab shows (R6). */
 export const MAX_VARIATIONS = 6
