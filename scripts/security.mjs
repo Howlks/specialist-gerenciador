@@ -96,7 +96,7 @@ const repeated = (list, x) => list.some((y) => y.id === x.id && (x.nivel === "in
 
 // The commit is the clone's own HEAD (40 hex), the one whose files were read; `git ls-remote` only decides whether to
 // read again. `base` replaces https://github.com (the tests use a local file:// repository).
-export async function scanRepo(repo, { base = "https://github.com" } = {}) {
+export async function scanRepo(repo, { base = "https://github.com", maxFiles = MAX_FILES } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "sa-seg-"));
   try {
     const c = await run("git", ["clone", "--quiet", "--depth", "1", `--filter=blob:limit=${MAX_BLOB}`, "--no-checkout", `${base}/${repo}`, "r"], { cwd: dir });
@@ -136,9 +136,9 @@ export async function scanRepo(repo, { base = "https://github.com" } = {}) {
     }
     // Past 1,500, package.json and configuration first, then instructions, shell scripts and the rest (R24).
     files.sort(byReadOrder);
-    leitura.limite = Math.max(0, files.length - MAX_FILES);
+    leitura.limite = Math.max(0, files.length - maxFiles);
     const readItems = [];
-    for (const a of files.slice(0, MAX_FILES)) {
+    for (const a of files.slice(0, maxFiles)) {
       const texto = texts.has(a.caminho) ? texts.get(a.caminho) : await readBlob(a);
       if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
     }

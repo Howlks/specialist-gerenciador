@@ -356,7 +356,7 @@ export function citedFiles(filePath, text) {
   for (const [, command] of installScripts(text)) {
     for (const m of command.matchAll(RUNS_FILE)) {
       const cited = (m[1] || m[2] || m[3] || "").replace(/\\/g, "/");
-      if (!/^[\w@.\/-]+$/.test(cited) || cited.startsWith("/")) continue;
+      if (!/^[\w@.\/-]+$/.test(cited) || cited.startsWith("/") || cited.startsWith("-")) continue;
       const full = posix.normalize(dir + cited);
       if (full === "." || full.startsWith("../") || full.endsWith("/") || out.includes(full)) continue;
       out.push(full);
