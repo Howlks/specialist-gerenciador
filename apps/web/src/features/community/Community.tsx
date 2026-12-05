@@ -9,6 +9,15 @@ import { SubmitButton } from './SubmitButton'
 import { COMMUNITY_PACKS, avatarSrc, type CommunityPack } from './data'
 import s from './Community.module.css'
 
+/** The showcase's grid of cards; the pack page's "Comunidade" tab uses it too (pack-page.md R6). */
+export function CommunityGrid({ packs }: { packs: readonly CommunityPack[] }) {
+  return (
+    <div className={s.grid}>
+      {packs.map((p) => <CommunityCard key={p.numero || p.url} pack={p} />)}
+    </div>
+  )
+}
+
 function CommunityCard({ pack }: { pack: CommunityPack }) {
   const T = useT()
   const { add } = useSetupActions()
@@ -54,9 +63,7 @@ export function Community({ limit }: { limit?: number }) {
   }
   return (
     <>
-      <div className={s.grid}>
-        {list.map((p) => <CommunityCard key={p.numero || p.url} pack={p} />)}
-      </div>
+      <CommunityGrid packs={list} />
       <div className="row-btns">
         <SubmitButton />
         <span className="note">{T.t('comm.sendNote')}</span>

@@ -1,0 +1,244 @@
+'use client'
+// The page of one official pack, /packs/<id> (site/pack-page.md): the header, then the tabs Instalar, Segurança, Aprender,
+// Comunidade and Ajuda, each only with content. The open tab lives in ?tab=. The install data and actions come from the
+// pack card's pieces; the item drawer opens over the page, so the tab and panel ids carry their own prefix (pk-).
+import Link from 'next/link'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { itemColor, packById, type Item, type Pack } from '@/lib/catalog'
+import { useConfig } from '@/lib/config-context'
+import { useAppState } from '@/lib/state'
+import { useT } from '@/lib/i18n/LanguageProvider'
+import { Icon } from '@/components/Icon'
+import { Tabs } from '@/components/Tabs'
+import { packVideos } from '@specialist-agent/core/media'
+import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
+import { CommunityGrid } from '../community/Community'
+import { COMMUNITY_PACKS } from '../community/data'
+import { SubmitButton } from '../community/SubmitButton'
+import { useDrawer } from '../drawer/DrawerProvider'
+import { PackExample } from '../examples/PackExample'
+import { useInstalled } from '../installed/useInstalled'
+import { Videos } from '../media/VideoCard'
+import { VerdictRow } from '../my-pc/VerdictRow'
+import { findingCounts, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
+import { PackActions, PackPreview, PackRisk, PackTags, usePackState } from './PackCard'
+import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
+import s from './PackPage.module.css'
+
+const TAB_PREFIX = 'pk-tab-'
+const PANEL = 'pk-panel'
+const FINDING_LEVELS: readonly FindingLevel[] = ['risco', 'atencao', 'info']
+
+function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof usePackState> }) {
+  const T = useT()
+  const { setup } = useAppState()
+  const installed = useInstalled()
+  const { openItem } = useDrawer()
+  const { items, k } = state
+  return (
+    <>
+      <section className={s.block} aria-labelledby="pk-items">
+        <h2 id="pk-items" className="h4">
+          {T.t('pp.itemsH')}
+        </h2>
+        <ul className={s.items}>
+          {items.map((m) => {
+            const inst = !!installed(m.id)
+            const sel = setup.includes(m.id)
+            return (
+              <li key={m.id} className={inst ? s.inst : sel ? s.sel : undefined} style={{ '--c': itemColor(m) } as CSSProperties}>
+                {inst ? <Icon name="check" /> : <i aria-hidden="true" />}
+                <button type="button" className="link" onClick={() => openItem(m.id)}>
+                  {T.name(m)}
+                </button>
+                {inst ? <span className="sr"> ({T.t('mk.inst')})</span> : sel ? <span className="sr"> ({T.t('mk.sel')})</span> : null}
+                <span className={s.meta}>
+                  {T.kindL(m.kind)} · {T.lvlL(m.lvl)}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+      <VerdictRow k={k} text={T.t(`pk.${k}`)} />
+      <PackExample packId={pack.id} />
+      <AdvancedPackNotice pack={pack} items={items} />
+      <PackRisk risk={state.risk} />
+      <PackPreview pack={pack} items={items} id="pk-preview" level={2} />
+      <PackActions pack={pack} state={state} />
+    </>
+  )
+}
+
+/** One line of the "Segurança" tab (R3); exported for the tests, which render it with a fixed `seg`. */
+export function SecurityLine({ item }: { item: Item }) {
+  const T = useT()
+  const { openItem } = useDrawer()
+  const unread = notRead(item)
+  const k = securityLevel(item)
+  const d = securityDate(item, T)
+  const v = shortCommit(item)
+  const counts = findingCounts(item)
+  const shown = FINDING_LEVELS.filter((l) => counts[l] > 0)
+  return (
+    <li>
+      <button type="button" className={s.line} onClick={() => openItem(item.id)}>
+        <span className={s.lineName}>{T.name(item)}</span>
+        {unread || !k ? (
+          <span className={`${s.seal} ${s.unread}`}>{T.t('pp.notRead')}</span>
+        ) : (
+          <span className={[s.seal, k !== 'ok' && s[k]].filter(Boolean).join(' ')}>
+            <Icon name={k === 'ok' ? 'shield' : 'shieldx'} />
+            {T.t(`seg.b.${k}`)}
+          </span>
+        )}
+        <span className={s.lineMeta}>
+          {unread ? T.t('pp.notReadNote') : d ? (v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })) : null}
+          {!unread && (
+            <span className={s.counts}>{shown.length ? shown.map((l) => `${T.t(`seg.nv.${l}`)}: ${counts[l]}`).join(' · ') : T.t('pp.noFindings')}</span>
+          )}
+        </span>
+      </button>
+    </li>
+  )
+}
+
+function SecurityPanel({ items }: { items: readonly Item[] }) {
+  const T = useT()
+  return (
+    <>
+      <p className="note">{T.t('pp.secIntro')}</p>
+      <ul className={s.lines}>
+        {items.map((m) => (
+          <SecurityLine key={m.id} item={m} />
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function courseText(c: PackCourse, field: 'titulo' | 'subtitulo' | 'nivel', en: boolean): string {
+  return (en && c.en?.[field]) || c[field]
+}
+
+function LearnPanel({ videos, courses }: { videos: ReturnType<typeof packVideos>; courses: readonly PackCourse[] }) {
+  const T = useT()
+  return (
+    <>
+      <Videos videos={videos} id="pk-videos" level={2} />
+      {courses.length > 0 && (
+        <section className={s.block} aria-labelledby="pk-courses">
+          <h2 id="pk-courses" className="h4">
+            {T.t('pp.coursesH')}
+          </h2>
+          <ul className={s.courses}>
+            {courses.map((c) => (
+              <li key={c.id}>
+                <b>{courseText(c, 'titulo', T.en)}</b>
+                {courseText(c, 'subtitulo', T.en) && <span className="note">{courseText(c, 'subtitulo', T.en)}</span>}
+                {courseText(c, 'nivel', T.en) && <span className={s.meta}>{courseText(c, 'nivel', T.en)}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}
+
+function CommunityPanel({ pack }: { pack: Pack }) {
+  const T = useT()
+  const list = communityVariations(pack, COMMUNITY_PACKS)
+  return (
+    <section className={s.block} aria-labelledby="pk-community">
+      <h2 id="pk-community" className="h4">
+        {T.t('pp.commH')}
+      </h2>
+      <p className="note">{T.t(list.length ? 'pp.commIntro' : 'pp.commEmpty')}</p>
+      {list.length > 0 && <CommunityGrid packs={list} />}
+      <div className="row-btns">
+        <SubmitButton pri={!list.length} />
+        <span className="note">{T.t('comm.sendNote')}</span>
+      </div>
+    </section>
+  )
+}
+
+function HelpPanel({ url }: { url: string }) {
+  const T = useT()
+  return (
+    <>
+      <p>{T.t('pp.helpText')}</p>
+      <p>
+        <a className={s.help} href={url} target="_blank" rel="noopener noreferrer">
+          {T.t('pp.helpLink')}
+          <Icon name="ext" />
+        </a>
+      </p>
+    </>
+  )
+}
+
+/** `courses` defaults to the public `catalog/cursos.json`; the tests pass their own list. */
+export function PackPage({ id, courses = COURSES }: { id: string; courses?: readonly PackCourse[] }) {
+  const pack = packById(id)
+  return pack ? <PackView pack={pack} allCourses={courses} /> : null
+}
+
+function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackCourse[] }) {
+  const T = useT()
+  const { help } = useConfig()
+  const state = usePackState(pack)
+  const videos = packVideos(pack, state.items, T.lang)
+  const courses = packCourses(pack.id, allCourses)
+  const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url })
+  const [picked, setPicked] = useState<PackTab>('install')
+  // The tab from the address, after the page opens (the static HTML always shows "Instalar").
+  useEffect(() => {
+    setPicked(tabFromUrl(location.search, PACK_TABS))
+  }, [])
+  const tab = tabs.includes(picked) ? picked : 'install'
+  const pick = (t: PackTab) => {
+    setPicked(t)
+    writeTabUrl(t)
+  }
+  const phrase = T.tx(pack, 'pitch')
+  const name = T.tx(pack, 'name')
+  return (
+    <article className={`screen ${s.page}`}>
+      <nav className={s.trail} aria-label={T.t('ip.trail')}>
+        <Link href="/packs">{T.t('nav.packs')}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{name}</span>
+      </nav>
+      <header className={s.head}>
+        <PackTags pack={pack} items={state.items} className={s.tags} />
+        <h1>{name}</h1>
+        {phrase && <p className={s.tagline}>{phrase}</p>}
+        <p className="note">{T.tx(pack, 'goal')}</p>
+        <Tabs
+          label={T.t('pp.tabs')}
+          tabs={tabs.map((t) => ({ id: t, label: T.t(`pp.t.${t}`) }))}
+          active={tab}
+          onPick={pick}
+          idPrefix={TAB_PREFIX}
+          panelId={PANEL}
+          className={s.tabs}
+        />
+      </header>
+      <div id={PANEL} role="tabpanel" aria-labelledby={`${TAB_PREFIX}${tab}`} tabIndex={0} className={s.panel} key={tab}>
+        {tab === 'security' ? (
+          <SecurityPanel items={state.items} />
+        ) : tab === 'learn' ? (
+          <LearnPanel videos={videos} courses={courses} />
+        ) : tab === 'community' ? (
+          <CommunityPanel pack={pack} />
+        ) : tab === 'help' ? (
+          <HelpPanel url={help.url} />
+        ) : (
+          <InstallPanel pack={pack} state={state} />
+        )}
+      </div>
+    </article>
+  )
+}

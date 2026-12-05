@@ -24,7 +24,7 @@ R13. `npm run build` runs `data.mjs`, the site build and `scripts/maintenance.mj
 R14. Optional inputs, with an empty default when missing: `data/cursos.json` (`{ versao: 1, cursos: [] }`), `data/seguranca.json` (`{ conteudo: {} }`) and `data/seguranca-revisao.json` (`{}`).
 R15. Seal: `seg.verificadoEm` falls back to `estatisticas.atualizadoEm` when missing. Every item, of any kind, takes its repository's scan record (`operations/catalog-security.md` R4, R13); a repository with only package findings (`npx`, `uvx`) brings only those, with `conteudo` not checked. `limiteEstrelas` comes from `config.curadoria.limiteEstrelas`, with default 500.
 R16. Risk gate: an item with effective seal `risco` (the curation review overrides the robot) and without `avancado` gets `avancado: 1` and the `risco` warning in PT and EN, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. Details in `operations/catalog-security.md` (R14).
-R17. `validateCourses` is part of the same check: `cursos` list required; `id` in lowercase letters, digits and hyphen, no repeats; `status` `em-breve` or `aberto`; title on the course, the module and the lesson; at least one module and one lesson per module; `checkout`, when present, with `https://`; the video of a preview lesson only as a YouTube id or link.
+R17. `validateCourses` is part of the same check: `cursos` list required; `id` in lowercase letters, digits and hyphen, no repeats; `status` `em-breve` or `aberto`; title on the course, the module and the lesson; at least one module and one lesson per module; `checkout`, when present, with `https://`; the video of a preview lesson only as a YouTube id or link; `packs`, when present, a list of catalog pack ids with no repeats, which the public file carries only when it has ids (`site/pack-page.md` R5).
 R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` and `modulos`. The video only goes in the lesson with `previa`, reduced to the YouTube id. `checkout` without `https://` goes out empty.
 R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
 R20. `npm test` goes through `data.mjs` via `npm run build`.
@@ -35,11 +35,11 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Files
 
-- `scripts/data.mjs:137` — `generateData`; `:161` — `readInputs`; `:170` — `main`; `:28` — `npmVersion`; `:43` — `repoStats`; `:62` — `mergeContributors`; `:95` — `contributorList` (R23)
+- `scripts/data.mjs:140` — `generateData`; `:164` — `readInputs`; `:173` — `main`; `:28` — `npmVersion`; `:43` — `repoStats`; `:62` — `mergeContributors`; `:95` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:14` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
-- `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
+- `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
 - `.gitignore:11-15` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`
