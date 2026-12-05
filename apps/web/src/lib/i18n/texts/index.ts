@@ -5,6 +5,7 @@ import { support } from './support'
 import { app } from './app'
 import { common } from './common'
 import { account } from './account'
+import { drive } from './drive'
 import { explore } from './explore'
 import { drawer } from './drawer'
 import { home } from './home'
@@ -33,6 +34,7 @@ export const TEXTS = {
   ...scripts,
   ...security,
   ...account,
+  ...drive,
   ...oneClick,
 }
 

@@ -7,6 +7,7 @@ import { createDrive, syncProfile as syncDriveProfile } from '@specialist-agent/
 import { isAccountError, type User } from '@specialist-agent/sync/google'
 import type { Device, Profile } from '@specialist-agent/sync/profile'
 import { createWebLogin, EXPIRY_MARGIN_MS, type WebLogin } from '@specialist-agent/sync/web'
+import { driveShareOn } from '@/lib/config'
 import { useConfig } from '@/lib/config-context'
 import { readState, changeState, useAppState } from '@/lib/state'
 import { browserStorage } from '@/lib/storage'
@@ -14,6 +15,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { useMounted } from '@/lib/useMounted'
 import type { Key } from '@/lib/i18n/texts'
 import { useToast } from '@/components/Toast'
+import { createDriveFile, type DriveFile } from '../drive/drive-file'
 import { computers, computersByItem, saveProfile, sameList, storedProfile, localProfile, profileSetup } from './sync'
 
 export interface AccountValue {
@@ -29,26 +31,36 @@ export interface AccountValue {
   sync: () => Promise<void>
   signOut: () => Promise<void>
   erase: () => Promise<boolean>
+  /** Send and open a pack through Drive (drive.file, asked only in the click); null while the feature is off or nobody is signed in (site/drive-share.md R1). */
+  driveFile: DriveFile | null
 }
 
 const SIGNED_OUT: AccountValue = {
   enabled: false, user: null, active: false, syncing: false, lastSync: 0, devices: [],
   computersWith: () => [], signIn: () => undefined, sync: async () => undefined, signOut: async () => undefined, erase: async () => false,
+  driveFile: null,
 }
 const Context = createContext<AccountValue>(SIGNED_OUT)
 const WAIT_MS = 2000
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const { conta } = useConfig()
+  const config = useConfig()
+  const { conta } = config
   const clientId = conta.googleClientIdWeb
   // only in the browser and after hydration: the generated HTML never has the account button
   const mounted = useMounted()
   const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, storage: browserStorage() }) : null), [clientId, mounted])
+  // The Drive share needs the Picker app id and the browser key too; its token is asked only in the click.
+  const driveOn = !!login && driveShareOn(config)
+  const driveFile = useMemo<DriveFile | null>(
+    () => (driveOn ? createDriveFile({ clientId, appId: conta.googlePickerAppId, apiKey: conta.googlePickerKey }) : null),
+    [driveOn, clientId, conta.googlePickerAppId, conta.googlePickerKey],
+  )
   if (!login) return <Context.Provider value={SIGNED_OUT}>{children}</Context.Provider>
-  return <AccountOn login={login}>{children}</AccountOn>
+  return <AccountOn login={login} driveFile={driveFile}>{children}</AccountOn>
 }
 
-function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }) {
+function AccountOn({ login, driveFile, children }: { login: WebLogin; driveFile: DriveFile | null; children: ReactNode }) {
   const T = useT()
   const notify = useToast()
   const { setup } = useAppState()
@@ -182,8 +194,8 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
 
   const byItem = useMemo(() => computersByItem(profile), [profile])
   const value = useMemo<AccountValue>(
-    () => ({ enabled: true, user, active, syncing, lastSync, devices: computers(profile), computersWith: (id) => byItem.get(id) ?? [], signIn, sync, signOut, erase }),
-    [user, active, syncing, lastSync, profile, byItem, signIn, sync, signOut, erase],
+    () => ({ enabled: true, user, active, syncing, lastSync, devices: computers(profile), computersWith: (id) => byItem.get(id) ?? [], signIn, sync, signOut, erase, driveFile: user ? driveFile : null }),
+    [user, active, syncing, lastSync, profile, byItem, signIn, sync, signOut, erase, driveFile],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

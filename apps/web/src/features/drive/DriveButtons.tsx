@@ -1,0 +1,110 @@
+'use client'
+// Send and open a pack through Google Drive (docs/specs/site/drive-share.md). Both buttons only exist with the feature
+// configured and the account connected; the drive.file access is asked in the click, never before.
+import { useCallback, useEffect, useState } from 'react'
+import { isAccountError } from '@specialist-agent/sync/google'
+import { findCode } from '@/lib/codes'
+import { useT } from '@/lib/i18n/LanguageProvider'
+import type { Key } from '@/lib/i18n/texts'
+import { Button } from '@/components/Button'
+import { useToast } from '@/components/Toast'
+import { useAccount } from '../account/AccountProvider'
+
+type Translator = ReturnType<typeof useT>
+
+/** The text of the file saved in Drive: the pack link first, so the reader finds it, then the code (R4). */
+export function packFileText(T: Translator, link: string, code: string): string {
+  return [T.t('drive.fileTitle'), '', T.t('drive.fileOpen'), link, '', T.t('drive.fileOr'), `${T.t('drive.fileCode')} ${code}`, ''].join('\n')
+}
+
+/** The error toast of a Drive action (R7). */
+function useDriveError() {
+  const T = useT()
+  const notify = useToast()
+  return useCallback(
+    (e: unknown) => {
+      const code = isAccountError(e) ? (e.code === 'timeout' ? 'network' : e.code) : 'google'
+      const key = ['canceled', 'denied', 'network', 'signed-out'].includes(code) ? code : 'google'
+      notify(T.t(`drive.error.${key}` as Key), 6000)
+    },
+    [T, notify],
+  )
+}
+
+/** "Salvar no Google Drive", in the Share box: creates the file with the link and opens it in Drive (R4). */
+export function SaveToDrive({ code, link }: { code: string; link: string }) {
+  const T = useT()
+  const notify = useToast()
+  const { user, driveFile } = useAccount()
+  const fail = useDriveError()
+  const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState('')
+  useEffect(() => {
+    void driveFile?.prepare().catch(() => undefined)
+  }, [driveFile])
+  if (!driveFile || !user) return null
+  // Called right in the click: the Google window cannot wait for anything before it.
+  const save = () => {
+    setBusy(true)
+    driveFile
+      .save({ name: T.t('drive.fileName'), text: packFileText(T, link, code) }, user.email)
+      .then(
+        (r) => {
+          setSaved(r.link)
+          notify(T.t('drive.saved'))
+          try {
+            window.open(r.link, '_blank', 'noopener')
+          } catch {
+            // blocked: the link below stays
+          }
+        },
+        fail,
+      )
+      .finally(() => setBusy(false))
+  }
+  return (
+    <>
+      <Button size="sm" icon="share" onClick={save} disabled={busy}>
+        {T.t('drive.save')}
+      </Button>
+      {saved && (
+        <a className="link" href={saved} target="_blank" rel="noopener noreferrer">
+          {T.t('drive.openSaved')}
+        </a>
+      )}
+    </>
+  )
+}
+
+/** "Abrir um pack do Drive": the Picker, then the first valid code of the picked file goes to `onCode` (R5, R6). */
+export function OpenFromDrive({ onCode }: { onCode: (code: string) => void }) {
+  const T = useT()
+  const notify = useToast()
+  const { user, driveFile } = useAccount()
+  const fail = useDriveError()
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    void driveFile?.prepare().catch(() => undefined)
+  }, [driveFile])
+  if (!driveFile || !user) return null
+  const open = () => {
+    setBusy(true)
+    driveFile
+      .pick({ locale: T.lang === 'en' ? 'en' : 'pt-BR', title: T.t('drive.pickTitle') }, user.email)
+      .then((text) => {
+        // The Picker closed: nothing happens.
+        if (text === null) return
+        const code = findCode(text)
+        if (code) onCode(code)
+        else notify(T.t('drive.noCode'), 6000)
+      }, fail)
+      .finally(() => setBusy(false))
+  }
+  return (
+    <div className="row-btns">
+      <Button icon="dl" onClick={open} disabled={busy}>
+        {T.t('drive.open')}
+      </Button>
+    </div>
+  )
+}

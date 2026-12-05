@@ -1,6 +1,7 @@
 'use client'
 // Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
 import { useMemo, type CSSProperties } from 'react'
+import { useRouter } from 'next/navigation'
 import { SORT_ORDERS, filterEntries, activeFilterCount } from '@specialist-agent/core/filters'
 import { filterText } from '@specialist-agent/core/filter-texts'
 import { THEMES, themeColor, packById, type Pack } from '@/lib/catalog'
@@ -13,6 +14,7 @@ import { useFilterContext } from '../explore/Explore'
 import { PACK_ENTRIES, forPacks } from '../explore/filters'
 import { FilterShell } from '../explore/FilterShell'
 import { useFilters } from '../explore/useFilters'
+import { OpenFromDrive } from '../drive/DriveButtons'
 import { PackCard } from './PackCard'
 import { ImportCode } from './ImportCode'
 import { ThemeChips, useSelectedTheme, useThemeInUrl } from './ThemeChips'
@@ -92,6 +94,7 @@ function Official() {
 
 export function Packs() {
   const T = useT()
+  const router = useRouter()
   return (
     <div className="screen">
       <SectionHeader title={T.t('pk.h')} sub={T.t('pk.sub')} primary />
@@ -99,6 +102,8 @@ export function Packs() {
         <Official />
       </Section>
       <ImportCode />
+      {/* A pack from Drive opens its preview on /pack, never straight into the setup (site/drive-share.md R6). */}
+      <OpenFromDrive onCode={(code) => router.push(`/pack?c=${encodeURIComponent(code)}`)} />
       <Section id="comunidade" title={T.t('pk.commH')} sub={T.t('pk.commSub')}>
         <Community />
       </Section>

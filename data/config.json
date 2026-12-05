@@ -60,7 +60,8 @@
  },
  "conta": {
   "googleClientIdWeb": "906855993915-eigr5hadevv8fovidh7uest791b9v3es.apps.googleusercontent.com",
-  "googleClientIdDesktop": "906855993915-paolmupkca2941qmvtv6sl465u6nfn9e.apps.googleusercontent.com"
+  "googleClientIdDesktop": "906855993915-paolmupkca2941qmvtv6sl465u6nfn9e.apps.googleusercontent.com",
+  "googlePickerAppId": ""
  },
  "cursos": {
   "mostrar": false,
