@@ -20,7 +20,7 @@ R9. Usage of a plugin: the sum of the skills, commands and agents of its invento
 R10. Usage of a standalone skill: `skill:<pasta>` plus `cmd:<pasta>`. Connector: `mcp:<nome>`. Folder, app and marked item have no usage.
 R11. "Sem uso" (unused) only lists what weighs on the context: plugin with skills, agents or connectors, standalone skill and connector, enabled and with an enable/disable switch.
 R12. The screen shows: totals (skills and commands, connectors, agents, unused), chart by day, the 12 most used, the unused list and the 8 most used agents, each with where it comes from (R19 to R22).
-R13. The unused list shows the tokens of each item and the sum. The numbers are estimates: `claude plugin details` for a plugin, description/4 + 20 for a standalone skill; a connector has no number. When the list opens, the tokens of plugins that do not have a number yet are fetched one at a time, without waiting for the drawer. An item without a number says "sem estimativa" (no estimate) and stays out of the sum, and the note says how many stayed out.
+R13. The unused list shows the tokens of each item and the sum. The numbers are estimates: `claude plugin details` for a plugin, the `specialist-context` library's listing cost for a standalone skill (`scan-installed.md` R12, the same number as `specialist-agent context`); a connector has no number. When the list opens, the tokens of plugins that do not have a number yet are fetched one at a time, without waiting for the drawer. An item without a number says "sem estimativa" (no estimate) and stays out of the sum, and the note says how many stayed out.
 R14. "Desativar todos" (disable all) shows with 2 or more unused items and disables them one by one, without a modal, the unused ones of the period chosen on the screen. Like an item's enable/disable, it skips what has an active job or is pending and marks the others as pending before asking: a second click does not ask again. A request without a job (or that failed) releases the item.
 R15. On the Installed screen, the uses column follows the period chosen here. In the drawer, the number is always 30 days.
 R16. With 3 or more items unused in 30 days, Installed shows a tip that leads to this screen.
@@ -40,9 +40,9 @@ R23. The index keeps, per transcript, the folder where it ran: the `cwd` of the 
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
 - `apps/manager/src/agent/controller.ts:215` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `error` (R8)
-- `apps/manager/src/agent/env.ts:42` — Claude folder and `projectsDir`
+- `apps/manager/src/agent/env.ts:45` — Claude folder (the library's `claudePaths`) and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
-- `apps/manager/src/agent/claude.ts:165` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:154` — plugin inventory, with the marketplace entry
+- `apps/manager/src/agent/claude.ts:172` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:161` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
 - `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:341` — `loadTokens` (R13)

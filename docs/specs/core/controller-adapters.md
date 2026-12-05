@@ -15,6 +15,7 @@ R4. The router `specialist-roteador`, the connector `specialist-agent` (also as 
 R5. Ids keep the words already written on disk: `agente`, `comando`, `regra`, `instrucoes` and the `projeto` segment (`<ai>:projeto:<kind>:<name>`). The terminal and the MCP replies show the same words (`KIND_SEGMENT` and `PROJECT_SEGMENT` of the library).
 R6. The library writes its messages (item reasons, file errors) in the language of `SPECIALIST_LANG`. The manager sets it to `pt` when it is not set, at the start of the terminal and of the agent, so they stay in Portuguese like the rest of the manager.
 R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs; elsewhere, `npx` (`controller-router-and-suggestion.md` R3).
+R8. The manager's Installed scan reads Claude Code with the same library: `claudePaths` for the folders and `createClaudeAdapter` with no open project for the plugins without the `claude` command, the skills and their cost, and the user's connectors (`manager/scan-installed.md` R1 to R4 and R12). It uses the library's adapter as it is, without the manager's router, and only reads.
 
 ## Files
 
@@ -22,6 +23,7 @@ R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `a
 - `packages/core/src/node/context-controller.ts:105` — `ROUTERS`, the library's adapter and the manager's router per AI; `:62` — `managerServerCommand` (R7)
 - `packages/core/src/node/context-controller.ts:125` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog, the home folder and the open folder
+- `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts) in the library
 
 ## Tests
@@ -29,6 +31,7 @@ R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `a
 - `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:208` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:112` — a store written by 3.2.0, read by the library: ids with `agente` and `projeto` (R5)
 - `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6)
+- `apps/manager/tests/agent/scan-on-library.test.ts` — the Installed scan equal to the adapter's items on a fake home (R8)
 - The adapters' own tests are in the library: `test/core/controller-adapters.test.ts`.
 
 ## Known failures

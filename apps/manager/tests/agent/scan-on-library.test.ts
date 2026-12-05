@@ -1,0 +1,171 @@
+// The Installed scan over the specialist-context library: on a fake home, the manager reads Claude Code, links to the
+// catalog and counts tokens like the context controller (`specialist-agent context`). Nothing here touches the real
+// ~/.claude or ~/.specialist-agent.
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
+import { claudePaths, createCatalogLinker, createClaudeAdapter, listingCost, type Catalog as LibraryCatalog } from 'specialist-context'
+import { expect, test } from 'vitest'
+import { buildMatchIndex, loadCatalog, one } from '../../src/agent/catalog'
+import { createClaude } from '../../src/agent/claude'
+import { createEnv } from '../../src/agent/env'
+import type { ExecLike } from '../../src/agent/exec'
+import { createScanner } from '../../src/agent/scanner'
+import { tempFolder } from '../temp-folder'
+
+const { cat } = loadCatalog(createEnv({ home: tempFolder('sa-lib-'), os: 'linux', env: {} }))
+
+// No program exists: the plugins come from the files.
+const noExec: ExecLike = {
+  has: () => false,
+  which: () => null,
+  tool: async () => ({ code: null, out: '', err: '', missing: true }),
+  shell: async () => ({ code: 0, out: '', err: '' }),
+  killAll() {},
+}
+
+function write(file: string, text: string | object) {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, typeof text === 'string' ? text : JSON.stringify(text))
+}
+
+function files(root: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  const walk = (dir: string) => {
+    for (const n of readdirSync(dir)) {
+      const p = join(dir, n)
+      if (statSync(p).isDirectory()) walk(p)
+      else out[relative(root, p).replace(/\\/g, '/')] = readFileSync(p, 'utf8')
+    }
+  }
+  walk(root)
+  return out
+}
+
+const long = 'Design engineering taste for interfaces. '.repeat(60)
+
+/** A fake home with plugins, skills (enabled, disabled, name-only, manual only, a plugin folder) and connectors. */
+function fakeHome(env: Record<string, string> = {}) {
+  const home = tempFolder('sa-lib-')
+  const ctx = createEnv({ home, os: 'linux', env })
+  write(join(ctx.pluginsDir, 'installed_plugins.json'), {
+    version: 2,
+    plugins: {
+      'superpowers@claude-plugins-official': [{ scope: 'user', installPath: join(home, 'p1'), version: '6.3.1', installedAt: '2026-10-01T00:00:00Z', gitCommitSha: 'abc' }],
+      'savvy-progress@claude-kit': [{ scope: 'user', installPath: join(home, 'p2'), version: '1.0.0' }],
+      'team-tool@claude-kit': [{ scope: 'project', projectPath: join(home, 'proj'), installPath: join(home, 'p3'), version: '2.0.0' }],
+    },
+  })
+  write(join(home, 'p1', 'skills', 'brainstorming', 'SKILL.md'), '---\nname: brainstorming\ndescription: Ideas.\n---\n')
+  write(join(home, 'p2', '.claude-plugin', 'plugin.json'), { name: 'savvy-progress' })
+  write(ctx.settingsJson, { enabledPlugins: { 'savvy-progress@claude-kit': false }, skillOverrides: { 'only-name': 'name-only' } })
+  write(join(ctx.skillsDir, 'emil-design-eng', 'SKILL.md'), `---\nname: emil-design-eng\ndescription: ${long}\nwhen_to_use: When polishing a UI.\n---\nBody.`)
+  write(join(ctx.skillsDir, 'no-description', 'SKILL.md'), '---\nname: Nice Title\n---\nFirst line of the body.\n')
+  write(join(ctx.skillsDir, 'only-name', 'SKILL.md'), '---\nname: only-name\ndescription: Shows only its name in the list.\n---\n')
+  write(join(ctx.skillsDir, 'manual', 'SKILL.md'), '---\nname: manual\ndescription: Runs only when called.\ndisable-model-invocation: true\n---\n')
+  write(join(ctx.skillsDir, 'packed', 'SKILL.md'), '---\nname: packed\ndescription: A plugin folder.\n---\n')
+  write(join(ctx.skillsDir, 'packed', '.claude-plugin', 'plugin.json'), { name: 'packed' })
+  write(join(ctx.disabledSkills, 'minha', 'SKILL.md'), '---\nname: minha\ndescription: Kept aside by the manager.\n---\n')
+  write(ctx.claudeJson, { mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] }, remote: { type: 'http', url: 'https://example.com/mcp' } } })
+  write(ctx.disabledMcp, { supabase: { type: 'http', url: 'https://mcp.supabase.com/mcp' } })
+  return { home, ctx }
+}
+
+const scanOf = async (ctx: ReturnType<typeof createEnv>) => {
+  const { scan } = createScanner(ctx, { claude: createClaude(ctx, noExec), exec: noExec })
+  const r = await scan(cat)
+  return Object.fromEntries(r.entries.map((e) => [e.key, e]))
+}
+
+test('Claude Code folders are the library\'s, with and without CLAUDE_CONFIG_DIR (scan-installed R1)', () => {
+  for (const env of [{}, { CLAUDE_CONFIG_DIR: join(tempFolder('sa-lib-'), 'cfg') }]) {
+    const home = tempFolder('sa-lib-')
+    const ctx = createEnv({ home, os: 'linux', env })
+    const p = claudePaths({ home, project: null, env, os: 'linux' })
+    expect([ctx.claudeDir, ctx.claudeJson, ctx.settingsJson, ctx.skillsDir, join(ctx.pluginsDir, 'installed_plugins.json')]).toEqual([p.dir, p.json, p.settings, p.skills, p.plugins])
+  }
+})
+
+test('scan parity: skills, plugins and connectors are the adapter\'s items, and the scan writes nothing (R2, R3, R4, R12)', async () => {
+  const { home, ctx } = fakeHome()
+  const before = files(home)
+  const by = await scanOf(ctx)
+  expect(files(home)).toEqual(before)
+
+  const items = createClaudeAdapter({ home, project: null, env: {}, os: 'linux' }).inventory({})
+  const skills = items.filter((i) => i.kind === 'skill' && i.scope === 'user' && !i.path.endsWith('packed'))
+  expect(skills.length).toBe(4)
+  for (const i of skills) {
+    const folder = i.path.split(/[\\/]/).pop()!
+    const e = by['skill:' + folder]!
+    expect(e.enabled).toBe(true)
+    expect(e.path).toBe(i.path)
+    expect(e.description).toBe(i.description)
+    // One count: the scan's tokens are the library's cost, the number `specialist-agent context` shows.
+    expect(e.tokens).toBe(i.cost)
+  }
+  expect(by['skill:packed']).toBeUndefined()
+  // The description and the cost follow the library: when_to_use joins the description, the list cuts it at 1,536.
+  expect(by['skill:emil-design-eng']!.description).toContain('When polishing a UI.')
+  expect(by['skill:emil-design-eng']!.tokens).toBe(listingCost('emil-design-eng', by['skill:emil-design-eng']!.description!))
+  expect(by['skill:no-description']!.name).toBe('Nice Title')
+  expect(by['skill:no-description']!.description).toBe('First line of the body.')
+  expect(by['skill:only-name']!.tokens).toBe(Math.ceil('- only-name'.length / 4))
+  expect(by['skill:manual']!.tokens).toBe(0)
+  expect(by['skill:minha']!.enabled).toBe(false)
+  expect(by['skill:minha']!.tokens).toBe(listingCost('minha', 'Kept aside by the manager.'))
+
+  // Plugins without the claude command: the library's plugin items, version and dates from the same record.
+  const plugins = items.filter((i) => i.kind === 'plugin')
+  expect(Object.keys(by).filter((k) => k.startsWith('plugin:')).sort()).toEqual(plugins.map((p) => 'plugin:' + p.name).sort())
+  for (const p of plugins) {
+    expect(by['plugin:' + p.name]!.enabled).toBe(p.enabled)
+    expect(by['plugin:' + p.name]!.path).toBe(p.path)
+  }
+  expect(by['plugin:team-tool@claude-kit']).toBeUndefined()
+  expect(by['plugin:superpowers@claude-plugins-official']).toMatchObject({ version: '6.3.1', installedAt: '2026-10-01T00:00:00Z', commit: 'abc', scope: 'user', enabled: true })
+  expect(by['plugin:savvy-progress@claude-kit']).toMatchObject({ version: '1.0.0', enabled: false })
+
+  // Connectors: the enabled ones are the adapter's servers(), the disabled ones the manager's store.
+  const servers = createClaudeAdapter({ home, project: null, env: {}, os: 'linux' }).servers()
+  expect(servers.map((s) => s.name)).toEqual(['playwright', 'remote'])
+  for (const s of servers) expect(by['mcp:' + s.name]!.enabled).toBe(true)
+  expect(by['mcp:playwright']).toMatchObject({ alwaysLatest: true, version: 'latest', transport: 'stdio' })
+  expect(by['mcp:remote']).toMatchObject({ alwaysLatest: true, transport: 'http', description: 'https://example.com/mcp' })
+  expect(by['mcp:supabase']!.enabled).toBe(false)
+})
+
+test('scan parity with CLAUDE_CONFIG_DIR: the scan reads the replaced folder, like the adapter', async () => {
+  const cfg = join(tempFolder('sa-lib-'), 'cfg')
+  const { home, ctx } = fakeHome({ CLAUDE_CONFIG_DIR: cfg })
+  const by = await scanOf(ctx)
+  const items = createClaudeAdapter({ home, project: null, env: { CLAUDE_CONFIG_DIR: cfg }, os: 'linux' }).inventory({})
+  expect(by['skill:emil-design-eng']!.path).toBe(join(cfg, 'skills', 'emil-design-eng'))
+  expect(by['skill:emil-design-eng']!.tokens).toBe(items.find((i) => i.name === 'emil-design-eng')!.cost)
+  expect(by['mcp:playwright']!.enabled).toBe(true)
+})
+
+test('links parity: the manager index and the library linker agree on the fake home\'s plugin and connector (R9)', async () => {
+  const { ctx } = fakeHome()
+  const by = await scanOf(ctx)
+  const link = createCatalogLinker(cat as unknown as LibraryCatalog)
+  for (const [key, name] of [
+    ['plugin:superpowers@claude-plugins-official', 'superpowers@claude-plugins-official'],
+    ['mcp:playwright', 'playwright'],
+  ] as const) {
+    expect(by[key]!.itemId).toBeTruthy()
+    expect(link(name)?.id).toBe(by[key]!.itemId)
+  }
+})
+
+test('links: where the library linker differs, the manager keeps its index (Known failures of scan-installed)', async () => {
+  const idx = buildMatchIndex(cat)
+  const link = createCatalogLinker(cat as unknown as LibraryCatalog)
+  // A skill installed by `skills add ... --skill <name>`: only the manager reads that name.
+  const { ctx } = fakeHome()
+  expect((await scanOf(ctx))['skill:emil-design-eng']!.itemId).toBe('emil')
+  expect(link('emil-design-eng')).toBeNull()
+  // The library has one name space: a skill folder named like a catalog id links to that item, whatever its kind.
+  const program = cat.itens.find((m) => m.i.t !== 'skilldir' && !idx.skill.get(m.id) && link(m.id)?.id === m.id)!
+  expect(program).toBeTruthy()
+  expect(one(idx.skill.get(program.id))).toBeNull()
+})

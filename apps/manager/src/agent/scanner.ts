@@ -92,7 +92,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         path: s.dir,
         remote: s.git?.url || null,
         description: s.description,
-        tokens: Math.round((s.description || '').length / 4) + 20,
+        // The library's count, the same number as `specialist-agent context`.
+        tokens: s.tokens,
         can: { toggle: true, update: !!s.git?.url, remove: true, open: true },
       }
     })
