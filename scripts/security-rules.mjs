@@ -6,7 +6,7 @@ export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade
 const YEAR = 365 * 864e5;
 
 // Level of each finding: "info" does not change the seal, "atencao" asks for review, "risco" advises against installing.
-const FINDING_LEVEL = {
+export const FINDING_LEVEL = {
   "script-internet": "atencao",
   sudo: "atencao",
   "apaga-arquivos": "risco",
@@ -117,6 +117,8 @@ export function overallLevel(findings) {
 const codeWasRead = (c) => !!c && !c.erro && !c.pulado && (c.regras != null || !!c.commit) && c.lidos !== 0;
 
 const NOT_READ = ["grandes", "limite", "binarios", "fonte"];
+// The checks that come from the repository's stats and the catalog entry, not from reading it (analyze-outside-item R10).
+const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial"];
 
 /**
  * What the seal says was read (catalog-security R26): the four not-read counters, `lidos`, `cobertura` and `via`.
@@ -138,19 +140,26 @@ export function readingCoverage(item, conteudo) {
 
 // Puts everything together in the "seg" object that goes into the public catalog.
 // conteudo = what the seal reads from the code scan (sealContent: { verificadoEm, commit, arquivos, arquivosSha256, achados }) or null.
-export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500 }) {
+// outsideCatalog (analyze-outside-item R10): an item from outside the catalog without `stats` says nothing about its
+// repository, so it gets no reputation finding and the six checks that depend on it stay null; with no install line,
+// `comandos` is null. Without the option, the output does not change.
+export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500, outsideCatalog = false }) {
   const inst = checkInstallation(item);
   const achados = [...inst.achados];
+  const unknownRepo = outsideCatalog && (!stats || !Object.keys(stats).length);
+  stats = stats || {};
   const lic = stats.licenca;
-  // An official project without an open license follows the company's own terms: it becomes information, not an alert.
-  if (!lic) achados.push({ id: "sem-licenca", nivel: item.official ? "info" : FINDING_LEVEL["sem-licenca"] });
-  if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) achados.push({ id: "nao-comercial", nivel: "info" });
   const push = Date.parse(stats.push || "");
   const stale = !!push && hoje - push > YEAR;
-  if (stats.arquivado) achados.push({ id: "arquivado", nivel: "risco" });
-  else if (stale) achados.push({ id: "parado", nivel: "atencao" });
   const stars = stats.estrelas || 0;
-  if (stars < limiteEstrelas && !item.official) achados.push({ id: "novo", nivel: "atencao" });
+  if (!unknownRepo) {
+    // An official project without an open license follows the company's own terms: it becomes information, not an alert.
+    if (!lic) achados.push({ id: "sem-licenca", nivel: item.official ? "info" : FINDING_LEVEL["sem-licenca"] });
+    if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) achados.push({ id: "nao-comercial", nivel: "info" });
+    if (stats.arquivado) achados.push({ id: "arquivado", nivel: "risco" });
+    else if (stale) achados.push({ id: "parado", nivel: "atencao" });
+    if (stars < limiteEstrelas && !item.official) achados.push({ id: "novo", nivel: "atencao" });
+  }
   const fromCode = (conteudo && Array.isArray(conteudo.achados) ? conteudo.achados : []).map((a) => ({ ...a, nivel: a.nivel || FINDING_LEVEL[a.id] || "atencao" }));
   achados.push(...fromCode, ...dePacotes);
   const checks = [
@@ -160,9 +169,10 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     { id: "popular", ok: stars >= limiteEstrelas },
     { id: "comunidade", ok: stats.contribuidores == null ? null : stats.contribuidores >= 3 },
     { id: "oficial", ok: item.official ? true : null },
-    { id: "comandos", ok: inst.comandos },
+    { id: "comandos", ok: outsideCatalog && !installationLines(item.i).length ? null : inst.comandos },
     { id: "conteudo", ok: codeWasRead(conteudo) ? !fromCode.some((a) => a.nivel !== "info") : null },
   ];
+  if (unknownRepo) for (const c of checks) if (REPUTATION_CHECKS.includes(c.id)) c.ok = null;
   const seg = {
     nivel: overallLevel(achados),
     verificadoEm: (conteudo && conteudo.verificadoEm) || null,
@@ -185,8 +195,8 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
 // ---------- code scan (skills, plugins, mods and connectors) ----------
 
 const INSTRUCTIONS = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|commands|skills|\.claude)\/.+\.md$/i;
-const CODE = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts|rb|go|rs|php)$/i;
-const IGNORE = /(^|\/)(node_modules|dist|build|vendor|test|tests|spec|__tests__|examples?|fixtures|docs?|\.github)\//i;
+export const CODE = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts|rb|go|rs|php)$/i;
+export const IGNORE = /(^|\/)(node_modules|dist|build|vendor|test|tests|spec|__tests__|examples?|fixtures|docs?|\.github)\//i;
 // Test files outside a test folder: Go's `_test.go`, `.test.*` and `.spec.*`, Ruby's `_spec.rb` and Python's `test_*.py`.
 const TEST_FILE = /(_test\.(go|py)|\.(test|spec)\.[a-z]+|_spec\.rb)$|(^|\/)test_[^/]*\.py$/i;
 const isCode = (filePath) => CODE.test(filePath) && !IGNORE.test(filePath) && !TEST_FILE.test(filePath);
