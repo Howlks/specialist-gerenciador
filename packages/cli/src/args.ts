@@ -9,7 +9,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'help' | 'version'
 
 /** The English names: each command and the English aliases the help shows. */
 const ENGLISH_COMMANDS: Record<string, Command> = {
@@ -27,6 +27,7 @@ const ENGLISH_COMMANDS: Record<string, Command> = {
   context: 'context',
   library: 'library',
   profile: 'profile',
+  project: 'project',
   help: 'help',
   version: 'version',
 }
@@ -44,7 +45,7 @@ export type Flag =
   | 'all' | 'update' | 'yes' | 'dryRun' | 'help' | 'version'
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
-  | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format'
+  | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
 
 /** The English names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -74,6 +75,8 @@ const FLAGS: Record<Flag, readonly string[]> = {
   compact: ['compact'],
   project: ['project'],
   format: ['format'],
+  check: ['check'],
+  write: ['write'],
 }
 const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voz', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa' }
 const LOOKUP: Readonly<Record<string, Flag>> = {
@@ -101,6 +104,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   context: ['ai', 'measure', 'all'],
   library: ['ai', 'all', 'dryRun', 'project'],
   profile: ['ai', 'dryRun', 'restore', 'update', 'format'],
+  project: ['yes', 'dryRun', 'advanced', 'update', 'check', 'write'],
   help: [],
   version: [],
 }

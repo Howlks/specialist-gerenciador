@@ -45,12 +45,12 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
 - `apps/web/src/features/layout/UrlEffects.tsx:56` — `?pack=`
 - `packages/core/src/media.ts:69` — pack videos
-- `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
+- `scripts/public-catalog.mjs:33` — risk becomes advanced (`gateRisk`); `:65` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests
 - `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24); the bar's count and chips and the sheet on a small screen (R18, R20)
 - `packages/core/test/filters.test.ts:65` — pack attributes
-- `tests/test-security.mjs:149` — an at-risk item becomes advanced and leaves the regular pack; `:171` — a pack with all items at risk becomes advanced (R23)
+- `tests/test-security.mjs:150` — an at-risk item becomes advanced and leaves the regular pack; `:172` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings; the example on the card, made with the pack or only related (R25)
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card

@@ -43,7 +43,7 @@ R26. An `exec` step with `afterClone` runs only when the `unlessExists` step of 
 - `packages/core/src/plan.ts:281` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
 - `packages/core/src/catalog.ts:263` — `isNew`; `:266` — `securityLevel`
-- `packages/core/src/types.ts:132` — type `Step`
+- `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:124` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/core/src/pinning.ts:153` — `pinnedCommit`; `:164` — `checkoutSteps`; `:11` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)

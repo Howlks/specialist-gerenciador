@@ -74,6 +74,8 @@ export interface CatalogItem {
   req: Requirements
   gh: GitHubInfo
   i: InstallSpec
+  /** Always-on token estimate, written by the build from the security scan (catalog-format R21); absent without a reading. */
+  tok?: number
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   avancado?: number | boolean
   risco?: string

@@ -1,8 +1,8 @@
 // specialist-agent context: what each AI loads in every conversation, how much it costs in tokens and where to save.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, t, type Ai, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
+import { AIS, AI_NAME, KIND_SEGMENT, PROJECT_SEGMENT, formatTokens, t, type Ai, type ContextItem, type ItemKind, type Summary } from 'specialist-context'
 import { flagText, type Flags } from '../args.ts'
-import { openController, readAi } from '../context-controller.ts'
+import { aiNames, openController, readAi } from '../context-controller.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 
 const ROWS = 12
@@ -56,7 +56,7 @@ export async function context(ctl: ContextController, flags: Flags): Promise<num
   const asked = readAi(flagText(flags, 'ai'))
   const ais: Ai[] = asked && asked !== 'all' ? [asked] : ctl.present()
   if (!ais.length) {
-    say(`  Não achei Claude Code, Cursor nem Codex neste computador (${['~/.claude', '~/.cursor', '~/.codex'].join(', ')}).`)
+    say(`  Não achei ${aiNames('nem')} neste computador (${AIS.map((ai) => tilde(ctl.folder(ai))).join(', ')}).`)
     return 0
   }
   if (flags.measure) {

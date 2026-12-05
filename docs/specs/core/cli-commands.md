@@ -4,7 +4,7 @@
 
 ## What it does
 
-The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`planned/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library` and `profile` are in the specs of those commands, in this folder.
+The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`planned/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile` and `project` (`more-ais-and-manifest.md`) are in the specs of those commands, in this folder.
 
 ## Rules
 
@@ -26,15 +26,16 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `context` | `--ai`, `--measure`, `--all` | always-on cost per AI |
 | `library [store\|return\|router\|list]` | `--ai`, `--all`, `--dry-run`, `--project` | stashes and restores items |
 | `profile [name\|pin X\|unpin X\|export ID\|import CODE]` | `--ai`, `--dry-run`, `--restore`, `--format` (only `export`), `--update` (only `import`) | profiles per task; shares them as `SAP-` codes (`core/shared-profiles.md`) |
+| `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write` | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
 R3. Flags with a value: `--type`, `--category`, `--where`, `--gpu`, `--vram`, `--ram`, `--os`, `--ai`, `--format`. They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--type -h`) is accepted.
-R4. `--ai` accepts `claude` (or `claude-code`), `cursor`, `codex` and `all`, case-insensitive. `install` refuses `all` (one AI at a time); `remove` refuses `claude` (Claude Code items leave through the window).
+R4. `--ai` accepts the ids of the library's `AIS` (today `claude`, or `claude-code`, `cursor` and `codex`) and `all`, case-insensitive. Any other value, a chat AI (`chatgpt`, `claude-web`) or an id without an adapter included, gives `IA desconhecida: <nome>` with the accepted values taken from `AIS` (`more-ais-and-manifest.md` R3, R17). `install` refuses `all` (one AI at a time); `remove` refuses `claude` (Claude Code items leave through the window).
 R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--version` and without `--help`, shows only the version. Without a command, a flag of another command is not checked.
 R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <id>` and `install <id>`; if it is a pack id, it suggests `combos <id>`.
 R7. Without `--all`, `catalog` hides a project with fewer than `limiteEstrelas` stars (except the `mod` ones).
-R8. `pc` and `context` do not accept a positional argument.
+R8. `pc`, `context` and `project` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
 R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after `[s/N]` or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
 R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.
@@ -43,7 +44,7 @@ R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` p
 R14. Short forms: `-y` is `--yes`, `-h` is `--help` and `-v` is `--version`. No other flag has a second name, apart from the hidden ones of R21. Messages always show the English name, also when the flag was typed with a hidden name.
 R15. `catalog` with a single term and without `--type`, `--category` or `--where`: an item id shows the details; a pack id (or `combo:<id>`) shows the combo. Otherwise, it lists. `--os` only changes the details.
 R16. `agent` without an action runs `status`; `remove` is an alias of `uninstall`. The name shown is `uninstall` because 3.2.0 already accepts it, so the same command also works on an agent that has not updated yet. `library` without an action lists; `add` is an alias of `store`. Unknown action: usage and exit 1.
-R17. `--update` on `catalog`, `combos` and `install` downloads the new catalog before running.
+R17. `--update` on `catalog`, `combos`, `install` and `project` downloads the new catalog before running.
 R18. With Node older than 20, exits with 1 before reading the arguments.
 R19. `--project` only works on `library router`. On `store`, `return`, `list` or without an action, it is a usage error (`--project só serve para … library router`) and exits with 1, before reading or changing anything.
 R20. `catalog <id> --os <outro>` shows the steps as if Homebrew were installed and every other program were missing (`packages/cli/src/commands/catalog.ts:131`).
@@ -63,7 +64,8 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 
 - `packages/cli/test/cli.test.ts:120` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:126` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
-- `packages/cli/test/controller.test.ts:34-42` — `checkFlags` and `--ai`
+- `packages/cli/test/controller.test.ts:38-46` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
+- `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--project` outside the router (R19)
 - `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
 - `packages/cli/test/legacy-names.test.ts` — every Portuguese name reaches its English command, subcommand or flag; none shows in the help of any command or in the errors, also when typed (R14, R21)

@@ -44,7 +44,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 1. **Create and share:** [pack page](planned/pack-page.md), [item page](site/item-page.md) (done), [pack cover](planned/pack-cover.md), [numbers dashboard](planned/numbers-dashboard.md), [weekly newsletter](planned/weekly-newsletter.md) and [Discord notifications](planned/discord-notifications.md).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](planned/security-report.md), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](planned/reference-setups.md).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](planned/community-tips.md), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
-4. **Each AI and teams:** [manager across all AIs](planned/manager-across-ais.md), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](planned/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
+4. **Each AI and teams:** [manager across all AIs](planned/manager-across-ais.md), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](planned/submit-by-url.md).
 
 Alongside the stages: [English names](planned/english-names.md), one phase per PR, in its own order (P1 and P2 are done).
@@ -113,7 +113,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (26)
+### core (27)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -134,6 +134,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Install plan](core/install-plan.md)
 - [MCP connector](core/mcp-connector.md)
 - [Media: preview and creator videos](core/media.md)
+- [More AIs and project manifest](core/more-ais-and-manifest.md) — partial
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Setup codes](core/setup-codes.md)
@@ -175,7 +176,6 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Install from the web](planned/install-from-web.md): Lets the user put skills, plugins and connectors into their AI from the site, without the manager.
 - [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
 - [Manager across all AIs](planned/manager-across-ais.md): The manager starts to see Cursor and Codex, besides Claude Code.
-- [More AIs and project manifest](planned/more-ais-and-manifest.md): Prepares the context controller for more AIs and makes a project's setup reproducible.
 - [Numbers dashboard](planned/numbers-dashboard.md): Every week an Action gathers the project's public numbers in a versioned file, `data/numeros.json`: downloads, stars, issues and submitted packs.
 - [Pack cover](planned/pack-cover.md): Each official pack can have a cover, like the box of a game expansion.
 - [Pack page](planned/pack-page.md): Each official pack gets its own page, `/packs/<id>`.
