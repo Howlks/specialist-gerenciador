@@ -52,6 +52,7 @@ R24. The answers never call a seal "seguro" (safe): the seal question says the c
 
 R25. The page ends with a closing band before the footer: the logo cube, a headline, one line, the two hero buttons (R1) and the GitHub stars ([github-stars.md](github-stars.md)). The cube is decoration, hidden from screen readers. The still SVG logo is drawn first; the 3D cube (WebGL, the same colors, turning slowly and leaning a little toward the pointer) loads only after the first paint, when the band comes within 240 px of the screen, at an idle moment, so it never weighs on the first paint (LCP) or moves the page (CLS). It draws only while on the screen and the tab is visible, with the pixel ratio capped at 2. With reduce motion or without WebGL the still logo stays. Up to 1180 px the buttons go under the text; up to 700 px everything is one column.
 R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 px, in the dark and the light theme. Grids use `minmax(0, 1fr)` or `min(100%, N)` columns, long words and commands wrap, and the only thing that scrolls sideways is the row of category chips (R14). The one-click comparison table becomes one block per row up to 640 px, with the row name on its own line.
+R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbounded, is about a third wider than the system fonts, so until it arrives the headings use "Unbounded Fallback": the system Arial with `size-adjust` and Unbounded's ascent and descent, measured so a heading breaks its lines where Unbounded does. Without Arial (Android) the system font stays, as before.
 
 ## Files
 
@@ -72,6 +73,7 @@ R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 p
 - `apps/web/src/components/LogoCube.tsx:11` — `LogoCube`, the still logo first and the 3D code after the first paint (R25)
 - `apps/web/src/components/cube-gl.ts:102` — `startCube`, the WebGL cube, null without WebGL (R25)
 - `apps/web/src/features/one-click/WhyManager.module.css` — the comparison table on a phone (R26)
+- `packages/brand/fonts/fonts.css` — "Unbounded Fallback"; `packages/brand/tokens.css:8` — `--display`, with the fallback right after Unbounded (R27)
 - `apps/web/src/lib/i18n/texts/home.ts` — texts (`hero.*`, `demo.*`, `browse.*`, `steps.*`, `cta.*`, `ask.*`, `faq.*`, `home.*`)
 
 ## Tests
@@ -89,7 +91,8 @@ R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 p
 - `apps/web/test/home.test.tsx:272` — question links (R23)
 - `apps/web/test/components.test.tsx:230` — hero and steps without the agent; `:236` — with the agent; `:242` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
 - `apps/web/test/home.test.tsx:284` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:324` — the heading, the buttons and the stars of the closing band (R25)
-- No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6) or the widths (R26), which were checked by hand in the browser.
+- `apps/web/test/home.test.tsx:333` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)
+- No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6), the widths (R26) or the line breaks of the fallback font (R27), which were checked by hand in the browser.
 
 ## Known failures
 

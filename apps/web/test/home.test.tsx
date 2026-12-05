@@ -328,3 +328,19 @@ describe('home: closing band (R25)', () => {
     expect(gh.getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador')
   })
 })
+
+describe('home: fonts (R27)', () => {
+  it('until Unbounded arrives the headings use Arial sized like it, so nothing moves when it does', () => {
+    const brand = join(__dirname, '..', '..', '..', 'packages', 'brand')
+    const tokens = readFileSync(join(brand, 'tokens.css'), 'utf8')
+    expect(tokens).toMatch(/--display:"Unbounded","Unbounded Fallback",/)
+    const fonts = readFileSync(join(brand, 'fonts', 'fonts.css'), 'utf8')
+    const faces = [...fonts.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!).filter((f) => f.includes("'Unbounded Fallback'"))
+    expect(faces.map((f) => f.match(/font-weight:\s*(\d+)/)![1]).sort()).toEqual(['500', '700'])
+    for (const f of faces) {
+      expect(f).toMatch(/src:\s*local\('Arial/)
+      expect(f).not.toMatch(/url\(/)
+      for (const d of ['size-adjust', 'ascent-override', 'descent-override', 'line-gap-override']) expect(f).toMatch(new RegExp(`${d}:\\s*[\\d.]+%`))
+    }
+  })
+})
