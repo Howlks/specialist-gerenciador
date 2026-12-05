@@ -26,6 +26,7 @@ export const ROUTES = [
   { href: '/', labelKey: 'nav.home' },
   { href: '/explore', labelKey: 'nav.explore' },
   { href: '/packs', labelKey: 'nav.packs' },
+  { href: '/community', labelKey: 'nav.community' },
   { href: '/setup', labelKey: 'nav.setup' },
   { href: '/how-it-works', labelKey: 'nav.how' },
 ] as const
@@ -62,8 +63,9 @@ export function Header() {
     q.addEventListener?.('change', fit)
     return () => q.removeEventListener?.('change', fit)
   }, [menu])
-  const links = (cls: string, onPick?: () => void) =>
-    ROUTES.map((r) => (
+  // The row leaves out "Início": the logo next to it is the link to the home page, and the space goes to the tools (R4).
+  const links = (cls: string, onPick?: () => void, row = false) =>
+    ROUTES.filter((r) => !row || r.href !== '/').map((r) => (
       <Link key={r.href} href={r.href} className={cls} aria-current={current === r.href ? 'page' : undefined} onClick={onPick}>
         {T.t(r.labelKey)}
         {r.href === '/setup' && setup.length > 0 && <span className={s.count}>{setup.length}</span>}
@@ -79,15 +81,16 @@ export function Header() {
     <header ref={ref} className={`${s.top} gutter`}>
       <div className={`wrap ${s.row}`}>
         <span className={s.brand}>
-          <Logo label={T.t('brand.aria')} animated />
+          <Logo label={T.t('brand.aria')} animated current={current === '/'} />
         </span>
         <nav className={s.nav} aria-label={T.t('nav.aria')}>
-          {links(s.link)}
+          {links(s.link, undefined, true)}
         </nav>
         <div className={s.tools}>
           {support && (
-            <Button size="sm" icon="heartFull" className={s.support} onClick={() => open('support')}>
-              {T.t('support.btn')}
+            // In the row only the heart shows; the word stays the name (for screen readers and voice commands) and the tooltip.
+            <Button size="sm" icon="heartFull" className={`${s.support} ${s.supportIcon}`} title={T.t('support.btn')} onClick={() => open('support')}>
+              <span className="sr">{T.t('support.btn')}</span>
             </Button>
           )}
           <LanguageSelector />

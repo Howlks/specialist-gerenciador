@@ -46,7 +46,7 @@ R29. Terms, for a free tool kept by one person: the code is open under the MIT l
 - `apps/web/src/features/legal/LegalRoot.tsx:8` — `<html lang>` and CSP
 - `apps/web/src/features/legal/security-txt.ts:6` and `apps/web/src/app/.well-known/security.txt/route.ts:9` — security.txt
 - `apps/web/src/lib/pages.ts:5` — address of each page in each language (Portuguese under `/pt/`)
-- `apps/web/src/lib/data.server.ts:7` and `apps/web/src/lib/config.ts:18` — raw config on the server and `PublicConfig` (built in `config.ts:50`)
+- `apps/web/src/lib/data.server.ts:7` and `apps/web/src/lib/config.ts:19` — raw config on the server and `PublicConfig` (built in `config.ts:50`)
 - `apps/web/src/features/terms/LiabilityTerms.tsx:21` and `apps/web/src/features/installer/package.ts:21` — disclaimer window and `liabilitySentences`, also used by `readme`
 - `apps/web/src/features/layout/TopNotice.tsx:13` — top notice; `apps/web/src/features/layout/notice-script.ts:7` — hidden before the first paint (R15)
 

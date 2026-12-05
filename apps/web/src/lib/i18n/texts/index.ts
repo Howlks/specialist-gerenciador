@@ -10,6 +10,7 @@ import { drawer } from './drawer'
 import { home } from './home'
 import { examples } from './examples'
 import { packs } from './packs'
+import { community } from './community'
 import { pc } from './pc'
 import { scripts } from './scripts'
 import { security } from './security'
@@ -24,6 +25,7 @@ export const TEXTS = {
   ...pc,
   ...explore,
   ...packs,
+  ...community,
   ...setup,
   ...drawer,
   ...app,

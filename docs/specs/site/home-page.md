@@ -44,7 +44,7 @@ R18. Step 3 (`id="connect"`), with version 3 or newer of the CLI on npm, shows t
 R19. "Peça direto para a sua IA" only shows with version 3 or newer of the CLI on npm. It has six requests to copy, each with what the connector does with it: search the catalog and packs, check the PC, show the install plan without running it, read an item's security analysis, find the skills stored in the library and preview a profile. Copying says so in a toast; when the browser blocks the clipboard, the text is selected for the person to copy.
 R20. The highlights have three tabs, six projects each: most starred (one per repository), new and already popular (at or above the star threshold, newest first) and Claude Code mods (most starred). A tab with no project does not show. The link next to the title follows the tab: `/explore`, Explore sorted by newest, and Explore with the `mod` kind and new projects shown.
 R21. Tabs follow the WAI-ARIA tabs pattern: only the selected tab is in the tab order, the arrow keys move between tabs (wrapping around) and select them, Home and End go to the first and the last.
-R22. The community section shows only with at least one approved pack ([community.md](community.md) R8).
+R22. The community section is always there: with no approved pack it shows the empty showcase with the "Enviar meu pack" ("Submit my pack") button, and its link goes to the community page ([community.md](community.md) R8, R9, R16).
 R23. The questions open one by one (`details`). Each answer may end with a link: a site page (`/support`, `/how-it-works`, `/explore`) or a legal page in the page language (`legalLink`).
 R24. The answers never call a seal "seguro" (safe): the seal question says the checks catch common problems and guarantee nothing ([security-and-seals.md](security-and-seals.md)).
 
@@ -56,7 +56,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 
 ## Files
 
-- `apps/web/src/features/home/Home.tsx:43` — order of the sections; `:52` — community only with packs
+- `apps/web/src/features/home/Home.tsx:42` — order of the sections; `:51` — community, always there
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
 - `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
 - `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:158` — `Transcript`, the calls and the steps (R4); `:201` — `Chrome`, the look of each AI (R6); `:281` — `running`, when the script plays (R8); `:282` — `at`, the final state with reduce motion (R9)

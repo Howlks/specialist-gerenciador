@@ -31,7 +31,7 @@ R15. The 404 page does not use this mechanism: it is fixed bilingual, with `lang
 - `apps/web/src/app/globals.css:7` — body hidden for up to 1.5 s and exception for `prefers-reduced-motion` (line 38)
 - `apps/web/src/lib/i18n/LanguageProvider.tsx:32` — switch and saving
 - `apps/web/src/features/layout/LanguageSelector.tsx:11` — PT and EN buttons, click on the active language and toast
-- `apps/web/src/features/layout/PageTitle.tsx:21` — tab title
+- `apps/web/src/features/layout/PageTitle.tsx:22` — tab title
 - `apps/web/src/app/global-not-found.tsx` — fixed bilingual 404 page
 - `apps/web/src/lib/i18n/texts/` — dictionary
 
