@@ -264,6 +264,20 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
   })
 })
 
+describe('project: a pinned extra stays (R22)', () => {
+  it('a pinned extra is not offered: no question, nothing stashed', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    controllerFor(h)(realCatalog).pin(['caveman'])
+    const before = state(h)
+    const text = output()
+    const code = await run(h, {})
+    expect(code, text()).toBe(0)
+    expect(answers.asked).toEqual([])
+    expect(state(h)).toEqual(before)
+  })
+})
+
 describe('project --check (R9, R18)', () => {
   it('reads only the file: an invalid item, a risco seal and a commit other than the analyzed one', async () => {
     const h = fakeHome()

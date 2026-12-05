@@ -150,7 +150,10 @@ function showCommitNotes(missing: readonly ProjectEntry[], catalog: Catalog): vo
   say(c.dim(wrap('O commit do manifesto nunca é instalado: entra o que o catálogo analisou.', 4)))
 }
 
-/** The same match as a pin of perfis.json: the whole id, the name or the end of the id; a plugin also by its name before the @. */
+/**
+ * The same match as a pin of perfis.json: the whole id, the name or the end of the id; a plugin also by its name before
+ * the @. The library applies the pins only to `--all` and profiles, and an explicit store moves a pinned item.
+ */
 function pinnedIn(pins: readonly string[]) {
   const set = pins.map((p) => String(p).trim().toLowerCase()).filter(Boolean)
   return (i: ContextItem) => {

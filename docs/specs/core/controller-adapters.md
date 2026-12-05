@@ -16,7 +16,7 @@ R5. Ids keep the words already written on disk: `agente`, `comando`, `regra`, `i
 R6. The library writes its messages (item reasons, file errors) in the language of `SPECIALIST_LANG`. The manager sets it to `pt` when it is not set, at the start of the terminal and of the agent, so they stay in Portuguese like the rest of the manager.
 R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs; elsewhere, `npx` (`controller-router-and-suggestion.md` R3).
 R8. The manager's Installed scan reads Claude Code with the same library: `claudePaths` for the folders and `createClaudeAdapter` with no open project for the plugins without the `claude` command, the skills and their cost, and the user's connectors (`manager/scan-installed.md` R1 to R4 and R12). It uses the library's adapter as it is, without the manager's router, and only reads.
-R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: `claude` is Claude Code, `claude-web` the chat, and `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`. Only `claude`, `cursor` and `codex` have an adapter (the library's `AIS`) and an install recipe (`INSTALL_AIS`, `packages/core/src/ai-recipe.ts:10`); the others are named only by the specs that plan them (`planned/more-ais-and-manifest.md`).
+R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: `claude` is Claude Code, `claude-web` the chat, and `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`. Only `claude`, `cursor` and `codex` have an adapter (the library's `AIS`) and an install recipe (`INSTALL_AIS`, `packages/core/src/ai-recipe.ts:10`); the others are named only by the specs that plan them (`core/more-ais-and-manifest.md`).
 
 ## Files
 
@@ -29,7 +29,7 @@ R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: 
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:208` — `cmd /c npx` on Windows (R7)
+- `packages/cli/test/controller.test.ts:168` — the manager's router and connector in each AI over the library, the connector out of `servers()` and never stored (R2, R3, R4); `:274` — `cmd /c npx` on Windows (R7)
 - `packages/cli/test/manager-store.test.ts:112` — a store written by 3.2.0, read by the library: ids with `agente` and `projeto` (R5)
 - `packages/cli/test/controller.test.ts:264` — the terminal output in Portuguese (R6)
 - `apps/manager/tests/agent/scan-on-library.test.ts` — the Installed scan equal to the adapter's items on a fake home (R8)
