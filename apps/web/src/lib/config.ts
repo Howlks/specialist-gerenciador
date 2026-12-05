@@ -124,7 +124,7 @@ export const giscusOn = (c: Pick<PublicConfig, 'comunidade'>) => {
 /** Sending and opening a pack through Drive: the account, the Picker app id and the browser key (site/drive-share.md R1). */
 export const driveShareOn = (c: Pick<PublicConfig, 'conta'>) => !!(c.conta.googleClientIdWeb && c.conta.googlePickerAppId && c.conta.googlePickerKey)
 
-export const hasSupport =(c: PublicConfig) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)
+export const hasSupport = (c: PublicConfig) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)
 
 /** The Discord invite (community-hub.md R7): only https://discord.gg/<code> or https://discord.com/invite/<code>, else empty. */
 export function discordInvite(x: unknown): string {

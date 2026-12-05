@@ -30,6 +30,20 @@ const googleAccount = {
 </ul>`,
 }
 
+// Sending and opening a pack through Drive (site/drive-share.md R9): only with that feature on. It goes into the
+// Google account section, after the drive.appdata line.
+export const driveShareText = {
+  pt: `<li>Se você usar "Salvar no Google Drive" ou "Abrir um pack do Drive", pedimos, só nesse clique, a permissão <code>drive.file</code>. Ela alcança apenas os arquivos que o site criou no seu Drive (o arquivo de texto com o link do pack) e os que você escolher na janela do Google. O site só lê o arquivo escolhido para achar o código do pack. Essa permissão fica apenas na memória da página: não é guardada no navegador e some quando você fecha ou recarrega a página.</li>`,
+  en: `<li>If you use "Save to Google Drive" or "Open a pack from Drive", we ask, only in that click, for the <code>drive.file</code> permission. It only reaches the files the website created in your Drive (the text file with the pack link) and the ones you pick in Google's window. The website only reads the picked file to find the pack code. This permission stays only in the page's memory: it isn't stored in the browser and goes away when you close or reload the page.</li>`,
+}
+
+/** The Google account section with the drive.file line before its last item (the Limited Use statement). */
+function withDriveShare(section: string, line: string) {
+  if (!line) return section;
+  const at = section.lastIndexOf("<li>");
+  return `${section.slice(0, at)}${line}\n${section.slice(at)}`;
+}
+
 // Comments on packages (giscus): only with giscus configured. The frame comes from giscus.app and only loads on click.
 const comments = {
   pt: `
@@ -175,7 +189,8 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const lang = language(ctx);
   const n = esc(cfg.marca.nome);
   const student = studentAreaOn(cfg);
-  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + (accountOn(cfg) ? googleAccount[lang] : "") + (commentsOn(cfg) ? comments[lang] : "");
+  const account = accountOn(cfg) ? withDriveShare(googleAccount[lang], ctx.driveShare ? driveShareText[lang] : "") : "";
+  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "");
   const host = esc(siteHost(cfg));
   const support = supportChannels(cfg);
   const donations = privacyDonations(lang, support);

@@ -8,7 +8,7 @@ Signs in with the Google account to read and write the profile on Drive. There a
 
 ## Rules
 
-R1. Requested scopes: `openid`, `email`, `profile` and `drive.appdata`.
+R1. Requested scopes: `openid`, `email`, `profile` and `drive.appdata`. On the site, the `drive.file` scope of `site/drive-share.md` is never part of the sign-in: it has its own token client (`include_granted_scopes: false`), asked only in a click, and its token never reaches this session or `onChange`.
 R2. Without the Drive scope granted, the sign-in is rejected with the error `denied`. The token already granted is revoked: the refresh token in the manager, the access token on the site.
 R3. Errors have a code (`AccountError.code`): `signed-out`, `canceled`, `timeout`, `denied`, `network`, `google`, `config`. Before `planned/english-names.md` P3 they were `sem-login`, `cancelado`, `tempo`, `negado` and `rede`; no code is stored, so nothing reads the old ones.
 

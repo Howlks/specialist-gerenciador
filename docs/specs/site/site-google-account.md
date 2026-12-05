@@ -13,7 +13,7 @@ The language is not synced: the site takes it from the address (`core/synced-pro
 ## Rules
 
 R1. Without `googleClientIdWeb`, nothing of the account shows. The generated HTML never has the button.
-R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`.
+R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`. Sending and opening a pack through Drive asks for `drive.file` apart, only in its click, with a token kept only in memory (`site/drive-share.md` R2, R3): it never changes these scopes nor goes into `sa-account`.
 R3. If the user unchecks the Drive permission, the sign-in is refused with the `denied` error and the token just granted is revoked.
 R4. The token lasts `expires_in` (default 3600 s) and counts as expired 60 s before. When expired, the top bar shows "Sincronizar" ("Sync") and waits for the click, also with the tab in focus: a timer marks the session as expired on time, and a sync that finds it expired does the same.
 R5. It syncs: on sign-in, on opening the page with a valid session, when focus returns to the tab and with the menu button. Also 2 s after the setup changes, but only after the first sync of the session; signing out and deleting reset this.
@@ -27,7 +27,7 @@ R12. An item installed on one computer gets the mark "Instalado no (nome do PC)"
 R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-account` and `sa-profile`. The local setup stays.
 R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
 R15. An account error becomes a 6 s toast. The `signed-out` error marks the session as expired.
-R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy.
+R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy; the Google Picker frame (`docs.google.com`) too, for `site/drive-share.md` R8.
 R17. If the merge changes the local setup and a change came from another device, the `account.received` toast shows.
 R18. Signing in or out in one tab changes the session in the other tabs (`storage` event of `sa-account`).
 R19. When the page opens, the Google script starts loading right away. With no response in 15 s, it becomes the `network` error.

@@ -23,11 +23,21 @@ Done on 2026-12-03: the project, both clients, the two client IDs in `data/confi
    - home page: `https://specialistagent.com.br`; privacy policy: `https://specialistagent.com.br/pt/privacy`; terms: `https://specialistagent.com.br/pt/terms`;
    - authorized domain: `specialistagent.com.br`.
 4. In **Audience**, choose **External** and then **Publish app** (leaves testing mode). Since the app only asks for non-sensitive scopes, Google does not require app verification.
-5. In **Data access**, add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.appdata`. Do not add others.
+5. In **Data access**, add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.appdata`. Do not add others (sending a pack through Drive adds `.../auth/drive.file`, below).
 6. In **Clients**, create two:
    - **Web application** (the site): in **Authorized JavaScript origins**, put `https://specialistagent.com.br` and, to test on your computer, `http://localhost:4321`. No redirect URI is needed. Copy the **Client ID** to `data/config.json`, field `conta.googleClientIdWeb`.
    - **Desktop app** (the manager): copy the **Client ID** to `conta.googleClientIdDesktop`. The **client secret** does not go into the repository: create the secret `SA_GOOGLE_DESKTOP_SECRET` in GitHub, Settings, Secrets and variables, Actions, and paste it there. The **Lançar versão** Action puts the key inside the package at build time (for an installed app, Google does not treat this key as a real secret; the protection is PKCE).
 7. Commit `data/config.json`. The site publishes by itself with the sign-in button, and the next manager version already ships with sign-in.
+
+## Send and open a pack through Drive
+
+"Salvar no Google Drive" (in Share, on My setup) and "Abrir um pack do Drive" (on `/packs` and `/pack`) stay hidden until all of the steps below are done (`docs/specs/site/drive-share.md` R1). They ask for `drive.file` only in the click, with a token kept only in the page's memory.
+
+1. In the same Google Cloud project, **APIs & Services > Library**: search for **Google Picker API** and click **Enable** (the Drive API is already on).
+2. **APIs & Services > Credentials > Create credentials > API key**. Restrict it: **Application restrictions > Websites** with `https://specialistagent.com.br/*` and `https://docs.google.com/*`; **API restrictions** with **Google Picker API** only. The key does not go into the repository: create the repository variable `SA_GOOGLE_PICKER_KEY` (GitHub, Settings, Secrets and variables, Actions, **Variables**) with it. The **Publicar o site** build reads it from there. It is a browser key: anyone can see it in the page, so the website restriction is what protects it.
+3. Copy the **project number** (Google Cloud home, **Project info**; digits only) to `data/config.json`, field `conta.googlePickerAppId`.
+4. In **Google Auth Platform > Data access**, add the scope `.../auth/drive.file` (the same step as the context controller's Drive export). It is a non-sensitive scope.
+5. Commit `data/config.json`. The next site publication shows the two buttons to whoever is signed in, and the privacy policy gets the `drive.file` line.
 
 ### Optional: name and logo on the Google screen
 
