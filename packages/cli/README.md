@@ -34,6 +34,7 @@ npx specialist-agent combos canal              # a ready-made pack
 npx specialist-agent install combo:canal --dry-run   # shows the plan, without installing
 npx specialist-agent install SA-b2xsYW1h      # installs a setup built on the site
 npx specialist-agent pc                        # what runs well on your PC
+npx specialist-agent report --file security-report.md   # security report of what the AIs have installed
 ```
 
 Before installing, the terminal shows the plan with all the commands and asks. Nothing opens by itself in the browser: download pages show as links.
