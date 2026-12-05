@@ -90,7 +90,8 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
       <ModalFooter legal={t('plan.legal')}>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
         <Button variant="pri" disabled={!active.length || (mustAck && !acked)} onClick={() => void a.confirmPlan(acked)}>
-          {t('a.installN', active.length)}
+          {/* With nothing to install, a plain "Instalar" (R10): no "Instalar 0 itens". */}
+          {active.length ? t('a.installN', active.length) : t('a.install')}
         </Button>
       </ModalFooter>
     </>

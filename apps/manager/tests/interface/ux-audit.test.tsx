@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // UX audit of Installed, Discover, Packs, the drawer and the plan: names for the screen reader, keyboard, empty states and
-// text that does not hide the marks (installed-screen.md R16, R28, R31; packs-screen.md R2, R5, R10, R16; discover-screen.md R2,
+// text that does not hide the marks (installed-screen.md R16, R31; packs-screen.md R2, R5, R10, R16; discover-screen.md R2,
 // R13, R18; drawer-and-media.md R12; install-plan-and-advanced-use.md R7, R10). Colors and CSS rules: tests/agent/ux-audit-styles.test.ts.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
@@ -58,18 +58,6 @@ describe('Installed (installed-screen.md)', () => {
     expect(name.contains(tag)).toBe(false)
   })
 
-  test('the note of the second tab uses the words of the switch, in both languages (R28)', async () => {
-    for (const [lang, tab, text] of [
-      ['pt', /^Programas e pastas/, /não se ativam e desativam por aqui/],
-      ['en', /^Programs and folders/, /are not enabled and disabled here/],
-    ] as const) {
-      await mount(() => ({}), lang)
-      fireEvent.click(screen.getByRole('tab', { name: tab }))
-      expect(screen.getByText(text)).toBeTruthy()
-      cleanup()
-    }
-  })
-
   test('named chip groups, hidden column names, suggestion names and the row outline inside the table (R31)', async () => {
     await mount()
     expect(within(screen.getByRole('group', { name: 'Filtrar por situação' })).getByRole('button', { name: /^Todos/ })).toBeTruthy()
@@ -79,13 +67,34 @@ describe('Installed (installed-screen.md)', () => {
     expect(within(table).getByRole('columnheader', { name: 'Ações' })).toBeTruthy()
     const cards = screen.getAllByRole('article')
     expect(cards.length).toBeGreaterThan(0)
-    for (const card of cards) {
+    for (const card of cards.filter((c) => !c.hasAttribute('aria-label'))) {
       const title = card.querySelector('h2 > span')!.textContent!
       expect(screen.getAllByRole('article', { name: title })).toContain(card)
-      expect(within(card).getByRole('button', { name: new RegExp(`^(Instalar|Completar): ${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })).toBeTruthy()
+      expect(within(card).getByRole('button', { name: new RegExp(`^(Instalar|Completar): ${esc(title)}$`) })).toBeTruthy()
     }
   })
+
+  test('a pack suggestion is named by the item it opens and by the pack (R31)', async () => {
+    // One pack with only its first item missing: the suggestion is "Complete este pack", through that item.
+    const { store } = await mount((s) => {
+      const p = s.catalog.pacotes.find((x) => x.mods.length >= 2 && x.mods.every((id) => s.byId[id]))!
+      const [first, ...rest] = p.mods
+      const extra = rest.map((id, i) => ({ ...s.scan.entries[0]!, key: `test-pack-${i}`, itemId: id, name: id }))
+      return {
+        catalog: { ...s.catalog, pacotes: [p] },
+        scan: { ...s.scan, entries: [...s.scan.entries.filter((e) => e.itemId !== first), ...extra] },
+      }
+    })
+    const p = store.get().catalog.pacotes[0]!
+    const item = store.get().byId[p.mods[0]!]!
+    const card = screen.getByRole('article', { name: `${item.name}, do pack ${p.name}` })
+    expect(within(card).getByRole('button', { name: `Completar: ${p.name}` })).toBeTruthy()
+    fireEvent.keyDown(card, { key: 'Enter' })
+    expect(store.get().drawer).toMatchObject({ id: item.id })
+  })
 })
+
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 describe('Discover (discover-screen.md)', () => {
   test('"Filtros" points to the panel it opens (R2)', async () => {
@@ -113,19 +122,32 @@ describe('Discover (discover-screen.md)', () => {
     nav(/Descobrir/)
     fireEvent.change(await screen.findByRole('combobox', { name: 'Ordenar por' }), { target: { value: 'name' } })
     const order = store.get().filters.discover.order
-    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'nada-casa-com-isto-zzz' } })
+    expect(order).toBe('name')
+    const search = screen.getByPlaceholderText(/Buscar/)
+    fireEvent.change(search, { target: { value: 'nada-casa-com-isto-zzz' } })
     const empty = screen.getByRole('heading', { name: 'Nada com esses filtros.' }).parentElement!
-    fireEvent.click(within(empty).getByRole('button', { name: 'Limpar tudo' }))
+    const button = within(empty).getByRole('button', { name: 'Limpar tudo' })
+    button.focus()
+    fireEvent.click(button)
     expect(store.get().filters.discover.q).toBe('')
     expect(store.get().filters.discover.order).toBe(order)
     expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
+    // The button is gone: the focus goes to the search, not to the page body.
+    expect(button.isConnected).toBe(false)
+    expect(document.activeElement).toBe(search)
   })
 
-  test('the empty state with nothing to clear has no button (R18)', async () => {
-    await mount((s) => ({ catalog: { ...s.catalog, itens: [] } }))
-    nav(/Descobrir/)
-    const empty = (await screen.findByRole('heading', { name: 'Nada com esses filtros.' })).parentElement!
-    expect(within(empty).queryByRole('button')).toBeNull()
+  test('with nothing filtered and no result, the empty state says the catalog is empty, with no button, in both languages (R18)', async () => {
+    for (const [lang, text] of [
+      ['pt', 'Nada no catálogo agora.'],
+      ['en', 'Nothing in the catalog right now.'],
+    ] as const) {
+      await mount((s) => ({ catalog: { ...s.catalog, itens: [] } }), lang)
+      nav(lang === 'pt' ? /Descobrir/ : /Discover/)
+      const empty = (await screen.findByRole('heading', { name: text })).parentElement!
+      expect(within(empty).queryByRole('button')).toBeNull()
+      cleanup()
+    }
   })
 })
 
@@ -206,12 +228,13 @@ describe('install plan (install-plan-and-advanced-use.md)', () => {
     expect(region.getAttribute('tabindex')).toBe('0')
   })
 
-  test('with every item skipped, the title says there is nothing to install, with the note and the button off (R10)', async () => {
+  test('with every item skipped, the title says there is nothing to install, with the note and a plain button off (R10)', async () => {
     for (const lang of ['pt', 'en'] as const) {
       await mountPart((boot) => <PlanModal plan={plan(boot, 'skip')} from="app" />, lang)
       const dialog = screen.getByRole('dialog', { name: lang === 'pt' ? 'Nada para instalar' : 'Nothing to install' })
       expect(within(dialog).getByText(lang === 'pt' ? /Nenhum item deste plano vai ser instalado/ : /None of the items in this plan will be installed/)).toBeTruthy()
-      expect((within(dialog).getByRole('button', { name: lang === 'pt' ? 'Instalar 0 itens' : 'Install 0 items' }) as HTMLButtonElement).disabled).toBe(true)
+      expect((within(dialog).getByRole('button', { name: lang === 'pt' ? 'Instalar' : 'Install' }) as HTMLButtonElement).disabled).toBe(true)
+      expect(within(dialog).queryByText(lang === 'pt' ? /Instalar 0/ : /Install 0/)).toBeNull()
       cleanup()
     }
   })

@@ -28,7 +28,7 @@ R16. With no pack to show (empty catalog), the body shows the "Nenhum pack para 
 ## Files
 
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
-- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:66` — the screen and the theme chips
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:68` — the screen and the theme chips
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/manager/src/interface/src/components/Minis.tsx:11` — item pills, with "Instalado" (Installed) for the screen reader (R10)
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — preview or summary

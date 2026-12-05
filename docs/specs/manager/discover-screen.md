@@ -25,7 +25,7 @@ R14. "Novo" (New) is an item with fewer stars than the catalog's `limiteEstrelas
 R15. "Instalar" (Install) opens the plan. Clicking the card opens the item drawer. An item with the `risco` seal is advanced use (`operations/catalog-security.md` R14): the plan asks for the warnings to be accepted.
 R16. The result count is announced (`aria-live`).
 R17. Leaving the screen clears the `#`, but the filter stays stored. On return, the `#` is rewritten and the panel opens if there is a filter.
-R18. With no result, the empty state "Nada com esses filtros." (Nothing matches these filters.) takes the whole width of the grid and, with a filter or a search on, has the "Limpar tudo" (Clear all) button, which keeps the order, as in R2.
+R18. With no result, the empty state takes the whole width of the grid. With a filter or a search on, it says "Nada com esses filtros." (Nothing matches these filters.) and has the "Limpar tudo" (Clear all) button, which keeps the order, as in R2. With nothing filtered (an empty catalog), it says "Nada no catálogo agora." (Nothing in the catalog right now.), with no button. Both "Limpar tudo" (Clear all) buttons hide themselves when clicked, so the focus goes to the search field.
 
 ## Files
 
@@ -43,7 +43,7 @@ R18. With no result, the empty state "Nada com esses filtros." (Nothing matches 
 - `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#discover` link opens with the filter.
 - `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
-- `apps/manager/tests/interface/ux-audit.test.tsx` — the "Filtros" (Filters) button points to the panel (R2); the card and button names (R13); the empty state with "Limpar tudo" (Clear all), which keeps the order, and without it when nothing is filtered (R18).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — the "Filtros" (Filters) button points to the panel (R2); the card and button names (R13); the empty state with "Limpar tudo" (Clear all), which keeps the order and gives the focus to the search, and the empty catalog text with no button, in both languages (R18).
 - `apps/manager/tests/agent/ux-audit-styles.test.ts` — the empty state takes the whole grid (R18).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).
 

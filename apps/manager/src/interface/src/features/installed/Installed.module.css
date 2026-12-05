@@ -1,6 +1,6 @@
 .sug { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px }
 .sug > .sugItem { min-height: 0; background: linear-gradient(180deg, var(--surface), var(--raise)) }
-.why { font-size: 11.5px; font-weight: 700; color: var(--copper); text-transform: uppercase; letter-spacing: .05em }
+.why { font-size: 11.5px; font-weight: 700; color: var(--copper-text); text-transform: uppercase; letter-spacing: .05em }
 .missing { color: var(--muted); font-size: 12px }
 .chosen { display: grid; gap: 0 }
 /* Tabs: what has a switch, and the programs and folders. */

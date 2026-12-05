@@ -26,11 +26,13 @@ export function Suggestions() {
         {list.map((x) => {
           const title = x.pack ? ptx(x.pack, 'name') : tx(x.item, 'name')
           const action = x.pack ? t('a.complete') : t('a.install')
-          // The button carries the name of the card for the screen reader (installed-screen.md R31).
+          // The button carries the name of the card for the screen reader (installed-screen.md R31). A pack card opens its first
+          // missing item, so its name says the item and the pack.
           return (
             <ItemCard
               key={x.item.id + x.why}
               id={x.item.id}
+              label={x.pack ? t('sug.packCard', tx(x.item, 'name'), title) : undefined}
               className={s.sugItem}
               eyebrow={<span className={s.why}>{tl('sug.' + x.why)}</span>}
               title={title}

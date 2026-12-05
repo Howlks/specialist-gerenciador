@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   SORT_ORDERS, CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, itemEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount, toParams,
   facetValues, type FilterContext, type Facet, type Filter, type SortOrder,
@@ -128,8 +128,12 @@ export function DiscoverBody() {
   const have = useMemo(() => installedIds(scan.entries), [scan.entries])
   const n = activeFilterCount(f)
   const filtered = n > 0 || !!f.q
-  // Clearing keeps the order (R2).
-  const clear = () => change({ ...emptyFilter(), order: f.order })
+  const search = useRef<HTMLInputElement>(null)
+  // Clearing keeps the order (R2). Both "Limpar tudo" buttons hide themselves on click, so the focus goes to the search (R18).
+  const clear = () => {
+    change({ ...emptyFilter(), order: f.order })
+    search.current?.focus()
+  }
   const label = (k: Facet, v: string) => (k === 'kind' ? lab('tipos', v) : k === 'cat' ? lab('categorias', v) : k === 'env' ? envShort(v) : valueLabel(k, v, lang))
   const group = (k: Facet) => {
     const counts = r.counts.f[k]
@@ -152,7 +156,7 @@ export function DiscoverBody() {
   return (
     <>
       <Toolbar>
-        <SearchField grow label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => change({ ...f, q })} />
+        <SearchField grow inputRef={search} label={t('search')} placeholder={t('search.discover')} value={f.q} onChange={(q) => change({ ...f, q })} />
         <Select label={filterText('order', lang)} value={f.order} onChange={(order) => change({ ...f, order: order as SortOrder })} options={SORT_ORDERS.map((o) => ({ value: o, label: orderLabel(o, lang) }))} />
         <Chip pressed={f.fits} count={r.counts.fits} onClick={() => change({ ...f, fits: !f.fits })}>
           <Icon name="cpu" />
@@ -206,8 +210,8 @@ export function DiscoverBody() {
         {r.list.length ? (
           r.list.flatMap((e) => byId[e.id] ?? []).map((m) => <DiscoverCard key={m.id} m={m} have={have.has(m.id)} />)
         ) : (
-          // Across the whole grid, with the way out when a filter or a search caused it (R18).
-          <Empty className={s.none} title={t('f.none')}>
+          // Across the whole grid, with the way out when a filter or a search caused it; with nothing filtered, the catalog is empty (R18).
+          <Empty className={s.none} title={filtered ? t('f.none') : t('disc.empty')}>
             {filtered && (
               <Button onClick={clear}>{filterText('clear', lang)}</Button>
             )}

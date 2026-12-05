@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { cx } from '../lib/format'
 import { Icon } from './Icon'
 import s from './Field.module.css'
@@ -13,15 +13,17 @@ interface SearchProps {
   value: string
   onChange: (v: string) => void
   grow?: boolean
+  /** To give the focus back to the field (for example, after a button that hides itself). */
+  inputRef?: Ref<HTMLInputElement>
 }
 
 /** Search field; Ctrl/Cmd+F moves the focus to it. */
-export function SearchField({ label, placeholder, value, onChange, grow }: SearchProps) {
+export function SearchField({ label, placeholder, value, onChange, grow, inputRef }: SearchProps) {
   return (
     <label className={cx(s.search, grow && s.grow)}>
       <Icon name="search" />
       <span className={s.sr}>{label}</span>
-      <input type="search" data-search placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+      <input ref={inputRef} type="search" data-search placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   )
 }

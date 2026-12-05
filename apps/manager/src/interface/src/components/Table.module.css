@@ -15,7 +15,8 @@
 .marked > * { flex: none }
 .marked > .nmText { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis }
 .nm small { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.off .nm, .off .meta { opacity: .55 }
+/* A disabled item: the name goes to --muted, the source line and the meta keep their tones, with no fade, so every text still reaches 4.5:1 (installed-screen.md R32). */
+.off .nm b { color: var(--muted) }
 .meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .acts { display: flex; justify-content: flex-end; gap: 2px }
 .uses { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--muted) }

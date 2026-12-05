@@ -17,7 +17,7 @@ R6. Warnings: the core ones (`core/install-plan.md`, R15 and R22), which the age
 R7. "Ver os comandos (n)" (See the commands (n)) lists everything that will run, by item. `(terminal) $` marks what the user runs by hand; `→` marks pages; `i` marks notes. The list scrolls inside the modal, so it is a region named "Comandos do plano" (Plan commands) that the keyboard reaches with Tab and scrolls with the arrows.
 R8. The subtitle says the source: from the website, from a link, or the base folder.
 R9. The footer carries the plan's legal text.
-R10. "Instalar (n)" (Install (n)) is disabled with no active item. Then the title says "Nada para instalar" (Nothing to install), in place of "Instalar 0 itens" (Install 0 items), and a note under the list says the reason is next to each item.
+R10. "Instalar (n)" (Install (n)) is disabled with no active item. Then the title says "Nada para instalar" (Nothing to install), the disabled button says only "Instalar" (Install), so "Instalar 0 itens" (Install 0 items) shows nowhere, and a note under the list says the reason is next to each item.
 R11. Advanced use: an item marked `avancado`, or a marked pack that applies to the item.
 R12. A marked pack applies to an item when the item only exists in marked packs.
 R13. The plan warns about a marked pack when: it applies to some active item, or the whole pack comes in the plan (even with items already installed and skipped).
@@ -51,7 +51,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
 - `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal; Esc or a click outside closes the loading plan (R3).
-- `apps/manager/tests/interface/ux-audit.test.tsx` — the commands region in the Tab order with its name (R7); the plan with every item skipped says "Nada para instalar" (Nothing to install), with the note and the button disabled (R10).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — the commands region in the Tab order with its name (R7); the plan with every item skipped says "Nada para instalar" (Nothing to install), with the note and a plain "Instalar" (Install) button disabled, in both languages (R10).
 - No test: drawer and pack card warnings (R16, R17).
 
 ## Known failures
