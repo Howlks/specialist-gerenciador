@@ -629,9 +629,15 @@ test("every item: an app, cli or lib repository is read and its code findings re
 
 test("tok: the build writes each item's token estimate from its repository's record; none without a reading (catalog-security R28, advisor R18)", () => {
   const catalogo = read("data/catalogo.json");
-  const alone = (kind) => catalogo.itens.find((m) => m.kind === kind && catalogo.itens.filter((o) => o.repo === m.repo).length === 1);
-  const [skill, plugin, mcp] = ["skill", "plugin", "mcp"].map(alone);
-  const tokens = { skills: { "sem-nome-1": 120, "sem-nome-2": 80 }, plugins: { "sem-nome": 300 } };
+  const lines = (m) => [...(m.i.c || []), ...(m.i.all || [])].join("\n");
+  const alone = (kind, fits = () => true) => catalogo.itens.find((m) => m.kind === kind && fits(m) && catalogo.itens.filter((o) => o.repo === m.repo).length === 1);
+  const skill = alone("skill", (m) => /skills@\S+ add /.test(lines(m)) && !/--skill (?!'\*')/.test(lines(m)));
+  const plugin = alone("plugin", (m) => /plugin install \S+@/.test(lines(m)));
+  const marketplaceOnly = catalogo.itens.find((m) => m.kind === "plugin" && lines(m) && !/plugin install /.test(lines(m)));
+  const mcp = alone("mcp");
+  assert.ok(skill && plugin && marketplaceOnly && mcp, "the catalog has each case");
+  const pluginName = /plugin install ([^\s@]+)@/.exec(lines(plugin))[1];
+  const tokens = { skills: { "sem-nome-1": 120, "sem-nome-2": 80 }, plugins: { [pluginName]: 300, "outro-plugin": 50 } };
   const opts = { today: "2026-11-01", rules: RULES_VERSION };
   const record = rescanRecord(null, { commit: C1, arquivos: 3, arquivosSha256: "a".repeat(64), leitura: { grandes: 0, limite: 0, binarios: 0, fonte: 0 }, achados: [], pacotes: [], tokens }, opts);
   assert.deepEqual(record.tokens, tokens, "the record keeps the estimate of the reading");
@@ -639,14 +645,15 @@ test("tok: the build writes each item's token estimate from its repository's rec
   assert.equal(rescanRecord(null, { erro: "clone" }, opts).tokens, undefined, "a clone error brings none");
   // A tok written by hand is dropped: only the scan gives it.
   const withHand = { ...catalogo, itens: catalogo.itens.map((m) => (m.id === mcp.id ? { ...m, tok: 999 } : m)) };
-  const seguranca = { conteudo: { [skill.repo]: record, [plugin.repo]: record, [mcp.repo]: record } };
+  const seguranca = { conteudo: { [skill.repo]: record, [plugin.repo]: record, [mcp.repo]: record, [marketplaceOnly.repo]: record } };
   const pub = buildPublicCatalog({ catalogo: withHand, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: {} });
   const byId = (id) => pub.itens.find((m) => m.id === id);
-  assert.equal(byId(skill.id).tok, 200, "a skill whose install names no skill of the clone counts every skill");
-  assert.equal(byId(plugin.id).tok, 300, "a plugin counts its parts");
+  assert.equal(byId(skill.id).tok, 200, "a skill installed without --skill counts every skill of the clone");
+  assert.equal(byId(plugin.id).tok, 300, "a plugin counts the plugin its install names");
+  assert.equal("tok" in byId(marketplaceOnly.id), false, "a marketplace only enables no plugin: no tok, not the whole repository");
   assert.equal("tok" in byId(mcp.id), false, "a connector has no listing line, and the hand-written tok is gone");
   assert.equal("tokens" in byId(skill.id).seg, false, "the estimate stays out of the seal");
-  const scanned = new Set([skill.repo, plugin.repo, mcp.repo]);
+  const scanned = new Set([skill.repo, plugin.repo, mcp.repo, marketplaceOnly.repo]);
   assert.ok(pub.itens.filter((m) => !scanned.has(m.repo)).every((m) => !("tok" in m)), "no reading, no tok");
 });
 

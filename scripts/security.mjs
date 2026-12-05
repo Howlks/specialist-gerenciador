@@ -100,8 +100,9 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     }
     const { achados, pacotes } = scanReadFiles(readItems, repo, { cited, paths: tree.map((a) => a.caminho) });
     const arquivosSha256 = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
-    // The always-on token estimate of the skills and plugins read, outside the ignored folders (R28, advisor R18).
-    const tokens = cloneTokens(readItems.filter((a) => !IGNORE.test(a.caminho)), { name: repo.slice(repo.lastIndexOf("/") + 1) });
+    // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
+    // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
+    const tokens = cloneTokens(readItems, { name: repo.slice(repo.lastIndexOf("/") + 1), ignore: (dir) => IGNORE.test(dir) });
     return { commit, achados, arquivos: readItems.length, arquivosSha256, leitura, pacotes, tokens };
   } finally {
     rmSync(dir, { recursive: true, force: true });

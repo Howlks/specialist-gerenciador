@@ -23,14 +23,31 @@ export interface CloneTokens {
   plugins: Record<string, number>
 }
 
+export interface CloneTokensOptions {
+  /** The repository name: a root `SKILL.md` without a `name` and the parts outside any plugin take it. */
+  name: string
+  /**
+   * Whether a folder ("a/b/", with the trailing slash) is one the scan ignores (catalog-security R9). It is asked only of
+   * the part of the path above a skill's folder or a plugin's root, so `skills/test/SKILL.md` still counts.
+   */
+  ignore?: (dir: string) => boolean
+}
+
 const PLUGIN_MANIFEST = '.claude-plugin/plugin.json'
 const SKILL_FILE = /(?:^|\/)SKILL\.md$/
-const PART_FILE = /(?:^|\/)(agents|commands)\/(.+)\.md$/
+// The library's plugin rule (specialist-context claude.js `pluginParts`): `<root>skills/<s>/SKILL.md` and the `.md` files
+// under `<root>agents/` and `<root>commands/`, without dot-folders.
+const PLUGIN_SKILL = /^skills\/([^/]+)\/SKILL\.md$/
+const PLUGIN_PART = /^(agents|commands)\/(.+)\.md$/
+const PLUGIN_INSTALL = /\bplugin\s+install\s+([^\s@'"]+)@/g
+const SKILLS_ADD = /(?:^|\s)skills(?:@\S+)?\s+add\s/
 
+const dirOf = (path: string): string => (path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '')
 const folderName = (path: string): string => {
-  const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : ''
+  const dir = dirOf(path).slice(0, -1)
   return dir.slice(dir.lastIndexOf('/') + 1)
 }
+const hasDotFolder = (rel: string): boolean => rel.split('/').slice(0, -1).some((s) => s.startsWith('.'))
 
 /** The plugin roots of the clone ("" or "plugins/x/"), deepest first, each with the name of its plugin.json. */
 function pluginRoots(files: readonly ReadFile[], fallback: string): Array<{ root: string; name: string }> {
@@ -51,66 +68,76 @@ function pluginRoots(files: readonly ReadFile[], fallback: string): Array<{ root
 }
 
 /**
- * The listing cost of every skill and plugin part among the files read. `name` is the repository name, used for a
- * SKILL.md at the root without a `name` field and for parts outside any plugin. A file with
- * `disable-model-invocation: true` is not listed, so it costs nothing. The same skill name twice counts once (the larger).
+ * The listing cost of every skill and plugin part among the files read. A skill or part with
+ * `disable-model-invocation: true` is not listed: a skill like that is kept with 0, so a repository of manual skills
+ * weighs 0, not nothing. The same skill name twice counts once (the larger). Every plugin.json gives its plugin, 0
+ * without a listed part (one of hooks or connectors only).
  */
-export function cloneTokens(files: readonly ReadFile[], { name }: { name: string }): CloneTokens {
-  const roots = pluginRoots(files, name)
-  const pluginOf = (path: string): string => roots.find((r) => path.startsWith(r.root))?.name || name
+export function cloneTokens(files: readonly ReadFile[], { name, ignore }: CloneTokensOptions): CloneTokens {
+  const ignored = (dir: string): boolean => dir !== '' && !!ignore && ignore(dir)
+  // A plugin.json inside an ignored folder (`examples/demo-plugin/`) is not a plugin the item installs.
+  const roots = pluginRoots(files, name).filter((r) => !ignored(dirOf(r.root.slice(0, -1))))
   const skills: Record<string, number> = {}
   const plugins: Record<string, number> = {}
-  const addPart = (path: string, part: string, description: string): void => {
-    const plugin = pluginOf(path)
-    plugins[plugin] = (plugins[plugin] || 0) + listingCost(`${plugin}:${part}`, description)
-  }
+  for (const r of roots) plugins[r.name] = plugins[r.name] || 0
+  // Parts outside any plugin.json go under the repository name.
+  if (!roots.some((r) => r.root === '')) roots.push({ root: '', name })
   for (const f of [...files].sort((a, b) => (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0))) {
-    const skill = SKILL_FILE.test(f.caminho)
-    const part = skill ? null : PART_FILE.exec(f.caminho)
-    if (!skill && !part) continue
+    const isSkill = SKILL_FILE.test(f.caminho)
+    const root = roots.find((r) => f.caminho.startsWith(r.root)) as { root: string; name: string }
+    const rel = f.caminho.slice(root.root.length)
+    const pluginSkill = PLUGIN_SKILL.exec(rel)
+    const pluginPart = pluginSkill || hasDotFolder(rel) ? null : PLUGIN_PART.exec(rel)
+    const standalone = isSkill && !ignored(dirOf(dirOf(f.caminho).slice(0, -1)))
+    if (!standalone && !pluginSkill && !pluginPart) continue
     const { fields, body } = parseFrontmatter(f.texto)
-    if (fields['disable-model-invocation'] === true) continue
-    if (skill) {
+    const manual = fields['disable-model-invocation'] === true
+    const description = asText(fields.description) || firstLine(body)
+    if (standalone) {
       const skillName = asText(fields.name) || folderName(f.caminho) || name
-      const description = [asText(fields.description) || firstLine(body), asText(fields.when_to_use)].filter(Boolean).join(' ')
-      skills[skillName] = Math.max(skills[skillName] || 0, listingCost(skillName, description))
-      addPart(f.caminho, skillName, asText(fields.description) || firstLine(body))
-    } else if (part) {
-      const rel = part[2]
-      const partName = part[1] === 'agents' ? asText(fields.name) || rel.slice(rel.lastIndexOf('/') + 1) : rel.replace(/\//g, ':')
-      addPart(f.caminho, partName, asText(fields.description) || firstLine(body))
+      const cost = manual ? 0 : listingCost(skillName, [description, asText(fields.when_to_use)].filter(Boolean).join(' '))
+      skills[skillName] = Math.max(skills[skillName] || 0, cost)
+    }
+    if (manual) continue
+    if (pluginSkill && !pluginSkill[1].startsWith('.')) {
+      plugins[root.name] = (plugins[root.name] || 0) + listingCost(`${root.name}:${asText(fields.name) || pluginSkill[1]}`, description)
+    } else if (pluginPart) {
+      const partName = (asText(fields.name) || pluginPart[2]).replace(/\//g, ':')
+      plugins[root.name] = (plugins[root.name] || 0) + listingCost(`${root.name}:${partName}`, description)
     }
   }
   return { skills, plugins }
 }
 
-const sumOf = (entries: Array<[string, number]>, named: readonly string[]): number => {
+const total = (entries: Array<[string, number]>): number => entries.reduce((s, [, n]) => s + n, 0)
+/** The sum of the named entries, or undefined when the clone has none of them (the estimate would be invented). */
+const sumNamed = (entries: Array<[string, number]>, named: readonly string[]): number | undefined => {
   const chosen = entries.filter(([n]) => named.includes(n))
-  return (chosen.length ? chosen : entries).reduce((s, [, n]) => s + n, 0)
+  return chosen.length ? total(chosen) : undefined
 }
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
 
 /**
- * The `tok` of a catalog item from its repository's `tokens`, or undefined when there is none to give: no reading, a
- * `skill` with no SKILL.md read, or a kind with no listing line (`mcp`, `app`, `cli`, `lib`: what they load is not in
- * the files read). A `skill` counts the skills its install names with `--skill` (all of them with `'*'` or no flag); a
- * `plugin` or `mod`, the plugins its install names in `plugin install <name>@…` (all of them when none is in the clone).
+ * The `tok` of a catalog item from its repository's `tokens`, or undefined when there is none to give. Whatever the
+ * kind, a `skill`, `plugin` or `mod` whose install runs `plugin install <name>@…` sums those plugins; none of them in
+ * the clone, or a `plugin` or `mod` that names none (a marketplace only), gives no `tok`. A `skill` installed by
+ * `skills add` or as a `skilldir` sums the skills named with `--skill` (all of them with `'*'` or no flag; none of them
+ * in the clone, or no `SKILL.md` read, gives no `tok`). A `skill` with another installer, and the `mcp`, `app`, `cli`
+ * and `lib` kinds (what they load is not in the files read), have no `tok`.
  */
 export function itemTok(item: Pick<CatalogItem, 'kind' | 'i'>, tokens: CloneTokens | null | undefined): number | undefined {
   if (!tokens || typeof tokens !== 'object') return undefined
+  if (item.kind !== 'skill' && item.kind !== 'plugin' && item.kind !== 'mod') return undefined
   const lines = installLines(item.i)
   const valid = (map: unknown): Array<[string, number]> =>
     map && typeof map === 'object' ? Object.entries(map as Record<string, unknown>).filter((e): e is [string, number] => finite(e[1])) : []
-  if (item.kind === 'skill') {
-    const skills = valid(tokens.skills)
-    if (!skills.length) return undefined
-    const named = lines.flatMap((l) => [...l.matchAll(/--skill\s+['"]?([^\s'"]+)/g)].map((m) => m[1])).filter((n) => n !== '*')
-    return sumOf(skills, named)
-  }
-  if (item.kind === 'plugin' || item.kind === 'mod') {
-    const named = lines.flatMap((l) => [...l.matchAll(/\bplugin\s+install\s+([^\s@'"]+)@/g)].map((m) => m[1]))
-    return sumOf(valid(tokens.plugins), named)
-  }
-  return undefined
+  const namedPlugins = lines.flatMap((l) => [...l.matchAll(PLUGIN_INSTALL)].map((m) => m[1]))
+  if (namedPlugins.length) return sumNamed(valid(tokens.plugins), namedPlugins)
+  if (item.kind !== 'skill') return undefined
+  if (item.i?.t !== 'skilldir' && !lines.some((l) => SKILLS_ADD.test(l))) return undefined
+  const skills = valid(tokens.skills)
+  if (!skills.length) return undefined
+  const named = lines.flatMap((l) => [...l.matchAll(/--skill\s+['"]?([^\s'"]+)/g)].map((m) => m[1])).filter((n) => n !== '*')
+  return named.length ? sumNamed(skills, named) : total(skills)
 }
