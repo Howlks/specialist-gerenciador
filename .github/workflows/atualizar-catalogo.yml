@@ -51,7 +51,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/estatisticas.json data/seguranca.json catalog
           git commit -m "chore(catalogo): atualiza estatísticas e verificação de segurança"
-          git push
+          # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
+          for tentativa in 1 2; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "O push falhou (tentativa $tentativa)."
+          done
+          exit 1
       # The issue data comes from a file written by update.mjs, never pasted into the script. The new list repeats
       # what is still pending, so the open lists of earlier weeks are closed.
       - name: Abrir issue para revisar o catálogo
