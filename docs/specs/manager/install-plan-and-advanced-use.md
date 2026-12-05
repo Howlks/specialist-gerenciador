@@ -38,7 +38,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:134` — `plan`; `:138` — `install`, with the "li os avisos" check; `:350` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:137` — `plan`; `:141` — `install`, with the "li os avisos" check; `:359` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
 
 ## Tests

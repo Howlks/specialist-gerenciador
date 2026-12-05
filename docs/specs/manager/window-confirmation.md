@@ -29,7 +29,7 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 
 ## Files
 
-- `apps/manager/src/agent/rpc.ts:106` — `inWindow`: checks the key or stores the request
+- `apps/manager/src/agent/rpc.ts:109` — `inWindow`: checks the key or stores the request
 - `apps/manager/src/agent/rpc.ts:138` — calls that change the computer
 - `apps/manager/src/agent/rpc.ts:58` — argument check; `:91` — the context of each call
 - `apps/manager/src/agent/server.ts:142` — stored window keys; `:355` the key becomes `confirmed`; `:360` the 403 `confirm`; `:364` the 400 `argument`; `:391` `/api/request`

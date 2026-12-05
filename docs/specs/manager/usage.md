@@ -42,21 +42,28 @@ R27. "Janela de contexto" (Context window) switches between "Do modelo" (From th
 - `apps/manager/src/agent/usage.ts:118` — reading a file in blocks; `:174` — incremental read; `:154` — `upgrade`, the index older than version 2 (R5)
 - `apps/manager/src/agent/usage.ts:214` — totals per window
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
-- `apps/manager/src/agent/controller.ts:215` — `refreshUsage`, one read at a time
+- `apps/manager/src/agent/controller.ts:217` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `error` (R8)
 - `apps/manager/src/agent/env.ts:45` — Claude folder (the library's `claudePaths`) and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
 - `apps/manager/src/agent/claude.ts:183` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
-- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:341` — `loadTokens` (R13)
-- `apps/manager/src/agent/agent-sources.ts:68` — `resolveAgents`, the order of R19; `:22` — `agentFiles`; `:44` — `projectFolders`; `:10` — `BUILTIN_AGENTS`
+- `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:364` — `loadTokens` (R13)
+- `apps/manager/src/agent/agent-sources.ts:98` — `resolveAgents`, the order of R19; `:22` — `agentFiles`; `:44` — `projectFolders`; `:10` — `BUILTIN_AGENTS`
 - `apps/manager/src/agent/usage.ts:73` — `headCwd` and `:234` — `agentFolders`, the folder of each transcript (R23)
-- `apps/manager/src/agent/controller.ts:303` — `agentSources`, with the folders of the last usage read
+- `apps/manager/src/agent/controller.ts:305` — `agentSources`, with the folders of the last usage read
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)
-- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:360` — `removeAgent`
+- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:383` — `removeAgent`, with the line position (R21)
+- `apps/manager/src/agent/agent-sources.ts:127` — `also`, the same name in other projects (R19)
+- `apps/manager/src/interface/src/features/usage/AgentList.tsx:99` — one line per project of `also` (R21)
+- `packages/core/src/context-window.ts:16` — the context window table (R25); `:41` — `parseModel`; `:63` — `contextWindowFor`; `:75` — `contextModelFrom` (R26); `:85` — `contextShare` (R24)
+- `apps/manager/src/agent/scanner.ts:34` — `readContextInfo`, the default model and its window, sent with the list (R26)
+- `apps/manager/src/agent/store.ts:23` — the `contextWindow` setting (R27)
+- `apps/manager/src/interface/src/state/derived.ts:110` — `contextTokens`, the sum and what stays out (R24); `:101` — `weighsOnContext`
+- `apps/manager/src/interface/src/features/usage/ContextShare.tsx:15` — the sentence, the reason and "Janela de contexto" (R24 to R27); on Usage at `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:84` and on Installed at `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124`
 
 ## Tests
 
@@ -70,6 +77,11 @@ R27. "Janela de contexto" (Context window) switches between "Do modelo" (From th
 - `apps/manager/tests/agent/scan-on-library.test.ts` — a 0-token skill out of the unused list, a skill with a cost in it (R11, R13).
 - `apps/manager/tests/interface/usage-agents.test.tsx` — the row of each kind with its actions (drawer, GitHub, show file), the confirmation with the path before removing and only the name sent, the warnings, "agente" before the answer, and the texts in Portuguese and English (R20 to R22).
 - `apps/manager/tests/agent/confirmation.test.ts` — `removeAgent` without the key answers 403.
+- `apps/manager/tests/agent/agent-sources.test.ts:180` — the same name in two projects: each keeps its own file, the first is the source and the others come in `also`; `removeAgent` takes the line position, never a path, and refuses an invalid one (R19, R21).
+- `apps/manager/tests/interface/usage-agents.test.tsx:167` — one line per project, each with its own file; removing the second sends the name and its position (R21).
+- `packages/core/test/context-window.test.ts` — the table of R25: 1M for Fable and Mythos, Opus 4.7 and later, Sonnet 5 and later and Haiku 5.5; Opus 4.6 and Sonnet 4.6 only with `[1m]`; 200K for older models and with `CLAUDE_CODE_DISABLE_1M_CONTEXT`; 1M for an unknown model, an alias and no model; ids with a cloud prefix, a date or the older order; the model and the switch read from `settings.json` (R26); the share in whole percent and "menos de 1%" (R24).
+- `apps/manager/tests/agent/context-window.test.ts` — the window from the `settings.json` of a fake home, never written; a missing or broken file; the `contextWindow` setting accepts only null, 200000 and 1000000 (R25 to R27).
+- `apps/manager/tests/interface/context-share.test.tsx` — the sum of the R13 numbers of what is enabled, with connectors and plugins without a number left out and counted; plugin numbers fetched without the drawer; the sentence with the token count, the model and the window; "Janela de contexto" saved and back to "Do modelo"; each reason; nothing shown with nothing that weighs; Portuguese and English (R24 to R27).
 - The rest of the screen has no test.
 
 ## Known failures

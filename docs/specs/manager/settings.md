@@ -32,6 +32,7 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 ## Files
 
 - `apps/manager/src/agent/store.ts:8` — defaults; `:11` — the valid value of each setting; `:48` — read and write
+- `apps/manager/src/agent/own-trash.ts:65` — the app's trash, with the extra folders (R20); `apps/manager/src/agent/agent-sources.ts:68` — `agentTrashFolders`, the `.sa-lixeira` in agents folders; `:58` — `projectAgentDirs`; `apps/manager/src/agent/controller.ts:68` — the user's and the known projects' agents folders
 - `apps/manager/src/agent/rpc.ts:73` — what the window can set; `:224` `settings` call, `:265` `pickFolder`
 - `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
 - `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
@@ -48,6 +49,8 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 - `apps/manager/tests/agent/agent.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:221` — with the folder dialog open, the other calls and `/health` answer (R5).
 - `apps/manager/tests/agent/base-folder-and-removal.test.ts` — changing the base folder redoes the list at once, and the item the app installed in the old base leaves it, with the user's "já tenho" (I have it) mark kept; a settings file with an invalid value, a relative base included, goes back to the default (R3, R4); "a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes" (R3, R4).
 - `apps/manager/tests/interface/base-folder-and-removal.test.ts` — "a folder the agent refuses (400 argumento) changes nothing and the window says why" (R4).
+- `apps/manager/tests/agent/agent-sources.test.ts:218` — the `.sa-lixeira` of the user's and of each known project's `.claude/agents`, down to 3 levels, without following links; Settings counts and empties a file kept there (R20).
+- `apps/manager/tests/agent/context-window.test.ts` — `contextWindow` takes only null, 200000 or 1000000, in the call and in the file (R1, R3).
 - `apps/manager/tests/agent/confirmation.test.ts:257` — a setting without the window key gives 403 and nothing changes (R3).
 - `apps/manager/tests/agent/core.test.ts` — language from the list and from the time zone, including `en-US` with a Brazil time zone.
 - `apps/manager/tests/agent/texts.test.ts` — same keys in both languages; no "em breve" (Coming soon).

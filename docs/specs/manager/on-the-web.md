@@ -34,13 +34,14 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 ## Files
 
 - `apps/manager/src/agent/web.ts:18` — folder, exclusions and limit
-- `apps/manager/src/agent/web.ts:50` — `contentHash` (R18); `:62` — `fileState` (R20)
-- `apps/manager/src/agent/web.ts:115` — `upToDate`; `:127` — `exportSkills`, building only what is stale and picking the name
-- `apps/manager/src/agent/web.ts:204` — `list` with the state; `:213` — `markSent`; `:230` — `forget`, per skill
+- `apps/manager/src/agent/web.ts:50` — `contentHash` (R18); `:71` — `fileState` (R20)
+- `apps/manager/src/agent/web.ts:124` — `upToDate`, with the top folder; `:59` — `validSkillName`; `:62` — `zipRoot`, the top folder (R3); `:166` — the entries under it
+- `apps/manager/src/interface/src/api/http.ts:101` — `openOnClick`, the tab and the copy started on the click (R10, R21)
+- `apps/manager/src/agent/web.ts:214` — `list` with the state; `:223` — `markSent`; `:240` — `forget`, per skill
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
-- `apps/manager/src/interface/src/state/actions.ts:268` — `webSend` (R10); `:285` — `webSendMany` (R21); `:308` — `webMarkSent`
+- `apps/manager/src/interface/src/state/actions.ts:269` — `webSend` (R10); `:298` — `webSendMany` (R21); `:331` — `webMarkSent`
 - `apps/manager/src/interface/src/lib/claude-web.ts:6` — the Claude.ai pages; `:23` — `remoteConnectorUrl` (R22)
 - `apps/manager/src/interface/src/features/web/rows.ts:30` — `webRows`, one row per skill; `:51` — `toSend`, changed first
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:253` — the screen; `:58` — the guide in place; `:16` — the disabled mark (R14); `:210` — connectors
@@ -55,7 +56,10 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 - Same file: the hash recorded and an up-to-date `.zip` not rewritten, rebuilt after a change or when deleted, a record from before the hash and a new base folder (R10, R17, R18); "Já enviei", `changed` after an update and kept across a rebuild, undoing it, and the installed hash for an old record (R19, R20); "Tirar da lista" of one skill (R7); the calls pass the installed items and the skill.
 - `apps/manager/tests/agent/confirmation.test.ts` — `webMarkSent` without the key is refused (R12).
 - `packages/sync/test/profile.test.ts` — an old web record keyed only by the skill name is dropped on read and not written.
-- `apps/manager/tests/interface/web-screen.test.tsx` — the disabled mark (R14); the send click: build, path copied before anything opens, the skills page and the file opened, the guide for Windows, Mac and Linux, "Já enviei" (R10, R19); the refused copy; nothing without the key (R12); "Enviar todas" with the checklist (R21); the changed skill first (R20); the connectors and which addresses count as online (R22); every text in both languages.
+- `apps/manager/tests/interface/web-screen.test.tsx` — the disabled mark (R14); the send click: the tab opened on the click, the build, the full path copied, the skills page loaded into the tab and the file shown, the guide for Windows, Mac and Linux, "Já enviei" (R10, R19); the refused copy; nothing without the key (R12); "Enviar todas" with the checklist (R21); the changed skill first (R20); the connectors and which addresses count as online (R22); every text in both languages.
+- `apps/manager/tests/agent/web.test.ts:314` — the top folder is the `SKILL.md` `name` when valid, else the folder; a `.zip` with another top folder is rebuilt (R3, R10).
+- `apps/manager/tests/interface/open-on-click.test.ts` — the empty tab opens on the click and gets the page later without `opener`; only a web address goes in; a blocked tab opens the usual way; with `ClipboardItem` the write starts on the click; without it the copy happens when the text arrives (R10).
+- `apps/manager/tests/interface/web-screen.test.tsx:122` — a window without the click tab (the demo) copies and then opens, as before; `:132` — without the key the tab of the click closes (R10, R12).
 - `apps/manager/tests/interface/window.test.tsx` — the send, send-all and "Já enviei" actions change nothing on an empty (403) call.
 - `no-item` has no test.
 
