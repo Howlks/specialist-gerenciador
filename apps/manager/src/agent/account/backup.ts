@@ -110,7 +110,7 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const device = d.computer().id
       const r = inLanguage(lang, () => restoreBackup(controller(), backup, { simulate, ...(d.tempRoot ? { tempRoot: d.tempRoot } : {}) }))
       const fieldsOf = (itemId: string, ai: string) => backup.stripped.find((s) => s.id === itemId && s.ai === ai)?.fields ?? []
-      const copy: BackupCopy = { id, computer: backup.computer.name, at: backup.at, size: text.length, here: backup.computer.id === device }
+      const copy: BackupCopy = { id, computer: backup.computer.name, at: backup.at, size: Buffer.byteLength(text), here: backup.computer.id === device }
       return {
         ok: true as const,
         done: !simulate,
