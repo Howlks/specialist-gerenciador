@@ -154,6 +154,21 @@ describe('sort order', () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
     expect(list('relevance', 'godot')[0]!.id).toMatch(/^godot/)
   })
+  it('trending: the biggest weekly gain first, unknown at the end, ties by stars; a pack sums its items (R4, R16)', () => {
+    const gains: Record<string, number> = { ollama: 40, blender: 300, godot: -2, whisper: 0 }
+    const catalog = { ...CATALOG, itens: CATALOG.itens.map((m) => ({ ...m, trending: gains[m.id] })) } as Catalog
+    const items = itemEntries(catalog)
+    const sorted = filterEntries(items, withChange({ order: 'trending' }), ctx).list
+    expect(ids(sorted).slice(0, 4)).toEqual(['blender', 'ollama', 'whisper', 'godot'])
+    const unknown = sorted.slice(4)
+    expect(unknown.every((e) => e.attrs.trending === null)).toBe(true)
+    expect(unknown.every((e, i) => !i || unknown[i - 1]!.attrs.stars >= e.attrs.stars)).toBe(true)
+    const packs = packEntries(catalog, items)
+    const withOllama = packs.find((p) => p.items.includes('ollama') && !p.items.some((id) => id !== 'ollama' && id in gains))!
+    expect(withOllama.attrs.trending).toBe(40)
+    expect(packs.find((p) => !p.items.some((id) => id in gains))!.attrs.trending).toBeNull()
+    expect(fromParams(new URLSearchParams('order=trending')).order).toBe('trending')
+  })
 })
 
 describe('address', () => {

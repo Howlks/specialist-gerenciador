@@ -1,6 +1,6 @@
 // Remove and disable requests that arrive from the site (specialist-agent:// links), roll back and skip version:
 // the window shows what will change and only calls the agent after the click on confirm.
-import type { SaApi } from '../../../shared/api'
+import type { SaApi, UrlSource } from '../../../shared/api'
 import type { Entry, Job, PlanRequest, RequestAction, RequestOrigin } from '../../../shared/types'
 import { translator } from '../i18n'
 import { withNotify } from '../lib/notify'
@@ -23,6 +23,9 @@ export function entriesForRequest(entries: readonly Entry[], ids: readonly strin
 
 /** The ids outside the catalog in the warning: up to 5 names. */
 export const outsideList = (outside: readonly string[]) => outside.slice(0, 5).join(', ') + (outside.length > 5 ? '...' : '')
+
+/** The source of a request from the window's address: the terminal's `open` comes as `app` (request-from-url.ts). */
+export const urlSource = (from: RequestOrigin): UrlSource => (from === 'app' ? 'terminal' : from)
 
 type Target = { action: RequestAction; ids: readonly string[] }
 const requestTarget = (r: PlanRequest): Target => ({ action: r.action || 'install', ids: r.ids })
@@ -48,15 +51,15 @@ export function withoutHandled(n: PlanRequest | null, action: RequestAction, ids
 
 export function createRequestActions(store: Store, api: SaApi, toast: (text: string) => void) {
   const { get, set } = store
-  type OpenPlan = (ids: string[], from: RequestOrigin, request?: boolean) => unknown
+  type OpenPlan = (ids: string[], from: RequestOrigin, request?: boolean, source?: UrlSource) => unknown
   const t = () => translator(get().lang).t
   /** As in the plan: ids outside the catalog become a warning instead of vanishing. Returns whether the modal opened. */
-  function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, request = false) {
+  function openBulk(action: BulkAction, ids: string[], from: RequestOrigin, request = false, source?: UrlSource) {
     const requests = [...new Set(ids)]
     const known = requests.filter((id) => get().byId[id])
     const outside = requests.filter((id) => !get().byId[id])
     if (outside.length) toast(t()('err.unknownIds', outsideList(outside)))
-    if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(request ? { request } : {}) } })
+    if (known.length) set({ modal: { type: 'bulk', action, ids: known, from, ...(request ? { request } : {}), ...(source ? { source } : {}) } })
     return known.length > 0
   }
   /**
@@ -65,11 +68,13 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
    */
   function openRequest(r: PlanRequest, openPlan: OpenPlan, request = false) {
     if (get().needWindow) return
-    if (r.action !== 'rollback' && (!r.action || r.action === 'install')) return void openPlan(r.ids, r.from, request)
+    // The request of this window's address: its confirmation tells the agent where it came from, for the log (log.md R11).
+    const source = request ? undefined : urlSource(r.from)
+    if (r.action !== 'rollback' && (!r.action || r.action === 'install')) return void openPlan(r.ids, r.from, request, source)
     let opened = false
-    if (r.action !== 'rollback') opened = openBulk(r.action, r.ids, r.from, request)
+    if (r.action !== 'rollback') opened = openBulk(r.action, r.ids, r.from, request, source)
     else if (r.ids[0] && get().scan.previous?.[r.ids[0]]) {
-      set({ modal: { type: 'rollback', key: r.ids[0], ...(request ? { request } : {}) } })
+      set({ modal: { type: 'rollback', key: r.ids[0], ...(request ? { request } : {}), ...(source ? { source } : {}) } })
       opened = true
     } else toast(t()('rb.none'))
     // A pending request that opens nothing has already warned: it leaves the agent, otherwise it comes back on every new window.
@@ -129,7 +134,7 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       // Without a job (null: without the window key, without steps or without a previous version) or with an error, nothing entered the queue.
       let job = null
       try {
-        job = await api.rollback(m.key)
+        job = await api.rollback(m.key, m.source)
       } catch {
         toast(translator(get().lang).t('err.action'))
         return
@@ -166,10 +171,10 @@ export function createRequestActions(store: Store, api: SaApi, toast: (text: str
       let completed = 0
       let failed = false
       try {
-        if (m.action === 'update') completed = (await api.update(list.map((e) => e.key))) ? 1 : 0
+        if (m.action === 'update') completed = (await api.update(list.map((e) => e.key), m.source)) ? 1 : 0
         else
           for (const e of list) {
-            const job = m.action === 'remove' ? await api.remove(e.key) : await api.toggle(e.key, m.action === 'enable')
+            const job = m.action === 'remove' ? await api.remove(e.key, m.source) : await api.toggle(e.key, m.action === 'enable', m.source)
             if (job) completed++
           }
       } catch {

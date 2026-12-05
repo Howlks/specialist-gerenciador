@@ -18,7 +18,7 @@ R7. Look: a pill in two parts, like a split button: the copper star and the word
 - `apps/web/src/features/layout/GitHubStars.tsx:13` — `GITHUB_SESSION_KEY`; `:21` — `countLabel` (R5); `:46` — `refreshCounts`, one request per tab (R3); `:71` — `GitHubStars` (R1, R4 to R6)
 - `apps/web/src/features/layout/GitHubStars.module.css` — the look (R7)
 - `apps/web/src/lib/config.ts:88` — `githubRepo`, the repository and the build counts (R1, R2, R4)
-- `scripts/data.mjs:38` — `PRODUCT_REPO`; `:41` — `repoStats` (R2)
+- `scripts/data.mjs:40` — `PRODUCT_REPO`; `:43` — `repoStats` (R2)
 - `apps/web/src/features/layout/Header.tsx:97` — in the row; `:130` — in the menu; `apps/web/src/features/home/CtaBand.tsx:21` — in the closing band; `apps/web/src/features/layout/Footer.tsx:27` — in the footer (R6)
 - `apps/web/src/lib/i18n/texts/common.ts:92-98` — `gh.short`, `gh.star`, `gh.tail`, `gh.starsAria`, `gh.forksAria`
 

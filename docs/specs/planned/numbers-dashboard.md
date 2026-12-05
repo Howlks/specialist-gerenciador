@@ -22,7 +22,7 @@ R9. The build copies the file to `catalog/numeros.json` and the site serves it a
 
 - `scripts/numeros.mjs` (new) — sources, merge and week limit (R1 to R7)
 - `.github/workflows/numeros.yml` (new) — Action, with the gate from `.github/workflows/atualizar-catalogo.yml:24` (R8)
-- `scripts/data.mjs:139` — `generateData` takes the numbers to `catalog/` (R9)
+- `scripts/data.mjs:137` — `generateData` takes the numbers to `catalog/` (R9)
 - `apps/web/src/app/numbers.json/route.ts` (new), modeled on `apps/web/src/app/courses.json/route.ts` (R9)
 - `data/numeros.json` (new) — versioned file; `data/comunidade.json` — source of `packsAprovados` (R3)
 - `docs/specs/operations/gates-and-secrets.md` — the Action joins the list in R1

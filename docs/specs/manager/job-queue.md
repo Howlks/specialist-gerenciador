@@ -42,7 +42,7 @@ R30. An `fn` step has no queue time limit of its own: each program it opens has 
 ## Files
 
 - `apps/manager/src/agent/jobs.ts:62` — the queue; step and time limits in `:89`; running a job in `:195`; cancel, answer and clear in `:273`
-- `apps/manager/src/agent/rpc.ts:215-219` — `cancel`, `answer` and `clearJobs` coming from the window
+- `apps/manager/src/agent/rpc.ts:220-224` — `cancel`, `answer` and `clearJobs` coming from the window
 - `apps/manager/src/agent/controller.ts:245` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
 - `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)

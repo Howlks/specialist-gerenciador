@@ -72,12 +72,15 @@ const stringList = (v: unknown, max = 200): string[] => {
 const yes = (v: unknown) => v === true
 
 /** Where a job came from, in its `job` line of the log. */
-type JobSource = 'window' | 'site' | 'connector' | 'link'
+type JobSource = 'window' | 'site' | 'connector' | 'link' | 'terminal'
 /** A pending request in the agent comes from the MCP connector (`/api/request`, source `app`) or from a call without the window key (`link`). */
 const SOURCE: Record<RequestOrigin, JobSource> = { site: 'site', app: 'connector', link: 'link' }
+/** What the window may say about a request that came in its own address (log.md R11); anything else is its own action. */
+const FROM_URL: readonly JobSource[] = ['site', 'terminal', 'link']
+export const windowSource = (v: unknown): JobSource => (FROM_URL.includes(v as JobSource) ? (v as JobSource) : 'window')
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
-const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa']
+const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa', 'contextWindow']
 
 /** Lets through only known settings with valid values. */
 export const validSettings = (patch: unknown): Partial<Settings> => onlyValidSettings(patch, FROM_WINDOW)
@@ -119,6 +122,8 @@ export function createRpc(d: RpcDeps) {
     throw new NeedsConfirmation(stored)
   }
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
+  /** The `claude plugin details` answers by plugin id and version (usage.md R24). */
+  const pluginDetails = new Map<string, ReturnType<Controller['claude']['details']>>()
 
   const handlers: Handlers = {
     boot: async (): Promise<BootData> => ({
@@ -145,19 +150,19 @@ export function createRpc(d: RpcDeps) {
       const p = c.ops.installPlan(stringList(ids), c.catalog, c.index, opts())
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), fingerprint: await planFingerprint(p) }
     },
-    install: async (ids, warningsRead, fingerprint) => {
+    install: async (ids, warningsRead, fingerprint, from) => {
       inWindow('install', stringList(ids))
       const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), fingerprint)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
       if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('warnings')
-      const source = handled('install', stringList(ids))
+      const source = handled('install', stringList(ids), from)
       const n = p.items.filter((i) => i.status !== 'skip').length
       return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id), meta: { source } })
     },
-    update: async (keys) => {
+    update: async (keys, from) => {
       inWindow('update', itemsOf(stringList(keys)))
-      const source = handled('update', itemsOf(stringList(keys)))
+      const source = handled('update', itemsOf(stringList(keys)), from)
       // As in toggle and remove: without the permission (skill without a remote, builtin plugin), nothing enters the queue.
       const list = stringList(keys)
         .map(c.entryByKey)
@@ -169,28 +174,28 @@ export function createRpc(d: RpcDeps) {
       const title = list.length === 1 ? T().update(list[0]!.name) : T().updateMany(list.length)
       return c.jobs.add({ kind: 'update', title, steps: [...unsavedWarning(c.versions.unsaved(), T()), ...steps], targets: list.map((e) => e.key), meta: { source } })
     },
-    toggle: async (key, on) => {
+    toggle: async (key, on, from) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.toggle) return null
       const enable = yes(on)
       inWindow(enable ? 'enable' : 'disable', itemsOf([e.key]))
-      const source = handled(enable ? 'enable' : 'disable', itemsOf([e.key]))
+      const source = handled(enable ? 'enable' : 'disable', itemsOf([e.key]), from)
       const steps = c.ops.toggleSteps(e, enable, { lang: lang() })
       return c.jobs.add({ kind: enable ? 'enable' : 'disable', title: enable ? T().enable(e.name) : T().disable(e.name), steps, targets: [e.key], meta: { source } })
     },
-    remove: async (key) => {
+    remove: async (key, from) => {
       const e = c.entryByKey(text(key))
       if (!e || !e.can.remove) return null
       inWindow('remove', itemsOf([e.key]))
-      const source = handled('remove', itemsOf([e.key]))
+      const source = handled('remove', itemsOf([e.key]), from)
       return c.jobs.add({ kind: 'remove', title: T().remove(e.name), steps: c.ops.removeSteps(e, { lang: lang() }), targets: [e.key], meta: { source } })
     },
-    rollback: async (key) => {
+    rollback: async (key, from) => {
       const e = c.entryByKey(text(key))
       const v = e ? c.versions.previous(e.key) : null
       if (!e || !v) return null
       inWindow('rollback', [e.key])
-      const source = handled('rollback', [e.key])
+      const source = handled('rollback', [e.key], from)
       const steps = rollbackSteps(v, e, T())
       if (!steps.length) return null
       return c.jobs.add({ kind: 'rollback', title: T().rollback(e.name), steps, targets: [e.key], meta: { source } })
@@ -228,7 +233,18 @@ export function createRpc(d: RpcDeps) {
     details: async (key) => {
       const e = c.entryByKey(text(key))
       if (!e) return null
-      if (e.source === 'plugin') return (await c.claude.details(e.id.split('@')[0] || '')) || null
+      if (e.source === 'plugin') {
+        // One `claude plugin details` per plugin version while the agent runs: every window that opens asks for the
+        // context share (usage.md R24), and the CLI is not run again for an answer it already gave. A failure is not kept.
+        const at = `${e.id}\n${e.version || ''}\n${e.commit || ''}`
+        let p = pluginDetails.get(at)
+        if (!p) {
+          p = c.claude.details(e.id.split('@')[0] || '').then((r) => r || null)
+          pluginDetails.set(at, p)
+          void p.then((r) => r || pluginDetails.delete(at), () => pluginDetails.delete(at))
+        }
+        return p
+      }
       return e.tokens ? { tokens: e.tokens } : null
     },
     settings: async (patch) => {
@@ -334,11 +350,22 @@ export function createRpc(d: RpcDeps) {
     backupPlan: async (id) => (inWindow(null), backup.plan(text(id, 200), lang())),
     backupRestore: async (id) => (inWindow(null), backup.restore(text(id, 200), lang())),
     // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
-    removeAgent: async (name) => {
+    // id: the id of the line the person confirmed (a hash of its path, never a path). The agent trashes only the file of its
+    // own new find with that id: a usage read that reordered or changed the projects in between cannot point to another file.
+    // Without an id, only a name with a single file.
+    removeAgent: async (name, id) => {
       inWindow(null)
       const [found] = c.agentSources([text(name, 200)])
       if (!found?.path || (found.kind !== 'user' && found.kind !== 'project')) return { ok: false, kept: null }
-      const r = await d.system.trash(found.path).catch(() => false as const)
+      const lines = [{ path: found.path, id: found.id }, ...(found.also || [])]
+      let path: string | undefined
+      if (id === undefined || id === null) path = lines.length === 1 ? found.path : undefined
+      else {
+        if (typeof id !== 'string' || !/^[0-9a-f]{16}$/.test(id)) throw new ArgumentError('id')
+        path = lines.find((l) => l.id === id)?.path
+      }
+      if (!path) return { ok: false, kept: null }
+      const r = await d.system.trash(path).catch(() => false as const)
       return { ok: r !== false, kept: typeof r === 'string' ? r : null }
     },
   }
@@ -349,13 +376,14 @@ export function createRpc(d: RpcDeps) {
    * Confirmed by the window, the job handles the items of the pending request with the same action: they leave the request. With no item
    * left, the request goes away; with leftovers, the rest stays pending (and the windows receive the rest). A job for another
    * item or another action does not touch it. Returns the job's source for the log: the request's (`connector` for the MCP connector's `/api/request`,
-   * `link` for a call without the window key) or `window` when the job handles no item of the request.
+   * `link` for a call without the window key) or, when the job handles no item of the request, the source the window sent for a
+   * request that came in its own address (`site`, `terminal`, `link`; log.md R11), else `window`.
    */
-  function handled(action: RequestAction, ids: string[]): JobSource {
+  function handled(action: RequestAction, ids: string[], from?: unknown): JobSource {
     const p = c.pendingRequest
-    if (!p || (p.action || 'install') !== action) return 'window'
+    if (!p || (p.action || 'install') !== action) return windowSource(from)
     const rest = p.ids.filter((id) => !ids.includes(id))
-    if (rest.length === p.ids.length) return 'window'
+    if (rest.length === p.ids.length) return windowSource(from)
     c.pendingRequest = rest.length ? { ...p, ids: rest } : null
     return SOURCE[p.from]
   }

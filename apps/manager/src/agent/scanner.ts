@@ -2,13 +2,14 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
+import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/context-window'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import type { Entry, Registry } from '../shared/types.ts'
+import type { ContextInfo, Entry, Registry } from '../shared/types.ts'
 import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { listDirs, repoFromUrl } from './files.ts'
+import { listDirs, readJson, repoFromUrl } from './files.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -25,6 +26,14 @@ export interface ScanResult {
   entries: Entry[]
   claudeCli: boolean
   scannedAt: string
+  /** The default model in Claude Code's settings.json and its window (usage.md R25, R26). */
+  context: ContextInfo
+}
+
+/** Reads (never writes) the `model` field and the 1M switch of Claude Code's settings.json, and looks the window up in the core table. */
+export function readContextInfo(settingsJson: string): ContextInfo {
+  const { model, disable1m } = contextModelFrom(readJson<unknown>(settingsJson, null))
+  return { model, ...contextWindowFor(model, { disable1m }) }
 }
 
 type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce'>>
@@ -196,7 +205,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       if (known.has(itemId) || !m) continue
       list.push({ key: 'manual:' + itemId, source: 'manual', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, installedAt: rec.at || null, marked: true, can: { toggle: false, update: false, remove: true, open: false } })
     }
-    return { entries: list, claudeCli: p.cli, scannedAt: new Date().toISOString() }
+    return { entries: list, claudeCli: p.cli, scannedAt: new Date().toISOString(), context: readContextInfo(ctx.settingsJson) }
   }
 
   return { scan, index }

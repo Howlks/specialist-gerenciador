@@ -8,6 +8,7 @@ import { idleEligible, nameOf, usageOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import { AgentList } from './AgentList'
+import { ContextShare } from './ContextShare'
 import { IdleList } from './IdleList'
 import { Sparkline, UsageBars } from './UsageBars'
 
@@ -80,6 +81,7 @@ export function UsageBody() {
         <Tile label={t('u.agents')} value={fmtNum(sum(tt, 'agent:'))} />
         <Tile label={t('u.idle')} value={idle.length} />
       </Tiles>
+      <ContextShare />
       <Card>
         <Sparkline label={t('u.perDay')} days={lastDays(days)} perDay={tt.perDay || {}} />
       </Card>
