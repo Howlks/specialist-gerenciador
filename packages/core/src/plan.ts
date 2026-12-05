@@ -1,7 +1,9 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
+import { AI_KINDS, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
 import { isNew, securityLevel } from './catalog.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
+import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
 import type { Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
@@ -50,6 +52,7 @@ export const TXT = {
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
   opened: (name: string) => `Abri a página do ${name}. `,
   openHint: 'Baixe e instale por lá.',
+  ...RECIPE_TXT,
 }
 export type PlanTexts = typeof TXT
 
@@ -62,6 +65,10 @@ export interface StepContext {
   has?: (cmd: string) => boolean
   tx?: Partial<PlanTexts>
   join?: JoinPath
+  /** The AI the item goes into (default `claude`). Only `skill`, `mcp`, `plugin` and `mod` change with it. */
+  ai?: InstallAi
+  /** Takes a fresh clone to the analyzed commit (R25). Without it, `PIN_COMMITS` decides. */
+  pinCommits?: boolean
 }
 
 export type ItemStatus = 'install' | 'manual' | 'skip'
@@ -70,6 +77,8 @@ export interface ItemPlan {
   status: ItemStatus
   steps: Step[]
   reason?: string
+  /** The destination AI for `skill`, `mcp`, `plugin` and `mod`; null for the rest, which install the same way in any AI. */
+  ai: InstallAi | null
 }
 
 /** Steps of an item for the chosen system. */
@@ -80,11 +89,24 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const join = ctx.join || simpleJoin
   const i = m.i
   const steps: Step[] = []
-  if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps }
-  const shell = (cmd: string, cwd: string) => {
+  const ai = AI_KINDS.includes(m.kind) ? ctx.ai || 'claude' : null
+  if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
+  const toShell = (cmd: string, cwd: string): Step | null => {
     const k = marketplaceState(cmd, seen)
-    if (k === 2) return
-    steps.push({ type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 })
+    if (k === 2) return null
+    return { type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 }
+  }
+  // The analyzed commit (R25): a fresh clone is taken to it; a folder that already existed stays as it is. Off until the
+  // update follows the commit too (`planned/security-phase-2.md` R3).
+  const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
+  const checkout = (dir: string): Step[] => (commit ? checkoutSteps(dir, commit, { afterClone: true }) : [])
+  if (ai && ai !== 'claude') {
+    const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, checkout, tx: T })
+    return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
+  }
+  const shell = (cmd: string, cwd: string) => {
+    const s = toShell(cmd, cwd)
+    if (s) steps.push(s)
   }
   const uvVenv = (cwd: string): Step => ({ type: 'exec', file: 'uv', args: ['venv', '--python', '3.11', '--allow-existing'], cwd })
   switch (i.t) {
@@ -93,10 +115,10 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
       break
     case 'one': {
       const line = os === 'win' ? i.win : i.mac
-      if (!line) return { status: 'skip', reason: T.noCmd(os), steps }
+      if (!line) return { status: 'skip', reason: T.noCmd(os), steps, ai }
       if (os === 'linux' && /^brew\s/.test(line) && !has('brew')) {
         steps.push({ type: 'msg', text: T.linuxBrew(m.name, line) })
-        return { status: 'manual', steps }
+        return { status: 'manual', steps, ai }
       }
       steps.push(
         os === 'win'
@@ -123,6 +145,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'repo': {
       const dir = join(base, i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, i.dir!], cwd: base, unlessExists: dir, cloneOf: i.url! })
+      steps.push(...checkout(dir))
       if (i.venv) steps.push(uvVenv(dir))
       if (i.pipLocal) steps.push({ type: 'exec', file: 'uv', args: ['pip', 'install', '--torch-backend=auto', '.'], cwd: dir })
       for (const cmd of i.all || []) shell(cmd.replace(/\{TORCH\}/g, torch), dir)
@@ -133,10 +156,11 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'skilldir': {
       const dest = join(home, '.claude', 'skills', i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest, cloneOf: i.url! })
+      steps.push(...checkout(dest))
       break
     }
   }
-  return { status: isManual(i) ? 'manual' : 'install', steps }
+  return { status: isManual(i) ? 'manual' : 'install', steps, ai }
 }
 
 const names = (list: { name: string }[]) => list.map((x) => x.name).join(', ')
@@ -225,6 +249,8 @@ export interface PlanOptions {
   prereqTx?: Partial<PrereqTexts>
   localize?: (m: CatalogItem) => CatalogItem
   join?: JoinPath
+  /** The AI the `skill`, `mcp`, `plugin` and `mod` items go into (default `claude`: the plan is the Claude Code one). */
+  ai?: InstallAi
 }
 
 export interface PrereqStatus {
@@ -235,6 +261,8 @@ export interface PrereqStatus {
 
 export interface Plan {
   os: OS
+  /** The destination AI of the `skill`, `mcp`, `plugin` and `mod` items. */
+  ai: InstallAi
   base: string
   home: string
   torch: string
@@ -251,7 +279,7 @@ export interface Plan {
 
 /** Builds the full plan. opts.has and opts.hasPrereq check the computer (in the tests they are fakes). */
 export function buildPlan(requested: readonly string[], cat: Catalog, index: CatalogIndex, opts: PlanOptions): Plan {
-  const { os, pc = null, base, home } = opts
+  const { os, pc = null, base, home, ai = 'claude' } = opts
   const has = opts.has || (() => false)
   const hasPrereq = opts.hasPrereq || (() => null)
   const { ids, why } = resolveDeps(requested, index.byId)
@@ -262,11 +290,14 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     .map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
-      ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join }),
+      ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join, ai }),
     }))
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisitos }
-  // A skipped item (no version or no command for the system) does not ask for a prerequisite.
-  const list = items.filter((it) => it.status !== 'skip').map((it) => it.m)
+  // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or
+  // Codex recipe does not need Claude Code.
+  const list = items
+    .filter((it) => it.status !== 'skip')
+    .map((it) => (it.ai && it.ai !== 'claude' ? { ...it.m, need: it.m.need.filter((x) => x !== 'claude') } : it.m))
   const prereqs = neededPrereqs(list, os).map((id) => ({ id, label: labels[id] || id, found: hasPrereq(id) }))
   const missing = prereqs.filter((p) => p.found === false).map((p) => p.id)
   const wantBrew = os === 'mac' && items.some((it) => it.status !== 'skip' && it.m.i.t === 'one' && /^brew\s/.test(it.m.i.mac || ''))
@@ -274,6 +305,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const notices = planNotices(items, cat, index, { pc, torch })
   return {
     os,
+    ai,
     base,
     home,
     torch,

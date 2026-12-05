@@ -1,12 +1,14 @@
 // Runs the install plan in the terminal, step by step, and shows the summary.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
+import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import { runText, type Plan, type PlannedItem } from '@specialist-agent/core/plan'
 import type { OS, Step } from '@specialist-agent/core/types'
-import { c, say, tilde, wrap } from '../ui.ts'
+import { openController } from '../context-controller.ts'
+import { CLI, c, say, tilde, wrap } from '../ui.ts'
 import { stepText } from './print.ts'
 
 const pathKey = () => Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
@@ -58,7 +60,51 @@ function createFolder(path: string, indent: string): boolean {
  */
 type Done = 'rodou' | 'pulou' | 'falhou'
 
-function runStep(s: Step, indent: string): Done {
+/** Registers an MCP server in Cursor or Codex: the context controller's `register` (a fake one in the tests). */
+export type Register = (ai: 'cursor' | 'codex', name: string, config: { command: string; args: string[] } | { url: string }) => { status: 'created' | 'exists' | 'stored'; file: string }
+
+const controllerRegister: Register = (ai, name, config) => openController().register(ai, name, config)
+
+/** The `mcp` step: writes only that key; an existing key stays as it is (`planned/manage-cursor-and-codex.md` R13). */
+function registerServer(s: Extract<Step, { type: 'mcp' }>, indent: string, register: Register): Done {
+  say(c.dim(`${indent}${stepText(s)}`))
+  try {
+    const r = register(s.ai, s.name, s.config)
+    if (r.status === 'created') {
+      say(`${indent}Registrei ${s.name} em ${tilde(r.file)}.`)
+      return 'rodou'
+    }
+    if (r.status === 'stored') say(c.dim(wrap(`${s.name} está guardado na biblioteca do ${AI_LABEL[s.ai]}: não mexi. Para usar, devolva com ${CLI} library return ${s.name} --ai ${s.ai}.`, indent.length)))
+    else say(c.dim(`${indent}${s.name} já existe em ${tilde(r.file)}: não mexi.`))
+    return 'pulou'
+  } catch (err) {
+    say(c.red(wrap(err instanceof Error ? err.message : String(err), indent.length)))
+    return 'falhou'
+  }
+}
+
+/**
+ * `cloned`: the `unlessExists` folders whose step ran in this run (`afterClone` only runs for them, `core/install-plan.md` R26).
+ * When an `afterClone` step fails, the folder this run cloned is removed, so no clone stays at a commit that was not analyzed.
+ */
+function runStep(s: Step, indent: string, cloned: Set<string> = new Set(), register: Register = controllerRegister): Done {
+  if (s.type === 'exec' && s.afterClone && !cloned.has(s.afterClone)) return 'pulou'
+  const done = runOne(s, indent, register)
+  if (done === 'rodou' && s.type === 'exec' && s.unlessExists) cloned.add(s.unlessExists)
+  if (done === 'falhou' && s.type === 'exec' && s.afterClone) {
+    cloned.delete(s.afterClone)
+    try {
+      rmSync(s.afterClone, { recursive: true, force: true, maxRetries: 3 })
+      say(c.yellow(wrap(`Apaguei a pasta ${tilde(s.afterClone)}, que acabei de clonar: ela não chegou ao commit analisado.`, indent.length)))
+    } catch (err) {
+      say(c.red(wrap(`Não consegui apagar a pasta ${tilde(s.afterClone)}${errorCode(err)}. Ela não está no commit analisado: apague antes de rodar de novo.`, indent.length)))
+    }
+  }
+  return done
+}
+
+function runOne(s: Step, indent: string, register: Register): Done {
+  if (s.type === 'mcp') return registerServer(s, indent, register)
   if (s.type === 'mkdir') {
     // A folder that already existed is not a leftover of this error: it may hold the previous installation.
     const alreadyExisted = existsSync(s.path)
@@ -118,8 +164,8 @@ export interface Summary {
   failed: PlannedItem[]
 }
 
-/** Runs the plan in order and returns the summary. */
-export function executePlan(plan: Plan): Summary {
+/** Runs the plan in order and returns the summary. `register` writes the mcp steps (default: the context controller). */
+export function executePlan(plan: Plan, { register = controllerRegister }: { register?: Register } = {}): Summary {
   if (!createFolder(plan.base, '  ')) {
     // Without the base folder nothing runs: every active item gets a problem and the summary comes out anyway.
     say(c.red('  Nada foi instalado.'))
@@ -153,18 +199,21 @@ export function executePlan(plan: Plan): Summary {
     if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
     // Steps that touched the disk before an error: nothing is undone on its own, so the user gets to know which ones.
     const ran: Step[] = []
+    const cloned = new Set<string>()
     const ok = it.steps.every((s) => {
-      const done = runStep(s, '    ')
+      const done = runStep(s, '    ', cloned, register)
       if (done === 'rodou') ran.push(s)
       return done !== 'falhou'
     })
     if (!ok) {
       summary.failed.push(it)
       say(c.red(`    Algo deu errado em ${it.m.name}.`))
-      if (ran.length) {
+      // A clone already removed after a failed checkout (runStep) is not a leftover.
+      const left = ran.filter((s) => !(s.type === 'exec' && s.unlessExists && !existsSync(s.unlessExists)))
+      if (left.length) {
         withLeftovers = true
         say(c.yellow('    Não desfiz o que já tinha rodado antes do erro. Ficou no lugar:'))
-        for (const s of ran) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
+        for (const s of left) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
       }
     } else if (it.status === 'manual') {
       summary.manual.push(it)
@@ -184,7 +233,7 @@ function printSummary(s: Summary, plan: Plan, { noFolder = false, withLeftovers 
   say('  ' + c.bold('Resumo'))
   if (s.ok.length) say(c.green(wrap(`Prontos: ${list(s.ok)}`, 4)))
   if (s.manual.length) say(c.yellow(wrap(`Termine pela página ou pasta indicada: ${list(s.manual)}`, 4)))
-  if (s.skipped.length) say(c.dim(wrap(`Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}`, 4)))
+  if (s.skipped.length) say(c.dim(wrap(plan.ai === 'claude' ? `Pulados, sem versão para ${OS_NAMES[plan.os]}: ${list(s.skipped)}` : `Pulados, sem versão para ${OS_NAMES[plan.os]} ou sem receita para o ${AI_LABEL[plan.ai]}: ${list(s.skipped)}`, 4)))
   if (s.failed.length) say(c.red(wrap(`Com problema: ${list(s.failed)}. Suba a tela para ver o erro de cada um${withLeftovers ? ' e o que ficou no lugar' : ''}.`, 4)))
   if (noFolder) return
   say(`    Tudo ficou na pasta ${tilde(plan.base)}`)

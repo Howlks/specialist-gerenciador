@@ -51,4 +51,4 @@ R22. Cancelling a job kills only the processes that job's steps opened (`job-que
 
 ## Known failures
 
-None.
+- A folder at a detached commit (a clone taken to `seg.commit`, `core/install-plan.md` R25) is compared with the remote HEAD (R4) and shows `atualizar` forever. The install does not make such clones while `PIN_COMMITS` is off; the check by `seg.commit` is `planned/security-phase-2.md` R3, which turns it on.

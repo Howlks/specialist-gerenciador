@@ -47,7 +47,7 @@ R17. `app.marketplaceAberto` in `data/config.json` (only `true` counts; empty, m
 
 - `scripts/data.mjs:108` — also writes `.claude-plugin/marketplace.json` (R1)
 - `data/catalogo.json`, `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:67` and `scripts/validate.mjs:205` — fields `plugin`, `skills` and `mcp` and their validation
-- `data/config.json:50` and `apps/web/src/lib/config.ts:67` — `app.marketplaceAberto` (R17)
+- `data/config.json:51` and `apps/web/src/lib/config.ts:67` — `app.marketplaceAberto` (R17)
 - new: `packages/core/src/web-install.ts` — offer, marketplace and path per AI
 - `apps/web/src/lib/state.ts:89` — the `ia` field; new: `apps/web/src/features/app/InstallWithAI.tsx` — AI choice and path; `apps/web/src/features/app/AppLinks.tsx:35` — the `gerenciador` button (R16)
 - `.github/workflows/validar.yml:25` — `claude plugin validate` step

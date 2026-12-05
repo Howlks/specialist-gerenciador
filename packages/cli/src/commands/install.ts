@@ -1,6 +1,7 @@
-// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux]
+// specialist-agent install <targets> [--dry-run] [--yes] [--os win|mac|linux] [--ai claude|cursor|codex]
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { AI_LABEL, type InstallAi } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog, isAdvanced } from '@specialist-agent/core/catalog'
 import { applyOverrides, currentOS, OS_NAMES, parseOS } from '@specialist-agent/core/hardware'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
@@ -10,9 +11,10 @@ import { resolveDeps, resolveTargets, suggest } from '@specialist-agent/core/res
 import type { OS, PC } from '@specialist-agent/core/types'
 import { UsageError, flagText, type Flags } from '../args.ts'
 import { catalogNote, defaultBase, getCatalog } from '../context.ts'
+import { openController, readAi } from '../context-controller.ts'
 import { executePlan } from '../install/execute.ts'
 import { printAdvanced, printPlan } from '../install/print.ts'
-import { CLI, ask, c, fail, isYes, say, wrap } from '../ui.ts'
+import { CLI, ask, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 
 /** The computer for the plan: detected and/or given with --gpu, --vram and --ram. */
 function readPC(flags: Flags, os: OS, needed: boolean): PC | null {
@@ -45,6 +47,9 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
     say(`  Exemplos: ${CLI} install ollama   ·   ${CLI} install combo:canal`)
     return 1
   }
+  const asked = readAi(flagText(flags, 'ai'))
+  if (asked === 'all') throw new UsageError('O install vai para uma IA de cada vez: use --ai claude, cursor ou codex.')
+  const ai: InstallAi = asked ?? 'claude'
   const res = await getCatalog(flags)
   const cat = res.catalog
   const index = indexCatalog(cat)
@@ -58,6 +63,15 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   const os = system ? parseOS(system) : here
   // --os is only for viewing the plan: even when equal to this system, without --dry-run it is refused (on every system).
   if (system && !flags.dryRun) throw new UsageError('--os só funciona junto com --dry-run (para ver o plano de outro sistema).')
+  // Cursor and Codex count as present by their folder; with --os the plan is a simulation and does not check.
+  if (ai !== 'claude' && !system) {
+    const ctl = openController()
+    if (!ctl.present().includes(ai)) {
+      fail(`  O ${AI_LABEL[ai]} não está neste computador: não achei a pasta ${tilde(ctl.folder(ai))}.`)
+      say('  Nada foi instalado. Abra o ' + AI_LABEL[ai] + ' uma vez e rode de novo.')
+      return 1
+    }
+  }
   const preview = os !== here
   const list = resolveDeps(ids, index.byId).ids.map((id) => index.byId[id]!)
   const needsPC = !preview && list.some((m) => ((m.env.includes('app') || m.req.from) && (m.req.r || m.req.v || m.req.from)) || hasTorch(m))
@@ -70,9 +84,10 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
     cat,
     index,
     preview
-      ? { os, pc, base, home, join, has: hasInPreview(os), hasPrereq: () => false }
+      ? { os, ai, pc, base, home, join, has: hasInPreview(os), hasPrereq: () => false }
       : {
           os,
+          ai,
           pc,
           base,
           home,
@@ -97,7 +112,7 @@ export async function cmdInstall(targets: string[], flags: Flags): Promise<numbe
   if (active.length) printAdvanced(advItems, advPacks)
   if (!active.length) {
     say()
-    say(`  Nada para instalar no ${OS_NAMES[os]}.`)
+    say(`  Nada para instalar no ${ai === 'claude' ? OS_NAMES[os] : `${AI_LABEL[ai]} (${OS_NAMES[os]})`}.`)
     return 0
   }
   if (flags.dryRun) {

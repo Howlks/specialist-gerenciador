@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PRODUCT_REPO, checkPixFields, checkSupportConfig, generateData, main, npmVersion, readInputs, repoStats } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -146,6 +146,52 @@ describe('data build', () => {
     expect(await repoStats(reply(200, { stargazers_count: -1, forks_count: 1.5 }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
     expect(await repoStats((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
   })
+  it('contributors: code authors without bots, then the approved pack authors; null on any error, no token (community-hub.md R8)', async () => {
+    const A = 'https://avatars.githubusercontent.com/u/'
+    const code = [
+      { login: 'HerbertJulio', avatar_url: `${A}1?v=4`, type: 'User' },
+      { login: 'dependabot[bot]', avatar_url: `${A}2?v=4`, type: 'Bot' },
+      { login: 'github-actions[bot]', avatar_url: `${A}3?v=4`, type: 'User' },
+      { login: 'renovate', avatar_url: `${A}4?v=4`, type: 'Bot' },
+      { login: 'ana', avatar_url: 'https://evil.example/a.png', type: 'User' },
+    ]
+    const packs = [{ autor: { login: 'herbertjulio', avatar: `${A}1` } }, { autor: { login: 'maria', avatar: `${A}9` } }, { autor: { login: '' } }, { autor: { login: 'bad login' } }]
+    expect(mergeContributors(code, packs)).toEqual([
+      { login: 'HerbertJulio', avatar: `${A}1?v=4`, roles: ['code', 'pack'] },
+      { login: 'ana', avatar: '', roles: ['code'] },
+      { login: 'maria', avatar: `${A}9`, roles: ['pack'] },
+    ])
+    expect(mergeContributors(Array.from({ length: 120 }, (_, i) => ({ login: `p${i}`, type: 'User' })))).toHaveLength(100)
+    const asked: [string, RequestInit][] = []
+    const reply = (status: number, body: unknown) =>
+      (async (url: string, init: RequestInit) => {
+        asked.push([url, init])
+        return new Response(JSON.stringify(body), { status })
+      }) as unknown as typeof fetch
+    // Only the packs the showcase shows count: a title, a github.com address and an item still in the catalog.
+    const ids = new Set(['ollama'])
+    const shown = (login: string, extra: Record<string, unknown> = {}) => ({ titulo: 'Meu pack', url: 'https://github.com/Howlks/specialist-gerenciador/issues/1', itens: ['ollama'], autor: { login, avatar: `${A}9` }, ...extra })
+    const community = {
+      packs: [
+        shown('herbertjulio'),
+        shown('maria'),
+        shown('gone', { itens: ['left-the-catalog'] }),
+        shown('no-title', { titulo: undefined }),
+        shown('elsewhere', { url: 'https://evil.example/issues/1' }),
+        shown('no-items', { itens: 'ollama' }),
+      ],
+    }
+    expect(shownPacks(community.packs, ids).map((p: { autor: { login: string } }) => p.autor.login)).toEqual(['herbertjulio', 'maria'])
+    expect(shownPacks(undefined, ids)).toEqual([])
+    expect(await contributorList(reply(200, code), 5000, PRODUCT_REPO, community, ids)).toHaveLength(3)
+    expect(asked[0]![0]).toBe('https://api.github.com/repos/Howlks/specialist-gerenciador/contributors?per_page=100')
+    expect(JSON.stringify(asked[0]![1].headers)).not.toMatch(/authorization/i)
+    expect(await contributorList(reply(200, []), 5000, PRODUCT_REPO, community, ids)).toEqual([{ login: 'herbertjulio', avatar: `${A}9`, roles: ['pack'] }, { login: 'maria', avatar: `${A}9`, roles: ['pack'] }])
+    expect(await contributorList(reply(200, []), 5000, PRODUCT_REPO, community)).toEqual([])
+    expect(await contributorList(reply(403, { message: 'API rate limit exceeded' }), 5000, PRODUCT_REPO, community, ids)).toBeNull()
+    expect(await contributorList(reply(200, { message: 'not a list' }))).toBeNull()
+    expect(await contributorList((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBeNull()
+  })
 })
 
 describe('config sent to the browser', () => {
@@ -284,6 +330,10 @@ describe('data build inputs (data-pipeline R3)', () => {
     const body = source.slice(source.indexOf('export async function main'))
     expect(body.indexOf('readInputs()')).toBeGreaterThan(body.indexOf('try {'))
     expect(body.indexOf('readInputs()')).toBeLessThan(body.indexOf('Dados parados'))
+    // data/comunidade.json too: its read is inside a try that also ends in "Dados parados".
+    const read = body.indexOf('readJson("data/comunidade.json"')
+    expect(read).toBeGreaterThan(body.indexOf('try {', body.indexOf('readInputs()')))
+    expect(body.indexOf('Dados parados', read)).toBeGreaterThan(read)
   })
 })
 

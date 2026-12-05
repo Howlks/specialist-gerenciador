@@ -131,11 +131,17 @@ export interface CatalogIndex {
 /** A step of the install plan. */
 export type Step =
   | { type: 'shell'; cmd: string; cwd?: string; lenient?: boolean; label?: string }
-  /** `unlessExists`: skips the step if the folder exists; with `cloneOf`, only if it is a clone of that address (otherwise the step fails). */
-  | { type: 'exec'; file: string; args: string[]; cwd?: string; unlessExists?: string; cloneOf?: string; label?: string }
+  /**
+   * `unlessExists`: skips the step if the folder exists; with `cloneOf`, only if it is a clone of that address (otherwise the step fails).
+   * `afterClone`: runs only when the `unlessExists` step of that folder ran in the same run; otherwise it is skipped, so a
+   * folder that already existed does not change.
+   */
+  | { type: 'exec'; file: string; args: string[]; cwd?: string; unlessExists?: string; cloneOf?: string; afterClone?: string; label?: string }
   | { type: 'open'; url: string; label?: string; auto?: boolean }
   | { type: 'msg'; text: string; label?: string; manual?: boolean }
   | { type: 'mkdir'; path: string; label?: string }
+  /** Registers an MCP server in the AI's user configuration (`~/.cursor/mcp.json` or the Codex `config.toml`); an existing key stays. */
+  | { type: 'mcp'; ai: 'cursor' | 'codex'; name: string; config: { command: string; args: string[] } | { url: string }; label?: string }
 
 /** The computer, as the terminal and the app detect it (or the user provides it). */
 export interface PC {

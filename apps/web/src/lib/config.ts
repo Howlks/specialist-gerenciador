@@ -1,5 +1,6 @@
 // What the site uses from data/config.json. Only these fields reach the browser:
 // nothing about the responsible party (name, e-mail, CNPJ), none of the course keys.
+import { readContributors, type Contributor } from '@/features/community/hub'
 import { normalizeRepo } from '@/features/community/submit'
 
 interface Link {
@@ -19,7 +20,8 @@ export interface PublicConfig {
   marca: { nome: string; slogan: string; sloganEn: string; url: string }
   apoio: { githubSponsors: string; pix: { chave: string; nome: string; cidade: string }; outros: Link[] }
   afiliados: { aviso: string; avisoEn: string; nuvem: Link; amazonTag: string; lojaPecas: Link }
-  comunidade: { repositorio: string; giscus: Giscus }
+  /** discord: the server invite, only https://discord.gg/<code> or https://discord.com/invite/<code>; empty hides it. */
+  comunidade: { repositorio: string; giscus: Giscus; discord: string }
   analytics: { nome: string; token: string }
   /** The local agent: version and the Release package (empty before the first published version). */
   app: { versao: string; agente: { url: string; sha256: string }; porta: number }
@@ -28,6 +30,8 @@ export interface PublicConfig {
   npm: { versao: string }
   /** The product repository on GitHub and its stars and forks at build time (null when the data step had no internet). */
   github: GitHubRepo
+  /** The community page's contributors from the build (null when the data step had no internet or the list is empty). */
+  contributors: Contributor[] | null
 }
 
 export interface GitHubRepo {
@@ -70,12 +74,13 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
       outros: (Array.isArray(support.outros) ? support.outros : []).map(link).filter((o) => o.url),
     },
     afiliados: { aviso: txt(aff.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(aff.nuvem), amazonTag: txt(aff.amazonTag), lojaPecas: link(aff.lojaPecas) },
-    comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus) },
+    comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus), discord: discordInvite(obj(c.comunidade).discord) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
     app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
     github: githubRepo(repo),
+    contributors: readContributors(obj(repo).contributors),
   }
 }
 
@@ -101,3 +106,8 @@ export const giscusOn = (c: Pick<PublicConfig, 'comunidade'>) => {
 }
 
 export const hasSupport = (c: PublicConfig) => !!(c.apoio.githubSponsors || c.apoio.pix.chave || c.apoio.outros.length)
+
+/** The Discord invite (community-hub.md R7): only https://discord.gg/<code> or https://discord.com/invite/<code>, else empty. */
+export function discordInvite(x: unknown): string {
+  return /^https:\/\/(?:discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,64}$/.test(txt(x)) ? txt(x) : ''
+}

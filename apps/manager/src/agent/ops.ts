@@ -22,13 +22,17 @@ const NEEDS_TTY = /(^|[\s;&|(])sudo\s|Homebrew\/install/
 export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
   switch (s.type) {
     case 'exec':
-      return { k: 'exec', file: s.file, args: s.args, cwd: s.cwd, lenient: false, unlessExists: s.unlessExists, cloneOf: s.cloneOf, label: s.label, ...extra }
+      return { k: 'exec', file: s.file, args: s.args, cwd: s.cwd, lenient: false, unlessExists: s.unlessExists, cloneOf: s.cloneOf, afterClone: s.afterClone, label: s.label, ...extra }
     case 'shell':
       return NEEDS_TTY.test(s.cmd) ? { k: 'copy', cmd: s.cmd, label: s.label, ...extra } : { k: 'shell', cmd: s.cmd, cwd: s.cwd, lenient: !!s.lenient, label: s.label, ...extra }
     case 'open':
       return { k: 'open', url: s.url, label: s.label, ...extra }
     case 'mkdir':
       return { k: 'mkdir', path: s.path, ...extra }
+    case 'mcp':
+      // The window plans only for Claude Code (no `ai` yet), so its plans never have this step: the window's half of
+      // planned/manage-cursor-and-codex.md (R13, R15) runs it.
+      throw new Error(`The window does not register MCP servers in ${s.ai} yet.`)
     default:
       return { k: 'note', text: s.text, label: s.label, ...extra }
   }
