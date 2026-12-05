@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useUi } from '../../state/context'
+import { ClaudeCodeBanner } from '../claude/ClaudeCodeBanner'
 import { UpdateBanner } from '../updates/UpdateBanner'
 import { AgentConnection } from './AgentConnection'
 import { Sidebar } from './Sidebar'
@@ -26,6 +27,7 @@ export function Layout() {
           </header>
           <div className={s.view} ref={ref}>
             <UpdateBanner />
+            <ClaudeCodeBanner />
             <Body />
           </div>
         </main>

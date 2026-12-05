@@ -229,7 +229,11 @@ export function createRpc(d: RpcDeps) {
       return stringList
     },
     usage: async (refresh) => (yes(refresh) || !c.usage ? c.refreshUsage() : c.usage),
-    hw: async (refresh) => c.detectHw(yes(refresh)),
+    hw: async (refresh) => {
+      // "Detectar de novo" also reads the Claude Code version again (claude-code-version.md R2).
+      if (yes(refresh)) void c.recheckClaude().catch(() => undefined)
+      return c.detectHw(yes(refresh))
+    },
     details: async (key) => {
       const e = c.entryByKey(text(key))
       if (!e) return null
@@ -368,6 +372,21 @@ export function createRpc(d: RpcDeps) {
       const r = await d.system.trash(path).catch(() => false as const)
       return { ok: r !== false, kept: typeof r === 'string' ? r : null }
     },
+    // Runs `claude update` on this computer: only with the key, after the window's confirmation (claude-code-version.md R10).
+    claudeUpdate: async () => {
+      inWindow(null)
+      if (!c.claudeCode.installed()) return null
+      return c.jobs.add({ kind: 'claude-update', title: T().claudeUpdate, steps: c.claudeCode.updateSteps(lang()), targets: ['claude'], meta: { source: 'window' } })
+    },
+    // The call only says which action to run: no argument of it goes into the command, which the agent builds alone (R12).
+    claudeUpdateAdmin: async () => {
+      inWindow(null)
+      const steps = c.claudeCode.adminSteps(lang())
+      if (!steps) return null
+      return c.jobs.add({ kind: 'claude-update', title: T().claudeUpdateAdmin, steps, targets: ['claude'], meta: { source: 'window' } })
+    },
+    // Only reads: no key (R2).
+    claudeCheck: async () => c.recheckClaude(),
   }
 
   const methods = new Set(Object.keys(handlers))

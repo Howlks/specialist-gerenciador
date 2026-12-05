@@ -83,7 +83,7 @@ describe('data build', () => {
     for (const videoThumbnails of [false, 'true', 1, null, undefined]) expect(buildAppFeed({ config: { app: { videoThumbnails } } }).app, String(videoThumbnails)).not.toHaveProperty('videoThumbnails')
   })
   it('courses: only public fields, no paid video or PDF', () => {
-    const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'modulos']
+    const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'packs', 'modulos']
     expect(data.cursos.cursos.every((c: object) => Object.keys(c).every((k) => fields.includes(k)))).toBe(true)
     const fakes = buildPublicCourses({ cursos: [{ id: 't', status: 'aberto', titulo: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modulos: [{ titulo: 'M', aulas: [{ titulo: 'Paga', previa: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { titulo: 'Prévia', previa: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
     const t = JSON.stringify(fakes)
@@ -91,6 +91,23 @@ describe('data build', () => {
     expect(fakes.cursos[0].modulos[0].aulas[1].video).toBe('PREVIEW0001')
     expect(fakes.cursos[0].checkout).toBe('')
     expect(validateCourses({}).length).toBe(1)
+    expect(fakes.cursos[0]).not.toHaveProperty('packs')
+  })
+  it('courses: packs[] must name catalog packs, with no repeats, and goes to the public file (pack-page.md R5)', () => {
+    const course = (packs: unknown) => ({ cursos: [{ id: 'c', status: 'aberto', titulo: 'C', packs, modulos: [{ titulo: 'M', aulas: [{ titulo: 'A' }] }] }] })
+    const ids = ['agencia', 'dev']
+    expect(validateCourses(course(['agencia', 'dev']), ids)).toEqual([])
+    expect(validateCourses(course(undefined), ids)).toEqual([])
+    expect(validateCourses(course(['nao-existe']), ids)).toEqual(['curso c: o pack "nao-existe" não existe no catálogo'])
+    expect(validateCourses(course(['agencia', 'agencia']), ids)).toEqual(['curso c: o pack "agencia" está repetido'])
+    expect(validateCourses(course('agencia'), ids)).toEqual(['curso c: "packs" precisa ser uma lista de ids de packs'])
+    expect(validateCourses(course([1]), ids).length).toBe(1)
+    expect(buildPublicCourses(course(['agencia'])).cursos[0].packs).toEqual(['agencia'])
+    expect(buildPublicCourses(course([])).cursos[0]).not.toHaveProperty('packs')
+    // The build stops on a course that cites a pack outside the catalog.
+    const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, agora: new Date('2026-11-01T12:00:00Z') }
+    expect(() => generateData({ ...inputs, cursos: course(['nao-existe']) })).toThrow(/o pack "nao-existe" não existe no catálogo/)
+    expect(generateData({ ...inputs, cursos: course([read('data/catalogo.json').pacotes[0].id]) }).cursos.cursos[0].packs).toEqual([read('data/catalogo.json').pacotes[0].id])
     expect(youTubeId('javascript:alert(1)')).toBe('')
   })
   it('refuses the Supabase secret key', () => {

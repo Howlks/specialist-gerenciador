@@ -42,6 +42,8 @@ type Modal =
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean; source?: UrlSource }
   | { type: 'erase' }
   | { type: 'removeAgent'; name: string; id?: string }
+  | { type: 'claudeUpdate' }
+  | { type: 'claudeUpdateAdmin' }
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
   // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
