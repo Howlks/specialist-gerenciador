@@ -10,7 +10,7 @@ The HTML comes out only in Portuguese and the English version depends on JavaScr
 ## Rules
 R1. The default title is the brand name. Each page uses `<página> · <marca>`; an item page uses the item name (`item-page.md` R3).
 R2. The description of the pages of the `(site)` group is the slogan from `marca.slogan`, except on an item page, where it is the item's description (`item-page.md` R3).
-R3. Open Graph of the `(site)` group: type `website`, `siteName` equal to `marca.nome`, `og:url` equal to the page route and `og:title` equal to the page title (`<página> · <marca>`), the brand name on the home page; description equal to the slogan, image `/og.png`, locale `pt_BR` with alternate `en_US`. Twitter with a `summary_large_image` card.
+R3. Open Graph of the `(site)` group: type `website`, `siteName` equal to `marca.nome`, `og:url` equal to the page route and `og:title` equal to the page title (`<página> · <marca>`), the brand name on the home page; description equal to the slogan, except on an item page, where it is the item's description (`item-page.md` R3); image `/og.png`, locale `pt_BR` with alternate `en_US`. Twitter with a `summary_large_image` card.
 R4. `WebApplication` structured data in JSON-LD: brand name and description, URL (only with `marca.url`), `applicationCategory` `DeveloperApplication`, `operatingSystem` `Windows, macOS, Linux`, `inLanguage` `pt-BR` and `en`, and an offer with `price` `0` and `priceCurrency` `BRL`.
 R5. The JSON-LD escapes `<` so it does not close the script tag.
 R6. Each page of the `(site)` group has its own canonical (its route) and alternate languages: `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>` as `x-default` (on the home page, `/?lang=pt`, `/?lang=en` and `/`), the same as its sitemap entry (R9).

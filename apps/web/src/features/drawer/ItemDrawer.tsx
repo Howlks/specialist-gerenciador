@@ -3,7 +3,7 @@
 // overview, install, videos (only with videos), security and details. A tab, a section or a block with nothing to show
 // does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
 import Link from 'next/link'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { advancedItem, itemById, type Item } from '@/lib/catalog'
 import { itemRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
@@ -36,6 +36,7 @@ import { HowToUse, ItemFacts } from './ItemFacts'
 import { AlreadyHave } from './AlreadyHave'
 import { ScriptItem } from './ScriptItem'
 import { useDrawer } from './DrawerProvider'
+import { DRAWER_SCOPE, PanelScopeProvider, usePanelScope, type PanelScope } from './panel-scope'
 import s from './ItemDrawer.module.css'
 
 export type DrawerTab = 'overview' | 'install' | 'videos' | 'security' | 'details'
@@ -67,6 +68,9 @@ export function drawerTabs(item: Item, T: Translator): { id: DrawerTab; label: R
   return tabs
 }
 
+/** A left click with no modifier key: the link opens in this tab. */
+const plainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+
 /**
  * The header of an item. In the drawer (with `onClose`): the name as an h2, the link to the item page and the close
  * button. On the item page (without it): the name as the page's h1, with no close button and no link to itself.
@@ -93,8 +97,9 @@ export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void
             <span className={s.repoName}>{rest.join('/')}</span>
           </a>
           {onClose && (
-            // The drawer closes first, so the page opens without the drawer over it.
-            <Link className={s.pageLink} href={itemRoute(item.id)} onClick={onClose} aria-label={T.t('dr.pageAria', { x: T.name(item) })}>
+            // A plain click closes the drawer first, so the page opens without the drawer over it. A click that opens a
+            // new tab or window (Ctrl, Cmd, Shift, Alt or another button) leaves this drawer open.
+            <Link className={s.pageLink} href={itemRoute(item.id)} onClick={(e) => plainClick(e) && onClose()} aria-label={T.t('dr.pageAria', { x: T.name(item) })}>
               {T.t('dr.page')}
               <Icon name="chevron" />
             </Link>
@@ -123,6 +128,7 @@ function Overview({ item }: { item: Item }) {
   const v = useVerdict()(item)
   const powers = T.powers(item)
   const sub = T.tx(item, 'sub')
+  const { id, level } = usePanelScope()
   return (
     <>
       <div className={s.intro}>
@@ -171,7 +177,7 @@ function Overview({ item }: { item: Item }) {
         </div>
       </dl>
       <Affiliates item={item} v={v} />
-      <Preview preview={item.previa} id={`preview-${item.id}`} headingClass={s.h} />
+      <Preview preview={item.previa} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
     </>
   )
 }
@@ -195,8 +201,9 @@ function Install({ item }: { item: Item }) {
 
 function PanelContent({ item, tab }: { item: Item; tab: DrawerTab }) {
   const T = useT()
+  const { id } = usePanelScope()
   if (tab === 'install') return <Install item={item} />
-  if (tab === 'videos') return <Videos videos={videosToShow(item.videos, T.lang)} id={`videos-${item.id}`} heading={false} />
+  if (tab === 'videos') return <Videos videos={videosToShow(item.videos, T.lang)} id={id(`videos-${item.id}`)} heading={false} />
   if (tab === 'security')
     return (
       <>
@@ -229,11 +236,16 @@ export function ItemTabs({ item, tab, onPick, idPrefix, panelId }: { item: Item;
   return <Tabs label={T.t('dr.tabs')} tabs={drawerTabs(item, T)} active={tab} onPick={onPick} idPrefix={idPrefix} panelId={panelId} className={s.tabs} />
 }
 
-/** The selected tab's panel (drawer and item page); a new item or tab mounts it again. */
-export function ItemPanel({ item, tab, idPrefix, panelId }: { item: Item; tab: DrawerTab } & TabIds) {
+/**
+ * The selected tab's panel (drawer and item page); a new item or tab mounts it again. `scope` gives the ids inside the
+ * panel their prefix and the section headings their level (`panel-scope.ts`).
+ */
+export function ItemPanel({ item, tab, idPrefix, panelId, scope = DRAWER_SCOPE }: { item: Item; tab: DrawerTab; scope?: PanelScope } & TabIds) {
   return (
     <div id={panelId} role="tabpanel" aria-labelledby={`${idPrefix}${tab}`} tabIndex={0} className={s.panel} key={`${item.id}:${tab}`}>
-      <PanelContent item={item} tab={tab} />
+      <PanelScopeProvider value={scope}>
+        <PanelContent item={item} tab={tab} />
+      </PanelScopeProvider>
     </div>
   )
 }

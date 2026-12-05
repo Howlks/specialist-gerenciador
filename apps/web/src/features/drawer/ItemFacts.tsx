@@ -5,6 +5,7 @@ import { ITEMS, SYSTEMS, itemById, type Item } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { useDrawer } from './DrawerProvider'
+import { usePanelScope } from './panel-scope'
 import { howToUse } from '../installer/common'
 import s from './ItemDrawer.module.css'
 
@@ -57,13 +58,14 @@ export function ItemFacts({ item }: { item: Item }) {
 export function HowToUse({ item, className }: { item: Item; className?: string }) {
   const T = useT()
   const { os: savedOs, pc } = useAppState()
+  const { id, H } = usePanelScope()
   if (!item.run) return null
   const os = savedOs === 'mac' ? 'mac' : 'win'
   return (
-    <section className={className} aria-labelledby="dr-run">
-      <h3 id="dr-run" className={s.h}>
+    <section className={className} aria-labelledby={id('run')}>
+      <H id={id('run')} className={s.h}>
         {T.t('dr.run')}
-      </h3>
+      </H>
       <p className={s.run}>{howToUse(item, os, { T, brand: pc.brand })}</p>
     </section>
   )

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { useEffect } from 'react'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
@@ -116,10 +116,100 @@ describe('the links to the item page (R5)', () => {
     history.replaceState(null, '', '/')
   })
 
+  it('a click that opens a new tab or window leaves the drawer open', () => {
+    history.replaceState(null, '', '/explore')
+    render(<Providers><OpenDrawer id="superpowers" /><ItemDrawer /><DrawerId /></Providers>)
+    const link = within(screen.getByRole('dialog', { name: /Superpowers/ })).getByRole('link', { name: 'Ver a página do item: Superpowers' })
+    for (const extra of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      link.addEventListener('click', (e) => e.preventDefault(), { once: true })
+      fireEvent.click(link, extra)
+      expect(document.querySelector('output')!.textContent, JSON.stringify(extra)).toBe('superpowers')
+    }
+    expect(new URLSearchParams(location.search).get('item')).toBe('superpowers')
+    history.replaceState(null, '', '/')
+  })
+
   it('?item=<id> still opens the drawer on the item page', async () => {
     history.replaceState(null, '', '/items/superpowers?item=ollama')
-    render(<Providers><UrlEffects /><DrawerId /></Providers>)
-    await waitFor(() => expect(document.querySelector('output')!.textContent).toBe('ollama'))
+    render(<Providers><UrlEffects /><ItemPage id="superpowers" /><ItemDrawer /></Providers>)
+    const dialog = await screen.findByRole('dialog', { name: new RegExp(PT.name(itemById('ollama')!)) })
+    expect(within(dialog).getByRole('heading', { level: 2, name: PT.name(itemById('ollama')!) })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Superpowers' })).toBeTruthy()
+    history.replaceState(null, '', '/')
+  })
+})
+
+describe('the drawer over the item page (R2, R6)', () => {
+  const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
+  const withGiscus = buildPublicConfig({ comunidade: { giscus } })
+
+  function OpenButton({ id }: { id: string }) {
+    const { openItem } = useDrawer()
+    return <button type="button" onClick={() => openItem(id)}>abrir {id}</button>
+  }
+
+  it('the page comments use the giscus term pacote:<id>, the same as the drawer', () => {
+    render(<Providers config={withGiscus}><ItemPage id="superpowers" /></Providers>)
+    fireEvent.click(screen.getByRole('tab', { name: 'Detalhes' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Comentários' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver comentários' }))
+    expect(document.querySelector('script')!.getAttribute('data-term')).toBe('pacote:superpowers')
+  })
+
+  it('only one comments box at a time: the page box leaves while the drawer is open, and comes back closed', () => {
+    history.replaceState(null, '', '/items/superpowers')
+    render(<Providers config={withGiscus}><ItemPage id="superpowers" /><OpenButton id="ollama" /><ItemDrawer /></Providers>)
+    fireEvent.click(screen.getByRole('tab', { name: 'Detalhes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver comentários' }))
+    expect(document.querySelectorAll('.giscus')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'abrir ollama' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Detalhes' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ver comentários' }))
+    const boxes = document.querySelectorAll('.giscus')
+    expect(boxes).toHaveLength(1)
+    expect(dialog.contains(boxes[0])).toBe(true)
+    expect(document.querySelectorAll('script')).toHaveLength(1)
+    expect(document.querySelector('script')!.getAttribute('data-term')).toBe('pacote:ollama')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.querySelectorAll('.giscus')).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Ver comentários' })).toBeTruthy()
+    history.replaceState(null, '', '/')
+  })
+
+  it('the same tab in the page and in the drawer: no id twice, and the drawer sections name the drawer headings', () => {
+    history.replaceState(null, '', '/items/superpowers')
+    render(<Providers config={withGiscus}><ItemPage id="superpowers" /><OpenButton id="superpowers" /><ItemDrawer /></Providers>)
+    for (const tab of ['Instalar', 'Vídeos2', 'Segurança', 'Detalhes']) {
+      fireEvent.click(screen.getAllByRole('tab', { name: tab })[0])
+      fireEvent.click(screen.getByRole('button', { name: 'abrir superpowers' }))
+      const dialog = screen.getByRole('dialog')
+      fireEvent.click(within(dialog).getByRole('tab', { name: tab }))
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id)
+      expect(ids.length - new Set(ids).size, tab).toBe(0)
+      for (const section of dialog.querySelectorAll('[aria-labelledby]')) {
+        const target = document.getElementById(section.getAttribute('aria-labelledby')!)
+        expect(target && dialog.contains(target), `${tab}: ${section.getAttribute('aria-labelledby')}`).toBe(true)
+      }
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+    }
+    history.replaceState(null, '', '/')
+  })
+
+  it('section headings are h2 under the page h1 and h3 under the drawer h2', () => {
+    history.replaceState(null, '', '/items/superpowers')
+    render(<Providers><ItemPage id="superpowers" /><OpenButton id="superpowers" /><ItemDrawer /></Providers>)
+    fireEvent.click(screen.getByRole('tab', { name: 'Instalar' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'O que o instalador vai rodar' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Segurança' }))
+    const panel = screen.getByRole('tabpanel')
+    expect(panel.querySelector('h3, h4')).toBeNull()
+    expect(panel.querySelector('h2')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'abrir superpowers' }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Instalar' }))
+    expect(within(dialog).getByRole('heading', { level: 3, name: 'O que o instalador vai rodar' })).toBeTruthy()
     history.replaceState(null, '', '/')
   })
 })
@@ -144,11 +234,6 @@ describe('route, metadata and comments (R1, R3, R6)', () => {
     expect(titleOf('/items/frontend-design', PT, 'SA')).toBe(`${PT.name(item)} · SA`)
     expect(titleOf('/items/frontend-design/', EN, 'SA')).toBe(`${EN.name(item)} · SA`)
     expect(titleOf('/items/nao-existe', PT, 'SA')).toBe('SA')
-  })
-
-  it('the comments keep the giscus term pacote:<id>, the same as the drawer', () => {
-    const source = readFileSync(join(__dirname, '..', 'src', 'features', 'drawer', 'Comments.tsx'), 'utf8')
-    expect(source).toMatch(/pacote:\$\{/)
   })
 
   it('every new text in both languages, without seguro, segura, safe or secure (R7)', () => {

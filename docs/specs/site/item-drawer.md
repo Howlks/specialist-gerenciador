@@ -31,7 +31,7 @@ R21. Comments (giscus): only with the four config fields. The `giscus.app` scrip
 R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that it takes the whole screen.
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:50` — `drawerTabs`, the tabs of an item (R8); `:74` — `ItemHeader`, also the item page's (R6); `:241` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:51` — `drawerTabs`, the tabs of an item (R8); `:78` — `ItemHeader`, also the item page's (R6); `:253` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
@@ -39,8 +39,8 @@ R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates
 - `apps/web/src/features/drawer/Trust.tsx:12` — GitHub signals
-- `apps/web/src/features/drawer/ItemFacts.tsx:25` — `ItemFacts`, details sheet; `:57` — `HowToUse`
-- `apps/web/src/features/drawer/Comments.tsx:15` — giscus
+- `apps/web/src/features/drawer/ItemFacts.tsx:26` — `ItemFacts`, details sheet; `:58` — `HowToUse`
+- `apps/web/src/features/drawer/Comments.tsx:21` — giscus
 - `apps/web/src/features/layout/UrlEffects.tsx:54` — `?item=`
 
 ## Tests
