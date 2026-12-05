@@ -35,7 +35,7 @@ R24. `project --write` builds `itens` from the Claude Code items that have a `ca
 - [specialist-context project-manifest.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/controller/project-manifest.ts) — the format, `parseProjectManifest` and `checkProjectManifest` (R7, R9, R18), `analyzedCommit` (R21), `diffProjectManifest` (R8), `projectEntriesFromItems` and `projectManifestText` (R24), `projectProfile` (R23); [specialist-context project.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/node/controller/project.ts) — the folders and their `HEAD`; [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/src/core/node/controller/claude.ts) — the plugin's `gitCommitSha` as the item's `commit`
 - `packages/cli/src/commands/project.ts:250` — `project`; `:70` — `check`; `:86` — `write`; `:202` — `compare`; `:141` — `showCommitNotes`; `:167` — `offerStash`; `:185` — `offerProfile`
 - `packages/cli/src/commands/install.ts:92` — `installPlan`; `:123` — `planAdvanced`; `:138` — `confirmAndRun`, shared with `install`
-- `packages/core/src/node/git-info.ts:31` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
+- `packages/core/src/node/git-info.ts:37` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
 - `packages/cli/src/context-controller.ts:40` — `readAi`; `:52` — `CLIENT_SUBSTRINGS`; `:65` — `aiOfClient`; `:34` — `aiValues`; `:37` — `aiNames` (R3, R16, R17)
 - `packages/cli/src/help.ts:239` — `project`; `packages/cli/src/commands/profile.ts:35` and `packages/cli/src/commands/context.ts:59` — texts from `AIS` (R17)
 - `packages/cli/src/args.ts:30` — the command; `:107` — its flags; `packages/cli/src/run.ts:92` — dispatch
@@ -45,7 +45,7 @@ R24. `project --write` builds `itens` from the Claude Code items that have a `ca
 - [specialist-context project-manifest.test.ts](https://github.com/Howlks/specialist-agent/blob/v2.3.0/test/core/project-manifest.test.ts) — R7 and R18 (one case per problem and all at once), R8 lists, R21 states, R24 entries and text.
 - `packages/cli/test/project.test.ts` — R8 to R10 and R19 to R24 on a fake home, with fake `executePlan`, `askAgent` and questions: the three lists, the agent path, "no" and `--dry-run` change nothing, `--yes` installs only the plan of the missing items, nothing missing asks nothing, `risco` and advanced use, R21 notes, the extras and the profile ask even with `--yes`, a pinned extra stays, `--check`, `--write`.
 - `packages/cli/test/controller.test.ts` — R3, R16, R17 and R20: `--ai` with `chatgpt`, `claude-web` and the ids without an adapter, `aiOfClient`, the help, the `profile` tip and the `context` warning in an empty home.
-- `apps/manager/tests/agent/core.test.ts` — `readGitInfo` from the core.
+- `packages/core/test/git-info.test.ts` and `apps/manager/tests/agent/core.test.ts` — `readGitInfo` from the core: loose ref, `packed-refs`, detached HEAD, a `gitdir:` file, no git.
 - No test: R1, R14, R15 (see "Known failures").
 
 ## Known failures
