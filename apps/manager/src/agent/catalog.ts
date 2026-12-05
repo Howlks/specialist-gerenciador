@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
+import { GITHUB_REPO } from '../shared/site.ts'
 import type { Feed } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, repoFromUrl, writeJson } from './files.ts'
@@ -47,7 +48,7 @@ export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bu
 }
 
 /** Origin (scheme + domain) of an https address; null if it is not https. */
-const httpsOrigin = (site: string | undefined): string | null => {
+export const httpsOrigin = (site: string | undefined): string | null => {
   try {
     const u = new URL(String(site))
     return u.protocol === 'https:' ? u.origin : null
@@ -56,7 +57,7 @@ const httpsOrigin = (site: string | undefined): string | null => {
   }
 }
 
-const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
+export const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
 /**
  * Downloads the catalog from the site, through the core's download (`downloadCatalog`): https only, each redirect checked
@@ -159,7 +160,7 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
 /** Only returns when the answer is unique: better to not recognize than to recognize wrong. */
 export const one = (set: Set<string> | undefined): string | null => (set && set.size === 1 ? [...set][0]! : null)
 
-const validDate = (d: string | undefined) => {
+export const validDate = (d: string | undefined) => {
   const t = Date.parse(d || '')
   return !Number.isNaN(t) && t <= Date.now() + 24 * 60 * 60 * 1000
 }
@@ -175,6 +176,16 @@ const isWebUrl = (v: unknown): v is string => {
   } catch {
     return false
   }
+}
+
+const count = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+
+/** The feed's `github`: `repo` only as `owner/name` (otherwise none), `stars` and `forks` only as whole numbers of 0 or more. */
+function githubOfFeed(g: unknown): Feed['github'] {
+  if (!g || typeof g !== 'object') return undefined
+  const x = g as { repo?: unknown; stars?: unknown; forks?: unknown }
+  if (!isText(x.repo) || !GITHUB_REPO.test(x.repo)) return undefined
+  return { repo: x.repo, stars: count(x.stars), forks: count(x.forks) }
 }
 
 /**
@@ -203,9 +214,16 @@ export function sanitizeFeed(f: Feed): Feed {
   const badCourses = f.cursos !== undefined && f.cursos !== true
   const app = f.app as unknown
   const badThumbs = !!app && typeof app === 'object' && 'videoThumbnails' in app && (app as { videoThumbnails?: unknown }).videoThumbnails !== true
-  if (!changed && !badCourses && !badThumbs) return f
+  const github = f.github === undefined ? undefined : githubOfFeed(f.github)
+  const badGithub = f.github !== undefined && JSON.stringify(github) !== JSON.stringify(f.github)
+  if (!changed && !badCourses && !badThumbs && !badGithub) return f
   const out: Feed = { ...f, afiliados }
   if (badCourses) delete out.cursos
+  if (badGithub) {
+    // The repository link and its counts (community.md R10, R11): only `owner/name`, counts only as whole numbers of 0 or more.
+    if (github) out.github = github
+    else delete out.github
+  }
   if (badThumbs) {
     // The thumbnails switch only as `true` (drawer-and-media.md R27): anything else is dropped, so it stays off.
     out.app = { ...f.app }

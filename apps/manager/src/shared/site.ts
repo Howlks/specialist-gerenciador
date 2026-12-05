@@ -8,3 +8,7 @@ export const SITE_ORIGIN = 'https://specialistagent.com.br'
  * content policy) and the window (the video card): only `true` in the feed's `app.videoThumbnails` turns it on.
  */
 export const videoThumbnailsOn = (feed: { app?: { videoThumbnails?: unknown } } | null | undefined) => feed?.app?.videoThumbnails === true
+
+/** The product repository on GitHub, the default of the sidebar's GitHub link (community.md R10), and the `owner/name` rule the feed's `github.repo` must follow. */
+export const PRODUCT_REPO = 'Howlks/specialist-gerenciador'
+export const GITHUB_REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/

@@ -15,7 +15,7 @@ import { validateCatalog as validateCoreCatalog } from "../packages/core/src/cat
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
-import { buildAppFeed } from "./feed-app.mjs";
+import { buildAppFeed, githubOf } from "./feed-app.mjs";
 import { validateCatalog } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -189,7 +189,7 @@ export async function main() {
   const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
   const [versao, repo, contributors] = await Promise.all([npmVersion(), repoStats(), contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds)]);
   write("catalog/catalog.json", output.catalogo);
-  write("catalog/app.json", output.app);
+  write("catalog/app.json", { ...output.app, ...githubOf(repo) });
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
   write("catalog/repo.json", { ...repo, contributors });

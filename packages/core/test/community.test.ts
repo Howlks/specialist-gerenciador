@@ -1,6 +1,6 @@
 // Community packs: the one check the site showcase, /community.json and the window share (community-showcase R21, R22).
 import { describe, expect, it } from 'vitest'
-import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from '../src/community.ts'
+import { GITHUB_LOGIN, buildCommunityFeed, readCommunityFeed, readCommunityPacks } from '../src/community.ts'
 
 const AVATAR = 'https://avatars.githubusercontent.com/u/1?v=4'
 const inCatalog = (id: string) => id === 'ollama' || id === 'blender'
@@ -42,5 +42,14 @@ describe('community packs', () => {
     expect(feed.packs[0]).toEqual({ number: 9, title: 'Vídeo local', author: { login: 'ana', avatar: AVATAR }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/9', createdAt: '2026-11-20', items: ['ollama', 'blender'] })
     expect(Object.keys(feed.packs[1]!)).toEqual(['number', 'title', 'author', 'url', 'createdAt', 'items'])
     expect(buildCommunityFeed({ versao: 1, packs: [] }, inCatalog).packs).toEqual([])
+  })
+  it('reads a downloaded feed back with the same check on the English keys (manager/community.md R2, R5)', () => {
+    const feed = buildCommunityFeed(raw, () => true, new Date('2026-12-05T10:00:00Z'))
+    const back = readCommunityFeed(JSON.parse(JSON.stringify(feed)), inCatalog)
+    expect(back).toEqual(buildCommunityFeed(raw, inCatalog, new Date('2026-12-05T10:00:00Z')))
+    const outside = { ...feed, packs: [{ number: 1, title: 'Fora', author: { login: 'x', avatar: '' }, url: 'https://evil.example/1', createdAt: '', items: ['ollama'] }, 'lixo'] }
+    expect(readCommunityFeed(outside, inCatalog)!.packs).toEqual([])
+    for (const bad of [null, [], 'x', { version: 2, generatedAt: '', packs: [] }, { version: 1, packs: [] }]) expect(readCommunityFeed(bad, inCatalog)).toBeNull()
+    expect(readCommunityFeed({ version: 1, generatedAt: '' }, inCatalog)).toEqual({ version: 1, generatedAt: '', packs: [] })
   })
 })

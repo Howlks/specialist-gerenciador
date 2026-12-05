@@ -39,3 +39,15 @@ export function buildAppFeed({ config, agora = new Date() }) {
     cursos: !!(config.cursos && config.cursos.mostrar === true),
   };
 }
+
+/**
+ * The product repository counts the window shows (manager/community.md R11), from catalog/repo.json: added to the feed
+ * after the data build reads them. A repo that is not owner/name leaves github out; a count that is not a whole number
+ * of 0 or more goes as null (unknown).
+ */
+export function githubOf(repo) {
+  const name = text(repo && repo.repo);
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/.test(name)) return {};
+  const count = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+  return { github: { repo: name, stars: count(repo.stars), forks: count(repo.forks) } };
+}

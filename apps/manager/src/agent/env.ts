@@ -26,6 +26,8 @@ export interface Ctx {
   usageFile: string
   settingsFile: string
   feedCache: string
+  /** The community packs downloaded from the site (community.md R2). */
+  communityCache: string
   catalogCache: string
   base: string
   /** Where the agent is installed: the loader, the current version and the previous ones. */
@@ -62,6 +64,7 @@ export function createEnv({ home = homedir(), os = currentOS(process.platform), 
     usageFile: join(data, 'usage.json'),
     settingsFile: join(data, 'app-settings.json'),
     feedCache: join(data, 'app-feed.json'),
+    communityCache: join(data, 'community.json'),
     catalogCache: join(data, 'catalog.json'),
     base: base || join(home, BASE_DIR_NAME),
     agentDir: join(data, 'agente'),

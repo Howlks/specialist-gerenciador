@@ -9,6 +9,7 @@ import type {
   BackupCopy,
   BackupErrorCode,
   BootData,
+  CommunityFeed,
   Feed,
   Hardware,
   Job,
@@ -85,6 +86,8 @@ export interface UiState {
   autoLang: Lang
   settings: Settings
   feed: Feed
+  /** The community packs the agent downloaded (community.md R3); empty until the first file. */
+  community: CommunityFeed
   registry: Registry
   paths: Paths
   catalog: Catalog
@@ -171,6 +174,7 @@ export function initialState(b: BootData): UiState {
     autoLang: b.autoLang,
     settings: b.settings,
     feed: b.feed || {},
+    community: b.community || { version: 1, generatedAt: '', packs: [] },
     registry: b.registry,
     paths: b.paths || { base: '', claudeDir: '', home: '' },
     catalog: b.catalog,

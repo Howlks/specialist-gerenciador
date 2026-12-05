@@ -8,7 +8,7 @@ import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { createDemoAccount } from './account'
-import { browserLang, browserOS, demoAgentFiles, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
+import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
 import { demoSecurityReport } from './security-report'
 import { demoChangelog, demoPrevious } from './versions'
@@ -26,6 +26,8 @@ const nextVersion = (v: string) => {
 
 export function createDemoApi(): SaApi {
   const cat = normalizeCatalog(structuredClone(catalogJson) as unknown as Catalog) as Catalog
+  // Sample weekly gains, so "Em alta esta semana" shows (community.md R13).
+  for (const m of cat.itens) if (DEMO_TRENDING[m.id] != null) m.trending = DEMO_TRENDING[m.id]
   const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
   const autoLang: Lang = browserLang()
   const os = browserOS()
@@ -87,7 +89,7 @@ export function createDemoApi(): SaApi {
   return {
     boot: async () => {
       if (phase === 'reading' && !loading) loading = firstRun()
-      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
+      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), community: demoCommunity(), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
     },
     scan: async () => state(),
     check: async () => {
