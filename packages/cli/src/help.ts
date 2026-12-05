@@ -245,7 +245,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  ' + c.bold('Opções'))
     row('--check', 'só confere o arquivo, sem ler o computador (para CI: sai com 1 se houver problema)')
     row('--write', 'monta o specialist.json com o que o Claude Code tem do catálogo e pergunta antes de gravar')
-    row('--yes', 'instala (ou grava, com --write) sem perguntar', '-y')
+    row('--yes', 'instala (ou grava, com --write) sem perguntar; ainda pergunta sobre os itens que sobram e o perfil', '-y')
     row('--dry-run', 'só mostra o que faria')
     row('--advanced', 'junto do --yes, confirma que leu os avisos de uso avançado')
     row('--update', 'baixa o catálogo mais novo antes')

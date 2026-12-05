@@ -5,7 +5,7 @@
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
-import type { ContextController } from '@specialist-agent/core/node/context-controller'
+import { pinMatch, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
 import {
   AI_NAME,
@@ -18,7 +18,6 @@ import {
   readTextStrict,
   writeText,
   type Catalog as ContextCatalog,
-  type ContextItem,
   type ProjectDiff,
   type ProjectEntry,
   type ProjectManifest,
@@ -82,6 +81,10 @@ function check(file: string, catalog: Catalog): number {
   return 0
 }
 
+/** The file's text without a leading BOM and with LF line endings, as projectManifestText writes it. */
+const plainText = (s: string) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s).replace(/\r\n/g, '\n')
+const sameText = (previous: string, text: string) => plainText(previous) === text
+
 /** --write: the file from the Claude Code items linked to the catalog, keeping `perfil` and `orcamento`. */
 async function write(file: string, ctl: ContextController, flags: Flags): Promise<number> {
   const previous = readManifest(file)
@@ -103,7 +106,7 @@ async function write(file: string, ctl: ContextController, flags: Flags): Promis
     say(c.yellow(wrap(`Ficaram de fora porque não consegui ler o commit instalado (${leftOut.length}): ${leftOut.join(', ')}`, 2)))
   }
   say()
-  if (previous === text) {
+  if (previous !== null && sameText(previous, text)) {
     say(c.dim('  O arquivo já está assim. Nada mudou.'))
     return 0
   }
@@ -115,7 +118,8 @@ async function write(file: string, ctl: ContextController, flags: Flags): Promis
     say('  Cancelado. Nada foi gravado.')
     return 0
   }
-  writeText(file, text, { expected: previous })
+  // A file checked out with CRLF (core.autocrlf on Windows) keeps its line endings.
+  writeText(file, previous !== null && previous.includes('\r\n') ? text.replace(/\n/g, '\r\n') : text, { expected: previous })
   say(c.green(`  ✓ Gravei ${tilde(file)}.`))
   return 0
 }
@@ -134,7 +138,7 @@ function showLists(file: string, manifest: ProjectManifest, diff: ProjectDiff): 
   }
   if (unknownCommit.length) say(c.yellow(wrap(`Não consegui ler o commit instalado de: ${unknownCommit.join(', ')}`, 4)))
   if (!missing.length && !extra.length && !otherCommit.length && !unknownCommit.length) say(c.green(`    ✓ O ${AI_NAME[AI]} já tem o que o ${PROJECT_MANIFEST_FILE} pede.`))
-  if (unlinked) say(c.dim(wrap(`${itemsText(unlinked)} do ${AI_NAME[AI]} sem ligação com o catálogo: ficam como estão.`, 4)))
+  if (unlinked) say(c.dim(wrap(`${itemsText(unlinked)} do ${AI_NAME[AI]} sem ligação com o catálogo: ${unlinked === 1 ? 'fica como está' : 'ficam como estão'}.`, 4)))
 }
 
 /** R21: the manifest's commit against the analyzed one. The plan never installs the manifest's commit. */
@@ -151,26 +155,17 @@ function showCommitNotes(missing: readonly ProjectEntry[], catalog: Catalog): vo
 }
 
 /**
- * The same match as a pin of perfis.json: the whole id, the name or the end of the id; a plugin also by its name before
- * the @. The library applies the pins only to `--all` and profiles, and an explicit store moves a pinned item.
+ * R22: offers to stash the extra items in the library. `--yes` is not an answer. Never removes anything. An explicit
+ * store moves a pinned item too, so the pinned ones are left out here.
  */
-function pinnedIn(pins: readonly string[]) {
-  const set = pins.map((p) => String(p).trim().toLowerCase()).filter(Boolean)
-  return (i: ContextItem) => {
-    const id = i.id.toLowerCase()
-    const name = i.name.toLowerCase()
-    return set.some((a) => id === a || name === a || id.endsWith(':' + a) || (i.kind === 'plugin' && name.split('@')[0] === a))
-  }
-}
-
-/** R22: offers to stash the extra items in the library. `--yes` is not an answer. Never removes anything. */
 async function offerStash(ctl: ContextController, diff: ProjectDiff): Promise<number> {
-  const pinned = pinnedIn(ctl.profilesConfig().pinned)
+  const pinned = pinMatch(ctl.profilesConfig().pinned)
   const stash = diff.extra.flatMap((e) => e.items).filter((i) => i.manageable && i.enabled && !i.inLibrary && !i.hasHooks && !pinned(i))
   if (!stash.length) return 0
   const ids = stash.map((i) => i.id)
   say()
-  say(wrap(`Os itens que sobram podem ir para a biblioteca: deixam de carregar em toda conversa e nada é apagado. ${stash.map((i) => i.name).join(', ')}`, 2))
+  say(wrap('Os itens que sobram podem ir para a biblioteca: deixam de carregar em toda conversa e nada é apagado.', 2))
+  say(wrap(`Itens: ${stash.map((i) => i.name).join(', ')}`, 4))
   if (!isYes(await ask('  Guardar esses itens na biblioteca? [s/N] '))) {
     say('  Nada foi guardado.')
     return 0
@@ -211,6 +206,7 @@ async function compare(file: string, ctl: () => ContextController, catalog: Cata
     printProblems(problems)
     say()
     if (problems.some((p) => p.code === 'risk')) say(wrap('Um item com selo risco nunca entra no plano, nem com --advanced. Nada foi instalado.', 2))
+    else if (problems.length && problems.every((p) => p.code === 'missingFile')) say(wrap(`Nada foi instalado. Para criar o arquivo com o que o ${AI_NAME[AI]} tem do catálogo: ${CLI} project --write`, 2))
     else say(`  Nada foi instalado. Para conferir só o arquivo: ${CLI} project --check`)
     return 1
   }

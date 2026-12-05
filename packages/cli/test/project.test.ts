@@ -3,12 +3,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { createContextController, pinMatch, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { indexCatalog } from '@specialist-agent/core/catalog'
 import type { Plan } from '@specialist-agent/core/plan'
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import type { Catalog } from '@specialist-agent/core/types'
 import { snapshot, skill, write } from '../../core/test/fake-home.ts'
+import { UsageError } from '../src/args.ts'
 import { removeTree, tempFolder } from './temp-folder.ts'
 
 const execute = vi.hoisted(() => vi.fn((_plan: unknown) => ({ ok: [], manual: [], skipped: [], failed: [] })))
@@ -26,6 +27,7 @@ vi.mock('../src/ui.ts', async (original) => ({
 
 const { project } = await import('../src/commands/project.ts')
 const { loadCliCatalog } = await import('../src/context.ts')
+const { run: runCli } = await import('../src/run.ts')
 
 useManagerLanguage()
 // The first comparison reads the whole catalog and the fake home: slow on a busy machine.
@@ -117,7 +119,7 @@ describe('project: the three lists (R8)', () => {
     expect(out).toMatch(/Em outro commit \(1\)[\s\S]*superpowers: o manifesto pede aaaaaaa, instalado ccccccc/)
     expect(out).not.toMatch(/roblox: o manifesto pede/)
     // The skill without a catalog link goes into no list: only counted.
-    expect(out).toMatch(/1 item do Claude Code sem ligação com o catálogo/)
+    expect(out).toMatch(/1 item do Claude Code sem ligação com o catálogo: fica como está\./)
   })
 })
 
@@ -262,6 +264,7 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
     const code = await run(h, {})
     expect(code, text()).toBe(0)
     expect(existsSync(join(h.home, '.claude', 'skills', 'caveman'))).toBe(false)
+    expect(text()).toMatch(/Itens: caveman/)
     expect(text()).toMatch(/library return claude:skill:caveman/)
   })
 })
@@ -304,10 +307,51 @@ describe('project --check (R9, R18)', () => {
     expect(await project({ check: true }, options)).toBe(0)
   })
 
-  it('refuses --yes and --write together with --check', async () => {
+  it('refuses --yes, --dry-run, --advanced and --write together with --check, and --advanced with --write', async () => {
     const h = fakeHome()
-    await expect(project({ check: true, yes: true }, { folder: h.folder, catalog: realCatalog })).rejects.toThrow(/--yes não serve com --check/)
-    await expect(project({ check: true, write: true }, { folder: h.folder, catalog: realCatalog })).rejects.toThrow(/--check ou --write/)
+    const options = { folder: h.folder, catalog: realCatalog }
+    await expect(project({ check: true, yes: true }, options)).rejects.toThrow(/--yes não serve com --check/)
+    await expect(project({ check: true, dryRun: true }, options)).rejects.toThrow(UsageError)
+    await expect(project({ check: true, dryRun: true }, options)).rejects.toThrow(/--dry-run não serve com --check/)
+    await expect(project({ check: true, advanced: true }, options)).rejects.toThrow(/--advanced não serve com --check/)
+    await expect(project({ check: true, write: true }, options)).rejects.toThrow(/--check ou --write/)
+    await expect(project({ write: true, advanced: true }, options)).rejects.toThrow(UsageError)
+    await expect(project({ write: true, advanced: true }, options)).rejects.toThrow(/--advanced não serve com --write/)
+  })
+})
+
+describe('project: usage on the command line (R19)', () => {
+  it.each([[['project', 'x'], 'não recebe "x"'], [['project', '--ai', 'claude'], 'A opção --ai não serve para o comando project']])('%j exits with 1 and shows the usage message', async (argv, message) => {
+    const text = output()
+    expect(await runCli(argv)).toBe(1)
+    expect(text()).toContain(message)
+    expect(text()).toContain('help project')
+    expect(execute).not.toHaveBeenCalled()
+    expect(agent).not.toHaveBeenCalled()
+  })
+})
+
+describe('project: no file (R18)', () => {
+  it('says how to create it with --write, not --check', async () => {
+    const h = fakeHome()
+    const before = state(h)
+    const text = output()
+    expect(await run(h, {})).toBe(1)
+    expect(text()).toContain('project --write')
+    expect(text()).not.toContain('project --check')
+    expect(state(h)).toEqual(before)
+  })
+})
+
+describe('pinMatch (R22)', () => {
+  it('matches the whole id, the name, the end of the id and a plugin by its name before the @', () => {
+    const pinned = pinMatch([' Caveman ', 'superpowers', 'roblox-game'])
+    expect(pinned({ id: 'claude:skill:caveman', name: 'caveman', kind: 'skill' })).toBe(true)
+    expect(pinned({ id: 'claude:plugin:superpowers@claude-plugins-official', name: 'superpowers@claude-plugins-official', kind: 'plugin' })).toBe(true)
+    expect(pinned({ id: 'claude:skill:roblox-game', name: 'Roblox', kind: 'skill' })).toBe(true)
+    expect(pinned({ id: 'claude:skill:superpowers@x', name: 'superpowers@x', kind: 'skill' })).toBe(false)
+    expect(pinned({ id: 'claude:skill:other', name: 'other', kind: 'skill' })).toBe(false)
+    expect(pinMatch(['', '  '])({ id: 'claude:skill:caveman', name: 'caveman', kind: 'skill' })).toBe(false)
   })
 })
 
@@ -341,6 +385,21 @@ describe('project --write (R24)', () => {
     expect(after.perfil).toEqual({ incluir: ['x'], excluir: [], categorias: [] })
     expect(after.orcamento).toEqual({ claude: 5000 })
     expect(after.itens).toContain(`superpowers@${C}`)
+  })
+
+  it('a file equal but for a BOM and CRLF line endings is not rewritten; a rewrite keeps CRLF', async () => {
+    const h = fakeHome()
+    const file = join(h.folder, 'specialist.json')
+    const lf = JSON.stringify({ versao: 1, itens: [`frontend-design@${'d'.repeat(40)}`, 'playwright-mcp', `roblox@${'b'.repeat(40)}`, `superpowers@${C}`] }, null, 2) + '\n'
+    const crlf = String.fromCharCode(0xfeff) + lf.replace(/\n/g, '\r\n')
+    writeFileSync(file, crlf)
+    const text = output()
+    expect(await run(h, { write: true, yes: true })).toBe(0)
+    expect(text()).toMatch(/O arquivo já está assim/)
+    expect(readFileSync(file, 'utf8')).toBe(crlf)
+    writeFileSync(file, JSON.stringify({ versao: 1, itens: [] }, null, 2).replace(/\n/g, '\r\n') + '\r\n')
+    expect(await run(h, { write: true, yes: true })).toBe(0)
+    expect(readFileSync(file, 'utf8')).toBe(lf.replace(/\n/g, '\r\n'))
   })
 
   it('a file that is not JSON is not rewritten', async () => {
