@@ -4,7 +4,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { indexCatalog } from '@specialist-agent/core/catalog'
 import type { Plan } from '@specialist-agent/core/plan'
+import { resolveDeps } from '@specialist-agent/core/resolve'
 import type { Catalog } from '@specialist-agent/core/types'
 import { snapshot, skill, write } from '../../core/test/fake-home.ts'
 import { removeTree, tempFolder } from './temp-folder.ts'
@@ -170,7 +172,11 @@ describe('project: the plan of the missing items (R19)', () => {
     expect(execute).toHaveBeenCalledTimes(1)
     const plan = execute.mock.calls[0]![0] as Plan
     expect(plan.ai).toBe('claude')
-    expect(plan.items.map((it) => it.m.id).sort()).toEqual(['claude-motion', 'context7'])
+    // The plan of `install claude-motion context7`: the missing items and their dependencies, nothing installed or extra.
+    const ids = plan.items.map((it) => it.m.id)
+    expect(ids).toEqual(expect.arrayContaining(['claude-motion', 'context7']))
+    expect([...ids].sort()).toEqual(resolveDeps(['claude-motion', 'context7'], indexCatalog(realCatalog).byId).ids.sort())
+    for (const id of ['superpowers', 'roblox', 'caveman', 'frontend-design', 'playwright-mcp']) expect(ids).not.toContain(id)
   })
 
   it('with nothing missing, it exits with 0 without asking anything', async () => {
@@ -180,7 +186,8 @@ describe('project: the plan of the missing items (R19)', () => {
     manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
     const before = state(h)
     const text = output()
-    expect(await run(h, {})).toBe(0)
+    const code = await run(h, {})
+    expect(code, text()).toBe(0)
     expect(agent).not.toHaveBeenCalled()
     expect(answers.asked).toEqual([])
     expect(execute).not.toHaveBeenCalled()
@@ -215,7 +222,8 @@ describe('project: the analyzed commit (R21)', () => {
     const h = fakeHome()
     manifest(h, { versao: 1, itens: [`claude-motion@${E}`] })
     const text = output()
-    expect(await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: F })))).toBe(0)
+    const code = await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: F })))
+    expect(code, text()).toBe(0)
     expect(text()).toMatch(/claude-motion: manifesto pede eeeeeee, analisado fffffff/)
     expect(execute).toHaveBeenCalledTimes(1)
     expect(JSON.stringify(execute.mock.calls[0]![0])).not.toContain(E)
@@ -249,7 +257,8 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
     manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
     answers.list = ['s']
     const text = output()
-    expect(await run(h, {})).toBe(0)
+    const code = await run(h, {})
+    expect(code, text()).toBe(0)
     expect(existsSync(join(h.home, '.claude', 'skills', 'caveman'))).toBe(false)
     expect(text()).toMatch(/library return claude:skill:caveman/)
   })

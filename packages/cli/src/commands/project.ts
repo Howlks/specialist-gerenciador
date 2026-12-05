@@ -12,6 +12,7 @@ import {
   PROJECT_MANIFEST_FILE,
   analyzedCommit,
   checkProjectManifest,
+  parseProjectManifest,
   projectManifestText,
   projectProfile,
   readTextStrict,
@@ -196,10 +197,13 @@ async function offerProfile(ctl: ContextController, manifest: ProjectManifest, f
 }
 
 async function compare(file: string, ctl: () => ContextController, catalog: Catalog, flags: Flags, os: OS, note: string): Promise<number> {
-  const r = checkProjectManifest(readManifest(file), asContextCatalog(catalog))
+  const text = readManifest(file)
+  const r = checkProjectManifest(text, asContextCatalog(catalog))
   // A commit other than the analyzed one is not a problem here: the plan shows it and installs the analyzed one (R21).
-  const problems = r.problems.filter((p) => p.code !== 'otherCommit')
-  if (problems.length || !r.manifest) {
+  const problems = r.problems.filter((p) => p.code !== 'otherCommit' && p.code !== 'unanalyzed')
+  // The check keeps the manifest back on any problem, the commit ones included: read it again without them.
+  const manifest = problems.length ? null : (r.manifest ?? parseProjectManifest(text, asContextCatalog(catalog)).manifest)
+  if (problems.length || !manifest) {
     header(file)
     printProblems(problems)
     say()
@@ -207,7 +211,6 @@ async function compare(file: string, ctl: () => ContextController, catalog: Cata
     else say(`  Nada foi instalado. Para conferir só o arquivo: ${CLI} project --check`)
     return 1
   }
-  const manifest = r.manifest
   const controller = ctl()
   const diff = controller.projectStatus(manifest)
   showLists(file, manifest, diff)
