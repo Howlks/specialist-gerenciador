@@ -34,29 +34,24 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
     <Row off={e.enabled === false} onOpen={() => a.openEntry(e.key)}>
       {!lean && <div>{e.can.toggle && <Switch checked={e.enabled !== false} label={t('toggle', name)} busy={busy} onChange={() => void a.toggle(e.key)} />}</div>}
       <div className={cell.nm}>
-        <b>
-          {name}
+        {/* Only the name is cut: the marks stay visible, and the full name goes in the title (R16). */}
+        <b className={cell.marked}>
+          <span className={cell.nmText} title={name}>
+            {name}
+          </span>
           {securityLevel(item) === 'risco' && (
-            <>
-              {' '}
-              <Tag tone="risk" title={t('seg.tip.risco')}>
-                {t('seg.risco')}
-              </Tag>
-            </>
+            <Tag tone="risk" title={t('seg.tip.risco')}>
+              {t('seg.risco')}
+            </Tag>
           )}
-          {e.enabled === false && (
-            <>
-              {' '}
-              <Tag tone="off">{t('off')}</Tag>
-            </>
-          )}
+          {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {busy && (
-            <span style={{ color: 'var(--info)', marginLeft: 4 }}>
+            <span style={{ color: 'var(--info)', display: 'inline-flex' }}>
               <Spinner size="sm" />
             </span>
           )}
         </b>
-        <small>{sourceLine(e, t)}</small>
+        <small title={sourceLine(e, t)}>{sourceLine(e, t)}</small>
       </div>
       <div>
         <Kind kind={e.kind} label={kindLabel} />

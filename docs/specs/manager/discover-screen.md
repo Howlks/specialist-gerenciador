@@ -43,7 +43,8 @@ R18. With no result, the empty state "Nada com esses filtros." (Nothing matches 
 - `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#discover` link opens with the filter.
 - `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
-- `apps/manager/tests/interface/ux-audit.test.tsx` — the "Filtros" (Filters) button points to the panel (R2); the card and button names (R13); the empty state across the grid with "Limpar tudo" (Clear all) (R18).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — the "Filtros" (Filters) button points to the panel (R2); the card and button names (R13); the empty state with "Limpar tudo" (Clear all), which keeps the order, and without it when nothing is filtered (R18).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — the empty state takes the whole grid (R18).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).
 
 ## Known failures

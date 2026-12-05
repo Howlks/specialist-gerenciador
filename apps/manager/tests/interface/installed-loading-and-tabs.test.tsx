@@ -120,7 +120,7 @@ describe('tabs (R27 to R30)', () => {
     expect(within(table()).getAllByRole('switch').length).toBe(switchable(store).length)
     expect(within(table()).getByRole('columnheader', { name: 'Usos 30d' })).toBeTruthy()
     expect(rowNames().some((r) => r.includes('Ollama'))).toBe(false)
-    expect(screen.queryByText(/não se ligam e desligam por aqui/)).toBeNull()
+    expect(screen.queryByText(/não se ativam e desativam por aqui/)).toBeNull()
 
     fireEvent.click(secondTab())
     expect(secondTab().getAttribute('aria-selected')).toBe('true')
@@ -131,7 +131,7 @@ describe('tabs (R27 to R30)', () => {
     expect(within(table()).queryByRole('columnheader', { name: 'Usos 30d' })).toBeNull()
     // Each row has only name, type, version, status and actions.
     for (const r of within(table()).getAllByRole('row')) expect(r.children.length).toBe(5)
-    expect(screen.getByText(/Programas, pastas e itens marcados por você não se ligam e desligam por aqui\. Para tirar um deles, abra o item e use Remover\./)).toBeTruthy()
+    expect(screen.getByText(/Programas, pastas e itens marcados por você não se ativam e desativam por aqui\. Para tirar um deles, abra o item e use Remover\./)).toBeTruthy()
     // The top counts stay global (R1).
     expect(screen.getByText(new RegExp(`^${store.get().scan.entries.length} itens`))).toBeTruthy()
   })
@@ -205,6 +205,6 @@ describe('tabs (R27 to R30)', () => {
     expect(screen.queryByRole('tablist')).toBeNull()
     expect(rowNames().length).toBe(others(m.store).length)
     expect(within(table()).queryByRole('columnheader', { name: 'Usos 30d' })).toBeNull()
-    expect(screen.getByText(/não se ligam e desligam por aqui/)).toBeTruthy()
+    expect(screen.getByText(/não se ativam e desativam por aqui/)).toBeTruthy()
   })
 })

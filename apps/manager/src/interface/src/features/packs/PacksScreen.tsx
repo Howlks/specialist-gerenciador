@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { Pack } from '../../../../shared/catalog'
 import { Got, Tag, VerdictTag } from '../../components/Badges'
-import { Bar } from '../../components/Blocks'
+import { Bar, Empty } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { Minis } from '../../components/Minis'
@@ -29,6 +29,8 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
   const got = mods.filter((id) => have.has(id))
   const miss = mods.filter((id) => !have.has(id))
   const pct = Math.round((got.length / Math.max(1, mods.length)) * 100)
+  // The visible text, and for the screen reader the same text with the pack's name (R5).
+  const action = got.length ? t('a.completeN', miss.length) : t('a.installPack')
   return (
     <article className={s.pack}>
       <div className={s.row}>
@@ -40,7 +42,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       <p className={s.goal}>{ptx(p, 'goal')}</p>
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
       <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
-      <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} onPick={a.openItem} />
+      <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} doneLabel={t('got')} onPick={a.openItem} />
       <details className={m.more}>
         <summary>{t('pv.more')}</summary>
         <div className={m.moreBody}>
@@ -52,8 +54,8 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       <div className={s.foot}>
         <span className={s.progress}>{t('pack.progress', got.length, mods.length)}</span>
         {miss.length ? (
-          <Button variant="pri" small onClick={() => void a.openPlan(miss, 'app')}>
-            {got.length ? t('a.completeN', miss.length) : t('a.installPack')}
+          <Button variant="pri" small aria-label={t('a.named', action, ptx(p, 'name'))} onClick={() => void a.openPlan(miss, 'app')}>
+            {action}
           </Button>
         ) : (
           <Got>{t('pack.done')}</Got>
@@ -68,14 +70,18 @@ export function PacksBody() {
   const a = useActions()
   const catalog = useUi((st) => st.catalog)
   const entries = useUi((st) => st.scan.entries)
-  const theme = useUi((st) => st.filters.packs.theme)
+  const stored = useUi((st) => st.filters.packs.theme)
   const have = useMemo(() => installedIds(entries), [entries])
   const all = catalog.pacotes
   const count = (x: string) => all.filter((p) => p.tema === x).length
   const themes = Object.keys(catalog.temas || {}).filter(count)
+  // A stored theme with no pack left (the catalog changed) counts as "todos": never an empty list with no chip pressed (R2).
+  const theme = themes.includes(stored) ? stored : 'all'
+  const list = all.filter((p) => theme === 'all' || p.tema === theme)
+  if (!all.length) return <Empty title={t('packs.none')} />
   return (
     <>
-      <Chips>
+      <Chips label={t('f.byTheme')}>
         <Chip pressed={theme === 'all'} count={all.length} onClick={() => a.setFilter('packs', { theme: 'all' })}>
           {t('f.all')}
         </Chip>
@@ -86,11 +92,9 @@ export function PacksBody() {
         ))}
       </Chips>
       <div className={s.packs}>
-        {all
-          .filter((p) => theme === 'all' || p.tema === theme)
-          .map((p) => (
-            <PackCard key={p.id} p={p} have={have} />
-          ))}
+        {list.map((p) => (
+          <PackCard key={p.id} p={p} have={have} />
+        ))}
       </div>
     </>
   )

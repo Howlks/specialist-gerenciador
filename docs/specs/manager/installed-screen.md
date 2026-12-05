@@ -44,10 +44,12 @@ R32. Text contrast, for the whole window, in light and dark: the text colors rea
 ## Files
 
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:143` and `:153` — `ReadPanel` and `CheckPanel` (R4, R24)
-- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:25` — `CheckStrip` (R25)
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:26` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
 - `apps/manager/src/interface/src/components/Table.tsx:9` — `Table` (the lean table of R28)
+- `apps/manager/src/interface/src/styles/app-tokens.css:4` — the window's text tones (R32)
+- `apps/manager/src/interface/src/components/Chip.tsx:6` — `Chips` with a group name (R31)
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
@@ -64,7 +66,8 @@ R32. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/tests/interface/installed-loading-and-tabs.test.tsx` — the first read panel under the warnings, with the bar with no known end (R4); the first check panel with its count, "Ver a lista agora" (Show the list now), the strip and the panel back on the next check (R24, R25); a check with statuses known shows only the strip (R25); the reduced motion rule and the marked spinner (R26); tabs with their counts, columns and note (R27, R28); chips that follow the tab and the search kept on a tab change (R29); the search that points to the other tab (R29); arrows, Home and End (R30); one group with no tab bar (R27); the new texts in English.
 - `apps/manager/tests/interface/window.test.tsx:126` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); the label of the fixed list (R19); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
-- `apps/manager/tests/interface/ux-audit.test.tsx` — a long name keeps the marks visible and carries the full name in `title` (R16); the "desativam" note in both languages (R28); the named chip groups, the hidden column names, the suggestion card names and button names and the row outline inside the table (R31); every text color against its backgrounds, in light and dark (R32).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — a long name keeps the marks visible and carries the full name in `title` (R16); the "desativam" note in both languages (R28); the named chip groups, the hidden column names, the suggestion card names and button names (R31).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — every text color against its backgrounds, in light and dark, the dark tones equal from the system and from the setting, and the pills on the text tones (R32); the row outline inside the table and the name cut without the marks (R31, R16).
 - The rest of the suggestions, the status and type filters themselves and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures

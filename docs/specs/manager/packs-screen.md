@@ -30,6 +30,7 @@ R16. With no pack to show (empty catalog), the body shows the "Nenhum pack para 
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:66` — the screen and the theme chips
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
+- `apps/manager/src/interface/src/components/Minis.tsx:11` — item pills, with "Instalado" (Installed) for the screen reader (R10)
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — preview or summary
 - `packages/core/src/media.ts:59` — order and choice of the pack's videos
 - `apps/manager/src/interface/src/state/store.ts:155` — theme filter in memory
@@ -39,7 +40,8 @@ R16. With no pack to show (empty catalog), the body shows the "Nenhum pack para 
 
 - `apps/manager/tests/interface/media.test.tsx` — preview and item videos inside "Prévia e vídeos" (Preview and videos).
 - `apps/manager/tests/interface/app.test.tsx` — the screen opens with the title.
-- `apps/manager/tests/interface/ux-audit.test.tsx` — the named theme group and a stored theme with no pack falling back to "todos" (R2); the button name with the pack and the foot that wraps (R5); the installed item named for the screen reader (R10); the empty state (R16).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — the named theme group and a stored theme with no pack falling back to "todos" (R2); the button name with the pack (R5); the installed item named for the screen reader (R10); the empty state (R16).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — the foot that wraps (R5).
 - The progress, the button texts and the advanced-use warning have no test of their own.
 
 ## Known failures
