@@ -11,6 +11,8 @@ export const drive = {
   "drive.fileOpen": ["Abra este link para ver o que vem no pack antes de pôr no seu setup:", "Open this link to see what's in the pack before adding it to your setup:"],
   "drive.fileOr": ["Ou, no site, use \"Abrir um pack do Drive\" e escolha este arquivo.", "Or, on the website, use \"Open a pack from Drive\" and choose this file."],
   "drive.fileCode": ["Código:", "Code:"],
+  "drive.busy": ["Abrindo o Google Drive…", "Opening Google Drive…"],
+  "drive.error.blocked": ["O navegador bloqueou a janela do Google. Permita pop-ups para este site e clique de novo.", "The browser blocked the Google window. Allow pop-ups for this site and click again."],
   "drive.error.canceled": ["A janela do Google foi fechada. Nada mudou.", "The Google window was closed. Nothing changed."],
   "drive.error.denied": ["Sem a permissão de arquivos do Drive, não dá para salvar nem abrir um pack por lá.", "Without the Drive file permission, packs can't be saved or opened there."],
   "drive.error.network": ["Sem conexão com o Google agora. Tente de novo em instantes.", "Couldn't reach Google right now. Try again in a moment."],

@@ -85,6 +85,15 @@ export interface DriveFile {
   save(file: { name: string; text: string }, hint?: string): Promise<SavedFile>
   /** Opens the Picker and returns the picked file's text (at most MAX_READ_BYTES), or null when the Picker is closed. Call directly in the click. */
   pick(options: { locale: string; title: string }, hint?: string): Promise<string | null>
+  /** Sign-out or another account: revokes the memory token (best effort), drops it and ends a pending request (R3). */
+  forget(): void
+}
+
+/** The browser blocked the Google window (GIS `popup_failed_to_open`): the user refused nothing (R7). */
+export class DriveBlockedError extends AccountError {
+  constructor(message = 'the browser blocked the Google window') {
+    super('canceled', message)
+  }
 }
 
 type WindowWithGoogle = Window & {
@@ -153,7 +162,8 @@ export function createDriveFile(op: DriveFileOptions): DriveFile {
   async function onToken(r: TokenResponse) {
     const p = pending
     pending = null
-    if (!p) return
+    // Nobody waits for it any more (the account was forgotten meanwhile): the token goes back to Google.
+    if (!p) return void (r.access_token && revoke(r.access_token, f).catch(() => undefined))
     try {
       if (r.error || !r.access_token) {
         throw new AccountError(r.error === 'access_denied' ? 'denied' : 'google', r.error_description || r.error || 'no token')
@@ -180,7 +190,8 @@ export function createDriveFile(op: DriveFileOptions): DriveFile {
           error_callback: (e) => {
             const p = pending
             pending = null
-            p?.reject(new AccountError(e?.type === 'popup_closed' ? 'canceled' : e?.type === 'popup_failed_to_open' ? 'denied' : 'google', e?.message || e?.type))
+            if (e?.type === 'popup_failed_to_open') p?.reject(new DriveBlockedError(e.message || e.type))
+            else p?.reject(new AccountError(e?.type === 'popup_closed' ? 'canceled' : 'google', e?.message || e?.type))
           },
         })
       })
@@ -279,5 +290,14 @@ export function createDriveFile(op: DriveFileOptions): DriveFile {
     return id ? read(id, t) : null
   }
 
-  return { prepare, save, pick }
+  function forget() {
+    const m = memory
+    memory = null
+    const p = pending
+    pending = null
+    p?.reject(new AccountError('canceled', 'the account changed'))
+    if (m) void revoke(m.token, f).catch(() => undefined)
+  }
+
+  return { prepare, save, pick, forget }
 }

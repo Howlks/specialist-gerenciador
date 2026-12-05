@@ -14,6 +14,7 @@ R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
 R3. `SA_NPM=ligado` allows the `npm` job of "Lançar versão". Without it, the version goes out in the Release and on the site, not on npm.
 R4. "Validar", "Testar a instalação" and the `conferir` job of "Segurança do catálogo" (on pull requests) have no gate and do not write to the repository.
 R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM` (both done); with the repository public, Pages on and `specialistagent.com.br` as this repository's custom domain (all done, the domain on 2026-12-03; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO` (still missing).
+R5a. `SA_GOOGLE_PICKER_KEY` (optional): the browser key of the Google Picker for the Drive share (`site/drive-share.md` R1). It is not a secret, since it reaches the browser, but it never goes into the repository; the owner restricts it in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Only the "Gerar os dados e o site" step of "Publicar o site" reads it. Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden.
 
 **Secrets**
 R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
@@ -54,6 +55,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:46` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:55` and `.github/workflows/seguranca.yml:73` (R25)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
+- `.github/workflows/publicar-site.yml:52` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
 - `scripts/feed-app.mjs:22-40`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
@@ -65,6 +67,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 - The `specialist-context` library's `test/core/controller-adapters.test.ts` reads `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH`; `packages/cli/test/controller.test.ts:26` — the manager's terminal tests clear `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/data.test.ts:93-94,121-128`, `components.test.tsx:83-128` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:104` — the generated site does not carry `supabaseAnonKey` (R20)
+- `apps/web/test/drive-share.test.tsx` — the Picker key read only from the build variable, never from `data/config.json`, and the Drive share hidden without it (R5a)
 - `tests/test-workflows.mjs` — reads every workflow as text and evaluates each job condition in three values (true, false, unknown event data): with `SA_AUTOMACAO` unset, every writing job is certainly skipped on push, schedule, issues or another workflow's end (directly or through `needs`), and every job that names the gate runs on "Run workflow" with empty inputs; the workflows with the gate are exactly the R1 list (R1, R2); the jobs without the gate only read (R4); the `npm` gate and the `npm` field skipping `versao` (R3, R18); "Publicar o site" after the other two only on `success`, with the gate (R17); "Segurança do código" gated by visibility, Scorecard off pull requests (R19); the `lancar` and `npm` environments (R24); the rebase and the single retry before every bot push, and the catalog built and validated again after a rebase that brings commits (R25); permissions and the concurrency of pushing workflows (R26); no secret, token, event data or `github.head_ref` in a `run` line and every action pinned by commit (R27).
 - No test for R5 (an order of owner steps) or for what GitHub does with the variables and environments: the test reads the files, it does not run them.
 

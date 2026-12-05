@@ -10,7 +10,7 @@ import type { Key } from '@/lib/i18n/texts'
 import { Button } from '@/components/Button'
 import { useToast } from '@/components/Toast'
 import { useAccount } from '../account/AccountProvider'
-import type { DriveFile } from './drive-file'
+import { DriveBlockedError, type DriveFile } from './drive-file'
 
 type Translator = ReturnType<typeof useT>
 
@@ -25,11 +25,21 @@ function useDriveError() {
   const notify = useToast()
   return useCallback(
     (e: unknown) => {
-      const code = isAccountError(e) ? (e.code === 'timeout' ? 'network' : e.code) : 'google'
-      const key = ['canceled', 'denied', 'network', 'signed-out'].includes(code) ? code : 'google'
+      const code = e instanceof DriveBlockedError ? 'blocked' : isAccountError(e) ? (e.code === 'timeout' ? 'network' : e.code) : 'google'
+      const key = ['blocked', 'canceled', 'denied', 'network', 'signed-out'].includes(code) ? code : 'google'
       notify(T.t(`drive.error.${key}` as Key), 6000)
     },
     [T, notify],
+  )
+}
+
+/** While the Google window, the Picker or the file run: the button says it is busy and a short status is read out (R4, R5). */
+function Busy({ busy }: { busy: boolean }) {
+  const T = useT()
+  return (
+    <span className={busy ? 'note' : 'sr'} role="status" aria-live="polite">
+      {busy ? T.t('drive.busy') : ''}
+    </span>
   )
 }
 
@@ -42,6 +52,8 @@ export function SaveToDrive({ code, link }: { code: string; link: string }) {
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState('')
   useEffect(() => {
+    // Another account (or none): the link of the file the last one saved goes away too (R3).
+    setSaved('')
     void driveFile?.prepare().catch(() => undefined)
   }, [driveFile])
   if (!driveFile || !user) return null
@@ -66,9 +78,10 @@ export function SaveToDrive({ code, link }: { code: string; link: string }) {
   }
   return (
     <>
-      <Button size="sm" icon="share" onClick={save} disabled={busy}>
+      <Button size="sm" icon="share" onClick={save} disabled={busy} aria-busy={busy}>
         {T.t('drive.save')}
       </Button>
+      <Busy busy={busy} />
       {saved && (
         <a className="link" href={saved} target="_blank" rel="noopener noreferrer">
           {T.t('drive.openSaved')}
@@ -117,9 +130,10 @@ function PickButton({ driveFile, email, onCode }: { driveFile: DriveFile; email:
   }
   return (
     <div className="row-btns">
-      <Button icon="dl" onClick={open} disabled={busy}>
+      <Button icon="dl" onClick={open} disabled={busy} aria-busy={busy}>
         {T.t('drive.open')}
       </Button>
+      <Busy busy={busy} />
     </div>
   )
 }

@@ -42,11 +42,15 @@ function fakeGoogle() {
     signInScopes: [] as string[],
     driveClients: [] as DriveClient[],
     driveAsks: [] as { prompt?: string; login_hint?: string }[],
-    /** What the drive.file popup answers: a token (with this scope), or the popup closed. */
-    driveAnswer: 'ok' as 'ok' | 'closed',
+    /** What the drive.file popup answers: a token (with this scope), the popup closed, or the popup blocked by the browser. */
+    driveAnswer: 'ok' as 'ok' | 'closed' | 'blocked',
     driveScope: DRIVE_FILE_SCOPE,
+    /** The drive.file token the popup gives; every one starts with "dtok". */
+    driveToken: 'dtok',
+    user: { sub: '42', email: 'ana@exemplo.com', name: 'Ana' },
     picker: [] as Record<string, unknown>[],
-    pickerAnswer: { action: 'picked', docs: [{ id: 'p1', name: 'Pack do Specialist Agent.txt' }] } as PickerResponse,
+    /** null: the Picker stays open and never answers. */
+    pickerAnswer: { action: 'picked', docs: [{ id: 'p1', name: 'Pack do Specialist Agent.txt' }] } as PickerResponse | null,
     pickedText: `Pack do Specialist Agent\n\nSAP-perfil-nao-conta\nAbra este link:\n${LINK}\n`,
     uploadStatus: 200,
     offline: false,
@@ -68,7 +72,8 @@ function fakeGoogle() {
         setVisible: () => {
           const cb = o.cb as (r: PickerResponse) => void
           cb({ action: 'loaded' })
-          setTimeout(() => cb(g.pickerAnswer), 0)
+          const answer = g.pickerAnswer
+          if (answer) setTimeout(() => cb(answer), 0)
         },
       }
     }
@@ -83,10 +88,11 @@ function fakeGoogle() {
     const method = init.method || 'GET'
     const auth = String((init.headers as Record<string, string> | undefined)?.Authorization || '')
     g.requests.push({ url, method, auth, body: typeof init.body === 'string' ? init.body : undefined })
-    if (g.offline && auth === 'Bearer dtok') throw new TypeError('Failed to fetch')
-    if (url.includes('/userinfo')) return Response.json({ sub: '42', email: 'ana@exemplo.com', name: 'Ana' })
+    const driveToken = auth.startsWith('Bearer dtok')
+    if (g.offline && driveToken) throw new TypeError('Failed to fetch')
+    if (url.includes('/userinfo')) return Response.json(g.user)
     if (url.includes('/revoke')) return new Response('')
-    if (auth === 'Bearer dtok') {
+    if (driveToken) {
       if (url.includes('/upload/drive/v3/files')) {
         if (g.uploadStatus !== 200) return new Response('no', { status: g.uploadStatus })
         return Response.json({ id: 'd1', webViewLink: 'https://drive.google.com/file/d/d1/view?usp=drivesdk' })
@@ -110,7 +116,8 @@ function fakeGoogle() {
               requestAccessToken: (o: { prompt?: string; login_hint?: string } = {}) => {
                 g.driveAsks.push(o)
                 if (g.driveAnswer === 'closed') cfg.error_callback?.({ type: 'popup_closed' })
-                else cfg.callback({ access_token: 'dtok', expires_in: 3600, scope: g.driveScope })
+                else if (g.driveAnswer === 'blocked') cfg.error_callback?.({ type: 'popup_failed_to_open' })
+                else cfg.callback({ access_token: g.driveToken, expires_in: 3600, scope: g.driveScope })
               },
             }
           }
@@ -244,6 +251,52 @@ describe('Drive share: drive.file only in the click, in memory (R2, R3)', () => 
     expect(stored).not.toContain('drive.file')
   })
 
+  it('signing out forgets the token: the next account asks again with its own e-mail and never uses the old token', async () => {
+    renderShare()
+    await signIn()
+    await waitFor(() => expect(saveButton()).toBeTruthy())
+    await act(async () => fireEvent.click(saveButton()!))
+    await screen.findByText('Abrir no Google Drive')
+    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
+    await waitFor(() => expect(saveButton()).toBeNull())
+    expect(fake.g.requests.some((r) => r.url.includes('/revoke') && String(r.body).includes('token=dtok'))).toBe(true)
+    // another person signs in on the same tab
+    fake.g.user = { sub: '43', email: 'bia@exemplo.com', name: 'Bia' }
+    fake.g.driveToken = 'dtok-bia'
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /Sua conta: bia@exemplo.com/ })).toBeTruthy())
+    await waitFor(() => expect(saveButton()).toBeTruthy())
+    // the link of the file Ana saved does not show for Bia
+    expect(screen.queryByText('Abrir no Google Drive')).toBeNull()
+    const before = fake.g.requests.length
+    await act(async () => fireEvent.click(saveButton()!))
+    await screen.findByText('Abrir no Google Drive')
+    expect(fake.g.driveAsks).toEqual([
+      { prompt: '', login_hint: 'ana@exemplo.com' },
+      { prompt: '', login_hint: 'bia@exemplo.com' },
+    ])
+    const after = fake.g.requests.slice(before)
+    expect(after.some((r) => r.auth === 'Bearer dtok')).toBe(false)
+    expect(after.some((r) => r.url.includes('/upload/') && r.auth === 'Bearer dtok-bia')).toBe(true)
+  })
+
+  it('signing out in another tab forgets the token too', async () => {
+    renderShare()
+    await signIn()
+    await waitFor(() => expect(saveButton()).toBeTruthy())
+    await act(async () => fireEvent.click(saveButton()!))
+    await screen.findByText('Abrir no Google Drive')
+    await act(async () => {
+      localStorage.removeItem('sa-account')
+      window.dispatchEvent(new StorageEvent('storage', { key: 'sa-account' }))
+    })
+    await waitFor(() => expect(saveButton()).toBeNull())
+    expect(openButton()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy()
+    expect(fake.g.requests.some((r) => r.url.includes('/revoke') && String(r.body).includes('token=dtok'))).toBe(true)
+  })
+
   it('a token without drive.file is revoked and becomes the denied toast', async () => {
     fake.g.driveScope = 'openid'
     renderShare()
@@ -316,6 +369,19 @@ describe('Drive share: opening a pack from Drive (R5, R6)', () => {
     expect(readState().setup).toEqual(expect.arrayContaining(['ollama', 'open-webui']))
   })
 
+  it('while the Picker is open, the button is busy and a short status says so', async () => {
+    fake.g.pickerAnswer = null
+    renderShare()
+    await signIn()
+    await waitFor(() => expect(openButton()).toBeTruthy())
+    expect(screen.queryByText(PT.t('drive.busy'))).toBeNull()
+    await act(async () => fireEvent.click(openButton()!))
+    await waitFor(() => expect(fake.g.picker.length).toBe(1))
+    expect(openButton()!.getAttribute('aria-busy')).toBe('true')
+    expect((openButton() as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByText(PT.t('drive.busy')).getAttribute('role')).toBe('status')
+  })
+
   it('closing the Picker does nothing', async () => {
     fake.g.pickerAnswer = { action: 'cancel' }
     const onCode = renderShare()
@@ -349,6 +415,16 @@ describe('Drive share: errors (R7)', () => {
     await waitFor(() => expect(saveButton()).toBeTruthy())
     await act(async () => fireEvent.click(saveButton()!))
     await screen.findByText(PT.t('drive.error.canceled'))
+  })
+
+  it('the browser blocks the Google window: blocked toast, not denied', async () => {
+    fake.g.driveAnswer = 'blocked'
+    renderShare()
+    await signIn()
+    await waitFor(() => expect(openButton()).toBeTruthy())
+    await act(async () => fireEvent.click(openButton()!))
+    await screen.findByText(PT.t('drive.error.blocked'))
+    expect(screen.queryByText(PT.t('drive.error.denied'))).toBeNull()
   })
 
   it('no connection: network toast', async () => {
