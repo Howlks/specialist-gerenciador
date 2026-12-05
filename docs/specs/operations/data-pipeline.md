@@ -35,7 +35,7 @@ R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) 
 ## Files
 
 - `scripts/data.mjs:84` — `generateData`; `:108` — `readInputs`; `:117` — `main`; `:26` — `npmVersion`; `:41` — `repoStats` (R23)
-- `scripts/public-catalog.mjs:37` — `buildPublicCatalog`; `:13` — `sealOf`; `:32` — `gateRisk`
+- `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:13` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`

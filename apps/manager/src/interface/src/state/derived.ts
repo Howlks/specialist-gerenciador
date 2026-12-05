@@ -85,9 +85,13 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed:
   return { uses, last }
 }
 
-/** Only what weighs on the context goes into the "sem uso" list: skills, agents and connectors. */
+/**
+ * Only what weighs on the context goes into the "sem uso" list: skills, agents and connectors. A standalone skill that
+ * costs 0 tokens (Claude Code leaves it out of its listing) weighs nothing, so it stays out.
+ */
 export function idleEligible(e: Entry) {
   if (!e.can.toggle || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
+  if (e.source === 'skill') return e.tokens !== 0
   if (e.source !== 'plugin') return true
   const inv = e.inventory
   return e.kind !== 'mod' && !!inv && !!(inv.skills.length || inv.agents.length || inv.mcp.length)
