@@ -34,7 +34,7 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 - `scripts/community.mjs:20` — `repository`; `:47` — `needsReview`; `:55` — `buildCommunity`; `:116` — `searchIssues`
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the code
-- `.github/workflows/comunidade.yml` — Action
+- `.github/workflows/comunidade.yml` — Action; `:69` — rebase and single retry before the push (R15)
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
 - `.github/ISSUE_TEMPLATE/pack.yml` — form
 - `data/comunidade.json` — showcase (0 packs today)

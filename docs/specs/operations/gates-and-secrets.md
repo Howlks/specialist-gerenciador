@@ -51,7 +51,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 
 ## Files
 
-- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
+- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:46` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:55` and `.github/workflows/seguranca.yml:73` (R25)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
