@@ -1,11 +1,13 @@
 // Preview and creator videos in the manager, with the same rules as the site: the preview images come from the site
 // (never from another address), and the YouTube or Instagram player only loads after the click, without playing on its own.
+// The YouTube thumbnail only shows with the feed switch `app.videoThumbnails` on; off, the card is our own text card.
 import { useState } from 'react'
-import { PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform, videoPlayer, type Preview as PreviewData, type CreatorVideo } from '@specialist-agent/core/media'
-import { SITE_ORIGIN } from '../../../../shared/site'
+import { PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform, videoPlayer, videoThumbnail, type Preview as PreviewData, type CreatorVideo } from '@specialist-agent/core/media'
+import { SITE_ORIGIN, videoThumbnailsOn } from '../../../../shared/site'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
-import { useI18n } from '../../state/context'
+import { cx } from '../../lib/format'
+import { useI18n, useUi } from '../../state/context'
 import s from './Media.module.css'
 
 const NAME = { youtube: 'YouTube', instagram: 'Instagram' } as const
@@ -56,10 +58,17 @@ export function Preview({ preview, summary }: { preview?: PreviewData; summary: 
 
 function VideoCard({ video }: { video: CreatorVideo }) {
   const { t } = useI18n()
+  const thumbsOn = useUi((st) => videoThumbnailsOn(st.feed))
   const [playing, setPlaying] = useState(false)
+  // A thumbnail that does not load (the content policy of a window opened before the switch went on) gives the text card.
+  const [thumbFailed, setThumbFailed] = useState(false)
   const player = videoPlayer(video.url)
   const platform = videoPlatform(video.url)
   if (!player || !platform) return null
+  // Only with the owner's switch on (drawer-and-media.md R27); Instagram has no thumbnail.
+  const thumb = thumbsOn && !thumbFailed ? videoThumbnail(video.url) : null
+  // The title stays in the video's own language: it is never translated, only marked.
+  const lang = video.idioma === 'en' ? 'en' : video.idioma === 'pt' ? 'pt-BR' : undefined
   return (
     <figure className={s.video} data-plataforma={platform}>
       {playing ? (
@@ -67,16 +76,23 @@ function VideoCard({ video }: { video: CreatorVideo }) {
           <iframe src={player} title={video.titulo} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         </div>
       ) : (
-        <button type="button" className={s.cover} onClick={() => setPlaying(true)} aria-label={t('vd.play', video.titulo)}>
+        <button type="button" className={cx(s.cover, thumb && s.withThumb)} onClick={() => setPlaying(true)} aria-label={t('vd.play', video.titulo)}>
+          {thumb && <img className={s.thumb} src={thumb} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" width={480} height={360} onError={() => setThumbFailed(true)} />}
           <span className={s.play} aria-hidden="true">
             <Icon name="play" />
           </span>
-          <b>{video.titulo}</b>
+          <b lang={lang}>{video.titulo}</b>
           <span>{video.criador}</span>
           <small>{NAME[platform]}</small>
         </button>
       )}
       <figcaption className={s.caption}>
+        {video.idioma && (
+          <span className={s.lang}>
+            <span aria-hidden="true">{video.idioma.toUpperCase()}</span>
+            <span className={s.sr}>{t(video.idioma === 'en' ? 'vd.inEn' : 'vd.inPt')}</span>
+          </span>
+        )}
         <ExternalLink href={video.url}>{t('vd.original')}</ExternalLink>
         <span aria-hidden="true">·</span>
         <ExternalLink href={video.canal}>

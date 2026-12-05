@@ -52,4 +52,6 @@ export const resources = {
   'vd.note': 'O player do YouTube ou do Instagram só carrega quando você clica. Os vídeos são dos canais citados.',
   'vd.original': 'Ver no site original',
   'vd.channel': 'Canal',
+  'vd.inPt': 'Vídeo em português',
+  'vd.inEn': 'Vídeo em inglês',
 } satisfies Dict

@@ -201,9 +201,16 @@ export function sanitizeFeed(f: Feed): Feed {
     }
   }
   const badCourses = f.cursos !== undefined && f.cursos !== true
-  if (!changed && !badCourses) return f
+  const app = f.app as unknown
+  const badThumbs = !!app && typeof app === 'object' && 'videoThumbnails' in app && (app as { videoThumbnails?: unknown }).videoThumbnails !== true
+  if (!changed && !badCourses && !badThumbs) return f
   const out: Feed = { ...f, afiliados }
   if (badCourses) delete out.cursos
+  if (badThumbs) {
+    // The thumbnails switch only as `true` (drawer-and-media.md R27): anything else is dropped, so it stays off.
+    out.app = { ...f.app }
+    delete out.app.videoThumbnails
+  }
   return out
 }
 

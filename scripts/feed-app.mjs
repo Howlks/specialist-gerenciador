@@ -25,6 +25,8 @@ export function buildAppFeed({ config, agora = new Date() }) {
     app: {
       versao: text(app.versao),
       agente: agentPackage(app.agente),
+      // The window's video thumbnails (i.ytimg.com): an outside request, so only on when the owner turns it on.
+      ...(app.videoThumbnails === true ? { videoThumbnails: true } : {}),
     },
     afiliados: {
       aviso: text(affiliates.aviso),

@@ -67,7 +67,7 @@ describe('window in demo mode', () => {
     fireEvent.click(screen.getByText('Superpowers'))
     const drawer = await screen.findByRole('dialog', { name: 'Superpowers' })
     expect(within(drawer).getByText('O que ele faz')).toBeTruthy()
-    expect(within(drawer).getByText('Segurança')).toBeTruthy()
+    expect(within(drawer).getByRole('tab', { name: 'Segurança' })).toBeTruthy()
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
