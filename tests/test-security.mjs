@@ -99,6 +99,7 @@ test("packages: a git or URL address after npx, bunx, pnpm dlx or uvx is not a r
   }
   assert.deepEqual(packagesOf("npx -y @scope/pkg@1.0.0 --flag").map((p) => p.nome), ["@scope/pkg"]);
   assert.deepEqual(packagesOf("uvx ruff@0.3.0 check").map((p) => p.nome), ["ruff"]);
+  assert.deepEqual(packagesOf("uvx mcp-for-blender@2.3.3").map((p) => p.versao), ["2.3.3"], "the pinned uvx version is the one checked (security-phase-2 R4)");
 });
 
 test("packages: malicious and nonexistent are a risk; a known flaw and a new package call for caution", () => {

@@ -2,6 +2,7 @@
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
 import { isNew, securityLevel } from './catalog.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
+import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
 import type { Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
@@ -62,6 +63,8 @@ export interface StepContext {
   has?: (cmd: string) => boolean
   tx?: Partial<PlanTexts>
   join?: JoinPath
+  /** Takes a fresh clone to the analyzed commit (R25). Without it, `PIN_COMMITS` decides. */
+  pinCommits?: boolean
 }
 
 export type ItemStatus = 'install' | 'manual' | 'skip'
@@ -87,6 +90,9 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     steps.push({ type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 })
   }
   const uvVenv = (cwd: string): Step => ({ type: 'exec', file: 'uv', args: ['venv', '--python', '3.11', '--allow-existing'], cwd })
+  // The analyzed commit (R25): a fresh clone is taken to it; a folder that already existed stays as it is. Off until the
+  // update follows the commit too (`planned/security-phase-2.md` R3).
+  const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
   switch (i.t) {
     case 'cmd':
       ;(i.c || []).forEach((cmd) => shell(cmd, base))
@@ -123,6 +129,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'repo': {
       const dir = join(base, i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, i.dir!], cwd: base, unlessExists: dir, cloneOf: i.url! })
+      if (commit) steps.push(...checkoutSteps(dir, commit, { afterClone: true }))
       if (i.venv) steps.push(uvVenv(dir))
       if (i.pipLocal) steps.push({ type: 'exec', file: 'uv', args: ['pip', 'install', '--torch-backend=auto', '.'], cwd: dir })
       for (const cmd of i.all || []) shell(cmd.replace(/\{TORCH\}/g, torch), dir)
@@ -133,6 +140,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'skilldir': {
       const dest = join(home, '.claude', 'skills', i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest, cloneOf: i.url! })
+      if (commit) steps.push(...checkoutSteps(dest, commit, { afterClone: true }))
       break
     }
   }

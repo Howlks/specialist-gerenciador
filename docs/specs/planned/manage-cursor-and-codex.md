@@ -44,7 +44,7 @@ R21. `core/controller-adapters.md` gains R24 with the AI vocabulary: `claude` is
 ## Files
 
 - new: `packages/core/src/receita-ia.ts` — skill and connector recipe per AI, pure (R10 to R12, R14)
-- `packages/core/src/plan.ts:76`, `:253` — `itemSteps` and `buildPlan` with `ia`; `packages/core/src/types.ts:132` — `Step` gains `mcp`; `packages/core/src/prereqs.ts:12` — `need` without `claude` (R10 to R14)
+- `packages/core/src/plan.ts:79`, `:261` — `itemSteps` and `buildPlan` with `ia`; `packages/core/src/types.ts:132` — `Step` gains `mcp`; `packages/core/src/prereqs.ts:12` — `need` without `claude` (R10 to R14)
 - [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts) — `register` next to `criar` (R13); new: `specialist-context: src/core/node/controller/remover.ts` — `removerConector` and the terminal trash (R8, R9)
 - [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts), [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts), [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts) — `withoutRouter` in `execute`, `guardar` and `devolver` (R5)
 - `apps/manager/src/agent/other-ais.ts` (new in the previous spec) — starts reading `items` (R1, R2, R18)

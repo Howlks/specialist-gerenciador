@@ -260,7 +260,7 @@ export function scanFile(filePath, text, repo = "") {
 // ---------- packages the item downloads and runs right away (npx, uvx) ----------
 
 const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?(?![\w.\-:+/])/g;
-const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:==([\w.]+))?(?![\w.\-:+/])/g;
+const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:(?:==|@)([\w.]+))?(?![\w.\-:+/])/g;
 
 // npm and PyPI packages cited in a command text. Local paths and git or URL addresses are left out: a name followed by
 // ":", "+" or "/" (github:owner/repo, git+https://..., https://..., owner/repo) is not a registry package.
