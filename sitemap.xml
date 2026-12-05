@@ -25,6 +25,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs"/>
   </url>
+  <url><loc>https://specialistagent.com.br/community</loc><lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/community?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/community?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/community"/>
+  </url>
   <url><loc>https://specialistagent.com.br/setup</loc><lastmod>2026-11-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/setup?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/setup?lang=en"/>
