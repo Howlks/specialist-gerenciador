@@ -147,6 +147,8 @@ export interface JobStep {
   unlessExists?: string
   /** With `unlessExists`: the folder is only reused if it is a clone of this address. */
   cloneOf?: string
+  /** Runs only when the `unlessExists` step of this folder ran in the same job; otherwise it is skipped (`core/install-plan.md` R26). */
+  afterClone?: string
   /** Limit of the exec or shell step, in ms. Replaces the usual limits (15 min without output and 2 h in total). */
   timeout?: number
   refreshPath?: boolean

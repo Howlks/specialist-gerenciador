@@ -118,9 +118,9 @@ const usesClaude = (m: CatalogItem) => m.env.some((e) => e === 'chat' || e === '
 const commandsOf = (m: CatalogItem) => (m.i?.c || []).join(' && ')
 
 /** What the install downloads is the repository itself (clone, plugin marketplace or skills installer). */
-function downloadsRepository(m: CatalogItem): boolean {
+export function downloadsRepository(m: CatalogItem): boolean {
   if (m.i?.t === 'repo' || m.i?.t === 'skilldir') return true
-  return m.i?.t === 'cmd' && /claude plugin (marketplace add|install)|skills(@latest)? add|git clone/.test(commandsOf(m))
+  return m.i?.t === 'cmd' && /claude plugin (marketplace add|install)|skills(@[\w.-]+)? add|git clone/.test(commandsOf(m))
 }
 
 export function sizeBand(mb: number | null): string {

@@ -1,5 +1,6 @@
 // Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
 import { createScorer } from './filters.ts'
+import { COMMIT_RE } from './pinning.ts'
 import { norm } from './text.ts'
 import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
 
@@ -100,6 +101,8 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(`${where}: "${k}" inválido`)
     const err = checkInstall(m.i)
     if (err) e.push(`${where}: ${err}`)
+    // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
+    if (isObj(m.seg) && m.seg.commit !== undefined && !(typeof m.seg.commit === 'string' && COMMIT_RE.test(m.seg.commit))) e.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
   })
   for (const m of items) {
     if (!isObj(m)) continue

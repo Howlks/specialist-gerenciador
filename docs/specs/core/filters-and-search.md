@@ -38,7 +38,7 @@ R20. The site does not offer the `status` value `atualizar`, because it does not
 - `packages/core/src/filters.ts:427` and `:437` — `statusOf` and `failedRules`; `:490` — `filterEntries`
 - `packages/core/src/filters.ts:554` — `toParams`; `:571` — `fromParams`
 - `packages/core/src/filters.ts:530` — `facetValues`
-- `packages/core/src/catalog.ts:284` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/catalog.ts:287` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 

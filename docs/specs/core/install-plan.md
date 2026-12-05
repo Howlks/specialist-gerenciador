@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way. No step pins a commit, version or hash yet: the clone takes HEAD and `npx`/`uvx` take the latest version; the existing clone of the same address is reused as it is (R24). Pinning `seg.commit`, exact versions and the commit check on update are `planned/security-phase-2.md` R2 to R4.
+Builds the list of steps of each item, the prerequisites and the warnings, for one system. It runs nothing: the terminal and the manager receive the plan and each runs it in its own way. A fresh clone of a `repo` or `skilldir` item goes to the analyzed commit (`seg.commit`, R25); without it the clone takes HEAD. The `npx`, `bunx`, `pnpm dlx`, `uvx` and `uv tool install` lines of the catalog carry an exact version, which the build requires (`operations/catalog-validation.md` R16); the plan runs them as they are. The existing clone of the same address is reused as it is (R24, R26). The commit check on update is `planned/security-phase-2.md` R3.
 
 ## Rules
 
@@ -17,8 +17,8 @@ R6. `one`: PowerShell with `-ExecutionPolicy Bypass` on Windows; `bash -c` on Ma
 R7. `one` with `brew` on Linux without Homebrew becomes a manual step with the instruction.
 R8. `open`: on Windows it uses the `win` URL (or the `mac` one, if missing); on Mac and Linux, the `mac` one (or the `win` one). With a URL, there is an `open` step and the message "Abri a página do {nome}." followed by `msg` or, without `msg`, by "Baixe e instale por lá.". Without a URL, only that message. `info`: only the `msg`.
 R9. `pip`: creates the folder, `uv venv --python 3.11 --allow-existing`, `uv pip install --torch-backend=auto <pkgs>` (`pipInstallCmd`, which the manager's update also uses, with `--upgrade`).
-R10. `repo`: `git clone --depth 1 <url> <dir>` in the base folder, with `unlessExists` on the item's folder and `cloneOf` with the `url`. Then, in the item's folder: `uv venv` if `venv`; `uv pip install --torch-backend=auto .` if `pipLocal`; one `shell` step per `all` command, with `{TORCH}` replaced. Finally the message: `msgWin` or `msg` on Windows; `msgMac` or `msg` on Mac and Linux.
-R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unlessExists` on that folder and `cloneOf` with the `url`.
+R10. `repo`: `git clone --depth 1 <url> <dir>` in the base folder, with `unlessExists` on the item's folder and `cloneOf` with the `url`; with an analyzed commit, the two steps of R25. Then, in the item's folder: `uv venv` if `venv`; `uv pip install --torch-backend=auto .` if `pipLocal`; one `shell` step per `all` command, with `{TORCH}` replaced. Finally the message: `msgWin` or `msg` on Windows; `msgMac` or `msg` on Mac and Linux.
+R11. `skilldir`: `git clone --depth 1` into `~/.claude/skills/<dir>`, with `unlessExists` on that folder and `cloneOf` with the `url`; with an analyzed commit, the two steps of R25.
 R12. On Windows, the `shell` steps of `cmd` and `repo.all` go through `winMcp` and `cmdQuotes`: `claude mcp add ... -- npx` gets `cmd /c` before `npx` and single quotes become double quotes. `pip` goes only through `cmdQuotes`. The `one` line goes through neither.
 R13. A repeated `claude plugin marketplace add` in the same plan is skipped. The first one tolerates errors (`lenient`).
 R14. The default base folder is `~/SpecialistAgent` (`BASE_DIR_NAME`), in the terminal and in the manager (`apps/manager/src/agent/env.ts:64`).
@@ -32,16 +32,20 @@ R21. `tx` replaces the texts of the steps (`TXT`) and `prereqTx` those of the pr
 R22. For every non-skipped item: security level `risco` (the reviewed one, or the automatic one without review) generates the `risco` warning, the first of the list ("A análise de segurança achou risco em" / "The security analysis found risk in"); `models` generates the one about multi-GB models; `gh.estrelas` lower than `limiteEstrelas` generates the one about new projects, with the catalog's number in the text; `{TORCH}` in `i` or `run` generates the one about the PyTorch version (`cuda` or `cpu`).
 R23. `{TORCH}` is only replaced in the `all` commands of `repo`. In `pip.pkgs` and `cmd.c` it stays literal.
 R24. The plan checks no folder. The executor does (`packages/cli/src/install/execute.ts:77` and `apps/manager/src/agent/jobs.ts:103`), with `checkClone`, which reads `.git/config` without running git (in a worktree or submodule, `.git` is a file that points to the git folder; in a worktree, the config is that of the common folder, given by `commondir`): an `unlessExists` folder that is a clone of the `cloneOf` address (ignoring case, `.git`, a trailing slash or `git@`) is used as it is, without updating, and the step is skipped; a folder that exists and is not a clone of that address, or is not a clone, makes the step fail with the folder and the address in the message, without touching it.
+R25. Analyzed commit (`pinnedCommit`): a `repo` or `skilldir` item whose `seg.commit` is 40 lowercase hex and whose `i.url` is `https://github.com/<repo>` (any case, with or without `.git`) installs that commit. Right after the clone, in the item's folder, come `git fetch --depth 1 origin <seg.commit>` and `git checkout --detach <seg.commit>` (`checkoutSteps`), both with `afterClone` on that folder. Without `seg.commit`, with a commit in another format or with another address (another owner, another host, a `/tree/…` path), there are no such steps and the clone takes HEAD. Only `repo` and `skilldir`: a plugin through a marketplace and a skill through `npx skills add` do not change. The update reuses `checkoutSteps` without `afterClone` (`planned/security-phase-2.md` R3).
+R26. An `exec` step with `afterClone` runs only when the `unlessExists` step of that folder ran in the same run; when that step was skipped (the folder already had the clone, R24), it is skipped too, so a folder that already existed does not change. The terminal (`core/cli-install.md` R31) and the manager (`manager/job-queue.md` R8) follow it.
 
 ## Files
 
-- `packages/core/src/plan.ts:76` — `itemSteps`
+- `packages/core/src/plan.ts:77` — `itemSteps`
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:167` — `planNotices`; `:188` — `planWarnings`
-- `packages/core/src/plan.ts:253` — `buildPlan`
+- `packages/core/src/plan.ts:172` — `planNotices`; `:193` — `planWarnings`
+- `packages/core/src/plan.ts:258` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
-- `packages/core/src/catalog.ts:260` — `isNew`; `:263` — `securityLevel`
+- `packages/core/src/catalog.ts:263` — `isNew`; `:266` — `securityLevel`
 - `packages/core/src/types.ts:132` — type `Step`
+- `packages/core/src/pinning.ts:119` — `pinnedCommit`; `:130` — `checkoutSteps` (R25)
+- `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
 ## Tests
@@ -49,6 +53,8 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 - `packages/core/test/core.test.ts:134` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
 - `packages/core/test/install-plan.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
 - `packages/core/test/install-plan.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/clone-folder.test.ts`, `packages/cli/test/clone-folder.test.ts` and `apps/manager/tests/agent/install-plan.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
+- `packages/core/test/pinning.test.ts` — R25: `repo` and `skilldir` with `seg.commit` get the fetch and checkout after the clone; any case and `.git` in the address; without `seg.commit`, with a short or flag-like commit, with another address or another install type, the plan is the HEAD one; the update form without `afterClone`
+- `packages/cli/test/pinned-clone.test.ts` — R25 and R26 with real git on a local repository (`file://`) with two commits: the fresh clone ends detached at the first one; a folder that already had the clone stays at the second. `apps/manager/tests/agent/install-plan.test.ts` — R26 in the queue: fetch and checkout only after a fresh clone, skipped for an existing clone
 - No test for `found: null` (R16).
 
 ## Known failures

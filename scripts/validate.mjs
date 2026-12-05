@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
+import { COMMIT_RE, installLines, unpinnedPackages } from "../packages/core/src/pinning.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -27,6 +28,21 @@ export function validateOneLines(item, where) {
   const errors = [];
   if (on("win") && !String(item.i?.win ?? "").trim()) errors.push(`${where}: "i.win" vazio, mas o item vale para Windows (ponha "os": { "win": 0 } ou o comando)`);
   if ((on("mac") || on("linux")) && !String(item.i?.mac ?? "").trim()) errors.push(`${where}: "i.mac" vazio, mas o item vale para Mac ou Linux (ponha "os": { "mac": 0, "linux": 0 } ou o comando)`);
+  return errors;
+}
+
+// What the install runs is fixed (security-phase-2 R4, R16): every package an install line downloads and runs right away
+// (npx, bunx, pnpm dlx, uvx, uv tool install) has an exact version, and a released commit is a full commit. The rule is the core's.
+export function validatePinning(item, where) {
+  const errors = [];
+  for (const line of installLines(item.i)) {
+    for (const { runner, pkg } of unpinnedPackages(line)) {
+      errors.push(`${where}: ${runner} ${pkg ? `"${pkg}"` : "sem pacote"} sem versão exata em "${line}" (use pacote@1.2.3 no npm e no uvx, pacote==1.2.3 no --from e no uv tool install, ou @<commit de 40 hex> no endereço git)`);
+    }
+  }
+  if (item.seg && typeof item.seg === "object" && item.seg.commit !== undefined && !(typeof item.seg.commit === "string" && COMMIT_RE.test(item.seg.commit))) {
+    errors.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas`);
+  }
   return errors;
 }
 
@@ -236,6 +252,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
     else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
+    errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
     if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where));

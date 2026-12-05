@@ -4,7 +4,7 @@
 
 ## What it does
 
-`specialist-agent install <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager. An item whose seal is `risco` goes through the advanced-use warning and question (R8, `core/catalog-format.md` R18); blocking an item by its seal and checking the integrity of what is downloaded are planned (`planned/security-phase-2.md` R2, R4, R5 and R13).
+`specialist-agent install <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager. An item whose seal is `risco` goes through the advanced-use warning and question (R8, `core/catalog-format.md` R18); a fresh clone goes to the analyzed commit (`core/install-plan.md` R25, R31) and the catalog's package lines carry exact versions (`operations/catalog-validation.md` R16); blocking an item by its seal and checking the integrity of the downloaded catalog are planned (`planned/security-phase-2.md` R5 and R13).
 
 ## Rules
 
@@ -37,15 +37,16 @@ R26. The advanced-use packs are the ones asked for by name and the ones that app
 R27. The rejection of `--os` without `--dry-run` comes after the `--update` download and the target check: an unknown target gives the R2 error first.
 R28. An item with status `manual` counts as manual in the summary even when every step ran.
 R29. A folder that cannot be created (no permission, a file in the path) shows `Não consegui criar a pasta …` with the error code. In the `mkdir` step, only that item stops (R12). For the base folder, nothing runs: every active item shows under "Com problema" in the summary, without the folder line, and the exit is 1.
-R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had already run, the terminal says `Não desfiz o que já tinha rodado antes do erro` and lists those steps; the "Com problema" line of the summary also asks to check `o que ficou no lugar`. These do not count, because they changed nothing: the `mkdir` of a folder that already existed, the `exec` skipped by R14 and the `lenient` `shell` that gave an error (R20).
+R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had already run, the terminal says `Não desfiz o que já tinha rodado antes do erro` and lists those steps; the "Com problema" line of the summary also asks to check `o que ficou no lugar`. These do not count, because they changed nothing: the `mkdir` of a folder that already existed, the `exec` skipped by R14 or R31 and the `lenient` `shell` that gave an error (R20).
+R31. An `exec` step with `afterClone` (the fetch and checkout of the analyzed commit, `core/install-plan.md` R25, R26) runs only when the `unlessExists` step of that folder ran in the same item; when the clone was skipped by R14, it is skipped too and the folder stays at the commit it had. The plan shows it with `(só num clone novo)`.
 
 ## Files
 
 - `packages/cli/src/commands/install.ts:42` — `cmdInstall`
 - `packages/cli/src/commands/install.ts:18` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
 - `packages/cli/src/commands/install.ts:29` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:122` — `executePlan`
-- `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `createFolder`
+- `packages/cli/src/install/execute.ts:130` — `executePlan`
+- `packages/cli/src/install/execute.ts:62` — `runStep` (with `afterClone`, R31); `:69` — `runOne`; `:45` — `createFolder`
 - `packages/cli/src/install/execute.ts:15` and `:25` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
 
@@ -55,6 +56,7 @@ R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had al
 - `packages/cli/test/advanced.test.ts` — `--yes` is not enough with advanced use
 - `packages/cli/test/plan-execution.test.ts` — folder of the `mkdir` step and base folder that cannot be created (R29), steps left in place after the error, without the folder that already existed, the skipped `exec` and the `lenient` `shell` with an error (R30)
 - `packages/cli/test/clone-folder.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
+- `packages/cli/test/pinned-clone.test.ts` — with real git on a local repository (`file://`): the fresh clone ends detached at the analyzed commit, not at HEAD; a folder that already had the clone stays where it was, without fetch or checkout (R31)
 - `executePlan` and `runStep` (R11 to R13, R15, R16, R20 to R24, R28): no test.
 
 ## Known failures

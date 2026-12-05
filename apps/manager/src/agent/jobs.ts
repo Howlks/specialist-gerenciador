@@ -100,6 +100,11 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       if (s.auto && s.url) openUrl(s.url)
       return 'manual'
     }
+    // Taking a clone to the analyzed commit only happens right after cloning: a folder that already existed does not change.
+    if (s.afterClone && !j.steps.some((x) => x.unlessExists === s.afterClone && x.state === 'ok')) {
+      s.skipped = true
+      return true
+    }
     if (s.unlessExists && existsSync(s.unlessExists)) {
       // A folder that already exists is only reused if it is a clone of the same address; nothing in it is changed.
       if (s.cloneOf && checkClone(s.unlessExists, s.cloneOf) !== 'mesmo') {

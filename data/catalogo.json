@@ -391,7 +391,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
+     "npx -y skills@1.9.1 add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
     ]
    },
    "run": "Peça para animar uma tela ou revisar as animações dela.",
@@ -491,7 +491,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add remotion-dev/skills -a claude-code -g -y"
+     "npx -y skills@1.9.1 add remotion-dev/skills -a claude-code -g -y"
     ]
    },
    "run": "Peça um vídeo ao Claude Code; ele cria o projeto Remotion.",
@@ -545,7 +545,7 @@
     "dir": "claude-motion",
     "all": [
      "npm install",
-     "npx -y playwright install chromium"
+     "npx -y playwright@1.63.0 install chromium"
     ]
    },
    "run": "Abra a pasta claude-motion no Claude Code e peça o vídeo.",
@@ -594,7 +594,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@latest"
+     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@0.52.206"
     ]
    },
    "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
@@ -1867,7 +1867,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude um jogo 3D.",
@@ -2520,7 +2520,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install specify-cli"
+     "uv tool install specify-cli==1.4.5"
     ]
    },
    "run": "No terminal, rode specify init e o nome do projeto, e escolha o Claude Code. Depois use /speckit-specify, /speckit-plan e /speckit-implement.",
@@ -2731,7 +2731,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user playwright -- npx @playwright/mcp@latest"
+     "claude mcp add --scope user playwright -- npx @playwright/mcp@0.0.86"
     ]
    },
    "run": "Peça para testar um fluxo do seu site, como cadastro ou compra.",
@@ -3077,7 +3077,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@latest"
+     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@0.43.1"
     ]
    },
    "run": "Peça: inicialize o Task Master e leia o meu PRD.",
@@ -3122,7 +3122,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install superclaude",
+     "uv tool install superclaude==4.3.1",
      "superclaude install"
     ]
    },
@@ -5399,7 +5399,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install graphifyy"
+     "uv tool install graphifyy==0.9.121"
     ]
    },
    "run": "Siga o README para ligar a skill /graphify no Claude Code.",
@@ -5866,7 +5866,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp"
+     "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp@0.1.1"
     ]
    },
    "run": "Peça ao Claude Code: crie um jogo de plataforma na Godot e rode para testar.",
@@ -6003,7 +6003,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user blender -- uvx mcp-for-blender"
+     "claude mcp add --scope user blender -- uvx mcp-for-blender@2.3.3"
     ]
    },
    "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
@@ -6232,7 +6232,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add phaserjs/phaser --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add phaserjs/phaser --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude um jogo 2D em Phaser.",
@@ -6284,7 +6284,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx --yes img2threejs@latest install"
+     "npx --yes img2threejs@0.2.0 install"
     ]
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
@@ -6330,7 +6330,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@latest"
+     "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@1.0.20"
     ]
    },
    "run": "Com o celular ou o emulador ligado, peça ao Claude Code para abrir o seu jogo e testar.",
@@ -6439,7 +6439,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
+     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP@1e980252087b2479a21b9ca6d82d5829538651a7 ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
     ]
    },
    "run": "Baixe o zip do plugin em github.com/LaurieWired/GhidraMCP/releases. Na Ghidra, use File > Install Extensions, reinicie e ligue o GhidraMCPPlugin em File > Configure > Developer. Com o arquivo aberto, peça a análise ao Claude Code.",
@@ -6946,7 +6946,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server",
+     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server@a8e5b7de4f7d7f9ef0ccea9d063631133105bd34",
      "claude mcp add --scope user jadx -- jadx_mcp_server"
     ]
    },
@@ -7249,7 +7249,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 mitmproxy2swagger"
+     "uv tool install --python 3.12 mitmproxy2swagger==0.15.0"
     ]
    },
    "run": "No terminal: mitmproxy2swagger -i captura.flow -o api.yaml -p https://api.exemplo.com. Tire o ignore: dos caminhos que quer e rode de novo, ou peça ao Claude Code para fazer isso.",
@@ -7299,8 +7299,8 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 reverse-api-engineer",
-     "npx -y skills add kalil0321/reverse-api-engineer -a claude-code -g -y"
+     "uv tool install --python 3.12 reverse-api-engineer==0.16.0",
+     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
@@ -7489,7 +7489,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user remnux -- npx @remnux/mcp-server --mode=docker --container=remnux"
+     "claude mcp add --scope user remnux -- npx @remnux/mcp-server@0.1.85 --mode=docker --container=remnux"
     ]
    },
    "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
@@ -7537,7 +7537,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",

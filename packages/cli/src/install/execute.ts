@@ -58,7 +58,15 @@ function createFolder(path: string, indent: string): boolean {
  */
 type Done = 'rodou' | 'pulou' | 'falhou'
 
-function runStep(s: Step, indent: string): Done {
+/** `cloned`: the `unlessExists` folders whose step ran in this run (`afterClone` only runs for them, `core/install-plan.md` R26). */
+function runStep(s: Step, indent: string, cloned: Set<string> = new Set()): Done {
+  if (s.type === 'exec' && s.afterClone && !cloned.has(s.afterClone)) return 'pulou'
+  const done = runOne(s, indent)
+  if (done === 'rodou' && s.type === 'exec' && s.unlessExists) cloned.add(s.unlessExists)
+  return done
+}
+
+function runOne(s: Step, indent: string): Done {
   if (s.type === 'mkdir') {
     // A folder that already existed is not a leftover of this error: it may hold the previous installation.
     const alreadyExisted = existsSync(s.path)
@@ -153,8 +161,9 @@ export function executePlan(plan: Plan): Summary {
     if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
     // Steps that touched the disk before an error: nothing is undone on its own, so the user gets to know which ones.
     const ran: Step[] = []
+    const cloned = new Set<string>()
     const ok = it.steps.every((s) => {
-      const done = runStep(s, '    ')
+      const done = runStep(s, '    ', cloned)
       if (done === 'rodou') ran.push(s)
       return done !== 'falhou'
     })

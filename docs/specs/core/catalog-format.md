@@ -12,7 +12,7 @@ R1. Top of the file: `nome`, `site`, `versao` (1 today), `atualizadoEm`, `limite
 R2. Item, fields the core validation requires: `id`, `name`, `repo` (`dono/nome`), `kind` (key of `tipos`), `env` (non-empty list of keys of `ambientes`), `i` (how to install).
 R3. Item, fields only the build validation requires: `cats`, `sub`, `what`, `lvl`, `run` (see `operations/catalog-validation.md`).
 R4. Item, optional fields: `official`, `chat`, `ctx`, `note`, `models`, `poderes`, `videos`, `previa`, `detect`, `os`, `deps`, `need`, `req`, `usos`, `alvos`, `acesso`, `offline`, `disco`, `avancado`, `risco`, `rede`, `en`. The format of `previa` (`antes`, `depois`, `tarefa`, `tarefaEn`, `clipe`, `credito`) and of `videos` is in `operations/catalog-validation.md` (R10, R11).
-R5. Fields the build adds: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) and `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `arquivos?`, `arquivosSha256?`, `revisado?`). `seg.commit` is the released commit, in 40 lowercase hex, with its file count and hash (`operations/catalog-security.md` R13, R20); the plan does not install it yet (`planned/security-phase-2.md` R2).
+R5. Fields the build adds: `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) and `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `arquivos?`, `arquivosSha256?`, `revisado?`). `seg.commit` is the released commit, in 40 lowercase hex, with its file count and hash (`operations/catalog-security.md` R13, R20); a fresh clone of a `repo` or `skilldir` item installs it (`core/install-plan.md` R25), and the core refuses one in another format (`core/catalog-validate-download.md` R22).
 R6. Item and pack `id` follows `^[a-z0-9][a-z0-9._-]{0,63}$` in both validations, and both reject an id that starts with `sa-`, `pac-` or `plug-`, in any case, because it would be read as a setup code. The two rules live in the core (`ID_RE`, `CODE_PREFIX_RE`, `packages/core/src/catalog.ts:13-15`) and the build imports them.
 R7. `i.t` is one of: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
 R8. `req`: `v` (minimum VRAM, GB), `r` (ideal VRAM), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id of another item).
@@ -38,8 +38,8 @@ R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`ap
 ## Files
 
 - `packages/core/src/types.ts:5` — types `InstallSpec`, `CatalogItem`, `Pack`, `Catalog`
-- `packages/core/src/catalog.ts:67` — `validateCatalog`; `:124` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:322`, `:336`, `:343`, `:370` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
+- `packages/core/src/catalog.ts:68` — `validateCatalog`; `:127` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:325`, `:339`, `:346`, `:373` — `isAdvanced`, `packHasAdvanced`, `advancedPacksOf`, `isAdvancedItem`
 - `scripts/validate.mjs:205` — build validation
 - `scripts/public-catalog.mjs:38` — `buildPublicCatalog` (defaults, risk gate)
 - `data/catalogo.json` — hand-edited source

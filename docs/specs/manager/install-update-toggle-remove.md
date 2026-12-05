@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing. Install and update take the HEAD of the third-party repository and the security seal blocks nothing here; pinning by commit and blocking come with `planned/security-phase-2.md` (R2 to R4, R13) and, for marketplace plugins, `planned/install-from-web.md` R1.
+Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing. A fresh clone goes to the analyzed commit (`core/install-plan.md` R25, R26); the update still takes the HEAD of the third-party repository and the security seal blocks nothing here; the update by commit and blocking come with `planned/security-phase-2.md` (R3, R13) and, for marketplace plugins, `planned/install-from-web.md` R1.
 
 ## Rules
 
