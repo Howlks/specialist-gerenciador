@@ -1,17 +1,20 @@
 // The controller in the terminal (context, library, profile) and in the MCP connector (find_skills, load_skill,
 // activate_profile, --compact), over the specialist-context library with the manager's router and connector. Everything in
 // a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex are not touched. The 3.2.0 tool names: legacy-tools.test.ts.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MANAGER_SERVER_ARGS, createContextController, managerRouterRule, managerRouterSkill, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { snapshot, createFakeHome, write } from '../../core/test/fake-home.ts'
 import { checkFlags, parseArgs, UsageError, COMMANDS } from '../src/args.ts'
-import { aiOfClient, readAi } from '../src/context-controller.ts'
+import { AIS, AI_NAME } from 'specialist-context'
+import { CLIENT_SUBSTRINGS, MCP_CLIENTS, aiOfClient, readAi } from '../src/context-controller.ts'
 import { loadCliCatalog } from '../src/context.ts'
+import { printHelp } from '../src/help.ts'
+import { tempFolder } from './temp-folder.ts'
 import { handleMessage } from '../src/mcp/server.ts'
 import { createTools, toolList, prune, TOOLS } from '../src/mcp/tools.ts'
 
@@ -54,6 +57,69 @@ describe('arguments', () => {
     expect(aiOfClient(undefined)).toBeNull()
     expect(aiOfClient('xyz')).toBeNull()
     expect(aiOfClient('')).toBeNull()
+  })
+})
+
+describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', { timeout: 60000 }, () => {
+  const printed = (fn: () => void) => {
+    const lines: string[] = []
+    const spy = vi.spyOn(console, 'log').mockImplementation((...a: unknown[]) => void lines.push(a.map(String).join(' ')))
+    try {
+      fn()
+    } finally {
+      spy.mockRestore()
+    }
+    return lines.join('\n')
+  }
+
+  it('a chat AI and an id without an adapter are unknown in --ai, and the error cites every AI of AIS', () => {
+    for (const name of ['chatgpt', 'claude-web', 'vscode', 'gemini-cli', 'opencode', 'windsurf']) {
+      expect(() => readAi(name)).toThrow(UsageError)
+      expect(() => readAi(name)).toThrow(new RegExp(`IA desconhecida: ${name}\\.`))
+    }
+    let message = ''
+    try {
+      readAi('chatgpt')
+    } catch (err) {
+      message = (err as Error).message
+    }
+    for (const ai of AIS) expect(message).toContain(ai)
+    expect(message).toContain('all')
+  })
+
+  it('aiOfClient keeps claude-code, cursor-vscode and codex-mcp-client, in the table order', () => {
+    expect(CLIENT_SUBSTRINGS.map(([, ai]) => ai)).toEqual(['claude', 'cursor', 'codex'])
+    expect(aiOfClient('claude-code')).toBe('claude')
+    expect(aiOfClient('cursor-vscode')).toBe('cursor')
+    expect(aiOfClient('codex-mcp-client')).toBe('codex')
+    expect(aiOfClient('chatgpt')).toBeNull()
+    for (const ai of AIS) expect(MCP_CLIENTS).toContain(AI_NAME[ai])
+  })
+
+  it('the help of context and library cites every AI of AIS', () => {
+    const context = printed(() => printHelp('context'))
+    const library = printed(() => printHelp('library'))
+    for (const ai of AIS) {
+      expect(context).toContain(AI_NAME[ai])
+      expect(context).toContain(ai)
+      expect(library).toContain(ai)
+    }
+  })
+
+  it('context --ai chatgpt exits with 1; in an empty home, context names every AI and its folder; the profile tip cites every AI', () => {
+    const root = tempFolder('sa-ais-')
+    const empty = { home: join(root, 'home'), projeto: join(root, 'projeto') }
+    mkdirSync(empty.home, { recursive: true })
+    mkdirSync(empty.projeto, { recursive: true })
+    const chat = run(empty as ReturnType<typeof createFakeHome>, 'context', '--ai', 'chatgpt')
+    expect(chat.code).toBe(1)
+    expect(chat.out + chat.err).toContain('IA desconhecida: chatgpt')
+    const none = run(empty as ReturnType<typeof createFakeHome>, 'context')
+    expect(none.code).toBe(0)
+    for (const ai of AIS) expect(none.out).toContain(AI_NAME[ai])
+    for (const folder of ['.claude', '.cursor', '.codex']) expect(none.out).toContain(folder)
+    const tip = run(empty as ReturnType<typeof createFakeHome>, 'profile')
+    expect(tip.out).toContain(`--ai ${[...AIS, 'all'].join('|')}`)
   })
 })
 

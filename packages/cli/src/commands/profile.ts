@@ -1,7 +1,7 @@
 // specialist-agent profile: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
 // profile --restore goes back to the state before the first profile. The profiles are specialist-context's.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
+import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
 import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { getCatalog } from '../context.ts'
@@ -32,7 +32,7 @@ function list(ctl: ContextController): number {
   const pinned = ctl.profilesConfig().pinned
   say()
   say(c.dim(`  Sempre ligados (fixos): ${pinned.length ? pinned.join(', ') : 'nenhum'}. Plugins com hooks também ficam.`))
-  say(c.dim(`  Ligar:     ${CLI} profile video [--ai claude|cursor|codex|all] [--dry-run]`))
+  say(c.dim(`  Ligar:     ${CLI} profile video [--ai ${[...AIS, 'all'].join('|')}] [--dry-run]`))
   say(c.dim(`  Voltar:    ${CLI} profile --restore`))
   say(c.dim(`  Fixar:     ${CLI} profile pin <id ou nome>   (soltar: profile unpin)`))
   say(c.dim(`  Mudar ou criar perfis: ${tilde(ctl.environment.home)}/${HOME_FOLDER}/${PROFILES_FILE}`))

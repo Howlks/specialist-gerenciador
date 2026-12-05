@@ -188,3 +188,19 @@ export function createContextController(options: ContextControllerOptions = {}) 
 }
 
 export type ContextController = ReturnType<typeof createContextController>
+
+type PinnedItem = Pick<import('specialist-context').ContextItem, 'id' | 'name' | 'kind'>
+
+/**
+ * Whether an item matches a pin of perfis.json (`fixos`): the whole id, the name or the end of the id; a plugin also by
+ * its name before the @. The same match as the library's, which applies pins only to `--all` and profiles and does not
+ * export it (more-ais-and-manifest.md, Known failures).
+ */
+export function pinMatch(pins: readonly string[]): (item: PinnedItem) => boolean {
+  const set = pins.map((p) => String(p).trim().toLowerCase()).filter(Boolean)
+  return (item) => {
+    const id = item.id.toLowerCase()
+    const name = item.name.toLowerCase()
+    return set.some((a) => id === a || name === a || id.endsWith(':' + a) || (item.kind === 'plugin' && name.split('@')[0] === a))
+  }
+}
