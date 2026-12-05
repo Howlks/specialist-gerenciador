@@ -124,15 +124,17 @@ const listOf = (names: string[], lang: string) =>
 
 /**
  * Who made it, honestly: the items of `madeWith` by their catalog names ("Feito no Claude Code com X e Y, deste pack"),
- * or, with none, that it was made with AI for this page without the pack. Never names the pack as the maker otherwise.
+ * or, with none, that it was made with AI for this example without the pack. Never names the pack as the maker otherwise.
+ * An item the catalog no longer has in the pack (a catalog update took it out) is left out, and with none left the
+ * caption is the related one, so a catalog update never breaks the page; the test of `EXAMPLES` catches it.
  */
 export function exampleCaption(x: Example, T: Translator): string {
-  if (!madeWithPack(x)) return T.t('xmp.related')
-  const names = x.madeWith.map((id) => {
+  const pack = packById(x.pack)
+  const names = x.madeWith.flatMap((id) => {
     const m = itemById(id)
-    if (!m || !packById(x.pack)?.mods.includes(id)) throw new Error(`example ${x.slug}: ${id} is not an item of pack ${x.pack}`)
-    return T.name(m)
+    return m && pack?.mods.includes(id) ? [T.name(m)] : []
   })
+  if (!names.length) return T.t('xmp.related')
   return T.t('xmp.made', { list: listOf(names, T.lang) })
 }
 
@@ -188,7 +190,10 @@ export const MAKING_OF_COMMON = {
     "In the home page's conversation, the part that finds and installs the pack shows how the connector works, on an example PC. For this example, the lead agent picked the pack, with the skills already installed.",
   ] as Bilingual,
   outside: [
-    ['A barra do topo e este painel foram escritos pelo agente principal; são iguais nos quatro exemplos.', 'The top bar and this panel were written by the lead agent; they are the same on the four examples.'],
+    [
+      'A barra do topo, este painel e o botão de voltar ao topo foram escritos pelo agente principal; são iguais nos quatro exemplos.',
+      'The top bar, this panel and the back-to-top button were written by the lead agent; they are the same on the four examples.',
+    ],
     ['A legenda do exemplo é do agente principal, que cita só o que foi usado.', "The example's caption is by the lead agent, and names only what was used."],
     ['O vídeo da página inicial foi gravado pelo agente principal no modo ?autoplay=1, com o Chrome sem janela e o ffmpeg.', 'The video on the home page was recorded by the lead agent in the ?autoplay=1 mode, with headless Chrome and ffmpeg.'],
   ] as readonly Bilingual[],
@@ -464,6 +469,10 @@ When done, deliver the report described in the common brief through SubagentHand
       [
         'Os dados ficam num banco IndexedDB no seu navegador. O Supabase MCP do pack não estava conectado, e o Superpowers e o Playwright MCP não estavam disponíveis.',
         "The data stays in an IndexedDB database in your browser. The pack's Supabase MCP was not connected, and Superpowers and the Playwright MCP were not available.",
+      ],
+      [
+        'Depois da entrega, o agente principal mudou à mão o estilo das ordens urgentes e das observações: no lugar de uma faixa grossa num lado, uma borda fina em volta e um fundo levemente tingido.',
+        'After delivery, the lead agent restyled the urgent orders and the notes by hand: instead of a thick stripe on one side, a thin border all around and a lightly tinted background.',
       ],
     ],
   },

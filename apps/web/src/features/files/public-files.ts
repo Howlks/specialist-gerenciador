@@ -1,4 +1,5 @@
 // Public files generated at build: robots.txt, sitemap.xml, security.txt and CNAME.
+import { EXAMPLES, exampleHref } from '@/features/examples/examples'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
@@ -29,6 +30,8 @@ export function sitemapXml(url: string, data: string): string {
     group('/', ['/', '/?lang=pt', '/?lang=en']),
     ...SITE_ROUTES.map((r) => group(r, [r])),
     ...PAGE_ORDER.map((p) => ({ x: `/${PAGES[p].pt}`, pt: `/${PAGES[p].pt}`, en: `/${PAGES[p].en}`, locs: [`/${PAGES[p].pt}`, `/${PAGES[p].en}`] })),
+    // The example pages pick their language like the site: ?lang=, then the saved choice, then the browser.
+    ...EXAMPLES.map((x) => ({ x: exampleHref(x.slug), pt: exampleHref(x.slug, 'pt'), en: exampleHref(x.slug, 'en'), locs: [exampleHref(x.slug)] })),
   ]
   const esc = (s: string) => s.replace(/&/g, '&amp;')
   const entries = groups.flatMap((g) =>

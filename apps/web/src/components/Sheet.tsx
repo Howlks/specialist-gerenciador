@@ -41,7 +41,11 @@ export function Sheet({ open, onClose, title, footer, id, returnTo, children }: 
     const d = ref.current
     if (!open || !d) return
     opener.current = document.activeElement
-    if (!d.open) d.showModal()
+    // A browser without the modal <dialog> gets the open attribute (the sheet still shows, without the inert page).
+    if (!d.open) {
+      if (typeof d.showModal === 'function') d.showModal()
+      else d.setAttribute('open', '')
+    }
     d.focus({ preventScroll: true })
     // The page behind does not scroll; the reserved gutter keeps it from shifting sideways.
     const root = document.documentElement.style
@@ -51,7 +55,10 @@ export function Sheet({ open, onClose, title, footer, id, returnTo, children }: 
     return () => {
       root.overflow = before.overflow
       root.scrollbarGutter = before.gutter
-      if (d.open) d.close()
+      if (d.open) {
+        if (typeof d.close === 'function') d.close()
+        else d.removeAttribute('open')
+      }
       const back = returnTo?.current ?? opener.current
       if (back instanceof HTMLElement && document.contains(back)) back.focus({ preventScroll: true })
     }

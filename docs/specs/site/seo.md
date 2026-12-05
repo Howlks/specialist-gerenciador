@@ -15,8 +15,8 @@ R4. `WebApplication` structured data in JSON-LD: brand name and description, URL
 R5. The JSON-LD escapes `<` so it does not close the script tag.
 R6. Each page of the `(site)` group has its own canonical (its route) and alternate languages: `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>` as `x-default` (on the home page, `/?lang=pt`, `/?lang=en` and `/`), the same as its sitemap entry (R9).
 R7. Without `marca.url` in the config, `metadataBase`, canonical and alternates do not come out.
-R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/setup`, `/how-it-works`, `/support`, `/badge` and the eight legal pages (four in each language, the Portuguese ones under `/pt/`). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
-R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
+R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/setup`, `/how-it-works`, `/support`, `/badge`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`) and the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
+R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route and each example page they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
 R10. With `marca.url`, `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <url>/sitemap.xml`. Without `marca.url`, it comes out without the `Sitemap` line.
 R11. The legal pages have their own canonical and alternates (see [legal-pages.md](legal-pages.md)). The title is `<título da página> · <marca>` and the description comes from the page generator, not from the slogan.
 R12. The maintenance page comes out with `noindex`. In maintenance, `sitemap.xml` keeps only the legal pages, which stay live, and `robots.txt` does not change, so crawlers can still read the `noindex` (see [maintenance-mode.md](maintenance-mode.md) R4 and R5).
@@ -38,7 +38,7 @@ R16. The 404 page only has a title: `Página não encontrada · Page not found �
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
-- `apps/web/test/seo.test.ts` — R3, R6 and R7: canonical, alternates and Open Graph of each route, the same alternates as the sitemap
+- `apps/web/test/seo.test.ts` — R3, R6 and R7: canonical, alternates and Open Graph of each route, the same alternates as the sitemap; the example pages in the sitemap with their alternates (R8, R9)
 - `apps/web/test/export.test.ts` — language, alternates and JSON-LD on the home page; canonical, alternates and Open Graph of `/explore`; the 404 title (R16); `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 14): without a build, R6 and R11 have no proof.
 - `apps/web/test/seal.test.tsx` — `/badge` in the sitemap
 - `tests/test-maintenance.mjs` — `noindex` of the notice and the sitemap in maintenance (R12)

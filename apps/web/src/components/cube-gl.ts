@@ -2,7 +2,10 @@
 // slowly. Shading is a ramp of the logo's own colors, so at rest it looks like the flat logo. Loaded on demand by
 // LogoCube; draws only while on the screen and the tab is visible; pixel ratio capped at 2.
 export interface CubeHandle {
+  /** Stops for good and frees the WebGL context. */
   stop: () => void
+  /** Holds the cube still (true) or lets it turn again (false), keeping the context. */
+  pause: (still: boolean) => void
 }
 
 const VS = `
@@ -98,8 +101,12 @@ function shader(gl: WebGLRenderingContext, type: number, src: string) {
 const ISO_X = Math.atan(1 / Math.SQRT2)
 const REV_MS = 16000
 
-/** Starts the cube on the canvas, sized to its box. Null when WebGL is not there (the still logo stays). */
-export function startCube(canvas: HTMLCanvasElement, box: HTMLElement): CubeHandle | null {
+/**
+ * Starts the cube on the canvas, sized to its box. Null when WebGL is not there (the still logo stays).
+ * `onLost`: the GPU dropped the context (a phone often does after the tab was in the background); the cube stops and
+ * the caller shows the still logo again.
+ */
+export function startCube(canvas: HTMLCanvasElement, box: HTMLElement, onLost?: () => void): CubeHandle | null {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' })
   if (!gl) return null
   const vs = shader(gl, gl.VERTEX_SHADER, VS)
@@ -165,6 +172,8 @@ export function startCube(canvas: HTMLCanvasElement, box: HTMLElement): CubeHand
   let frame = 0
   let visible = true
   let shown = true
+  let paused = false
+  let dead = false
   let spin = 0
   let last = 0
   const draw = (now: number) => {
@@ -183,7 +192,7 @@ export function startCube(canvas: HTMLCanvasElement, box: HTMLElement): CubeHand
     loop()
   }
   const loop = () => {
-    if (!frame && visible && shown) frame = requestAnimationFrame(draw)
+    if (!frame && visible && shown && !paused && !dead) frame = requestAnimationFrame(draw)
   }
   const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(size)
   ro?.observe(box)
@@ -203,18 +212,39 @@ export function startCube(canvas: HTMLCanvasElement, box: HTMLElement): CubeHand
     }
   }
   document.addEventListener('visibilitychange', tab)
+  const release = () => {
+    dead = true
+    cancelAnimationFrame(frame)
+    frame = 0
+    ro?.disconnect()
+    io.disconnect()
+    document.removeEventListener('visibilitychange', tab)
+    box.removeEventListener('pointermove', onMove)
+    box.removeEventListener('pointerleave', onLeave)
+    canvas.removeEventListener('webglcontextlost', lost)
+  }
+  const lost = () => {
+    if (dead) return
+    release()
+    onLost?.()
+  }
+  canvas.addEventListener('webglcontextlost', lost)
   loop()
   return {
     stop() {
-      cancelAnimationFrame(frame)
-      frame = 0
-      visible = false
-      ro?.disconnect()
-      io.disconnect()
-      document.removeEventListener('visibilitychange', tab)
-      box.removeEventListener('pointermove', onMove)
-      box.removeEventListener('pointerleave', onLeave)
+      if (dead) return
+      release()
       gl.getExtension('WEBGL_lose_context')?.loseContext()
+    },
+    pause(still) {
+      paused = still
+      if (still) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      } else {
+        last = 0
+        loop()
+      }
     },
   }
 }

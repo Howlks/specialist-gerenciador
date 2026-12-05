@@ -74,9 +74,14 @@ describe('examples: pages (R2 to R5)', () => {
     expect(exampleCaption(game!, PT)).toBe('Feito no Claude Code com UI UX Pro Max e Chrome DevTools MCP, deste pack.')
     expect(exampleCaption(app!, PT)).toBe('Feito no Claude Code com Frontend Design, deste pack.')
     const related = exampleCaption(images!, PT)
-    expect(related).toBe('Feito com IA para esta página, sem usar este pack.')
+    expect(related).toBe('Feito com IA para este exemplo, sem usar este pack.')
     expect(related).not.toContain(packById(images!.pack)!.name)
-    expect(exampleCaption(images!, EN)).toBe('Made with AI for this page, without this pack.')
+    expect(exampleCaption(images!, EN)).toBe('Made with AI for this example, without this pack.')
+  })
+  it('a madeWith item the catalog took out of the pack drops from the caption instead of breaking the page', () => {
+    const landing = EXAMPLES[0]!
+    expect(exampleCaption({ ...landing, madeWith: ['frontend-design', 'no-such-item'] }, PT)).toBe('Feito no Claude Code com Frontend Design, deste pack.')
+    expect(exampleCaption({ ...landing, madeWith: ['no-such-item'] }, EN)).toBe('Made with AI for this example, without this pack.')
   })
   it('no page loads anything from another origin', () => {
     for (const x of EXAMPLES) {

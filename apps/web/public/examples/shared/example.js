@@ -44,12 +44,12 @@
     pt: {
       made: 'Exemplo feito com IA', back: 'Voltar ao site', backShort: 'Voltar', how: 'Como foi feito', howTitle: 'Como este exemplo foi feito', pack: 'Ver o pack', related: 'Pack relacionado', langLabel: 'Idioma', bar: 'Sobre este exemplo', close: 'Fechar',
       prompts: 'Os pedidos, em ordem', sent: 'Texto enviado, em inglês', sentNote: 'Só os caminhos de pasta foram encurtados.', translation: 'Tradução (não faz parte do prompt)', copy: 'Copiar', copied: 'Copiado', rules: 'Regras comuns aos quatro exemplos',
-      tools: 'Skills e ferramentas', inPack: 'do pack', outPack: 'fora do pack', notUsed: 'Do pack, não usados', outside: 'Feito fora das skills', controls: 'Controles', image: 'Imagem', loading: 'Carregando a história…', failed: 'Não deu para carregar a história completa agora.', packLink: 'Ver o pack', where: 'Claude Code', ratio: 'proporção', native: 'tamanho original',
+      tools: 'Skills e ferramentas', inPack: 'do pack', outPack: 'fora do pack', notUsed: 'Do pack, não usados', outside: 'Feito fora das skills', controls: 'Controles', image: 'Imagem', loading: 'Carregando a história…', failed: 'Não deu para carregar a história completa agora.', packLink: 'Ver o pack', where: 'Claude Code', ratio: 'proporção', native: 'tamanho original', top: 'Voltar ao topo',
     },
     en: {
       made: 'Example made with AI', back: 'Back to the site', backShort: 'Back', how: 'How it was made', howTitle: 'How this example was made', pack: 'See the pack', related: 'Related pack', langLabel: 'Language', bar: 'About this example', close: 'Close',
       prompts: 'The prompts, in order', sent: 'Text as sent, in English', sentNote: 'Only folder paths were shortened.', translation: 'Translation', copy: 'Copy', copied: 'Copied', rules: 'Rules shared by the four examples',
-      tools: 'Skills and tools', inPack: 'in the pack', outPack: 'not in the pack', notUsed: 'In the pack, not used', outside: 'Done outside the skills', controls: 'Controls', image: 'Image', loading: 'Loading the story…', failed: "Couldn't load the full story right now.", packLink: 'See the pack', where: 'Claude Code', ratio: 'ratio', native: 'native size',
+      tools: 'Skills and tools', inPack: 'in the pack', outPack: 'not in the pack', notUsed: 'In the pack, not used', outside: 'Done outside the skills', controls: 'Controls', image: 'Image', loading: 'Loading the story…', failed: "Couldn't load the full story right now.", packLink: 'See the pack', where: 'Claude Code', ratio: 'ratio', native: 'native size', top: 'Back to top',
     },
   }
 
@@ -90,6 +90,7 @@
     save(l)
     apply()
     renderBar()
+    labelTop()
     window.dispatchEvent(new CustomEvent('sa:lang', { detail: l }))
   }
 
@@ -370,6 +371,84 @@
     if (open) renderHow()
   }
 
+  // ---------- Back to top (docs/specs/site/back-to-top.md R8): the site's rules, on the example pages. It shows after
+  // one screen of scroll, only while scrolling up or at the end of the page (the examples fill the width, so there is no
+  // margin to rest in), scrolls to the top (instantly with reduced motion) and moves the focus to the page heading.
+  // Never in the ?autoplay=1 recording.
+  var UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.75v-9.5M3.75 7.5 8 3.25l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  var topBtn = null
+  var topShown = false
+  var lastY = 0
+  var goingUp = false
+
+  function setTopShown(v) {
+    if (!topBtn || v === topShown) return
+    topShown = v
+    if (v) {
+      topBtn.setAttribute('data-shown', '')
+      topBtn.removeAttribute('aria-hidden')
+      topBtn.removeAttribute('tabindex')
+    } else {
+      topBtn.removeAttribute('data-shown')
+      topBtn.setAttribute('aria-hidden', 'true')
+      topBtn.setAttribute('tabindex', '-1')
+    }
+  }
+  function checkTop() {
+    var y = window.scrollY || window.pageYOffset || 0
+    if (Math.abs(y - lastY) > 4) {
+      goingUp = y < lastY
+      lastY = y
+    }
+    var end = y + window.innerHeight >= d.scrollHeight - 2
+    setTopShown(y > window.innerHeight && (goingUp || end))
+  }
+  // The page heading or, when it is hidden (the game's start screen) or missing, the main area.
+  function focusTop() {
+    var main = document.querySelector('main')
+    var h1 = main && main.querySelector('h1')
+    var list = h1 ? [h1, main] : [main]
+    for (var i = 0; i < list.length; i++) {
+      var target = list[i]
+      if (!target) continue
+      if (!target.hasAttribute('tabindex')) {
+        target.setAttribute('tabindex', '-1')
+        target.classList.add('sa-landing')
+      }
+      target.focus({ preventScroll: true })
+      if (document.activeElement === target) return
+    }
+  }
+  function labelTop() {
+    if (!topBtn) return
+    topBtn.setAttribute('aria-label', T[lang].top)
+    topBtn.setAttribute('title', T[lang].top)
+  }
+  function setupTop() {
+    if (/[?&]autoplay=1(&|$)/.test(location.search) || topBtn) return
+    topBtn = document.createElement('button')
+    topBtn.type = 'button'
+    topBtn.className = 'sa-top'
+    topBtn.setAttribute('aria-hidden', 'true')
+    topBtn.setAttribute('tabindex', '-1')
+    topBtn.innerHTML = UP
+    labelTop()
+    topBtn.addEventListener('click', function () {
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      try {
+        window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' })
+      } catch (e) {
+        window.scrollTo(0, 0)
+      }
+      focusTop()
+    })
+    document.body.appendChild(topBtn)
+    lastY = window.scrollY || 0
+    window.addEventListener('scroll', checkTop, { passive: true })
+    window.addEventListener('resize', checkTop)
+    checkTop()
+  }
+
   function fromHash() {
     if (location.hash === '#' + ANCHOR) openHow()
   }
@@ -378,6 +457,7 @@
   function ready() {
     apply()
     renderBar()
+    setupTop()
     d.classList.remove('sa-pending')
     fromHash()
   }

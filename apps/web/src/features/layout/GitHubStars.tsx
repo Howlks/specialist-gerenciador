@@ -1,6 +1,6 @@
 'use client'
 // "Star on GitHub" with the stars and forks of the product repository (docs/specs/site/github-stars.md). The counts come
-// from the build (catalog/repo.json); the browser asks the public GitHub API once per session for fresher ones and keeps
+// from the build (catalog/repo.json); the browser asks the public GitHub API once per tab for fresher ones and keeps
 // the answer in sessionStorage. No token, no cookie, no script from GitHub. Without a count, only the link shows.
 import { useEffect, useState } from 'react'
 import { useConfig } from '@/lib/config-context'
@@ -42,7 +42,7 @@ const known = (c: Counts) => (c.stars === null && c.forks === null ? null : c)
 
 let asked: Promise<Counts | null> | null = null
 
-/** One request per session, shared by every copy of the control on the page. */
+/** One request per tab (sessionStorage lives in one tab), shared by every copy of the control on the page. */
 export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<Counts | null> {
   const stored = readSession()
   if (stored) return Promise.resolve(known(stored))
@@ -52,7 +52,7 @@ export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<Co
     .then((j) => {
       const counts = { stars: whole(j.stargazers_count), forks: whole(j.forks_count) }
       try {
-        // A failed answer (limit, offline, blocked) is stored too, as unknown counts, so the session does not ask again.
+        // A failed answer (limit, offline, blocked) is stored too, as unknown counts, so the tab does not ask again.
         sessionStorage.setItem(GITHUB_SESSION_KEY, JSON.stringify(counts))
       } catch {
         // no storage: the counts last in this page only

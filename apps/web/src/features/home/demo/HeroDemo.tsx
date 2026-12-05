@@ -219,11 +219,11 @@ function Chrome({ ai, folder }: { ai: DemoAi; folder: string }) {
 const FILES = ['index.html', 'style.css', 'main.js', 'README.md']
 
 /** Cursor: a generic editor beside the chat, with the project's files and a few lines of code (decoration only). */
-function Editor() {
+function Editor({ folder }: { folder: string }) {
   return (
     <div className={s.editor} aria-hidden="true">
       <div className={s.tree}>
-        <span className={s.treeHead}>meu-projeto</span>
+        <span className={s.treeHead}>{folder}</span>
         {FILES.map((f, i) => (
           <span key={f} className={i === 0 ? s.fileOn : undefined}>
             {f}
@@ -371,7 +371,7 @@ export function HeroDemo() {
       <div id={PANEL} role="tabpanel" aria-labelledby={`demo-s-${SCENARIOS[sc]!.id} demo-ai-${look.id}`} className={s.window} data-look={look.look}>
         <Chrome ai={look} folder={T.t('demo.folder')} />
         <div className={s.body}>
-          {look.look === 'editor' && <Editor />}
+          {look.look === 'editor' && <Editor folder={T.t('demo.folder')} />}
           <div className={s.talk}>
             {look.look === 'editor' && <span className={s.paneHead} aria-hidden="true">Chat</span>}
             <div ref={scroller} className={s.scroll} onScroll={onUserScroll} data-testid="demo-scroll">

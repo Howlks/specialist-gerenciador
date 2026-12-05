@@ -5,7 +5,7 @@ export const examples = {
   "xmp.t.ai-images": ["Imagens geradas por IA", "AI-generated images"],
   "xmp.t.app-database": ["App de oficina com banco de dados", "Workshop app with a database"],
   "xmp.made": ["Feito no Claude Code com {list}, deste pack.", "Made in Claude Code with {list} from this pack."],
-  "xmp.related": ["Feito com IA para esta página, sem usar este pack.", "Made with AI for this page, without this pack."],
+  "xmp.related": ["Feito com IA para este exemplo, sem usar este pack.", "Made with AI for this example, without this pack."],
   "xmp.open": ["Abrir o exemplo", "Open the example"],
   "xmp.openAria": ["Abrir o exemplo: {x}", "Open the example: {x}"],
   "xmp.packMade": ["Exemplo feito com este pack", "Example made with this pack"],
