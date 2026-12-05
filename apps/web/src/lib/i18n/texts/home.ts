@@ -119,7 +119,7 @@ export const home = {
   "faq.whoL": ["Transparência", "Transparency"],
   "home.commH": ["Comunidade", "Community"],
   "home.commSub": ["Packs publicados por quem usa o Specialist Agent.", "Packs published by people who use Specialist Agent."],
-  "home.commAll": ["Ver packs", "See packs"],
+  "home.commAll": ["Ver a comunidade", "See the community"],
   "home.supportH": ["Gostou do Specialist Agent?", "Enjoying Specialist Agent?"],
   "home.supportSub": ["O catálogo é grátis. O seu apoio mantém tudo atualizado.", "The catalog is free. Your support keeps everything up to date."],
   "how.h": ["Como funciona", "How it works"],

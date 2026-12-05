@@ -56,7 +56,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 
 ## Files
 
-- `apps/web/src/features/home/Home.tsx:43` — order of the sections; `:52` — community, always there
+- `apps/web/src/features/home/Home.tsx:42` — order of the sections; `:51` — community, always there
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
 - `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
 - `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:158` — `Transcript`, the calls and the steps (R4); `:201` — `Chrome`, the look of each AI (R6); `:281` — `running`, when the script plays (R8); `:282` — `at`, the final state with reduce motion (R9)

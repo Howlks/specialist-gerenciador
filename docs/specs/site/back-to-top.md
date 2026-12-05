@@ -21,7 +21,7 @@ R8. The example pages get it from their shared shell (`example.js`), with R1, R3
 - `apps/web/src/features/layout/BackToTop.module.css:2` — position, size and motion (R5 to R7); `:13` — hidden under an open window
 - `apps/web/src/features/layout/Ruler.tsx:23` — the ruler writes `--ruler-h`
 - `apps/web/src/features/layout/Frame.tsx:47` — mounted on every site page; `apps/web/src/features/legal/LegalPage.tsx:74` — on the legal pages
-- `apps/web/src/lib/i18n/texts/common.ts:19` — `ui.backToTop`
+- `apps/web/src/lib/i18n/texts/common.ts:20` — `ui.backToTop`
 - `apps/web/public/examples/shared/example.js:427` — `setupTop`, the button of the example pages (R8); `apps/web/public/examples/shared/example.css:35` — its look
 
 ## Tests

@@ -34,7 +34,7 @@ R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) 
 
 ## Files
 
-- `scripts/data.mjs:84` — `generateData`; `:108` — `readInputs`; `:117` — `main`; `:26` — `npmVersion`; `:41` — `repoStats`; `:59` — `mergeContributors`; `:83` — `contributorList` (R23)
+- `scripts/data.mjs:125` — `generateData`; `:149` — `readInputs`; `:158` — `main`; `:26` — `npmVersion`; `:41` — `repoStats`; `:61` — `mergeContributors`; `:83` — `contributorList` (R23)
 - `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:13` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
@@ -49,4 +49,4 @@ R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) 
 
 ## Known failures
 
-- `data/config.json:53` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.
+- `data/config.json:54` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.

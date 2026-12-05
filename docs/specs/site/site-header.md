@@ -16,11 +16,11 @@ R7. The menu closes when a section is picked, when the page changes, when My PC 
 R8. "Apoiar" shows only when Pix or GitHub Sponsors is on ([support.md](support.md)).
 
 ## Files
-- `apps/web/src/features/layout/Header.tsx:35` — `Header`, the row, the button and the menu (R3 to R8); `:25` — `ROUTES`; `:33` — `MENU_ID`; `:45` — the height in `--header-h` (R2); `:55` — what closes the menu (R7)
+- `apps/web/src/features/layout/Header.tsx:36` — `Header`, the row, the button and the menu (R3 to R8); `:25` — `ROUTES`; `:34` — `MENU_ID`; `:46` — the height in `--header-h` (R2); `:56` — what closes the menu (R7)
 - `apps/web/src/features/layout/Header.module.css` — the look and the widths (R1, R4, R6)
 - `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the menu sheet (R6)
 - `apps/web/src/features/account/AccountButton.tsx:13` — `AccountButton`, `short` in the row (R4)
-- `apps/web/src/lib/i18n/texts/common.ts:98-102` — `nav.menu`, `nav.menuSetup`, `nav.language`, `nav.pc`, `nav.account`
+- `apps/web/src/lib/i18n/texts/common.ts:99-103` — `nav.menu`, `nav.menuSetup`, `nav.language`, `nav.pc`, `nav.account`
 
 ## Tests
 - `apps/web/test/site-header.test.tsx` — the row: the sections, the compact tools and the button with its attributes and its name (R3 to R5); the menu: the sections, language, PC, account, GitHub and support, and a section closes it (R6, R7); the setup count on the button and how it is read out (R5)

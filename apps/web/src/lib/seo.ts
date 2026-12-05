@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 import type { PublicConfig } from '@/lib/config'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
-export const SITE_ROUTES = ['/explore', '/packs', '/setup', '/how-it-works', '/support', '/badge'] as const
+export const SITE_ROUTES = ['/explore', '/packs', '/community', '/setup', '/how-it-works', '/support', '/badge'] as const
 
 /** Alternate languages of a route: `<route>?lang=pt`, `<route>?lang=en` and the route itself as `x-default` (the sitemap uses the same). */
 export const routeAlternates = (route: string) => ({ 'pt-BR': `${route}?lang=pt`, en: `${route}?lang=en`, 'x-default': route })

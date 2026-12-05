@@ -26,6 +26,7 @@ export const ROUTES = [
   { href: '/', labelKey: 'nav.home' },
   { href: '/explore', labelKey: 'nav.explore' },
   { href: '/packs', labelKey: 'nav.packs' },
+  { href: '/community', labelKey: 'nav.community' },
   { href: '/setup', labelKey: 'nav.setup' },
   { href: '/how-it-works', labelKey: 'nav.how' },
 ] as const

@@ -23,15 +23,15 @@ R12. Every text of the page is in Portuguese and English.
 
 ## Files
 - `apps/web/src/app/(site)/community/page.tsx` — the route and its metadata (R1)
-- `apps/web/src/features/community/CommunityHub.tsx:23` — `CommunityHub`, the sections and their conditions (R3 to R11)
+- `apps/web/src/features/community/CommunityHub.tsx:42` — `CommunityHub`, the sections and their conditions (R3 to R11)
 - `apps/web/src/features/community/CommunityHub.module.css` — the look
-- `apps/web/src/features/community/hub.ts:5` — `DISCUSSION_CATEGORIES`; `:14` — `discussionsUrl`; `:20` — `readContributors` (R6, R9)
-- `apps/web/src/features/community/data.ts:31` — `avatarSrc`, the avatar size (R10)
-- `apps/web/src/lib/config.ts:115` — `discordInvite` (R7)
+- `apps/web/src/features/community/hub.ts:4` — `DISCUSSION_CATEGORIES`; `:12` — `discussionsUrl`; `:22` — `readContributors` (R6, R9)
+- `apps/web/src/features/community/data.ts:30` — `avatarSrc`, the avatar size (R10)
+- `apps/web/src/lib/config.ts:111` — `discordInvite` (R7)
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:8` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:59` — `mergeContributors`; `:83` — `contributorList` (R8)
+- `scripts/data.mjs:61` — `mergeContributors`; `:83` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests
