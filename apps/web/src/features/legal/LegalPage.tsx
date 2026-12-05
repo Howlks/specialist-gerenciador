@@ -5,6 +5,7 @@ import { RAW_CONFIG } from '@/lib/data.server'
 import { longDate } from '@/lib/format'
 import { PAGE_ORDER, PAGES, type LegalPage as LegalPageId } from '@/lib/pages'
 import { CubeParts } from '@/components/Logo'
+import { BackToTop } from '../layout/BackToTop'
 import { UI, type LegalConfig, type LegalContext, type GeneratedPage } from './common'
 import { privacyPage } from './privacy'
 import { securityPage } from './security'
@@ -70,6 +71,7 @@ export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
         </main>
         <footer className={s.footer}>{ui.footer(CFG.marca.nome)}</footer>
       </div>
+      <BackToTop lang={lang} />
     </div>
   )
 }

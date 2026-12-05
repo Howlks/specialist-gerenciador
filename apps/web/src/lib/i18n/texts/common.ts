@@ -16,6 +16,7 @@ export const common = {
   "ui.yes": ["Sim", "Yes"],
   "ui.no": ["Não", "No"],
   "ui.and": [" e ", " and "],
+  "ui.backToTop": ["Voltar ao topo", "Back to top"],
   "rel.today": ["hoje", "today"],
   "os.win": ["Windows", "Windows"],
   "os.mac": ["Mac", "Mac"],

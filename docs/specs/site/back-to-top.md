@@ -1,0 +1,28 @@
+# Back to top
+
+> Status: ready · Area: site
+
+## What it does
+A small round button at the bottom right of every page that takes the reader back to the top of a long page.
+It shows only when it helps, never covers what is being read and puts the keyboard focus at the top too.
+
+## Rules
+R1. Hidden until the page has scrolled more than one screen (`scrollY > innerHeight`). While hidden it is `aria-hidden` and out of the Tab order.
+R2. Where the content leaves room for it beside the column (at least 1384 px wide), it stays once shown. On a narrower screen, where it would sit over the content, it shows only while scrolling up (more than 4 px) or at the end of the page.
+R3. Name and tooltip: "Voltar ao topo" ("Back to top"), from the texts (`ui.backToTop`). The legal pages, with their own language per address, pass it.
+R4. A click scrolls to the top: smooth, or instant with reduced motion. Then the focus goes to the page heading (`main h1`, or `main` without one), with `tabindex="-1"` and no ring around it.
+R5. Position: fixed at the bottom right, beside the 1240 px column when there is room, at least 16 px from the edge and the right safe area. It sits 16 px above the setup ruler, whose real height the ruler writes to `--ruler-h`, and above the bottom safe area.
+R6. Size: 40 px; 44 px with a coarse pointer or up to 760 px wide.
+R7. It fades and rises in (`--dur-3`, `--ease-out`) and fades out; with reduced motion there is no movement. It hides while a window, the item drawer or the filter sheet is open.
+
+## Files
+- `apps/web/src/features/layout/BackToTop.tsx:27` — `BackToTop`, when it shows and the click (R1 to R4); `:13` — `ROOM`
+- `apps/web/src/features/layout/BackToTop.module.css:2` — position, size and motion (R5 to R7); `:13` — hidden under an open window
+- `apps/web/src/features/layout/Ruler.tsx:23` — the ruler writes `--ruler-h`
+- `apps/web/src/features/layout/Frame.tsx:47` — mounted on every site page; `apps/web/src/features/legal/LegalPage.tsx:74` — on the legal pages
+- `apps/web/src/lib/i18n/texts/common.ts:19` — `ui.backToTop`
+
+## Tests
+- `apps/web/test/back-to-top.test.tsx` — hidden at the top and while reading down, shown going up and at the end (R1, R2); names in pt and en (R3); smooth scroll and focus on the heading, instant scroll with reduced motion (R4)
+
+## Known failures
