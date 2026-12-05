@@ -24,7 +24,7 @@ R10. A failed call goes back to the HTTP client with 500 and `{ok: false, error:
 - `apps/manager/src/agent/log.ts:15` — writing the file; `:20` — rotating it
 - `apps/manager/src/agent/log.ts:65` — short error text; `:81` — the error text without paths and without pieces of JSON
 - `apps/manager/src/agent/start.ts:62` — root from `SA_HOME` and creation of the log
-- `apps/manager/src/agent/env.ts:67` — `logs` folder
+- `apps/manager/src/agent/env.ts:69` — `logs` folder
 - `apps/manager/src/agent/server.ts:361` — log and response of a failed call
 - `apps/manager/src/agent/server.ts:435` — log and response of a failed request
 - `apps/manager/src/agent/controller.ts:245` — the `job` line of each finished job; `apps/manager/src/agent/rpc.ts:324` — its source, from the pending request

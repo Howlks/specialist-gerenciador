@@ -31,7 +31,7 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 ## Files
 
 - `specialist-context: src/core/node/controller/sessoes.ts` (new) — `sessoesAbertas` and `avisoDeCache` (R1 to R7)
-- `apps/manager/src/agent/rpc.ts` — `sessoes` call next to the ones that do not require the key, with `claudeDir` from `apps/manager/src/agent/env.ts:54` (R8)
+- `apps/manager/src/agent/rpc.ts` — `sessoes` call next to the ones that do not require the key, with `claudeDir` from `apps/manager/src/agent/env.ts:56` (R8)
 - `apps/manager/src/shared/api.ts:28` — `SaCalls` with `sessoes` (R8)
 - `apps/manager/src/interface/src/state/actions.ts:189` — `toggle`; `:201` — `disableIdle` (R11)
 - `apps/manager/src/interface/src/features/perfis/` (new, from `profiles-screen`) — the text in the profile modals (R9); the bulk modal (R10)
