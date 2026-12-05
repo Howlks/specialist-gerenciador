@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
 import { planRemoval, runRemoval, stamp } from '../src/node/remove-from-ai.ts'
-import { createFakeHome, snapshot, write } from './fake-home.ts'
+import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
 import { removeTree } from './temp-folder.ts'
 
 useManagerLanguage()
@@ -26,13 +26,44 @@ describe('planRemoval', () => {
     const { ctl, home } = setup()
     const plan = planRemoval(ctl, ['figma', 'codex:mcp:blender', 'codex-data'], { now: NOW })
     expect(plan.problems).toEqual([])
-    expect(plan.removals.map((r) => [r.item.id, r.to])).toEqual([
-      ['cursor:mcp:figma', join(home, '.specialist-agent', 'removidos', 'cursor', 'mcp', `figma-${stamp(NOW)}.json`)],
-      ['codex:mcp:blender', join(home, '.specialist-agent', 'removidos', 'codex', 'mcp', `blender-${stamp(NOW)}.json`)],
-      // Cursor also reads ~/.agents/skills, but there the skill is Codex's: the manageable one wins.
-      ['codex:skill:codex-data', join(home, '.specialist-agent', 'lixeira', `${stamp(NOW)}-codex-codex-data`)],
+    // A server's copy: only the folder before the question (the library names the file when it writes it).
+    expect(plan.removals.map((r) => [r.item.id, r.to, r.alsoIn])).toEqual([
+      ['cursor:mcp:figma', join(home, '.specialist-agent', 'removidos', 'cursor', 'mcp'), []],
+      ['codex:mcp:blender', join(home, '.specialist-agent', 'removidos', 'codex', 'mcp'), []],
+      // Cursor also reads ~/.agents/skills, but there the skill is Codex's: the manageable one wins, and Cursor loses it too.
+      ['codex:skill:codex-data', join(home, '.specialist-agent', 'lixeira', `${stamp(NOW)}-codex-codex-data`), ['cursor']],
     ])
     expect(stamp(NOW)).toBe('20261205-090807')
+  })
+
+  it('a Cursor skill in the shared folder is removed as the Codex one, naming both AIs', () => {
+    const { ctl } = setup()
+    for (const target of ['codex-data', 'cursor:skill:codex-data']) {
+      const plan = planRemoval(ctl, [target], { ai: 'cursor', now: NOW })
+      expect(plan.problems, target).toEqual([])
+      expect(plan.removals.map((r) => [r.item.id, r.ai, r.alsoIn])).toEqual([['codex:skill:codex-data', 'codex', ['cursor']]])
+    }
+  })
+
+  it('an exact id picks one of two items with the same id (the library names the second <id>#2)', () => {
+    const { ctl, home } = setup()
+    // Without Codex, ~/.agents/skills is Cursor's: the same skill in both Cursor folders gives cursor:skill:dup and #2.
+    removeTree(join(home, '.codex'))
+    write(join(home, '.cursor', 'skills', 'dup', 'SKILL.md'), skill('dup', 'One.'))
+    write(join(home, '.agents', 'skills', 'dup', 'SKILL.md'), skill('dup', 'Two.'))
+    expect(ctl.items('cursor').filter((i) => i.name === 'dup').map((i) => i.id)).toEqual(['cursor:skill:dup', 'cursor:skill:dup#2'])
+    const first = planRemoval(ctl, ['cursor:skill:dup'], { now: NOW })
+    expect(first.problems).toEqual([])
+    expect(first.removals.map((r) => r.item.path)).toEqual([join(home, '.cursor', 'skills', 'dup')])
+    expect(planRemoval(ctl, ['cursor:skill:dup#2'], { now: NOW }).removals.map((r) => r.item.path)).toEqual([join(home, '.agents', 'skills', 'dup')])
+    expect(planRemoval(ctl, ['dup']).problems[0]!.text).toMatch(/é mais de um item: cursor:skill:dup, cursor:skill:dup#2/)
+  })
+
+  it('with neither Cursor nor Codex on the computer, that is the one problem', () => {
+    const { ctl, home } = setup()
+    removeTree(join(home, '.cursor'))
+    removeTree(join(home, '.codex'))
+    expect(planRemoval(ctl, ['figma', 'codex-data']).problems.map((p) => p.text)).toEqual(['O Cursor e o Codex não estão neste computador.'])
   })
 
   it('missing, Claude Code, ambiguous, not manageable, in the library and an absent AI are problems', () => {

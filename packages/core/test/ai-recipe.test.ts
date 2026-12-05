@@ -45,9 +45,11 @@ const steps = (id: string, ai: 'claude' | 'cursor' | 'codex', os: OS = 'linux') 
   itemSteps(index.byId[id]!, { os, base: BASE, home: H, torch: 'cpu', seen: new Set(), join, ai })
 
 describe('skills (R11)', () => {
+  const shared = { type: 'msg', text: `A skill fica em ${join('~', '.agents', 'skills')}, a pasta de skills que o Cursor e o Codex leem: vale nos dois que estiverem neste computador.` }
+
   it('skills add with -a claude-code becomes -a cursor or -a codex; the other commands stay', () => {
-    expect(steps('emil', 'cursor')).toEqual({ status: 'install', ai: 'cursor', steps: [{ type: 'shell', cwd: BASE, lenient: false, cmd: 'npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a cursor -g -y' }] })
-    expect(steps('reverse', 'codex').steps.map((s) => s.type === 'shell' && s.cmd)).toEqual(['uv tool install reverse-api-engineer', 'npx -y skills add kalil0321/reverse-api-engineer -a codex -g -y'])
+    expect(steps('emil', 'cursor')).toEqual({ status: 'install', ai: 'cursor', steps: [{ type: 'shell', cwd: BASE, lenient: false, cmd: 'npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a cursor -g -y' }, shared] })
+    expect(steps('reverse', 'codex').steps.map((s) => (s.type === 'shell' ? s.cmd : s.type))).toEqual(['uv tool install reverse-api-engineer', 'npx -y skills add kalil0321/reverse-api-engineer -a codex -g -y', 'msg'])
   })
 
   it('no recipe when a command starts with claude, or there is no skills add', () => {
@@ -55,10 +57,11 @@ describe('skills (R11)', () => {
     expect(steps('no-skills-add', 'codex').reason).toBe('Sem receita para o Codex')
   })
 
-  it('skilldir clones into ~/.cursor/skills (Cursor) or ~/.agents/skills (Codex), unless the folder exists', () => {
-    for (const [ai, folder] of [['cursor', '.cursor'], ['codex', '.agents']] as const) {
-      const dest = join(H, folder, 'skills', 'roblox-game')
-      expect(steps('roblox', ai).steps).toEqual([{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', 'https://github.com/a/roblox', dest], cwd: BASE, unlessExists: dest, cloneOf: 'https://github.com/a/roblox' }])
+  // skills add -a cursor -g writes to ~/.agents/skills (the skills CLI's source, not its docs table): the clone goes there too.
+  it('skilldir clones into ~/.agents/skills for both AIs, unless the folder exists, and says the folder is shared', () => {
+    for (const ai of ['cursor', 'codex'] as const) {
+      const dest = join(H, '.agents', 'skills', 'roblox-game')
+      expect(steps('roblox', ai).steps).toEqual([{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', 'https://github.com/a/roblox', dest], cwd: BASE, unlessExists: dest, cloneOf: 'https://github.com/a/roblox' }, shared])
     }
   })
 })

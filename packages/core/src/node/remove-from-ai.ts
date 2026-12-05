@@ -3,7 +3,7 @@
 // ~/.specialist-agent/removidos/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
 // Claude Code items are removed from the window, which also updates registry.json.
 import { existsSync, mkdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type ContextItem } from 'specialist-context'
 import { MANAGER_CLI, type ContextController } from './context-controller.ts'
 
@@ -17,8 +17,13 @@ export interface Removal {
   target: string
   item: ContextItem
   ai: RemovableAi
-  /** Where it goes: the skill's folder in the trash, or the server's copy (the exact name comes from the library). */
+  /**
+   * Where it goes: the skill's folder in the trash, or the folder of the server's copy (the library names the file when
+   * it writes it, with its own clock and a free name).
+   */
   to: string
+  /** The other present AIs that read the same skill folder (Cursor and Codex share ~/.agents/skills): they lose it too. */
+  alsoIn: RemovableAi[]
 }
 
 export interface RemovalPlan {
@@ -51,12 +56,14 @@ function freePath(path: string): string {
   for (let n = 2; ; n++) if (!existsSync(`${path}-${n}`)) return `${path}-${n}`
 }
 
-/** Where a skill goes and where the copy of a server goes, for the message before the question. */
+/** Where a skill goes and the folder where the copy of a server goes, for the message before the question. */
 function destination(ctl: ContextController, i: ContextItem, ai: RemovableAi, now: Date): string {
   const root = join(ctl.environment.home, HOME_FOLDER)
-  if (i.kind === 'mcp') return join(root, REMOVED_FOLDER, ai, KIND_SEGMENT.mcp, `${safeName(i.name)}-${stamp(now)}.json`)
+  if (i.kind === 'mcp') return join(root, REMOVED_FOLDER, ai, KIND_SEGMENT.mcp)
   return freePath(join(root, TRASH_FOLDER, `${stamp(now)}-${ai}-${safeName(folderOf(i))}`))
 }
+
+const pathKey = (p: string) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p))
 
 /**
  * Finds each target (an id `<ai>:<kind>:<name>` or a name) among the skills and servers of Cursor and Codex, or of the
@@ -69,9 +76,13 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
   const claudeText = (t: string) => `${t} é do Claude Code: remova pela janela (${MANAGER_CLI} open).`
   if (ai === 'claude') return { removals, problems: targets.map((target) => ({ target, text: claudeText(target) })) }
   const ais = ai && ai !== 'all' ? [ai as RemovableAi] : REMOVABLE.filter((x) => present.has(x))
+  if (!ais.length) return { removals, problems: [{ target: targets.join(' '), text: 'O Cursor e o Codex não estão neste computador.' }] }
   for (const x of ais) if (!present.has(x)) problems.push({ target: x, text: `O ${AI_NAME[x]} não está neste computador (${ctl.folder(x)}).` })
-  const items = new Map(ais.filter((x) => present.has(x)).map((x) => [x, ctl.items(x).filter((i) => i.kind === 'skill' || i.kind === 'mcp')]))
+  // Every present AI is read, also when --ai asks for one: a shared skill folder belongs to one of them and is read by both.
+  const everywhere = new Map(REMOVABLE.filter((x) => present.has(x)).map((x) => [x, ctl.items(x).filter((i) => i.kind === 'skill' || i.kind === 'mcp')]))
+  const items = new Map(ais.filter((x) => present.has(x)).map((x) => [x, everywhere.get(x)!]))
   const claudeItems = () => (present.has('claude') ? ctl.items('claude') : [])
+  const readers = (i: ContextItem) => [...everywhere].filter(([, list]) => list.some((o) => o.kind === 'skill' && pathKey(o.path) === pathKey(i.path))).map(([x]) => x)
   const seen = new Set<string>()
   for (const target of targets) {
     const t = target.trim()
@@ -81,7 +92,10 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
       continue
     }
     const matches = (i: ContextItem) => (isId ? baseId(i.id) === t || i.id === t : i.name.toLowerCase() === t.toLowerCase() || folderOf(i).toLowerCase() === t.toLowerCase())
-    let found = [...items.values()].flat().filter(matches)
+    const all = [...items.values()].flat()
+    // An exact id wins: the library names the second item with the same id `<id>#2`, and the first one must stay reachable.
+    const exact = isId ? all.filter((i) => i.id === t) : []
+    let found = exact.length ? exact : all.filter(matches)
     // The same skill read from another AI's folder (Cursor also reads ~/.agents/skills) is not the one to remove.
     if (found.length > 1 && found.some((i) => i.manageable)) found = found.filter((i) => i.manageable)
     if (!found.length) {
@@ -93,12 +107,22 @@ export function planRemoval(ctl: ContextController, targets: readonly string[], 
       problems.push({ target, text: `${target} é mais de um item: ${found.map((i) => i.id).join(', ')}. Use o id ou --ai.` })
       continue
     }
-    const item = found[0]!
+    let item = found[0]!
+    // A Cursor skill in ~/.agents/skills is Codex's when Codex is present (`install --ai cursor` puts it there): the
+    // folder is removed as Codex's, and the plan names both AIs.
+    if (item.kind === 'skill' && !item.manageable && !item.inLibrary) {
+      const owner = [...everywhere.values()].flat().find((o) => o.ai !== item.ai && o.kind === 'skill' && o.manageable && !o.inLibrary && pathKey(o.path) === pathKey(item.path))
+      if (owner) item = owner
+    }
     if (seen.has(item.id)) continue
     seen.add(item.id)
+    const owner = item.ai as RemovableAi
     if (item.inLibrary) problems.push({ target, text: `${item.id} está guardado na biblioteca: devolva antes (${MANAGER_CLI} library return ${baseId(item.id)}).` })
     else if (!item.manageable) problems.push({ target, text: `${item.id} não pode ser removido${item.reason ? ` (${item.reason})` : ''}.` })
-    else removals.push({ target, item, ai: item.ai as RemovableAi, to: destination(ctl, item, item.ai as RemovableAi, now) })
+    else {
+      const alsoIn = item.kind === 'skill' ? readers(item).filter((x) => x !== owner) : []
+      removals.push({ target, item, ai: owner, to: destination(ctl, item, owner, now), alsoIn })
+    }
   }
   return { removals, problems }
 }

@@ -1,7 +1,10 @@
 // Install recipe for an AI other than Claude Code: the catalog commands are written for Claude Code (`-a claude-code`,
 // `~/.claude/skills`, `claude mcp add`), and this module turns them into the Cursor or Codex way, or says there is none.
 // Pure (no node:*): the plan runs the same in the browser. Confirmed in each tool's docs on 2026-12-05:
-// - `skills add -a cursor -g` writes to ~/.cursor/skills and `-a codex -g` to ~/.agents/skills (vercel-labs/skills, docs/agents.md);
+// - `skills add -a cursor -g` and `-a codex -g` both write to ~/.agents/skills, the folder Cursor and Codex both read. The
+//   source says so, not the table in docs/agents.md (which gives ~/.cursor/skills): in vercel-labs/skills
+//   src/agents/definitions.ts Cursor has `skillsDir: '.agents/skills'`, so `readsCanonicalGlobally('cursor')` is true and
+//   `getAgentBaseDir` in src/agents/installer.ts sends a global install, `--copy` included, to ~/.agents/skills;
 // - Codex reads only stdio (`command`) and streamable HTTP (`url`) servers from config.toml: no SSE (developers.openai.com/codex/mcp);
 // - Cursor reads `url` in ~/.cursor/mcp.json for both SSE and streamable HTTP servers (cursor.com/docs/context/mcp).
 import type { CatalogItem, OS, Step } from './types.ts'
@@ -23,11 +26,12 @@ export type McpServerConfig = { command: string; args: string[] } | { url: strin
 export const RECIPE_TXT = {
   noRecipe: (ai: string) => `Sem receita para o ${ai}`,
   claudeOnly: (ai: string) => `Sem receita para o ${ai}: só no Claude Code`,
+  sharedSkills: (folder: string) => `A skill fica em ${folder}, a pasta de skills que o Cursor e o Codex leem: vale nos dois que estiverem neste computador.`,
 }
 export type RecipeTexts = typeof RECIPE_TXT
 
-/** The skills folder `skills add -a <ai> -g` uses, inside the home folder. */
-const SKILL_FOLDER: Record<OtherAi, readonly string[]> = { cursor: ['.cursor', 'skills'], codex: ['.agents', 'skills'] }
+/** The skills folder `skills add -a <ai> -g` uses, inside the home folder: the same for both (see the top of the file). */
+const SKILL_FOLDER: Record<OtherAi, readonly string[]> = { cursor: ['.agents', 'skills'], codex: ['.agents', 'skills'] }
 
 const SKILLS_ADD = /(^|\s)skills(@[\w.-]+)?\s+add\s/
 const CLAUDE_CODE_AGENT = /(\s)-a\s+claude-code(?=\s|$)/
@@ -112,7 +116,7 @@ export type RecipeResult = { steps: Step[] } | { skip: string }
 /**
  * The steps of a `skill`, `mcp`, `plugin` or `mod` item in Cursor or Codex, or the reason there is no recipe.
  * `skill`: the `skills add ... -a claude-code` commands get `-a cursor` or `-a codex` (no command may start with `claude `);
- * `skilldir` clones into the AI's skills folder. `mcp`: each `claude mcp add` becomes an `mcp` step (the catalog's `mcp`
+ * `skilldir` clones into ~/.agents/skills; both end with a note that Cursor and Codex share that folder. `mcp`: each `claude mcp add` becomes an `mcp` step (the catalog's `mcp`
  * field wins over the command); the other commands stay. `plugin` and `mod`: Claude Code only.
  */
 export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): RecipeResult {
@@ -127,13 +131,15 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
     case 'mod':
       return { skip: T.claudeOnly(label) }
     case 'skill': {
+      // The folder is shared: a skill installed for one of the two shows in the other too, and the plan says so.
+      const shared: Step = { type: 'msg', text: T.sharedSkills(ctx.join('~', ...SKILL_FOLDER[ai])) }
       if (i.t === 'skilldir' && i.dir && i.url) {
         const dest = ctx.join(ctx.home, ...SKILL_FOLDER[ai], i.dir)
-        return { steps: [{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url, dest], cwd: ctx.base, unlessExists: dest, cloneOf: i.url }] }
+        return { steps: [{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url, dest], cwd: ctx.base, unlessExists: dest, cloneOf: i.url }, shared] }
       }
       if (i.t !== 'cmd' || commands.some((c) => /^claude\s/.test(c.trim()))) return none
       if (!commands.some((c) => SKILLS_ADD.test(c) && CLAUDE_CODE_AGENT.test(c))) return none
-      return { steps: shells(commands.map((c) => (SKILLS_ADD.test(c) ? c.replace(CLAUDE_CODE_AGENTS, `$1-a ${ai}`) : c))) }
+      return { steps: [...shells(commands.map((c) => (SKILLS_ADD.test(c) ? c.replace(CLAUDE_CODE_AGENTS, `$1-a ${ai}`) : c))), shared] }
     }
     case 'mcp': {
       if (i.t !== 'cmd') return none

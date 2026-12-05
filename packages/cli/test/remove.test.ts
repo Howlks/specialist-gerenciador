@@ -20,8 +20,13 @@ describe('remove', { timeout: 120000 }, () => {
     const before = snapshot(f.home)
     const dry = run(f, '', 'remove', 'figma', 'codex-data', '--dry-run')
     expect(dry.code).toBe(0)
-    expect(dry.out).toMatch(/figma \(conector do Cursor\): cópia da configuração em\s+~[\\/]\.specialist-agent[\\/]removidos[\\/]cursor[\\/]mcp[\\/]figma-\d{8}-\d{6}\.json/)
-    expect(dry.out).toMatch(/codex-data \(skill do Codex\): a pasta vai para\s+~[\\/]\.specialist-agent[\\/]lixeira[\\/]\d{8}-\d{6}-codex-codex-data/)
+    // The lines wrap at the terminal width: compare with the spaces joined.
+    const flat = dry.out.replace(/\s+/g, ' ')
+    // Before the question only the copy's folder is certain: the library names the file when it writes it.
+    expect(flat).toMatch(/figma \(conector do Cursor\): cópia da configuração na pasta ~[\\/]\.specialist-agent[\\/]removidos[\\/]cursor[\\/]mcp /)
+    expect(flat).not.toMatch(/figma-\d{8}-\d{6}\.json/)
+    // Cursor reads ~/.agents/skills too: the line says it loses the skill as well.
+    expect(flat).toMatch(/codex-data \(skill do Codex; sai também do Cursor, que lê a mesma pasta\): a pasta vai para ~[\\/]\.specialist-agent[\\/]lixeira[\\/]\d{8}-\d{6}-codex-codex-data/)
     expect(dry.out).toContain('Simulação: nada foi removido.')
     const no = run(f, 'n\n', 'remove', 'figma')
     expect(no.code).toBe(0)
@@ -35,6 +40,7 @@ describe('remove', { timeout: 120000 }, () => {
     const r = run(f, '', 'remove', 'figma', 'codex:mcp:blender', 'codex-data', '--yes')
     expect(r.code).toBe(0)
     expect(r.out).toContain('Vale numa sessão nova do Cursor e do Codex.')
+    expect(r.out.replace(/\s+/g, ' ')).toMatch(/✓ figma: cópia em ~[\\/]\.specialist-agent[\\/]removidos[\\/]cursor[\\/]mcp[\\/]figma-\d{8}-\d{6}\.json/)
     expect(JSON.parse(readFileSync(join(f.home, '.cursor', 'mcp.json'), 'utf8'))).toEqual({ mcpServers: {} })
     expect(readFileSync(join(f.home, '.codex', 'config.toml'), 'utf8')).not.toContain('blender')
     expect(readdirSync(join(f.home, '.specialist-agent', 'removidos', 'cursor', 'mcp'))).toEqual([expect.stringMatching(/^figma-\d{8}-\d{6}\.json$/)])
@@ -72,6 +78,14 @@ describe('remove', { timeout: 120000 }, () => {
     expect(snapshot(f.home)).toEqual(before)
     expect(run(f, '', 'library', 'return', 'codex:skill:codex-data', '--ai', 'codex').code).toBe(0)
     expect(existsSync(join(f.home, '.agents', 'skills', 'codex-data', 'SKILL.md'))).toBe(true)
+  })
+
+  it('--ai cursor removes a skill in ~/.agents/skills (where install --ai cursor puts it) and names both AIs', () => {
+    const f = createFakeHome()
+    const r = run(f, '', 'remove', 'codex-data', '--ai', 'cursor', '--yes')
+    expect(r.code).toBe(0)
+    expect(existsSync(join(f.home, '.agents', 'skills', 'codex-data'))).toBe(false)
+    expect(r.out).toContain('Vale numa sessão nova do Cursor e do Codex.')
   })
 
   it('no target is a usage error', () => {

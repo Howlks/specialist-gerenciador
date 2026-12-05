@@ -24,8 +24,10 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
   say('  ' + c.bold('Vai sair'))
   for (const r of plan.removals) {
     const kind = KIND_TEXT[r.item.kind as keyof typeof KIND_TEXT] ?? r.item.kind
-    const where = r.item.kind === 'mcp' ? `cópia da configuração em ${tilde(r.to)}` : `a pasta vai para ${tilde(r.to)}`
-    say(wrap(`${r.item.name} (${kind} do ${AI_NAME[r.ai]}): ${where}`, 4))
+    // The copy's file name comes from the library when it writes it: before the question, only its folder is certain.
+    const where = r.item.kind === 'mcp' ? `cópia da configuração na pasta ${tilde(r.to)}` : `a pasta vai para ${tilde(r.to)}`
+    const shared = r.alsoIn.length ? `; sai também do ${r.alsoIn.map((x) => AI_NAME[x]).join(' e do ')}, que lê a mesma pasta` : ''
+    say(wrap(`${r.item.name} (${kind} do ${AI_NAME[r.ai]}${shared}): ${where}`, 4))
   }
   if (flags.dryRun) {
     say()
@@ -45,7 +47,8 @@ export async function remove(ctl: ContextController, targets: string[], flags: F
     if (r.ok) say(c.green(wrap(`✓ ${r.removal.item.name}: ${r.removal.item.kind === 'mcp' ? 'cópia em' : 'foi para'} ${tilde(r.to!)}`, 2)))
     else say(c.red(wrap(`${r.removal.item.name}: ${r.error}`, 2)))
   }
-  if (results.some((r) => r.ok)) say(c.dim(`  Vale numa sessão nova do ${[...new Set(results.filter((r) => r.ok).map((r) => AI_NAME[r.removal.ai]))].join(' e do ')}.`))
+  const touched = new Set(results.filter((r) => r.ok).flatMap((r) => [r.removal.ai, ...r.removal.alsoIn]))
+  if (touched.size) say(c.dim(`  Vale numa sessão nova do ${(['cursor', 'codex'] as const).filter((x) => touched.has(x)).map((x) => AI_NAME[x]).join(' e do ')}.`))
   return results.every((r) => r.ok) ? 0 : 1
 }
 

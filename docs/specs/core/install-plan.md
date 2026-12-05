@@ -42,7 +42,7 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
 - `packages/core/src/catalog.ts:260` — `isNew`; `:263` — `securityLevel`
 - `packages/core/src/types.ts:132` — type `Step`
-- `packages/core/src/ai-recipe.ts:118` — `aiRecipe`, the Cursor and Codex recipe (R1)
+- `packages/core/src/ai-recipe.ts:122` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
 ## Tests

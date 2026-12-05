@@ -144,7 +144,7 @@ export interface Summary {
   failed: PlannedItem[]
 }
 
-/** Runs the plan in order and returns the summary. egister writes the mcp steps (default: the context controller). */
+/** Runs the plan in order and returns the summary. `register` writes the mcp steps (default: the context controller). */
 export function executePlan(plan: Plan, { register = controllerRegister }: { register?: Register } = {}): Summary {
   if (!createFolder(plan.base, '  ')) {
     // Without the base folder nothing runs: every active item gets a problem and the summary comes out anyway.
