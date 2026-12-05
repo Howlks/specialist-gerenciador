@@ -62,7 +62,7 @@ function Panel({ tab, entry: e, item: m, installed, manageKey }: { tab: DrawerTa
   return (
     <>
       {e && <EntryOverview entry={e} hasItem={!!m} />}
-      {m && <CatalogOverview item={m} />}
+      {m && <CatalogOverview item={m} measured={e?.measured} />}
     </>
   )
 }

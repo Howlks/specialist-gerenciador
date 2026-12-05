@@ -1,6 +1,7 @@
 // Part of the drawer about the catalog item, one piece per tab (drawer-and-media.md R25): what it does, the PC and the
 // preview in "Visão geral"; how to use and the catalog actions in "Instalar"; the numbers, the note and the packs in
 // "Detalhes". The videos and the security have their own tabs.
+import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { VerdictTag } from '../../components/Badges'
 import { ActionsRow, Banner, Facts } from '../../components/Blocks'
@@ -12,11 +13,15 @@ import { useVerdict } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
+import { ConnectorTools } from './ConnectorTools'
 import { Preview } from '../media/Media'
 import s from './Details.module.css'
 
-/** "Visão geral": what it does, the advanced-use warning, the powers, the PC verdict (R14) and the preview (R15, R16). */
-export function CatalogOverview({ item: m }: { item: CatalogItem }) {
+/**
+ * "Visão geral": what it does, the advanced-use warning, the powers, a connector's tools (R28, with the installed
+ * connector's measurement when opened by key), the PC verdict (R14) and the preview (R15, R16).
+ */
+export function CatalogOverview({ item: m, measured }: { item: CatalogItem; measured?: MeasuredConnector }) {
   const { t, tx, powers, lab } = useI18n()
   const v = useVerdict(m)
   const list = powers(m)
@@ -39,6 +44,7 @@ export function CatalogOverview({ item: m }: { item: CatalogItem }) {
           </ul>
         </div>
       )}
+      <ConnectorTools item={m} measured={measured} />
       {v && v.k !== 'addon' && (
         <div>
           <h3>{t('d.pc')}</h3>

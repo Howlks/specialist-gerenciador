@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
+import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
 import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
@@ -206,6 +207,16 @@ export function validateFilters(item, where) {
 
 const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
+/**
+ * A connector's tool list (connector-tools.md R2, R3): the core's rules, plus the English description of every tool,
+ * so the English screens never show the Portuguese one.
+ */
+function validateTools(item, where) {
+  const errors = connectorToolsProblems(item, where);
+  if (!errors.length && Array.isArray(item.tools)) item.tools.forEach((t, n) => t.descEn === undefined && errors.push(`${where}: "tools" ${n + 1} (${t.name}): falta "descEn"`));
+  return errors;
+}
+
 /** The top-level lists and maps the checks read: without them the catalog is reported, never an exception. */
 function validateShape(catalogo, estatisticas) {
   if (!isMap(catalogo)) return ["o catálogo não é um objeto JSON"];
@@ -256,7 +267,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
     if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
-    errors.push(...validateAdvanced(item, where), ...validateFilters(item, where));
+    errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where));
   }
   for (const item of catalogo.itens) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);
