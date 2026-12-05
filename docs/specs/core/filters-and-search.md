@@ -44,7 +44,7 @@ R20. The site does not offer the `status` value `atualizar`, because it does not
 
 ## Tests
 
-- `packages/core/test/filters.test.ts` — attributes (`:22`), search (`:77`), counts and status (`:97`), order (`:144`), the `trending` order with unknown gains last and a pack's sum (`:157`), address (`:160`), values (`:183`), names (`:205`). No test proves the 4- and 8-letter boundary of R7.
+- `packages/core/test/filters.test.ts` — attributes (`:22`), search (`:77`), counts and status (`:97`), order (`:144`), the `trending` order with unknown gains last and a pack's sum (`:157`), address (`:175`), values (`:198`), names (`:220`). No test proves the 4- and 8-letter boundary of R7.
 - `packages/core/test/core.test.ts:72` — terminal search with a typo (R10)
 
 ## Known failures

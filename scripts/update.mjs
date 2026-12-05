@@ -161,7 +161,7 @@ export function usualPace(stars, created, previousRun) {
  */
 export function mergeStats(previousStats, added, contribs, repos, today) {
   const final = { atualizadoEm: today, repos: {} };
-  const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [], foraDoRitmo: [] };
+  const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [], offPace: [] };
   const sameDay = previousStats.atualizadoEm === today;
   repos.forEach((repo, i) => {
     const previousRepo = previousStats.repos?.[repo] || {};
@@ -186,7 +186,7 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
     const field = (key) => (n[key] !== undefined ? n[key] : previousRepo[key] ?? null);
     if (weekGain >= SPIKE_MIN) {
       const pace = usualPace(previousRepo.estrelas, field("criado"), previousStats.atualizadoEm);
-      if (pace !== null && weekGain >= SPIKE_FACTOR * pace) report.foraDoRitmo.push([repo, weekGain, Math.round(pace)]);
+      if (pace !== null && weekGain >= SPIKE_FACTOR * pace) report.offPace.push([repo, weekGain, Math.round(pace)]);
     }
     final.repos[repo] = {
       estrelas: n.estrelas ?? previousRepo.estrelas ?? 0,
@@ -202,7 +202,7 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
     };
   });
   report.subiram.sort((a, b) => b[1] - a[1]);
-  report.foraDoRitmo.sort((a, b) => b[1] - a[1]);
+  report.offPace.sort((a, b) => b[1] - a[1]);
   return { final, report };
 }
 
@@ -215,7 +215,7 @@ export function reviewBody(report) {
   list("Não encontrados: mantive os dados antigos / Not found: the old data stays", report.sumiram);
   list(
     "Subida fora do ritmo: conferir antes de destacar em alta / Gain far above the usual pace: check before featuring it as trending",
-    (report.foraDoRitmo || []).map(([repo, gain, pace]) => `${repo}: +${gain} na semana, ritmo de ~${pace} por semana / +${gain} this week, usual pace ~${pace} a week`),
+    (report.offPace || []).map(([repo, gain, pace]) => `${repo}: +${gain} na semana, ritmo de ~${pace} por semana / +${gain} this week, usual pace ~${pace} a week`),
   );
   if (!parts.length) return "";
   return `Repositórios do catálogo que precisam de revisão (\`data/catalogo.json\`). / Catalog repositories that need a review.\n\n${parts.join("\n")}`;
@@ -245,7 +245,7 @@ async function main(args) {
   if (report.arquivados.length) console.log("Arquivados (revisar no catálogo): " + report.arquivados.join(", "));
   if (report.renomeados.length) console.log("Renomeados (atualizar o campo repo): " + report.renomeados.join(", "));
   if (report.sumiram.length) console.log("Não encontrados (mantive os dados antigos): " + report.sumiram.join(", "));
-  if (report.foraDoRitmo.length) console.log("Fora do ritmo (conferir): " + report.foraDoRitmo.map(([r, g, p]) => `${r} (+${g}, ritmo ~${p}/semana)`).join(", "));
+  if (report.offPace.length) console.log("Fora do ritmo (conferir): " + report.offPace.map(([r, g, p]) => `${r} (+${g}, ritmo ~${p}/semana)`).join(", "));
   const review = reviewBody(report);
   if (reviewFile && review) writeFileSync(reviewFile, review);
 }

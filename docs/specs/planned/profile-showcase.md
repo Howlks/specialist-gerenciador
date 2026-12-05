@@ -39,7 +39,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - `.github/ISSUE_TEMPLATE/perfil.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `perfil` label (R3, R4)
 - `scripts/community.mjs:55` — `buildCommunity`; `:71` — query with `reactions`; `:116` — `searchIssues` (R4 to R9)
 - `specialist-context: src/core/controller/vitrine.ts` (new), with `encodeProfile` and `decodeProfile` (`packages/core/src/codes.ts`) and `share.ts` of specialist-context 2.2.0 from `core/shared-profiles.md` — preview and cost (R13, R14)
-- `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card and chips (R10 to R15); `packages/core/src/community.ts:30` — `readCommunityPacks`, model for the check (R11)
+- `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card and chips (R10 to R15); `packages/core/src/community.ts:46` — `readCommunityPacks`, model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `urlEnviarPerfil` next to `submitPackUrl` (R10)
 - `apps/web/src/features/layout/Header.tsx:16`, `apps/web/src/features/layout/PageTitle.tsx:11` and `apps/web/src/lib/seo.ts:8` — route (R10)
 - `apps/web/src/features/packs/ImportCode.tsx:16` — reading `SAP-` (R17); `apps/web/src/features/find-pack/FindBox.tsx:23` — link (R19)

@@ -349,15 +349,16 @@ it('the data script exports its entry point as main, the name scripts/build.mjs 
 })
 
 describe('community feed (routes-and-static-export R3, community-showcase R22)', () => {
-  it('/community.json serves catalog/community.json: versao 1, generatedAt and the packs the showcase shows', async () => {
+  it('/community.json serves catalog/community.json: English keys, version 1, generatedAt and the packs the showcase shows', async () => {
     const { GET } = await import('@/app/community.json/route')
+    const { toFeedPack } = await import('@specialist-agent/core/community')
     const res = GET()
     expect(res.headers.get('content-type')).toContain('application/json')
     const served = JSON.parse(await res.text())
     expect(served).toEqual(read('catalog/community.json'))
-    expect(Object.keys(served)).toEqual(['versao', 'generatedAt', 'packs'])
+    expect(Object.keys(served)).toEqual(['version', 'generatedAt', 'packs'])
     expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
     const itemIds = new Set<string>(read('catalog/catalog.json').itens.map((m: { id: string }) => m.id))
-    expect(served.packs).toEqual(shownPacks(read('data/comunidade.json').packs, itemIds))
+    expect(served.packs).toEqual(shownPacks(read('data/comunidade.json').packs, itemIds).map(toFeedPack))
   })
 })

@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
-import { buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
+import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed } from "./feed-app.mjs";
@@ -53,7 +53,6 @@ export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_
   }
 }
 
-const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
 const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//;
 
 /**
@@ -63,7 +62,7 @@ const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//;
 export function mergeContributors(code, packs = []) {
   const out = new Map();
   const add = (login, avatar, role) => {
-    if (typeof login !== "string" || !LOGIN.test(login)) return;
+    if (typeof login !== "string" || !GITHUB_LOGIN.test(login)) return;
     const key = login.toLowerCase();
     const known = out.get(key);
     if (known) {

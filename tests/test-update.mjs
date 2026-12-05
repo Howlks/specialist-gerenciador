@@ -84,11 +84,11 @@ test("a gain far above the usual pace goes to the review issue (R23)", () => {
   const before = { atualizadoEm: "2026-11-30", repos: { "a/spike": { estrelas: 520, criado: "2025-12-01" }, "a/steady": { estrelas: 52000, criado: "2025-12-01" }, "a/small": { estrelas: 10, criado: "2025-12-01" } } };
   const added = { "a/spike": { nomeAtual: "a/spike", estrelas: 520 + SPIKE_MIN + 10 }, "a/steady": { nomeAtual: "a/steady", estrelas: 52900 }, "a/small": { nomeAtual: "a/small", estrelas: 10 + SPIKE_MIN - 1 } };
   const { report } = mergeStats(before, added, [], ["a/spike", "a/steady", "a/small"], "2026-12-07");
-  assert.deepEqual(report.foraDoRitmo, [["a/spike", SPIKE_MIN + 10, 10]], "steady grows at its pace; small is under the minimum");
+  assert.deepEqual(report.offPace, [["a/spike", SPIKE_MIN + 10, 10]], "steady grows at its pace; small is under the minimum");
   assert.ok(SPIKE_MIN + 10 >= SPIKE_FACTOR * 10);
   const body = reviewBody(report);
   assert.match(body, /Subida fora do ritmo[^\n]*\n- \[ \] a\/spike: \+60 na semana, ritmo de ~10 por semana/);
-  assert.equal(reviewBody({ ...report, foraDoRitmo: [] }), "", "without a spike there is nothing to review");
+  assert.equal(reviewBody({ ...report, offPace: [] }), "", "without a spike there is nothing to review");
 });
 
 test("the public catalog carries the weekly gain as trending, and drops a hand-written one (catalog-format R22)", () => {

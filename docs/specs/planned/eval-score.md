@@ -42,7 +42,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 - `scripts/data.mjs:67` — adds the evaluations check; `:95` — reads the optional file; `:69` — passes to the public catalog
 - `scripts/public-catalog.mjs:38` — puts `nota` on each item; `scripts/validate.mjs:216` — refuses `nota` in the edited catalog (R4)
 - `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
-- `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:395` — `Filter`; `:441` — `failedRules`; `:476` — `comparator`; `:531` — `activeFilterCount`; `:554` and `:571` — URL
+- `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:149` — attributes; `:395` — `Filter`; `:441` — `failedRules`; `:476` — `comparator`; `:531` — `activeFilterCount`; `:561` and `:578` — URL
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:160` — where it goes, after `Preview`
 - `apps/web/src/features/explore/FilterPanel.tsx:120` — filter; `apps/web/src/features/packs/Packs.tsx:21` — removes the `nota` order

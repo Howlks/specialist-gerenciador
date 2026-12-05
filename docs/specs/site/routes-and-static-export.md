@@ -52,7 +52,8 @@ R20. Nothing links to an old address: the site, the manager, the CLI, the instal
 
 - `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12), each redirect page in `out/` (meta refresh and canonical in `<head>`, `noindex`, the script and the link) and the old file names with the same bytes as the current ones (R18, R19). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:14`): without the build first, R1-R4, R7-R9, R18 and R19 have no proof in the export.
 - `apps/web/test/routes.test.ts` — the routes of each group (R1, R2); every old route has its redirect page, to a page that exists, and no other page answers at an old address; the redirect page's tags and its script keep the query and the hash; the sitemap has the new routes and no old one; no source file names an old address outside the redirect table; the old file names are not versioned (R17 to R20)
-- `apps/web/test/data.test.ts` — `/community.json` equal to `catalog/community.json`, with `versao`, `generatedAt` and the shown packs (R3, R4) — sitemap, robots, CNAME and security.txt
+- `apps/web/test/legal.test.ts:168` — sitemap, robots, CNAME and security.txt
+- `apps/web/test/data.test.ts` — `/community.json` equal to `catalog/community.json`, with `version`, `generatedAt` and the shown packs (R3, R4)
 - `apps/web/test/logic.test.ts:225` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
 - `apps/web/test/media.test.tsx:160` — content policy: `frame-src` origins and `object-src 'none'`
 - `tests/test-maintenance.mjs` — the redirect pages and the `/pt/` legal pages stay live in maintenance
