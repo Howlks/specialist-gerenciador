@@ -24,11 +24,11 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 
 ## Files
 
-- `apps/manager/src/agent/scanner.ts:181` — `scan`: adds the new source at `:184` and puts its `itemId` values into `known` (`:185`) (R1)
+- `apps/manager/src/agent/scanner.ts:181` — `scan`: adds the new source at `:189` and puts its `itemId` values into `known` (`:190`) (R1)
 - new: `apps/manager/src/agent/other-ais.ts` — reads the adapters, applies the folder owner and builds the entries (R1 to R8)
 - [specialist-context cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts) and [specialist-context codex.ts:90](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L90) — `inventory`, used unchanged; [specialist-context adapter.ts:59](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L59) — `Adapter`
 - `apps/manager/src/shared/types.ts:40` — `Entry` gains `ia` (R3)
-- `apps/manager/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:57` — `usageOf` (R10); `:102` — `sourceLine` (R9)
+- `apps/manager/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:57` — `usageOf` (R10); `:106` — `sourceLine` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:71` — lines of the Usage screen (R10)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` and `apps/manager/src/interface/src/state/store.ts:48` — chip row and filter by AI (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:134` and `apps/manager/src/interface/src/i18n/en/base.ts:135`
 - `apps/manager/src/interface/src/api/demo/data.ts:35` — Cursor and Codex entries in demo mode
@@ -41,7 +41,7 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 
 ## Known failures
 
-- The scan only builds the list with the Claude Code sources (`apps/manager/src/agent/scanner.ts:184`, `apps/manager/src/agent/env.ts:42`), and `Entry` has no `ia` (`apps/manager/src/shared/types.ts:40`). The key is `skill:<pasta>` (`apps/manager/src/agent/scanner.ts:83`): two AIs with the same folder would share `registry.json`, `status.json` and the kept versions.
+- The scan only builds the list with the Claude Code sources (`apps/manager/src/agent/scanner.ts:189`, `apps/manager/src/agent/env.ts:45`), and `Entry` has no `ia` (`apps/manager/src/shared/types.ts:40`). The key is `skill:<pasta>` (`apps/manager/src/agent/scanner.ts:83`): two AIs with the same folder would share `registry.json`, `status.json` and the kept versions.
 - `toggleSteps` and `removeSteps` only touch `~/.claude` and `~/.specialist-agent/disabled` (`apps/manager/src/agent/ops.ts:123`, `apps/manager/src/agent/claude.ts:259`): with `can.toggle` true on a Cursor skill, the step would move the wrong folder. Hence R7.
 - Usage is attributed by name (`apps/manager/src/interface/src/state/derived.ts:73-74`), and the Usage screen counts every skill and connector as 0 usage (`apps/manager/src/interface/src/features/usage/UsageScreen.tsx:70`). Without R10, the Cursor skill would take the usage of the Claude Code one.
 - The manager still has its own catalog index (`apps/manager/src/agent/catalog.ts:143`) besides the library's ([specialist-context catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts)), against the "only once" rule of `AGENTS.md`; the reason and the library task are in `manager/scan-installed.md`, "Known failures". The Claude Code read and the skill token count already come from the library (`manager/scan-installed.md` R1 and R12).

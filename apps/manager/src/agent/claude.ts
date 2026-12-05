@@ -104,9 +104,19 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   // What Claude Code loads, as the context controller reads it: no open project, so only the user's things.
   const adapter = () => createClaudeAdapter({ home: ctx.home, project: null, env: ctx.env, os: ctx.os })
-  const loaded = (kind: ContextItem['kind']) => adapter()
-    .inventory({})
-    .filter((i) => i.kind === kind && i.scope === 'user')
+  // Inside `readOnce` (one scan) the adapter's inventory is read once and shared by plugins and skills; outside it,
+  // every call reads again, so nothing stale is kept between scans.
+  let held: { items?: ContextItem[] } | null = null
+  const items = () => (held ? (held.items ??= adapter().inventory({})) : adapter().inventory({}))
+  const loaded = (kind: ContextItem['kind']) => items().filter((i) => i.kind === kind && i.scope === 'user')
+  async function readOnce<T>(fn: () => Promise<T>): Promise<T> {
+    held = {}
+    try {
+      return await fn()
+    } finally {
+      held = null
+    }
+  }
 
   // Plugins through the files (when the claude command is not on the PATH): the library's plugin items. The version and
   // the dates are not in them, so they come from the same record of installed_plugins.json.
@@ -187,7 +197,8 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   // Standalone skills in ~/.claude/skills, enabled and disabled (the app keeps the disabled ones separately). Name,
   // description and cost are the library's: the enabled ones from the adapter (with skillOverrides), the disabled ones
-  // from its skillsIn. A folder that is a plugin stays out.
+  // from its skillsIn. A folder that is a plugin stays out. The tokens are the item's `tokens`: 0 for a skill that
+  // Claude Code leaves out of its listing (`off` or `user-invocable-only` in skillOverrides, disable-model-invocation).
   function listSkills(): SkillInfo[] {
     const info = (enabled: boolean) => (i: ContextItem): SkillInfo => ({
       name: basename(i.path),
@@ -196,7 +207,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       dir: i.path,
       enabled,
       git: readGitInfo(realPath(i.path)),
-      tokens: i.cost ?? i.tokens,
+      tokens: i.tokens,
     })
     const notPlugin = (i: ContextItem) => !existsSync(join(i.path, '.claude-plugin', 'plugin.json'))
     return [
@@ -334,5 +345,5 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out }
     })
 
-  return { cli, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+  return { cli, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
 }

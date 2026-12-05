@@ -10,6 +10,7 @@ import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { createScanner } from '../../src/agent/scanner'
+import { idleEntries } from '../../src/interface/src/state/derived'
 import { tempFolder } from '../temp-folder'
 
 const { cat } = loadCatalog(createEnv({ home: tempFolder('sa-lib-'), os: 'linux', env: {} }))
@@ -43,7 +44,10 @@ function files(root: string): Record<string, string> {
 
 const long = 'Design engineering taste for interfaces. '.repeat(60)
 
-/** A fake home with plugins, skills (enabled, disabled, name-only, manual only, a plugin folder) and connectors. */
+/**
+ * A fake home with plugins (one record without installPath, one of a project), skills (enabled, disabled, name-only,
+ * off, manual only, a disabled manual one, a plugin folder) and connectors.
+ */
 function fakeHome(env: Record<string, string> = {}) {
   const home = tempFolder('sa-lib-')
   const ctx = createEnv({ home, os: 'linux', env })
@@ -53,18 +57,21 @@ function fakeHome(env: Record<string, string> = {}) {
       'superpowers@claude-plugins-official': [{ scope: 'user', installPath: join(home, 'p1'), version: '6.3.1', installedAt: '2026-10-01T00:00:00Z', gitCommitSha: 'abc' }],
       'savvy-progress@claude-kit': [{ scope: 'user', installPath: join(home, 'p2'), version: '1.0.0' }],
       'team-tool@claude-kit': [{ scope: 'project', projectPath: join(home, 'proj'), installPath: join(home, 'p3'), version: '2.0.0' }],
+      'lost@claude-kit': [{ scope: 'user', version: '0.1.0' }],
     },
   })
   write(join(home, 'p1', 'skills', 'brainstorming', 'SKILL.md'), '---\nname: brainstorming\ndescription: Ideas.\n---\n')
   write(join(home, 'p2', '.claude-plugin', 'plugin.json'), { name: 'savvy-progress' })
-  write(ctx.settingsJson, { enabledPlugins: { 'savvy-progress@claude-kit': false }, skillOverrides: { 'only-name': 'name-only' } })
+  write(ctx.settingsJson, { enabledPlugins: { 'savvy-progress@claude-kit': false }, skillOverrides: { 'only-name': 'name-only', hidden: 'off' } })
   write(join(ctx.skillsDir, 'emil-design-eng', 'SKILL.md'), `---\nname: emil-design-eng\ndescription: ${long}\nwhen_to_use: When polishing a UI.\n---\nBody.`)
   write(join(ctx.skillsDir, 'no-description', 'SKILL.md'), '---\nname: Nice Title\n---\nFirst line of the body.\n')
   write(join(ctx.skillsDir, 'only-name', 'SKILL.md'), '---\nname: only-name\ndescription: Shows only its name in the list.\n---\n')
   write(join(ctx.skillsDir, 'manual', 'SKILL.md'), '---\nname: manual\ndescription: Runs only when called.\ndisable-model-invocation: true\n---\n')
+  write(join(ctx.skillsDir, 'hidden', 'SKILL.md'), '---\nname: hidden\ndescription: Turned off in skillOverrides.\n---\n')
   write(join(ctx.skillsDir, 'packed', 'SKILL.md'), '---\nname: packed\ndescription: A plugin folder.\n---\n')
   write(join(ctx.skillsDir, 'packed', '.claude-plugin', 'plugin.json'), { name: 'packed' })
   write(join(ctx.disabledSkills, 'minha', 'SKILL.md'), '---\nname: minha\ndescription: Kept aside by the manager.\n---\n')
+  write(join(ctx.disabledSkills, 'parada', 'SKILL.md'), '---\nname: parada\ndescription: Kept aside, runs only when called.\ndisable-model-invocation: true\n---\n')
   write(ctx.claudeJson, { mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] }, remote: { type: 'http', url: 'https://example.com/mcp' } } })
   write(ctx.disabledMcp, { supabase: { type: 'http', url: 'https://mcp.supabase.com/mcp' } })
   return { home, ctx }
@@ -93,15 +100,15 @@ test('scan parity: skills, plugins and connectors are the adapter\'s items, and 
 
   const items = createClaudeAdapter({ home, project: null, env: {}, os: 'linux' }).inventory({})
   const skills = items.filter((i) => i.kind === 'skill' && i.scope === 'user' && !i.path.endsWith('packed'))
-  expect(skills.length).toBe(4)
+  expect(skills.length).toBe(5)
   for (const i of skills) {
     const folder = i.path.split(/[\\/]/).pop()!
     const e = by['skill:' + folder]!
     expect(e.enabled).toBe(true)
     expect(e.path).toBe(i.path)
     expect(e.description).toBe(i.description)
-    // One count: the scan's tokens are the library's cost, the number `specialist-agent context` shows.
-    expect(e.tokens).toBe(i.cost)
+    // One count: the scan's tokens are the library's, the number `specialist-agent context` shows.
+    expect(e.tokens).toBe(i.tokens)
   }
   expect(by['skill:packed']).toBeUndefined()
   // The description and the cost follow the library: when_to_use joins the description, the list cuts it at 1,536.
@@ -111,8 +118,11 @@ test('scan parity: skills, plugins and connectors are the adapter\'s items, and 
   expect(by['skill:no-description']!.description).toBe('First line of the body.')
   expect(by['skill:only-name']!.tokens).toBe(Math.ceil('- only-name'.length / 4))
   expect(by['skill:manual']!.tokens).toBe(0)
+  // Off in skillOverrides: still in ~/.claude/skills (enabled for the manager), but out of Claude Code's listing.
+  expect(by['skill:hidden']).toMatchObject({ enabled: true, tokens: 0 })
   expect(by['skill:minha']!.enabled).toBe(false)
   expect(by['skill:minha']!.tokens).toBe(listingCost('minha', 'Kept aside by the manager.'))
+  expect(by['skill:parada']).toMatchObject({ enabled: false, tokens: 0 })
 
   // Plugins without the claude command: the library's plugin items, version and dates from the same record.
   const plugins = items.filter((i) => i.kind === 'plugin')
@@ -122,6 +132,8 @@ test('scan parity: skills, plugins and connectors are the adapter\'s items, and 
     expect(by['plugin:' + p.name]!.path).toBe(p.path)
   }
   expect(by['plugin:team-tool@claude-kit']).toBeUndefined()
+  // A record without installPath: Claude Code has no folder to load, the adapter leaves it out, and so does the scan.
+  expect(by['plugin:lost@claude-kit']).toBeUndefined()
   expect(by['plugin:superpowers@claude-plugins-official']).toMatchObject({ version: '6.3.1', installedAt: '2026-10-01T00:00:00Z', commit: 'abc', scope: 'user', enabled: true })
   expect(by['plugin:savvy-progress@claude-kit']).toMatchObject({ version: '1.0.0', enabled: false })
 
@@ -168,4 +180,24 @@ test('links: where the library linker differs, the manager keeps its index (Know
   const program = cat.itens.find((m) => m.i.t !== 'skilldir' && !idx.skill.get(m.id) && link(m.id)?.id === m.id)!
   expect(program).toBeTruthy()
   expect(one(idx.skill.get(program.id))).toBeNull()
+})
+
+test('a skill that costs 0 tokens weighs nothing, so it stays out of the unused list; one with a cost goes in (usage R11, R13)', async () => {
+  const { ctx } = fakeHome()
+  const entries = Object.values(await scanOf(ctx))
+  const none = { days: 30, from: '2026-11-01', count: {}, last: {}, perDay: {}, updatedAt: null, files: 1 }
+  const idle = idleEntries(entries, none).map((e) => e.key)
+  expect(idle).toContain('skill:emil-design-eng')
+  expect(idle).toContain('skill:only-name')
+  expect(idle).not.toContain('skill:manual')
+  expect(idle).not.toContain('skill:hidden')
+})
+
+test('the inventory is shared only inside one scan: a skill added afterwards shows on the next read', async () => {
+  const { ctx } = fakeHome()
+  const claude = createClaude(ctx, noExec)
+  await createScanner(ctx, { claude, exec: noExec }).scan(cat)
+  write(join(ctx.skillsDir, 'later', 'SKILL.md'), '---\nname: later\ndescription: Added after the scan.\n---\n')
+  expect(claude.listSkills().map((s) => s.name)).toContain('later')
+  expect(await claude.readOnce(async () => claude.listSkills().length)).toBe(claude.listSkills().length)
 })
