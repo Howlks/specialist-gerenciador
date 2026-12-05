@@ -15,6 +15,13 @@ import { Home } from '@/features/home/Home'
 import { metadata } from '@/app/(site)/community/page'
 import { EN, PT, Providers } from './support'
 
+// One router for the whole file, so a test can see where the submit button sends an empty setup (community.md R11).
+const router = vi.hoisted(() => ({ push: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: router.push, replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/',
+}))
+
 const ROOT = join(__dirname, '..', '..', '..')
 const realConfig = JSON.parse(readFileSync(join(ROOT, 'data/config.json'), 'utf8'))
 const AVATAR = 'https://avatars.githubusercontent.com/u/1?v=4'
@@ -166,20 +173,24 @@ describe('the showcase is always there (community.md R8 to R11, R16)', () => {
     }
   })
 
-  it('with an empty setup the button warns; with items it opens the issue titled "Pack: "', () => {
+  it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled "Pack: "', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    router.push.mockClear()
     try {
       render(<Providers><CommunityHub /></Providers>)
       const button = screen.getByRole('button', { name: 'Enviar meu pack' })
       fireEvent.click(button)
       expect(screen.getByRole('status').textContent).toMatch(/Plugue alguns itens antes de enviar\./)
       expect(open).not.toHaveBeenCalled()
+      expect(router.push).toHaveBeenCalledWith('/explore')
+      router.push.mockClear()
       act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
       fireEvent.click(button)
       const url = new URL(String(open.mock.calls[0]![0]))
       expect(url.pathname).toBe('/Howlks/specialist-gerenciador/issues/new')
       expect(url.searchParams.get('title')).toBe('Pack: ')
       expect(url.searchParams.get('template')).toBe('pack.yml')
+      expect(router.push).not.toHaveBeenCalled()
     } finally {
       open.mockRestore()
     }

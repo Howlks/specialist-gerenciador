@@ -79,14 +79,28 @@ export function mergeContributors(code, packs = []) {
   return [...out.values()].slice(0, 100);
 }
 
-/** The contributors list from the public GitHub API without a token, plus the community pack authors. Any error: null. */
-export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, community = {}) {
+/**
+ * The community packs the showcase shows (the same checks as readCommunity in apps/web/src/features/community/data.ts):
+ * a title, a github.com address and at least one item still in the catalog. Only their authors get the "pack" mark.
+ */
+export function shownPacks(packs, itemIds) {
+  if (!Array.isArray(packs)) return [];
+  return packs.filter(
+    (p) => p && typeof p === "object" && typeof p.titulo === "string" && typeof p.url === "string" && /^https:\/\/github\.com\//.test(p.url) && Array.isArray(p.itens) && p.itens.some((id) => itemIds.has(id)),
+  );
+}
+
+/**
+ * The contributors list from the public GitHub API without a token, plus the authors of the packs the showcase shows
+ * (itemIds: the ids of the catalog items). Any error: null.
+ */
+export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, community = {}, itemIds = new Set()) {
   try {
     const r = await f(`https://api.github.com/repos/${repo}/contributors?per_page=100`, { signal: AbortSignal.timeout(ms), headers: { accept: "application/vnd.github+json" } });
     if (!r.ok) return null;
     const list = await r.json();
     if (!Array.isArray(list)) return null;
-    return mergeContributors(list, Array.isArray(community?.packs) ? community.packs : []);
+    return mergeContributors(list, shownPacks(community?.packs, itemIds));
   } catch {
     return null;
   }
@@ -163,8 +177,16 @@ export async function main() {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
-  const community = existsSync(join(ROOT, "data/comunidade.json")) ? readJson("data/comunidade.json", ROOT) : {};
-  const [versao, repo, contributors] = await Promise.all([npmVersion(), repoStats(), contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community)]);
+  // A broken data/comunidade.json stops the data step like the other inputs (the showcase would not build either).
+  let community = {};
+  try {
+    if (existsSync(join(ROOT, "data/comunidade.json"))) community = readJson("data/comunidade.json", ROOT);
+  } catch (e) {
+    console.error(`Dados parados: ${e.message}`);
+    process.exit(1);
+  }
+  const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
+  const [versao, repo, contributors] = await Promise.all([npmVersion(), repoStats(), contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds)]);
   write("catalog/catalog.json", output.catalogo);
   write("catalog/app.json", output.app);
   write("catalog/cursos.json", output.cursos);

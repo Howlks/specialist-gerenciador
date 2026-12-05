@@ -2,11 +2,11 @@
 
 /** The categories of the repository's Discussions, in the order the page shows them (R6). `pacotes` keeps the giscus comments. */
 export const DISCUSSION_CATEGORIES = [
-  { slug: 'duvidas', key: 'hub.cat.duvidas' },
-  { slug: 'ideias', key: 'hub.cat.ideias' },
-  { slug: 'mostre-seu-setup', key: 'hub.cat.mostre' },
-  { slug: 'novidades', key: 'hub.cat.novidades' },
-  { slug: 'pacotes', key: 'hub.cat.pacotes' },
+  { slug: 'duvidas', key: 'hub.cat.questions' },
+  { slug: 'ideias', key: 'hub.cat.ideas' },
+  { slug: 'mostre-seu-setup', key: 'hub.cat.showSetup' },
+  { slug: 'novidades', key: 'hub.cat.news' },
+  { slug: 'pacotes', key: 'hub.cat.itemComments' },
 ] as const
 
 export const discussionsUrl = (repo: string, slug?: string) => `https://github.com/${repo}/discussions${slug ? `/categories/${slug}` : ''}`

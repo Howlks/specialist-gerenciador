@@ -11,6 +11,8 @@
 .count{font:600 11.5px/1.6 var(--mono);background:var(--copper);color:var(--on-copper);border-radius:999px;padding:0 7px;min-width:20px;text-align:center}
 .tools{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
 .support{border-radius:999px}
+/* In the row, Apoiar is the heart only (its word is for screen readers and the tooltip), so the row fits from 1280 px (R4). */
+.supportIcon{padding:5px 9px}
 .support svg{color:#d6336c}
 .gh{flex:none}
 /* A long GPU name ends in "…" instead of pushing the row. */
