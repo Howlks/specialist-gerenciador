@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { MAX_PACK_VIDEOS, videoPlayer, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
+import { MAX_PACK_VIDEOS, videoPlayer, videoThumbnail, packVideos, videosToShow, type CreatorVideo } from '@specialist-agent/core/media'
 import { publicHash, validateCatalog, validatePreview, validateVideos } from '../../../scripts/validate.mjs'
 import { itemById, packById, ITEMS, PACKS } from '@/lib/catalog'
 import { CSP_SITE } from '@/lib/csp'
@@ -108,6 +108,9 @@ describe('video rules', () => {
     expect(videoPlayer(video.url)).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
     expect(videoPlayer('https://www.instagram.com/p/C9abcdEFG/')).toBe('https://www.instagram.com/p/C9abcdEFG/embed')
     expect(videoPlayer('https://www.youtube.com/watch?v=UtSSMs6ObqY&autoplay=1')).toBeNull()
+    expect(videoThumbnail(video.url)).toBe('https://i.ytimg.com/vi/UtSSMs6ObqY/hqdefault.jpg')
+    expect(videoThumbnail('https://www.instagram.com/p/C9abcdEFG/')).toBeNull()
+    expect(videoThumbnail('https://www.youtube.com/watch?v=UtSSMs6ObqY&autoplay=1')).toBeNull()
     const pt = { ...video, url: 'https://www.youtube.com/watch?v=XzEc6teAufU', idioma: 'pt' as const }
     expect(videosToShow([video, pt], 'pt')[0]).toBe(pt)
     expect(packVideos({}, [{ videos: [video] }, { videos: [pt] }, {}], 'en')).toEqual([video, pt])
@@ -115,11 +118,14 @@ describe('video rules', () => {
 })
 
 describe('video card', () => {
-  it('before the click, nothing from YouTube; after it, only the official player with a strict referrer', () => {
+  it('before the click, only the thumbnail from i.ytimg.com; after it, only the official player with a strict referrer', () => {
     const { container } = render(<Providers><VideoCard video={video} /></Providers>)
     expect(container.querySelector('iframe')).toBeNull()
-    expect(container.querySelector('img')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Ver no site original' }).getAttribute('href')).toBe(video.url)
+    const thumb = container.querySelector('img')!
+    expect(thumb.getAttribute('src')).toBe('https://i.ytimg.com/vi/UtSSMs6ObqY/hqdefault.jpg')
+    expect(thumb.getAttribute('loading')).toBe('lazy')
+    expect(thumb.getAttribute('referrerpolicy')).toBe('no-referrer')
+    expect(screen.getByRole('link', { name: /Ver no YouTube/ }).getAttribute('href')).toBe(video.url)
     expect(screen.getByRole('link', { name: /Canal: Tech With Tim/ }).getAttribute('href')).toBe(video.canal)
     fireEvent.click(screen.getByRole('button', { name: /Assistir aqui: Learn Ollama/ }))
     const frame = container.querySelector('iframe')!
@@ -143,7 +149,8 @@ describe('preview on screen', () => {
   })
   it('with a preview, before and after with alt, and the credit', () => {
     render(<Providers><Preview id="p" preview={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} summary="" /></Providers>)
-    expect(screen.getAllByRole('img').map((i) => i.getAttribute('src'))).toEqual(['/previas/agencia/antes.webp', '/previas/agencia/depois.webp'])
+    expect(Array.from(document.querySelectorAll('img')).map((i) => i.getAttribute('src'))).toEqual(['/previas/agencia/antes.webp', '/previas/agencia/depois.webp'])
+    expect(screen.getAllByRole('button', { name: /^Ampliar: (Sem|Com): / })).toHaveLength(2)
     expect(screen.getByText(/feitas pelo Specialist Agent/)).toBeTruthy()
     const clip = document.querySelector('video')!
     expect(clip.muted).toBe(true)

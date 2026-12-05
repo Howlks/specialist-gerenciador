@@ -31,7 +31,7 @@ R13. `inst` is an item field, outside `gh`. `normalizeCatalog` does not fill it 
 R14. New order `installs` ("Mais instalados" / "Most installed"): highest `inst` first, missing counts as 0, tie broken by stars. It comes in through the URL (`order=installs`). Changes `core/filters-and-search.md` R4, `site/explore-and-filters.md` R3 and `manager/discover-screen.md` R2.
 R15. For a pack, the value is the sum of the items' `inst`, like stars (`core/filters-and-search.md` R12).
 R16. The selectors of Explore, Packs and Discover only offer the order when some item of the loaded catalog has `inst`. A link with `order=installs` works even without data.
-R17. The details show "instalações contadas" with the number, only with `inst`: in the trust part of the site drawer (changes `site/item-drawer.md` R12) and in the numbers of the manager drawer (changes `manager/drawer-and-media.md` R10). The text says it counts only those who turned the option on; it never calls the number a total.
+R17. The details show "instalações contadas" with the number, only with `inst`: in the trust part of the site drawer (changes `site/item-drawer.md` R16) and in the numbers of the manager drawer (changes `manager/drawer-and-media.md` R10). The text says it counts only those who turned the option on; it never calls the number a total.
 
 **Saying what is collected**
 R18. The privacy policy and the texts that today state "sem telemetria" (no telemetry) start mentioning the optional count, off at first, what it sends (R7) and that it only works after the project publishes the server. About the server, they say only what its code does (R20). Changes `site/legal-pages.md` R7.
@@ -53,7 +53,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)
 - `scripts/public-catalog.mjs` and `scripts/data.mjs` — `inst` in the public catalog (R12)
 - `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:116`, `packages/core/src/filters.ts:25`, `:247`, `:477` and `filter-texts.ts:73` — `inst` field and order (R13 to R15)
-- `apps/web/src/features/explore/Explore.tsx:103`, `apps/web/src/features/packs/Packs.tsx:76`, `apps/web/src/features/drawer/Trust.tsx:18`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
+- `apps/web/src/features/explore/FilterShell.tsx:189`, `apps/web/src/features/packs/Packs.tsx:21`, `apps/web/src/features/drawer/Trust.tsx:18`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
 - `apps/web/src/features/legal/app.ts:13`, `transparency.ts:56`, `apps/web/src/features/legal/security.ts:119`, `privacy.ts` and `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:121,150` — texts (R18)
 - `apps/conector/src/contagem.ts` (new) — routes, limit and counter per id, behind a `Contador` interface with an in-memory version (R19 to R23)
 

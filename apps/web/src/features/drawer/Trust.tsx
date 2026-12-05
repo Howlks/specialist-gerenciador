@@ -23,20 +23,22 @@ export function Trust({ item }: { item: Item }) {
     [L.t, T.t('dr.license')],
   ]
   return (
-    <div className={g.section}>
-      <h3 className="h4">{T.t('dr.trust')}</h3>
-      <div className={s.grid}>
+    <section className={g.block} aria-labelledby="dr-trust">
+      <h3 id="dr-trust" className={g.h}>
+        {T.t('dr.trust')}
+      </h3>
+      <dl className={s.grid}>
         {numbers.map(([v, label]) => (
           <div key={label} className={s.num}>
-            <b>{v}</b>
-            <span>{label}</span>
+            <dt>{label}</dt>
+            <dd>{v}</dd>
           </div>
         ))}
-      </div>
+      </dl>
       <p className="note">{L.d}</p>
       {item.house ? <Notice kind="house">{T.t('dr.house')}</Notice> : null}
       {!hasSecurity && item.gh.estrelas < STAR_THRESHOLD && <Notice>{T.t('dr.new')}</Notice>}
       {!hasSecurity && daysSince(item.gh.push, T.now) > 365 && <Notice>{T.t('dr.stale')}</Notice>}
-    </div>
+    </section>
   )
 }

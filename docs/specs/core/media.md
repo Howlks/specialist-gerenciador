@@ -17,7 +17,7 @@ R6. A pack shows at most 4 videos (`MAX_PACK_VIDEOS`, `packages/core/src/media.t
 R7. Each video in the catalog has `url`, `titulo` and `criador` (up to 200 letters), `canal`, `verificado` (AAAA-MM-DD) and an optional `idioma` (`pt` or `en`). From 1 to 6 per item and 1 to 4 per pack. An unknown field, a repeated video and the old `video` field on the item are errors.
 R8. The preview has `antes`, `depois`, `tarefa`, `tarefaEn`, an optional `clipe` and `credito`. Any other field is an error.
 R9. Rules R7, R8 and R13 to R16 are checked at build time (`scripts/validate.mjs`). Of them, only the address formats of the preview files (`PREVIEW_IMAGE` and `PREVIEW_CLIP`, R14) live in `packages/core/src/media.ts`, because the manager checks them too (R12).
-R10. The video card shows title, creator and platform, without fetching a thumbnail. The iframe is only created after the click, without `autoplay` and with `referrerPolicy` `strict-origin-when-cross-origin`. The links to the original video and to the channel are always visible.
+R10. The video card shows title, creator and platform. On the site a YouTube card also shows the thumbnail from `THUMBNAIL_ORIGIN` (`https://i.ytimg.com`), built by `videoThumbnail`; Instagram has none, and the manager fetches no thumbnail. The iframe is only created after the click, without `autoplay` and with `referrerPolicy` `strict-origin-when-cross-origin`. The links to the original video and to the channel are always visible.
 R11. The preview clip plays muted, in a loop, with controls, without `autoplay` and with `preload="none"`.
 R12. In the manager, the preview images and clip come from the site (`SITE_ORIGIN`, `https://specialistagent.com.br`), the only outside origin in `media-src` and the only extra one in `img-src` besides `*.googleusercontent.com`. The window builds their addresses from the same constant, never from the catalog's `site`, and shows a preview only when `antes` and `depois` match `PREVIEW_IMAGE`; a clip outside `PREVIEW_CLIP` is left out. It sends `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
 R13. The `canal` matches the platform: on YouTube, `@nome`, `channel/UC…`, `c/` or `user/`; on Instagram, the profile `https://www.instagram.com/<nome>/`.
@@ -31,10 +31,11 @@ R16. `credito.autor` is required, up to 120 letters. `credito.licenca` is one of
 - `packages/core/src/media.ts:59`, `:69` — `videosToShow`, `packVideos`
 - `scripts/validate.mjs:92` — `validatePreview`
 - `scripts/validate.mjs:148` — `validateVideos`
-- `apps/web/src/lib/csp.ts:8` — the site's `frame-src`
-- `apps/web/src/features/media/VideoCard.tsx:13` — video card and list on the site
+- `apps/web/src/lib/csp.ts:9` — the site's `frame-src`
+- `apps/web/src/features/media/VideoCard.tsx:14` — video card and list on the site
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — preview and card in the manager
 - `packages/core/src/media.ts:80`, `:82` — `PREVIEW_IMAGE`, `PREVIEW_CLIP`
+- `packages/core/src/media.ts:85`, `:91` — `THUMBNAIL_ORIGIN`, `videoThumbnail`
 - `apps/manager/src/shared/site.ts:4` — `SITE_ORIGIN`, for the content policy (`apps/manager/src/agent/server.ts:45` — `CSP`) and the preview
 
 ## Tests

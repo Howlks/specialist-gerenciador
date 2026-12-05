@@ -14,11 +14,12 @@ export function LanguageSelector({ className }: { className?: string }) {
   }
   return (
     <div className={[s.language, className].filter(Boolean).join(' ')} role="group" aria-label="Idioma / Language">
-      <button type="button" lang="pt-BR" aria-label="Português" aria-pressed={T.lang === 'pt'} onClick={() => choose('pt')}>
-        PT
+      {/* The name starts with the letters on the button, so a voice command that says them reaches it. */}
+      <button type="button" lang="pt-BR" aria-pressed={T.lang === 'pt'} onClick={() => choose('pt')}>
+        PT <span className="sr">(Português)</span>
       </button>
-      <button type="button" lang="en" aria-label="English" aria-pressed={T.lang === 'en'} onClick={() => choose('en')}>
-        EN
+      <button type="button" lang="en" aria-pressed={T.lang === 'en'} onClick={() => choose('en')}>
+        EN <span className="sr">(English)</span>
       </button>
     </div>
   )

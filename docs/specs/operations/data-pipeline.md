@@ -9,7 +9,7 @@
 ## Rules
 
 R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
-R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`. Do not edit by hand.
+R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`. Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats) and `seg` (security seal).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
@@ -28,22 +28,23 @@ R17. `validateCourses` is part of the same check: `cursos` list required; `id` i
 R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` and `modulos`. The video only goes in the lesson with `previa`, reduced to the YouTube id. `checkout` without `https://` goes out empty.
 R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
 R20. `npm test` goes through `data.mjs` via `npm run build`.
-R21. Only `catalog/catalog.json` is versioned; the other three are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
-R22. The site build and dev stop with exit code 1 if any of the four files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
+R21. Only `catalog/catalog.json` is versioned; the other four are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
+R22. The site build and dev stop with exit code 1 if any of the five files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
+R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) with its stars and forks, read from the public GitHub API without a token, for the site's GitHub link ([../site/github-stars.md](../site/github-stars.md)). Without internet, on the API limit or on any error the counts are `null` and the build goes on.
 
 ## Files
 
-- `scripts/data.mjs:66` — `generateData`; `:90` — `readInputs`; `:99` — `main`; `:25` — `npmVersion`
+- `scripts/data.mjs:84` — `generateData`; `:108` — `readInputs`; `:117` — `main`; `:26` — `npmVersion`; `:41` — `repoStats` (R23)
 - `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:13` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
-- `.gitignore:11-13` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`
+- `.gitignore:11-14` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version, GitHub counts (R23)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures

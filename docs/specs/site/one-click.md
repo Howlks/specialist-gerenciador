@@ -39,7 +39,7 @@ R20. With the agent published, the first of the home page's three steps shows th
 - `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:43`)
 - `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
 - `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
-- `apps/web/src/features/drawer/ItemDrawer.tsx:88` — item buttons
+- `apps/web/src/features/drawer/ItemDrawer.tsx:172` — item buttons
 - `apps/web/src/features/home/Steps.tsx:45` — `Install`, the first home page step; `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the install button of the hero and the closing band
 - `packages/core/src/link.ts:47` — link reading in the agent
 
@@ -49,7 +49,7 @@ R20. With the agent published, the first of the home page's three steps shows th
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?code=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:70` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
-- `apps/web/test/components.test.tsx:215` — home page without the agent; `:221` — with the agent (only `Hero` and `Steps`)
+- `apps/web/test/components.test.tsx:230` — home page without the agent; `:236` — with the agent (only `Hero` and `Steps`)
 - No test: `AppLinks` and `AppCard` buttons with and without the agent, the manager card on a phone, where they show (R12, R15 to R18), Remove without `combo` (R5).
 
 ## Known failures
