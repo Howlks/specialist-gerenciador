@@ -108,6 +108,7 @@ The Actions that publish, release a version or write to the repository stay off 
 | Every Monday | **Atualizar catálogo** fetches stars, contributors, license and dates and runs the security check. |
 | Every Thursday | **Descobrir projetos** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
 | When a pack issue changes | **Vitrine da comunidade** builds the list with the approved packs. |
+| When an author claims an item | **Pedido de autoria** checks the proof and comments; curation approves. |
 
 How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 

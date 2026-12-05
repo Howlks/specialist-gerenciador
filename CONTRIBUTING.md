@@ -11,6 +11,7 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 | Ask a question | Discussions > Duvidas (Questions) |
 | Request a feature or a pack that does not exist yet | Discussions > Ideias (Ideas) |
 | Suggest a GitHub project for the catalog | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) (Suggest a project) |
+| Claim a catalog item I maintain | [Issue "Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (Claim an item; see below) |
 | Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) (Send a pack) already filled in) |
 | Report a bug | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=erro.yml) (Report a bug) |
 | Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
@@ -40,6 +41,16 @@ Support and affiliate links **never** change the order, the stars, the filters o
 2. GitHub opens the form already with the `SA-` code and the items. Say what the pack is for and check the rule boxes.
 3. The issue is created with the `pack` label. When curation approves it, it gets the `aprovado` label and the pack shows in the site's showcase with your GitHub user.
 4. If the text or the title changes after the approval, by someone other than the approver, the pack leaves the showcase until curation approves it again.
+
+### Author claims
+
+If you maintain a project that is in the catalog, you can claim its item and then propose its description, links and videos.
+
+1. Open the [issue "Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) with the item page address (`/items/<id>`).
+2. Proof, one of the two: you open the issue with the GitHub account that owns the repository (a personal repository only), or the default branch of the repository has the file `.github/specialist-agent-claim` with the address of the issue. A repository owned by an organization only accepts the file. A robot checks the proof and comments; after you add the file, edit the issue to check again.
+3. Curation reviews the claim and approves it with the `aprovado` label. The item then records your login (`claim`).
+4. Propose changes by pull request, only in the item's description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). The order of items and packs, the stars, the seal, the install and the advanced use stay with curation and the automatic analysis.
+5. When curation merges your change, the item gets `claim.reviewedAt` and the site shows "O autor revisou" (Reviewed by the author) with your login.
 
 ## Run on your computer
 
@@ -71,4 +82,4 @@ By contributing, you agree that your code enters under the [MIT](LICENSE) licens
 
 ## Resumo em português
 
-Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade ou relate um erro pelos formulários de issue; falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.
+Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade, reivindique um item que você mantém ou relate um erro pelos formulários de issue; falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.

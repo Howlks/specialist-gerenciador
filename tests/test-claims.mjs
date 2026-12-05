@@ -77,3 +77,14 @@ test("the comment is in Portuguese and English and never says safe (R4, R5)", ()
     assert.match(text, /\n---\n/);
   }
 });
+
+test("the build validation refuses a broken claim, with the field named (R6)", async () => {
+  const { validateClaim } = await import("../scripts/validate.mjs");
+  assert.deepEqual(validateClaim({ id: "a" }, "item a"), []);
+  assert.deepEqual(validateClaim({ id: "a", claim: { login: "obra", since: "2026-12-01", reviewedAt: "2026-12-05" } }, "item a"), []);
+  const errors = validateClaim({ id: "a", claim: { login: "-x", since: "ontem", stars: 1 } }, "item a");
+  assert.equal(errors.length, 3);
+  assert.match(errors[0], /^item a: "claim\.login"/);
+  assert.match(errors[1], /^item a: "claim\.since"/);
+  assert.match(errors[2], /^item a: "claim\.stars" não existe$/);
+});

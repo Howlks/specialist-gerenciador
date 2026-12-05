@@ -24,6 +24,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Revisar no catálogo") |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
+| **Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalogo.json` on approval) and issues (comments the proof) |
 | **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
 
 The v2 secrets that no v3 Action uses (`APP_ID`, `APP_PRIVATE_KEY` of the v2 release bot, `VITEPRESS_GA_ID` of the v2 site and `NPM_TOKEN`, now that Lançar versão publishes only through trusted publishing) are gone from the repository; there is no need to create them again. The `Preview` and `Production` environments are v2 leftovers too: no v3 Action uses them, and they can be deleted.

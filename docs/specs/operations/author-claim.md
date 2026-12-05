@@ -26,8 +26,8 @@ R13. A network error reading the issue or the repository stops the script with e
 
 ## Files
 
-- `scripts/claims.mjs:20` — `claimedItemId`; `:34` — `issueProof`; `:42` — `fileProof`; `:50` — `checkClaim`; `:66` — `withClaim`; `:83` — `claimComment` (R1 to R5, R13)
-- `packages/core/src/claim.ts:17` — `claimProblems`; `:34` — `reviewedClaim` (R6, R7)
+- `scripts/claims.mjs:20` — `claimedItemId`; `:33` — `issueProof`; `:39` — `fileProof`; `:49` — `checkClaim`; `:61` — `withClaim`; `:90` — `claimComment` (R1 to R5, R13)
+- `packages/core/src/claim.ts:18` — `claimProblems`; `:33` — `reviewedClaim` (R6, R7)
 - `scripts/validate.mjs` — `claim` in the build validation (R6)
 - `apps/web/src/features/drawer/ItemDrawer.tsx` — `AuthorMark` in `ItemHeader` (R7)
 - `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R7, R9)

@@ -10,6 +10,9 @@ export const drawer = {
   "dr.repoAria": ["{x} no GitHub", "{x} on GitHub"],
   "dr.page": ["Ver a página do item", "See the item page"],
   "dr.pageAria": ["Ver a página do item: {x}", "See the item page: {x}"],
+  // The author mark (operations/author-claim.md R7): only after curation merged a change the author proposed.
+  "dr.claim": ["O autor revisou", "Reviewed by the author"],
+  "dr.claimAria": ["O autor revisou: {x} no GitHub", "Reviewed by the author: {x} on GitHub"],
   "ip.trail": ["Você está em", "You are here"],
   "dr.powers": ["Principais recursos", "Key features"],
   "dr.worksWith": ["Funciona com", "Works with"],

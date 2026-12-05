@@ -1,6 +1,6 @@
 // An item's author claim (operations/author-claim.md): the shape of `claim` in the catalog, checked by the build, and the
 // mark the site shows only after curation merged a change the author proposed.
-import { GITHUB_LOGIN } from './community'
+import { GITHUB_LOGIN } from './community.ts'
 
 /** `claim` on a catalog item: who claimed it, since when, and when curation merged a change the author proposed. */
 export interface ItemClaim {

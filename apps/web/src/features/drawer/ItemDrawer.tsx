@@ -15,6 +15,7 @@ import { Drawer } from '@/components/Drawer'
 import { Icon, type IconName } from '@/components/Icon'
 import { Tag } from '@/components/Tag'
 import { Tabs } from '@/components/Tabs'
+import { reviewedClaim } from '@specialist-agent/core/claim'
 import { videosToShow } from '@specialist-agent/core/media'
 import { useHasApp } from '../app/useHasApp'
 import { AppLinks } from '../app/AppLinks'
@@ -96,6 +97,7 @@ export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void
             <span className={s.slash}>/</span>
             <span className={s.repoName}>{rest.join('/')}</span>
           </a>
+          <AuthorMark item={item} />
           {onClose && (
             // A plain click closes the drawer first, so the page opens without the drawer over it. A click that opens a
             // new tab or window (Ctrl, Cmd, Shift, Alt or another button) leaves this drawer open.
@@ -119,6 +121,22 @@ export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void
         </Button>
       </div>
     </>
+  )
+}
+
+/** "O autor revisou" with the login, only after curation merged a change the author proposed (author-claim R7). */
+function AuthorMark({ item }: { item: Item }) {
+  const T = useT()
+  const claim = reviewedClaim(item)
+  if (!claim) return null
+  return (
+    <p className={s.claim}>
+      <Icon name="check" />
+      <span>{T.t('dr.claim')}</span>
+      <a href={`https://github.com/${claim.login}`} target="_blank" rel="noopener" aria-label={T.t('dr.claimAria', { x: `@${claim.login}` })}>
+        @{claim.login}
+      </a>
+    </p>
   )
 }
 

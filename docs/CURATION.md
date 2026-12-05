@@ -19,6 +19,19 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 
 On Monday, the **Atualizar catálogo** Action updates the stars and opens "Revisar no catálogo" when something needs a look: renamed, archived and not found repositories, and the section **Subida fora do ritmo** (Gain far above the usual pace). That section lists the repositories that gained at least 50 stars in the week and at least 5 times their usual weekly pace. They can lead the "Em alta na semana" order on the site and in the window, so check each one: a launch or a viral post is fine; signs of bought stars (a jump with no release, no news and no new issues) mean the item leaves the catalog or gets a curation note. Nothing is hidden automatically (`docs/specs/operations/stats-update.md` R23).
 
+## Author claims
+
+An issue with the `claim` label is an author claiming an item. The **Pedido de autoria** Action checks the proof and comments the result: the issue author owns the repository (a personal repository only, never an organization's), or the default branch of the repository has `.github/specialist-agent-claim` with the issue address. It never approves on its own (`docs/specs/operations/author-claim.md`).
+
+1. Read the claim: the right item, a proof the Action accepted, and a person who really maintains the project. If something is off, comment and do not approve.
+2. Approve with the `aprovado` label. The Action checks the proof again and writes `"claim": { "login": "<login>", "since": "<AAAA-MM-DD>" }` on the item in `data/catalogo.json`. A claim from another login already on the item is not replaced: decide by hand.
+3. The author then proposes changes by pull request. Accept only the description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). Refuse a change to the order of items or packs, the stars, the seal, the install or the advanced use.
+4. When you merge a change proposed by the claim's login, add `"reviewedAt": "<AAAA-MM-DD>"` (the merge day) to the item's `claim` in that pull request. Only then the site shows "O autor revisou" (Reviewed by the author) with the login. The build refuses a `reviewedAt` before `since`.
+
+## Catalog changes feed
+
+`data/changes.json` keeps what changed in the catalog: items added, removed, with a new seal, version or name, and items that stopped (archived or with no push for a year). The catalog and security robots update it on each run (`node scripts/changes.mjs`, or `npm run changes`), comparing with the snapshot in the same file, and the site publishes it as `/feed.xml`. Do not edit the file by hand; an item added by a merge shows in the feed on the next robot run (`docs/specs/operations/catalog-changes-feed.md`).
+
 ## Released commit
 
 The **Segurança do catálogo** Action reads the repository of every catalog item, of any kind, at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. `seg.commit` names the **released** commit (`released`), not the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have. While installs still take HEAD, the seal also shows the newest reading's new findings, so a risk in a held commit still puts the item at risk and fails the pull request check.

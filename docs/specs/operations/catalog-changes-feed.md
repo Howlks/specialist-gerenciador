@@ -26,11 +26,11 @@ R13. No text of the feed says "seguro", "segura", "safe" or "secure".
 
 ## Files
 
-- `scripts/changes.mjs:22` — `snapshotOf`; `:36` — `compareSnapshots`; `:68` — `compareCatalogs`; `:72` — `nextChanges`; `:86` — `readStored` (R1 to R7)
+- `scripts/changes.mjs:21` — `snapshotOf`; `:36` — `compareSnapshots`; `:55` — `compareCatalogs`; `:61` — `nextChanges`; `:70` — `readStored` (R1 to R7)
 - `data/changes.json` — the snapshot and the entries
 - `package.json` — script `changes`
 - `.github/workflows/atualizar-catalogo.yml` and `.github/workflows/seguranca.yml` — where it runs (R8)
-- `apps/web/src/features/files/changes-feed.ts:63` — `changesFeedXml` (R9 to R11, R13)
+- `apps/web/src/features/files/changes-feed.ts:76` — `changesFeedXml` (R9 to R11, R13)
 - `apps/web/src/app/feed.xml/route.ts` — the `/feed.xml` route
 - `apps/web/src/app/(site)/layout.tsx` — the `alternate` link (R12)
 

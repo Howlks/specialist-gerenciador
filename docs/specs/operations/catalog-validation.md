@@ -28,9 +28,9 @@ R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rul
 
 ## Files
 
-- `scripts/validate.mjs:222` — `validateCatalog`
-- `scripts/validate.mjs:55` — `validateId`; `:64` — `validateAdvanced`; `:26` — `validateOneLines`; `:37` — `validatePinning` (R16, R17)
-- `scripts/validate.mjs:109` — `validatePreview`; `:165` — `validateVideos`; `:192` — `validateFilters`
+- `scripts/validate.mjs:235` — `validateCatalog`
+- `scripts/validate.mjs:56` — `validateId`; `:65` — `validateAdvanced`; `:27` — `validateOneLines`; `:38` — `validatePinning` (R16, R17)
+- `scripts/validate.mjs:110` — `validatePreview`; `:166` — `validateVideos`; `:193` — `validateFilters`
 - `packages/core/src/pinning.ts:112` — `unpinnedPackages`; `:132` — `installLines`; `:141` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:67` — runs the validation in the data build

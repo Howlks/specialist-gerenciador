@@ -171,7 +171,7 @@ flowchart TB
         validar["Validar<br/>Testar a instalação"]
         lancarv["Lançar versão"]
         publicar["Publicar o site"]
-        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos"]
+        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos<br/>Pedido de autoria"]
         codigo["Segurança do código<br/>(CodeQL and Scorecard)"]
     end
 

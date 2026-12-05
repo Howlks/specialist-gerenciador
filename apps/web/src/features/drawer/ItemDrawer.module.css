@@ -15,6 +15,11 @@
 .pageLink{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;min-height:24px;font:600 var(--fs-sm)/1.3 var(--body);color:var(--copper);text-decoration:none}
 .pageLink svg{width:14px;height:14px;flex:none}
 .pageLink:hover{text-decoration:underline;text-underline-offset:3px}
+/* The author mark: a quiet line under the repository, never a seal. */
+.claim{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:24px;margin:0;font:600 var(--fs-sm)/1.3 var(--body);color:var(--muted)}
+.claim svg{width:14px;height:14px;flex:none;color:var(--copper)}
+.claim a{color:var(--ink);text-decoration:none}
+.claim a:hover{color:var(--copper);text-decoration:underline;text-underline-offset:3px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s4)}
 .tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:28px}
 @media (max-width:479px){.top{gap:var(--s3)}.icon{width:44px;height:44px}.name{font-size:20px}.plug{flex:1 1 100%}}
