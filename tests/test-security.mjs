@@ -807,6 +807,8 @@ test("shared reading: queryPackage and checkPackages with a fake registry, the 2
   assert.deepEqual(await queryPackage({ eco: "npm", nome: "nao-existe" }, { fetch: fakeFetch }), { existe: false });
   assert.deepEqual(await queryPackage({ eco: "npm", nome: "sem-resposta" }, { fetch: fakeFetch }), { semResposta: true });
   assert.deepEqual((await queryPackage({ eco: "npm", nome: "ruim" }, { fetch: fakeFetch })).vulns, ["MAL-1"]);
+  await queryPackage({ eco: "npm", nome: "@escopo/pacote" }, { fetch: fakeFetch });
+  assert.ok(calls.includes("https://registry.npmjs.org/@escopo%2Fpacote"), "a scoped name is escaped");
   assert.ok(calls.every((u) => u.startsWith("https://registry.npmjs.org/") || u === "https://api.osv.dev/v1/query"));
   const query = (p) => queryPackage(p, { fetch: fakeFetch });
   const out = await checkPackages([{ eco: "npm", nome: "nao-existe" }, { eco: "npm", nome: "sem-resposta" }, { eco: "npm", nome: "ruim" }], { query });

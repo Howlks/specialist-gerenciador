@@ -48,7 +48,8 @@ async function json(url, { fetch: fetchImpl = globalThis.fetch, timeout = PACKAG
 export async function queryPackage(p, { fetch = globalThis.fetch } = {}) {
   const info = {};
   if (p.eco === "npm") {
-    const r = await json(`https://registry.npmjs.org/${p.nome.replace("/", "%2F")}`, { fetch });
+    // A scoped name has a single "/" (packagesOf); every one is escaped anyway.
+    const r = await json(`https://registry.npmjs.org/${p.nome.replace(/\//g, "%2F")}`, { fetch });
     if (!r) return { semResposta: true };
     if (r.status === 404) return { existe: false };
     info.existe = true;
