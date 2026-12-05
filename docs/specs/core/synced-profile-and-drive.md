@@ -4,7 +4,7 @@
 
 ## What it does
 
-Keeps the account's setup (choices from the site, computers and what each one has installed, skills sent to Claude.ai) in a file in the app's hidden folder in the user's own Google Drive. The site and the manager use the same package. When each app syncs, and what "Apagar" ("Delete") and "Dispensar" ("Dismiss") do there, is in `site/site-google-account.md` and `manager/google-account.md`. This "profile" has nothing to do with the profiles of the context controller: the library and the controller profiles are not part of it (backing them up is `planned/git-backup.md`, sharing them `planned/shared-profiles.md`). A computer cannot be removed from the profile: that would need a removal mark for devices (`removidoEm`) that the site and the manager both understand first.
+Keeps the account's setup (choices from the site, computers and what each one has installed, skills sent to Claude.ai) in a file in the app's hidden folder in the user's own Google Drive. The site and the manager use the same package. When each app syncs, and what "Apagar" ("Delete") and "Dispensar" ("Dismiss") do there, is in `site/site-google-account.md` and `manager/google-account.md`. This "profile" has nothing to do with the profiles of the context controller: the library and the controller profiles are not part of it (backing them up is `planned/git-backup.md`, sharing them `core/shared-profiles.md`). A computer cannot be removed from the profile: that would need a removal mark for devices (`removidoEm`) that the site and the manager both understand first.
 
 ## Rules
 
