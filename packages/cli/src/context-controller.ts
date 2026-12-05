@@ -45,8 +45,18 @@ export function readAi(value: string | undefined): Ai | 'all' | undefined {
   throw new UsageError(`IA desconhecida: ${value}. Use ${aiValues()}.`)
 }
 
+/**
+ * The `clientInfo.name` substring of each AI, checked in this order. A new AI comes after these three, and a `vscode`
+ * substring after `cursor`, because Cursor sends `cursor-vscode` (more-ais-and-manifest.md R16).
+ */
+export const CLIENT_SUBSTRINGS: readonly (readonly [substring: string, ai: Ai])[] = [
+  ['claude-code', 'claude'],
+  ['cursor', 'cursor'],
+  ['codex', 'codex'],
+]
+
 /** The MCP clients the controller supports, by the name they send in initialize. */
-export const MCP_CLIENTS = 'claude-code (Claude Code), cursor (Cursor), codex (Codex)'
+export const MCP_CLIENTS = CLIENT_SUBSTRINGS.map(([sub, ai]) => `${sub} (${AI_NAME[ai]})`).join(', ')
 
 /**
  * The AI of an MCP client, only by the name it sends in initialize (claude-code, cursor-vscode, codex-mcp-client).
@@ -54,8 +64,5 @@ export const MCP_CLIENTS = 'claude-code (Claude Code), cursor (Cursor), codex (C
  */
 export function aiOfClient(name: string | undefined): Ai | null {
   const n = String(name || '').toLowerCase()
-  if (n.includes('claude-code')) return 'claude'
-  if (n.includes('cursor')) return 'cursor'
-  if (n.includes('codex')) return 'codex'
-  return null
+  return CLIENT_SUBSTRINGS.find(([sub]) => n.includes(sub))?.[1] ?? null
 }
