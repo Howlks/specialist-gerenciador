@@ -6,6 +6,7 @@ import '../globals.css'
 import { Frame } from '@/features/layout/Frame'
 import { Analytics } from '@/features/analytics/Analytics'
 import { filterWaitScript } from '@/features/explore/filter-script'
+import { noticeScript } from '@/features/layout/notice-script'
 import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import { languageScript } from '@/lib/i18n/language-script'
@@ -53,6 +54,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <meta httpEquiv="Content-Security-Policy" content={CSP_SITE} />
         <script dangerouslySetInnerHTML={{ __html: languageScript() }} />
         <script dangerouslySetInnerHTML={{ __html: filterWaitScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: noticeScript() }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       </head>
       <body>
