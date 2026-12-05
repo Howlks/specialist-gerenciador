@@ -6,6 +6,7 @@
 //   catalog/app.json      app feed for the computer (only public data)
 //   catalog/cursos.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
+//   catalog/repo.json     the product repository on GitHub with its stars and forks (null without internet)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +31,23 @@ export async function npmVersion(f = globalThis.fetch, ms = 5000) {
     return Number(version.split(".")[0]) >= 3 ? version : "";
   } catch {
     return "";
+  }
+}
+
+/** The product's own repository: the site shows its stars and forks (docs/specs/site/github-stars.md). */
+export const PRODUCT_REPO = "Howlks/specialist-gerenciador";
+
+/** Stars and forks of the product repository, from the public GitHub API without a token. Offline or error: null. */
+export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO) {
+  const none = { repo, stars: null, forks: null };
+  try {
+    const r = await f(`https://api.github.com/repos/${repo}`, { signal: AbortSignal.timeout(ms), headers: { accept: "application/vnd.github+json" } });
+    if (!r.ok) return none;
+    const j = await r.json();
+    const n = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+    return { repo, stars: n(j?.stargazers_count), forks: n(j?.forks_count) };
+  } catch {
+    return none;
   }
 }
 
@@ -104,14 +122,15 @@ export async function main() {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
-  const versao = await npmVersion();
+  const [versao, repo] = await Promise.all([npmVersion(), repoStats()]);
   write("catalog/catalog.json", output.catalogo);
   write("catalog/app.json", output.app);
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
+  write("catalog/repo.json", repo);
   console.log(
     `Dados gerados em catalog/: ${output.catalogo.itens.length} projetos, ${output.catalogo.pacotes.length} packs, ` +
-      `${output.cursos.cursos.length} cursos; CLI no npm: ${versao || "ainda não publicado (versão 3)"}.`,
+      `${output.cursos.cursos.length} cursos; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }
 

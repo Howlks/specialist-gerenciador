@@ -29,6 +29,8 @@ const IC = {
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>',
   code: '<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   scale: '<path d="M12 4v16M7.5 20h9M5 7.5h14M5 7.5l-2.6 6.2a2.9 2.9 0 0 0 5.2 0zM19 7.5l-2.6 6.2a2.9 2.9 0 0 0 5.2 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  menu: '<path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  fork: '<circle cx="7" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18.5" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7.7v1.8c0 1.6 1.3 2.9 2.9 2.9h4.2c1.6 0 2.9-1.3 2.9-2.9V7.7M12 12.4v3.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   pause: '<path d="M8 5.5v13M16 5.5v13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   chevron: '<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',

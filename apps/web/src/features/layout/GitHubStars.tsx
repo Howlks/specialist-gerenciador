@@ -1,0 +1,105 @@
+'use client'
+// "Star on GitHub" with the stars and forks of the product repository (docs/specs/site/github-stars.md). The counts come
+// from the build (catalog/repo.json); the browser asks the public GitHub API once per session for fresher ones and keeps
+// the answer in sessionStorage. No token, no cookie, no script from GitHub. Without a count, only the link shows.
+import { useEffect, useState } from 'react'
+import { useConfig } from '@/lib/config-context'
+import { useT } from '@/lib/i18n/LanguageProvider'
+import type { Language } from '@/lib/i18n/detect'
+import { shortNumber } from '@/lib/format'
+import { Icon } from '@/components/Icon'
+import s from './GitHubStars.module.css'
+
+export const GITHUB_SESSION_KEY = 'specialist-agent-github'
+
+interface Counts {
+  stars: number | null
+  forks: number | null
+}
+
+/** 842, 1,2 mil (pt) or 1.2k (en). */
+export function countLabel(n: number, lang: Language): string {
+  if (n < 1000) return String(n)
+  const text = shortNumber(n, lang)
+  return lang === 'en' ? text.replace(/K$/, 'k') : text
+}
+
+const whole = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+
+function readSession(): Counts | null {
+  try {
+    const raw = sessionStorage.getItem(GITHUB_SESSION_KEY)
+    if (!raw) return null
+    const j = JSON.parse(raw) as Record<string, unknown>
+    return { stars: whole(j.stars), forks: whole(j.forks) }
+  } catch {
+    return null
+  }
+}
+
+let asked: Promise<Counts | null> | null = null
+
+/** One request per session, shared by every copy of the control on the page. */
+export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<Counts | null> {
+  const stored = readSession()
+  if (stored) return Promise.resolve(stored)
+  asked ??= f(`https://api.github.com/repos/${repo}`, { credentials: 'omit', referrerPolicy: 'no-referrer', headers: { accept: 'application/vnd.github+json' } })
+    .then(async (r) => {
+      const j = r.ok ? ((await r.json()) as Record<string, unknown>) : {}
+      const counts = { stars: whole(j.stargazers_count), forks: whole(j.forks_count) }
+      try {
+        // A failed answer is stored too (as unknown counts), so the session does not ask again.
+        sessionStorage.setItem(GITHUB_SESSION_KEY, JSON.stringify(counts))
+      } catch {
+        // no storage: the counts last in this page only
+      }
+      return counts.stars === null && counts.forks === null ? null : counts
+    })
+    .catch(() => null)
+  return asked
+}
+
+/** Test helper: forget the shared request. */
+export const _resetGitHubAsk = () => {
+  asked = null
+}
+
+export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' | 'band' | 'menu'; className?: string }) {
+  const T = useT()
+  const { github } = useConfig()
+  const [counts, setCounts] = useState<Counts>({ stars: github.stars, forks: github.forks })
+  useEffect(() => {
+    let live = true
+    refreshCounts(github.repo).then((c) => {
+      if (live && c) setCounts((old) => ({ stars: c.stars ?? old.stars, forks: c.forks ?? old.forks }))
+    })
+    return () => {
+      live = false
+    }
+  }, [github.repo])
+  const href = `https://github.com/${github.repo}`
+  const parts = [
+    counts.stars !== null && T.tn('gh.starsAria', counts.stars, { n: counts.stars.toLocaleString(T.lang === 'en' ? 'en' : 'pt-BR') }),
+    counts.forks !== null && T.tn('gh.forksAria', counts.forks, { n: counts.forks.toLocaleString(T.lang === 'en' ? 'en' : 'pt-BR') }),
+  ].filter(Boolean)
+  const label = T.t('gh.aria', { counts: parts.length ? ` (${parts.join(', ')})` : '' })
+  return (
+    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+      <span className={s.lead}>
+        <Icon name="star" />
+        <span className={s.word}>{T.t(variant === 'band' ? 'gh.star' : 'gh.short')}</span>
+      </span>
+      {(counts.stars !== null || counts.forks !== null) && (
+        <span className={s.counts} aria-hidden="true">
+          {counts.stars !== null && <span className={s.count}>{countLabel(counts.stars, T.lang)}</span>}
+          {counts.forks !== null && (
+            <span className={s.count}>
+              <Icon name="fork" />
+              {countLabel(counts.forks, T.lang)}
+            </span>
+          )}
+        </span>
+      )}
+    </a>
+  )
+}

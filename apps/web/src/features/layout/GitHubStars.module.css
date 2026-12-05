@@ -1,0 +1,20 @@
+/* Two parts, like a split button: the star and the word, then the counts after a hairline. */
+.gh{display:inline-flex;align-items:stretch;min-height:34px;border:1px solid var(--line2);border-radius:var(--r-pill);background:var(--raise);color:var(--ink);text-decoration:none;font:600 13px/1 var(--body);white-space:nowrap;overflow:hidden;transition:border-color var(--dur-2),background-color var(--dur-2)}
+.gh:hover{border-color:var(--card-hover);background:color-mix(in srgb,var(--ink) 4%,var(--raise))}
+.gh svg{width:14px;height:14px;flex:none}
+.lead{display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 11px}
+.lead svg{color:var(--copper);transition:transform var(--dur-3) var(--ease-out)}
+.gh:hover .lead svg{transform:rotate(-14deg) scale(1.12)}
+.counts{display:inline-flex;align-items:center;gap:10px;padding:0 12px 0 10px;border-left:1px solid var(--line2);font:500 12.5px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.count{display:inline-flex;align-items:center;gap:4px}
+.count svg{width:13px;height:13px}
+.word{letter-spacing:-.005em}
+/* The closing band: a little larger. */
+.band{min-height:44px;font-size:14px}
+.band .lead{padding:0 14px 0 15px;gap:8px}
+.band .counts{padding:0 16px 0 14px;font-size:13px}
+.band svg{width:16px;height:16px}
+/* In the phone menu: full width. */
+.menu{display:flex;min-height:44px}
+.menu .lead{flex:1}
+@media (prefers-reduced-motion:reduce){.gh:hover .lead svg{transform:none}}
