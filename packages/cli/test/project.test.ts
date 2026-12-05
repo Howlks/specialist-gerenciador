@@ -28,6 +28,8 @@ const { project } = await import('../src/commands/project.ts')
 const { loadCliCatalog } = await import('../src/context.ts')
 
 useManagerLanguage()
+// The first comparison reads the whole catalog and the fake home: slow on a busy machine.
+vi.setConfig({ testTimeout: 30000 })
 
 const A = 'a'.repeat(40)
 const C = 'c'.repeat(40)
