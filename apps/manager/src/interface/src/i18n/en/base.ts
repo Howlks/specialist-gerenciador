@@ -135,6 +135,7 @@ export const base = {
   'f.dead': 'Discontinued',
   'f.stale': 'Idle',
   'f.allTypes': 'All types',
+  'f.allAis': 'All AIs',
   'f.none': 'Nothing matches these filters.',
   search: 'Search',
   'search.installed': 'Search what is installed',

@@ -150,6 +150,51 @@ describe('window in demo mode', () => {
     expect(await screen.findByRole('button', { name: 'Como atualizar' })).toBeTruthy()
   })
 
+  test('Cursor and Codex in Installed: source line, AI chips with counts and filter, no usage (manager-across-ais R9, R10)', async () => {
+    const { store } = await mount()
+    const row = (name: string) => screen.getByText(name).closest('[role="row"]') as HTMLElement
+    const three = row('Three.js Game Skills')
+    expect(within(three).getByText(/^Cursor · ~[\\/]\.cursor[\\/]skills[\\/]threejs-game$/)).toBeTruthy()
+    expect(within(row('Chrome DevTools MCP')).getByText('Cursor · Conector · npx chrome-devtools-mcp@latest')).toBeTruthy()
+    expect(within(row('CTF Skills')).getByText(/^Codex · ~[\\/]\.agents[\\/]skills[\\/]ctf-skills$/)).toBeTruthy()
+    // Read-only: no switch; usage `—` even with Claude Code history under the same names.
+    expect(within(three).queryByRole('switch')).toBeNull()
+    act(() =>
+      store.set((s) => {
+        const tt = s.usage![s.usageDays]!
+        return { usage: { ...s.usage, [s.usageDays]: { ...tt, count: { ...tt.count, 'skill:threejs-game': 40, 'mcp:chrome-devtools': 40 }, last: { ...tt.last, 'skill:threejs-game': tt.from } } } }
+      }),
+    )
+    expect(row('Three.js Game Skills').textContent).toContain('—')
+    // The AI chips, each with its count, and the filter.
+    const chip = (name: RegExp) => screen.getByRole('button', { name })
+    expect(chip(/^Todas as IAs/)).toBeTruthy()
+    expect(chip(/^Cursor\s*2$/)).toBeTruthy()
+    expect(chip(/^Codex\s*1$/)).toBeTruthy()
+    expect(chip(/^Claude Code\s*\d+$/)).toBeTruthy()
+    fireEvent.click(chip(/^Cursor/))
+    expect(screen.queryByText('Superpowers')).toBeNull()
+    expect(screen.queryByText('CTF Skills')).toBeNull()
+    expect(screen.getByText('Three.js Game Skills')).toBeTruthy()
+    fireEvent.click(chip(/^Todas as IAs/))
+    expect(screen.getByText('Superpowers')).toBeTruthy()
+    // The Usage screen leaves them out of its lines.
+    nav(/Uso/)
+    await screen.findByRole('heading', { level: 1, name: 'Uso' })
+    expect(screen.queryByText('Three.js Game Skills')).toBeNull()
+    expect(screen.queryByText('Chrome DevTools MCP')).toBeNull()
+  })
+
+  test('an item only in Cursor stays offered in Descobrir, and enabling it from the demo queues nothing (manager-across-ais R6, R7)', async () => {
+    const { api } = await mount()
+    expect(await api.toggle('cursor:skill:threejs-game', false)).toBeNull()
+    expect(await api.remove('codex:skill:ctf-skills')).toBeNull()
+    nav(/Descobrir/)
+    fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'Three.js Game' } })
+    const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('Three.js Game Skills'))!
+    expect(within(card).getByRole('button', { name: 'Instalar' })).toBeTruthy()
+  })
+
   test('changing the language changes the window texts', async () => {
     await mount()
     nav(/Ajustes/)

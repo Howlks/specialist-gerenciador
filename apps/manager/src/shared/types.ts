@@ -1,6 +1,7 @@
 // Data that passes between the local agent and the manager window.
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
+import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
 
 export type { OS }
@@ -31,6 +32,9 @@ export interface ReportedGpu {
 
 export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'
 
+/** The AI an entry belongs to: the context controller's adapter ids (`claude` is Claude Code). */
+export type { Ai }
+
 export interface Inventory {
   skills: string[]
   commands: string[]
@@ -48,6 +52,8 @@ export interface Entry {
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
+  /** The AI that owns it: Claude Code plugins, skills and connectors are `claude`; folders, programs and "já tenho" have none. */
+  ai?: Ai
   version?: string | null
   commit?: string | null
   path?: string | null

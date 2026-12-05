@@ -10,6 +10,7 @@ import { translator } from '../../src/interface/src/i18n'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState, type Store, type UiState } from '../../src/interface/src/state/store'
 import { createActions } from '../../src/interface/src/state/actions'
+import { tabOf } from '../../src/interface/src/state/derived'
 import css from '../../src/interface/src/styles/global.css?raw'
 
 async function mount(over: (s: UiState) => Partial<UiState> = () => ({})) {
@@ -24,8 +25,10 @@ async function mount(over: (s: UiState) => Partial<UiState> = () => ({})) {
   return { api, store }
 }
 
-const switchable = (s: Store) => s.get().scan.entries.filter((e) => e.can.toggle)
-const others = (s: Store) => s.get().scan.entries.filter((e) => !e.can.toggle)
+// The tabs follow tabOf (Cursor and Codex entries sit in the first tab without a switch: manager-across-ais.md R9).
+const switchable = (s: Store) => s.get().scan.entries.filter((e) => tabOf(e) === 'switchable')
+const others = (s: Store) => s.get().scan.entries.filter((e) => tabOf(e) === 'other')
+const withSwitch = (s: Store) => s.get().scan.entries.filter((e) => e.can.toggle)
 const tab = (name: RegExp) => screen.getByRole('tab', { name })
 const firstTab = () => tab(/^Plugins, skills e conectores/)
 const secondTab = () => tab(/^Programas e pastas/)
@@ -63,7 +66,7 @@ describe('loading panels (R4, R24, R25)', () => {
     expect(strip.textContent).toContain('12 de 40')
     expect(within(strip).getByRole('progressbar').getAttribute('aria-valuenow')).toBe('12')
     // The list stays usable: the switches are there.
-    expect(screen.getAllByRole('switch').length).toBe(switchable(store).length)
+    expect(screen.getAllByRole('switch').length).toBe(withSwitch(store).length)
 
     // The check ends: no strip, and the next first check shows the panel again.
     const actions = createActions(store, createDemoApi())
@@ -117,7 +120,7 @@ describe('tabs (R27 to R30)', () => {
     const panel = screen.getByRole('tabpanel')
     expect(panel.getAttribute('aria-labelledby')).toBe(firstTab().id)
     expect(firstTab().getAttribute('aria-controls')).toBe(panel.id)
-    expect(within(table()).getAllByRole('switch').length).toBe(switchable(store).length)
+    expect(within(table()).getAllByRole('switch').length).toBe(withSwitch(store).length)
     expect(within(table()).getByRole('columnheader', { name: 'Usos 30d' })).toBeTruthy()
     expect(rowNames().some((r) => r.includes('Ollama'))).toBe(false)
     expect(screen.queryByText(/não se ligam e desligam por aqui/)).toBeNull()
@@ -195,13 +198,13 @@ describe('tabs (R27 to R30)', () => {
   })
 
   test('with only one group there is no tab bar; a list of programs only keeps the note and the lean table', async () => {
-    const { store } = await mount((s) => ({ scan: { ...s.scan, entries: s.scan.entries.filter((e) => e.can.toggle) } }))
+    const { store } = await mount((s) => ({ scan: { ...s.scan, entries: s.scan.entries.filter((e) => tabOf(e) === 'switchable') } }))
     expect(screen.queryByRole('tablist')).toBeNull()
     expect(screen.queryByRole('tabpanel')).toBeNull()
-    expect(within(table()).getAllByRole('switch').length).toBe(switchable(store).length)
+    expect(within(table()).getAllByRole('switch').length).toBe(withSwitch(store).length)
     cleanup()
 
-    const m = await mount((s) => ({ scan: { ...s.scan, entries: s.scan.entries.filter((e) => !e.can.toggle) }, filters: { ...s.filters, installed: { ...s.filters.installed, tab: 'switchable' } } }))
+    const m = await mount((s) => ({ scan: { ...s.scan, entries: s.scan.entries.filter((e) => tabOf(e) === 'other') }, filters: { ...s.filters, installed: { ...s.filters.installed, tab: 'switchable' } } }))
     expect(screen.queryByRole('tablist')).toBeNull()
     expect(rowNames().length).toBe(others(m.store).length)
     expect(within(table()).queryByRole('columnheader', { name: 'Usos 30d' })).toBeNull()

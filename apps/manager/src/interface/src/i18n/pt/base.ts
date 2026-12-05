@@ -134,6 +134,7 @@ export const base = {
   'f.dead': 'Descontinuados',
   'f.stale': 'Parados',
   'f.allTypes': 'Todos os tipos',
+  'f.allAis': 'Todas as IAs',
   'f.none': 'Nada com esses filtros.',
   search: 'Buscar',
   'search.installed': 'Buscar no que está instalado',

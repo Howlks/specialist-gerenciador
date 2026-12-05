@@ -10,6 +10,7 @@ import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { listDirs, readJson, repoFromUrl } from './files.ts'
+import { connectorFields, otherAiEntries } from './other-ais.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)
@@ -63,6 +64,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         key: 'plugin:' + p.id,
         source: 'plugin',
         id: p.id,
+        ai: 'claude',
         name: m ? (twins ? `${m.name} · ${name}` : m.name) : inv?.name || name,
         itemId,
         kind: mkt === 'skills-dir' ? 'skill' : m?.kind || 'plugin',
@@ -93,6 +95,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         key: 'skill:' + s.name,
         source: 'skill',
         id: s.name,
+        ai: 'claude',
         name: s.title && s.title !== s.name ? s.title : m && bySkill ? m.name : s.name,
         itemId,
         kind: 'skill',
@@ -112,20 +115,16 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   function mcps(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
     return claude.listMcp().map((s) => {
       const itemId = one(index(cat).mcp.get(s.name))
-      const c = s.config || {}
-      const latest = /@latest\b/.test([c.command, ...(c.args || [])].join(' '))
       return {
         key: 'mcp:' + s.name,
         source: 'mcp',
         id: s.name,
+        ai: 'claude',
         name: itemId ? byId[itemId]!.name : s.name,
         itemId,
         kind: 'mcp',
         enabled: s.enabled,
-        version: latest ? 'latest' : null,
-        transport: c.type || (c.url ? 'http' : 'stdio'),
-        description: c.url || [c.command, ...(c.args || [])].filter(Boolean).join(' '),
-        alwaysLatest: latest || !!c.url,
+        ...connectorFields(s.config || {}),
         can: { toggle: true, update: false, remove: true, open: false },
       }
     })
@@ -196,7 +195,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
     }
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
-    const list = [...fromClaude, ...folders(cat, byId)]
+    // Cursor and Codex come after the Claude Code connectors and before the folders (manager-across-ais.md R1).
+    const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...folders(cat, byId)]
     const known = new Set(list.map((e) => e.itemId).filter((x): x is string => !!x))
     list.push(...(await programs(cat, byId, known)))
     for (const e of list) if (e.itemId) known.add(e.itemId)
