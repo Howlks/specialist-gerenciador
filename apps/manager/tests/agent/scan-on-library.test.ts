@@ -1,7 +1,7 @@
 // The Installed scan over the specialist-context library: on a fake home, the manager reads Claude Code, links to the
 // catalog and counts tokens like the context controller (`specialist-agent context`). Nothing here touches the real
 // ~/.claude or ~/.specialist-agent.
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { claudePaths, createCatalogLinker, createClaudeAdapter, listingCost, type Catalog as LibraryCatalog } from 'specialist-context'
 import { expect, test } from 'vitest'
@@ -31,9 +31,9 @@ function write(file: string, text: string | object) {
 function files(root: string): Record<string, string> {
   const out: Record<string, string> = {}
   const walk = (dir: string) => {
-    for (const n of readdirSync(dir)) {
-      const p = join(dir, n)
-      if (statSync(p).isDirectory()) walk(p)
+    for (const d of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, d.name)
+      if (d.isDirectory()) walk(p)
       else out[relative(root, p).replace(/\\/g, '/')] = readFileSync(p, 'utf8')
     }
   }
