@@ -233,6 +233,24 @@ describe('terminal', () => {
     for (const bad of [null, 42, [], 'x']) ok(((await handleMessage(bad as any, tools, 'v1')) as any)?.error?.code === -32600, `mcp: mensagem ${JSON.stringify(bad)} recebe erro, sem derrubar o conector`)
   })
 
+  it('MCP connector: get_item lists a connector author tools, in the connector language, with the estimate (connector-tools R5)', async () => {
+    const catalog = structuredClone(loadCliCatalog().catalog)
+    const item = catalog.itens.find((m) => m.id === 'playwright-mcp')!
+    Object.assign(item, { tools: [{ name: 'browser_click', desc: 'Clica num elemento', descEn: 'Clicks an element' }, { name: 'browser_close', desc: 'Fecha a página' }], toolsCheckedAt: '2026-12-01', toolsSource: 'author', toolsTok: 21 })
+    const base = { catalog, os: 'win' as const, detect: () => ({ os: 'win' as const, brand: '', vram: null, ram: null }) }
+    const en: any = await createTools({ ...base, lang: 'en' }).get_item({ id: 'playwright-mcp' })
+    eq(en.tools.list, [{ name: 'browser_click', description: 'Clicks an element' }, { name: 'browser_close', description: 'Fecha a página' }], 'English descriptions, the Portuguese one when there is no English one')
+    eq([en.tools.source, en.tools.checkedAt, en.tools.estimatedTokens], ['author', '2026-12-01', 21], 'the source, the day it was checked and the build estimate')
+    expect(en.tools.estimateNote).toMatch(/input schemas are left out/)
+    const pt: any = await createTools({ ...base, lang: 'pt' }).get_item({ id: 'playwright-mcp' })
+    eq(pt.tools.list[0].description, 'Clica num elemento', 'Portuguese descriptions in Portuguese')
+    delete item.toolsTok
+    const older: any = await createTools({ ...base, lang: 'en' }).get_item({ id: 'playwright-mcp' })
+    ok(older.tools.estimatedTokens > 0, 'a catalog built before the estimate gets it from the same helper')
+    const plain: any = await createTools({ ...base, lang: 'en' }).get_item({ id: 'ollama' })
+    eq(plain.tools, null, 'an item without a list has no tools')
+  })
+
   it('MCP connector: language, search total, checks of the computer and the reasons of open_in_app', async () => {
     const world = () => ({ locale: 'en-US', timeZone: 'UTC' })
     eq(mcpLang({ LC_ALL: 'pt_BR.UTF-8', LANG: 'en_US.UTF-8' }, world), 'pt', 'LC_ALL wins over LANG')

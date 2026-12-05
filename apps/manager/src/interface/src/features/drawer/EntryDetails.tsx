@@ -9,6 +9,7 @@ import { cx } from '../../lib/format'
 import { sourceLine, statusOf, usageOf, webSkills } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { VersionActions, hasVersionActions } from '../versions/Versions'
+import { ConnectorTools } from './ConnectorTools'
 import { webBoxClass } from '../web/WebScreen'
 import { webSummary } from '../web/rows'
 import s from './Details.module.css'
@@ -43,6 +44,8 @@ export function EntryOverview({ entry: e, hasItem }: { entry: Entry; hasItem: bo
           <p style={{ color: 'var(--muted)' }}>{e.description}</p>
         </div>
       )}
+      {/* A measured connector outside the catalog: its measured tools (connector-tools.md R7). */}
+      {!hasItem && <ConnectorTools item={null} measured={e.measured} />}
     </>
   )
 }

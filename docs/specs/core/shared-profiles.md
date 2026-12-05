@@ -47,7 +47,7 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 ## Files
 
 - `packages/core/src/codes.ts:59` — `SharedProfile`; `:93` — `sharedProfileProblem`; `:120` — `encodeProfile`; `:125` — `decodeProfile` (R1 to R5)
-- `packages/core/src/catalog.ts:16` — `CODE_PREFIX_RE` with `sap` (R6); `scripts/validate.mjs:57` — the build's message; `scripts/community.mjs:31` — `issueCode` (R7)
+- `packages/core/src/catalog.ts:17` — `CODE_PREFIX_RE` with `sap` (R6); `scripts/validate.mjs:57` — the build's message; `scripts/community.mjs:31` — `issueCode` (R7)
 - `packages/cli/src/commands/profile-share.ts:68` — `exportProfile`; `:44` — `inContext` (R8 to R11)
 - `packages/cli/src/commands/profile-share.ts:139` — `importProfile`: preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts`) and `executePlan` (R12 to R22, R26)
 - `packages/cli/src/commands/profile.ts:17` — `PROFILE_ACTIONS`; `:20` — `checkProfileFlags`; `:92` — `cmdProfile`, the `--update` catalog; `packages/cli/src/args.ts:112` — `profile` flags (R25)

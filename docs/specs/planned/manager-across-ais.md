@@ -24,10 +24,10 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 
 ## Files
 
-- `apps/manager/src/agent/scanner.ts:191` — `scan`: adds the new source at `:189` and puts its `itemId` values into `known` (`:190`) (R1)
+- `apps/manager/src/agent/scanner.ts:197` — `scan`: adds the new source at `:189` and puts its `itemId` values into `known` (`:190`) (R1)
 - new: `apps/manager/src/agent/other-ais.ts` — reads the adapters, applies the folder owner and builds the entries (R1 to R8)
 - [specialist-context cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts) and [specialist-context codex.ts:90](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L90) — `inventory`, used unchanged; [specialist-context adapter.ts:59](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L59) — `Adapter`
-- `apps/manager/src/shared/types.ts:42` — `Entry` gains `ia` (R3)
+- `apps/manager/src/shared/types.ts:43` — `Entry` gains `ia` (R3)
 - `apps/manager/src/interface/src/state/derived.ts:15` — `installedIds` (R6); `:57` — `usageOf` (R10); `:141` — `sourceLine` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:71` — lines of the Usage screen (R10)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` and `apps/manager/src/interface/src/state/store.ts:48` — chip row and filter by AI (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:134` and `apps/manager/src/interface/src/i18n/en/base.ts:135`

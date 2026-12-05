@@ -1,4 +1,7 @@
 // Types of the public catalog (catalog/catalog.json), the same one the site, the app and the terminal read.
+import type { ConnectorTool, ToolsSource } from './connector-tools.ts'
+
+export type { ConnectorTool, ToolsSource }
 
 export type OS = 'win' | 'mac' | 'linux'
 
@@ -81,6 +84,12 @@ export interface CatalogItem {
    * (catalog-format R22). Can be 0 or negative; absent when unknown (a repository seen for the first time or not found).
    */
   trending?: number
+  /** The connector's tools as its author lists them, checked on `toolsCheckedAt` (connector-tools.md R1). */
+  tools?: ConnectorTool[]
+  toolsCheckedAt?: string
+  toolsSource?: ToolsSource
+  /** Token estimate of the listed names and descriptions, written by the build (connector-tools.md R4). */
+  toolsTok?: number
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   avancado?: number | boolean
   risco?: string
