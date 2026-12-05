@@ -19,10 +19,10 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 
 ## Released commit
 
-The **Segurança do catálogo** Action reads each skill, plugin, mod and connector repository at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. The seal speaks for the **released** commit (`released`), not for the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have.
+The **Segurança do catálogo** Action reads each skill, plugin, mod and connector repository at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. `seg.commit` names the **released** commit (`released`), not the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have. While installs still take HEAD, the seal also shows the newest reading's new findings, so a risk in a held commit still puts the item at risk and fails the pull request check.
 
-- A newer commit held by a new finding shows in the run log and in the repository's `history`. Read the finding: if it is a false alarm, record the review in `data/seguranca-revisao.json`; if it is real, take the item out of the catalog.
-- After a rules change (`RULES_VERSION`), every repository is read again; review the items whose seal changed before the merge.
+- A held commit shows in the run log as `>  <repo> · retido <7 hex> (<finding> <file>)` and stays in the repository's `history`. Read the finding. If it is a false alarm, add the full commit to `liberar` in the review of one of the repository's items in `data/seguranca-revisao.json` (for example `"liberar": ["<40 hex>"]`, next to `nivel` and `nota`): its findings no longer hold that commit nor a later one with the same finding. If it is real, take the item out of the catalog.
+- After a rules change (`RULES_VERSION`), only HEAD is read again. A released commit that is no longer HEAD keeps the findings of the old rules, and a finding only the new rules see holds every newer commit. Before the merge, review the items whose seal changed, and after the run look for `retido` lines: release the false alarms with `liberar`.
 
 ## Format of a project
 

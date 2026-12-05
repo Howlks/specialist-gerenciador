@@ -404,30 +404,40 @@ const codeAlerts = (achados = []) => achados.filter((a) => !a.pacote && a.nivel 
 const alertKey = (a) => `${a.id}\u0000${a.arquivo || ""}`;
 
 /**
- * Records one reading of a commit in the repository's history. A commit read again (new rules, --forcar) keeps the date of
- * its first reading and gets the new findings; when it is the released one, the released copy gets them too.
+ * Records one reading of a commit in the repository's history. A commit read again (new rules, --forcar, or HEAD back at
+ * an older commit) keeps the date of its first reading, gets the new findings and moves to the end: the history is in
+ * reading order, the newest reading last. When it is the released one, the released copy gets the findings too.
  */
 export function withReading(record, reading, today) {
   const entry = { commit: reading.commit, firstRead: today, verificadoEm: today, arquivos: reading.arquivos ?? null, arquivosSha256: reading.arquivosSha256 || null, achados: (reading.achados || []).filter((a) => !a.pacote) };
   const history = [...(record.history || [])];
   const at = history.findIndex((h) => h.commit === entry.commit);
-  if (at >= 0) history[at] = { ...entry, firstRead: history[at].firstRead };
-  else history.push(entry);
+  if (at >= 0) entry.firstRead = history.splice(at, 1)[0].firstRead;
+  history.push(entry);
   const out = { ...record, history };
   if (out.released && out.released.commit === entry.commit) out.released = { ...entry, firstRead: out.released.firstRead };
   return out;
 }
 
+// The code findings that no longer hold a release: those of the released commit and those of a commit curation reviewed
+// (`liberar` in data/seguranca-revisao.json).
+function knownAlerts(record, reviewed = []) {
+  const known = new Set(codeAlerts(record.released?.achados).map(alertKey));
+  for (const h of record.history || []) if (reviewed.includes(h.commit)) for (const a of codeAlerts(h.achados)) known.add(alertKey(a));
+  return known;
+}
+
 /**
  * Moves the released commit and keeps only the commits read in the last 30 days (the newest one always stays).
- * The released commit moves to the newest read commit whose first reading is 7 days old or more (the same day for an
- * official item) and that did not bring a code finding above info the current released one does not have. With no
- * released commit, no finding counts as new.
+ * The released commit moves to the newest commit read after it whose first reading is 7 days old or more (the same day for
+ * an official item) and that did not bring a code finding above info the current released one does not have. The
+ * findings of a commit curation reviewed (`reviewed`, the `liberar` commits) no longer hold. With no released commit, no
+ * finding counts as new.
  */
-export function releaseRecord(record, { today, official = false }) {
+export function releaseRecord(record, { today, official = false, reviewed = [] }) {
   if (!record || !Array.isArray(record.history) || !record.history.length) return record;
   const current = record.released || null;
-  const known = new Set(codeAlerts(current?.achados).map(alertKey));
+  const known = knownAlerts(record, reviewed);
   const ready = daysBefore(today, official ? 0 : RELEASE_DAYS);
   const from = current ? record.history.findIndex((h) => h.commit === current.commit) : -1;
   let released = current;
@@ -444,21 +454,62 @@ export function releaseRecord(record, { today, official = false }) {
   return { ...record, history, ...(released ? { released } : {}) };
 }
 
+/** The commits read after the released one that a new code finding holds, each with the findings that hold it. */
+export function heldCommits(record, { reviewed = [] } = {}) {
+  if (!record?.released || !Array.isArray(record.history)) return [];
+  const known = knownAlerts(record, reviewed);
+  const from = record.history.findIndex((h) => h.commit === record.released.commit);
+  return record.history
+    .slice(from + 1)
+    .map((h) => ({ commit: h.commit, achados: codeAlerts(h.achados).filter((a) => !known.has(alertKey(a))) }))
+    .filter((h) => h.achados.length);
+}
+
+/** A repository is skipped only when ls-remote's HEAD is the stored full commit (a 12-hex record never matches). */
+export function shouldSkip(before, head, { rules, force = false }) {
+  return !force && !!head && !!before && !before.erro && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
+}
+
+/**
+ * The release step of a run, for every record, read today or skipped: moves each released commit (the same day when the
+ * repository has an official catalog item; the `liberar` commits of its items' reviews no longer held) and returns the
+ * log lines: `liberado` for a commit just released, `retido` for a held one with the findings that hold it.
+ */
+export function releaseAll(conteudo, itens, { today, revisao = {} }) {
+  const out = {};
+  const log = [];
+  for (const repo of Object.keys(conteudo)) {
+    const mine = itens.filter((m) => m.repo === repo);
+    const official = mine.some((m) => m.official);
+    const reviewed = mine.flatMap((m) => [].concat(revisao[m.id]?.liberar || []));
+    const before = conteudo[repo]?.released?.commit;
+    out[repo] = releaseRecord(conteudo[repo], { today, official, reviewed });
+    const after = out[repo]?.released?.commit;
+    if (after && after !== before) log.push(`>  ${repo} · liberado ${after.slice(0, 7)}`);
+    for (const h of heldCommits(out[repo], { reviewed })) log.push(`>  ${repo} · retido ${h.commit.slice(0, 7)} (${h.achados.map((a) => `${a.id} ${a.arquivo || ""}`.trim()).join(", ")})`);
+  }
+  return { conteudo: out, log };
+}
+
 /**
  * What the seal reads from a repository's record: the code findings, commit and files of the released commit, or the
  * newest reading's findings (with no commit) while none is released. The package findings are always the current ones.
+ * While the plan and the update still install HEAD (security-phase-2 R2, R3), the newest reading's code findings above
+ * info that the released commit does not have count too, so a held commit's finding still reaches the seal and the gate.
  */
 export function sealContent(record) {
   if (!record) return null;
   const { history, released, commit, arquivos, arquivosSha256, ...rest } = record;
   if (!released) return rest;
+  const known = new Set(codeAlerts(released.achados).map(alertKey));
+  const newer = codeAlerts(record.achados).filter((a) => !known.has(alertKey(a)));
   const packages = (record.achados || []).filter((a) => a.pacote);
   return {
     verificadoEm: released.verificadoEm || record.verificadoEm,
     commit: released.commit,
     arquivos: released.arquivos ?? null,
     arquivosSha256: released.arquivosSha256 || null,
-    achados: [...released.achados, ...packages].sort(bySeverity),
+    achados: [...released.achados, ...newer, ...packages].sort(bySeverity),
   };
 }
 

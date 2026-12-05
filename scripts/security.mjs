@@ -10,12 +10,12 @@
 // The checks that do not depend on the code (source, license, maintenance...) are done in the build.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, filesSha256, releaseRecord, RULES_VERSION } from "./security-rules.mjs";
+import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
@@ -103,10 +103,11 @@ export async function scanRepo(repo, { base = "https://github.com" } = {}) {
     const r = join(dir, "r");
     const commit = /^([0-9a-f]{40})\s*$/.exec((await run("git", ["rev-parse", "HEAD"], { cwd: r, timeout: 30000 })).out)?.[1];
     if (!commit) return { erro: "clone" };
-    const ls = await run("git", ["ls-tree", "-r", "-l", commit], { cwd: r });
+    // -z and core.quotePath=false: the real path, never git's C-quoted form ("caf\303\251"), even with accents.
+    const ls = await run("git", ["-c", "core.quotePath=false", "ls-tree", "-r", "-l", "-z", commit], { cwd: r });
     const files = [];
-    for (const line of ls.out.split("\n")) {
-      const m = /^\d+ blob ([0-9a-f]+)\s+(\d+|-)\t(.+)$/.exec(line);
+    for (const line of ls.out.split("\0")) {
+      const m = /^\d+ blob ([0-9a-f]+)\s+(\d+|-)\t(.+)$/s.exec(line);
       if (!m) continue;
       const size = Number(m[2]);
       const caminho = m[3];
@@ -160,10 +161,15 @@ async function checkPackages(catalog, data, only, today) {
 
 // For the pull request: builds the seal with the result of this run, without writing, and rejects an item at risk.
 // The curation review (data/seguranca-revisao.json) overrides it: it is the way to accept a false alarm.
-function check(catalogo, data) {
+// The items the seal puts at risk with this run's data, the same way the build does (the tests call it directly).
+export function itemsAtRisk(catalogo, data, { estatisticas, config, revisao } = {}) {
   const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("estatisticas.json"), config: read("config.json"), seguranca: data });
-  const atRisk = pub.itens.filter((m) => effectiveLevel(m.seg) === "risco");
+  const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("estatisticas.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
+  return pub.itens.filter((m) => effectiveLevel(m.seg) === "risco");
+}
+
+function check(catalogo, data) {
+  const atRisk = itemsAtRisk(catalogo, data);
   for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.seg.achados.filter((a) => a.nivel === "risco").map((a) => a.id + (a.pacote ? " " + a.pacote : a.arquivo ? " " + a.arquivo : "")).join(", ")}`);
   if (atRisk.length) {
     console.error(`\n${atRisk.length} item(ns) em risco. Tire do catálogo ou registre a revisão em data/seguranca-revisao.json.`);
@@ -190,7 +196,7 @@ async function main() {
       const commit = await head(repo);
       const before = data.conteudo[repo];
       // A record from before the full commit (12 hex) never matches, so it is read again.
-      if (!force && commit && before && before.commit === commit && !before.erro && before.regras === RULES_VERSION) {
+      if (shouldSkip(before, commit, { rules: RULES_VERSION, force })) {
         unchanged++;
         continue;
       }
@@ -210,13 +216,11 @@ async function main() {
   };
   await Promise.all([work(), work(), work()]);
   // Every record, read today or not, moves its released commit on its own date and drops the history past 30 days.
-  for (const repo of Object.keys(data.conteudo)) {
-    const official = catalog.itens.some((m) => m.repo === repo && m.official);
-    const before = data.conteudo[repo].released?.commit;
-    data.conteudo[repo] = releaseRecord(data.conteudo[repo], { today, official });
-    const after = data.conteudo[repo].released?.commit;
-    if (after && after !== before) console.log(`>  ${repo} · liberado ${after.slice(0, 7)}`);
-  }
+  const revisaoFile = join(ROOT, "data", "seguranca-revisao.json");
+  const revisao = existsSync(revisaoFile) ? JSON.parse(readFileSync(revisaoFile, "utf8")) : {};
+  const released = releaseAll(data.conteudo, catalog.itens, { today, revisao });
+  data.conteudo = released.conteudo;
+  for (const line of released.log) console.log(line);
   if (!process.env.SA_NO_NET) await checkPackages(catalog, data, only, today);
   if (args.includes("--falhar-em-risco")) return check(catalog, data);
   data.atualizadoEm = today;
@@ -225,8 +229,16 @@ async function main() {
   console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Resultado em data/seguranca.json.`);
 }
 
-// Runs only when called (node scripts/security.mjs); importing it, as the tests do, runs nothing.
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Runs only when called (node scripts/security.mjs); importing it, as the tests do, runs nothing. Both sides go through
+// realpath: Node resolves the entry's import.meta.url that way, while argv[1] can be a symlink, junction or subst drive.
+const realOrSelf = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+if (process.argv[1] && realOrSelf(fileURLToPath(import.meta.url)) === realOrSelf(process.argv[1])) {
   main().catch((e) => {
     console.error(e);
     process.exit(1);

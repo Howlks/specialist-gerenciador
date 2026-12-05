@@ -40,7 +40,7 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 
 ## Files
 
-- `scripts/security-rules.mjs:158-159` — `CODE` and `IGNORE` (R2, R4); `:163-175` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:188` — `isRelevant` (R3); `:471` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
+- `scripts/security-rules.mjs:158-159` — `CODE` and `IGNORE` (R2, R4); `:163-175` — `PATTERNS` and `READS_FILE` (R2); `:8` — `FINDING_LEVEL` (R12); `:34` — `RULES_VERSION` (R9); `:137` — `conteudo` check (R7); `:188` — `isRelevant` (R3); `:522` — `shouldScan` (R1); new functions for `package.json`, binaries and `fonte` (R3, R5, R9)
 - `scripts/security.mjs:98-133` — `scanRepo`: counters, read order and cited file (R4, R6, R9); `:182` and `:193` — which repositories and when to skip (R1, R8); `:203-205` — writes `leitura` and `pulado` (R8, R9)
 - `scripts/public-catalog.mjs:13-22` — `sealOf`: `seg.leitura`, `cobertura` and `via` (R1, R10)
 - `data/config.json:12` — `curadoria.limiteTamanhoKb` (new) (R8)
