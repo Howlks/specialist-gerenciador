@@ -24,7 +24,7 @@ R10. New order `nota`, after the orders that already exist when this spec is bui
 R11. The Packs page does not offer the `nota` order or the score filter (`site/packs.md`). Explore and Discover offer both; the filter has the steps 0 (any), 10, 25 and 50, and a URL value outside the steps is accepted.
 
 **Screens**
-R12. Site drawer: with `nota`, the "Nota medida" section comes after the preview, at the same heading level (changes `site/item-drawer.md` R6). It shows the `tarefa` (the `tarefaEn` in English); the lines "Sem a skill" and "Com a skill", each with success rate (`n%`) and tokens; the `ganho` with sign ("+35 pontos"); the token change, (`com` minus `sem`) ÷ `sem` as a whole % with sign; and "N rodadas, modelo, data". The texts come out in Portuguese and in English.
+R12. Site drawer: with `nota`, the "Nota medida" section comes after the preview, at the same heading level (changes `site/item-drawer.md` R9). It shows the `tarefa` (the `tarefaEn` in English); the lines "Sem a skill" and "Com a skill", each with success rate (`n%`) and tokens; the `ganho` with sign ("+35 pontos"); the token change, (`com` minus `sem`) ÷ `sem` as a whole % with sign; and "N rodadas, modelo, data". The texts come out in Portuguese and in English.
 R13. A `skill` item without `nota`: the section says "Ainda sem nota medida." An item of another type without `nota`: no section.
 R14. With `nota.commit` different from `seg.commit`, the section carries the warning "A skill mudou depois desta medida". The score still applies to the filter and the order. Without `seg.commit`, there is no warning.
 R15. Manager: the catalog part of the drawer shows the same section after the preview, with R12 to R14 (changes `manager/drawer-and-media.md` R10).
@@ -44,7 +44,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 - `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
 - `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:391` — `Filter`; `:437` — `failedRules`; `:472` — `comparator`; `:524` — `activeFilterCount`; `:554` and `:571` — URL
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
-- `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:65` — where it goes, after `Preview`
+- `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:160` — where it goes, after `Preview`
 - `apps/web/src/features/explore/FilterPanel.tsx:120` — filter; `apps/web/src/features/packs/Packs.tsx:76` — removes the `nota` order
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
 - `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:52` — the item's `nota?` field

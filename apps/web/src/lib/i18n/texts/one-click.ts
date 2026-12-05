@@ -12,7 +12,6 @@ export const oneClick = {
   "pv.own": ["feitas pelo Specialist Agent, CC BY 4.0", "made by Specialist Agent, CC BY 4.0"],
   "pv.source": ["fonte", "source"],
   "pv.emptyH": ["Ainda sem prévia", "No preview yet"],
-  "pv.emptyItem": ["Tipo: {kind}. {what}", "Type: {kind}. {what}"],
   "pv.emptyPack": ["Instala {n} itens: {list}. {goal}", "Installs {n} items: {list}. {goal}"],
   "pv.more": ["Prévia e vídeos", "Preview and videos"],
   "vd.h": ["Vídeos de quem usa", "Videos from people who use it"],

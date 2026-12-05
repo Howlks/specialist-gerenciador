@@ -1,5 +1,5 @@
 'use client'
-// Security section of the drawer: the seal, the curation note, the warnings and the 8 checks.
+// Security tab of the drawer: the seal, the curation note, the warnings and the 8 checks. The tab names it: no heading here.
 import type { CSSProperties } from 'react'
 import type { SecurityFinding, Item } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -54,10 +54,14 @@ export function SecuritySection({ item }: { item: Item }) {
   const checks = orderedChecks(item)
   return (
     <div className={s.section}>
-      <h3 className="h4">{T.t('seg.h')}</h3>
       <div className={s.box} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
-        <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
-        {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
+        <i aria-hidden="true">
+          <Icon name={k === 'ok' ? 'shield' : 'shieldx'} />
+        </i>
+        <div>
+          <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
+          {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
+        </div>
       </div>
       {note && (
         <Notice kind="house">
@@ -65,20 +69,22 @@ export function SecuritySection({ item }: { item: Item }) {
         </Notice>
       )}
       {strong.length > 0 && (
-        <div>
-          <span className="lbl">{T.t('seg.findingsH')}</span>
+        <div className={s.group}>
+          <h3 className={s.sub}>{T.t('seg.findingsH')}</h3>
           <FindingsList list={strong} />
         </div>
       )}
       {info.length > 0 && (
-        <div>
-          <span className="lbl">{T.t('seg.infoH')}</span>
+        <div className={s.group}>
+          <h3 className={s.sub}>{T.t('seg.infoH')}</h3>
           <FindingsList list={info} />
         </div>
       )}
       {checks.length > 0 && (
-        <div>
-          <span className="lbl" id="sgChecks">{T.t('seg.checksH')}</span>
+        <div className={s.group}>
+          <h3 className={s.sub} id="sgChecks">
+            {T.t('seg.checksH')}
+          </h3>
           <ul className={s.checks} aria-labelledby="sgChecks">
             {checks.map((c) => {
               const st = checkStatus(c)
