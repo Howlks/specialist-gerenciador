@@ -4,7 +4,7 @@
 
 ## What it does
 
-The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `link`, `rollback`, `pro`, `mcp`, `context`, `library` and `profile` are in the specs of those commands, in this folder.
+The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`planned/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library` and `profile` are in the specs of those commands, in this folder.
 
 ## Rules
 
@@ -16,7 +16,8 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `agent [status\|start\|stop\|setup\|uninstall]` | `--background`, `--all-data`, `--no-autostart`, `--no-desktop`, `--no-protocol` | manages the local agent |
 | `catalog [search\|id]` | `--all`, `--update`, `--type`, `--category`, `--where`, `--os` | lists or shows details |
 | `combos [id]` (`combo`, `packs`) | `--update` | lists packs or shows details |
-| `install <targets>` | `--yes`, `--dry-run`, `--update`, `--gpu`, `--vram`, `--ram`, `--os`, `--advanced` | plan and execution |
+| `install <targets>` | `--yes`, `--dry-run`, `--update`, `--gpu`, `--vram`, `--ram`, `--os`, `--advanced`, `--ai` | plan and execution |
+| `remove <targets>` | `--ai`, `--yes`, `--dry-run` | removes Cursor and Codex skills and connectors |
 | `link <url>` | none | receives the link from the site |
 | `rollback <id>` | none | opens the roll-back confirmation |
 | `pc` (`doctor`) | `--gpu`, `--vram`, `--ram` | hardware and verdicts |
@@ -29,13 +30,13 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
 R3. Flags with a value: `--type`, `--category`, `--where`, `--gpu`, `--vram`, `--ram`, `--os`, `--ai`. They accept `--x valor` and `--x=valor`. A value that starts with `--` is rejected; a value with a single hyphen (`--type -h`) is accepted.
-R4. `--ai` accepts `claude` (or `claude-code`), `cursor`, `codex` and `all`, case-insensitive.
+R4. `--ai` accepts `claude` (or `claude-code`), `cursor`, `codex` and `all`, case-insensitive. `install` refuses `all` (one AI at a time); `remove` refuses `claude` (Claude Code items leave through the window).
 R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--version` and without `--help`, shows only the version. Without a command, a flag of another command is not checked.
 R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <id>` and `install <id>`; if it is a pack id, it suggests `combos <id>`.
 R7. Without `--all`, `catalog` hides a project with fewer than `limiteEstrelas` stars (except the `mod` ones).
 R8. `pc` and `context` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
-R10. There is no terminal command to update or remove a catalog item: `rollback` and `link` only open the confirmation in the manager. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
+R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after `[s/N]` or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.
 R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.
 R12. `--version`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--help` wins (R11).
 R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` plus one letter (`-h`, `-v`, `-y`); `-abc` becomes an argument.
@@ -64,6 +65,7 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 - `packages/cli/test/cli.test.ts:126` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
 - `packages/cli/test/controller.test.ts:34-42` — `checkFlags` and `--ai`
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--project` outside the router (R19)
+- `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
 - `packages/cli/test/legacy-names.test.ts` — every Portuguese name reaches its English command, subcommand or flag; none shows in the help of any command or in the errors, also when typed (R14, R21)
 - No test: exit 1 for a flag of another command, `--`.
 

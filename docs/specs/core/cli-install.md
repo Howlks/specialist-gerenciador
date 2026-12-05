@@ -38,16 +38,19 @@ R27. The rejection of `--os` without `--dry-run` comes after the `--update` down
 R28. An item with status `manual` counts as manual in the summary even when every step ran.
 R29. A folder that cannot be created (no permission, a file in the path) shows `Não consegui criar a pasta …` with the error code. In the `mkdir` step, only that item stops (R12). For the base folder, nothing runs: every active item shows under "Com problema" in the summary, without the folder line, and the exit is 1.
 R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had already run, the terminal says `Não desfiz o que já tinha rodado antes do erro` and lists those steps; the "Com problema" line of the summary also asks to check `o que ficou no lugar`. These do not count, because they changed nothing: the `mkdir` of a folder that already existed, the `exec` skipped by R14 and the `lenient` `shell` that gave an error (R20).
+R31. `--ai claude|cursor|codex` (default `claude`) is the AI the `skill`, `mcp`, `plugin` and `mod` items go into (`core/install-plan.md` R1); `all` is a usage error. With `cursor` or `codex` and without `--os`, an AI whose folder does not exist exits with 1 before the plan, with the folder (`O Cursor não está neste computador`). The plan opens with `Destino: <IA>` and each item shows its AI; a plan with nothing active says `Nada para instalar no <IA> (<sistema>)`. Rules: `planned/manage-cursor-and-codex.md` R16.
+R32. An `mcp` step registers the server with the library's `register` (`planned/manage-cursor-and-codex.md` R13): `Registrei <nome> em <arquivo>` counts as run; a key that already exists, or a server of that name stored in the library, is left as it is and the step is skipped; an error (unreadable file) stops the item.
 
 ## Files
 
-- `packages/cli/src/commands/install.ts:42` — `cmdInstall`
-- `packages/cli/src/commands/install.ts:18` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
-- `packages/cli/src/commands/install.ts:29` — `reportUnknown`, unknown target messages
-- `packages/cli/src/install/execute.ts:122` — `executePlan`
-- `packages/cli/src/install/execute.ts:61` — `runStep`; `:45` — `createFolder`
-- `packages/cli/src/install/execute.ts:15` and `:25` — `extendPath` and `refreshPath`
+- `packages/cli/src/commands/install.ts:44` — `cmdInstall`
+- `packages/cli/src/commands/install.ts:20` — `readPC`, detected hardware and the flags `--gpu`, `--vram`, `--ram`
+- `packages/cli/src/commands/install.ts:31` — `reportUnknown`, unknown target messages
+- `packages/cli/src/install/execute.ts:148` — `executePlan`
+- `packages/cli/src/install/execute.ts:86` — `runStep`; `:47` — `createFolder`
+- `packages/cli/src/install/execute.ts:17` and `:27` — `extendPath` and `refreshPath`
 - `packages/cli/src/install/print.ts` — printing of the plan and the warnings
+- `packages/cli/src/install/execute.ts:69` — `registerServer`, the `mcp` step (R32)
 
 ## Tests
 
@@ -55,6 +58,7 @@ R30. A failed item is not undone. If some `mkdir`, `exec` or `shell` step had al
 - `packages/cli/test/advanced.test.ts` — `--yes` is not enough with advanced use
 - `packages/cli/test/plan-execution.test.ts` — folder of the `mkdir` step and base folder that cannot be created (R29), steps left in place after the error, without the folder that already existed, the skipped `exec` and the `lenient` `shell` with an error (R30)
 - `packages/cli/test/clone-folder.test.ts` — a folder that already exists and is not a clone of the address makes the item fail without changing it; a clone of the same address is used (R14)
+- `packages/cli/test/install-ai.test.ts` — `--ai`: the destination in the plan, `all` and a missing AI, `--os`, the connector written in Cursor and Codex and left as it is the second time (R31, R32)
 - `executePlan` and `runStep` (R11 to R13, R15, R16, R20 to R24, R28): no test.
 
 ## Known failures

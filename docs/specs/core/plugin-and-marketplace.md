@@ -19,7 +19,7 @@ R5. The install is `/plugin marketplace add Howlks/specialist-gerenciador` and t
 
 **In the controller**
 
-The controller is the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`); R6, R9 and R10 are its rules ([Controller](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads)), and R7 is the manager's router.
+The controller is the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.1.0`); R6, R9 and R10 are its rules ([Controller](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads)), and R7 is the manager's router.
 
 R6. The controller treats as protected every plugin whose id, before the `@`, is `specialist-agent` (or the library's own `specialist-context`), from any marketplace. A protected plugin never goes to the library (`manageable` false).
 R7. The manager's router does not register the connector in `~/.claude.json` when `mcpServers.specialist-agent` already exists there, or when a `specialist-agent@<any marketplace>` plugin is on where Claude Code loads it: installed in the user's scope or in this project's, and not `false` in the user's or the project's `enabledPlugins`.

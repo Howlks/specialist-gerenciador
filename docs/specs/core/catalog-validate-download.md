@@ -40,7 +40,7 @@ R21. In `one`, an empty or missing `win` or `mac` means there is no command for 
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--update`)
-- `packages/cli/src/args.ts:51` — `--update`
+- `packages/cli/src/args.ts:52` — `--update`
 
 ## Tests
 

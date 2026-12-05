@@ -8,8 +8,8 @@ Builds the list of steps of each item, the prerequisites and the warnings, for o
 
 ## Rules
 
-R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`.
-R2. Each item comes out with a `status`: `install`, `manual` or `skip`.
+R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`. It takes `ai` (`claude`, `cursor` or `codex`; default `claude`, which gives the Claude Code plan of R3 to R13). With `cursor` or `codex`, the `skill`, `mcp`, `plugin` and `mod` items follow the recipe of `planned/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
+R2. Each item comes out with a `status` (`install`, `manual` or `skip`) and an `ai`: the destination AI for `skill`, `mcp`, `plugin` and `mod`, `null` for the rest.
 R3. `skip`: the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
 R4. `manual`: `open`, `info`, or `repo` without `all`, without `pipLocal` and with a message.
 R5. `cmd`: one `shell` step per command, in the base folder.
@@ -35,13 +35,14 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 
 ## Files
 
-- `packages/core/src/plan.ts:76` — `itemSteps`
+- `packages/core/src/plan.ts:82` — `itemSteps`
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:167` — `planNotices`; `:188` — `planWarnings`
-- `packages/core/src/plan.ts:253` — `buildPlan`
+- `packages/core/src/plan.ts:182` — `planNotices`; `:203` — `planWarnings`
+- `packages/core/src/plan.ts:272` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
 - `packages/core/src/catalog.ts:260` — `isNew`; `:263` — `securityLevel`
 - `packages/core/src/types.ts:132` — type `Step`
+- `packages/core/src/ai-recipe.ts:118` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 
 ## Tests
@@ -49,6 +50,7 @@ R24. The plan checks no folder. The executor does (`packages/cli/src/install/exe
 - `packages/core/test/core.test.ts:134` — plan per system, `repo` with `unlessExists` and `msgWin`/`msgMac`, repeated marketplace, `cmd /c` on Windows, `{TORCH}`, `why`, prerequisite order, `installsClaude`, Homebrew on Mac
 - `packages/core/test/install-plan.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R19); risk, `none`, PyTorch and new-project warnings with the catalog's limit, without skipped items (R15, R22)
 - `packages/core/test/install-plan.test.ts` — `cloneOf` in `repo` and `skilldir` (R10, R11); `packages/core/test/clone-folder.test.ts`, `packages/cli/test/clone-folder.test.ts` and `apps/manager/tests/agent/install-plan.test.ts` — an existing folder of another address fails without changing, a clone of the same address is used, also in a worktree and in a submodule (R24)
+- `packages/core/test/ai-recipe.test.ts` — `ai` on each item, the same plan with `ai: claude`, the Cursor and Codex recipe (R1, R2)
 - No test for `found: null` (R16).
 
 ## Known failures

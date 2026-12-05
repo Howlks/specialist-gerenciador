@@ -4,7 +4,7 @@
 
 ## What it does
 
-The router is a small skill that stays in the context and tells the AI to ask the connector only for what the task needs. `find_skills` ranks the stored items, `load_skill` delivers the instructions on demand and `activate_profile` shows what the profile of an area would turn on. The manager keeps its own router and connector; the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`) creates and removes them and does the ranking.
+The router is a small skill that stays in the context and tells the AI to ask the connector only for what the task needs. `find_skills` ranks the stored items, `load_skill` delivers the instructions on demand and `activate_profile` shows what the profile of an area would turn on. The manager keeps its own router and connector; the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.1.0`) creates and removes them and does the ranking.
 
 ## Rules
 
@@ -22,7 +22,7 @@ R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_s
 
 - `packages/core/src/node/context-controller.ts:32` — `MANAGER_ROUTER_NAME`; `:39` — `MANAGER_ROUTER_DESCRIPTION`; `:53` — `managerRouterSkill`; `:56` — `managerRouterRule`; `:59` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
 - `packages/core/src/node/context-controller.ts:68` — `claudeRouter`; `:83` — `cursorRouter`; `:96` — `codexRouter` (R3, R5)
-- `packages/core/src/node/context-controller.ts:112` — `managerLine`; `:164` — `ensureRouter` (R6)
+- `packages/core/src/node/context-controller.ts:112` — `managerLine`; `:179` — `ensureRouter` (R6)
 - `packages/cli/src/mcp/context-tools.ts:37` — `contextTools` (R8)
 - `packages/cli/src/mcp/legacy-tools.ts:65` — `legacyRouterVisible`, the 3.2.0 router seen by the connector (R9)
 - In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248)
