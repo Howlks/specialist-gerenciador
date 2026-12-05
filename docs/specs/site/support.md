@@ -37,7 +37,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/support`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
 - `apps/web/src/lib/config.ts:108` — `hasSupport`
-- `scripts/data.mjs:114` — `checkSupportConfig`, the Pix key check at build time; `:208` — `checkPixFields`, the name and city length (R6)
+- `scripts/data.mjs:112` — `checkSupportConfig`, the Pix key check at build time; `:208` — `checkPixFields`, the name and city length (R6)
 - `apps/web/src/lib/external-scripts.ts:40` — local QR code and `copiar`
 
 ## Tests
