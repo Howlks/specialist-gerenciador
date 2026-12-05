@@ -7,7 +7,6 @@ import { readdirSync, readFileSync } from "node:fs";
 
 const DIR = new URL("../.github/workflows/", import.meta.url);
 const GATE = "vars.SA_AUTOMACAO == 'ligada'";
-const DISPATCH_FIRST = /github\.event_name == 'workflow_dispatch' \|\|/;
 // Triggers that start a run with nobody asking: these need the gate (R1, R2).
 const AUTOMATIC = new Set(["push", "schedule", "issues", "issue_comment", "workflow_run", "release", "pull_request_target", "discussion"]);
 // R19: "Segurança do código" is gated by the repository being public, not by SA_AUTOMACAO.
@@ -90,25 +89,131 @@ const files = readdirSync(DIR).filter((f) => /\.ya?ml$/.test(f)).sort();
 const workflows = files.map(load);
 const byFile = Object.fromEntries(workflows.map((w) => [w.file, w]));
 
-// A job is gated when its condition carries the gate, or when it needs a gated job and does not run after a skip.
-// With always(), it must still require a gated job's success (`inputs.*` only has values on Run workflow or a call).
-function gatedJobs(wf) {
-  const own = OTHER_GATES[wf.file] ?? GATE;
-  const gated = new Set();
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const [name, job] of Object.entries(wf.jobs)) {
-      if (gated.has(name)) continue;
-      const viaNeeds = job.needs.some((n) => gated.has(n)) && (
-        !/always\(\)|failure\(\)|cancelled\(\)/.test(job.if)
-        || job.needs.some((n) => gated.has(n) && job.if.includes(`needs.${n}.result == 'success'`))
-      );
-      if (job.if.includes(own) || viaNeeds) { gated.add(name); changed = true; }
-    }
+// A small evaluator for the job conditions, in three values: true, false and U (unknown, such as event data or a
+// matrix value). A condition only counts as gated when it is false whatever the unknown values are, so a gate that
+// is only mentioned, or joined with `||` to another trigger, does not pass.
+const U = Symbol("unknown");
+const truth = (v) => (v === U ? U : !(v === "" || v === false || v === null || v === 0));
+const not = (v) => (truth(v) === U ? U : !truth(v));
+const and = (a, b) => (truth(a) === false || truth(b) === false ? false : truth(a) === true && truth(b) === true ? true : U);
+const or = (a, b) => (truth(a) === true || truth(b) === true ? true : truth(a) === false && truth(b) === false ? false : U);
+const same = (a, b) => (a === U || b === U ? U : String(a).toLowerCase() === String(b).toLowerCase());
+
+function tokens(src) {
+  const out = [];
+  const re = /\s*(?:('(?:[^']|'')*')|(&&|\|\||==|!=|<=|>=|[!()<>,])|([A-Za-z_][\w.*-]*)|(\d+(?:\.\d+)?))/y;
+  let i = 0;
+  while (i < src.length) {
+    if (!src.slice(i).trim()) break;
+    re.lastIndex = i;
+    const m = re.exec(src);
+    if (!m) throw new Error(`cannot read the condition at "${src.slice(i)}"`);
+    i = re.lastIndex;
+    if (m[1]) out.push({ str: m[1].slice(1, -1).replace(/''/g, "'") });
+    else if (m[2]) out.push({ op: m[2] });
+    else if (m[3]) out.push({ id: m[3] });
+    else out.push({ num: Number(m[4]) });
   }
-  return gated;
+  return out;
 }
+
+// Evaluates `cond` (with or without `${{ }}`) where `ctx(path)` gives a context value and `fn(name, args)` a function.
+function evaluate(cond, ctx, fn) {
+  const t = tokens(cond.trim().replace(/^\$\{\{([\s\S]*)\}\}$/, "$1"));
+  let p = 0;
+  const peek = (op) => t[p]?.op === op;
+  const take = (op) => { if (!peek(op)) throw new Error(`expected ${op} in ${cond}`); p++; };
+  const orExpr = () => { let v = andExpr(); while (peek("||")) { p++; v = or(v, andExpr()); } return v; };
+  const andExpr = () => { let v = cmp(); while (peek("&&")) { p++; v = and(v, cmp()); } return v; };
+  const cmp = () => {
+    let v = unary();
+    while (peek("==") || peek("!=")) {
+      const op = t[p++].op;
+      const r = same(v, unary());
+      v = op === "==" ? r : not(r);
+    }
+    return v;
+  };
+  const unary = () => (peek("!") ? (p++, not(unary())) : primary());
+  const primary = () => {
+    const tok = t[p++];
+    if (!tok) throw new Error(`condition ends early: ${cond}`);
+    if (tok.op === "(") { const v = orExpr(); take(")"); return v; }
+    if ("str" in tok) return tok.str;
+    if ("num" in tok) return tok.num;
+    if (tok.id === "true" || tok.id === "false") return tok.id === "true";
+    if (tok.id === "null") return null;
+    if (tok.id && peek("(")) {
+      p++;
+      const args = [];
+      while (!peek(")")) { args.push(orExpr()); if (peek(",")) p++; }
+      take(")");
+      return fn(tok.id, args);
+    }
+    if (tok.id) return ctx(tok.id);
+    throw new Error(`unexpected ${tok.op} in ${cond}`);
+  };
+  const v = orExpr();
+  if (p !== t.length) throw new Error(`could not read all of ${cond}`);
+  return v;
+}
+
+const STATUS = /\b(always|success|failure|cancelled)\(\s*\)/;
+
+// Whether each job can run, for one trigger: `vars` gives the known repository variables (the others are unknown),
+// `inputs.*` is empty (Run workflow with its defaults, or no inputs at all), and a job that needs a skipped job sees
+// `needs.<job>.result == 'skipped'` and empty outputs. Returns job name -> true, false or U.
+function canRun(wf, event, vars, visibility = U) {
+  const result = {};
+  const pending = Object.keys(wf.jobs);
+  while (pending.length) {
+    const i = pending.findIndex((n) => wf.jobs[n].needs.every((d) => d in result));
+    assert.ok(i >= 0, `${wf.file}: a job needs a job that does not exist`);
+    const name = pending.splice(i, 1)[0];
+    const job = wf.jobs[name];
+    const skipped = job.needs.filter((d) => result[d] === false);
+    const ctx = (path) => {
+      if (path === "github.event_name") return event;
+      if (path === "github.event.repository.visibility") return visibility;
+      let m;
+      if ((m = /^vars\.(\w+)$/.exec(path))) return m[1] in vars ? vars[m[1]] : U;
+      if (path.startsWith("inputs.")) return "";
+      if ((m = /^needs\.([\w-]+)\.(result|outputs\..+)$/.exec(path))) {
+        if (!job.needs.includes(m[1])) return U;
+        if (result[m[1]] !== false) return U;
+        return m[2] === "result" ? "skipped" : "";
+      }
+      return U;
+    };
+    const fn = (f, args) => {
+      if (f === "always") return true;
+      if (f === "success") return skipped.length ? false : job.needs.length ? U : true;
+      if (f === "failure" || f === "cancelled") return skipped.length === job.needs.length && job.needs.length ? false : U;
+      if (f === "contains" && args.every((a) => a !== U)) return String(args[0]).toLowerCase().includes(String(args[1]).toLowerCase());
+      return U;
+    };
+    const cond = job.if ? (STATUS.test(job.if) ? job.if : `success() && (${job.if.replace(/^\$\{\{([\s\S]*)\}\}$/, "$1")})`) : "success()";
+    result[name] = truth(evaluate(cond, ctx, fn));
+  }
+  return result;
+}
+
+test("the condition reader: the gate joined with || to another trigger does not count", () => {
+  const wf = (cond) => ({ file: "x.yml", jobs: { j: { if: cond, needs: [] } } });
+  const closed = { SA_AUTOMACAO: "" };
+  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'"), "schedule", closed).j, false);
+  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada' || github.event_name == 'schedule'"), "schedule", closed).j, true);
+  assert.equal(canRun(wf("vars.SA_AUTOMACAO == 'ligada' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')"), "workflow_dispatch", closed).j, false);
+  assert.equal(canRun(wf("vars.SA_AUTOMACAO == 'ligada' || github.event.action == 'edited'"), "issues", closed).j, U);
+  assert.equal(canRun(wf("${{ !inputs.npm && vars.SA_AUTOMACAO == 'ligada' }}"), "push", { SA_AUTOMACAO: "ligada" }).j, true);
+  const chain = { file: "x.yml", jobs: {
+    a: { if: "vars.SA_AUTOMACAO == 'ligada'", needs: [] },
+    b: { if: "needs.a.outputs.go == 'true'", needs: ["a"] },
+    c: { if: "always() && needs.a.result == 'success'", needs: ["a"] },
+    d: { if: "always()", needs: ["a"] },
+  } };
+  assert.deepEqual(canRun(chain, "push", closed), { a: false, b: false, c: false, d: true });
+});
 
 const writes = (wf, job) => Object.values(job.permissions ?? wf.permissions ?? {}).some((v) => v === "write")
   || job.runs.some((r) => /\bgit push\b|\bgh (issue|label|release|pr) (create|edit|close|comment)/.test(r));
@@ -130,19 +235,39 @@ test("every workflow declares its permissions (gates-and-secrets R26)", () => {
 
 test("automatic runs carry the gate and Run workflow stays free (gates-and-secrets R1, R2, R4, R19)", () => {
   const withGate = [];
+  let checked = 0;
   for (const wf of workflows) {
-    const gated = gatedJobs(wf);
     if (Object.values(wf.jobs).some((j) => j.if.includes(GATE))) withGate.push(wf.file);
-    if (!wf.triggers.some((t) => AUTOMATIC.has(t))) continue;
-    for (const [name, job] of Object.entries(wf.jobs)) {
-      if (writes(wf, job) || job.uses.includes("publicar-site")) {
-        assert.ok(gated.has(name), `${wf.file} job ${name} writes on an automatic trigger without the gate`);
+    // codigo.yml waits for a public repository instead: closed means private there (R19).
+    const other = wf.file in OTHER_GATES;
+    const closed = other ? {} : { SA_AUTOMACAO: "" };
+    const open = other ? {} : { SA_AUTOMACAO: "ligada" };
+    const opens = new Set();
+    const automatic = wf.triggers.filter((t) => AUTOMATIC.has(t));
+    for (const event of automatic) {
+      const shut = canRun(wf, event, closed, other ? "private" : U);
+      const on = canRun(wf, event, open, other ? "public" : U);
+      for (const [name, job] of Object.entries(wf.jobs)) {
+        if (on[name] !== false) opens.add(name);
+        if (writes(wf, job) || job.uses.includes("publicar-site")) {
+          checked++;
+          assert.equal(shut[name], false, `${wf.file} job ${name} can write on ${event} without the gate`);
+        }
       }
-      if (job.if.includes(GATE) && wf.triggers.includes("workflow_dispatch")) {
-        assert.match(job.if, DISPATCH_FIRST, `${wf.file} job ${name}: Run workflow must not need the gate`);
+    }
+    // The gate must open something: a condition that stays false with SA_AUTOMACAO on would be a dead job.
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      if (automatic.length && job.if.includes(GATE)) assert.ok(opens.has(name), `${wf.file} job ${name} never runs on its own, even with the gate`);
+    }
+    // R2: Run workflow, with SA_AUTOMACAO unset and the inputs empty, runs every job that carries the gate.
+    if (wf.triggers.includes("workflow_dispatch")) {
+      const manual = canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" });
+      for (const [name, job] of Object.entries(wf.jobs)) {
+        if (job.if.includes("vars.SA_AUTOMACAO")) assert.equal(manual[name], true, `${wf.file} job ${name}: Run workflow must not need the gate`);
       }
     }
   }
+  assert.ok(checked >= 10, `only ${checked} writing jobs checked on an automatic trigger`);
   assert.deepEqual(withGate.sort(), GATED);
   // R19: CodeQL and Scorecard wait for a public repository; Scorecard skips pull requests.
   const code = byFile["codigo.yml"];
@@ -219,7 +344,15 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
         const pull = lines.findIndex((l) => /\bgit pull --rebase origin "\$\{?GITHUB_REF_NAME\}?"/.test(l));
         assert.ok(pull >= 0 && pull <= push, `${where} pushes without rebasing on the branch first`);
         if (NO_RETRY.has(wf.file)) continue;
-        assert.match(script, /for (\w+) in 1 2; do\n\s*if git pull --rebase origin "\$GITHUB_REF_NAME" && git push origin "HEAD:\$GITHUB_REF_NAME"; then\n\s*exit 0\n\s*fi\n\s*git rebase --abort 2>\/dev\/null \|\| true\n[\s\S]*?done\n\s*exit 1/, `${where} must retry the push once`);
+        assert.match(script, /for (\w+) in 1 2; do\n\s*if git pull --rebase origin "\$GITHUB_REF_NAME"( && |; then\n)[\s\S]*?git push origin "HEAD:\$GITHUB_REF_NAME"; then\n\s*exit 0\n\s*fi\n[\s\S]*?git rebase --abort 2>\/dev\/null \|\| true\n[\s\S]*?done\n\s*exit 1/, `${where} must retry the push once`);
+        // The catalog bot ran npm test before the rebase: when the rebase brings in commits it builds and validates again.
+        if (wf.file === "atualizar-catalogo.yml") {
+          const pulled = script.indexOf('git pull --rebase');
+          const check = script.indexOf("node scripts/build.mjs && node scripts/validate.mjs || exit 1");
+          assert.ok(check > pulled && check < script.indexOf('git push origin'), `${where} must build and validate again after a rebase that brings commits`);
+          assert.match(script, /if \[ "\$\(git rev-parse HEAD~1\)" != "\$BASE" \]; then/);
+          assert.doesNotMatch(script, /--amend/, `${where} must not amend a commit that may no longer be its own`);
+        }
       }
     }
   }
@@ -231,7 +364,7 @@ test("no secret, token or event data in a run line (gates-and-secrets R27; commu
     for (const [name, job] of Object.entries(wf.jobs)) {
       for (const script of job.runs) {
         for (const expr of script.match(/\$\{\{[\s\S]*?\}\}/g) ?? []) {
-          assert.doesNotMatch(expr, /secrets\.|github\.token|github\.event\./, `${wf.file} job ${name} puts ${expr} in a run line`);
+          assert.doesNotMatch(expr, /secrets\.|github\.token|github\.event\.|github\.head_ref/, `${wf.file} job ${name} puts ${expr} in a run line`);
         }
       }
     }

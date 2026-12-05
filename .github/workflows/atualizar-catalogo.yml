@@ -2,7 +2,8 @@ name: Atualizar catálogo
 
 # Every Monday morning (Brasilia time) and when you ask in the Actions tab.
 # Writes to v3 and, afterwards, "Publicar o site" publishes. The data bot pushes straight to the branch (no pull request:
-# one opened with GITHUB_TOKEN would not run "Validar"), so it runs npm test before the push.
+# one opened with GITHUB_TOKEN would not run "Validar"), so it runs npm test before the push, and builds and validates the catalog
+# again when the rebase right before the push brings in commits.
 # Renamed, newly archived and not found repositories become an issue for the curation ("Revisar no catálogo").
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
@@ -52,9 +53,20 @@ jobs:
           git add data/estatisticas.json data/seguranca.json catalog
           git commit -m "chore(catalogo): atualiza estatísticas e verificação de segurança"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
+          # When the rebase brings in commits, the tree is no longer the tested one: build the catalog again and validate it
+          # before the push (a new commit if the catalog changed; the bot's own commit is never amended).
+          BASE="$(git rev-parse HEAD~1)"
           for tentativa in 1 2; do
-            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
-              exit 0
+            if git pull --rebase origin "$GITHUB_REF_NAME"; then
+              if [ "$(git rev-parse HEAD~1)" != "$BASE" ]; then
+                node scripts/build.mjs && node scripts/validate.mjs || exit 1
+                git add catalog
+                git diff --cached --quiet || git commit -m "chore(catalogo): gera o catálogo de novo depois do rebase"
+                BASE="$(git rev-parse HEAD~1)"
+              fi
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                exit 0
+              fi
             fi
             git rebase --abort 2>/dev/null || true
             echo "O push falhou (tentativa $tentativa)."
