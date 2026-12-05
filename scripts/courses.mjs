@@ -26,16 +26,32 @@ function englishTexts(origin, fields) {
   return Object.keys(out).length ? { en: out } : {};
 }
 
-export function validateCourses(data) {
+/**
+ * packIds: the ids of the catalog's packs. A course's optional `packs` lists the packs it teaches (site/pack-page.md R5):
+ * each id must be a catalog pack, with no repeats.
+ */
+export function validateCourses(data, packIds = []) {
   const list = data && Array.isArray(data.cursos) ? data.cursos : null;
   if (!list) return ['data/cursos.json: falta a lista "cursos"'];
   const errors = [];
   const ids = new Set();
+  const known = new Set(packIds);
   list.forEach((c, i) => {
     const where = `curso ${(c && c.id) || "#" + (i + 1)}`;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test((c && c.id) || "")) errors.push(`${where}: id inválido (use letras minúsculas, números e hífen)`);
     if (ids.has(c && c.id)) errors.push(`${where}: id repetido`);
     ids.add(c && c.id);
+    if (c && c.packs !== undefined) {
+      if (!Array.isArray(c.packs)) errors.push(`${where}: "packs" precisa ser uma lista de ids de packs`);
+      else {
+        const seen = new Set();
+        for (const p of c.packs) {
+          if (typeof p !== "string" || !known.has(p)) errors.push(`${where}: o pack "${p}" não existe no catálogo`);
+          else if (seen.has(p)) errors.push(`${where}: o pack "${p}" está repetido`);
+          seen.add(p);
+        }
+      }
+    }
     if (!STATUS.includes(c && c.status)) errors.push(`${where}: status precisa ser "em-breve" ou "aberto"`);
     if (!text(c && c.titulo)) errors.push(`${where}: falta o título`);
     if (text(c && c.checkout) && !linkHttps(c.checkout)) errors.push(`${where}: o link de compra precisa começar com https://`);
@@ -68,6 +84,8 @@ export function buildPublicCourses(data) {
     certificado: !!c.certificado,
     gratis: !!c.gratis,
     ...englishTexts(c, ["titulo", "subtitulo", "nivel", "duracao", "preco"]),
+    // The packs the course teaches (site/pack-page.md R5), only when there are any.
+    ...(Array.isArray(c.packs) && c.packs.length ? { packs: c.packs.filter((p) => typeof p === "string") } : {}),
     modulos: (Array.isArray(c.modulos) ? c.modulos : []).map((m) => ({
       titulo: text(m.titulo),
       ...englishTexts(m, ["titulo"]),

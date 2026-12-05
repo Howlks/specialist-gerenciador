@@ -50,10 +50,10 @@
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "versao": "3.5.0",
+  "versao": "3.6.0",
   "agente": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.5.0/specialist-agent-3.5.0.tgz",
-   "sha256": "14b8627b87c1c4ad3e3490366258e58cacb1d4dac2e881080471b4988e62dda9"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.6.0/specialist-agent-3.6.0.tgz",
+   "sha256": "1e58810eaf3fc199775ab520a3ec9ef30d6dfa87e0eec36d6b5a389a792d39f6"
   },
   "porta": 47821,
   "videoThumbnails": false
@@ -71,6 +71,9 @@
   ],
   "bucket": "cursos",
   "listaEspera": ""
+ },
+ "help": {
+  "url": ""
  },
  "en": {
   "slogan": "Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.",

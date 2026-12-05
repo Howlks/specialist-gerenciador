@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CHECKS, FINDING_IDS } from '../../../scripts/security-rules.mjs'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'
+import { PACK_TABS } from '@/features/packs/pack-tabs'
 
 const SRC = join(__dirname, '..', 'src')
 const files = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? files(join(d, n)) : [join(d, n)]))
@@ -29,6 +30,7 @@ describe('dictionary', () => {
       ...['risco', 'atencao', 'info'].map((k) => `seg.nv.${k}`),
       ...['ok', 'no', 'na'].map((k) => `seg.st.${k}`),
       ...['ok', 'slow', 'no', 'none'].map((k) => `pk.${k}`),
+      ...PACK_TABS.map((t) => `pp.t.${t}`),
       ...['nvidia', 'amd', 'intel', 'apple', 'none'].flatMap((b) => [`pc.b.${b}`, `pc.o.${b}`]),
       ...['nvidia', 'amd', 'intel', 'apple'].map((b) => `pc.bl.${b}`),
       'pc.int.amd', 'pc.int.intel', 'pc.noteVar', 'pc.noteApple', 'pc.noteIntel',

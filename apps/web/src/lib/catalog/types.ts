@@ -91,6 +91,8 @@ interface Security {
   checks?: SecurityCheck[]
   achados?: SecurityFinding[]
   revisado?: SecurityReview | null
+  /** What the reading covered (operations/catalog-security.md R26); `cobertura` `nenhuma` means no code was read. */
+  leitura?: { cobertura?: string }
 }
 
 export interface Item {

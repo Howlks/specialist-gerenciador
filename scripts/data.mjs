@@ -127,6 +127,9 @@ export function checkSupportConfig(apoio) {
   return ["apoio.pix.chave: not a Pix key. Use a CPF or CNPJ (digits only), an e-mail, a phone as +55 with the area code, or a random key (UUID)."];
 }
 
+/** The ids of the catalog's packs, which a course may cite in `packs` (site/pack-page.md R5). */
+const packIdsOf = (catalogo) => (Array.isArray(catalogo?.pacotes) ? catalogo.pacotes.map((p) => p && p.id).filter((id) => typeof id === "string") : []);
+
 const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
 
 /**
@@ -135,7 +138,7 @@ const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + err
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos), ...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
+  const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);

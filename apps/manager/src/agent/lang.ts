@@ -45,6 +45,8 @@ const PT = {
   request: 'O site pediu para instalar estes itens. Confira e confirme.',
   updateReady: (v: string) => `A versão ${v} do Specialist Agent está pronta. Reinicie para atualizar.`,
   pickFolder: 'Escolha a pasta dos programas do Specialist Agent',
+  claudeUpdate: 'Atualizar o Claude Code',
+  claudeUpdateAdmin: 'Atualizar o Claude Code como administrador',
   pickReportFolder: 'Escolha a pasta onde salvar o relatório de segurança',
 }
 
@@ -82,6 +84,8 @@ const EN: Texts = {
   request: 'The website asked to install these items. Review and confirm.',
   updateReady: (v) => `Specialist Agent ${v} is ready. Restart to update.`,
   pickFolder: 'Choose the folder for Specialist Agent apps',
+  claudeUpdate: 'Update Claude Code',
+  claudeUpdateAdmin: 'Update Claude Code as administrator',
   pickReportFolder: 'Choose the folder to save the security report in',
 }
 

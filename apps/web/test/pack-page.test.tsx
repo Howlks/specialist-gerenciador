@@ -1,0 +1,345 @@
+// The pack page, /packs/<id> (docs/specs/site/pack-page.md): the header, the tabs and what each one shows, the tab in
+// ?tab=, the link on the card, the static routes and the metadata.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { PACKS, itemById, packById, type Item, type Pack } from '@/lib/catalog'
+import { buildPublicConfig } from '@/lib/config'
+import { changeState } from '@/lib/state'
+import { TEXTS } from '@/lib/i18n/texts'
+import { packVideos } from '@specialist-agent/core/media'
+import { useDrawer } from '@/features/drawer/DrawerProvider'
+import { titleOf } from '@/features/layout/PageTitle'
+import { PackCard } from '@/features/packs/PackCard'
+import { PackPage, SecurityLine } from '@/features/packs/PackPage'
+import { communityVariations, packCourses, packTabs, readCourses, tabFromUrl, MAX_VARIATIONS } from '@/features/packs/pack-tabs'
+import { findingCounts, notRead } from '@/features/security/security'
+import type { CommunityPack } from '@/features/community/data'
+import { generateMetadata, generateStaticParams, dynamicParams } from '@/app/(site)/packs/[id]/page'
+import { EN, PT, Providers } from './support'
+
+const realConfig = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'data/config.json'), 'utf8'))
+const HELP = 'https://ajuda.example.com/packs'
+const withHelp = (url: unknown) => buildPublicConfig({ ...realConfig, help: { url } })
+const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent)
+const selected = () => screen.getByRole('tab', { selected: true })
+const itemsOf = (p: Pack) => p.mods.flatMap((id) => itemById(id) ?? [])
+const at = (path: string) => history.replaceState(null, '', path)
+
+// Packs picked from the catalog by what the test needs, so a catalog change does not break the test by itself.
+const WITH_VIDEOS = PACKS.find((p) => packVideos(p, itemsOf(p), 'pt').length > 0)!
+const NO_VIDEOS = PACKS.find((p) => packVideos(p, itemsOf(p), 'pt').length === 0 && packVideos(p, itemsOf(p), 'en').length === 0)!
+const AGENCIA = packById('agencia')!
+
+function DrawerId() {
+  return <output>{useDrawer().itemId || ''}</output>
+}
+
+afterEach(() => at('/'))
+
+describe('pack page: header and tabs (R2, R9)', () => {
+  it('the trail back to /packs, the name as h1, the tagline, the goal and the tabs with their own ids', () => {
+    at(`/packs/${AGENCIA.id}`)
+    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: AGENCIA.name })).toBeTruthy()
+    const trail = screen.getByRole('navigation', { name: 'Você está em' })
+    expect(within(trail).getByRole('link', { name: 'Packs' }).getAttribute('href')).toBe('/packs')
+    expect(within(trail).getByText(AGENCIA.name).getAttribute('aria-current')).toBe('page')
+    expect(screen.getByText(AGENCIA.pitch!)).toBeTruthy()
+    expect(screen.getByText(AGENCIA.goal)).toBeTruthy()
+    expect(screen.getByRole('tablist', { name: 'Seções do pack' })).toBeTruthy()
+    expect(selected().textContent).toBe('Instalar')
+    expect(selected().id).toBe('pk-tab-install')
+    const panel = screen.getByRole('tabpanel', { name: 'Instalar' })
+    expect(panel.id).toBe('pk-panel')
+    expect(panel.getAttribute('tabindex')).toBe('0')
+    expect(selected().getAttribute('aria-controls')).toBe('pk-panel')
+  })
+
+  it('"Instalar": each item with its type and level, opening its drawer; the verdict and the main button', () => {
+    at(`/packs/${AGENCIA.id}`)
+    render(<Providers><PackPage id={AGENCIA.id} /><DrawerId /></Providers>)
+    const panel = screen.getByRole('tabpanel')
+    expect(within(panel).getByRole('heading', { level: 2, name: 'O que vem no pack' })).toBeTruthy()
+    for (const m of itemsOf(AGENCIA)) {
+      const button = within(panel).getByRole('button', { name: PT.name(m) })
+      expect(button.closest('li')!.textContent).toContain(`${PT.kindL(m.kind)} · ${PT.lvlL(m.lvl)}`)
+    }
+    expect((['ok', 'slow', 'no', 'none'] as const).some((k) => panel.textContent!.includes(PT.t(`pk.${k}`)))).toBe(true)
+    const first = itemsOf(AGENCIA)[0]
+    fireEvent.click(within(panel).getByRole('button', { name: PT.name(first) }))
+    expect(document.querySelector('output')!.textContent).toBe(first.id)
+    fireEvent.click(within(panel).getByRole('button', { name: 'Plugar pack' }))
+    expect(within(panel).getByText(PT.name(first)).closest('li')!.className).toMatch(/sel/)
+  })
+
+  it('in English: the name, the tabs and the texts from the pack en block', () => {
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: EN.tx(AGENCIA, 'name') })).toBeTruthy()
+    expect(screen.getByRole('tablist', { name: 'Pack sections' })).toBeTruthy()
+    expect(tabNames()[0]).toBe('Install')
+    act(() => changeState((e) => ({ ...e, lang: 'pt' })))
+  })
+
+  it('an id outside the catalog renders nothing', () => {
+    const { container } = render(<Providers><PackPage id="nao-existe" /></Providers>)
+    expect(container.textContent).toBe('')
+  })
+})
+
+describe('the tabs with content (R4, R6, R7)', () => {
+  it('"Aprender" shows with the pack videos and disappears with no video and no course', () => {
+    expect(packTabs({ videos: 0, courses: 0, helpUrl: '' })).toEqual(['install', 'security', 'community'])
+    expect(packTabs({ videos: 0, courses: 1, helpUrl: '' })).toEqual(['install', 'security', 'learn', 'community'])
+    const { unmount } = render(<Providers><PackPage id={WITH_VIDEOS.id} /></Providers>)
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender', 'Comunidade'])
+    fireEvent.click(screen.getByRole('tab', { name: 'Aprender' }))
+    expect(screen.getByRole('heading', { level: 2, name: PT.t('vd.h') })).toBeTruthy()
+    unmount()
+    expect(NO_VIDEOS).toBeTruthy()
+    render(<Providers><PackPage id={NO_VIDEOS.id} /></Providers>)
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Comunidade'])
+  })
+
+  it('"Ajuda" only with an https help.url; it shows the text and the link in another tab', () => {
+    for (const url of ['', 'http://ajuda.example.com', 'ajuda.example.com', 'javascript:alert(1)']) {
+      expect(withHelp(url).help.url).toBe('')
+      const { unmount } = render(<Providers config={withHelp(url)}><PackPage id={NO_VIDEOS.id} /></Providers>)
+      expect(screen.queryByRole('tab', { name: 'Ajuda' })).toBeNull()
+      unmount()
+    }
+    expect(buildPublicConfig(realConfig).help.url).toBe('')
+    render(<Providers config={withHelp(HELP)}><PackPage id={NO_VIDEOS.id} /></Providers>)
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Comunidade', 'Ajuda'])
+    fireEvent.click(screen.getByRole('tab', { name: 'Ajuda' }))
+    const link = screen.getByRole('link', { name: 'Abrir a página de ajuda' })
+    expect(link.getAttribute('href')).toBe(HELP)
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('"Comunidade" with no variation: a short line and only the submit button', () => {
+    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    fireEvent.click(screen.getByRole('tab', { name: 'Comunidade' }))
+    const panel = screen.getByRole('tabpanel', { name: 'Comunidade' })
+    expect(panel.textContent).toContain(PT.t('pp.commEmpty'))
+    expect(within(panel).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
+  })
+
+  it('community variations: only packs with every item, newest first, up to 6', () => {
+    const cp = (n: number, itens: string[], criadoEm: string): CommunityPack => ({ numero: n, titulo: `P${n}`, autor: { login: '', avatar: '' }, url: `https://github.com/o/r/issues/${n}`, criadoEm, itens })
+    const all = AGENCIA.mods
+    const list = [
+      cp(1, [...all, 'superpowers'], '2026-10-01T00:00:00Z'),
+      cp(2, all.slice(1), '2026-12-01T00:00:00Z'),
+      ...[3, 4, 5, 6, 7, 8].map((n) => cp(n, [...all], `2026-11-0${n}T00:00:00Z`)),
+      cp(9, [...all], ''),
+    ]
+    const out = communityVariations(AGENCIA, list)
+    expect(out.length).toBe(MAX_VARIATIONS)
+    expect(out.map((p) => p.numero)).toEqual([8, 7, 6, 5, 4, 3])
+    expect(communityVariations(AGENCIA, list, 20).map((p) => p.numero)).toEqual([8, 7, 6, 5, 4, 3, 1, 9])
+    expect(communityVariations({ mods: [] }, list)).toEqual([])
+  })
+
+  it('courses by packs[]: only the open courses that cite the pack, with their texts', () => {
+    const courses = readCourses({ cursos: [
+      { id: 'a', status: 'aberto', titulo: 'Curso A', subtitulo: 'Sub', nivel: 'Iniciante', en: { titulo: 'Course A' }, packs: ['agencia', 'dev'] },
+      { id: 'b', status: 'aberto', titulo: 'Curso B', packs: ['dev'] },
+      { id: 'c', status: 'em-breve', titulo: 'Curso C', packs: ['dev'] },
+      { id: 'd', titulo: '' },
+    ] })
+    expect(courses.map((c) => c.id)).toEqual(['a', 'b', 'c'])
+    expect(packCourses('agencia', courses).map((c) => c.id)).toEqual(['a'])
+    // A course not open yet does not show: only /support announces what is not open (site/support.md R4).
+    expect(packCourses('dev', courses).map((c) => c.id)).toEqual(['a', 'b'])
+    expect(packCourses('canal', courses)).toEqual([])
+    expect(courses[0].en?.titulo).toBe('Course A')
+  })
+
+  it('"Aprender" lists the open courses with title, subtitle and level, in English when the course has them', () => {
+    const courses = readCourses({ cursos: [
+      { id: 'a', status: 'aberto', titulo: 'Curso A', subtitulo: 'Do zero', nivel: 'Iniciante', en: { titulo: 'Course A', nivel: 'Beginner' }, packs: [NO_VIDEOS.id] },
+      { id: 'c', status: 'em-breve', titulo: 'Curso C', packs: [NO_VIDEOS.id] },
+    ] })
+    at(`/packs/${NO_VIDEOS.id}?tab=learn`)
+    const { unmount } = render(<Providers><PackPage id={NO_VIDEOS.id} courses={courses} /></Providers>)
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender', 'Comunidade'])
+    let panel = screen.getByRole('tabpanel', { name: 'Aprender' })
+    expect(within(panel).getByRole('heading', { level: 2, name: 'Cursos' })).toBeTruthy()
+    let list = within(panel).getAllByRole('listitem')
+    expect(list.length).toBe(1)
+    expect(list[0].textContent).toBe('Curso ADo zeroIniciante')
+    unmount()
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><PackPage id={NO_VIDEOS.id} courses={courses} /></Providers>)
+    panel = screen.getByRole('tabpanel', { name: 'Learn' })
+    list = within(panel).getAllByRole('listitem')
+    // The subtitle has no English text, so the Portuguese one stays.
+    expect(list[0].textContent).toBe('Course ADo zeroBeginner')
+    act(() => changeState((e) => ({ ...e, lang: 'pt' })))
+  })
+})
+
+describe('"Segurança" (R3)', () => {
+  const fake = (seg: Item['seg']): Item => ({ ...itemById('superpowers')!, seg })
+
+  it('the effective seal, "Não lido" and the findings per level', () => {
+    expect(notRead(fake({ nivel: 'ok', verificadoEm: '2026-11-01' }))).toBe(false)
+    expect(notRead(fake(undefined))).toBe(true)
+    expect(notRead(fake({ nivel: 'ok', leitura: { cobertura: 'nenhuma' } }))).toBe(true)
+    expect(notRead(fake({ nivel: 'ok', leitura: { cobertura: 'nenhuma' }, revisado: { nivel: 'atencao' } }))).toBe(false)
+    expect(notRead(fake({ nivel: 'ok', leitura: { cobertura: 'parcial' } }))).toBe(false)
+    const counts = findingCounts(fake({ nivel: 'risco', achados: [{ id: 'a', nivel: 'risco' }, { id: 'b', nivel: 'atencao' }, { id: 'c', nivel: 'atencao' }, { id: 'd', nivel: 'info' }] }))
+    expect(counts).toEqual({ risco: 1, atencao: 2, info: 1 })
+  })
+
+  it('one line per item that opens its drawer, with the seal, the date, the version and the counts', () => {
+    at(`/packs/${AGENCIA.id}?tab=security`)
+    render(<Providers><PackPage id={AGENCIA.id} /><DrawerId /></Providers>)
+    expect(selected().textContent).toBe('Segurança')
+    const panel = screen.getByRole('tabpanel', { name: 'Segurança' })
+    const lines = within(panel).getAllByRole('listitem')
+    const items = itemsOf(AGENCIA)
+    expect(lines.length).toBe(items.length)
+    const first = items[0]
+    const line = within(lines[0]).getByRole('button')
+    expect(line.textContent).toContain(PT.name(first))
+    if (!notRead(first)) {
+      expect(line.textContent).toMatch(/Analisado|Revise antes|Risco/)
+      expect(line.textContent).toMatch(/Analisado em|Nenhum achado|Atenção|Bom saber|Risco/)
+    }
+    fireEvent.click(line)
+    expect(document.querySelector('output')!.textContent).toBe(first.id)
+  })
+
+  const lineOf = (item: Item) => {
+    const { container, unmount } = render(<Providers><ul><SecurityLine item={item} /></ul></Providers>)
+    const text = container.querySelector('button')!.textContent!
+    unmount()
+    return text
+  }
+
+  it('a fixed item: the review over seg.nivel, the date, the short commit and the count per level', () => {
+    const d = PT.data('2026-11-02')
+    const reviewed = lineOf(fake({
+      nivel: 'ok',
+      revisado: { nivel: 'atencao' },
+      verificadoEm: '2026-11-02',
+      commit: 'abc1234def5678',
+      achados: [{ id: 'a', nivel: 'atencao' }, { id: 'b', nivel: 'atencao' }, { id: 'c', nivel: 'info' }],
+    }))
+    // seg.nivel says "ok", but the curation review sets the seal.
+    expect(reviewed).toContain('Revise antes')
+    expect(reviewed).toContain(PT.t('seg.whenV', { d, v: 'abc1234' }))
+    expect(reviewed).toContain('na versão abc1234')
+    expect(reviewed).toContain('Atenção: 2 · Bom saber: 1')
+    expect(reviewed).not.toContain('Risco')
+    const clean = lineOf(fake({ nivel: 'ok', verificadoEm: '2026-11-02' }))
+    expect(clean).toContain('Analisado')
+    expect(clean).toContain(PT.t('seg.when', { d }))
+    expect(clean).not.toContain('na versão')
+    expect(clean).toContain('Nenhum achado')
+  })
+
+  it('an item with no seal, or with no code read and no review, shows "Não lido" and no counts', () => {
+    for (const seg of [undefined, { nivel: 'ok', verificadoEm: '2026-11-02', leitura: { cobertura: 'nenhuma' }, achados: [{ id: 'a', nivel: 'atencao' }] }] as Item['seg'][]) {
+      const text = lineOf(fake(seg))
+      expect(text).toContain('Não lido')
+      expect(text).toContain(PT.t('pp.notReadNote'))
+      expect(text).not.toMatch(/Analisado|Atenção|Nenhum achado/)
+    }
+  })
+})
+
+describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
+  it('an unknown value or a tab with no content opens "Instalar"', () => {
+    expect(tabFromUrl('?tab=xyz', ['install', 'security'])).toBe('install')
+    expect(tabFromUrl('?tab=help', ['install', 'security', 'community'])).toBe('install')
+    expect(tabFromUrl('?aba=seguranca', ['install', 'security'])).toBe('install')
+    expect(tabFromUrl('?tab=community&lang=en', ['install', 'security', 'community'])).toBe('community')
+    at(`/packs/${NO_VIDEOS.id}?tab=help`)
+    const { unmount } = render(<Providers><PackPage id={NO_VIDEOS.id} /></Providers>)
+    expect(selected().textContent).toBe('Instalar')
+    unmount()
+    at(`/packs/${NO_VIDEOS.id}?tab=learn`)
+    render(<Providers><PackPage id={NO_VIDEOS.id} /></Providers>)
+    expect(selected().textContent).toBe('Instalar')
+  })
+
+  it('a valid value opens its tab; switching writes ?tab= with replaceState and keeps the other parameters', () => {
+    at(`/packs/${AGENCIA.id}?lang=pt&tab=community`)
+    const length = history.length
+    render(<Providers config={withHelp(HELP)}><PackPage id={AGENCIA.id} /></Providers>)
+    expect(selected().textContent).toBe('Comunidade')
+    fireEvent.click(screen.getByRole('tab', { name: 'Ajuda' }))
+    expect(location.search).toBe('?lang=pt&tab=help')
+    fireEvent.click(screen.getByRole('tab', { name: 'Instalar' }))
+    expect(location.search).toBe('?lang=pt')
+    expect(history.length).toBe(length)
+  })
+
+  it('the arrows, Home and End switch tabs and move the focus; the panel takes its name from the tab', () => {
+    render(<Providers config={withHelp(HELP)}><PackPage id={WITH_VIDEOS.id} /></Providers>)
+    const tabs = screen.getAllByRole('tab')
+    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1'])
+    fireEvent.keyDown(selected(), { key: 'ArrowRight' })
+    expect(selected().textContent).toBe('Segurança')
+    expect(document.activeElement).toBe(selected())
+    expect(screen.getByRole('tabpanel', { name: 'Segurança' })).toBeTruthy()
+    expect(location.search).toBe('?tab=security')
+    fireEvent.keyDown(selected(), { key: 'End' })
+    expect(selected().textContent).toBe('Ajuda')
+    fireEvent.keyDown(selected(), { key: 'ArrowRight' })
+    expect(selected().textContent).toBe('Instalar')
+    fireEvent.keyDown(selected(), { key: 'ArrowLeft' })
+    expect(selected().textContent).toBe('Ajuda')
+    fireEvent.keyDown(selected(), { key: 'Home' })
+    expect(selected().textContent).toBe('Instalar')
+    expect(location.search).toBe('')
+  })
+})
+
+describe('the link on the card (R10)', () => {
+  it('"Ver o pack" goes to /packs/<id>, with the pack name in its accessible name', () => {
+    render(<Providers><PackCard pack={AGENCIA} /></Providers>)
+    const link = screen.getByRole('link', { name: `Ver o pack: ${AGENCIA.name}` })
+    expect(link.getAttribute('href')).toBe(`/packs/${AGENCIA.id}`)
+    expect(link.textContent).toBe('Ver o pack')
+  })
+})
+
+describe('routes, metadata and texts (R1, R11, R12)', () => {
+  it('one static page per pack, with no other id', () => {
+    expect(dynamicParams).toBe(false)
+    expect(generateStaticParams()).toEqual(PACKS.map((p) => ({ id: p.id })))
+  })
+
+  it('the metadata: name, tagline, canonical, alternates and /og.png', async () => {
+    const m = await generateMetadata({ params: Promise.resolve({ id: AGENCIA.id }) })
+    expect(m.title).toBe(AGENCIA.name)
+    expect(m.description).toBe(AGENCIA.pitch)
+    expect(m.openGraph).toMatchObject({ title: `${AGENCIA.name} · Specialist Agent`, description: AGENCIA.pitch, images: ['/og.png'] })
+    if (realConfig.marca.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCIA.id}`)
+    expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
+  })
+
+  it('the tab title follows the language', () => {
+    expect(titleOf(`/packs/${AGENCIA.id}`, PT, 'Specialist Agent')).toBe(`${AGENCIA.name} · Specialist Agent`)
+    expect(titleOf(`/packs/${AGENCIA.id}/`, EN, 'Specialist Agent')).toBe(`${EN.tx(AGENCIA, 'name')} · Specialist Agent`)
+    expect(titleOf('/packs/nao-existe', PT, 'Specialist Agent')).toBe('Specialist Agent')
+  })
+
+  it('every new text in Portuguese and English, without "seguro", "segura", "safe" or "secure"', () => {
+    const keys = Object.keys(TEXTS).filter((k) => k.startsWith('pp.'))
+    expect(keys.length).toBeGreaterThan(15)
+    for (const k of keys) {
+      const [pt, en] = TEXTS[k as keyof typeof TEXTS] as readonly [string, string]
+      expect(pt.trim(), k).not.toBe('')
+      expect(en.trim(), k).not.toBe('')
+      expect(`${pt} ${en}`, k).not.toMatch(/segur[oa]\b|\bsafe\b|\bsecure\b/i)
+    }
+  })
+})

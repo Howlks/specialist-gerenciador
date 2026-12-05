@@ -28,7 +28,7 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 - `packages/cli/src/commands/report.ts:38` — `report`: flags, output, file and exit code (R1, R6, R8)
 - `packages/cli/src/args.ts:114` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
 - `apps/manager/src/agent/security-report.ts:21` — `createSecurityReports`, the window's read and save (R9)
-- `apps/manager/src/agent/rpc.ts:334-335` — `securityReport` and `saveSecurityReport`, the save with the key (R9)
+- `apps/manager/src/agent/rpc.ts:338-339` — `securityReport` and `saveSecurityReport`, the save with the key (R9)
 - `apps/manager/src/interface/src/features/installed/SecurityReport.tsx:118` — `SecurityReportModal`, the view (R9)
 
 ## Tests
