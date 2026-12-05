@@ -1,0 +1,388 @@
+// The GitHub Actions workflows, read as text: gates, pinned actions, permissions, concurrency, bot pushes and secrets.
+// docs/specs/operations/gates-and-secrets.md (R1 to R4, R17 to R19, R24 to R27) and community-showcase.md (R12 to R18).
+// Nothing here runs a workflow: the files are parsed with a small reader for the subset of YAML they use.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+
+const DIR = new URL("../.github/workflows/", import.meta.url);
+const GATE = "vars.SA_AUTOMACAO == 'ligada'";
+// Triggers that start a run with nobody asking: these need the gate (R1, R2).
+const AUTOMATIC = new Set(["push", "schedule", "issues", "issue_comment", "workflow_run", "release", "pull_request_target", "discussion"]);
+// R19: "Segurança do código" is gated by the repository being public, not by SA_AUTOMACAO.
+const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'public'" };
+// R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
+const NO_RETRY = new Set(["lancar-versao.yml"]);
+// R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
+const GATED = ["atualizar-catalogo.yml", "comunidade.yml", "descobrir-projetos.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml"];
+
+const indentOf = (line) => line.length - line.trimStart().length;
+const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
+const list = (s) => {
+  const v = s.trim();
+  return v.startsWith("[") ? v.slice(1, -1).split(",").map(unquote).filter(Boolean) : v ? [unquote(v)] : [];
+};
+
+// The lines under `key:` at `indent`, until the next line at that indent or less.
+function section(lines, start, indent) {
+  const out = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.trim() && !l.trim().startsWith("#") && indentOf(l) <= indent) break;
+    out.push(l);
+  }
+  return out;
+}
+
+// The direct `key: value` children of a block, with their sub-lines.
+function children(lines) {
+  const real = lines.filter((l) => l.trim() && !l.trim().startsWith("#"));
+  if (!real.length) return {};
+  const indent = Math.min(...real.map(indentOf));
+  const out = {};
+  lines.forEach((l, i) => {
+    const m = indentOf(l) === indent && /^\s*([\w-]+):(.*)$/.exec(l);
+    if (m) out[m[1]] = { value: m[2].replace(/\s+#.*$/, "").trim(), lines: section(lines, i, indent) };
+  });
+  return out;
+}
+
+// Every `run:` script, with its block lines, and every `uses:` with its comment.
+function runs(lines) {
+  const out = [];
+  lines.forEach((l, i) => {
+    const m = /^(\s*)(?:- )?run:\s*(.*)$/.exec(l);
+    if (!m) return;
+    const keyIndent = m[1].length + (l.trimStart().startsWith("- ") ? 2 : 0);
+    out.push(/^[|>]/.test(m[2]) ? section(lines, i, keyIndent).join("\n") : m[2]);
+  });
+  return out;
+}
+
+function load(file) {
+  const text = readFileSync(new URL(file, DIR), "utf8");
+  const lines = text.split(/\r?\n/);
+  const top = children(lines);
+  const on = top.on ?? top['"on"'];
+  const triggers = on.value ? list(on.value) : Object.keys(children(on.lines));
+  const jobs = {};
+  for (const [name, job] of Object.entries(children(top.jobs?.lines ?? []))) {
+    const keys = children(job.lines);
+    const perms = keys.permissions ? children(keys.permissions.lines) : null;
+    jobs[name] = {
+      if: keys.if ? keys.if.value : "",
+      needs: keys.needs ? list(keys.needs.value) : [],
+      permissions: perms && Object.fromEntries(Object.entries(perms).map(([k, v]) => [k, v.value])),
+      uses: keys.uses?.value ?? "",
+      environment: keys.environment?.value ?? "",
+      timeout: keys["timeout-minutes"]?.value ?? "",
+      runs: runs(job.lines),
+      lines: job.lines,
+    };
+  }
+  const topPerms = top.permissions && Object.fromEntries(Object.entries(children(top.permissions.lines)).map(([k, v]) => [k, v.value]));
+  const concurrency = top.concurrency ? Object.fromEntries(Object.entries(children(top.concurrency.lines)).map(([k, v]) => [k, unquote(v.value)])) : null;
+  return { file, text, lines, name: unquote(top.name?.value ?? ""), on: on.lines, triggers, permissions: topPerms, concurrency, jobs };
+}
+
+const files = readdirSync(DIR).filter((f) => /\.ya?ml$/.test(f)).sort();
+const workflows = files.map(load);
+const byFile = Object.fromEntries(workflows.map((w) => [w.file, w]));
+
+// A small evaluator for the job conditions, in three values: true, false and U (unknown, such as event data or a
+// matrix value). A condition only counts as gated when it is false whatever the unknown values are, so a gate that
+// is only mentioned, or joined with `||` to another trigger, does not pass.
+const U = Symbol("unknown");
+const truth = (v) => (v === U ? U : !(v === "" || v === false || v === null || v === 0));
+const not = (v) => (truth(v) === U ? U : !truth(v));
+const and = (a, b) => (truth(a) === false || truth(b) === false ? false : truth(a) === true && truth(b) === true ? true : U);
+const or = (a, b) => (truth(a) === true || truth(b) === true ? true : truth(a) === false && truth(b) === false ? false : U);
+const same = (a, b) => (a === U || b === U ? U : String(a).toLowerCase() === String(b).toLowerCase());
+
+function tokens(src) {
+  const out = [];
+  const re = /\s*(?:('(?:[^']|'')*')|(&&|\|\||==|!=|<=|>=|[!()<>,])|([A-Za-z_][\w.*-]*)|(\d+(?:\.\d+)?))/y;
+  let i = 0;
+  while (i < src.length) {
+    if (!src.slice(i).trim()) break;
+    re.lastIndex = i;
+    const m = re.exec(src);
+    if (!m) throw new Error(`cannot read the condition at "${src.slice(i)}"`);
+    i = re.lastIndex;
+    if (m[1]) out.push({ str: m[1].slice(1, -1).replace(/''/g, "'") });
+    else if (m[2]) out.push({ op: m[2] });
+    else if (m[3]) out.push({ id: m[3] });
+    else out.push({ num: Number(m[4]) });
+  }
+  return out;
+}
+
+// Evaluates `cond` (with or without `${{ }}`) where `ctx(path)` gives a context value and `fn(name, args)` a function.
+function evaluate(cond, ctx, fn) {
+  const t = tokens(cond.trim().replace(/^\$\{\{([\s\S]*)\}\}$/, "$1"));
+  let p = 0;
+  const peek = (op) => t[p]?.op === op;
+  const take = (op) => { if (!peek(op)) throw new Error(`expected ${op} in ${cond}`); p++; };
+  const orExpr = () => { let v = andExpr(); while (peek("||")) { p++; v = or(v, andExpr()); } return v; };
+  const andExpr = () => { let v = cmp(); while (peek("&&")) { p++; v = and(v, cmp()); } return v; };
+  const cmp = () => {
+    let v = unary();
+    while (peek("==") || peek("!=")) {
+      const op = t[p++].op;
+      const r = same(v, unary());
+      v = op === "==" ? r : not(r);
+    }
+    return v;
+  };
+  const unary = () => (peek("!") ? (p++, not(unary())) : primary());
+  const primary = () => {
+    const tok = t[p++];
+    if (!tok) throw new Error(`condition ends early: ${cond}`);
+    if (tok.op === "(") { const v = orExpr(); take(")"); return v; }
+    if ("str" in tok) return tok.str;
+    if ("num" in tok) return tok.num;
+    if (tok.id === "true" || tok.id === "false") return tok.id === "true";
+    if (tok.id === "null") return null;
+    if (tok.id && peek("(")) {
+      p++;
+      const args = [];
+      while (!peek(")")) { args.push(orExpr()); if (peek(",")) p++; }
+      take(")");
+      return fn(tok.id, args);
+    }
+    if (tok.id) return ctx(tok.id);
+    throw new Error(`unexpected ${tok.op} in ${cond}`);
+  };
+  const v = orExpr();
+  if (p !== t.length) throw new Error(`could not read all of ${cond}`);
+  return v;
+}
+
+const STATUS = /\b(always|success|failure|cancelled)\(\s*\)/;
+
+// Whether each job can run, for one trigger: `vars` gives the known repository variables (the others are unknown),
+// `inputs.*` is empty (Run workflow with its defaults, or no inputs at all), and a job that needs a skipped job sees
+// `needs.<job>.result == 'skipped'` and empty outputs. Returns job name -> true, false or U.
+function canRun(wf, event, vars, visibility = U) {
+  const result = {};
+  const pending = Object.keys(wf.jobs);
+  while (pending.length) {
+    const i = pending.findIndex((n) => wf.jobs[n].needs.every((d) => d in result));
+    assert.ok(i >= 0, `${wf.file}: a job needs a job that does not exist`);
+    const name = pending.splice(i, 1)[0];
+    const job = wf.jobs[name];
+    const skipped = job.needs.filter((d) => result[d] === false);
+    const ctx = (path) => {
+      if (path === "github.event_name") return event;
+      if (path === "github.event.repository.visibility") return visibility;
+      let m;
+      if ((m = /^vars\.(\w+)$/.exec(path))) return m[1] in vars ? vars[m[1]] : U;
+      if (path.startsWith("inputs.")) return "";
+      if ((m = /^needs\.([\w-]+)\.(result|outputs\..+)$/.exec(path))) {
+        if (!job.needs.includes(m[1])) return U;
+        if (result[m[1]] !== false) return U;
+        return m[2] === "result" ? "skipped" : "";
+      }
+      return U;
+    };
+    const fn = (f, args) => {
+      if (f === "always") return true;
+      if (f === "success") return skipped.length ? false : job.needs.length ? U : true;
+      if (f === "failure" || f === "cancelled") return skipped.length === job.needs.length && job.needs.length ? false : U;
+      if (f === "contains" && args.every((a) => a !== U)) return String(args[0]).toLowerCase().includes(String(args[1]).toLowerCase());
+      return U;
+    };
+    const cond = job.if ? (STATUS.test(job.if) ? job.if : `success() && (${job.if.replace(/^\$\{\{([\s\S]*)\}\}$/, "$1")})`) : "success()";
+    result[name] = truth(evaluate(cond, ctx, fn));
+  }
+  return result;
+}
+
+test("the condition reader: the gate joined with || to another trigger does not count", () => {
+  const wf = (cond) => ({ file: "x.yml", jobs: { j: { if: cond, needs: [] } } });
+  const closed = { SA_AUTOMACAO: "" };
+  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'"), "schedule", closed).j, false);
+  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada' || github.event_name == 'schedule'"), "schedule", closed).j, true);
+  assert.equal(canRun(wf("vars.SA_AUTOMACAO == 'ligada' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')"), "workflow_dispatch", closed).j, false);
+  assert.equal(canRun(wf("vars.SA_AUTOMACAO == 'ligada' || github.event.action == 'edited'"), "issues", closed).j, U);
+  assert.equal(canRun(wf("${{ !inputs.npm && vars.SA_AUTOMACAO == 'ligada' }}"), "push", { SA_AUTOMACAO: "ligada" }).j, true);
+  const chain = { file: "x.yml", jobs: {
+    a: { if: "vars.SA_AUTOMACAO == 'ligada'", needs: [] },
+    b: { if: "needs.a.outputs.go == 'true'", needs: ["a"] },
+    c: { if: "always() && needs.a.result == 'success'", needs: ["a"] },
+    d: { if: "always()", needs: ["a"] },
+  } };
+  assert.deepEqual(canRun(chain, "push", closed), { a: false, b: false, c: false, d: true });
+});
+
+const writes = (wf, job) => Object.values(job.permissions ?? wf.permissions ?? {}).some((v) => v === "write")
+  || job.runs.some((r) => /\bgit push\b|\bgh (issue|label|release|pr) (create|edit|close|comment)/.test(r));
+
+test("the reader finds every workflow, its triggers and its jobs", () => {
+  assert.ok(workflows.length >= 9, `only ${workflows.length} workflows`);
+  for (const wf of workflows) {
+    assert.ok(wf.name, `${wf.file} has no name`);
+    assert.ok(wf.triggers.length, `${wf.file} has no trigger`);
+    assert.ok(Object.keys(wf.jobs).length, `${wf.file} has no job`);
+  }
+  assert.deepEqual(byFile["comunidade.yml"].triggers, ["issues", "schedule", "workflow_dispatch"]);
+  assert.deepEqual(Object.keys(byFile["lancar-versao.yml"].jobs), ["versao", "pacote", "testar", "instalacao", "lancar", "npm", "site"]);
+});
+
+test("every workflow declares its permissions (gates-and-secrets R26)", () => {
+  for (const wf of workflows) assert.ok(wf.permissions && Object.keys(wf.permissions).length, `${wf.file} has no top-level permissions`);
+});
+
+test("automatic runs carry the gate and Run workflow stays free (gates-and-secrets R1, R2, R4, R19)", () => {
+  const withGate = [];
+  let checked = 0;
+  for (const wf of workflows) {
+    if (Object.values(wf.jobs).some((j) => j.if.includes(GATE))) withGate.push(wf.file);
+    // codigo.yml waits for a public repository instead: closed means private there (R19).
+    const other = wf.file in OTHER_GATES;
+    const closed = other ? {} : { SA_AUTOMACAO: "" };
+    const open = other ? {} : { SA_AUTOMACAO: "ligada" };
+    const opens = new Set();
+    const automatic = wf.triggers.filter((t) => AUTOMATIC.has(t));
+    for (const event of automatic) {
+      const shut = canRun(wf, event, closed, other ? "private" : U);
+      const on = canRun(wf, event, open, other ? "public" : U);
+      for (const [name, job] of Object.entries(wf.jobs)) {
+        if (on[name] !== false) opens.add(name);
+        if (writes(wf, job) || job.uses.includes("publicar-site")) {
+          checked++;
+          assert.equal(shut[name], false, `${wf.file} job ${name} can write on ${event} without the gate`);
+        }
+      }
+    }
+    // The gate must open something: a condition that stays false with SA_AUTOMACAO on would be a dead job.
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      if (automatic.length && job.if.includes(GATE)) assert.ok(opens.has(name), `${wf.file} job ${name} never runs on its own, even with the gate`);
+    }
+    // R2: Run workflow, with SA_AUTOMACAO unset and the inputs empty, runs every job that carries the gate.
+    if (wf.triggers.includes("workflow_dispatch")) {
+      const manual = canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" });
+      for (const [name, job] of Object.entries(wf.jobs)) {
+        if (job.if.includes("vars.SA_AUTOMACAO")) assert.equal(manual[name], true, `${wf.file} job ${name}: Run workflow must not need the gate`);
+      }
+    }
+  }
+  assert.ok(checked >= 10, `only ${checked} writing jobs checked on an automatic trigger`);
+  assert.deepEqual(withGate.sort(), GATED);
+  // R19: CodeQL and Scorecard wait for a public repository; Scorecard skips pull requests.
+  const code = byFile["codigo.yml"];
+  for (const job of Object.values(code.jobs)) assert.ok(job.if.includes(OTHER_GATES["codigo.yml"]));
+  assert.match(code.jobs.scorecard.if, /github\.event_name != 'pull_request'/);
+  // R4: the pull request check of "Segurança do catálogo" only reads.
+  const sec = byFile["seguranca.yml"];
+  assert.equal(sec.jobs.conferir.if, "github.event_name == 'pull_request'");
+  assert.equal(sec.permissions.contents, "read");
+  assert.equal(sec.jobs.conferir.permissions, null);
+  assert.match(sec.jobs.varrer.if, /github\.event_name == 'schedule' && vars\.SA_AUTOMACAO == 'ligada'/);
+});
+
+test("npm waits for SA_NPM, and the npm field skips the new version (gates-and-secrets R3, R18, R24)", () => {
+  const rel = byFile["lancar-versao.yml"];
+  assert.match(rel.jobs.npm.if, /vars\.SA_NPM == 'ligado'/);
+  assert.match(rel.jobs.npm.if, /needs\.lancar\.result == 'success'/);
+  assert.match(rel.jobs.versao.if, /!inputs\.npm &&/);
+  assert.equal(rel.jobs.lancar.environment, "lancar");
+  assert.equal(rel.jobs.npm.environment, "npm");
+  assert.deepEqual(rel.jobs.npm.permissions, { contents: "read", "id-token": "write" });
+});
+
+test("the site is published after the showcase and the catalog only on success, with the gate (R17; community-showcase R18)", () => {
+  const site = byFile["publicar-site.yml"];
+  const wr = children(children(site.on).workflow_run.lines);
+  const names = list(wr.workflows.value);
+  assert.deepEqual(names.sort(), [byFile["atualizar-catalogo.yml"].name, byFile["comunidade.yml"].name].sort());
+  for (const n of names) assert.ok(workflows.some((w) => w.name === n), `"${n}" is not the name of a workflow`);
+  assert.deepEqual(list(wr.types.value), ["completed"]);
+  const job = site.jobs.publicar;
+  assert.ok(job.if.includes(GATE));
+  assert.match(job.if, /github\.event_name != 'workflow_run' \|\| github\.event\.workflow_run\.conclusion == 'success'/);
+  // The showcase push itself does not publish: its data file is under data/**, but the push is made with GITHUB_TOKEN,
+  // which starts no workflow, so the workflow_run above is the only path (community-showcase R18).
+  assert.ok(site.triggers.includes("workflow_run"));
+});
+
+test("the showcase: triggers, permissions, limit and concurrency (community-showcase R12, R16)", () => {
+  const wf = byFile["comunidade.yml"];
+  const on = children(wf.on);
+  assert.deepEqual(list(children(on.issues.lines).types.value), ["labeled", "unlabeled", "edited", "closed", "reopened"]);
+  assert.match(on.schedule.lines.join("\n"), /cron: "23 8 \* \* \*"/);
+  assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
+  assert.equal(wf.jobs.vitrine.timeout, "10");
+  assert.deepEqual(wf.concurrency, { group: "comunidade", "cancel-in-progress": "false" });
+  assert.match(wf.jobs.vitrine.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
+  assert.match(wf.jobs.vitrine.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'pack'/);
+});
+
+test("a workflow that pushes has a concurrency group that does not cancel (gates-and-secrets R26)", () => {
+  let pushing = 0;
+  for (const wf of workflows) {
+    const pushes = Object.values(wf.jobs).some((j) => j.runs.some((r) => /\bgit push\b/.test(r)))
+      || /uses:\s*JamesIves\/github-pages-deploy-action@/.test(wf.text);
+    if (!pushes) continue;
+    pushing++;
+    assert.ok(wf.concurrency?.group, `${wf.file} pushes without a concurrency group`);
+    assert.equal(wf.concurrency["cancel-in-progress"], "false", `${wf.file} must not cancel a run that may be pushing`);
+  }
+  assert.ok(pushing >= 5, `only ${pushing} pushing workflows found`);
+});
+
+test("every bot push rebases first and tries once more (gates-and-secrets R25; community-showcase R15)", () => {
+  let found = 0;
+  for (const wf of workflows) {
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      for (const script of job.runs) {
+        const lines = script.split("\n").map((l) => l.trim());
+        const push = lines.findIndex((l) => /\bgit push\b/.test(l) && !l.startsWith("#"));
+        if (push < 0) continue;
+        found++;
+        const where = `${wf.file} job ${name}`;
+        const pull = lines.findIndex((l) => /\bgit pull --rebase origin "\$\{?GITHUB_REF_NAME\}?"/.test(l));
+        assert.ok(pull >= 0 && pull <= push, `${where} pushes without rebasing on the branch first`);
+        if (NO_RETRY.has(wf.file)) continue;
+        assert.match(script, /for (\w+) in 1 2; do\n\s*if git pull --rebase origin "\$GITHUB_REF_NAME"( && |; then\n)[\s\S]*?git push origin "HEAD:\$GITHUB_REF_NAME"; then\n\s*exit 0\n\s*fi\n[\s\S]*?git rebase --abort 2>\/dev\/null \|\| true\n[\s\S]*?done\n\s*exit 1/, `${where} must retry the push once`);
+        // The catalog bot ran npm test before the rebase: when the rebase brings in commits it builds and validates again.
+        if (wf.file === "atualizar-catalogo.yml") {
+          const pulled = script.indexOf('git pull --rebase');
+          const check = script.indexOf("node scripts/build.mjs && node scripts/validate.mjs || exit 1");
+          assert.ok(check > pulled && check < script.indexOf('git push origin'), `${where} must build and validate again after a rebase that brings commits`);
+          assert.match(script, /if \[ "\$\(git rev-parse HEAD~1\)" != "\$BASE" \]; then/);
+          assert.doesNotMatch(script, /--amend/, `${where} must not amend a commit that may no longer be its own`);
+        }
+      }
+    }
+  }
+  assert.equal(found, 4, "the three data robots and the release push");
+});
+
+test("no secret, token or event data in a run line (gates-and-secrets R27; community-showcase R14)", () => {
+  for (const wf of workflows) {
+    for (const [name, job] of Object.entries(wf.jobs)) {
+      for (const script of job.runs) {
+        for (const expr of script.match(/\$\{\{[\s\S]*?\}\}/g) ?? []) {
+          assert.doesNotMatch(expr, /secrets\.|github\.token|github\.event\.|github\.head_ref/, `${wf.file} job ${name} puts ${expr} in a run line`);
+        }
+      }
+    }
+    assert.doesNotMatch(wf.text, /\bgh[pousr]_[A-Za-z0-9]{20,}|\bnpm_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}/, `${wf.file} has what looks like a token`);
+  }
+});
+
+test("every action outside the repository is pinned by commit, with the version in a comment (gates-and-secrets R27; supply-chain R10a)", () => {
+  let count = 0;
+  for (const wf of workflows) {
+    for (const line of wf.lines) {
+      const m = /^\s*(?:- )?uses:\s*(\S+)(.*)$/.exec(line);
+      if (!m) continue;
+      count++;
+      if (m[1].startsWith("./")) continue;
+      assert.match(m[1], /^[\w.-]+\/[\w.-]+(\/[\w./-]+)?@[0-9a-f]{40}$/, `${wf.file}: ${m[1]} is not pinned by a full commit`);
+      assert.match(m[2], /#\s*v\d/, `${wf.file}: ${m[1]} has no version comment`);
+    }
+  }
+  assert.ok(count > 20, `only ${count} uses lines found`);
+});

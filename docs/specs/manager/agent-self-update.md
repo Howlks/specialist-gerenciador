@@ -59,4 +59,4 @@ R17. `atual.json` and `iniciar.mjs` are always written to a temporary file, flus
 ## Known failures
 
 - The self-update does not refresh the agent's own Node (`~/.specialist-agent/node`); only the website installer does (`site/installers.md` R4), so an install that only gets self-updates stays on the Node it was installed with.
-- The feed address is fixed (R1). `specialistagent.com.br` serves this repository's `gh-pages` since 2026-12-03, but its last publication is the 2026-11-20 maintenance build: its `/app.json` names 3.2.0 and the v3.2.0 Release package, so installed agents find nothing newer until a new version is released and the site is published again (`docs/PUBLISHING.md`, "What still blocks the launch"). The Release downloads without sign-in.
+- The feed address is fixed (R1): installed agents only see a new version after a release publishes the site's `/app.json`, and they find nothing while `specialistagent.com.br` is down.
