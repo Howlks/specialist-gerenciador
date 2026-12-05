@@ -62,6 +62,14 @@ export function CommunityHub() {
           </Link>
         </div>
       </Section>
+      {/* The profile showcase links from here, never from a new header entry (planned/profile-showcase.md R10). */}
+      <Section id="hubProfiles" title={T.t('pf.linkH')} sub={T.t('pf.linkSub')}>
+        <div className="row-btns">
+          <Button href="/profiles" icon="list">
+            {T.t('pf.linkBtn')}
+          </Button>
+        </div>
+      </Section>
       {discussions && (
         <Section id="hubDiscussions" title={T.t('hub.discH')} sub={T.t('hub.discSub')}>
           <div className={s.links}>

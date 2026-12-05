@@ -1,7 +1,9 @@
 'use client'
 // "Ache o seu pack" in the home page browse block: the user says what they want to do and the result opens in a window.
 // It is word matching in the browser (the core's findPack): no AI, and the text goes nowhere. The line under the field says so.
+import Link from 'next/link'
 import { useState } from 'react'
+import { profileTaskOfTheme } from '@specialist-agent/core/profile-showcase'
 import { itemById, packById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Notice } from '@/components/Notice'
@@ -26,6 +28,7 @@ function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
   const { openItem } = useDrawer()
   const { add } = useSetupActions()
   const pack = r.pack ? packById(r.pack) : undefined
+  const task = profileTaskOfTheme(pack?.tema)
   const items = r.ids.flatMap((id) => itemById(id) ?? [])
   return (
     <div className={s.result}>
@@ -33,6 +36,12 @@ function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
         <>
           <span className="lbl">{T.t('assist.packH')}</span>
           <PackCard pack={pack} />
+          {/* A design, media or games pack also points to the profiles of its task (planned/profile-showcase.md R19). */}
+          {task && (
+            <Link className="link" href={`/profiles?task=${task}`} onClick={onClose}>
+              {T.t('pf.see', { x: T.t(`pf.task.${task}`).toLowerCase() })}
+            </Link>
+          )}
         </>
       )}
       {items.length > 0 && (

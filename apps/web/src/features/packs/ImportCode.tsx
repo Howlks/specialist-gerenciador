@@ -1,11 +1,15 @@
 'use client'
 // "Recebeu um código de setup?": paste the SA-... and the items go into the setup. On the shared pack page (`onCode`),
-// a valid code opens its preview instead (docs/specs/site/shared-pack.md R2).
+// a valid code opens its preview instead (docs/specs/site/shared-pack.md R2). A profile code (SAP-...) shows the
+// profile's preview and its command, and adds nothing to the setup (docs/specs/planned/profile-showcase.md R17).
 import { useState } from 'react'
+import { decodeProfile, type SharedProfile } from '@specialist-agent/core/codes'
 import { codeIds } from '@/lib/codes'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { useToast } from '@/components/Toast'
+import { profileView } from '../profiles/data'
+import { ReceivedProfile } from '../profiles/ReceivedProfile'
 import { useSetupActions } from '../setup/useSetup'
 import s from './Packs.module.css'
 
@@ -16,16 +20,31 @@ interface Props {
   button?: string
 }
 
+/** A profile code: `SAP-` in any case, glued to nothing before it. */
+const isProfileCode = (text: string) => /^SAP-/i.test(text)
+
 export function ImportCode({ onCode, button }: Props) {
   const T = useT()
   const notify = useToast()
   const { add } = useSetupActions()
   const [code, setCode] = useState('')
+  const [profile, setProfile] = useState<SharedProfile | null>(null)
+  const loadProfile = (text: string) => {
+    const p = decodeProfile(text)
+    if ('error' in p) return notify(T.t(p.error === 'version' ? 'pf.update' : 'import.bad'))
+    // An id outside this catalog: `profile import` would refuse the code, so the site does too.
+    if (profileView(p).missing.length) return notify(T.t('import.bad'))
+    setCode('')
+    setProfile(p)
+  }
   const load = () => {
+    const text = code.trim()
+    if (isProfileCode(text)) return loadProfile(text)
     const ids = codeIds(code)
     if (!ids.length) return notify(T.t('import.bad'))
     setCode('')
-    if (onCode) onCode(code.trim())
+    setProfile(null)
+    if (onCode) onCode(text)
     else add(ids, T.t('toast.setupCode'))
   }
   return (
@@ -35,6 +54,7 @@ export function ImportCode({ onCode, button }: Props) {
         <input id="codigo" placeholder="SA-..." autoComplete="off" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} />
         <Button type="submit">{button ?? T.t('pk.codeBtn')}</Button>
       </form>
+      {profile && <ReceivedProfile profile={profile} onClose={() => setProfile(null)} />}
     </div>
   )
 }
