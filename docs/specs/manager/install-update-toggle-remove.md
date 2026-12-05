@@ -53,4 +53,5 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 ## Known failures
 
+- With a Claude Code older than 2.1.271, a plugin update whose marketplace asks to run a command cannot be approved from the window: the step fails and the window offers "Atualizar o Claude" (Update Claude) (`claude-code-version.md` R7).
 - The update of a skill or folder runs `git pull --ff-only`, which fails on a clone at a detached commit (`core/install-plan.md` R25). The install does not make such clones while `PIN_COMMITS` is off; the update by `seg.commit` is `planned/security-phase-2.md` R3, which turns it on.

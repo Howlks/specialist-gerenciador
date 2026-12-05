@@ -8,6 +8,7 @@ import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import type { Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { createClaude } from './claude.ts'
+import { createClaudeCode } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import { createExec, pathKey } from './exec.ts'
 import { readJson, writeJson } from './files.ts'
@@ -61,6 +62,7 @@ export function createController(d: Deps) {
   const { ctx, settings, registry } = d
   const exec = d.exec || createExec({ os: ctx.os, env: process.env, home: ctx.home })
   const claude = createClaude(ctx, exec)
+  const claudeCode = createClaudeCode({ os: ctx.os, env: ctx.env, exec, claude })
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
@@ -99,6 +101,7 @@ export function createController(d: Deps) {
     claudeCli: lastScan ? lastScan.claudeCli : null,
     checking,
     lastCheck: settings.get().lastCheck,
+    claudeCode: claudeCode.state(),
   })
   const pushState = () => send('state', stateForWindow())
 
@@ -111,6 +114,8 @@ export function createController(d: Deps) {
     const before = alive()
     const since = versions.all()
     lastScan = await scanner.scan(catalog, registry.get())
+    // The Claude Code version for the banner: read once, again only when the claude on the PATH changed (claude-code-version.md R2).
+    await claude.version().catch(() => null)
     // A stored version that is already the one in use leaves the list: an update that changed nothing (failed, cancelled, lost on
     // restart) or a rollback that already happened (including one done by the user). Left out are the things of a job alive
     // at some point of the read (the update will still run, the rollback will still remove the used one, or the read is from
@@ -283,9 +288,18 @@ export function createController(d: Deps) {
     setInterval(() => void refreshRemote().catch(() => undefined), DAY).unref?.()
   }
 
+  /** "Verificar de novo" and "Detectar de novo": the Claude Code version read again, sent to the windows (claude-code-version.md R2). */
+  async function recheckClaude() {
+    await claudeCode.recheck().catch(() => null)
+    pushState()
+    return stateForWindow()
+  }
+
   return {
     exec,
     claude,
+    claudeCode,
+    recheckClaude,
     web,
     ownTrash,
     ops,

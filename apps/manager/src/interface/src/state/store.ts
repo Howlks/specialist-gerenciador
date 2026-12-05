@@ -36,6 +36,8 @@ type Modal =
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean }
   | { type: 'erase' }
   | { type: 'removeAgent'; name: string }
+  | { type: 'claudeUpdate' }
+  | { type: 'claudeUpdateAdmin' }
 
 type DrawerTarget = { key: string } | { id: string }
 

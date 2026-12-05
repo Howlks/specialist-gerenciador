@@ -9,6 +9,7 @@ import { useActions, useI18n } from '../../state/context'
 import { JobLog } from './JobLog'
 import { JobSteps } from './JobSteps'
 import { ManualSteps } from './ManualSteps'
+import { ClaudeJobHint } from '../claude/ClaudeCodeBanner'
 import { WhatsNew } from '../versions/Versions'
 import s from './Activity.module.css'
 
@@ -69,6 +70,7 @@ export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: 
         </div>
       )}
       <ManualSteps job={j} />
+      <ClaudeJobHint job={j} />
       {j.kind === 'update' &&
         j.steps
           .filter((st) => st.k === 'header' && st.key)

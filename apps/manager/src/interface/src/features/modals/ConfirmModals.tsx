@@ -50,6 +50,40 @@ export function RemoveAgentModal({ name }: { name: string }) {
   )
 }
 
+/** Confirm before running `claude update` on this computer (claude-code-version.md R10). */
+export function ClaudeUpdateModal() {
+  const { t } = useI18n()
+  const a = useActions()
+  return (
+    <Modal labelledBy="ccu-h" width={480} onClose={a.closeModal}>
+      <ModalHeader id="ccu-h" title={t('cc.confirmTitle')} sub={t('cc.confirmText')} />
+      <ModalFooter>
+        <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
+        <Button variant="pri" onClick={() => void a.claudeUpdate()}>
+          {t('cc.confirmGo')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
+/** Windows, after a permission error: confirm before the administrator prompt and the PowerShell window (R12). */
+export function ClaudeUpdateAdminModal() {
+  const { t } = useI18n()
+  const a = useActions()
+  return (
+    <Modal labelledBy="cca-h" width={520} onClose={a.closeModal}>
+      <ModalHeader id="cca-h" title={t('cc.adminTitle')} sub={t('cc.adminText')} />
+      <ModalFooter>
+        <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
+        <Button variant="pri" onClick={() => void a.claudeUpdateAdmin()}>
+          {t('cc.adminGo')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
 /** Confirm before deleting the Specialist Agent file on Google Drive. */
 export function EraseModal() {
   const { t } = useI18n()

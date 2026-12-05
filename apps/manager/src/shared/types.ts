@@ -115,6 +115,40 @@ export interface Changelog {
   lang: Lang
 }
 
+/**
+ * The oldest Claude Code the manager needs: the highest requirement among the `claude` calls it makes
+ * (`plugin update --accept-command`, claude-code-version.md R1).
+ */
+export const CLAUDE_CODE_MIN = '2.1.271'
+/** `--json` on `plugin enable|disable|uninstall|update`. */
+export const CLAUDE_JSON_MIN = '2.1.268'
+/** `--accept-command` on `plugin update`. */
+export const CLAUDE_ACCEPT_MIN = '2.1.271'
+
+/** Why `claude update` left Claude Code below the minimum (claude-code-version.md R11, R12). */
+export type ClaudeUpdateFailure = 'package-manager' | 'permission' | 'busy' | 'blocked' | 'other' | 'admin-refused' | 'admin-still-old'
+
+/** The last Update Claude result. */
+export interface ClaudeUpdateResult {
+  kind: 'updated' | ClaudeUpdateFailure
+  /** The version read after the job (null: not readable). */
+  version: string | null
+  /** The last lines of the output, for `other`. */
+  tail?: string[]
+  at: string
+}
+
+/** The Claude Code the agent runs (claude-code-version.md R3). */
+export interface ClaudeCodeState {
+  /** null: no `claude`, or a version that could not be read. */
+  version: string | null
+  /** Installed and below CLAUDE_CODE_MIN. */
+  outdated: boolean
+  /** The folder of the `claude` the agent runs. */
+  dir: string | null
+  result: ClaudeUpdateResult | null
+}
+
 export interface ScanState {
   entries: Entry[]
   statuses: Record<string, StatusInfo>
@@ -124,6 +158,8 @@ export interface ScanState {
   lastCheck: string | null
   /** Previous version of each thing that can be rolled back. */
   previous?: Record<string, PreviousInfo>
+  /** The Claude Code version and the last Update Claude result (absent in an older agent). */
+  claudeCode?: ClaudeCodeState | null
 }
 
 export type StepKind = 'header' | 'mkdir' | 'exec' | 'shell' | 'copy' | 'open' | 'note' | 'fn'
@@ -156,7 +192,7 @@ export interface JobStep {
   state?: StepState
 }
 
-export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback'
+export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback' | 'claude-update'
 export type JobState = 'queued' | 'running' | 'waiting' | 'done' | 'manual' | 'error' | 'canceled'
 export type JobResult = 'ok' | 'manual' | 'error'
 
