@@ -9,7 +9,7 @@ Shows the whole catalog inside the manager, with the same filter as the website.
 ## Rules
 
 R1. Uses the same functions as the website: `filterEntries`, `itemEntries`, `facetValues`, `toParams` and `fromParams`.
-R2. Bar: search, order (the core's `SORT_ORDERS`), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button. The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
+R2. Bar: search, order (the core's `SORT_ORDERS`, `trending` "Em alta na semana" (Trending this week) included), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button. The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
 R3. The panel opens on its own if a filter is already set on entry; otherwise, the list comes first.
 R4. Groups, in this order: status, type, target, use, system, GPU, environment, security, media, size, network, access, category, license, language. A group with no value is hidden from the panel.
 R5. Each value shows the count. A value with zero is disabled, unless it is checked: a checked value whose count drops to 0 can still be unchecked.
@@ -25,12 +25,14 @@ R14. "Novo" (New) is an item with fewer stars than the catalog's `limiteEstrelas
 R15. "Instalar" (Install) opens the plan. Clicking the card opens the item drawer. An item with the `risco` seal is advanced use (`operations/catalog-security.md` R14): the plan asks for the warnings to be accepted.
 R16. The result count is announced (`aria-live`).
 R17. Leaving the screen clears the `#`, but the filter stays stored. On return, the `#` is rewritten and the panel opens if there is a filter.
+R18. With no filter and no search active, "Da comunidade" (From the community) and "Em alta esta semana" (Trending this week) show above the list ([community.md](community.md) R5 to R9).
 
 ## Files
 
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:97` — the screen
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:89` — filter in the `#`
 - `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:32` — the card
+- `apps/manager/src/interface/src/features/discover/Community.tsx` — the community and trending sections (R18)
 - `apps/manager/src/interface/src/state/store.ts:126` — reading `#discover`
 - `apps/manager/src/interface/src/hooks/useVerdict.ts` — PC verdict
 - `apps/manager/src/interface/src/lib/verdict.ts:36` — the core's verdict with the window's text
@@ -42,6 +44,7 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 - `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#discover` link opens with the filter.
 - `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
+- `apps/manager/tests/interface/community.test.tsx` — the community and trending sections above the list, hidden with a filter (R18).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).
 
 ## Known failures
