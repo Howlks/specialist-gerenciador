@@ -37,4 +37,4 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 ## Known failures
 
 - `profile pin <x>` does not warn when `<x>` matches no item: the manager does not call the library's `unmatchedPins` (`packages/cli/src/commands/profile.ts:62`).
-- Library and profiles do not sync between computers.
+- Library and profiles do not sync between computers on their own: they only move with a backup the person asks for (`manager/drive-backup-and-export.md`).

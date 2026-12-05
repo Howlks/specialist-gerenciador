@@ -109,7 +109,7 @@ describe('legal pages', () => {
     }
     expect(() => renumber('<h2>1. A</h2> {{ref:nada}}')).toThrow(/nada/)
   })
-  it('Google account in privacy only with sign-in configured, with drive.appdata and how to delete', () => {
+  it('Google account in privacy only with sign-in configured, with drive.appdata, the library backups and how to delete', () => {
     expect(privacyPage(ctx('pt', NO_ACCOUNT)).body).not.toContain('drive.appdata')
     // data/config.json has both client IDs since 2026-12-03, so the real privacy policy has the section.
     expect(privacyPage(ctx('pt')).body).toContain('drive.appdata')
@@ -119,6 +119,9 @@ describe('legal pages', () => {
       expect(pg).toContain('drive.appdata')
       expect(pg).toContain('specialist-agent.json')
       expect(pg).toContain('myaccount.google.com/permissions')
+      // The library backups the desktop app sends on a click, without secrets, and deleted with the rest (R8, R26).
+      expect(pg).toContain('specialist-agent-backup.json')
+      expect(pg).toMatch(/cópias da biblioteca inclusive|library backups included/)
       // The language is not synced through the account (site-google-account decision): the file does not store it.
       expect(pg).not.toMatch(/Claude\.ai e o idioma|Claude\.ai and your language/)
       expect(consecutive(numbers(pg))).toBe(true)

@@ -85,7 +85,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Site header](site/site-header.md)
 - [Support (Pix and GitHub Sponsors)](site/support.md)
 
-### manager (25)
+### manager (26)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
@@ -94,6 +94,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Confirmation in the window](manager/window-confirmation.md)
 - [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)
+- [Drive backup and export](manager/drive-backup-and-export.md)
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
 - [Google account](manager/google-account.md)
