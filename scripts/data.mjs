@@ -16,6 +16,7 @@ import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../package
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed } from "./feed-app.mjs";
+import { checkProfiles } from "./profiles.mjs";
 import { validateCatalog } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -137,12 +138,15 @@ const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + err
  * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
-export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, agora = new Date() }) {
+export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, agora = new Date() }) {
   const errors = [...validateCatalog({ catalogo, estatisticas }), ...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
   if (coreErrors.length) throw problems(coreErrors);
+  // The curated profiles of /profiles go only with items the public catalog has (profile-showcase R2).
+  const profileErrors = checkProfiles(profiles, publicCatalog);
+  if (profileErrors.length) throw problems(profileErrors);
   return {
     catalogo: publicCatalog,
     app: buildAppFeed({ config, agora }),
@@ -160,13 +164,14 @@ function readJson(p, root) {
   }
 }
 
-/** The inputs of the data build in root/data (data/cursos.json is optional). Throws naming the file it cannot read. */
+/** The inputs of the data build in root/data (data/cursos.json and data/profiles.json are optional). Throws naming the file it cannot read. */
 export function readInputs(root = ROOT) {
   return {
     catalogo: readJson("data/catalogo.json", root),
     estatisticas: readJson("data/estatisticas.json", root),
     config: readJson("data/config.json", root),
     cursos: existsSync(join(root, "data/cursos.json")) ? readJson("data/cursos.json", root) : undefined,
+    profiles: existsSync(join(root, "data/profiles.json")) ? readJson("data/profiles.json", root) : undefined,
   };
 }
 
