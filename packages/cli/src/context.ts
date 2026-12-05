@@ -51,25 +51,25 @@ export function catalogNote(res: LoadedCatalog): string {
   return res.source === 'cache' ? `${when}, cópia baixada em ${tilde(res.path)}` : when
 }
 
-/** Loads the catalog. With --update, downloads a new one first (never without asking). */
-export async function getCatalog(flags: Flags): Promise<LoadedCatalog> {
+/** Loads the catalog. With --update, downloads a new one first (never without asking). `log` gets the messages (`report --json`: stderr). */
+export async function getCatalog(flags: Flags, log: (line: string) => void = say): Promise<LoadedCatalog> {
   let res = loadCliCatalog()
-  if (res.cacheProblem) say(c.yellow(`  A cópia baixada do catálogo (${tilde(res.cacheProblem)}) está com problema; usei a que vem com o programa.`))
+  if (res.cacheProblem) log(c.yellow(`  A cópia baixada do catálogo (${tilde(res.cacheProblem)}) está com problema; usei a que vem com o programa.`))
   if (!flags.update) return res
   const url = catalogUrl(res.catalog, process.env)
   if (!url) {
-    say(c.yellow(wrap('Não há endereço para baixar um catálogo novo. Defina a variável SPECIALIST_CATALOG_URL com um endereço https.', 2)))
+    log(c.yellow(wrap('Não há endereço para baixar um catálogo novo. Defina a variável SPECIALIST_CATALOG_URL com um endereço https.', 2)))
     return res
   }
-  say(c.dim(`  Baixando o catálogo de ${url}...`))
+  log(c.dim(`  Baixando o catálogo de ${url}...`))
   try {
     const { catalog, text } = await downloadCatalog(url, { expectedSite: process.env.SPECIALIST_CATALOG_URL?.trim() ? undefined : res.catalog.site })
     saveCache(text, CACHE_PATH)
     res = { catalog, source: 'cache', path: CACHE_PATH }
-    say(c.green(`  ✓ Catálogo atualizado: ${catalog.itens.length} projetos, dados de ${fmtDate(catalog.atualizadoEm)}.`))
+    log(c.green(`  ✓ Catálogo atualizado: ${catalog.itens.length} projetos, dados de ${fmtDate(catalog.atualizadoEm)}.`))
   } catch (err) {
-    say(c.yellow(`  Não consegui atualizar o catálogo: ${err instanceof Error ? err.message : String(err)}. Vou usar o que já está no computador.`))
-    if (err instanceof CatalogError) err.details.slice(0, 5).forEach((d) => say(c.dim('    - ' + d)))
+    log(c.yellow(`  Não consegui atualizar o catálogo: ${err instanceof Error ? err.message : String(err)}. Vou usar o que já está no computador.`))
+    if (err instanceof CatalogError) err.details.slice(0, 5).forEach((d) => log(c.dim('    - ' + d)))
   }
   return res
 }

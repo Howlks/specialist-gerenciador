@@ -18,6 +18,7 @@ import type {
   PlanRequest,
   RequestOrigin,
   ScanState,
+  SecurityReport,
   Settings,
   UsageByDays,
   WebFile,
@@ -36,6 +37,8 @@ type Modal =
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean }
   | { type: 'erase' }
   | { type: 'removeAgent'; name: string }
+  // report null: still reading; failed: the agent could not build it.
+  | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean }
 
 type DrawerTarget = { key: string } | { id: string }
 

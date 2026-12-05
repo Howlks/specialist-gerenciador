@@ -21,10 +21,14 @@ import {
   type ChangeResult,
   type ControllerOptions,
   type Environment,
+  type ItemKind,
   type Lever,
   type OS,
   type Recommendation,
+  type ReportItem,
+  type ReportSignal,
   type RouterPlan,
+  type SecurityReport,
   type Summary,
 } from 'specialist-context'
 import type { Catalog } from '../types.ts'
@@ -126,6 +130,19 @@ export function useManagerLanguage(env: Record<string, string | undefined> = pro
   if (!env.SPECIALIST_LANG) env.SPECIALIST_LANG = 'pt'
 }
 
+/** The manager's own router and connector (and its plugin): the security report leaves them out, like the library's own. */
+const isManagerItem = (kind: ItemKind, name: string) =>
+  ((kind === 'skill' || kind === 'rule') && name === MANAGER_ROUTER_NAME) || ((kind === 'mcp' || kind === 'plugin') && name.split('@')[0] === MANAGER_SERVER_NAME)
+
+/** A signal of the manager's connector: its own name, or a server of its plugin (`specialist-agent@x › name`). */
+const isManagerSignal = (s: ReportSignal) => s.kind !== 'bypass' && (s.item === MANAGER_SERVER_NAME || s.item.startsWith(`${MANAGER_SERVER_NAME}@`))
+
+/** The security report without the manager's own router and connector (security-report.md R1). */
+export function withoutManagerItems(r: SecurityReport): SecurityReport {
+  const keep = (i: ReportItem) => !isManagerItem(i.kind, i.name)
+  return { ...r, fromCatalog: r.fromCatalog.filter(keep), atRisk: r.atRisk.filter(keep), outside: r.outside.filter(keep), signals: r.signals.filter((s) => !isManagerSignal(s)) }
+}
+
 export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapters' | 'cli' | 'catalog'> {
   /** The manager's catalog: the library reads only the fields its own (looser) catalog type lists. */
   catalog?: Catalog | null
@@ -175,6 +192,8 @@ export function createContextController(options: ContextControllerOptions = {}) 
       notManagerServer(a[1])
       return ctl.removeConnector(...a)
     },
+    /** The security report of the AIs read, without the manager's router and connector. Reads only (security-report.md R1, R10). */
+    securityReport: (...a: Parameters<typeof ctl.securityReport>) => withoutManagerItems(ctl.securityReport(...a)),
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
     store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),

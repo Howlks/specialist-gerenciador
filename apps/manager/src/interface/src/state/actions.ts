@@ -356,6 +356,20 @@ export function createActions(store: Store, api: SaApi) {
     hideCheckPanel: () => set({ checkPanelHidden: true }),
     loadAgentSources,
     askRemoveAgent: (name: string) => set({ modal: { type: 'removeAgent', name } }),
+    /** "Relatório de segurança": opens the view and asks the agent for the report. Reading needs no key (security-report.md R9). */
+    async openSecurityReport() {
+      set({ modal: { type: 'securityReport', report: null } })
+      const report = await api.securityReport().catch(() => null)
+      // Closed meanwhile: stays closed.
+      if (get().modal?.type !== 'securityReport') return
+      set({ modal: report ? { type: 'securityReport', report } : { type: 'securityReport', report: null, failed: true } })
+    },
+    /** "Salvar": the agent asks for the folder and writes a new Markdown file; only with the window key. */
+    async saveSecurityReport() {
+      const r = await orWarning(api.saveSecurityReport())
+      // Without the window key the call comes back empty: the banner already says how to confirm. Closing the dialog changes nothing.
+      if (r?.ok) toast(tr()('rep.saved', r.path))
+    },
     /** After the confirmation: the agent finds the file again and moves it to the trash (usage.md R21). */
     async removeAgent(name: string) {
       const r = await orWarning(api.removeAgent(name))
