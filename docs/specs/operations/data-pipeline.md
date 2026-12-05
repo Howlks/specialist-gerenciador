@@ -34,7 +34,7 @@ R22. The site build and dev stop with exit code 1 if any of the four files in `c
 ## Files
 
 - `scripts/data.mjs:66` — `generateData`; `:90` — `readInputs`; `:99` — `main`; `:25` — `npmVersion`
-- `scripts/public-catalog.mjs:37` — `buildPublicCatalog`; `:13` — `sealOf`; `:32` — `gateRisk`
+- `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:13` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
