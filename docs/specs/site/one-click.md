@@ -39,7 +39,7 @@ R20. With the agent published, the first of the home page's three steps shows th
 - `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:43`)
 - `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
 - `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
-- `apps/web/src/features/drawer/ItemDrawer.tsx:88` — item buttons
+- `apps/web/src/features/drawer/ItemDrawer.tsx:172` — item buttons
 - `apps/web/src/features/home/Steps.tsx:45` — `Install`, the first home page step; `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the install button of the hero and the closing band
 - `packages/core/src/link.ts:47` — link reading in the agent
 

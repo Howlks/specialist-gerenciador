@@ -31,7 +31,7 @@ R13. `inst` is an item field, outside `gh`. `normalizeCatalog` does not fill it 
 R14. New order `installs` ("Mais instalados" / "Most installed"): highest `inst` first, missing counts as 0, tie broken by stars. It comes in through the URL (`order=installs`). Changes `core/filters-and-search.md` R4, `site/explore-and-filters.md` R3 and `manager/discover-screen.md` R2.
 R15. For a pack, the value is the sum of the items' `inst`, like stars (`core/filters-and-search.md` R12).
 R16. The selectors of Explore, Packs and Discover only offer the order when some item of the loaded catalog has `inst`. A link with `order=installs` works even without data.
-R17. The details show "instalações contadas" with the number, only with `inst`: in the trust part of the site drawer (changes `site/item-drawer.md` R12) and in the numbers of the manager drawer (changes `manager/drawer-and-media.md` R10). The text says it counts only those who turned the option on; it never calls the number a total.
+R17. The details show "instalações contadas" with the number, only with `inst`: in the trust part of the site drawer (changes `site/item-drawer.md` R16) and in the numbers of the manager drawer (changes `manager/drawer-and-media.md` R10). The text says it counts only those who turned the option on; it never calls the number a total.
 
 **Saying what is collected**
 R18. The privacy policy and the texts that today state "sem telemetria" (no telemetry) start mentioning the optional count, off at first, what it sends (R7) and that it only works after the project publishes the server. About the server, they say only what its code does (R20). Changes `site/legal-pages.md` R7.

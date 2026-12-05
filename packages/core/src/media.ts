@@ -1,6 +1,6 @@
 // Preview and creator videos of an item or pack, the same on the site and in the manager.
-// Videos: only YouTube or Instagram. Before the click, the page shows its own card (title and creator, without fetching
-// the thumbnail); after the click, only the official player, without autoplay. Nothing is downloaded, cut or hosted here.
+// Videos: only YouTube or Instagram. Before the click, a card with the title and the creator (on the site, over the YouTube
+// thumbnail; the manager fetches none); after the click, only the official player, without autoplay. Nothing is downloaded, cut or hosted here.
 
 export interface CreatorVideo {
   url: string
@@ -80,3 +80,15 @@ export function packVideos(pack: { videos?: CreatorVideo[] }, items: readonly { 
 export const PREVIEW_IMAGE = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(webp|avif|png|jpg|jpeg)$/
 /** Address of a preview clip, in the same folder. */
 export const PREVIEW_CLIP = /^\/previas\/[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._-]{0,63}\.(mp4|webm)$/
+
+/** The only origin of video thumbnails: YouTube's static image host, which sets no cookie. */
+export const THUMBNAIL_ORIGIN = 'https://i.ytimg.com'
+
+/**
+ * Thumbnail of a YouTube video (480x360, the 16:9 frame between two bars that `object-fit: cover` crops), or null:
+ * Instagram has no public thumbnail address, so its card stays without an image.
+ */
+export function videoThumbnail(url: unknown): string | null {
+  const yt = YOUTUBE.exec(String(url || ''))
+  return yt ? `${THUMBNAIL_ORIGIN}/vi/${yt[1]}/hqdefault.jpg` : null
+}
