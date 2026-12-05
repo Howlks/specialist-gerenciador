@@ -23,7 +23,7 @@ R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon in
 R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `theme` accepts any text. `disclaimerAccepted`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
 R14. `savePC` writes `pc` and changes `os` when `pc.os` is `win` or `mac`.
 R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`, stays empty when `pc.os` is `linux` (there is no Linux script: `site/scripts-and-zip.md` R1); else, `win`.
-R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)).
+R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)). The filter script before the first paint reads `f` and `theme` from it the same way, only to know whether a filter will apply (see [explore-and-filters.md](explore-and-filters.md) R32).
 R17. A write from another tab (a `storage` event on the key, or the storage cleared) is read again and shown; the next write starts from it, unknown fields included. The listener is on while some screen reads the state.
 
 ## Files
@@ -38,6 +38,7 @@ R17. A write from another tab (a `storage` event on the key, or the storage clea
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
 - `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
 - `apps/web/src/lib/i18n/language-script.ts:8` — reading `lang` before paint
+- `apps/web/src/features/explore/filter-script.ts:7` — reading `f` and `theme` before paint
 - `packages/sync/src/web.ts:68` — `sa-account` key
 
 ## Tests

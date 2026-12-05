@@ -45,7 +45,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 - `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:391` — `Filter`; `:437` — `failedRules`; `:472` — `comparator`; `:524` — `activeFilterCount`; `:554` and `:571` — URL
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text
 - `apps/web/src/features/media/Score.tsx` (new) — section; `apps/web/src/features/drawer/ItemDrawer.tsx:160` — where it goes, after `Preview`
-- `apps/web/src/features/explore/FilterPanel.tsx:120` — filter; `apps/web/src/features/packs/Packs.tsx:76` — removes the `nota` order
+- `apps/web/src/features/explore/FilterPanel.tsx:120` — filter; `apps/web/src/features/packs/Packs.tsx:21` — removes the `nota` order
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — section; `.../drawer/CatalogDetails.tsx:39` — where it goes; `.../discover/DiscoverScreen.tsx:182` — filter
 - `apps/web/src/lib/catalog/types.ts:118` and `apps/manager/src/shared/catalog.ts:52` — the item's `nota?` field
 
@@ -59,7 +59,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 
 - No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" only shows the empty state (`apps/web/src/features/media/Preview.tsx:21`).
 - `validateCatalog` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validate.mjs:216-242`).
-- Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:76`): without R11, the new order would show in Packs, where all tie.
+- Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:21`): without R11, the new order would show in Packs, where all tie.
 - `ctx` (0 to 4) is a hand-written guess, not a measurement, and the site adds it up as "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolve.ts:31`). It is not the score's `tokens`.
 - `seg.commit` is the scanned commit, not the one the user installs (`scripts/security-rules.mjs:145`; `core/catalog-format.md`, known failures): the R14 warning may be wrong, except for the `repo` and `skilldir` items, which `planned/security-phase-2.md` R2 installs at that commit.
 - Of the 12 `skill` items, 5 are not "one skill" that is enabled and disabled: `threejs-game`, `phaser` and `ctf-skills` install `--skill '*'` (`data/catalogo.json:1842`, `:6206`, `:7513`), `addy-skills` installs a marketplace (`:5464`) and `reverse-api` is a CLI installed by `uv tool` (`:7273`). Curation decides which of them get an evaluation; without one the item shows "Ainda sem nota medida." (R13).

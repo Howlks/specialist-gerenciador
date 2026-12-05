@@ -1,6 +1,7 @@
 'use client'
 // Ruler at the bottom of the screen: the "sockets" of what is plugged into the setup and the shortcut to install.
-import type { CSSProperties } from 'react'
+// It writes its real height to --ruler-h (0 when hidden), so what floats above it (back to top, the filter column) clears it.
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
 import { itemColor } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
@@ -13,10 +14,25 @@ export function Ruler() {
   const T = useT()
   const { setup } = useAppState()
   const route = usePathname()
-  if (!setup.length || route === '/setup') return null
+  const ref = useRef<HTMLDivElement>(null)
+  const shown = setup.length > 0 && route !== '/setup'
+  useEffect(() => {
+    const el = ref.current
+    if (!shown || !el) return
+    const root = document.documentElement.style
+    const write = () => root.setProperty('--ruler-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+    write()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(write)
+    ro?.observe(el)
+    return () => {
+      ro?.disconnect()
+      root.removeProperty('--ruler-h')
+    }
+  }, [shown])
+  if (!shown) return null
   const list = setupItems(setup)
   return (
-    <div className={s.ruler}>
+    <div ref={ref} className={s.ruler}>
       <div className={`wrap ${s.line}`}>
         <div className={s.left}>
           <div className={s.sockets} aria-hidden="true">
