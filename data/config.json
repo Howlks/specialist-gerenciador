@@ -48,10 +48,10 @@
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "versao": "3.3.0",
+  "versao": "3.4.0",
   "agente": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz",
-   "sha256": "a0dcba9c6c02f00d30c7d5e10cd71edf933fa36d7c913ca93882a3c6f7665bbc"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.4.0/specialist-agent-3.4.0.tgz",
+   "sha256": "a288565ddc01987007c596c4ebbfc80cce146aede4eafeddb2066b6d7855c808"
   },
   "porta": 47821
  },
