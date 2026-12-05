@@ -194,6 +194,9 @@ export interface BackupStore {
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
+/** The largest copy sent in a single multipart request (Drive's limit for that upload type); above it, resumable. */
+export const MULTIPART_MAX = 5 * 1024 * 1024
+
 /** Drive takes up to 124 bytes per appProperty, key and value together: the value is cut at a whole character. */
 function fitBytes(s: string, max: number): string {
   let out = ''
@@ -233,10 +236,37 @@ export function createBackupStore(op: DriveOptions): BackupStore {
     return out
   }
 
+  /**
+   * Above 5 MB, Drive asks for a resumable upload: the metadata opens a session, whose address (same host, checked
+   * before the token goes there) then receives the whole content in one request.
+   */
+  async function uploadResumable(text: string, meta: string): Promise<string> {
+    const body = new TextEncoder().encode(text)
+    const start = await call(`${URLS.upload}?uploadType=resumable&fields=id`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json', 'X-Upload-Content-Length': String(body.byteLength) },
+      body: meta,
+    })
+    const session = start.headers.get('Location') || ''
+    let url: URL | null = null
+    try {
+      url = new URL(session)
+    } catch {
+      url = null
+    }
+    if (!url || url.origin !== new URL(URLS.upload).origin || url.pathname !== new URL(URLS.upload).pathname) {
+      throw new AccountError('google', 'Drive did not open an upload session', start.status)
+    }
+    const r = await call(url.toString(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body })
+    if (!r.ok) throw new AccountError('google', `Drive answered ${r.status} to the upload`, r.status)
+    return ((await r.json()) as { id: string }).id
+  }
+
   async function upload(text: string, props: { device: string; computer: string; at: string }): Promise<string> {
     const boundary = 'sa' + Math.random().toString(36).slice(2)
     const appProperties = { device: fitBytes(props.device, 100), computer: fitBytes(props.computer, 100), at: fitBytes(props.at, 100) }
     const meta = JSON.stringify({ name: BACKUP_FILE, parents: ['appDataFolder'], mimeType: 'application/json', appProperties })
+    if (new TextEncoder().encode(text).byteLength > MULTIPART_MAX) return uploadResumable(text, meta)
     const multipart =
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${text}\r\n--${boundary}--`

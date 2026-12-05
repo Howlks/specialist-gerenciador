@@ -113,7 +113,7 @@ export function createRpc(d: RpcDeps) {
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
   const backup =
     d.backup ??
-    createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e) })
+    createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {

@@ -122,6 +122,9 @@ describe('legal pages', () => {
       // The library backups the desktop app sends on a click, without secrets, and deleted with the rest (R8, R26).
       expect(pg).toContain('specialist-agent-backup.json')
       expect(pg).toMatch(/cópias da biblioteca inclusive|library backups included/)
+      // Only the known formats are found: the page does not promise that every secret stays out (R8).
+      expect(pg).toMatch(/tokens e chaves nos formatos conhecidos|tokens and keys in known formats/)
+      expect(pg).not.toMatch(/tira os segredos|takes out secrets/)
       // The language is not synced through the account (site-google-account decision): the file does not store it.
       expect(pg).not.toMatch(/Claude\.ai e o idioma|Claude\.ai and your language/)
       expect(consecutive(numbers(pg))).toBe(true)

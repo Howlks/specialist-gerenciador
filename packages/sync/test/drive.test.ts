@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BACKUP_FILE, PROFILE_FILE, createBackupStore, createDrive, syncProfile } from '../src/drive.ts'
+import { BACKUP_FILE, MULTIPART_MAX, PROFILE_FILE, createBackupStore, createDrive, syncProfile } from '../src/drive.ts'
 import { choose, chosenIds, emptyProfile } from '../src/profile.ts'
 
 // Fake in-memory Drive that understands the requests the module makes.
@@ -8,6 +8,7 @@ function fakeDrive() {
   let seq = 0
   let rejectedTokens = 0
   const pedidos: string[] = []
+  const sessions = new Map<string, { name: string; appProperties?: Record<string, string> }>()
   const f = (async (url: string, init: RequestInit = {}) => {
     const u = new URL(url)
     const method = init.method || 'GET'
@@ -37,7 +38,23 @@ function fakeDrive() {
       arquivos.delete(id)
       return new Response(null, { status: 204 })
     }
+    // Resumable upload: the metadata opens a session, the PUT to its address brings the content.
+    if (u.pathname === '/upload/drive/v3/files' && method === 'POST' && u.searchParams.get('uploadType') === 'resumable') {
+      const session = 's' + ++seq
+      sessions.set(session, JSON.parse(String(init.body)))
+      return new Response(null, { status: 200, headers: { Location: `https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=${session}` } })
+    }
+    if (u.pathname === '/upload/drive/v3/files' && method === 'PUT') {
+      const meta = sessions.get(u.searchParams.get('upload_id') || '')
+      if (!meta) return new Response('', { status: 404 })
+      const next = 'f' + ++seq
+      const content = new TextDecoder().decode(init.body as Uint8Array)
+      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq, ...(meta.appProperties ? { props: meta.appProperties } : {}) })
+      return Response.json({ id: next })
+    }
     if (u.pathname === '/upload/drive/v3/files' && method === 'POST') {
+      // A single multipart request: Drive takes it only up to 5 MB.
+      if (String(init.body).length > 5 * 1024 * 1024 + 4096) return new Response('too large for multipart', { status: 413 })
       const body = String(init.body)
       const parts = body.split(/\r\n\r\n/)
       const meta = JSON.parse(parts[1]!.split('\r\n')[0]!)
@@ -172,6 +189,30 @@ describe('library backups (createBackupStore)', () => {
     await store.remove(a)
     expect(await store.download(a)).toBeNull()
     expect((await store.list()).map((x) => x.id)).toEqual([b])
+  })
+
+  it('a copy above 5 MB goes in a resumable upload; up to 5 MB, in one multipart request', async () => {
+    const fake = fakeDrive()
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    const big = JSON.stringify({ version: 1, pad: 'x'.repeat(MULTIPART_MAX) })
+    const id = await store.upload(big, { device: 'pc-a', computer: 'A', at: '2026-12-01T10:00:00.000Z' })
+    expect(fake.arquivos.get(id)).toMatchObject({ nome: BACKUP_FILE, props: { device: 'pc-a', computer: 'A' } })
+    expect(fake.arquivos.get(id)!.corpo).toBe(big)
+    expect(fake.pedidos.filter((p) => p.includes('/upload/'))).toEqual(['POST /upload/drive/v3/files', 'PUT /upload/drive/v3/files'])
+    fake.pedidos.length = 0
+    await store.upload('{"version":1}', { device: 'pc-a', computer: 'A', at: '2026-12-02T10:00:00.000Z' })
+    expect(fake.pedidos).toEqual(['POST /upload/drive/v3/files'])
+  })
+
+  it('a resumable session on another address gets no token and no content', async () => {
+    const seen: string[] = []
+    const f = (async (url: string, init: RequestInit = {}) => {
+      seen.push(`${init.method || 'GET'} ${url}`)
+      return new Response(null, { status: 200, headers: { Location: 'https://example.com/upload/drive/v3/files?upload_id=x' } })
+    }) as typeof fetch
+    const store = createBackupStore({ token: async () => 'bom', fetch: f })
+    await expect(store.upload('x'.repeat(MULTIPART_MAX + 1), { device: 'pc-a', computer: 'A', at: '' })).rejects.toMatchObject({ code: 'google' })
+    expect(seen).toHaveLength(1)
   })
 
   it('a computer name past the Drive limit is cut at a whole character', async () => {

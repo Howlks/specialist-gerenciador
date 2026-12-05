@@ -154,4 +154,54 @@ describe('restoreBackup', () => {
     for (const simulate of [true, false]) expect(() => restoreBackup(ctl, backup, { simulate, tempRoot: tempFolder('sa-restore-root-') })).toThrow(expect.objectContaining({ code: 'library' }))
     expect(snapshot(home)).toEqual(before)
   })
+
+  it('a failure inside the import is `partial` for real and `library` in the plan; a temporary folder that cannot be made is `files`', () => {
+    const { ctl: from } = source()
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const temp = tempFolder('sa-restore-root-')
+    // A controller whose import fails after its own checks (as `addOrders` could, after items went in).
+    const failing = {
+      environment: { home: '/home/bia' },
+      library: { check: () => undefined },
+      importLibrary: () => {
+        throw new Error('disk full')
+      },
+    } as unknown as ReturnType<typeof createContextController>
+    expect(() => restoreBackup(failing, backup, { tempRoot: temp })).toThrow(expect.objectContaining({ code: 'partial', message: 'disk full' }))
+    expect(() => restoreBackup(failing, backup, { simulate: true, tempRoot: temp })).toThrow(expect.objectContaining({ code: 'library' }))
+    expect(readdirSync(temp)).toEqual([])
+    expect(() => restoreBackup(failing, backup, { tempRoot: join(temp, 'nao', 'existe') })).toThrow(expect.objectContaining({ code: 'files' }))
+  })
+})
+
+describe('buildBackup with files that cannot be read', () => {
+  /** A controller whose library lists one skill whose file is not on disk (as a locked or vanished file reads). */
+  function stub(exportLibrary?: () => never) {
+    const folder = tempFolder('sa-lib-')
+    return {
+      environment: { home: '/home/ana' },
+      library: { folder, inspect: () => ({ state: 'ok', manifest: {} }) },
+      exportLibrary:
+        exportLibrary ??
+        (() => ({
+          manifest: { versao: 1, guardados: [{ id: 'claude:skill:a', ia: 'claude', alavanca: { modo: 'arquivo', caminho: '~/.claude/skills/a' }, para: 'claude/skill/a' }], ordens: {} },
+          items: [{ id: 'claude:skill:a', ai: 'claude', kind: 'skill', name: 'a', path: 'claude/skill/a', source: '', files: [{ path: 'claude/skill/a/SKILL.md', size: 3, link: false }] }],
+          leftOut: [],
+          profiles: null,
+        })),
+    } as unknown as ReturnType<typeof createContextController>
+  }
+
+  it('leaves out only the item whose file cannot be read, as `unreadable`', () => {
+    const built = buildBackup(stub(), { computer: COMPUTER })
+    expect(built.items).toBe(0)
+    expect(built.backup.leftOut).toEqual([{ id: 'claude:skill:a', ai: 'claude', reason: 'unreadable' }])
+  })
+
+  it('an item copy the export cannot read is `files`, not a manifest error', () => {
+    const ctl = stub(() => {
+      throw new Error('EBUSY: resource busy or locked')
+    })
+    expect(() => buildBackup(ctl, { computer: COMPUTER })).toThrow(expect.objectContaining({ code: 'files' }))
+  })
 })

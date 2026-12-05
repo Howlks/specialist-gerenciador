@@ -9,7 +9,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Mod
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Account.module.css'
 
-const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'invalid', 'missing', 'busy']
+const BACKUP_CODES: readonly BackupErrorCode[] = ['library', 'too-big', 'invalid', 'missing', 'busy', 'jobs', 'files', 'partial']
 
 /** The text of a backup error: the backup's own codes, or else the account's. */
 function useErrorText() {
@@ -116,11 +116,11 @@ function CopyRow({ copy, busy }: { copy: BackupCopy; busy: boolean }) {
   )
 }
 
-function PlanItem({ item }: { item: RestoreItem }) {
+function PlanItem({ item, done = false }: { item: RestoreItem; done?: boolean }) {
   const { t, tl } = useI18n()
   return (
     <li>
-      <code>{item.id}</code> — {tl(`bk.st.${item.status}`)}
+      <code>{item.id}</code> — {done && item.status === 'imported' ? t('bk.went') : tl(`bk.st.${item.status}`)}
       {item.error ? `: ${item.error}` : ''}
       {item.fields.length > 0 && item.status === 'imported' && <strong> · {t('bk.fill', item.fields.join(', '))}</strong>}
     </li>
@@ -137,6 +137,48 @@ export function RestoreModal() {
   if (m?.type !== 'restore') return null
   const busy = !!m.busy
   const plan = m.plan
+  if (plan?.done) {
+    // After the real restore: what went in, what failed or was refused and why, the connectors to fill in again and
+    // any problem with perfis.json or the router (R14).
+    const went = plan.items.filter((i) => i.status === 'imported').length
+    const wrong = plan.items.filter((i) => i.status === 'failed' || i.status === 'refused')
+    const others = plan.items.filter((i) => i.status !== 'failed' && i.status !== 'refused')
+    return (
+      <Modal labelledBy="rs-h" width={620} onClose={a.closeModal}>
+        <ModalHeader id="rs-h" title={t('bk.resultTitle', plan.copy.computer, date(plan.copy.at))} sub={t('bk.restored', went)} />
+        <ModalBody>
+          {plan.problem && (
+            <Banner tone="warn" icon="alert">
+              {t('bk.problem', plan.problem)}
+            </Banner>
+          )}
+          {wrong.length > 0 && (
+            <>
+              <p>{t('bk.wrong', wrong.length)}</p>
+              <ul className={s.plan}>
+                {wrong.map((i) => (
+                  <PlanItem key={`${i.ai}:${i.id}`} item={i} done />
+                ))}
+              </ul>
+            </>
+          )}
+          {others.length > 0 && (
+            <ul className={s.plan}>
+              {others.map((i) => (
+                <PlanItem key={`${i.ai}:${i.id}`} item={i} done />
+              ))}
+            </ul>
+          )}
+          {plan.profiles === 'written' && <p>{t('bk.profWent')}</p>}
+        </ModalBody>
+        <ModalFooter>
+          <Button variant="pri" onClick={a.closeModal}>
+            {t('a.close')}
+          </Button>
+        </ModalFooter>
+      </Modal>
+    )
+  }
   if (plan) {
     const coming = plan.items.filter((i) => i.status === 'imported').length
     return (

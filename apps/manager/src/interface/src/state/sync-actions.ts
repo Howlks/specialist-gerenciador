@@ -56,15 +56,14 @@ export function createSyncActions(store: Store, api: SaApi, toast: (text: string
       const m = get().modal
       if (m?.type === 'restore') set({ modal: { type: 'restore', copies: m.copies } })
     },
-    /** "Restaurar" on the plan: the agent imports the same copy for real, never replacing anything here. */
+    /**
+     * "Restaurar" on the plan: the agent imports the same copy for real, never replacing anything here. The view then
+     * shows the result (what went in, what failed and why, the connectors to fill in again) until the person closes it.
+     */
     async restoreGo() {
       const m = get().modal
-      if (m?.type !== 'restore' || !m.plan) return
-      const r = await restoreStep(() => api.backupRestore(m.plan!.copy.id))
-      if (r?.ok && r.done) {
-        set({ modal: null })
-        toast(translator(get().lang).t('bk.restored', r.items.filter((i) => i.status === 'imported').length))
-      }
+      if (m?.type !== 'restore' || !m.plan || m.plan.done) return
+      await restoreStep(() => api.backupRestore(m.plan!.copy.id))
     },
     updateCheck: () => api.updateCheck().then((update) => set({ update })),
     updateDownload: () => api.updateDownload().then((update) => set({ update })),

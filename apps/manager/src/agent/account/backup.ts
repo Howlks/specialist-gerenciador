@@ -23,6 +23,8 @@ export interface DriveBackupDeps {
   now?: () => Date
   /** Where the restore's temporary folder goes (tests). */
   tempRoot?: string
+  /** An install or removal job is running (the job queue). */
+  jobsBusy?: () => boolean
 }
 
 const NAME_MAX = 60
@@ -83,10 +85,16 @@ export function createDriveBackup(d: DriveBackupDeps) {
       const built = inLanguage(lang, () => buildBackup(controller(), { computer, now: now() }))
       const at = built.backup.at
       const id = await store.upload(built.text, { device: computer.id, computer: computer.name, at })
-      const copies = await store.list()
-      // The new copy may not show in the listing yet: it counts as the newest one anyway.
-      const mine = copies.some((x) => x.id === id) ? copies : [...copies, { id, device: computer.id, computer: computer.name, at, size: built.bytes }]
+      // The copy is saved from here on: a listing that fails only leaves the pruning for the next backup (R10).
       let pruned = 0
+      let copies: BackupEntry[] | null = null
+      try {
+        copies = await store.list()
+      } catch {
+        copies = null
+      }
+      // The new copy may not show in the listing yet: it counts as the newest one anyway.
+      const mine = !copies ? [] : copies.some((x) => x.id === id) ? copies : [...copies, { id, device: computer.id, computer: computer.name, at, size: built.bytes }]
       for (const old of copiesToPrune(mine, computer.id)) {
         if (old.id === id) continue
         try {
@@ -108,6 +116,9 @@ export function createDriveBackup(d: DriveBackupDeps) {
       if (text === null) return { ok: false as const, error: 'missing' as const }
       const backup = parseBackup(text)
       const device = d.computer().id
+      // The restore writes the library and the AIs' configuration: never while an install or removal job runs (R14a).
+      // The import itself runs without a pause, so no job starts in the middle of it.
+      if (!simulate && d.jobsBusy?.()) return { ok: false as const, error: 'jobs' as const }
       const r = inLanguage(lang, () => restoreBackup(controller(), backup, { simulate, ...(d.tempRoot ? { tempRoot: d.tempRoot } : {}) }))
       const fieldsOf = (itemId: string, ai: string) => backup.stripped.find((s) => s.id === itemId && s.ai === ai)?.fields ?? []
       const copy: BackupCopy = { id, computer: backup.computer.name, at: backup.at, size: Buffer.byteLength(text), here: backup.computer.id === device }

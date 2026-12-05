@@ -70,8 +70,51 @@ describe('library backup in the account card', () => {
     expect(calls).toEqual(['list', 'plan c2'])
     fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
     await waitFor(() => expect(calls).toEqual(['list', 'plan c2', 'restore c2']))
-    expect(await screen.findByText('2 itens entraram na biblioteca.')).toBeTruthy()
+    // The result stays on screen until the person closes it.
+    const result = await screen.findByRole('dialog', { name: /^Cópia de Notebook, .*, restaurada$/ })
+    expect(within(result).getByText('2 itens entraram na biblioteca.')).toBeTruthy()
+    expect(within(result).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
+    fireEvent.click(within(result).getByRole('button', { name: 'Fechar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('after the restore: a failed item with its error, the perfis.json problem and the connectors to fill in again', async () => {
+    const copy = { id: 'c2', computer: 'Notebook', at: '2026-12-01T10:00:00.000Z', size: 100, here: false }
+    await setup('pt', {
+      backupRestore: async () => ({
+        ok: true,
+        done: true,
+        copy,
+        items: [
+          { id: 'claude:mcp:github', ai: 'claude', status: 'imported', fields: ['env.GITHUB_TOKEN'] },
+          { id: 'claude:mcp:figma', ai: 'claude', status: 'failed', error: 'Não consegui ler ~/.claude.json', fields: [] },
+          { id: 'cursor:skill:x', ai: 'cursor', status: 'refused', error: 'caminho fora da pasta', fields: [] },
+        ],
+        profiles: 'failed',
+        router: [],
+        problem: 'Não consegui ler ~/.specialist-agent/perfis.json',
+      }),
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurar uma cópia' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Restaurar uma cópia do Drive' })
+    fireEvent.click((await within(dialog).findAllByRole('button', { name: 'Ver o plano' }))[0]!)
+    const plan = await screen.findByRole('dialog', { name: /^Cópia de Notebook/ })
+    fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
+    const result = await screen.findByRole('dialog', { name: /restaurada$/ })
+    expect(within(result).getByText('1 item entrou na biblioteca.')).toBeTruthy()
+    expect(within(result).getByText('2 itens não entraram:')).toBeTruthy()
+    expect(within(result).getByText(/falhou: Não consegui ler ~\/\.claude\.json/)).toBeTruthy()
+    expect(within(result).getByText(/recusado: caminho fora da pasta/)).toBeTruthy()
+    expect(within(result).getByText(/houve um problema: Não consegui ler ~\/\.specialist-agent\/perfis\.json/)).toBeTruthy()
+    expect(within(result).getByText(/entrou/, { selector: 'li' })).toBeTruthy()
+    expect(within(result).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
+  })
+
+  test('the new error codes have their own text: a job running, a local file, a restore stopped partway', async () => {
+    await setup('pt', { backupNow: async () => ({ ok: false, error: 'files' }) })
+    fireEvent.click(await screen.findByRole('button', { name: 'Fazer cópia agora' }))
+    expect(await screen.findByText(/ler ou gravar um arquivo neste computador/)).toBeTruthy()
+    expect(screen.queryByText(/Sem internet/)).toBeNull()
   })
 
   test('closing the plan restores nothing; "Voltar" goes back to the list (en)', async () => {

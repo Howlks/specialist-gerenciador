@@ -30,15 +30,45 @@ export function hasSecret(text: string): boolean {
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * The text with the home folder replaced by `~`: with `/` or `\` (also doubled, as inside JSON), in any case, and only
- * when the path ends there or goes on with a separator (`/home/ana` does not take a piece of `/home/anabela`).
+ * The text with the home folder replaced by `~`: with `/` or `\` (also doubled, as inside JSON), in any case, and
+ * whatever follows it except another letter, digit, `_` or `-` (`/home/ana` does not take a piece of `/home/anabela`,
+ * but `/home/ana,`, `/home/ana:/bin`, `[/home/ana]` and `C:\Users\Ana.` all lose it). A Windows home is also found in
+ * its Git Bash and WSL forms (`/c/Users/Ana`, `/mnt/c/Users/Ana`).
  */
 export function toTilde(text: string, home: string): string {
   const parts = home.split(/[\\/]+/).filter(Boolean)
   if (!parts.length) return text
-  const lead = /^[\\/]/.test(home) ? '[\\\\/]+' : ''
-  const re = new RegExp(lead + parts.map(escapeRegExp).join('[\\\\/]+') + '(?=[\\\\/"\'\\s`)]|$)', 'gi')
+  const sep = '[\\\\/]+'
+  const drive = /^([A-Za-z]):$/.exec(parts[0]!)
+  let head: string
+  if (drive) {
+    const letter = drive[1]!
+    // `C:\Users\Ana`, `/c/Users/Ana` and `/mnt/c/Users/Ana`.
+    head = `(?:${letter}:|${sep}(?:mnt${sep})?${letter}(?=[\\\\/]))${parts.length > 1 ? sep : ''}`
+    parts.shift()
+  } else head = /^[\\/]/.test(home) ? sep : ''
+  const re = new RegExp(head + parts.map(escapeRegExp).join(sep) + '(?![\\p{L}\\p{N}_-])', 'giu')
   return text.replace(re, '~')
+}
+
+/**
+ * The receiving side of `toTilde` for a connector's texts (the AIs start a connector without a shell, so a `~` would
+ * never be expanded): a `~` at the start of a text, or right after `=`, followed by `/`, `\` or the end, becomes this
+ * computer's home folder.
+ */
+export function fromTilde(text: string, home: string): string {
+  return text.replace(/(^|=)~(?=[\\/]|$)/g, (_, before: string) => before + home)
+}
+
+/** Every text inside a connector's configuration through `fromTilde` (keys stay as they are). */
+export function expandConnector<T>(value: T, home: string): T {
+  const walk = (x: unknown): unknown => {
+    if (typeof x === 'string') return fromTilde(x, home)
+    if (Array.isArray(x)) return x.map(walk)
+    if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([a, b]) => [a, walk(b)]))
+    return x
+  }
+  return walk(value) as T
 }
 
 /** What came out of a connector's configuration: the names of the fields, never the values. */

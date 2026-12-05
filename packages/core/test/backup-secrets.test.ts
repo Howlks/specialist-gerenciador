@@ -1,7 +1,7 @@
 // The backup's secret detector and the copies each computer keeps (manager/drive-backup-and-export.md R4 to R7, R10).
 import { describe, expect, it } from 'vitest'
 import { KEEP_COPIES, MAX_BACKUP_BYTES, copiesToPrune, type BackupCopyInfo } from '../src/backup/copies.ts'
-import { cleanConnector, cleanStrings, hasSecret, isSecretFileName, toTilde } from '../src/backup/secrets.ts'
+import { cleanConnector, cleanStrings, expandConnector, fromTilde, hasSecret, isSecretFileName, toTilde } from '../src/backup/secrets.ts'
 
 describe('isSecretFileName', () => {
   it('names secret files, at any depth, and leaves the example ones', () => {
@@ -30,6 +30,37 @@ describe('toTilde', () => {
     expect(toTilde('cd /home/ana && ls /home/ana', '/home/ana')).toBe('cd ~ && ls ~')
     // Another user whose name starts the same stays.
     expect(toTilde('/home/anabela/x', '/home/ana')).toBe('/home/anabela/x')
+    expect(toTilde('/home/ana_b /home/ana-b /home/ana2 /home/anaé', '/home/ana')).toBe('/home/ana_b /home/ana-b /home/ana2 /home/anaé')
+  })
+
+  it('takes the home folder out whatever punctuation follows it', () => {
+    expect(toTilde('em C:\\Users\\Ana, veja', 'C:\\Users\\Ana')).toBe('em ~, veja')
+    expect(toTilde('fica em C:\\Users\\Ana.', 'C:\\Users\\Ana')).toBe('fica em ~.')
+    expect(toTilde('PATH=/home/ana:/bin', '/home/ana')).toBe('PATH=~:/bin')
+    expect(toTilde('[/home/ana] {/home/ana} (/home/ana) `/home/ana`', '/home/ana')).toBe('[~] {~} (~) `~`')
+    expect(toTilde('a;/home/ana;b', '/home/ana')).toBe('a;~;b')
+  })
+
+  it('finds a Windows home in its Git Bash and WSL forms', () => {
+    expect(toTilde('cd /c/Users/Ana/projects', 'C:\\Users\\Ana')).toBe('cd ~/projects')
+    expect(toTilde('cd /mnt/c/Users/Ana/projects', 'C:\\Users\\Ana')).toBe('cd ~/projects')
+    expect(toTilde('ls /C/users/ana', 'C:\\Users\\Ana')).toBe('ls ~')
+    // Another drive or another user stays.
+    expect(toTilde('/d/Users/Ana /c/Users/Anabela /etc/Users/Ana', 'C:\\Users\\Ana')).toBe('/d/Users/Ana /c/Users/Anabela /etc/Users/Ana')
+  })
+})
+
+describe('fromTilde and expandConnector', () => {
+  it('a ~ at the start of a text or after = becomes the receiving home folder', () => {
+    expect(fromTilde('~/projects', '/home/bia')).toBe('/home/bia/projects')
+    expect(fromTilde('~', 'C:\\Users\\Bia')).toBe('C:\\Users\\Bia')
+    expect(fromTilde('--root=~/x', '/home/bia')).toBe('--root=/home/bia/x')
+    expect(fromTilde('~bia/x a~/b ~~/c', '/home/bia')).toBe('~bia/x a~/b ~~/c')
+  })
+
+  it('expands every text of a connector, keys untouched', () => {
+    const out = expandConnector({ command: '~/bin/server', args: ['-y', '~/projects'], env: { '~/k': '~' }, n: 1 }, '/home/bia')
+    expect(out).toEqual({ command: '/home/bia/bin/server', args: ['-y', '/home/bia/projects'], env: { '~/k': '/home/bia' }, n: 1 })
   })
 })
 

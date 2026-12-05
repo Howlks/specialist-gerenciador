@@ -405,10 +405,11 @@ export interface AccountState {
 
 /**
  * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
- * cannot be read), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the copy is gone),
- * `busy` (another backup or restore is running).
+ * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
+ * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
+ * (a file on this computer could not be read or written) and `partial` (the restore stopped after items went in).
  */
-export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy'
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial'
 
 /** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
 export interface BackupCopy {
