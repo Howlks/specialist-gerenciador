@@ -38,7 +38,7 @@ describe('planRemoval', () => {
   it('missing, Claude Code, ambiguous, not manageable, in the library and an absent AI are problems', () => {
     const { ctl, home } = setup()
     write(join(home, '.cursor', 'mcp.json'), { mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' }, blender: { command: 'uvx', args: ['blender-mcp'] } } })
-    const text = (targets: string[], ai?: Parameters<typeof planRemoval>[2]['ai']) => planRemoval(ctl, targets, { ai }).problems.map((p) => p.text)
+    const text = (targets: string[], ai?: NonNullable<Parameters<typeof planRemoval>[2]>['ai']) => planRemoval(ctl, targets, { ai }).problems.map((p) => p.text)
     expect(text(['nada'])[0]).toMatch(/^Não achei nada nas skills e conectores do Cursor e do Codex/)
     expect(text(['playwright'])[0]).toMatch(/é do Claude Code: remova pela janela \(specialist-agent open\)/)
     expect(text(['claude:skill:caveman'])[0]).toMatch(/remova pela janela/)
