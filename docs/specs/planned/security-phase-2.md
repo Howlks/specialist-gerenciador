@@ -28,8 +28,8 @@ R18. The site scripts (`site/scripts-and-zip.md`) follow R2: a `repo` or `skilld
 
 ## Files
 
-- `scripts/security.mjs:98-133` — `scanRepo`: clone commit, `arquivos` and `arquivosSha256` (R1); `scripts/security-rules.mjs:396-514` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
-- `scripts/security-rules.mjs:114` — `buildSecurity` (R13, R17); `scripts/public-catalog.mjs:13` — `sealOf`: seal from the released commit (R17)
+- `scripts/security.mjs:99-157` — `scanRepo`: clone commit, `arquivos` and `arquivosSha256` (R1); `scripts/security-rules.mjs:699-828` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
+- `scripts/security-rules.mjs:141` — `buildSecurity` (R13, R17); `scripts/public-catalog.mjs:13` — `sealOf`: seal from the released commit (R17)
 - `scripts/validate.mjs:36` and `packages/core/src/pinning.ts:87` — exact version (R4); `scripts/data.mjs:140-141` and `scripts/feed-app.mjs:18` — `catalogo.sha256` in `app.json` (R5); `data/catalogo.json` — migration of the 22 lines (R4)
 - `packages/core/src/plan.ts:145-160` — `repo` and `skilldir` steps (R2) and plan with no steps (R13); `packages/core/src/pinning.ts:153` — `pinnedCommit` and `:164` — `checkoutSteps` (R2, R3); `packages/core/src/catalog.ts:105` — `seg.commit` format (R16); `:209` — hash (R5); `packages/core/src/filters.ts:16` — label (R13); `packages/cli/src/context.ts:58-66` — `--update` with hash (R5); `packages/cli/src/mcp/tools.ts:67` — label in the connector (R13)
 - `apps/manager/src/agent/status.ts:170-175` and `apps/manager/src/agent/ops.ts:106-109` — status and update by `seg.commit` (R3); `apps/manager/src/agent/catalog.ts:52` — hash (R5); `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — label and texts (R13, R15)

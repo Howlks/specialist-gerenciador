@@ -37,6 +37,7 @@ R13c. Left in P3: the tests' own helper names (locals and the members of test-on
 ### P4 · Data files and JSON keys
 
 R14. Changes: the `data/*.json` file names (`catalogo`, `comunidade`, `cursos`, `estatisticas`, `ignorados`, `manutencao`, `seguranca`, `seguranca-revisao`) and the keys of `data/config.json`, at once with every reader, since only the repository reads them. `catalog/app.json` and `catalog/catalog.json` are read by installed agents and installers: every key is emitted under both names while 3.2.0 installs remain (R4); readers take the English one first.
+R14a. Exception to R1, decided with the full catalog scan (`planned/full-catalog-scan.md` PR1, December 2026): the reading keys it added inside the Portuguese `seg` object and the security record stay Portuguese, so the object keeps one language until this phase renames it whole: `seg.leitura` (`lidos`, `cobertura`, `motivo`, `via`, `grandes`, `limite`, `binarios`, `fonte`), the record's `leitura`, `pulado` and `puladoEm`, and `curadoria.limiteTamanhoKb` in `data/config.json`, plus the values `completa`, `parcial`, `nenhuma`, `tamanho`, `repo` and `fora`. They are in this phase's inventory. The change summary of the same PR (`seg.changes` with `from`, `at`, `findings`, `rulesChanged`, `instructions`, `added`, `removed`, `scripts`) is already English and does not change.
 R15. The files in `~/.specialist-agent` (`agente.json`, `atual.json`, `janelas.json`, `preferencias.json`, `perfis.json`, `biblioteca/manifesto.json`, `controlador.json`, `mcp-medidas.json`), the id segments (`claude:agente:<name>`) and the router name `specialist-roteador` are shared with the specialist-context library and with older agent versions that the loader may restore (`manager/agent-self-update.md` R15). Renaming them needs a library release with a read-old-write-new migration first; the old names stay readable for good, because a rollback opens a version that knows only them.
 
 ### P5 · CI and infrastructure
@@ -79,6 +80,7 @@ R19. English is canonical for every doc; a user doc (the READMEs, `docs/APP.md`)
 
 ## Known failures
 
+- The `seg.leitura` keys and `curadoria.limiteTamanhoKb` are new Portuguese names (R14a): R1 does not hold for them until P4.
 - The Claude Code plugin pins its connector to the released version (`core/plugin-and-marketplace.md` R13). A plugin still at 3.2.0, next to a router that a newer version wrote, offers only the 3.2.0 tools while the router names the English ones: the AI finds no tool until the plugin updates (`core/mcp-connector.md`, Known failures).
 - Until the R8 cutover, the site's links carry Portuguese action names, and the site's and the terminal's window addresses carry Portuguese parameter names.
 - A site tab opened before the deploy that writes `sa-conta` after a newer tab moved it loses that write when the newer tab already holds `sa-account` (the English key wins).
