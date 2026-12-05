@@ -216,7 +216,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} library return --all`)
   },
   profile() {
-    say(`  ${c.bold(`${CLI} profile [nome] [--ai <ia>] [--dry-run] [--restore]`)}`)
+    say(`  ${c.bold(`${CLI} profile [nome | export <id> | import <código>] [--ai <ia>] [--dry-run] [--restore] [--format sap|sa] [--update]`)}`)
     say('  Um perfil liga só o que uma tarefa usa e guarda o resto na biblioteca. Os padrões vêm dos temas do')
     say('  catálogo (video, web, dados, jogos, dev, terminal, local, reversa); os seus ficam em ~/.specialist-agent/perfis.json.')
     say('  Plugins com hooks e os itens fixos ficam sempre ligados. Sem --ai, vale para o Claude Code.')
@@ -228,6 +228,11 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} profile pin caveman         fica ligado em todos os perfis`)
     say(`    ${CLI} profile unpin caveman       volta a seguir o perfil`)
     say(`    ${CLI} profile --restore           volta ao que era antes dos perfis`)
+    say()
+    say('  ' + c.bold('Compartilhar um perfil (só no Claude Code)'))
+    say(`    ${CLI} profile export video        mostra o código SAP- do perfil (--format sa: só a lista de itens)`)
+    say(`    ${CLI} profile import SAP-...      mostra o que instala, liga e guarda, e pergunta antes de gravar`)
+    say(`    ${CLI} profile import SAP-... --update   baixa o catálogo mais novo antes`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)

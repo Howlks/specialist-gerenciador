@@ -13,7 +13,7 @@ export const MAX_CATALOG_BYTES = 5 * 1024 * 1024
 
 export const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
 /** The start of a setup code (`codes.ts`): an item or pack id with it would be read as a code, never as the id. */
-export const CODE_PREFIX_RE = /^(sa|pac|plug)-/i
+export const CODE_PREFIX_RE = /^(sa|sap|pac|plug)-/i
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 const DIR_RE = /^[A-Za-z0-9._-]+$/
 
@@ -90,7 +90,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     const where = `item ${n + 1}${isObj(m) && typeof m.id === 'string' ? ` (${m.id})` : ''}`
     if (!isObj(m)) return void e.push(`${where}: não é um objeto`)
     if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(`${where}: id inválido`)
-    else if (CODE_PREFIX_RE.test(m.id)) e.push(`${where}: id começa como um código de setup (sa-, pac-, plug-) / id starts like a setup code`)
+    else if (CODE_PREFIX_RE.test(m.id)) e.push(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`)
     else if (ids.has(m.id)) e.push(`${where}: id repetido`)
     else ids.add(m.id)
     if (typeof m.name !== 'string' || !m.name.trim()) e.push(`${where}: falta o nome`)
@@ -114,7 +114,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     const where = `combo ${n + 1}${isObj(p) && typeof p.id === 'string' ? ` (${p.id})` : ''}`
     if (!isObj(p)) return void e.push(`${where}: não é um objeto`)
     if (typeof p.id !== 'string' || !ID_RE.test(p.id) || packIds.has(p.id)) e.push(`${where}: id inválido ou repetido`)
-    else if (CODE_PREFIX_RE.test(p.id)) e.push(`${where}: id começa como um código de setup (sa-, pac-, plug-) / id starts like a setup code`)
+    else if (CODE_PREFIX_RE.test(p.id)) e.push(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`)
     else packIds.add(p.id)
     if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
     if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)

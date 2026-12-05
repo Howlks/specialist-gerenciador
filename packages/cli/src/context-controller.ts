@@ -9,13 +9,20 @@ import { UsageError, lookUp } from './args.ts'
 import { loadCliCatalog } from './context.ts'
 import { LEGACY_AI_VALUES } from './legacy-names.ts'
 
-export function openController(): ContextController {
-  let catalog: Catalog | null = null
+/** The catalog the terminal has (the program's or the downloaded copy), or null when none can be read. */
+export function cliCatalogOrNull(): Catalog | null {
   try {
-    catalog = loadCliCatalog().catalog
+    return loadCliCatalog().catalog
   } catch {
-    // without a catalog, the profiles use only the words
+    return null
   }
+}
+
+/**
+ * The controller for this home folder and project. `catalog` is the one already loaded (`profile import --update`
+ * passes the downloaded one); without it, the terminal's. Without any catalog, the profiles use only the words.
+ */
+export function openController(catalog: Catalog | null = cliCatalogOrNull()): ContextController {
   return createContextController({ home: homedir(), project: process.cwd(), catalog })
 }
 

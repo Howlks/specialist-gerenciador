@@ -238,8 +238,8 @@ describe('catalog ids', () => {
   const catalog = read('data/catalogo.json')
   const withId = (id: string) => ({ ...catalog, itens: catalog.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, id })) })
   const errors = (id: string) => validateCatalog({ catalogo: withId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
-  it('refuses an id that starts like a setup code (sa-, pac-, plug-), in any case', () => {
-    for (const id of ['sa-tools', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
+  it('refuses an id that starts like a setup or profile code (sa-, sap-, pac-, plug-), in any case', () => {
+    for (const id of ['sa-tools', 'sap-x', 'SAP-x', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
       expect(errors(id).length, id).toBeGreaterThan(0)
     }
     expect(isSetupCode('sa-tools')).toBe(true)
@@ -247,6 +247,7 @@ describe('catalog ids', () => {
   it('accepts a regular id and refuses a format the setup code cannot read', () => {
     expect(errors('samba-tools')).toEqual([])
     expect(errors('pacman')).toEqual([])
+    expect(errors('sapo')).toEqual([])
     expect(errors('Com Espaço').length).toBeGreaterThan(0)
     const pack = { ...catalog, pacotes: [{ ...catalog.pacotes[0], id: 'sa-pack' }, ...catalog.pacotes.slice(1)] }
     expect(validateCatalog({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
