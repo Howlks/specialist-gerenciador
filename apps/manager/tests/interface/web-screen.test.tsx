@@ -21,7 +21,7 @@ const FOLDER = '/home/u/SpecialistAgent/Para a web'
 const zip = (name: string, extra: Partial<WebFile> = {}): WebFile => ({ name, file: `${FOLDER}/${name}.zip`, size: 2048, hash: 'h-' + name, ...extra })
 
 /** An agent in memory: webExport builds every skill of the item, webMarkSent marks them; the calls are recorded. */
-async function setup({ lang = 'pt' as 'pt' | 'en', os = 'win' as OS, entries = [] as Entry[], web = [] as WebRecord[], copyOk = true } = {}) {
+async function setup({ lang = 'pt' as 'pt' | 'en', os = 'win' as OS, entries = [] as Entry[], web = [] as WebRecord[], copyOk = true, handoff: withHandoff = true } = {}) {
   const demo = createDemoApi()
   const boot = await demo.boot()
   let records = web.map((w) => ({ ...w, files: w.files.map((f) => ({ ...f })) }))
@@ -45,6 +45,10 @@ async function setup({ lang = 'pt' as 'pt' | 'en', os = 'win' as OS, entries = [
     copy: vi.fn(async (_text: string) => copyOk),
     open: vi.fn(async (_target: unknown) => true),
   }
+  // The tab and the copy started on the click (R10): load gets the page after the build, copy gets the text.
+  const handoff = { load: vi.fn((_url: string | null) => undefined), copy: vi.fn(async (text: string | null) => text !== null && copyOk) }
+  const openOnClick = vi.fn(() => handoff)
+  if (withHandoff) Object.assign(api, { openOnClick })
   const base = initialState(boot)
   const store = createStore({ ...base, lang, os, view: 'web', scan: { ...base.scan, entries }, web: records })
   render(
@@ -53,7 +57,7 @@ async function setup({ lang = 'pt' as 'pt' | 'en', os = 'win' as OS, entries = [
       <ModalRoot />
     </AppProvider>,
   )
-  return { api, store, T: lang === 'pt' ? pt : en }
+  return { api, store, handoff, openOnClick, T: lang === 'pt' ? pt : en }
 }
 
 const rowOf = (name: string) => screen.getByText(name).closest('[role="row"]') as HTMLElement
@@ -75,17 +79,20 @@ test('a disabled skill is still offered with the disabled mark, in both language
   }
 })
 
-test('"Enviar para o Claude.ai": builds, copies the full path, opens the skills page and the file, and shows the guide in place (R10)', async () => {
+test('"Enviar para o Claude.ai": opens the tab on the click, builds, copies the full path, loads the skills page, shows the file and the guide in place (R10)', async () => {
   for (const [lang, os] of [['pt', 'win'], ['en', 'mac'], ['pt', 'linux']] as const) {
-    const { api, store, T } = await setup({ lang, os, entries: [skill('revisar')] })
+    const { api, store, handoff, openOnClick, T } = await setup({ lang, os, entries: [skill('revisar')] })
     fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: T['web.send'] as string }))
     await waitFor(() => expect(screen.getByText(T['web.guideH'] as string)).toBeTruthy())
     const path = `${FOLDER}/revisar.zip`
     expect(api.webExport).toHaveBeenCalledWith('skill:revisar')
-    expect(api.copy).toHaveBeenCalledWith(path)
-    expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ url: CLAUDE_SKILLS_URL }, { reveal: path }])
-    // The copy comes before anything opens: after that, the window loses the focus and the browser refuses to copy.
-    expect(api.copy.mock.invocationCallOrder[0]!).toBeLessThan(api.open.mock.invocationCallOrder[0]!)
+    // The tab and the copy start on the click itself, before the build: the browser neither blocks the tab nor refuses the copy.
+    expect(openOnClick.mock.invocationCallOrder[0]!).toBeLessThan(api.webExport.mock.invocationCallOrder[0]!)
+    expect(handoff.copy).toHaveBeenCalledWith(path)
+    expect(api.copy).not.toHaveBeenCalled()
+    expect(handoff.load.mock.calls).toEqual([[CLAUDE_SKILLS_URL]])
+    expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ reveal: path }])
+    expect(handoff.copy.mock.invocationCallOrder[0]!).toBeLessThan(handoff.load.mock.invocationCallOrder[0]!)
     // The steps for this system, the path and "Já enviei".
     expect(screen.getByText(T['web.g1'] as string)).toBeTruthy()
     expect(screen.getByText(T[os === 'mac' ? 'web.g2mac' : 'web.g2win'] as string)).toBeTruthy()
@@ -103,35 +110,63 @@ test('"Enviar para o Claude.ai": builds, copies the full path, opens the skills 
 })
 
 test('when the browser refuses the copy, the guide says so and offers "Copiar caminho" (R10)', async () => {
-  const { api, T } = await setup({ entries: [skill('revisar')], copyOk: false })
+  const { api, handoff, T } = await setup({ entries: [skill('revisar')], copyOk: false })
   fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
   await waitFor(() => expect(screen.getByText(T['web.copyFail'] as string)).toBeTruthy())
+  expect(handoff.copy).toHaveBeenCalledWith(`${FOLDER}/revisar.zip`)
   fireEvent.click(screen.getByRole('button', { name: T['web.copyPath'] as string }))
-  await waitFor(() => expect(api.copy).toHaveBeenCalledTimes(2))
+  await waitFor(() => expect(api.copy).toHaveBeenCalledTimes(1))
   expect(api.copy).toHaveBeenLastCalledWith(`${FOLDER}/revisar.zip`)
 })
 
-test('without the window key nothing is copied or opened (R12)', async () => {
-  const { api, T, store } = await setup({ entries: [skill('revisar')] })
+test('a window without the click tab (the demo) copies first and then opens the page, as before (R10)', async () => {
+  const { api, T } = await setup({ entries: [skill('revisar')], handoff: false })
+  fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
+  await waitFor(() => expect(screen.getByText(T['web.guideH'] as string)).toBeTruthy())
+  const path = `${FOLDER}/revisar.zip`
+  expect(api.copy).toHaveBeenCalledWith(path)
+  expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ url: CLAUDE_SKILLS_URL }, { reveal: path }])
+  expect(api.copy.mock.invocationCallOrder[0]!).toBeLessThan(api.open.mock.invocationCallOrder[0]!)
+})
+
+test('without the window key nothing is copied or opened, and the tab of the click closes (R10, R12)', async () => {
+  const { api, handoff, T, store } = await setup({ entries: [skill('revisar')] })
   api.webExport.mockResolvedValueOnce(null as never)
   fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
-  await waitFor(() => expect(api.webExport).toHaveBeenCalled())
+  await waitFor(() => expect(handoff.load).toHaveBeenCalledWith(null))
+  expect(handoff.copy).toHaveBeenCalledWith(null)
   expect(api.copy).not.toHaveBeenCalled()
   expect(api.open).not.toHaveBeenCalled()
   expect(store.get().webGuide).toBeNull()
+})
+
+test('a window known to lack the key opens no tab at all, not even for a moment, on either button (R10, R21)', async () => {
+  const entries = [skill('revisar'), skill('outra')]
+  const { api, openOnClick, T, store } = await setup({ entries })
+  store.set({ needWindow: true })
+  api.webExport.mockResolvedValue(null as never)
+  fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: T['web.send'] as string }))
+  await waitFor(() => expect(api.webExport).toHaveBeenCalledTimes(1))
+  fireEvent.click(screen.getByRole('button', { name: (T['web.sendAll'] as (n: number) => string)(2) }))
+  await waitFor(() => expect(api.webExport).toHaveBeenCalledTimes(2))
+  expect(openOnClick).not.toHaveBeenCalled()
+  expect(api.copy).not.toHaveBeenCalled()
+  expect(api.open).not.toHaveBeenCalled()
 })
 
 test('"Enviar todas (n)": builds every pending item, copies the folder, opens it and the skills page, and lists one "Já enviei" per file (R21)', async () => {
   for (const lang of ['pt', 'en'] as const) {
     const entries = [skill('a'), plugin('p@m', ['b', 'c'])]
     const web = [{ key: 'plugin:p@m', name: 'p', itemId: null, at: '2026-11-01', files: [zip('c', { sentAt: '2026-11-01', state: 'sent' })] }]
-    const { api, T } = await setup({ lang, entries, web })
+    const { api, handoff, openOnClick, T } = await setup({ lang, entries, web })
     // a and b are pending; c is already in Claude.ai.
     fireEvent.click(screen.getByRole('button', { name: (T['web.sendAll'] as (n: number) => string)(2) }))
     const dialog = await screen.findByRole('dialog')
     expect(api.webExport.mock.calls.map((c) => c[0]).sort()).toEqual(['plugin:p@m', 'skill:a'])
-    expect(api.copy).toHaveBeenCalledWith(FOLDER)
-    expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ url: CLAUDE_SKILLS_URL }, { path: FOLDER }])
+    expect(openOnClick.mock.invocationCallOrder[0]!).toBeLessThan(api.webExport.mock.invocationCallOrder[0]!)
+    expect(handoff.copy).toHaveBeenCalledWith(FOLDER)
+    expect(handoff.load.mock.calls).toEqual([[CLAUDE_SKILLS_URL]])
+    expect(api.open.mock.calls.map((c) => c[0])).toEqual([{ path: FOLDER }])
     expect(within(dialog).getByText(T['web.copiedFolder'] as string)).toBeTruthy()
     expect(within(dialog).getByText(T['web.g3Many'] as string)).toBeTruthy()
     const items = within(dialog).getAllByRole('listitem').filter((li) => li.textContent?.includes('.zip'))

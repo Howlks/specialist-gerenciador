@@ -15,11 +15,12 @@ for (const [old, current] of Object.entries(LEGACY_FILES)) {
   copyFileSync(join(OUT, current), join(OUT, old));
 }
 
-// One page per catalog item (site/item-page.md R1): the folder copy below needs items/<id>/ to exist, and the
-// Linux build does not always make it.
+// One page per catalog item (site/item-page.md R1) and per official pack (site/pack-page.md R1): the folder copy below
+// needs items/<id>/ and packs/<id>/ to exist, and the Linux build does not always make them.
 const CATALOG = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/catalog.json", import.meta.url)), "utf8"));
 const itemPages = CATALOG.itens.map((m) => `items/${m.id}`);
-for (const page of itemPages) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
+const packPages = CATALOG.pacotes.map((p) => `packs/${p.id}`);
+for (const page of [...itemPages, ...packPages]) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
 
 const pageFolders = (d) => {
   for (const name of readdirSync(d)) {
@@ -51,7 +52,7 @@ for (const [parent, name] of nextFolders(OUT)) {
 }
 
 const redirectPages = Object.keys(REDIRECTS).map((route) => route.slice(1) + ".html");
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...itemPages.flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...[...itemPages, ...packPages].flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));

@@ -32,6 +32,8 @@ export interface PublicConfig {
   github: GitHubRepo
   /** The community page's contributors from the build (null when the data step had no internet or the list is empty). */
   contributors: Contributor[] | null
+  /** The help page of the pack pages' "Ajuda" tab: only an https address; empty hides the tab (site/pack-page.md R7). */
+  help: { url: string }
 }
 
 export interface GitHubRepo {
@@ -81,6 +83,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
     github: githubRepo(repo),
     contributors: readContributors(obj(repo).contributors),
+    help: { url: https(obj(c.help).url) },
   }
 }
 

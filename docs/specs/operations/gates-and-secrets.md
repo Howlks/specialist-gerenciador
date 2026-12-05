@@ -29,7 +29,7 @@ R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`. `SA_NO
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
 **Configuration that hides a feature** (`data/config.json`)
-R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.pix.chave` and `apoio.outros`, all three empty), `afiliados`, `comunidade.giscus` (hidden if one of the four fields is missing) and the account on the site (`conta.googleClientIdWeb`).
+R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.pix.chave` and `apoio.outros`, all three empty), `afiliados`, `comunidade.giscus` (hidden if one of the four fields is missing), the account on the site (`conta.googleClientIdWeb`) and the "Ajuda" tab of the pack pages (`help.url`, only with an https address, `site/pack-page.md` R7).
 R16. `pro.ligado: false` keeps Pro closed even with Sponsors filled in.
 
 **More gates, secrets and configuration**

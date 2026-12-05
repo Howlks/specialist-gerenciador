@@ -1,0 +1,57 @@
+/* The pack page (site/pack-page.md): one column of reading width, the header, the tabs and the panel. The tabs look
+   like the item page's; the page has no side padding to bleed into. */
+.page{width:100%;max-width:760px;margin-inline:auto;gap:var(--s6)}
+.trail{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-sm);color:var(--muted)}
+.trail a{color:var(--muted);text-decoration:none;flex:none}
+.trail a:hover{color:var(--copper)}
+.trail [aria-current]{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.head{display:flex;flex-direction:column;gap:var(--s2)}
+.head h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tagline{font-size:var(--fs-md,16px);line-height:1.45;font-weight:600;color:var(--ink);margin:0}
+
+/* Tabs: one line; on a narrow screen the list scrolls sideways. */
+.tabs{display:flex;gap:var(--s1);margin-top:var(--s4);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--s3);margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;font:600 var(--fs-sm)/1 var(--body);color:var(--muted);white-space:nowrap;cursor:pointer;transition:color var(--dur-1) var(--ease-out),border-color var(--dur-2) var(--ease-out)}
+.tabs button:first-child{margin-left:calc(var(--s3) * -1)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected='true']{color:var(--ink);border-bottom-color:var(--copper)}
+.tabs button:focus-visible{outline:2px solid var(--copper);outline-offset:-6px;border-radius:var(--r-sm)}
+
+.panel{display:flex;flex-direction:column;gap:var(--s6);outline:none}
+.panel:focus-visible{outline:2px solid var(--copper);outline-offset:8px;border-radius:var(--r-sm)}
+.block{display:flex;flex-direction:column;gap:var(--s3)}
+.meta{font-size:12.5px;color:var(--muted)}
+
+/* Install: the items, each with its color dot (or the check when installed), its name, type and level. */
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.items li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:32px}
+.items li > i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint));display:block;flex:none}
+.items li > svg{width:12px;height:12px;flex:none;color:var(--ok)}
+.items button{font-weight:600}
+.items .inst button{color:var(--ok)}
+.items .sel button{text-decoration-color:var(--copper)}
+
+/* Security: one line per item; the whole line opens the item's drawer. */
+.lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.line{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--s3);align-items:center;text-align:left;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:border-color var(--dur-2)}
+.line:hover{border-color:var(--copper)}
+.line:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.lineName{font-weight:600;overflow-wrap:anywhere}
+.lineMeta{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:2px var(--s3);font-size:12.5px;color:var(--muted)}
+.counts{font-variant-numeric:tabular-nums}
+.seal{--k:var(--ok);display:inline-flex;align-items:center;gap:4px;font:700 10.5px/1 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 45%,var(--line));background:color-mix(in srgb,var(--k) 8%,transparent);border-radius:5px;padding:4px 6px;white-space:nowrap}
+.seal svg{width:12px;height:12px;flex:none;margin:-3px 0}
+.atencao{--k:var(--slow)}
+.risco{--k:var(--no)}
+.unread{--k:var(--muted)}
+
+/* Learn: the courses that cite the pack. */
+.courses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s3)}
+.courses li{display:flex;flex-direction:column;gap:4px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+
+.help{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-weight:600;color:var(--copper)}
+.help svg{width:14px;height:14px;flex:none}
+
+@media (prefers-reduced-motion:reduce){.line{transition:none}.tabs button{transition:none}}

@@ -224,9 +224,9 @@ describe('base folder', () => {
 
   test('settings file edited by hand: an invalid value goes back to the default', () => {
     const file = join(tmp(), 'app-settings.json')
-    writeFileSync(file, JSON.stringify({ base: 42, notify: 'sim', lang: 'xx', theme: 'dark', autoCheck: false, autoUpdate: 1, lastCheck: { x: 1 }, placa: { vram: 'muito' }, extra: true }))
+    writeFileSync(file, JSON.stringify({ base: 42, notify: 'sim', lang: 'xx', theme: 'dark', autoCheck: false, autoUpdate: 1, lastCheck: { x: 1 }, placa: { vram: 'muito' }, contextWindow: 123456, extra: true }))
     const s = createSettings({ settingsFile: file })
-    expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null, placa: null })
+    expect(s.get()).toEqual({ lang: 'auto', theme: 'dark', base: '', autoCheck: false, notify: true, autoUpdate: false, lastCheck: null, placa: null, contextWindow: null })
     // Writing also only accepts a valid value.
     expect(s.set({ notify: 'não' as never, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })).toMatchObject({ notify: true, base: '/b', lastCheck: '2026-11-30T00:00:00.000Z' })
     // A relative base in the file (it would depend on where the agent started) goes back to the default.
