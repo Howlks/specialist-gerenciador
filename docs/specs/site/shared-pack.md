@@ -22,12 +22,12 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 ## Files
 
 - `apps/web/src/app/(site)/pack/page.tsx:7` — route and metadata (R1, R9)
-- `apps/web/src/features/packs/ReceivedPack.tsx:125` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
-- `apps/web/src/features/packs/ReceivedPack.tsx:65` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
+- `apps/web/src/features/packs/ReceivedPack.tsx:126` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
+- `apps/web/src/features/packs/ReceivedPack.tsx:66` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
 - `apps/web/src/lib/codes.ts:15` — `readCode`, the ids in the catalog and the ones that no longer exist (R3)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the prefixes (R1)
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)
-- `apps/web/src/features/setup/Share.tsx:12` — `packLinkOf`, the new link (R7)
+- `apps/web/src/features/setup/Share.tsx:13` — `packLinkOf`, the new link (R7)
 - `apps/web/src/features/setup/useSetup.ts:26` — `add` and the toasts (R5)
 - `apps/web/src/features/packs/ImportCode.tsx:19` — `ImportCode`, the paste field, reused in R2 with `onCode`
 - `apps/web/src/features/layout/PageTitle.tsx:12` — `TITLES`, the tab title (R9)

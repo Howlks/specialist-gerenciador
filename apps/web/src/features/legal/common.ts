@@ -27,6 +27,8 @@ export interface LegalContext {
   cfg: LegalConfig
   lang: 'pt' | 'en'
   cursos?: PublicCourse[]
+  /** Sending and opening a pack through Drive is on (it needs the build key, so it comes from the public config; site/drive-share.md R9). */
+  driveShare?: boolean
 }
 
 export interface GeneratedPage {

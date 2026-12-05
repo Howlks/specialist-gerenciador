@@ -34,7 +34,7 @@ R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, wi
 R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows it at the end of its card: the poster, "Exemplo feito com este pack" (Example made with this pack), or "Exemplo relacionado" (Related example) when none of the pack's items made it, the example's title and its honest caption ([example-pages.md](example-pages.md) R5). The title is the link to the example page in the page language, and it covers the whole card, so the card is one click and the link's name is the title on screen; the focus ring goes around the card.
 
 ## Files
-- `apps/web/src/features/packs/Packs.tsx:49` — `Official`, list, filters and theme, in `FilterShell`; `:21` — `PACK_ORDERS`, without `newest` (R5)
+- `apps/web/src/features/packs/Packs.tsx:50` — `Official`, list, filters and theme, in `FilterShell`; `:22` — `PACK_ORDERS`, without `newest` (R5)
 - `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, chips, column and sheet (R18 to R20)
 - `apps/web/src/features/packs/PackCard.tsx` — card; its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackPreview`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
