@@ -1,9 +1,11 @@
 'use client'
 // The drawer with everything about an item. A fixed header (icon, name, owner, kind, seal and "Plugar") and tabs:
 // overview, install, videos (only with videos), security and details. A tab, a section or a block with nothing to show
-// does not exist: no empty placeholder.
+// does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
+import Link from 'next/link'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { advancedItem, itemById, type Item } from '@/lib/catalog'
+import { itemRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Translator } from '@/lib/i18n/translate'
@@ -65,12 +67,17 @@ export function drawerTabs(item: Item, T: Translator): { id: DrawerTab; label: R
   return tabs
 }
 
-function Header({ item, onClose }: { item: Item; onClose: () => void }) {
+/**
+ * The header of an item. In the drawer (with `onClose`): the name as an h2, the link to the item page and the close
+ * button. On the item page (without it): the name as the page's h1, with no close button and no link to itself.
+ */
+export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void }) {
   const T = useT()
   const { setup } = useAppState()
   const { toggle } = useSetupActions()
   const on = setup.includes(item.id)
   const [owner, ...rest] = item.repo.split('/')
+  const Title = onClose ? 'h2' : 'h1'
   return (
     <>
       <div className={s.top}>
@@ -78,15 +85,22 @@ function Header({ item, onClose }: { item: Item; onClose: () => void }) {
           <Icon name={KIND_ICON[item.kind] || 'spark'} />
         </span>
         <div className={s.id}>
-          <h2 className={s.name}>{T.name(item)}</h2>
+          <Title className={s.name}>{T.name(item)}</Title>
           <a className={s.repo} href={`https://github.com/${item.repo}`} target="_blank" rel="noopener" aria-label={T.t('dr.repoAria', { x: item.repo })}>
             <Icon name="github" />
             <span className={s.owner}>{owner}</span>
             <span className={s.slash}>/</span>
             <span className={s.repoName}>{rest.join('/')}</span>
           </a>
+          {onClose && (
+            // The drawer closes first, so the page opens without the drawer over it.
+            <Link className={s.pageLink} href={itemRoute(item.id)} onClick={onClose} aria-label={T.t('dr.pageAria', { x: T.name(item) })}>
+              {T.t('dr.page')}
+              <Icon name="chevron" />
+            </Link>
+          )}
         </div>
-        <CloseButton onClick={onClose} label={T.t('ui.close')} />
+        {onClose && <CloseButton onClick={onClose} label={T.t('ui.close')} />}
       </div>
       <div className={s.bar}>
         <div className={s.tags}>
@@ -179,7 +193,7 @@ function Install({ item }: { item: Item }) {
   )
 }
 
-function Panel({ item, tab }: { item: Item; tab: DrawerTab }) {
+function PanelContent({ item, tab }: { item: Item; tab: DrawerTab }) {
   const T = useT()
   if (tab === 'install') return <Install item={item} />
   if (tab === 'videos') return <Videos videos={videosToShow(item.videos, T.lang)} id={`videos-${item.id}`} heading={false} />
@@ -200,15 +214,38 @@ function Panel({ item, tab }: { item: Item; tab: DrawerTab }) {
   return <Overview item={item} />
 }
 
+/** The tab to show: the wanted one when the item has it (videos depend on the language), otherwise the overview. */
+export const shownTab = (tabs: readonly { id: DrawerTab }[], wanted: DrawerTab): DrawerTab => (tabs.some((t) => t.id === wanted) ? wanted : 'overview')
+
+interface TabIds {
+  /** Element id of each tab: `${idPrefix}${tab}`. */
+  idPrefix: string
+  panelId: string
+}
+
+/** The item's tab list (drawer and item page). */
+export function ItemTabs({ item, tab, onPick, idPrefix, panelId }: { item: Item; tab: DrawerTab; onPick: (t: DrawerTab) => void } & TabIds) {
+  const T = useT()
+  return <Tabs label={T.t('dr.tabs')} tabs={drawerTabs(item, T)} active={tab} onPick={onPick} idPrefix={idPrefix} panelId={panelId} className={s.tabs} />
+}
+
+/** The selected tab's panel (drawer and item page); a new item or tab mounts it again. */
+export function ItemPanel({ item, tab, idPrefix, panelId }: { item: Item; tab: DrawerTab } & TabIds) {
+  return (
+    <div id={panelId} role="tabpanel" aria-labelledby={`${idPrefix}${tab}`} tabIndex={0} className={s.panel} key={`${item.id}:${tab}`}>
+      <PanelContent item={item} tab={tab} />
+    </div>
+  )
+}
+
 export function ItemDrawer() {
   const T = useT()
   const { itemId, closeItem } = useDrawer()
   const item = itemId ? itemById(itemId) : undefined
   // The tab belongs to the item: another item opens on the overview.
   const [picked, setPicked] = useState<{ id: string; tab: DrawerTab }>({ id: '', tab: 'overview' })
-  const tabs = item ? drawerTabs(item, T) : []
   const wanted = item && picked.id === item.id ? picked.tab : 'overview'
-  const tab = tabs.some((t) => t.id === wanted) ? wanted : 'overview'
+  const tab = item ? shownTab(drawerTabs(item, T), wanted) : 'overview'
   return (
     <Drawer
       open={!!item}
@@ -219,17 +256,13 @@ export function ItemDrawer() {
       header={
         item && (
           <>
-            <Header item={item} onClose={closeItem} />
-            <Tabs label={T.t('dr.tabs')} tabs={tabs} active={tab} onPick={(t) => setPicked({ id: item.id, tab: t })} idPrefix={TAB_PREFIX} panelId={PANEL} className={s.tabs} />
+            <ItemHeader item={item} onClose={closeItem} />
+            <ItemTabs item={item} tab={tab} onPick={(t) => setPicked({ id: item.id, tab: t })} idPrefix={TAB_PREFIX} panelId={PANEL} />
           </>
         )
       }
     >
-      {item && (
-        <div id={PANEL} role="tabpanel" aria-labelledby={`${TAB_PREFIX}${tab}`} tabIndex={0} className={s.panel} key={`${item.id}:${tab}`}>
-          <Panel item={item} tab={tab} />
-        </div>
-      )}
+      {item && <ItemPanel item={item} tab={tab} idPrefix={TAB_PREFIX} panelId={PANEL} />}
     </Drawer>
   )
 }

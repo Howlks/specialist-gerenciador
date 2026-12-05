@@ -57,6 +57,18 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explore"`)
     expect(html).toContain(`<meta property="og:title" content="Explorar · ${config.marca.nome}"`)
   })
+  it('every catalog item has items/<id>.html and items/<id>/index.html, with its own title and canonical (item-page.md R1, R3)', () => {
+    const items: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    expect(items.length).toBeGreaterThan(10)
+    const missing = items.flatMap((m) => [`items/${m.id}.html`, `items/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const html = read('items/superpowers.html')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/items/superpowers"`)
+    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/items/superpowers?lang=en"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Superpowers · ${config.marca.nome}`)
+    expect(html).toMatch(/<h1[^>]*>Superpowers<\/h1>/)
+    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
+  })
   it('each old Portuguese address is a redirect page to its new address (R18)', () => {
     for (const [old, to] of Object.entries(REDIRECTS)) {
       const html = read(`${old.slice(1)}.html`)
