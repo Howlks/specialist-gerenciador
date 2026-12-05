@@ -19,13 +19,13 @@ R7. Every new text exists in Portuguese and English and does not use "seguro", "
 ## Files
 
 - `apps/web/src/app/(site)/items/[id]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R3)
-- `apps/web/src/features/items/ItemPage.tsx:16` — `ItemPage`: trail, header, tabs and panel (R2)
-- `apps/web/src/features/drawer/ItemDrawer.tsx:75` — `ItemHeader`; `:224` — `ItemTabs`; `:231` — `ItemPanel` (R2, R5)
+- `apps/web/src/features/items/ItemPage.tsx:14` — `ItemPage`: trail, header, tabs and panel (R2)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:74` — `ItemHeader`; `:227` — `ItemTabs`; `:233` — `ItemPanel` (R2, R5)
 - `apps/web/src/features/catalog/ItemCard.tsx:85` — the card's link (R5)
-- `apps/web/src/lib/seo.ts:14` — `itemRoute`; `:38` — `itemMetadata` (R3)
-- `apps/web/src/features/files/public-files.ts:21` — `sitemapXml` (R4)
-- `apps/web/src/features/layout/PageTitle.tsx:23` — `titleOf`, the tab title in the page language (R3)
-- `apps/web/scripts/post-build.mjs:32` — `items/<id>/index.html` and the export check (R1)
+- `apps/web/src/lib/seo.ts:15` — `itemRoute`; `:42` — `itemMetadata` (R3)
+- `apps/web/src/features/files/public-files.ts:22` — `sitemapXml` (R4)
+- `apps/web/src/features/layout/PageTitle.tsx:24` — `titleOf`, the tab title in the page language (R3)
+- `apps/web/scripts/post-build.mjs:21` — `itemPages`: the `items/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R7)
 
 ## Tests
