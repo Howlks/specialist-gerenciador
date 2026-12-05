@@ -6,7 +6,7 @@ import { basename, join } from 'node:path'
 import { type ContextItem, createClaudeAdapter, pluginServers, skillsIn } from 'specialist-context'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ConfigError, type GitInfo, editConfig, isDir, moveDir, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
 
 type OnData = (text: string) => void
 export interface StepResult {

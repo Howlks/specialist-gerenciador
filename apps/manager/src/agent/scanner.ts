@@ -7,7 +7,7 @@ import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { listDirs, readGitInfo, repoFromUrl } from './files.ts'
+import { listDirs, repoFromUrl } from './files.ts'
 
 const expand = (p: string, ctx: Pick<Ctx, 'home' | 'env'>) =>
   String(p)

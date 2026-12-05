@@ -10,7 +10,7 @@ import { createClaude, parseJsonOut, parseTokenCost } from '../../src/agent/clau
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { buildPath, createExec, unsafeInCmd, which } from '../../src/agent/exec'
-import { inOperation, readFrontmatter, readGitInfo, repoFromUrl } from '../../src/agent/files'
+import { inOperation, readFrontmatter, repoFromUrl } from '../../src/agent/files'
 import { APPROVAL_MS, MAX_JOBS, createJobs, stripAnsi } from '../../src/agent/jobs'
 import { detectLang, resolveLang } from '../../src/agent/lang'
 import { createOps, toJobStep } from '../../src/agent/ops'
