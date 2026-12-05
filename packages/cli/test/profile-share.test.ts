@@ -255,7 +255,7 @@ describe('profile import: preview', { timeout: 30000 }, () => {
     const before = s.photo()
     s.answer('s')
     const code = encodeProfile(shared({ ligados: ['risky-skill', 'new-skill'] }))
-    for (const flags of [{ dryRun: true as const }, {}]) {
+    for (const flags of [{ dryRun: true }, {}] as Record<string, string | true>[]) {
       lines = []
       expect(await s.run(['import', code], flags)).toBe(1)
       expect(text()).toMatch(/Segurança dos itens a instalar[\s\S]*RISKY-SKILL risky-skill · risco/)
