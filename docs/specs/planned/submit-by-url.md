@@ -44,7 +44,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 ## Files
 
 - `scripts/propose.mjs` (new) — address (the `githubAddress` that `planned/analyze-outside-item.md` created with the rules of R2, `scripts/security-read.mjs`), detection, draft, comment and the command (R1 to R13, R17)
-- `scripts/security.mjs:54` — `scanRepo` is already exported, with `base` and the clone's commit, and `main()` only runs when the file is the one called (`planned/security-phase-2.md`, which lands first); this spec only makes it also return the paths and the `.claude-plugin/marketplace.json` (R4, R9). `queryPackage`, `scanReadFiles` and `githubAddress` come from `scripts/security-read.mjs`, from `planned/analyze-outside-item.md`
+- `scripts/security.mjs:55` — `scanRepo` is already exported, with `base` and the clone's commit, and `main()` only runs when the file is the one called (`planned/security-phase-2.md`, which lands first); this spec only makes it also return the paths and the `.claude-plugin/marketplace.json` (R4, R9). `queryPackage`, `scanReadFiles` and `githubAddress` come from `scripts/security-read.mjs`, from `planned/analyze-outside-item.md`
 - `scripts/security-rules.mjs:199` — `IGNORE` exported (R6)
 - `.github/workflows/propor-projeto.yml` (new) — the Action (R13, R15, R16)
 - `.github/ISSUE_TEMPLATE/sugerir-projeto.yml:9` — the "Repositório" label is the key of R1; the description starts stating the format of R2 and that the Action comments

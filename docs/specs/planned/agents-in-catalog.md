@@ -27,7 +27,7 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 - `packages/core/src/plan.ts:133` — new step, next to `skilldir` (R2, R3)
 - [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) and [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) — agents folder and inventory, which the controller already reads (R4)
 - `apps/manager/src/agent/scanner.ts:83` — new source, after the skills; `apps/manager/src/agent/claude.ts:202` — folder read (R5)
-- `scripts/security.mjs:95` — types read; `scripts/security-rules.mjs` — `ferramenta-ampla` (R6, R7)
+- `scripts/security.mjs:96` — types read; `scripts/security-rules.mjs` — `ferramenta-ampla` (R6, R7)
 - `data/catalogo.json` — key `agent` in `tipos` and the first items (R1, R11)
 - `packages/core/src/filters.ts:217` — new type in the filters (R9)
 

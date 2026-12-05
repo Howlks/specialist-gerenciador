@@ -11,7 +11,7 @@
 R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
 R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`. Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
-R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats) and `seg` (security seal).
+R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal) and, when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
 R6. Security findings go out without `trecho` and without `linha`: third-party code does not go to the site.
 R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), `app.videoThumbnails` (present, as `true`, only with `config.app.videoThumbnails === true`; the window's video thumbnails, `manager/drawer-and-media.md` R27), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
@@ -35,7 +35,7 @@ R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) 
 ## Files
 
 - `scripts/data.mjs:139` — `generateData`; `:163` — `readInputs`; `:172` — `main`; `:26` — `npmVersion`; `:41` — `repoStats`; `:61` — `mergeContributors`; `:97` — `contributorList` (R23)
-- `scripts/public-catalog.mjs:37` — `buildPublicCatalog`; `:13` — `sealOf`; `:32` — `gateRisk`
+- `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:14` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
