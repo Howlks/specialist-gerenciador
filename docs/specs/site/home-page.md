@@ -21,7 +21,7 @@ R7. Both tab rows follow the tabs pattern of R21. The window is one tab panel, l
 R8. Motion: the script plays only while at least 20% of the demo is on the screen and the browser tab is visible. Until the person picks a tab, the scenarios take turns, and the turn waits while the pointer or the keyboard focus is on the demo. Picking a scenario starts its script from the beginning and stops the turns; picking an AI keeps the point of the script.
 R9. With "reduce motion" (`prefers-reduced-motion: reduce`), the window shows the final state at once, with no typing, and the clip stays stopped on its poster with a play button.
 R10. The result is the recording of the example ([example-pages.md](example-pages.md) R11), muted, looping and `playsinline`. It exists in the window only from the step that makes it: it appears in place "being built" (the real poster, blurred, with a progress line and "Montando o resultado…", Building the result…), then sharpens into the playing clip, so it is never an empty box. The window has a fixed height per width (520 px, 500 px up to 1100 px, 468 px up to 560 px); the conversation scrolls inside it, follows the newest line unless the person scrolled up, and starts from the top on a new scenario, so nothing below the window moves. With reduce motion only the poster loads (`preload="none"`). A button on the clip plays or pauses it.
-R11. Under the clip: the honest caption (`exampleCaption`, [example-pages.md](example-pages.md) R5); "Como foi feito" (How it was made) with the number of prompts and the date, which opens the example page at its story (`#how-it-was-made`); and "Abrir o exemplo" (Open the example). Both links carry the page language.
+R11. Under the clip: the honest caption (`exampleCaption`, [example-pages.md](example-pages.md) R5); "Como foi feito" (How it was made) with the number of prompts and the date, which opens the example page at its story (`#how-it-was-made`); and "Abrir o exemplo" (Open the example). Both links carry the page language, and each name starts with the words on screen (for screen readers, "Como foi feito" adds the example's title before the count and the date).
 
 ### Works with
 
@@ -58,7 +58,7 @@ R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 p
 - `apps/web/src/features/home/Home.tsx:43` — order of the sections; `:52` — community only with packs
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
 - `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
-- `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:157` — `Transcript`, the calls and the steps (R4); `:200` — `Chrome`, the look of each AI (R6); `:280` — `running`, when the script plays (R8); `:281` — `at`, the final state with reduce motion (R9)
+- `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:158` — `Transcript`, the calls and the steps (R4); `:201` — `Chrome`, the look of each AI (R6); `:281` — `running`, when the script plays (R8); `:282` — `at`, the final state with reduce motion (R9)
 - `apps/web/src/features/home/demo/HeroDemo.module.css` — the three looks and the fixed height of the window (R10)
 - `apps/web/src/features/examples/examples.ts` — `EXAMPLES`, the steps, the clips and `MAKING_OF_ANCHOR` (R4, R10, R11)
 - `apps/web/src/features/home/AiStrip.tsx:12` — counts as Explore shows them; `:15` — AIs, counts and links
@@ -82,13 +82,13 @@ R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 p
 - `apps/web/test/home.test.tsx:182` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
 - `apps/web/test/home.test.tsx:194` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
 - `apps/web/test/home.test.tsx:26` — the AI links and counts match Explore (R12)
-- `apps/web/test/home.test.tsx:223` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:236` — the line that says how the field works, and a category click (R13, R14)
-- `apps/web/test/home.test.tsx:248` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:262` — without npm (R18)
+- `apps/web/test/home.test.tsx:224` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:237` — the line that says how the field works, and a category click (R13, R14)
+- `apps/web/test/home.test.tsx:249` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:263` — without npm (R18)
 - `apps/web/test/home.test.tsx:61` — "Peça direto" only with npm; `:65` — the six requests (R19)
 - `apps/web/test/home.test.tsx:37` — tab contents and links (R20); `:47` — click and arrow keys (R21)
-- `apps/web/test/home.test.tsx:271` — question links (R23)
-- `apps/web/test/components.test.tsx:228` — hero and steps without the agent; `:234` — with the agent; `:240` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
-- `apps/web/test/home.test.tsx:283` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:323` — the heading, the buttons and the stars of the closing band (R25)
+- `apps/web/test/home.test.tsx:272` — question links (R23)
+- `apps/web/test/components.test.tsx:230` — hero and steps without the agent; `:236` — with the agent; `:242` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
+- `apps/web/test/home.test.tsx:284` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:324` — the heading, the buttons and the stars of the closing band (R25)
 - No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6) or the widths (R26), which were checked by hand in the browser.
 
 ## Known failures

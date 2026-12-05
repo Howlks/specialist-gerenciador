@@ -12,7 +12,7 @@ export const examples = {
   "xmp.packRelated": ["Exemplo relacionado", "Related example"],
   "xmp.building": ["Montando o resultado…", "Building the result…"],
   "xmp.how": ["Como foi feito", "How it was made"],
-  "xmp.howAria": ["Como foi feito: {x}. Os pedidos, as skills e o que foi feito fora delas.", "How it was made: {x}. The prompts, the skills and what was done outside them."],
+  "xmp.howOf": [": {x}.", ": {x}."],
   "xmp.howMeta": ["{n} pedidos · {date}", "{n} prompts · {date}"],
   "xmp.howMeta.1": ["1 pedido · {date}", "1 prompt · {date}"],
 } as const

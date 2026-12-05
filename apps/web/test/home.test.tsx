@@ -210,9 +210,10 @@ describe('home: example conversation', () => {
       expect(list.textContent).toContain('Feito no Claude Code com Frontend Design, UI UX Pro Max, Skills do Emil Kowalski e Impeccable, deste pack.')
       expect(within(panel).getByRole('link', { name: 'Abrir o exemplo: Landing page com cena 3D' }).getAttribute('href')).toBe('/examples/3d-landing/?lang=pt')
       // "Como foi feito": the number of prompts and the date, to the panel of the example page.
-      const how = within(panel).getByRole('link', { name: /^Como foi feito: Landing page com cena 3D\./ })
+      // Its name starts with the words on screen, so a voice command that says them reaches it.
+      const how = within(panel).getByRole('link', { name: 'Como foi feito: Landing page com cena 3D. 1 pedido · 4 de dezembro de 2026' })
       expect(how.getAttribute('href')).toBe('/examples/3d-landing/?lang=pt#how-it-was-made')
-      expect(how.textContent).toBe('Como foi feito1 pedido · 4 de dezembro de 2026')
+      expect(how.hasAttribute('aria-label')).toBe(false)
     } finally {
       window.matchMedia = original
     }
@@ -323,8 +324,7 @@ describe('home: closing band (R25)', () => {
   it('the heading, the two start buttons and the GitHub stars', () => {
     render(<Providers config={buildPublicConfig({}, {}, { repo: 'Howlks/specialist-gerenciador', stars: 3, forks: 1 })}><CtaBand /></Providers>)
     expect(screen.getByRole('region', { name: 'Pronto para o seu primeiro pack?' })).toBeTruthy()
-    const gh = screen.getByRole('link', { name: 'Specialist Agent no GitHub (3 estrelas, 1 fork). Abre numa nova aba.' })
+    const gh = screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent, 3 estrelas e 1 fork. Abre numa nova aba.' })
     expect(gh.getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador')
-    expect(gh.textContent).toBe('Dar estrela no GitHub31')
   })
 })

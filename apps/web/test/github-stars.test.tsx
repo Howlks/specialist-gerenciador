@@ -24,21 +24,22 @@ describe('GitHub counter', () => {
     expect(countLabel(1234, 'en')).toBe('1.2k')
   })
 
-  it('the build counts: a link to the repository in a new tab, with the whole numbers read out', () => {
+  it('the build counts: a link to the repository in a new tab, named from the words on it, with the whole numbers read out', () => {
     sessionStorage.setItem(GITHUB_SESSION_KEY, '{}')
     render(<Providers config={built}><GitHubStars /></Providers>)
-    const link = screen.getByRole('link', { name: 'Specialist Agent no GitHub (1.234 estrelas, 56 forks). Abre numa nova aba.' })
+    const link = screen.getByRole('link', { name: 'GitHub: Specialist Agent, 1.234 estrelas e 56 forks. Abre numa nova aba.' })
+    expect(link.hasAttribute('aria-label')).toBe(false)
     expect(link.getAttribute('href')).toBe(`https://github.com/${REPO}`)
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
-    expect(link.textContent).toMatch(/^GitHub1,2\smil56$/)
+    expect(seen(link)).toMatch(/^GitHub1,2\smil56$/)
   })
 
   it('without counts (no internet at build time, GitHub limit): only the link', () => {
     sessionStorage.setItem(GITHUB_SESSION_KEY, '{}')
     render(<Providers><GitHubStars variant="band" /></Providers>)
-    const link = screen.getByRole('link', { name: 'Specialist Agent no GitHub. Abre numa nova aba.' })
-    expect(link.textContent).toBe('Dar estrela no GitHub')
+    const link = screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent. Abre numa nova aba.' })
+    expect(seen(link)).toBe('Dar estrela no GitHub')
     expect(link.getAttribute('href')).toBe(`https://github.com/${REPO}`)
   })
 
@@ -82,11 +83,23 @@ describe('GitHub counter', () => {
           <GitHubStars variant="band" />
         </Providers>,
       )
-      await waitFor(() => expect(screen.getAllByRole('link', { name: /2\.000 estrelas, 60 forks/ })).toHaveLength(2))
+      await waitFor(() => expect(screen.getAllByRole('link', { name: /2\.000 estrelas e 60 forks/ })).toHaveLength(2))
       expect(f).toHaveBeenCalledTimes(1)
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+
+  it('compact, for the header row: the star and the star count only (the whole name in the tooltip), or "GitHub" without a count', () => {
+    sessionStorage.setItem(GITHUB_SESSION_KEY, '{}')
+    const { unmount } = render(<Providers config={built}><GitHubStars variant="compact" /></Providers>)
+    const name = 'GitHub: Specialist Agent, 1.234 estrelas e 56 forks. Abre numa nova aba.'
+    const link = screen.getByRole('link', { name })
+    expect(seen(link)).toMatch(/^1,2\smil$/)
+    expect(link.getAttribute('title')).toBe(name)
+    unmount()
+    render(<Providers><GitHubStars variant="compact" /></Providers>)
+    expect(seen(screen.getByRole('link', { name: 'GitHub: Specialist Agent. Abre numa nova aba.' }))).toBe('GitHub')
   })
 
   it('in English: singular, English digits and words', () => {
@@ -97,12 +110,19 @@ describe('GitHub counter', () => {
         <GitHubStars variant="band" />
       </Providers>,
     )
-    expect(screen.getByRole('link', { name: 'Specialist Agent no GitHub (1 estrela, 1.200 forks). Abre numa nova aba.' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Dar estrela no GitHub: Specialist Agent, 1 estrela e 1.200 forks. Abre numa nova aba.' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'to-en' }))
-    const link = screen.getByRole('link', { name: 'Specialist Agent on GitHub (1 star, 1,200 forks). Opens in a new tab.' })
-    expect(link.textContent).toBe('Star on GitHub11.2k')
+    const link = screen.getByRole('link', { name: 'Star on GitHub: Specialist Agent, 1 star and 1,200 forks. Opens in a new tab.' })
+    expect(seen(link)).toBe('Star on GitHub11.2k')
   })
 })
+
+/** The text on screen: without what only screen readers get. */
+function seen(el: Element): string {
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('.sr').forEach((n) => n.remove())
+  return copy.textContent ?? ''
+}
 
 function LanguageSwitch() {
   const { setLanguage } = useLanguage()

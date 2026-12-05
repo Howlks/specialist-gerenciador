@@ -49,7 +49,7 @@ R20. With the agent published, the first of the home page's three steps shows th
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?code=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:70` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule
-- `apps/web/test/components.test.tsx:228` — home page without the agent; `:234` — with the agent (only `Hero` and `Steps`)
+- `apps/web/test/components.test.tsx:230` — home page without the agent; `:236` — with the agent (only `Hero` and `Steps`)
 - No test: `AppLinks` and `AppCard` buttons with and without the agent, the manager card on a phone, where they show (R12, R15 to R18), Remove without `combo` (R5).
 
 ## Known failures

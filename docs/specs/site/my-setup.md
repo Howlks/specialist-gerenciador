@@ -43,7 +43,7 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 
 ## Tests
 - `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
-- `apps/web/test/components.test.tsx:146` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
+- `apps/web/test/components.test.tsx:148` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
 - `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 

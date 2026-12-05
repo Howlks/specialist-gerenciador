@@ -1,7 +1,7 @@
 'use client'
 // The sticky header. It writes its real height to --header-h (it changes with the width), so the bars that stick under it
 // (Explore's search bar, the filter column) sit right below it. On a wide screen everything is in one row; narrower, the
-// tools (support, language, PC, account, GitHub) move into the menu, and on a phone the sections go there too, so the
+// tools (support, language, PC, account, GitHub) move into the menu, and narrower still the sections go there too, so the
 // header stays one slim row (docs/specs/site/site-header.md).
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -15,6 +15,7 @@ import { Icon } from '@/components/Icon'
 import { Logo } from '@/components/Logo'
 import { Sheet } from '@/components/Sheet'
 import { AccountButton } from '../account/AccountButton'
+import { useAccount } from '../account/AccountProvider'
 import { useWindows } from '../windows/WindowsProvider'
 import { PCPill } from '../my-pc/PCPill'
 import { GitHubStars } from './GitHubStars'
@@ -37,6 +38,7 @@ export function Header() {
   const config = useConfig()
   const { setup } = useAppState()
   const { open } = useWindows()
+  const account = useAccount()
   const ref = useRef<HTMLElement>(null)
   const menuBtn = useRef<HTMLButtonElement>(null)
   const [menu, setMenu] = useState(false)
@@ -55,7 +57,7 @@ export function Header() {
   // Growing past the menu's width closes it: everything is back in the row.
   useEffect(() => {
     if (!menu) return
-    const q = window.matchMedia('(min-width: 1200px)')
+    const q = window.matchMedia('(min-width: 1280px)')
     const fit = () => q.matches && setMenu(false)
     q.addEventListener?.('change', fit)
     return () => q.removeEventListener?.('change', fit)
@@ -89,9 +91,9 @@ export function Header() {
             </Button>
           )}
           <LanguageSelector />
-          <PCPill />
-          <AccountButton />
-          <GitHubStars className={s.gh} />
+          <PCPill className={s.pc} />
+          <AccountButton short />
+          <GitHubStars variant="compact" className={s.gh} />
         </div>
         <button
           ref={menuBtn}
@@ -100,12 +102,20 @@ export function Header() {
           aria-haspopup="dialog"
           aria-expanded={menu}
           aria-controls={MENU_ID}
-          aria-label={T.t(menu ? 'nav.menuClose' : 'nav.menuOpen')}
           onClick={() => setMenu((m) => !m)}
         >
+          {/* The name is the word on the button ("Menu"), so a voice command that says it reaches it; aria-expanded tells
+              whether it is open. */}
           <Icon name="menu" />
           <span className={s.menuWord}>{T.t('nav.menu')}</span>
-          {setup.length > 0 && <span className={`${s.count} ${s.menuCount}`}>{setup.length}</span>}
+          {setup.length > 0 && (
+            <>
+              <span className={`${s.count} ${s.menuCount}`} aria-hidden="true">
+                {setup.length}
+              </span>
+              <span className="sr">{T.t('nav.menuSetup', { n: setup.length })}</span>
+            </>
+          )}
         </button>
       </div>
       <Sheet
@@ -139,9 +149,12 @@ export function Header() {
               <PCPill />
             </span>
           </div>
-          <div className={s.menuRow}>
-            <AccountButton />
-          </div>
+          {account.enabled && (
+            <div className={s.menuRow}>
+              <span className={s.menuLabel}>{T.t('nav.account')}</span>
+              <AccountButton />
+            </div>
+          )}
         </div>
       </Sheet>
     </header>

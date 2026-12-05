@@ -65,16 +65,18 @@ describe('advanced use', () => {
   })
   it('a pack with a real example links to it on its card: made with the pack, or only related (packs.md R25)', () => {
     render(<Providers><PackCard pack={packById('agencia')!} /><PackCard pack={packById('imagem')!} /><PackCard pack={packById('reversa-pc')!} /></Providers>)
-    const made = screen.getByRole('link', { name: 'Abrir o exemplo: Landing page com cena 3D' })
+    // The link is the title (its name is what the card shows) and it covers the whole card.
+    const made = screen.getByRole('link', { name: 'Landing page com cena 3D' })
     expect(made.getAttribute('href')).toBe('/examples/3d-landing/?lang=pt')
-    expect(made.textContent).toContain('Exemplo feito com este pack')
-    expect(made.querySelector('img')!.getAttribute('src')).toBe('/demo/3d-landing.webp')
-    const links = screen.getAllByRole('link', { name: /^Abrir o exemplo: / })
-    expect(links).toHaveLength(2)
-    expect(links[1]!.getAttribute('aria-label')).toBe('Abrir o exemplo: Imagens geradas por IA')
-    expect(links[1]!.getAttribute('href')).toBe('/examples/ai-images/?lang=pt')
-    expect(links[1]!.textContent).toContain('Exemplo relacionado')
-    expect(links[1]!.textContent).not.toContain('Exemplo feito com este pack')
+    expect(made.hasAttribute('aria-label')).toBe(false)
+    const madeCard = made.closest('div')!
+    expect(madeCard.textContent).toContain('Exemplo feito com este pack')
+    expect(madeCard.querySelector('img')!.getAttribute('src')).toBe('/demo/3d-landing.webp')
+    const related = screen.getByRole('link', { name: 'Imagens geradas por IA' })
+    expect(related.getAttribute('href')).toBe('/examples/ai-images/?lang=pt')
+    expect(related.closest('div')!.textContent).toContain('Exemplo relacionado')
+    expect(related.closest('div')!.textContent).not.toContain('Exemplo feito com este pack')
+    expect(screen.queryAllByRole('link', { name: /^(Landing page com cena 3D|Imagens geradas por IA|App de oficina|Jogo 3D)/ })).toHaveLength(2)
   })
 })
 

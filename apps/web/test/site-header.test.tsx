@@ -32,15 +32,29 @@ function dialogs(): () => void {
   }
 }
 
-const withSupport = buildPublicConfig({ apoio: { githubSponsors: 'fulano' } })
+const withSupport = buildPublicConfig({ apoio: { githubSponsors: 'fulano' }, conta: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } }, {}, { stars: 1284, forks: 97 })
+
+/** The text on screen: without what only screen readers get. */
+function seen(el: Element): string {
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('.sr').forEach((n) => n.remove())
+  return copy.textContent ?? ''
+}
 
 describe('site header', () => {
-  it('the row has the sections, the tools, the GitHub link and a menu button that controls the menu sheet', () => {
+  it('the row has the sections, the compact tools (short sign-in, the star count) and a menu button that controls the menu sheet', () => {
     render(<Providers config={withSupport}><Header /></Providers>)
     const row = screen.getByRole('navigation', { name: 'Seções' })
     expect(within(row).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(ROUTES.map((r) => r.href))
-    expect(screen.getByRole('link', { name: /Specialist Agent no GitHub/ }).getAttribute('target')).toBe('_blank')
-    const btn = screen.getByRole('button', { name: 'Abrir o menu' })
+    const gh = screen.getByRole('link', { name: 'GitHub: Specialist Agent, 1.284 estrelas e 97 forks. Abre numa nova aba.' })
+    expect(gh.getAttribute('target')).toBe('_blank')
+    expect(seen(gh)).toMatch(/^1,3\smil$/)
+    const signIn = screen.getByRole('button', { name: 'Entrar com Google' })
+    expect(signIn.textContent).toBe('Entrar')
+    expect(signIn.getAttribute('title')).toBe('Entrar com Google')
+    // The name is the word on the button, so a voice command that says it reaches it.
+    const btn = screen.getByRole('button', { name: 'Menu' })
+    expect(btn.hasAttribute('aria-label')).toBe(false)
     expect(btn.getAttribute('aria-haspopup')).toBe('dialog')
     expect(btn.getAttribute('aria-controls')).toBe(MENU_ID)
     expect(btn.getAttribute('aria-expanded')).toBe('false')
@@ -50,33 +64,34 @@ describe('site header', () => {
     const restore = dialogs()
     try {
       render(<Providers config={withSupport}><Header /></Providers>)
-      const btn = screen.getByRole('button', { name: 'Abrir o menu' })
+      const btn = screen.getByRole('button', { name: 'Menu' })
       fireEvent.click(btn)
       const sheet = screen.getByRole('dialog', { name: 'Menu' })
       expect(sheet.id).toBe(MENU_ID)
       expect(btn.getAttribute('aria-expanded')).toBe('true')
-      expect(btn.getAttribute('aria-label')).toBe('Fechar o menu')
       const nav = within(sheet).getByRole('navigation')
       expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(ROUTES.map((r) => r.href))
       expect(within(nav).getByRole('link', { name: 'Início' }).getAttribute('aria-current')).toBe('page')
       expect(within(sheet).getByText('Idioma')).toBeTruthy()
       expect(within(sheet).getByText('Meu PC')).toBeTruthy()
-      expect(within(sheet).getByRole('link', { name: /Specialist Agent no GitHub/ })).toBeTruthy()
+      expect(within(sheet).getByText('Conta')).toBeTruthy()
+      expect(within(sheet).getByRole('button', { name: 'Entrar com Google' })).toBeTruthy()
+      expect(seen(within(sheet).getByRole('link', { name: /^GitHub: Specialist Agent, 1\.284 estrelas e 97 forks\./ }))).toMatch(/^GitHub1,3\smil97$/)
       expect(within(sheet).getByRole('button', { name: 'Apoiar' })).toBeTruthy()
       const explore = within(nav).getByRole('link', { name: 'Explorar' })
       explore.addEventListener('click', (e) => e.preventDefault())
       fireEvent.click(explore)
       expect(btn.getAttribute('aria-expanded')).toBe('false')
-      expect(btn.getAttribute('aria-label')).toBe('Abrir o menu')
     } finally {
       restore()
     }
   })
 
-  it('the saved-setup count shows on the menu button too', () => {
+  it('the saved-setup count shows on the menu button too, and is read out with its meaning', () => {
     changeState((e) => ({ ...e, setup: [ITEMS[0]!.id] }))
     render(<Providers><Header /></Providers>)
-    expect(within(screen.getByRole('button', { name: 'Abrir o menu' })).getByText('1')).toBeTruthy()
+    const btn = screen.getByRole('button', { name: 'Menu, 1 no setup' })
+    expect(seen(btn)).toBe('Menu1')
   })
 })
 

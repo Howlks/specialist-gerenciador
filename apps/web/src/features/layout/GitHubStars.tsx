@@ -67,7 +67,8 @@ export const _resetGitHubAsk = () => {
   asked = null
 }
 
-export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' | 'band' | 'menu'; className?: string }) {
+/** `compact` (the header row): the star and the star count only, or the star and "GitHub" without a count. */
+export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' | 'band' | 'menu' | 'compact'; className?: string }) {
   const T = useT()
   const { github } = useConfig()
   const [counts, setCounts] = useState<Counts>({ stars: github.stars, forks: github.forks })
@@ -89,14 +90,29 @@ export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' 
     counts.stars !== null && T.tn('gh.starsAria', counts.stars, { n: counts.stars.toLocaleString(T.lang === 'en' ? 'en' : 'pt-BR') }),
     counts.forks !== null && T.tn('gh.forksAria', counts.forks, { n: counts.forks.toLocaleString(T.lang === 'en' ? 'en' : 'pt-BR') }),
   ].filter(Boolean)
-  const label = T.t('gh.aria', { counts: parts.length ? ` (${parts.join(', ')})` : '' })
+  // The name comes from the content: the visible word, then (for screen readers only) the whole numbers and the new tab,
+  // so a voice command that says what is on the screen reaches the link.
+  const word = T.t(variant === 'band' ? 'gh.star' : 'gh.short')
+  const tail = T.t('gh.tail', { counts: parts.length ? `, ${parts.join(T.lang === 'en' ? ' and ' : ' e ')}` : '' })
+  const compact = variant === 'compact'
+  const onlyNumber = compact && counts.stars !== null
   return (
-    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener noreferrer" title={onlyNumber ? word + tail : undefined}>
       <span className={s.lead}>
         <Icon name="star" />
-        <span className={s.word}>{T.t(variant === 'band' ? 'gh.star' : 'gh.short')}</span>
+        {onlyNumber ? (
+          <>
+            <span className={s.num} aria-hidden="true">
+              {countLabel(counts.stars!, T.lang)}
+            </span>
+            <span className="sr">{word}</span>
+          </>
+        ) : (
+          <span className={s.word}>{word}</span>
+        )}
+        <span className="sr">{tail}</span>
       </span>
-      {(counts.stars !== null || counts.forks !== null) && (
+      {!compact && (counts.stars !== null || counts.forks !== null) && (
         <span className={s.counts} aria-hidden="true">
           {counts.stars !== null && <span className={s.count}>{countLabel(counts.stars, T.lang)}</span>}
           {counts.forks !== null && (

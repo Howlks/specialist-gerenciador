@@ -111,8 +111,9 @@ function Result({ scenario, at, tl, play, still, onToggle }: { scenario: Scenari
         <figcaption className={s.caption}>
           <span className={s.made}>{exampleCaption(scenario.example, T)}</span>
           <span className={s.links}>
-            <a className={s.how} href={exampleHref(scenario.id, T.lang, MAKING_OF_ANCHOR)} aria-label={T.t('xmp.howAria', { x: title })}>
+            <a className={s.how} href={exampleHref(scenario.id, T.lang, MAKING_OF_ANCHOR)}>
               <span className={s.howWord}>{T.t('xmp.how')}</span>
+              <span className="sr">{T.t('xmp.howOf', { x: title })}</span>{' '}
               <span className={s.howMeta}>{T.tn('xmp.howMeta', scenario.example.prompts, { date: T.data(scenario.example.date) })}</span>
             </a>
             <a className={s.open} href={exampleHref(scenario.id, T.lang)} aria-label={T.t('xmp.openAria', { x: title })}>

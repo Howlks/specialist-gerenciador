@@ -49,7 +49,7 @@ R20. The field opens the browse block of the home page ([home-page.md](home-page
 - `apps/web/test/logic.test.ts:255` — every catalog category and theme has its synonyms in the tables (R19)
 - `packages/core/test/find-pack.test.ts:48` — a category the tables do not know matches by its label in both languages; `:57` — a label already covered does not count twice (R19)
 - `packages/core/test/find-pack.test.ts:64` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"
-- `apps/web/test/home.test.tsx:236` — the line that says how it works, pointed to by the field (R20)
+- `apps/web/test/home.test.tsx:237` — the line that says how it works, pointed to by the field (R20)
 - No test of the weights, the tie-breaks or the result window.
 
 ## Known failures
