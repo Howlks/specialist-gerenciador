@@ -9,12 +9,13 @@
 // a package can become dangerous without the repository changing. SA_NO_NET=1 skips this part.
 // The checks that do not depend on the code (source, license, maintenance...) are done in the build.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, RULES_VERSION } from "./security-rules.mjs";
+import { scanFile, hookFindings, shouldScan, isRelevant, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, filesSha256, releaseRecord, RULES_VERSION } from "./security-rules.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
@@ -92,13 +93,17 @@ async function head(repo) {
 // A finding that only informs shows up once per type; alert and risk, once per file.
 const repeated = (list, x) => list.some((y) => y.id === x.id && (x.nivel === "info" ? y.nivel === "info" : y.arquivo === x.arquivo));
 
-async function scanRepo(repo) {
+// The commit is the clone's own HEAD (40 hex), the one whose files were read; `git ls-remote` only decides whether to
+// read again. `base` replaces https://github.com (the tests use a local file:// repository).
+export async function scanRepo(repo, { base = "https://github.com" } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "sa-seg-"));
   try {
-    const c = await run("git", ["clone", "--quiet", "--depth", "1", `--filter=blob:limit=${MAX_BLOB}`, "--no-checkout", `https://github.com/${repo}`, "r"], { cwd: dir });
+    const c = await run("git", ["clone", "--quiet", "--depth", "1", `--filter=blob:limit=${MAX_BLOB}`, "--no-checkout", `${base}/${repo}`, "r"], { cwd: dir });
     if (c.code !== 0) return { erro: "clone" };
     const r = join(dir, "r");
-    const ls = await run("git", ["ls-tree", "-r", "-l", "HEAD"], { cwd: r });
+    const commit = /^([0-9a-f]{40})\s*$/.exec((await run("git", ["rev-parse", "HEAD"], { cwd: r, timeout: 30000 })).out)?.[1];
+    if (!commit) return { erro: "clone" };
+    const ls = await run("git", ["ls-tree", "-r", "-l", commit], { cwd: r });
     const files = [];
     for (const line of ls.out.split("\n")) {
       const m = /^\d+ blob ([0-9a-f]+)\s+(\d+|-)\t(.+)$/.exec(line);
@@ -111,7 +116,7 @@ async function scanRepo(repo) {
     const readItems = [];
     for (const a of files.slice(0, 1500)) {
       const t = await run("git", ["cat-file", "-p", a.blob], { cwd: r, timeout: 30000 });
-      if (t.code === 0) readItems.push({ caminho: a.caminho, texto: t.out });
+      if (t.code === 0) readItems.push({ blob: a.blob, caminho: a.caminho, texto: t.out });
     }
     const findings = [];
     for (const a of readItems) {
@@ -120,7 +125,8 @@ async function scanRepo(repo) {
     findings.push(...hookFindings(readItems));
     const pacotes = [];
     for (const a of readItems) for (const p of packagesInFile(a.caminho, a.texto)) if (!pacotes.some((x) => x.eco === p.eco && x.nome === p.nome)) pacotes.push(p);
-    return { achados: findings.sort(bySeverity).slice(0, MAX_FINDINGS), arquivos: readItems.length, pacotes };
+    const arquivosSha256 = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
+    return { commit, achados: findings.sort(bySeverity).slice(0, MAX_FINDINGS), arquivos: readItems.length, arquivosSha256, pacotes };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -183,7 +189,8 @@ async function main() {
       const repo = queue.shift();
       const commit = await head(repo);
       const before = data.conteudo[repo];
-      if (!force && commit && before && before.commit === commit.slice(0, 12) && !before.erro && before.regras === RULES_VERSION) {
+      // A record from before the full commit (12 hex) never matches, so it is read again.
+      if (!force && commit && before && before.commit === commit && !before.erro && before.regras === RULES_VERSION) {
         unchanged++;
         continue;
       }
@@ -195,13 +202,21 @@ async function main() {
       }
       // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
       const cited = catalog.itens.filter((m) => m.repo === repo).flatMap(itemPackages);
-      data.conteudo[repo] = rescanRecord(before, r, { today, commit: commit ? commit.slice(0, 12) : null, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
+      data.conteudo[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       doneItems++;
       const n = r.achados ? r.achados.filter((a) => a.nivel !== "info").length : 0;
-      console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.arquivos} arquivos · ${n} achado(s)`}`);
+      console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.commit.slice(0, 7)} · ${r.arquivos} arquivos · ${n} achado(s)`}`);
     }
   };
   await Promise.all([work(), work(), work()]);
+  // Every record, read today or not, moves its released commit on its own date and drops the history past 30 days.
+  for (const repo of Object.keys(data.conteudo)) {
+    const official = catalog.itens.some((m) => m.repo === repo && m.official);
+    const before = data.conteudo[repo].released?.commit;
+    data.conteudo[repo] = releaseRecord(data.conteudo[repo], { today, official });
+    const after = data.conteudo[repo].released?.commit;
+    if (after && after !== before) console.log(`>  ${repo} · liberado ${after.slice(0, 7)}`);
+  }
   if (!process.env.SA_NO_NET) await checkPackages(catalog, data, only, today);
   if (args.includes("--falhar-em-risco")) return check(catalog, data);
   data.atualizadoEm = today;
@@ -210,7 +225,10 @@ async function main() {
   console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Resultado em data/seguranca.json.`);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// Runs only when called (node scripts/security.mjs); importing it, as the tests do, runs nothing.
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}
