@@ -25,7 +25,7 @@ R10. With the profile stored, the computers keep showing after the token expires
 R11. "Seus computadores" ("Your computers"): name, system, last seen, manager version and installed items.
 R12. An item installed on one computer gets the mark "Instalado no (nome do PC)" ("Installed on (PC name)"); on 2 or more, "Instalado em {n} computadores" ("Installed on {n} computers"), with the names in the tooltip. It counts as `instalado` in the filter.
 R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-account` and `sa-profile`; it also revokes and forgets the Drive share's `drive.file` token (`site/drive-share.md` R3). The local setup stays.
-R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
+R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes every file of the app folder (the setup file and the library backups the manager made, `core/synced-profile-and-drive.md` R16) and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
 R15. An account error becomes a 6 s toast. The `signed-out` error marks the session as expired.
 R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy; the Google Picker frame (`docs.google.com`) too, for `site/drive-share.md` R8.
 R17. If the merge changes the local setup and a change came from another device, the `account.received` toast shows.

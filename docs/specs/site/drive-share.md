@@ -33,7 +33,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 - `apps/web/src/lib/data.server.ts:10` — the key read from the build environment (R1)
 - `apps/web/src/features/account/AccountProvider.tsx:46` — the access created only with the feature on, one per account, forgotten on sign-out, on a sign-out in another tab and on an account change (R1, R3)
 - `apps/web/src/lib/csp.ts:8` — `ALLOWED_FRAMES` (R8)
-- `apps/web/src/features/legal/privacy.ts:35` — `driveShareText`, the privacy lines (R9)
+- `apps/web/src/features/legal/privacy.ts:37` — `driveShareText`, the privacy lines (R9)
 - `.github/workflows/publicar-site.yml:52` — `SA_GOOGLE_PICKER_KEY` in the build (R1)
 
 ## Tests
