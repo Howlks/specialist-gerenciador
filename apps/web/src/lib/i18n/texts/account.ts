@@ -18,7 +18,7 @@ export const account = {
   "account.signOut": ["Sair", "Sign out"],
   "account.signedOut": ["Você saiu da conta. O setup continua neste navegador.", "You signed out. Your setup stays in this browser."],
   "account.erase": ["Apagar meus dados do Drive", "Delete my data from Drive"],
-  "account.eraseQuestion": ["Apagar o arquivo do Specialist Agent do seu Google Drive? O setup deste navegador continua aqui, mas os outros computadores deixam de receber as suas escolhas.", "Delete the Specialist Agent file from your Google Drive? This browser keeps its setup, but your other computers stop getting your choices."],
+  "account.eraseQuestion": ["Apagar os arquivos do Specialist Agent do seu Google Drive, cópias da biblioteca inclusive? O setup deste navegador continua aqui, mas os outros computadores deixam de receber as suas escolhas.", "Delete the Specialist Agent files from your Google Drive, library backups included? This browser keeps its setup, but your other computers stop getting your choices."],
   "account.eraseConfirm": ["Apagar do Drive", "Delete from Drive"],
   "account.erased": ["Seus dados foram apagados do Drive.", "Your data was deleted from Drive."],
   "account.note": ["O setup fica num arquivo da pasta oculta do app no seu Google Drive. Nada passa por servidor nosso.", "Your setup lives in a file in the app's hidden folder on your Google Drive. Nothing goes through our servers."],
