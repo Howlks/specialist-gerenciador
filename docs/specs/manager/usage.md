@@ -38,17 +38,17 @@ R23. The index keeps, per transcript, the folder where it ran: the `cwd` of the 
 - `apps/manager/src/agent/usage.ts:118` — reading a file in blocks; `:174` — incremental read; `:154` — `upgrade`, the index older than version 2 (R5)
 - `apps/manager/src/agent/usage.ts:214` — totals per window
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
-- `apps/manager/src/agent/controller.ts:215` — `refreshUsage`, one read at a time
+- `apps/manager/src/agent/controller.ts:220` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `error` (R8)
 - `apps/manager/src/agent/env.ts:45` — Claude folder (the library's `claudePaths`) and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
-- `apps/manager/src/agent/claude.ts:183` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
+- `apps/manager/src/agent/claude.ts:250` — `pluginServers` of the `specialist-context` library, a plugin's connectors (R17), the same read as the plugin cost in the controller; `:172` — plugin inventory, with the marketplace entry
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` — the screen
 - `apps/manager/src/interface/src/features/usage/IdleList.tsx:17` — unused list
 - `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:341` — `loadTokens` (R13)
 - `apps/manager/src/agent/agent-sources.ts:68` — `resolveAgents`, the order of R19; `:22` — `agentFiles`; `:44` — `projectFolders`; `:10` — `BUILTIN_AGENTS`
 - `apps/manager/src/agent/usage.ts:73` — `headCwd` and `:234` — `agentFolders`, the folder of each transcript (R23)
-- `apps/manager/src/agent/controller.ts:303` — `agentSources`, with the folders of the last usage read
+- `apps/manager/src/agent/controller.ts:317` — `agentSources`, with the folders of the last usage read
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)
