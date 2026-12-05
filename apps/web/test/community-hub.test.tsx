@@ -63,7 +63,7 @@ describe('community page: sections (R3 to R12)', () => {
     const showcase = section('Vitrine da comunidade')!
     expect(within(showcase).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
     const shared = section('Recebeu um pack de alguém?')!
-    expect(within(shared).getByRole('link', { name: /Colar um código/ }).getAttribute('href')).toBe('/packs#codigo')
+    expect(within(shared).getByRole('link', { name: /Colar um código/ }).getAttribute('href')).toBe('/pack')
     expect(within(shared).getByRole('link', { name: 'Compartilhar meu setup' }).getAttribute('href')).toBe('/setup')
     expect(section('Discussões no GitHub')).toBeNull()
     expect(section('Discord')).toBeNull()
