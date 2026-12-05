@@ -1,0 +1,28 @@
+.thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:var(--s3)}
+.thumbs li{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.thumb{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--panel);cursor:zoom-in}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--dur-3) var(--ease-out)}
+.thumb:hover img{transform:scale(1.03)}
+.thumb:focus-visible{outline:none;box-shadow:var(--ring)}
+.zoom{position:absolute;right:var(--s2);bottom:var(--s2);width:28px;height:28px;border-radius:var(--r-pill);display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--ink);opacity:0;transition:opacity var(--dur-2) var(--ease-out)}
+.zoom svg{width:14px;height:14px}
+.thumb:hover .zoom,.thumb:focus-visible .zoom{opacity:1}
+.caption{font-size:var(--fs-xs);font-weight:600;color:var(--muted)}
+
+.box{border:0;padding:0;background:transparent;color:var(--ink);width:min(1100px,calc(100vw - 24px));max-width:none;max-height:none;overflow:visible}
+.box::backdrop{background:rgba(8,9,11,.82)}
+.inner{position:relative;display:flex;flex-direction:column;gap:var(--s3)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);color:#f2f3f5}
+.where{display:flex;align-items:baseline;gap:var(--s3);font-size:var(--fs-sm);margin:0}
+.where span{color:#a9afb6;font-variant-numeric:tabular-nums}
+.stage{margin:0;display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.stage img{display:block;max-width:100%;max-height:calc(100dvh - 150px);width:auto;height:auto;border-radius:var(--r-md);background:#0e1013;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.stage figcaption{font-size:var(--fs-sm);color:#c3c8ce;text-align:center;max-width:70ch}
+.round{width:44px;height:44px;border-radius:var(--r-pill);display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(20,22,25,.72);color:#f2f3f5;cursor:pointer;padding:0;flex:none;transition:background var(--dur-1) var(--ease-out)}
+.round:hover{background:rgba(40,43,48,.9)}
+.round:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.round svg{width:18px;height:18px}
+.prev,.next{position:absolute;top:50%;margin-top:-22px}
+.prev{left:var(--s3)}
+.prev svg{transform:rotate(180deg)}
+.next{right:var(--s3)}

@@ -160,7 +160,7 @@ function outsideBrazil(lang: "pt" | "en", f: Features) {
     f.account && (pt ? "Google (Google LLC, Estados Unidos): a entrada com o Google e o arquivo no seu Drive." : "Google (Google LLC, United States): signing in with Google and the file in your Drive."),
     f.comments && (pt ? "giscus (giscus.app): o quadro de comentários, só depois do clique." : "giscus (giscus.app): the comment box, only after you click."),
     f.student && (pt ? "Supabase: hospeda a área do aluno." : "Supabase: hosts the student area."),
-    pt ? "YouTube e Instagram: só quando você dá play num vídeo." : "YouTube and Instagram: only when you play a video.",
+    pt ? "YouTube: as miniaturas dos vídeos, quando a lista aparece, e o player, só quando você dá play. Instagram: só quando você dá play num vídeo." : "YouTube: the video thumbnails, when the list is shown, and the player, only when you play a video. Instagram: only when you play a video.",
   ].filter(Boolean);
   const title = pt ? "Serviços de terceiros e dados fora do Brasil" : "Third-party services and data outside Brazil";
   const closing = pt
@@ -204,7 +204,7 @@ ${appPrivacy.en(host)}
 ${analytics}
 <h2>6. External and affiliate links</h2>
 <p>The catalog links to third-party websites, such as GitHub. Some links are affiliate links and are flagged. When you click, the destination website may use its own cookies, according to its policy.</p>
-<p>Some pages show authors' profile pictures, which come from GitHub: when the page loads, GitHub receives technical connection data, such as your IP address. Creators' videos (YouTube in privacy-enhanced mode, or Instagram) only load after you click; from then on, that service's rules apply.</p>
+<p>Some pages show authors' profile pictures, which come from GitHub: when the page loads, GitHub receives technical connection data, such as your IP address. The thumbnails of creators' videos come from YouTube (i.ytimg.com, with no cookie) when the list of videos is shown, so YouTube receives the same technical data. The videos themselves (YouTube in privacy-enhanced mode, or Instagram) only load after you click; from then on, that service's rules apply.</p>
 ${donations}${courses}${usesAndServices}
 <h2>8. Your rights</h2>
 <p>You can ask for confirmation that we process your data, access, correction, anonymization, blocking or deletion, portability, information about who we share data with, and withdrawal of consent, among other rights under article 18 of the LGPD, through the contact above. Requests are free and we answer within 15 days. We may ask you to confirm that the request is really yours. You can also complain to Brazil's National Data Protection Authority (ANPD).</p>
@@ -238,7 +238,7 @@ ${appPrivacy.pt(host)}
 ${analytics}
 <h2>6. Links externos e de afiliado</h2>
 <p>O catálogo leva a sites de terceiros, como o GitHub. Alguns links são de afiliado e aparecem sinalizados. Ao clicar, o site de destino pode usar cookies próprios, conforme a política dele.</p>
-<p>Algumas páginas mostram a foto de perfil de autores, que vem do GitHub: ao carregar a página, o GitHub recebe dados técnicos da conexão, como o IP. Vídeos de criadores (YouTube, no modo de privacidade aprimorada, ou Instagram) só carregam depois que você clica; a partir daí, valem as regras do serviço.</p>
+<p>Algumas páginas mostram a foto de perfil de autores, que vem do GitHub: ao carregar a página, o GitHub recebe dados técnicos da conexão, como o IP. As miniaturas dos vídeos de criadores vêm do YouTube (i.ytimg.com, sem cookie) quando a lista de vídeos aparece, então o YouTube recebe os mesmos dados técnicos. Os vídeos em si (YouTube, no modo de privacidade aprimorada, ou Instagram) só carregam depois que você clica; a partir daí, valem as regras do serviço.</p>
 ${donations}${courses}${usesAndServices}
 <h2>8. Seus direitos</h2>
 <p>Você pode pedir a confirmação de que tratamos dados seus, acesso, correção, anonimização, bloqueio ou exclusão, portabilidade, informação sobre com quem compartilhamos e a revogação do consentimento, entre outros direitos do art. 18 da LGPD, pelo contato acima. O pedido é gratuito e respondemos em até 15 dias. Podemos pedir uma confirmação de que o pedido é mesmo seu. Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>

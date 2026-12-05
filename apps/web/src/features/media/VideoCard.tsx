@@ -1,9 +1,10 @@
 'use client'
-// Creator video: before the click, our own card with the title and the creator (nothing is fetched from YouTube or
-// Instagram, not even the thumbnail). After the click, only the official player, with no autoplay. The original video link
-// and the channel link are always visible. Nothing is downloaded, cut or hosted here.
+// Creator video: before the click, the YouTube thumbnail (lazy, with no referrer; i.ytimg.com sets no cookie) with the play
+// button over it, or our own cover on Instagram, which has no public thumbnail. After the click, only the official player,
+// with no autoplay. The title, the channel and the original video link are always visible. Nothing is downloaded, cut or
+// hosted here.
 import { useState } from 'react'
-import { videoPlatform, videoPlayer, type CreatorVideo } from '@specialist-agent/core/media'
+import { videoPlatform, videoPlayer, videoThumbnail, type CreatorVideo } from '@specialist-agent/core/media'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Icon } from '@/components/Icon'
 import s from './Media.module.css'
@@ -16,51 +17,72 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
   const player = videoPlayer(video.url)
   const platform = videoPlatform(video.url)
   if (!player || !platform) return null
+  const thumb = videoThumbnail(video.url)
+  const name = PLATFORM_NAME[platform]
+  // The title is in the video's own language: it is never translated, only marked.
+  const lang = video.idioma === 'en' ? 'en' : video.idioma === 'pt' ? 'pt-BR' : undefined
   return (
     <figure className={s.video} data-platform={platform}>
-      {playing ? (
-        <div className={s.frame}>
+      <div className={s.screen}>
+        {playing ? (
           <iframe src={player} title={video.titulo} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-        </div>
-      ) : (
-        <button type="button" className={s.cover} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
-          <span className={s.playButton} aria-hidden="true">
-            <Icon name="play" />
-          </span>
-          <b>{video.titulo}</b>
-          <span className={s.creator}>{video.criador}</span>
-          <small>{PLATFORM_NAME[platform]}</small>
-        </button>
-      )}
+        ) : (
+          <button type="button" className={s.cover} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
+            {thumb ? (
+              <img src={thumb} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" width={480} height={360} />
+            ) : (
+              <span className={s.platformCover} aria-hidden="true">
+                {name}
+              </span>
+            )}
+            <span className={s.playButton} aria-hidden="true">
+              <Icon name="play" />
+            </span>
+          </button>
+        )}
+      </div>
       <figcaption className={s.caption}>
-        <a className="link" href={video.url} target="_blank" rel="noopener">
-          {T.t('vd.original')}
-        </a>
-        <span aria-hidden="true">·</span>
-        <a className="link" href={video.canal} target="_blank" rel="noopener">
-          {T.t('vd.channel')}: {video.criador}
-        </a>
+        <b className={s.title} lang={lang}>
+          {video.titulo}
+        </b>
+        <span className={s.meta}>
+          <a className={s.channel} href={video.canal} target="_blank" rel="noopener" aria-label={`${T.t('vd.channel')}: ${video.criador}`} title={video.criador}>
+            {video.criador}
+          </a>
+          {video.idioma && (
+            <span className={s.lang}>
+              <span aria-hidden="true">{video.idioma.toUpperCase()}</span>
+              <span className="sr">{T.t(video.idioma === 'en' ? 'vd.inEn' : 'vd.inPt')}</span>
+            </span>
+          )}
+          <a className={s.original} href={video.url} target="_blank" rel="noopener">
+            {T.t('vd.original', { p: name })}
+            <Icon name="ext" />
+          </a>
+        </span>
       </figcaption>
     </figure>
   )
 }
 
 /** List of creator videos, with the notice that the player only loads on click. */
-export function Videos({ videos, id, level = 3 }: { videos: readonly CreatorVideo[]; id: string; level?: 3 | 4 | 5 }) {
+export function Videos({ videos, id, level = 3, heading = true }: { videos: readonly CreatorVideo[]; id: string; level?: 3 | 4 | 5; heading?: boolean }) {
   const T = useT()
   const H = `h${level}` as const
   if (!videos.length) return null
   return (
-    <section className={s.section} aria-labelledby={id}>
-      <H id={id} className="h4">
-        {T.t('vd.h')}
-      </H>
+    <section className={s.section} aria-labelledby={heading ? id : undefined} aria-label={heading ? undefined : T.t('vd.h')}>
+      {heading && (
+        <H id={id} className="h4">
+          {T.t('vd.h')}
+        </H>
+      )}
       <div className={s.videos}>
         {videos.map((v) => (
           <VideoCard key={v.url} video={v} />
         ))}
       </div>
-      <p className="note">{T.t('vd.note')}</p>
+      <p className={s.privacy}>{T.t('vd.note')}</p>
     </section>
   )
 }
