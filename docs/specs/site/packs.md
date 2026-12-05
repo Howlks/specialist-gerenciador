@@ -47,7 +47,7 @@ R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, wi
 ## Tests
 - `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24)
 - `packages/core/test/filters.test.ts:65` — pack attributes
-- `tests/test-security.mjs:144` — an at-risk item becomes advanced and leaves the regular pack; `:166` — a pack with all items at risk becomes advanced (R23)
+- `tests/test-security.mjs:148` — an at-risk item becomes advanced and leaves the regular pack; `:170` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card
