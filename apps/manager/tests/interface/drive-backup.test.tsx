@@ -1,0 +1,101 @@
+/** @vitest-environment jsdom */
+// "Cópia da biblioteca no Drive" in the account card (drive-backup-and-export.md R11 to R13, R17): the backup result,
+// the list of every copy with its computer and date, the plan with the connectors to fill in again, and the restore
+// only after the click. On the demo API, signed in.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+import type { SaApi } from '../../src/shared/api'
+import type { Lang } from '../../src/shared/types'
+import { App } from '../../src/interface/src/App'
+import { createDemoApi } from '../../src/interface/src/api/demo'
+import { en, pt } from '../../src/interface/src/i18n'
+import { AppProvider } from '../../src/interface/src/state/context'
+import { createStore, initialState } from '../../src/interface/src/state/store'
+
+async function setup(lang: Lang = 'pt', over: Partial<SaApi> = {}) {
+  const demo = createDemoApi()
+  const boot = await demo.boot()
+  const calls: string[] = []
+  const signedIn = { ...boot, account: { ...boot.account, configured: true, user: { name: 'Ana', email: 'ana@exemplo.com' } } }
+  const store = createStore({ ...initialState(signedIn), lang })
+  const api = {
+    ...demo,
+    backupList: async () => (calls.push('list'), demo.backupList()),
+    backupPlan: async (id: string) => (calls.push(`plan ${id}`), demo.backupPlan(id)),
+    backupRestore: async (id: string) => (calls.push(`restore ${id}`), demo.backupRestore(id)),
+    ...over,
+  } as SaApi
+  render(
+    <AppProvider store={store} api={api}>
+      <App />
+    </AppProvider>,
+  )
+  fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: lang === 'en' ? /Settings/ : /Ajustes/ }))
+  return { calls }
+}
+
+afterEach(() => cleanup())
+
+describe('library backup in the account card', () => {
+  test('"Fazer cópia agora" shows what went, what stayed out and the connectors without their secrets', async () => {
+    await setup('pt')
+    expect(await screen.findByRole('heading', { name: 'Cópia da biblioteca no Drive' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Fazer cópia agora' }))
+    const done = await screen.findByText(/Cópia feita no Drive: 6 itens/)
+    const status = done.closest('[role=status]') as HTMLElement
+    expect(within(status).getByText('1 item ficou de fora:')).toBeTruthy()
+    expect(within(status).getByText(/tem arquivo de segredo/)).toBeTruthy()
+    expect(within(status).getByText(/env\.GITHUB_TOKEN/)).toBeTruthy()
+  })
+
+  test('a backup error shows its text', async () => {
+    await setup('pt', { backupNow: async () => ({ ok: false, error: 'too-big' }) })
+    fireEvent.click(await screen.findByRole('button', { name: 'Fazer cópia agora' }))
+    expect(await screen.findByText(/passa de 20 MB/)).toBeTruthy()
+  })
+
+  test('restore: every copy with computer and date, the plan, and the restore only after "Restaurar"', async () => {
+    const { calls } = await setup('pt')
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurar uma cópia' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Restaurar uma cópia do Drive' })
+    await within(dialog).findByText(/^Notebook · /)
+    expect(within(dialog).getByText(/^Este PC · /)).toBeTruthy()
+    expect(within(dialog).getByText(/este computador/)).toBeTruthy()
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Ver o plano' })[0]!)
+    const plan = await screen.findByRole('dialog', { name: /^Cópia de Notebook/ })
+    expect(within(plan).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
+    expect(within(plan).getByText(/já tem/)).toBeTruthy()
+    expect(within(plan).getByText(/IA ausente/)).toBeTruthy()
+    expect(within(plan).getByText('perfis.json: fica o deste computador.')).toBeTruthy()
+    expect(calls).toEqual(['list', 'plan c2'])
+    fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
+    await waitFor(() => expect(calls).toEqual(['list', 'plan c2', 'restore c2']))
+    expect(await screen.findByText('2 itens entraram na biblioteca.')).toBeTruthy()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('closing the plan restores nothing; "Voltar" goes back to the list (en)', async () => {
+    const { calls } = await setup('en')
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore a backup' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Restore a backup from Drive' })
+    fireEvent.click((await within(dialog).findAllByRole('button', { name: 'See the plan' }))[1]!)
+    const plan = await screen.findByRole('dialog', { name: /^Backup from Este PC/ })
+    expect(within(plan).getByText(/fill in again: env\.GITHUB_TOKEN/)).toBeTruthy()
+    fireEvent.click(within(plan).getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('dialog', { name: 'Restore a backup from Drive' })).toBeTruthy()
+    expect(calls).toEqual(['list', 'plan c1'])
+  })
+
+  test('every backup text exists in both languages and never says "seguro" or "safe"', () => {
+    const keys = Object.keys(pt).filter((k) => k.startsWith('bk.'))
+    expect(keys.length).toBeGreaterThan(30)
+    for (const k of keys) {
+      expect(en[k as keyof typeof en], k).toBeDefined()
+      for (const dict of [pt, en]) {
+        const v = dict[k as keyof typeof dict]
+        const text = typeof v === 'function' ? (v as (...a: unknown[]) => string)('x', 'y', 'z') : v
+        expect(text, k).not.toMatch(/\bsegur[oa]\b|\bsafe\b|\bsecure\b/i)
+      }
+    }
+  })
+})

@@ -28,13 +28,13 @@ R17. Every text exists in Portuguese and English.
 
 ## Files
 
-- `packages/core/src/backup/secrets.ts:21` — `isSecretFileName`; `:30` `hasSecret`; `:41` `toTilde`; `:62` `cleanConnector`; `:96` `cleanStrings` (R4 to R7)
-- `packages/core/src/backup/copies.ts:7` — `MAX_BACKUP_BYTES`; `:24` `copiesToPrune` (R9, R10)
-- `packages/core/src/node/drive-backup.ts:66` — `buildBackup`; `:141` `parseBackup`; `:182` `restoreBackup` (R2 to R9, R13, R14)
-- `packages/sync/src/drive.ts:166` — `createBackupStore`, the copies in Drive (R2, R10, R12)
-- `apps/manager/src/agent/account/backup.ts:38` — `createDriveBackup`: backup, list, plan and restore (R1, R10, R11, R15)
-- `apps/manager/src/agent/rpc.ts:320-323` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
-- `apps/manager/src/interface/src/features/account/LibraryBackup.tsx:14` — the card part and the restore view (R11 to R13)
+- `packages/core/src/backup/secrets.ts:19` — `isSecretFileName`; `:26` — `hasSecret`; `:36` — `toTilde`; `:64` — `cleanConnector`; `:96` — `cleanStrings` (R4 to R7)
+- `packages/core/src/backup/copies.ts:5` — `MAX_BACKUP_BYTES`; `:26` — `copiesToPrune` (R9, R10)
+- `packages/core/src/node/drive-backup.ts:80` — `buildBackup`; `:189` — `parseBackup`; `:245` — `restoreBackup` (R2 to R9, R13, R14)
+- `packages/sync/src/drive.ts:207` — `createBackupStore`, the copies in Drive (R2, R10, R12)
+- `apps/manager/src/agent/account/backup.ts:36` — `createDriveBackup`: backup, list, plan and restore (R1, R10, R11, R15)
+- `apps/manager/src/agent/rpc.ts:332-335` — `backupList`, `backupNow`, `backupPlan`, `backupRestore` (R1)
+- `apps/manager/src/interface/src/features/account/LibraryBackup.tsx:65` — `LibraryBackup`, the card part; `:131` — `RestoreModal`, the list, the plan and the confirmation (R11 to R13)
 
 ## Tests
 

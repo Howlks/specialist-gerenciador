@@ -1,0 +1,233 @@
+// The library backup in Drive through the agent (spec manager/drive-backup-and-export.md): the real account and the
+// real Drive client over a fake Google and Drive, on fake home folders of the core tests. Nothing leaves the test and
+// the real ~/.claude, ~/.claude.json, ~/.cursor, ~/.codex and ~/.specialist-agent are not touched.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, describe, expect, test } from 'vitest'
+import { createContextController } from '@specialist-agent/core/node/context-controller'
+import { BACKUP_FILE } from '@specialist-agent/sync/drive'
+import { URLS } from '@specialist-agent/sync/google'
+import { emptyProfile, type Profile } from '@specialist-agent/sync/profile'
+import { createFakeHome, snapshot, write } from '../../../../packages/core/test/fake-home'
+import { removeTree } from '../../../../packages/core/test/temp-folder'
+import { createAccount } from '../../src/agent/account/account'
+import { createDriveBackup } from '../../src/agent/account/backup'
+import { createEnv } from '../../src/agent/env'
+import { createRpc } from '../../src/agent/rpc'
+import type { BackupList, BackupResult, RestoreResult } from '../../src/shared/types'
+import { tempFolder } from '../temp-folder'
+
+const STORED = JSON.stringify({ refreshToken: 'r1', usuario: { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana' } })
+const DEVICE = 'pc-teste-1'
+
+interface FakeFile {
+  name: string
+  body: string
+  mod: number
+  props?: Record<string, string>
+}
+
+/** Fake Google sign-in and Drive app folder: list by name, multipart upload with appProperties, download, patch, delete. */
+function fakeGoogle() {
+  const files = new Map<string, FakeFile>()
+  const g = { refuse: false, uploads: 0, seq: 0, files }
+  const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json' } })
+  const fetch = (async (url: string, init: RequestInit = {}) => {
+    if (url === URLS.token) return json({ access_token: 'a1', expires_in: 3600 })
+    if (url === URLS.revoke) return new Response(null, { status: 200 })
+    if (g.refuse) return new Response(null, { status: 401 })
+    const u = new URL(url)
+    const method = init.method || 'GET'
+    const id = decodeURIComponent(u.pathname.split('/').pop()!)
+    if (u.pathname === '/drive/v3/files' && method === 'GET') {
+      const name = /name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1]
+      const list = [...files.entries()]
+        .filter(([, f]) => !name || f.name === name)
+        .sort((a, b) => b[1].mod - a[1].mod)
+        .slice(0, Number(u.searchParams.get('pageSize')) || 100)
+        .map(([fid, f]) => ({ id: fid, size: String(Buffer.byteLength(f.body)), ...(f.props ? { appProperties: f.props } : {}) }))
+      return json({ files: list })
+    }
+    if (u.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
+      const f = files.get(id)
+      return f ? new Response(f.body) : new Response('', { status: 404 })
+    }
+    if (u.pathname.startsWith('/drive/v3/files/') && method === 'DELETE') return (files.delete(id), new Response(null, { status: 204 }))
+    if (u.pathname === '/upload/drive/v3/files' && method === 'POST') {
+      const parts = String(init.body).split(/\r\n\r\n/)
+      const meta = JSON.parse(parts[1]!.split('\r\n')[0]!)
+      const body = parts.slice(2).join('\r\n\r\n').replace(/\r\n--[^\r\n]*--$/, '')
+      const next = 'f' + ++g.seq
+      if (meta.name === BACKUP_FILE) g.uploads++
+      files.set(next, { name: meta.name, body, mod: g.seq, ...(meta.appProperties ? { props: meta.appProperties } : {}) })
+      return json({ id: next })
+    }
+    if (u.pathname.startsWith('/upload/drive/v3/files/') && method === 'PATCH') {
+      const f = files.get(id)
+      if (!f) return new Response('', { status: 404 })
+      Object.assign(f, { body: String(init.body), mod: ++g.seq })
+      return json({ id })
+    }
+    return new Response('?', { status: 500 })
+  }) as typeof globalThis.fetch
+  /** A backup already in Drive, of any computer, with a date. */
+  const put = (device: string, at: string, body = '{}') => {
+    const fid = 'old' + ++g.seq
+    files.set(fid, { name: BACKUP_FILE, body, mod: g.seq, props: { device, computer: device, at } })
+    return fid
+  }
+  const backups = () => [...files.entries()].filter(([, f]) => f.name === BACKUP_FILE)
+  return { g, fetch, put, backups }
+}
+
+/** A fake home with a skill and a connector with a token stored in the library. */
+function sourceHome() {
+  const f = createFakeHome()
+  const claudeJson = JSON.parse(readFileSync(join(f.home, '.claude.json'), 'utf8'))
+  claudeJson.mcpServers.github = { type: 'stdio', command: 'npx', args: ['-y', 'github-mcp'], env: { GITHUB_TOKEN: 'segredo-123' } }
+  write(join(f.home, '.claude.json'), claudeJson)
+  const ctl = createContextController({ home: f.home, project: null, env: f.env, catalog: null })
+  ctl.store(['claude:skill:remotion-video', 'claude:mcp:github'], { ai: 'claude', noRouter: true })
+  return { ...f, ctl }
+}
+
+const accounts: { stop(): void }[] = []
+afterEach(() => void accounts.splice(0).forEach((a) => a.stop()))
+
+/** The agent over a home folder: the real account (signed in through the vault) and the rpc with the window key or not. */
+async function agent(google: ReturnType<typeof fakeGoogle>, home: string, name = 'Notebook', device = DEVICE) {
+  let local: Profile = emptyProfile()
+  const vault = { value: STORED as string | null }
+  const account = createAccount({
+    clientId: 'cliente',
+    clientSecret: 'segredo',
+    vault: { read: async () => vault.value, write: async (v) => void (vault.value = v) },
+    local: { read: () => local, write: (p: Profile) => void (local = p), clear: () => void (local = emptyProfile()), deviceId: () => device } as never,
+    fetch: google.fetch,
+    openBrowser: () => undefined,
+    lang: () => 'pt',
+    device: () => ({ name, os: 'linux' as never, app: '1.0.0', entries: [], pc: null }),
+    knownItem: () => true,
+    emit: () => undefined,
+  })
+  accounts.push(account)
+  await account.start()
+  const ctx = createEnv({ home, os: 'linux', env: {} })
+  const backup = createDriveBackup({
+    ctx,
+    catalog: () => null,
+    store: () => account.backupStore(),
+    computer: () => account.computer(),
+    driveError: (e) => account.driveError(e),
+    tempRoot: tempFolder('sa-restore-root-'),
+  })
+  const rpc = createRpc({ c: { catalog: null }, ctx, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account, system: {}, autoLang: () => 'pt', backup } as never)
+  const call = <T>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>
+  return { account, call }
+}
+
+describe('library backup in Drive (drive-backup-and-export.md)', () => {
+  test('"Fazer cópia agora" needs the key, sends one copy with the computer and date and no secret (R1, R2, R6, R11)', async () => {
+    const google = fakeGoogle()
+    const f = sourceHome()
+    const { call } = await agent(google, f.home)
+    await expect(call('backupNow', [], false)).rejects.toThrow('confirm')
+    expect(google.g.uploads).toBe(0)
+    const r = await call<BackupResult>('backupNow')
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.items).toBe(2)
+    expect(r.stripped).toEqual([{ id: 'claude:mcp:github', ai: 'claude', fields: ['env.GITHUB_TOKEN'] }])
+    expect(r.copy).toMatchObject({ computer: 'Notebook', here: true })
+    const [[, file]] = google.backups()
+    expect(file!.props).toMatchObject({ device: DEVICE, computer: 'Notebook' })
+    expect(file!.body).not.toContain('segredo-123')
+    expect(file!.body.toLowerCase()).not.toContain(f.home.toLowerCase().replace(/\\/g, '\\\\'))
+  })
+
+  test('keeps the 5 newest copies of this computer and never deletes another computer’s (R10)', async () => {
+    const google = fakeGoogle()
+    const f = sourceHome()
+    const mine = [1, 2, 3, 4, 5, 6].map((d) => google.put(DEVICE, `2026-11-0${d}T10:00:00.000Z`))
+    const others = [1, 2, 3, 4, 5, 6, 7].map((d) => google.put('pc-outro', `2026-11-0${d}T10:00:00.000Z`))
+    const { call } = await agent(google, f.home)
+    const r = await call<BackupResult>('backupNow')
+    expect(r.ok && r.pruned).toBe(2)
+    const left = google.backups().map(([id]) => id)
+    for (const id of others) expect(left).toContain(id)
+    expect(mine.filter((id) => left.includes(id))).toEqual(mine.slice(2))
+    expect(left.length).toBe(others.length + 5)
+  })
+
+  test('above 20 MB: refused with no upload; an unreadable library manifest also (R8, R9)', async () => {
+    const google = fakeGoogle()
+    const f = sourceHome()
+    const stored = f.ctl.library.read().stored.find((g) => g.id === 'claude:skill:remotion-video')!.storedPath!
+    writeFileSync(join(stored, 'big.bin'), Buffer.alloc(21 * 1024 * 1024, 1))
+    const { call } = await agent(google, f.home)
+    expect(await call<BackupResult>('backupNow')).toMatchObject({ ok: false, error: 'too-big' })
+    removeTree(join(stored, 'big.bin'))
+    writeFileSync(f.ctl.library.file, '{ quebrado')
+    expect(await call<BackupResult>('backupNow')).toMatchObject({ ok: false, error: 'library' })
+    expect(google.g.uploads).toBe(0)
+  })
+
+  test('lists every copy without the key, newest first, marking this computer’s (R12)', async () => {
+    const google = fakeGoogle()
+    google.put('pc-outro', '2026-11-02T10:00:00.000Z')
+    google.put(DEVICE, '2026-11-01T10:00:00.000Z')
+    const { call } = await agent(google, createFakeHome().home)
+    const r = await call<BackupList>('backupList', [], false)
+    expect(r.ok && r.copies.map((c) => [c.computer, c.at, c.here])).toEqual([
+      ['pc-outro', '2026-11-02T10:00:00.000Z', false],
+      [DEVICE, '2026-11-01T10:00:00.000Z', true],
+    ])
+  })
+
+  test('on another computer: the plan changes nothing and marks the connector to fill in; the restore needs the key and keeps what exists (R13, R14)', async () => {
+    const google = fakeGoogle()
+    const src = sourceHome()
+    await (await agent(google, src.home)).call<BackupResult>('backupNow')
+    const [[id]] = google.backups()
+    const target = createFakeHome()
+    removeTree(join(target.home, '.claude', 'skills', 'remotion-video'))
+    const { call } = await agent(google, target.home, 'Desktop', 'pc-desktop-2')
+    const before = snapshot(target.home)
+    await expect(call('backupPlan', [id], false)).rejects.toThrow('confirm')
+    const plan = await call<RestoreResult>('backupPlan', [id])
+    expect(plan.ok && plan.done).toBe(false)
+    if (!plan.ok) return
+    expect(plan.copy).toMatchObject({ computer: 'Notebook', here: false })
+    expect(plan.items.map((i) => [i.id, i.status, i.fields]).sort()).toEqual([
+      ['claude:mcp:github', 'imported', ['env.GITHUB_TOKEN']],
+      ['claude:skill:remotion-video', 'imported', []],
+    ])
+    expect(snapshot(target.home)).toEqual(before)
+    await expect(call('backupRestore', [id], false)).rejects.toThrow('confirm')
+    expect(snapshot(target.home)).toEqual(before)
+    const done = await call<RestoreResult>('backupRestore', [id])
+    expect(done.ok && done.done && done.items.every((i) => i.status === 'imported')).toBe(true)
+    const ctl = createContextController({ home: target.home, project: null, env: {}, catalog: null })
+    expect(ctl.library.read().stored.map((g) => g.id).sort()).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
+    // The same copy again: everything is already here, nothing changes.
+    const after = snapshot(target.home)
+    const again = await call<RestoreResult>('backupRestore', [id])
+    expect(again.ok && again.items.every((i) => i.status === 'exists')).toBe(true)
+    expect(snapshot(target.home)).toEqual(after)
+  })
+
+  test('a copy gone, a copy that is not ours, one at a time, and Drive refusing the token (R1, R13, R15)', async () => {
+    const google = fakeGoogle()
+    const bad = google.put('pc-outro', '2026-11-02T10:00:00.000Z', '{"version":1,"kind":"library","files":[{"path":"../x","data":""}],"manifest":{"versao":1,"guardados":[]}}')
+    const f = sourceHome()
+    const { call, account } = await agent(google, f.home)
+    expect(await call<RestoreResult>('backupPlan', ['nao-existe'])).toMatchObject({ ok: false, error: 'missing' })
+    expect(await call<RestoreResult>('backupPlan', [bad])).toMatchObject({ ok: false, error: 'invalid' })
+    const [a, b] = await Promise.all([call<BackupResult>('backupNow'), call<BackupResult>('backupNow')])
+    expect([a, b].map((r) => (r.ok ? 'ok' : r.error)).sort()).toEqual(['busy', 'ok'])
+    google.g.refuse = true
+    expect(await call<BackupResult>('backupNow')).toMatchObject({ ok: false, error: 'signed-out' })
+    expect(account.get()).toMatchObject({ user: null, error: 'signed-out' })
+    expect(await call<BackupList>('backupList', [], false)).toEqual({ ok: false, error: 'signed-out' })
+  })
+})

@@ -68,11 +68,11 @@ export function createDemoAccount(emit: (a: AccountState) => void, entries: () =
       dismissed.add(id)
       return set({})
     },
-    backupList: async () => (state.user ? { ok: true, copies: COPIES } : { ok: false, error: 'signed-out' }),
-    backupNow: async () =>
-      state.user
-        ? { ok: true, copy: { ...COPIES[1]!, at: new Date().toISOString() }, items: 6, leftOut: [{ id: 'claude:skill:deploy-keys', ai: 'claude', reason: 'secretFile' }], stripped: [{ id: 'claude:mcp:github', ai: 'claude', fields: ['env.GITHUB_TOKEN'] }], pruned: 0 }
-        : { ok: false, error: 'signed-out' },
+    // The card only shows signed in: the demo answers as if it were.
+    backupList: async () => ({ ok: true, copies: COPIES }),
+    backupNow: async () => ({
+      ok: true, copy: { ...COPIES[1]!, at: new Date().toISOString() }, items: 6, leftOut: [{ id: 'claude:skill:deploy-keys', ai: 'claude', reason: 'secretFile' }], stripped: [{ id: 'claude:mcp:github', ai: 'claude', fields: ['env.GITHUB_TOKEN'] }], pruned: 0,
+    }),
     backupPlan: async (id) => demoPlan(id, false),
     backupRestore: async (id) => demoPlan(id, true),
   }

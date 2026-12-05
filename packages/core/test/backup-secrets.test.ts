@@ -1,0 +1,80 @@
+// The backup's secret detector and the copies each computer keeps (manager/drive-backup-and-export.md R4 to R7, R10).
+import { describe, expect, it } from 'vitest'
+import { KEEP_COPIES, MAX_BACKUP_BYTES, copiesToPrune, type BackupCopyInfo } from '../src/backup/copies.ts'
+import { cleanConnector, cleanStrings, hasSecret, isSecretFileName, toTilde } from '../src/backup/secrets.ts'
+
+describe('isSecretFileName', () => {
+  it('names secret files, at any depth, and leaves the example ones', () => {
+    for (const f of ['.env', 'a/b/.env', '.env.local', '.ENV.production', 'certs/server.pem', 'x.key', 'c.p12', 'c.pfx', 'id_rsa', '.ssh/id_rsa.pub', 'id_ed25519'])
+      expect(isSecretFileName(f), f).toBe(true)
+    for (const f of ['.env.example', '.env.sample', 'a/.env.template', 'SKILL.md', 'keys.md', 'monkey.ts', 'env.ts', 'rules/timing.md'])
+      expect(isSecretFileName(f), f).toBe(false)
+  })
+})
+
+describe('hasSecret', () => {
+  it('finds the library key formats, a private key block and a long Bearer credential', () => {
+    expect(hasSecret(`token: ghp_${'a'.repeat(36)}`)).toBe(true)
+    expect(hasSecret(`OPENAI=sk-${'b'.repeat(30)}`)).toBe(true)
+    expect(hasSecret('-----BEGIN OPENSSH PRIVATE KEY-----\nabc')).toBe(true)
+    expect(hasSecret(`Authorization: Bearer ${'c'.repeat(24)}`)).toBe(true)
+    expect(hasSecret('Use the API key from the settings page. Bearer tokens are short.')).toBe(false)
+  })
+})
+
+describe('toTilde', () => {
+  it('replaces the home folder with ~, with either separator, any case and inside JSON', () => {
+    expect(toTilde('read C:\\Users\\Ana\\notes.md', 'C:\\Users\\Ana')).toBe('read ~\\notes.md')
+    expect(toTilde('read c:/users/ana/notes.md', 'C:\\Users\\Ana')).toBe('read ~/notes.md')
+    expect(toTilde('{"p":"C:\\\\Users\\\\Ana\\\\x"}', 'C:\\Users\\Ana')).toBe('{"p":"~\\\\x"}')
+    expect(toTilde('cd /home/ana && ls /home/ana', '/home/ana')).toBe('cd ~ && ls ~')
+    // Another user whose name starts the same stays.
+    expect(toTilde('/home/anabela/x', '/home/ana')).toBe('/home/anabela/x')
+  })
+})
+
+describe('cleanConnector', () => {
+  it('empties every env and header value, keeps variable references and masks a key in the arguments', () => {
+    const home = '/home/ana'
+    const r = cleanConnector(
+      {
+        type: 'stdio',
+        command: 'npx',
+        args: ['-y', 'gh-mcp', `--token=ghp_${'z'.repeat(36)}`, '/home/ana/projects'],
+        env: { GITHUB_TOKEN: 'abc123', LOG_LEVEL: 'debug', FROM_VAR: '${GH}', EMPTY: '' },
+        headers: { Authorization: 'Bearer xyz' },
+      },
+      home,
+    )
+    expect(r.value.env).toEqual({ GITHUB_TOKEN: '', LOG_LEVEL: '', FROM_VAR: '${GH}', EMPTY: '' })
+    expect(r.value.headers).toEqual({ Authorization: '' })
+    expect(r.value.args).toEqual(['-y', 'gh-mcp', '--token=***', '~/projects'])
+    expect(r.value.command).toBe('npx')
+    expect(r.fields).toEqual(['args', 'env.GITHUB_TOKEN', 'env.LOG_LEVEL', 'headers.Authorization'])
+    expect(JSON.stringify(r.value)).not.toMatch(/abc123|debug|xyz|ghp_|\/home\/ana/)
+  })
+
+  it('a connector with nothing secret comes out the same, with no field', () => {
+    const r = cleanConnector({ url: 'https://mcp.figma.com/mcp' }, '/home/ana')
+    expect(r).toEqual({ value: { url: 'https://mcp.figma.com/mcp' }, fields: [] })
+  })
+})
+
+describe('cleanStrings', () => {
+  it('masks secrets and the home folder in every text of a record, keys untouched', () => {
+    const out = cleanStrings({ descricao: `npx x --api-key sk-${'q'.repeat(30)} /home/ana/y`, tags: ['a'], n: 3 }, '/home/ana')
+    expect(out).toEqual({ descricao: 'npx x --api-key *** ~/y', tags: ['a'], n: 3 })
+  })
+})
+
+describe('copiesToPrune', () => {
+  const copy = (id: string, device: string, day: number): BackupCopyInfo => ({ id, device, computer: device, at: `2026-12-${String(day).padStart(2, '0')}T10:00:00.000Z`, size: 1 })
+  it('keeps the 5 newest copies of this computer and never returns another computer’s', () => {
+    const copies = [...[1, 2, 3, 4, 5, 6, 7].map((d) => copy(`a${d}`, 'pc-a', d)), ...[1, 2, 3, 4, 5, 6, 7, 8].map((d) => copy(`b${d}`, 'pc-b', d))]
+    expect(KEEP_COPIES).toBe(5)
+    expect(copiesToPrune(copies, 'pc-a').map((c) => c.id)).toEqual(['a2', 'a1'])
+    expect(copiesToPrune(copies, 'pc-b').map((c) => c.id)).toEqual(['b3', 'b2', 'b1'])
+    expect(copiesToPrune(copies, 'pc-c')).toEqual([])
+    expect(MAX_BACKUP_BYTES).toBe(20_971_520)
+  })
+})

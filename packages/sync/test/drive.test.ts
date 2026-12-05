@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { PROFILE_FILE, createDrive, syncProfile } from '../src/drive.ts'
+import { BACKUP_FILE, PROFILE_FILE, createBackupStore, createDrive, syncProfile } from '../src/drive.ts'
 import { choose, chosenIds, emptyProfile } from '../src/profile.ts'
 
 // Fake in-memory Drive that understands the requests the module makes.
 function fakeDrive() {
-  const arquivos = new Map<string, { nome: string; corpo: string; mod: number }>()
+  const arquivos = new Map<string, { nome: string; corpo: string; mod: number; props?: Record<string, string> }>()
   let seq = 0
   let rejectedTokens = 0
   const pedidos: string[] = []
@@ -20,7 +20,13 @@ function fakeDrive() {
     const id = u.pathname.split('/').pop()!
     if (u.pathname === '/drive/v3/files' && method === 'GET') {
       const pageSize = Number(u.searchParams.get('pageSize')) || 100
-      const files = [...arquivos.entries()].filter(([, a]) => a.nome === PROFILE_FILE).sort((a, b) => b[1].mod - a[1].mod).slice(0, pageSize).map(([id]) => ({ id }))
+      // Only a `name = '...'` query is understood; without it, every file of the folder.
+      const name = /name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1]
+      const files = [...arquivos.entries()]
+        .filter(([, a]) => !name || a.nome === name)
+        .sort((a, b) => b[1].mod - a[1].mod)
+        .slice(0, pageSize)
+        .map(([id, a]) => ({ id, size: String(a.corpo.length), ...(a.props ? { appProperties: a.props } : {}) }))
       return Response.json({ files })
     }
     if (u.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
@@ -37,7 +43,7 @@ function fakeDrive() {
       const meta = JSON.parse(parts[1]!.split('\r\n')[0]!)
       const content = parts[2]!.split('\r\n--')[0]!
       const next = 'f' + ++seq
-      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq })
+      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq, ...(meta.appProperties ? { props: meta.appProperties } : {}) })
       return Response.json({ id: next })
     }
     if (u.pathname.startsWith('/upload/drive/v3/files/') && method === 'PATCH') {
@@ -132,5 +138,46 @@ describe('drive', () => {
     for (let i = 0; i < 12; i++) await drive.write(emptyProfile())
     await drive.erase()
     expect(fake.arquivos.size).toBe(0)
+  })
+  it('delete also removes the library backups, past the page of 10', async () => {
+    const fake = fakeDrive()
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    await drive.write(emptyProfile())
+    for (let i = 0; i < 11; i++) await store.upload('{}', { device: 'pc-a', computer: 'A', at: `2026-12-0${(i % 9) + 1}` })
+    expect(fake.arquivos.size).toBe(12)
+    await drive.erase()
+    expect(fake.arquivos.size).toBe(0)
+  })
+})
+
+describe('library backups (createBackupStore)', () => {
+  it('uploads with the computer and the date, lists every computer, downloads and deletes', async () => {
+    const fake = fakeDrive()
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
+    await drive.write(choose(emptyProfile(), ['a1'], true))
+    const a = await store.upload('{"version":1}', { device: 'pc-a', computer: 'Notebook da Ana', at: '2026-12-01T10:00:00.000Z' })
+    const b = await store.upload('{"version":1,"b":true}', { device: 'pc-b', computer: 'Desktop', at: '2026-12-02T10:00:00.000Z' })
+    expect(fake.arquivos.get(a)).toMatchObject({ nome: BACKUP_FILE, props: { device: 'pc-a', computer: 'Notebook da Ana', at: '2026-12-01T10:00:00.000Z' } })
+    const list = await store.list()
+    expect(list.map((x) => [x.id, x.device, x.computer, x.at]).sort()).toEqual([
+      [a, 'pc-a', 'Notebook da Ana', '2026-12-01T10:00:00.000Z'],
+      [b, 'pc-b', 'Desktop', '2026-12-02T10:00:00.000Z'],
+    ])
+    expect(list.find((x) => x.id === b)!.size).toBe(22)
+    expect(await store.download(b)).toBe('{"version":1,"b":true}')
+    // The profile never shows as a backup, and the backups never reach the profile.
+    expect((await drive.read())!.profile.escolhas.a1!.on).toBe(true)
+    await store.remove(a)
+    expect(await store.download(a)).toBeNull()
+    expect((await store.list()).map((x) => x.id)).toEqual([b])
+  })
+
+  it('a computer name past the Drive limit is cut at a whole character', async () => {
+    const fake = fakeDrive()
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    const id = await store.upload('{}', { device: 'pc-a', computer: 'á'.repeat(80), at: '2026-12-01T10:00:00.000Z' })
+    expect(fake.arquivos.get(id)!.props!.computer).toBe('á'.repeat(50))
   })
 })

@@ -37,7 +37,7 @@ R24. Two devices that write at the same time: the last write replaces the file (
 
 - `packages/sync/src/profile.ts:70` — limits; `:74` — id format; `:149` — `normalizeProfile`; `:240` — `merge`
 - `packages/sync/src/profile.ts:278` — `withSetup`; `:293` — `saveDevice`; `:300` — `saveWebUpload`
-- `packages/sync/src/drive.ts:36` — `createDrive`; `:107` — `read`; `:155` — `syncProfile`; `:166` — `createBackupStore`
+- `packages/sync/src/drive.ts:56` — `createDrive`; `:112` — `read`; `:161` — `syncProfile`; `:207` — `createBackupStore`
 - `packages/sync/src/web.ts:215` — `token` on the site, `forceNew` expires the session
 - `packages/sync/src/google.ts:46` — `request` (network failure)
 
