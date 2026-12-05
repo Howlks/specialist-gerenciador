@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/context-window'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import type { ContextInfo, Entry, Registry } from '../shared/types.ts'
+import { type ContextInfo, type Entry, type Registry, isOtherAi } from '../shared/types.ts'
 import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'
 import type { Claude } from './claude.ts'
 import type { Ctx } from './env.ts'
@@ -197,12 +197,14 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
     const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
     // Cursor and Codex come after the Claude Code connectors and before the folders (manager-across-ais.md R1).
     const list = [...fromClaude, ...otherAiEntries(ctx, index(cat), byId), ...folders(cat, byId)]
+    // R10 of scan-installed.md: an item already found (Cursor and Codex included) does not become an app.
     const known = new Set(list.map((e) => e.itemId).filter((x): x is string => !!x))
     list.push(...(await programs(cat, byId, known)))
-    for (const e of list) if (e.itemId) known.add(e.itemId)
+    // R7: "já tenho" counts only what the manager installs in Claude Code, as the window's `installedIds` (manager-across-ais.md R1).
+    const found = new Set(list.filter((e) => !isOtherAi(e)).map((e) => e.itemId).filter((x): x is string => !!x))
     for (const [itemId, rec] of Object.entries(registry.items || {})) {
       const m = byId[itemId]
-      if (known.has(itemId) || !m) continue
+      if (found.has(itemId) || !m) continue
       list.push({ key: 'manual:' + itemId, source: 'manual', id: itemId, name: m.name, itemId, kind: m.kind, enabled: null, installedAt: rec.at || null, marked: true, can: { toggle: false, update: false, remove: true, open: false } })
     }
     return { entries: list, claudeCli: p.cli, scannedAt: new Date().toISOString(), context: readContextInfo(ctx.settingsJson) }

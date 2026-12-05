@@ -3,7 +3,7 @@
 // and no file is written.
 import { basename, dirname, join, resolve } from 'node:path'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
-import { type Adapter, type Ai, type ContextItem, type McpConfig, type Measurements, MEASUREMENTS_FILE, createCodexAdapter, createCursorAdapter, cursorPaths, readMeasurements } from 'specialist-context'
+import { type Adapter, type Ai, type ContextItem, type McpConfig, type Measurements, MEASUREMENTS_FILE, codexPaths, createCodexAdapter, createCursorAdapter, cursorPaths, readMeasurements } from 'specialist-context'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Entry } from '../shared/types.ts'
 import { type MatchIndex, one } from './catalog.ts'
@@ -34,11 +34,14 @@ const samePath = (a: string, b: string, ctx: Pick<Ctx, 'os'>) => {
 /**
  * The skill folders each AI owns (R4): Cursor its own `~/.cursor/skills` and, only without Codex on the computer,
  * `~/.agents/skills`; `~/.claude/skills` is Claude Code's and `~/.codex/skills` and `~/.agents/skills` are Codex's.
+ * With `CODEX_HOME` elsewhere, Codex does not read `~/.codex/skills`, so that folder stays Cursor's.
  */
 function ownsFolder(ai: OtherAi, dir: string, ctx: Pick<Ctx, 'home' | 'env' | 'os'>, codexPresent: boolean) {
   if (ai === 'codex') return true
-  const p = cursorPaths({ home: ctx.home, project: null, env: ctx.env, os: ctx.os })
-  return samePath(dir, p.skills, ctx) || (!codexPresent && samePath(dir, p.agents, ctx))
+  const env = { home: ctx.home, project: null, env: ctx.env, os: ctx.os }
+  const p = cursorPaths(env)
+  const codexReadsIt = samePath(p.codex, codexPaths(env).legacySkills, ctx)
+  return samePath(dir, p.skills, ctx) || (!codexPresent && samePath(dir, p.agents, ctx)) || (!codexReadsIt && samePath(dir, p.codex, ctx))
 }
 
 /** The adapters, with the agent's home, environment (CODEX_HOME included) and system, and no open project (R1, R8). */

@@ -1,6 +1,6 @@
 // Calculations made from the state: status, counts, usage and what is busy.
 import type { CatalogItem } from '../../../shared/catalog'
-import type { Ai, Entry, ItemStatus, Job, OS, ScanState, UsageTotals } from '../../../shared/types'
+import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isOtherAi } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
 import type { Translate } from '../i18n'
 
@@ -13,7 +13,7 @@ export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.s
 export const STATUS_RANK: Record<ItemStatus, number> = { descontinuado: 4, atualizar: 3, parado: 2, atualizado: 1, desconhecido: 0 }
 
 /** An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for the Claude Code install. */
-export const isOtherAi = (e: Entry) => e.ai === 'cursor' || e.ai === 'codex'
+export { isOtherAi }
 
 /** The AIs of the chip row, in order, with the names their makers use. */
 export const ENTRY_AIS: readonly Ai[] = ['claude', 'cursor', 'codex']
@@ -145,8 +145,8 @@ export function contextTokens(entries: readonly Entry[], details: Readonly<Recor
 export const idleEntries = (entries: Entry[], t30: UsageTotals | null | undefined) =>
   t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30, entries)?.uses || 0) === 0) : []
 
-/** How many skills can be taken to the web. */
-export const webSkills = (e: Entry) => (e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)
+/** How many skills can be taken to the web. A Cursor or Codex skill is not offered (manager-across-ais.md R11). */
+export const webSkills = (e: Entry) => (isOtherAi(e) ? 0 : e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)
 
 /** A path with `~` in place of the home folder (any case and slash on Windows). */
 export function tildePath(path: string, home: string | null | undefined): string {

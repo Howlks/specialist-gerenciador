@@ -4,7 +4,8 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { createCodexAdapter, createCursorAdapter } from 'specialist-context'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
+import { chosenHere, installedMap } from '../../src/agent/account/snapshot'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
@@ -14,9 +15,33 @@ import { createOps } from '../../src/agent/ops'
 import { createRpc } from '../../src/agent/rpc'
 import { createScanner } from '../../src/agent/scanner'
 import { capture, createVersions, rollbackHow, rollbackSteps } from '../../src/agent/versions'
+import { createWeb } from '../../src/agent/web'
+import { webRows } from '../../src/interface/src/features/web/rows'
+import { tildePath, webSkills } from '../../src/interface/src/state/derived'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
+
+// The library's adapters, unchanged, except that the inventory of the AI named in `broken.ai` throws (R2).
+const broken = vi.hoisted(() => ({ ai: null as string | null }))
+vi.mock('specialist-context', async (original) => {
+  const lib = await original<typeof import('specialist-context')>()
+  type Make = typeof lib.createCursorAdapter
+  const breakable =
+    (ai: string, make: Make): Make =>
+    (env) => {
+      const a = make(env)
+      return broken.ai === ai
+        ? {
+            ...a,
+            inventory: () => {
+              throw new Error('unreadable')
+            },
+          }
+        : a
+    }
+  return { ...lib, createCursorAdapter: breakable('cursor', lib.createCursorAdapter), createCodexAdapter: breakable('codex', lib.createCodexAdapter) }
+})
 
 const { cat } = loadCatalog(createEnv({ home: tempFolder('sa-ias-'), os: 'linux', env: {} }))
 const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m])) as Record<string, CatalogItem>
@@ -62,10 +87,11 @@ function files(root: string): Record<string, string> {
  * A fake home with Claude Code (one skill), Cursor (a git skill linked to the catalog, a connector, a skill of its own)
  * and Codex in its own CODEX_HOME (a connector with enabled = false, a skill turned off by [[skills.config]]).
  */
-function fakeHome({ codex = true, cursor = true }: { codex?: boolean; cursor?: boolean } = {}) {
+function fakeHome({ codex = true, cursor = true, ownCodexHome = true }: { codex?: boolean; cursor?: boolean; ownCodexHome?: boolean } = {}) {
   const home = tempFolder('sa-ias-')
-  const codexHome = join(home, 'codex-home')
-  const env: Record<string, string> = codex ? { CODEX_HOME: codexHome } : {}
+  // CODEX_HOME in a folder of its own, or Codex in the default ~/.codex.
+  const codexHome = ownCodexHome ? join(home, 'codex-home') : join(home, '.codex')
+  const env: Record<string, string> = codex && ownCodexHome ? { CODEX_HOME: codexHome } : {}
   write(join(home, '.claude', 'skills', 'emil-design-eng', 'SKILL.md'), skill('emil-design-eng', 'Design engineering taste.'))
   if (cursor) {
     write(join(home, '.cursor', 'skills', 'roblox-game', 'SKILL.md'), skill('roblox-game', 'Roblox games with Luau.'))
@@ -73,7 +99,8 @@ function fakeHome({ codex = true, cursor = true }: { codex?: boolean; cursor?: b
     write(join(home, '.cursor', 'skills', 'cursor-web', 'SKILL.md'), skill('cursor-web', 'Tailwind landing pages.'))
     write(join(home, '.cursor', 'mcp.json'), { mcpServers: { playwright: { command: 'npx', args: ['@playwright/mcp@latest'] }, figma: { url: 'https://mcp.figma.com/mcp', disabled: true } } })
   }
-  // Cursor also reads ~/.codex/skills, which is Codex's folder (only with Codex: the folder alone makes Codex present).
+  // Cursor also reads ~/.codex/skills, Codex's folder when CODEX_HOME leaves it there (only with Codex: without
+  // CODEX_HOME the folder alone makes Codex present).
   if (cursor && codex) write(join(home, '.codex', 'skills', 'legacy-x', 'SKILL.md'), skill('legacy-x', 'Old Codex place.'))
   write(join(home, '.agents', 'skills', 'codex-data', 'SKILL.md'), skill('codex-data', 'Pandas and CSV data analysis.'))
   write(join(home, '.agents', 'skills', 'codex-off', 'SKILL.md'), skill('codex-off', 'Never loaded.'))
@@ -108,7 +135,9 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     expect(by['skill:emil-design-eng']!.ai).toBe('claude')
     expect(keys).not.toContain('cursor:skill:emil-design-eng')
     expect(keys).not.toContain('cursor:skill:codex-data')
-    expect(keys).not.toContain('cursor:skill:legacy-x')
+    // With CODEX_HOME elsewhere, Codex does not read ~/.codex/skills: Cursor lists it.
+    expect(by['cursor:skill:legacy-x']).toMatchObject({ ai: 'cursor', id: 'legacy-x' })
+    expect(keys).not.toContain('codex:skill:legacy-x')
     // R5 and R6: the fields, the link to the catalog and the tokens of the library (`cost`).
     const roblox = by['cursor:skill:roblox-game']!
     expect(roblox).toMatchObject({ source: 'skill', kind: 'skill', ai: 'cursor', id: 'roblox-game', itemId: 'roblox', scope: 'user', enabled: true, commit: SHA, remote: 'https://github.com/brockmartin/roblox-game-skill.git', description: 'Roblox games with Luau.' })
@@ -135,6 +164,50 @@ describe('reading Cursor and Codex (R1 to R8)', () => {
     const { by } = await scanOf(fakeHome({ codex: false }).ctx)
     expect(by['cursor:skill:codex-data']).toMatchObject({ ai: 'cursor', enabled: true })
     expect(Object.keys(by).some((k) => k.startsWith('codex:'))).toBe(false)
+  })
+
+  test('~/.codex/skills is Codex\'s when Codex lives in ~/.codex (R4)', async () => {
+    const { by } = await scanOf(fakeHome({ ownCodexHome: false }).ctx)
+    expect(by['codex:skill:legacy-x']).toMatchObject({ ai: 'codex' })
+    expect(by['cursor:skill:legacy-x']).toBeUndefined()
+    expect(by['codex:mcp:blender']).toMatchObject({ ai: 'codex', enabled: false })
+  })
+
+  test('"já tenho" of an item only Cursor has still shows; the item does not become an app (R1)', async () => {
+    const { ctx } = fakeHome()
+    const { scan } = createScanner(ctx, { claude: createClaude(ctx, noExec), exec: noExec })
+    const r = await scan(cat, { items: { roblox: { at: '2026-11-01T00:00:00.000Z', via: 'marcar' } } })
+    const keys = r.entries.map((e) => e.key)
+    expect(keys).toContain('cursor:skill:roblox-game')
+    expect(r.entries.find((e) => e.key === 'manual:roblox')).toMatchObject({ source: 'manual', itemId: 'roblox', marked: true })
+    expect(keys).not.toContain('program:roblox')
+  })
+
+  test('an AI whose read throws gives no entry and leaves the other AI as it is (R2)', async () => {
+    const { ctx } = fakeHome()
+    broken.ai = 'cursor'
+    try {
+      const { r } = await scanOf(ctx)
+      const keys = r.entries.map((e) => e.key)
+      expect(keys.some((k) => k.startsWith('cursor:'))).toBe(false)
+      expect(keys).toEqual(expect.arrayContaining(['codex:skill:codex-data', 'codex:mcp:blender', 'skill:emil-design-eng']))
+    } finally {
+      broken.ai = null
+    }
+  })
+
+  test('not in "Na web", the site\'s choices or the profile; Claude Code\'s are (R6, R11)', async () => {
+    const { ctx } = fakeHome()
+    const { by } = await scanOf(ctx)
+    const web = createWeb({ data: tempFolder('sa-ias-'), base: tempFolder('sa-ias-') })
+    expect(web.skillDirs(by['cursor:skill:roblox-game'])).toEqual([])
+    expect(web.skillDirs(by['codex:skill:codex-data'])).toEqual([])
+    expect(web.skillDirs(by['skill:emil-design-eng'])).toHaveLength(1)
+    const entries = [by['cursor:skill:roblox-game']!, by['cursor:mcp:playwright']!, by['skill:emil-design-eng']!]
+    const emil = by['skill:emil-design-eng']!.itemId!
+    expect(emil).toBeTruthy()
+    expect(chosenHere(['roblox', 'playwright-mcp', emil], entries, () => true)).toEqual(['roblox', 'playwright-mcp'])
+    expect(Object.keys(installedMap(entries))).toEqual(['skill:emil-design-eng'])
   })
 
   test('without ~/.cursor, no Cursor entry and no error (R1)', async () => {
@@ -201,5 +274,25 @@ describe('update and roll back a Cursor skill, never enable or remove (R7)', () 
     expect(queue).toHaveLength(1)
     expect(queue[0]!.targets).toEqual(['cursor:skill:roblox-game'])
     expect(versions.previous('cursor:skill:roblox-game')?.commit).toBe(SHA)
+  })
+})
+
+describe('showing (R9, R11)', () => {
+  test('tildePath: the home folder becomes ~, on Windows in any case and with backslashes', () => {
+    expect(tildePath('c:\\users\\x\\.cursor\\skills\\a', 'C:\\Users\\X')).toBe('~\\.cursor\\skills\\a')
+    expect(tildePath('C:\\Users\\X\\', 'C:\\Users\\X\\')).toBe('~\\')
+    // A folder that only starts with the home's name is not inside it.
+    expect(tildePath('C:\\Users\\Xavier\\.cursor\\skills\\a', 'C:\\Users\\X')).toBe('C:\\Users\\Xavier\\.cursor\\skills\\a')
+    expect(tildePath('/home/ana/.cursor/skills/a', '/home/ana')).toBe('~/.cursor/skills/a')
+    expect(tildePath('/home/anabela/.cursor/skills/a', '/home/ana')).toBe('/home/anabela/.cursor/skills/a')
+    expect(tildePath('/home/Ana/.cursor/skills/a', '/home/ana')).toBe('/home/Ana/.cursor/skills/a')
+    expect(tildePath('/home/ana/x', null)).toBe('/home/ana/x')
+  })
+
+  test('"Na web" leaves out the skills of Cursor and Codex', async () => {
+    const { by } = await scanOf(fakeHome().ctx)
+    const entries = [by['cursor:skill:roblox-game']!, by['codex:skill:codex-data']!, by['skill:emil-design-eng']!]
+    expect(webRows(entries, []).map((r) => r.key)).toEqual(['skill:emil-design-eng'])
+    expect(entries.map(webSkills)).toEqual([0, 0, 1])
   })
 })

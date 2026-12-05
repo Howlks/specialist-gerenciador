@@ -73,7 +73,13 @@ export interface Entry {
   marked?: boolean
 }
 
-export type ItemStatus = 'atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
+/**
+ * An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for what the manager
+ * does in Claude Code (the install, "já tenho", the site's choices, the profile and "Na web").
+ */
+export const isOtherAi = (e: { ai?: Ai | undefined }) => e.ai === 'cursor' || e.ai === 'codex'
+
+export type ItemStatus ='atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
 
 export interface StatusInfo {
   status: ItemStatus

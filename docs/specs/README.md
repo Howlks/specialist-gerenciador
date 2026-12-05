@@ -178,7 +178,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Guides and tips: how it works, is it safe, how the big ones do it](planned/guides-and-tips.md): Before installing or enabling, the user reads in plain words what the item is, how it works, what changes on their computer and what the security check read and did not read.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Install from the web](planned/install-from-web.md): Lets the user put skills, plugins and connectors into their AI from the site, without the manager.
-- [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
+- [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager/manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
 - [Numbers dashboard](planned/numbers-dashboard.md): Every week an Action gathers the project's public numbers in a versioned file, `data/numeros.json`: downloads, stars, issues and submitted packs.
 - [Pack cover](planned/pack-cover.md): Each official pack can have a cover, like the box of a game expansion.
 - [Pack page](planned/pack-page.md): Each official pack gets its own page, `/packs/<id>`.

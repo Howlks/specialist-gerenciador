@@ -47,7 +47,7 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` and `getCatalog` merge (R14)
 - `packages/cli/src/commands/catalog.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — mark, `--all` and code without private ones (R15 to R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
 - `apps/manager/src/agent/controller.ts:69`, `:239`; `apps/manager/src/agent/catalog.ts:29`; `apps/manager/src/agent/rpc.ts:94`, `:112` — reading, new merge, `boot` and `scan` (R18)
-- `apps/manager/src/agent/account/snapshot.ts:8` — `installedMap` without private ones (R21)
+- `apps/manager/src/agent/account/snapshot.ts:9` — `installedMap` without private ones (R21)
 - `apps/manager/src/interface/src/lib/catalog.ts:56`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:182` — mark and warning (R19)
 
 ## Tests

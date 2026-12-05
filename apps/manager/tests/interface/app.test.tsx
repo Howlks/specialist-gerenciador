@@ -7,10 +7,10 @@ import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
-async function mount(initialRequest: { ids: string[]; from: 'site' } | null = null) {
+async function mount(initialRequest: { ids: string[]; from: 'site' } | null = null, lang: 'pt' | 'en' = 'pt') {
   const api = createDemoApi()
   const boot = await api.boot()
-  const store = createStore({ ...initialState(boot), lang: 'pt' })
+  const store = createStore({ ...initialState(boot), lang })
   render(
     <AppProvider store={store} api={api}>
       <App initialRequest={initialRequest} />
@@ -182,6 +182,19 @@ describe('window in demo mode', () => {
     nav(/Uso/)
     await screen.findByRole('heading', { level: 1, name: 'Uso' })
     expect(screen.queryByText('Three.js Game Skills')).toBeNull()
+    expect(screen.queryByText('Chrome DevTools MCP')).toBeNull()
+  })
+
+  test('the AI chips in English, and "Na web" without Cursor and Codex (manager-across-ais R9, R11)', async () => {
+    await mount(null, 'en')
+    expect(screen.getByRole('button', { name: /^All AIs/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Cursor\s*2$/ })).toBeTruthy()
+    cleanup()
+    await mount()
+    nav(/Na web/)
+    await screen.findByRole('heading', { level: 1, name: 'Na web' })
+    expect(screen.queryByText('Three.js Game Skills')).toBeNull()
+    expect(screen.queryByText('CTF Skills')).toBeNull()
     expect(screen.queryByText('Chrome DevTools MCP')).toBeNull()
   })
 
