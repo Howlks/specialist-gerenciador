@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSecurity, sealContent, shouldScan } from "./security-rules.mjs";
+import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
 const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSON.parse(readFileSync(join(DATA, name), "utf8")) : defaultValue);
@@ -36,10 +37,13 @@ function gateRisk(item) {
 
 export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
-  const itens = catalogo.itens.map((item) => {
+  // `tok` comes only from the scan of the item's repository (catalog-security R28); one written by hand is dropped.
+  const itens = catalogo.itens.map(({ tok: _handWritten, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
+    const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({
       ...item,
+      ...(tok !== undefined ? { tok } : {}),
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],
       need: item.need || [],

@@ -41,7 +41,7 @@ R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that
 - `apps/web/src/features/drawer/Trust.tsx:12` — GitHub signals
 - `apps/web/src/features/drawer/ItemFacts.tsx:25` — `ItemFacts`, details sheet; `:57` — `HowToUse`
 - `apps/web/src/features/drawer/Comments.tsx:15` — giscus
-- `apps/web/src/features/layout/UrlEffects.tsx:49` — `?item=`
+- `apps/web/src/features/layout/UrlEffects.tsx:54` — `?item=`
 
 ## Tests
 - `apps/web/test/drawer.test.tsx` — header and "Plugar" (R6, R12), tab roles and keys (R7), "Vídeos" only with videos and the overview on another item (R5, R8), no placeholder in any tab of each kind (R10), the language switch (R11), Esc over the lightbox closes only the lightbox (R4)

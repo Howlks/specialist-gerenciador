@@ -69,14 +69,14 @@ export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Item[] 
   )
 }
 
-/** In the My setup install panel: the list of advanced-use items, with the link to each one's warning. */
-export function AdvancedSetupNotice({ items }: { items: Item[] }) {
+/** In the My setup install panel (and, with `text`, on the shared pack page): the advanced-use items, with the link to each one's warning. */
+export function AdvancedSetupNotice({ items, text = 'adv.setup' }: { items: Item[]; text?: 'adv.setup' | 'rp.adv' }) {
   const T = useT()
   const checked = items.filter(advancedItem)
   if (!checked.length) return null
   return (
     <Notice kind="no">
-      <Rich text={T.t('adv.setup')} parts={{ x: <Links items={checked} /> }} />
+      <Rich text={T.t(text)} parts={{ x: <Links items={checked} /> }} />
     </Notice>
   )
 }

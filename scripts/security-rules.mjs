@@ -667,6 +667,8 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
     ...(scan.leitura ? { leitura: scan.leitura } : {}),
     achados: [...scan.achados, ...packagesKept].sort(bySeverity).slice(0, max),
     pacotes: scan.pacotes,
+    // The token estimate of the skills and plugins read (catalog-security R28); the build turns it into each item's `tok`.
+    ...(scan.tokens ? { tokens: scan.tokens } : {}),
     ...kept,
   };
   return scan.commit ? withReading(record, { commit: scan.commit, regras: rules, arquivos: record.arquivos, arquivosSha256: record.arquivosSha256, leitura: scan.leitura, achados: scan.achados }, today) : record;
@@ -678,7 +680,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
  * `verificadoEm` stays the previous reading's (none without one) and the skip date goes in `puladoEm`.
  */
 export function skippedRecord(before, { today, rules, reason = "tamanho" }) {
-  const keep = ["verificadoEm", "achados", "pacotes", "history", "released"];
+  const keep = ["verificadoEm", "achados", "pacotes", "tokens", "history", "released"];
   return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, pulado: reason, puladoEm: today };
 }
 
@@ -782,9 +784,12 @@ export function heldCommits(record, { reviewed = [] } = {}) {
     .filter((h) => h.achados.length);
 }
 
-/** A repository is skipped only when ls-remote's HEAD is the stored full commit (a 12-hex record never matches). */
+/**
+ * A repository is skipped only when ls-remote's HEAD is the stored full commit (a 12-hex record never matches) and the
+ * record has the token estimate (a record read before it is read again once, catalog-security R28).
+ */
 export function shouldSkip(before, head, { rules, force = false }) {
-  return !force && !!head && !!before && !before.erro && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
+  return !force && !!head && !!before && !before.erro && !!before.tokens && before.regras === rules && /^[0-9a-f]{40}$/.test(before.commit || "") && before.commit === head;
 }
 
 /**
@@ -816,7 +821,8 @@ export function releaseAll(conteudo, itens, { today, revisao = {} }) {
  */
 export function sealContent(record) {
   if (!record) return null;
-  const { history, released, commit, arquivos, arquivosSha256, leitura, ...rest } = record;
+  // `tokens` is not part of the seal: the build takes it to `tok` (catalog-security R28).
+  const { history, released, commit, arquivos, arquivosSha256, leitura, tokens, ...rest } = record;
   // `lidos` and `leitura` describe the reading the seal uses (catalog-security R26); `erro` and `pulado` the last run.
   if (!released) return { ...rest, ...(arquivos != null ? { lidos: arquivos } : {}), ...(leitura ? { leitura } : {}) };
   const known = new Set(codeAlerts(released.achados).map(alertKey));
