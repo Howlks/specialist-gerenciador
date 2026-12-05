@@ -6,11 +6,13 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { Notice } from '@/components/Notice'
 import { license } from '../explore/filters'
 import { securityLevel } from '../security/security'
+import { usePanelScope } from './panel-scope'
 import s from './Trust.module.css'
 import g from './ItemDrawer.module.css'
 
 export function Trust({ item }: { item: Item }) {
   const T = useT()
+  const { id, H } = usePanelScope()
   const L = license(item.gh.licenca, T)
   // "projeto novo" and "parado" already show in the security section when the check exists
   const hasSecurity = !!securityLevel(item)
@@ -23,10 +25,10 @@ export function Trust({ item }: { item: Item }) {
     [L.t, T.t('dr.license')],
   ]
   return (
-    <section className={g.block} aria-labelledby="dr-trust">
-      <h3 id="dr-trust" className={g.h}>
+    <section className={g.block} aria-labelledby={id('trust')}>
+      <H id={id('trust')} className={g.h}>
         {T.t('dr.trust')}
-      </h3>
+      </H>
       <dl className={s.grid}>
         {numbers.map(([v, label]) => (
           <div key={label} className={s.num}>

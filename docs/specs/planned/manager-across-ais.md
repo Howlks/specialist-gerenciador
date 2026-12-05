@@ -24,7 +24,7 @@ R10. An entry with `ia` `cursor` or `codex` has no usage: `usageOf` gives `null`
 
 ## Files
 
-- `apps/manager/src/agent/scanner.ts:181` — `scan`: adds the new source at `:189` and puts its `itemId` values into `known` (`:190`) (R1)
+- `apps/manager/src/agent/scanner.ts:182` — `scan`: adds the new source at `:189` and puts its `itemId` values into `known` (`:190`) (R1)
 - new: `apps/manager/src/agent/other-ais.ts` — reads the adapters, applies the folder owner and builds the entries (R1 to R8)
 - [specialist-context cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/cursor.ts) and [specialist-context codex.ts:90](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/codex.ts#L90) — `inventory`, used unchanged; [specialist-context adapter.ts:59](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L59) — `Adapter`
 - `apps/manager/src/shared/types.ts:40` — `Entry` gains `ia` (R3)

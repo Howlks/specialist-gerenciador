@@ -3,6 +3,7 @@
 // the title follows the chosen language, including with ?lang=en and after each page change.
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { itemById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
@@ -19,9 +20,13 @@ const TITLES: Record<string, Key> = {
   '/support': 'title.support',
 }
 
-/** "Explore · Specialist Agent"; the home page and the routes without their own title keep only the brand. */
+/** "Explore · Specialist Agent"; an item page uses the item name; the home page and the routes without their own title keep only the brand. */
 export function titleOf(route: string, T: Translator, brand: string): string {
-  const key = TITLES[route.replace(/\/+$/, '') || '/']
+  const path = route.replace(/\/+$/, '') || '/'
+  const item = /^\/items\/([^/]+)$/.exec(path)?.[1]
+  const m = item ? itemById(item) : undefined
+  if (m) return `${T.name(m)} · ${brand}`
+  const key = TITLES[path]
   return key ? `${T.t(key)} · ${brand}` : brand
 }
 

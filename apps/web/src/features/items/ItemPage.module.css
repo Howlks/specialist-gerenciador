@@ -1,0 +1,9 @@
+/* The item page: the drawer's header, tabs and panel in one column of reading width. --pad is the drawer's side
+   padding, which the tab list bleeds into; the page has none. */
+.page{--pad:0px;width:100%;max-width:760px;margin-inline:auto;gap:var(--s6)}
+.trail{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-sm);color:var(--muted)}
+.trail a{color:var(--muted);text-decoration:none;flex:none}
+.trail a:hover{color:var(--copper)}
+.trail [aria-current]{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.head{display:flex;flex-direction:column}
+.head h1{font-size:clamp(24px,4vw,32px)}

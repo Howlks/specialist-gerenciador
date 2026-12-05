@@ -7,6 +7,7 @@ import { legalLink } from '@/lib/pages'
 import { Notice } from '@/components/Notice'
 import { Icon } from '@/components/Icon'
 import { SECURITY_COLOR, findings, orderedChecks, shortCommit, securityDate, checkStatus, findingLevel, securityLevel, reviewNote, findingText, summaryKey } from './security'
+import { usePanelScope } from '../drawer/panel-scope'
 import s from './SecuritySection.module.css'
 
 function FindingsList({ list }: { list: SecurityFinding[] }) {
@@ -45,6 +46,7 @@ function FindingsList({ list }: { list: SecurityFinding[] }) {
 
 export function SecuritySection({ item }: { item: Item }) {
   const T = useT()
+  const { id, H } = usePanelScope()
   const k = securityLevel(item)
   if (!k) return null
   const d = securityDate(item, T)
@@ -70,22 +72,22 @@ export function SecuritySection({ item }: { item: Item }) {
       )}
       {strong.length > 0 && (
         <div className={s.group}>
-          <h3 className={s.sub}>{T.t('seg.findingsH')}</h3>
+          <H className={s.sub}>{T.t('seg.findingsH')}</H>
           <FindingsList list={strong} />
         </div>
       )}
       {info.length > 0 && (
         <div className={s.group}>
-          <h3 className={s.sub}>{T.t('seg.infoH')}</h3>
+          <H className={s.sub}>{T.t('seg.infoH')}</H>
           <FindingsList list={info} />
         </div>
       )}
       {checks.length > 0 && (
         <div className={s.group}>
-          <h3 className={s.sub} id="sgChecks">
+          <H className={s.sub} id={id('checks')}>
             {T.t('seg.checksH')}
-          </h3>
-          <ul className={s.checks} aria-labelledby="sgChecks">
+          </H>
+          <ul className={s.checks} aria-labelledby={id('checks')}>
             {checks.map((c) => {
               const st = checkStatus(c)
               return (

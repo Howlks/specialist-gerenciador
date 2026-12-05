@@ -4,7 +4,7 @@
 
 ## What it does
 Side panel with everything about an item, in tabs: what it does, how to install it, creator videos, security and the details sheet.
-It opens from the item card or from a link.
+It opens from the item card or from a link. The item page, `/items/<id>` ([item-page.md](item-page.md)), shows the same header, tabs and panels.
 
 ## Rules
 R1. It opens with a click on the card, on an item name inside another screen, or with `?item=<id>` in the URL.
@@ -12,7 +12,7 @@ R2. An id outside the catalog opens nothing.
 R3. Opening the drawer writes `?item=<id>` to the URL with `replaceState` (no history step); switching items updates it and closing removes it. The other parameters and the hash stay. A reload reopens only the item open at that moment.
 R4. On open: it takes focus, traps Tab and locks page scroll. Esc (listened to on `document`) or a click outside closes it. Focus returns to whatever opened it. While a window (native `<dialog>`) is open over it, Esc and Tab belong to the window: Esc closes only the window.
 R5. Switching items scrolls back to the top and opens the "Visão geral" ("Overview") tab. Switching tabs scrolls the body back to the top and keeps the focus on the tab.
-R6. Fixed header, only: the kind icon, the name, the `owner/repo` link to `github.com/<repo>`, the kind, the "analisado" seal (never "seguro"), the "Uso avançado" ("Advanced use") tag on an advanced item, the close button and "Plugar" ("Plug in"). Below it, the tabs; only the body scrolls. On a screen under 541 px tall, the whole panel scrolls.
+R6. Fixed header, only: the kind icon, the name, the `owner/repo` link to `github.com/<repo>`, the "Ver a página do item" ("See the item page") link to `/items/<id>` ([item-page.md](item-page.md) R5), the kind, the "analisado" seal (never "seguro"), the "Uso avançado" ("Advanced use") tag on an advanced item, the close button and "Plugar" ("Plug in"). Below it, the tabs; only the body scrolls. On a screen under 541 px tall, the whole panel scrolls.
 R7. Tabs follow the WAI-ARIA pattern with automatic activation: only the selected tab is in the Tab order; arrows (wrapping), Home and End move and select. On a narrow screen the list scrolls sideways on one line. Only the selected panel is rendered.
 R8. Tabs, in order: "Visão geral", "Instalar" ("Install"), "Vídeos" ("Videos", with the count, only with a video R24 of `preview-and-videos.md` keeps), "Segurança" ("Security"), "Detalhes" ("Details").
 R9. Overview: the sub line, what it does, the powers, the advanced use warning, a card with where it works, the "runs on my PC" verdict and the GitHub stars and last push, the affiliates and the preview. Install: the "installed" marks, one click, the script, "Como usar" ("How to use") and "Já tenho" ("I have it"). Security: the security section and the trust signals. Details: the details sheet and the comments.
@@ -31,7 +31,7 @@ R21. Comments (giscus): only with the four config fields. The `giscus.app` scrip
 R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that it takes the whole screen.
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:48` — `drawerTabs`, the tabs of an item (R8); `:68` — `Header` (R6); `:203` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:51` — `drawerTabs`, the tabs of an item (R8); `:78` — `ItemHeader`, also the item page's (R6); `:253` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
@@ -39,8 +39,8 @@ R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates
 - `apps/web/src/features/drawer/Trust.tsx:12` — GitHub signals
-- `apps/web/src/features/drawer/ItemFacts.tsx:25` — `ItemFacts`, details sheet; `:57` — `HowToUse`
-- `apps/web/src/features/drawer/Comments.tsx:15` — giscus
+- `apps/web/src/features/drawer/ItemFacts.tsx:26` — `ItemFacts`, details sheet; `:58` — `HowToUse`
+- `apps/web/src/features/drawer/Comments.tsx:21` — giscus
 - `apps/web/src/features/layout/UrlEffects.tsx:54` — `?item=`
 
 ## Tests

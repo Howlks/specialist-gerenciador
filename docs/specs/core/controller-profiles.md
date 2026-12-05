@@ -28,7 +28,7 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:150` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
+- `packages/cli/test/controller.test.ts:216` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
 - `packages/cli/test/controller.test.ts:91-165` — `activate_profile` returns the `command` and the fake home stays the same (R8)
 - `packages/cli/test/manager-store.test.ts:136` — `profile pin` keeps the user's profile and the keys it does not know; `:147` — `--restore` over a 3.2.0 store (R1, R5)
 - `packages/cli/test/legacy-names.test.ts` — `pin` and `unpin` and their old names (R5)

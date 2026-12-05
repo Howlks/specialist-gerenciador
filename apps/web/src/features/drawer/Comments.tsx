@@ -8,13 +8,27 @@ import { giscusOn } from '@/lib/config'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
+import { useDrawer } from './DrawerProvider'
+import { usePanelScope } from './panel-scope'
 import s from './ItemDrawer.module.css'
 
 const giscusTerms = (id: string) => `pacote:${id}`
 
+/**
+ * giscus puts its frame in the first `.giscus` of the document, so only one comments box may exist at a time: on the item
+ * page the box leaves while the drawer is open over it (site/item-page.md R6), and comes back closed.
+ */
 export function Comments({ item }: { item: Item }) {
+  const { itemId } = useDrawer()
+  const { page } = usePanelScope()
+  if (page && itemId) return null
+  return <CommentsBox item={item} />
+}
+
+function CommentsBox({ item }: { item: Item }) {
   const T = useT()
   const config = useConfig()
+  const { id, H } = usePanelScope()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const g = config.comunidade.giscus
@@ -49,10 +63,10 @@ export function Comments({ item }: { item: Item }) {
   }, [open, on, g.repo, g.repoId, g.categoria, g.categoriaId, item.id, T.en])
   if (!on) return null
   return (
-    <section className={s.block} aria-labelledby="comments-h">
-      <h3 id="comments-h" className={s.h}>
+    <section className={s.block} aria-labelledby={id('comments')}>
+      <H id={id('comments')} className={s.h}>
         {T.t('comments.h')}
-      </h3>
+      </H>
       <p className="note">{T.t('comments.note')}</p>
       {open ? (
         <div ref={box} className="giscus" />
