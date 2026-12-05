@@ -347,3 +347,17 @@ it('the data script exports its entry point as main, the name scripts/build.mjs 
   expect(typeof main).toBe('function')
   expect(readFileSync(join(ROOT, 'scripts', 'build.mjs'), 'utf8')).toContain('import { main } from "./data.mjs"')
 })
+
+describe('community feed (routes-and-static-export R3, community-showcase R22)', () => {
+  it('/community.json serves catalog/community.json: versao 1, generatedAt and the packs the showcase shows', async () => {
+    const { GET } = await import('@/app/community.json/route')
+    const res = GET()
+    expect(res.headers.get('content-type')).toContain('application/json')
+    const served = JSON.parse(await res.text())
+    expect(served).toEqual(read('catalog/community.json'))
+    expect(Object.keys(served)).toEqual(['versao', 'generatedAt', 'packs'])
+    expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
+    const itemIds = new Set<string>(read('catalog/catalog.json').itens.map((m: { id: string }) => m.id))
+    expect(served.packs).toEqual(shownPacks(read('data/comunidade.json').packs, itemIds))
+  })
+})

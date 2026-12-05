@@ -30,10 +30,17 @@ R18. "Publicar o site" does not run from the showcase push. It runs when the sho
 R19. On every run, the Action creates or forces the `pack` and `aprovado` labels, with a fixed color and description.
 R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
+**Public feed**
+R21. One check, in the core (`readCommunityPacks`), decides which packs can be shown: a title (cut at 80 characters), a `https://github.com/` address and at least one item still in the catalog; ids that left the catalog are dropped, an avatar outside `avatars.githubusercontent.com` becomes empty and an invalid `numero` becomes 0. The site showcase, the contributors list of `catalog/repo.json` and the public feed all use it.
+R22. The data build writes `catalog/community.json` (`{ versao: 1, generatedAt, packs }`, `operations/data-pipeline.md` R24) and the site serves it as `/community.json`, so the window and anyone else read the approved packs without the site's code. It changes only with `data/comunidade.json` or the catalog, and `generatedAt` says when it was made.
+
 ## Files
 
 - `scripts/community.mjs:20` — `repository`; `:47` — `needsReview`; `:55` — `buildCommunity`; `:116` — `searchIssues`
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the code
+- `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R21, R22)
+- `scripts/data.mjs` — `shownPacks` and the write of `catalog/community.json` (R22)
+- `apps/web/src/app/community.json/route.ts` — the `/community.json` route (R22)
 - `.github/workflows/comunidade.yml` — Action; `:69` — rebase and single retry before the push (R15)
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
 - `.github/ISSUE_TEMPLATE/pack.yml` — form
@@ -44,6 +51,7 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 - `apps/web/test/community.test.ts` — building the showcase, a code in standard base64 and a prefix inside another word (R3), repository from the config, the query asking for 100 labels and a pack label after the 20th (R10), pack edited after approval, reading the GraphQL API, pagination and errors
 - `tests/test-workflows.mjs` — reads the Action as text: its triggers and the gate that leaves "Run workflow" free (R12), the issue data only in `env` and no `${{ }}` with event data in a `run` line (R14), the rebase before the push and the single retry (R15), permissions, 10-minute limit and concurrency group (R16), and "Publicar o site" running only after the showcase's success, with the gate (R18)
+- `packages/core/test/community.test.ts` — the shared check and the feed's shape (R21, R22); `apps/web/test/logic.test.ts:279` — the site showcase through it; `apps/web/test/data.test.ts` — `/community.json` equal to `catalog/community.json` (R22)
 - No test runs the Action itself: what the GitHub runner does with it (the labels of R19, the comment of R13) is only seen in a real run.
 
 ## Known failures

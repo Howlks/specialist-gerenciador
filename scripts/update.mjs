@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // Updates data/estatisticas.json with GitHub data: stars, contributors,
 // support (FUNDING.yml), license, last push, creation, whether the repository was archived, the main language
-// and the repository size (KB, what a clone downloads).
+// and the repository size (KB, what a clone downloads), plus the stars gained since the previous run (weekGain), which
+// the build publishes as the catalog item's `trending`.
 //
 // Runs every week through GitHub Actions (.github/workflows/atualizar-catalogo.yml),
 // using the GITHUB_TOKEN that the Action itself provides. Zero cost.
 //
 // Local use: GITHUB_TOKEN=seu_token node scripts/update.mjs [--rest] [--revisar <file>]
 //   --rest              uses only the REST search API (no GraphQL); does not update contributors or support.
-//   --revisar <file>    writes there the list of renamed, newly archived and not found repositories, for the
+//   --revisar <file>    writes there the list of renamed, newly archived and not found repositories and the gains
+//                       far above the usual pace, for the
 //                       Action to open an issue (nothing is written when there is nothing to review).
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -134,27 +136,58 @@ async function inParallel(list, n, task) {
   return output;
 }
 
+/** A weekly gain at least this big, and SPIKE_FACTOR times the usual weekly pace, goes to curation (R23). */
+export const SPIKE_MIN = 50;
+export const SPIKE_FACTOR = 5;
+const WEEK_MS = 7 * 864e5;
+
+/**
+ * The repository's usual weekly pace: the stars it had at the previous run divided by the weeks from its creation to
+ * that run (at least 1 week). Null when the creation or the previous run date is unknown.
+ */
+export function usualPace(stars, created, previousRun) {
+  const from = Date.parse(created ?? "");
+  const to = Date.parse(previousRun ?? "");
+  if (!Number.isFinite(from) || !Number.isFinite(to) || !Number.isInteger(stars)) return null;
+  return stars / Math.max(1, (to - from) / WEEK_MS);
+}
+
 /**
  * Joins the fetched data with the previous stats. A field that came keeps what GitHub said, null included (license
  * removed, no language); a field that did not come (support in the REST search) keeps the old value. A repository not
- * found keeps its old data; one never seen before gets no entry, so the validation stops it. Returns { final, report }.
+ * found keeps its old data without the weekly gain; one never seen before gets no entry, so the validation stops it.
+ * `weekGain` is the star difference from the previous run (R21); a second run on the same day adds to the first one's
+ * gain, so a manual rerun does not wipe the week. Returns { final, report }.
  */
 export function mergeStats(previousStats, added, contribs, repos, today) {
   const final = { atualizadoEm: today, repos: {} };
-  const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [] };
+  const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [], foraDoRitmo: [] };
+  const sameDay = previousStats.atualizadoEm === today;
   repos.forEach((repo, i) => {
     const previousRepo = previousStats.repos?.[repo] || {};
     const n = added[repo];
     if (!n) {
       report.sumiram.push(repo);
-      if (previousStats.repos?.[repo]) final.repos[repo] = previousRepo;
+      if (previousStats.repos?.[repo]) {
+        const { weekGain: _stale, ...kept } = previousRepo;
+        final.repos[repo] = kept;
+      }
       return;
     }
     if (n.nomeAtual && n.nomeAtual.toLowerCase() !== repo.toLowerCase()) report.renomeados.push(`${repo} -> ${n.nomeAtual}`);
     if (n.arquivado && !previousRepo.arquivado) report.arquivados.push(repo);
-    const gain = (n.estrelas ?? 0) - (previousRepo.estrelas ?? 0);
-    if (gain > 0) report.subiram.push([repo, gain]);
+    // Only a known gain: a repository seen for the first time has no previous count to compare with.
+    let weekGain;
+    if (Number.isInteger(n.estrelas) && Number.isInteger(previousRepo.estrelas)) {
+      const gain = n.estrelas - previousRepo.estrelas;
+      weekGain = sameDay && Number.isInteger(previousRepo.weekGain) ? previousRepo.weekGain + gain : gain;
+    }
+    if (weekGain > 0) report.subiram.push([repo, weekGain]);
     const field = (key) => (n[key] !== undefined ? n[key] : previousRepo[key] ?? null);
+    if (weekGain >= SPIKE_MIN) {
+      const pace = usualPace(previousRepo.estrelas, field("criado"), previousStats.atualizadoEm);
+      if (pace !== null && weekGain >= SPIKE_FACTOR * pace) report.foraDoRitmo.push([repo, weekGain, Math.round(pace)]);
+    }
     final.repos[repo] = {
       estrelas: n.estrelas ?? previousRepo.estrelas ?? 0,
       contribuidores: contribs[i] ?? previousRepo.contribuidores ?? 0,
@@ -165,9 +198,11 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
       linguagem: field("linguagem"),
       tamanho: field("tamanho"),
       ...(n.arquivado ? { arquivado: true } : {}),
+      ...(weekGain !== undefined ? { weekGain } : {}),
     };
   });
   report.subiram.sort((a, b) => b[1] - a[1]);
+  report.foraDoRitmo.sort((a, b) => b[1] - a[1]);
   return { final, report };
 }
 
@@ -178,6 +213,10 @@ export function reviewBody(report) {
   list("Renomeados: atualizar o campo repo / Renamed: update the repo field", report.renomeados);
   list("Arquivados nesta semana / Archived this week", report.arquivados);
   list("Não encontrados: mantive os dados antigos / Not found: the old data stays", report.sumiram);
+  list(
+    "Subida fora do ritmo: conferir antes de destacar em alta / Gain far above the usual pace: check before featuring it as trending",
+    (report.foraDoRitmo || []).map(([repo, gain, pace]) => `${repo}: +${gain} na semana, ritmo de ~${pace} por semana / +${gain} this week, usual pace ~${pace} a week`),
+  );
   if (!parts.length) return "";
   return `Repositórios do catálogo que precisam de revisão (\`data/catalogo.json\`). / Catalog repositories that need a review.\n\n${parts.join("\n")}`;
 }
@@ -206,6 +245,7 @@ async function main(args) {
   if (report.arquivados.length) console.log("Arquivados (revisar no catálogo): " + report.arquivados.join(", "));
   if (report.renomeados.length) console.log("Renomeados (atualizar o campo repo): " + report.renomeados.join(", "));
   if (report.sumiram.length) console.log("Não encontrados (mantive os dados antigos): " + report.sumiram.join(", "));
+  if (report.foraDoRitmo.length) console.log("Fora do ritmo (conferir): " + report.foraDoRitmo.map(([r, g, p]) => `${r} (+${g}, ritmo ~${p}/semana)`).join(", "));
   const review = reviewBody(report);
   if (reviewFile && review) writeFileSync(reviewFile, review);
 }
