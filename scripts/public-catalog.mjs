@@ -38,8 +38,8 @@ function gateRisk(item) {
 export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
-  // stats run (catalog-format R22); one written by hand is dropped.
-  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, ...item }) => {
+  // stats run (catalog-format R22); one written by hand is dropped. `videoQuery` is curation only (catalog-format R4).
+  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, videoQuery: _curationOnly, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({

@@ -187,6 +187,16 @@ export function validateVideos(videos, where, max = MAX_VIDEOS) {
   return errors;
 }
 
+// The curation's search term for the weekly video suggestions (operations/video-suggestions.md R7). Items only;
+// the public catalog drops it (scripts/public-catalog.mjs).
+export function validateVideoQuery(value, where) {
+  if (value === undefined) return [];
+  if (typeof value !== "string" || value !== value.trim() || /[\r\n]/.test(value) || value.length < 3 || value.length > 80) {
+    return [`${where}: "videoQuery" é um texto de 3 a 80 caracteres, sem quebra de linha nem espaço nas pontas`];
+  }
+  return [];
+}
+
 // Filter fields, when the catalog knows more than can be deduced: extra uses and AIs, access (account, API
 // key or paid program), whether it works offline and the free disk space it needs (GB, with the models).
 export function validateFilters(item, where) {
@@ -248,7 +258,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (item.poderes !== undefined && !sentences(item.poderes)) errors.push(`${where}: "poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.poderes !== undefined && !sentences(item.en.poderes)) errors.push(`${where}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
     if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, titulo, criador, canal e verificado)`);
-    errors.push(...validateVideos(item.videos, where), ...validatePreview(item.previa, where, { tamanho, conteudo, id: item.id }));
+    errors.push(...validateVideos(item.videos, where), ...validateVideoQuery(item.videoQuery, where), ...validatePreview(item.previa, where, { tamanho, conteudo, id: item.id }));
     const check = INSTALL_TYPES[item.i?.t];
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
@@ -271,6 +281,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.temas && !catalogo.temas[p.tema]) errors.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
     if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
+    if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
     errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
   }
