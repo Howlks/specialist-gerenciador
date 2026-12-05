@@ -1121,6 +1121,13 @@ function boot() {
     updKeys()
     pauseGame()
   })
+  // The shared bar's "how it was made" panel covers the game: pause it, like a lost focus.
+  window.addEventListener('sa:panel', (e) => {
+    if (!e.detail || !e.detail.open) return
+    held.clear()
+    updKeys()
+    pauseGame()
+  })
   mqReduce.addEventListener('change', (e) => {
     reduce = e.matches
     kick()

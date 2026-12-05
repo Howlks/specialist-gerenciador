@@ -41,8 +41,16 @@
   if (lang === 'en') d.classList.add('sa-pending')
 
   var T = {
-    pt: { made: 'Exemplo feito com IA', back: 'Voltar ao site', backShort: 'Voltar', how: 'Como foi feito', howTitle: 'Como este exemplo foi feito', pack: 'Ver o pack', related: 'Pack relacionado', langLabel: 'Idioma', bar: 'Sobre este exemplo', close: 'Fechar' },
-    en: { made: 'Example made with AI', back: 'Back to the site', backShort: 'Back', how: 'How it was made', howTitle: 'How this example was made', pack: 'See the pack', related: 'Related pack', langLabel: 'Language', bar: 'About this example', close: 'Close' },
+    pt: {
+      made: 'Exemplo feito com IA', back: 'Voltar ao site', backShort: 'Voltar', how: 'Como foi feito', howTitle: 'Como este exemplo foi feito', pack: 'Ver o pack', related: 'Pack relacionado', langLabel: 'Idioma', bar: 'Sobre este exemplo', close: 'Fechar',
+      prompts: 'Os pedidos, em ordem', sent: 'Texto enviado, em inglês', sentNote: 'Só os caminhos de pasta foram encurtados.', translation: 'Tradução (não faz parte do prompt)', copy: 'Copiar', copied: 'Copiado', rules: 'Regras comuns aos quatro exemplos',
+      tools: 'Skills e ferramentas', inPack: 'do pack', outPack: 'fora do pack', notUsed: 'Do pack, não usados', outside: 'Feito fora das skills', controls: 'Controles', image: 'Imagem', loading: 'Carregando a história…', failed: 'Não deu para carregar a história completa agora.', packLink: 'Ver o pack', where: 'Claude Code', ratio: 'proporção', native: 'tamanho original',
+    },
+    en: {
+      made: 'Example made with AI', back: 'Back to the site', backShort: 'Back', how: 'How it was made', howTitle: 'How this example was made', pack: 'See the pack', related: 'Related pack', langLabel: 'Language', bar: 'About this example', close: 'Close',
+      prompts: 'The prompts, in order', sent: 'Text as sent, in English', sentNote: 'Only folder paths were shortened.', translation: 'Translation', copy: 'Copy', copied: 'Copied', rules: 'Rules shared by the four examples',
+      tools: 'Skills and tools', inPack: 'in the pack', outPack: 'not in the pack', notUsed: 'In the pack, not used', outside: 'Done outside the skills', controls: 'Controls', image: 'Image', loading: 'Loading the story…', failed: "Couldn't load the full story right now.", packLink: 'See the pack', where: 'Claude Code', ratio: 'ratio', native: 'native size',
+    },
   }
 
   function apply() {
@@ -107,16 +115,231 @@
     })
   }
 
-  var open = false
+  // ---------- "How it was made": a panel (a side sheet on a wide screen, a bottom sheet on a phone) with the story of the
+  // example from /examples/making-of.json: the prompts in order, the skills and tools, and what was done outside them.
+  // It opens from the bar's button or when the address ends with #how-it-was-made.
+  var ANCHOR = 'how-it-was-made'
+  var slug = (location.pathname.match(/\/examples\/([^/]+)\//) || [])[1] || ''
+  var story = null
+  var storyFailed = false
+  var asked = null
+  var dialog = null
+  var returnTo = null
+
+  function load() {
+    if (!asked) {
+      asked = fetch('/examples/making-of.json', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error(String(r.status))
+          return r.json()
+        })
+        .then(function (j) {
+          story = j
+          return j
+        })
+        .catch(function () {
+          storyFailed = true
+          return null
+        })
+    }
+    return asked
+  }
+
+  function pick(pair) {
+    return pair ? (lang === 'en' ? pair[1] : pair[0]) || pair[0] : ''
+  }
+  function longDate(iso) {
+    try {
+      return new Date(iso + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+    } catch (e) {
+      return iso
+    }
+  }
+  var COPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8" height="8" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.75 3.25A1.5 1.5 0 0 0 9.25 2H4a2 2 0 0 0-2 2v5.25a1.5 1.5 0 0 0 1.25 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+  var CLOSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+
+  function promptHtml(p, i, t) {
+    var img = p.image
+    var head =
+      '<div class="sa-step-head"><span class="sa-num" aria-hidden="true">' + (i + 1) + '</span><span class="sa-who">' + esc(pick(p.who)) + '</span></div>'
+    if (img) {
+      var ratio = img.ratio.replace(':', ' / ')
+      return (
+        '<li class="sa-step sa-step-img">' + head +
+        '<div class="sa-img-row"><img src="/examples/' + esc(slug) + '/img/' + esc(img.file) + '-720.webp" alt="" loading="lazy" decoding="async" style="aspect-ratio:' + ratio + '">' +
+        '<p class="sa-img-meta"><span>' + esc(t.ratio) + ' ' + esc(img.ratio) + '</span><span>' + esc(t.native) + ' ' + esc(img.size) + '</span></p></div>' +
+        '<blockquote class="sa-quote" lang="en">' + esc(p.text) + '</blockquote>' +
+        (lang === 'pt' && p.translation ? '<p class="sa-tr"><span>' + esc(t.translation) + '</span>' + esc(p.translation) + '</p>' : '') +
+        '<button type="button" class="sa-copy" data-copy="' + i + '">' + COPY + '<span>' + esc(t.copy) + '</span></button>' +
+        '</li>'
+      )
+    }
+    return (
+      '<li class="sa-step">' + head +
+      (p.summary ? '<p class="sa-summary">' + esc(pick(p.summary)) + '</p>' : '') +
+      '<details class="sa-more"><summary>' + esc(t.sent) + '</summary>' +
+      '<p class="sa-note">' + esc(t.sentNote) + '</p>' +
+      '<pre class="sa-pre" lang="en" tabindex="0">' + esc(p.text) + '</pre>' +
+      '<button type="button" class="sa-copy" data-copy="' + i + '">' + COPY + '<span>' + esc(t.copy) + '</span></button>' +
+      '</details>' +
+      '</li>'
+    )
+  }
+
+  function storyHtml(x, t) {
+    var made = (document.getElementById('sa-bar') || { getAttribute: function () { return '' } }).getAttribute('data-made-' + lang) || ''
+    var href = '/packs?lang=' + lang + '#pack-' + encodeURIComponent(x.pack.id)
+    var hasPage = x.prompts.some(function (p) {
+      return !p.image
+    })
+    var h = ''
+    h += '<p class="sa-meta"><span>' + esc(longDate(x.date)) + '</span><span>' + esc(t.where) + '</span><a href="' + href + '">' + esc(x.related ? t.related : 'Pack') + ': ' + esc(pick(x.pack.name)) + '</a></p>'
+    if (made) h += '<p class="sa-lede">' + esc(made) + '</p>'
+    h += '<p class="sa-intro">' + esc(pick(story.intro)) + '</p>'
+    h += '<section class="sa-sec" aria-labelledby="sa-h-prompts"><h3 id="sa-h-prompts">' + esc(t.prompts) + '</h3><ol class="sa-steps">'
+    for (var i = 0; i < x.prompts.length; i++) h += promptHtml(x.prompts[i], i, t)
+    h += '</ol>'
+    if (hasPage) h += '<details class="sa-more sa-rules"><summary>' + esc(t.rules) + '</summary><p>' + esc(pick(story.rules)) + '</p></details>'
+    h += '</section>'
+    h += '<section class="sa-sec" aria-labelledby="sa-h-tools"><h3 id="sa-h-tools">' + esc(t.tools) + '</h3><ul class="sa-tools">'
+    for (var j = 0; j < x.tools.length; j++) {
+      var tool = x.tools[j]
+      h +=
+        '<li><p class="sa-tool-name"><span>' + esc(pick(tool.name)) + '</span><span class="sa-tag' + (tool.inPack ? ' sa-tag-in' : '') + '">' + esc(tool.inPack ? t.inPack : t.outPack) + '</span></p>' +
+        '<p class="sa-tool-did">' + esc(pick(tool.did)) + '</p></li>'
+    }
+    h += '</ul>'
+    if (x.notUsed && x.notUsed.length) {
+      h += '<p class="sa-unused"><span>' + esc(t.notUsed) + ':</span> ' + esc(x.notUsed.map(pick).join(' · ')) + '</p>'
+    }
+    h += '</section>'
+    if (x.controls && x.controls.length) {
+      h += '<section class="sa-sec" aria-labelledby="sa-h-controls"><h3 id="sa-h-controls">' + esc(t.controls) + '</h3><dl class="sa-keys">'
+      for (var k = 0; k < x.controls.length; k++) h += '<div><dt>' + esc(pick(x.controls[k].keys)) + '</dt><dd>' + esc(pick(x.controls[k].does)) + '</dd></div>'
+      h += '</dl></section>'
+    }
+    h += '<section class="sa-sec" aria-labelledby="sa-h-outside"><h3 id="sa-h-outside">' + esc(t.outside) + '</h3><ul class="sa-list">'
+    for (var o = 0; o < x.outside.length; o++) h += '<li>' + esc(pick(x.outside[o])) + '</li>'
+    h += '</ul></section>'
+    h += '<p class="sa-foot">' + esc(pick(story.demo)) + '</p>'
+    return h
+  }
+
+  function renderHow() {
+    if (!dialog) return
+    var t = T[lang]
+    var body = dialog.querySelector('.sa-dlg-body')
+    dialog.querySelector('.sa-dlg-title').textContent = t.howTitle
+    dialog.querySelector('.sa-dlg-kicker').textContent = t.how
+    dialog.querySelector('.sa-dlg-x').setAttribute('aria-label', t.close)
+    var x = story && story.examples && story.examples[slug]
+    if (x) body.innerHTML = storyHtml(x, t)
+    else {
+      var made = (document.getElementById('sa-bar') || { getAttribute: function () { return '' } }).getAttribute('data-made-' + lang) || ''
+      body.innerHTML = (made ? '<p class="sa-lede">' + esc(made) + '</p>' : '') + '<p class="sa-intro" role="status">' + esc(storyFailed || story ? t.failed : t.loading) + '</p>'
+    }
+    body.setAttribute('aria-busy', String(!x && !storyFailed && !story))
+  }
+
+  function ensureDialog() {
+    if (dialog) return dialog
+    dialog = document.createElement('dialog')
+    dialog.id = 'sa-how-panel'
+    dialog.className = 'sa-dlg'
+    dialog.setAttribute('aria-labelledby', 'sa-dlg-title')
+    dialog.innerHTML =
+      '<div class="sa-dlg-in">' +
+      '<header class="sa-dlg-head"><div><p class="sa-dlg-kicker"></p><h2 class="sa-dlg-title" id="sa-dlg-title"></h2></div>' +
+      '<button type="button" class="sa-dlg-x">' + CLOSE + '</button></header>' +
+      '<div class="sa-dlg-body"></div>' +
+      '</div>'
+    document.body.appendChild(dialog)
+    // Keys typed in the panel stay in the panel (a game on the page listens to the window).
+    dialog.addEventListener('keydown', function (e) {
+      e.stopPropagation()
+    })
+    dialog.addEventListener('cancel', function (e) {
+      e.preventDefault()
+      closeHow()
+    })
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) closeHow()
+      var x = e.target.closest && e.target.closest('.sa-dlg-x')
+      if (x) closeHow()
+      var c = e.target.closest && e.target.closest('.sa-copy')
+      if (c) copyPrompt(c)
+    })
+    return dialog
+  }
+
+  function copyPrompt(btn) {
+    var x = story && story.examples[slug]
+    var p = x && x.prompts[Number(btn.getAttribute('data-copy'))]
+    if (!p || !navigator.clipboard) return
+    navigator.clipboard.writeText(p.text).then(function () {
+      var span = btn.querySelector('span')
+      span.textContent = T[lang].copied
+      btn.classList.add('sa-done')
+      setTimeout(function () {
+        span.textContent = T[lang].copy
+        btn.classList.remove('sa-done')
+      }, 1600)
+    }, function () {})
+  }
+
+  function setExpanded(v) {
+    var b = document.querySelector('#sa-bar .sa-how')
+    if (b) b.setAttribute('aria-expanded', String(v))
+  }
+
+  function openHow() {
+    var dlg = ensureDialog()
+    if (dlg.open) return
+    returnTo = document.activeElement
+    renderHow()
+    dlg.classList.remove('sa-closing')
+    if (typeof dlg.showModal === 'function') dlg.showModal()
+    else dlg.setAttribute('open', '')
+    d.classList.add('sa-lock')
+    setExpanded(true)
+    window.dispatchEvent(new CustomEvent('sa:panel', { detail: { open: true } }))
+    var body = dlg.querySelector('.sa-dlg-body')
+    body.scrollTop = 0
+    dlg.querySelector('.sa-dlg-x').focus()
+    load().then(function () {
+      if (dlg.open) renderHow()
+    })
+  }
+
+  function closeHow() {
+    if (!dialog || !dialog.open) return
+    var dlg = dialog
+    var done = function () {
+      dlg.classList.remove('sa-closing')
+      if (typeof dlg.close === 'function') dlg.close()
+      else dlg.removeAttribute('open')
+      d.classList.remove('sa-lock')
+      setExpanded(false)
+      if (location.hash === '#' + ANCHOR) history.replaceState(null, '', location.pathname + location.search)
+      var b = returnTo && document.contains(returnTo) ? returnTo : document.querySelector('#sa-bar .sa-how')
+      if (b && b.focus) b.focus()
+      window.dispatchEvent(new CustomEvent('sa:panel', { detail: { open: false } }))
+    }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (still) return done()
+    dlg.classList.add('sa-closing')
+    setTimeout(done, 180)
+  }
+
   function renderBar() {
     var bar = document.getElementById('sa-bar')
     if (!bar) return
     var t = T[lang]
     var pack = bar.getAttribute('data-pack') || ''
     var packName = bar.getAttribute('data-pack-' + lang) || ''
-    var made = bar.getAttribute('data-made-' + lang) || ''
     var related = bar.getAttribute('data-relation') === 'related'
     var href = '/packs?lang=' + lang + '#pack-' + encodeURIComponent(pack)
+    var open = !!(dialog && dialog.open)
     bar.setAttribute('aria-label', t.bar)
     bar.innerHTML =
       '<div class="sa-bar-row">' +
@@ -124,24 +347,18 @@
       '<p class="sa-what"><span class="sa-made">' + esc(t.made) + '</span>' +
       (packName ? '<span class="sa-dot" aria-hidden="true">·</span><a class="sa-pack" href="' + href + '">' + (related ? '<span class="sa-rel">' + esc(t.related) + ': </span>' : '') + esc(packName) + '</a>' : '') +
       '</p>' +
-      '<button type="button" class="sa-how" aria-expanded="' + open + '" aria-controls="sa-how-panel">' + INFO + '<span>' + esc(t.how) + '</span></button>' +
+      '<button type="button" class="sa-how" aria-haspopup="dialog" aria-expanded="' + open + '" aria-controls="sa-how-panel">' + INFO + '<span>' + esc(t.how) + '</span></button>' +
       '<div class="sa-lang" role="group" aria-label="' + esc(t.langLabel) + '">' +
       '<button type="button" data-l="pt" aria-pressed="' + (lang === 'pt') + '">PT</button>' +
       '<button type="button" data-l="en" aria-pressed="' + (lang === 'en') + '">EN</button>' +
       '</div>' +
       '<a class="sa-back" href="/?lang=' + lang + '">' + ARROW + '<span class="sa-long">' + esc(t.back) + '</span><span class="sa-short">' + esc(t.backShort) + '</span></a>' +
-      '</div>' +
-      '<div class="sa-panel" id="sa-how-panel" role="region" aria-label="' + esc(t.howTitle) + '"' + (open ? '' : ' hidden') + '>' +
-      '<p class="sa-panel-title">' + esc(t.howTitle) + '</p>' +
-      '<p class="sa-panel-text">' + esc(made) + '</p>' +
-      (packName ? '<a class="sa-panel-link" href="' + href + '">' + esc(t.pack) + ': ' + esc(packName) + ' →</a>' : '') +
       '</div>'
     var how = bar.querySelector('.sa-how')
-    how.addEventListener('click', function () {
-      open = !open
-      renderBar()
-      bar.querySelector('.sa-how').focus()
-    })
+    how.addEventListener('click', openHow)
+    // Fetch the story ahead when the person shows interest, so the panel opens complete.
+    how.addEventListener('pointerenter', load)
+    how.addEventListener('focus', load)
     var langs = bar.querySelectorAll('.sa-lang button')
     for (var i = 0; i < langs.length; i++) {
       langs[i].addEventListener('click', function (e) {
@@ -150,29 +367,19 @@
         if (b) b.focus()
       })
     }
+    if (open) renderHow()
   }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && open) {
-      open = false
-      renderBar()
-      var b = document.querySelector('#sa-bar .sa-how')
-      if (b) b.focus()
-    }
-  })
-  document.addEventListener('click', function (e) {
-    if (!open) return
-    var bar = document.getElementById('sa-bar')
-    if (bar && !bar.contains(e.target)) {
-      open = false
-      renderBar()
-    }
-  })
+  function fromHash() {
+    if (location.hash === '#' + ANCHOR) openHow()
+  }
+  window.addEventListener('hashchange', fromHash)
 
   function ready() {
     apply()
     renderBar()
     d.classList.remove('sa-pending')
+    fromHash()
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready)
   else ready()

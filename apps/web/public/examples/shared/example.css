@@ -28,13 +28,94 @@ html.sa-pending body{visibility:hidden}
 .sa-back svg{width:15px;height:15px}
 .sa-short{display:none}
 #sa-bar a:focus-visible,#sa-bar button:focus-visible{outline:2px solid #f2a372;outline-offset:2px}
-.sa-panel{position:absolute;top:calc(100% + 8px);right:max(16px,env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 32px));padding:16px 18px;border-radius:14px;background:#191c20;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;animation:sa-in .18s cubic-bezier(.2,.8,.2,1)}
-.sa-panel[hidden]{display:none}
-.sa-panel-title{margin:0;font:600 11px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#9aa1a9}
-.sa-panel-text{margin:0;font-size:14px;line-height:1.55;color:#e8eaed}
-.sa-panel-link{color:#f2a372;text-decoration:none;font-weight:600;font-size:13.5px;align-self:flex-start}
-.sa-panel-link:hover{text-decoration:underline}
-@keyframes sa-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (max-width:760px){.sa-how span{display:none}.sa-how{width:32px;padding:0;justify-content:center}.sa-dot,.sa-pack{display:none}}
 @media (max-width:420px){.sa-long{display:none}.sa-short{display:inline}.sa-bar-row{gap:8px}.sa-made{font-size:12.5px}}
-@media (prefers-reduced-motion:reduce){.sa-panel{animation:none}}
+
+/* "How it was made": a side sheet on a wide screen, a bottom sheet on a phone. Dark like the bar, on every example. */
+html.sa-lock{overflow:hidden}
+.sa-dlg{--sa-ink:#eceef1;--sa-soft:#c3c8ce;--sa-muted:#8f969e;--sa-line:rgba(255,255,255,.085);--sa-card:rgba(255,255,255,.035);--sa-accent:#f2a372;position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(540px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--sa-line);background:#121417;color:var(--sa-ink);font:400 14.5px/1.6 "Figtree","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:0;box-shadow:-40px 0 80px -40px rgba(0,0,0,.8);overscroll-behavior:contain}
+.sa-dlg *,.sa-dlg *::before,.sa-dlg *::after{box-sizing:border-box}
+.sa-dlg[open]{display:flex;animation:sa-side .32s cubic-bezier(.23,1,.32,1)}
+.sa-dlg.sa-closing{animation:sa-side-out .18s cubic-bezier(.4,0,1,1) forwards}
+.sa-dlg::backdrop{background:rgba(6,7,9,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:sa-fade .32s ease}
+.sa-dlg.sa-closing::backdrop{animation:sa-fade-out .18s ease forwards}
+.sa-dlg-in{display:flex;flex-direction:column;width:100%;min-height:0}
+.sa-dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 18px 28px;border-bottom:1px solid var(--sa-line);flex:none}
+.sa-dlg-kicker{margin:0 0 6px;font:600 11px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--sa-accent)}
+.sa-dlg-title{margin:0;font:600 21px/1.25 "Figtree","Segoe UI",system-ui,sans-serif;letter-spacing:-.012em;color:#fff;text-wrap:balance}
+.sa-dlg-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -8px 0 0;border-radius:999px;border:1px solid var(--sa-line);background:transparent;color:var(--sa-soft);cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.sa-dlg-x:hover{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.18)}
+.sa-dlg-x svg{width:16px;height:16px}
+.sa-dlg-body{flex:1;min-height:0;overflow-y:auto;padding:20px 28px calc(36px + env(safe-area-inset-bottom,0px));scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+.sa-dlg :focus-visible{outline:2px solid var(--sa-accent);outline-offset:2px}
+.sa-dlg p{margin:0}
+.sa-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px!important}
+.sa-meta>*{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--sa-line);background:var(--sa-card);font:500 12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sa-soft);text-decoration:none}
+.sa-meta a{color:var(--sa-accent);border-color:rgba(242,163,114,.32)}
+.sa-meta a:hover{background:rgba(242,163,114,.1)}
+.sa-lede{font-size:16px;line-height:1.55;color:#fff;font-weight:500;text-wrap:pretty}
+.sa-intro{margin-top:10px!important;color:var(--sa-soft);text-wrap:pretty}
+.sa-sec{margin-top:30px;padding-top:24px;border-top:1px solid var(--sa-line)}
+.sa-sec h3{margin:0 0 14px;font:600 11.5px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--sa-muted)}
+.sa-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:none}
+.sa-step{position:relative;padding:14px 16px 16px;border-radius:14px;border:1px solid var(--sa-line);background:var(--sa-card)}
+.sa-step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sa-num{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:999px;background:rgba(242,163,114,.14);color:var(--sa-accent);font:600 11.5px/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.sa-who{font:500 12px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sa-muted)}
+.sa-summary{color:var(--sa-ink);text-wrap:pretty}
+.sa-more{margin-top:10px}
+.sa-more>summary{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;list-style:none;font-weight:600;font-size:13.5px;color:var(--sa-accent);border-radius:6px}
+.sa-more>summary::-webkit-details-marker{display:none}
+.sa-more>summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .2s cubic-bezier(.23,1,.32,1);margin-right:2px}
+.sa-more[open]>summary::before{transform:rotate(45deg)}
+.sa-more>summary:hover{color:#ffc29b}
+.sa-note{margin:6px 0 8px!important;font-size:12.5px;color:var(--sa-muted)}
+.sa-pre{margin:0;max-height:340px;overflow:auto;padding:14px 16px;border-radius:10px;background:#0b0c0e;border:1px solid var(--sa-line);font:400 12.5px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace;color:#d4d8dd;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin}
+.sa-copy{display:inline-flex;align-items:center;gap:7px;margin-top:10px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--sa-line);background:transparent;color:var(--sa-soft);font:600 12.5px/1 "Figtree","Segoe UI",system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s,transform .12s}
+.sa-copy:hover{background:rgba(255,255,255,.06);color:#fff}
+.sa-copy:active{transform:scale(.97)}
+.sa-copy svg{width:14px;height:14px}
+.sa-copy.sa-done{color:#9fdcb4;border-color:rgba(159,220,180,.35)}
+.sa-rules>summary{color:var(--sa-soft)}
+.sa-rules p{margin-top:6px!important;font-size:13.5px;color:var(--sa-soft);text-wrap:pretty}
+.sa-img-row{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.sa-img-row img{display:block;width:112px;height:auto;flex:none;border-radius:8px;background:#22262b;object-fit:cover;border:1px solid var(--sa-line)}
+.sa-img-meta{display:flex;flex-direction:column;gap:4px;font:500 12px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sa-muted)}
+.sa-quote{margin:0;padding:12px 14px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:#0b0c0e;font:italic 400 15px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:var(--sa-ink);text-wrap:pretty}
+.sa-tr{margin-top:10px!important;font-size:13px;color:var(--sa-soft)}
+.sa-tr span{display:block;margin-bottom:2px;font:500 11px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;color:var(--sa-muted)}
+.sa-tools{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sa-tools li{padding:12px 0;border-bottom:1px solid var(--sa-line)}
+.sa-tools li:first-child{padding-top:0}
+.sa-tools li:last-child{border-bottom:0}
+.sa-tool-name{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-weight:600;color:#fff;font-size:15px}
+.sa-tag{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--sa-line);font:500 11px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sa-muted)}
+.sa-tag-in{border-color:rgba(242,163,114,.38);color:var(--sa-accent);background:rgba(242,163,114,.08)}
+.sa-tool-did{margin-top:4px!important;color:var(--sa-soft);font-size:14px;text-wrap:pretty}
+.sa-unused{margin-top:14px!important;padding:10px 12px;border-radius:10px;background:var(--sa-card);font-size:13px;color:var(--sa-soft)}
+.sa-unused span{color:var(--sa-muted);font-weight:600}
+.sa-keys{margin:0;display:grid;gap:8px}
+.sa-keys div{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px;align-items:baseline}
+.sa-keys dt{font:500 12.5px/1.4 "JetBrains Mono",ui-monospace,Consolas,monospace;color:#fff}
+.sa-keys dd{margin:0;color:var(--sa-soft);font-size:14px}
+.sa-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.sa-list li{position:relative;padding-left:18px;color:var(--sa-soft);text-wrap:pretty}
+.sa-list li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;border-radius:999px;background:rgba(242,163,114,.6)}
+.sa-foot{margin-top:28px!important;padding-top:18px;border-top:1px solid var(--sa-line);font-size:12.5px;color:var(--sa-muted);text-wrap:pretty}
+@keyframes sa-side{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sa-side-out{to{transform:translateX(20px);opacity:0}}
+@keyframes sa-up{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sa-down{to{transform:translateY(24px);opacity:0}}
+@keyframes sa-fade{from{opacity:0}}
+@keyframes sa-fade-out{to{opacity:0}}
+@media (max-width:640px){
+  .sa-dlg{inset:auto 0 0 0;width:100vw;height:auto;max-height:min(88dvh,calc(100dvh - 24px));border-left:0;border-top:1px solid var(--sa-line);border-radius:18px 18px 0 0;box-shadow:0 -30px 70px -30px rgba(0,0,0,.8)}
+  .sa-dlg[open]{animation-name:sa-up}
+  .sa-dlg.sa-closing{animation-name:sa-down}
+  .sa-dlg-head{padding:18px 18px 14px 20px}
+  .sa-dlg-title{font-size:19px}
+  .sa-dlg-body{padding:18px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+  .sa-img-row img{width:88px}
+  .sa-keys div{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){.sa-dlg[open],.sa-dlg.sa-closing,.sa-dlg::backdrop{animation:none}.sa-more>summary::before{transition:none}}

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ import { Faq, QUESTIONS } from '@/features/home/Faq'
 import { Highlights, TABS } from '@/features/home/Highlights'
 import { Steps } from '@/features/home/Steps'
 import { HeroDemo } from '@/features/home/demo/HeroDemo'
-import { DEMO_MEDIA } from '@/features/home/demo/media'
+import { EXAMPLES, exampleClip } from '@/features/examples/examples'
 import { SCENARIOS, TOOLS, buildScript, exampleVerdicts, timeline } from '@/features/home/demo/scenarios'
 import { EN, PT, Providers } from './support'
 
@@ -71,11 +71,11 @@ describe('home: ask your AI', () => {
 const AGENT = { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) }
 
 describe('home: example conversation', () => {
-  it('each scenario is a catalog pack, and the lines come from it: pack name, item names and counts', () => {
-    expect(SCENARIOS.map((x) => x.pack)).toEqual(['agencia', 'dublagem', 'jogos-godot', 'imagem'])
+  it('each scenario is a real example and its catalog pack, and the lines come from the pack: name, items and counts', () => {
+    expect(SCENARIOS.map((x) => x.id)).toEqual(EXAMPLES.map((x) => x.slug))
     for (const x of SCENARIOS) {
-      const pack = packById(x.pack)!
-      expect(pack, x.pack).toBeTruthy()
+      const pack = packById(x.example.pack)!
+      expect(pack, x.example.pack).toBeTruthy()
       const n = pack.mods.length
       const pt = buildScript(x, PT)
       expect(pt.items.map((m) => m.id)).toEqual(pack.mods)
@@ -89,10 +89,19 @@ describe('home: example conversation', () => {
       expect(v.ok + v.slow + v.no).toBe(n)
       if (v.ok === n) expect(pt.calls[1]!.result).toContain(`os ${n} rodam bem`)
       expect(buildScript(x, EN).calls[0]!.result).toBe(`Pack “${pack.en?.name || pack.name}” · ${n} items`)
-      expect(DEMO_MEDIA[x.id].webm).toMatch(/^\/demo\/[\w-]+\.webm$/)
-      expect(existsSync(join(__dirname, '..', 'public', DEMO_MEDIA[x.id].webm))).toBe(true)
-      expect(existsSync(join(__dirname, '..', 'public', DEMO_MEDIA[x.id].mp4))).toBe(true)
-      expect(existsSync(join(__dirname, '..', 'public', DEMO_MEDIA[x.id].poster))).toBe(true)
+      expect(pt.next.length).toBeGreaterThan(20)
+      expect(buildScript(x, EN).next).not.toBe(pt.next)
+      // The steps after the second message are the real work of the example, in its order, in the page language.
+      expect(pt.steps.map((s) => `${s.by}:${s.name}`)).toEqual(x.example.steps.map((s) => `${s.by}:${s.name}`))
+      expect(pt.steps.map((s) => s.did)).toEqual(x.example.steps.map((s) => s.did[0]))
+      expect(buildScript(x, EN).steps.map((s) => s.did)).toEqual(x.example.steps.map((s) => s.did[1]))
+      const tl = timeline(pt)
+      expect(tl.typed).toBeLessThan(tl.calls[0]!.start)
+      expect(tl.calls.at(-1)!.done).toBeLessThan(tl.nextStart)
+      expect(tl.nextTyped).toBeLessThan(tl.steps[0]!.start)
+      expect(tl.steps.at(-1)!.done).toBeLessThan(tl.build)
+      expect(tl.build).toBeLessThan(tl.media)
+      expect(tl.media).toBeLessThan(tl.end)
     }
   })
   it('scenario and AI tabs: click, arrow keys (wrapping), Home and End; one panel labelled by both', () => {
@@ -100,7 +109,7 @@ describe('home: example conversation', () => {
     const [scenarios, ais] = screen.getAllByRole('tablist')
     const st = () => within(scenarios!).getAllByRole('tab')
     const at = () => within(ais!).getAllByRole('tab')
-    expect(st().map((t) => t.textContent)).toEqual(['Site 3D', 'Vídeo dublado', 'Jogo na Godot', 'IA no seu PC'])
+    expect(st().map((t) => t.textContent)).toEqual(['Site 3D', 'Jogo no navegador', 'Imagens com IA', 'App com banco'])
     expect(at().map((t) => t.textContent)).toEqual(['Claude Code', 'Cursor', 'Codex'])
     expect(st().map((t) => t.tabIndex)).toEqual([0, -1, -1, -1])
     fireEvent.keyDown(st()[0]!, { key: 'ArrowLeft' })
@@ -112,50 +121,97 @@ describe('home: example conversation', () => {
     expect(st()[3]!.getAttribute('aria-selected')).toBe('true')
     fireEvent.click(st()[1]!)
     const panel = screen.getByRole('tabpanel')
-    expect(panel.querySelector('ol[data-active]')!.textContent).toContain('Quero dublar os meus vídeos')
+    expect(panel.querySelector('ol')!.textContent).toContain('Quero fazer um jogo 3D')
     fireEvent.click(at()[2]!)
     expect(panel.getAttribute('data-look')).toBe('chat')
-    expect(panel.getAttribute('aria-labelledby')).toBe('demo-s-dub demo-ai-codex')
+    expect(panel.getAttribute('aria-labelledby')).toBe('demo-s-browser-game demo-ai-codex')
     expect(panel.textContent).toContain('Codex')
     fireEvent.keyDown(at()[2]!, { key: 'ArrowRight' })
     expect(panel.getAttribute('data-look')).toBe('terminal')
     expect(document.activeElement).toBe(at()[0])
   })
-  it('plays while visible: types the request, then each call; the pointer on it pauses the autoplay', () => {
+  it('plays while visible: the request, each call, the second message, then the result, which is never an empty box', () => {
     vi.useFakeTimers()
     try {
       const { container } = render(<Providers><HeroDemo /></Providers>)
       const tl = timeline(buildScript(SCENARIOS[0]!, PT))
-      const active = () => container.querySelector('ol[data-active]')!
-      const states = () => [...active().querySelectorAll('[data-state]')].map((e) => e.getAttribute('data-state'))
-      expect(states()).toEqual(['wait', 'wait', 'wait', 'wait', 'wait'])
+      const list = () => container.querySelector('ol')!
+      const resultOf = () => [...list().children].find((li) => li.querySelector('figure'))
+      const calls = () => [...list().querySelectorAll('li[data-state]')].filter((e) => !e.querySelector('figure')).map((e) => e.getAttribute('data-state'))
+      expect(calls()).toEqual([])
+      expect(list().querySelector('figure')).toBeNull()
       fireEvent.mouseEnter(screen.getByRole('tabpanel').parentElement!)
       act(() => vi.advanceTimersByTime(tl.calls[0]!.done + 200))
-      expect(states()[0]).toBe('wait')
+      expect(calls()).toEqual([])
       fireEvent.mouseLeave(screen.getByRole('tabpanel').parentElement!)
       act(() => vi.advanceTimersByTime(tl.calls[0]!.done + 200))
-      expect(states()[0]).toBe('done')
-      expect(active().querySelector('p')!.textContent).toBe('Quero fazer um site 3D. O que eu instalo?')
+      expect(calls()[0]).toBe('done')
+      expect(list().querySelector('p')!.textContent).toBe('Quero um site 3D com cara de agência para o meu estúdio. O que eu instalo?')
+      // Step by step to the end: the result exists only from its step, and always shows the real poster with a status.
+      let t = tl.calls[0]!.done + 200
+      let sawBuild = false
+      while (t + 250 < tl.end) {
+        act(() => vi.advanceTimersByTime(250))
+        t += 250
+        const result = resultOf()
+        if (t < tl.build - 100) expect(result, `at ${t}`).toBeUndefined()
+        if (!result) continue
+        expect(result.querySelector('img')!.getAttribute('src')).toBe(exampleClip('3d-landing', 'pt').poster)
+        const state = result.getAttribute('data-state')
+        if (state === 'build') {
+          sawBuild = true
+          expect(result.textContent).toContain('Montando o resultado…')
+        } else expect(result.textContent).toContain('Landing page com cena 3D')
+      }
+      expect(sawBuild).toBe(true)
+      expect(resultOf()!.getAttribute('data-state')).toBe('ready')
+      expect(list().textContent).toContain('Agora faz a landing page de um estúdio fictício')
+      // The real work, in order, before the result: the four skills of the pack, then the browser check.
+      const steps = [...list().querySelectorAll('li[data-step]')].map((e) => e.textContent)
+      expect(steps).toHaveLength(5)
+      expect(steps[0]).toContain('skill · frontend-design')
+      expect(steps[3]).toContain('skill · impeccable')
+      expect(steps[4]).toContain('mcp · chrome-devtools')
+      const order = [...list().children]
+      expect(order.indexOf(order.find((e) => e.hasAttribute('data-step'))!)).toBeLessThan(order.indexOf(resultOf()!))
     } finally {
       vi.useRealTimers()
     }
   })
-  it('with reduce motion: the final state at once, no typing, the clip stopped on its poster with a play button', () => {
+  it('the window has a fixed height at every width and the conversation scrolls inside it, from the top on a new scenario', () => {
+    const css = readFileSync(join(__dirname, '..', 'src', 'features', 'home', 'demo', 'HeroDemo.module.css'), 'utf8')
+    expect(css).toMatch(/\.window\{[^}]*height:\d+px/)
+    for (const w of [1100, 560]) expect(css).toMatch(new RegExp(`@media \\(max-width:${w}px\\)\\{\\.window\\{height:\\d+px\\}\\}`))
+    expect(css).toMatch(/\.scroll\{[^}]*overflow-y:auto/)
+    render(<Providers><HeroDemo /></Providers>)
+    const scroll = screen.getByTestId('demo-scroll')
+    expect(scroll.querySelector('ol')).toBeTruthy()
+    scroll.scrollTop = 120
+    fireEvent.click(within(screen.getAllByRole('tablist')[0]!).getAllByRole('tab')[2]!)
+    expect(scroll.scrollTop).toBe(0)
+  })
+  it('with reduce motion: the final state at once, the clip stopped on its poster with a play button and an honest caption', () => {
     const original = window.matchMedia
     window.matchMedia = (q: string) => ({ ...original(q), matches: q.includes('reduce') })
     try {
       render(<Providers><HeroDemo /></Providers>)
       const panel = screen.getByRole('tabpanel')
-      const active = panel.querySelector('ol[data-active]')!
-      expect(active.querySelector('p')!.textContent).toBe('Quero fazer um site 3D. O que eu instalo?')
-      expect(active.querySelector('[data-caret]')).toBeNull()
-      expect([...active.querySelectorAll('[data-state]')].map((e) => e.getAttribute('data-state'))).toEqual(['done', 'done', 'done', 'done', 'done'])
-      const video = active.querySelector('video')!
-      expect(video.getAttribute('poster')).toBe(DEMO_MEDIA['site-3d'].poster)
+      const list = panel.querySelector('ol')!
+      expect(list.querySelector('p')!.textContent).toBe('Quero um site 3D com cara de agência para o meu estúdio. O que eu instalo?')
+      expect(list.querySelector('[data-caret]')).toBeNull()
+      // Four connector calls, the five steps of the real work, then the result.
+      expect([...list.querySelectorAll('li[data-state]')].map((e) => e.getAttribute('data-state'))).toEqual([...Array<string>(9).fill('done'), 'ready'])
+      const video = list.querySelector('video')!
+      expect(video.getAttribute('poster')).toBe(exampleClip('3d-landing', 'pt').poster)
       expect(video.getAttribute('preload')).toBe('none')
       expect(video.hasAttribute('autoplay')).toBe(false)
       expect(within(panel).getByRole('button', { name: 'Reproduzir o vídeo' })).toBeTruthy()
-      expect(active.textContent).toContain('ilustração do tipo de resultado')
+      expect(list.textContent).toContain('Feito no Claude Code com Frontend Design, UI UX Pro Max, Skills do Emil Kowalski e Impeccable, deste pack.')
+      expect(within(panel).getByRole('link', { name: 'Abrir o exemplo: Landing page com cena 3D' }).getAttribute('href')).toBe('/examples/3d-landing/?lang=pt')
+      // "Como foi feito": the number of prompts and the date, to the panel of the example page.
+      const how = within(panel).getByRole('link', { name: /^Como foi feito: Landing page com cena 3D\./ })
+      expect(how.getAttribute('href')).toBe('/examples/3d-landing/?lang=pt#how-it-was-made')
+      expect(how.textContent).toBe('Como foi feito1 pedido · 4 de dezembro de 2026')
     } finally {
       window.matchMedia = original
     }
