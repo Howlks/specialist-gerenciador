@@ -26,7 +26,7 @@ export interface ScanResult {
   scannedAt: string
 }
 
-type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'>
+type ScanClaude = Pick<Claude, 'listPlugins' | 'marketplaces' | 'inventory' | 'listSkills' | 'listMcp'> & Partial<Pick<Claude, 'readOnce'>>
 
 export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; exec: ExecLike }) {
   let idx: MatchIndex | null = null
@@ -92,7 +92,8 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
         path: s.dir,
         remote: s.git?.url || null,
         description: s.description,
-        tokens: Math.round((s.description || '').length / 4) + 20,
+        // The library's count, the same number as `specialist-agent context`.
+        tokens: s.tokens,
         can: { toggle: true, update: !!s.git?.url, remove: true, open: true },
       }
     })
@@ -179,8 +180,13 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   /** Full list. registry = what the app installed or the user marked as "já tenho". */
   async function scan(cat: Catalog, registry: Partial<Registry> = {}): Promise<ScanResult> {
     const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
-    const p = await plugins(cat, byId)
-    const list = [...p.list, ...skills(cat, byId), ...mcps(cat, byId), ...folders(cat, byId)]
+    // One read of Claude Code per scan: plugins and skills share the library's inventory.
+    const claudeLists = async () => {
+      const p = await plugins(cat, byId)
+      return { p, list: [...p.list, ...skills(cat, byId), ...mcps(cat, byId)] }
+    }
+    const { p, list: fromClaude } = await (claude.readOnce ? claude.readOnce(claudeLists) : claudeLists())
+    const list = [...fromClaude, ...folders(cat, byId)]
     const known = new Set(list.map((e) => e.itemId).filter((x): x is string => !!x))
     list.push(...(await programs(cat, byId, known)))
     for (const e of list) if (e.itemId) known.add(e.itemId)

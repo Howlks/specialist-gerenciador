@@ -8,6 +8,7 @@ import { account } from './account'
 import { explore } from './explore'
 import { drawer } from './drawer'
 import { home } from './home'
+import { examples } from './examples'
 import { packs } from './packs'
 import { pc } from './pc'
 import { scripts } from './scripts'
@@ -18,6 +19,7 @@ import { oneClick } from './one-click'
 export const TEXTS = {
   ...common,
   ...home,
+  ...examples,
   ...findPacks,
   ...pc,
   ...explore,

@@ -3,7 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSecurity, shouldScan } from "./security-rules.mjs";
+import { buildSecurity, sealContent, shouldScan } from "./security-rules.mjs";
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
 const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSON.parse(readFileSync(join(DATA, name), "utf8")) : defaultValue);
@@ -12,7 +12,8 @@ const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSO
 // Security seal: build checks + code scan (data/seguranca.json) + curation review.
 function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
   const raw = seguranca.conteudo?.[item.repo] || null;
-  const conteudo = shouldScan(item) ? raw : null;
+  // The seal uses the released commit's code findings, or the newest reading's while none is released (security-phase-2 R17).
+  const conteudo = shouldScan(item) ? sealContent(raw) : null;
   // Programs and libraries do not have their code read, but the package the install command runs (npx, uvx) is checked.
   const dePacotes = !conteudo && raw && Array.isArray(raw.achados) ? raw.achados.filter((a) => a.pacote) : [];
   const seg = buildSecurity({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });

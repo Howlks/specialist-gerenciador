@@ -24,7 +24,7 @@ R8. `leu` is `null` without `seg` (as in `site/security-and-seals.md` R1). With 
 R9. The "O que foi lido" block of the Security section (`planned/full-catalog-scan.md` R11, which comes first) gains one line per R8 layer, "Não li o código deste item" when `codigo` is `nao-leu`, and a fixed list of what no read checks (natural-language injection, what a hook's script does beyond the patterns, secrets and binary content; `operations/catalog-security.md`). The number of files read, the large ones, the cut, the binaries and the code in other languages come from `seg.leitura`, not from this list; without `seg.leitura`, the `arquivos` number applies when it exists. It does not change the seal or the 8 checks of `site/security-and-seals.md` R7, and it complements the report of `planned/security-phase-2.md` R14. Changes `site/security-and-seals.md` R5 and `manager/drawer-and-media.md` R12.
 
 **Screens**
-R10. Site: the drawer shows "Como funciona" and "O que muda no seu computador" between the verdict and the affiliates. The `os` is the global state's (`site/item-drawer.md` R18) and `base` is `~/SpecialistAgent`. "O que muda" goes away with the item in `have`. Changes `site/item-drawer.md` R6.
+R10. Site: the drawer shows "Como funciona" and "O que muda no seu computador" between the verdict and the affiliates. The `os` is the global state's (`site/item-drawer.md` R18) and `base` is `~/SpecialistAgent`. "O que muda" goes away with the item in `have`. Changes `site/item-drawer.md` R9.
 R11. Manager: `CatalogDetails` shows the same two blocks between the PC verdict and "Como usar" ("How to use"). "O que muda" only shows with the item not installed. Changes `manager/drawer-and-media.md` R10.
 R12. The blocks only inform: they do not enable, install or write anything. Installing follows the plan and the confirmation of `manager/install-plan-and-advanced-use.md` R19 and R20.
 R13. The new texts (types, effects and layers) exist in Portuguese and English on the site and in the manager, never with "seguro", "safe" or "secure" (`planned/security-phase-2.md` R15; the seal says "analisado" ("analyzed")).
@@ -42,7 +42,7 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 - `specialist-context: src/core/controller/explicar.ts` (new) — files that change and security count (R15, R16); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/profile.ts:42` and `packages/cli/src/args.ts:100` — `--explain` (R14)
 - `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
-- `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:34` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:46` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
+- `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:182` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:46` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `features/security/SecuritySection.tsx:14` — blocks (R11, R9); `apps/manager/src/shared/catalog.ts` — type; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 
 ## Tests
@@ -56,7 +56,7 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 ## Known failures
 
 - A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/security/security.ts:56`
-- The scan discards how many files it read: `scanRepo` returns `arquivos` and the record does not keep it. Until phase 2, `arquivos` stays `null`. `scripts/security.mjs:123`, `scripts/security.mjs:196-198`
+- `seg.arquivos` only comes with a released commit (`operations/catalog-security.md` R20): until the first one, 7 days after the first run that reads the repository again, `arquivos` stays `null`. `scripts/security-rules.mjs:146-150`
 - No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
 - The plan shows the raw command, without saying what it changes. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:18`
 - Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`

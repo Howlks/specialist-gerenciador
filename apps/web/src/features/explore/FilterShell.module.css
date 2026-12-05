@@ -1,0 +1,100 @@
+/* The bar sticks right under the header. At rest it sits on the page; stuck, a full-bleed band (the header's surface,
+   a hairline and a soft shadow) fades in behind it. The band is drawn with box-shadows, which never widen the page. */
+.shell{--side:268px;--ctl-h:42px;--bar-shadow:rgba(23,25,28,.10);display:flex;flex-direction:column;gap:var(--s2)}
+@media (prefers-color-scheme:dark){:global(:root:not([data-theme="light"])) .shell{--bar-shadow:rgba(0,0,0,.5)}}
+:global(:root[data-theme="dark"]) .shell{--bar-shadow:rgba(0,0,0,.5)}
+.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h));z-index:10;display:flex;flex-direction:column;gap:var(--s2);padding-block:var(--s3);isolation:isolate}
+.bar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--bg);clip-path:inset(0 -100vmax -48px);
+  box-shadow:0 -100vmax 0 100vmax var(--bg),0 calc(1px - 100vmax) 0 100vmax transparent,0 calc(10px - 100vmax) 22px 100vmax transparent;
+  transition:background-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out)}
+.bar[data-stuck]::before{background:var(--surface);box-shadow:0 -100vmax 0 100vmax var(--surface),0 calc(1px - 100vmax) 0 100vmax var(--line),0 calc(10px - 100vmax) 22px 100vmax var(--bar-shadow)}
+.row{display:flex;align-items:center;gap:var(--s2)}
+
+/* search */
+.search{position:relative;flex:1;min-width:0}
+.search .input{display:block;width:100%;height:var(--ctl-h);margin:0;padding:0 var(--s10);font:400 var(--fs-md)/1.2 var(--body);color:var(--ink);background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--shadow-sm);transition:border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out);-webkit-appearance:none;appearance:none}
+.search .input::placeholder{color:var(--faint);opacity:1}
+.search .input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.search .input:hover{border-color:var(--card-hover)}
+.search .input:focus,.search .input:focus-visible{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px color-mix(in srgb,var(--copper) 24%,transparent)}
+.searchIcon{position:absolute;left:var(--s3);top:50%;width:18px;height:18px;translate:0 -50%;color:var(--faint);pointer-events:none;transition:color var(--dur-1)}
+.search:focus-within .searchIcon{color:var(--copper)}
+.kbd{position:absolute;right:var(--s3);top:50%;translate:0 -50%;display:none;min-width:22px;padding:3px 6px;font:500 var(--fs-xs)/1 var(--mono);color:var(--faint);text-align:center;background:var(--panel);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;pointer-events:none;transition:opacity var(--dur-1)}
+@media (hover:hover) and (pointer:fine){.kbd{display:block}}
+.search:focus-within .kbd{opacity:0}
+.clearQ{position:absolute;right:var(--s1);top:50%;translate:0 -50%;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;transition:background-color var(--dur-1),color var(--dur-1)}
+.clearQ:hover{background:var(--panel);color:var(--ink)}
+.clearQ svg{width:14px;height:14px}
+
+/* sort order (in the bar on a wide screen, in the sheet on a small one) */
+.pick{position:relative;display:block}
+.pick select{width:100%;height:var(--ctl-h);min-width:168px;margin:0;padding:0 var(--s8) 0 var(--s3);font:500 var(--fs-sm)/1.2 var(--body);color:var(--ink);background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--shadow-sm);cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color var(--dur-1)}
+.pick select:hover{border-color:var(--card-hover)}
+.pick svg{position:absolute;right:var(--s3);top:50%;width:14px;height:14px;translate:0 -50%;rotate:90deg;color:var(--muted);pointer-events:none}
+.sort{flex:none}
+
+/* "Filtros (n)": only on a small screen, and only with JS (without it the column shows in the page) */
+.filtersBtn{display:none;flex:none;align-items:center;gap:var(--s2);height:var(--ctl-h);padding:0 var(--s3);font:600 var(--fs-sm)/1 var(--body);color:var(--ink);background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--shadow-sm);cursor:pointer;transition:border-color var(--dur-1),transform var(--dur-1) var(--ease-out)}
+.filtersBtn svg{width:18px;height:18px;color:var(--muted)}
+.filtersBtn[data-on]{border-color:color-mix(in srgb,var(--copper) 55%,var(--line2))}
+.filtersBtn[data-on] svg{color:var(--copper)}
+.filtersBtn:active{transform:scale(.97)}
+.badge{display:inline-block;min-width:20px;height:20px;padding:0 6px;font:700 11.5px/20px var(--mono);text-align:center;color:var(--on-copper);background:var(--copper);border-radius:var(--r-pill);letter-spacing:0;font-variant-numeric:tabular-nums}
+
+/* count, active filters and the link: always one line */
+.meta{display:flex;align-items:center;gap:var(--s3);min-height:30px}
+.count{flex:none;margin:0;font:600 var(--fs-sm)/1.2 var(--body);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sep{flex:none;width:1px;height:16px;background:var(--line2)}
+.strip{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px;margin:-4px}
+.strip::-webkit-scrollbar{display:none}
+.strip[data-fade="end"]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.strip[data-fade="start"]{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 40px),transparent)}
+.strip[data-fade="both"]{-webkit-mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.chip{flex:none;display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 3px 0 11px;font:500 13px/1 var(--body);color:var(--ink);white-space:nowrap;background:var(--copper-soft);border:1px solid color-mix(in srgb,var(--copper) 34%,var(--line));border-radius:var(--r-pill);cursor:pointer;animation:chipIn var(--dur-2) var(--ease-out);transition:border-color var(--dur-1),transform var(--dur-1) var(--ease-out)}
+.chip svg{box-sizing:content-box;width:10px;height:10px;padding:5px;border-radius:50%;color:var(--muted);transition:background-color var(--dur-1),color var(--dur-1)}
+.chip:hover{border-color:color-mix(in srgb,var(--copper) 62%,var(--line))}
+.chip:hover svg{background:color-mix(in srgb,var(--copper) 22%,transparent);color:var(--ink)}
+.chip:active{transform:scale(.97)}
+.chip:focus-visible,.clearAll:focus-visible{outline-offset:1px}
+@keyframes chipIn{from{opacity:0;transform:scale(.94)}}
+.clearAll{flex:none;height:28px;padding:0 var(--s2);font:600 13px/1 var(--body);color:var(--muted);background:none;border:0;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;transition:color var(--dur-1)}
+.clearAll:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.copy{flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 var(--s3);font:600 13px/1 var(--body);color:var(--muted);background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;transition:color var(--dur-1),background-color var(--dur-1),border-color var(--dur-1)}
+.copy:hover{color:var(--ink);background:var(--raise);border-color:var(--line2)}
+.copy svg{width:15px;height:15px}
+
+/* column (wide screen) and results */
+.body{display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:var(--s6);align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h) + var(--bar-h,98px) + var(--s2));max-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--header-h) - var(--bar-h,98px) - var(--s2) - var(--ruler-h,0px) - var(--s4));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:var(--s2) var(--s4) var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.sideHead{display:flex;align-items:center;gap:var(--s2);min-height:40px;margin:0;font:600 var(--fs-md)/1.2 var(--body);color:var(--ink)}
+.results{min-width:0;display:flex;flex-direction:column;gap:var(--s3)}
+/* Focus and anchors (a pack from ?pack=, Tab through the cards) stop below the stuck bar; the page already leaves the header's height. */
+.results :is(article,a,button,input,select,summary,[tabindex]){scroll-margin-top:calc(var(--bar-h,98px) + var(--s2))}
+
+/* A filter from the link applies after hydration: until then the list, the line of chips and the badge stay hidden
+   (filter-script.ts), so nothing jumps. If the script never ends, they show after 2 s (no motion: not touched by reduced motion). */
+:global(html.filter-wait) :is(.body,.meta,.filtersBtn){visibility:hidden;animation:filterShow 0s 2s forwards!important}
+@keyframes filterShow{to{visibility:visible}}
+
+/* filter sheet (small screen) */
+.sheetSort{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s1) 0 var(--s3);margin-bottom:var(--s1);border-bottom:1px solid var(--line)}
+.sheetSort :global(.lbl){margin:0}
+.sheetSort select{height:48px;font-size:var(--fs-md)}
+.sheetClear{flex:1;height:48px}
+.sheetShow{flex:2;height:48px}
+
+@media (max-width:880px){
+  .shell{--ctl-h:44px}
+  .bar{padding-block:var(--s2) var(--s2)}
+  .body{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;max-height:none}
+  :global(html.js) .side{display:none}
+  .sort{display:none}
+  :global(html.js) .filtersBtn{display:inline-flex}
+  .copy{width:32px;padding:0}
+  .copyText{display:none}
+}
+@media (max-width:420px){
+  .filtersBtn{padding:0 var(--s3) 0 var(--s2)}
+  .meta{gap:var(--s2)}
+}

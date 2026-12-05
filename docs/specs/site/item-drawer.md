@@ -3,7 +3,7 @@
 > Status: ready · Area: site
 
 ## What it does
-Side panel with everything about an item: what it does, whether it runs on the PC, security, GitHub signals, details sheet and script.
+Side panel with everything about an item, in tabs: what it does, how to install it, creator videos, security and the details sheet.
 It opens from the item card or from a link.
 
 ## Rules
@@ -11,37 +11,42 @@ R1. It opens with a click on the card, on an item name inside another screen, or
 R2. An id outside the catalog opens nothing.
 R3. Opening the drawer writes `?item=<id>` to the URL with `replaceState` (no history step); switching items updates it and closing removes it. The other parameters and the hash stay. A reload reopens only the item open at that moment.
 R4. On open: it takes focus, traps Tab and locks page scroll. Esc (listened to on `document`) or a click outside closes it. Focus returns to whatever opened it. While a window (native `<dialog>`) is open over it, Esc and Tab belong to the window: Esc closes only the window.
-R5. Switching items inside the drawer scrolls back to the top.
-R6. Content order: tags and seal, name, repository, summary, powers, preview, videos, advanced use warning, environments, marks, verdict, affiliates, actions, one click, "Já tenho" ("I have it"), security, trust, details sheet, script, comments.
-R7. "Plugar" ("Plug in") toggles the item in the setup. It only writes the item id to `setup`. The toast names the dependencies not yet in the setup; they go in later, when the setup is resolved (`resolver`).
-R8. "Já tenho" ("I have it") toggles the item in `have`, with a toast. It is the only source of "installed" on the site, apart from the account's computers. An item in `have` leaves the installer list, unless `incl` is on.
-R9. Verdict: the "ajustar meu PC" ("Adjust my PC") link only appears on an `app` item or one that inherits a requirement from another. It opens the PC window (a native `<dialog>`) over the drawer.
-R10. Affiliates: only on an `app` item with verdict `no` or `slow`, and only with a link in the config. Always with `rel="sponsored"` and the notice. The notice is `avisoEn` in English, else `aviso`, else the default text.
-R11. In English, only the cloud link appears. The parts store is in Brazil.
-R12. Trust: stars, contributors, last push, creation, support, license and the license description. A `house` item shows the "feito pela casa" notice.
-R13. Details sheet: type, categories, level, systems, GPU, memory, models, prerequisites, dependencies, who uses it, how to use and note. Dependencies and "who uses it" are buttons that switch the drawer item.
-R14. Comments (giscus): only with the four config fields. The `giscus.app` script only loads on click. Each item uses the fixed term `pacote:<id>`, with `strict`, `loading` lazy, theme `preferred_color_scheme` and `lang` `pt` or `en` by the language. Before the click there is a link to the Discussions of the giscus repository.
-R15. One click only appears with the agent published. It offers Install and Remove for the item, even with the item outside `have`.
-R16. The part search only exists on an item with `req.r`. With `amazonTag`, it becomes an Amazon search; without it, it uses `lojaPecas.url`. Never both.
-R17. "Projeto novo" ("New project") appears with fewer than `STAR_THRESHOLD` stars (`limiteEstrelas` of the catalog, default 500). "Parado" appears when the last push is more than 365 days old. Both only appear in trust when the item has no seal.
-R18. Script: the Windows/Mac selector writes `os` to the global state. It changes the script and the "how to use" of the details sheet.
-R19. Header with the close button and the `github.com/<repo>` link. In the actions, the "GitHub" button goes to the same address.
+R5. Switching items scrolls back to the top and opens the "Visão geral" ("Overview") tab. Switching tabs scrolls the body back to the top and keeps the focus on the tab.
+R6. Fixed header, only: the kind icon, the name, the `owner/repo` link to `github.com/<repo>`, the kind, the "analisado" seal (never "seguro"), the "Uso avançado" ("Advanced use") tag on an advanced item, the close button and "Plugar" ("Plug in"). Below it, the tabs; only the body scrolls. On a screen under 541 px tall, the whole panel scrolls.
+R7. Tabs follow the WAI-ARIA pattern with automatic activation: only the selected tab is in the Tab order; arrows (wrapping), Home and End move and select. On a narrow screen the list scrolls sideways on one line. Only the selected panel is rendered.
+R8. Tabs, in order: "Visão geral", "Instalar" ("Install"), "Vídeos" ("Videos", with the count, only with a video R24 of `preview-and-videos.md` keeps), "Segurança" ("Security"), "Detalhes" ("Details").
+R9. Overview: the sub line, what it does, the powers, the advanced use warning, a card with where it works, the "runs on my PC" verdict and the GitHub stars and last push, the affiliates and the preview. Install: the "installed" marks, one click, the script, "Como usar" ("How to use") and "Já tenho" ("I have it"). Security: the security section and the trust signals. Details: the details sheet and the comments.
+R10. A section with nothing to show does not exist: no empty placeholder. With no preview, the overview has no preview block.
+R11. Every label is in the page language. An item text uses `en` in English and falls back to the Portuguese one; nothing is machine-translated. A video title stays in its own language, marked with `lang` and a PT or EN badge.
+R12. "Plugar" toggles the item in the setup (`aria-pressed`). It only writes the item id to `setup`. The toast names the dependencies not yet in the setup; they go in later, when the setup is resolved (`resolver`).
+R13. "Já tenho" toggles the item in `have`, with a toast. It is the only source of "installed" on the site, apart from the account's computers. An item in `have` leaves the installer list, unless `incl` is on.
+R14. Verdict: the "ajustar meu PC" ("Adjust my PC") link only appears on an `app` item or one that inherits a requirement from another. It opens the PC window (a native `<dialog>`) over the drawer.
+R15. Affiliates: only on an `app` item with verdict `no` or `slow`, and only with a link in the config. Always with `rel="sponsored"` and the notice. The notice is `avisoEn` in English, else `aviso`, else the default text. In English, only the cloud link appears: the parts store is in Brazil.
+R16. Trust: stars, contributors, last push, creation, support, license and the license description. A `house` item shows the "feito pela casa" notice. "Projeto novo" ("New project", fewer than `STAR_THRESHOLD` stars, default 500) and "Parado" (last push over 365 days) only show there when the item has no seal.
+R17. Details sheet: type, categories, level, systems, GPU, memory, models, prerequisites, dependencies, who uses it and note. Dependencies and "who uses it" are buttons that switch the drawer item.
+R18. Script: the Windows/Mac selector writes `os` to the global state. It changes the script and "Como usar".
+R19. One click only appears with the agent published. It offers Install and Remove for the item, even with the item outside `have`.
+R20. The part search only exists on an item with `req.r`. With `amazonTag`, it becomes an Amazon search; without it, it uses `lojaPecas.url`. Never both.
+R21. Comments (giscus): only with the four config fields. The `giscus.app` script only loads on click. Each item uses the fixed term `pacote:<id>`, with `strict`, `loading` lazy, theme `preferred_color_scheme` and `lang` `pt` or `en` by the language. Before the click there is a link to the Discussions of the giscus repository.
+R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that it takes the whole screen.
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:34` — content
+- `apps/web/src/features/drawer/ItemDrawer.tsx:48` — `drawerTabs`, the tabs of an item (R8); `:68` — `Header` (R6); `:203` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
+- `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
-- `apps/web/src/components/Drawer.tsx:33` — focus, Tab and Esc
 - `apps/web/src/features/setup/useSetup.ts:13` — plug in
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates
 - `apps/web/src/features/drawer/Trust.tsx:12` — GitHub signals
-- `apps/web/src/features/drawer/ItemFacts.tsx:24` — details sheet
+- `apps/web/src/features/drawer/ItemFacts.tsx:25` — `ItemFacts`, details sheet; `:57` — `HowToUse`
 - `apps/web/src/features/drawer/Comments.tsx:15` — giscus
 - `apps/web/src/features/layout/UrlEffects.tsx:49` — `?item=`
 
 ## Tests
+- `apps/web/test/drawer.test.tsx` — header and "Plugar" (R6, R12), tab roles and keys (R7), "Vídeos" only with videos and the overview on another item (R5, R8), no placeholder in any tab of each kind (R10), the language switch (R11), Esc over the lightbox closes only the lightbox (R4)
 - `apps/web/test/seal.test.tsx` — `?item=` opens the drawer; the URL follows opening, switching and closing (R3)
 - `apps/web/test/components.test.tsx` — advanced use, giscus on and off, Esc with and without a window open over the drawer (R4)
-- No test of focus and Tab, plug in, "Já tenho", affiliates, trust, details sheet and script.
+- No test of focus and Tab, "Já tenho", affiliates, trust, details sheet, script and R22.
 
 ## Known failures

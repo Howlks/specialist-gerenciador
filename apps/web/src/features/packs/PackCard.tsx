@@ -21,6 +21,7 @@ import { withRisk } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
 import { packVideos } from '@specialist-agent/core/media'
 import { Videos } from '../media/VideoCard'
+import { PackExample } from '../examples/PackExample'
 import { Preview } from '../media/Preview'
 import media from '../media/Media.module.css'
 import s from './PackCard.module.css'
@@ -81,6 +82,7 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
         })}
       </div>
       <VerdictRow k={k} text={T.t(`pk.${k}`)} />
+      <PackExample packId={pack.id} />
       <AdvancedPackNotice pack={pack} items={items} />
       {risk.length > 0 && (
         <Notice kind="no">

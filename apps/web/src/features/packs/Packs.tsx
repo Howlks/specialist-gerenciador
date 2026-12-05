@@ -1,25 +1,24 @@
 'use client'
 // Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
 import { useMemo, type CSSProperties } from 'react'
-import { SORT_ORDERS, filterEntries, activeFilterCount, type SortOrder } from '@specialist-agent/core/filters'
-import { orderLabel, filterText } from '@specialist-agent/core/filter-texts'
+import { SORT_ORDERS, filterEntries, activeFilterCount } from '@specialist-agent/core/filters'
+import { filterText } from '@specialist-agent/core/filter-texts'
 import { THEMES, themeColor, packById, type Pack } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { buttonClasses } from '@/components/Button'
-import { Icon } from '@/components/Icon'
 import { SectionHeader, Section } from '@/components/Section'
 import { Empty } from '@/components/Empty'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
-import { CopyFilterButton, useFilterBox, useFilterContext } from '../explore/Explore'
+import { useFilterContext } from '../explore/Explore'
 import { PACK_ENTRIES, forPacks } from '../explore/filters'
-import { FilterPanel } from '../explore/FilterPanel'
+import { FilterShell } from '../explore/FilterShell'
 import { useFilters } from '../explore/useFilters'
 import { PackCard } from './PackCard'
 import { ImportCode } from './ImportCode'
 import { ThemeChips, useSelectedTheme, useThemeInUrl } from './ThemeChips'
-import e from '../explore/Explore.module.css'
 import s from './Packs.module.css'
+
+const PACK_ORDERS = SORT_ORDERS.filter((o) => o !== 'newest')
 
 /** No filter: packs grouped by theme. With a filter or a chosen theme: only the ones that pass, in the requested order. */
 function List({ packs, grouped }: { packs: readonly Pack[]; grouped: boolean }) {
@@ -49,7 +48,7 @@ function List({ packs, grouped }: { packs: readonly Pack[]; grouped: boolean }) 
 
 function Official() {
   const T = useT()
-  const { f, change, clear } = useFilters({ save: false, normalize: forPacks })
+  const { f, change, clear, ready } = useFilters({ save: false, normalize: forPacks })
   const ctx = useFilterContext()
   const theme = useSelectedTheme()
   useThemeInUrl(theme)
@@ -57,53 +56,37 @@ function Official() {
   const passing = r.list.flatMap((x) => packById(x.id) ?? [])
   const withFilter = activeFilterCount(f) > 0 || !!f.q.trim() || f.order !== 'relevance'
   const ofTheme = passing.filter((p) => !theme || p.tema === theme)
-  const filterBox = useFilterBox()
   return (
-    <div className={e.ex}>
-      <details className={e.box} {...filterBox}>
-        <summary className={buttonClasses()}>
-          {T.t('ex.filters')} {activeFilterCount(f) ? `(${activeFilterCount(f)})` : ''}
-        </summary>
-        <FilterPanel f={f} change={change} clear={clear} r={r} entries={PACK_ENTRIES} packs />
-      </details>
-      <div className={s.column}>
-        <div className={e.bar}>
-          <label className={e.search}>
-            <Icon name="search" />
-            <input type="search" placeholder={T.t('pk.qph')} aria-label={T.t('pk.qaria')} autoComplete="off" value={f.q} onChange={(ev) => change((x) => ({ ...x, q: ev.target.value }))} />
-          </label>
-          <select aria-label={filterText('order', T.lang)} value={f.order} onChange={(ev) => change((x) => ({ ...x, order: ev.target.value as SortOrder }))}>
-            {SORT_ORDERS.filter((o) => o !== 'newest').map((o) => <option key={o} value={o}>{orderLabel(o, T.lang)}</option>)}
-          </select>
-        </div>
-        <ThemeChips packs={passing} />
-        <div className={e.summary}>
-          <p className={e.count} aria-live="polite">{T.tn('pk.count', ofTheme.length)}</p>
-          {(withFilter || !!theme) && (
-            <span className="row-btns">
-              {activeFilterCount(f) + (f.q ? 1 : 0) > 0 && (
-                <button type="button" className="link" onClick={clear}>
-                  {filterText('clear', T.lang)}
-                </button>
-              )}
-              <CopyFilterButton />
-            </span>
-          )}
-        </div>
-        {ofTheme.length ? (
-          <List packs={ofTheme} grouped={!withFilter && !theme} />
-        ) : (
-          <Empty>
-            <span>
-              {filterText('none', T.lang)}{' '}
-              <button type="button" className="link" onClick={clear}>
-                {filterText('clear', T.lang)}
-              </button>
-            </span>
-          </Empty>
-        )}
-      </div>
-    </div>
+    <FilterShell
+      f={f}
+      change={change}
+      clear={clear}
+      ready={ready}
+      r={r}
+      entries={PACK_ENTRIES}
+      packs
+      orders={PACK_ORDERS}
+      placeholder={T.t('pk.qph')}
+      searchLabel={T.t('pk.qaria')}
+      count={T.tn('pk.count', ofTheme.length)}
+      found={T.tn('pk.found', ofTheme.length)}
+      total={ofTheme.length}
+      copy={withFilter || !!theme}
+    >
+      <ThemeChips packs={passing} />
+      {ofTheme.length ? (
+        <List packs={ofTheme} grouped={!withFilter && !theme} />
+      ) : (
+        <Empty>
+          <span>
+            {filterText('none', T.lang)}{' '}
+            <button type="button" className="link" onClick={clear}>
+              {filterText('clear', T.lang)}
+            </button>
+          </span>
+        </Empty>
+      )}
+    </FilterShell>
   )
 }
 

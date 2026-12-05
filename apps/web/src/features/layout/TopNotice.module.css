@@ -1,2 +1,3 @@
 .notice{background:var(--copper-soft);border-bottom:1px solid var(--line);font-size:13.5px}
 .inner{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:8px}
+:global(html.notice-ok) .notice{display:none}

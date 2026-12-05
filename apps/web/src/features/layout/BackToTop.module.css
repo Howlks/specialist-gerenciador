@@ -1,0 +1,13 @@
+/* Bottom right, above the setup ruler (--ruler-h) and the safe area. On a wide screen it sits in the margin, beside the content. */
+.top{position:fixed;z-index:24;right:max(var(--s4),env(safe-area-inset-right,0px),min(var(--s10),calc((100vw - 1240px) / 2 - 56px)));bottom:calc(max(var(--ruler-h,0px),env(safe-area-inset-bottom,0px)) + var(--s4));width:40px;height:40px;display:grid;place-items:center;padding:0;color:var(--ink);background:color-mix(in srgb,var(--raise) 86%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid var(--line2);border-radius:50%;box-shadow:var(--shadow-md);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px) scale(.9);transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out),visibility 0s linear var(--dur-2),border-color var(--dur-1)}
+.top[data-shown]{opacity:1;visibility:visible;transform:none;transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out),visibility 0s,border-color var(--dur-1)}
+.top svg{width:18px;height:18px;transition:transform var(--dur-2) var(--ease-out)}
+.top:hover{border-color:var(--card-hover)}
+.top:hover svg{transform:translateY(-2px)}
+.top:active{transform:scale(.94);transition-duration:var(--dur-1)}
+/* A finger needs 44 px. */
+@media (pointer:coarse),(max-width:760px){.top{width:44px;height:44px}}
+/* The heading it moves the focus to is not a control: the screen reader reads it, no ring is drawn around it. */
+.landing:focus-visible{outline:none}
+/* Never over a window, the item drawer or the filter sheet. */
+:global(body:has(dialog[open],[aria-modal="true"])) .top{opacity:0;visibility:hidden}

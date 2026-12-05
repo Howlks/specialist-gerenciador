@@ -11,3 +11,4 @@ packages/cli/LICENSE
 catalog/app.json
 catalog/cursos.json
 catalog/npm.json
+catalog/repo.json

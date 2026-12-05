@@ -3,8 +3,8 @@
 .text{min-width:0}
 .hero h1{font:700 clamp(30px,3.5vw,48px)/1.08 var(--display);letter-spacing:-.025em;overflow-wrap:break-word}
 .hero h1 em{font-style:normal;color:var(--copper)}
-.kicker{display:inline-flex;align-items:center;gap:8px;font:600 12px/1.4 var(--mono);letter-spacing:.05em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
-.kicker i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
+.kicker{display:inline-flex;align-items:baseline;gap:8px;font:600 12px/1.4 var(--mono);letter-spacing:.05em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;align-self:flex-start;margin-top:.37em;box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
 .lede{font-size:17px;color:var(--muted);max-width:52ch;margin-top:16px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 @media (max-width:420px){.cta>*{flex:1 1 100%}}

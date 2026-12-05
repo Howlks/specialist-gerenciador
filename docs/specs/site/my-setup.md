@@ -18,7 +18,7 @@ R8. What goes to the installer: everything except what is installed. The "inclui
 R9. Panel warnings: advanced use, `risco` seal, does not run on the PC, runs slowly, no version for the system, downloads large models.
 R10. Manager card: with no agent published (`app.agente.url` empty), it does not show. On a phone (`pc.os` or browser `mobile`), it only shows the `app.mobile` note. On a computer, it shows the install command, "Abrir o gerenciador" ("Open the manager") and, with items to install, the one-click "instalar" ("Install") button.
 R11. The scripts are collapsed when the manager card shows (agent published, on a computer) and expanded otherwise, including on a phone.
-R12. The ruler in the footer shows on the pages of the `(site)` group with a non-empty setup, except on `/setup`. It shows up to 12 sockets, "+N" for the rest and the total with dependencies. The legal pages and the not-found page have no ruler.
+R12. The ruler in the footer shows on the pages of the `(site)` group with a non-empty setup, except on `/setup`. It shows up to 12 sockets, "+N" for the rest and the total with dependencies. The legal pages and the not-found page have no ruler. While it shows, it writes its real height to `--ruler-h` on the page root, so what floats above it (the back-to-top button, the filter column) stays clear of it.
 R13. The header shows, next to the link, how many items were chosen (without dependencies), when there are any.
 R14. With the account connected, the setup syncs 2 s after each change, including "Limpar"; "Desfazer" writes again (see [site-google-account.md](site-google-account.md)).
 R15. Package, code, link and "Ache o seu pack" ("Find your pack") come in through `add`: an unknown or repeated id stays out. The toast counts the new ones or says `toast.already`, without naming dependencies.
@@ -38,12 +38,12 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 - `apps/web/src/features/setup/InstallPanel.tsx:18` — warnings and panel
 - `apps/web/src/features/setup/Scripts.tsx:38` — scripts and disclaimer
 - `apps/web/src/features/app/AppCard.tsx:38` — manager card
-- `apps/web/src/features/layout/Ruler.tsx:16` — ruler, mounted only in `apps/web/src/features/layout/Frame.tsx:45`
-- `apps/web/src/features/layout/Header.tsx:40` — count in the header
+- `apps/web/src/features/layout/Ruler.tsx:32` — ruler, mounted only in `apps/web/src/features/layout/Frame.tsx:46`; `apps/web/src/features/layout/Ruler.tsx:23` — `--ruler-h`
+- `apps/web/src/features/layout/Header.tsx:67` — count in the header; `:108` — on the menu button
 
 ## Tests
 - `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
-- `apps/web/test/components.test.tsx:133` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
+- `apps/web/test/components.test.tsx:148` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
 - `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 

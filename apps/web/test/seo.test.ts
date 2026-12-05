@@ -32,6 +32,13 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     expect(home.openGraph).toMatchObject({ url: '/', title: 'Specialist Agent' })
   })
 
+  it('the example pages are in the sitemap, with their languages by ?lang= (R8)', () => {
+    for (const slug of ['3d-landing', 'browser-game', 'ai-images', 'app-database']) {
+      const loc = `/examples/${slug}/`
+      expect(sitemapAlternates(xml, loc), slug).toEqual({ 'pt-BR': `${loc}?lang=pt`, en: `${loc}?lang=en`, 'x-default': loc })
+    }
+  })
+
   it('without marca.url: no canonical, alternates or og:url', () => {
     const m = routeMetadata({ ...marca, url: '' }, '/packs', 'Packs')
     expect(m.alternates).toBeUndefined()

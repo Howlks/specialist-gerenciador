@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkPixFields, checkSupportConfig, generateData, main, npmVersion, readInputs } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, generateData, main, npmVersion, readInputs, repoStats } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -130,6 +130,21 @@ describe('data build', () => {
     expect(await npmVersion(response('2.13.0'))).toBe('')
     expect(await npmVersion(response('3.0.1'))).toBe('3.0.1')
     expect(await npmVersion((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe('')
+  })
+  it('GitHub: the stars and forks of the product repository, without a token; limit or no internet gives null counts', async () => {
+    const asked: [string, RequestInit][] = []
+    const reply = (status: number, body: unknown) =>
+      (async (url: string, init: RequestInit) => {
+        asked.push([url, init])
+        return new Response(JSON.stringify(body), { status })
+      }) as unknown as typeof fetch
+    expect(PRODUCT_REPO).toBe('Howlks/specialist-gerenciador')
+    expect(await repoStats(reply(200, { stargazers_count: 12, forks_count: 3 }))).toEqual({ repo: PRODUCT_REPO, stars: 12, forks: 3 })
+    expect(asked[0]![0]).toBe('https://api.github.com/repos/Howlks/specialist-gerenciador')
+    expect(JSON.stringify(asked[0]![1].headers)).not.toMatch(/authorization/i)
+    expect(await repoStats(reply(403, { message: 'API rate limit exceeded' }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
+    expect(await repoStats(reply(200, { stargazers_count: -1, forks_count: 1.5 }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
+    expect(await repoStats((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
   })
 })
 

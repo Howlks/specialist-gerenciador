@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; frame-src 'none'; connect-src 'self'">
+<title data-en="Analema, architecture and light · Example · Specialist Agent">Analema, arquitetura e luz · Exemplo · Specialist Agent</title>
+<meta name="description" content="Exemplo de site 3D para um estúdio fictício de arquitetura: uma maquete em tempo real sob a luz do sol, obras, abordagem, processo e contato." data-en-content="Example 3D website for a fictional architecture studio: a real-time model under moving sunlight, selected work, approach, process and contact.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f2d54">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/examples/shared/example.css">
+<link rel="stylesheet" href="style.css">
+<script>(function(d,s){d.classList.add('js');if(/[?&]autoplay=1(&|$)/.test(s))d.classList.add('autoplay')})(document.documentElement,location.search)</script>
+<script src="/examples/shared/example.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<div id="sa-bar" role="region" data-pack="agencia" data-pack-pt="Sites com cara de agência" data-pack-en="Agency-quality websites" data-relation="made" data-made-pt="Feito no Claude Code com as skills Frontend Design, UI UX Pro Max, Skills do Emil Kowalski e Impeccable, do pack Sites com cara de agência." data-made-en="Made in Claude Code with four skills from the Agency-quality websites pack: Frontend Design, UI UX Pro Max, Emil Kowalski&#39;s skills and Impeccable."></div>
+<main id="top">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-stage" role="img" aria-label="Maquete de gesso de um pavilhão com um óculo no teto, uma parede curva e um relógio de sol de bronze, sob a luz do sol que muda ao longo do dia." data-en-aria-label="Plaster model of a pavilion with an oculus in its roof, a curved wall and a bronze sundial, under sunlight that changes through the day.">
+    <picture class="hero-poster">
+      <source media="(max-width: 699px)" srcset="hero-m.webp">
+      <img src="hero.webp" alt="" width="1440" height="852" decoding="async" fetchpriority="high">
+    </picture>
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="head">
+    <a class="brand" href="#top" aria-label="Analema, voltar ao início" data-en-aria-label="Analema, back to the top">
+      <svg class="brand-mark" viewBox="0 0 20 32" aria-hidden="true"><path d="M10.0 2.0L11.5 2.2L12.9 2.7L14.0 3.5L14.8 4.7L15.3 6.1L15.2 7.8L14.6 9.6L13.5 11.7L11.9 13.8L10.0 16.0L8.0 18.2L6.0 20.3L4.2 22.4L3.0 24.2L2.5 25.9L2.7 27.3L3.7 28.5L5.4 29.3L7.5 29.8L10.0 30.0L12.5 29.8L14.6 29.3L16.3 28.5L17.3 27.3L17.5 25.9L17.0 24.2L15.8 22.4L14.0 20.3L12.0 18.2L10.0 16.0L8.1 13.8L6.5 11.7L5.4 9.6L4.8 7.8L4.7 6.1L5.2 4.7L6.0 3.5L7.1 2.7L8.5 2.2Z"/><circle class="brand-sun" cx="14.8" cy="4.7" r="2.1"/></svg>
+      <span class="brand-word">analema</span>
+    </a>
+    <nav class="nav" aria-label="Seções" data-en-aria-label="Sections">
+      <a href="#obras" data-en="Work">Obras</a>
+      <a class="nav-wide" href="#abordagem" data-en="Approach">Abordagem</a>
+      <a class="nav-wide" href="#processo" data-en="Process">Processo</a>
+      <a href="#contato" data-en="Contact">Contato</a>
+    </nav>
+  </header>
+
+  <div class="hero-copy">
+    <h1 id="hero-title" class="hero-title"><span class="line" data-en="Architecture that">Arquitetura que</span> <span class="line" data-en="starts with light.">começa pela luz.</span></h1>
+    <p class="hero-lead" data-en="We are a studio of four in Recife. Before we draw a single wall, we take the model out into the sun to see where the light comes in.">Somos um estúdio de quatro pessoas em Recife. Antes de desenhar uma parede, levamos a maquete ao sol para ver por onde a luz entra.</p>
+    <div class="hero-actions">
+      <a class="btn btn-paper" href="#contato"><span data-en="Tell us about your project">Conte seu projeto</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></a>
+      <a class="link-quiet" href="#obras" data-en="See the work">Ver as obras</a>
+    </div>
+  </div>
+
+  <div class="sun" aria-hidden="true">
+    <svg class="sun-arc" viewBox="0 0 120 40"><path class="sun-path" d="M4 38 Q60 -18 116 38"/><circle class="sun-dot" cx="21.7" cy="23.1" r="3.2"/></svg>
+    <p class="sun-read"><span class="sun-time">07:55</span><span class="sun-sep"></span><span data-en="azimuth">azimute</span> <span class="sun-az">62°</span><span class="sun-sep"></span><span data-en="altitude">altura</span> <span class="sun-alt">42°</span></p>
+    <p class="sun-hint">Recife, 8° S</p>
+  </div>
+</section>
+
+<section class="works-sec" id="obras" aria-labelledby="obras-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="obras-title" class="sec-title" data-en="Work">Obras</h2>
+      <p class="sec-intro" data-en="Four recent projects. We print the light study of each building as a cyanotype, the copy that the sun itself makes.">Quatro projetos recentes. Imprimimos o estudo de luz de cada obra em cianotipia, a cópia que o próprio sol faz.</p>
+    </div>
+
+    <div class="works">
+      <article class="work w1" id="obra-patio" data-print="0">
+        <div class="print" data-reveal>
+          <img class="print-poster" src="print-1.webp" alt="" width="752" height="564" loading="lazy" decoding="async">
+          <canvas class="print-canvas" role="img" aria-label="Cianotipia da maquete: uma casa baixa em volta de um pátio quadrado e fundo." data-en-aria-label="Cyanotype of the model: a low house around a deep square courtyard."></canvas>
+        </div>
+        <div class="work-text">
+          <h3 class="work-title"><span data-en="Deep Courtyard House">Casa do Pátio Fundo</span></h3>
+          <p class="work-meta"><span>Olinda, PE</span><span class="dot" aria-hidden="true"></span><span>2024</span></p>
+          <p class="work-desc" data-en="A house around a courtyard six meters deep. The light falls through it and reaches the kitchen at noon.">Uma casa em volta de um pátio de seis metros de fundo. A luz desce por ele e chega à cozinha ao meio-dia.</p>
+          <p class="work-data"><span>240 m²</span><span data-en="courtyard 6 × 6 m">pátio 6 × 6 m</span></p>
+        </div>
+      </article>
+
+      <article class="work w2" id="obra-capela" data-print="1">
+        <div class="print" data-reveal>
+          <img class="print-poster" src="print-2.webp" alt="" width="415" height="518" loading="lazy" decoding="async">
+          <canvas class="print-canvas" role="img" aria-label="Cianotipia da maquete: uma capela alta de telhado inclinado, com uma fresta vertical." data-en-aria-label="Cyanotype of the model: a tall chapel with a sloping roof and a vertical slit."></canvas>
+        </div>
+        <div class="work-text">
+          <h3 class="work-title"><span data-en="Salt Chapel">Capela do Sal</span></h3>
+          <p class="work-meta"><span>Grossos, RN</span><span class="dot" aria-hidden="true"></span><span>2023</span></p>
+          <p class="work-desc" data-en="A sixty-seat chapel in the salt flats. A slit in the roof draws a line across the altar at nine in the morning.">Uma capela de sessenta lugares nas salinas. Uma fresta no telhado risca o altar às nove da manhã.</p>
+          <p class="work-data"><span data-en="60 seats">60 lugares</span><span data-en="12 cm slit">fresta de 12 cm</span></p>
+        </div>
+      </article>
+
+      <article class="work w3" id="obra-biblioteca" data-print="2">
+        <div class="print" data-reveal>
+          <img class="print-poster" src="print-3.webp" alt="" width="415" height="518" loading="lazy" decoding="async">
+          <canvas class="print-canvas" role="img" aria-label="Cianotipia da maquete: quatro volumes em degraus descendo uma encosta, com aberturas no teto." data-en-aria-label="Cyanotype of the model: four volumes stepping down a slope, with openings in the roof."></canvas>
+        </div>
+        <div class="work-text">
+          <h3 class="work-title"><span data-en="Hillside Library">Biblioteca da Encosta</span></h3>
+          <p class="work-meta"><span>Ouro Preto, MG</span><span class="dot" aria-hidden="true"></span><span>2022</span></p>
+          <p class="work-desc" data-en="Four reading rooms stepping down the hill. Each one gets soft light from above, with no direct sun on the books.">Quatro salas de leitura em degraus na encosta. Cada uma recebe luz suave por cima, sem sol direto nos livros.</p>
+          <p class="work-data"><span data-en="4 levels">4 níveis</span><span>1.100 m²</span></p>
+        </div>
+      </article>
+
+      <article class="work w4" id="obra-loja" data-print="3">
+        <div class="print" data-reveal>
+          <img class="print-poster" src="print-4.webp" alt="" width="639" height="480" loading="lazy" decoding="async">
+          <canvas class="print-canvas" role="img" aria-label="Cianotipia da maquete em corte: uma sala comprida com um rasgo no teto que desenha uma linha de luz no chão e na parede." data-en-aria-label="Cyanotype of the cut-away model: a long room with an opening in the ceiling that draws a line of light on the floor and wall."></canvas>
+        </div>
+        <div class="work-text">
+          <h3 class="work-title"><span data-en="Fresta Shop">Loja Fresta</span></h3>
+          <p class="work-meta"><span>São Paulo, SP</span><span class="dot" aria-hidden="true"></span><span>2025</span></p>
+          <p class="work-desc" data-en="A ceramics shop on a windowless ground floor. We cut a nine-meter opening in the ceiling, and the light became the shop window.">Uma loja de cerâmica num térreo sem janelas. Abrimos um rasgo de nove metros no teto, e a luz virou a vitrine.</p>
+          <p class="work-data"><span>85 m²</span><span data-en="9 m opening">rasgo de 9 m</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="approach" id="abordagem" aria-labelledby="abordagem-title">
+  <div class="wrap">
+    <h2 id="abordagem-title" class="approach-title" data-en="Light is the first material of a building.">A luz é o primeiro material da obra.</h2>
+    <p class="approach-lead" data-en="It decides where people sit, read and wait. That is why we start with it, and why every number on our drawings is a measurement.">Ela decide onde a gente senta, lê e espera. Por isso começamos por ela, e por isso cada número dos nossos desenhos é uma medida.</p>
+
+    <div class="principles">
+      <div class="principle">
+        <h3 data-en="The sun before the plan">O sol antes da planta</h3>
+        <p data-en="We map the sun's path over the site in every season and test the model outdoors before we settle the plan.">Medimos o caminho do sol no terreno em cada estação e testamos a maquete ao ar livre antes de fechar a planta.</p>
+      </div>
+      <div class="principle">
+        <h3 data-en="Few materials">Poucos materiais</h3>
+        <p data-en="Lime, concrete, wood and brass. Fewer things, and more care where they meet.">Cal, concreto, madeira e latão. Menos coisas, e mais cuidado onde elas se encontram.</p>
+      </div>
+      <div class="principle">
+        <h3 data-en="On site every week">Na obra toda semana</h3>
+        <p data-en="When the walls go up, the light changes, and the drawing changes with it. So we are there.">Quando a parede sobe, a luz muda, e o desenho muda junto. Por isso estamos lá.</p>
+      </div>
+    </div>
+
+    <div class="services">
+      <h3 class="services-title" data-en="What we design">O que desenhamos</h3>
+      <ul class="services-list">
+        <li data-en="New houses and renovations">Casas novas e reformas</li>
+        <li data-en="Chapels, libraries and cultural spaces">Capelas, bibliotecas e espaços de cultura</li>
+        <li data-en="Shops and interiors">Lojas e interiores</li>
+        <li data-en="Light studies for other architects">Estudos de luz para outros escritórios</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="processo" aria-labelledby="processo-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="processo-title" class="sec-title" data-en="How a project moves">Como um projeto anda</h2>
+      <p class="sec-intro" data-en="Five stages, like a cyanotype test strip: each one exposes a little more of the building.">Cinco etapas, como a tira de teste de uma cianotipia: cada uma revela um pouco mais da obra.</p>
+    </div>
+  </div>
+  <ol class="strip">
+    <li class="band b1">
+      <span class="band-n">1</span>
+      <h3 data-en="Site and sun">Terreno e sol</h3>
+      <p class="band-time" data-en="2 weeks">2 semanas</p>
+      <p data-en="We go to the site, measure it and record the light in the morning, at noon and in the afternoon.">Vamos ao terreno, medimos tudo e registramos a luz de manhã, ao meio-dia e à tarde.</p>
+    </li>
+    <li class="band b2">
+      <span class="band-n">2</span>
+      <h3 data-en="The model">Maquete</h3>
+      <p class="band-time" data-en="3 to 4 weeks">3 a 4 semanas</p>
+      <p data-en="A 1:50 plaster model goes outside. That is where the plan is born.">Uma maquete de gesso em escala 1:50 vai para a rua. É ali que a planta nasce.</p>
+    </li>
+    <li class="band b3">
+      <span class="band-n">3</span>
+      <h3 data-en="Drawings">Projeto</h3>
+      <p class="band-time" data-en="8 to 12 weeks">8 a 12 semanas</p>
+      <p data-en="Construction drawings, details and a short list of materials.">Desenhos de obra, detalhes e uma lista curta de materiais.</p>
+    </li>
+    <li class="band b4">
+      <span class="band-n">4</span>
+      <h3 data-en="Construction">Obra</h3>
+      <p class="band-time" data-en="one visit a week">uma visita por semana</p>
+      <p data-en="We adjust on site, under the real light, together with the builders.">Ajustes no lugar, com a luz de verdade, junto de quem constrói.</p>
+    </li>
+    <li class="band b5">
+      <span class="band-n">5</span>
+      <h3 data-en="One year later">Um ano depois</h3>
+      <p class="band-time" data-en="4 seasons">4 estações</p>
+      <p data-en="We come back to see the building through the seasons and fix what needs fixing.">Voltamos para ver a obra nas estações do ano e corrigir o que for preciso.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="contact" id="contato" aria-labelledby="contato-title">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="wrap contact-grid">
+    <div class="contact-copy">
+      <h2 id="contato-title" class="contact-title" data-en="Tell us about your project">Conte seu projeto</h2>
+      <p class="contact-lead" data-en="Answer what you can. A plot of land, a renovation or just an idea: anything is a good start.">Responda o que souber. Um terreno, uma reforma ou só uma ideia: tudo serve para começar.</p>
+      <ul class="contact-facts">
+        <li data-en="We reply within 5 working days.">Respondemos em até 5 dias úteis.</li>
+        <li data-en="Buildings across Brazil's Northeast; light studies anywhere.">Obras no Nordeste; estudos de luz em qualquer lugar.</li>
+      </ul>
+    </div>
+
+    <form class="form" novalidate>
+      <p class="form-note"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.2v3.6M8 5.1v.1"/></svg><span data-en="This site is an example: the form sends nothing.">Este site é um exemplo: o formulário não envia nada.</span></p>
+      <div class="field">
+        <label for="f-name" data-en="Name">Nome</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+        <p class="err" id="e-name" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-email" data-en="E-mail">E-mail</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+        <p class="err" id="e-email" hidden></p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-kind" data-en="Kind of project">Tipo de projeto</label>
+          <div class="select">
+            <select id="f-kind" name="kind">
+              <option value="house" data-en="New house">Casa nova</option>
+              <option value="renovation" data-en="Renovation">Reforma</option>
+              <option value="culture" data-en="Cultural or religious space">Espaço de cultura ou fé</option>
+              <option value="shop" data-en="Shop or interior">Loja ou interior</option>
+              <option value="study" data-en="Light study">Estudo de luz</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-city" data-en="City of the site">Cidade da obra</label>
+          <input id="f-city" name="city" type="text" autocomplete="address-level2">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-msg" data-en="Message">Mensagem</label>
+        <textarea id="f-msg" name="message" rows="4" required aria-describedby="e-msg"></textarea>
+        <p class="err" id="e-msg" hidden></p>
+      </div>
+      <div class="form-end">
+        <button class="btn btn-paper" type="submit"><span data-en="Send message">Enviar mensagem</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <svg class="brand-mark" viewBox="0 0 20 32" aria-hidden="true"><path d="M10.0 2.0L11.5 2.2L12.9 2.7L14.0 3.5L14.8 4.7L15.3 6.1L15.2 7.8L14.6 9.6L13.5 11.7L11.9 13.8L10.0 16.0L8.0 18.2L6.0 20.3L4.2 22.4L3.0 24.2L2.5 25.9L2.7 27.3L3.7 28.5L5.4 29.3L7.5 29.8L10.0 30.0L12.5 29.8L14.6 29.3L16.3 28.5L17.3 27.3L17.5 25.9L17.0 24.2L15.8 22.4L14.0 20.3L12.0 18.2L10.0 16.0L8.1 13.8L6.5 11.7L5.4 9.6L4.8 7.8L4.7 6.1L5.2 4.7L6.0 3.5L7.1 2.7L8.5 2.2Z"/><circle class="brand-sun" cx="14.8" cy="4.7" r="2.1"/></svg>
+      <p><span class="brand-word">analema</span><span class="foot-sub" data-en="architecture and light, Recife">arquitetura e luz, Recife</span></p>
+    </div>
+    <div class="foot-about">
+      <h2 class="foot-title" data-en="About this example">Sobre este exemplo</h2>
+      <p data-en="This site is an example made by an AI in Claude Code for the Specialist Agent site. Analema is a fictional studio: its works, places, dates and figures are invented, and nothing here is a real offer.">Este site é um exemplo feito por uma IA no Claude Code para o site do Specialist Agent. O Analema é um estúdio fictício: obras, lugares, datas e números foram inventados, e nada aqui é uma oferta real.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

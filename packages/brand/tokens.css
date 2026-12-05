@@ -5,7 +5,7 @@
   --panel:#eaebe5;--code:#ecede7;--scrim:rgba(20,22,25,.42);
   --ok:#2b7a4b;--slow:#9c600b;--no:#b23b2b;
   --e-chat:#7344bd;--e-ccweb:#0e8281;--e-ccpc:#2a5ec0;--e-app:#86670e;--t-rev:#a3346f;
-  --display:"Unbounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --display:"Unbounded","Unbounded Fallback","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
   --body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --shadow:0 1px 2px rgba(23,25,28,.06),0 6px 18px rgba(23,25,28,.06);

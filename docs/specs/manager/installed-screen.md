@@ -53,7 +53,7 @@ R32. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:126` — `tabOf`; `:129` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:130` — `tabOf`; `:133` — `isFirstCheck`
 - `apps/manager/src/interface/src/state/store.ts:61` — `installed` (filters and open tab); `:89` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:356` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state

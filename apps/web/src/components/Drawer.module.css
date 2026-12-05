@@ -1,2 +1,12 @@
-.backdrop{position:fixed;inset:0;background:var(--scrim);z-index:40}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);z-index:41;background:var(--surface);border-left:1px solid var(--line);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px;box-shadow:-10px 0 40px rgba(0,0,0,.18);outline:none}
+.backdrop{position:fixed;inset:0;background:var(--scrim);z-index:40;animation:fade var(--dur-3) var(--ease-out)}
+.drawer{--pad:var(--s6);position:fixed;top:0;right:0;bottom:0;width:min(600px,100%);z-index:41;background:var(--surface);display:flex;flex-direction:column;overflow:hidden;outline:none;box-shadow:var(--shadow-lg);animation:slide var(--dur-3) var(--ease-out)}
+.head{flex:none;padding:calc(env(safe-area-inset-top,0px) + var(--s5)) max(var(--pad),env(safe-area-inset-right,0px)) 0 max(var(--pad),env(safe-area-inset-left,0px))}
+.body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s6) max(var(--pad),env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + var(--s10)) max(var(--pad),env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:var(--s4)}
+.drawer>.body:first-child{padding-top:calc(env(safe-area-inset-top,0px) + var(--s5))}
+@media (max-width:479px){.drawer{--pad:var(--s4)}.head{padding-top:calc(env(safe-area-inset-top,0px) + var(--s4))}.body{padding-top:var(--s5)}}
+/* From a tablet up, the panel floats with a margin, rounded like the cards. */
+@media (min-width:720px){.drawer{top:var(--s3);right:var(--s3);bottom:var(--s3);width:min(600px,calc(100% - 24px));border:1px solid var(--line);border-radius:var(--r-xl)}}
+/* On a short screen (a phone lying down) the whole panel scrolls, so the header does not take the screen. */
+@media (max-height:540px){.drawer{overflow-y:auto}.body{flex:none;overflow:visible}}
+@keyframes slide{from{transform:translateX(28px);opacity:0}}
+@keyframes fade{from{opacity:0}}

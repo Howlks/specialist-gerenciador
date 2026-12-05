@@ -26,6 +26,14 @@ export interface PublicConfig {
   conta: { googleClientIdWeb: string }
   /** Version 3 or newer of the CLI on npm; empty while it is not published yet. */
   npm: { versao: string }
+  /** The product repository on GitHub and its stars and forks at build time (null when the data step had no internet). */
+  github: GitHubRepo
+}
+
+export interface GitHubRepo {
+  repo: string
+  stars: number | null
+  forks: number | null
 }
 
 type Raw = Record<string, unknown>
@@ -47,7 +55,7 @@ function port(x: unknown): number {
   return typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= 65535 ? p : 47821
 }
 
-export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicConfig {
+export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unknown = {}): PublicConfig {
   const c = obj(config)
   const brand = obj(c.marca)
   const support = obj(c.apoio)
@@ -67,7 +75,16 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}): PublicCon
     app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
     conta: { googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb) },
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
+    github: githubRepo(repo),
   }
+}
+
+/** The product repository (owner/name) and its counts; a count that is not a whole number of 0 or more is unknown. */
+export function githubRepo(x: unknown): GitHubRepo {
+  const r = obj(x)
+  const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+  const repo = /^[\w.-]+\/[\w.-]+$/.test(txt(r.repo)) ? txt(r.repo) : 'Howlks/specialist-gerenciador'
+  return { repo, stars: count(r.stars), forks: count(r.forks) }
 }
 
 /** giscus: repository "owner/repo" and the repository and category ids (giscus.app shows the ids). */

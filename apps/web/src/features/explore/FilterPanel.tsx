@@ -1,20 +1,20 @@
 'use client'
 // Filter panel for Explore and Packs: value groups with the count for each, ranges and marks.
 // The most used groups stay open; the others open with a click (or on their own, when they have a checked value).
+// The title, the clearing and the active filters live around it (FilterShell): the sidebar on a wide screen, the sheet on a small one.
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, activeFilterCount, facetValues,
+  CONTRIB_STEPS, DAY_STEPS, STAR_STEPS, toggle, facetValues,
   type Entry, type Facet, type Filter, type FilterResult,
 } from '@specialist-agent/core/filters'
-import { daysLabel, groupLabel, valueLabel, filterText } from '@specialist-agent/core/filter-texts'
+import { daysLabel, groupLabel, filterText } from '@specialist-agent/core/filter-texts'
 import { CATALOG, ENVIRONMENT_COLOR, type Environment } from '@/lib/catalog'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { Button } from '@/components/Button'
 import { Chip, Chips } from '@/components/Chip'
 import { useWindows } from '../windows/WindowsProvider'
 import { pcIsKnown } from '../my-pc/pc'
-import { SITE_HIDDEN_VALUES } from './filters'
+import { SITE_HIDDEN_VALUES, facetValueLabel } from './filters'
 import s from './Explore.module.css'
 
 /** Groups with many values: only the ones with results (or checked) show. */
@@ -43,21 +43,18 @@ function Group({ title, active, open, children }: { title: string; active: numbe
 interface Props {
   f: Filter
   change: (update: Filter | ((f: Filter) => Filter)) => void
-  clear: () => void
   r: FilterResult
   entries: readonly Entry[]
   /** Packs: no "projetos novos" (it only applies to items). */
   packs?: boolean
 }
 
-export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
+export function FilterPanel({ f, change, r, entries, packs }: Props) {
   const T = useT()
   const { pc } = useAppState()
   const { open } = useWindows()
   const lang = T.lang
-  const n = activeFilterCount(f)
-  const label = (k: Facet, v: string) =>
-    k === 'kind' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'curto') : valueLabel(k, v, lang)
+  const label = (k: Facet, v: string) => facetValueLabel(k, v, T)
   const facets = (k: Facet) => {
     const counts = r.counts.f[k]
     const checked = f.f[k] || []
@@ -88,14 +85,6 @@ export function FilterPanel({ f, change, clear, r, entries, packs }: Props) {
   const num = (v: number) => T.num(v)
   return (
     <div className={s.filters}>
-      <div className={s.filtersTop}>
-        <b>{filterText('filters', lang)}{n ? ` (${n})` : ''}</b>
-        {(n > 0 || f.q) && (
-          <Button size="sm" onClick={clear}>
-            {filterText('clear', lang)}
-          </Button>
-        )}
-      </div>
       <div className={s.marks}>
         <label className="check" title={filterText('fitsHint', lang)}>
           <input type="checkbox" checked={f.fits} onChange={(e) => change((x) => ({ ...x, fits: e.target.checked }))} />

@@ -14,7 +14,7 @@ R2. `?lang=` accepts `pt` or `en`. Only the first two characters count.
 R3. Automatic: Portuguese if the browser has any `pt` language or if the time zone is one of the 16 in Brazil. Otherwise, English. Browser and time zone have no order between them: one of the two is enough.
 R4. A script before the first paint repeats the R1 order and hides the body when the page is going to open in English. The body shows again when React swaps the texts or, at most, after 1.5 s. With `prefers-reduced-motion`, the body is not hidden and the Portuguese may flash. The same script marks `<html>` with the `js` class, which the CSS uses to hide what React changes right after hydration (the Explore filter panel on a small screen).
 R5. The `lang` attribute of `<html>` follows the language: `pt-BR` or `en`.
-R6. The PT and EN buttons save the choice in `lang` in the local state and show a toast already in the new language.
+R6. The PT and EN buttons save the choice in `lang` in the local state and show a toast already in the new language. Their names start with the letters on them, the language's own name for screen readers only after them: "PT (Português)", "EN (English)".
 R7. If the URL already has `?lang=`, the switch updates the parameter. If it does not, the URL does not change.
 R8. `?lang=` alone does not save the choice. It applies to navigation within the site, even after the parameter leaves the URL. On reload without the parameter, the saved language and the automatic one apply.
 R9. The tab title follows the language on every page, also after each navigation.

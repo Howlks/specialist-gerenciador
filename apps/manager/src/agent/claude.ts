@@ -1,11 +1,12 @@
 // Everything the app does in Claude Code: plugins, mods, skills and MCP connectors.
-// Uses the official command line (claude plugin ..., claude mcp ...) and, if it is missing, the files.
+// Uses the official command line (claude plugin ..., claude mcp ...) and, if it is missing, the files. What Claude Code
+// has installed is read through the specialist-context adapter, the same read as the context controller's.
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { pluginServers } from 'specialist-context'
+import { basename, join } from 'node:path'
+import { type ContextItem, createClaudeAdapter, pluginServers, skillsIn } from 'specialist-context'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ConfigError, type GitInfo, editConfig, isDir, isLink, listDirs, moveDir, readFrontmatter, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { ConfigError, type GitInfo, editConfig, isDir, moveDir, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
 
 type OnData = (text: string) => void
 export interface StepResult {
@@ -54,14 +55,16 @@ export interface PluginInfo {
 }
 
 export interface SkillInfo {
+  /** The folder name. */
   name: string
+  /** The front matter's `name`, or the folder. */
   title: string
   description: string
   dir: string
   enabled: boolean
-  link: boolean
   git: GitInfo | null
-  size: number
+  /** The library's listing cost: what the skill puts in every conversation while enabled. */
+  tokens: number
 }
 
 export interface McpConfig {
@@ -97,18 +100,32 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   }
 
   const installedFile = () => readJson<{ plugins?: Record<string, InstalledRecord | InstalledRecord[]> }>(join(ctx.pluginsDir, 'installed_plugins.json'), {})
-  const settings = () => readJson<{ enabledPlugins?: Record<string, boolean> }>(ctx.settingsJson, {})
+  const records = (list: InstalledRecord | InstalledRecord[] | undefined) => (Array.isArray(list) ? list : list ? [list] : []).filter((r) => !!r && typeof r === 'object')
 
-  // Plugins through the files (when the claude command is not on the PATH).
-  function pluginsFromFiles(): PluginInfo[] {
-    const enabled = settings().enabledPlugins || {}
-    const out: PluginInfo[] = []
-    for (const [id, list] of Object.entries(installedFile().plugins || {})) {
-      for (const e of Array.isArray(list) ? list : [list]) {
-        out.push({ id, version: e.version, scope: e.scope || 'user', enabled: enabled[id] !== false, installPath: e.installPath, installedAt: e.installedAt, lastUpdated: e.lastUpdated })
-      }
+  // What Claude Code loads, as the context controller reads it: no open project, so only the user's things.
+  const adapter = () => createClaudeAdapter({ home: ctx.home, project: null, env: ctx.env, os: ctx.os })
+  // Inside `readOnce` (one scan) the adapter's inventory is read once and shared by plugins and skills; outside it,
+  // every call reads again, so nothing stale is kept between scans.
+  let held: { items?: ContextItem[] } | null = null
+  const items = () => (held ? (held.items ??= adapter().inventory({})) : adapter().inventory({}))
+  const loaded = (kind: ContextItem['kind']) => items().filter((i) => i.kind === kind && i.scope === 'user')
+  async function readOnce<T>(fn: () => Promise<T>): Promise<T> {
+    held = {}
+    try {
+      return await fn()
+    } finally {
+      held = null
     }
-    return out
+  }
+
+  // Plugins through the files (when the claude command is not on the PATH): the library's plugin items. The version and
+  // the dates are not in them, so they come from the same record of installed_plugins.json.
+  function pluginsFromFiles(): PluginInfo[] {
+    const installed = installedFile().plugins || {}
+    return loaded('plugin').map((p) => {
+      const rec = records(installed[p.name]).find((r) => (r.scope || 'user') === 'user' && r.installPath === p.path)
+      return { id: p.name, version: rec?.version, scope: p.scope, enabled: p.enabled, installPath: p.path, installedAt: rec?.installedAt, lastUpdated: rec?.lastUpdated }
+    })
   }
 
   async function listPlugins() {
@@ -178,20 +195,29 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     return r.ok ? { tokens: parseTokenCost(r.out), text: r.out } : null
   }
 
-  // Standalone skills in ~/.claude/skills, enabled and disabled (the app keeps the disabled ones separately).
+  // Standalone skills in ~/.claude/skills, enabled and disabled (the app keeps the disabled ones separately). Name,
+  // description and cost are the library's: the enabled ones from the adapter (with skillOverrides), the disabled ones
+  // from its skillsIn. A folder that is a plugin stays out. The tokens are the item's `tokens`: 0 for a skill that
+  // Claude Code leaves out of its listing (`off` or `user-invocable-only` in skillOverrides, disable-model-invocation).
   function listSkills(): SkillInfo[] {
-    const read = (root: string, enabled: boolean) =>
-      listDirs(root)
-        .filter((n) => existsSync(join(root, n, 'SKILL.md')) && !existsSync(join(root, n, '.claude-plugin', 'plugin.json')))
-        .map((n): SkillInfo => {
-          const dir = join(root, n)
-          const fm = readFrontmatter(join(dir, 'SKILL.md'))
-          return { name: n, title: fm?.name || n, description: fm?.description || '', dir, enabled, link: isLink(dir), git: readGitInfo(realPath(dir)), size: fm?.size || 0 }
-        })
-    return [...read(ctx.skillsDir, true), ...read(ctx.disabledSkills, false)]
+    const info = (enabled: boolean) => (i: ContextItem): SkillInfo => ({
+      name: basename(i.path),
+      title: i.name,
+      description: i.description,
+      dir: i.path,
+      enabled,
+      git: readGitInfo(realPath(i.path)),
+      tokens: i.tokens,
+    })
+    const notPlugin = (i: ContextItem) => !existsSync(join(i.path, '.claude-plugin', 'plugin.json'))
+    return [
+      ...loaded('skill').filter(notPlugin).map(info(true)),
+      ...skillsIn(ctx.disabledSkills, { ai: 'claude', scope: 'user', manageable: true }).filter(notPlugin).map(info(false)),
+    ]
   }
 
-  const mcpOn = () => readJson<{ mcpServers?: Record<string, McpConfig> }>(ctx.claudeJson, {})?.mcpServers || {}
+  // The user's connectors in ~/.claude.json, from the adapter (the list the controller measures).
+  const mcpOn = (): Record<string, McpConfig> => Object.fromEntries(adapter().servers().map((s) => [s.name, s.config as McpConfig]))
   const mcpOff = () => readJson<Record<string, McpConfig> | null>(ctx.disabledMcp, {}) || {}
   // To change: a file that cannot be read for the change, with the path in the error (never overwrites it).
   const mcpOnToChange = () => (readJsonStrict(ctx.claudeJson).mcpServers as Record<string, McpConfig> | undefined) || {}
@@ -319,5 +345,5 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out }
     })
 
-  return { cli, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+  return { cli, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
 }
