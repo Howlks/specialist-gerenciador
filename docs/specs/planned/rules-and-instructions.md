@@ -48,7 +48,7 @@ R23. No `rules` action rewrites a file that exists: `install` and `unify` only c
 - [specialist-context files.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/files.ts) — reading that tells missing from unreadable; `gravarNovo` (new) (R8, R18)
 - [specialist-context controller.ts:77](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L77) — `restartNeeded` with a rule (R11); [specialist-context types.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/types.ts) — `unreadable` and `imports` on the item (R5, R8)
 - `specialist-context: src/core/node/controller/regras.ts` (new) — `instalarRegra` and `unificar`: download, target, preview and write (R14 to R18, R21, R22)
-- `packages/core/src/catalog.ts:8` and `:43` — `INSTALL_TYPES` and validation of `regra`; `packages/core/src/types.ts:5` — `InstallType` and `arq`; `packages/core/src/plan.ts:27` and `:114` — `isManual` and the `msg` step (R12, R13); `scripts/validate.mjs:225` and `data/catalogo.json` — `tipos.regra` (R12)
+- `packages/core/src/catalog.ts:8` and `:43` — `INSTALL_TYPES` and validation of `regra`; `packages/core/src/types.ts:5` — `InstallType` and `arq`; `packages/core/src/plan.ts:28` and `:130` — `isManual` and the `msg` step (R12, R13); `scripts/validate.mjs:225` and `data/catalogo.json` — `tipos.regra` (R12)
 - `scripts/security-rules.mjs:152` and `:378`, `scripts/security.mjs:98` — reading the `arq` and `tok` (R20)
 - `packages/cli/src/commands/rules.ts` (new); `packages/cli/src/args.ts:12` and `:86` — command and flags; `packages/cli/src/run.ts:56` — dispatch; `packages/cli/src/help.ts:179` — help (R1 to R3)
 

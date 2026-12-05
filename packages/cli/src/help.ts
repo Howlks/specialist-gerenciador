@@ -23,6 +23,7 @@ function general(version: string) {
   row('catalog <id>', 'Mostra tudo sobre um projeto')
   row('combos [id]', 'Combos prontos de projetos', 'packs')
   row('install <alvos>', 'Instala projetos, combos ou um código SA-')
+  row('remove <itens>', 'Remove skills e conectores do Cursor e do Codex')
   row('rollback <id ou chave>', 'Volta um item para a versão de antes da atualização')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
   row('pro', `${BRAND} Pro (ainda não disponível) e como apoiar o projeto`)
@@ -133,8 +134,25 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--gpu --vram --ram', 'informa a placa e a memória, se a detecção errar')
     row('--update', 'baixa o catálogo mais novo antes')
     row('--os <nome>', 'com --dry-run, mostra o plano para win, mac ou linux')
+    row('--ai <ia>', 'claude (padrão), cursor ou codex: onde entram skills e conectores')
     say()
     say('  Os programas ficam na pasta SpecialistAgent, dentro da sua pasta de usuário.')
+    say('  No Cursor e no Codex, plugins e mods ficam de fora: só existem no Claude Code.')
+  },
+  remove() {
+    say(`  ${c.bold(`${CLI} remove <itens...> [--ai cursor|codex] [--yes] [--dry-run]`)}`)
+    say('  Remove skills e conectores MCP do Cursor e do Codex. Antes, mostra o que sai e para onde vai, e pergunta.')
+    say('  A pasta da skill vai para ~/.specialist-agent/lixeira; a configuração do conector é copiada para')
+    say('  ~/.specialist-agent/removidos antes de sair do arquivo da IA. Os itens do Claude Code saem pela janela.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--ai <ia>', 'cursor ou codex (padrão: procura nos dois)')
+    row('--yes', 'remove sem perguntar', '-y')
+    row('--dry-run', 'só mostra o que sairia')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} remove cursor:mcp:figma`)
+    say(`    ${CLI} remove codex-data --ai codex --dry-run`)
   },
   pc() {
     say(`  ${c.bold(`${CLI} pc [opções]`)}  ${c.dim('doctor')}`)

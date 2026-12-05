@@ -41,7 +41,7 @@ R22. An item whose `seg.commit` is present and does not match `^[0-9a-f]{40}$` (
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--update`)
-- `packages/cli/src/args.ts:51` — `--update`
+- `packages/cli/src/args.ts:52` — `--update`
 
 ## Tests
 

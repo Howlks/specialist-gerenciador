@@ -158,8 +158,23 @@ export function createContextController(options: ContextControllerOptions = {}) 
     })
   }
 
+  /** The manager's connector is created by the router and leaves with it: never registered or removed as the person's. */
+  const notManagerServer = (name: string) => {
+    if (String(name ?? '').trim() === MANAGER_SERVER_NAME) throw Object.assign(new Error(`${MANAGER_SERVER_NAME} é o conector do próprio Specialist Agent: quem cria e tira é o roteador. Não mudei nada.`), { userInput: true })
+  }
+
   return {
     ...ctl,
+    /** The AI's configuration folder (~/.claude, ~/.cursor, ~/.codex): the AI counts as present when it exists. */
+    folder: (ai: Ai) => ROUTERS[ai].create(ctl.environment).folder,
+    register: (...a: Parameters<typeof ctl.register>) => {
+      notManagerServer(a[1])
+      return ctl.register(...a)
+    },
+    removeConnector: (...a: Parameters<typeof ctl.removeConnector>) => {
+      notManagerServer(a[1])
+      return ctl.removeConnector(...a)
+    },
     recommendations: (summaries: readonly Summary[]) => [...ctl.recommendations(summaries), ...notCompact(summaries)].sort((a, b) => b.savings - a.savings),
     ensureRouter: (...a: Parameters<typeof ctl.ensureRouter>) => ctl.ensureRouter(...a).map(managerLine),
     store: (...a: Parameters<typeof ctl.store>) => ctl.store(...a).map(withManagerLines),
