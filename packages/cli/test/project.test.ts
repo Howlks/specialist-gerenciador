@@ -1,0 +1,329 @@
+// specialist-agent project: the specialist.json against Claude Code, in a fake home folder with fake executePlan,
+// askAgent and terminal questions. No real install command runs and the real ~/.claude is never read.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createContextController, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import type { Plan } from '@specialist-agent/core/plan'
+import type { Catalog } from '@specialist-agent/core/types'
+import { snapshot, skill, write } from '../../core/test/fake-home.ts'
+import { removeTree, tempFolder } from './temp-folder.ts'
+
+const execute = vi.hoisted(() => vi.fn((_plan: unknown) => ({ ok: [], manual: [], skipped: [], failed: [] })))
+const agent = vi.hoisted(() => vi.fn(async (_paths: unknown, _ids: string[]) => false))
+const answers = vi.hoisted(() => ({ list: [] as string[], asked: [] as string[] }))
+vi.mock('../src/install/execute.ts', () => ({ executePlan: execute }))
+vi.mock('../src/agent/open.ts', () => ({ askAgent: agent }))
+vi.mock('../src/ui.ts', async (original) => ({
+  ...(await original<typeof import('../src/ui.ts')>()),
+  ask: async (question: string) => {
+    answers.asked.push(question)
+    return answers.list.shift() ?? ''
+  },
+}))
+
+const { project } = await import('../src/commands/project.ts')
+const { loadCliCatalog } = await import('../src/context.ts')
+
+useManagerLanguage()
+
+const A = 'a'.repeat(40)
+const C = 'c'.repeat(40)
+const E = 'e'.repeat(40)
+const F = 'f'.repeat(40)
+const realCatalog = loadCliCatalog().catalog
+
+/** A copy of the catalog with some fields changed per item id. */
+function catalogWith(changes: Record<string, Record<string, unknown>> = {}): Catalog {
+  const copy = structuredClone(realCatalog)
+  for (const [id, change] of Object.entries(changes)) {
+    const m = copy.itens.find((x) => x.id === id)!
+    Object.assign(m, change)
+  }
+  return copy
+}
+const withSeg = (id: string, seg: Record<string, unknown>) => ({ [id]: { seg: { ...(realCatalog.itens.find((x) => x.id === id)!.seg as object), ...seg } } })
+
+/**
+ * Claude Code with the superpowers plugin at commit C, the roblox skill (a skilldir clone at commit B), the caveman
+ * skill, the frontend-design plugin, the playwright connector and one skill the catalog does not know.
+ */
+function fakeHome() {
+  const root = tempFolder('sa-project-')
+  const home = join(root, 'home')
+  const folder = join(root, 'projeto')
+  const cache = join(home, 'cache')
+  write(join(home, '.claude', 'skills', 'roblox-game', 'SKILL.md'), skill('roblox-game', 'Roblox games.'))
+  write(join(home, '.claude', 'skills', 'roblox-game', '.git', 'HEAD'), 'b'.repeat(40) + '\n')
+  write(join(home, '.claude', 'skills', 'caveman', 'SKILL.md'), skill('caveman', 'Terse answers.'))
+  write(join(home, '.claude', 'skills', 'my-own', 'SKILL.md'), skill('my-own', 'Not from the catalog.'))
+  write(join(home, '.claude', 'settings.json'), { enabledPlugins: { 'superpowers@claude-plugins-official': true, 'frontend-design@claude-plugins-official': true } })
+  write(join(home, '.claude', 'plugins', 'installed_plugins.json'), {
+    version: 2,
+    plugins: {
+      'superpowers@claude-plugins-official': [{ scope: 'user', installPath: join(cache, 'sp'), version: '1.0.0', gitCommitSha: C }],
+      'frontend-design@claude-plugins-official': [{ scope: 'user', installPath: join(cache, 'fd'), version: '1.0.0', gitCommitSha: 'd'.repeat(40) }],
+    },
+  })
+  write(join(cache, 'sp', '.claude-plugin', 'plugin.json'), { name: 'superpowers', description: 'Skills for planning.' })
+  write(join(cache, 'fd', '.claude-plugin', 'plugin.json'), { name: 'frontend-design', description: 'Front-end design.' })
+  write(join(home, '.claude.json'), { mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@0.0.86'] } } })
+  write(join(folder, 'README.md'), '# projeto\n')
+  return { root, home, folder }
+}
+
+type Home = ReturnType<typeof fakeHome>
+
+const manifest = (h: Home, data: unknown) => writeFileSync(join(h.folder, 'specialist.json'), typeof data === 'string' ? data : JSON.stringify(data, null, 2))
+const controllerFor = (h: Home) => (catalog: Catalog) => createContextController({ home: h.home, project: h.folder, env: {}, os: 'linux', catalog })
+const run = (h: Home, flags: Record<string, true>, catalog: Catalog = realCatalog) => project(flags, { folder: h.folder, catalog, controller: controllerFor(h) })
+const state = (h: Home) => snapshot(h.root)
+
+const output = () => {
+  const lines: string[] = []
+  const store = (...a: unknown[]) => void lines.push(a.map(String).join(' '))
+  vi.spyOn(console, 'log').mockImplementation(store)
+  vi.spyOn(console, 'error').mockImplementation(store)
+  return () => lines.join('\n')
+}
+
+/** The manifest with what is missing (claude-motion, context7), the other commit (superpowers) and nothing for the extras. */
+const BASIC = { versao: 1, itens: [`superpowers@${A}`, `roblox@${'b'.repeat(40)}`, `claude-motion@${E}`, 'context7'] }
+
+beforeEach(() => {
+  answers.list = []
+  answers.asked = []
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  execute.mockClear()
+  agent.mockClear()
+  agent.mockImplementation(async () => false)
+})
+
+describe('project: the three lists (R8)', () => {
+  it('missing, extra and other commit, read from the folder .git and from gitCommitSha', async () => {
+    const h = fakeHome()
+    manifest(h, BASIC)
+    const text = output()
+    expect(await run(h, { dryRun: true })).toBe(0)
+    const out = text()
+    expect(out).toMatch(/Faltam \(2\).*claude-motion, context7/)
+    expect(out).toMatch(/Sobram \(3\).*caveman, frontend-design, playwright-mcp/)
+    expect(out).toMatch(/Em outro commit \(1\)[\s\S]*superpowers: o manifesto pede aaaaaaa, instalado ccccccc/)
+    expect(out).not.toMatch(/roblox: o manifesto pede/)
+    // The skill without a catalog link goes into no list: only counted.
+    expect(out).toMatch(/1 item do Claude Code sem ligação com o catálogo/)
+  })
+})
+
+describe('project: the plan of the missing items (R19)', () => {
+  it('with the agent running and without --yes, only askAgent runs, with the missing ids', async () => {
+    const h = fakeHome()
+    manifest(h, BASIC)
+    const before = state(h)
+    agent.mockImplementation(async () => true)
+    const text = output()
+    expect(await run(h, {})).toBe(0)
+    expect(agent).toHaveBeenCalledTimes(1)
+    expect(agent.mock.calls[0]![1]).toEqual(['claude-motion', 'context7'])
+    expect(execute).not.toHaveBeenCalled()
+    expect(answers.asked).toEqual([])
+    expect(text()).toMatch(/confirme na janela/)
+    expect(state(h)).toEqual(before)
+  })
+
+  it('without the agent, "no" exits with 0 and changes nothing', async () => {
+    const h = fakeHome()
+    manifest(h, { ...BASIC, perfil: { incluir: ['caveman'], excluir: [], categorias: [] } })
+    const before = state(h)
+    answers.list = ['n']
+    output()
+    expect(await run(h, {})).toBe(0)
+    expect(answers.asked).toHaveLength(1)
+    expect(answers.asked[0]).toMatch(/Instalar agora\?/)
+    expect(execute).not.toHaveBeenCalled()
+    expect(state(h)).toEqual(before)
+  })
+
+  it('--dry-run only prints: no agent, no question, no change', async () => {
+    const h = fakeHome()
+    manifest(h, { ...BASIC, perfil: { incluir: ['caveman'], excluir: [], categorias: [] } })
+    const before = state(h)
+    const text = output()
+    expect(await run(h, { dryRun: true })).toBe(0)
+    expect(agent).not.toHaveBeenCalled()
+    expect(answers.asked).toEqual([])
+    expect(execute).not.toHaveBeenCalled()
+    expect(text()).toMatch(/Simulação: nada foi instalado/)
+    // The profile is shown like profile --dry-run.
+    expect(text()).toMatch(/Perfil .*projeto/)
+    expect(state(h)).toEqual(before)
+  })
+
+  it('--yes runs executePlan only with the missing items', async () => {
+    const h = fakeHome()
+    manifest(h, BASIC)
+    output()
+    expect(await run(h, { yes: true })).toBe(0)
+    expect(agent).not.toHaveBeenCalled()
+    expect(execute).toHaveBeenCalledTimes(1)
+    const plan = execute.mock.calls[0]![0] as Plan
+    expect(plan.ai).toBe('claude')
+    expect(plan.items.map((it) => it.m.id).sort()).toEqual(['claude-motion', 'context7'])
+  })
+
+  it('with nothing missing, it exits with 0 without asking anything', async () => {
+    const h = fakeHome()
+    // caveman is a plugin in the catalog: its plain skill copy has no commit to list, so it leaves this home.
+    removeTree(join(h.home, '.claude', 'skills', 'caveman'))
+    manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    const before = state(h)
+    const text = output()
+    expect(await run(h, {})).toBe(0)
+    expect(agent).not.toHaveBeenCalled()
+    expect(answers.asked).toEqual([])
+    expect(execute).not.toHaveBeenCalled()
+    expect(text()).toMatch(/já tem o que o specialist\.json pede/)
+    expect(state(h)).toEqual(before)
+  })
+})
+
+describe('project: seals and advanced use (R10)', () => {
+  it('an item with the risco seal exits with 1 even with --yes --advanced, and installs nothing', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: ['context7'] })
+    const text = output()
+    expect(await run(h, { yes: true, advanced: true }, catalogWith(withSeg('context7', { nivel: 'risco' })))).toBe(1)
+    expect(execute).not.toHaveBeenCalled()
+    expect(agent).not.toHaveBeenCalled()
+    expect(text()).toMatch(/selo risco/)
+  })
+
+  it('an advanced-use item with --yes and without --advanced exits with 1 without installing', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: [`universal-modder@${A}`] })
+    const text = output()
+    expect(await run(h, { yes: true })).toBe(1)
+    expect(execute).not.toHaveBeenCalled()
+    expect(text()).toMatch(/Uso avançado: leia antes de instalar[\s\S]*--yes --advanced/)
+  })
+})
+
+describe('project: the analyzed commit (R21)', () => {
+  it('a manifest commit other than seg.commit shows both and never installs the manifest commit', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: [`claude-motion@${E}`] })
+    const text = output()
+    expect(await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: F })))).toBe(0)
+    expect(text()).toMatch(/claude-motion: manifesto pede eeeeeee, analisado fffffff/)
+    expect(execute).toHaveBeenCalledTimes(1)
+    expect(JSON.stringify(execute.mock.calls[0]![0])).not.toContain(E)
+  })
+
+  it('without seg.commit it says there is no analyzed commit and follows the install plan', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: [`claude-motion@${E}`] })
+    const text = output()
+    expect(await run(h, { yes: true })).toBe(0)
+    expect(text()).toMatch(/claude-motion: sem commit analisado/)
+    expect(execute).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('project: the extras and the profile ask, and --yes is not an answer (R22, R23)', () => {
+  it('--yes installs, then asks about the extras and the profile; no answer changes nothing', async () => {
+    const h = fakeHome()
+    manifest(h, { ...BASIC, perfil: { incluir: [], excluir: ['caveman'], categorias: [] } })
+    const before = state(h)
+    output()
+    expect(await run(h, { yes: true })).toBe(0)
+    expect(execute).toHaveBeenCalledTimes(1)
+    expect(answers.asked.some((q) => /Guardar esses itens na biblioteca\?/.test(q))).toBe(true)
+    expect(answers.asked.some((q) => /Aplicar o perfil do projeto\?/.test(q))).toBe(true)
+    expect(state(h)).toEqual(before)
+  })
+
+  it('a yes to the extras stashes them in the library and says how to bring them back', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    answers.list = ['s']
+    const text = output()
+    expect(await run(h, {})).toBe(0)
+    expect(existsSync(join(h.home, '.claude', 'skills', 'caveman'))).toBe(false)
+    expect(text()).toMatch(/library return claude:skill:caveman/)
+  })
+})
+
+describe('project --check (R9, R18)', () => {
+  it('reads only the file: an invalid item, a risco seal and a commit other than the analyzed one', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: ['not-in-catalog', 'context7', `roblox@${A}`] })
+    const catalog = catalogWith({ ...withSeg('context7', { nivel: 'risco' }), ...withSeg('roblox', { commit: F }) })
+    const text = output()
+    const code = await project({ check: true }, { folder: h.folder, catalog, controller: () => { throw new Error('the machine was read') } })
+    expect(code).toBe(1)
+    const out = text()
+    expect(out).toMatch(/not-in-catalog/)
+    expect(out).toMatch(/--update/)
+    expect(out).toMatch(/context7.*selo risco/)
+    expect(out).toMatch(/roblox: manifesto pede aaaaaaa, analisado fffffff/)
+  })
+
+  it('a valid file exits with 0; a missing file exits with 1', async () => {
+    const h = fakeHome()
+    output()
+    const options = { folder: h.folder, catalog: realCatalog, controller: () => { throw new Error('the machine was read') } }
+    expect(await project({ check: true }, options)).toBe(1)
+    manifest(h, { versao: 1, itens: ['context7'] })
+    expect(await project({ check: true }, options)).toBe(0)
+  })
+
+  it('refuses --yes and --write together with --check', async () => {
+    const h = fakeHome()
+    await expect(project({ check: true, yes: true }, { folder: h.folder, catalog: realCatalog })).rejects.toThrow(/--yes não serve com --check/)
+    await expect(project({ check: true, write: true }, { folder: h.folder, catalog: realCatalog })).rejects.toThrow(/--check ou --write/)
+  })
+})
+
+describe('project --write (R24)', () => {
+  const read = (h: Home) => JSON.parse(readFileSync(join(h.folder, 'specialist.json'), 'utf8'))
+
+  it('shows the file and asks: "no" writes nothing, "yes" writes the linked items with their commits', async () => {
+    const h = fakeHome()
+    const text = output()
+    answers.list = ['n']
+    expect(await run(h, { write: true })).toBe(0)
+    expect(existsSync(join(h.folder, 'specialist.json'))).toBe(false)
+    expect(text()).toMatch(/"versao": 1/)
+    // caveman is a plugin in the catalog, installed here as a plain skill: no commit to read, left out and listed.
+    expect(text()).toMatch(/Ficaram de fora.*caveman/)
+    answers.list = ['s']
+    expect(await run(h, { write: true })).toBe(0)
+    expect(read(h)).toEqual({ versao: 1, itens: [`frontend-design@${'d'.repeat(40)}`, 'playwright-mcp', `roblox@${'b'.repeat(40)}`, `superpowers@${C}`] })
+  })
+
+  it('keeps perfil and orcamento; --yes writes without asking; --dry-run only shows', async () => {
+    const h = fakeHome()
+    manifest(h, { versao: 1, itens: [], perfil: { incluir: ['x'], excluir: [], categorias: [] }, orcamento: { claude: 5000 } })
+    const before = readFileSync(join(h.folder, 'specialist.json'), 'utf8')
+    output()
+    expect(await run(h, { write: true, dryRun: true })).toBe(0)
+    expect(readFileSync(join(h.folder, 'specialist.json'), 'utf8')).toBe(before)
+    expect(await run(h, { write: true, yes: true })).toBe(0)
+    expect(answers.asked).toEqual([])
+    const after = read(h)
+    expect(after.perfil).toEqual({ incluir: ['x'], excluir: [], categorias: [] })
+    expect(after.orcamento).toEqual({ claude: 5000 })
+    expect(after.itens).toContain(`superpowers@${C}`)
+  })
+
+  it('a file that is not JSON is not rewritten', async () => {
+    const h = fakeHome()
+    manifest(h, '{ not json')
+    const text = output()
+    expect(await run(h, { write: true, yes: true })).toBe(1)
+    expect(readFileSync(join(h.folder, 'specialist.json'), 'utf8')).toBe('{ not json')
+    expect(text()).toMatch(/Nada foi gravado/)
+  })
+})
