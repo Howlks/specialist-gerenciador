@@ -64,7 +64,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 - `apps/web/src/features/examples/examples.ts` — `EXAMPLES`, the steps, the clips and `MAKING_OF_ANCHOR` (R4, R10, R11)
 - `apps/web/src/features/home/AiStrip.tsx:12` — counts as Explore shows them; `:15` — AIs, counts and links
 - `apps/web/src/features/home/Browse.tsx:27` — `BROWSE_CATEGORIES`, the counts and lists of Explore (R13, R14); `:37` — `BrowseCard`; `:65` — `Browse`
-- `apps/web/src/features/find-pack/FindBox.tsx:101` — `goalHow`, the line that says how the field works (R13)
+- `apps/web/src/features/find-pack/FindBox.tsx:110` — `goalHow`, the line that says how the field works (R13)
 - `apps/web/src/features/home/Steps.tsx:42` — `INSTALL_ANCHOR`, the `#instalar` address (R16); `:45` — `Install` (R16); `:86` — `CheckPc` (R17); `:134` — `Connect` (R18); `:161` — `Steps` (R15)
 - `apps/web/src/features/home/AskYourAi.tsx:15` — `CONNECT_COMMAND`; `:18` — `REQUESTS`, the six requests; `:48` — `AskYourAi` (R19)
 - `apps/web/src/features/home/Highlights.tsx:26` — the three tabs; `:53` — tabs and keys

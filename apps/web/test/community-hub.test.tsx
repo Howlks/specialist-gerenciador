@@ -69,7 +69,9 @@ describe('community page: sections (R3 to R12)', () => {
     expect(section('Discord')).toBeNull()
     expect(section('Quem contribui')).toBeNull()
     const order = [...document.querySelectorAll('section h2')].map((h) => h.textContent)
-    expect(order).toEqual(['Vitrine da comunidade', 'Recebeu um pack de alguém?'])
+    expect(order).toEqual(['Vitrine da comunidade', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
+    // The profile showcase links from here, not from the header (planned/profile-showcase.md R10).
+    expect(within(section('Perfis por tarefa')!).getByRole('link', { name: /Ver os perfis/ }).getAttribute('href')).toBe('/profiles')
   })
 
   it('the discussions: the main link and one per category, outside links in a new tab without referrer (R6, R11)', () => {

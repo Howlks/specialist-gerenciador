@@ -9,7 +9,7 @@ The `/pack?c=<código>` page opens a setup code as a pack: it shows what the cod
 ## Rules
 
 R1. Route `/pack`, in the `(site)` group, with no content of its own in the build: the code is read from `?c=<código>` in the browser, once the page opens. It accepts `SA-`, `PLUG-` and `PAC-` through the core's reader (`site/setup-code-and-sharing.md` R2 and R3). `SAP-` comes in with name and note once the site reads it (`core/shared-profiles.md`, "Known failures").
-R2. With no `c`, the page shows the paste field. A code the core cannot read, or with no catalog id, shows `import.bad` and the paste field. Nothing goes into the setup. A code pasted here with a catalog id opens its preview on the same page and becomes the `c` of the URL (`history.replaceState`); an invalid one stays in the field, with the `import.bad` toast.
+R2. With no `c`, the page shows the paste field. A code the core cannot read, or with no catalog id, shows `import.bad` and the paste field. Nothing goes into the setup. A code pasted here with a catalog id opens its preview on the same page and becomes the `c` of the URL (`history.replaceState`); an invalid one stays in the field, with the `import.bad` toast. A profile code (`SAP-`) shows the profile preview under the field instead and changes neither the URL nor the setup ([../planned/profile-showcase.md](../planned/profile-showcase.md) R17).
 R3. With valid ids, the page shows: how many items there are; each item with name, type, effective seal (`analisado`, `atenção`, `risco`, or "Sem selo" with none) and the advanced-use mark; the dependencies as "e mais N que eles pedem", with their names; the PC verdict of the whole pack, as on the pack card; and the advanced-use warning with a link to each marked item. An id that does not exist in today's catalog becomes the count "N itens deste código não existem mais" (`readCode` returns those ids apart).
 R4. An item with the effective seal `risco` shows marked and does not go into the setup through this path. The page says how many were left out and that an item with the `risco` seal never comes into the setup through another person's code, as in `core/shared-profiles.md` R18. The verdict, the dependencies and the advanced-use warning count only the items that can go in. With every item at `risco`, there is no button to add.
 R5. "Pôr no meu setup" ("Add to my setup") adds the items, except those of R4, with the `useSetup` `add` and the `toast.setupLink` label, and then says so with a link to My setup. Items that were already there are not repeated (`site/setup-code-and-sharing.md` R9). "Agora não" ("Not now") changes nothing and says so, and "Pôr no meu setup" stays, so the user can change their mind. The result line takes the keyboard focus, so screen readers read it. Nothing goes in without the click.
@@ -29,7 +29,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)
 - `apps/web/src/features/setup/Share.tsx:13` — `packLinkOf`, the new link (R7)
 - `apps/web/src/features/setup/useSetup.ts:26` — `add` and the toasts (R5)
-- `apps/web/src/features/packs/ImportCode.tsx:19` — `ImportCode`, the paste field, reused in R2 with `onCode`
+- `apps/web/src/features/packs/ImportCode.tsx:26` — `ImportCode`, the paste field, reused in R2 with `onCode`
 - `apps/web/src/features/layout/PageTitle.tsx:12` — `TITLES`, the tab title (R9)
 
 ## Tests
