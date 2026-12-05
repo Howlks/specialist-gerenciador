@@ -4,19 +4,19 @@
 
 ## What it does
 Metadata for search engines and social networks: title, description, canonical, alternate languages, Open Graph, structured data, sitemap and robots.
-Items have no page of their own: the whole catalog lives in `/explore` and `/packs`. Packs get one in [planned/pack-page.md](../planned/pack-page.md) and items in [planned/item-page.md](../planned/item-page.md).
+Each item has its own page, `/items/<id>` ([item-page.md](item-page.md)); packs get one in [planned/pack-page.md](../planned/pack-page.md).
 The HTML comes out only in Portuguese and the English version depends on JavaScript: search engines that run it index `?lang=en` in English. English HTML at `/en/<rota>` routes is left for when pack and item pages exist, because it doubles every static route and changes the sitemap and the alternates.
 
 ## Rules
-R1. The default title is the brand name. Each page uses `<página> · <marca>`.
-R2. The description of the pages of the `(site)` group is the slogan from `marca.slogan`.
-R3. Open Graph of the `(site)` group: type `website`, `siteName` equal to `marca.nome`, `og:url` equal to the page route and `og:title` equal to the page title (`<página> · <marca>`), the brand name on the home page; description equal to the slogan, image `/og.png`, locale `pt_BR` with alternate `en_US`. Twitter with a `summary_large_image` card.
+R1. The default title is the brand name. Each page uses `<página> · <marca>`; an item page uses the item name (`item-page.md` R3).
+R2. The description of the pages of the `(site)` group is the slogan from `marca.slogan`, except on an item page, where it is the item's description (`item-page.md` R3).
+R3. Open Graph of the `(site)` group: type `website`, `siteName` equal to `marca.nome`, `og:url` equal to the page route and `og:title` equal to the page title (`<página> · <marca>`), the brand name on the home page; description equal to the slogan, except on an item page, where it is the item's description (`item-page.md` R3); image `/og.png`, locale `pt_BR` with alternate `en_US`. Twitter with a `summary_large_image` card.
 R4. `WebApplication` structured data in JSON-LD: brand name and description, URL (only with `marca.url`), `applicationCategory` `DeveloperApplication`, `operatingSystem` `Windows, macOS, Linux`, `inLanguage` `pt-BR` and `en`, and an offer with `price` `0` and `priceCurrency` `BRL`.
 R5. The JSON-LD escapes `<` so it does not close the script tag.
 R6. Each page of the `(site)` group has its own canonical (its route) and alternate languages: `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>` as `x-default` (on the home page, `/?lang=pt`, `/?lang=en` and `/`), the same as its sitemap entry (R9).
 R7. Without `marca.url` in the config, `metadataBase`, canonical and alternates do not come out.
-R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/community`, `/setup`, `/how-it-works`, `/support`, `/badge`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`) and the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
-R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route and each example page they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
+R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/community`, `/setup`, `/how-it-works`, `/support`, `/badge`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`), the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)) and one `/items/<id>` per catalog item ([item-page.md](item-page.md)). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
+R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route, each example page and each item page they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
 R10. With `marca.url`, `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <url>/sitemap.xml`. Without `marca.url`, it comes out without the `Sitemap` line.
 R11. The legal pages have their own canonical and alternates (see [legal-pages.md](legal-pages.md)). The title is `<título da página> · <marca>` and the description comes from the page generator, not from the slogan.
 R12. The maintenance page comes out with `noindex`. In maintenance, `sitemap.xml` keeps only the legal pages, which stay live, and `robots.txt` does not change, so crawlers can still read the `noindex` (see [maintenance-mode.md](maintenance-mode.md) R4 and R5).
@@ -28,7 +28,7 @@ R17. The shared pack page `/pack` ([shared-pack.md](shared-pack.md) R9) comes ou
 
 ## Files
 - `apps/web/src/app/(site)/layout.tsx:17` — site metadata; JSON-LD on line 37
-- `apps/web/src/lib/seo.ts:17` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:8`, `SITE_ROUTES`
+- `apps/web/src/lib/seo.ts:22` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:8`, `SITE_ROUTES`
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`
 - `apps/web/src/features/legal/LegalPage.tsx:28` — legal page metadata
@@ -39,7 +39,7 @@ R17. The shared pack page `/pack` ([shared-pack.md](shared-pack.md) R9) comes ou
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
-- `apps/web/test/seo.test.ts` — R3, R6 and R7: canonical, alternates and Open Graph of each route, the same alternates as the sitemap; the example pages in the sitemap with their alternates (R8, R9)
+- `apps/web/test/seo.test.ts` — R3, R6 and R7: canonical, alternates and Open Graph of each route, the same alternates as the sitemap; the example pages and the item pages in the sitemap with their alternates (R8, R9); the item description (R2)
 - `apps/web/test/export.test.ts` — language, alternates and JSON-LD on the home page; canonical, alternates and Open Graph of `/explore`; the 404 title (R16); `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 14): without a build, R6 and R11 have no proof.
 - `apps/web/test/seal.test.tsx` — `/badge` in the sitemap
 - `tests/test-maintenance.mjs` — `noindex` of the notice and the sitemap in maintenance (R12)

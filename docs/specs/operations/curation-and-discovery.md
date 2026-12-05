@@ -58,8 +58,8 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 - `tests/test-security.mjs:192` — findings `novo`, `parado` and `arquivado` (R3, R20)
 - `packages/core/test/filters.test.ts:114` — support filter and new projects hidden by default (R5, R6)
 - `tests/test-discover.mjs` — repeats only for projects already shown, the filters, every search failing (exit 1), failed searches in the issue (R9 to R12)
-- No test: the Action and `validateAdvanced` (R4).
+- No test: what the Action does on the runner and `validateAdvanced` (R4). Its gate is read by `tests/test-workflows.mjs` (`operations/gates-and-secrets.md` R1).
 
 ## Known failures
 
-- None known.
+None.

@@ -12,8 +12,8 @@ interface Props {
   id: string
   /** What it installs and does, for the empty state. Without it, no preview means nothing on screen. */
   summary?: string
-  /** Title level: 3 inside the drawer (h2), 4 inside a pack card (h3). */
-  level?: 3 | 4 | 5
+  /** Title level: 3 inside the drawer (h2), 2 on the item page (h1), 4 inside a pack card (h3). */
+  level?: 2 | 3 | 4 | 5
   /** Title look: the global small caps by default; the drawer passes its own. */
   headingClass?: string
 }

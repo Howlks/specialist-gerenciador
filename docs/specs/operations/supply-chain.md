@@ -58,8 +58,8 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - `.github/workflows/testar-instalacao.yml` — real install (with a local package through `SA_PACOTE`)
 - `apps/manager/tests/agent/agent.test.ts` — refuses a package outside the rule and a wrong sha256; keeps only the version in use and the previous one
 - `apps/web/test/package-url-allowlist.test.ts` — R4: the same accepted and refused URLs against the five copies (`isPackageUrl`, `agentPackage` in `apps/web/src/lib/config.ts`, `agentPackage` in `scripts/feed-app.mjs`, the `.sh` check run with Node and the `.ps1` pattern, plus real PowerShell on Windows)
+- `tests/test-workflows.mjs` — every `uses:` outside the repository is pinned by a 40-character commit with the version in a comment (R10a)
 
 ## Known failures
 
-- `specialistagent.com.br` serves this repository's `gh-pages` since 2026-12-03, but its last publication is the 2026-11-20 maintenance build: `/app.json` (3.2.0) and the installers, only under their old names `instalar.sh` and `instalar.ps1`, are that build's, not the current code (`/install.sh` and `/install.ps1` arrive with the next publication). The installers install 3.2.0 and the update finds nothing newer until the site is published again (`docs/PUBLISHING.md`, "What still blocks the launch"). The Release downloads without sign-in.
 - The address written in the feed is still the old owner's (`scripts/link-agent-release.mjs:17`, `data/config.json:54`). The download depends on the GitHub redirect; if someone recreates `HerbertJulio/specialist-agent`, the agents stop updating (`docs/PUBLISHING.md:86`). The feed sha256 still blocks a swapped file.
