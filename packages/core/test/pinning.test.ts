@@ -6,14 +6,14 @@ import { describe, expect, it } from 'vitest'
 import { validatePinning } from '../../../scripts/validate.mjs'
 import { normalizeCatalog, validateCatalog } from '../src/catalog.ts'
 import { downloadsRepository } from '../src/filters.ts'
-import { checkoutSteps, installLines, pinnedCommit, unpinnedPackages } from '../src/pinning.ts'
+import { checkoutSteps, installLines, PIN_COMMITS, pinnedCommit, shownTexts, unpinnedPackages } from '../src/pinning.ts'
 import { itemSteps } from '../src/plan.ts'
 import type { Catalog, CatalogItem } from '../src/types.ts'
 
 const H = '/casa/ana'
 const BASE = '/casa/ana/SpecialistAgent'
 const COMMIT = 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4'
-const ctx = { os: 'linux' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join }
+const ctx = { os: 'linux' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join, pinCommits: true }
 const ROOT = join(__dirname, '..', '..', '..')
 
 const item = (m: Record<string, unknown>) =>
@@ -57,6 +57,12 @@ describe('the plan installs the analyzed commit (R2)', () => {
     expect(pinnedCommit(item({ i: { t: 'cmd', c: ['claude plugin install x'] }, seg: { commit: COMMIT } }))).toBeNull()
   })
 
+  it('stays off until the update follows the commit (PIN_COMMITS, security-phase-2 R3): the default plan clones HEAD', () => {
+    expect(PIN_COMMITS).toBe(false)
+    const steps = itemSteps(repo('https://github.com/Dono/Projeto', { commit: COMMIT }), { ...ctx, seen: new Set(), pinCommits: undefined }).steps
+    expect(steps.map((s) => (s.type === 'exec' ? `${s.file} ${s.args[0]}` : s.type))).toEqual(['git clone', 'shell'])
+  })
+
   it('the update can reuse the same two steps, without the fresh-clone condition', () => {
     expect(checkoutSteps('/p', COMMIT).map((s) => s.type === 'exec' && [s.args.join(' '), s.afterClone])).toEqual([
       [`fetch --depth 1 origin ${COMMIT}`, undefined],
@@ -86,6 +92,25 @@ describe('exact versions in the install lines (R4)', () => {
     expect(bad('uv tool install --python 3.12 tool==1.*')).toEqual(['uv tool install tool==1.*'])
     expect(bad('uv tool install --python 3.12 git+https://github.com/a/b')).toEqual(['uv tool install git+https://github.com/a/b'])
     expect(bad('uv tool install tool@1.2.3')).toEqual(['uv tool install tool@1.2.3'])
+  })
+
+  it('checks the extra packages of --with, -w and --with-editable, which uv downloads too', () => {
+    expect(bad('uvx --with requests foo@1.0')).toEqual(['uvx requests'])
+    expect(bad('uvx -w a==1.0,b foo@1.0')).toEqual(['uvx b'])
+    expect(bad('uvx --with=requests>=2 foo@1.0')).toEqual(['uvx requests>=2'])
+    expect(bad('uvx --with-editable ./pasta foo@1.0')).toEqual(['uvx ./pasta'])
+    expect(bad('uv tool install foo==1.0 --with bar')).toEqual(['uv tool install bar'])
+    expect(bad('uvx --with requests foo')).toEqual(['uvx foo', 'uvx requests'])
+    expect(bad('uvx --with requests==2.32.3 foo@1.0')).toEqual([])
+    expect(bad('uv tool install foo==1.0 --with bar==2.0 -w baz==3.0')).toEqual([])
+    // After the tool name in uvx, --with is the tool's own option.
+    expect(bad('uvx foo@1.0 --with x')).toEqual([])
+  })
+
+  it('reads a runner inside a quoted command', () => {
+    expect(bad('bash -c "npx foo"')).toEqual(['npx foo'])
+    expect(bad("powershell -Command 'uvx bar ; npx -y baz@1.0.0'")).toEqual(['uvx bar'])
+    expect(bad('bash -c "npx -y foo@1.2.3 && uv tool install x==1.0"')).toEqual([])
   })
 
   it('accepts an exact version on npm and PyPI and a git address with the full commit', () => {
@@ -118,6 +143,15 @@ describe('exact versions in the install lines (R4)', () => {
     expect(errors({ t: 'repo', url: 'https://github.com/a/b', dir: 'b', all: ['npm install', 'npx -y playwright install chromium'] })).toHaveLength(1)
     expect(errors({ t: 'cmd', c: ['uv tool install x==1.2.3', 'npx -y x@1.2.3'] })).toEqual([])
     expect(installLines({ t: 'repo', all: ['a'], c: ['b'], win: '', mac: 'c' })).toEqual(['b', 'a', 'c'])
+  })
+
+  it('the texts that tell the person to run a package need the exact version too (catalog-validation R16)', () => {
+    const errors = (m: Record<string, unknown>) => validatePinning({ i: { t: 'info', msg: 'oi' }, ...m }, 'item x')
+    expect(errors({ run: 'Rode uvx mcp-for-blender install-addon.' }).join()).toMatch(/uvx "mcp-for-blender" sem versão exata/)
+    expect(errors({ en: { note: 'Run npx ccusage@latest' } })).toHaveLength(1)
+    expect(errors({ i: { t: 'info', msg: 'No terminal: npx -y ccstatusline@latest' } })).toHaveLength(1)
+    expect(errors({ run: 'Rode uvx mcp-for-blender@2.3.3 install-addon.', en: { run: 'Run npx ccusage@20.1.2', msgWin: 'npx skills@1.9.1 add a/b' } })).toEqual([])
+    expect(shownTexts({ run: 'a', note: ' ', i: { msg: 'b', msgWin: 'c', msgMac: 'd' }, en: { run: 'e', note: 'f', msg: 'g' } })).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g'])
   })
 
   it('every install line of the real catalog is pinned, and the skills installer with a version still counts as downloading the repository', () => {

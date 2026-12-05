@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
-import { COMMIT_RE, installLines, unpinnedPackages } from "../packages/core/src/pinning.ts";
+import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -32,10 +32,11 @@ export function validateOneLines(item, where) {
 }
 
 // What the install runs is fixed (security-phase-2 R4, R16): every package an install line downloads and runs right away
-// (npx, bunx, pnpm dlx, uvx, uv tool install) has an exact version, and a released commit is a full commit. The rule is the core's.
+// (npx, bunx, pnpm dlx, uvx, uv tool install) has an exact version, also in the texts that tell the person to run one
+// (run, note, msg), and a released commit is a full commit. The rule is the core's.
 export function validatePinning(item, where) {
   const errors = [];
-  for (const line of installLines(item.i)) {
+  for (const line of [...installLines(item.i), ...shownTexts(item)]) {
     for (const { runner, pkg } of unpinnedPackages(line)) {
       errors.push(`${where}: ${runner} ${pkg ? `"${pkg}"` : "sem pacote"} sem versão exata em "${line}" (use pacote@1.2.3 no npm e no uvx, pacote==1.2.3 no --from e no uv tool install, ou @<commit de 40 hex> no endereço git)`);
     }

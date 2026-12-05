@@ -2,7 +2,7 @@
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
 import { isNew, securityLevel } from './catalog.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
-import { checkoutSteps, pinnedCommit } from './pinning.ts'
+import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
 import type { Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
@@ -63,6 +63,8 @@ export interface StepContext {
   has?: (cmd: string) => boolean
   tx?: Partial<PlanTexts>
   join?: JoinPath
+  /** Takes a fresh clone to the analyzed commit (R25). Without it, `PIN_COMMITS` decides. */
+  pinCommits?: boolean
 }
 
 export type ItemStatus = 'install' | 'manual' | 'skip'
@@ -88,8 +90,9 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     steps.push({ type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 })
   }
   const uvVenv = (cwd: string): Step => ({ type: 'exec', file: 'uv', args: ['venv', '--python', '3.11', '--allow-existing'], cwd })
-  // The analyzed commit (R25): a fresh clone is taken to it; a folder that already existed stays as it is.
-  const commit = pinnedCommit(m)
+  // The analyzed commit (R25): a fresh clone is taken to it; a folder that already existed stays as it is. Off until the
+  // update follows the commit too (`planned/security-phase-2.md` R3).
+  const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
   switch (i.t) {
     case 'cmd':
       ;(i.c || []).forEach((cmd) => shell(cmd, base))

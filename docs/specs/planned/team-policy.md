@@ -36,7 +36,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, 
 - Built in two PRs: PR1 in the core and the terminal (R1 to R9, R13 to R15); PR2 in the agent and the window (R10 to R12).
 - `packages/core/src/politica.ts` (new) — format, validation and evaluation (R2, R3, R6); pure, like `plan.ts`, which also runs in the browser
 - `packages/core/src/node/politica.ts` (new) — finds and reads the files (R1, R4)
-- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:258` — `buildPlan` and `recusados` (R7); `:150` — `PlannedItem`
+- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:261` — `buildPlan` and `recusados` (R7); `:153` — `PlannedItem`
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/policy.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:12` and `:15` — the command; `packages/cli/src/run.ts:56` — dispatch
 - `packages/cli/src/mcp/tools.ts:276` — `install_plan`; `:301` — `open_in_app` (R9)

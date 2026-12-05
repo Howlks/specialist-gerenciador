@@ -1,8 +1,8 @@
 // The analyzed commit with real git (security-phase-2 R2, core/install-plan.md R25 and R26, cli-install R31): a local test
 // repository (file://) with two commits; the fresh clone ends at the first one, detached, and a folder that already existed
-// does not change. Everything in a temporary folder, without network.
+// does not change; a commit the server does not have removes the fresh clone. Everything in a temporary folder, without network.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -66,6 +66,22 @@ describe('install at the analyzed commit, with real git', () => {
     expect(git(dir, 'rev-parse', 'HEAD')).toBe(first)
     expect(git(dir, 'rev-parse', 'HEAD')).not.toBe(second)
     expect(spawnSync('git', ['symbolic-ref', '-q', 'HEAD'], { cwd: dir, env: ENV }).status).not.toBe(0)
+  })
+
+  it('a commit the server does not have: the item fails, the fresh clone is removed and a retry clones again', () => {
+    const { url, first } = source()
+    const dir = join(folder, 'base', 'projeto')
+    const failed = run(url, dir, 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4')
+    expect(failed.failed.map((x) => x.m.id)).toEqual(['projeto'])
+    expect(existsSync(dir)).toBe(false)
+    const text = lines.join('\n')
+    expect(text.replace(/\s+/g, ' ')).toContain('que acabei de clonar: ela não chegou ao commit analisado')
+    expect(text).not.toContain('Ficou no lugar')
+    lines.length = 0
+    const retry = run(url, dir, first)
+    expect(retry.failed).toEqual([])
+    expect(lines.join('\n')).not.toContain('já existe')
+    expect(git(dir, 'rev-parse', 'HEAD')).toBe(first)
   })
 
   it('a folder that already has the clone stays where it was: neither fetch nor checkout run', () => {

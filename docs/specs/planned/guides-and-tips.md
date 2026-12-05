@@ -37,7 +37,7 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 
 ## Files
 
-- `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:77` — `itemSteps`, the source of the effects
+- `packages/core/src/guia.ts` (new) — `guiaDoItem` (R3 to R8); `packages/core/src/plan.ts:79` — `itemSteps`, the source of the effects
 - [specialist-context catalog-link.ts:14](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts#L14) — `mcpName`, which becomes exported (R4)
 - `specialist-context: src/core/controller/explicar.ts` (new) — files that change and security count (R15, R16); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/profile.ts:42` and `packages/cli/src/args.ts:100` — `--explain` (R14)

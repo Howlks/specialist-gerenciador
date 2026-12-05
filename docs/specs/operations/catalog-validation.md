@@ -23,15 +23,15 @@ R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values fr
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
 R14. Error: prints the list and exits with 1. Success: prints the count of projects and packs.
 R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`, `categorias`, `ambientes`, `prerequisitos`), with an item or pack that is not an object, or stats without `repos` is reported as errors, never as an exception; the other checks only run once the shape is right.
-R16. Exact versions (`validatePinning`, rule of the core's `unpinnedPackages`): every install line (`cmd`, the `one` lines and the `all` of `repo`) that runs `npx`, `bunx`, `pnpm dlx`, `uvx` or `uv tool install` names each package with an exact version. On npm, `<pacote>@<n.n.n>` with an optional suffix (`-rc.1`), also in `-p` and `--package`; in `uvx`, `<pacote>@<versão>`; in `--from` and `uv tool install`, `<pacote>==<versão>`; a PyPI version starts with a digit. A git source ends with the full commit: `@<40 hex>` in uv, `#<40 hex>` on npm. `@latest`, another tag, a range (`^`, `~`, `>=`, `*`), a wildcard and a package without a version are errors, with the item, the package and the line. Every line of `data/catalogo.json` follows it (`planned/security-phase-2.md` R4).
+R16. Exact versions (`validatePinning`, rule of the core's `unpinnedPackages`): every install line (`cmd`, the `one` lines and the `all` of `repo`) that runs `npx`, `bunx`, `pnpm dlx`, `uvx` or `uv tool install` names each package with an exact version. The texts that tell the person to run one (`run`, `note`, `i.msg`, `i.msgWin`, `i.msgMac` and their `en` versions, `shownTexts`) follow the same rule, since the person copies them. A quoted command inside a line (`bash -c "npx …"`) is read too, and the extra packages of `--with`, `-w` and `--with-editable` in `uvx` and `uv tool install` need `==<versão>`. On npm, `<pacote>@<n.n.n>` with an optional suffix (`-rc.1`), also in `-p` and `--package`; in `uvx`, `<pacote>@<versão>`; in `--from` and `uv tool install`, `<pacote>==<versão>`; a PyPI version starts with a digit. A git source ends with the full commit: `@<40 hex>` in uv, `#<40 hex>` on npm. `@latest`, another tag, a range (`^`, `~`, `>=`, `*`), a wildcard and a package without a version are errors, with the item, the package and the line. Every line of `data/catalogo.json` follows it (`planned/security-phase-2.md` R4).
 R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rule as the core (`core/catalog-validate-download.md` R22).
 
 ## Files
 
-- `scripts/validate.mjs:221` — `validateCatalog`
-- `scripts/validate.mjs:54` — `validateId`; `:63` — `validateAdvanced`; `:26` — `validateOneLines`; `:36` — `validatePinning` (R16, R17)
-- `scripts/validate.mjs:108` — `validatePreview`; `:164` — `validateVideos`; `:191` — `validateFilters`
-- `packages/core/src/pinning.ts:87` — `unpinnedPackages`; `:107` — `installLines`; `:7` — `COMMIT_RE`
+- `scripts/validate.mjs:222` — `validateCatalog`
+- `scripts/validate.mjs:55` — `validateId`; `:64` — `validateAdvanced`; `:26` — `validateOneLines`; `:37` — `validatePinning` (R16, R17)
+- `scripts/validate.mjs:109` — `validatePreview`; `:165` — `validateVideos`; `:192` — `validateFilters`
+- `packages/core/src/pinning.ts:112` — `unpinnedPackages`; `:132` — `installLines`; `:141` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:67` — runs the validation in the data build
 - `packages/core/src/catalog.ts:67` — core validation (minimal format)
@@ -41,7 +41,7 @@ R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rul
 - `apps/web/test/data.test.ts` — inconsistent catalog stops the build, a public catalog the core refuses stops it too, advanced use, ids, filters, `lvl` (R1) and a catalog without its lists reported, not thrown (R15)
 - `packages/core/test/core.test.ts:340` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
-- `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `seg.commit` is refused
+- `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`, in the `run`, `note` and `msg` texts, in a quoted command and in `--with`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `seg.commit` is refused
 - `npm test` runs the script on the real catalog
 
 ## Known failures

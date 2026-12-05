@@ -3,6 +3,13 @@
 // The build validation (scripts/validate.mjs) refuses a line without a version; the plan uses `seg.commit`.
 import type { CatalogItem, InstallSpec, Step } from './types.ts'
 
+/**
+ * Whether the plan takes a fresh clone to `seg.commit` (`core/install-plan.md` R25). Off while the manager's status and
+ * update still follow HEAD: a detached clone would show `atualizar` forever and `git pull --ff-only` would fail on it.
+ * The manager PR of `planned/security-phase-2.md` R3 turns it on.
+ */
+export const PIN_COMMITS: boolean = false
+
 /** A full git commit: 40 lowercase hex. Anything else in `seg.commit` is refused, since it becomes a `git` argument. */
 export const COMMIT_RE = /^[0-9a-f]{40}$/
 
@@ -32,7 +39,9 @@ export const pypiPinned = (spec: string, sep: '@' | '=='): boolean => {
 const SEPARATORS = new Set(['&&', '||', ';', '|'])
 const NPM_PACKAGE_OPTS = new Set(['-p', '--package'])
 const NPM_VALUE_OPTS = new Set(['-c', '--call', '--node-options', '--registry', '--cache', '--userconfig', '--prefix', '-w', '--workspace'])
-const UV_VALUE_OPTS = new Set(['--python', '-p', '--with', '-w', '--with-editable', '--with-requirements', '--index', '--index-url', '-i', '--extra-index-url', '--default-index', '--constraints', '-c', '--overrides', '--find-links', '-f'])
+const UV_VALUE_OPTS = new Set(['--python', '-p', '--with-requirements', '--index', '--index-url', '-i', '--extra-index-url', '--default-index', '--constraints', '-c', '--overrides', '--find-links', '-f'])
+/** The extra packages uv downloads with the tool: each one needs `==<versão>` too (a comma separates several). */
+const UV_WITH_OPTS = new Set(['--with', '-w', '--with-editable'])
 
 /** The words of a command line; a quoted text is one word, without the quotes. */
 const words = (line: string) => [...line.matchAll(/"[^"]*"|'[^']*'|\S+/g)].map((m) => m[0].replace(/^(["'])(.*)\1$/, '$2'))
@@ -65,22 +74,38 @@ function npmPackages(w: string[], from: number): string[] {
   return pkgs.length ? pkgs : ['']
 }
 
-/** uvx and uv tool install: the `--from` source (with `==`) or else the first word that is not an option. */
-function uvPackage(w: string[], from: number, sep: '@' | '=='): { pkg: string; ok: boolean } {
+/**
+ * uvx and uv tool install: the `--from` source (with `==`) or else the first word that is not an option, plus every
+ * `--with` package (with `==`). Returns the ones without an exact version.
+ */
+function uvUnpinned(w: string[], from: number, sep: '@' | '=='): string[] {
+  const bad: string[] = []
+  const withValue = (value: string) => {
+    for (const pkg of value.split(',').map((x) => x.trim()).filter(Boolean)) if (!pypiPinned(pkg, '==')) bad.push(pkg)
+  }
   let source: string | null = null
+  let main: string | null = null
   for (let n = from; n < w.length; n++) {
     const t = w[n]!
     if (SEPARATORS.has(t)) break
     const eq = /^--from=(.+)$/.exec(t)
+    const withEq = /^(--with|--with-editable)=(.+)$/.exec(t)
     if (eq) source = eq[1]!
     else if (t === '--from') source = w[++n] ?? ''
+    else if (withEq) withValue(withEq[2]!)
+    else if (UV_WITH_OPTS.has(t)) withValue(w[++n] ?? '')
     else if (UV_VALUE_OPTS.has(t)) n++
     else if (t.startsWith('-')) continue
-    else if (source == null) return { pkg: t, ok: pypiPinned(t, sep) }
-    else break
+    else if (main == null) {
+      main = t
+      // In uvx, what follows the package (or, with --from, the command) is the tool's own; `uv tool install` takes options after it.
+      if (sep === '@') break
+    }
   }
-  if (source != null) return { pkg: source, ok: pypiPinned(source, '==') }
-  return { pkg: '', ok: false }
+  if (source != null) {
+    if (!pypiPinned(source, '==')) bad.unshift(source)
+  } else if (main == null || !pypiPinned(main, sep)) bad.unshift(main ?? '')
+  return bad
 }
 
 /** The packages of a command line that run without an exact version (empty = every one is pinned, or there is none). */
@@ -89,15 +114,15 @@ export function unpinnedPackages(line: string): Unpinned[] {
   const out: Unpinned[] = []
   for (let n = 0; n < w.length; n++) {
     const t = w[n]!
-    if (t === 'npx' || t === 'bunx' || (t === 'pnpm' && w[n + 1] === 'dlx')) {
+    // A quoted command inside the line (`bash -c "npx foo"`, `powershell -Command '…'`) is read too.
+    if (/\s/.test(t)) out.push(...unpinnedPackages(t))
+    else if (t === 'npx' || t === 'bunx' || (t === 'pnpm' && w[n + 1] === 'dlx')) {
       const runner = t === 'pnpm' ? 'pnpm dlx' : t
       for (const pkg of npmPackages(w, n + (t === 'pnpm' ? 2 : 1))) if (!npmPinned(pkg)) out.push({ runner, pkg })
     } else if (t === 'uvx') {
-      const r = uvPackage(w, n + 1, '@')
-      if (!r.ok) out.push({ runner: 'uvx', pkg: r.pkg })
+      for (const pkg of uvUnpinned(w, n + 1, '@')) out.push({ runner: 'uvx', pkg })
     } else if (t === 'uv' && w[n + 1] === 'tool' && w[n + 2] === 'install') {
-      const r = uvPackage(w, n + 3, '==')
-      if (!r.ok) out.push({ runner: 'uv tool install', pkg: r.pkg })
+      for (const pkg of uvUnpinned(w, n + 3, '==')) out.push({ runner: 'uv tool install', pkg })
     }
   }
   return out
@@ -107,7 +132,16 @@ export function unpinnedPackages(line: string): Unpinned[] {
 export const installLines = (i: Partial<InstallSpec> | null | undefined): string[] =>
   [...(i?.c || []), ...(i?.all || []), i?.win, i?.mac].filter((x): x is string => typeof x === 'string' && !!x.trim())
 
-const sameGitHub = (url: string, repo: string) => {
+type Texts = { run?: unknown; note?: unknown; msg?: unknown; msgWin?: unknown; msgMac?: unknown }
+
+/**
+ * The texts that tell the person to run a command (`run`, `note`, `i.msg`, `i.msgWin`, `i.msgMac` and their `en`
+ * versions): a package named there needs the exact version too, since the person copies it (`operations/catalog-validation.md` R16).
+ */
+export const shownTexts = (m: Texts & { i?: Texts | null; en?: Texts | null }): string[] =>
+  [m.run, m.note, m.i?.msg, m.i?.msgWin, m.i?.msgMac, m.en?.run, m.en?.note, m.en?.msg, m.en?.msgWin, m.en?.msgMac].filter((x): x is string => typeof x === 'string' && !!x.trim())
+
+const sameGitHub =(url: string, repo: string) => {
   const m = /^https:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git)?$/i.exec(url)
   return !!m && m[1]!.toLowerCase() === repo.toLowerCase()
 }
