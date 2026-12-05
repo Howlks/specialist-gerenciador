@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { filterEntries, fromParams } from '@specialist-agent/core/filters'
 import { STAR_THRESHOLD, packById } from '@/lib/catalog'
@@ -14,6 +14,7 @@ import { BROWSE_CATEGORIES, Browse } from '@/features/home/Browse'
 import { Faq, QUESTIONS } from '@/features/home/Faq'
 import { Highlights, TABS } from '@/features/home/Highlights'
 import { Steps } from '@/features/home/Steps'
+import { CtaBand } from '@/features/home/CtaBand'
 import { HeroDemo } from '@/features/home/demo/HeroDemo'
 import { EXAMPLES, exampleClip } from '@/features/examples/examples'
 import { SCENARIOS, TOOLS, buildScript, exampleVerdicts, timeline } from '@/features/home/demo/scenarios'
@@ -275,5 +276,55 @@ describe('home: questions', () => {
     render(<Providers><Faq /></Providers>)
     expect(screen.getByText('É grátis?')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Política de privacidade' }).getAttribute('href')).toBe('/pt/privacy')
+  })
+})
+
+describe('home: closing band (R25)', () => {
+  it('the logo cube is the still SVG first; the 3D code loads only near the screen, never with reduce motion, and without WebGL the still stays', async () => {
+    const observed: Element[] = []
+    let near: ((entries: { isIntersecting: boolean }[]) => void) | undefined
+    class FakeObserver {
+      constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+        near = cb
+      }
+      observe(el: Element) {
+        observed.push(el)
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const original = window.matchMedia
+    try {
+      window.matchMedia = (media: string) => ({ ...original(media), matches: media.includes('reduce') })
+      const still = render(<Providers><CtaBand /></Providers>)
+      const stillCube = still.container.querySelector('canvas')!.parentElement!
+      expect(stillCube.getAttribute('aria-hidden')).toBe('true')
+      expect(stillCube.querySelector('svg')).toBeTruthy()
+      expect(observed).toHaveLength(0)
+      still.unmount()
+
+      window.matchMedia = original
+      const { container } = render(<Providers><CtaBand /></Providers>)
+      const cube = container.querySelector('canvas')!.parentElement!
+      expect(observed).toEqual([cube])
+      expect(getContext).not.toHaveBeenCalled()
+      act(() => near?.([{ isIntersecting: true }]))
+      await waitFor(() => expect(getContext).toHaveBeenCalledWith('webgl', expect.anything()))
+      expect(cube.hasAttribute('data-live')).toBe(false)
+      expect(cube.querySelector('svg')).toBeTruthy()
+    } finally {
+      window.matchMedia = original
+      getContext.mockRestore()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('the heading, the two start buttons and the GitHub stars', () => {
+    render(<Providers config={buildPublicConfig({}, {}, { repo: 'Howlks/specialist-gerenciador', stars: 3, forks: 1 })}><CtaBand /></Providers>)
+    expect(screen.getByRole('region', { name: 'Pronto para o seu primeiro pack?' })).toBeTruthy()
+    const gh = screen.getByRole('link', { name: 'Specialist Agent no GitHub (3 estrelas, 1 fork). Abre numa nova aba.' })
+    expect(gh.getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador')
+    expect(gh.textContent).toBe('Dar estrela no GitHub31')
   })
 })

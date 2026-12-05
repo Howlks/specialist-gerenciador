@@ -50,15 +50,15 @@ R24. The answers never call a seal "seguro" (safe): the seal question says the c
 
 ### Closing band and widths
 
-R25. The page ends with a closing band before the footer: a headline, one line and the two hero buttons (R1).
+R25. The page ends with a closing band before the footer: the logo cube, a headline, one line, the two hero buttons (R1) and the GitHub stars ([github-stars.md](github-stars.md)). The cube is decoration, hidden from screen readers. The still SVG logo is drawn first; the 3D cube (WebGL, the same colors, turning slowly and leaning a little toward the pointer) loads only after the first paint, when the band comes within 240 px of the screen, at an idle moment, so it never weighs on the first paint (LCP) or moves the page (CLS). It draws only while on the screen and the tab is visible, with the pixel ratio capped at 2. With reduce motion or without WebGL the still logo stays. Up to 1180 px the buttons go under the text; up to 700 px everything is one column.
 R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 px, in the dark and the light theme. Grids use `minmax(0, 1fr)` or `min(100%, N)` columns, long words and commands wrap, and the only thing that scrolls sideways is the row of category chips (R14). The one-click comparison table becomes one block per row up to 640 px, with the row name on its own line.
 
 ## Files
 
 - `apps/web/src/features/home/Home.tsx:43` — order of the sections; `:52` — community only with packs
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
-- `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:83` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:115` — `timeline`
-- `apps/web/src/features/home/demo/HeroDemo.tsx:31` — `Tabs` (R7, R21); `:71` — `Result`, built then playing, with the caption and the links (R10, R11); `:166` — `Transcript`, the calls and the steps (R4); `:208` — `Chrome`, the look of each AI (R6); `:288` — `running`, when the script plays (R8); `:289` — `at`, the final state with reduce motion (R9)
+- `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
+- `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:157` — `Transcript`, the calls and the steps (R4); `:200` — `Chrome`, the look of each AI (R6); `:280` — `running`, when the script plays (R8); `:281` — `at`, the final state with reduce motion (R9)
 - `apps/web/src/features/home/demo/HeroDemo.module.css` — the three looks and the fixed height of the window (R10)
 - `apps/web/src/features/examples/examples.ts` — `EXAMPLES`, the steps, the clips and `MAKING_OF_ANCHOR` (R4, R10, R11)
 - `apps/web/src/features/home/AiStrip.tsx:12` — counts as Explore shows them; `:15` — AIs, counts and links
@@ -68,24 +68,27 @@ R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 p
 - `apps/web/src/features/home/AskYourAi.tsx:15` — `CONNECT_COMMAND`; `:18` — `REQUESTS`, the six requests; `:48` — `AskYourAi` (R19)
 - `apps/web/src/features/home/Highlights.tsx:26` — the three tabs; `:53` — tabs and keys
 - `apps/web/src/features/home/Faq.tsx:17` — questions and links
-- `apps/web/src/features/home/CtaBand.tsx:7` — `CtaBand` (R25)
+- `apps/web/src/features/home/CtaBand.tsx:10` — `CtaBand`, the cube, the buttons and the stars (R25)
+- `apps/web/src/components/LogoCube.tsx:11` — `LogoCube`, the still logo first and the 3D code after the first paint (R25)
+- `apps/web/src/components/cube-gl.ts:102` — `startCube`, the WebGL cube, null without WebGL (R25)
 - `apps/web/src/features/one-click/WhyManager.module.css` — the comparison table on a phone (R26)
 - `apps/web/src/lib/i18n/texts/home.ts` — texts (`hero.*`, `demo.*`, `browse.*`, `steps.*`, `cta.*`, `ask.*`, `faq.*`, `home.*`)
 
 ## Tests
 
-- `apps/web/test/home.test.tsx:74` — each scenario's example and pack exist, its lines (pack name, item names, counts, example PC) come from the catalog and its steps are the example's (R3 to R5)
-- `apps/web/test/home.test.tsx:107` — scenario and AI tabs: click, arrow keys, Home and End, one panel labelled by both (R2, R7, R21)
-- `apps/web/test/home.test.tsx:133` — the script types the request, each call, the second message and each step; the pointer on the demo stops the turn; the result exists only from its step and is never an empty box (R4, R8, R10)
-- `apps/web/test/home.test.tsx:181` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
-- `apps/web/test/home.test.tsx:193` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
-- `apps/web/test/home.test.tsx:25` — the AI links and counts match Explore (R12)
-- `apps/web/test/home.test.tsx:166` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:179` — the line that says how the field works, and a category click (R13, R14)
-- `apps/web/test/home.test.tsx:191` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:205` — without npm (R18)
-- `apps/web/test/home.test.tsx:60` — "Peça direto" only with npm; `:64` — the six requests (R19)
-- `apps/web/test/home.test.tsx:36` — tab contents and links (R20); `:46` — click and arrow keys (R21)
-- `apps/web/test/home.test.tsx:214` — question links (R23)
-- `apps/web/test/components.test.tsx:215` — hero and steps without the agent; `:221` — with the agent; `:227` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
+- `apps/web/test/home.test.tsx:75` — each scenario's example and pack exist, its lines (pack name, item names, counts, example PC) come from the catalog and its steps are the example's (R3 to R5)
+- `apps/web/test/home.test.tsx:108` — scenario and AI tabs: click, arrow keys, Home and End, one panel labelled by both (R2, R7, R21)
+- `apps/web/test/home.test.tsx:134` — the script types the request, each call, the second message and each step; the pointer on the demo stops the turn; the result exists only from its step and is never an empty box (R4, R8, R10)
+- `apps/web/test/home.test.tsx:182` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
+- `apps/web/test/home.test.tsx:194` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
+- `apps/web/test/home.test.tsx:26` — the AI links and counts match Explore (R12)
+- `apps/web/test/home.test.tsx:223` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:236` — the line that says how the field works, and a category click (R13, R14)
+- `apps/web/test/home.test.tsx:248` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:262` — without npm (R18)
+- `apps/web/test/home.test.tsx:61` — "Peça direto" only with npm; `:65` — the six requests (R19)
+- `apps/web/test/home.test.tsx:37` — tab contents and links (R20); `:47` — click and arrow keys (R21)
+- `apps/web/test/home.test.tsx:271` — question links (R23)
+- `apps/web/test/components.test.tsx:228` — hero and steps without the agent; `:234` — with the agent; `:240` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
+- `apps/web/test/home.test.tsx:283` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:323` — the heading, the buttons and the stars of the closing band (R25)
 - No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6) or the widths (R26), which were checked by hand in the browser.
 
 ## Known failures
