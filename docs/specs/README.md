@@ -91,6 +91,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
 - [Catalog and feed inside the agent](manager/catalog-and-feed.md)
 - [Check for updates and status](manager/update-check.md)
+- [Claude Code version and the Update Claude button](manager/claude-code-version.md)
 - [Confirmation in the window](manager/window-confirmation.md)
 - [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)

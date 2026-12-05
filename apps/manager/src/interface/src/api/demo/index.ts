@@ -6,7 +6,7 @@ import catalogJson from '@repo/catalog/catalog.json'
 import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
-import type { AccountState, AgentSource, AppUpdateState, Entry, Lang, Registry, ScanState, WebRecord } from '../../../../shared/types'
+import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
 import { createDemoAccount } from './account'
 import { browserLang, browserOS, demoAgentFiles, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
@@ -16,7 +16,7 @@ import { demoChangelog, demoPrevious } from './versions'
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run (clean: no affiliate; first-run: the first read and check) */
+/** Scenarios for the screenshots: ?scenario=account,update,clean,first-run,claude-old,claude-perm (clean: no affiliate; first-run: the first read and check; claude-old: an out-of-date Claude Code; claude-perm: and a failed update) */
 const scenario = (name: string) => new URLSearchParams(location.search).get('scenario')?.split(',').includes(name) ?? false
 /** Version offered in the `update` scenario: the next minor of the app version, always higher than it. */
 const nextVersion = (v: string) => {
@@ -50,9 +50,17 @@ export function createDemoApi(): SaApi {
   const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
   // `first-run` scenario: the window opens before the first read and the first check (the loading panels of Installed).
   let phase: 'reading' | 'checking' | 'ready' = scenario('first-run') ? 'reading' : 'ready'
+  // The Claude Code of the demo: up to date, or out of date with the `claude-old` scenario (and a permission error with
+  // `claude-perm`). The Update Claude job is a fake: nothing runs (claude-code-version.md R13).
+  const claudeDir = os === 'win' ? 'C:\\Program Files\\nodejs' : '/usr/local/bin'
+  const claudeAt = () => new Date().toISOString()
+  let claudeCode: ClaudeCodeState = scenario('claude-old')
+    ? { version: '2.1.29', outdated: true, dir: claudeDir, result: scenario('claude-perm') ? { kind: 'permission', version: '2.1.29', at: claudeAt() } : null }
+    : { version: CLAUDE_CODE_MIN, outdated: false, dir: claudeDir, result: null }
+  const claudeUpdated = () => (claudeCode = { version: CLAUDE_CODE_MIN, outdated: false, dir: claudeDir, result: { kind: 'updated', version: CLAUDE_CODE_MIN, at: claudeAt() } })
   const state = (): ScanState => {
-    if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null }
-    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck }
+    if (phase === 'reading') return { entries: [], statuses: {}, previous: {}, scannedAt: null, claudeCli: null, checking: false, lastCheck: null, claudeCode }
+    const s: ScanState = { entries: [...entries], statuses: withIgnored(), previous: { ...previous }, scannedAt: new Date().toISOString(), claudeCli: true, checking: false, lastCheck: settings.lastCheck, claudeCode }
     return phase === 'checking' ? { ...s, statuses: {}, checking: true, lastCheck: null } : s
   }
   let loading: Promise<void> | null = null
@@ -236,6 +244,13 @@ export function createDemoApi(): SaApi {
       delete agentFiles[name]
       return { ok, kept: null }
     },
+    claudeUpdate: async () => jobs.run('claude-update', en() ? 'Update Claude Code' : 'Atualizar o Claude Code', [{ k: 'exec', file: 'claude', args: ['update'] }], ['claude'], done(claudeUpdated)),
+    claudeUpdateAdmin: async () => {
+      const kind = claudeCode.result?.kind
+      if (os !== 'win' || (kind !== 'permission' && kind !== 'admin-refused' && kind !== 'admin-still-old')) return null
+      return jobs.run('claude-update', en() ? 'Update Claude Code as administrator' : 'Atualizar o Claude Code como administrador', [{ k: 'exec', file: 'powershell', args: ['claude update'] }], ['claude'], done(claudeUpdated))
+    },
+    claudeCheck: async () => state(),
     securityReport: async () => demoSecurityReport({ version: desktopPkg.version, catalogDate: cat.atualizadoEm?.slice(0, 10) ?? null }),
     // The demo writes nothing: it answers as if the file had been saved in the home folder.
     saveSecurityReport: async () => ({ ok: true, path: `~/specialist-agent-security-report-${new Date().toISOString().slice(0, 10)}.md` }),

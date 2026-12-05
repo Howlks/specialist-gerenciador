@@ -11,7 +11,7 @@ The same window runs without the agent, with sample data. It is used to develop 
 R1. The build flag `__SA_DEMO__` swaps the real API for the demo one. In the real app (`vite.config.ts`, flag `'false'`) the demo does not even go into the build.
 R2. The demo uses the real catalog (`catalog/catalog.json`) and fake data for installed items, status, usage, PC, queue, versions, what's new and account. "Na web" (On the web) keeps everything in memory only.
 R3. In the demo there is no window key and no service worker.
-R4. Scenarios through the URL: `?scenario=account` (account signed in), `?scenario=update` (new version ready: the next minor of the app version, always greater than it), `?scenario=clean` (no affiliate). It accepts several, separated only by a comma: a space after the comma is not trimmed and the name does not match.
+R4. Scenarios through the URL: `?scenario=account` (account signed in), `?scenario=update` (new version ready: the next minor of the app version, always greater than it), `?scenario=clean` (no affiliate), `?scenario=claude-old` (Claude Code 2.1.29, below the minimum, with the banner of `claude-code-version.md` R10) and `?scenario=claude-perm` (with `claude-old`, the last Update Claude ended with a permission error). The Update Claude job of the demo runs nothing: it ends with the minimum version (`claude-code-version.md` R13). It accepts several, separated only by a comma: a space after the comma is not trimmed and the name does not match.
 R5. `npm run demo` (in `apps/manager`) serves the demo at `http://localhost:5199`, fixed port. `npm run demo:build` builds the demo in `apps/manager/dist-demo/`.
 R6. `npm run preview` (in `apps/manager`) builds `apps/manager/dist-previa/app-previa.html`: a single HTML file, with the code, styles and fonts inside, and title `Specialist Agent App`. At the root, `npm run app:preview` builds the data first.
 R7. In the demo, `boot` returns `demo: true`, and external links open in a new tab through the browser itself, without going through the API `open`.
@@ -40,6 +40,7 @@ R13. Sample installed items that point to an item outside the real catalog are d
 - `apps/manager/tests/interface/*.test.tsx` — the window on the demo.
 - `apps/manager/tests/interface/window.test.tsx:20` — real API with a fake `fetch`, including the 403 `confirm`.
 - `apps/manager/tests/interface/texts-and-ci.test.ts` — the `update` scenario offers a version greater than the app's (R4, R12).
+- `apps/manager/tests/interface/claude-code.test.tsx` — the demo's Update Claude fake runs nothing and ends at the minimum (R4).
 - No test for the other scenarios (R4), the preview (R6) and `npm run app` (R9, R10).
 - No test runs the window against the real agent: the real API is only proven with a fake `fetch`, and the shared `CALLS` and `EVENTS` (`apps/manager/src/shared/api.ts`) are the contract both sides compile against.
 
