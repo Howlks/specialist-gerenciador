@@ -1,7 +1,8 @@
 // Explore: combinable filters in the URL, count for each value, clear all and typo-tolerant search.
 import { renderToString } from 'react-dom/server'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { languageScript } from '@/lib/i18n/language-script'
+import { filterWaitScript } from '@/features/explore/filter-script'
 import { afterEach, describe, expect, it } from 'vitest'
 import { emptyFilter } from '@specialist-agent/core/filters'
 import { changeState } from '@/lib/state'
@@ -13,6 +14,28 @@ import { Providers } from './support'
 
 const group = (name: RegExp) => screen.getByRole('group', { name: name })
 const count = () => Number(/(\d+) projetos?/.exec(screen.getByText(/\d+ projetos?$|\d+ projetos? ·/).textContent || '')?.[1])
+
+/** A small screen: the sheet's media query matches, and jsdom gets the <dialog> methods it lacks (an open attribute is enough). */
+function smallScreen(): () => void {
+  const original = window.matchMedia
+  window.matchMedia = (media: string) => ({ ...original(media), matches: media.includes('max-width:880px') })
+  const proto = HTMLDialogElement.prototype as { showModal?: () => void; close?: () => void }
+  const { showModal, close } = proto
+  proto.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  proto.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+  return () => {
+    window.matchMedia = original
+    if (showModal) proto.showModal = showModal
+    else delete proto.showModal
+    if (close) proto.close = close
+    else delete proto.close
+  }
+}
 
 afterEach(() => history.replaceState(null, '', '/'))
 
@@ -81,31 +104,100 @@ describe('Explore', () => {
     expect(location.search).toBe('?lang=pt&status=nao')
   })
 
-  it('the panel comes open in the HTML; on a small screen it is closed once the page is ready (R15)', () => {
-    const box = () => screen.getByText('Filtros', { selector: 'summary' }).closest('details')!
+  it('the search, the count and the active filters share the stuck bar; the filter column is in the HTML (R15, R26)', () => {
     const html = renderToString(<Providers><Explore /></Providers>)
-    expect(html).toMatch(/<details class="[^"]*box[^"]*" open="">/)
-    expect(html).not.toContain('data-ready')
-    const original = window.matchMedia
-    window.matchMedia = (media: string) => ({ ...original(media), matches: true })
-    try {
-      render(<Providers><Explore /></Providers>)
-      expect(box().open).toBe(false)
-      expect(box().hasAttribute('data-ready')).toBe(true)
-    } finally {
-      window.matchMedia = original
-    }
-    cleanup()
-    render(<Providers><Packs /></Providers>)
-    expect(box().open).toBe(true)
-    expect(box().hasAttribute('data-ready')).toBe(true)
+    expect(html).toMatch(/<aside[^>]*aria-label="Filtros"/)
+    expect(html).not.toContain('<dialog')
+    history.replaceState(null, '', '/explore?os=mac')
+    render(<Providers><Explore /></Providers>)
+    const bar = screen.getByRole('search')
+    expect(within(bar).getByRole('searchbox', { name: 'Buscar projetos' })).toBeTruthy()
+    expect(within(bar).getByText(`${count()} projetos`)).toBeTruthy()
+    expect(within(bar).getByRole('group', { name: 'Filtros ativos' })).toBeTruthy()
+    expect(screen.getByRole('complementary', { name: 'Filtros' })).toBeTruthy()
   })
 
-  it('the pre-paint script marks html.js, which the CSS uses to hide the panel body until the page is ready', () => {
+  it('the count is announced politely once the change stops, never on open (R29)', async () => {
+    history.replaceState(null, '', '/explore?os=mac')
+    render(<Providers><Explore /></Providers>)
+    const status = within(screen.getByRole('search')).getByRole('status')
+    expect(status.textContent).toBe('')
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'claude' } })
+    expect(status.textContent).toBe('')
+    await waitFor(() => expect(status.textContent).toBe(`${count()} projetos encontrados`))
+  })
+
+  it('a chip removes its filter; "Limpar tudo" shows with two or more things on (R11, R28)', () => {
+    history.replaceState(null, '', '/explore?os=mac&kind=skill')
+    render(<Providers><Explore /></Providers>)
+    const active = () => within(screen.getByRole('group', { name: 'Filtros ativos' }))
+    expect(active().getByRole('button', { name: 'Limpar tudo' })).toBeTruthy()
+    fireEvent.click(active().getByRole('button', { name: 'Remover filtro Mac' }))
+    expect(location.search).not.toContain('os=')
+    expect(location.search).toContain('kind=skill')
+    expect(active().queryByRole('button', { name: 'Remover filtro Mac' })).toBeNull()
+    expect(active().queryByRole('button', { name: 'Limpar tudo' })).toBeNull()
+    // The focus goes to the next chip, not back to the top of the page.
+    expect(document.activeElement).toBe(active().getByRole('button', { name: 'Remover filtro Skill' }))
+    fireEvent.click(active().getByRole('button', { name: 'Remover filtro Skill' }))
+    expect(screen.queryByRole('group', { name: 'Filtros ativos' })).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('searchbox'))
+  })
+
+  it('on a small screen "Filtros (n)" opens the sheet; Esc closes it and the focus goes back to the button (R27)', () => {
+    const restore = smallScreen()
+    try {
+      history.replaceState(null, '', '/explore?os=mac&kind=skill')
+      render(<Providers><Explore /></Providers>)
+      expect(screen.queryByRole('complementary', { name: 'Filtros' })).toBeNull()
+      const n = count()
+      const button = screen.getByRole('button', { name: 'Filtros (2)' })
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+      fireEvent.click(button)
+      const sheet = screen.getByRole('dialog', { name: 'Filtros (2)' })
+      expect(button.getAttribute('aria-expanded')).toBe('true')
+      expect(within(sheet).getByRole('button', { name: `Ver ${n} resultados` })).toBeTruthy()
+      expect(within(sheet).getByRole('combobox', { name: 'Ordenar por' })).toBeTruthy()
+      expect(document.documentElement.style.overflow).toBe('hidden')
+      fireEvent.keyDown(sheet, { key: 'Escape' })
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+      expect(sheet.hasAttribute('open')).toBe(false)
+      expect(document.activeElement).toBe(button)
+      expect(document.documentElement.style.overflow).toBe('')
+      // "Limpar" in the sheet clears the filters and keeps the search.
+      fireEvent.click(button)
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Limpar' }))
+      expect(screen.getByRole('button', { name: 'Filtros' })).toBeTruthy()
+      expect(location.search).toBe('')
+    } finally {
+      cleanup()
+      restore()
+    }
+  })
+
+  it('the pre-paint script marks html.js, which the CSS uses to swap the column for the "Filtros" button on a small screen', () => {
     document.documentElement.classList.remove('js')
     history.replaceState(null, '', '/explore?lang=pt')
     new Function(languageScript())()
     expect(document.documentElement.classList.contains('js')).toBe(true)
+  })
+
+  it('a filter from the link or the saved one hides the list before the first paint, until it is on the screen (R32)', () => {
+    const root = document.documentElement
+    const wait = (url: string) => {
+      root.classList.remove('filter-wait')
+      history.replaceState(null, '', url)
+      new Function(filterWaitScript())()
+      return root.classList.contains('filter-wait')
+    }
+    expect(wait('/explore?lang=en&item=x')).toBe(false)
+    expect(wait('/setup?os=mac')).toBe(false)
+    expect(wait('/packs?theme=jogos')).toBe(true)
+    act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { os: ['linux'] } }) })))
+    expect(wait('/explore')).toBe(true)
+    expect(wait('/explore?os=mac')).toBe(true)
+    render(<Providers><Explore /></Providers>)
+    expect(root.classList.contains('filter-wait')).toBe(false)
   })
 
   it('each requested group appears in the panel', () => {
@@ -131,6 +223,26 @@ describe('Packs', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'andriod' } })
     expect(document.getElementById('pack-reversa-android')).toBeTruthy()
     expect(document.querySelectorAll('article[id^="pack-"]').length).toBeLessThan(security)
+  })
+
+  it('Packs use the same bar: count and chips, and on a small screen the same sheet (R18, R20)', () => {
+    history.replaceState(null, '', '/packs?use=seguranca')
+    render(<Providers><Packs /></Providers>)
+    const bar = screen.getByRole('search')
+    const shown = document.querySelectorAll('article[id^="pack-"]').length
+    expect(within(bar).getByText(shown === 1 ? '1 pack' : `${shown} packs`)).toBeTruthy()
+    expect(within(bar).getByRole('button', { name: 'Remover filtro Segurança' })).toBeTruthy()
+    cleanup()
+    const restore = smallScreen()
+    try {
+      render(<Providers><Packs /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Filtros (1)' }))
+      const sheet = screen.getByRole('dialog', { name: 'Filtros (1)' })
+      expect(within(sheet).getByRole('button', { name: shown === 1 ? 'Ver 1 resultado' : `Ver ${shown} resultados` })).toBeTruthy()
+    } finally {
+      cleanup()
+      restore()
+    }
   })
 
   it('the `newest` sort order and the new-projects box from the link are dropped: the packs stay grouped by theme', () => {

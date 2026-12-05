@@ -26,7 +26,7 @@ R15. The legal pages have no Open Graph, Twitter, JSON-LD or visit stats.
 R16. The 404 page only has a title: `Página não encontrada · Page not found · <marca>`, with the brand from `marca.nome`. It has no description, canonical, alternates or Open Graph.
 
 ## Files
-- `apps/web/src/app/(site)/layout.tsx:16` — site metadata; JSON-LD on line 36
+- `apps/web/src/app/(site)/layout.tsx:17` — site metadata; JSON-LD on line 37
 - `apps/web/src/lib/seo.ts:17` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:8`, `SITE_ROUTES`
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`

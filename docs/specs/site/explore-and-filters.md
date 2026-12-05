@@ -5,6 +5,7 @@
 ## What it does
 Lists the catalog items with search, 15 filter groups, ranges, sort order and counts.
 The rule is the one in the core package, the same as the manager's. The filter goes to the URL and stays saved in the browser.
+The search, the count and the active filters stay stuck under the header; the filters live in a column on a wide screen and in a sheet on a small one.
 
 ## Rules
 R1. Groups: `kind`, `target`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. Values in the same group add up; different groups intersect.
@@ -17,11 +18,11 @@ R7. Limits on reading: `q` up to 120 characters; 40 values per group; each value
 R8. On open: the URL wins when it has any filter key, even with all values invalid; then the saved filter is ignored. With no filter key in the URL, the saved filter applies, and it is also written to the URL.
 R9. Each change replaces the URL with `replaceState`, with no history step. The other page parameters (such as `lang` and `item`) stay.
 R10. Saved in `f = { v: 2, p }`, where `p` is the query without the search. It only writes when `p` changes: typing the search does not write again. The old format is converted.
-R11. "Limpar" ("Clear") resets the search and the filters and keeps the sort order. It and "Copiar link" ("Copy link") only appear with a filter on or a search. The empty list shows another "Limpar" ("Clear").
+R11. "Limpar tudo" ("Clear all"), at the end of the active filters (R28), resets the search and the filters and keeps the sort order. It shows with two or more things on; each filter and the search count one. "Copiar link do filtro" ("Copy filter link") shows with a filter on or a search; on a small screen it is icon-only, with the same name. The empty list shows another "Limpar" ("Clear"). The sheet's "Limpar" ("Clear", R27) clears the filters and keeps the search and the sort order.
 R12. "Copiar link" ("Copy link") copies `location.href` and confirms with a toast.
 R13. "Cabe no meu PC" removes an item with verdict `no` or that needs more disk than the free space informed.
 R14. Long groups (`cat`, `license`, `language`) only show values with results or checked values.
-R15. The filter panel comes open in the HTML. With JavaScript on a screen up to 880 px, its body stays hidden until the page is ready (`html.js`, set by the script before the first paint, and `data-ready` on the box), and then the panel starts closed. It reopens if the screen grows past 880 px and closes if it shrinks back.
+R15. Above 880 px the panel is a column beside the results ("Filtros" ("Filters") and the badge of R27 on top). It sticks under the bar (R26), scrolls on its own with `overscroll-behavior: contain`, and ends above the setup ruler (`--ruler-h`). The column is in the HTML, so the panel works without JavaScript on any screen. With JavaScript on a screen up to 880 px, `html.js` (set by the script before the first paint) hides it, and after hydration it is not rendered: the sheet takes its place.
 R16. Status `instalado`: an item marked "Já tenho" ("I have it") or installed on some computer of the account.
 R17. Tie-break: `relevance`, `updated`, `size`, `contrib` and `newest` break ties by stars. Unknown size goes to the end. `name` compares in the page language.
 R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field removes the item.
@@ -30,24 +31,35 @@ R20. Count of each value: the entries that pass everything or only fail in their
 R21. Groups open from the start: `kind`, `target`, `use` and `os`. The others open when they gain a checked value, also when it comes from the link or the saved filter after the first render.
 R22. A fixed group shows `?` when some item does not inform the data.
 R23. With the PC unknown, the panel shows the link to set it up.
-R24. Packs use the same panel without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
+R24. Packs use the same panel, bar, chips and sheet (R26 to R32), without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
 R25. The site never reports `atualizar` (it does not know installed versions): the `status` group shows only `instalado` and `nao`, and `atualizar` from the link or the saved filter is dropped on open, with the URL rewritten without it. Only the manager reports updates.
+R26. The bar (a `search` landmark) holds the search, the sort order (above 880 px) and "Filtros (n)" (up to 880 px). Under them, on one line: the count, the active filters (R28) and "Copiar link do filtro" (R11). It sticks under the header (`top: var(--header-h)` plus the top safe area). At rest it sits on the page; stuck, a full-width band fades in behind it: the header surface, a hairline and a soft shadow. It writes its height to `--bar-h`. The column (R15) and the focus and anchors in the results (`scroll-margin-top`) stop below it, so it never covers the first result. The line of chips never wraps: it scrolls sideways with faded edges, and the bar keeps its height.
+R27. Up to 880 px, "Filtros (n)" ("Filters (n)") opens the filters in a modal sheet on the native `<dialog>`. It rises from the bottom on a phone and is a side panel from 600 px. n is the number of filters on; the badge is hidden at 0. Tab stays inside; Esc, the backdrop and the close button close it; the focus goes back to the button; the page behind does not scroll and does not shift sideways. Inside: the sort order and the panel. The footer has "Limpar" ("Clear", disabled with no filter) and "Ver N resultados" ("Show N results"; "Nenhum resultado" ("No results") at 0), which closes it. Growing past 880 px closes it.
+R28. Each active filter is a chip, in the panel order, named "Remover filtro X" ("Remove filter X"). A click removes that filter. The focus moves to the next chip or, with none left, to the search. A value `?` shows with its group: "Sistema: Não informado" ("System: Not stated").
+R29. The count is always visible in the bar. A polite live region says "N projetos encontrados" ("N projects found") 700 ms after the last change made on the screen. It never speaks on open or on each keystroke.
+R30. After a change made on the screen, a list scrolled past its start goes back to it at once: the bar stuck, the first results right below it.
+R31. "/" moves the focus to the search, except while typing in a field or with a window open. Esc in the search clears it, and so does its x button ("Limpar busca" ("Clear search")).
+R32. Nothing jumps on open (CLS about 0). A filter from the link or the saved one applies after hydration. The script before the first paint marks `html.filter-wait` when one will apply (Explore and Packs only). The CSS then hides the list, the line of chips and "Filtros (n)" until the filtered list is on the screen, in the same frame, or 2 s at most. A later mount of the page starts with the filter already on: the router mounts it again right after opening, and a click can come from another page.
+R33. The note about hidden new projects (R4) is the first line of the results.
 
 ## Files
 - `packages/core/src/filters.ts:437` — `failedRules`, the rule of each filter
 - `packages/core/src/filters.ts:290` and `:308` — `matchScore` and `createScorer`, the search
 - `packages/core/src/filters.ts:490` — `filterEntries`, counts and sort order
 - `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
-- `apps/web/src/features/explore/useFilters.ts:33` — URL and saved filter
-- `apps/web/src/features/explore/filters.ts:16` — conversion of the old filter; `:42` — `forSite`, the values the site never offers (R25)
-- `apps/web/src/features/explore/Explore.tsx:42` — user context (PC, installed) and screen
+- `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
+- `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:47` — `forSite`, the values the site never offers (R25)
+- `apps/web/src/features/explore/Explore.tsx:23` — `useFilterContext`, user context (PC, installed); `:43` — `Explore`, the screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
-- `apps/web/src/features/explore/Explore.tsx:25` — `useFilterBox`, the panel box open or closed by screen size (R15)
-- `apps/web/src/features/explore/Explore.module.css:6` — panel body hidden on a small screen until the page is ready
+- `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, column and sheet (R15, R26, R27, R29 to R32); `:31` — `useNarrow`
+- `apps/web/src/features/explore/FilterShell.module.css:6` — sticky bar and its band; `:68` — sticky column; `:76` — list hidden by `html.filter-wait`
+- `apps/web/src/features/explore/ActiveFilters.tsx:28` — `activeFilters`, the chips in the panel order; `:75` — `ActiveFilters` (R11, R28)
+- `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the modal sheet (R27)
+- `apps/web/src/features/explore/filter-script.ts:7` — `filterWaitScript`, run before the first paint (R32)
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
-- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `atualizar` (R25), panel open in the HTML and closed once ready on a small screen, `html.js` from the script (R15)
+- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `atualizar` (R25), the column in the HTML and the bar with the search, the count and the chips (R15, R26), the sheet with "Filtros (n)", Esc and the focus back (R27), chips and "Limpar tudo" (R11, R28), the polite count (R29), `html.js` and `html.filter-wait` from the scripts (R15, R32)
 - `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items
 - `apps/web/test/components.test.tsx` — count of hidden items with an empty search
 

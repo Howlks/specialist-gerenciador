@@ -9,6 +9,8 @@ export const packs = {
   "pk.qaria": ["Buscar packs", "Search packs"],
   "pk.count": ["{n} packs", "{n} packs"],
   "pk.count.1": ["1 pack", "1 pack"],
+  "pk.found": ["{n} packs encontrados", "{n} packs found"],
+  "pk.found.1": ["1 pack encontrado", "1 pack found"],
   "pk.all": ["Todos", "All"],
   "pk.ok": ["Tudo roda no seu PC", "Everything runs on your PC"],
   "pk.slow": ["Roda, com partes no limite", "Runs, with some parts at the limit"],
