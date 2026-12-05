@@ -1,5 +1,5 @@
 // What the window does when the user clicks: calls the agent and updates the state.
-import type { SaApi } from '../../../shared/api'
+import type { SaApi, UrlSource } from '../../../shared/api'
 import type { Hardware, HwError, OpenTarget, Plan, RequestOrigin, ScanState, Settings } from '../../../shared/types'
 import { AgentError } from '../api/http'
 import { translator } from '../i18n'
@@ -44,7 +44,7 @@ export function createActions(store: Store, api: SaApi) {
   }
 
   /** request: the plan is the one of the pending request of the agent (closing the plan discards it). */
-  async function openPlan(ids: string[], from: RequestOrigin, request = false) {
+  async function openPlan(ids: string[], from: RequestOrigin, request = false, source?: UrlSource) {
     const requests = [...new Set(ids)]
     const known = requests.filter((id) => get().byId[id])
     // Link from the site, the terminal or the connector with an id outside the catalog (or an invalid code): warns instead of vanishing.
@@ -56,7 +56,7 @@ export function createActions(store: Store, api: SaApi) {
       if (request) discard()
       return
     }
-    set({ modal: { type: 'plan', ids: known, from, plan: null, ...(request ? { request } : {}) } })
+    set({ modal: { type: 'plan', ids: known, from, plan: null, ...(request ? { request } : {}), ...(source ? { source } : {}) } })
     // Still this plan? The user may have closed it with Esc, or another modal may have come in, while the agent was building it.
     const isOpen = () => {
       const m = get().modal
@@ -233,7 +233,7 @@ export function createActions(store: Store, api: SaApi) {
       const m = get().modal
       if (m?.type !== 'plan') return
       withNotify()
-      if (!(await api.install(m.ids, warningsRead, m.plan?.fingerprint).catch(() => refusedPlan(store, api, toast, m)))) return
+      if (!(await api.install(m.ids, warningsRead, m.plan?.fingerprint, m.source).catch(() => refusedPlan(store, api, toast, m)))) return
       // Closes only this plan: the new job may have already closed a plan of a replaced request, and the waiting request
       // may already be open in its place. The waiting one loses the items that became jobs.
       const current = get().modal
@@ -263,19 +263,32 @@ export function createActions(store: Store, api: SaApi) {
     /**
      * "Enviar para o Claude.ai" of one skill (on-the-web.md R10): builds the item's .zip files if one is missing or out of
      * date, copies the .zip's full path, opens the Claude.ai skills page, shows the file in the folder and the guide in place.
-     * The copy goes first, while this window still has the focus (the browser refuses it afterwards).
+     * The tab opens and the copy starts on the click itself, before the build: however long the build takes, the browser
+     * neither blocks the tab nor refuses the copy for lack of the focus (R10). Without that (the demo), the copy comes first.
      */
     async webSend(key: string, name: string) {
+      const handoff = api.openOnClick?.() ?? null
+      const giveUp = () => {
+        handoff?.load(null)
+        void handoff?.copy(null)
+      }
       const r = await orWarning(api.webExport(key))
       // Without the window key the call comes back empty: nothing was built, nothing is copied or opened.
-      if (!r) return
-      if (!r.ok) return toast(webError(r))
+      if (!r) return giveUp()
+      if (!r.ok) {
+        giveUp()
+        return toast(webError(r))
+      }
       const f = r.files.find((x) => x.name === name)
-      if (!f) return toast(tr()('web.noSkill'))
-      const copied = await api.copy(f.file).catch(() => false)
+      if (!f) {
+        giveUp()
+        return toast(tr()('web.noSkill'))
+      }
+      const copied = await (handoff ? handoff.copy(f.file) : api.copy(f.file)).catch(() => false)
       const web = await api.webList().catch(() => null)
       set({ web: web || get().web, webGuide: { key, name, file: f.file, copied: copied === true } })
-      await open({ url: CLAUDE_SKILLS_URL })
+      if (handoff) handoff.load(CLAUDE_SKILLS_URL)
+      else await open({ url: CLAUDE_SKILLS_URL })
       await open({ reveal: f.file })
     },
     /**
@@ -283,12 +296,18 @@ export function createActions(store: Store, api: SaApi) {
      * the folder and the Claude.ai skills page, and shows the checklist with one "Já enviei" per file.
      */
     async webSendMany(keys: string[]) {
+      // As in webSend: the tab and the copy start on the click (R21).
+      const handoff = api.openOnClick?.() ?? null
+      const giveUp = () => {
+        handoff?.load(null)
+        void handoff?.copy(null)
+      }
       const built: { key: string; name: string; file: string; size: number }[] = []
       let folder = ''
       let failure = ''
       for (const key of keys) {
         const r = await orWarning(api.webExport(key))
-        if (!r) return
+        if (!r) return giveUp()
         if (r.ok) {
           folder = r.folder
           built.push(...r.files.map((f) => ({ key, name: f.name, file: f.file, size: f.size })))
@@ -298,10 +317,14 @@ export function createActions(store: Store, api: SaApi) {
       const sent = (k: string, n: string) => web.find((w) => w.key === k)?.files.find((f) => f.name === n)?.state === 'sent'
       const files = built.filter((f) => !sent(f.key, f.name))
       if (failure) toast(failure)
-      if (!files.length) return set({ web })
-      const copied = await api.copy(folder).catch(() => false)
+      if (!files.length) {
+        giveUp()
+        return set({ web })
+      }
+      const copied = await (handoff ? handoff.copy(folder) : api.copy(folder)).catch(() => false)
       set({ web, drawer: null, webGuide: null, modal: { type: 'web', files, folder, copied: copied === true } })
-      await open({ url: CLAUDE_SKILLS_URL })
+      if (handoff) handoff.load(CLAUDE_SKILLS_URL)
+      else await open({ url: CLAUDE_SKILLS_URL })
       await open({ path: folder })
     },
     /** "Já enviei" (or undoing it) for skills of an item: the guide of that skill closes. */
@@ -355,10 +378,10 @@ export function createActions(store: Store, api: SaApi) {
     /** "Ver a lista agora": hides the first check panel until this check ends (applyScan shows it again for the next one). */
     hideCheckPanel: () => set({ checkPanelHidden: true }),
     loadAgentSources,
-    askRemoveAgent: (name: string) => set({ modal: { type: 'removeAgent', name } }),
+    askRemoveAgent: (name: string, which = 0) => set({ modal: { type: 'removeAgent', name, ...(which ? { which } : {}) } }),
     /** After the confirmation: the agent finds the file again and moves it to the trash (usage.md R21). */
-    async removeAgent(name: string) {
-      const r = await orWarning(api.removeAgent(name))
+    async removeAgent(name: string, which = 0) {
+      const r = await orWarning(which ? api.removeAgent(name, which) : api.removeAgent(name))
       // Without the window key the call comes back empty: the banner already says how to confirm.
       if (!r) return
       set({ modal: null })

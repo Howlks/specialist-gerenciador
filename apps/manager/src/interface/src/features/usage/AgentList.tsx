@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Fragment, useEffect } from 'react'
 import type { AgentSource, UsageTotals } from '../../../../shared/types'
 import { Tag } from '../../components/Badges'
 import { Button, linkButtonClass } from '../../components/Button'
@@ -50,8 +50,11 @@ export function AgentList({ tt, keys }: { tt: UsageTotals; keys: [string, number
                 : src.kind === 'missing'
                   ? t('ua.missing')
                   : t('u.agent')
+        // The same name in other projects: one line each, with its own file (usage.md R19, R21).
+        const also = src?.kind === 'project' ? src.also || [] : []
         return (
-          <div key={k} className={cx(s.brow, s.arow)}>
+          <Fragment key={k}>
+          <div className={cx(s.brow, s.arow)}>
             <div className={s.lbl}>
               <b>
                 {label}
@@ -93,6 +96,26 @@ export function AgentList({ tt, keys }: { tt: UsageTotals; keys: [string, number
               )}
             </div>
           </div>
+          {also.map((o, i) => (
+            <div key={o.path} className={cx(s.brow, s.arow)}>
+              <div className={s.lbl}>
+                <b>{label}</b>
+                <small title={o.path}>{t('ua.project', folderName(o.project))}</small>
+              </div>
+              <div />
+              <div />
+              <div />
+              <div className={s.acts}>
+                <Button small icon="folder" aria-label={t('ua.showLabel', label + ' · ' + folderName(o.project))} onClick={() => void a.open({ reveal: o.path })}>
+                  {t('ua.show')}
+                </Button>
+                <Button small variant="danger" icon="trash" aria-label={t('ua.removeLabel', label + ' · ' + folderName(o.project))} onClick={() => a.askRemoveAgent(name, i + 1)}>
+                  {t('a.remove')}
+                </Button>
+              </div>
+            </div>
+          ))}
+          </Fragment>
         )
       })}
     </div>

@@ -1,8 +1,8 @@
 // Where each agent of the Usage screen comes from (usage.md R19 to R23): resolved in the agent, from temporary folders only.
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { agentFiles, projectFolders, resolveAgents } from '../../src/agent/agent-sources'
+import { agentFiles, agentTrashFolders, projectAgentDirs, projectFolders, resolveAgents } from '../../src/agent/agent-sources'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
@@ -69,7 +69,7 @@ describe('agent sources (usage.md R19)', () => {
     const out = JSON.stringify(resolveAgents(['release-notes', 'code-checker', 'superpowers:code-reviewer', 'Explore', 'nada'], p))
     expect(out).not.toContain('careful reviewer')
     expect(out).not.toContain('description')
-    for (const s of JSON.parse(out) as AgentSource[]) for (const k of Object.keys(s)) expect(['name', 'kind', 'key', 'path', 'project']).toContain(k)
+    for (const s of JSON.parse(out) as AgentSource[]) for (const k of Object.keys(s)) expect(['name', 'kind', 'key', 'path', 'project', 'also']).toContain(k)
   })
 
   test('a project folder is looked for only below the home folder, whose .claude is the user one', () => {
@@ -174,5 +174,76 @@ describe('agentSources and removeAgent calls (usage.md R19 and R21)', () => {
     expect(await remove()).toEqual({ ok: true, kept: '/lixeira/mine.md' })
     answer = false
     expect(await remove()).toEqual({ ok: false, kept: null })
+  })
+})
+
+describe('the same agent name in several projects (usage.md R19, R21)', () => {
+  test('each project keeps its own file: the first is the source, the others come in also', () => {
+    const home = tempFolder('sa-agentes-dois-')
+    const loja = join(home, 'dev', 'loja')
+    const site = join(home, 'dev', 'site')
+    agentFile(join(loja, '.claude', 'agents', 'reviewer.md'), 'reviewer')
+    agentFile(join(site, '.claude', 'agents', 'deep', 'rev.md'), 'reviewer')
+    const folders = { reviewer: [join(loja, 'src'), site, join(loja, 'docs')] }
+    const [got] = resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders })
+    expect(got).toEqual({
+      name: 'reviewer',
+      kind: 'project',
+      path: join(loja, '.claude', 'agents', 'reviewer.md'),
+      project: loja,
+      also: [{ path: join(site, '.claude', 'agents', 'deep', 'rev.md'), project: site }],
+    })
+    // One project only: no also.
+    expect(resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders: { reviewer: [loja] } })[0]).not.toHaveProperty('also')
+  })
+
+  test('remove takes the line position, never a path: 0 the source, 1 the first of also; an invalid position is refused', async () => {
+    const root = tempFolder('sa-agentes-pos-')
+    const loja = join(root, 'loja')
+    const site = join(root, 'site')
+    agentFile(join(loja, '.claude', 'agents', 'r.md'), 'reviewer')
+    agentFile(join(site, '.claude', 'agents', 'r.md'), 'reviewer')
+    const { c, call, trashed } = agent({ reviewer: [loja, site] })
+    await c.refreshUsage()
+    expect(await call('removeAgent', ['reviewer', 1])).toEqual({ ok: true, kept: null })
+    expect(trashed).toEqual([join(site, '.claude', 'agents', 'r.md')])
+    expect(await call('removeAgent', ['reviewer', 5])).toEqual({ ok: false, kept: null })
+    await expect(call('removeAgent', ['reviewer', -1])).rejects.toThrow()
+    await expect(call('removeAgent', ['reviewer', 'x'])).rejects.toThrow()
+    expect(await call('removeAgent', ['reviewer'])).toEqual({ ok: true, kept: null })
+    expect(trashed).toEqual([join(site, '.claude', 'agents', 'r.md'), join(loja, '.claude', 'agents', 'r.md')])
+  })
+})
+
+describe('the app trash inside agents folders (settings.md R20)', () => {
+  test('the .sa-lixeira of the user and of each known project, down to 3 levels, without following links', () => {
+    const home = tempFolder('sa-agentes-lixo-')
+    const user = join(home, '.claude', 'agents')
+    const project = join(home, 'dev', 'loja')
+    mkdirSync(join(user, '.sa-lixeira'), { recursive: true })
+    mkdirSync(join(project, '.claude', 'agents', 'team', '.sa-lixeira'), { recursive: true })
+    mkdirSync(join(project, '.claude', 'agents', 'a', 'b', 'c', 'd', '.sa-lixeira'), { recursive: true })
+    const dirs = projectAgentDirs({ x: [join(project, 'src')], y: [project] }, home)
+    expect(dirs).toEqual([join(project, 'src', '.claude', 'agents'), join(project, '.claude', 'agents'), join(home, 'dev', '.claude', 'agents')])
+    expect(agentTrashFolders([user, ...dirs])).toEqual([join(user, '.sa-lixeira'), join(project, '.claude', 'agents', 'team', '.sa-lixeira')])
+  })
+
+  test('Settings counts and empties an agent file kept in a project .sa-lixeira once the usage read knows the project', async () => {
+    const project = join(tempFolder('sa-agentes-lixo-proj-'), 'loja')
+    const kept = join(project, '.claude', 'agents', '.sa-lixeira', '2026-12-01-r.md')
+    agentFile(kept, 'reviewer')
+    const { c, ctx } = agent({ reviewer: [project] })
+    const userKept = join(ctx.claudeDir, 'agents', '.sa-lixeira', '2026-12-02-u.md')
+    agentFile(userKept, 'mine')
+    expect((await c.ownTrash.info()).items).toBe(1)
+    await c.refreshUsage()
+    const info = await c.ownTrash.info()
+    expect(info.items).toBe(2)
+    expect(info.bytes).toBeGreaterThan(0)
+    expect(await c.ownTrash.empty()).toEqual({ items: 0, bytes: 0 })
+    expect(existsSync(kept)).toBe(false)
+    expect(existsSync(userKept)).toBe(false)
+    // The project's own agents stay: only what is inside the .sa-lixeira goes.
+    expect(existsSync(join(project, '.claude', 'agents'))).toBe(true)
   })
 })

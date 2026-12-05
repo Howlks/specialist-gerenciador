@@ -163,3 +163,27 @@ describe('Most called agents', () => {
     expect(keys(enScreens)).toEqual(keys(ptScreens))
   })
 })
+
+describe('the same agent name in two projects (usage.md R19, R21)', () => {
+  test('one line per project, each with its own file; removing the second sends the name and its position, never the path', async () => {
+    const SITE_FILE = '/home/voce/projetos/site/.claude/agents/rn.md'
+    const { removed, opened } = await setup('pt', {
+      agentSources: async (names: string[]) =>
+        names.map((n) =>
+          n === 'release-notes'
+            ? { name: n, kind: 'project' as const, path: '/home/voce/projetos/loja/.claude/agents/release-notes.md', project: '/home/voce/projetos/loja', also: [{ path: SITE_FILE, project: '/home/voce/projetos/site' }] }
+            : { name: n, kind: 'missing' as const },
+        ),
+    })
+    await screen.findByText('do projeto loja')
+    expect(screen.getByText('do projeto site')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar arquivo: release-notes · site' }))
+    expect(opened).toEqual([{ reveal: SITE_FILE }])
+    fireEvent.click(screen.getByRole('button', { name: 'Remover: release-notes · site' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(SITE_FILE)).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: /Remover/ }))
+    await waitFor(() => expect(removed).toEqual([['release-notes', 1]]))
+    expect(JSON.stringify(removed)).not.toContain(SITE_FILE)
+  })
+})

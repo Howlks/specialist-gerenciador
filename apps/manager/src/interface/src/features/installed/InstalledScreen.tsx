@@ -7,6 +7,7 @@ import { securityLevel } from '../../lib/catalog'
 import { counts, idleEntries, isFirstCheck, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
+import { ContextShare } from '../usage/ContextShare'
 import { ChosenOnSite } from './ChosenOnSite'
 import { EntryTable } from './EntryTable'
 import { Suggestions } from './Suggestions'
@@ -120,6 +121,7 @@ export function InstalledBody() {
     <>
       <Warnings />
       <ChosenOnSite />
+      <ContextShare />
       <EntryTable />
       {idle.length >= 3 && usage && (
         <Banner

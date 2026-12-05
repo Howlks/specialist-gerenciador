@@ -54,6 +54,36 @@ export function projectFolders(cwd: string, home: string): string[] {
   return out
 }
 
+/** The `.claude/agents` folder of each folder, or parent below the home folder, where the usage log saw an agent called. */
+export function projectAgentDirs(folders: Readonly<Record<string, readonly string[]>>, home: string): string[] {
+  const out = new Set<string>()
+  for (const list of Object.values(folders)) for (const cwd of list) for (const project of projectFolders(cwd, home)) out.add(join(project, '.claude', 'agents'))
+  return [...out]
+}
+
+/**
+ * The app's own `.sa-lixeira` folders inside these agents folders, down to 3 levels: where an agent file removed on another
+ * disk was kept (settings.md R20). Links are never followed: emptying deletes what is inside.
+ */
+export function agentTrashFolders(dirs: readonly string[]): string[] {
+  const out: string[] = []
+  const walk = (dir: string, depth: number) => {
+    let items: Dirent[]
+    try {
+      items = readdirSync(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const d of items) {
+      if (!d.isDirectory()) continue
+      if (d.name === '.sa-lixeira') out.push(join(dir, d.name))
+      else if (depth < DEPTH && !d.name.startsWith('.')) walk(join(dir, d.name), depth + 1)
+    }
+  }
+  for (const dir of dirs) walk(dir, 0)
+  return out
+}
+
 export interface AgentPlaces {
   /** What is installed (the plugins and their inventory). */
   entries: readonly Entry[]
@@ -83,11 +113,19 @@ export function resolveAgents(names: readonly string[], p: AgentPlaces): AgentSo
       const e = all.find((x) => x.inventory?.agents.includes(agent)) || all[0]
       return e ? { name, kind: 'plugin', key: e.key } : { name, kind: 'missing' }
     }
+    // One file per folder the agent was called in (its nearest project); two projects with the same name each keep their own (R19).
+    const found: { path: string; project: string }[] = []
     for (const cwd of p.folders[name] || []) {
       for (const project of projectFolders(cwd, p.home)) {
         const path = filesIn(join(project, '.claude', 'agents')).get(name)
-        if (path) return { name, kind: 'project', path, project }
+        if (!path) continue
+        if (!found.some((f) => f.path === path)) found.push({ path, project })
+        break
       }
+    }
+    if (found.length) {
+      const [first, ...also] = found
+      return { name, kind: 'project', path: first!.path, project: first!.project, ...(also.length ? { also } : {}) }
     }
     const path = filesIn(join(p.claudeDir, 'agents')).get(name)
     if (path) return { name, kind: 'user', path }

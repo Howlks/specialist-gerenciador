@@ -14,6 +14,6 @@ export function ModalRoot() {
   if (modal.type === 'remove') return <RemoveModal entryKey={modal.key} />
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
-  if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} />
+  if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} which={modal.which} />
   return <EraseModal />
 }

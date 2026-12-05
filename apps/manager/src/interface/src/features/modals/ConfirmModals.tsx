@@ -29,20 +29,22 @@ export function RemoveModal({ entryKey }: { entryKey: string }) {
 }
 
 /** Confirm before moving an agent's file to the trash, with the file's path (usage.md R21). */
-export function RemoveAgentModal({ name }: { name: string }) {
+export function RemoveAgentModal({ name, which = 0 }: { name: string; which?: number }) {
   const { t } = useI18n()
   const a = useActions()
   const src = useUi((s) => s.agentSources[name])
-  if (!src?.path) return null
+  // which: the line of a project agent whose name is in several projects (0 the source, 1 the first of `also`).
+  const path = which ? src?.also?.[which - 1]?.path : src?.path
+  if (!src || !path) return null
   return (
     <Modal labelledBy="rma-h" width={520} onClose={a.closeModal}>
       <ModalHeader id="rma-h" title={t('ua.rmTitle', agentLabel(name, src))} sub={t('ua.rmText')} />
       <ModalBody>
-        <PathText>{src.path}</PathText>
+        <PathText>{path}</PathText>
       </ModalBody>
       <ModalFooter>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
-        <Button variant="solidDanger" icon="trash" onClick={() => void a.removeAgent(name)}>
+        <Button variant="solidDanger" icon="trash" onClick={() => void a.removeAgent(name, which)}>
           {t('a.remove')}
         </Button>
       </ModalFooter>
