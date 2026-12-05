@@ -7,7 +7,7 @@
 The site is a static Next export (`output: 'export'`), served by GitHub Pages.
 Besides the pages, the build generates the files that the CLI, the manager and the installers read.
 Every address is English. The old Portuguese addresses keep working as redirect pages and copies, so old links and the installed 3.2.0 keep working, but nothing new points to them.
-The component that redirects old hash links also reads `?setup=`, `?item=` and `?pack=`. Their rules are in [setup-code-and-sharing.md](setup-code-and-sharing.md) and [shared-pack.md](shared-pack.md), [item-drawer.md](item-drawer.md) and [packs.md](packs.md). Publishing is in [site-publishing-and-maintenance.md](../operations/site-publishing-and-maintenance.md). Maintenance is in [maintenance-mode.md](maintenance-mode.md) and the metadata in [seo.md](seo.md).
+The component that redirects old hash links also reads `?setup=`, `?item=` and `?pack=`. Their rules are in [setup-code-and-sharing.md](setup-code-and-sharing.md) (with [shared-pack.md](shared-pack.md)), [item-drawer.md](item-drawer.md) and [packs.md](packs.md). Publishing is in [site-publishing-and-maintenance.md](../operations/site-publishing-and-maintenance.md). Maintenance is in [maintenance-mode.md](maintenance-mode.md) and the metadata in [seo.md](seo.md).
 
 ## Rules
 

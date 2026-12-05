@@ -11,6 +11,7 @@ import type { Translator } from '@/lib/i18n/translate'
 const TITLES: Record<string, Key> = {
   '/explore': 'nav.explore',
   '/packs': 'nav.packs',
+  '/pack': 'rp.title',
   '/community': 'nav.community',
   '/setup': 'nav.setup',
   '/how-it-works': 'nav.how',

@@ -22,21 +22,21 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 ## Files
 
 - `apps/web/src/app/(site)/pack/page.tsx:7` — route and metadata (R1, R9)
-- `apps/web/src/features/packs/ReceivedPack.tsx:142` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
-- `apps/web/src/features/packs/ReceivedPack.tsx:55` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
-- `apps/web/src/lib/codes.ts:12` — `readCode`, the ids in the catalog and the ones that no longer exist (R3)
+- `apps/web/src/features/packs/ReceivedPack.tsx:118` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
+- `apps/web/src/features/packs/ReceivedPack.tsx:65` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
+- `apps/web/src/lib/codes.ts:15` — `readCode`, the ids in the catalog and the ones that no longer exist (R3)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the prefixes (R1)
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)
-- `apps/web/src/features/setup/Share.tsx:10` — `packLinkOf`, the new link (R7)
+- `apps/web/src/features/setup/Share.tsx:12` — `packLinkOf`, the new link (R7)
 - `apps/web/src/features/setup/useSetup.ts:26` — `add` and the toasts (R5)
-- `apps/web/src/features/packs/ImportCode.tsx:13` — `ImportCode`, the paste field, reused in R2 with `onCode`
+- `apps/web/src/features/packs/ImportCode.tsx:19` — `ImportCode`, the paste field, reused in R2 with `onCode`
 - `apps/web/src/features/layout/PageTitle.tsx:11` — `TITLES`, the tab title (R9)
 
 ## Tests
 
-- `apps/web/test/received-pack.test.tsx` — no code and invalid code; code with no catalog id; preview with count, type, seal, advanced use and dependencies; count of ids that no longer exist; item at `risco` left out and every item at `risco`; accept adds, decline changes nothing, items already there; paste on the page; English texts; fake `fetch` that fails without being called and nothing stored with the code; same URL after the click (R1 to R5, R8, R10); `?setup=` leads to `/pack?c=` once, keeping `lang`, and in place on `/pack` (R6); the Share link, copy and "Limpar" (R7); route metadata, tab title and sitemap (R9).
-- `apps/web/test/logic.test.ts` — `readCode` with ids that no longer exist (R3).
-- `apps/web/test/routes.test.ts` — `/pack` is a page of the `(site)` group. `apps/web/test/texts.test.ts` — every text in both languages (R10).
+- `apps/web/test/received-pack.test.tsx` — no code; invalid code; code with no catalog id; the old `PLUG-` prefix and `setup` read on `/pack`; paste on the page (R1, R2); preview with count, type, seal, advanced use, dependencies, ids that no longer exist, verdict and warning (R3); item at `risco` left out, an item that needs one, every item at `risco` (R4); accept adds without repeating, decline changes nothing, same URL after the click; fake `fetch` that fails without being called and the code not stored (R5, R8); English, the new texts without "seguro", "safe" or "secure" (R10); title, `noindex`, canonical, image, tab title and sitemap (R9).
+- `apps/web/test/setup-code.test.tsx` — `?setup=` leads to `/pack?c=` once, keeping the other parameters, also with an invalid code, and in place on `/pack` (R6); the Share link `/pack?c=` (R7).
+- `apps/web/test/logic.test.ts` — `readCode` with ids that no longer exist (R3). `apps/web/test/routes.test.ts` — `/pack` is a page of the `(site)` group (R1).
 
 ## Known failures
 
