@@ -81,7 +81,6 @@ R19. English is canonical for every doc; a user doc (the READMEs, `docs/APP.md`)
 ## Known failures
 
 - The `seg.leitura` keys and `curadoria.limiteTamanhoKb` are new Portuguese names (R14a): R1 does not hold for them until P4.
-- The Claude Code plugin pins its connector to the released version (`core/plugin-and-marketplace.md` R13). A plugin still at 3.2.0, next to a router that a newer version wrote, offers only the 3.2.0 tools while the router names the English ones: the AI finds no tool until the plugin updates (`core/mcp-connector.md`, Known failures).
 - Until the R8 cutover, the site's links carry Portuguese action names, and the site's and the terminal's window addresses carry Portuguese parameter names.
 - A site tab opened before the deploy that writes `sa-conta` after a newer tab moved it loses that write when the newer tab already holds `sa-account` (the English key wins).
 - With no compatibility window (R13), what a browser saved before R13a is not read: the disclaimer must be accepted again, the chosen theme and the free disk go back to empty, the Google session asks to sign in again and the saved explore filter resets. A link with the old explore or packs parameters (`?tipo=`, `?ordem=`, `?tema=`) opens the page without the filter. In the manager, a saved window address with `#descobrir` opens on the first screen instead of a filtered Discover, and a demo address with `?cenario=` shows no scenario.
