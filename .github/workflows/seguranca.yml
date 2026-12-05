@@ -1,7 +1,7 @@
 name: Segurança do catálogo
 
-# Checks every day each skill, plugin, mod and connector of the catalog: changed code is read again and the packages
-# they run through npx or uvx are checked in the registry and in the vulnerability database (OSV). The result goes to data/seguranca.json.
+# Checks every day the repository of every catalog item, of any kind: changed code is read again and the packages
+# the items run through npx or uvx are checked in the registry and in the vulnerability database (OSV). The result goes to data/seguranca.json.
 # In a pull request that touches the catalog or the rules, the check runs without writing and rejects an item marked as risk.
 # Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMACAO=ligada. See docs/specs/operations.
 on:
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Verificar a segurança das skills, plugins, mods e conectores
+      - name: Verificar a segurança dos repositórios do catálogo
         run: node scripts/security.mjs
       - name: Gerar o catálogo
         run: node scripts/build.mjs
