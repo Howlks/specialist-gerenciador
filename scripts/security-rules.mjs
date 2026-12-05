@@ -258,28 +258,107 @@ const LANGS = {
 const langOf = (filePath) => LANGS[/\.(go|rb|rs|php)$/i.exec(filePath)?.[1]?.toLowerCase()] || null;
 
 /**
+ * The lines of a Rust file with comments (`//`, nested `/* … *\/`), string literals (also raw `r#"…"#` and over several
+ * lines) and char literals turned into spaces (same line numbers and lengths): what is left is only code.
+ */
+export function rustCodeOnly(lines) {
+  const src = lines.join("\n");
+  const blank = (s) => s.replace(/[^\n]/g, " ");
+  const RAW = /b?r(#*)"/y;
+  const CHAR = /'(?:[^'\\\n]|\\(?:u\{[0-9a-fA-F]{1,6}\}|x[0-9a-fA-F]{2}|.))'/y;
+  let out = "";
+  let i = 0;
+  let depth = 0;
+  while (i < src.length) {
+    const c = src[i];
+    const n = src[i + 1];
+    if (depth > 0) {
+      const opens = c === "/" && n === "*";
+      const closes = c === "*" && n === "/";
+      if (opens || closes) {
+        depth += opens ? 1 : -1;
+        out += "  ";
+        i += 2;
+      } else {
+        out += c === "\n" ? "\n" : " ";
+        i++;
+      }
+      continue;
+    }
+    if (c === "/" && n === "*") {
+      depth = 1;
+      out += "  ";
+      i += 2;
+      continue;
+    }
+    if (c === "/" && n === "/") {
+      const end = src.indexOf("\n", i);
+      const stop = end < 0 ? src.length : end;
+      out += blank(src.slice(i, stop));
+      i = stop;
+      continue;
+    }
+    if ((c === "r" || c === "b") && !/\w/.test(src[i - 1] || "")) {
+      RAW.lastIndex = i;
+      const m = RAW.exec(src);
+      if (m) {
+        const close = src.indexOf('"' + m[1], i + m[0].length);
+        const stop = close < 0 ? src.length : close + 1 + m[1].length;
+        out += blank(src.slice(i, stop));
+        i = stop;
+        continue;
+      }
+    }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== '"') j += src[j] === "\\" ? 2 : 1;
+      const stop = Math.min(src.length, j + 1);
+      out += blank(src.slice(i, stop));
+      i = stop;
+      continue;
+    }
+    if (c === "'") {
+      // A char literal ('{', '\'', '\u{7b}'); a lifetime ('a) has no closing quote and stays.
+      CHAR.lastIndex = i;
+      const m = CHAR.exec(src);
+      if (m) {
+        out += " ".repeat(m[0].length);
+        i += m[0].length;
+        continue;
+      }
+    }
+    out += c;
+    i++;
+  }
+  return out.split("\n");
+}
+
+/**
  * The lines of a Rust file with each `#[cfg(test)] mod … { … }` block blanked (same line numbers): a test module is
- * compiled only for `cargo test`, never into what the user runs. The block ends at its matching brace, counted outside
- * string literals; without one, it goes to the end of the file.
+ * compiled only for `cargo test`, never into what the user runs. The attribute, the module and its braces are found in
+ * the code only (`rustCodeOnly`: a brace in a comment or in any string does not count). The block ends at its matching
+ * brace; without one, nothing is blanked and the whole file is read.
  */
 export function withoutRustTests(lines) {
   const out = [...lines];
+  const code = rustCodeOnly(lines);
   const MOD = /^\s*(#\[cfg\(test\)\]\s*)?(pub(\([^)]*\))?\s+)?mod\s+\w+\s*\{/;
-  for (let i = 0; i < lines.length; i++) {
-    if (!/^\s*#\[cfg\(test\)\]/.test(lines[i])) continue;
+  for (let i = 0; i < code.length; i++) {
+    if (!/^\s*#\[cfg\(test\)\]/.test(code[i])) continue;
     let j = i;
-    if (!MOD.test(lines[j])) {
+    if (!MOD.test(code[j])) {
       j = i + 1;
-      while (j < lines.length && (!lines[j].trim() || /^\s*(#\[|\/\/)/.test(lines[j]))) j++;
-      if (j >= lines.length || !MOD.test(lines[j])) continue;
+      while (j < code.length && (!code[j].trim() || /^\s*#\[/.test(code[j]))) j++;
+      if (j >= code.length || !MOD.test(code[j])) continue;
     }
     let depth = 0;
     let k = j;
-    for (; k < lines.length; k++) {
-      for (const ch of outsideStrings(lines[k]).replace(/\/\/.*$/, "")) depth += ch === "{" ? 1 : ch === "}" ? -1 : 0;
+    for (; k < code.length; k++) {
+      for (const ch of code[k]) depth += ch === "{" ? 1 : ch === "}" ? -1 : 0;
       if (depth <= 0) break;
     }
-    for (let x = i; x <= Math.min(k, lines.length - 1); x++) out[x] = "";
+    if (k >= code.length) continue;
+    for (let x = i; x <= k; x++) out[x] = "";
     i = k;
   }
   return out;
@@ -307,10 +386,14 @@ const CONFIG = /(^|\/)(hooks\/hooks|\.claude-plugin\/plugin|\.mcp)\.json$/;
 // A package.json outside the ignored folders comes in too, for its install scripts (catalog-security R22).
 export const isRelevant = (filePath) => INSTRUCTIONS.test(filePath) || isCode(filePath) || CONFIG.test(filePath) || isPackageJson(filePath);
 
-// Reading order before the 1,500 cut (catalog-security R24): package.json and configuration, instructions, shell
-// scripts, then the rest; by path inside each group.
-const readGroup = (filePath) => (isPackageJson(filePath) || CONFIG.test(filePath) ? 0 : INSTRUCTIONS.test(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
-export const byReadOrder = (a, b) => readGroup(a.caminho) - readGroup(b.caminho) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
+// Reading order before the 1,500 cut (catalog-security R24): package.json, configuration and the files an install
+// script runs (`cited`), instructions, shell scripts, then the rest; by path inside each group.
+const readGroup = (filePath, cited) => (isPackageJson(filePath) || CONFIG.test(filePath) || cited.has(filePath) ? 0 : INSTRUCTIONS.test(filePath) ? 1 : SHELL.test(filePath) ? 2 : 3);
+export const readOrder =
+  (cited = new Set()) =>
+  (a, b) =>
+    readGroup(a.caminho, cited) - readGroup(b.caminho, cited) || (a.caminho < b.caminho ? -1 : a.caminho > b.caminho ? 1 : 0);
+export const byReadOrder = readOrder();
 
 // Text the user does not see and the model reads. Direction reversal and Unicode "tags" have no normal use in a skill.
 // The regional flag (black flag + tags) is the only common use of tags and is removed before the count.
@@ -347,15 +430,19 @@ function downloadLevel(line, repo) {
 
 const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall", "prepare"];
 
+// The `scripts` of a package.json, or {} when it does not parse. A leading UTF-8 BOM is dropped first, as npm does.
+function scriptsOf(text) {
+  try {
+    const data = JSON.parse(String(text).replace(/^﻿/, ""));
+    return data && typeof data === "object" && data.scripts && typeof data.scripts === "object" ? data.scripts : {};
+  } catch {
+    return {};
+  }
+}
+
 // The install scripts of a package.json, in the order npm runs them: [name, command].
 function installScripts(text) {
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return [];
-  }
-  const scripts = data && typeof data === "object" && data.scripts && typeof data.scripts === "object" ? data.scripts : {};
+  const scripts = scriptsOf(text);
   return INSTALL_SCRIPTS.filter((name) => typeof scripts[name] === "string" && scripts[name].trim()).map((name) => [name, scripts[name]]);
 }
 
@@ -572,16 +659,17 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
     pacotes: scan.pacotes,
     ...kept,
   };
-  return scan.commit ? withReading(record, { commit: scan.commit, arquivos: record.arquivos, arquivosSha256: record.arquivosSha256, leitura: scan.leitura, achados: scan.achados }, today) : record;
+  return scan.commit ? withReading(record, { commit: scan.commit, regras: rules, arquivos: record.arquivos, arquivosSha256: record.arquivosSha256, leitura: scan.leitura, achados: scan.achados }, today) : record;
 }
 
 /**
  * The record of a repository over `config.curadoria.limiteTamanhoKb` (catalog-security R25): not cloned, marked `pulado`,
- * with the previous findings, package list, history and released commit, so an alert is not lost.
+ * with the previous findings, package list, history and released commit, so an alert is not lost. Nothing was read, so
+ * `verificadoEm` stays the previous reading's (none without one) and the skip date goes in `puladoEm`.
  */
 export function skippedRecord(before, { today, rules, reason = "tamanho" }) {
-  const keep = ["achados", "pacotes", "history", "released"];
-  return { verificadoEm: today, regras: rules, pulado: reason, ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])) };
+  const keep = ["verificadoEm", "achados", "pacotes", "history", "released"];
+  return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, pulado: reason, puladoEm: today };
 }
 
 /** True when the repository is over the size limit (KB). Without a limit or without a size, it is never skipped. */
@@ -609,7 +697,7 @@ const alertKey = (a) => `${a.id}\u0000${a.arquivo || ""}`;
  * reading order, the newest reading last. When it is the released one, the released copy gets the findings too.
  */
 export function withReading(record, reading, today) {
-  const entry = { commit: reading.commit, firstRead: today, verificadoEm: today, arquivos: reading.arquivos ?? null, arquivosSha256: reading.arquivosSha256 || null, ...(reading.leitura ? { leitura: reading.leitura } : {}), achados: (reading.achados || []).filter((a) => !a.pacote) };
+  const entry = { commit: reading.commit, firstRead: today, verificadoEm: today, ...(reading.regras != null ? { regras: reading.regras } : {}), arquivos: reading.arquivos ?? null, arquivosSha256: reading.arquivosSha256 || null, ...(reading.leitura ? { leitura: reading.leitura } : {}), achados: (reading.achados || []).filter((a) => !a.pacote) };
   const history = [...(record.history || [])];
   const at = history.findIndex((h) => h.commit === entry.commit);
   if (at >= 0) entry.firstRead = history.splice(at, 1)[0].firstRead;
@@ -628,8 +716,13 @@ const newFindingIds = (previous = [], next = []) => {
 /**
  * The part of the change summary (catalog-security R27) that needs no network: the previous released commit, the date
  * and the new finding ids. `summarizeChanges` (scripts/security.mjs) adds the files, lines and package.json scripts.
+ * Two readings made with different rules (`regras`) are not compared: a finding only the new rules see would look like
+ * something the commit brought, so `findings` stays empty and `rulesChanged` says why.
  */
-export const releaseChanges = (previous, next, today) => ({ from: previous.commit, at: today, findings: newFindingIds(previous.achados, next.achados) });
+export function releaseChanges(previous, next, today) {
+  if (previous.regras !== next.regras) return { from: previous.commit, at: today, findings: [], rulesChanged: true };
+  return { from: previous.commit, at: today, findings: newFindingIds(previous.achados, next.achados) };
+}
 
 // The code findings that no longer hold a release: those of the released commit and those of a commit curation reviewed
 // (`liberar` in data/seguranca-revisao.json).
@@ -745,16 +838,8 @@ export { isPackageJson };
 
 // package.json scripts that are new in `afterText` or whose command changed since `beforeText` (catalog-security R27).
 export function changedScripts(file, beforeText, afterText) {
-  const scripts = (t) => {
-    try {
-      const d = JSON.parse(t);
-      return d && typeof d === "object" && d.scripts && typeof d.scripts === "object" ? d.scripts : {};
-    } catch {
-      return {};
-    }
-  };
-  const before = beforeText == null ? {} : scripts(beforeText);
-  const after = scripts(afterText);
+  const before = beforeText == null ? {} : scriptsOf(beforeText);
+  const after = scriptsOf(afterText);
   return Object.keys(after).filter((name) => typeof after[name] === "string" && before[name] !== after[name]).map((name) => ({ file, name }));
 }
 

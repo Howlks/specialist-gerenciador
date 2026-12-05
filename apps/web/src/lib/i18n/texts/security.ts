@@ -68,7 +68,7 @@ export const security = {
   "seg.f.pacote-inexistente": ["Roda um pacote que não existe no registro: outra pessoa pode publicar esse nome.", "Runs a package that doesn't exist in the registry: someone else could publish that name."],
   "seg.f.pacote-vulneravel": ["Roda um pacote com falha de segurança conhecida.", "Runs a package with a known security flaw."],
   "seg.f.pacote-recente": ["Roda um pacote criado há menos de 30 dias.", "Runs a package created less than 30 days ago."],
-  "seg.f.pos-instalacao": ["Roda um script sozinho quando o pacote é instalado (postinstall).", "Runs a script on its own when the package is installed (postinstall)."],
+  "seg.f.pos-instalacao": ["Roda um script sozinho quando o pacote é instalado (npm install).", "Runs a script on its own when the package is installed (npm install)."],
   "seg.f.binario": ["Traz programas já compilados, que a análise não lê.", "Ships compiled programs, which the analysis doesn't read."],
   "seg.f.pacote-recente.info": ["O pacote que ele roda teve versão nova nos últimos 7 dias.", "The package it runs got a new version in the last 7 days."],
   "seg.f.outro": ["Ponto para revisar ({x}).", "Something to review ({x})."],

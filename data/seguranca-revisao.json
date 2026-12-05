@@ -4,6 +4,16 @@
   "nota": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
   "notaEn": "In Docker mode, the script reads the Claude Code login stored in the Mac keychain to use it inside the container. Normal use as a plugin does not do this."
  },
+ "clawd-on-desk": {
+  "nivel": "atencao",
+  "nota": "O alerta de código ofuscado vem de src/remote-ssh-runtime.js: o programa monta, em texto aberto no mesmo arquivo, um pequeno teste de conexão e o manda em base64 só para ele passar intacto pelo terminal da máquina remota que a pessoa configurou por SSH. Não há código escondido. Fica em atenção porque o recurso de SSH roda comandos nessa máquina remota.",
+  "notaEn": "The obfuscated-code alert comes from src/remote-ssh-runtime.js: the program builds a small connection check in plain text, in the same file, and sends it in base64 only so it passes intact through the shell of the remote machine the person set up over SSH. No code is hidden. It stays at caution because the SSH feature runs commands on that remote machine."
+ },
+ "frontend-design": {
+  "nivel": "ok",
+  "nota": "O alerta de credenciais vem de outro plugin do mesmo repositório (claude-security, skills/threat-model/SKILL.md): a linha faz parte de uma lista de arquivos que a skill proíbe o Claude de ler, como .aws/credentials e .ssh. É uma proteção, não uma leitura. O plugin frontend-design não tem esse arquivo.",
+  "notaEn": "The credentials alert comes from another plugin in the same repository (claude-security, skills/threat-model/SKILL.md): the line is part of a list of files the skill forbids Claude to read, such as .aws/credentials and .ssh. It is a protection, not a read. The frontend-design plugin does not have this file."
+ },
  "mitmproxy2swagger": {
   "nivel": "ok",
   "nota": "O repositório não tem arquivo de licença, por isso o GitHub não mostra uma. O pacote declara a licença MIT no pyproject.toml.",

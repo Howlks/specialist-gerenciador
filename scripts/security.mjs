@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { scanFile, hookFindings, binaryFindings, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, byReadOrder, changedScripts, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
+import { scanFile, hookFindings, binaryFindings, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, packagesInFile, itemPackages, packageFindings, withPackageFindings, bySeverity, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
@@ -134,8 +134,8 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
       if (!(a.size <= MAX_BLOB)) leitura.grandes++;
       else files.push(a);
     }
-    // Past 1,500, package.json and configuration first, then instructions, shell scripts and the rest (R24).
-    files.sort(byReadOrder);
+    // Past 1,500, package.json, configuration and the cited files first, then instructions, shell scripts and the rest (R24).
+    files.sort(readOrder(cited));
     leitura.limite = Math.max(0, files.length - maxFiles);
     const readItems = [];
     for (const a of files.slice(0, maxFiles)) {
@@ -201,6 +201,22 @@ export async function summarizeChanges(repo, from, to, { base = "https://github.
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/**
+ * Adds the `summarizeChanges` part to each released commit that moved today and has none yet (R27), in place. Without an
+ * answer, `from`, `at` and `findings` stay as they are. Returns the log lines. `summarize` is replaceable for the tests.
+ */
+export async function addChangeSummaries(conteudo, { today, summarize = summarizeChanges }) {
+  const log = [];
+  for (const [repo, record] of Object.entries(conteudo)) {
+    const changes = record?.released?.changes;
+    if (!changes || changes.at !== today || changes.instructions) continue;
+    const diff = await summarize(repo, changes.from, record.released.commit);
+    if (diff) record.released = { ...record.released, changes: { ...changes, ...diff } };
+    log.push(`>  ${repo} · mudanças desde ${changes.from.slice(0, 7)}: ${diff ? `${diff.instructions.files.length} instrução(ões), +${diff.added} -${diff.removed} arquivo(s)` : "sem acesso aos dois commits"}${changes.findings.length ? `, achados novos: ${changes.findings.join(", ")}` : ""}`);
+  }
+  return log;
 }
 
 // Packages of each repository: those of the scanned files plus those of the catalog's install commands.
@@ -284,7 +300,7 @@ async function main() {
       const r = await scanRepo(repo);
       // Unable to download, the previous result stays: a network error must not erase an alert.
       if (r.erro && before && !before.erro) {
-        console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.verificadoEm})`);
+        console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.verificadoEm || before.puladoEm})`);
         continue;
       }
       // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
@@ -305,13 +321,7 @@ async function main() {
   if (!process.env.SA_NO_NET) await checkPackages(catalog, data, only, today);
   if (args.includes("--falhar-em-risco")) return check(catalog, data);
   // A released commit that just moved gets the summary of what changed against the previous one (R27).
-  for (const [repo, record] of Object.entries(data.conteudo)) {
-    const changes = record?.released?.changes;
-    if (!changes || changes.at !== today || changes.instructions) continue;
-    const diff = await summarizeChanges(repo, changes.from, record.released.commit);
-    if (diff) record.released = { ...record.released, changes: { ...changes, ...diff } };
-    console.log(`>  ${repo} · mudanças desde ${changes.from.slice(0, 7)}: ${diff ? `${diff.instructions.files.length} instrução(ões), +${diff.added} -${diff.removed} arquivo(s)` : "sem acesso aos dois commits"}${changes.findings.length ? `, achados novos: ${changes.findings.join(", ")}` : ""}`);
-  }
+  for (const line of await addChangeSummaries(data.conteudo, { today })) console.log(line);
   data.atualizadoEm = today;
   const sorted = Object.fromEntries(Object.keys(data.conteudo).sort().map((k) => [k, data.conteudo[k]]));
   writeFileSync(FILE, JSON.stringify({ versao: 1, atualizadoEm: today, conteudo: sorted }, null, 1) + "\n");

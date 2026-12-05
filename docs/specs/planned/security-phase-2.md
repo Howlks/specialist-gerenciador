@@ -28,7 +28,7 @@ R18. The site scripts (`site/scripts-and-zip.md`) follow R2: a `repo` or `skilld
 
 ## Files
 
-- `scripts/security.mjs:99-157` — `scanRepo`: clone commit, `arquivos` and `arquivosSha256` (R1); `scripts/security-rules.mjs:611-743` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
+- `scripts/security.mjs:99-157` — `scanRepo`: clone commit, `arquivos` and `arquivosSha256` (R1); `scripts/security-rules.mjs:699-828` — `withReading`, `releaseRecord`, `releaseAll` and `sealContent`: history and released commit (R17)
 - `scripts/security-rules.mjs:141` — `buildSecurity` (R13, R17); `scripts/public-catalog.mjs:13` — `sealOf`: seal from the released commit (R17)
 - `scripts/validate.mjs:13` — exact version (R4); `scripts/data.mjs:126-127` and `scripts/feed-app.mjs:18` — `catalogo.sha256` in `app.json` (R5); `data/catalogo.json` — migration of the 22 lines (R4)
 - `packages/core/src/plan.ts:123-137` — `repo` and `skilldir` steps (R2) and plan with no steps (R13); `packages/core/src/catalog.ts:67` — `seg.commit` format (R16); `:206` — hash (R5); `packages/core/src/filters.ts:16` — label (R13); `packages/cli/src/context.ts:58-66` — `--update` with hash (R5); `packages/cli/src/mcp/tools.ts:67` — label in the connector (R13)
