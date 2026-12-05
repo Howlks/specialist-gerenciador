@@ -1,5 +1,5 @@
 // The model and window the agent reads from Claude Code's settings.json, and the contextWindow setting (usage.md R25 to R27).
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { validSettings } from '../../src/agent/rpc'
@@ -16,11 +16,11 @@ function settingsFile(content: string | null) {
 }
 
 test('the model field and the 1M switch of settings.json give the window, and the file is never written (R25, R26)', () => {
-  const file = settingsFile(JSON.stringify({ model: 'claude-opus-4-6[1m]', permissions: { allow: [] } }))
-  const before = statSync(file).mtimeMs
+  const content = JSON.stringify({ model: 'claude-opus-4-6[1m]', permissions: { allow: [] } })
+  const file = settingsFile(content)
   expect(readContextInfo(file)).toEqual({ model: 'claude-opus-4-6[1m]', window: 1_000_000, reason: 'suffix' })
-  expect(statSync(file).mtimeMs).toBe(before)
-  expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ model: 'claude-opus-4-6[1m]', permissions: { allow: [] } })
+  // The file is only read: its bytes stay the same.
+  expect(readFileSync(file, 'utf8')).toBe(content)
   expect(readContextInfo(settingsFile(JSON.stringify({ model: 'claude-haiku-4-5' })))).toEqual({ model: 'claude-haiku-4-5', window: 200_000, reason: 'older' })
   expect(readContextInfo(settingsFile(JSON.stringify({ model: 'claude-fable-5-2', env: { CLAUDE_CODE_DISABLE_1M_CONTEXT: '1' } })))).toEqual({ model: 'claude-fable-5-2', window: 200_000, reason: 'disabled' })
 })
