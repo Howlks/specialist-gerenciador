@@ -33,9 +33,10 @@ export function CubeParts({ cls }: { cls: Record<'top' | 'left' | 'right' | 'f1'
 
 const CLASSES = { top: `${s.part} ${s.top}`, left: `${s.part} ${s.left}`, right: `${s.part} ${s.right}`, f1: `${s.part} ${s.stripe} ${s.f1}`, f2: `${s.part} ${s.stripe} ${s.f2}` }
 
-export function Logo({ label, animated, href = '/' }: { label: string; animated?: boolean; href?: string }) {
+/** `current`: this page is the one the logo links to (the header on the home page, where the row has no "Início" link). */
+export function Logo({ label, animated, href = '/', current }: { label: string; animated?: boolean; href?: string; current?: boolean }) {
   return (
-    <Link className={[s.brand, animated && s.intro].filter(Boolean).join(' ')} href={href} aria-label={label}>
+    <Link className={[s.brand, animated && s.intro].filter(Boolean).join(' ')} href={href} aria-label={label} aria-current={current ? 'page' : undefined}>
       <svg viewBox="5 10.9 54 54" aria-hidden="true">
         <CubeParts cls={CLASSES} />
       </svg>

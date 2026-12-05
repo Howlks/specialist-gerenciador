@@ -5,7 +5,7 @@
 ## What it does
 
 Showcase of packs sent by the community and approved by curation.
-A submission is a GitHub issue with the setup code. Today the showcase is empty (`data/comunidade.json` has no packs).
+A submission is a GitHub issue with the setup code. Today the showcase is empty (`data/comunidade.json` has no packs). The showcase is on the home page, on `/packs` and on the community page ([community-hub.md](community-hub.md)), always visible.
 
 ## Rules
 
@@ -16,20 +16,20 @@ R4. The avatar only shows if it comes from `https://avatars.githubusercontent.co
 R5. The title is cut at 80 characters.
 R6. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
 R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
-R8. The home page shows up to 4 packs, and the section only appears with at least one approved pack. The packs page shows all of them.
-R9. An empty showcase shows the invitation to send the first setup (on the packs page; the home page hides the section, R8).
-R10. "Enviar meu setup" ("Send my setup") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
-R11. With an empty setup, the button warns and goes to `/explore`.
+R8. The showcase is always visible, on the home page, on `/packs` and on `/community`. The home page shows up to 4 packs; the packs page and the community page show all of them.
+R9. An empty showcase, wherever it is (R8), shows the invitation to send the first pack and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style.
+R10. "Enviar meu pack" ("Submit my pack") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
+R11. With an empty setup, the button warns ("Plugue alguns itens antes de enviar.", "Plug in some items before submitting.") and goes to `/explore`.
 R12. The issue repository comes from `comunidade.repositorio` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
 R13. Per-item comments use giscus (see [item-drawer.md](item-drawer.md)).
 R14. A pack number that is not a number becomes 0. With number 0, the card key becomes the url.
-R15. With packs in the showcase, the "Enviar meu setup" ("Send my setup") button and the note appear below the grid.
-R16. On the home page, the section has the "Ver packs" ("See packs") link to `/packs`.
+R15. With packs in the showcase, the "Enviar meu pack" ("Submit my pack") button and the note appear below the grid.
+R16. On the home page, the section has the "Ver a comunidade" ("See the community") link to `/community`.
 R17. The card shows "por" and the login only when the login is filled in, and the formatted creation date only when the date is filled in.
 R18. The avatar gets `s=44` in the URL (`?s=44`, or `&s=44` if the URL already has `?`) and `referrerPolicy="no-referrer"`.
 R19. The card lists the names of the pack items in the page language.
 R20. After adding, the toast says how many items went in, with the pack title. If none went in, the toast is `toast.already`.
-R21. The new issue already comes with the title "Pack: " (with a trailing space).
+R21. The new issue that "Enviar meu pack" opens already comes with the title "Pack: " (with a trailing space).
 R22. The list of names includes the setup dependencies and uses the catalog name (`name`), without translation.
 R23. An approved pack shows on the site only after the next build: approving it (label `aprovado`) runs "Vitrine da comunidade", which commits `data/comunidade.json`, and "Publicar o site" then rebuilds the site. Both run on their own only with the repository variable `SA_AUTOMACAO=ligada` (`operations/community-showcase.md` R12 and R18).
 
@@ -38,16 +38,17 @@ R23. An approved pack shows on the site only after the next build: approving it 
 - `apps/web/src/features/community/data.ts:17` — check in the browser
 - `apps/web/src/features/community/Community.tsx:12` — card and showcase
 - `apps/web/src/features/community/submit.ts:5` — repository and issue link
-- `apps/web/src/features/community/SubmitButton.tsx:18` — send button
+- `apps/web/src/features/community/SubmitButton.tsx:19` — send button
 - `apps/web/src/features/setup/useSetup.ts:26` — adding the items and the toast
-- `apps/web/src/features/home/Home.tsx:52` — home page section, only with packs
-- `apps/web/src/lib/config.ts:65` — repository from the config
+- `apps/web/src/features/home/Home.tsx:51` — home page section, always there
+- `apps/web/src/lib/config.ts:77` — repository from the config
 
 ## Tests
 
 - `apps/web/test/logic.test.ts` — default repository, issue link, check in the browser
 - `apps/web/test/community.test.ts` — script that generates the showcase
-- `apps/web/test/components.test.tsx` — empty showcase
+- `apps/web/test/components.test.tsx` — empty showcase with the button (R9)
+- `apps/web/test/community-hub.test.tsx` — the empty showcase with the button on the home page and on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11, R16)
 
 ## Known failures
 

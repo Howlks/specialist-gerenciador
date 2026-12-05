@@ -5,6 +5,7 @@ export const common = {
   "nav.home": ["Início", "Home"],
   "nav.explore": ["Explorar", "Explore"],
   "nav.packs": ["Packs", "Packs"],
+  "nav.community": ["Comunidade", "Community"],
   "nav.setup": ["Meu setup", "My setup"],
   "nav.how": ["Como funciona", "How it works"],
   "title.seal": ["Selo para o README", "README badge"],

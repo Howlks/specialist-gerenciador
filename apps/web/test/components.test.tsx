@@ -257,9 +257,9 @@ describe('no "em breve": what appears depends on the config', () => {
     rerender(<Providers config={buildPublicConfig({ apoio: { githubSponsors: 'fulano' } })}><Header /></Providers>)
     expect(screen.getByRole('button', { name: /Apoiar|Apoie/ })).toBeTruthy()
   })
-  it('an empty community showcase invites people to submit the first setup', () => {
+  it('an empty community showcase invites people to submit the first pack', () => {
     render(<Providers><Community /></Providers>)
-    expect(screen.getByRole('button', { name: 'Enviar meu setup' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
   })
 })
 

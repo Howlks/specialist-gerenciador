@@ -44,4 +44,4 @@ R18. The installers check only the sha256: the package's comes from `app.json` o
 - No test of the path that downloads from the Release (R5, R6: the installer only accepts a GitHub address, so a local copy cannot stand in for it; see `operations/install-test.md`), of the Node refresh with a real download (R4), nor of `open` with a window.
 
 ## Known failures
-- The default site, `specialistagent.com.br` (`apps/web/public/install.sh:14`, `apps/web/public/install.ps1:19`), serves this repository's `gh-pages` since 2026-12-03, whose last publication is the 2026-11-20 maintenance build. That build only has the old names: until the site is published again, the R1 commands find no `/install.ps1` or `/install.sh` there, and the old commands run that build's `instalar.sh` and `instalar.ps1`, not the ones in this folder, and install 3.2.0 from its `app.json` (`docs/PUBLISHING.md`, "What still blocks the launch"). The Release downloads without sign-in.
+None.

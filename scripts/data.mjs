@@ -6,7 +6,7 @@
 //   catalog/app.json      app feed for the computer (only public data)
 //   catalog/cursos.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
-//   catalog/repo.json     the product repository on GitHub with its stars and forks (null without internet)
+//   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +48,61 @@ export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_
     return { repo, stars: n(j?.stargazers_count), forks: n(j?.forks_count) };
   } catch {
     return none;
+  }
+}
+
+const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
+const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//;
+
+/**
+ * The people of the community page (docs/specs/site/community-hub.md R8): the code authors from the contributors API, in
+ * its order, without bot accounts, then the authors of the approved community packs who are not there yet.
+ */
+export function mergeContributors(code, packs = []) {
+  const out = new Map();
+  const add = (login, avatar, role) => {
+    if (typeof login !== "string" || !LOGIN.test(login)) return;
+    const key = login.toLowerCase();
+    const known = out.get(key);
+    if (known) {
+      if (!known.roles.includes(role)) known.roles.push(role);
+      if (!known.avatar && typeof avatar === "string" && AVATAR.test(avatar)) known.avatar = avatar;
+      return;
+    }
+    out.set(key, { login, avatar: typeof avatar === "string" && AVATAR.test(avatar) ? avatar : "", roles: [role] });
+  };
+  for (const c of code) {
+    if (!c || typeof c !== "object" || c.type === "Bot" || /\[bot\]$/i.test(String(c.login ?? ""))) continue;
+    add(c.login, c.avatar_url, "code");
+  }
+  for (const p of packs) add(p?.autor?.login, p?.autor?.avatar, "pack");
+  return [...out.values()].slice(0, 100);
+}
+
+/**
+ * The community packs the showcase shows (the same checks as readCommunity in apps/web/src/features/community/data.ts):
+ * a title, a github.com address and at least one item still in the catalog. Only their authors get the "pack" mark.
+ */
+export function shownPacks(packs, itemIds) {
+  if (!Array.isArray(packs)) return [];
+  return packs.filter(
+    (p) => p && typeof p === "object" && typeof p.titulo === "string" && typeof p.url === "string" && /^https:\/\/github\.com\//.test(p.url) && Array.isArray(p.itens) && p.itens.some((id) => itemIds.has(id)),
+  );
+}
+
+/**
+ * The contributors list from the public GitHub API without a token, plus the authors of the packs the showcase shows
+ * (itemIds: the ids of the catalog items). Any error: null.
+ */
+export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, community = {}, itemIds = new Set()) {
+  try {
+    const r = await f(`https://api.github.com/repos/${repo}/contributors?per_page=100`, { signal: AbortSignal.timeout(ms), headers: { accept: "application/vnd.github+json" } });
+    if (!r.ok) return null;
+    const list = await r.json();
+    if (!Array.isArray(list)) return null;
+    return mergeContributors(list, shownPacks(community?.packs, itemIds));
+  } catch {
+    return null;
   }
 }
 
@@ -122,12 +177,21 @@ export async function main() {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
-  const [versao, repo] = await Promise.all([npmVersion(), repoStats()]);
+  // A broken data/comunidade.json stops the data step like the other inputs (the showcase would not build either).
+  let community = {};
+  try {
+    if (existsSync(join(ROOT, "data/comunidade.json"))) community = readJson("data/comunidade.json", ROOT);
+  } catch (e) {
+    console.error(`Dados parados: ${e.message}`);
+    process.exit(1);
+  }
+  const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
+  const [versao, repo, contributors] = await Promise.all([npmVersion(), repoStats(), contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds)]);
   write("catalog/catalog.json", output.catalogo);
   write("catalog/app.json", output.app);
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
-  write("catalog/repo.json", repo);
+  write("catalog/repo.json", { ...repo, contributors });
   console.log(
     `Dados gerados em catalog/: ${output.catalogo.itens.length} projetos, ${output.catalogo.pacotes.length} packs, ` +
       `${output.cursos.cursos.length} cursos; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,

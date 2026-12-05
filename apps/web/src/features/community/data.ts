@@ -26,4 +26,7 @@ export function readCommunity(raw: unknown): CommunityPack[] {
   })
 }
 
+/** A GitHub avatar at the asked size: `?s=<n>`, or `&s=<n>` when the address already has a query (community.md R18). */
+export const avatarSrc = (url: string, size: number) => `${url}${url.includes('?') ? '&' : '?'}s=${size}`
+
 export const COMMUNITY_PACKS = readCommunity(communityData)

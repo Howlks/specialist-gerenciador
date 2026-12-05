@@ -50,3 +50,4 @@ R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that
 - No test of focus and Tab, "Já tenho", affiliates, trust, details sheet, script and R22.
 
 ## Known failures
+None.

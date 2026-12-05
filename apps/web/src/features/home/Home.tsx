@@ -8,7 +8,6 @@ import { Section } from '@/components/Section'
 import { SupportBanner } from '../support/SupportBanner'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
-import { COMMUNITY_PACKS } from '../community/data'
 import { PackCard } from '../packs/PackCard'
 import { ThemeChips, useSelectedTheme } from '../packs/ThemeChips'
 import { WhyTrust } from '../security/WhyTrust'
@@ -49,11 +48,9 @@ export function Home() {
       <AskYourAi />
       <WhyTrust />
       <Highlights />
-      {COMMUNITY_PACKS.length > 0 && (
-        <Section id="homeCommunity" title={T.t('home.commH')} sub={T.t('home.commSub')} action={<Link className="link" href="/packs">{T.t('home.commAll')}</Link>}>
-          <Community limit={4} />
-        </Section>
-      )}
+      <Section id="homeCommunity" title={T.t('home.commH')} sub={T.t('home.commSub')} action={<Link className="link" href="/community">{T.t('home.commAll')}</Link>}>
+        <Community limit={4} />
+      </Section>
       <SupportBanner />
       <Faq />
       <CtaBand />

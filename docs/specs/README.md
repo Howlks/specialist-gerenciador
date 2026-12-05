@@ -58,6 +58,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Back to top](site/back-to-top.md)
 - [Browser local state](site/local-state.md)
 - [Community](site/community.md)
+- [Community hub](site/community-hub.md)
 - [Example pages](site/example-pages.md)
 - [Explore and filters](site/explore-and-filters.md)
 - [Find your pack](site/find-your-pack.md)
