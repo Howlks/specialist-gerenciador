@@ -57,7 +57,7 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 ## Tests
 
 - `packages/core/test/profile-code.test.ts:31` — round trip and same code (R1, R2); `:46` — one case per `shape` reason (R3); `:83` — control becomes a space (R3); `:90` — `versao` 2 and the unknown field (R5); `:98` — no reader of `SA-` lists takes a `SAP-` (R4)
-- `apps/web/test/data.test.ts:196` — `sap-x` rejected, `sapo` accepted (R6); `apps/web/test/community.test.ts:48` — `SAP-abc-SA-defg` gives no code (R7)
+- `apps/web/test/data.test.ts:242` — `sap-x` rejected, `sapo` accepted (R6); `apps/web/test/community.test.ts:48` — `SAP-abc-SA-defg` gives no code (R7)
 - `packages/cli/test/profile-share.test.ts:148` — `ligados`, `guardados`, what was left out and nothing written (R8, R9); `:159` — `--format` (R10); `:169` — usage errors and unknown id (R8); `:176` — the exit-1 cases (R11)
 - `packages/cli/test/profile-share.test.ts:194` — each exit 1 of R12; `:209` — `--ai cursor`, `--yes` and the flags outside their action (R14, R20, R25); `:224` — the preview with `--dry-run`, where the id video becomes video-2 (R13, R15 to R19); `:253` — `risco` with and without `--dry-run`; `:269` — `risco` already installed (R18)
 - `packages/cli/test/profile-share.test.ts:277` — "no" (R20); `:288` — "yes" writes, runs only catalog ids, applies, `export` and `--restore` (R21 to R23); `:326` — nothing to install; `:336` — `failed` and `manual`; `:348` — an item missing after the install (R21)
