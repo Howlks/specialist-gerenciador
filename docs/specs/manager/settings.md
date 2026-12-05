@@ -36,7 +36,7 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 - `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
 - `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
-- `apps/manager/src/agent/start.ts:85` — `base` on start; `:92` system and per-call language; `:159` version switch without a window
+- `apps/manager/src/agent/start.ts:86` — `base` on start; `:93` system and per-call language; `:160` version switch without a window
 - `apps/manager/src/agent/controller.ts:275` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch

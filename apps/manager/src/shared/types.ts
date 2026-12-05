@@ -271,7 +271,8 @@ export interface AgentRemoval {
 export interface Feed {
   versao?: number
   geradoEm?: string
-  app?: { versao?: string; downloads?: Partial<Record<OS, string>> }
+  /** `videoThumbnails`: the owner's switch for the YouTube thumbnails in the window (drawer-and-media.md R27); only `true` counts. */
+  app?: { versao?: string; downloads?: Partial<Record<OS, string>>; videoThumbnails?: boolean }
   afiliados?: { aviso?: string; avisoEn?: string; nuvem?: { nome?: string; url?: string } }
   apoio?: { githubSponsors?: string; temPix?: boolean }
   cursos?: boolean

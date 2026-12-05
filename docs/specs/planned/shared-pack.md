@@ -8,10 +8,10 @@ Today the `?setup=<código>` link adds the items to the setup of whoever opens i
 
 ## Rules
 
-R1. Route `/pack`, in the `(site)` group, with no content of its own in the build: the code is read from `?c=<código>` in the browser. It accepts `SA-`, `PLUG-` and `PAC-` through the core's reader (`site/setup-code-and-sharing.md` R2 and R3). `SAP-` comes in with name and note once `planned/shared-profiles.md` exists.
+R1. Route `/pack`, in the `(site)` group, with no content of its own in the build: the code is read from `?c=<código>` in the browser. It accepts `SA-`, `PLUG-` and `PAC-` through the core's reader (`site/setup-code-and-sharing.md` R2 and R3). `SAP-` comes in with name and note once the site reads it (`core/shared-profiles.md`, "Known failures").
 R2. A code the core cannot read, or with no catalog id, shows `import.bad` and the paste field. Nothing goes into the setup.
 R3. With valid ids, the page shows: how many items there are; each item with name, type, effective seal and the advanced-use mark; the dependencies as "e mais N que eles pedem"; the PC verdict and the advanced-use warnings. An id that does not exist in today's catalog becomes the count "N itens deste código não existem mais".
-R4. An item with the effective seal `risco` shows marked and does not go into the setup through this path. The page says how many were left out and that another person's code does not bring an item at `risco`, as in `planned/shared-profiles.md` R18.
+R4. An item with the effective seal `risco` shows marked and does not go into the setup through this path. The page says how many were left out and that another person's code does not bring an item at `risco`, as in `core/shared-profiles.md` R18.
 R5. "Pôr no meu setup" adds the items, except those of R4, with the `toast.setupLink` toast. Items that were already there are not repeated (`site/setup-code-and-sharing.md` R9). "Agora não" changes nothing. Nothing goes in without the click.
 R6. `?setup=<código>`, on any page of the `(site)` group, no longer adds directly: it leads to `/pack?c=<código>`, once per load. Changes `site/setup-code-and-sharing.md` R14 to R16.
 R7. "Compartilhar" ("Share") in My setup starts generating `<origem>/pack?c=<código>`. Changes `site/setup-code-and-sharing.md` R5.
@@ -42,4 +42,4 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 - The share box, `?setup=` and the paste field have no tests (`site/setup-code-and-sharing.md`, "Tests").
 - The `SA-` code carries only the list of items: no name, note or author. The receiver sees "Pack compartilhado" and the list.
 - An old link already sent keeps working, but starts asking for acceptance (R6).
-- Outside this spec: name, note and what stays enabled or stashed (`planned/shared-profiles.md`); a cover chosen by the sender; receiving the code through the manager (`site/one-click.md`).
+- Outside this spec: name, note and what stays enabled or stashed (`core/shared-profiles.md`); a cover chosen by the sender; receiving the code through the manager (`site/one-click.md`).

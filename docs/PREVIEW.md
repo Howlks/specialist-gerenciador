@@ -65,7 +65,7 @@ An AI-generated image does not count as "before" or "after": the preview shows t
 - Only **YouTube** (`https://www.youtube.com/watch?v=<id>`) or **Instagram** (`https://www.instagram.com/p/<id>/` or `/reel/<id>/`).
 - The video must **show the tool** (install, use, compare). No reuploads, compilations or videos that only mention the name.
 - Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item and 4 per pack (the most the pack card shows).
-- **Never** download, cut or host the video, or the thumbnail. The site shows YouTube's own thumbnail (from `i.ytimg.com`, lazy, with no referrer) under the title and the creator, and the manager shows its own card without it; the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
+- **Never** download, cut or host the video, or the thumbnail. The site shows YouTube's own thumbnail (from `i.ytimg.com`, lazy, with no referrer) under the title and the creator, and the manager shows its own text card, with the same thumbnail only while the feed switch `app.videoThumbnails` is on (`docs/specs/manager/drawer-and-media.md` R27); the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
 
 ### Check before adding
 
@@ -91,7 +91,7 @@ In a pack without `videos`, the site and the manager show, for each item, its fi
 
 - The content policy of the site (meta tag in `apps/web/src/lib/csp.ts`) and the one of the manager (`apps/manager/src/agent/server.ts`) only allow `https://www.youtube-nocookie.com` and `https://www.instagram.com` in a frame (the site also allows Google sign-in and giscus).
 - The player frame uses `referrerpolicy="strict-origin-when-cross-origin"`: YouTube receives only the page's origin, never the path. In the manager, the `Referrer-Policy` is the same, because YouTube refuses to play without a referrer.
-- Before the click, the only request to YouTube is the site's thumbnail from `i.ytimg.com`, which sets no cookie (the drawer only asks for it when the "Vídeos" tab opens). Nothing goes to Instagram.
+- Before the click, the only request to YouTube is the thumbnail from `i.ytimg.com`, which sets no cookie: on the site, and in the manager only with `app.videoThumbnails` on. Both drawers only ask for it when the "Vídeos" tab opens, and the manager's packs screen when a pack's "Prévia e vídeos" opens (`docs/specs/manager/packs-screen.md` R16). Nothing goes to Instagram.
 
 ## After a change
 

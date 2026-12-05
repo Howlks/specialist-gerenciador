@@ -7,6 +7,7 @@ import { hostname } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { ROUTES } from '../shared/routes.ts'
+import { videoThumbnailsOn } from '../shared/site.ts'
 import type { Lang } from '../shared/types.ts'
 import { type Account, createAccount } from './account/account.ts'
 import { createVault } from './account/vault.ts'
@@ -196,6 +197,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     windowsFile: join(ctx.data, 'janelas.json'),
     onWindowRequest: () => void system.openWindow(enterUrl('/')),
     roots: () => [ctx.base],
+    videoThumbnails: () => videoThumbnailsOn(c.feed),
   })
 
   port = await server.start()

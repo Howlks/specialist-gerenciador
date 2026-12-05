@@ -1,6 +1,6 @@
 // Roll back, skip a version and the what's new of an update (in the drawer and in the Queue).
 import { useState } from 'react'
-import type { Changelog } from '../../../../shared/types'
+import type { Changelog, ScanState } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { ActionsRow, Note } from '../../components/Blocks'
 import { Button } from '../../components/Button'
@@ -47,6 +47,12 @@ export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }
       )}
     </details>
   )
+}
+
+/** Whether the version actions have something to show for this entry (the drawer hides an empty "Instalar" tab). */
+export function hasVersionActions(scan: Pick<ScanState, 'previous' | 'statuses'>, entryKey: string) {
+  const info = scan.statuses[entryKey]
+  return !!scan.previous?.[entryKey] || (info?.status === 'atualizar' && !!info.latest) || !!info?.ignored
 }
 
 /** In the drawer: roll back and skip the new version (or warn again). */

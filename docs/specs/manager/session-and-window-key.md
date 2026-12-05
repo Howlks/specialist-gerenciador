@@ -34,11 +34,11 @@ R21. A 3.2.0 window (still open, or the installed app before it reloads) sends t
 
 - `apps/manager/src/agent/state.ts:40` — creation, generation and file of the secret code
 - `apps/manager/src/agent/server.ts:40` — cookie value
-- `apps/manager/src/agent/server.ts:131` — `safeDestination`
+- `apps/manager/src/agent/server.ts:141` — `safeDestination`
 - `apps/manager/src/agent/server.ts:142` — window keys (digest, limit of 20, fingerprint of the code, `isValid`, `keepOnly`)
 - `apps/manager/src/agent/server.ts:233` — entry code and claim
 - `apps/manager/src/agent/server.ts:323` — the `/api/` routes, claim exchange (303)
-- `apps/manager/src/agent/server.ts:420` — `ROUTES.enter`, the `/enter` path
+- `apps/manager/src/agent/server.ts:430` — `ROUTES.enter`, the `/enter` path
 - `apps/manager/src/agent/server.ts:260` — the cookie and the window key header, current or 3.2.0 (R21)
 - `apps/manager/src/agent/start.ts:97` — entry URL
 - `apps/manager/src/interface/src/api/http.ts:36` — exchange and storage of the key in the window

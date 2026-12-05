@@ -47,7 +47,7 @@ R19. Hidden compatibility with 3.2.0 (`docs/specs/planned/english-names.md`, P2)
 - `packages/cli/src/mcp/tools.ts:29` — `mcpLang`; `:78` — list of tools; `:130` — `toolList`; `:185` — `askManager`, the `reason` of `open_in_app` (R8); `:217` — `createTools`, with the old names (R19)
 - `packages/cli/src/mcp/context-tools.ts:9` — `CONTEXT_TOOLS`, list of the controller tools; `:37` — `contextTools`; `:58` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS`; `:27` — `currentArgs`; `:38` — `legacyToolList`; `:65` — `legacyRouterVisible` (R19)
-- `packages/cli/src/context-controller.ts:32` — `MCP_CLIENTS`, supported clients; `:38` — `aiOfClient` (R12)
+- `packages/cli/src/context-controller.ts:39` — `MCP_CLIENTS`, supported clients; `:45` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
 
 ## Tests

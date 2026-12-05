@@ -12,7 +12,7 @@ R1. What a profile is, which items belong to it and what applying and restoring 
 R2. The manager passes its own catalog to the library, so the default profiles take the items of the packs of their theme and installed items get the catalog's tags.
 R3. `profile` without a name lists the profiles, the active one in each AI, the pinned items and the commands. `profile <name>` applies it; `--dry-run` shows the plan without touching anything. One profile at a time: a second name is a usage error.
 R4. `--ai` not given: Claude Code, or the first AI present. `--ai all` applies to all of them (`controller-library.md` R4).
-R5. `profile pin <x>` and `profile unpin <x>` change the pinned list and keep the other keys of `perfis.json` as they were. `pin` and `unpin` (and their hidden Portuguese names, `core/cli-commands.md` R21) are reserved words; without a target, a usage error.
+R5. `profile pin <x>` and `profile unpin <x>` change the pinned list and keep the other keys of `perfis.json` as they were. `pin` and `unpin` (and their hidden Portuguese names, `core/cli-commands.md` R21), `export` and `import` are reserved words; without a target, a usage error. `profile export` and `profile import` share a profile as a `SAP-` code (`core/shared-profiles.md`).
 R6. `profile --restore <name>` is a usage error. Without an active profile, it says so and suggests `library return --all`; exits with 0.
 R7. The result names the AI and the profile, what turned on, what was stored, what stays (pinned or with hooks), the savings in tokens and that MCP servers, plugins and agents change in a new session. An item that fails makes `profile` exit with 1; an unknown profile name too.
 R8. `activate_profile` (MCP) never changes the disk. It simulates the profile only in the AI of the MCP client and returns `enabled`, `stored`, `savings` and the `command` `specialist-agent profile <name>`, which the user runs in the terminal (`mcp-connector.md` R9). There is no restore through MCP.
@@ -20,9 +20,9 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 
 ## Files
 
-- `packages/cli/src/commands/profile.ts:42` — `profile`; `:16` — `list`; `:34` — `askedAis` (R3 to R6)
+- `packages/cli/src/commands/profile.ts:52` — `profile`; `:26` — `list`; `:44` — `askedAis` (R3 to R6)
 - `packages/cli/src/commands/library.ts:16` — `showChange`, the result (R7)
-- `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog (R2)
+- `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog (R2)
 - `packages/cli/src/mcp/context-tools.ts:58` — `activate_profile` (R8)
 - In the library: [profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts), [catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts) and `applyProfile` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L380)
 

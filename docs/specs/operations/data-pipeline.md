@@ -14,7 +14,7 @@ R3. Any validation problem stops everything with exit code 1, the message `Dados
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats) and `seg` (security seal).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
 R6. Security findings go out without `trecho` and without `linha`: third-party code does not go to the site.
-R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
+R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), `app.videoThumbnails` (present, as `true`, only with `config.app.videoThumbnails === true`; the window's video thumbnails, `manager/drawer-and-media.md` R27), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
 R8. The feed only accepts a package at `https://github.com/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `https://github.com/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (old name, owner transition), with a 64-hex sha256. `Howlks/specialist-agent` is another repository and is refused. Otherwise `url` and `sha256` are empty. Same rule as `operations/supply-chain.md` R4.
 R9. The feed carries only public data, field by field: never the person in charge, the email, the CNPJ or the Pix key.
 R10. `npm.json` stores the version published on npm, only if it is 3 or newer. Without internet or on error: empty.
@@ -44,7 +44,7 @@ R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) 
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version, GitHub counts and contributors (R23)
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true`, R7), public courses, secret key, npm version, GitHub counts and contributors (R23)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures

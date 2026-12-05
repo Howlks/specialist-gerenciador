@@ -44,7 +44,7 @@ export type Flag =
   | 'all' | 'update' | 'yes' | 'dryRun' | 'help' | 'version'
   | 'background' | 'allData' | 'noAutostart' | 'noWindow' | 'noDesktop' | 'noProtocol'
   | 'type' | 'category' | 'where' | 'gpu' | 'vram' | 'ram' | 'os' | 'advanced'
-  | 'ai' | 'measure' | 'restore' | 'compact' | 'project'
+  | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format'
 
 /** The English names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
@@ -73,8 +73,9 @@ const FLAGS: Record<Flag, readonly string[]> = {
   restore: ['restore'],
   compact: ['compact'],
   project: ['project'],
+  format: ['format'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voz', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voz', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa' }
 const LOOKUP: Readonly<Record<string, Flag>> = {
   ...LEGACY_FLAGS,
   ...Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key]))),
@@ -99,7 +100,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   mcp: ['compact'],
   context: ['ai', 'measure', 'all'],
   library: ['ai', 'all', 'dryRun', 'project'],
-  profile: ['ai', 'dryRun', 'restore'],
+  profile: ['ai', 'dryRun', 'restore', 'update', 'format'],
   help: [],
   version: [],
 }
