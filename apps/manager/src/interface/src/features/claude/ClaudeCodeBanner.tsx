@@ -8,21 +8,27 @@ import { useActions, useI18n, useUi } from '../../state/context'
 import type { Translate } from '../../i18n'
 
 /** The commands each reason offers to copy. */
-export const CLAUDE_COMMANDS = { update: 'claude update', winget: 'winget upgrade Anthropic.ClaudeCode', brew: 'brew upgrade claude-code' } as const
+export const CLAUDE_COMMANDS = {
+  update: 'claude update',
+  winget: 'winget upgrade Anthropic.ClaudeCode',
+  brew: 'brew upgrade claude-code',
+  brewLatest: 'brew upgrade claude-code@latest',
+} as const
 
 export const useClaudeCode = () => useUi((s) => s.scan.claudeCode ?? null)
 /** An Update Claude job still in the queue or running. */
 export const useClaudeUpdating = () => useUi((s) => s.jobs.some((j) => j.kind === 'claude-update' && isActiveJob(j)))
 
 /** What a failed update says, the command to copy and whether the Windows administrator button shows (R11, R12). */
-export function claudeReason(cc: ClaudeCodeState, os: OS, t: Translate): { text: string; tail?: string[]; command?: string; admin: boolean } | null {
+export function claudeReason(cc: ClaudeCodeState, os: OS, t: Translate): { text: string; tail?: string[]; command?: string; second?: string; admin: boolean } | null {
   const r = cc.result
   if (!r || r.kind === 'updated') return null
   const admin = os === 'win'
   switch (r.kind) {
     case 'package-manager':
       if (os === 'win') return { text: t('cc.pmWin'), command: CLAUDE_COMMANDS.winget, admin: false }
-      if (os === 'mac') return { text: t('cc.pmMac'), command: CLAUDE_COMMANDS.brew, admin: false }
+      // The claude-code@latest cask is a separate cask: its own command, with its own copy button.
+      if (os === 'mac') return { text: t('cc.pmMac'), command: CLAUDE_COMMANDS.brew, second: CLAUDE_COMMANDS.brewLatest, admin: false }
       return { text: t('cc.pmLinux'), admin: false }
     case 'permission':
       return { text: `${t('cc.perm', cc.dir)} ${t(admin ? 'cc.permWin' : 'cc.permUnix')}`, command: CLAUDE_COMMANDS.update, admin }
@@ -78,6 +84,11 @@ export function ClaudeCodeBanner() {
                   {t('a.copy')}
                 </Button>
               )}
+              {reason.second && (
+                <Button small icon="copy" onClick={() => void a.copy(reason.second!)}>
+                  {t('cc.copyLatest')}
+                </Button>
+              )}
               {reason.admin && (
                 <Button small onClick={a.askClaudeUpdateAdmin}>
                   {t('cc.admin')}
@@ -100,6 +111,12 @@ export function ClaudeCodeBanner() {
             <>
               {' '}
               <code>{reason.command}</code>
+            </>
+          )}
+          {reason.second && (
+            <>
+              {' '}
+              <code>{reason.second}</code>
             </>
           )}
         </Banner>

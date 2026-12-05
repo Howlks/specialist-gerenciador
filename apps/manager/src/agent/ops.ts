@@ -101,7 +101,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       return [
         header,
         fn(T.updating(e.name), async (log, _job, sha) => {
-          const r = await claude.updatePlugin(e.id, log, sha)
+          const r = await claude.updatePlugin(e.id, log, sha, e.scope)
           if (r.needsApproval) return { approval: { ...r.needsApproval, text: T.approval } }
           return r
         }),

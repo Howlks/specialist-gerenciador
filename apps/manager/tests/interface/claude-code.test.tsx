@@ -109,7 +109,7 @@ describe('out-of-date banner (R10)', () => {
 describe('the reason when the version stays below the minimum (R11, R12)', () => {
   const cases: { claudeCode: ClaudeCodeState; os: OS; pt: string; en: string; command: string | null }[] = [
     { claudeCode: failed('package-manager'), os: 'win', pt: 'Este Claude Code foi instalado pelo WinGet', en: 'This Claude Code was installed with WinGet', command: 'winget upgrade Anthropic.ClaudeCode' },
-    { claudeCode: failed('package-manager'), os: 'mac', pt: 'brew upgrade claude-code@latest', en: 'brew upgrade claude-code@latest', command: 'brew upgrade claude-code' },
+    { claudeCode: failed('package-manager'), os: 'mac', pt: 'Rode no terminal o primeiro comando; se você instalou o cask claude-code@latest, rode o segundo:', en: 'Run the first command in a terminal; if you installed the claude-code@latest cask, run the second one:', command: 'brew upgrade claude-code' },
     { claudeCode: failed('package-manager'), os: 'linux', pt: 'Atualize pelo gerenciador que o instalou (apt, dnf ou apk).', en: 'Upgrade it with the package manager that installed it (apt, dnf or apk).', command: null },
     { claudeCode: failed('permission'), os: 'win', pt: 'O Claude Code está instalado numa pasta que pede permissão de administrador (C:\\Program Files\\nodejs).', en: 'Claude Code is installed in a folder that needs administrator rights (C:\\Program Files\\nodejs).', command: 'claude update' },
     { claudeCode: failed('permission'), os: 'linux', pt: 'Ajuste as permissões da pasta do npm e depois rode no terminal, sem sudo:', en: 'Fix the npm folder permissions, then run in a terminal, without sudo:', command: 'claude update' },
@@ -139,6 +139,17 @@ describe('the reason when the version stays below the minimum (R11, R12)', () =>
     fireEvent.click(within(await screen.findByRole('alert')).getByRole('button', { name: 'Copiar' }))
     await waitFor(() => expect(copy).toHaveBeenCalledWith('winget upgrade Anthropic.ClaudeCode'))
     cleanup()
+    // Homebrew: the claude-code@latest cask is its own command, with its own copy button.
+    for (const [lang, first, second] of [['pt', 'Copiar', 'Copiar o do @latest'], ['en', 'Copy', 'Copy the @latest one']] as const) {
+      const brew = vi.fn(async () => true)
+      await open({ claudeCode: failed('package-manager'), os: 'mac', lang, over: { copy: brew } })
+      const alert = await screen.findByRole('alert')
+      expect([...alert.querySelectorAll('code')].map((c) => c.textContent)).toEqual(['brew upgrade claude-code', 'brew upgrade claude-code@latest'])
+      fireEvent.click(within(alert).getByRole('button', { name: first }))
+      fireEvent.click(within(alert).getByRole('button', { name: second }))
+      await waitFor(() => expect(brew.mock.calls).toEqual([['brew upgrade claude-code'], ['brew upgrade claude-code@latest']]))
+      cleanup()
+    }
     await open({ claudeCode: failed('blocked'), os: 'win' })
     await screen.findByRole('alert')
     expect(screen.queryByRole('button', { name: 'Atualizar o Claude' })).toBeNull()

@@ -103,6 +103,8 @@ const ALREADY = /is already (enabled|disabled)/i
 const SHOWN_ONLY = /only displayed|Run this command now\?/i
 /** The marketplace's repository lost its catalog (claude-code-version.md R9). */
 const MARKETPLACE_GONE = /marketplace\.json file is no longer present/i
+/** The scopes `plugin update --scope` takes besides user, which goes without the flag (claude-code-version.md R1). */
+const UPDATE_SCOPES = ['project', 'local', 'managed']
 
 export type Claude = ReturnType<typeof createClaude>
 
@@ -347,7 +349,7 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
 
   // Updates the marketplace and the plugin. If the marketplace asks to run a command, returns it for the user to approve.
   // A marketplace that did not update stops everything: the plugin would be compared with the old list and show "updated" without the new version.
-  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string): Promise<StepResult> {
+  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string): Promise<StepResult> {
     const mkt = id.split('@')[1]
     if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
       const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
@@ -357,7 +359,10 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
         return { ok: false, missing: m.missing, out: m.out + m.err }
       }
     }
-    const { r, json, v } = await pluginCli(['plugin', 'update', id], acceptSha ? ['--accept-command', acceptSha] : [], { timeout: 300000, onData })
+    // Before 2.1.281, `plugin update` without --scope means user: a plugin installed at another scope names its own (R1).
+    // A user plugin goes without the flag, so it works the same on every version.
+    const at = scope && UPDATE_SCOPES.includes(scope) ? ['--scope', scope] : []
+    const { r, json, v } = await pluginCli(['plugin', 'update', id, ...at], acceptSha ? ['--accept-command', acceptSha] : [], { timeout: 300000, onData })
     const shown = json ? (r.data as CliData | null)?.shownCommand : undefined
     if (!r.ok && !r.missing && (shown?.sha256 || (!json && SHOWN_ONLY.test(r.out + r.err)))) {
       // Approving needs --accept-command, which an older claude does not have: no approval, the step fails with the version (R7).

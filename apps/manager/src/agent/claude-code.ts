@@ -40,25 +40,38 @@ export const psQuote = (s: string) => "'" + s.replace(/'/g, "''") + "'"
 export const UAC_REFUSED = 1223
 
 /**
- * The script that opens a PowerShell window with administrator rights running `claude update`, with the absolute path
- * of the claude the agent runs. It waits for that window to close. A refused prompt exits with 1223, read from the
- * Win32 error code, never from the localized message.
+ * A script that starts `file` with `args` through the Windows shell, with `verb`, and waits for it to close. It uses
+ * `Process.Start`, not `Start-Process`: Windows PowerShell 5.1's `Start-Process` turns the Win32 error into an
+ * `InvalidOperationException` without an inner exception, so the error code would be lost. A failed start is told by
+ * the Win32 error code, never by the localized message: 1223 exits with 1223; any other code is written to stderr as
+ * `Win32 error <code>` and exits with 1.
  */
-export function elevatedUpdateScript(claudePath: string): string {
-  const inner = `& ${psQuote(claudePath)} update`
-  const args = `-NoProfile -NoExit -Command "${inner}"`
+export function shellStartScript(file: string, args: string, verb: string): string {
   return [
-    'try {',
-    `Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -ErrorAction Stop -ArgumentList ${psQuote(args)};`,
-    'exit 0',
-    '} catch {',
+    '$si = New-Object System.Diagnostics.ProcessStartInfo;',
+    `$si.FileName = ${psQuote(file)};`,
+    `$si.Arguments = ${psQuote(args)};`,
+    '$si.UseShellExecute = $true;',
+    `$si.Verb = ${psQuote(verb)};`,
+    'try { $p = [System.Diagnostics.Process]::Start($si) } catch {',
     '$e = $_.Exception;',
     'while ($e -and -not ($e -is [System.ComponentModel.Win32Exception])) { $e = $e.InnerException };',
     `if ($e -and $e.NativeErrorCode -eq ${UAC_REFUSED}) { exit ${UAC_REFUSED} };`,
-    '[Console]::Error.WriteLine($_.Exception.Message);',
+    "if ($e) { [Console]::Error.WriteLine('Win32 error ' + $e.NativeErrorCode + ': ' + $e.Message) } else { [Console]::Error.WriteLine($_.Exception.Message) };",
     'exit 1',
-    '}',
+    '};',
+    'if ($p) { $p.WaitForExit() };',
+    'exit 0',
   ].join(' ')
+}
+
+/**
+ * The script that opens a PowerShell window with administrator rights running `claude update`, with the absolute path
+ * of the claude the agent runs. It waits for that window to close. A refused prompt exits with 1223.
+ */
+export function elevatedUpdateScript(claudePath: string): string {
+  const inner = `& ${psQuote(claudePath)} update`
+  return shellStartScript('powershell.exe', `-NoProfile -NoExit -Command "${inner}"`, 'runas')
 }
 
 /** The last lines of an output, without blanks (what the window shows for an unknown failure). */
@@ -98,6 +111,7 @@ export const LINES = {
     `! Não achei um arquivo claude válido para rodar como administrador${p ? ` (${p})` : ''}. Nada foi aberto. / Could not find a valid claude file to run as administrator${p ? ` (${p})` : ''}. Nothing was opened.`,
   opening: 'O Windows vai pedir permissão de administrador; depois, uma janela do PowerShell roda claude update. Feche essa janela quando terminar. / Windows will ask for administrator permission; then a PowerShell window runs claude update. Close that window when it finishes.',
   refused: '! O pedido de administrador foi recusado. / The administrator request was refused.',
+  noPowershell: '! O PowerShell não foi encontrado ou não abriu, e nenhuma janela de administrador foi aberta. / PowerShell was not found or did not start, and no administrator window was opened.',
 }
 
 const LABELS: Record<Lang, { update: string; admin: string }> = {
@@ -178,10 +192,14 @@ export function createClaudeCode({ os, env, exec, claude, now = () => new Date()
           }
           log(LINES.opening)
           const r = await exec.tool('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', elevatedUpdateScript(path)], { timeout: ADMIN_MS, onData: log })
+          // PowerShell missing or not started (no exit code and no signal): no window opened, so not "the window closed".
+          const noStart = !!r.missing || (r.code === null && !r.signal)
           if (r.code === UAC_REFUSED) log(LINES.refused)
+          if (noStart) log(LINES.noPowershell)
           const v = await claude.version(true)
-          const kind: ClaudeUpdateResult['kind'] = v && !isOutdated(v) ? 'updated' : r.code === UAC_REFUSED ? 'admin-refused' : 'admin-still-old'
-          result = { kind, version: v, at: at() }
+          const kind: ClaudeUpdateResult['kind'] =
+            v && !isOutdated(v) ? 'updated' : r.code === UAC_REFUSED ? 'admin-refused' : noStart ? 'other' : 'admin-still-old'
+          result = { kind, version: v, at: at(), ...(kind === 'other' ? { tail: tailOf(`${LINES.noPowershell}\n${r.error || ''}\n${r.err || ''}`) } : {}) }
           log(kind === 'updated' ? LINES.updated(v!) : LINES.stillOld(v))
           return { ok: kind === 'updated' }
         },

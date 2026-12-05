@@ -1,9 +1,10 @@
 // The Claude Code version: plugin commands on any version, and the "Atualizar o Claude" job (claude-code-version.md).
 // Only fake commands: nothing here runs claude, npm, winget, brew or an elevated window, and no real home is touched.
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { LINES, UPDATE_MS, ADMIN_MS, classifyClaudeUpdate, claudePathOk, createClaudeCode, elevatedUpdateScript, parseClaudeVersion, psQuote, tailOf } from '../../src/agent/claude-code'
+import { LINES, UPDATE_MS, ADMIN_MS, classifyClaudeUpdate, claudePathOk, createClaudeCode, elevatedUpdateScript, parseClaudeVersion, psQuote, shellStartScript, tailOf } from '../../src/agent/claude-code'
 import { createClaude } from '../../src/agent/claude'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike, RunOptions } from '../../src/agent/exec'
@@ -93,6 +94,22 @@ describe('plugin commands on any version (R4 to R9)', () => {
       await c.claude.uninstallPlugin('p@m')
       await c.claude.updatePlugin('p@builtin')
       expect([v, plugins(c.calls)]).toEqual([v, ['plugin disable p@m', 'plugin uninstall p@m', 'plugin update p@builtin'].map((x) => (json ? x + ' --json' : x))])
+    }
+  })
+
+  test('plugin update names the scope of a project, local or managed install; a user install goes without --scope (R1)', async () => {
+    for (const [v, json] of [['2.1.29', false], ['2.1.300', true]] as const) {
+      const c = claudeAt(v)
+      for (const scope of [undefined, 'user', 'project', 'local', 'managed', 'evil --x']) await c.claude.updatePlugin('p@builtin', undefined, undefined, scope)
+      const j = json ? ' --json' : ''
+      expect(plugins(c.calls)).toEqual([
+        `plugin update p@builtin${j}`,
+        `plugin update p@builtin${j}`,
+        `plugin update p@builtin --scope project${j}`,
+        `plugin update p@builtin --scope local${j}`,
+        `plugin update p@builtin --scope managed${j}`,
+        `plugin update p@builtin${j}`,
+      ])
     }
   })
 
@@ -245,9 +262,22 @@ describe('Update as administrator on Windows (R12)', () => {
   test('the elevated command quotes the path as a PowerShell single-quoted string, twice', () => {
     expect(psQuote("it's")).toBe("'it''s'")
     const script = elevatedUpdateScript("C:\\Program Files\\it's\\claude.cmd")
-    expect(script).toContain(`Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -ErrorAction Stop -ArgumentList '-NoProfile -NoExit -Command "& ''C:\\Program Files\\it''''s\\claude.cmd'' update"';`)
+    expect(script).toBe(shellStartScript('powershell.exe', `-NoProfile -NoExit -Command "& 'C:\\Program Files\\it''s\\claude.cmd' update"`, 'runas'))
+    expect(script).toContain(`$si.FileName = 'powershell.exe'; $si.Arguments = '-NoProfile -NoExit -Command "& ''C:\\Program Files\\it''''s\\claude.cmd'' update"'; $si.UseShellExecute = $true; $si.Verb = 'runas';`)
+    expect(script).toContain('[System.Diagnostics.Process]::Start($si)')
     expect(script).toContain('$e.NativeErrorCode -eq 1223) { exit 1223 }')
-    expect(script).not.toMatch(/canceled|cancelad/i)
+    expect(script).toContain('$p.WaitForExit()')
+    // Start-Process loses the Win32 error in Windows PowerShell 5.1; the localized message is never read.
+    expect(script).not.toMatch(/Start-Process|canceled|cancelad/i)
+  })
+
+  // A real powershell, no elevation: a file that does not exist fails with Win32 error 2, so the catch branch reaches the
+  // Win32Exception and its NativeErrorCode (the same path a refused prompt, 1223, takes).
+  test.skipIf(process.platform !== 'win32')('the start script reads the Win32 error code from a real failed start', () => {
+    const missing = join(tempFolder('sa-claude-start-'), 'missing', 'nothing-here.exe')
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', shellStartScript(missing, '', '')], { encoding: 'utf8', windowsHide: true, timeout: 60e3 })
+    expect(r.status).toBe(1)
+    expect(r.stderr).toMatch(/^Win32 error 2: /m)
   })
 
   test('only an existing file named claude, claude.cmd, claude.exe or claude.ps1', () => {
@@ -313,6 +343,20 @@ describe('Update as administrator on Windows (R12)', () => {
     await still.cc.adminSteps('pt')![0]!.run!(() => undefined, {} as never)
     expect(still.cc.state().result?.kind).toBe('admin-still-old')
     expect(still.cc.adminSteps('pt')).toHaveLength(1)
+  })
+
+  test('PowerShell missing or not started: no window opened, so "other" with the copy command, never "the window closed"', async () => {
+    const dir = tempFolder('sa-claude-admin-')
+    const path = join(dir, 'claude.exe')
+    writeFileSync(path, '')
+    for (const ps of [{ code: null, missing: true }, { code: null }] as Output[]) {
+      const w = await afterPermission(path, 'win', ps)
+      const log: string[] = []
+      expect((await w.cc.adminSteps('pt')![0]!.run!((s) => void log.push(s), {} as never))?.ok).toBe(false)
+      expect(log).toContain(LINES.noPowershell)
+      expect(log).not.toContain(LINES.refused)
+      expect(w.cc.state().result).toMatchObject({ kind: 'other', version: '2.1.29', tail: [LINES.noPowershell] })
+    }
   })
 
   test('a path that is not a claude file starts nothing', async () => {
