@@ -26,7 +26,7 @@ R10. Up to 3 per item: the pt search first, then the en search, each in the API'
 
 **Quota**
 R11. Since 2026-06-01, `search.list` has its own bucket of 100 calls a day at 1 unit per call; every other method shares 10,000 units a day; quotas reset at midnight Pacific Time, and invalid requests cost too. A run makes at most 48 search calls (a hard cap: a scheduled run plus one "Run workflow" fit in a day, 96 of 100) and at most 10 `videos.list` calls (10 of 10,000 units).
-R12. A 403 `quotaExceeded` stops the searches and `videos.list`; what was found is posted with a note. A 400, 401 or 403 about the key (`keyInvalid`, `forbidden`, `accessNotConfigured` and the like) stops them too, since every next call would fail the same way. Any other error skips that call. The run exits with 1 only when every search it made failed, as in `operations/curation-and-discovery.md` R11.
+R12. A 403 `quotaExceeded` of `search.list` stops the searches; `videos.list`, in the other bucket, still checks what was found, which is posted with a note. A `quotaExceeded` of `videos.list` stops its own calls. A 400, 401 or 403 about the key (`keyInvalid`, `API_KEY_INVALID`, `forbidden`, `accessNotConfigured` and the like) stops both, since every next call would fail the same way. Any other error skips that call. The run exits with 1 only when every search it made failed, as in `operations/curation-and-discovery.md` R11.
 
 **Output**
 R13. One standing issue "Sugestões de vídeos" with the label `videos` (`gh label create --force`), opened when no open one exists. Its fixed body holds no API data.
@@ -43,14 +43,24 @@ R19. The oEmbed check of `docs/PREVIEW.md` stays mandatory and stays the only so
 
 ## Files
 
-- `scripts/video-suggestions.mjs` — the script (`npm run video-suggestions`)
-- `.github/workflows/video-suggestions.yml` — the Action
-- `scripts/validate.mjs` — `videoQuery` (R7); `scripts/public-catalog.mjs` — dropped from the public catalog
+- `scripts/video-suggestions.mjs` (`npm run video-suggestions`): modes `cleanup`, `live`, `search` and `issue-body`
+- `scripts/video-suggestions.mjs:44` — `eligibleItems`; `:47` — `rotation`; `:73` — `planRun` (R3 to R5)
+- `scripts/video-suggestions.mjs:85` — `queriesFor`; `:93` — `searchUrl`; `:112` — `isRelevant`; `:127` — `keepVideo`; `:136` — `existingIds` (R6 to R10)
+- `scripts/video-suggestions.mjs:199` — `runSuggestions`: the caps, the quota stop and the exit code (R1, R11, R12)
+- `scripts/video-suggestions.mjs:286` — `escapeText`; `:310` — `commentBody`; `:336` — `issueBody` (R13 to R15)
+- `scripts/video-suggestions.mjs:148` — `liveIdsFrom`; `:155` — `expiredComments`; `:377` — `runCleanup` (R14, R17)
+- `.github/workflows/video-suggestions.yml:32` — the `cleanup` job; `:48` — the gate of the `suggest` job; `:64` — the key in the search step only (R2, R17, R18)
+- `scripts/validate.mjs:192` — `validateVideoQuery`; `scripts/public-catalog.mjs:42` — `videoQuery` dropped (R7)
 
 ## Tests
 
-- `tests/test-video-suggestions.mjs` — with recorded answers in `tests/fixtures/youtube/` and a fake `fetch`, no network.
+- `tests/test-video-suggestions.mjs`, with the YouTube Data API v3 answers in `tests/fixtures/youtube/` (search in pt and en, `videos.list`, 403 `quotaExceeded`, 400 key not valid) and a fake `fetch`, no network: the rotation covers every eligible item once in 6 weeks with the window of one extra week (R3, R4); the inputs and a bad input stopping before any request (R5); the search parameters, pt and en, `videoQuery` first and no `statistics` (R6, R7); existing and live ids skipped, the relevance filter, short, live, private and non-embeddable videos dropped, 3 per item with pt first (R8 to R10); the 48-search cap (R11); the quota stop with the note and `videos.list` still checking, exit 1 only when every search fails (R12); an empty key with no request and exit 0, the key only in the header and never in a URL, a log line or the comment (R1); the comment and its escaping, no mention and no raw HTML, and the issue body without API data (R13 to R15); logs with counts only (R16); the cleanup deleting only the robot's marked comments older than 28 days (R17); `videoQuery` validated and absent from the public catalog (R7).
+- `tests/test-workflows.mjs` — the trigger, inputs, permissions, concurrency, Node and limits of the Action; the `suggest` gate with both variables; the ungated `cleanup` that runs only the cleanup with `GITHUB_TOKEN`; the key in the env of the search step only, which has no GitHub token; nothing committed or uploaded (R2, R16 to R18).
+- No test for what GitHub and YouTube really do on the runner (the label, the issue, the comment and the deletion): the fixtures follow the documented answers, and the workflow is read as text.
 
 ## Known failures
 
-None.
+- The relevance filter only reads text: a video that names the tool without showing it still comes, and the person decides by the rules of `docs/PREVIEW.md`.
+- When the eligible list changes size enough to change `cycle` (for example from 144 to 145 items, 6 to 7 weeks), the slots move; an item can wait up to almost two cycles, and the one week of overlap (R4) then does not cover the whole gap. A `since_days` backfill covers it.
+- The deletion after 28 days only happens while the workflow runs: GitHub turns off the schedule of a public repository after 60 days without activity, and a person who quotes a robot comment copies its data where the cleanup does not look.
+- Until `SA_AUTOMACAO` exists, only "Run workflow" posts suggestions; the cleanup runs every Tuesday anyway (`operations/gates-and-secrets.md` R4a).

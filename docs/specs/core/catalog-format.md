@@ -16,7 +16,7 @@ R5. Fields the build adds: `tok` (R21), `trending` (R22), `gh` (`estrelas`, `con
 R6. Item and pack `id` follows `^[a-z0-9][a-z0-9._-]{0,63}$` in both validations, and both reject an id that starts with `sa-`, `pac-` or `plug-`, in any case, because it would be read as a setup code. The two rules live in the core (`ID_RE`, `CODE_PREFIX_RE`, `packages/core/src/catalog.ts:13-15`) and the build imports them.
 R7. `i.t` is one of: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
 R8. `req`: `v` (minimum VRAM, GB), `r` (ideal VRAM), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id of another item).
-R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` (`scripts/validate.mjs:252-255`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
+R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` and `videoQuery` (`scripts/validate.mjs:280-284`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`.
 R10. Advanced use: `avancado: 1` turns the warning on; the build requires `risco` and accepts `rede` only on an item. The English texts are in `en.risco` and `en.rede`.
 R11. An item that only appears in advanced-use packs inherits the pack's warning. An item that is also in a regular pack does not inherit it. A regular pack with any advanced-use item also asks for the warning (`packHasAdvanced`, `packages/core/src/catalog.ts:315`).
 R12. Current numbers: 144 items, 30 packs, 18 categories, 7 kinds, 7 themes, 4 environments.
@@ -56,6 +56,7 @@ R22. `trending` (an integer, can be 0 or negative) is the number of stars the it
 
 - `packages/core/test/core.test.ts` — the real catalog loads, advanced use, `packHasAdvanced`, an item or pack id that starts like a setup code rejected (R6)
 - `apps/web/test/data.test.ts` — `lvl` outside `en.niveis` refused (R13)
+- `tests/test-video-suggestions.mjs` — `videoQuery` validated and dropped from the public catalog (R4)
 - `packages/core/test/catalog-tokens.test.ts` — the estimate per item kind and none without a reading; `tests/test-security.mjs:630` — the build writes `tok`, none without a reading, a hand-written one dropped (R21)
 - `tests/test-update.mjs` — the build copies `weekGain` to `trending` and drops a hand-written one (R22); `packages/core/test/filters.test.ts` — the `trending` order and a pack's sum (R22)
 - `tests/test-security.mjs` — every item of the public catalog has `seg`; a risk item leaves the regular pack and the review puts it back (`:148`); a regular pack whose items are all at risk becomes advanced use with the risk warning (`:170`)

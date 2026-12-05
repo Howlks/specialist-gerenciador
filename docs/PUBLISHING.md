@@ -24,6 +24,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Revisar no catálogo") |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
+| **Sugerir vídeos** | every Tuesday | the `suggest` job: `SA_AUTOMACAO=ligada` and `SA_VIDEOS=ligado` (set on 2026-12-05); the `cleanup` job: none, on purpose (it only deletes its own comments older than 28 days) | `SA_YOUTUBE_API_KEY` (set on 2026-12-05; YouTube Data API v3 key restricted to that API, only in the search step) and `GITHUB_TOKEN` (comments on "Sugestões de vídeos", deletes its old comments) |
 | **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
 
 The v2 secrets that no v3 Action uses (`APP_ID`, `APP_PRIVATE_KEY` of the v2 release bot, `VITEPRESS_GA_ID` of the v2 site and `NPM_TOKEN`, now that Lançar versão publishes only through trusted publishing) are gone from the repository; there is no need to create them again. The `Preview` and `Production` environments are v2 leftovers too: no v3 Action uses them, and they can be deleted.
@@ -46,6 +47,7 @@ To turn it off again, delete the variable (or change its value). Nothing else ch
 | Every push and pull request | **Validar** | Tests, types and the real installation on the three systems. |
 | Every Monday | **Atualizar catálogo** | Stars, dates, licenses and the security analysis; then publishes the site. |
 | A pack issue changes | **Vitrine da comunidade** | Builds the showcase with the approved packs; then publishes the site. |
+| Every Tuesday | **Sugerir vídeos** | Comments new YouTube videos about a sixth of the catalog items on the "Sugestões de vídeos" issue, for the curation; nothing is published. Its comments are deleted after 28 days even with the automation off. |
 
 Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not release a version. To force one, open **Actions > Lançar versão > Run workflow**.
 

@@ -28,9 +28,9 @@ R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rul
 
 ## Files
 
-- `scripts/validate.mjs:222` — `validateCatalog`
+- `scripts/validate.mjs:232` — `validateCatalog`
 - `scripts/validate.mjs:55` — `validateId`; `:64` — `validateAdvanced`; `:26` — `validateOneLines`; `:37` — `validatePinning` (R16, R17)
-- `scripts/validate.mjs:109` — `validatePreview`; `:165` — `validateVideos`; `:192` — `validateFilters`
+- `scripts/validate.mjs:109` — `validatePreview`; `:165` — `validateVideos`; `:192` — `validateVideoQuery`; `:202` — `validateFilters`
 - `packages/core/src/pinning.ts:112` — `unpinnedPackages`; `:132` — `installLines`; `:141` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:67` — runs the validation in the data build
@@ -42,6 +42,7 @@ R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rul
 - `packages/core/test/core.test.ts:340` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`, in the `run`, `note` and `msg` texts, in a quoted command and in `--with`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `seg.commit` is refused
+- `tests/test-video-suggestions.mjs` — `videoQuery` of R10: 3 to 80 characters, no line break or outer space, refused on a pack
 - `npm test` runs the script on the real catalog
 
 ## Known failures
