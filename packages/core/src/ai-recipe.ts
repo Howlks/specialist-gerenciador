@@ -108,6 +108,8 @@ export interface RecipeContext {
   join: (...parts: string[]) => string
   /** How the plan turns a command into a `shell` step (Windows quotes, marketplace). */
   shell: (cmd: string, cwd: string) => Step | null
+  /** The steps that take a fresh clone to the analyzed commit (`core/install-plan.md` R25); none while pinning is off. */
+  checkout?: (dir: string) => Step[]
   tx?: Partial<RecipeTexts>
 }
 
@@ -135,7 +137,7 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
       const shared: Step = { type: 'msg', text: T.sharedSkills(ctx.join('~', ...SKILL_FOLDER[ai])) }
       if (i.t === 'skilldir' && i.dir && i.url) {
         const dest = ctx.join(ctx.home, ...SKILL_FOLDER[ai], i.dir)
-        return { steps: [{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url, dest], cwd: ctx.base, unlessExists: dest, cloneOf: i.url }, shared] }
+        return { steps: [{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url, dest], cwd: ctx.base, unlessExists: dest, cloneOf: i.url }, ...(ctx.checkout?.(dest) ?? []), shared] }
       }
       if (i.t !== 'cmd' || commands.some((c) => /^claude\s/.test(c.trim()))) return none
       if (!commands.some((c) => SKILLS_ADD.test(c) && CLAUDE_CODE_AGENT.test(c))) return none

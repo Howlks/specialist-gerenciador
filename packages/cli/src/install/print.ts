@@ -20,7 +20,11 @@ export function stepText(s: Step): string {
 
 function printStep(s: Step, indent: string) {
   if (s.type === 'exec' || s.type === 'shell') {
-    const extra = s.type === 'exec' && s.unlessExists ? ' (se a pasta ainda não existir)' : s.type === 'shell' && s.lenient ? ' (se já estiver adicionado, segue)' : ''
+    const extra =
+      s.type === 'exec' && s.unlessExists ? ' (se a pasta ainda não existir)'
+      : s.type === 'exec' && s.afterClone ? ' (só num clone novo)'
+      : s.type === 'shell' && s.lenient ? ' (se já estiver adicionado, segue)'
+      : ''
     say(`${indent}$ ${stepText(s)}${c.dim(extra)}`)
   } else if (s.type === 'mkdir') say(c.dim(indent + stepText(s)))
   else if (s.type === 'open') say(`${indent}→ ${stepText(s)}`)

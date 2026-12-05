@@ -1,5 +1,5 @@
 // Job queue: one at a time, with steps, live log, cancel and approval requests.
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { checkClone } from '@specialist-agent/core/node/clone'
 import type { Approval, Job, JobKind, JobResult, JobStep } from '../shared/types.ts'
 import type { ExecLike } from './exec.ts'
@@ -100,6 +100,11 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       if (s.auto && s.url) openUrl(s.url)
       return 'manual'
     }
+    // Taking a clone to the analyzed commit only happens right after cloning: a folder that already existed does not change.
+    if (s.afterClone && !j.steps.some((x) => x.unlessExists === s.afterClone && x.state === 'ok')) {
+      s.skipped = true
+      return true
+    }
     if (s.unlessExists && existsSync(s.unlessExists)) {
       // A folder that already exists is only reused if it is a clone of the same address; nothing in it is changed.
       if (s.cloneOf && checkClone(s.unlessExists, s.cloneOf) !== 'mesmo') {
@@ -186,6 +191,18 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
     return r
   }
 
+  // The fetch or checkout of the analyzed commit did not finish: the folder this job just cloned is removed, so no clone stays
+  // at a commit that was not analyzed and a later install clones again instead of reusing it (R8).
+  function removeClone(j: InternalJob, s: RunStep) {
+    if (!s.afterClone) return
+    try {
+      rmSync(s.afterClone, { recursive: true, force: true, maxRetries: 3 })
+      log(j, `A pasta ${s.afterClone}, que acabei de clonar, não chegou ao commit analisado: apaguei. / The folder ${s.afterClone}, which I had just cloned, did not reach the analyzed commit: deleted.`)
+    } catch (e) {
+      log(j, `! Não consegui apagar a pasta ${s.afterClone} (${(e as Error).message}). Ela não está no commit analisado: apague antes de instalar de novo. / Could not delete the folder ${s.afterClone}. It is not at the analyzed commit: delete it before installing again.`)
+    }
+  }
+
   function finishState(j: InternalJob) {
     const vals = Object.values(j.results)
     const anyErr = j.steps.some((s) => s.state === 'error') || vals.includes('error')
@@ -220,9 +237,11 @@ export function createJobs({ exec, emit = () => {}, onDone = () => {}, openUrl =
       }
       if ((j.state as string) === 'canceled') {
         s.state = 'canceled'
+        if (!s.skipped) removeClone(j, s)
         break
       }
       s.state = r === 'manual' ? 'manual' : r ? (s.skipped ? 'skipped' : 'ok') : 'error'
+      if (s.state === 'error') removeClone(j, s)
       if (item && s.state === 'manual' && j.results[item] === 'ok') j.results[item] = 'manual'
       if (item && s.state === 'error') j.results[item] = 'error'
       if (!item && s.state === 'error' && !s.lenient) break

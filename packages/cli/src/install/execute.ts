@@ -1,6 +1,6 @@
 // Runs the install plan in the terminal, step by step, and shows the summary.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
@@ -83,7 +83,27 @@ function registerServer(s: Extract<Step, { type: 'mcp' }>, indent: string, regis
   }
 }
 
-function runStep(s: Step, indent: string, register: Register = controllerRegister): Done {
+/**
+ * `cloned`: the `unlessExists` folders whose step ran in this run (`afterClone` only runs for them, `core/install-plan.md` R26).
+ * When an `afterClone` step fails, the folder this run cloned is removed, so no clone stays at a commit that was not analyzed.
+ */
+function runStep(s: Step, indent: string, cloned: Set<string> = new Set(), register: Register = controllerRegister): Done {
+  if (s.type === 'exec' && s.afterClone && !cloned.has(s.afterClone)) return 'pulou'
+  const done = runOne(s, indent, register)
+  if (done === 'rodou' && s.type === 'exec' && s.unlessExists) cloned.add(s.unlessExists)
+  if (done === 'falhou' && s.type === 'exec' && s.afterClone) {
+    cloned.delete(s.afterClone)
+    try {
+      rmSync(s.afterClone, { recursive: true, force: true, maxRetries: 3 })
+      say(c.yellow(wrap(`Apaguei a pasta ${tilde(s.afterClone)}, que acabei de clonar: ela não chegou ao commit analisado.`, indent.length)))
+    } catch (err) {
+      say(c.red(wrap(`Não consegui apagar a pasta ${tilde(s.afterClone)}${errorCode(err)}. Ela não está no commit analisado: apague antes de rodar de novo.`, indent.length)))
+    }
+  }
+  return done
+}
+
+function runOne(s: Step, indent: string, register: Register): Done {
   if (s.type === 'mcp') return registerServer(s, indent, register)
   if (s.type === 'mkdir') {
     // A folder that already existed is not a leftover of this error: it may hold the previous installation.
@@ -179,18 +199,21 @@ export function executePlan(plan: Plan, { register = controllerRegister }: { reg
     if (lacking.length) say(c.yellow(`    Atenção: falta ${lacking.map((id) => plan.labels[id] || id).join(', ')}. Pode não funcionar.`))
     // Steps that touched the disk before an error: nothing is undone on its own, so the user gets to know which ones.
     const ran: Step[] = []
+    const cloned = new Set<string>()
     const ok = it.steps.every((s) => {
-      const done = runStep(s, '    ', register)
+      const done = runStep(s, '    ', cloned, register)
       if (done === 'rodou') ran.push(s)
       return done !== 'falhou'
     })
     if (!ok) {
       summary.failed.push(it)
       say(c.red(`    Algo deu errado em ${it.m.name}.`))
-      if (ran.length) {
+      // A clone already removed after a failed checkout (runStep) is not a leftover.
+      const left = ran.filter((s) => !(s.type === 'exec' && s.unlessExists && !existsSync(s.unlessExists)))
+      if (left.length) {
         withLeftovers = true
         say(c.yellow('    Não desfiz o que já tinha rodado antes do erro. Ficou no lugar:'))
-        for (const s of ran) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
+        for (const s of left) say(c.dim(`      ${s.type === 'mkdir' ? '' : '$ '}${stepText(s)}`))
       }
     } else if (it.status === 'manual') {
       summary.manual.push(it)

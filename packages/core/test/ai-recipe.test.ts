@@ -64,6 +64,15 @@ describe('skills (R11)', () => {
       expect(steps('roblox', ai).steps).toEqual([{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', 'https://github.com/a/roblox', dest], cwd: BASE, unlessExists: dest, cloneOf: 'https://github.com/a/roblox' }, shared])
     }
   })
+
+  it('with pinning on, the skilldir clone goes to the analyzed commit, as in Claude Code (install-plan.md R25)', () => {
+    const commit = 'a'.repeat(40)
+    const m = { ...index.byId['roblox']!, repo: 'a/roblox', seg: { commit } } as unknown as Parameters<typeof itemSteps>[0]
+    const dest = join(H, '.agents', 'skills', 'roblox-game')
+    const r = itemSteps(m, { os: 'linux', base: BASE, home: H, torch: 'cpu', seen: new Set(), join, ai: 'cursor', pinCommits: true })
+    expect(r.steps.map((s) => (s.type === 'exec' ? s.args.slice(0, 2).join(' ') : s.type))).toEqual(['clone --depth', 'fetch --depth', 'checkout --detach', 'msg'])
+    expect(r.steps[1]).toMatchObject({ cwd: dest, afterClone: dest })
+  })
 })
 
 describe('connectors (R12)', () => {

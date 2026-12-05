@@ -41,7 +41,7 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 
 - `packages/core/src/catalogo-privado.ts` (new) — `validarUrlPrivada` (R1) and `juntarPrivado`: dictionaries, check, ids, `privado: true` and dropped fields (R9 to R13)
 - `packages/core/src/node/privado.ts` (new) — reads `privado.json` and the folder's `catalog.json`, with the 5 MB limit (R4, R9)
-- `packages/core/src/catalog.ts:260` — `isNew` false for private (R16); `packages/core/src/plan.ts:167` — private items warning
+- `packages/core/src/catalog.ts:263` — `isNew` false for private (R16); `packages/core/src/plan.ts:167` — private items warning
 - `packages/cli/src/commands/private.ts` (new); `packages/cli/src/args.ts:12`, `:15`, `:96` and `packages/cli/src/run.ts:77` — the command and the `--yes` flag (R1 to R8)
 - `packages/cli/src/pro/repo.ts:46` — extract `syncGit(url, dir, env)`; `syncProRepo` calls it with the address from `:56` and does not change. The folder comes as a parameter, because `PRO_DIR` (`:20`) uses the real folder
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` and `getCatalog` merge (R14)

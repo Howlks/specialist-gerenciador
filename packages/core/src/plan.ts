@@ -3,6 +3,7 @@
 import { AI_KINDS, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
 import { isNew, securityLevel } from './catalog.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
+import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
 import { resolveDeps } from './resolve.ts'
 import type { Catalog, CatalogIndex, CatalogItem, InstallSpec, OS, PC, Step } from './types.ts'
@@ -66,6 +67,8 @@ export interface StepContext {
   join?: JoinPath
   /** The AI the item goes into (default `claude`). Only `skill`, `mcp`, `plugin` and `mod` change with it. */
   ai?: InstallAi
+  /** Takes a fresh clone to the analyzed commit (R25). Without it, `PIN_COMMITS` decides. */
+  pinCommits?: boolean
 }
 
 export type ItemStatus = 'install' | 'manual' | 'skip'
@@ -93,8 +96,12 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     if (k === 2) return null
     return { type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 }
   }
+  // The analyzed commit (R25): a fresh clone is taken to it; a folder that already existed stays as it is. Off until the
+  // update follows the commit too (`planned/security-phase-2.md` R3).
+  const commit = (ctx.pinCommits ?? PIN_COMMITS) ? pinnedCommit(m) : null
+  const checkout = (dir: string): Step[] => (commit ? checkoutSteps(dir, commit, { afterClone: true }) : [])
   if (ai && ai !== 'claude') {
-    const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, tx: T })
+    const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, checkout, tx: T })
     return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
   }
   const shell = (cmd: string, cwd: string) => {
@@ -138,6 +145,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'repo': {
       const dir = join(base, i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, i.dir!], cwd: base, unlessExists: dir, cloneOf: i.url! })
+      steps.push(...checkout(dir))
       if (i.venv) steps.push(uvVenv(dir))
       if (i.pipLocal) steps.push({ type: 'exec', file: 'uv', args: ['pip', 'install', '--torch-backend=auto', '.'], cwd: dir })
       for (const cmd of i.all || []) shell(cmd.replace(/\{TORCH\}/g, torch), dir)
@@ -148,6 +156,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
     case 'skilldir': {
       const dest = join(home, '.claude', 'skills', i.dir!)
       steps.push({ type: 'exec', file: 'git', args: ['clone', '--depth', '1', i.url!, dest], cwd: base, unlessExists: dest, cloneOf: i.url! })
+      steps.push(...checkout(dest))
       break
     }
   }

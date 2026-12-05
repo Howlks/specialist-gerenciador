@@ -391,7 +391,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
+     "npx -y skills@1.9.1 add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
     ]
    },
    "run": "Peça para animar uma tela ou revisar as animações dela.",
@@ -491,7 +491,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add remotion-dev/skills -a claude-code -g -y"
+     "npx -y skills@1.9.1 add remotion-dev/skills -a claude-code -g -y"
     ]
    },
    "run": "Peça um vídeo ao Claude Code; ele cria o projeto Remotion.",
@@ -545,7 +545,7 @@
     "dir": "claude-motion",
     "all": [
      "npm install",
-     "npx -y playwright install chromium"
+     "npx -y playwright@1.63.0 install chromium"
     ]
    },
    "run": "Abra a pasta claude-motion no Claude Code e peça o vídeo.",
@@ -594,7 +594,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@latest"
+     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@0.52.206"
     ]
    },
    "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
@@ -726,14 +726,14 @@
    ],
    "i": {
     "t": "info",
-    "msg": "Para escolher os templates, rode no terminal: npx claude-code-templates@latest"
+    "msg": "Para escolher os templates, rode no terminal: npx claude-code-templates@1.33.1"
    },
-   "run": "No terminal: npx claude-code-templates@latest",
+   "run": "No terminal: npx claude-code-templates@1.33.1",
    "en": {
     "sub": "Agent and command installer",
     "what": "Pick ready-made agents, commands, MCPs, hooks and settings for Claude Code from a list. Includes a usage dashboard.",
-    "run": "In the terminal: npx claude-code-templates@latest",
-    "msg": "To pick the templates, run in the terminal: npx claude-code-templates@latest",
+    "run": "In the terminal: npx claude-code-templates@1.33.1",
+    "msg": "To pick the templates, run in the terminal: npx claude-code-templates@1.33.1",
     "poderes": [
      "Installs ready-made agents, commands, MCPs and hooks picked from a list",
      "Shows a dashboard with the usage and performance of your sessions",
@@ -1867,7 +1867,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude um jogo 3D.",
@@ -2520,7 +2520,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install specify-cli"
+     "uv tool install specify-cli==1.4.5"
     ]
    },
    "run": "No terminal, rode specify init e o nome do projeto, e escolha o Claude Code. Depois use /speckit-specify, /speckit-plan e /speckit-implement.",
@@ -2593,7 +2593,7 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal, rode npx ctx7 setup e escolha o Claude Code."
+    "msg": "No terminal, rode npx ctx7@0.13.1 setup e escolha o Claude Code."
    },
    "run": "Peça para usar o Context7 quando falar de uma biblioteca.",
    "videos": [
@@ -2627,7 +2627,7 @@
     "what": "Gives Claude up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.",
     "run": "Ask Claude to use Context7 when you talk about a library.",
     "note": "Setup requires a login or a Context7 key.",
-    "msg": "In the terminal, run npx ctx7 setup and choose Claude Code.",
+    "msg": "In the terminal, run npx ctx7@0.13.1 setup and choose Claude Code.",
     "poderes": [
      "Gives Claude current docs for thousands of libraries",
      "Fetches docs for the exact version you use, with code examples",
@@ -2731,7 +2731,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user playwright -- npx @playwright/mcp@latest"
+     "claude mcp add --scope user playwright -- npx @playwright/mcp@0.0.86"
     ]
    },
    "run": "Peça para testar um fluxo do seu site, como cadastro ou compra.",
@@ -2835,14 +2835,14 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal, rode npx -y ccstatusline@latest e monte a barra no menu."
+    "msg": "No terminal, rode npx -y ccstatusline@2.2.34 e monte a barra no menu."
    },
-   "run": "No terminal: npx -y ccstatusline@latest",
+   "run": "No terminal: npx -y ccstatusline@2.2.34",
    "en": {
     "sub": "Build your status line",
     "what": "Customize the Claude Code status line with the model, branch, tokens, cost and more, with colors and themes.",
-    "run": "In the terminal: npx -y ccstatusline@latest",
-    "msg": "In the terminal, run npx -y ccstatusline@latest and build your status line from the menu.",
+    "run": "In the terminal: npx -y ccstatusline@2.2.34",
+    "msg": "In the terminal, run npx -y ccstatusline@2.2.34 and build your status line from the menu.",
     "poderes": [
      "Shows model, branch, tokens and usage limits in the status line",
      "Lets you pick colors, themes and the arrow-shaped Powerline style",
@@ -2876,9 +2876,9 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal: npx ccusage@latest"
+    "msg": "No terminal: npx ccusage@20.1.2"
    },
-   "run": "No terminal: npx ccusage@latest",
+   "run": "No terminal: npx ccusage@20.1.2",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=Ak6qpQ5qdgk",
@@ -2892,8 +2892,8 @@
    "en": {
     "sub": "How much you've used",
     "what": "Reports on your Claude Code usage by day, month and session, with the estimated cost in dollars.",
-    "run": "In the terminal: npx ccusage@latest",
-    "msg": "In the terminal: npx ccusage@latest",
+    "run": "In the terminal: npx ccusage@20.1.2",
+    "msg": "In the terminal: npx ccusage@20.1.2",
     "poderes": [
      "Shows usage reports by day, week, month and session",
      "Estimates the cost and breaks it down by model",
@@ -3077,7 +3077,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@latest"
+     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@0.43.1"
     ]
    },
    "run": "Peça: inicialize o Task Master e leia o meu PRD.",
@@ -3122,7 +3122,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install superclaude",
+     "uv tool install superclaude==4.3.1",
      "superclaude install"
     ]
    },
@@ -3527,14 +3527,14 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal: npx skills add dono/repositorio"
+    "msg": "No terminal: npx skills@1.9.1 add dono/repositorio"
    },
-   "run": "Procure skills em skills.sh e instale com npx skills add.",
+   "run": "Procure skills em skills.sh e instale com npx skills@1.9.1 add.",
    "en": {
     "sub": "Universal skill installer",
     "what": "Vercel's skill installer, with the skills.sh directory. Installs skills from any repository into Claude Code and other agents.",
-    "run": "Browse skills at skills.sh and install them with npx skills add.",
-    "msg": "In the terminal: npx skills add owner/repo",
+    "run": "Browse skills at skills.sh and install them with npx skills@1.9.1 add.",
+    "msg": "In the terminal: npx skills@1.9.1 add owner/repo",
     "poderes": [
      "Installs skills from any repository with a single command",
      "Searches skills by keyword and lists the ones already installed",
@@ -5274,12 +5274,12 @@
     ]
    },
    "run": "Peça para dar polish, deixar mais ousado, criticar ou auditar a tela que você quer melhorar.",
-   "note": "Também tem um verificador que roda no terminal: npx impeccable detect.",
+   "note": "Também tem um verificador que roda no terminal: npx impeccable@4.11.1 detect.",
    "en": {
     "sub": "A designer's eye for your agent",
     "what": "Gives Claude a design vocabulary to refine screens, make the look bolder, critique and audit, and catches the generic AI look before you publish.",
     "run": "Ask Claude to polish, make bolder, critique or audit the screen you want to improve.",
-    "note": "It also has a checker that runs in the terminal: npx impeccable detect.",
+    "note": "It also has a checker that runs in the terminal: npx impeccable@4.11.1 detect.",
     "poderes": [
      "Refines screens with commands like polish, bolder and critique",
      "Audits the interface for accessibility, performance and responsiveness",
@@ -5399,7 +5399,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install graphifyy"
+     "uv tool install graphifyy==0.9.121"
     ]
    },
    "run": "Siga o README para ligar a skill /graphify no Claude Code.",
@@ -5866,7 +5866,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp"
+     "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp@0.1.1"
     ]
    },
    "run": "Peça ao Claude Code: crie um jogo de plataforma na Godot e rode para testar.",
@@ -6003,10 +6003,10 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user blender -- uvx mcp-for-blender"
+     "claude mcp add --scope user blender -- uvx mcp-for-blender@2.3.3"
     ]
    },
-   "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
+   "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender@2.3.3 install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=lCyQ717DuzQ",
@@ -6036,7 +6036,7 @@
    "en": {
     "sub": "Claude models in 3D inside Blender",
     "what": "Connects Claude Code to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.",
-    "run": "After opening Blender once, run uvx mcp-for-blender install-addon, enable MCP for Blender in Edit > Preferences > Add-ons and ask Claude Code for the model.",
+    "run": "After opening Blender once, run uvx mcp-for-blender@2.3.3 install-addon, enable MCP for Blender in Edit > Preferences > Add-ons and ask Claude Code for the model.",
     "note": "AI 3D model generation uses paid services (Tripo, Meshy, Hyper3D) or the author's Premium plan. It sends anonymous usage data; turn it off with DISABLE_TELEMETRY=true.",
     "poderes": [
      "Creates, edits and deletes 3D objects and materials in Blender",
@@ -6188,12 +6188,12 @@
      "claude plugin install aseprite@aseprite-ai-artist"
     ]
    },
-   "run": "Com o Aseprite instalado, rode npx @pebbly/aseprite-ai-artist install-extension, reabra o Aseprite e peça o sprite ao Claude Code.",
+   "run": "Com o Aseprite instalado, rode npx @pebbly/aseprite-ai-artist@0.8.4 install-extension, reabra o Aseprite e peça o sprite ao Claude Code.",
    "note": "Precisa do Aseprite 1.3 ou mais novo, que é pago.",
    "en": {
     "sub": "Claude draws pixel art in Aseprite",
     "what": "Plugin that lets Claude Code draw pixel art in the Aseprite window, pixel by pixel, with layers and animation. Every step can be undone with Ctrl+Z.",
-    "run": "With Aseprite installed, run npx @pebbly/aseprite-ai-artist install-extension, reopen Aseprite and ask Claude Code for the sprite.",
+    "run": "With Aseprite installed, run npx @pebbly/aseprite-ai-artist@0.8.4 install-extension, reopen Aseprite and ask Claude Code for the sprite.",
     "note": "Requires Aseprite 1.3 or newer, which is paid.",
     "poderes": [
      "Draws pixel art right in the Aseprite window, pixel by pixel",
@@ -6232,7 +6232,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add phaserjs/phaser --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add phaserjs/phaser --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude um jogo 2D em Phaser.",
@@ -6284,7 +6284,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx --yes img2threejs@latest install"
+     "npx --yes img2threejs@0.2.0 install"
     ]
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
@@ -6330,7 +6330,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@latest"
+     "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@1.0.20"
     ]
    },
    "run": "Com o celular ou o emulador ligado, peça ao Claude Code para abrir o seu jogo e testar.",
@@ -6439,7 +6439,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
+     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP@1e980252087b2479a21b9ca6d82d5829538651a7 ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
     ]
    },
    "run": "Baixe o zip do plugin em github.com/LaurieWired/GhidraMCP/releases. Na Ghidra, use File > Install Extensions, reinicie e ligue o GhidraMCPPlugin em File > Configure > Developer. Com o arquivo aberto, peça a análise ao Claude Code.",
@@ -6490,7 +6490,7 @@
      "claude plugin install ida-mcp@HexRaysSA"
     ]
    },
-   "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+   "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "usos": [
     "seguranca"
@@ -6499,7 +6499,7 @@
    "en": {
     "sub": "Official from Hex-Rays: Claude inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
-    "run": "Ask Claude Code: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+    "run": "Ask Claude Code: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
     "note": "Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "poderes": [
      "Opens and analyzes files in IDA, with or without the program window",
@@ -6946,7 +6946,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server",
+     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server@a8e5b7de4f7d7f9ef0ccea9d063631133105bd34",
      "claude mcp add --scope user jadx -- jadx_mcp_server"
     ]
    },
@@ -7249,7 +7249,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 mitmproxy2swagger"
+     "uv tool install --python 3.12 mitmproxy2swagger==0.15.0"
     ]
    },
    "run": "No terminal: mitmproxy2swagger -i captura.flow -o api.yaml -p https://api.exemplo.com. Tire o ignore: dos caminhos que quer e rode de novo, ou peça ao Claude Code para fazer isso.",
@@ -7299,8 +7299,8 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 reverse-api-engineer",
-     "npx -y skills add kalil0321/reverse-api-engineer -a claude-code -g -y"
+     "uv tool install --python 3.12 reverse-api-engineer==0.16.0",
+     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
@@ -7489,7 +7489,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user remnux -- npx @remnux/mcp-server --mode=docker --container=remnux"
+     "claude mcp add --scope user remnux -- npx @remnux/mcp-server@0.1.85 --mode=docker --container=remnux"
     ]
    },
    "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
@@ -7537,7 +7537,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",

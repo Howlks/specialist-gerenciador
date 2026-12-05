@@ -41,7 +41,7 @@ R21. System reads, read-only, per system: on Mac, `/usr`, `/bin`, `/System`, `/L
 
 - `packages/core/src/isolamento.ts` (new) — `Limites` type, validation of R1 to R5 and of R18 (network list on Linux) and building the flags of R12; no disk access, because the plan runs in the browser
 - `packages/core/src/node/isolamento.ts` (new) — checks existing folder, links and root (R3)
-- `packages/core/src/plan.ts:106` — `case 'cmd'` wraps `claude mcp add` and adds the step of R20 (R12, R13); `:160` — `PlannedItem` gets `limites`; `:228` — `PlanOptions` gets `isolar` and `podeIsolar` (R14)
+- `packages/core/src/plan.ts:113` — `case 'cmd'` wraps `claude mcp add` and adds the step of R20 (R12, R13); `:169` — `PlannedItem` gets `limites`; `:237` — `PlanOptions` gets `isolar` and `podeIsolar` (R14)
 - `packages/cli/src/commands/sandbox.ts` (new) — the launcher (R6 to R11)
 - `packages/cli/src/isolamento/` (new) — `macos.ts` (`sandbox-exec` profile), `linux.ts` (`bwrap` arguments), `proxy.ts` (R19), `disponivel.ts` (R14, R18)
 - `packages/cli/src/args.ts:12`, `:25`, `:76`, `:86` — command, alias `isolate`, flags with a value and flags per command; `packages/cli/src/run.ts:79` — routes the command

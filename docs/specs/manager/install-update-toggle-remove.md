@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing. Install and update take the HEAD of the third-party repository and the security seal blocks nothing here; pinning by commit and blocking come with `planned/security-phase-2.md` (R2 to R4, R13) and, for marketplace plugins, `planned/install-from-web.md` R1.
+Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing. Install and update take the HEAD of the third-party repository and the security seal blocks nothing here. The core can take a fresh clone to the analyzed commit (`core/install-plan.md` R25, R26), but that stays off (`PIN_COMMITS`) until the status and the update follow `seg.commit`: on a detached clone the status compares with the remote HEAD and shows `atualizar` forever, and `git pull --ff-only` fails. The update by commit, which turns it on, and blocking come with `planned/security-phase-2.md` (R3, R13) and, for marketplace plugins, `planned/install-from-web.md` R1.
 
 ## Rules
 
@@ -52,4 +52,4 @@ R18. Before changing `~/.claude.json`, `~/.claude/settings.json` or `disabled/mc
 
 ## Known failures
 
-None.
+- The update of a skill or folder runs `git pull --ff-only`, which fails on a clone at a detached commit (`core/install-plan.md` R25). The install does not make such clones while `PIN_COMMITS` is off; the update by `seg.commit` is `planned/security-phase-2.md` R3, which turns it on.
