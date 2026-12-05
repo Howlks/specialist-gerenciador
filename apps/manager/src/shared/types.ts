@@ -439,6 +439,57 @@ export interface AccountState {
   chosen: string[]
 }
 
+/**
+ * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
+ * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
+ * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
+ * (a file on this computer could not be read or written) and `partial` (the restore stopped after items went in).
+ */
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial'
+
+/** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
+export interface BackupCopy {
+  id: string
+  computer: string
+  at: string
+  size: number
+  here: boolean
+}
+
+/** An item that stayed out of a copy and why (`perfis.json` comes with `ai: ""`). */
+export interface BackupLeftOutItem {
+  id: string
+  ai: string
+  reason: 'inPlace' | 'outsideHome' | 'missing' | 'secretFile' | 'secretText' | 'link' | 'unreadable'
+}
+
+/** A connector whose secret values stayed out: the field names to fill in again, never the values. */
+export interface BackupStripped {
+  id: string
+  ai: string
+  fields: string[]
+}
+
+export type BackupList = { ok: true; copies: BackupCopy[] } | { ok: false; error: BackupErrorCode }
+
+export type BackupResult =
+  | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; stripped: BackupStripped[]; pruned: number }
+  | { ok: false; error: BackupErrorCode; message?: string }
+
+/** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
+export interface RestoreItem {
+  id: string
+  ai: string
+  status: 'imported' | 'exists' | 'aiMissing' | 'refused' | 'failed'
+  error?: string
+  fields: string[]
+}
+
+/** The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. */
+export type RestoreResult =
+  | { ok: true; done: boolean; copy: BackupCopy; items: RestoreItem[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: false; error: BackupErrorCode; message?: string }
+
 export interface SettingsResult {
   settings: Settings
   lang: Lang

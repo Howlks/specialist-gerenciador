@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { PROFILE_FILE, createDrive, syncProfile } from '../src/drive.ts'
+import { BACKUP_FILE, MULTIPART_MAX, PROFILE_FILE, createBackupStore, createDrive, syncProfile } from '../src/drive.ts'
 import { choose, chosenIds, emptyProfile } from '../src/profile.ts'
 
 // Fake in-memory Drive that understands the requests the module makes.
 function fakeDrive() {
-  const arquivos = new Map<string, { nome: string; corpo: string; mod: number }>()
+  const arquivos = new Map<string, { nome: string; corpo: string; mod: number; props?: Record<string, string> }>()
   let seq = 0
   let rejectedTokens = 0
   const pedidos: string[] = []
+  const sessions = new Map<string, { name: string; appProperties?: Record<string, string> }>()
   const f = (async (url: string, init: RequestInit = {}) => {
     const u = new URL(url)
     const method = init.method || 'GET'
@@ -20,7 +21,13 @@ function fakeDrive() {
     const id = u.pathname.split('/').pop()!
     if (u.pathname === '/drive/v3/files' && method === 'GET') {
       const pageSize = Number(u.searchParams.get('pageSize')) || 100
-      const files = [...arquivos.entries()].filter(([, a]) => a.nome === PROFILE_FILE).sort((a, b) => b[1].mod - a[1].mod).slice(0, pageSize).map(([id]) => ({ id }))
+      // Only a `name = '...'` query is understood; without it, every file of the folder.
+      const name = /name = '([^']+)'/.exec(u.searchParams.get('q') || '')?.[1]
+      const files = [...arquivos.entries()]
+        .filter(([, a]) => !name || a.nome === name)
+        .sort((a, b) => b[1].mod - a[1].mod)
+        .slice(0, pageSize)
+        .map(([id, a]) => ({ id, size: String(a.corpo.length), ...(a.props ? { appProperties: a.props } : {}) }))
       return Response.json({ files })
     }
     if (u.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
@@ -31,13 +38,29 @@ function fakeDrive() {
       arquivos.delete(id)
       return new Response(null, { status: 204 })
     }
+    // Resumable upload: the metadata opens a session, the PUT to its address brings the content.
+    if (u.pathname === '/upload/drive/v3/files' && method === 'POST' && u.searchParams.get('uploadType') === 'resumable') {
+      const session = 's' + ++seq
+      sessions.set(session, JSON.parse(String(init.body)))
+      return new Response(null, { status: 200, headers: { Location: `https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=${session}` } })
+    }
+    if (u.pathname === '/upload/drive/v3/files' && method === 'PUT') {
+      const meta = sessions.get(u.searchParams.get('upload_id') || '')
+      if (!meta) return new Response('', { status: 404 })
+      const next = 'f' + ++seq
+      const content = new TextDecoder().decode(init.body as Uint8Array)
+      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq, ...(meta.appProperties ? { props: meta.appProperties } : {}) })
+      return Response.json({ id: next })
+    }
     if (u.pathname === '/upload/drive/v3/files' && method === 'POST') {
+      // A single multipart request: Drive takes it only up to 5 MB.
+      if (String(init.body).length > 5 * 1024 * 1024 + 4096) return new Response('too large for multipart', { status: 413 })
       const body = String(init.body)
       const parts = body.split(/\r\n\r\n/)
       const meta = JSON.parse(parts[1]!.split('\r\n')[0]!)
       const content = parts[2]!.split('\r\n--')[0]!
       const next = 'f' + ++seq
-      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq })
+      arquivos.set(next, { nome: meta.name, corpo: content, mod: seq, ...(meta.appProperties ? { props: meta.appProperties } : {}) })
       return Response.json({ id: next })
     }
     if (u.pathname.startsWith('/upload/drive/v3/files/') && method === 'PATCH') {
@@ -132,5 +155,70 @@ describe('drive', () => {
     for (let i = 0; i < 12; i++) await drive.write(emptyProfile())
     await drive.erase()
     expect(fake.arquivos.size).toBe(0)
+  })
+  it('delete also removes the library backups, past the page of 10', async () => {
+    const fake = fakeDrive()
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    await drive.write(emptyProfile())
+    for (let i = 0; i < 11; i++) await store.upload('{}', { device: 'pc-a', computer: 'A', at: `2026-12-0${(i % 9) + 1}` })
+    expect(fake.arquivos.size).toBe(12)
+    await drive.erase()
+    expect(fake.arquivos.size).toBe(0)
+  })
+})
+
+describe('library backups (createBackupStore)', () => {
+  it('uploads with the computer and the date, lists every computer, downloads and deletes', async () => {
+    const fake = fakeDrive()
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
+    await drive.write(choose(emptyProfile(), ['a1'], true))
+    const a = await store.upload('{"version":1}', { device: 'pc-a', computer: 'Notebook da Ana', at: '2026-12-01T10:00:00.000Z' })
+    const b = await store.upload('{"version":1,"b":true}', { device: 'pc-b', computer: 'Desktop', at: '2026-12-02T10:00:00.000Z' })
+    expect(fake.arquivos.get(a)).toMatchObject({ nome: BACKUP_FILE, props: { device: 'pc-a', computer: 'Notebook da Ana', at: '2026-12-01T10:00:00.000Z' } })
+    const list = await store.list()
+    expect(list.map((x) => [x.id, x.device, x.computer, x.at]).sort()).toEqual([
+      [a, 'pc-a', 'Notebook da Ana', '2026-12-01T10:00:00.000Z'],
+      [b, 'pc-b', 'Desktop', '2026-12-02T10:00:00.000Z'],
+    ])
+    expect(list.find((x) => x.id === b)!.size).toBe(22)
+    expect(await store.download(b)).toBe('{"version":1,"b":true}')
+    // The profile never shows as a backup, and the backups never reach the profile.
+    expect((await drive.read())!.profile.escolhas.a1!.on).toBe(true)
+    await store.remove(a)
+    expect(await store.download(a)).toBeNull()
+    expect((await store.list()).map((x) => x.id)).toEqual([b])
+  })
+
+  it('a copy above 5 MB goes in a resumable upload; up to 5 MB, in one multipart request', async () => {
+    const fake = fakeDrive()
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    const big = JSON.stringify({ version: 1, pad: 'x'.repeat(MULTIPART_MAX) })
+    const id = await store.upload(big, { device: 'pc-a', computer: 'A', at: '2026-12-01T10:00:00.000Z' })
+    expect(fake.arquivos.get(id)).toMatchObject({ nome: BACKUP_FILE, props: { device: 'pc-a', computer: 'A' } })
+    expect(fake.arquivos.get(id)!.corpo).toBe(big)
+    expect(fake.pedidos.filter((p) => p.includes('/upload/'))).toEqual(['POST /upload/drive/v3/files', 'PUT /upload/drive/v3/files'])
+    fake.pedidos.length = 0
+    await store.upload('{"version":1}', { device: 'pc-a', computer: 'A', at: '2026-12-02T10:00:00.000Z' })
+    expect(fake.pedidos).toEqual(['POST /upload/drive/v3/files'])
+  })
+
+  it('a resumable session on another address gets no token and no content', async () => {
+    const seen: string[] = []
+    const f = (async (url: string, init: RequestInit = {}) => {
+      seen.push(`${init.method || 'GET'} ${url}`)
+      return new Response(null, { status: 200, headers: { Location: 'https://example.com/upload/drive/v3/files?upload_id=x' } })
+    }) as typeof fetch
+    const store = createBackupStore({ token: async () => 'bom', fetch: f })
+    await expect(store.upload('x'.repeat(MULTIPART_MAX + 1), { device: 'pc-a', computer: 'A', at: '' })).rejects.toMatchObject({ code: 'google' })
+    expect(seen).toHaveLength(1)
+  })
+
+  it('a computer name past the Drive limit is cut at a whole character', async () => {
+    const fake = fakeDrive()
+    const store = createBackupStore({ token: async () => 'bom', fetch: fake.f })
+    const id = await store.upload('{}', { device: 'pc-a', computer: 'á'.repeat(80), at: '2026-12-01T10:00:00.000Z' })
+    expect(fake.arquivos.get(id)!.props!.computer).toBe('á'.repeat(50))
   })
 })

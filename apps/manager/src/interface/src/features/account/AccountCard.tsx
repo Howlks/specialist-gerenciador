@@ -3,6 +3,7 @@ import { ActionsRow, Banner, Card } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { LibraryBackup } from './LibraryBackup'
 import s from './Account.module.css'
 
 function SignedOut() {
@@ -56,6 +57,7 @@ function SignedIn() {
           {t('acc.erase')}
         </Button>
       </ActionsRow>
+      <LibraryBackup />
     </>
   )
 }
