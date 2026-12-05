@@ -31,11 +31,13 @@ R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da cas
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
 R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.
 R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?theme=` on open wins over the saved theme and becomes the chosen one. The home page keeps the theme only in the local state.
+R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows it at the end of its card: the poster, "Exemplo feito com este pack" (Example made with this pack), or "Exemplo relacionado" (Related example) when none of the pack's items made it, the example's title and its honest caption ([example-pages.md](example-pages.md) R5), all one link to the example page in the page language.
 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:49` — `Official`, list, filters and theme, in `FilterShell`; `:21` — `PACK_ORDERS`, without `newest` (R5)
 - `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, chips, column and sheet (R18 to R20)
 - `apps/web/src/features/packs/PackCard.tsx:42` — card
+- `apps/web/src/features/examples/PackExample.tsx:8` — `PackExample`, the example on the card (R25)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, filter in the URL and "Limpar"
 - `apps/web/src/features/explore/filters.ts:61` — `forPacks`, what the packs screen drops (R5)
@@ -49,7 +51,7 @@ R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, wi
 - `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24); the bar's count and chips and the sheet on a small screen (R18, R20)
 - `packages/core/test/filters.test.ts:65` — pack attributes
 - `tests/test-security.mjs:144` — an at-risk item becomes advanced and leaves the regular pack; `:166` — a pack with all items at risk becomes advanced (R23)
-- `apps/web/test/components.test.tsx` — advanced use warnings
+- `apps/web/test/components.test.tsx` — advanced use warnings; the example on the card, made with the pack or only related (R25)
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card
 

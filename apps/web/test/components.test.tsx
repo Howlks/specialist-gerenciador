@@ -63,6 +63,19 @@ describe('advanced use', () => {
     expect(container.textContent).toMatch(/Tem item de uso avançado: Universal Modder/)
     expect(screen.getAllByText('Uso avançado: leia antes de instalar')).toHaveLength(2)
   })
+  it('a pack with a real example links to it on its card: made with the pack, or only related (packs.md R25)', () => {
+    render(<Providers><PackCard pack={packById('agencia')!} /><PackCard pack={packById('imagem')!} /><PackCard pack={packById('reversa-pc')!} /></Providers>)
+    const made = screen.getByRole('link', { name: 'Abrir o exemplo: Landing page com cena 3D' })
+    expect(made.getAttribute('href')).toBe('/examples/3d-landing/?lang=pt')
+    expect(made.textContent).toContain('Exemplo feito com este pack')
+    expect(made.querySelector('img')!.getAttribute('src')).toBe('/demo/3d-landing.webp')
+    const links = screen.getAllByRole('link', { name: /^Abrir o exemplo: / })
+    expect(links).toHaveLength(2)
+    expect(links[1]!.getAttribute('aria-label')).toBe('Abrir o exemplo: Imagens geradas por IA')
+    expect(links[1]!.getAttribute('href')).toBe('/examples/ai-images/?lang=pt')
+    expect(links[1]!.textContent).toContain('Exemplo relacionado')
+    expect(links[1]!.textContent).not.toContain('Exemplo feito com este pack')
+  })
 })
 
 describe('Support page', () => {

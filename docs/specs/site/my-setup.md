@@ -39,11 +39,11 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 - `apps/web/src/features/setup/Scripts.tsx:38` — scripts and disclaimer
 - `apps/web/src/features/app/AppCard.tsx:38` — manager card
 - `apps/web/src/features/layout/Ruler.tsx:32` — ruler, mounted only in `apps/web/src/features/layout/Frame.tsx:46`; `apps/web/src/features/layout/Ruler.tsx:23` — `--ruler-h`
-- `apps/web/src/features/layout/Header.tsx:40` — count in the header
+- `apps/web/src/features/layout/Header.tsx:67` — count in the header; `:108` — on the menu button
 
 ## Tests
 - `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
-- `apps/web/test/components.test.tsx:133` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
+- `apps/web/test/components.test.tsx:146` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
 - `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 

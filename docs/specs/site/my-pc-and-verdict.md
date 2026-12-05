@@ -53,7 +53,7 @@ R28. The long description (window and cards) joins with ` · `: the GPU model or
 - `apps/web/test/logic.test.ts` — GPU name (3060 note), same rules as the core, known cases, pack summary, short description, change by hand
 - `apps/web/test/logic.test.ts:113` — every model of the core GPU tables read with the core memory and the two-size note; `M6` is Apple and "Apple GPU" alone is not (R27)
 - `apps/web/test/logic.test.ts:133` — every catalog item on 7 PCs (phone, Mac without RAM and unknown PC included): the same verdict and the same Portuguese texts as the core
-- `apps/web/test/components.test.tsx:251` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
+- `apps/web/test/components.test.tsx:264` — "Detectar de novo" writes the detected GPU and keeps the free disk and the RAM set by hand
 - `packages/core/test/core.test.ts:253` — the phone (R25) and the `req.from` chain in the core
 - `apps/web/test/logic.test.ts:157` — the short description and part of the long one (R24, R28): only the system name is checked
 - No test of detection on page open or of `addon` with `req.from`.

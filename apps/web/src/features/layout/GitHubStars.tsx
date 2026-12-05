@@ -37,25 +37,28 @@ function readSession(): Counts | null {
   }
 }
 
+/** Null when neither count is known. */
+const known = (c: Counts) => (c.stars === null && c.forks === null ? null : c)
+
 let asked: Promise<Counts | null> | null = null
 
 /** One request per session, shared by every copy of the control on the page. */
 export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<Counts | null> {
   const stored = readSession()
-  if (stored) return Promise.resolve(stored)
+  if (stored) return Promise.resolve(known(stored))
   asked ??= f(`https://api.github.com/repos/${repo}`, { credentials: 'omit', referrerPolicy: 'no-referrer', headers: { accept: 'application/vnd.github+json' } })
-    .then(async (r) => {
-      const j = r.ok ? ((await r.json()) as Record<string, unknown>) : {}
+    .then(async (r): Promise<Record<string, unknown>> => (r.ok ? ((await r.json()) as Record<string, unknown>) : {}))
+    .catch((): Record<string, unknown> => ({}))
+    .then((j) => {
       const counts = { stars: whole(j.stargazers_count), forks: whole(j.forks_count) }
       try {
-        // A failed answer is stored too (as unknown counts), so the session does not ask again.
+        // A failed answer (limit, offline, blocked) is stored too, as unknown counts, so the session does not ask again.
         sessionStorage.setItem(GITHUB_SESSION_KEY, JSON.stringify(counts))
       } catch {
         // no storage: the counts last in this page only
       }
-      return counts.stars === null && counts.forks === null ? null : counts
+      return known(counts)
     })
-    .catch(() => null)
   return asked
 }
 
@@ -71,7 +74,11 @@ export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' 
   useEffect(() => {
     let live = true
     refreshCounts(github.repo).then((c) => {
-      if (live && c) setCounts((old) => ({ stars: c.stars ?? old.stars, forks: c.forks ?? old.forks }))
+      if (!live || !c) return
+      setCounts((old) => {
+        const next = { stars: c.stars ?? old.stars, forks: c.forks ?? old.forks }
+        return next.stars === old.stars && next.forks === old.forks ? old : next
+      })
     })
     return () => {
       live = false
