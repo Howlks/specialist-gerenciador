@@ -1,14 +1,12 @@
 'use client'
 // On opening any page: detects the PC on the first visit, takes the old links (/#explorar) to the
-// new pages and loads the setup from a shared link (?setup=SA-...).
+// new pages and takes a shared link (?setup=SA-...) to the pack page.
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { itemExists, packById } from '@/lib/catalog'
-import { codeIds } from '@/lib/codes'
 import { useLanguage } from '@/lib/i18n/LanguageProvider'
 import { useDrawer } from '../drawer/DrawerProvider'
 import { detectOnFirstVisit } from '../my-pc/usePC'
-import { useSetupActions } from '../setup/useSetup'
 
 const OLD_ROUTES: Record<string, string> = {
   inicio: '/',
@@ -26,10 +24,16 @@ export function hashRoute(hash: string): string {
   return OLD_ROUTES[base] ?? ''
 }
 
+/** "/explore?lang=en&setup=SA-x" -> "/pack?c=SA-x&lang=en": the code goes as `c`, the other parameters go along. */
+export function packAddress(u: URL): string {
+  const p = new URLSearchParams({ c: u.searchParams.get('setup') ?? '' })
+  for (const [k, v] of u.searchParams) if (k !== 'setup' && k !== 'c') p.append(k, v)
+  return `/pack?${p}`
+}
+
 export function UrlEffects() {
   const router = useRouter()
-  const { T, ready } = useLanguage()
-  const { add } = useSetupActions()
+  const { ready } = useLanguage()
   const { openItem } = useDrawer()
   const done = useRef(false)
   // only on the first page open, after the language is known (the warning comes out in the right language)
@@ -38,12 +42,13 @@ export function UrlEffects() {
     done.current = true
     detectOnFirstVisit()
     const u = new URL(location.href)
+    // A shared link (?setup=) adds nothing by itself: it opens the pack page, which shows the items and asks (shared-pack.md R6).
     const code = u.searchParams.get('setup')
     if (code) {
-      const ids = codeIds(code)
-      if (ids.length) add(ids, T.t('toast.setupLink'))
-      u.searchParams.delete('setup')
-      history.replaceState(history.state, '', u.pathname + u.search + u.hash)
+      const target = packAddress(u)
+      if (u.pathname.replace(/\/+$/, '') === '/pack') history.replaceState(history.state, '', target)
+      else router.replace(target)
+      return
     }
     // Seal links: ?item=<id> opens the item drawer; ?pack=<id> scrolls to the pack card.
     const item = u.searchParams.get('item')
@@ -52,6 +57,6 @@ export function UrlEffects() {
     if (pack && packById(pack)) setTimeout(() => document.getElementById(`pack-${pack}`)?.scrollIntoView({ block: 'center' }), 300)
     const destination = hashRoute(u.hash)
     if (destination) router.replace(destination + u.search)
-  }, [ready, T, add, router, openItem])
+  }, [ready, router, openItem])
   return null
 }

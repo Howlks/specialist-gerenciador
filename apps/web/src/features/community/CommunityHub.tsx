@@ -53,8 +53,8 @@ export function CommunityHub() {
       </Section>
       <Section id="hubShared" title={T.t('hub.sharedH')} sub={T.t('hub.sharedSub')}>
         <div className="row-btns">
-          {/* The pack page (planned/shared-pack.md) takes this link's place when it exists. */}
-          <Button href="/packs#codigo" variant="pri" icon="plug">
+          {/* The shared pack page (site/shared-pack.md): the code opens there, with its preview, before going into the setup. */}
+          <Button href="/pack" variant="pri" icon="plug">
             {T.t('hub.sharedPaste')}
           </Button>
           <Link className="link" href="/setup">

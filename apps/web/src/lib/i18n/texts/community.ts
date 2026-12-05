@@ -5,7 +5,7 @@ export const community = {
   "hub.showcaseH": ["Vitrine da comunidade", "Community showcase"],
   "hub.showcaseSub": ["Packs enviados por quem usa o Specialist Agent e aprovados pela curadoria.", "Packs submitted by people who use Specialist Agent and approved by our curators."],
   "hub.sharedH": ["Recebeu um pack de alguém?", "Got a pack from someone?"],
-  "hub.sharedSub": ["Todo pack e todo setup cabem num código que começa com SA-. Cole o código na página de packs e os itens entram no seu setup, prontos para instalar.", "Every pack and every setup fits in a code that starts with SA-. Paste the code on the packs page and the items go into your setup, ready to install."],
+  "hub.sharedSub": ["Todo pack e todo setup cabem num link ou num código que começa com SA-. Ao abrir, você vê o que vem nele, com o selo de cada item, e escolhe se põe no seu setup.", "Every pack and every setup fits in a link or a code that starts with SA-. When you open it, you see what's in it, with each item's seal, and choose whether to add it to your setup."],
   "hub.sharedPaste": ["Colar um código", "Paste a code"],
   "hub.sharedOwn": ["Compartilhar meu setup", "Share my setup"],
   "hub.discH": ["Discussões no GitHub", "Discussions on GitHub"],

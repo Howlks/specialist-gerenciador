@@ -4,7 +4,7 @@
 
 ## What it does
 
-Each official pack gets its own page, `/packs/<id>`. It shows what the pack installs and up to four more tabs: security, learn, community and help. Only a tab that has content shows up. A person's setup code opens on another page (`planned/shared-pack.md`).
+Each official pack gets its own page, `/packs/<id>`. It shows what the pack installs and up to four more tabs: security, learn, community and help. Only a tab that has content shows up. A person's setup code opens on another page (`site/shared-pack.md`).
 
 ## Rules
 
