@@ -50,7 +50,7 @@ html.sa-lock{overflow:hidden}
 .sa-dlg :focus-visible{outline:2px solid var(--sa-accent);outline-offset:2px}
 .sa-dlg p{margin:0}
 .sa-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px!important}
-.sa-meta>*{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--sa-line);background:var(--sa-card);font:500 12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sa-soft);text-decoration:none}
+.sa-meta>*{display:inline-flex;align-items:center;min-height:26px;padding:4px 10px;border-radius:13px;border:1px solid var(--sa-line);background:var(--sa-card);font:500 12px/1.35 "JetBrains Mono",ui-monospace,Consolas,monospace;color:var(--sa-soft);text-decoration:none}
 .sa-meta a{color:var(--sa-accent);border-color:rgba(242,163,114,.32)}
 .sa-meta a:hover{background:rgba(242,163,114,.1)}
 .sa-lede{font-size:16px;line-height:1.55;color:#fff;font-weight:500;text-wrap:pretty}
