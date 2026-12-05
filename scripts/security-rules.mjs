@@ -169,7 +169,7 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     { id: "popular", ok: stars >= limiteEstrelas },
     { id: "comunidade", ok: stats.contribuidores == null ? null : stats.contribuidores >= 3 },
     { id: "oficial", ok: item.official ? true : null },
-    { id: "comandos", ok: outsideCatalog && !installationLines(item.i).length ? null : inst.comandos },
+    { id: "comandos", ok: outsideCatalog && !installationLines(item.i || {}).length ? null : inst.comandos },
     { id: "conteudo", ok: codeWasRead(conteudo) ? !fromCode.some((a) => a.nivel !== "info") : null },
   ];
   if (unknownRepo) for (const c of checks) if (REPUTATION_CHECKS.includes(c.id)) c.ok = null;
