@@ -1,5 +1,6 @@
 // Install plan: the list of steps for each item, the prerequisites and the warnings.
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
+import { AI_KINDS, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
 import { isNew, securityLevel } from './catalog.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
@@ -50,6 +51,7 @@ export const TXT = {
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
   opened: (name: string) => `Abri a página do ${name}. `,
   openHint: 'Baixe e instale por lá.',
+  ...RECIPE_TXT,
 }
 export type PlanTexts = typeof TXT
 
@@ -62,6 +64,8 @@ export interface StepContext {
   has?: (cmd: string) => boolean
   tx?: Partial<PlanTexts>
   join?: JoinPath
+  /** The AI the item goes into (default `claude`). Only `skill`, `mcp`, `plugin` and `mod` change with it. */
+  ai?: InstallAi
 }
 
 export type ItemStatus = 'install' | 'manual' | 'skip'
@@ -70,6 +74,8 @@ export interface ItemPlan {
   status: ItemStatus
   steps: Step[]
   reason?: string
+  /** The destination AI for `skill`, `mcp`, `plugin` and `mod`; null for the rest, which install the same way in any AI. */
+  ai: InstallAi | null
 }
 
 /** Steps of an item for the chosen system. */
@@ -80,11 +86,20 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const join = ctx.join || simpleJoin
   const i = m.i
   const steps: Step[] = []
-  if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps }
-  const shell = (cmd: string, cwd: string) => {
+  const ai = AI_KINDS.includes(m.kind) ? ctx.ai || 'claude' : null
+  if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
+  const toShell = (cmd: string, cwd: string): Step | null => {
     const k = marketplaceState(cmd, seen)
-    if (k === 2) return
-    steps.push({ type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 })
+    if (k === 2) return null
+    return { type: 'shell', cmd: os === 'win' ? cmdQuotes(winMcp(cmd)) : cmd, cwd, lenient: k === 1 }
+  }
+  if (ai && ai !== 'claude') {
+    const r = aiRecipe(m, ai, { os, base, home, join, shell: toShell, tx: T })
+    return 'skip' in r ? { status: 'skip', reason: r.skip, steps, ai } : { status: 'install', steps: r.steps, ai }
+  }
+  const shell = (cmd: string, cwd: string) => {
+    const s = toShell(cmd, cwd)
+    if (s) steps.push(s)
   }
   const uvVenv = (cwd: string): Step => ({ type: 'exec', file: 'uv', args: ['venv', '--python', '3.11', '--allow-existing'], cwd })
   switch (i.t) {
@@ -93,10 +108,10 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
       break
     case 'one': {
       const line = os === 'win' ? i.win : i.mac
-      if (!line) return { status: 'skip', reason: T.noCmd(os), steps }
+      if (!line) return { status: 'skip', reason: T.noCmd(os), steps, ai }
       if (os === 'linux' && /^brew\s/.test(line) && !has('brew')) {
         steps.push({ type: 'msg', text: T.linuxBrew(m.name, line) })
-        return { status: 'manual', steps }
+        return { status: 'manual', steps, ai }
       }
       steps.push(
         os === 'win'
@@ -136,7 +151,7 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
       break
     }
   }
-  return { status: isManual(i) ? 'manual' : 'install', steps }
+  return { status: isManual(i) ? 'manual' : 'install', steps, ai }
 }
 
 const names = (list: { name: string }[]) => list.map((x) => x.name).join(', ')
@@ -225,6 +240,8 @@ export interface PlanOptions {
   prereqTx?: Partial<PrereqTexts>
   localize?: (m: CatalogItem) => CatalogItem
   join?: JoinPath
+  /** The AI the `skill`, `mcp`, `plugin` and `mod` items go into (default `claude`: the plan is the Claude Code one). */
+  ai?: InstallAi
 }
 
 export interface PrereqStatus {
@@ -235,6 +252,8 @@ export interface PrereqStatus {
 
 export interface Plan {
   os: OS
+  /** The destination AI of the `skill`, `mcp`, `plugin` and `mod` items. */
+  ai: InstallAi
   base: string
   home: string
   torch: string
@@ -251,7 +270,7 @@ export interface Plan {
 
 /** Builds the full plan. opts.has and opts.hasPrereq check the computer (in the tests they are fakes). */
 export function buildPlan(requested: readonly string[], cat: Catalog, index: CatalogIndex, opts: PlanOptions): Plan {
-  const { os, pc = null, base, home } = opts
+  const { os, pc = null, base, home, ai = 'claude' } = opts
   const has = opts.has || (() => false)
   const hasPrereq = opts.hasPrereq || (() => null)
   const { ids, why } = resolveDeps(requested, index.byId)
@@ -262,11 +281,14 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
     .map((m) => ({
       m,
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
-      ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join }),
+      ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join, ai }),
     }))
   const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisitos }
-  // A skipped item (no version or no command for the system) does not ask for a prerequisite.
-  const list = items.filter((it) => it.status !== 'skip').map((it) => it.m)
+  // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or
+  // Codex recipe does not need Claude Code.
+  const list = items
+    .filter((it) => it.status !== 'skip')
+    .map((it) => (it.ai && it.ai !== 'claude' ? { ...it.m, need: it.m.need.filter((x) => x !== 'claude') } : it.m))
   const prereqs = neededPrereqs(list, os).map((id) => ({ id, label: labels[id] || id, found: hasPrereq(id) }))
   const missing = prereqs.filter((p) => p.found === false).map((p) => p.id)
   const wantBrew = os === 'mac' && items.some((it) => it.status !== 'skip' && it.m.i.t === 'one' && /^brew\s/.test(it.m.i.mac || ''))
@@ -274,6 +296,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
   const notices = planNotices(items, cat, index, { pc, torch })
   return {
     os,
+    ai,
     base,
     home,
     torch,

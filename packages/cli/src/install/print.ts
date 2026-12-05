@@ -1,4 +1,5 @@
 // Shows the install plan in the terminal, with all commands before running.
+import { AI_LABEL } from '@specialist-agent/core/ai-recipe'
 import { advancedText } from '@specialist-agent/core/catalog'
 import { OS_NAMES } from '@specialist-agent/core/hardware'
 import type { Plan } from '@specialist-agent/core/plan'
@@ -10,6 +11,10 @@ export function stepText(s: Step): string {
   if (s.type === 'shell') return s.cmd
   if (s.type === 'open') return 'página para baixar: ' + s.url
   if (s.type === 'mkdir') return 'cria a pasta ' + tilde(s.path)
+  if (s.type === 'mcp') {
+    const launch = 'url' in s.config ? s.config.url : [s.config.command, ...s.config.args].map(quoteArg).join(' ')
+    return `registra o conector ${s.name} no ${AI_LABEL[s.ai]}: ${launch}`
+  }
   return s.text
 }
 
@@ -19,6 +24,7 @@ function printStep(s: Step, indent: string) {
     say(`${indent}$ ${stepText(s)}${c.dim(extra)}`)
   } else if (s.type === 'mkdir') say(c.dim(indent + stepText(s)))
   else if (s.type === 'open') say(`${indent}→ ${stepText(s)}`)
+  else if (s.type === 'mcp') say(`${indent}+ ${stepText(s)}${c.dim(' (se ainda não existir)')}`)
   else say(c.yellow(wrap('i ' + s.text, indent.length)))
 }
 
@@ -38,17 +44,18 @@ export function printPlan(plan: Plan, { catalogNote }: { catalogNote?: string } 
   const skipped = plan.items.filter((it) => it.status === 'skip')
   say()
   say('  ' + c.bold('Plano de instalação') + c.dim(` · ${OS_NAMES[plan.os]} · pasta ${tilde(plan.base)}`))
+  say('  ' + `Destino: ${c.bold(AI_LABEL[plan.ai])}`)
   if (catalogNote) say('  ' + c.dim(catalogNote))
   say()
   say('  ' + c.bold(`Vai instalar (${active.length})`))
   active.forEach((it, n) => {
     const tags = (it.why ? c.dim(` · vem junto porque ${it.why.name} precisa`) : '') + (it.status === 'manual' ? c.yellow(' · você termina') : '')
-    say(`    ${n + 1}. ${it.m.name}  ${c.dim(it.m.id)}${tags}`)
+    say(`    ${n + 1}. ${it.m.name}  ${c.dim(it.m.id)}${it.ai ? c.dim(` · ${AI_LABEL[it.ai]}`) : ''}${tags}`)
   })
   if (skipped.length) {
     say()
-    say('  ' + c.bold('Pulados neste sistema'))
-    skipped.forEach((it) => say(`    - ${it.m.name}: ${it.reason}`))
+    say('  ' + c.bold(plan.ai === 'claude' ? 'Pulados neste sistema' : 'Pulados'))
+    skipped.forEach((it) => say(`    - ${it.m.name}${it.ai ? c.dim(` · ${AI_LABEL[it.ai]}`) : ''}: ${it.reason}`))
   }
   if (plan.prereqs.length) {
     say()

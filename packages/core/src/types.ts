@@ -136,6 +136,8 @@ export type Step =
   | { type: 'open'; url: string; label?: string; auto?: boolean }
   | { type: 'msg'; text: string; label?: string; manual?: boolean }
   | { type: 'mkdir'; path: string; label?: string }
+  /** Registers an MCP server in the AI's user configuration (`~/.cursor/mcp.json` or the Codex `config.toml`); an existing key stays. */
+  | { type: 'mcp'; ai: 'cursor' | 'codex'; name: string; config: { command: string; args: string[] } | { url: string }; label?: string }
 
 /** The computer, as the terminal and the app detect it (or the user provides it). */
 export interface PC {

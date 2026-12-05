@@ -91,6 +91,8 @@ export const STEP_TX_EN: PlanTexts = {
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `I opened the ${name} page. `,
   openHint: 'Download and install it from there.',
+  noRecipe: (ai) => `No recipe for ${ai}`,
+  claudeOnly: (ai) => `No recipe for ${ai}: Claude Code only`,
 }
 export const PRE_TX_EN: PrereqTexts = {
   noWinget: (label) => `${label} is missing and winget was not found. Install "App Installer" from the Microsoft Store and try again.`,

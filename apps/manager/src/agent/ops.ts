@@ -29,6 +29,10 @@ export function toJobStep(s: Step, extra: Partial<RunStep> = {}): RunStep {
       return { k: 'open', url: s.url, label: s.label, ...extra }
     case 'mkdir':
       return { k: 'mkdir', path: s.path, ...extra }
+    case 'mcp':
+      // The window plans only for Claude Code (no `ai` yet), so its plans never have this step: the window's half of
+      // planned/manage-cursor-and-codex.md (R13, R15) runs it.
+      throw new Error(`The window does not register MCP servers in ${s.ai} yet.`)
     default:
       return { k: 'note', text: s.text, label: s.label, ...extra }
   }

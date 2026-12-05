@@ -9,7 +9,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'help' | 'version'
 
 /** The English names: each command and the English aliases the help shows. */
 const ENGLISH_COMMANDS: Record<string, Command> = {
@@ -18,6 +18,7 @@ const ENGLISH_COMMANDS: Record<string, Command> = {
   catalog: 'catalog',
   combos: 'combos', combo: 'combos', packs: 'combos',
   install: 'install',
+  remove: 'remove',
   link: 'link',
   rollback: 'rollback',
   pc: 'pc', doctor: 'pc',
@@ -88,7 +89,8 @@ const ALLOWED: Record<Command, Flag[]> = {
   agent: ['background', 'allData', 'noAutostart', 'noDesktop', 'noProtocol'],
   catalog: ['all', 'update', 'type', 'category', 'where', 'os'],
   combos: ['update'],
-  install: ['yes', 'dryRun', 'update', 'gpu', 'vram', 'ram', 'os', 'advanced'],
+  install: ['yes', 'dryRun', 'update', 'gpu', 'vram', 'ram', 'os', 'advanced', 'ai'],
+  remove: ['ai', 'yes', 'dryRun'],
   // The link comes from the system (browser): no flags of its own and no leftover; run.ts handles --help and --version first (-v: only the version).
   link: [],
   rollback: [],

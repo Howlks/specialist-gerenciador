@@ -1,0 +1,129 @@
+// The install recipe for Cursor and Codex (planned/manage-cursor-and-codex.md R10 to R14), with a small made-up catalog
+// in the shapes the real one has.
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { readMcpAdd, splitWords } from '../src/ai-recipe.ts'
+import { indexCatalog, normalizeCatalog } from '../src/catalog.ts'
+import { buildPlan, itemSteps } from '../src/plan.ts'
+import type { Catalog, OS } from '../src/types.ts'
+
+const H = '/casa/ana'
+const BASE = '/casa/ana/SpecialistAgent'
+
+const cat: Catalog = normalizeCatalog({
+  versao: 1,
+  limiteEstrelas: 500,
+  categorias: { codigo: 'Código' },
+  tipos: { skill: 'Skill' },
+  ambientes: { ccpc: { nome: 'Claude Code', curto: 'Claude Code' } },
+  prerequisitos: {},
+  pacotes: [],
+  itens: [
+    { id: 'emil', kind: 'skill', need: ['node'], i: { t: 'cmd', c: ['npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y'] } },
+    { id: 'reverse', kind: 'skill', need: ['uv', 'node', 'claude'], i: { t: 'cmd', c: ['uv tool install reverse-api-engineer', 'npx -y skills add kalil0321/reverse-api-engineer -a claude-code -g -y'] } },
+    { id: 'via-claude', kind: 'skill', need: ['claude'], i: { t: 'cmd', c: ['claude plugin install x@y', 'npx -y skills add a/b -a claude-code -g -y'] } },
+    { id: 'no-skills-add', kind: 'skill', need: ['node'], i: { t: 'cmd', c: ['npx --yes img2threejs@latest install'] } },
+    { id: 'roblox', kind: 'skill', need: ['git'], i: { t: 'skilldir', url: 'https://github.com/a/roblox', dir: 'roblox-game' } },
+    { id: 'playwright', kind: 'mcp', need: ['claude', 'node'], i: { t: 'cmd', c: ['claude mcp add --scope user playwright -- npx @playwright/mcp@latest'] } },
+    { id: 'supabase', kind: 'mcp', need: ['claude'], i: { t: 'cmd', c: ['claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp'] } },
+    { id: 'burp', kind: 'mcp', need: ['claude'], i: { t: 'cmd', c: ['claude mcp add --scope user --transport sse burp http://127.0.0.1:9876'] } },
+    { id: 'with-env', kind: 'mcp', need: ['claude'], i: { t: 'cmd', c: ['claude mcp add --scope user -e KEY=1 envy -- npx envy'] } },
+    { id: 'jadx', kind: 'mcp', need: ['git', 'uv', 'claude'], i: { t: 'cmd', c: ['uv tool install --python 3.12 git+https://github.com/z/jadx-mcp-server', 'claude mcp add --scope user jadx -- jadx_mcp_server'] } },
+    { id: 'field', kind: 'mcp', need: ['claude'], mcp: { command: 'npx', args: ['field-mcp@1.2.3'] }, i: { t: 'cmd', c: ['claude mcp add --scope user field -- npx field-mcp@latest'] } },
+    { id: 'via-plugin', kind: 'mcp', need: ['claude'], i: { t: 'cmd', c: ['claude plugin marketplace add a/b', 'claude plugin install c@b'] } },
+    { id: 'info-mcp', kind: 'mcp', need: ['claude'], i: { t: 'info', msg: 'Rode npx ctx7 setup.' } },
+    { id: 'hud', kind: 'plugin', need: ['claude'], i: { t: 'cmd', c: ['claude plugin install hud@x'] } },
+    { id: 'skin', kind: 'mod', need: ['claude'], i: { t: 'cmd', c: ['claude plugin install skin@x'] } },
+    { id: 'tool', kind: 'app', need: ['git'], i: { t: 'repo', url: 'https://github.com/a/tool', dir: 'tool' } },
+  ].map((m) => ({ name: m.id, repo: 'a/' + m.id, env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, ...m })),
+} as unknown as Catalog)
+const index = indexCatalog(cat)
+
+const steps = (id: string, ai: 'claude' | 'cursor' | 'codex', os: OS = 'linux') =>
+  itemSteps(index.byId[id]!, { os, base: BASE, home: H, torch: 'cpu', seen: new Set(), join, ai })
+
+describe('skills (R11)', () => {
+  it('skills add with -a claude-code becomes -a cursor or -a codex; the other commands stay', () => {
+    expect(steps('emil', 'cursor')).toEqual({ status: 'install', ai: 'cursor', steps: [{ type: 'shell', cwd: BASE, lenient: false, cmd: 'npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a cursor -g -y' }] })
+    expect(steps('reverse', 'codex').steps.map((s) => s.type === 'shell' && s.cmd)).toEqual(['uv tool install reverse-api-engineer', 'npx -y skills add kalil0321/reverse-api-engineer -a codex -g -y'])
+  })
+
+  it('no recipe when a command starts with claude, or there is no skills add', () => {
+    expect(steps('via-claude', 'cursor')).toEqual({ status: 'skip', ai: 'cursor', steps: [], reason: 'Sem receita para o Cursor' })
+    expect(steps('no-skills-add', 'codex').reason).toBe('Sem receita para o Codex')
+  })
+
+  it('skilldir clones into ~/.cursor/skills (Cursor) or ~/.agents/skills (Codex), unless the folder exists', () => {
+    for (const [ai, folder] of [['cursor', '.cursor'], ['codex', '.agents']] as const) {
+      const dest = join(H, folder, 'skills', 'roblox-game')
+      expect(steps('roblox', ai).steps).toEqual([{ type: 'exec', file: 'git', args: ['clone', '--depth', '1', 'https://github.com/a/roblox', dest], cwd: BASE, unlessExists: dest, cloneOf: 'https://github.com/a/roblox' }])
+    }
+  })
+})
+
+describe('connectors (R12)', () => {
+  it('claude mcp add -- <command> becomes an mcp step; on Windows npx runs through cmd /c', () => {
+    expect(steps('playwright', 'cursor').steps).toEqual([{ type: 'mcp', ai: 'cursor', name: 'playwright', config: { command: 'npx', args: ['@playwright/mcp@latest'] } }])
+    expect(steps('playwright', 'codex', 'win').steps).toEqual([{ type: 'mcp', ai: 'codex', name: 'playwright', config: { command: 'cmd', args: ['/c', 'npx', '@playwright/mcp@latest'] } }])
+  })
+
+  it('--transport http gives a url in both AIs; sse only in Cursor', () => {
+    for (const ai of ['cursor', 'codex'] as const) expect(steps('supabase', ai).steps).toEqual([{ type: 'mcp', ai, name: 'supabase', config: { url: 'https://mcp.supabase.com/mcp' } }])
+    expect(steps('burp', 'cursor').steps).toEqual([{ type: 'mcp', ai: 'cursor', name: 'burp', config: { url: 'http://127.0.0.1:9876' } }])
+    expect(steps('burp', 'codex')).toMatchObject({ status: 'skip', reason: 'Sem receita para o Codex' })
+  })
+
+  it('the other commands stay; a flag beyond --scope and --transport, a plugin or an info item has no recipe', () => {
+    expect(steps('jadx', 'cursor').steps.map((s) => s.type)).toEqual(['shell', 'mcp'])
+    expect(steps('with-env', 'cursor').status).toBe('skip')
+    expect(steps('via-plugin', 'codex').status).toBe('skip')
+    expect(steps('info-mcp', 'cursor').status).toBe('skip')
+  })
+
+  it("the catalog's mcp field wins over the command", () => {
+    expect(steps('field', 'cursor').steps).toEqual([{ type: 'mcp', ai: 'cursor', name: 'field', config: { command: 'npx', args: ['field-mcp@1.2.3'] } }])
+  })
+
+  it('readMcpAdd and splitWords read only the shapes of R12', () => {
+    expect(readMcpAdd('claude mcp add --scope user x -- npx -y "a b"')).toEqual({ name: 'x', transport: 'stdio', config: { command: 'npx', args: ['-y', 'a b'] } })
+    expect(readMcpAdd('claude mcp add x -- npx a')).toBeNull()
+    expect(readMcpAdd('claude mcp add --scope project x -- npx a')).toBeNull()
+    expect(readMcpAdd('claude mcp add --scope user --transport http x https://a/mcp extra')).toBeNull()
+    expect(readMcpAdd('claude mcp add --scope user --transport http x --header "A: b" https://a')).toBeNull()
+    expect(splitWords('a "b c" \'d\' ""')).toEqual(['a', 'b c', 'd', ''])
+    expect(splitWords('a "b')).toBeNull()
+  })
+})
+
+describe('plan (R10, R14)', () => {
+  it('plugin and mod in another AI are skipped with the Claude Code reason; other kinds keep their steps and get no AI', () => {
+    for (const id of ['hud', 'skin']) expect(steps(id, 'codex')).toEqual({ status: 'skip', ai: 'codex', steps: [], reason: 'Sem receita para o Codex: só no Claude Code' })
+    expect(steps('tool', 'cursor')).toEqual({ ...steps('tool', 'claude'), ai: null })
+    expect(steps('tool', 'claude').ai).toBeNull()
+  })
+
+  it('with claude (or no ai) the plan is the Claude Code one, step by step', () => {
+    const ids = cat.itens.map((m) => m.id)
+    const opts = { os: 'win' as const, base: BASE, home: H, join, hasPrereq: () => false, has: () => true }
+    const before = buildPlan(ids, cat, index, opts)
+    const claude = buildPlan(ids, cat, index, { ...opts, ai: 'claude' })
+    expect(claude).toEqual(before)
+    expect(claude.ai).toBe('claude')
+    expect(claude.items.find((it) => it.m.id === 'roblox')!.steps[0]).toMatchObject({ unlessExists: join(H, '.claude', 'skills', 'roblox-game') })
+    expect(claude.items.filter((it) => it.ai === 'claude').map((it) => it.m.id)).toEqual(ids.filter((id) => id !== 'tool'))
+  })
+
+  it('an item with a Cursor or Codex recipe does not pull Claude Code', () => {
+    const plan = buildPlan(['supabase', 'jadx', 'hud'], cat, index, { os: 'linux', base: BASE, home: H, join, ai: 'cursor', hasPrereq: () => false })
+    expect(plan.prereqs.map((p) => p.id)).toEqual(['git', 'uv'])
+    expect(plan.installsClaude).toBe(false)
+    expect(buildPlan(['supabase'], cat, index, { os: 'linux', base: BASE, home: H, join, hasPrereq: () => false }).installsClaude).toBe(true)
+  })
+
+  it('the recipe module runs in the browser: no node: import', () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ai-recipe.ts'), 'utf8')
+    expect(src).not.toMatch(/from ['"]node:/)
+  })
+})
