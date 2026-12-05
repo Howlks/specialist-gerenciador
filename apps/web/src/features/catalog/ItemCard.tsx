@@ -82,8 +82,8 @@ export function ItemCard({ item }: { item: Item }) {
         <SecuritySeal item={item} />
       </div>
       <ItemMarks id={item.id} />
-      {/* The item's own page; the rest of the card opens the drawer. */}
-      <Link className={s.page} href={itemRoute(item.id)} onClick={(e) => e.stopPropagation()} aria-label={T.t('dr.pageAria', { x: name })}>
+      {/* The item's own page; the rest of the card opens the drawer. No prefetch: a grid shows dozens of cards. */}
+      <Link className={s.page} href={itemRoute(item.id)} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={T.t('dr.pageAria', { x: name })}>
         {T.t('dr.page')}
         <Icon name="chevron" />
       </Link>
