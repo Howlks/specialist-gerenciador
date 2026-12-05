@@ -498,6 +498,13 @@ test("scan: Go, Ruby, Rust and PHP calls give their finding; in a comment or onl
   assert.equal(isRelevant("cmd/main_test.go"), false, "a Go test is not read");
   assert.equal(isRelevant("spec/a_spec.rb"), false, "spec/ is left out like test/");
   assert.deepEqual(scanFile("cmd/main_test.go", 'os.RemoveAll(os.Getenv("HOME"))'), []);
+  for (const file of ["src/a.test.ts", "src/a.spec.js", "lib/a_spec.rb", "pkg/test_a.py", "pkg/a_test.py"]) assert.equal(isRelevant(file), false, file);
+  // A Rust test module is compiled only for `cargo test`: its lines are not read; the code after it is.
+  const payload = '    for p in ["; rm -rf /;", "../etc"] { check(p); }';
+  const rust = ["fn main() {}", "#[cfg(test)]", "mod tests {", "    #[test]", "    fn hostile() {", payload, "    }", "}", 'fn after() { fs::remove_dir_all("/").unwrap(); }'];
+  assert.deepEqual(scanFile("src/a.rs", rust.slice(0, 8).join("\n")), [], "an injection payload inside #[cfg(test)] mod tests");
+  assert.deepEqual(scanFile("src/a.rs", payload).map((f) => [f.id, f.linha]), [["apaga-arquivos", 1]], "the same line outside a test module");
+  assert.deepEqual(scanFile("src/a.rs", rust.join("\n")).map((f) => [f.id, f.linha]), [["apaga-arquivos", 9]], "the code after the test module is read");
   assert.equal(RULES_VERSION, 4);
   for (const id of ["pos-instalacao", "binario"]) assert.ok(FINDING_IDS.includes(id), id);
 });

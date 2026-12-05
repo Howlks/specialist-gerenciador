@@ -187,8 +187,9 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
 const INSTRUCTIONS = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|commands|skills|\.claude)\/.+\.md$/i;
 const CODE = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts|rb|go|rs|php)$/i;
 const IGNORE = /(^|\/)(node_modules|dist|build|vendor|test|tests|spec|__tests__|examples?|fixtures|docs?|\.github)\//i;
-const GO_TEST = /_test\.go$/i;
-const isCode = (filePath) => CODE.test(filePath) && !IGNORE.test(filePath) && !GO_TEST.test(filePath);
+// Test files outside a test folder: Go's `_test.go`, `.test.*` and `.spec.*`, Ruby's `_spec.rb` and Python's `test_*.py`.
+const TEST_FILE = /(_test\.(go|py)|\.(test|spec)\.[a-z]+|_spec\.rb)$|(^|\/)test_[^/]*\.py$/i;
+const isCode = (filePath) => CODE.test(filePath) && !IGNORE.test(filePath) && !TEST_FILE.test(filePath);
 const SHELL = /\.(sh|bash|zsh|ps1|psm1|bat|cmd)$/i;
 // Files that are never read (catalog-security R23, R26): binaries, and code in a language the patterns do not cover.
 const BINARY = /\.(exe|dll|so|dylib|msi|dmg|pkg|deb|rpm|apk|jar|wasm|node)$/i;
@@ -255,6 +256,34 @@ const LANGS = {
   },
 };
 const langOf = (filePath) => LANGS[/\.(go|rb|rs|php)$/i.exec(filePath)?.[1]?.toLowerCase()] || null;
+
+/**
+ * The lines of a Rust file with each `#[cfg(test)] mod … { … }` block blanked (same line numbers): a test module is
+ * compiled only for `cargo test`, never into what the user runs. The block ends at its matching brace, counted outside
+ * string literals; without one, it goes to the end of the file.
+ */
+export function withoutRustTests(lines) {
+  const out = [...lines];
+  const MOD = /^\s*(#\[cfg\(test\)\]\s*)?(pub(\([^)]*\))?\s+)?mod\s+\w+\s*\{/;
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*#\[cfg\(test\)\]/.test(lines[i])) continue;
+    let j = i;
+    if (!MOD.test(lines[j])) {
+      j = i + 1;
+      while (j < lines.length && (!lines[j].trim() || /^\s*(#\[|\/\/)/.test(lines[j]))) j++;
+      if (j >= lines.length || !MOD.test(lines[j])) continue;
+    }
+    let depth = 0;
+    let k = j;
+    for (; k < lines.length; k++) {
+      for (const ch of outsideStrings(lines[k]).replace(/\/\/.*$/, "")) depth += ch === "{" ? 1 : ch === "}" ? -1 : 0;
+      if (depth <= 0) break;
+    }
+    for (let x = i; x <= Math.min(k, lines.length - 1); x++) out[x] = "";
+    i = k;
+  }
+  return out;
+}
 
 // The first line of a Go, Ruby, Rust or PHP file that matches each language pattern, outside a comment.
 function langFindings(lang, lines) {
@@ -377,12 +406,14 @@ export function scanFile(filePath, text, repo = "", { cited = false } = {}) {
   const findings = [];
   const raw = String(text);
   const lines = raw.split("\n");
+  // Rust keeps its tests in the same file: the lines of a `#[cfg(test)]` module are not read (R9).
+  const code = type === "codigo" && /\.rs$/i.test(filePath) ? withoutRustTests(lines) : lines;
   for (const p of PATTERNS) {
     if (p.onde !== type) continue;
-    const n = lines.findIndex((l) => p.re.test(l) && !isDefense(p.id, l, type, lang));
+    const n = code.findIndex((l) => p.re.test(l) && !isDefense(p.id, l, type, lang));
     if (n >= 0) findings.push(finding(p.id, filePath, lines, n));
   }
-  if (lang) for (const [id, n] of langFindings(lang, lines)) if (!findings.some((f) => f.id === id)) findings.push(finding(id, filePath, lines, n));
+  if (lang) for (const [id, n] of langFindings(lang, code)) if (!findings.some((f) => f.id === id)) findings.push(finding(id, filePath, lines, n));
   let n;
   if (type === "instrucoes") {
     // Invisible text only counts in what the model reads. In code, whoever has these characters is usually the filter that removes them.
