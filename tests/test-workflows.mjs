@@ -165,8 +165,9 @@ const STATUS = /\b(always|success|failure|cancelled)\(\s*\)/;
 
 // Whether each job can run, for one trigger: `vars` gives the known repository variables (the others are unknown),
 // `inputs.*` is empty (Run workflow with its defaults, or no inputs at all), and a job that needs a skipped job sees
-// `needs.<job>.result == 'skipped'` and empty outputs. Returns job name -> true, false or U.
-function canRun(wf, event, vars, visibility = U) {
+// `needs.<job>.result == 'skipped'` and empty outputs. `schedule` is the cron of a schedule tick (unknown when not
+// given). Nobody cancels the modeled run, so `cancelled()` is false. Returns job name -> true, false or U.
+function canRun(wf, event, vars, visibility = U, schedule = U) {
   const result = {};
   const pending = Object.keys(wf.jobs);
   while (pending.length) {
@@ -178,6 +179,7 @@ function canRun(wf, event, vars, visibility = U) {
     const ctx = (path) => {
       if (path === "github.event_name") return event;
       if (path === "github.event.repository.visibility") return visibility;
+      if (path === "github.event.schedule") return event === "schedule" ? schedule : "";
       let m;
       if ((m = /^vars\.(\w+)$/.exec(path))) return m[1] in vars ? vars[m[1]] : U;
       if (path.startsWith("inputs.")) return "";
@@ -191,7 +193,8 @@ function canRun(wf, event, vars, visibility = U) {
     const fn = (f, args) => {
       if (f === "always") return true;
       if (f === "success") return skipped.length ? false : job.needs.length ? U : true;
-      if (f === "failure" || f === "cancelled") return skipped.length === job.needs.length && job.needs.length ? false : U;
+      if (f === "cancelled") return false;
+      if (f === "failure") return skipped.length === job.needs.length && job.needs.length ? false : U;
       if (f === "contains" && args.every((a) => a !== U)) return String(args[0]).toLowerCase().includes(String(args[1]).toLowerCase());
       return U;
     };
@@ -407,7 +410,8 @@ test("video suggestions: the gated suggest job, the ungated cleanup and the YouT
   const wf = byFile["video-suggestions.yml"];
   assert.equal(wf.name, "Sugerir vídeos");
   assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
-  assert.match(children(wf.on).schedule.lines.join("\n"), /cron: "29 11 \* \* 2"/);
+  // The weekly tick searches; the daily tick only cleans, so a comment is gone by day 29 (video-suggestions R17).
+  assert.deepEqual([...children(wf.on).schedule.lines.join("\n").matchAll(/cron: "([^"]+)"/g)].map((m) => m[1]), ["29 11 * * 2", "17 3 * * *"]);
   assert.deepEqual(Object.keys(children(children(children(wf.on).workflow_dispatch.lines).inputs.lines)), ["items", "since_days"]);
   assert.deepEqual(wf.permissions, { contents: "read", issues: "write" });
   assert.deepEqual(wf.concurrency, { group: "video-suggestions", "cancel-in-progress": "false" });
@@ -426,9 +430,19 @@ test("video suggestions: the gated suggest job, the ungated cleanup and the YouT
   assert.deepEqual(suggest.needs, ["cleanup"]);
   assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "", SA_VIDEOS: "ligado" }).suggest, false);
   assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "ligada", SA_VIDEOS: "" }).suggest, false);
-  assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "ligada", SA_VIDEOS: "ligado" }).suggest, true);
+  const on = { SA_AUTOMACAO: "ligada", SA_VIDEOS: "ligado" };
+  assert.equal(canRun(wf, "schedule", on, U, "29 11 * * 2").suggest, true);
+  assert.equal(canRun(wf, "schedule", on, U, "17 3 * * *").suggest, false, "the daily tick only cleans");
   assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "", SA_VIDEOS: "" }).suggest, true);
-  assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "" }).cleanup, true);
+  for (const tick of ["29 11 * * 2", "17 3 * * *"]) assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "" }, U, tick).cleanup, true);
+  // A failed cleanup does not hold the suggestions; a cancel stops them.
+  assert.match(suggest.if, /^\$\{\{ !cancelled\(\) && \(/);
+  // No job keeps the GitHub token in .git/config, where the step with the YouTube key could read it (R8a).
+  for (const job of [cleanup, suggest]) {
+    const checkout = steps(job).filter((s) => s.includes("actions/checkout@"));
+    assert.equal(checkout.length, 1);
+    assert.match(checkout[0], /persist-credentials: false/);
+  }
   // R8a: the YouTube key reaches only the search step, which has no GitHub token.
   const all = steps(suggest);
   const withKey = all.filter((s) => s.includes("secrets.SA_YOUTUBE_API_KEY"));

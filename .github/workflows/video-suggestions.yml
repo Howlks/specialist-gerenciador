@@ -5,10 +5,12 @@ name: Sugerir vídeos
 # The suggest job only runs on its own with SA_AUTOMACAO=ligada and SA_VIDEOS=ligado; "Run workflow" always runs it.
 # The cleanup job has no gate on purpose: it only deletes the robot's own comments older than 28 days (YouTube API
 # data is kept at most 30 days) and writes nothing to the repository, so the deletion goes on while the rest is off.
+# It runs every day (the second cron), so a comment is gone by day 29; the daily tick runs only the cleanup.
 # docs/specs/operations/video-suggestions.md and docs/specs/operations/gates-and-secrets.md (R3a, R4a, R8a)
 on:
   schedule:
     - cron: "29 11 * * 2"
+    - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
       items:
@@ -34,6 +36,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -44,12 +48,15 @@ jobs:
 
   suggest:
     needs: cleanup
-    # always(): a failed cleanup does not hold the suggestions; it runs again on the next tick.
-    if: always() && (github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && vars.SA_VIDEOS == 'ligado'))
+    # !cancelled(): a failed cleanup does not hold the suggestions (it runs again the next day), but a cancel stops them.
+    # On the schedule only the weekly cron searches; the daily one is the cleanup's.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.schedule == '29 11 * * 2' && vars.SA_AUTOMACAO == 'ligada' && vars.SA_VIDEOS == 'ligado')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -57,7 +64,7 @@ jobs:
         run: node scripts/video-suggestions.mjs live > live-ids.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # The only step with the YouTube key, and it has no GitHub token. Fails (exit 1) only when every search fails.
+      # The only step with the YouTube key, and it has no GitHub token (checkout keeps none: persist-credentials false). Fails (exit 1) only when every search fails.
       - name: Buscar vídeos no YouTube
         run: node scripts/video-suggestions.mjs search --live live-ids.json > sugestoes.md
         env:

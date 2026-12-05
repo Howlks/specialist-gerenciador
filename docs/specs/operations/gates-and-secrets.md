@@ -14,14 +14,14 @@ R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
 R3. `SA_NPM=ligado` allows the `npm` job of "Lançar versão". Without it, the version goes out in the Release and on the site, not on npm.
 R3a. `SA_VIDEOS=ligado` (set on 2026-12-05), together with `SA_AUTOMACAO`, allows the weekly `suggest` job of "Sugerir vídeos" (`operations/video-suggestions.md` R2). "Run workflow" runs it without either.
 R4. "Validar", "Testar a instalação" and the `conferir` job of "Segurança do catálogo" (on pull requests) have no gate and do not write to the repository.
-R4a. The `cleanup` job of "Sugerir vídeos" has no gate on purpose and runs on every schedule tick and first on "Run workflow": it only deletes the robot's own marked comments older than 28 days on the issues with the label `videos` (YouTube API data is kept at most 30 days, `operations/video-suggestions.md` R17), with `GITHUB_TOKEN` only, and writes nothing to the repository. It is the one job with `issues: write` that runs on its own without `SA_AUTOMACAO`.
+R4a. The `cleanup` job of "Sugerir vídeos" has no gate on purpose and runs on every schedule tick (its own daily cron and the weekly one) and first on "Run workflow": it only deletes the robot's own marked comments older than 28 days on the issues with the label `videos`, so each is gone by day 29 (YouTube API data is kept at most 30 days, `operations/video-suggestions.md` R17), with `GITHUB_TOKEN` only, and writes nothing to the repository. It is the one job with `issues: write` that runs on its own without `SA_AUTOMACAO`.
 R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM` (both done); with the repository public, Pages on and `specialistagent.com.br` as this repository's custom domain (all done, the domain on 2026-12-03; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO` (still missing).
 
 **Secrets**
 R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
 R7. `SA_GOOGLE_DESKTOP_SECRET` (optional): secret of the Google installed app, read only in the package build. Without it or without `conta.googleClientIdDesktop`, the agent's account stays hidden.
 R8. npm uses no secret: publishing is through OIDC.
-R8a. `SA_YOUTUBE_API_KEY` (set on 2026-12-05): a YouTube Data API v3 key restricted to that API, read only in the search step of "Sugerir vídeos", which has no GitHub token, and sent only in the `x-goog-api-key` header. Without it the script prints that the suggestions are off and exits with 0 (`operations/video-suggestions.md` R1).
+R8a. `SA_YOUTUBE_API_KEY` (set on 2026-12-05): a YouTube Data API v3 key restricted to that API, read only in the search step of "Sugerir vídeos", which has no GitHub token (both checkouts use `persist-credentials: false`), and sent only in the `x-goog-api-key` header. Without it the script prints that the suggestions are off and exits with 0 (`operations/video-suggestions.md` R1).
 
 **Runtime environment variables**
 R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--update`.

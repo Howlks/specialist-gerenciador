@@ -25,7 +25,7 @@ On Tuesday, the **Sugerir vídeos** Action looks on YouTube (YouTube Data API) f
 2. Run the oEmbed check and copy `titulo`, `criador` and `canal` from its answer, never from the comment: the YouTube Data API data never goes into the catalog.
 3. Add it to the item's `videos` with the check date in `verificado`.
 
-Each comment is deleted after 28 days (the YouTube API rules keep that data at most 30 days), so decide within four weeks; a video not taken simply does not come back while its comment is up. For a backfill, **Actions > Sugerir vídeos > Run workflow** takes up to 24 ids in `items` and a window in days in `since_days` (1 to 365). When an item's name alone finds unrelated videos (a common word), give it a `videoQuery` (see the table below).
+Each comment is deleted after 28 days by a cleanup that runs every day, so it is gone by day 29 (the YouTube API rules keep that data at most 30 days); decide within four weeks. A video not taken does not come back while its comment is up, but it can come back in a later run once the comment is gone. A very long comment leaves the last items out and says which; run them again with `items`. For a backfill, **Actions > Sugerir vídeos > Run workflow** takes up to 24 ids in `items` and a window in days in `since_days` (1 to 365). When an item's name alone finds unrelated videos (a common word), give it a `videoQuery` (see the table below).
 
 ## Released commit
 

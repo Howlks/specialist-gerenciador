@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  KEEP_DAYS, MARKER, MAX_SEARCHES, NO_KEY, ROBOT,
+  CLEANUP_EVERY_DAYS, KEEP_DAYS, MARKER, MAX_COMMENT, MAX_SEARCHES, NO_KEY, ROBOT,
   commentBody, eligibleItems, escapeText, existingIds, expiredComments, formatDuration, isRelevant, issueBody, keepVideo,
   liveIdsFrom, parseDuration, parseItemsInput, parseSinceDays, planRun, queriesFor, rotation, runCleanup, runSuggestions,
 } from "../scripts/video-suggestions.mjs";
@@ -239,7 +239,7 @@ test("the comment: marker, date, items, quota, source, one heading per item, the
   assert.equal(lines[0], MARKER);
   assert.match(out.text, /## Sugestões de vídeos · 2026-12-08/);
   assert.match(out.text, /Items searched \(1, escolhidos no Run workflow \/ chosen in Run workflow\): `ollama`/);
-  assert.match(out.text, /Cota usada \/ Quota used: 2 de 48 buscas \(search\.list, 100 por dia\) e 1 consulta\(s\) de detalhes \(videos\.list\)\./);
+  assert.match(out.text, /Cota usada \/ Quota used: 2 de 48 buscas \(search\.list, 100 por dia\) e 1 consulta\(s\) de detalhes \(videos\.list\) \/ 2 of 48 searches \(search\.list, 100 a day\) and 1 detail call\(s\) \(videos\.list\)\./);
   assert.ok(lines.includes("Fonte: YouTube (YouTube Data API)"));
   assert.ok(lines.includes("### Ollama (`ollama`)"));
   assert.ok(lines.includes("- [ ] **Como instalar o Ollama no Windows** · Canal Um · https://www.youtube.com/watch?v=ptVideo0001 · https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaa1 · pt-BR · 12:34 · 2026-11-28"));
@@ -265,6 +265,37 @@ test("the comment escapes HTML and Markdown and mentions nobody (R15)", () => {
   const issue = issueBody("Owner/repo");
   for (const x of fixture("videos-list").items) assert.ok(!issue.includes(x.id) && !issue.includes(x.snippet.title));
   assert.match(issue, /YouTube Data API/);
+  // Both languages carry the oEmbed instruction.
+  assert.match(issue, /faça a checagem oEmbed e copie `titulo`, `criador` e `canal`/);
+  assert.match(issue, /run the oEmbed check and copy `titulo`, `criador` and `canal`/);
+});
+
+test("the comment stays under GitHub's size limit: whole items are left out with a note, no title is cut (R15a)", () => {
+  // Worst case: 100-character titles and channel names made only of characters that become references.
+  const nasty = "@#:[]()*_`|~!{}\\+=$^&<>\"'".repeat(4).slice(0, 100);
+  const base = fixture("videos-list").items[0];
+  const items = many(24);
+  const sections = items.map((item, k) => ({
+    item,
+    videos: [0, 1, 2].map((n) => ({ id: `v${String(k).padStart(2, "0")}x${n}aaaaaaa`.slice(0, 11), lang: "pt", video: { ...base, snippet: { ...base.snippet, title: nasty, channelTitle: nasty } } })),
+  }));
+  const plan = { items, publishedAfter: "2026-10-20T00:00:00.000Z", cycle: 6, slot: 0, manual: false };
+  const text = commentBody({ now: NOW, plan, stats: { searches: 48, lists: 2, failed: 0, quota: false, stoppedAt: null }, sections });
+  assert.ok(text.length <= MAX_COMMENT && MAX_COMMENT < 65536, `${text.length} characters`);
+  const kept = items.filter((i) => text.includes(`(\`${i.id}\`)\n`));
+  assert.ok(kept.length > 0 && kept.length < 24, `${kept.length} items kept`);
+  assert.deepEqual(kept, items.slice(0, kept.length), "the items left out are the last ones");
+  const left = items.slice(kept.length).map((i) => `\`${i.id}\``).join(", ");
+  assert.ok(text.includes(`${24 - kept.length} item(ns) ficaram de fora (${left})`));
+  assert.ok(text.includes(`${24 - kept.length} item(s) left out (${left})`));
+  // Every line kept carries the whole escaped title and channel.
+  const lines = text.split("\n").filter((l) => l.startsWith("- [ ] "));
+  assert.equal(lines.length, kept.length * 3);
+  for (const l of lines) assert.ok(l.startsWith(`- [ ] **${escapeText(nasty)}** · ${escapeText(nasty)} · `));
+  assert.match(text, /oEmbed/);
+  // A normal comment is untouched.
+  const small = commentBody({ now: NOW, plan: { ...plan, items: items.slice(0, 1) }, stats: { searches: 2, lists: 1, failed: 0, quota: false, stoppedAt: null }, sections: sections.slice(0, 1) });
+  assert.doesNotMatch(small, /left out/);
 });
 
 test("the cleanup deletes only the robot's marked comments older than 28 days, on every issue with the label (R17)", async () => {
@@ -279,6 +310,12 @@ test("the cleanup deletes only the robot's marked comments older than 28 days, o
     2: [{ id: 21, user: { login: ROBOT }, body: `${MARKER}\nclosed issue`, created_at: at(40) }],
   };
   assert.deepEqual(expiredComments(comments[1], NOW).map((c) => c.id), [11]);
+  // The cleanup runs every CLEANUP_EVERY_DAYS days (the daily cron of the workflow), so the worst age stays within the
+  // 30 days of the Developer Policies (III.E.4.d).
+  assert.ok(KEEP_DAYS + CLEANUP_EVERY_DAYS <= 30);
+  const crons = [...readFileSync(new URL("../.github/workflows/video-suggestions.yml", import.meta.url), "utf8").matchAll(/cron: "([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(CLEANUP_EVERY_DAYS, 1);
+  assert.ok(crons.some((c) => /^\d+ \d+ \* \* \*$/.test(c)), "a daily cron runs the cleanup");
   const calls = [];
   const fetchFn = async (url, init = {}) => {
     calls.push({ url, method: init.method || "GET", auth: init.headers?.authorization });

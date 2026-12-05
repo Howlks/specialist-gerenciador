@@ -33,6 +33,10 @@ export const LIST_BATCH = 50;
 export const PER_ITEM = 3;
 export const MIN_SECONDS = 60;
 export const KEEP_DAYS = 28;
+// The cleanup runs every day (the daily cron of the workflow), so a comment is gone by day KEEP_DAYS + 1 = 29, within the 30 days.
+export const CLEANUP_EVERY_DAYS = 1;
+// GitHub refuses a comment over 65,536 characters; the escaping makes titles longer, so whole items are left out past this.
+export const MAX_COMMENT = 60000;
 const REPO = "Howlks/specialist-gerenciador";
 const previewUrl = (repo) => `https://github.com/${repo}/blob/v3/docs/PREVIEW.md#creator-videos`;
 
@@ -151,7 +155,7 @@ export function liveIdsFrom(comments) {
   return ids;
 }
 
-/** The robot's marked comments older than 28 days (R17). */
+/** The robot's marked comments older than 28 days (R17). The daily cleanup deletes them by day 29. */
 export const expiredComments = (comments, now) => comments.filter((c) => isRobotComment(c) && now - Date.parse(c.created_at) > KEEP_DAYS * DAY);
 
 // The reason of a Google API error ("quotaExceeded", "keyInvalid"...), never its message, which could echo the request.
@@ -316,20 +320,33 @@ export function commentBody({ now, plan, stats, sections, repo = REPO }) {
     "",
     `Itens buscados / Items searched (${plan.items.length}, ${how}): ${plan.items.map((i) => `\`${i.id}\``).join(", ")}`,
     `Vídeos publicados desde / Videos published since ${plan.publishedAfter.slice(0, 10)}.`,
-    `Cota usada / Quota used: ${stats.searches} de ${MAX_SEARCHES} buscas (search.list, 100 por dia) e ${stats.lists} consulta(s) de detalhes (videos.list).`,
+    `Cota usada / Quota used: ${stats.searches} de ${MAX_SEARCHES} buscas (search.list, 100 por dia) e ${stats.lists} consulta(s) de detalhes (videos.list) / ${stats.searches} of ${MAX_SEARCHES} searches (search.list, 100 a day) and ${stats.lists} detail call(s) (videos.list).`,
     "Fonte: YouTube (YouTube Data API)",
   ];
   if (stats.quota) parts.push("", `> Cota do YouTube esgotada: a busca parou em \`${stats.stoppedAt ?? "videos.list"}\`; os itens seguintes ficam para a próxima rodada. / YouTube quota exhausted: the search stopped early.`);
   else if (stats.stoppedAt) parts.push("", `> O YouTube recusou a chave: a busca parou em \`${stats.stoppedAt}\`. / YouTube refused the key: the search stopped early.`);
   else if (stats.failed) parts.push("", `> ${stats.failed} busca(s) falharam / ${stats.failed} search(es) failed.`);
+  const footer = `\n\nAntes de adicionar, siga [docs/PREVIEW.md](${previewUrl(repo)}): a checagem oEmbed é obrigatória e é a única fonte de \`titulo\`, \`criador\` e \`canal\`. Esta lista some em 28 dias. / Before adding one, follow docs/PREVIEW.md: the oEmbed check is mandatory and the only source of \`titulo\`, \`criador\` and \`canal\`. This list is deleted after 28 days.\n`;
+  // Whole items only, in order, while the comment stays under MAX_COMMENT: a title is never cut (Developer Policies
+  // III.C.5). The room kept for the note fits 24 ids.
+  const noteRoom = 3000;
+  let size = parts.join("\n").length + footer.length + noteRoom;
+  const cut = [];
   for (const { item, videos } of sections) {
-    parts.push("", `### ${escapeText(item.name)} (\`${item.id}\`)`, ...videos.map(videoLine));
+    const block = ["", `### ${escapeText(item.name)} (\`${item.id}\`)`, ...videos.map(videoLine)];
+    const length = block.join("\n").length + 1;
+    if (cut.length || size + length > MAX_COMMENT) {
+      cut.push(item);
+      continue;
+    }
+    size += length;
+    parts.push(...block);
   }
-  parts.push(
-    "",
-    `Antes de adicionar, siga [docs/PREVIEW.md](${previewUrl(repo)}): a checagem oEmbed é obrigatória e é a única fonte de \`titulo\`, \`criador\` e \`canal\`. Esta lista some em 28 dias. / Before adding one, follow docs/PREVIEW.md: the oEmbed check is mandatory and the only source of \`titulo\`, \`criador\` and \`canal\`. This list is deleted after 28 days.`,
-  );
-  return parts.join("\n") + "\n";
+  if (cut.length) {
+    const list = cut.map((i) => `\`${i.id}\``).join(", ");
+    parts.push("", `> Comentário no limite de tamanho: ${cut.length} item(ns) ficaram de fora (${list}) e podem voltar numa próxima rodada. / Comment size limit: ${cut.length} item(s) left out (${list}); they may come back in a later run.`);
+  }
+  return parts.join("\n") + footer;
 }
 
 /** The fixed body of the standing issue: no API data. */
@@ -338,7 +355,9 @@ export function issueBody(repo = REPO) {
 
 Para cada vídeo marcado: confira se ele mostra a ferramenta, faça a checagem oEmbed e copie \`titulo\`, \`criador\` e \`canal\` da resposta, como manda [docs/PREVIEW.md](${previewUrl(repo)}). Cada comentário é apagado depois de 28 dias.
 
-Once a week, the **Sugerir vídeos** robot looks on YouTube (YouTube Data API) for new videos about part of the catalog items and comments here. They are only suggestions: nothing gets into the catalog on its own. Each comment is deleted after 28 days.
+Once a week, the **Sugerir vídeos** robot looks on YouTube (YouTube Data API) for new videos about part of the catalog items and comments here. They are only suggestions: nothing gets into the catalog on its own.
+
+For each checked video: make sure it shows the tool, run the oEmbed check and copy \`titulo\`, \`criador\` and \`canal\` from its answer, as [docs/PREVIEW.md](${previewUrl(repo)}) says. Each comment is deleted after 28 days.
 `;
 }
 
