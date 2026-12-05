@@ -20,9 +20,9 @@ R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_s
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:32` — `MANAGER_ROUTER_NAME`; `:39` — `MANAGER_ROUTER_DESCRIPTION`; `:53` — `managerRouterSkill`; `:56` — `managerRouterRule`; `:59` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
-- `packages/core/src/node/context-controller.ts:68` — `claudeRouter`; `:83` — `cursorRouter`; `:96` — `codexRouter` (R3, R5)
-- `packages/core/src/node/context-controller.ts:112` — `managerLine`; `:179` — `ensureRouter` (R6)
+- `packages/core/src/node/context-controller.ts:36` — `MANAGER_ROUTER_NAME`; `:43` — `MANAGER_ROUTER_DESCRIPTION`; `:57` — `managerRouterSkill`; `:60` — `managerRouterRule`; `:63` — `MANAGER_SERVER_ARGS` (R1, R2, R3)
+- `packages/core/src/node/context-controller.ts:72` — `claudeRouter`; `:87` — `cursorRouter`; `:100` — `codexRouter` (R3, R5)
+- `packages/core/src/node/context-controller.ts:116` — `managerLine`; `:198` — `ensureRouter` (R6)
 - `packages/cli/src/mcp/context-tools.ts:37` — `contextTools` (R8)
 - `packages/cli/src/mcp/legacy-tools.ts:65` — `legacyRouterVisible`, the 3.2.0 router seen by the connector (R9)
 - In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248)

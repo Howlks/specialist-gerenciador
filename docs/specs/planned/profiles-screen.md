@@ -43,10 +43,10 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 ## Files
 
 - `apps/manager/src/agent/profiles.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
-- `apps/manager/src/agent/rpc.ts:106` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:235` — `handleRequest` for `profile` and `restore`
+- `apps/manager/src/agent/rpc.ts:110` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:235` — `handleRequest` for `profile` and `restore`
 - `apps/manager/src/agent/server.ts:383` — `/api/request` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:195` — `onRequest`
-- `apps/manager/src/shared/api.ts:28` — `SaCalls`; `apps/manager/src/shared/types.ts:159` — `JobKind`; `:330-332` — `RequestAction` and `PlanRequest` with `ia`
-- `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:27-31` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:66` — `openRequest`
+- `apps/manager/src/shared/api.ts:30` — `SaCalls`; `apps/manager/src/shared/types.ts:159` — `JobKind`; `:336-338` — `RequestAction` and `PlanRequest` with `ia`
+- `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:28-32` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:66` — `openRequest`
 - `apps/manager/src/interface/src/api/demo/index.ts:156` — demo calls; `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — texts
 - [specialist-context controller.ts:671](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L671) — `changePinned` and new writes of `perfis.json` (R5, R10, R14); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan` accepts a draft
 - `packages/cli/src/commands/profile.ts:69` — question and request (R22); `packages/cli/src/agent/open.ts:79` and `packages/cli/src/agent/process.ts:149` — `askAgent` returns the body; `packages/cli/src/mcp/context-tools.ts:78` — R23

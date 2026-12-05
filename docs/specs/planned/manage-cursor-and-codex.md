@@ -46,7 +46,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 - `packages/core/src/ai-recipe.ts:124` — `aiRecipe`, the skill and connector recipe per AI; `:68` — `readMcpAdd` (R11, R12)
 - `packages/core/src/plan.ts:85`, `:281` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:134` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:72` — `planRemoval`; `:131` — `runRemoval` (R9)
-- `packages/core/src/node/context-controller.ts:169-177` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
+- `packages/core/src/node/context-controller.ts:183-191` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:46` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:69` — `registerServer`; `packages/cli/src/install/print.ts:46` — `printPlan` with "Destino" (R13, R16)
 - `packages/cli/src/commands/remove.ts:14` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
 - Still to build: `apps/manager/src/agent/other-ais.ts` (R1, R2, R18); `apps/manager/src/agent/ops.ts:22`, `:61`, `:127`, `:151` and `apps/manager/src/agent/rpc.ts:134`, `:138` (R3, R7, R13, R15); `apps/manager/src/interface/src/features/plan/PlanModal.tsx`, `apps/manager/src/interface/src/state/derived.ts:15`, `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` and the texts in `i18n/pt/base.ts` and `i18n/en/base.ts` (R15, R17 to R19)
