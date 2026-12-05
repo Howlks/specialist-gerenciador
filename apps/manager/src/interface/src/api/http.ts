@@ -3,7 +3,7 @@
 // Changing what is installed also requires the window key, which arrives once in the # of the entry URL. It stays in
 // memory and in the storage of this address (other ports and other sites cannot read it), never in a cookie.
 import { STORAGE_KEYS, migrateStorageKeys } from '@specialist-agent/core/storage-keys'
-import { CALLS, EVENTS, type SaApi, type SaEvent, type SaEvents } from '../../../shared/api'
+import { CALLS, EVENTS, type ClickHandoff, type SaApi, type SaEvent, type SaEvents } from '../../../shared/api'
 import { CLAIM_FRAGMENT, READY_EVENT, ROUTES, WINDOW_HEADER } from '../../../shared/routes'
 import type { OpenTarget } from '../../../shared/types'
 
@@ -90,6 +90,54 @@ async function copyText(text: string): Promise<boolean> {
     }
     area.remove()
     return ok
+  }
+}
+
+/**
+ * On the click, before the build (on-the-web.md R10): starts a clipboard write whose text comes later, while this window still
+ * has the focus and the click, and opens an empty tab, which the browser only allows during the click. Where the browser has
+ * no such write (no `ClipboardItem`), the copy happens when the text arrives, and may be refused.
+ */
+export function openOnClick(): ClickHandoff {
+  let give: (text: string | null) => void = () => undefined
+  const later = new Promise<string | null>((ok) => (give = ok))
+  let early: Promise<boolean> | null = null
+  try {
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      const blob = later.then((t) => {
+        if (t === null) throw new Error('no text')
+        return new Blob([t], { type: 'text/plain' })
+      })
+      blob.catch(() => undefined) // giving up is not an unhandled error
+      early = navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]).then(
+        () => true,
+        () => false,
+      )
+    }
+  } catch {
+    early = null
+  }
+  let tab: Window | null = null
+  try {
+    tab = window.open('', '_blank')
+  } catch {
+    tab = null
+  }
+  return {
+    load(url) {
+      if (!url) return void tab?.close()
+      // Only a web address, as in `open`. The tab loses the link to this window before it gets the page.
+      if (!/^https?:\/\//i.test(url)) return void tab?.close()
+      if (!tab || tab.closed) return void window.open(url, '_blank', 'noopener,noreferrer')
+      tab.opener = null
+      tab.location.href = url
+    },
+    async copy(text) {
+      give(text)
+      if (text === null) return false
+      if (early && (await early)) return true
+      return copyText(text)
+    },
   }
 }
 
@@ -182,6 +230,7 @@ export function createHttpApi(base = ''): SaApi {
 
   return {
     ...calls,
+    openOnClick: () => openOnClick(),
     async requestWindow() {
       await fetch(`${base}${ROUTES.newWindow}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', credentials: 'same-origin' }).catch(() => undefined)
     },

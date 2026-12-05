@@ -145,7 +145,7 @@ describe('403 "confirm": the window does not pretend the job went into the queue
     await a.confirmPlan(true)
     expect(chamadas).toEqual(['install'])
     // No plan read yet: no fingerprint goes with the call.
-    expect(instalacoes).toEqual([[['ollama'], true, undefined]])
+    expect(instalacoes).toEqual([[['ollama'], true, undefined, undefined]])
     expect(store.get().view).toBe('discover')
     expect(store.get().modal).toBe(plan)
     expect(store.get().toasts).toEqual([])
@@ -165,14 +165,14 @@ describe('403 "confirm": the window does not pretend the job went into the queue
     const a = createActions(store, { ...demo, install, plan: async () => now })
     store.set({ modal: { type: 'plan', ids: ['ollama'], from: 'app', plan: shown } })
     await a.confirmPlan(true)
-    expect(sent).toEqual([[['ollama'], true, 'a'.repeat(64)]])
+    expect(sent).toEqual([[['ollama'], true, 'a'.repeat(64), undefined]])
     expect(store.get().modal).toMatchObject({ type: 'plan', ids: ['ollama'], plan: now })
     expect(store.get().view).toBe('discover')
     expect(store.get().toasts.map((t) => t.text)).toEqual(['O plano mudou desde que abriu (catálogo ou PC). Confira o plano novo antes de instalar.'])
     // Refused again with the same plan (another reason): the generic warning, and the modal keeps that plan.
     now = { ...now }
     await a.confirmPlan(true)
-    expect(sent.at(-1)).toEqual([['ollama'], true, 'b'.repeat(64)])
+    expect(sent.at(-1)).toEqual([['ollama'], true, 'b'.repeat(64), undefined])
     expect(store.get().toasts.at(-1)!.text).toBe('Não consegui fazer isso agora.')
     expect(store.get().modal).toMatchObject({ type: 'plan', plan: { fingerprint: 'b'.repeat(64) } })
   })
