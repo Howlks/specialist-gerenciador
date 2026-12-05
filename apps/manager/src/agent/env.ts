@@ -1,8 +1,9 @@
 // Where things live on the computer. Everything goes through here so the tests can use a fake folder.
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { BASE_DIR_NAME } from '@specialist-agent/core/plan'
+import { claudePaths } from 'specialist-context'
 import type { OS } from '../shared/types.ts'
 
 export type Env = Record<string, string | undefined>
@@ -39,19 +40,20 @@ export interface Ctx {
 }
 
 export function createEnv({ home = homedir(), os = currentOS(process.platform), env = process.env, base }: { home?: string; os?: OS; env?: Env; base?: string } = {}): Ctx {
-  const custom = env.CLAUDE_CONFIG_DIR
-  const claudeDir = custom || join(home, '.claude')
+  // Claude Code's folders (CLAUDE_CONFIG_DIR included) are the specialist-context adapter's, so the scan and the
+  // context controller read the same files.
+  const claude = claudePaths({ home, project: null, env, os })
   const data = join(home, '.specialist-agent')
   return {
     home,
     os,
     env,
-    claudeDir,
-    claudeJson: custom ? join(custom, '.claude.json') : join(home, '.claude.json'),
-    settingsJson: join(claudeDir, 'settings.json'),
-    skillsDir: join(claudeDir, 'skills'),
-    pluginsDir: join(claudeDir, 'plugins'),
-    projectsDir: join(claudeDir, 'projects'),
+    claudeDir: claude.dir,
+    claudeJson: claude.json,
+    settingsJson: claude.settings,
+    skillsDir: claude.skills,
+    pluginsDir: dirname(claude.plugins),
+    projectsDir: join(claude.dir, 'projects'),
     data,
     disabledSkills: join(data, 'disabled', 'skills'),
     disabledMcp: join(data, 'disabled', 'mcp.json'),
