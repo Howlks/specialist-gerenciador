@@ -24,7 +24,7 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 ## Files
 
 - `apps/web/src/app/(site)/packs/[id]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R11)
-- `apps/web/src/features/packs/PackPage.tsx:181` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
+- `apps/web/src/features/packs/PackPage.tsx:183` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
 - `apps/web/src/features/packs/pack-tabs.ts:60` — `packTabs`; `:65` — `tabFromUrl`; `:71` — `writeTabUrl` (R2 to R8)
 - `apps/web/src/features/packs/pack-tabs.ts:43` — `packCourses`; `:49` — `communityVariations` (R4, R6)
 - `apps/web/src/features/packs/PackCard.tsx:46` — `usePackState`; `:93` — `PackActions`: the card's pieces the page reuses (R2)
@@ -42,7 +42,7 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 
 ## Tests
 
-- `apps/web/test/pack-page.test.tsx` — the header and the tabs; the tab that disappears with no content; `?tab=` with an unknown value and the value of a missing tab, and `replaceState` on a switch; effective seal, "Não lido", findings per level and the drawer from a line; courses by `packs[]`; community variations up to 6, newest first; `help.url` empty and without https; keyboard on the tabs; the card's link; `generateStaticParams`, metadata and tab title; texts without the words in R12 (R1 to R12).
+- `apps/web/test/pack-page.test.tsx` — the header and the tabs; the tab that disappears with no content; `?tab=` with an unknown value and the value of a missing tab, and `replaceState` on a switch; effective seal (the review over `seg.nivel`), date, short commit, "Não lido" and the count text per level on a line rendered from a fixed item, and the drawer from a line; courses by `packs[]` and the "Aprender" course list in both languages, from an injected course list; community variations up to 6, newest first; `help.url` empty and without https; keyboard on the tabs; the card's link; `generateStaticParams`, metadata and tab title; texts without the words in R12 (R1 to R12).
 - `apps/web/test/seo.test.ts` — metadata of a pack route, the image, and one sitemap entry per pack with the same alternates (R11, R12).
 - `apps/web/test/export.test.ts` — `packs/<id>.html` and `packs/<id>/index.html` for every pack, with the canonical (R1). Only runs with `apps/web/out` built.
 - `apps/web/test/legal.test.ts` — the sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build, and the public file carries it (R5).

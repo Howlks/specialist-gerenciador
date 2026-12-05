@@ -12,7 +12,7 @@ import { packVideos } from '@specialist-agent/core/media'
 import { useDrawer } from '@/features/drawer/DrawerProvider'
 import { titleOf } from '@/features/layout/PageTitle'
 import { PackCard } from '@/features/packs/PackCard'
-import { PackPage } from '@/features/packs/PackPage'
+import { PackPage, SecurityLine } from '@/features/packs/PackPage'
 import { communityVariations, packCourses, packTabs, readCourses, tabFromUrl, MAX_VARIATIONS } from '@/features/packs/pack-tabs'
 import { findingCounts, notRead } from '@/features/security/security'
 import type { CommunityPack } from '@/features/community/data'
@@ -158,6 +158,29 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(packCourses('canal', courses)).toEqual([])
     expect(courses[0].en?.titulo).toBe('Course A')
   })
+
+  it('"Aprender" lists the open courses with title, subtitle and level, in English when the course has them', () => {
+    const courses = readCourses({ cursos: [
+      { id: 'a', status: 'aberto', titulo: 'Curso A', subtitulo: 'Do zero', nivel: 'Iniciante', en: { titulo: 'Course A', nivel: 'Beginner' }, packs: [NO_VIDEOS.id] },
+      { id: 'c', status: 'em-breve', titulo: 'Curso C', packs: [NO_VIDEOS.id] },
+    ] })
+    at(`/packs/${NO_VIDEOS.id}?tab=learn`)
+    const { unmount } = render(<Providers><PackPage id={NO_VIDEOS.id} courses={courses} /></Providers>)
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender', 'Comunidade'])
+    let panel = screen.getByRole('tabpanel', { name: 'Aprender' })
+    expect(within(panel).getByRole('heading', { level: 2, name: 'Cursos' })).toBeTruthy()
+    let list = within(panel).getAllByRole('listitem')
+    expect(list.length).toBe(1)
+    expect(list[0].textContent).toBe('Curso ADo zeroIniciante')
+    unmount()
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><PackPage id={NO_VIDEOS.id} courses={courses} /></Providers>)
+    panel = screen.getByRole('tabpanel', { name: 'Learn' })
+    list = within(panel).getAllByRole('listitem')
+    // The subtitle has no English text, so the Portuguese one stays.
+    expect(list[0].textContent).toBe('Course ADo zeroBeginner')
+    act(() => changeState((e) => ({ ...e, lang: 'pt' })))
+  })
 })
 
 describe('"Segurança" (R3)', () => {
@@ -192,16 +215,42 @@ describe('"Segurança" (R3)', () => {
     expect(document.querySelector('output')!.textContent).toBe(first.id)
   })
 
-  it('an item with no code read shows "Não lido" instead of the seal', () => {
-    const pack = PACKS.find((p) => itemsOf(p).some(notRead))
-    if (!pack) return
-    at(`/packs/${pack.id}?tab=security`)
-    render(<Providers><PackPage id={pack.id} /></Providers>)
-    const m = itemsOf(pack).find(notRead)!
-    const line = screen.getByRole('button', { name: new RegExp(PT.name(m).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
-    expect(line.textContent).toContain('Não lido')
-    expect(line.textContent).toContain(PT.t('pp.notReadNote'))
-    expect(line.textContent).not.toMatch(/Analisado em/)
+  const lineOf = (item: Item) => {
+    const { container, unmount } = render(<Providers><ul><SecurityLine item={item} /></ul></Providers>)
+    const text = container.querySelector('button')!.textContent!
+    unmount()
+    return text
+  }
+
+  it('a fixed item: the review over seg.nivel, the date, the short commit and the count per level', () => {
+    const d = PT.data('2026-11-02')
+    const reviewed = lineOf(fake({
+      nivel: 'ok',
+      revisado: { nivel: 'atencao' },
+      verificadoEm: '2026-11-02',
+      commit: 'abc1234def5678',
+      achados: [{ id: 'a', nivel: 'atencao' }, { id: 'b', nivel: 'atencao' }, { id: 'c', nivel: 'info' }],
+    }))
+    // seg.nivel says "ok", but the curation review sets the seal.
+    expect(reviewed).toContain('Revise antes')
+    expect(reviewed).toContain(PT.t('seg.whenV', { d, v: 'abc1234' }))
+    expect(reviewed).toContain('na versão abc1234')
+    expect(reviewed).toContain('Atenção: 2 · Bom saber: 1')
+    expect(reviewed).not.toContain('Risco')
+    const clean = lineOf(fake({ nivel: 'ok', verificadoEm: '2026-11-02' }))
+    expect(clean).toContain('Analisado')
+    expect(clean).toContain(PT.t('seg.when', { d }))
+    expect(clean).not.toContain('na versão')
+    expect(clean).toContain('Nenhum achado')
+  })
+
+  it('an item with no seal, or with no code read and no review, shows "Não lido" and no counts', () => {
+    for (const seg of [undefined, { nivel: 'ok', verificadoEm: '2026-11-02', leitura: { cobertura: 'nenhuma' }, achados: [{ id: 'a', nivel: 'atencao' }] }] as Item['seg'][]) {
+      const text = lineOf(fake(seg))
+      expect(text).toContain('Não lido')
+      expect(text).toContain(PT.t('pp.notReadNote'))
+      expect(text).not.toMatch(/Analisado|Atenção|Nenhum achado/)
+    }
   })
 })
 

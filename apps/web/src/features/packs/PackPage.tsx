@@ -22,7 +22,7 @@ import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { findingCounts, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
 import { PackActions, PackPreview, PackRisk, PackTags, usePackState } from './PackCard'
-import { PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
+import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
 import s from './PackPage.module.css'
 
 const TAB_PREFIX = 'pk-tab-'
@@ -70,7 +70,8 @@ function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof us
   )
 }
 
-function SecurityLine({ item }: { item: Item }) {
+/** One line of the "Segurança" tab (R3); exported for the tests, which render it with a fixed `seg`. */
+export function SecurityLine({ item }: { item: Item }) {
   const T = useT()
   const { openItem } = useDrawer()
   const unread = notRead(item)
@@ -178,17 +179,18 @@ function HelpPanel({ url }: { url: string }) {
   )
 }
 
-export function PackPage({ id }: { id: string }) {
+/** `courses` defaults to the public `catalog/cursos.json`; the tests pass their own list. */
+export function PackPage({ id, courses = COURSES }: { id: string; courses?: readonly PackCourse[] }) {
   const pack = packById(id)
-  return pack ? <PackView pack={pack} /> : null
+  return pack ? <PackView pack={pack} allCourses={courses} /> : null
 }
 
-function PackView({ pack }: { pack: Pack }) {
+function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackCourse[] }) {
   const T = useT()
   const { help } = useConfig()
   const state = usePackState(pack)
   const videos = packVideos(pack, state.items, T.lang)
-  const courses = packCourses(pack.id)
+  const courses = packCourses(pack.id, allCourses)
   const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url })
   const [picked, setPicked] = useState<PackTab>('install')
   // The tab from the address, after the page opens (the static HTML always shows "Instalar").

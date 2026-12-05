@@ -75,8 +75,8 @@ export const packs = {
   "pp.noFindings": ["Nenhum achado", "No findings"],
   "pp.coursesH": ["Cursos", "Courses"],
   "pp.commH": ["Variações da comunidade", "Community variations"],
-  "pp.commIntro": ["Variações deste pack enviadas pela comunidade e aprovadas pela curadoria: cada uma traz todos os itens dele e mais alguns.", "Variations of this pack sent by the community and approved by the curators: each one has all of its items and a few more."],
+  "pp.commIntro": ["Variações deste pack enviadas pela comunidade e aprovadas pela curadoria: cada uma traz todos os itens dele.", "Variations of this pack sent by the community and approved by the curators: each one has all of its items."],
   "pp.commEmpty": ["Ainda não há variações deste pack. Monte a sua no setup e envie para a curadoria.", "There are no variations of this pack yet. Build yours in your setup and send it to the curators."],
-  "pp.helpText": ["Ficou com alguma dúvida sobre este pack ou sobre como instalar? A página de ajuda responde as perguntas mais comuns e mostra como falar com a gente.", "Got a question about this pack or about installing it? The help page answers the most common questions and shows how to reach us."],
+  "pp.helpText": ["Ficou com alguma dúvida sobre este pack ou sobre como instalar? A página de ajuda responde às perguntas mais comuns e mostra como falar com a gente.", "Got a question about this pack or about installing it? The help page answers the most common questions and shows how to reach us."],
   "pp.helpLink": ["Abrir a página de ajuda", "Open the help page"],
 } as const
