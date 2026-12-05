@@ -17,7 +17,7 @@ const source = JSON.parse(readFileSync(join(ROOT, 'data', 'catalogo.json'), 'utf
 const NOW = Date.parse('2026-12-05T12:00:00Z')
 const tool = (name: string, extra: Record<string, unknown> = {}) => ({ name, desc: `Faz ${name}`, descEn: `Does ${name}`, ...extra })
 const listed = (extra: Record<string, unknown> = {}) => ({ tools: [tool('browser_click'), tool('browser_type')], toolsCheckedAt: '2026-12-01', toolsSource: 'author', ...extra })
-const problems = (fields: Record<string, unknown>) => connectorToolsProblems(fields, 'item x', NOW)
+const problems = (fields: Record<string, unknown>) => connectorToolsProblems({ kind: 'mcp', ...fields }, 'item x', NOW)
 
 describe('the format of a tool list (R1, R2, R3)', () => {
   it('a full list passes, and an item without the fields has nothing to check', () => {
@@ -56,21 +56,37 @@ describe('the format of a tool list (R1, R2, R3)', () => {
     expect(problems({ toolsTok: 3 }).join()).toContain('só com "tools"')
   })
 
+  it('a list only on an MCP connector: a skill, a plugin or an app with one is refused', () => {
+    for (const kind of ['skill', 'plugin', 'app']) expect(problems(listed({ kind })).join()).toContain('só num conector MCP')
+    expect(problems({ kind: 'plugin' })).toEqual([])
+  })
+
   it('the core validation and the build validation both refuse a bad list; the build also wants the English description', () => {
     const copy = structuredClone(source)
-    const id = copy.itens[0].id
-    Object.assign(copy.itens[0], listed({ tools: [tool('bad name')], toolsCheckedAt: '2999-01-01' }))
-    const core = validateCatalog(copy, { checkFuture: true }).filter((e) => e.startsWith('item 1 ('))
+    const n = copy.itens.findIndex((m: { kind: string }) => m.kind === 'mcp')
+    const at = `item ${n + 1} (`
+    const id = copy.itens[n].id
+    Object.assign(copy.itens[n], listed({ tools: [tool('bad name')], toolsCheckedAt: '2999-01-01' }))
+    const core = validateCatalog(copy, { checkFuture: true }).filter((e) => e.startsWith(at))
     expect(core.join()).toContain('nome inválido')
     expect(core.join()).toContain('futuro')
     // The bundled catalog is read without the future check, as `atualizadoEm`: a clock behind never refuses it.
-    expect(validateCatalog(copy).filter((e) => e.startsWith('item 1 (')).join()).not.toContain('futuro')
+    expect(validateCatalog(copy).filter((e) => e.startsWith(at)).join()).not.toContain('futuro')
     const build = validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`))
     expect(build.join()).toContain('nome inválido')
     expect(build.join()).toContain('futuro')
-    Object.assign(copy.itens[0], listed({ tools: [tool('ok', { descEn: undefined })] }))
-    expect(validateCatalog(copy).filter((e) => e.startsWith('item 1 ('))).toEqual([])
+    Object.assign(copy.itens[n], listed({ tools: [tool('ok', { descEn: undefined })] }))
+    expect(validateCatalog(copy).filter((e) => e.startsWith(at))).toEqual([])
     expect(validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('falta "descEn"')
+  })
+
+  it('both validations refuse a list on an item that is not an MCP connector', () => {
+    const copy = structuredClone(source)
+    const n = copy.itens.findIndex((m: { kind: string }) => m.kind !== 'mcp')
+    const id = copy.itens[n].id
+    Object.assign(copy.itens[n], listed())
+    expect(validateCatalog(copy).filter((e) => e.startsWith(`item ${n + 1} (`)).join()).toContain('só num conector MCP')
+    expect(validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('só num conector MCP')
   })
 
   it('the English description falls back to the Portuguese one', () => {

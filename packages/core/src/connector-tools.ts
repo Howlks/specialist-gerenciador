@@ -47,6 +47,7 @@ export function connectorToolsProblems(m: Obj, where: string, now: number | null
     if (m.toolsCheckedAt !== undefined || m.toolsSource !== undefined || m.toolsTok !== undefined) e.push(`${where}: "toolsCheckedAt", "toolsSource" e "toolsTok" só com "tools" / only with "tools"`)
     return e
   }
+  if (m.kind !== 'mcp') return [`${where}: "tools", "toolsCheckedAt", "toolsSource" e "toolsTok" só num conector MCP (kind "mcp") / only on an MCP connector`]
   if (!Array.isArray(m.tools) || !m.tools.length) return [`${where}: "tools" precisa ser uma lista com ferramentas / must be a non-empty list`]
   if (m.tools.length > MAX_TOOLS) e.push(`${where}: "tools" tem ${m.tools.length} ferramentas, o máximo é ${MAX_TOOLS} / at most ${MAX_TOOLS} tools`)
   const names = new Set<string>()

@@ -41,7 +41,8 @@ export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; l
 
 const TAB_LABEL: Record<DrawerTab, TextKey> = { overview: 'dr.tab.overview', install: 'dr.tab.install', videos: 'dr.tab.videos', security: 'dr.tab.security', details: 'dr.tab.details' }
 
-function Panel({ tab, entry: e, item: m, installed, manageKey }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; installed: boolean; manageKey: string | null }) {
+function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; installed: boolean; manageEntry: Entry | null }) {
+  const manageKey = manageEntry?.key || null
   const { lang } = useI18n()
   if (tab === 'install')
     return (
@@ -62,7 +63,7 @@ function Panel({ tab, entry: e, item: m, installed, manageKey }: { tab: DrawerTa
   return (
     <>
       {e && <EntryOverview entry={e} hasItem={!!m} />}
-      {m && <CatalogOverview item={m} measured={e?.measured} />}
+      {m && <CatalogOverview item={m} measured={e ? e.measured : manageEntry?.measured} />}
     </>
   )
 }
@@ -91,7 +92,8 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
   const name = e ? nameOf(e, entries, byId, i18n) : tx(m, 'name')
   const kind = e ? e.kind : m!.kind
   const installed = !!m && installedIds(entries).has(m.id)
-  const manageKey = !e && m ? entries.find((x) => x.itemId === m.id)?.key || null : null
+  // Opened by id on an installed item: the installed entry gives the "Gerenciar" key and its measurement (connector-tools.md R7).
+  const manageEntry = !e && m ? entries.find((x) => x.itemId === m.id) || null : null
   const tabs: TabItem<DrawerTab>[] = drawerTabs({ entry: e, item: m, lang, scan }).map((x) => ({ ...x, label: t(TAB_LABEL[x.id]) }))
   const tab = tabs.some((x) => x.id === picked) ? picked : 'overview'
   return (
@@ -112,7 +114,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
       bodyProps={{ id: PANEL, role: 'tabpanel', 'aria-labelledby': TAB_PREFIX + tab, tabIndex: 0 }}
       scrollKey={tab}
     >
-      <Panel tab={tab} entry={e} item={m} installed={installed} manageKey={manageKey} />
+      <Panel tab={tab} entry={e} item={m} installed={installed} manageEntry={manageEntry} />
     </Drawer>
   )
 }

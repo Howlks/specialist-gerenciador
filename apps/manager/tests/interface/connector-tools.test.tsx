@@ -70,6 +70,15 @@ describe('connector tools in the window drawer', () => {
     expect(within(panel).queryByRole('list', { name: 'Ferramentas medidas no seu computador' })).toBeNull()
   })
 
+  test('after install, opened by id from the catalog: the installed entry still gives its measurement (R7)', async () => {
+    const measured = { at: '2026-12-03T10:00:00.000Z', tokens: 2500, tools: [{ name: 'browser_click', description: 'Click' }, { name: 'browser_close', description: 'Close' }] }
+    const store = await mount({ measured })
+    store.set({ drawer: { id: 'zz-connector' } })
+    const panel = await overview()
+    expect(panel.textContent).toMatch(/2,5\smil tokens, medidos no seu computador em 3 de dezembro de 2026\./)
+    expect(panel.textContent).not.toMatch(/estimativa/)
+  })
+
   test('after install, other tools measured: the measured list shows, with the difference said (R7)', async () => {
     const measured = { at: '2026-12-03T10:00:00.000Z', tokens: 900, tools: [{ name: 'browser_click', description: 'Click' }, { name: 'browser_tabs', description: 'Manage tabs' }] }
     const store = await mount({ measured })
