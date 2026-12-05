@@ -49,4 +49,4 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - No test: `SupportBanner`, the window, the on-demand QR loading and the drawer affiliates.
 
 ## Known failures
-- None.
+None.

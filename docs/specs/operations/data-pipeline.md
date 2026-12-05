@@ -30,11 +30,11 @@ R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:po
 R20. `npm test` goes through `data.mjs` via `npm run build`.
 R21. Only `catalog/catalog.json` is versioned; the other four are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
 R22. The site build and dev stop with exit code 1 if any of the five files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
-R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) with its stars and forks, read from the public GitHub API without a token, for the site's GitHub link ([../site/github-stars.md](../site/github-stars.md)). Without internet, on the API limit or on any error the counts are `null` and the build goes on.
+R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) with its stars and forks, read from the public GitHub API without a token, for the site's GitHub link ([../site/github-stars.md](../site/github-stars.md)). Without internet, on the API limit or on any error the counts are `null` and the build goes on. It also holds `contributors`, the list of the community page ([../site/community-hub.md](../site/community-hub.md) R8): the code authors from the public contributors API without a token (no `Bot` accounts, no logins ending in `[bot]`), then the authors of the approved packs of `data/comunidade.json`, each with `login`, `avatar` (only from `https://avatars.githubusercontent.com/`) and `roles` (`code`, `pack` or both); `null` on any error, and the build goes on.
 
 ## Files
 
-- `scripts/data.mjs:84` — `generateData`; `:108` — `readInputs`; `:117` — `main`; `:26` — `npmVersion`; `:41` — `repoStats` (R23)
+- `scripts/data.mjs:84` — `generateData`; `:108` — `readInputs`; `:117` — `main`; `:26` — `npmVersion`; `:41` — `repoStats`; `:59` — `mergeContributors`; `:83` — `contributorList` (R23)
 - `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:13` — `sealOf`; `:33` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
 - `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
@@ -44,7 +44,7 @@ R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) 
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version, GitHub counts (R23)
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version, GitHub counts and contributors (R23)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures
