@@ -8,6 +8,7 @@ import { Segmented } from '@/components/Segmented'
 import { useHasApp } from '../app/useHasApp'
 import { macLines } from '../installer/mac'
 import { winLines } from '../installer/windows'
+import { usePanelScope } from './panel-scope'
 import s from './ItemDrawer.module.css'
 
 export type ScriptSystem = 'win' | 'mac' | 'linux'
@@ -47,13 +48,14 @@ export function ScriptItem({ item }: { item: Item }) {
   const { pc } = useAppState()
   const hasApp = useHasApp()
   const os = useScriptSystem()
+  const { id, H } = usePanelScope()
   const ctx = { T, brand: pc.brand, date: shortDate(T.lang) }
   return (
-    <section className={s.block} aria-labelledby="dr-script">
+    <section className={s.block} aria-labelledby={id('script')}>
       <div className={s.codeHead}>
-        <h3 id="dr-script" className={s.h}>
+        <H id={id('script')} className={s.h}>
           {T.t('dr.script')}
-        </h3>
+        </H>
         <SystemSelector />
       </div>
       {os === 'linux' ? (

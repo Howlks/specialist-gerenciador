@@ -46,7 +46,7 @@ R27. Nothing is pinned: `repo` and `skilldir` items are cloned and updated from 
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
 - `apps/web/src/features/installer/common.ts:16-21` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:50`)
 - `apps/web/src/lib/external-scripts.ts:51` — local JSZip and copy with selection (`:70`)
-- `apps/web/src/features/drawer/ScriptItem.tsx:19` — `scriptSystem` (R1), system selector (`:29`) and item lines (`:63`)
+- `apps/web/src/features/drawer/ScriptItem.tsx:20` — `scriptSystem` (R1), system selector (`:30`) and item lines (`:65`)
 
 ## Tests
 
