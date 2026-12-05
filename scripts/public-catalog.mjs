@@ -12,11 +12,10 @@ const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSO
 // Security seal: build checks + code scan (data/seguranca.json) + curation review.
 function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
   const raw = seguranca.conteudo?.[item.repo] || null;
-  // The seal uses the released commit's code findings, or the newest reading's while none is released (security-phase-2 R17).
+  // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
+  // reading's while none is released, with today's package findings (catalog-security R13, R20).
   const conteudo = shouldScan(item) ? sealContent(raw) : null;
-  // Programs and libraries do not have their code read, but the package the install command runs (npx, uvx) is checked.
-  const dePacotes = !conteudo && raw && Array.isArray(raw.achados) ? raw.achados.filter((a) => a.pacote) : [];
-  const seg = buildSecurity({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  const seg = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
   seg.verificadoEm = seg.verificadoEm || estatisticas.atualizadoEm || null;
   seg.achados = seg.achados.map(({ trecho, linha, ...a }) => a);
   return seg;

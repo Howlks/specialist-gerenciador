@@ -54,7 +54,7 @@ const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "l
 // Both rules come from the core, which also checks a downloaded catalog.
 export function validateId(id, where) {
   if (typeof id !== "string" || !ID_RE.test(id)) return [`${where}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
-  if (CODE_PREFIX_RE.test(id)) return [`${where}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
+  if (CODE_PREFIX_RE.test(id)) return [`${where}: id "${id}" não pode começar com sa-, sap-, pac- ou plug- (é o começo de um código de setup ou de perfil)`];
   return [];
 }
 

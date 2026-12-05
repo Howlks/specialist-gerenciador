@@ -43,7 +43,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](planned/pack-page.md), [item page](planned/item-page.md), [shared pack](planned/shared-pack.md), [pack cover](planned/pack-cover.md), [numbers dashboard](planned/numbers-dashboard.md), [weekly newsletter](planned/weekly-newsletter.md) and [Discord notifications](planned/discord-notifications.md).
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](planned/security-report.md), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](planned/reference-setups.md).
-3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [shared profiles](planned/shared-profiles.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](planned/community-tips.md), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
+3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](planned/community-tips.md), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](planned/manager-across-ais.md), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](planned/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](planned/submit-by-url.md).
 
@@ -111,7 +111,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (25)
+### core (26)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -135,6 +135,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
 - [Setup codes](core/setup-codes.md)
+- [Shared profiles](core/shared-profiles.md)
 - [specialist-agent:// links](core/specialist-agent-links.md)
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
@@ -153,7 +154,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Supply chain of the project itself](operations/supply-chain.md) — partial
 - [Versioning and release](operations/versioning-and-release.md)
 
-### planned (41)
+### planned (40)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Agents in the catalog](planned/agents-in-catalog.md): The catalog gets agents as an item kind: an agent file that the AI calls for a task, such as reviewing, testing or designing.
@@ -190,7 +191,6 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Security scan of every item](planned/full-catalog-scan.md): The daily read of the code starts to cover every catalog item, not only `plugin`, `mod`, `skill` and `mcp`.
 - [Security, phase 2](planned/security-phase-2.md): Closes the gap between what was analyzed and what is installed: the plan and the update use the approved commit and exact versions.
 - [Shared pack](planned/shared-pack.md): Today the `?setup=<código>` link adds the items to the setup of whoever opens it, without showing what came and without asking.
-- [Shared profiles](planned/shared-profiles.md): The user exports a context controller profile as a code: the items that stay enabled, the ones that stay stashed and a note on what it is for.
 - [Signing, SBOM and provenance](planned/signing-and-sbom.md): The project package leaves the Release signed by the release itself and with the SBOM inside it.
 - [System tips](planned/system-tips.md): The window looks at what is installed and says, with the reason, where the AI can be made lighter or less confused: an enabled item with no use, two items that do the same thing, a global plugin that only one project uses, a high-cost item and an item that does not run on this PC.
 - [Team policy: allowlist, required item and audit](planned/team-policy.md): A policy file, in the project repository or on the machine, says which catalog items and which owners are allowed, forbidden or required.

@@ -41,7 +41,7 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 ## Files
 
 - `scripts/seguranca-leitura.mjs` (new) — `varrerLidos`, `queryPackage` (taken from `scripts/security.mjs:58`), `checkPackages` (R8 limits) and `enderecoGithub` (R1); `scripts/seguranca-leitura.d.mts` (new) — types for `packages/`
-- `scripts/security.mjs:45-133` — starts importing those functions; `:242` — `main()` only runs when the file is the one called (already done by `planned/security-phase-2.md`, which comes first; `planned/submit-by-url.md` builds on this spec and that one)
+- `scripts/security.mjs:45-133` — starts importing those functions; `:341` — `main()` only runs when the file is the one called (already done by `planned/security-phase-2.md`, which comes first; `planned/submit-by-url.md` builds on this spec and that one)
 - `scripts/security-rules.mjs:8`, `:153-154` — `FINDING_LEVEL`, `CODE` and `IGNORE` exported; `scripts/security-rules.mjs` — `foraDoCatalogo` (R10); constants `FONTE` and `BINARIO`, if `planned/full-catalog-scan.md` has not created them yet (R3)
 - `packages/core/src/node/analise.ts` (new) — `analisarPasta`, `analisarEndereco`, `analisarComando`, layers, label, cleanup and limits (R2 to R15)
 - `packages/cli/src/commands/analyze.ts` (new) — question, output and sentence per `id` (R1, R7, R13); `packages/cli/src/args.ts:12`, `:15`, `:49`, `:86` and `packages/cli/src/run.ts:77` — command and `--offline` flag; `packages/cli/src/help.ts:219` — help

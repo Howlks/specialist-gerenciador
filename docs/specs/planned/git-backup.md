@@ -74,4 +74,4 @@ R25. Only `backup push` runs `git push`. `library store`, `library return` and `
 - Outside this spec: confirming `push` and `pull` in the window when it is open (today only the terminal asks) and the backup screen. No owner spec yet (`planned/profiles-screen.md` leaves it out).
 - Outside this spec: active profile and `antes` in the backup. No owner spec yet (`planned/profiles-screen.md` leaves it out).
 - Outside this spec: `toml` and `flag` items (Codex connector and options). No owner spec yet.
-- Outside this spec: merging the backup's `perfis.json` with the local one, bringing an old commit, switching remotes and the executable bit. No planned spec owns it; a profile received from outside already gets a new id in `planned/shared-profiles.md` R13.
+- Outside this spec: merging the backup's `perfis.json` with the local one, bringing an old commit, switching remotes and the executable bit. No planned spec owns it; a profile received from outside already gets a new id in `core/shared-profiles.md` R13.
