@@ -23,24 +23,29 @@ export function Suggestions() {
     <>
       <SectionHeader title={t('sug.title')} sub={t('sug.sub')} />
       <div className={s.sug}>
-        {list.map((x) => (
-          <ItemCard
-            key={x.item.id + x.why}
-            id={x.item.id}
-            className={s.sugItem}
-            eyebrow={<span className={s.why}>{tl('sug.' + x.why)}</span>}
-            title={x.pack ? ptx(x.pack, 'name') : tx(x.item, 'name')}
-            text={x.pack ? ptx(x.pack, 'pitch') || ptx(x.pack, 'goal') : tx(x.item, 'sub') + '. ' + tx(x.item, 'what')}
-            foot={
-              <>
-                {x.pack ? <span className={s.missing}>{t('sug.missing', x.ids.length)}</span> : <Stars count={x.item.gh?.estrelas || 0} text={fmtNum(x.item.gh?.estrelas)} />}
-                <Button variant="pri" small onClick={(e) => (e.stopPropagation(), void openPlan(x.ids, 'app'))}>
-                  {x.pack ? t('a.complete') : t('a.install')}
-                </Button>
-              </>
-            }
-          />
-        ))}
+        {list.map((x) => {
+          const title = x.pack ? ptx(x.pack, 'name') : tx(x.item, 'name')
+          const action = x.pack ? t('a.complete') : t('a.install')
+          // The button carries the name of the card for the screen reader (installed-screen.md R31).
+          return (
+            <ItemCard
+              key={x.item.id + x.why}
+              id={x.item.id}
+              className={s.sugItem}
+              eyebrow={<span className={s.why}>{tl('sug.' + x.why)}</span>}
+              title={title}
+              text={x.pack ? ptx(x.pack, 'pitch') || ptx(x.pack, 'goal') : tx(x.item, 'sub') + '. ' + tx(x.item, 'what')}
+              foot={
+                <>
+                  {x.pack ? <span className={s.missing}>{t('sug.missing', x.ids.length)}</span> : <Stars count={x.item.gh?.estrelas || 0} text={fmtNum(x.item.gh?.estrelas)} />}
+                  <Button variant="pri" small aria-label={t('a.named', action, title)} onClick={(e) => (e.stopPropagation(), void openPlan(x.ids, 'app'))}>
+                    {action}
+                  </Button>
+                </>
+              }
+            />
+          )
+        })}
       </div>
     </>
   )

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Plan, RequestOrigin } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
+import { Note } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chips, StaticChip } from '../../components/Chip'
 import { Icon } from '../../components/Icon'
@@ -48,9 +49,11 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   const sub = from === 'site' ? t('plan.fromSite') : from === 'link' ? t('plan.fromLink') : t('plan.sub', plan.base)
   return (
     <>
-      <ModalHeader id="plan-h" title={t('plan.title', active.length)} sub={sub} />
+      <ModalHeader id="plan-h" title={active.length ? t('plan.title', active.length) : t('plan.nothing')} sub={sub} />
       <ModalBody>
         <PlanItems items={lines} />
+        {/* Every item skipped: say so, instead of "Instalar 0 itens" (R10). */}
+        {!active.length && <Note icon="alert">{t('plan.nothingSub')}</Note>}
         {plan.prereqs.length > 0 && (
           <div className={s.pre}>
             <h3>{t('plan.prereqs')}</h3>
@@ -78,7 +81,10 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
         )}
         <details className={s.cmds}>
           <summary>{t('plan.cmds', plan.steps.filter((st) => RUNS.includes(st.k)).length)}</summary>
-          <pre>{cmds}</pre>
+          {/* It scrolls inside the modal: a named region the keyboard reaches and scrolls (R7). */}
+          <pre tabIndex={0} role="region" aria-label={t('plan.cmdsLabel')}>
+            {cmds}
+          </pre>
         </details>
       </ModalBody>
       <ModalFooter legal={t('plan.legal')}>

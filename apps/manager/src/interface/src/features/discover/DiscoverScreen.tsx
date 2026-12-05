@@ -62,7 +62,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
           {have ? (
             <Got>{t('got')}</Got>
           ) : (
-            <Button small onClick={(e) => (e.stopPropagation(), void openPlan([m.id], 'app'))}>
+            <Button small aria-label={t('a.named', t('a.install'), tx(m, 'name'))} onClick={(e) => (e.stopPropagation(), void openPlan([m.id], 'app'))}>
               {t('a.install')}
             </Button>
           )}
@@ -74,6 +74,8 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
 
 /** Groups with many values: only the ones that have results (or are checked). */
 const LONG_FACETS: readonly Facet[] = ['cat', 'license', 'language']
+/** Id of the filter panel, pointed to by the "Filtros" button. */
+const PANEL = 'discover-filters'
 const GROUPS: readonly Facet[] = ['status', 'kind', 'target', 'use', 'os', 'gpu', 'env', 'security', 'media', 'size', 'network', 'access', 'cat', 'license', 'language']
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -125,6 +127,9 @@ export function DiscoverBody() {
   const r = useMemo(() => filterEntries(entries, f, ctx), [entries, f, ctx])
   const have = useMemo(() => installedIds(scan.entries), [scan.entries])
   const n = activeFilterCount(f)
+  const filtered = n > 0 || !!f.q
+  // Clearing keeps the order (R2).
+  const clear = () => change({ ...emptyFilter(), order: f.order })
   const label = (k: Facet, v: string) => (k === 'kind' ? lab('tipos', v) : k === 'cat' ? lab('categorias', v) : k === 'env' ? envShort(v) : valueLabel(k, v, lang))
   const group = (k: Facet) => {
     const counts = r.counts.f[k]
@@ -160,18 +165,18 @@ export function DiscoverBody() {
             <Icon name="x" />
           </Chip>
         )}
-        <Button small aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        <Button small aria-expanded={isOpen} aria-controls={PANEL} onClick={() => setIsOpen(!isOpen)}>
           {filterText('filters', lang)}
           {n ? ` (${n})` : ''}
         </Button>
-        {(n > 0 || f.q) && (
-          <Button small variant="ghost" onClick={() => change({ ...emptyFilter(), order: f.order })}>
+        {filtered && (
+          <Button small variant="ghost" onClick={clear}>
             {filterText('clear', lang)}
           </Button>
         )}
       </Toolbar>
       {isOpen && (
-        <div className={s.panel}>
+        <div className={s.panel} id={PANEL}>
           {GROUPS.map(group)}
           <Group title={filterText('stars', lang)}>
             <div className={s.ranges}>
@@ -198,7 +203,16 @@ export function DiscoverBody() {
         {t('disc.count', r.list.length)}
       </p>
       <div className={s.grid}>
-        {r.list.length ? r.list.flatMap((e) => byId[e.id] ?? []).map((m) => <DiscoverCard key={m.id} m={m} have={have.has(m.id)} />) : <Empty title={t('f.none')} />}
+        {r.list.length ? (
+          r.list.flatMap((e) => byId[e.id] ?? []).map((m) => <DiscoverCard key={m.id} m={m} have={have.has(m.id)} />)
+        ) : (
+          // Across the whole grid, with the way out when a filter or a search caused it (R18).
+          <Empty className={s.none} title={t('f.none')}>
+            {filtered && (
+              <Button onClick={clear}>{filterText('clear', lang)}</Button>
+            )}
+          </Empty>
+        )}
       </div>
     </>
   )

@@ -77,7 +77,7 @@ describe('window in demo mode', () => {
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'context7' } })
     const card = (await screen.findAllByRole('article'))[0]!
-    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar 1 item/ })
     fireEvent.click(within(plan).getByRole('button', { name: /^Instalar 1/ }))
     await waitFor(() => expect(store.get().view).toBe('activity'))
@@ -91,7 +91,7 @@ describe('window in demo mode', () => {
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'frida' } })
     const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('Frida'))!
     expect(within(card).getByText('Uso avançado')).toBeTruthy()
-    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar/ })
     expect(within(plan).getAllByText(/aparelho de teste/).length).toBeGreaterThan(0)
     const install = within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement
@@ -105,7 +105,7 @@ describe('window in demo mode', () => {
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'ghidra' } })
     const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByRole('heading', { name: /^Ghidra/ }))!
-    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar/ })
     expect(within(plan).getByText(/Programas do PC por dentro:/)).toBeTruthy()
     expect((within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement).disabled).toBe(true)
