@@ -2,6 +2,7 @@
 // Send and open a pack through Google Drive (docs/specs/site/drive-share.md). Both buttons only exist with the feature
 // configured and the account connected; the drive.file access is asked in the click, never before.
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { isAccountError } from '@specialist-agent/sync/google'
 import { findCode } from '@/lib/codes'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -9,6 +10,7 @@ import type { Key } from '@/lib/i18n/texts'
 import { Button } from '@/components/Button'
 import { useToast } from '@/components/Toast'
 import { useAccount } from '../account/AccountProvider'
+import type { DriveFile } from './drive-file'
 
 type Translator = ReturnType<typeof useT>
 
@@ -76,21 +78,34 @@ export function SaveToDrive({ code, link }: { code: string; link: string }) {
   )
 }
 
-/** "Abrir um pack do Drive": the Picker, then the first valid code of the picked file goes to `onCode` (R5, R6). */
-export function OpenFromDrive({ onCode }: { onCode: (code: string) => void }) {
+/**
+ * "Abrir um pack do Drive": the Picker, then the first valid code of the picked file goes to `onCode` (R5, R6).
+ * Without `onCode` (on /packs), the code opens its preview on /pack?c=<code>.
+ */
+export function OpenFromDrive({ onCode }: { onCode?: (code: string) => void }) {
+  const { user, driveFile } = useAccount()
+  if (!driveFile || !user) return null
+  return onCode ? <PickButton driveFile={driveFile} email={user.email} onCode={onCode} /> : <PickToPackPage driveFile={driveFile} email={user.email} />
+}
+
+/** The router only exists here, so a page without the feature never needs it. */
+function PickToPackPage({ driveFile, email }: { driveFile: DriveFile; email: string }) {
+  const router = useRouter()
+  return <PickButton driveFile={driveFile} email={email} onCode={(code) => router.push(`/pack?c=${encodeURIComponent(code)}`)} />
+}
+
+function PickButton({ driveFile, email, onCode }: { driveFile: DriveFile; email: string; onCode: (code: string) => void }) {
   const T = useT()
   const notify = useToast()
-  const { user, driveFile } = useAccount()
   const fail = useDriveError()
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    void driveFile?.prepare().catch(() => undefined)
+    void driveFile.prepare().catch(() => undefined)
   }, [driveFile])
-  if (!driveFile || !user) return null
   const open = () => {
     setBusy(true)
     driveFile
-      .pick({ locale: T.lang === 'en' ? 'en' : 'pt-BR', title: T.t('drive.pickTitle') }, user.email)
+      .pick({ locale: T.lang === 'en' ? 'en' : 'pt-BR', title: T.t('drive.pickTitle') }, email)
       .then((text) => {
         // The Picker closed: nothing happens.
         if (text === null) return

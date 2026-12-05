@@ -23,23 +23,21 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 
 ## Files
 
-- `apps/web/src/features/drive/drive-file.ts:61` — `createDriveFile`: the `drive.file` token client in memory, the Picker, creating and reading the file (R2 to R5)
-- `apps/web/src/features/drive/DriveButtons.tsx:38` — `SaveToDrive`, the Share box button and link (R4)
-- `apps/web/src/features/drive/DriveButtons.tsx:84` — `OpenFromDrive`, the Picker button and the code it finds (R5, R6)
-- `apps/web/src/features/drive/DriveButtons.tsx:15` — `packFileText`, the file text (R4)
-- `apps/web/src/lib/codes.ts:33` — `findCode`, the first code with a catalog id in a text (R5)
-- `apps/web/src/lib/config.ts:108` — `driveShareOn` and the `conta` fields from the config and the build variable (R1)
+- `apps/web/src/features/drive/drive-file.ts:141` — `createDriveFile`: the `drive.file` token client in memory, the Picker, creating and reading the file (R2 to R5)
+- `apps/web/src/features/drive/DriveButtons.tsx:37` — `SaveToDrive`, the Share box button and link (R4)
+- `apps/web/src/features/drive/DriveButtons.tsx:85` — `OpenFromDrive`, the Picker button and the code it finds (R5, R6)
+- `apps/web/src/features/drive/DriveButtons.tsx:18` — `packFileText`, the file text (R4)
+- `apps/web/src/lib/codes.ts:24` — `findCode`, the first code with a catalog id in a text (R5)
+- `apps/web/src/lib/config.ts:125` — `driveShareOn` and the `conta` fields from the config and the build variable (R1)
 - `apps/web/src/lib/data.server.ts:10` — the key read from the build environment (R1)
 - `apps/web/src/features/account/AccountProvider.tsx:46` — the access created only with the feature on (R1)
-- `apps/web/src/lib/csp.ts:7` — `ALLOWED_FRAMES` (R8)
-- `apps/web/src/features/legal/privacy.ts:31` — `driveShareText`, the privacy lines (R9)
-- `.github/workflows/publicar-site.yml:48` — `SA_GOOGLE_PICKER_KEY` in the build (R1)
+- `apps/web/src/lib/csp.ts:8` — `ALLOWED_FRAMES` (R8)
+- `apps/web/src/features/legal/privacy.ts:35` — `driveShareText`, the privacy lines (R9)
+- `.github/workflows/publicar-site.yml:52` — `SA_GOOGLE_PICKER_KEY` in the build (R1)
 
 ## Tests
 
-- `apps/web/test/drive-share.test.tsx` — hidden with no app id, no key, no client ID or no connected account (R1); the `drive.file` client with `include_granted_scopes: false` asks nothing before the click and the sign-in scopes do not change (R2); the token kept out of the storage and reused while valid, a token without `drive.file` revoked (R3); saving creates the file with the link and the code and shows the Drive link (R4); opening from `/packs` goes to `/pack?c=`, on `/pack` the preview opens in place and nothing goes into the setup before the accept, a closed Picker does nothing, a file with no code shows the toast (R5, R6); errors (R7); English and no "seguro", "safe" or "secure" (R10)
-- `apps/web/test/logic.test.ts` — `findCode`: a code alone, an encoded link, the first valid one, `SAP-` ignored, none (R5)
-- `apps/web/test/data.test.ts` — `driveShareOn` and the `conta` fields: app id digits only, key only from the build variable (R1)
+- `apps/web/test/drive-share.test.tsx` — `driveShareOn` and the `conta` fields: app id digits only, key only from the build variable, none in `data/config.json` (R1); hidden with no app id, no key, no client ID or no connected account, and on `/packs` without the feature (R1); the `drive.file` client with `include_granted_scopes: false` asks nothing before the click, with the e-mail as `login_hint`, and the sign-in scopes do not change (R2); the token kept out of the storage and reused while valid, a token without `drive.file` revoked (R3); saving creates the file with the link and the code, opens it and shows the Drive link (R4); opening from `/packs` goes to `/pack?c=`, on `/pack` the preview opens in place and nothing goes into the setup before the accept, a closed Picker does nothing, a file with no code shows the toast (R5, R6); `findCode`: a code alone, a link encoded or not, the first valid one, `SAP-` and a code inside a word ignored (R5); the canceled, network, signed-out and google errors (R7); every text in Portuguese and English with no "seguro", "safe" or "secure" (R10)
 - `apps/web/test/media.test.tsx` — the site's `frame-src` (R8)
 - `apps/web/test/legal.test.ts` — the `drive.file` lines in the privacy policy only with the feature on (R9)
 - No test: the real Google Picker and Drive (the tests use fakes), the new tab opening (R4).

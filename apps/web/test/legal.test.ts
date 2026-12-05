@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import config from '../../../data/config.json'
 import { cname, robotsTxt, sitemapXml } from '@/features/files/public-files'
 import { renumber, type LegalConfig } from '@/features/legal/common'
-import { privacyPage } from '@/features/legal/privacy'
+import { driveShareText, privacyPage } from '@/features/legal/privacy'
 import { securityPage } from '@/features/legal/security'
 import { buildSecurityTxt } from '@/features/legal/security-txt'
 import { termsPage } from '@/features/legal/terms'
@@ -125,6 +125,29 @@ describe('legal pages', () => {
     }
     expect(pt).toContain('Conta Google')
     expect(en).toContain('Google account')
+  })
+  it('the drive.file line only with the Drive share on, inside the Google account section (drive-share R9)', () => {
+    // off by default: the build key SA_GOOGLE_PICKER_KEY is not set
+    for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang)).body).not.toContain('drive.file')
+    const on = (lang: 'pt' | 'en') => privacyPage({ ...ctx(lang), driveShare: true }).body
+    const pt = on('pt')
+    const en = on('en')
+    expect(pt).toContain('<code>drive.file</code>')
+    expect(pt).toMatch(/só nesse clique/)
+    expect(pt).toMatch(/não é guardada no navegador/)
+    expect(en).toContain('<code>drive.file</code>')
+    expect(en).toMatch(/only in that click/)
+    expect(en).toMatch(/isn't stored in the browser/)
+    for (const pg of [pt, en]) {
+      // inside the account section, before the Limited Use statement
+      const section = pg.slice(pg.indexOf('id="conta"'))
+      expect(section.indexOf('drive.file')).toBeGreaterThan(0)
+      expect(section.indexOf('drive.file')).toBeLessThan(section.indexOf('api-services-user-data-policy'))
+      expect(consecutive(numbers(pg))).toBe(true)
+    }
+    for (const line of Object.values(driveShareText)) expect(line).not.toMatch(/\b(seguro|segura|safe|secure)\b/i)
+    // with no account configured, the Drive line has no section to go in
+    expect(privacyPage({ ...ctx('pt', NO_ACCOUNT), driveShare: true }).body).not.toContain('drive.file')
   })
   it('terms link to transparency; security with the 8 checks, contact, deadline and security.txt', () => {
     expect(termsPage(ctx('pt')).body).toContain('href="/pt/transparency"')
