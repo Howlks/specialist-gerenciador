@@ -40,7 +40,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 
 - `data/avaliacoes.json` (new) — the evaluations; `scripts/avaliacoes.mjs` (new) — `validarAvaliacoes` (R2, R3) and `montarNota` (R5)
 - `scripts/data.mjs:67` — adds the evaluations check; `:95` — reads the optional file; `:69` — passes to the public catalog
-- `scripts/public-catalog.mjs:37` — puts `nota` on each item; `scripts/validate.mjs:216` — refuses `nota` in the edited catalog (R4)
+- `scripts/public-catalog.mjs:38` — puts `nota` on each item; `scripts/validate.mjs:216` — refuses `nota` in the edited catalog (R4)
 - `packages/core/src/nota.ts` (new) — type `Nota`, `notaDoItem` (R6) and the token change (R12)
 - `packages/core/src/filters.ts:25` — `SORT_ORDERS`; `:147` — attributes; `:391` — `Filter`; `:437` — `failedRules`; `:472` — `comparator`; `:524` — `activeFilterCount`; `:554` and `:571` — URL
 - `packages/core/src/filter-texts.ts:73` — order name; `:88` — filter text

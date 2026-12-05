@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings, packagesByRepo, rescanRecord, filesSha256, withReading, releaseRecord, sealContent, heldCommits, shouldSkip, releaseAll, citedFiles, byReadOrder, readOrder, binaryFindings, readingCoverage, skippedRecord, overSizeLimit, changedScripts, shouldScan, RULES_VERSION, FINDING_IDS, FINDING_LEVEL, CODE, IGNORE } from "../scripts/security-rules.mjs";
+import { listingCost } from "specialist-context";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 import { validateAdvanced } from "../scripts/validate.mjs";
 import { scanRepo, itemsAtRisk, summarizeChanges, addChangeSummaries } from "../scripts/security.mjs";
@@ -293,13 +294,20 @@ test("scan: the commit is the clone's own (40 hex), with the count and hash of t
     assert.ok(read.some((a) => a.caminho === "skills/café/SKILL.md"), "the real path, not git's quoted form");
     assert.equal(first.arquivosSha256, sha256(read.slice().sort((a, b) => (a.caminho < b.caminho ? -1 : 1)).map((a) => `${a.blob} ${a.caminho}\n`).join("")));
     assert.deepEqual(ids(first.achados), ["injecao"]);
+    // R28: the listing line of each skill read ("- a: A" is 6 characters, 2 tokens; "- café: Café", 12, 3 tokens).
+    assert.deepEqual(first.tokens, { skills: { a: 2, "café": 3 }, plugins: { repo: listingCost("repo:a", "A") + listingCost("repo:café", "Café") } });
     // A new commit: the next reading records it, not the one from before.
     writeFileSync(join(src, "src", "run.js"), "console.log('ok 2')\n");
-    git(src, "commit", "-q", "-am", "second");
+    // A SKILL.md in an ignored folder (examples/) is read by the scan but is not installed: it weighs nothing.
+    mkdirSync(join(src, "examples", "demo"), { recursive: true });
+    writeFileSync(join(src, "examples", "demo", "SKILL.md"), "# Demo\nAn example skill.\n");
+    git(src, "add", "-A");
+    git(src, "commit", "-q", "-m", "second");
     const second = await withEnv(() => scanRepo("dono/repo", { base }));
     assert.equal(second.commit, git(src, "rev-parse", "HEAD"));
     assert.notEqual(second.commit, first.commit);
     assert.notEqual(second.arquivosSha256, first.arquivosSha256);
+    assert.deepEqual(second.tokens, first.tokens);
     assert.deepEqual(await withEnv(() => scanRepo("dono/nao-existe", { base })), { erro: "clone" });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -437,14 +445,15 @@ test("released commit: HEAD back at an older commit makes it the newest reading 
 
 test("run: the skip check and the release step over every record, read or skipped (catalog-security R5, R20)", () => {
   // R5: skipped only when ls-remote's HEAD is the stored full commit, with the same rules and no error.
-  const stored = { commit: C1, regras: 3 };
+  const stored = { commit: C1, regras: 3, tokens: { skills: {}, plugins: {} } };
   assert.equal(shouldSkip(stored, C1, { rules: 3 }), true);
+  assert.equal(shouldSkip({ commit: C1, regras: 3 }, C1, { rules: 3 }), false, "a record read before the token estimate is read again (R28)");
   assert.equal(shouldSkip(stored, C2, { rules: 3 }), false, "a new commit");
   assert.equal(shouldSkip(stored, C1, { rules: 4 }), false, "new rules");
   assert.equal(shouldSkip(stored, C1, { rules: 3, force: true }), false, "--forcar");
   assert.equal(shouldSkip({ ...stored, erro: "clone" }, C1, { rules: 3 }), false);
   assert.equal(shouldSkip(stored, null, { rules: 3 }), false, "ls-remote did not answer");
-  assert.equal(shouldSkip({ commit: C1.slice(0, 12), regras: 3 }, C1, { rules: 3 }), false, "a 12-hex record is read again");
+  assert.equal(shouldSkip({ ...stored, commit: C1.slice(0, 12) }, C1, { rules: 3 }), false, "a 12-hex record is read again");
   // R20: a repository not read today still releases on the 7th day; an official one, the same day.
   const itens = [
     { id: "a", repo: "o/a", kind: "skill" },
@@ -616,6 +625,29 @@ test("every item: an app, cli or lib repository is read and its code findings re
   assert.ok(seg.achados.some((a) => a.id === "envia-dados"));
   assert.equal(seg.checks.find((c) => c.id === "conteudo").ok, false);
   assert.equal(seg.leitura.lidos, 3);
+});
+
+test("tok: the build writes each item's token estimate from its repository's record; none without a reading (catalog-security R28, advisor R18)", () => {
+  const catalogo = read("data/catalogo.json");
+  const alone = (kind) => catalogo.itens.find((m) => m.kind === kind && catalogo.itens.filter((o) => o.repo === m.repo).length === 1);
+  const [skill, plugin, mcp] = ["skill", "plugin", "mcp"].map(alone);
+  const tokens = { skills: { "sem-nome-1": 120, "sem-nome-2": 80 }, plugins: { "sem-nome": 300 } };
+  const opts = { today: "2026-11-01", rules: RULES_VERSION };
+  const record = rescanRecord(null, { commit: C1, arquivos: 3, arquivosSha256: "a".repeat(64), leitura: { grandes: 0, limite: 0, binarios: 0, fonte: 0 }, achados: [], pacotes: [], tokens }, opts);
+  assert.deepEqual(record.tokens, tokens, "the record keeps the estimate of the reading");
+  assert.deepEqual(skippedRecord(record, { ...opts, today: "2026-11-02" }).tokens, tokens, "a size skip keeps it");
+  assert.equal(rescanRecord(null, { erro: "clone" }, opts).tokens, undefined, "a clone error brings none");
+  // A tok written by hand is dropped: only the scan gives it.
+  const withHand = { ...catalogo, itens: catalogo.itens.map((m) => (m.id === mcp.id ? { ...m, tok: 999 } : m)) };
+  const seguranca = { conteudo: { [skill.repo]: record, [plugin.repo]: record, [mcp.repo]: record } };
+  const pub = buildPublicCatalog({ catalogo: withHand, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: {} });
+  const byId = (id) => pub.itens.find((m) => m.id === id);
+  assert.equal(byId(skill.id).tok, 200, "a skill whose install names no skill of the clone counts every skill");
+  assert.equal(byId(plugin.id).tok, 300, "a plugin counts its parts");
+  assert.equal("tok" in byId(mcp.id), false, "a connector has no listing line, and the hand-written tok is gone");
+  assert.equal("tokens" in byId(skill.id).seg, false, "the estimate stays out of the seal");
+  const scanned = new Set([skill.repo, plugin.repo, mcp.repo]);
+  assert.ok(pub.itens.filter((m) => !scanned.has(m.repo)).every((m) => !("tok" in m)), "no reading, no tok");
 });
 
 test("coverage: conteudo is null with nothing read; cobertura and via in the four cases (catalog-security R3, R26)", () => {

@@ -53,7 +53,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 
 - The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/manager/src/agent/update.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
-- `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
+- `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:66-68`); `seg` does not carry the packages (`scripts/public-catalog.mjs:16`).
 - The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
 - The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.

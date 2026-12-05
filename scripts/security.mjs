@@ -15,8 +15,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
+import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 import { scanReadFiles, checkPackages, MAX_FINDINGS } from "./security-read.mjs";
+import { cloneTokens } from "../packages/core/src/node/catalog-tokens.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
@@ -99,7 +100,9 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     }
     const { achados, pacotes } = scanReadFiles(readItems, repo, { cited, paths: tree.map((a) => a.caminho) });
     const arquivosSha256 = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
-    return { commit, achados, arquivos: readItems.length, arquivosSha256, leitura, pacotes };
+    // The always-on token estimate of the skills and plugins read, outside the ignored folders (R28, advisor R18).
+    const tokens = cloneTokens(readItems.filter((a) => !IGNORE.test(a.caminho)), { name: repo.slice(repo.lastIndexOf("/") + 1) });
+    return { commit, achados, arquivos: readItems.length, arquivosSha256, leitura, pacotes, tokens };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
