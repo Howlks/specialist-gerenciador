@@ -84,6 +84,12 @@ export interface SaCalls {
   agentSources(names: string[]): Promise<AgentSource[]>
   /** Moves the user's or the project's file of this agent to the trash; the agent finds the file itself (usage.md R21). */
   removeAgent(name: string, id?: string): Promise<AgentRemoval>
+  /** "Atualizar o Claude": one job that runs `claude update` (claude-code-version.md R10). null: no claude to update. */
+  claudeUpdate(): Promise<Job | null>
+  /** Windows, after a permission error: the same update in a PowerShell window with administrator rights (R12). Takes no argument. */
+  claudeUpdateAdmin(): Promise<Job | null>
+  /** "Verificar de novo": reads the Claude Code version again (R2). */
+  claudeCheck(): Promise<ScanState>
   /** The security report of the AIs on this computer; reads only (security-report.md R9). */
   securityReport(): Promise<SecurityReport>
   /** Asks for the folder and saves the report there as Markdown, under a new name; only with the window key. */
@@ -136,6 +142,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
+  claudeUpdate: true, claudeUpdateAdmin: true, claudeCheck: true,
   securityReport: true, saveSecurityReport: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]

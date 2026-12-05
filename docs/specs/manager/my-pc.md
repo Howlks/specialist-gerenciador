@@ -17,7 +17,7 @@ R6. The screen shows: system and agent version, RAM, GPU ("lido por" (read by) a
 R7. On Apple, VRAM shows as shared: 65% of RAM, rounded down, even with a null `vram` in the detection; with no RAM read, it shows "—". Mac arm64 with no answer from `system_profiler` becomes Apple with source `processador`.
 R8. "O que roda no seu PC" (What runs on your PC) counts the catalog items with environment `app` and `req.v` or `req.r` (minimum or recommended VRAM), by the window's verdict: `ok` (Roda bem, Runs well), `slow` (No limite, At the limit), `no` (Não roda, Won't run) and `none` (Sem dados, Unknown). An item with only `req.ram` stays out of the count. An item with `req.from` counts only when it has environment `app` and its own `req.v` or `req.r`; its verdict still follows the base item (R14).
 R9. "Ver o que roda bem" (See what runs well) opens Discover with the "Roda no meu PC" (Runs on my PC) filter (`cabe`) on.
-R10. Tools show in the core's order: git, uv, node, ffmpeg, espeak, docker, claude. Each one shows "Instalado" (Installed), "Não encontrado" (Not found) or "Não verificado" (Not checked) (icon `check`, `x` or `info`). The "?" opens the explanation and how many catalog items use it.
+R10. Tools show in the core's order: git, uv, node, ffmpeg, espeak, docker, claude. Each one shows "Instalado" (Installed), "Não encontrado" (Not found) or "Não verificado" (Not checked) (icon `check`, `x` or `info`). The "?" opens the explanation and how many catalog items use it. The `claude` row also shows the installed Claude Code version and, when it is older than the manager needs, the out-of-date state with the "Atualizar o Claude" (Update Claude) button (`claude-code-version.md` R10). "Detectar de novo" (Detect again) also reads the Claude Code version again (`claude-code-version.md` R2).
 R11. The cloud GPU offer only shows if the feed brings `afiliados.nuvem.url`, always with the affiliate link notice. In My PC, when the `no` count is above zero, with the subtitle. In the details of an item with verdict `no`, without the subtitle.
 R12. The screen shows the base folder and the button to open it. If it does not exist yet (before the first install), the button shows the "não achei para abrir" (Couldn't find it to open) warning, which says the folder is created on the first install. If the call fails (agent down or with an error), the warning is the generic "não consegui fazer isso agora" (Couldn't do that right now), without saying the folder is gone.
 R13. In Discover, "não cabe" (does not fit) also considers the disk: an item that needs more space than is free does not fit.
@@ -29,7 +29,7 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 
 - `apps/manager/src/agent/workers/hw-worker.ts:12` — detection, tools and disk (`freeDiskGB` in `packages/core/src/node/hardware.ts:91`)
 - `apps/manager/src/agent/rpc.ts:233` — changing the base folder detects again
-- `apps/manager/src/agent/controller.ts:189` — `detectHw`; `runWorker` (R16) on line 142; `withGpu` (R15) on line 159
+- `apps/manager/src/agent/controller.ts:194` — `detectHw`; `runWorker` (R16) on line 142; `withGpu` (R15) on line 159
 - `apps/manager/src/agent/store.ts:27` — `validGpu`, the check of the `placa` setting
 - `apps/manager/src/interface/src/features/pc/FixGpu.tsx:11` — fixing the GPU
 - `apps/manager/src/interface/src/state/actions.ts:351-356` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
@@ -50,7 +50,8 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 - `apps/manager/tests/interface/my-pc.test.tsx` — the failed detection shows the reason, the crashed thread and the failed call show the reason without staying on "Detectando" (Detecting), in Portuguese and English, and the failed call never shows the raw code (R16), without `pc` the entered GPU does not show as "informado por você" (entered by you) (R15), the approximate VRAM asks to check (R6), and fixing the memory saves, shows and goes back to the detected one (R15).
 - `apps/manager/tests/interface/base-folder-and-removal.test.ts` — opening a path that does not exist shows the warning; opening that worked or without the key does not; the failed call shows the generic warning (R12).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict gives the core's kind for every catalog item on a set of PCs, with a known text for every answer of the core; a Mac with no RAM gives `none`; `req.from` points to the base item (R14).
-- The count, the tools and the cloud offer have no test.
+- `apps/manager/tests/interface/claude-code.test.tsx` — the `claude` row with the version and the out-of-date button (R10).
+- The count, the other tools and the cloud offer have no test.
 
 ## Known failures
 
