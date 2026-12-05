@@ -4,7 +4,7 @@
 import { homedir } from 'node:os'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog } from '@specialist-agent/core/types'
-import { AIS, type Ai } from 'specialist-context'
+import { AIS, AI_NAME, type Ai } from 'specialist-context'
 import { UsageError, lookUp } from './args.ts'
 import { loadCliCatalog } from './context.ts'
 import { LEGACY_AI_VALUES } from './legacy-names.ts'
@@ -26,13 +26,23 @@ export function openController(catalog: Catalog | null = cliCatalogOrNull()): Co
   return createContextController({ home: homedir(), project: process.cwd(), catalog })
 }
 
-/** --ai claude | cursor | codex | all (the Portuguese `todas` is a hidden alias of all) */
+/** A list in Portuguese: "a, b ou c" (or "a, b e c"). */
+export const listText = (words: readonly string[], last: 'ou' | 'e' | 'nem' = 'ou'): string =>
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} ${last} ${words[words.length - 1]}` : words.join('')
+
+/** The values of --ai, from AIS: "claude, cursor, codex ou all" (`all: false` leaves all out). */
+export const aiValues = ({ all = true, last = 'ou' }: { all?: boolean; last?: 'ou' | 'e' } = {}): string => listText(all ? [...AIS, 'all'] : AIS, last)
+
+/** The names of the AIs, from AI_NAME: "Claude Code, Cursor nem Codex". */
+export const aiNames = (last: 'ou' | 'e' | 'nem' = 'e'): string => listText(AIS.map((ai) => AI_NAME[ai]), last)
+
+/** --ai with an id of AIS or all (the Portuguese `todas` is a hidden alias of all) */
 export function readAi(value: string | undefined): Ai | 'all' | undefined {
   if (value === undefined) return undefined
   const v = value.toLowerCase().replace(/^claude-?code$/, 'claude')
   if (v === 'all' || lookUp(LEGACY_AI_VALUES, v) === 'all') return 'all'
   if ((AIS as readonly string[]).includes(v)) return v as Ai
-  throw new UsageError(`IA desconhecida: ${value}. Use claude, cursor, codex ou all.`)
+  throw new UsageError(`IA desconhecida: ${value}. Use ${aiValues()}.`)
 }
 
 /** The MCP clients the controller supports, by the name they send in initialize. */

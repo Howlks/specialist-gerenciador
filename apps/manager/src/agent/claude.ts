@@ -3,6 +3,7 @@
 // has installed is read through the specialist-context adapter, the same read as the context controller's.
 import { existsSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { type ContextItem, createClaudeAdapter, pluginServers, skillsIn } from 'specialist-context'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'

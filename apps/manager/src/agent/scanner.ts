@@ -1,6 +1,7 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { readGitInfo } from '@specialist-agent/core/node/git-info'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, Registry } from '../shared/types.ts'
 import { type MatchIndex, buildMatchIndex, one } from './catalog.ts'

@@ -14,6 +14,7 @@ import { cmdLink } from './commands/link.ts'
 import { cmdRollback } from './commands/rollback.ts'
 import { cmdPC } from './commands/pc.ts'
 import { cmdProfile } from './commands/profile.ts'
+import { cmdProject } from './commands/project.ts'
 import { cmdRemove } from './commands/remove.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
@@ -88,6 +89,9 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
       return cmdLibrary(rest, flags)
     case 'profile':
       return cmdProfile(rest, flags)
+    case 'project':
+      if (rest.length) throw new UsageError(`O comando project não recebe "${rest[0]}". Ele lê o specialist.json da pasta atual.`)
+      return cmdProject(flags)
     default:
       return 1
   }

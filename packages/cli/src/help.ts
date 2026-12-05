@@ -1,6 +1,7 @@
 // Help texts, in Portuguese. Commands and flags always appear with their English names.
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
+import { aiNames, aiValues } from './context-controller.ts'
 import { c, say, BRAND, CLI } from './ui.ts'
 
 const row = (cmd: string, desc: string, alias = '') => say(`    ${cmd.padEnd(24)}${alias ? (desc + '  ').padEnd(46) + c.dim(alias) : desc}`)
@@ -31,6 +32,7 @@ function general(version: string) {
   row('context', 'O que cada IA carrega em toda conversa e quanto custa')
   row('library <ação>', 'Guarda e devolve skills, agentes e conectores')
   row('profile [nome]', 'Liga só o que a tarefa usa (video, web, dados, jogos...)')
+  row('project', 'Confere o specialist.json do projeto e instala o que falta')
   row('help [comando]', 'Mostra esta ajuda')
   row('version', 'Mostra a versão', '--version')
   say()
@@ -186,11 +188,11 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
   },
   context() {
     say(`  ${c.bold(`${CLI} context [--ai <ia>] [--measure] [--all]`)}`)
-    say('  Mostra, para o Claude Code, o Cursor e o Codex, o que carrega em toda conversa (descrições de skills,')
-    say('  agentes, comandos, plugins, regras, instruções e ferramentas MCP) e quanto custa em tokens. Diz onde economizar.')
+    say(`  Mostra, para cada IA (${aiNames('e')}), o que carrega em toda conversa (descrições de skills, agentes,`)
+    say('  comandos, plugins, regras, instruções e ferramentas MCP) e quanto custa em tokens. Diz onde economizar.')
     say()
     say('  ' + c.bold('Opções'))
-    row('--ai <ia>', 'claude, cursor, codex ou all (padrão: as que estão no computador)')
+    row('--ai <ia>', `${aiValues()} (padrão: as que estão no computador)`)
     row('--measure', 'liga cada conector MCP do usuário e mede as ferramentas de verdade')
     row('--all', 'mostra todos os itens, também os sem custo')
   },
@@ -206,7 +208,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('router', 'instala o roteador e o conector (o store já faz isso)')
     say()
     say('  ' + c.bold('Opções'))
-    row('--ai <ia>', 'claude, cursor, codex ou all')
+    row('--ai <ia>', aiValues())
     row('--all', 'tudo o que pode ser guardado (menos os fixos), ou tudo de volta')
     row('--dry-run', 'só mostra o que mudaria')
     row('--project', 'no Cursor, o roteador vira uma regra .mdc do projeto aberto')
@@ -233,6 +235,29 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} profile export video        mostra o código SAP- do perfil (--format sa: só a lista de itens)`)
     say(`    ${CLI} profile import SAP-...      mostra o que instala, liga e guarda, e pergunta antes de gravar`)
     say(`    ${CLI} profile import SAP-... --update   baixa o catálogo mais novo antes`)
+  },
+  project() {
+    say(`  ${c.bold(`${CLI} project [--check | --write] [--yes] [--dry-run] [--advanced] [--update]`)}`)
+    say('  Lê o specialist.json da pasta atual (as skills, plugins, mods e conectores do catálogo que o projeto usa) e')
+    say('  compara com o Claude Code: o que falta, o que sobra e o que está em outro commit. Mostra o plano do que falta e')
+    say('  só instala depois do seu sim; com o gerenciador ligado, o plano abre na janela. Nada é removido.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--check', 'só confere o arquivo, sem ler o computador (para CI: sai com 1 se houver problema)')
+    row('--write', 'monta o specialist.json com o que o Claude Code tem do catálogo e pergunta antes de gravar')
+    row('--yes', 'instala (ou grava, com --write) sem perguntar', '-y')
+    row('--dry-run', 'só mostra o que faria')
+    row('--advanced', 'junto do --yes, confirma que leu os avisos de uso avançado')
+    row('--update', 'baixa o catálogo mais novo antes')
+    say()
+    say('  ' + c.bold('Formato'))
+    say('    { "versao": 1, "itens": ["emil", "<id>@<commit de 40 hex>"], "perfil": { "incluir": [], "excluir": [], "categorias": [] } }')
+    say('  Itens instalados de um repositório vão com o commit completo. "perfil" e "orcamento" são opcionais.')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} project --dry-run`)
+    say(`    ${CLI} project --check`)
+    say(`    ${CLI} project --write`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)
