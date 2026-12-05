@@ -104,7 +104,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     if (err) e.push(`${where}: ${err}`)
     // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
     if (isObj(m.seg) && m.seg.commit !== undefined && !(typeof m.seg.commit === 'string' && COMMIT_RE.test(m.seg.commit))) e.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
-    e.push(...connectorToolsProblems(m, where))
+    e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null))
   })
   for (const m of items) {
     if (!isObj(m)) continue

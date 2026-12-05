@@ -60,9 +60,11 @@ describe('the format of a tool list (R1, R2, R3)', () => {
     const copy = structuredClone(source)
     const id = copy.itens[0].id
     Object.assign(copy.itens[0], listed({ tools: [tool('bad name')], toolsCheckedAt: '2999-01-01' }))
-    const core = validateCatalog(copy).filter((e) => e.startsWith('item 1 ('))
+    const core = validateCatalog(copy, { checkFuture: true }).filter((e) => e.startsWith('item 1 ('))
     expect(core.join()).toContain('nome inválido')
     expect(core.join()).toContain('futuro')
+    // The bundled catalog is read without the future check, as `atualizadoEm`: a clock behind never refuses it.
+    expect(validateCatalog(copy).filter((e) => e.startsWith('item 1 (')).join()).not.toContain('futuro')
     const build = validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`))
     expect(build.join()).toContain('nome inválido')
     expect(build.join()).toContain('futuro')

@@ -26,19 +26,21 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
 const isText = (v: unknown, max: number) => typeof v === 'string' && v.trim() !== '' && v.length <= max
 
 /** A real calendar date (YYYY-MM-DD) that is not after today; one day of slack covers the time zones. */
-function checkedAtProblem(v: unknown, now: number): string {
+function checkedAtProblem(v: unknown, now: number | null): string {
   if (typeof v !== 'string' || !DATE_RE.test(v)) return 'precisa ser uma data AAAA-MM-DD / must be a YYYY-MM-DD date'
   const t = Date.parse(v + 'T00:00:00Z')
   if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== v) return 'não é uma data válida / is not a valid date'
-  if (t > now + DAY_MS) return 'está no futuro / is in the future'
+  if (now !== null && t > now + DAY_MS) return 'está no futuro / is in the future'
   return ''
 }
 
 /**
  * The problems of an item's `tools`, `toolsCheckedAt` and `toolsSource` (connector-tools.md R2, R3), each with the
- * `where` prefix. An item without any of the three fields has none.
+ * `where` prefix. An item without any of the three fields has none. `now` null skips the future-date check: the core
+ * only applies it to a downloaded or cached catalog, as it does for `atualizadoEm`, so a computer whose clock is behind
+ * still reads the bundled catalog.
  */
-export function connectorToolsProblems(m: Obj, where: string, now = Date.now()): string[] {
+export function connectorToolsProblems(m: Obj, where: string, now: number | null = Date.now()): string[] {
   const e: string[] = []
   const has = m.tools !== undefined
   if (!has) {
