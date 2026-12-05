@@ -6,6 +6,8 @@ import type {
   AgentRemoval,
   AgentSource,
   AppUpdateState,
+  BackupList,
+  BackupResult,
   BootData,
   Changelog,
   Feed,
@@ -17,6 +19,7 @@ import type {
   PlanRequest,
   Progress,
   Registry,
+  RestoreResult,
   ScanState,
   SecurityReport,
   SecurityReportSave,
@@ -88,6 +91,14 @@ export interface SaCalls {
   securityReport(): Promise<SecurityReport>
   /** Asks for the folder and saves the report there as Markdown, under a new name; only with the window key. */
   saveSecurityReport(): Promise<SecurityReportSave>
+  /** Every library backup in Drive, of every computer, newest first; reads only (drive-backup-and-export.md R12). */
+  backupList(): Promise<BackupList>
+  /** "Fazer cópia agora": sends the library and profiles to Drive; only with the window key (R1 to R11). */
+  backupNow(): Promise<BackupResult>
+  /** The plan of restoring that copy; changes nothing, only with the window key (R13). */
+  backupPlan(id: string): Promise<RestoreResult>
+  /** Restores that copy, never replacing anything here; only with the window key (R14). */
+  backupRestore(id: string): Promise<RestoreResult>
 }
 
 export interface SaEvents {
@@ -123,6 +134,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
   securityReport: true, saveSecurityReport: true,
+  backupList: true, backupNow: true, backupPlan: true, backupRestore: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

@@ -1,0 +1,104 @@
+// What a backup must never carry: secret files, values in a known key format, connector env and header values, and the
+// person's home folder. Pure (no node:): the Drive backup uses it today and the Git backup (planned/git-backup.md) will.
+// The key formats and the masking are the library's own (specialist-context), so a secret means the same everywhere.
+import { MASK, hasKeyFormat, isVariableReference, maskSecrets } from 'specialist-context/browser'
+
+/** Why an item stays out of a backup. */
+export type SecretReason = 'secretFile' | 'secretText' | 'link'
+
+const SECRET_FILES = [/^\.env$/i, /^\.env\..+$/i, /\.pem$/i, /\.key$/i, /\.p12$/i, /\.pfx$/i, /^id_rsa/i, /^id_ed25519/i]
+const SAFE_ENV_FILES = /^\.env\.(example|sample|template)$/i
+
+/** Known secret formats besides the library's: a private key block and a long Bearer credential. */
+const EXTRA_FORMATS = [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/]
+
+/**
+ * The file name says it holds a secret: `.env` and `.env.*` (except `.env.example`, `.env.sample` and `.env.template`),
+ * `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*` and `id_ed25519*`. Only the last path segment counts.
+ */
+export function isSecretFileName(path: string): boolean {
+  const name = path.split(/[\\/]/).pop() ?? ''
+  if (SAFE_ENV_FILES.test(name)) return false
+  return SECRET_FILES.some((r) => r.test(name))
+}
+
+/** The text has a value in a known key format (the library's formats, a private key block, a long Bearer credential). */
+export function hasSecret(text: string): boolean {
+  return hasKeyFormat(text) || EXTRA_FORMATS.some((r) => r.test(text))
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * The text with the home folder replaced by `~`: with `/` or `\` (also doubled, as inside JSON), in any case, and only
+ * when the path ends there or goes on with a separator (`/home/ana` does not take a piece of `/home/anabela`).
+ */
+export function toTilde(text: string, home: string): string {
+  const parts = home.split(/[\\/]+/).filter(Boolean)
+  if (!parts.length) return text
+  const lead = /^[\\/]/.test(home) ? '[\\\\/]+' : ''
+  const re = new RegExp(lead + parts.map(escapeRegExp).join('[\\\\/]+') + '(?=[\\\\/"\'\\s`)]|$)', 'gi')
+  return text.replace(re, '~')
+}
+
+/** What came out of a connector's configuration: the names of the fields, never the values. */
+export interface CleanConnector {
+  value: Record<string, unknown>
+  /** `env.API_KEY`, `headers.Authorization`, `args`, `url`... in the order found. */
+  fields: string[]
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/** A text with its secrets masked and the home folder as `~`; `changed` only for the masking. */
+function cleanText(v: string, home: string): { text: string; changed: boolean } {
+  const masked = hasSecret(v) && maskSecrets(v) === v ? MASK : maskSecrets(v)
+  return { text: toTilde(masked, home), changed: masked !== v }
+}
+
+/**
+ * A connector's configuration fit to leave the computer: every `env` and `headers` value becomes `""` (a variable
+ * reference such as `${TOKEN}` stays: it is not the secret), and any other text with a secret (command, arguments,
+ * address) is masked with `***`. The home folder becomes `~` everywhere.
+ */
+export function cleanConnector(config: Record<string, unknown>, home: string): CleanConnector {
+  const fields: string[] = []
+  const value: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(config)) {
+    if ((k === 'env' || k === 'headers') && isObj(v)) {
+      const out: Record<string, unknown> = {}
+      for (const [name, x] of Object.entries(v)) {
+        const keep = typeof x === 'string' && (x === '' || isVariableReference(x))
+        out[name] = keep ? x : ''
+        if (!keep) fields.push(`${k}.${name}`)
+      }
+      value[k] = out
+      continue
+    }
+    let changed = false
+    const walk = (x: unknown): unknown => {
+      if (typeof x === 'string') {
+        const c = cleanText(x, home)
+        changed ||= c.changed
+        return c.text
+      }
+      if (Array.isArray(x)) return x.map(walk)
+      if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([a, b]) => [a, walk(b)]))
+      return x
+    }
+    value[k] = walk(v)
+    if (changed) fields.push(k)
+  }
+  return { value, fields }
+}
+
+/** Every text inside a value (a manifest, a record) with its secrets masked and the home folder as `~`. */
+export function cleanStrings<T>(value: T, home: string): T {
+  const walk = (x: unknown): unknown => {
+    if (typeof x === 'string') return cleanText(x, home).text
+    if (Array.isArray(x)) return x.map(walk)
+    if (isObj(x)) return Object.fromEntries(Object.entries(x).map(([a, b]) => [a, walk(b)]))
+    return x
+  }
+  return walk(value) as T
+}

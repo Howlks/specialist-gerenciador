@@ -3,6 +3,7 @@ import { PlanModal } from '../plan/PlanModal'
 import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
 import { SecurityReportModal } from '../installed/SecurityReport'
+import { RestoreModal } from '../account/LibraryBackup'
 import { BulkModal } from './BulkModal'
 import { EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
 
@@ -17,5 +18,6 @@ export function ModalRoot() {
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
   if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} />
   if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />
+  if (modal.type === 'restore') return <RestoreModal />
   return <EraseModal />
 }

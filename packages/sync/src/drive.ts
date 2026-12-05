@@ -33,10 +33,10 @@ interface ListItem {
   modifiedTime?: string
 }
 
-export function createDrive(op: DriveOptions): Drive {
+/** A Drive request with the token: one new token after a 401, then `signed-out`; 403 `denied` or `google`; 404 passes. */
+function createCaller(op: DriveOptions) {
   const f = op.fetch || globalThis.fetch
-
-  async function call(url: string, init: RequestInit = {}, attempt = 0): Promise<Response> {
+  return async function call(url: string, init: RequestInit = {}, attempt = 0): Promise<Response> {
     const token = await op.token(attempt > 0)
     const headers = new Headers(init.headers)
     headers.set('Authorization', `Bearer ${token}`)
@@ -51,11 +51,16 @@ export function createDrive(op: DriveOptions): Drive {
     if (!r.ok && r.status !== 404) throw new AccountError('google', `Drive answered ${r.status}`, r.status)
     return r
   }
+}
 
-  async function list(): Promise<ListItem[]> {
+export function createDrive(op: DriveOptions): Drive {
+  const call = createCaller(op)
+
+  // Without a name: every file of the app's folder (the profile copies and the library backups), for `erase`.
+  async function list(name: string | null = PROFILE_FILE): Promise<ListItem[]> {
     const q = new URLSearchParams({
       spaces: 'appDataFolder',
-      q: `name = '${PROFILE_FILE}' and trashed = false`,
+      q: name ? `name = '${name}' and trashed = false` : 'trashed = false',
       fields: 'files(id,modifiedTime)',
       orderBy: 'modifiedTime desc',
       pageSize: '10',
@@ -130,9 +135,10 @@ export function createDrive(op: DriveOptions): Drive {
   }
 
   async function erase() {
-    // The listing comes in pages of 10: lists again until nothing is left (bounded, in case Drive keeps answering).
+    // Every file of the app's folder, the library backups included. The listing comes in pages of 10: lists again
+    // until nothing is left (bounded, in case Drive keeps answering).
     for (let round = 0; round < 20; round++) {
-      const files = await list()
+      const files = await list(null)
       if (!files.length) return
       for (const item of files) await remove(item.id)
     }
@@ -162,4 +168,94 @@ export async function syncProfile(drive: Drive, local: Profile): Promise<SyncRes
   const sent = !sameContent(merged, remote.profile)
   const id = sent ? await drive.write(merged, remote.id) : remote.id
   return { profile: merged, id, sent, received: !sameContent(merged, local) }
+}
+
+/** The manager's library backups, in the same app folder as the profile (manager/drive-backup-and-export.md R2). */
+export const BACKUP_FILE = 'specialist-agent-backup.json'
+
+/** A library backup as Drive lists it: the computer and the date come from the file's appProperties. */
+export interface BackupEntry {
+  id: string
+  device: string
+  computer: string
+  at: string
+  size: number
+}
+
+export interface BackupStore {
+  /** Every copy in the folder, of every computer, in the order Drive gives. */
+  list(): Promise<BackupEntry[]>
+  /** Creates a new copy and returns its id. */
+  upload(text: string, props: { device: string; computer: string; at: string }): Promise<string>
+  /** The copy's text; null when it is gone (404). */
+  download(id: string): Promise<string | null>
+  remove(id: string): Promise<void>
+}
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '')
+
+/** Drive takes up to 124 bytes per appProperty, key and value together: the value is cut at a whole character. */
+function fitBytes(s: string, max: number): string {
+  let out = ''
+  for (const ch of s) {
+    if (new TextEncoder().encode(out + ch).length > max) break
+    out += ch
+  }
+  return out
+}
+
+export function createBackupStore(op: DriveOptions): BackupStore {
+  const call = createCaller(op)
+
+  async function list(): Promise<BackupEntry[]> {
+    const out: BackupEntry[] = []
+    let page = ''
+    // Pages of 100, at most 10: far more than the 5 copies each computer keeps.
+    for (let round = 0; round < 10; round++) {
+      const q = new URLSearchParams({
+        spaces: 'appDataFolder',
+        q: `name = '${BACKUP_FILE}' and trashed = false`,
+        fields: 'nextPageToken,files(id,size,createdTime,appProperties)',
+        pageSize: '100',
+      })
+      if (page) q.set('pageToken', page)
+      const r = await call(`${URLS.files}?${q}`)
+      if (r.status === 404) break
+      const d = (await r.json()) as { nextPageToken?: string; files?: { id?: unknown; size?: unknown; createdTime?: unknown; appProperties?: Record<string, unknown> }[] }
+      for (const x of d.files || []) {
+        if (!x || typeof x.id !== 'string') continue
+        const p = x.appProperties || {}
+        out.push({ id: x.id, device: str(p.device), computer: str(p.computer), at: str(p.at) || str(x.createdTime), size: Number(x.size) || 0 })
+      }
+      page = str(d.nextPageToken)
+      if (!page) break
+    }
+    return out
+  }
+
+  async function upload(text: string, props: { device: string; computer: string; at: string }): Promise<string> {
+    const boundary = 'sa' + Math.random().toString(36).slice(2)
+    const appProperties = { device: fitBytes(props.device, 100), computer: fitBytes(props.computer, 100), at: fitBytes(props.at, 100) }
+    const meta = JSON.stringify({ name: BACKUP_FILE, parents: ['appDataFolder'], mimeType: 'application/json', appProperties })
+    const multipart =
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${text}\r\n--${boundary}--`
+    const r = await call(`${URLS.upload}?uploadType=multipart&fields=id`, {
+      method: 'POST',
+      headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+      body: multipart,
+    })
+    return ((await r.json()) as { id: string }).id
+  }
+
+  async function download(id: string): Promise<string | null> {
+    const r = await call(`${URLS.files}/${encodeURIComponent(id)}?alt=media`)
+    return r.status === 404 ? null : r.text()
+  }
+
+  async function remove(id: string): Promise<void> {
+    await call(`${URLS.files}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  }
+
+  return { list, upload, download, remove }
 }
