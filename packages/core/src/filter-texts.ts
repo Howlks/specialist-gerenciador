@@ -73,6 +73,7 @@ const VALUE_LABELS: Partial<Record<Facet, Record<string, Pair>>> = {
 const ORDER_LABELS: Record<SortOrder, Pair> = {
   relevance: ['Relevância', 'Relevance'],
   stars: ['Mais estrelas', 'Most stars'],
+  trending: ['Em alta na semana', 'Trending this week'],
   updated: ['Atualizados há pouco', 'Recently updated'],
   size: ['Menores primeiro', 'Smallest first'],
   name: ['Nome (A a Z)', 'Name (A to Z)'],

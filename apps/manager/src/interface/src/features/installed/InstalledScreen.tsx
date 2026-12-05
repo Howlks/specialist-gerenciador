@@ -7,6 +7,7 @@ import { securityLevel } from '../../lib/catalog'
 import { counts, idleEntries, isFirstCheck, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
+import { ContextShare } from '../usage/ContextShare'
 import { ChosenOnSite } from './ChosenOnSite'
 import { EntryTable } from './EntryTable'
 import { Suggestions } from './Suggestions'
@@ -33,6 +34,10 @@ export function InstalledTop() {
               {t('check.btn')}
             </Button>
           )}
+          {/* Reads only: no key needed to look; saving asks for it (security-report.md R9). */}
+          <Button icon="shield" onClick={() => void a.openSecurityReport()}>
+            {t('rep.btn')}
+          </Button>
           {/* Counts and sends only what can be updated from here; with none, the button disappears, like the "Atualizar" of the row. */}
           {n.upAllowed > 0 && (
             <Button variant="pri" icon="up" onClick={() => void a.updateAll()}>
@@ -120,6 +125,7 @@ export function InstalledBody() {
     <>
       <Warnings />
       <ChosenOnSite />
+      <ContextShare />
       <EntryTable />
       {idle.length >= 3 && usage && (
         <Banner

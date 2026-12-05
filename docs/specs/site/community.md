@@ -35,7 +35,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 
 ## Files
 
-- `apps/web/src/features/community/data.ts:17` — check in the browser
+- `apps/web/src/features/community/data.ts:9` — `readCommunity`, check in the browser, through the core rule `readCommunityPacks` (`packages/core/src/community.ts:30`)
 - `apps/web/src/features/community/Community.tsx:12` — card and showcase
 - `apps/web/src/features/community/submit.ts:5` — repository and issue link
 - `apps/web/src/features/community/SubmitButton.tsx:19` — send button

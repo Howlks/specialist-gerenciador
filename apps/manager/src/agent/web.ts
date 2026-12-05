@@ -10,7 +10,7 @@ import { basename, dirname, join, relative, sep } from 'node:path'
 import { remove } from 'specialist-context'
 import type { Entry, WebExportResult, WebFile, WebFileState, WebRecord } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
-import { readJson, writeJson } from './files.ts'
+import { readFrontmatter, readJson, writeJson } from './files.ts'
 import { zipFiles } from './zip.ts'
 
 export { crc32, zipFiles } from './zip.ts'
@@ -54,6 +54,15 @@ export const contentHash = (files: { rel: string; sha: string }[]) =>
       .map((f) => `${f.rel}\0${f.sha}\n`)
       .join(''),
   )
+
+/** A skill name Claude.ai accepts: lowercase letters, digits and single hyphens, up to 64 characters, without reserved words. */
+export const validSkillName = (n: unknown): n is string => typeof n === 'string' && n.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n) && !/anthropic|claude/.test(n)
+
+/** The top folder inside the .zip: the SKILL.md `name` when valid, else the folder name (on-the-web.md R3). */
+export function zipRoot(dir: string): string {
+  const name = readFrontmatter(join(dir, 'SKILL.md'))?.name
+  return validSkillName(name) ? name : basename(dir)
+}
 
 /** Path inside the skill folder, with "/" on every system (the same as inside the .zip). */
 const relIn = (dir: string, path: string) => relative(dir, path).split(sep).join('/')
@@ -116,7 +125,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     if (!rec || rec.files.length !== dirs.length) return false
     return dirs.every((d) => {
       const f = rec.files.find((x) => x.name === basename(d))
-      return !!f && !!f.hash && dirname(f.file) === folder && existsSync(f.file) && f.hash === skillHash(d)
+      return !!f && !!f.hash && (f.root ?? f.name) === zipRoot(d) && dirname(f.file) === folder && existsSync(f.file) && f.hash === skillHash(d)
     })
   }
 
@@ -154,15 +163,16 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     const ready = lists.map(({ d, name, fileList }) => {
       const read = fileList.map((f) => ({ rel: relIn(d, f.path), data: readFileSync(f.path), path: f.path }))
       const hash = contentHash(read.map((f) => ({ rel: f.rel, sha: fileSha(f.path, f.data) })))
-      return { nome: name, hash, zip: zipFiles(read.map((f) => ({ name: name + '/' + f.rel, data: f.data })), now()) }
+      const root = zipRoot(d)
+      return { nome: name, root, hash, zip: zipFiles(read.map((f) => ({ name: root + '/' + f.rel, data: f.data })), now()) }
     })
     try {
-      for (const { nome, hash, zip } of ready) {
+      for (const { nome, root, hash, zip } of ready) {
         const target = targetFor(nome)
         writeFileSync(target, zip)
         // The upload mark stays with the skill: after an update the hash differs and the screen shows "Mudou desde o envio".
         const before = previous?.files.find((x) => x.name === nome)
-        files.push({ name: nome, file: target, size: zip.length, hash, ...(before?.sentAt ? { sentAt: before.sentAt, sentHash: before.sentHash ?? before.hash ?? hash } : {}) })
+        files.push({ name: nome, file: target, size: zip.length, hash, root, ...(before?.sentAt ? { sentAt: before.sentAt, sentHash: before.sentHash ?? before.hash ?? hash } : {}) })
       }
     } catch (e) {
       // Write failure (locked .zip): deletes what this generation created that is not from the previous registry, and throws again.

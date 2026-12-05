@@ -7,10 +7,12 @@
 //   catalog/cursos.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
 //   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet)
+//   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
+import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed } from "./feed-app.mjs";
@@ -51,7 +53,6 @@ export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_
   }
 }
 
-const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
 const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//;
 
 /**
@@ -61,7 +62,7 @@ const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//;
 export function mergeContributors(code, packs = []) {
   const out = new Map();
   const add = (login, avatar, role) => {
-    if (typeof login !== "string" || !LOGIN.test(login)) return;
+    if (typeof login !== "string" || !GITHUB_LOGIN.test(login)) return;
     const key = login.toLowerCase();
     const known = out.get(key);
     if (known) {
@@ -80,14 +81,11 @@ export function mergeContributors(code, packs = []) {
 }
 
 /**
- * The community packs the showcase shows (the same checks as readCommunity in apps/web/src/features/community/data.ts):
+ * The community packs the showcase shows (the core rule, readCommunityPacks, that the site and /community.json use):
  * a title, a github.com address and at least one item still in the catalog. Only their authors get the "pack" mark.
  */
 export function shownPacks(packs, itemIds) {
-  if (!Array.isArray(packs)) return [];
-  return packs.filter(
-    (p) => p && typeof p === "object" && typeof p.titulo === "string" && typeof p.url === "string" && /^https:\/\/github\.com\//.test(p.url) && Array.isArray(p.itens) && p.itens.some((id) => itemIds.has(id)),
-  );
+  return readCommunityPacks({ packs }, (id) => itemIds.has(id));
 }
 
 /**
@@ -195,9 +193,11 @@ export async function main() {
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
   write("catalog/repo.json", { ...repo, contributors });
+  const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
+  write("catalog/community.json", communityFeed);
   console.log(
     `Dados gerados em catalog/: ${output.catalogo.itens.length} projetos, ${output.catalogo.pacotes.length} packs, ` +
-      `${output.cursos.cursos.length} cursos; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
+      `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }
 

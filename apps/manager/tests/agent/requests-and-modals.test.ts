@@ -126,6 +126,45 @@ describe('pending request in the agent', () => {
     ])
   })
 
+  test('a request from the window address carries the source the window sends: site, terminal or link; anything else is window; the pending request wins (log R11)', async () => {
+    const can = { toggle: true, update: true, remove: true, open: true }
+    const plugin: Entry = { key: 'plugin:superpowers@x', source: 'plugin', id: 'superpowers@x', itemId: 'superpowers', kind: 'plugin', name: 'Superpowers', enabled: true, version: '6.3.1', can }
+    const added: { kind: string; meta?: { source?: string } }[] = []
+    const c = {
+      index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
+      catalog: { pacotes: [] },
+      hw: null,
+      pendingRequest: null as PlanRequest | null,
+      entryByKey: (k: string) => (k === plugin.key ? plugin : null),
+      ops: {
+        installPlan: (ids: string[]) => ({ steps: [], items: ids.map((id) => ({ id, status: 'install' })) }),
+        removeSteps: () => [{ k: 'header', key: plugin.key }],
+        toggleSteps: () => [{ k: 'header', key: plugin.key }],
+      },
+      versions: { previous: () => ({ key: plugin.key, how: 'git', commit: 'abc' }) },
+      jobs: { add: (j: { kind: string; meta?: { source?: string } }) => (added.push(j), { id: '1', ...j }) },
+    }
+    const rpc = createRpc({ c, ctx: { base: '/base', home: '/casa' }, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+    const appWindow = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true })
+    await appWindow('install', ['ollama'], false, undefined, 'site')
+    await appWindow('install', ['ollama'], false, undefined, 'terminal')
+    await appWindow('toggle', plugin.key, false, 'site')
+    await appWindow('remove', plugin.key, 'link')
+    await appWindow('remove', plugin.key, 'connector')
+    await appWindow('remove', plugin.key, { evil: true })
+    c.pendingRequest = { ids: ['ollama'], from: 'app' }
+    await appWindow('install', ['ollama'], false, undefined, 'site')
+    expect(added.map((j) => [j.kind, j.meta?.source])).toEqual([
+      ['install', 'site'],
+      ['install', 'terminal'],
+      ['disable', 'site'],
+      ['remove', 'link'],
+      ['remove', 'window'],
+      ['remove', 'window'],
+      ['install', 'connector'],
+    ])
+  })
+
   test('a finished job writes one job line in the log: action, ids, result and source, without commands or paths (log R8)', async () => {
     const home = tmp()
     const ctx = createEnv({ home, os: 'linux', env: {} })
