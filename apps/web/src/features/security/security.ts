@@ -81,4 +81,17 @@ export function reviewNote(m: Item, T: Translator): string {
   return String(T.en && typeof r.notaEn === 'string' && r.notaEn.trim() ? r.notaEn : r.nota || '').trim()
 }
 
-export const shortCommit = (m: Item) => (typeof m.seg?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.seg.commit) ? m.seg.commit.slice(0, 7) : '')
+/**
+ * The daily check does not cover the item: no seal, or no code read (`seg.leitura.cobertura` `nenhuma`) and no curation
+ * review. The pack page shows "Não lido" instead of a seal (site/pack-page.md R3).
+ */
+export const notRead = (m: Item): boolean => !securityLevel(m) || (m.seg?.leitura?.cobertura === 'nenhuma' && !review(m))
+
+/** How many findings of each level the item has (site/pack-page.md R3). */
+export function findingCounts(m: Item): Record<FindingLevel, number> {
+  const counts: Record<FindingLevel, number> = { risco: 0, atencao: 0, info: 0 }
+  for (const a of Array.isArray(m.seg?.achados) ? m.seg.achados : []) if (a && typeof a.id === 'string') counts[findingLevel(a)]++
+  return counts
+}
+
+export const shortCommit =(m: Item) => (typeof m.seg?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.seg.commit) ? m.seg.commit.slice(0, 7) : '')

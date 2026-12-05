@@ -69,6 +69,19 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toMatch(/<h1[^>]*>Superpowers<\/h1>/)
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
   })
+  it('every official pack has packs/<id>.html and packs/<id>/index.html, with its own title and canonical (pack-page.md R1, R11)', () => {
+    const packs: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes
+    expect(packs.length).toBeGreaterThan(5)
+    const missing = packs.flatMap((p) => [`packs/${p.id}.html`, `packs/${p.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const pack = packs.find((p) => p.id === 'agencia')!
+    const html = read('packs/agencia.html')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/packs/agencia"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${pack.name} · ${config.marca.nome}`)
+    expect(html).toMatch(/<h1[^>]*>[^<]+<\/h1>/)
+    expect(read('packs/index.html')).toBe(read('packs.html'))
+    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
+  })
   it('each old Portuguese address is a redirect page to its new address (R18)', () => {
     for (const [old, to] of Object.entries(REDIRECTS)) {
       const html = read(`${old.slice(1)}.html`)
