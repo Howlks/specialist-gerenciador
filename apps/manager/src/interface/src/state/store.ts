@@ -37,7 +37,7 @@ type Modal =
   | { type: 'rollback'; key: string; request?: boolean; source?: UrlSource }
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean; source?: UrlSource }
   | { type: 'erase' }
-  | { type: 'removeAgent'; name: string; which?: number }
+  | { type: 'removeAgent'; name: string; id?: string }
 
 type DrawerTarget = { key: string } | { id: string }
 

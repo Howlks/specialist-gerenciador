@@ -267,7 +267,8 @@ export function createActions(store: Store, api: SaApi) {
      * neither blocks the tab nor refuses the copy for lack of the focus (R10). Without that (the demo), the copy comes first.
      */
     async webSend(key: string, name: string) {
-      const handoff = api.openOnClick?.() ?? null
+      // Without the window key the call comes back empty: no tab opens, not even for a moment (R10).
+      const handoff = get().needWindow ? null : (api.openOnClick?.() ?? null)
       const giveUp = () => {
         handoff?.load(null)
         void handoff?.copy(null)
@@ -297,7 +298,7 @@ export function createActions(store: Store, api: SaApi) {
      */
     async webSendMany(keys: string[]) {
       // As in webSend: the tab and the copy start on the click (R21).
-      const handoff = api.openOnClick?.() ?? null
+      const handoff = get().needWindow ? null : (api.openOnClick?.() ?? null)
       const giveUp = () => {
         handoff?.load(null)
         void handoff?.copy(null)
@@ -378,10 +379,10 @@ export function createActions(store: Store, api: SaApi) {
     /** "Ver a lista agora": hides the first check panel until this check ends (applyScan shows it again for the next one). */
     hideCheckPanel: () => set({ checkPanelHidden: true }),
     loadAgentSources,
-    askRemoveAgent: (name: string, which = 0) => set({ modal: { type: 'removeAgent', name, ...(which ? { which } : {}) } }),
+    askRemoveAgent: (name: string, id?: string) => set({ modal: { type: 'removeAgent', name, ...(id ? { id } : {}) } }),
     /** After the confirmation: the agent finds the file again and moves it to the trash (usage.md R21). */
-    async removeAgent(name: string, which = 0) {
-      const r = await orWarning(which ? api.removeAgent(name, which) : api.removeAgent(name))
+    async removeAgent(name: string, id?: string) {
+      const r = await orWarning(id ? api.removeAgent(name, id) : api.removeAgent(name))
       // Without the window key the call comes back empty: the banner already says how to confirm.
       if (!r) return
       set({ modal: null })

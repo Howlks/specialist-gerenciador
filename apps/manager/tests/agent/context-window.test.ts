@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
-import { validSettings } from '../../src/agent/rpc'
+import { createRpc, validSettings } from '../../src/agent/rpc'
 import { readContextInfo } from '../../src/agent/scanner'
 import { createSettings } from '../../src/agent/store'
 import { tempFolder } from '../temp-folder'
@@ -45,4 +45,28 @@ test('contextWindow: null, 200000 or 1000000 from the window; any other value is
   expect(s.set({ contextWindow: 1_000_000 }).contextWindow).toBe(1_000_000)
   expect(JSON.parse(readFileSync(settingsPath, 'utf8')).contextWindow).toBe(1_000_000)
   expect(createSettings({ settingsFile: settingsPath }).get().contextWindow).toBe(1_000_000)
+})
+
+test('the context share asks each plugin version once: every window that opens gets the same answer, and a failure is asked again (R24)', async () => {
+  let runs = 0
+  let answer: { tokens: number | null; text: string } | null = { tokens: 4200, text: 'Always-on: ~4,200 tokens' }
+  const entry = { key: 'plugin:p@m', source: 'plugin', id: 'p@m', version: '1.0.0' }
+  const c = { entryByKey: (k: string) => (k === entry.key ? entry : null), claude: { details: async () => (runs++, answer) } }
+  const rpc = createRpc({ c, ctx: {}, settings: {}, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  const details = () => rpc.call('details', ['plugin:p@m'], { languages: [], confirmed: false })
+  const both = await Promise.all([details(), details()])
+  expect(both).toEqual([answer, answer])
+  expect(await details()).toEqual(answer)
+  expect(runs).toBe(1)
+  // A new version is another answer.
+  entry.version = '1.1.0'
+  await details()
+  expect(runs).toBe(2)
+  // A failure is not kept: the next window asks again.
+  entry.version = '2.0.0'
+  answer = null
+  expect(await details()).toBeNull()
+  answer = { tokens: 0, text: 'Always-on: ~0 tokens' }
+  expect(await details()).toEqual(answer)
+  expect(runs).toBe(4)
 })

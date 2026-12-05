@@ -270,8 +270,10 @@ export interface AgentSource {
   path?: string
   /** project: the project folder where it was found. */
   project?: string
-  /** project: the files with the same name in other projects, in the order found (usage.md R19, R21). */
-  also?: { path: string; project: string }[]
+  /** user and project: the id of the file's line, a short hash of its path, which `removeAgent` takes (usage.md R21). */
+  id?: string
+  /** project: the files with the same name in other projects, in the order found, each with its line id (usage.md R19, R21). */
+  also?: { path: string; project: string; id: string }[]
 }
 
 /** `removeAgent`: whether the file left, and where it was kept when the system trash did not take it. */

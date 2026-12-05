@@ -112,6 +112,8 @@ export function createRpc(d: RpcDeps) {
     throw new NeedsConfirmation(stored)
   }
   const itemsOf = (keys: string[]) => [...new Set(keys.map((k) => c.entryByKey(k)?.itemId).filter((x): x is string => !!x))]
+  /** The `claude plugin details` answers by plugin id and version (usage.md R24). */
+  const pluginDetails = new Map<string, ReturnType<Controller['claude']['details']>>()
 
   const handlers: Handlers = {
     boot: async (): Promise<BootData> => ({
@@ -221,7 +223,18 @@ export function createRpc(d: RpcDeps) {
     details: async (key) => {
       const e = c.entryByKey(text(key))
       if (!e) return null
-      if (e.source === 'plugin') return (await c.claude.details(e.id.split('@')[0] || '')) || null
+      if (e.source === 'plugin') {
+        // One `claude plugin details` per plugin version while the agent runs: every window that opens asks for the
+        // context share (usage.md R24), and the CLI is not run again for an answer it already gave. A failure is not kept.
+        const at = `${e.id}\n${e.version || ''}\n${e.commit || ''}`
+        let p = pluginDetails.get(at)
+        if (!p) {
+          p = c.claude.details(e.id.split('@')[0] || '').then((r) => r || null)
+          pluginDetails.set(at, p)
+          void p.then((r) => r || pluginDetails.delete(at), () => pluginDetails.delete(at))
+        }
+        return p
+      }
       return e.tokens ? { tokens: e.tokens } : null
     },
     settings: async (patch) => {
@@ -314,14 +327,20 @@ export function createRpc(d: RpcDeps) {
     // Where each agent of the usage log comes from: names, kinds and paths, never the content of a file (usage.md R19).
     agentSources: async (names) => c.agentSources(stringList(names, 50)),
     // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
-    // which: the line of a project agent whose name is in several projects (0 the source, 1 the first of `also`), never a path.
-    removeAgent: async (name, which) => {
+    // id: the id of the line the person confirmed (a hash of its path, never a path). The agent trashes only the file of its
+    // own new find with that id: a usage read that reordered or changed the projects in between cannot point to another file.
+    // Without an id, only a name with a single file.
+    removeAgent: async (name, id) => {
       inWindow(null)
       const [found] = c.agentSources([text(name, 200)])
       if (!found?.path || (found.kind !== 'user' && found.kind !== 'project')) return { ok: false, kept: null }
-      const n = Number(which ?? 0)
-      if (!Number.isInteger(n) || n < 0) throw new ArgumentError('which')
-      const path = n === 0 ? found.path : found.also?.[n - 1]?.path
+      const lines = [{ path: found.path, id: found.id }, ...(found.also || [])]
+      let path: string | undefined
+      if (id === undefined || id === null) path = lines.length === 1 ? found.path : undefined
+      else {
+        if (typeof id !== 'string' || !/^[0-9a-f]{16}$/.test(id)) throw new ArgumentError('id')
+        path = lines.find((l) => l.id === id)?.path
+      }
       if (!path) return { ok: false, kept: null }
       const r = await d.system.trash(path).catch(() => false as const)
       return { ok: r !== false, kept: typeof r === 'string' ? r : null }

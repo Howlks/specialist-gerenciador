@@ -89,14 +89,14 @@ export function AgentList({ tt, keys }: { tt: UsageTotals; keys: [string, number
                   <Button small icon="folder" aria-label={t('ua.showLabel', label)} onClick={() => void a.open({ reveal: file })}>
                     {t('ua.show')}
                   </Button>
-                  <Button small variant="danger" icon="trash" aria-label={t('ua.removeLabel', label)} onClick={() => a.askRemoveAgent(name)}>
+                  <Button small variant="danger" icon="trash" aria-label={t('ua.removeLabel', label)} onClick={() => a.askRemoveAgent(name, src?.id)}>
                     {t('a.remove')}
                   </Button>
                 </>
               )}
             </div>
           </div>
-          {also.map((o, i) => (
+          {also.map((o) => (
             <div key={o.path} className={cx(s.brow, s.arow)}>
               <div className={s.lbl}>
                 <b>{label}</b>
@@ -109,7 +109,7 @@ export function AgentList({ tt, keys }: { tt: UsageTotals; keys: [string, number
                 <Button small icon="folder" aria-label={t('ua.showLabel', label + ' · ' + folderName(o.project))} onClick={() => void a.open({ reveal: o.path })}>
                   {t('ua.show')}
                 </Button>
-                <Button small variant="danger" icon="trash" aria-label={t('ua.removeLabel', label + ' · ' + folderName(o.project))} onClick={() => a.askRemoveAgent(name, i + 1)}>
+                <Button small variant="danger" icon="trash" aria-label={t('ua.removeLabel', label + ' · ' + folderName(o.project))} onClick={() => a.askRemoveAgent(name, o.id)}>
                   {t('a.remove')}
                 </Button>
               </div>

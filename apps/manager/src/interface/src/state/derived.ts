@@ -120,8 +120,9 @@ export function contextTokens(entries: readonly Entry[], details: Readonly<Recor
       else outside++
     } else {
       const d = details[e.key]
-      const n = d?.tokens || e.tokens || 0
-      if (n) tokens += n
+      // A plugin Claude Code measured at 0 tokens has an estimate, 0, like a 0-token skill: it is in the sum, not left out.
+      const n = typeof d?.tokens === 'number' ? d.tokens : e.tokens || null
+      if (n !== null) tokens += n
       else if (d === undefined || d === null) {
         measuring++
         if (d === undefined) toLoad.push(e.key)

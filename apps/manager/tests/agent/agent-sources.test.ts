@@ -1,8 +1,8 @@
 // Where each agent of the Usage screen comes from (usage.md R19 to R23): resolved in the agent, from temporary folders only.
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { agentFiles, agentTrashFolders, projectAgentDirs, projectFolders, resolveAgents } from '../../src/agent/agent-sources'
+import { agentFileId, agentFiles, agentTrashFolders, pathKey, projectAgentDirs, projectFolders, resolveAgents } from '../../src/agent/agent-sources'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import { createRpc } from '../../src/agent/rpc'
@@ -51,11 +51,12 @@ describe('agent sources (usage.md R19)', () => {
     expect(got['superpowers:renamed']).toEqual({ name: 'superpowers:renamed', kind: 'plugin', key })
     expect(got['gone-plugin:x']!.kind).toBe('missing')
     // Found by walking up from the folder the log named; the project wins over the user's file of the same name.
-    expect(got['release-notes']).toEqual({ name: 'release-notes', kind: 'project', path: join(p.project, '.claude', 'agents', 'release.md'), project: p.project })
+    const release = join(p.project, '.claude', 'agents', 'release.md')
+    expect(got['release-notes']).toEqual({ name: 'release-notes', kind: 'project', path: release, project: p.project, id: agentFileId(release) })
     expect(got.shared).toMatchObject({ kind: 'project', project: p.project })
     // The user's: by the frontmatter name, by the file name, and in a subfolder.
-    expect(got['code-checker']).toEqual({ name: 'code-checker', kind: 'user', path: join(p.userDir, 'reviewer.md') })
-    expect(got.plain).toEqual({ name: 'plain', kind: 'user', path: join(p.userDir, 'plain.md') })
+    expect(got['code-checker']).toEqual({ name: 'code-checker', kind: 'user', path: join(p.userDir, 'reviewer.md'), id: agentFileId(join(p.userDir, 'reviewer.md')) })
+    expect(got.plain).toEqual({ name: 'plain', kind: 'user', path: join(p.userDir, 'plain.md'), id: agentFileId(join(p.userDir, 'plain.md')) })
     expect(got['deep-one']).toMatchObject({ kind: 'user', path: join(p.userDir, 'team', 'deep.md') })
     expect(got['inv-agent']).toEqual({ name: 'inv-agent', kind: 'plugin', key: 'plugin:toolkit@mk' })
     for (const b of ['Explore', 'general-purpose', 'Plan', 'claude-code-guide']) expect(got[b]).toEqual({ name: b, kind: 'builtin' })
@@ -69,7 +70,7 @@ describe('agent sources (usage.md R19)', () => {
     const out = JSON.stringify(resolveAgents(['release-notes', 'code-checker', 'superpowers:code-reviewer', 'Explore', 'nada'], p))
     expect(out).not.toContain('careful reviewer')
     expect(out).not.toContain('description')
-    for (const s of JSON.parse(out) as AgentSource[]) for (const k of Object.keys(s)) expect(['name', 'kind', 'key', 'path', 'project', 'also']).toContain(k)
+    for (const s of JSON.parse(out) as AgentSource[]) for (const k of Object.keys(s)) expect(['name', 'kind', 'key', 'path', 'project', 'id', 'also']).toContain(k)
   })
 
   test('a project folder is looked for only below the home folder, whose .claude is the user one', () => {
@@ -149,7 +150,8 @@ describe('agentSources and removeAgent calls (usage.md R19 and R21)', () => {
     expect(await call('agentSources', [['release-notes']])).toEqual([{ name: 'release-notes', kind: 'missing' }])
     const usage = await c.refreshUsage()
     expect(JSON.stringify(usage)).not.toContain(project)
-    expect(await call('agentSources', [['release-notes']])).toEqual([{ name: 'release-notes', kind: 'project', path: join(project, '.claude', 'agents', 'release.md'), project }])
+    const file = join(project, '.claude', 'agents', 'release.md')
+    expect(await call('agentSources', [['release-notes']])).toEqual([{ name: 'release-notes', kind: 'project', path: file, project, id: agentFileId(file) }])
   })
 
   test('remove: only with the window key, only the file the agent found itself, never a path from the window', async () => {
@@ -186,32 +188,80 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
     agentFile(join(site, '.claude', 'agents', 'deep', 'rev.md'), 'reviewer')
     const folders = { reviewer: [join(loja, 'src'), site, join(loja, 'docs')] }
     const [got] = resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders })
-    expect(got).toEqual({
-      name: 'reviewer',
-      kind: 'project',
-      path: join(loja, '.claude', 'agents', 'reviewer.md'),
-      project: loja,
-      also: [{ path: join(site, '.claude', 'agents', 'deep', 'rev.md'), project: site }],
-    })
+    const first = join(loja, '.claude', 'agents', 'reviewer.md')
+    const second = join(site, '.claude', 'agents', 'deep', 'rev.md')
+    expect(got).toEqual({ name: 'reviewer', kind: 'project', path: first, project: loja, id: agentFileId(first), also: [{ path: second, project: site, id: agentFileId(second) }] })
     // One project only: no also.
     expect(resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders: { reviewer: [loja] } })[0]).not.toHaveProperty('also')
   })
 
-  test('remove takes the line position, never a path: 0 the source, 1 the first of also; an invalid position is refused', async () => {
+  test('remove takes the line id, never a path or a position; an unknown id and a missing one with several files are refused', async () => {
     const root = tempFolder('sa-agentes-pos-')
     const loja = join(root, 'loja')
     const site = join(root, 'site')
-    agentFile(join(loja, '.claude', 'agents', 'r.md'), 'reviewer')
-    agentFile(join(site, '.claude', 'agents', 'r.md'), 'reviewer')
+    const lojaFile = join(loja, '.claude', 'agents', 'r.md')
+    const siteFile = join(site, '.claude', 'agents', 'r.md')
+    agentFile(lojaFile, 'reviewer')
+    agentFile(siteFile, 'reviewer')
     const { c, call, trashed } = agent({ reviewer: [loja, site] })
     await c.refreshUsage()
-    expect(await call('removeAgent', ['reviewer', 1])).toEqual({ ok: true, kept: null })
-    expect(trashed).toEqual([join(site, '.claude', 'agents', 'r.md')])
-    expect(await call('removeAgent', ['reviewer', 5])).toEqual({ ok: false, kept: null })
-    await expect(call('removeAgent', ['reviewer', -1])).rejects.toThrow()
-    await expect(call('removeAgent', ['reviewer', 'x'])).rejects.toThrow()
-    expect(await call('removeAgent', ['reviewer'])).toEqual({ ok: true, kept: null })
-    expect(trashed).toEqual([join(site, '.claude', 'agents', 'r.md'), join(loja, '.claude', 'agents', 'r.md')])
+    // Two files with this name: without an id the agent cannot tell which one the person confirmed.
+    expect(await call('removeAgent', ['reviewer'])).toEqual({ ok: false, kept: null })
+    expect(await call('removeAgent', ['reviewer', 'ffffffffffffffff'])).toEqual({ ok: false, kept: null })
+    // A path or a position is not an id: refused before anything moves.
+    await expect(call('removeAgent', ['reviewer', siteFile])).rejects.toThrow()
+    await expect(call('removeAgent', ['reviewer', 1])).rejects.toThrow()
+    expect(trashed).toEqual([])
+    expect(await call('removeAgent', ['reviewer', agentFileId(siteFile)])).toEqual({ ok: true, kept: null })
+    expect(await call('removeAgent', ['reviewer', agentFileId(lojaFile)])).toEqual({ ok: true, kept: null })
+    expect(trashed).toEqual([siteFile, lojaFile])
+  })
+
+  test('a usage read that reorders the projects between the confirmation and the click still trashes the confirmed file', async () => {
+    const root = tempFolder('sa-agentes-ordem-')
+    const loja = join(root, 'loja')
+    const site = join(root, 'site')
+    const lojaFile = join(loja, '.claude', 'agents', 'r.md')
+    const siteFile = join(site, '.claude', 'agents', 'r.md')
+    agentFile(lojaFile, 'reviewer')
+    agentFile(siteFile, 'reviewer')
+    const before = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders: { reviewer: [loja, site] } })[0]!
+    // The person confirms the second line: the site's file.
+    const confirmed = before.also![0]!
+    expect(confirmed.path).toBe(siteFile)
+    // A usage read in between puts the site first: by position, line 1 would now be the store's file.
+    const after = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders: { reviewer: [site, loja] } })[0]!
+    expect(after.also![0]!.path).toBe(lojaFile)
+    const { c, call, trashed } = agent({ reviewer: [site, loja] })
+    await c.refreshUsage()
+    expect(await call('removeAgent', ['reviewer', confirmed.id])).toEqual({ ok: true, kept: null })
+    expect(trashed).toEqual([siteFile])
+  })
+
+  test.skipIf(process.platform !== 'win32')('c:\\ and C:\\ forms of the same folder give one project, one line and one trash folder (Windows)', async () => {
+    const root = tempFolder('sa-agentes-caixa-')
+    const loja = join(root, 'dev', 'loja')
+    const file = join(loja, '.claude', 'agents', 'r.md')
+    agentFile(file, 'reviewer')
+    mkdirSync(join(loja, '.claude', 'agents', '.sa-lixeira'), { recursive: true })
+    writeFileSync(join(loja, '.claude', 'agents', '.sa-lixeira', 'old.md'), 'x')
+    const lower = loja[0]!.toLowerCase() + loja.slice(1)
+    const upper = loja[0]!.toUpperCase() + loja.slice(1)
+    const folders = { reviewer: [lower, upper] }
+    const [got] = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders })
+    expect(got).toMatchObject({ kind: 'project' })
+    expect(got).not.toHaveProperty('also')
+    const dirs = projectAgentDirs(folders, root)
+    expect(dirs.map((d) => d.toLowerCase())).toEqual([...new Set(dirs.map((d) => d.toLowerCase()))])
+    expect(dirs.filter((d) => pathKey(d) === pathKey(join(loja, '.claude', 'agents')))).toHaveLength(1)
+    const { c } = agent(folders)
+    await c.refreshUsage()
+    expect((await c.ownTrash.info()).items).toBe(1)
+  })
+
+  test('paths compare without case only on Windows', () => {
+    expect(pathKey('c:\\dev\\loja', 'win32')).toBe(pathKey('C:\\dev\\loja', 'win32'))
+    expect(pathKey('/home/u/Loja', 'linux')).not.toBe(pathKey('/home/u/loja', 'linux'))
   })
 })
 
@@ -226,6 +276,29 @@ describe('the app trash inside agents folders (settings.md R20)', () => {
     const dirs = projectAgentDirs({ x: [join(project, 'src')], y: [project] }, home)
     expect(dirs).toEqual([join(project, 'src', '.claude', 'agents'), join(project, '.claude', 'agents'), join(home, 'dev', '.claude', 'agents')])
     expect(agentTrashFolders([user, ...dirs])).toEqual([join(user, '.sa-lixeira'), join(project, '.claude', 'agents', 'team', '.sa-lixeira')])
+  })
+
+  test('a link inside .claude/agents is never followed: neither listed nor emptied, and its target stays whole', async () => {
+    const outside = tempFolder('sa-agentes-fora-')
+    const target = join(outside, 'other')
+    const keptOutside = join(target, '.sa-lixeira', 'keep.md')
+    agentFile(keptOutside, 'keep')
+    const loose = join(outside, 'loose')
+    agentFile(join(loose, 'precious.md'), 'precious')
+    const project = join(tempFolder('sa-agentes-link-'), 'loja')
+    const agents = join(project, '.claude', 'agents')
+    mkdirSync(agents, { recursive: true })
+    // A folder link (a junction on Windows) to a folder with a .sa-lixeira, and a .sa-lixeira that is itself a link.
+    const kind = process.platform === 'win32' ? 'junction' : 'dir'
+    symlinkSync(target, join(agents, 'linked'), kind)
+    symlinkSync(loose, join(agents, '.sa-lixeira'), kind)
+    expect(agentTrashFolders([agents])).toEqual([])
+    const { c } = agent({ reviewer: [project] })
+    await c.refreshUsage()
+    expect((await c.ownTrash.info()).items).toBe(0)
+    await c.ownTrash.empty()
+    expect(existsSync(keptOutside)).toBe(true)
+    expect(existsSync(join(loose, 'precious.md'))).toBe(true)
   })
 
   test('Settings counts and empties an agent file kept in a project .sa-lixeira once the usage read knows the project', async () => {

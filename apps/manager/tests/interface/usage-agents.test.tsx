@@ -165,14 +165,15 @@ describe('Most called agents', () => {
 })
 
 describe('the same agent name in two projects (usage.md R19, R21)', () => {
-  test('one line per project, each with its own file; removing the second sends the name and its position, never the path', async () => {
+  test('one line per project, each with its own file; removing the second sends the name and its line id, never the path or a position', async () => {
     const SITE_FILE = '/home/voce/projetos/site/.claude/agents/rn.md'
+    const LOJA_FILE = '/home/voce/projetos/loja/.claude/agents/release-notes.md'
     const { removed, opened } = await setup('pt', {
-      agentSources: async (names: string[]) =>
+      agentSources: async (names: string[]): Promise<AgentSource[]> =>
         names.map((n) =>
           n === 'release-notes'
-            ? { name: n, kind: 'project' as const, path: '/home/voce/projetos/loja/.claude/agents/release-notes.md', project: '/home/voce/projetos/loja', also: [{ path: SITE_FILE, project: '/home/voce/projetos/site' }] }
-            : { name: n, kind: 'missing' as const },
+            ? { name: n, kind: 'project', path: LOJA_FILE, project: '/home/voce/projetos/loja', id: 'id-loja', also: [{ path: SITE_FILE, project: '/home/voce/projetos/site', id: 'id-site' }] }
+            : { name: n, kind: 'missing' },
         ),
     })
     await screen.findByText('do projeto loja')
@@ -183,7 +184,13 @@ describe('the same agent name in two projects (usage.md R19, R21)', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(SITE_FILE)).toBeTruthy()
     fireEvent.click(within(dialog).getByRole('button', { name: /Remover/ }))
-    await waitFor(() => expect(removed).toEqual([['release-notes', 1]]))
+    await waitFor(() => expect(removed).toEqual([['release-notes', 'id-site']]))
     expect(JSON.stringify(removed)).not.toContain(SITE_FILE)
+    // The source line sends its own id.
+    fireEvent.click(screen.getByRole('button', { name: 'Remover: release-notes' }))
+    const first = await screen.findByRole('dialog')
+    expect(within(first).getByText(LOJA_FILE)).toBeTruthy()
+    fireEvent.click(within(first).getByRole('button', { name: /Remover/ }))
+    await waitFor(() => expect(removed).toEqual([['release-notes', 'id-site'], ['release-notes', 'id-loja']]))
   })
 })

@@ -32,7 +32,7 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 - `apps/manager/src/agent/controller.ts:189` — `detectHw`; `runWorker` (R16) on line 142; `withGpu` (R15) on line 159
 - `apps/manager/src/agent/store.ts:27` — `validGpu`, the check of the `placa` setting
 - `apps/manager/src/interface/src/features/pc/FixGpu.tsx:11` — fixing the GPU
-- `apps/manager/src/interface/src/state/actions.ts:350-355` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
+- `apps/manager/src/interface/src/state/actions.ts:351-356` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
 - `apps/manager/src/interface/src/features/pc/PcScreen.tsx:33` — the screen and the count (line 55); "informado por você" (R15) on line 65; the reason text (R16) on line 69
 - `apps/manager/src/interface/src/features/pc/CloudOffer.tsx:8` — cloud offer
 - `apps/manager/src/interface/src/features/pc/PrereqCell.tsx:7` — each tool

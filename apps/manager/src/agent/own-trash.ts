@@ -5,6 +5,7 @@
 import { chmod, lstat, readdir, rmdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { OwnTrashInfo } from '../shared/types.ts'
+import { pathKey } from './agent-sources.ts'
 import type { Ctx } from './env.ts'
 import type { Web } from './web.ts'
 import { WEB_FOLDER } from './web.ts'
@@ -67,7 +68,12 @@ export function createOwnTrash(ctx: Pick<Ctx, 'trashDir' | 'base'>, web: Pick<We
    * Where removals were kept: the agent's folder, the `.sa-lixeira` of the base folder in use and the `more` ones (the
    * `.sa-lixeira` inside the user's and the known projects' `.claude/agents`, settings.md R20).
    */
-  const folders = () => [...new Set([ctx.trashDir, join(ctx.base, '.sa-lixeira'), ...more()])]
+  const folders = () => {
+    // One folder once, also when Windows writes it with another case: counted and emptied once (settings.md R20).
+    const out = new Map<string, string>()
+    for (const f of [ctx.trashDir, join(ctx.base, '.sa-lixeira'), ...more()]) if (!out.has(pathKey(f))) out.set(pathKey(f), f)
+    return [...out.values()]
+  }
 
   /** The `.zip` files in "Para a web" that no record of the web screen lists. */
   async function orphanZips(): Promise<string[]> {

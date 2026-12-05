@@ -140,6 +140,20 @@ test('without the window key nothing is copied or opened, and the tab of the cli
   expect(store.get().webGuide).toBeNull()
 })
 
+test('a window known to lack the key opens no tab at all, not even for a moment, on either button (R10, R21)', async () => {
+  const entries = [skill('revisar'), skill('outra')]
+  const { api, openOnClick, T, store } = await setup({ entries })
+  store.set({ needWindow: true })
+  api.webExport.mockResolvedValue(null as never)
+  fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: T['web.send'] as string }))
+  await waitFor(() => expect(api.webExport).toHaveBeenCalledTimes(1))
+  fireEvent.click(screen.getByRole('button', { name: (T['web.sendAll'] as (n: number) => string)(2) }))
+  await waitFor(() => expect(api.webExport).toHaveBeenCalledTimes(2))
+  expect(openOnClick).not.toHaveBeenCalled()
+  expect(api.copy).not.toHaveBeenCalled()
+  expect(api.open).not.toHaveBeenCalled()
+})
+
 test('"Enviar todas (n)": builds every pending item, copies the folder, opens it and the skills page, and lists one "Já enviei" per file (R21)', async () => {
   for (const lang of ['pt', 'en'] as const) {
     const entries = [skill('a'), plugin('p@m', ['b', 'c'])]

@@ -47,6 +47,8 @@ test('the sum takes the R13 numbers of what is enabled; a connector and a plugin
   expect(r).toEqual({ tokens: 4200, outside: 3, measuring: 0, toLoad: [] })
   // A plugin not asked yet is measuring and goes to the queue; one being asked (null) is measuring too.
   expect(contextTokens([plugin('p@m'), plugin('q@m')], { 'plugin:q@m': null })).toEqual({ tokens: 0, outside: 0, measuring: 2, toLoad: ['plugin:p@m'] })
+  // A plugin Claude Code measured at 0 tokens has an estimate (0), like a 0-token skill: in the sum, not "sem estimativa".
+  expect(contextTokens([plugin('zero@m'), skill('a', 100)], { 'plugin:zero@m': { tokens: 0 } })).toEqual({ tokens: 100, outside: 0, measuring: 0, toLoad: [] })
 })
 
 test('the share against the default model window, with the token count, the model and the items left out, in Portuguese and English (R24 to R26)', async () => {

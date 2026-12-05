@@ -81,7 +81,7 @@ export interface SaCalls {
   /** Where each agent of the usage log comes from (usage.md R19), resolved in the agent. */
   agentSources(names: string[]): Promise<AgentSource[]>
   /** Moves the user's or the project's file of this agent to the trash; the agent finds the file itself (usage.md R21). */
-  removeAgent(name: string, which?: number): Promise<AgentRemoval>
+  removeAgent(name: string, id?: string): Promise<AgentRemoval>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
