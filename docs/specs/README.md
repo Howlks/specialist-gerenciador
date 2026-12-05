@@ -145,7 +145,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (11)
+### operations (12)
 
 - [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
@@ -158,6 +158,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Stats update](operations/stats-update.md)
 - [Supply chain of the project itself](operations/supply-chain.md) — partial
 - [Versioning and release](operations/versioning-and-release.md)
+- [Video suggestions](operations/video-suggestions.md)
 
 ### planned (37)
 
