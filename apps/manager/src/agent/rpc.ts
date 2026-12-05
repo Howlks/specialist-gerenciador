@@ -11,6 +11,7 @@ import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
 import { type Ctx, createEnv } from './env.ts'
 import { canWriteIn, inOperation } from './files.ts'
+import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { texts } from './lang.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
@@ -29,6 +30,8 @@ interface RpcDeps {
   fetch?: FetchLike
   /** Language of the system or of the browser that called. */
   autoLang: (ctx?: CallContext) => Lang
+  /** The security report (tests: with a fake managed policy). */
+  reports?: SecurityReports
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -104,6 +107,7 @@ export function createRpc(d: RpcDeps) {
   const T = () => texts(lang())
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
+  const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {
@@ -326,6 +330,14 @@ export function createRpc(d: RpcDeps) {
     emptyTrash: async () => (inWindow(null), c.ownTrash.empty()),
     // Where each agent of the usage log comes from: names, kinds and paths, never the content of a file (usage.md R19).
     agentSources: async (names) => c.agentSources(stringList(names, 50)),
+    // The security report: viewing reads only and is free; saving writes a file, so only with the key, then the folder (security-report.md R9).
+    securityReport: async () => reports.read(lang()),
+    saveSecurityReport: async () => {
+      inWindow(null)
+      const folder = await d.system.pickFolder(ctx.home, T().pickReportFolder)
+      if (!folder) return { ok: false }
+      return { ok: true, path: reports.save(folder, lang()) }
+    },
     // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
     // id: the id of the line the person confirmed (a hash of its path, never a path). The agent trashes only the file of its
     // own new find with that id: a usage read that reordered or changed the projects in between cannot point to another file.

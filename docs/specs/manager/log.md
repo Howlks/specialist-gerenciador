@@ -28,7 +28,7 @@ R11. A request that came in the window's address (`?install=` from the site, fro
 - `apps/manager/src/agent/env.ts:69` — `logs` folder
 - `apps/manager/src/agent/server.ts:361` — log and response of a failed call
 - `apps/manager/src/agent/server.ts:435` — log and response of a failed request
-- `apps/manager/src/agent/controller.ts:249` — the `job` line of each finished job; `apps/manager/src/agent/rpc.ts:340` — its source, from the pending request; `:74` — `windowSource`, the source the window sends (R11)
+- `apps/manager/src/agent/controller.ts:249` — the `job` line of each finished job; `apps/manager/src/agent/rpc.ts:340` — its source, from the pending request; `:77` — `windowSource`, the source the window sends (R11)
 - `apps/manager/src/interface/src/state/request-actions.ts:28` — `urlSource`, the source of a request from the window address (R11)
 
 ## Tests

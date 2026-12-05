@@ -56,7 +56,7 @@ R27. "Janela de contexto" (Context window) switches between "Do modelo" (From th
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)
-- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:384` — `removeAgent`, with the line position (R21)
+- `apps/manager/src/interface/src/state/actions.ts:111` — `loadAgentSources`; `:410` — `removeAgent`, with the line id (R21)
 - `apps/manager/src/agent/agent-sources.ts:144` — `also`, the same name in other projects (R19)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:99` — one line per project of `also` (R21)
 - `packages/core/src/context-window.ts:16` — the context window table (R25); `:41` — `parseModel`; `:63` — `contextWindowFor`; `:75` — `contextModelFrom` (R26); `:85` — `contextShare` (R24)

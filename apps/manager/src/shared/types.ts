@@ -282,6 +282,12 @@ export interface AgentRemoval {
   kept: string | null
 }
 
+/** The security report, as the library builds it: no secret value, no home folder spelled out (security-report.md R5). */
+export type { SecurityReport, ReportItem, ReportSignal, ReportHook, ReportPermission } from 'specialist-context/browser'
+
+/** `saveSecurityReport`: the file written, or `ok: false` when the person closed the folder dialog. */
+export type SecurityReportSave = { ok: true; path: string } | { ok: false }
+
 export interface Feed {
   versao?: number
   geradoEm?: string

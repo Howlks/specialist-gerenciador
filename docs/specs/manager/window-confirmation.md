@@ -8,7 +8,7 @@ Install, update, enable, disable, remove, roll back, accept a command and restar
 
 ## Rules
 
-R1. These ask for the key (`X-SA-Window`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webMarkSent`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss`, `accountErase`, `revokeWindows` ("Desconectar as outras janelas", `session-and-window-key.md` R18), `emptyTrash` ("Esvaziar" the app's trash, `files-on-disk.md` R15) and `removeAgent` (an agent file to the trash, `usage.md` R21).
+R1. These ask for the key (`X-SA-Window`): `install`, `update`, `toggle`, `remove`, `rollback`, `answer` (accept or refuse a marketplace's command, including with value `null`), `updateInstall` (restart on the new version), `settings` (every setting, with or without `base`), `mark`, `ignoreVersion`, `cancel`, `clearJobs`, `pickFolder`, `open`, `webExport`, `webMarkSent`, `webForget`, `accountLogin`, `accountLogout`, `accountDismiss`, `accountErase`, `revokeWindows` ("Desconectar as outras janelas", `session-and-window-key.md` R18), `emptyTrash` ("Esvaziar" the app's trash, `files-on-disk.md` R15) `removeAgent` (an agent file to the trash, `usage.md` R21) and `saveSecurityReport` (the security report to a file, `core/security-report.md` R9; viewing it with `securityReport` does not ask).
 R2. Without the key, the call answers 403 `confirm` and does not go into the queue.
 R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` store a pending request (source `link`) and send the `request` event. The other calls that ask for the key only refuse (the 403 carries `stored: false`). Ids outside the catalog are dropped; with no known id, there is no request and no event.
 R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
@@ -29,7 +29,7 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 
 ## Files
 
-- `apps/manager/src/agent/rpc.ts:109` — `inWindow`: checks the key or stores the request
+- `apps/manager/src/agent/rpc.ts:113` — `inWindow`: checks the key or stores the request
 - `apps/manager/src/agent/rpc.ts:138` — calls that change the computer
 - `apps/manager/src/agent/rpc.ts:58` — argument check; `:91` — the context of each call
 - `apps/manager/src/agent/server.ts:142` — stored window keys; `:355` the key becomes `confirmed`; `:360` the 403 `confirm`; `:364` the 400 `argument`; `:391` `/api/request`

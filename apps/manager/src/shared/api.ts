@@ -18,6 +18,8 @@ import type {
   Progress,
   Registry,
   ScanState,
+  SecurityReport,
+  SecurityReportSave,
   Settings,
   SettingsResult,
   UsageByDays,
@@ -82,6 +84,10 @@ export interface SaCalls {
   agentSources(names: string[]): Promise<AgentSource[]>
   /** Moves the user's or the project's file of this agent to the trash; the agent finds the file itself (usage.md R21). */
   removeAgent(name: string, id?: string): Promise<AgentRemoval>
+  /** The security report of the AIs on this computer; reads only (security-report.md R9). */
+  securityReport(): Promise<SecurityReport>
+  /** Asks for the folder and saves the report there as Markdown, under a new name; only with the window key. */
+  saveSecurityReport(): Promise<SecurityReportSave>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -130,6 +136,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
+  securityReport: true, saveSecurityReport: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
