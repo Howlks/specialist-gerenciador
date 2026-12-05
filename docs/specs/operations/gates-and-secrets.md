@@ -44,6 +44,11 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 **Protected environments**
 R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limited each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and added himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
 
+**Workflow hygiene**
+R25. A bot that pushes to the branch ("Atualizar catálogo", "Vitrine da comunidade", the `varrer` job of "Segurança do catálogo") rebases on it (`git pull --rebase origin <branch>`) before the push and, if the push fails, aborts a stuck rebase, rebases again and tries once more; a second failure fails the step. "Lançar versão" rebases before its push too, but does not retry: after the pull it checks again that the branch still holds the tested package and stops otherwise (`operations/versioning-and-release.md` R9).
+R26. Every workflow declares its `permissions`. A workflow that pushes (`git push` or the Pages deploy) has a `concurrency` group that does not cancel the run in progress.
+R27. A `run` line never carries a secret, `github.token` or event data (`${{ github.event.* }}`): they reach the script through `env`. Every `uses:` outside the repository is pinned by a 40-character commit with the version in a comment (`operations/supply-chain.md` R10a).
+
 ## Files
 
 - `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
@@ -60,9 +65,10 @@ R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) ru
 - The `specialist-context` library's `test/core/controller-adapters.test.ts` reads `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH`; `packages/cli/test/controller.test.ts:26` — the manager's terminal tests clear `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/data.test.ts:93-94,121-128`, `components.test.tsx:83-128` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:104` — the generated site does not carry `supabaseAnonKey` (R20)
-- The workflows (R1 to R5, R17 to R19) have no test.
+- `tests/test-workflows.mjs` — reads every workflow as text: the jobs that run on push, schedule, issues or another workflow's end carry `SA_AUTOMACAO` (directly or through `needs`) and the workflows with them are exactly the R1 list, while "Run workflow" stays free (R1, R2); the jobs without the gate only read (R4); the `npm` gate and the `npm` field skipping `versao` (R3, R18); "Publicar o site" after the other two only on `success`, with the gate (R17); "Segurança do código" gated by visibility, Scorecard off pull requests (R19); the `lancar` and `npm` environments (R24); the rebase and the single retry before every bot push (R25); permissions and the concurrency of pushing workflows (R26); no secret, token or event data in a `run` line and every action pinned by commit (R27).
+- No test for R5 (an order of owner steps) or for what GitHub does with the variables and environments: the test reads the files, it does not run them.
 
 ## Known failures
 
 - `SA_NPM` exists, `SA_AUTOMACAO` does not: nothing releases or publishes on its own, and "Lançar versão" (with its `npm` job) only runs through "Run workflow".
-- Leftovers from v2 that no v3 workflow uses: `APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`. They should be deleted.
+- The v2 secrets (`APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`) are gone from the repository. Leftovers still there: the `Preview` and `Production` environments, which no v3 workflow uses; they should be deleted. Whether a v2 secret exists at the organization level is not confirmed yet.
