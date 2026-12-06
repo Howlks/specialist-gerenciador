@@ -25,7 +25,9 @@ test("every search failing exits with 1; some failing goes in the issue; none fo
   const some = pickSections([{ tema: "A", erro: "403" }, { tema: "B", itens: [repo("a/ok")] }]);
   const result = outcome(some, 2);
   assert.equal(result.code, 0);
-  assert.match(result.text, /1 busca\(s\) falharam \/ 1 search\(es\) failed: A/);
+  assert.match(result.text, /1 search\(es\) failed · 1 busca\(s\) falharam: A/);
+  // English first, then the Portuguese translation (github-surfaces R1).
+  assert.ok(result.text.indexOf("Popular projects") < result.text.indexOf("Projetos populares"));
   assert.match(result.text, /### B\n- \[ \] \[a\/ok\]/);
   assert.deepEqual(outcome(pickSections([{ tema: "A", itens: [] }]), 1), { code: 0, text: "", error: "" });
   assert.equal(issueBody({ sections: [], failed: ["A"] }), "");

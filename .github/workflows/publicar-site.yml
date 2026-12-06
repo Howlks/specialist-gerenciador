@@ -1,28 +1,32 @@
-name: Publicar o site
+name: Publish site · Publicar o site
 
 # Builds the site (apps/web) and publishes it to GitHub Pages (branch gh-pages), which serves specialistagent.com.br.
 # Runs when the site or the data change, after the weekly bot and the showcase, on every released version
 # and when you ask. Free in a public repository.
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
-# When called by "Lançar versão", it follows that workflow's gate (the event is the same as the caller's).
+# When called by "Release", it follows that workflow's gate (the event is the same as the caller's).
+# The build reads the Discussions categories with GITHUB_TOKEN (discussions: read), so the community page links to each
+# category before and after the owner renames it (docs/specs/site/community-hub.md R6). The caller must grant the same.
 on:
   push:
     branches: [main, v3]
     paths: ["apps/web/**", "packages/**", "data/**", "catalog/**", "scripts/**"]
   workflow_run:
-    workflows: ["Atualizar catálogo", "Vitrine da comunidade"]
+    workflows: ["Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade"]
     types: [completed]
   workflow_dispatch:
   workflow_call:
     inputs:
-      ref:
-        description: "Tag ou branch para publicar"
+      # Only "Release" passes it: the tag its own job created. Empty (push, Run workflow, workflow_run): the run's commit.
+      tag:
+        description: "Release tag to publish · Tag da versão para publicar"
         type: string
         required: false
 
 permissions:
   contents: write
+  discussions: read
 
 concurrency:
   group: pages
@@ -30,32 +34,34 @@ concurrency:
 
 jobs:
   publicar:
+    name: Publish site · Publicar o site
     if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref || '' }}
+          ref: ${{ inputs.tag || '' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       # MANUTENCAO=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/manutencao.json
-      # has "ligada": true). It holds when "Lançar versão" calls this workflow too; the tests never set it.
+      # has "ligada": true). It holds when "Release" calls this workflow too; the tests never set it.
       # SA_GOOGLE_PICKER_KEY: the Google Picker browser key, a repository variable (never in the repository); empty keeps
       # "Salvar no Google Drive" and "Abrir um pack do Drive" hidden (docs/specs/site/drive-share.md R1).
-      - name: Gerar os dados e o site
+      - name: Build the data and the site · Gerar os dados e o site
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MANUTENCAO: "1"
           SA_GOOGLE_PICKER_KEY: ${{ vars.SA_GOOGLE_PICKER_KEY }}
         run: npm run build
-      - name: Conferir que o site tem o domínio e a página inicial
+      - name: Check the site has the domain and the home page · Conferir que o site tem o domínio e a página inicial
         run: test -s apps/web/out/index.html && test -s apps/web/out/CNAME && test -f apps/web/out/.nojekyll && test -s apps/web/out/catalog.json
       - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: apps/web/out
           branch: gh-pages
           clean: true
-          commit-message: "Publica o site"
+          commit-message: "Publish the site"

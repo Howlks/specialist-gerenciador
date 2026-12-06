@@ -23,7 +23,7 @@ R9. A failure, an error answer or more than 5 s: it goes away silently, with no 
 R10. The count only writes the `contar` setting to disk. It does not read `usage.json` or the Claude Code history.
 
 **Publishing**
-R11. `scripts/instalacoes.mjs` (new) reads the total per item from `contagem.leitura` in `data/config.json` (`https://`, empty at first; empty, the script does nothing) and writes `data/instalacoes.json` (`{ atualizadoEm, itens: { <id>: n } }`), only with catalog ids and integers greater than 0. A read failure keeps the file and does not bring down the Action. It runs before the build in "Atualizar catálogo", and the `git add` includes the file.
+R11. `scripts/instalacoes.mjs` (new) reads the total per item from `contagem.leitura` in `data/config.json` (`https://`, empty at first; empty, the script does nothing) and writes `data/instalacoes.json` (`{ atualizadoEm, itens: { <id>: n } }`), only with catalog ids and integers greater than 0. A read failure keeps the file and does not bring down the Action. It runs before the build in "Update catalog", and the `git add` includes the file.
 R12. `buildPublicCatalog` puts `inst` on the item only with a total of at least 10 (constant `INST_MINIMO`). Below that, or without the file, the item has no `inst` and the catalog comes out the same as today (`operations/data-pipeline.md` R14). Changes `core/catalog-format.md` R5 and `operations/data-pipeline.md` R1 and R4.
 R13. `inst` is an item field, outside `gh`. `normalizeCatalog` does not fill it in: missing means "no data", never 0 on the screen. The total is cumulative, with no time window.
 
@@ -47,7 +47,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 - `apps/manager/src/agent/controller.ts:254` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
 - `apps/manager/src/agent/install-count.ts` (new) — builds and sends the request (R4, R7 to R9)
-- `apps/manager/src/agent/store.ts:12` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:255` — `settings` requires the key (R1, R2)
+- `apps/manager/src/agent/store.ts:12` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:260` — `settings` requires the key (R1, R2)
 - `apps/manager/src/agent/store.ts:8` and `apps/manager/src/shared/types.ts:10` — default and type (R1)
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the option (R3)
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)

@@ -5,7 +5,7 @@ Your AI's package manager: install, update, enable and disable mods, skills, plu
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="npm version"></a>
-<a href="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validar"></a>
+<a href="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validate"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Code: MIT"></a>
 <a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/catalog-CC%20BY%204.0-lightgrey" alt="Catalog: CC BY 4.0"></a>
 </p>
@@ -103,11 +103,11 @@ The Actions that publish, release a version or write to the repository stay off 
 
 | When (with the automation on) | What happens |
 |---|---|
-| With each new feature | The **Lançar versão** Action picks the next number from the commits, runs the tests, really installs on Windows, Mac and Linux, creates the Release with the agent package, publishes the same package to npm and updates the site. Installed managers update themselves. |
-| With each push | **Validar** runs the tests, checks the types and tests the install on the three systems. **Publicar o site** publishes the site when it or the data changes. |
-| Every Monday | **Atualizar catálogo** fetches stars, contributors, license and dates and runs the security check. |
-| Every Thursday | **Descobrir projetos** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
-| When a pack issue changes | **Vitrine da comunidade** builds the list with the approved packs. |
+| With each new feature | The **Release** Action picks the next number from the commits, runs the tests, really installs on Windows, Mac and Linux, creates the Release with the agent package, publishes the same package to npm and updates the site. Installed managers update themselves. |
+| With each push | **Validate** runs the tests, checks the types and tests the install on the three systems. **Publish site** publishes the site when it or the data changes. |
+| Every Monday | **Update catalog** fetches stars, contributors, license and dates and runs the security check. |
+| Every Thursday | **Discover projects** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
+| When a pack issue changes | **Community showcase** builds the list with the approved packs. |
 | When an author claims an item | **Author claim · Pedido de autoria** checks the proof and comments; curation approves. |
 
 How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md).

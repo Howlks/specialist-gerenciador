@@ -169,7 +169,7 @@ test("a 403 quotaExceeded stops the searches and posts what was found with a not
   assert.equal(out.stats.lists, 1, "videos.list has its own bucket and still checks what was found");
   assert.equal(calls.length, 4);
   assert.deepEqual(ids(out.text), ["ptVideo0001", "ptVideo0002", "enVideo0001"]);
-  assert.match(out.text, /Cota do YouTube esgotada: a busca parou em `zz-other`/);
+  assert.match(out.text, /YouTube quota exhausted: the search stopped at `zz-other`; the next items wait for the next run\. · Cota do YouTube esgotada: a busca parou em `zz-other`/);
   assert.match(lines.join("\n"), /quotaExceeded/);
   // A quota error of videos.list itself stops its calls; with nothing checked there is no comment.
   const list = fakeFetch((u) => (u.pathname.endsWith("/videos") ? { status: 403, body: fixture("error-quota-exceeded") } : null));
@@ -237,10 +237,10 @@ test("the comment: marker, date, items, quota, source, one heading per item, the
   const out = await runSuggestions({ key: KEY, fetchFn: fakeFetch().fetchFn, now: NOW, catalog: catalogOf([ollama]), log: () => {}, itemsInput: "ollama", repo: "Owner/repo" });
   const lines = out.text.split("\n");
   assert.equal(lines[0], MARKER);
-  assert.match(out.text, /## Sugestões de vídeos · 2026-12-08/);
-  assert.match(out.text, /Items searched \(1, escolhidos no Run workflow \/ chosen in Run workflow\): `ollama`/);
-  assert.match(out.text, /Cota usada \/ Quota used: 2 de 48 buscas \(search\.list, 100 por dia\) e 1 consulta\(s\) de detalhes \(videos\.list\) \/ 2 of 48 searches \(search\.list, 100 a day\) and 1 detail call\(s\) \(videos\.list\)\./);
-  assert.ok(lines.includes("Fonte: YouTube (YouTube Data API)"));
+  assert.match(out.text, /## Video suggestions · Sugestões de vídeos · 2026-12-08/);
+  assert.match(out.text, /Items searched · Itens buscados \(1, chosen in Run workflow · escolhidos no Run workflow\): `ollama`/);
+  assert.match(out.text, /Quota used · Cota usada: 2 of 48 searches \(search\.list, 100 a day\) and 1 detail call\(s\) \(videos\.list\) · 2 de 48 buscas \(search\.list, 100 por dia\) e 1 consulta\(s\) de detalhes \(videos\.list\)\./);
+  assert.ok(lines.includes("Source · Fonte: YouTube (YouTube Data API)"));
   assert.ok(lines.includes("### Ollama (`ollama`)"));
   assert.ok(lines.includes("- [ ] **Como instalar o Ollama no Windows** · Canal Um · https://www.youtube.com/watch?v=ptVideo0001 · https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaa1 · pt-BR · 12:34 · 2026-11-28"));
   assert.ok(lines.some((l) => l.includes("watch?v=ptVideo0002") && l.includes("**IA local &#38; grátis**") && l.includes(" · pt? · 1:02:03 · 2026-11-20")), "no declared language: the search language with ?");
@@ -268,6 +268,8 @@ test("the comment escapes HTML and Markdown and mentions nobody (R15)", () => {
   // Both languages carry the oEmbed instruction.
   assert.match(issue, /faça a checagem oEmbed e copie `titulo`, `criador` e `canal`/);
   assert.match(issue, /run the oEmbed check and copy `titulo`, `criador` and `canal`/);
+  // English first, then the Portuguese translation (github-surfaces R1).
+  assert.ok(issue.indexOf("Once a week") < issue.indexOf("Uma vez por semana"));
 });
 
 test("the comment stays under GitHub's size limit: whole items are left out with a note, no title is cut (R15a)", () => {

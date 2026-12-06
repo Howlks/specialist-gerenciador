@@ -8,7 +8,7 @@ import { Button } from '@/components/Button'
 import { Section, SectionHeader } from '@/components/Section'
 import { Community } from './Community'
 import { avatarSrc } from './data'
-import { DISCUSSION_CATEGORIES, discussionsUrl, type Contributor } from './hub'
+import { DISCUSSION_LINKS, discussionsUrl, type Contributor } from './hub'
 import s from './CommunityHub.module.css'
 
 /** Every outside link of the page: a new tab, no opener and no referrer (R11). */
@@ -77,9 +77,9 @@ export function CommunityHub() {
               {T.t('hub.discOpen')}
               <span className="sr"> {T.t('hub.newTab')}</span>
             </Button>
-            {DISCUSSION_CATEGORIES.map((c) => (
-              <a key={c.slug} className={s.chip} href={discussionsUrl(discussions, c.slug)} {...OUT}>
-                {T.t(c.key)}
+            {DISCUSSION_LINKS.map((c) => (
+              <a key={c.category} className={s.chip} href={discussionsUrl(discussions, config.discussions[c.category])} {...OUT}>
+                {T.t(c.text)}
                 <span className="sr"> {T.t('hub.newTab')}</span>
               </a>
             ))}

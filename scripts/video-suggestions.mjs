@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videoPlatform } from "../packages/core/src/media.ts";
 import { MAX_VIDEOS } from "./validate.mjs";
+import { BOT_ISSUES } from "./github.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DAY = 864e5;
@@ -23,8 +24,9 @@ const API = "https://youtube.googleapis.com/youtube/v3";
 
 export const MARKER = "<!-- video-suggestions -->";
 export const ROBOT = "github-actions[bot]";
-export const ISSUE_TITLE = "Sugestões de vídeos";
-export const LABEL = "videos";
+// The standing issue and its label: one definition in scripts/github.mjs, which also finds the issue under its old title.
+export const ISSUE_TITLE = BOT_ISSUES.videos.title;
+export const LABEL = BOT_ISSUES.videos.label;
 export const NO_KEY = "SA_YOUTUBE_API_KEY ausente: sugestões de vídeos desligadas";
 export const PER_RUN = 24;
 export const MAX_SEARCHES = 48;
@@ -313,20 +315,20 @@ function videoLine({ id, lang, video }) {
 /** The comment: header with the date, the items, the quota and the source; one heading per item; the checklist. */
 export function commentBody({ now, plan, stats, sections, repo = REPO }) {
   const date = new Date(now).toISOString().slice(0, 10);
-  const how = plan.manual ? "escolhidos no Run workflow / chosen in Run workflow" : `rodízio ${plan.slot + 1} de ${plan.cycle} / rotation ${plan.slot + 1} of ${plan.cycle}`;
+  const how = plan.manual ? "chosen in Run workflow · escolhidos no Run workflow" : `rotation ${plan.slot + 1} of ${plan.cycle} · rodízio ${plan.slot + 1} de ${plan.cycle}`;
   const parts = [
     MARKER,
-    `## Sugestões de vídeos · ${date}`,
+    `## Video suggestions · Sugestões de vídeos · ${date}`,
     "",
-    `Itens buscados / Items searched (${plan.items.length}, ${how}): ${plan.items.map((i) => `\`${i.id}\``).join(", ")}`,
-    `Vídeos publicados desde / Videos published since ${plan.publishedAfter.slice(0, 10)}.`,
-    `Cota usada / Quota used: ${stats.searches} de ${MAX_SEARCHES} buscas (search.list, 100 por dia) e ${stats.lists} consulta(s) de detalhes (videos.list) / ${stats.searches} of ${MAX_SEARCHES} searches (search.list, 100 a day) and ${stats.lists} detail call(s) (videos.list).`,
-    "Fonte: YouTube (YouTube Data API)",
+    `Items searched · Itens buscados (${plan.items.length}, ${how}): ${plan.items.map((i) => `\`${i.id}\``).join(", ")}`,
+    `Videos published since · Vídeos publicados desde ${plan.publishedAfter.slice(0, 10)}.`,
+    `Quota used · Cota usada: ${stats.searches} of ${MAX_SEARCHES} searches (search.list, 100 a day) and ${stats.lists} detail call(s) (videos.list) · ${stats.searches} de ${MAX_SEARCHES} buscas (search.list, 100 por dia) e ${stats.lists} consulta(s) de detalhes (videos.list).`,
+    "Source · Fonte: YouTube (YouTube Data API)",
   ];
-  if (stats.quota) parts.push("", `> Cota do YouTube esgotada: a busca parou em \`${stats.stoppedAt ?? "videos.list"}\`; os itens seguintes ficam para a próxima rodada. / YouTube quota exhausted: the search stopped early.`);
-  else if (stats.stoppedAt) parts.push("", `> O YouTube recusou a chave: a busca parou em \`${stats.stoppedAt}\`. / YouTube refused the key: the search stopped early.`);
-  else if (stats.failed) parts.push("", `> ${stats.failed} busca(s) falharam / ${stats.failed} search(es) failed.`);
-  const footer = `\n\nAntes de adicionar, siga [docs/PREVIEW.md](${previewUrl(repo)}): a checagem oEmbed é obrigatória e é a única fonte de \`titulo\`, \`criador\` e \`canal\`. Esta lista some em 28 dias. / Before adding one, follow docs/PREVIEW.md: the oEmbed check is mandatory and the only source of \`titulo\`, \`criador\` and \`canal\`. This list is deleted after 28 days.\n`;
+  if (stats.quota) parts.push("", `> YouTube quota exhausted: the search stopped at \`${stats.stoppedAt ?? "videos.list"}\`; the next items wait for the next run. · Cota do YouTube esgotada: a busca parou em \`${stats.stoppedAt ?? "videos.list"}\`; os itens seguintes ficam para a próxima rodada.`);
+  else if (stats.stoppedAt) parts.push("", `> YouTube refused the key: the search stopped at \`${stats.stoppedAt}\`. · O YouTube recusou a chave: a busca parou em \`${stats.stoppedAt}\`.`);
+  else if (stats.failed) parts.push("", `> ${stats.failed} search(es) failed · ${stats.failed} busca(s) falharam.`);
+  const footer = `\n\nBefore adding one, follow [docs/PREVIEW.md](${previewUrl(repo)}): the oEmbed check is mandatory and the only source of \`titulo\`, \`criador\` and \`canal\`. This list is deleted after 28 days. · Antes de adicionar, siga o docs/PREVIEW.md: a checagem oEmbed é obrigatória e é a única fonte de \`titulo\`, \`criador\` e \`canal\`. Esta lista some em 28 dias.\n`;
   // Whole items only, in order, while the comment stays under MAX_COMMENT: a title is never cut (Developer Policies
   // III.C.5). The room kept for the note fits 24 ids.
   const noteRoom = 3000;
@@ -344,20 +346,22 @@ export function commentBody({ now, plan, stats, sections, repo = REPO }) {
   }
   if (cut.length) {
     const list = cut.map((i) => `\`${i.id}\``).join(", ");
-    parts.push("", `> Comentário no limite de tamanho: ${cut.length} item(ns) ficaram de fora (${list}) e podem voltar numa próxima rodada. / Comment size limit: ${cut.length} item(s) left out (${list}); they may come back in a later run.`);
+    parts.push("", `> Comment size limit: ${cut.length} item(s) left out (${list}); they may come back in a later run. · Comentário no limite de tamanho: ${cut.length} item(ns) ficaram de fora (${list}) e podem voltar numa próxima rodada.`);
   }
   return parts.join("\n") + footer;
 }
 
 /** The fixed body of the standing issue: no API data. */
 export function issueBody(repo = REPO) {
-  return `Uma vez por semana, o robô **Sugerir vídeos** procura no YouTube (YouTube Data API) vídeos novos sobre parte dos itens do catálogo e comenta aqui. São só sugestões: nada entra no catálogo sozinho.
-
-Para cada vídeo marcado: confira se ele mostra a ferramenta, faça a checagem oEmbed e copie \`titulo\`, \`criador\` e \`canal\` da resposta, como manda [docs/PREVIEW.md](${previewUrl(repo)}). Cada comentário é apagado depois de 28 dias.
-
-Once a week, the **Sugerir vídeos** robot looks on YouTube (YouTube Data API) for new videos about part of the catalog items and comments here. They are only suggestions: nothing gets into the catalog on its own.
+  return `Once a week, the **Suggest videos** robot looks on YouTube (YouTube Data API) for new videos about part of the catalog items and comments here. They are only suggestions: nothing gets into the catalog on its own.
 
 For each checked video: make sure it shows the tool, run the oEmbed check and copy \`titulo\`, \`criador\` and \`canal\` from its answer, as [docs/PREVIEW.md](${previewUrl(repo)}) says. Each comment is deleted after 28 days.
+
+---
+
+Uma vez por semana, o robô **Sugerir vídeos** procura no YouTube (YouTube Data API) vídeos novos sobre parte dos itens do catálogo e comenta aqui. São só sugestões: nada entra no catálogo sozinho.
+
+Para cada vídeo marcado: confira se ele mostra a ferramenta, faça a checagem oEmbed e copie \`titulo\`, \`criador\` e \`canal\` da resposta, como manda o [docs/PREVIEW.md](${previewUrl(repo)}). Cada comentário é apagado depois de 28 dias.
 `;
 }
 

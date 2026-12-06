@@ -14,7 +14,7 @@ R3. Without the key, `install`, `update`, `toggle`, `remove` and `rollback` stor
 R4. The pending request of `update`, `toggle` and `remove` is by catalog item. The `rollback` one is by the key of the installed thing.
 R5. With no window connected, the agent opens a new window on the pending request.
 R6. With the key, the call puts the job in the queue and removes from the pending request the items it serves; with no item left, the request leaves, with the `request` `null` event to the windows (see `external-requests.md`, R16 and R19).
-R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync`, `accountFocus`, `trashInfo`, `agentSources` and `claudeCheck` (reads the Claude Code version again). `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something and go on without a key (R18).
+R7. These do not ask for the key: `boot`, `scan`, `check`, `plan`, `changelog`, `details`, `usage`, `hw`, `decode`, `copy` (returns `false`), `dismissRequest`, `webList`, `updateCheck`, `updateDownload`, `accountCancel`, `accountSync`, `accountFocus`, `trashInfo`, `agentSources`, `claudeCheck` (reads the Claude Code version again) and `githubCounts` (the live GitHub counts, `community.md` R14). `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` write something and go on without a key (R18).
 R8. Arguments checked before use: text of up to 500 characters, list of up to 200 texts of up to 200, settings by allowlist, `open` target with a single field (`url`, `path` or `reveal`, up to 2000). An invalid argument answers 400 `argument`; the name of the check (`text`, `list`, `target`) only goes to the log, as a warning.
 R9. `toggle` and `remove` with a key that does not exist or without the permission (`can.toggle`, `can.remove`), and `rollback` without a saved version, answer 200 `null` before checking the window key: no 403 and no request. With the key, a `rollback` that comes back `null` (no saved version, or no way to restore it) makes the window say "Não há mais uma versão anterior para voltar" (There is no previous version to roll back to anymore), not the generic error.
 R10. In the window, the 403 `confirm` closes the open modal and shows the banner "Esta janela não foi aberta pelo atalho" (This window wasn't opened from the Specialist Agent shortcut), with the "Abrir o gerenciador" (Open the manager) button (`POST /api/new-window`).
@@ -29,9 +29,9 @@ R18. `dismissRequest`, `updateDownload`, `accountSync` and `accountFocus` run wi
 
 ## Files
 
-- `apps/manager/src/agent/rpc.ts:119` — `inWindow`: checks the key or stores the request
-- `apps/manager/src/agent/rpc.ts:138` — calls that change the computer
-- `apps/manager/src/agent/rpc.ts:58` — argument check; `:91` — the context of each call
+- `apps/manager/src/agent/rpc.ts:124` — `inWindow`: checks the key or stores the request
+- `apps/manager/src/agent/rpc.ts:159` — calls that change the computer, from `install` on, each one through `inWindow`
+- `apps/manager/src/agent/rpc.ts:68` — argument check (`text`); `:92` — `validTarget`; `:104` — the context of each call
 - `apps/manager/src/agent/server.ts:142` — stored window keys; `:355` the key becomes `confirmed`; `:360` the 403 `confirm`; `:364` the 400 `argument`; `:391` `/api/request`
 - `apps/manager/src/agent/controller.ts:235` — pending request
 - `apps/manager/src/agent/start.ts:114` — opens a window when there is none

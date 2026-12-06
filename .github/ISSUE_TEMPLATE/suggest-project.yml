@@ -1,0 +1,39 @@
+name: Suggest a project · Sugerir um projeto
+description: "Point to a GitHub project to get into the catalog. · Indique um projeto do GitHub para entrar no catálogo."
+title: "Project · Projeto: "
+labels: [curation]
+body:
+  - type: input
+    id: repositorio
+    attributes:
+      label: "Repository · Repositório"
+      description: "The address on GitHub. · O endereço no GitHub."
+      placeholder: https://github.com/owner/project
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: "What it is for and why it is worth it · Para que serve e por que vale a pena"
+    validations:
+      required: true
+  - type: dropdown
+    id: uso
+    attributes:
+      label: "Use · Uso"
+      description: "Reverse engineering, malware analysis, security testing and mods that change installed games come in as advanced use, with a risk warning. · Engenharia reversa, análise de malware, teste de segurança e mods que mexem em jogos instalados entram como uso avançado, com aviso de risco."
+      options:
+        - "Common use · Uso comum"
+        - "Advanced use (needs a risk warning) · Uso avançado (pede aviso de risco)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: "Showcase rules · Regras da vitrine"
+      options:
+        - label: "It has 500 stars or more, or it is a new Claude Code mod. · Tem 500 estrelas ou mais, ou é um mod novo do Claude Code."
+        - label: "The README explains how to install on Windows or Mac. · O README explica como instalar no Windows ou no Mac."
+        - label: "The repository has a clear license. · O repositório tem uma licença clara."
+        - label: "It is not for piracy, cheating in online games or breaking into other people's systems. · Não serve para piratear, trapacear em jogo online nem invadir sistemas de outras pessoas."
+          required: true

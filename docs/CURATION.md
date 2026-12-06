@@ -10,29 +10,29 @@
 
 ## Every week
 
-On Thursday, the **Descobrir projetos** Action opens an issue with candidates. For each one:
+On Thursday, the **Discover projects** Action opens an issue with candidates. For each one:
 
 1. Read the README, the license and the way to install on Windows and on Mac.
 2. If it gets in, add the project to `data/catalogo.json` (see the format below).
 3. If it does not fit, put the `dono/projeto` (owner/project) in `data/ignorados.json` so it does not show up again.
 4. Run `npm run update-stats` (with `GITHUB_TOKEN`) or wait for Monday, and then `npm test`.
 
-On Monday, the **Atualizar catálogo** Action updates the stars and opens "Revisar no catálogo" when something needs a look: renamed, archived and not found repositories, and the section **Subida fora do ritmo** (Gain far above the usual pace). That section lists the repositories that gained at least 50 stars in the week and at least 5 times their usual weekly pace. They can lead the "Em alta na semana" order on the site and in the window, so check each one: a launch or a viral post is fine; signs of bought stars (a jump with no release, no news and no new issues) mean the item leaves the catalog or gets a curation note. Nothing is hidden automatically (`docs/specs/operations/stats-update.md` R23).
+On Monday, the **Update catalog** Action updates the stars and opens "Catalog review · Revisar no catálogo" when something needs a look: renamed, archived and not found repositories, and the section **Subida fora do ritmo** (Gain far above the usual pace). That section lists the repositories that gained at least 50 stars in the week and at least 5 times their usual weekly pace. They can lead the "Em alta na semana" order on the site and in the window, so check each one: a launch or a viral post is fine; signs of bought stars (a jump with no release, no news and no new issues) mean the item leaves the catalog or gets a curation note. Nothing is hidden automatically (`docs/specs/operations/stats-update.md` R23).
 
-On Tuesday, the **Sugerir vídeos** Action looks on YouTube (YouTube Data API) for new videos about a sixth of the items, the ones with fewer than 6 videos, in a rotation by `id` that covers them all every 6 weeks, and comments up to 3 per item on the standing issue **Sugestões de vídeos** (label `videos`). It is only a list: nothing enters the catalog, the site or the manager on its own. For each video you want:
+On Tuesday, the **Suggest videos** Action looks on YouTube (YouTube Data API) for new videos about a sixth of the items, the ones with fewer than 6 videos, in a rotation by `id` that covers them all every 6 weeks, and comments up to 3 per item on the standing issue **Sugestões de vídeos** (label `videos`). It is only a list: nothing enters the catalog, the site or the manager on its own. For each video you want:
 
 1. Open it and check that it shows the tool (the rules in [PREVIEW.md](PREVIEW.md#creator-videos)).
 2. Run the oEmbed check and copy `titulo`, `criador` and `canal` from its answer, never from the comment: the YouTube Data API data never goes into the catalog.
 3. Add it to the item's `videos` with the check date in `verificado`.
 
-Each comment is deleted after 28 days by a cleanup that runs every day, so it is gone by day 29 (the YouTube API rules keep that data at most 30 days); decide within four weeks. A video not taken does not come back while its comment is up, but it can come back in a later run once the comment is gone. A very long comment leaves the last items out and says which; run them again with `items`. For a backfill, **Actions > Sugerir vídeos > Run workflow** takes up to 24 ids in `items` and a window in days in `since_days` (1 to 365). When an item's name alone finds unrelated videos (a common word), give it a `videoQuery` (see the table below).
+Each comment is deleted after 28 days by a cleanup that runs every day, so it is gone by day 29 (the YouTube API rules keep that data at most 30 days); decide within four weeks. A video not taken does not come back while its comment is up, but it can come back in a later run once the comment is gone. A very long comment leaves the last items out and says which; run them again with `items`. For a backfill, **Actions > Suggest videos > Run workflow** takes up to 24 ids in `items` and a window in days in `since_days` (1 to 365). When an item's name alone finds unrelated videos (a common word), give it a `videoQuery` (see the table below).
 
 ## Author claims
 
 An issue with the `claim` label is an author claiming an item. The **Author claim · Pedido de autoria** Action checks the proof and comments the result: the issue author owns the repository (a personal repository only, never an organization's), or the default branch of the repository has `.github/specialist-agent-claim` with the issue address. It never approves on its own (`docs/specs/operations/author-claim.md`).
 
 1. Read the claim: the right item, a proof the Action accepted, and a person who really maintains the project. If something is off, comment and do not approve.
-2. Approve with the `aprovado` label. The Action checks the proof again and writes `"claim": { "login": "<login>", "since": "<AAAA-MM-DD>" }` on the item in `data/catalogo.json`. A claim from another login already on the item is not replaced: decide by hand.
+2. Approve with the `approved` label (`aprovado` before the rename still counts). The Action checks the proof again and writes `"claim": { "login": "<login>", "since": "<AAAA-MM-DD>" }` on the item in `data/catalogo.json`. A claim from another login already on the item is not replaced: decide by hand.
 3. The author then proposes changes by pull request. Accept only the description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). Refuse a change to the order of items or packs, the stars, the seal, the install or the advanced use.
 4. When you merge a change proposed by the claim's login, add `"reviewedAt": "<AAAA-MM-DD>"` (the merge day) to the item's `claim` in that pull request. Only then the site shows "O autor revisou" (Reviewed by the author) with the login. The build refuses a `reviewedAt` before `since`.
 
@@ -42,7 +42,7 @@ An issue with the `claim` label is an author claiming an item. The **Author clai
 
 ## Released commit
 
-The **Segurança do catálogo** Action reads the repository of every catalog item, of any kind, at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. `seg.commit` names the **released** commit (`released`), not the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have. While installs still take HEAD, the seal also shows the newest reading's new findings, so a risk in a held commit still puts the item at risk and fails the pull request check.
+The **Catalog security** Action reads the repository of every catalog item, of any kind, at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. `seg.commit` names the **released** commit (`released`), not the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have. While installs still take HEAD, the seal also shows the newest reading's new findings, so a risk in a held commit still puts the item at risk and fails the pull request check.
 
 - A held commit shows in the run log as `>  <repo> · retido <7 hex> (<finding> <file>)` and stays in the repository's `history`. Read the finding. If it is a false alarm, add the full commit to `liberar` in the review of one of the repository's items in `data/seguranca-revisao.json` (for example `"liberar": ["<40 hex>"]`, next to `nivel` and `nota`): its findings no longer hold that commit nor a later one with the same finding. If it is real, take the item out of the catalog.
 - After a rules change (`RULES_VERSION`), only HEAD is read again. A released commit that is no longer HEAD keeps the findings of the old rules, and a finding only the new rules see holds every newer commit. Before the merge, review the items whose seal changed, and after the run look for `retido` lines: release the false alarms with `liberar`.

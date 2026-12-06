@@ -4,7 +4,7 @@
 
 ## What it does
 
-Defines what the code does with the curation items and how curation finds candidates. Every Thursday, the "Descobrir projetos" Action opens an issue with popular projects that are not in the catalog yet. Nothing comes in on its own: a person decides, following the guide `docs/CURATION.md`.
+Defines what the code does with the curation items and how curation finds candidates. Every Thursday, the "Discover projects" Action opens an issue with popular projects that are not in the catalog yet. Nothing comes in on its own: a person decides, following the guide `docs/CURATION.md`.
 
 ## Rules
 
@@ -22,9 +22,9 @@ R10. Shows up to 8 per theme, with stars, license, date and description (up to 1
 R11. With no new candidate, the script exits with 0 and no text: the Action does not open an issue. If every search fails (API limit or token), it exits with 1 and the Action fails.
 R12. Waits 2.2 s between searches. A search with an error is recorded in the log and skipped; when there are candidates, the issue also says how many searches failed and their themes. The token (`GITHUB_TOKEN` or `GH_TOKEN`) is optional: without it, the search goes unauthenticated.
 
-**"Descobrir projetos" Action**
+**"Discover projects" Action**
 R13. Trigger: cron `41 10 * * 4` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`. Uses Node 24.
-R14. Creates the `curadoria` label and opens the issue "Candidatos da semana (dd/mm/aaaa)".
+R14. Ensures the `curation` label (renaming the old `curadoria` in place) and opens the issue "Weekly candidates · Candidatos da semana (YYYY-MM-DD)" (`scripts/github.mjs weekly-list candidates`, `github-surfaces.md` R4). The body is English first, the topic headings too.
 R15. Permissions: `contents: read`, `issues: write`. 10-minute limit.
 
 **After deciding**
@@ -33,23 +33,24 @@ R17. Rejected: put `dono/projeto` in `data/ignorados.json`.
 
 **Risk, suggestion and new projects**
 R18. An item with effective level `risco` (archived, for example) gets `avancado: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
-R19. Anyone can suggest a project through the "Sugerir um projeto" issue, which already comes with the `curadoria` label.
+R19. Anyone can suggest a project through the "Suggest a project · Sugerir um projeto" issue (`suggest-project.yml`), which already comes with the `curation` label.
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.
-R22. Before opening the issue, the Action closes the open "Candidatos da semana" issues of earlier weeks, with a comment; the new list repeats the candidates with no decision. The "Sugerir um projeto" issues stay open.
+R22. Before opening the issue, the Action closes the open lists of earlier weeks, with a comment, found by their title, new ("Weekly candidates · Candidatos da semana") or old ("Candidatos da semana (dd/mm/aaaa)"), under the label `curation` or `curadoria`; the new list repeats the candidates with no decision. The project suggestions stay open.
 R23. Discovery candidates are not scanned: the security read starts when the item enters `data/catalogo.json` (`operations/catalog-security.md`). The scan of a suggested repository is `planned/submit-by-url.md`; the scan of the weekly list has no owning spec yet.
 R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.md:5-6`) is a curation guideline: the build does not refuse an item below it. The item gets the `novo` finding (R20) and is hidden by default (R6).
 
 ## Files
 
-- `scripts/discover.mjs:17` — `searches`; `:45` — `pickSections`, candidate filter; `:82` — `outcome`, exit code
+- `scripts/discover.mjs:17` — `searches`; `:46` — `pickSections`, candidate filter; `:89` — `outcome`, exit code
 - `scripts/security-rules.mjs:123` — findings `arquivado`, `parado` and `novo`
 - `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the packs
 - `scripts/validate.mjs:47` — advanced use rule
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
 - `.github/workflows/descobrir-projetos.yml` — Action
-- `.github/ISSUE_TEMPLATE/sugerir-projeto.yml` — suggestion by issue
+- `.github/ISSUE_TEMPLATE/suggest-project.yml` — suggestion by issue
+- `scripts/github.mjs` — the label and the weekly list (R14, R22)
 - `data/ignorados.json` — list of rejected projects (empty today)
 
 ## Tests

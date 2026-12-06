@@ -1,9 +1,9 @@
-name: Lançar versão
+name: Release · Lançar versão
 
 # For every new feature that reaches the product branch, releases a version of everything, on its own:
 #   1. picks the number from the commits (scripts/version.mjs);
 #   2. builds the agent package once (the same .tgz as npm), with the version applied, and its SHA256SUMS.txt (job "pacote");
-#   3. runs the tests and really installs that same .tgz on Windows, Mac and Linux with the site's command ("Testar a instalação");
+#   3. runs the tests and really installs that same .tgz on Windows, Mac and Linux with the site's command ("Install test");
 #   4. writes the version and the sha256 of that .tgz to the config, creates the tag and the GitHub Release with the same file
 #      (the install command and the agent self-update download from there); nothing is packed again;
 #   5. publishes the specialist-agent package to npm with the same number (the file of the Release, checked by its sha256);
@@ -23,12 +23,12 @@ on:
   workflow_dispatch:
     inputs:
       tipo:
-        description: "Tipo da versão (auto decide pelos commits)"
+        description: "Version type (auto decides from the commits) · Tipo da versão (auto decide pelos commits)"
         type: choice
         options: [auto, patch, minor, major]
         default: auto
       npm:
-        description: "Só publicar no npm uma versão já lançada (por exemplo v3.2.0). Vazio lança uma versão nova."
+        description: "Only publish to npm a version already released (for example v3.2.0); empty releases a new one · Só publicar no npm uma versão já lançada (por exemplo v3.2.0); vazio lança uma versão nova"
         type: string
         default: ""
 
@@ -41,6 +41,7 @@ concurrency:
 
 jobs:
   versao:
+    name: Pick the version · Escolher a versão
     if: ${{ !inputs.npm && (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') }}
     runs-on: ubuntu-latest
     outputs:
@@ -60,6 +61,7 @@ jobs:
   # The package is built only here, from the commit that triggered the run, with the version applied: the install test
   # and the Release get this same file (artifact "pacote"), so what ships is exactly what was tested.
   pacote:
+    name: Build the package · Gerar o pacote
     needs: versao
     if: needs.versao.outputs.lancar == 'true'
     runs-on: ubuntu-latest
@@ -75,7 +77,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Gerar o pacote da versão
+      - name: Build the version package · Gerar o pacote da versão
         id: p
         env:
           # Sign in with Google (optional): the installed-app secret only exists here, never in the repository.
@@ -100,6 +102,7 @@ jobs:
           retention-days: 7
 
   testar:
+    name: Tests · Testes
     needs: versao
     if: needs.versao.outputs.lancar == 'true'
     runs-on: ubuntu-latest
@@ -115,6 +118,7 @@ jobs:
       - run: npm test
 
   instalacao:
+    name: Install test · Testar a instalação
     needs: [versao, pacote]
     if: needs.versao.outputs.lancar == 'true'
     uses: ./.github/workflows/testar-instalacao.yml
@@ -122,6 +126,7 @@ jobs:
       pacote: pacote
 
   lancar:
+    name: Release · Lançar a versão
     needs: [versao, pacote, testar, instalacao]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -135,19 +140,25 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Notas da versão
+      # English first, then the Portuguese translation (docs/specs/operations/github-surfaces.md R1). Nothing parses the notes:
+      # the manager shows them as plain text (versioning-and-release R6).
+      - name: Release notes · Notas da versão
         run: |
           {
             node scripts/version.mjs --notas
             echo
-            echo "### Como instalar"
+            echo "### How to install · Como instalar"
             echo
-            echo "Sem loja, sem administrador e sem aviso de segurança. Cole no terminal:"
+            echo "No store, no administrator and no security warning. Paste in the terminal:"
             echo
             echo "- **Windows (PowerShell):** \`irm https://specialistagent.com.br/install.ps1 | iex\`"
-            echo "- **Mac e Linux (Terminal):** \`curl -fsSL https://specialistagent.com.br/install.sh | sh\`"
-            echo "- **Com Node.js:** \`npx specialist-agent open\`"
+            echo "- **Mac and Linux (Terminal):** \`curl -fsSL https://specialistagent.com.br/install.sh | sh\`"
+            echo "- **With Node.js:** \`npx specialist-agent open\`"
             echo
+            echo "The manager opens in the browser on its own. Anyone who already has Specialist Agent gets this version on their own."
+            echo "The package below is the same as on npm; its sha256 is in SHA256SUMS.txt and in the site's app.json."
+            echo
+            echo "Sem loja, sem administrador e sem aviso de segurança: cole no terminal um dos comandos acima."
             echo "O gerenciador abre sozinho no navegador. Quem já tem o Specialist Agent recebe esta versão sozinho."
             echo "O pacote abaixo é o mesmo do npm; o sha256 dele está no SHA256SUMS.txt e no app.json do site."
           } > notas.md
@@ -156,7 +167,7 @@ jobs:
         with:
           name: pacote
           path: release
-      - name: Gravar a versão, ligar o site ao pacote testado e criar a tag
+      - name: Save the version, link the site to the tested package and tag it · Gravar a versão, ligar o site ao pacote testado e criar a tag
         env:
           TESTADO: ${{ needs.pacote.outputs.commit }}
           VERSAO: ${{ needs.versao.outputs.versao }}
@@ -168,10 +179,10 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           # The pull may only bring commits that do not change the package (the data and showcase robots): a change to the
           # code or the dependencies after the tested commit stops the release, and the push that brought it releases next.
-          git merge-base --is-ancestor "$TESTADO" HEAD || { echo "::error::O commit testado ($TESTADO) não está mais no branch."; exit 1; }
+          git merge-base --is-ancestor "$TESTADO" HEAD || { echo "::error::The tested commit ($TESTADO) is no longer on the branch. · O commit testado não está mais no branch."; exit 1; }
           MUDOU="$(git diff --name-only "$TESTADO" HEAD -- apps packages package.json package-lock.json)"
           if [ -n "$MUDOU" ]; then
-            echo "::error::Depois do commit testado, o branch mudou arquivos do pacote. Não lanço um pacote diferente do testado:"
+            echo "::error::After the tested commit, the branch changed package files; a package different from the tested one is not released. · Depois do commit testado, o branch mudou arquivos do pacote:"
             echo "$MUDOU"
             exit 1
           fi
@@ -197,6 +208,7 @@ jobs:
           make_latest: true
 
   npm:
+    name: Publish to npm · Publicar no npm
     needs: [versao, lancar]
     # After each released version, or by hand (Run workflow with the npm field) for a version already in the Release.
     # Only with npm trusted publishing already pointing to Howlks/specialist-gerenciador (variable SA_NPM=ligado).
@@ -216,26 +228,31 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       # npm gets the same file as the Release (the one the site's installer downloads), checked by the sha256.
-      - name: Baixar o pacote da Release
+      - name: Download the Release package · Baixar o pacote da Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag inválida: $TAG (use v3.2.0)"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid tag: $TAG (use v3.2.0)"; exit 1; }
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.tgz" --pattern SHA256SUMS.txt --dir release
           cd release && sha256sum -c SHA256SUMS.txt
       # Trusted publishing (OIDC), with no stored token: the old NPM_TOKEN is no longer used.
-      - name: Publicar no npm
+      - name: Publish to npm · Publicar no npm
         run: |
           VERSAO="${TAG#v}"
           if npm view "specialist-agent@$VERSAO" version >/dev/null 2>&1; then
-            echo "Essa versão já está no npm."
+            echo "This version is already on npm."
           else
             # The ./ tells npm it is a file (without it, "release/x.tgz" becomes the GitHub repository release/x).
             npm publish "./release/specialist-agent-$VERSAO.tgz"
           fi
 
   site:
+    name: Publish site · Publicar o site
     needs: [versao, lancar]
+    # The called workflow reads the Discussions categories at build time: the caller grants discussions: read.
+    permissions:
+      contents: write
+      discussions: read
     uses: ./.github/workflows/publicar-site.yml
     with:
-      ref: ${{ needs.versao.outputs.tag }}
+      tag: ${{ needs.versao.outputs.tag }}

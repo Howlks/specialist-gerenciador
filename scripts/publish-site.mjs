@@ -13,7 +13,7 @@ const SITE = join(ROOT, "apps", "web", "out");
 const git = (args, cwd = ROOT) => execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "inherit"] }).toString().trim();
 
 /**
- * What stops the publish, or null. The same check as the "Publicar o site" Action: the four files exist, and CNAME is
+ * What stops the publish, or null. The same check as the "Publish site" Action: the four files exist, and CNAME is
  * not empty, because the site is only published to its own domain (marca.url). An empty CNAME on gh-pages would drop
  * the custom domain; it only comes out empty for serving on the computer or on *.github.io.
  */

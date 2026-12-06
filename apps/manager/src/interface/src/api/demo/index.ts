@@ -256,6 +256,8 @@ export function createDemoApi(): SaApi {
       return jobs.run('claude-update', en() ? 'Update Claude Code as administrator' : 'Atualizar o Claude Code como administrador', [{ k: 'exec', file: 'powershell', args: ['claude update'] }], ['claude'], done(claudeUpdated))
     },
     claudeCheck: async () => state(),
+    // No agent in the demo: no live counts, so the feed's sample counts stay (community.md R13).
+    githubCounts: async () => null,
     securityReport: async () => demoSecurityReport({ version: desktopPkg.version, catalogDate: cat.atualizadoEm?.slice(0, 10) ?? null }),
     // The demo writes nothing: it answers as if the file had been saved in the home folder.
     saveSecurityReport: async () => ({ ok: true, path: `~/specialist-agent-security-report-${new Date().toISOString().slice(0, 10)}.md` }),

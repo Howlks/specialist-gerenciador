@@ -1,0 +1,17 @@
+title: "My setup · Meu setup: "
+body:
+  - type: input
+    id: codigo
+    attributes:
+      label: "Setup code · Código do setup"
+      description: "Starts with SA-. Copy it in My setup, on the site. · Começa com SA-. Copie em Meu setup, no site."
+      placeholder: "SA-..."
+    validations:
+      required: true
+  - type: textarea
+    id: conte
+    attributes:
+      label: "What you do with it · O que você faz com ele"
+      description: "Tell us what you use it for and, if you want, paste a screenshot. · Conte para que usa e, se quiser, cole um print."
+    validations:
+      required: true

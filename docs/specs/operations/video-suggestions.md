@@ -4,7 +4,7 @@
 
 ## What it does
 
-Every Tuesday, the "Sugerir vídeos" Action searches YouTube, through the YouTube Data API, for new videos about a share of the catalog items and posts them as a comment on the standing issue "Sugestões de vídeos" for the curation. It only suggests: it never edits `data/catalogo.json`, and nothing it finds reaches the site, the manager or the public catalog. A person checks each video with oEmbed and adds it by hand (`docs/PREVIEW.md`, "Creator videos").
+Every Tuesday, the "Suggest videos" Action searches YouTube, through the YouTube Data API, for new videos about a share of the catalog items and posts them as a comment on the standing issue "Video suggestions · Sugestões de vídeos" for the curation. It only suggests: it never edits `data/catalogo.json`, and nothing it finds reaches the site, the manager or the public catalog. A person checks each video with oEmbed and adds it by hand (`docs/PREVIEW.md`, "Creator videos").
 
 ## Rules
 
@@ -29,7 +29,7 @@ R11. Since 2026-06-01, `search.list` has its own bucket of 100 calls a day at 1 
 R12. A 403 `quotaExceeded` of `search.list` stops the searches; `videos.list`, in the other bucket, still checks what was found, which is posted with a note. A `quotaExceeded` of `videos.list` stops its own calls. A 400, 401 or 403 about the key (`keyInvalid`, `API_KEY_INVALID`, `forbidden`, `accessNotConfigured` and the like) stops both, since every next call would fail the same way. Any other error skips that call. The run exits with 1 only when every search it made failed, as in `operations/curation-and-discovery.md` R11.
 
 **Output**
-R13. One standing issue "Sugestões de vídeos" with the label `videos` (`gh label create --force`), opened when no open one exists. Its fixed body holds no API data.
+R13. One standing issue "Video suggestions · Sugestões de vídeos" with the label `videos`, found by that title or its old one, "Sugestões de vídeos" (which gets the new title), and opened only when no open one exists (`scripts/github.mjs standing-issue videos`, `github-surfaces.md` R4). Its fixed body, English then Portuguese, holds no API data.
 R14. When there are suggestions, one comment with the marker `<!-- video-suggestions -->`: the date, the items covered, the quota used and "Fonte: YouTube (YouTube Data API)"; per item a heading with its name and id; per video a checklist line with the title and the channel title as the API gave them, `https://www.youtube.com/watch?v=<id>`, `https://www.youtube.com/channel/<channelId>`, the language (`snippet.defaultAudioLanguage` or `snippet.defaultLanguage`, otherwise the search language followed by `?`), the duration and the publish date; a closing line points to `docs/PREVIEW.md`. With no suggestion, no comment. The live comments are the robot's comments (author `github-actions[bot]`, with the marker) on any issue with the label `videos`.
 R15. Titles and channel titles are written with numeric character references for the HTML and Markdown characters, and `@` as `&#64;`, so the comment carries no raw HTML and mentions nobody. A line break becomes a space.
 R15a. The comment stays under 60,000 characters (GitHub refuses one over 65,536, and the references of R15 make a title up to six times longer): past that, whole items are left out from the end, with a note that lists their ids; a title or channel title is never cut (Developer Policies III.C.5). The quota line and the closing line are in Portuguese and English, and so is the issue body, oEmbed instruction included.
@@ -39,17 +39,17 @@ R16. The logs show only counts, never titles. The run uploads no artifact and co
 R17. The YouTube API Developer Policies (III.E.4.d) keep non-authorized API data at most 30 calendar days. The `cleanup` job deletes the robot's own marked comments older than 28 days on any issue with the label `videos`, open or closed (`DELETE /repos/{owner}/{repo}/issues/comments/{id}`, with `GITHUB_TOKEN` only). It runs every day on its own cron (`17 3 * * *`), on the weekly tick and first on "Run workflow", without the `SA_AUTOMACAO` gate, so the deletion goes on while the automation or `SA_VIDEOS` is off (`operations/gates-and-secrets.md` R4a). With a daily run, a comment is gone by day 29 (`KEEP_DAYS` 28 + `CLEANUP_EVERY_DAYS` 1 ≤ 30), whenever it was posted.
 
 **Action**
-R18. "Sugerir vídeos" (`.github/workflows/video-suggestions.yml`): crons `29 11 * * 2` (weekly: cleanup, then suggestions) and `17 3 * * *` (daily: cleanup only; the `suggest` job checks `github.event.schedule`) and "Run workflow" with the two inputs of R5; permissions `contents: read` and `issues: write`; `concurrency` group `video-suggestions`, which does not cancel a run in progress; Node 24; a 10-minute limit per job. The `suggest` job runs after the cleanup with `!cancelled()`: a failed cleanup does not hold it, a cancelled run does. `secrets.SA_YOUTUBE_API_KEY` goes only in the env of the search step, which has no GitHub token: both checkouts use `persist-credentials: false`, so no token sits in `.git/config`; the step that reads the live comments and the one that comments use `GITHUB_TOKEN`.
+R18. "Suggest videos" (`.github/workflows/video-suggestions.yml`): crons `29 11 * * 2` (weekly: cleanup, then suggestions) and `17 3 * * *` (daily: cleanup only; the `suggest` job checks `github.event.schedule`) and "Run workflow" with the two inputs of R5; permissions `contents: read` and `issues: write`; `concurrency` group `video-suggestions`, which does not cancel a run in progress; Node 24; a 10-minute limit per job. The `suggest` job runs after the cleanup with `!cancelled()`: a failed cleanup does not hold it, a cancelled run does. `secrets.SA_YOUTUBE_API_KEY` goes only in the env of the search step, which has no GitHub token: both checkouts use `persist-credentials: false`, so no token sits in `.git/config`; the step that reads the live comments and the one that comments use `GITHUB_TOKEN`.
 R19. The oEmbed check of `docs/PREVIEW.md` stays mandatory and stays the only source of `titulo`, `criador` and `canal`: no YouTube Data API data is ever stored in the catalog.
 
 ## Files
 
 - `scripts/video-suggestions.mjs` (`npm run video-suggestions`): modes `cleanup`, `live`, `search` and `issue-body`
-- `scripts/video-suggestions.mjs:48` — `eligibleItems`; `:51` — `rotation`; `:77` — `planRun` (R3 to R5)
-- `scripts/video-suggestions.mjs:89` — `queriesFor`; `:97` — `searchUrl`; `:116` — `isRelevant`; `:131` — `keepVideo`; `:140` — `existingIds` (R6 to R10)
-- `scripts/video-suggestions.mjs:203` — `runSuggestions`: the caps, the quota stop and the exit code (R1, R11, R12)
-- `scripts/video-suggestions.mjs:290` — `escapeText`; `:314` — `commentBody`; `:353` — `issueBody` (R13 to R15a)
-- `scripts/video-suggestions.mjs:152` — `liveIdsFrom`; `:159` — `expiredComments`; `:396` — `runCleanup` (R14, R17)
+- `scripts/video-suggestions.mjs:50` — `eligibleItems`; `:53` — `rotation`; `:79` — `planRun` (R3 to R5)
+- `scripts/video-suggestions.mjs:91` — `queriesFor`; `:99` — `searchUrl`; `:118` — `isRelevant`; `:133` — `keepVideo`; `:142` — `existingIds` (R6 to R10)
+- `scripts/video-suggestions.mjs:205` — `runSuggestions`: the caps, the quota stop and the exit code (R1, R11, R12)
+- `scripts/video-suggestions.mjs:292` — `escapeText`; `:316` — `commentBody`; `:355` — `issueBody` (R13 to R15a)
+- `scripts/video-suggestions.mjs:154` — `liveIdsFrom`; `:161` — `expiredComments`; `:400` — `runCleanup` (R14, R17)
 - `.github/workflows/video-suggestions.yml:32` — the `cleanup` job; `:48` — the gate of the `suggest` job; `:64` — the key in the search step only (R2, R17, R18)
 - `scripts/validate.mjs:194` — `validateVideoQuery`; `scripts/public-catalog.mjs:44` — `videoQuery` dropped (R7)
 

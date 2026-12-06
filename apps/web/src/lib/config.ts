@@ -2,6 +2,7 @@
 // nothing about the responsible party (name, e-mail, CNPJ), none of the course keys.
 import { readContributors, type Contributor } from '@/features/community/hub'
 import { normalizeRepo } from '@/features/community/submit'
+import { readDiscussionSlugs, type DiscussionSlugs } from '@specialist-agent/core/discussions'
 
 interface Link {
   nome: string
@@ -36,6 +37,8 @@ export interface PublicConfig {
   github: GitHubRepo
   /** The community page's contributors from the build (null when the data step had no internet or the list is empty). */
   contributors: Contributor[] | null
+  /** The Discussions category slugs read by the build; the new English slugs when it had no token (community-hub.md R6). */
+  discussions: DiscussionSlugs
   /** The help page of the pack pages' "Ajuda" tab: only an https address; empty hides the tab (site/pack-page.md R7). */
   help: { url: string }
 }
@@ -85,7 +88,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
       outros: (Array.isArray(support.outros) ? support.outros : []).map(link).filter((o) => o.url),
     },
     afiliados: { aviso: txt(aff.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(aff.nuvem), amazonTag: txt(aff.amazonTag), lojaPecas: link(aff.lojaPecas) },
-    comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus), discord: discordInvite(obj(c.comunidade).discord) },
+    comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus, obj(obj(repo).discussions).giscusCategory), discord: discordInvite(obj(c.comunidade).discord) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
     app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
     conta: {
@@ -96,6 +99,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
     npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
     github: githubRepo(repo),
     contributors: readContributors(obj(repo).contributors),
+    discussions: readDiscussionSlugs(obj(obj(repo).discussions).slugs),
     help: { url: https(obj(c.help).url) },
   }
 }
@@ -108,11 +112,17 @@ export function githubRepo(x: unknown): GitHubRepo {
   return { repo, stars: count(r.stars), forks: count(r.forks) }
 }
 
-/** giscus: repository "owner/repo" and the repository and category ids (giscus.app shows the ids). */
-function giscus(x: unknown): Giscus {
+/**
+ * giscus: repository "owner/repo" and the repository and category ids (giscus.app shows the ids). giscus finds an item's
+ * conversation by the category name, so the name the build read by the category id ("current", community-hub.md R14)
+ * wins over the config's: the comments keep working after the owner renames the category.
+ */
+function giscus(x: unknown, current?: unknown): Giscus {
   const g = obj(x)
   const id = (v: unknown) => (/^[\w=-]{4,}$/.test(txt(v)) ? txt(v) : '')
-  return { repo: /^[\w.-]+\/[\w.-]+$/.test(txt(g.repo)) ? txt(g.repo) : '', repoId: id(g.repoId), categoria: txt(g.categoria), categoriaId: id(g.categoriaId) }
+  const categoriaId = id(g.categoriaId)
+  const categoria = (categoriaId && txt(current).length <= 100 && txt(current)) || txt(g.categoria)
+  return { repo: /^[\w.-]+\/[\w.-]+$/.test(txt(g.repo)) ? txt(g.repo) : '', repoId: id(g.repoId), categoria, categoriaId }
 }
 
 /** Comments only show with the four giscus fields filled (after turning on Discussions). */

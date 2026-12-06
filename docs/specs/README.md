@@ -162,6 +162,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Curation and discovery](operations/curation-and-discovery.md)
 - [Data pipeline](operations/data-pipeline.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
+- [GitHub surfaces](operations/github-surfaces.md) — partial
 - [Install test](operations/install-test.md)
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Stats update](operations/stats-update.md)
@@ -175,7 +176,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Agents in the catalog](planned/agents-in-catalog.md): The catalog gets agents as an item kind: an agent file that the AI calls for a task, such as reviewing, testing or designing.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md): The user points to a folder, pastes the address of a GitHub repository, or picks a skill, plugin or connector they already have installed and that is not in the catalog.
 - [Cache cost warning](planned/cache-cost-warning.md): Switching profiles, or enabling and disabling an item, changes the start of the prompt of a Claude Code session that is open.
-- [Community submission by repository URL](planned/submit-by-url.md): The user pastes the address of a GitHub repository into the "Sugerir um projeto" form.
+- [Community submission by repository URL](planned/submit-by-url.md): The user pastes the address of a GitHub repository into the "Suggest a project · Sugerir um projeto" form.
 - [Community tips](planned/community-tips.md): The user sends a short tip about a catalog item or a controller profile, through a GitHub issue with the `dica` label.
 - [Configuration backup in a Git repository](planned/git-backup.md): The library and the profiles of the context controller exist today only on this computer.
 - [Create a skill](planned/create-skill.md): The user answers a few questions, in the terminal or on a window screen, and Specialist Agent builds the `SKILL.md`.

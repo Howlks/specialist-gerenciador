@@ -74,10 +74,10 @@ The site and manager commands are in [PUBLISHING.md](PUBLISHING.md) and [APP.md]
 
 | What | How | Action |
 |---|---|---|
-| Site | GitHub Pages (`gh-pages` branch) on the domain | Publicar o site |
-| Manager and terminal | the same `.tgz` in the GitHub Release and on npm, after a real install on Windows, Mac and Linux; the agent updates itself through the site's `/app.json` | Lançar versão (and Testar a instalação) |
-| Catalog | every Monday | Atualizar catálogo |
-| Catalog security | every day, and on each pull request that touches the catalog | Segurança do catálogo |
+| Site | GitHub Pages (`gh-pages` branch) on the domain | Publish site |
+| Manager and terminal | the same `.tgz` in the GitHub Release and on npm, after a real install on Windows, Mac and Linux; the agent updates itself through the site's `/app.json` | Release (and Install test) |
+| Catalog | every Monday | Update catalog |
+| Catalog security | every day, and on each pull request that touches the catalog | Catalog security |
 
 ## Diagrams
 
@@ -168,11 +168,11 @@ flowchart TB
     plugins["plugins/specialist-agent<br/>plugin with the MCP connector<br/>(.claude-plugin/plugin.json and .mcp.json)"]
 
     subgraph acoes[".github/workflows"]
-        validar["Validar<br/>Testar a instalação"]
-        lancarv["Lançar versão"]
-        publicar["Publicar o site"]
-        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos<br/>Sugerir vídeos<br/>Author claim · Pedido de autoria"]
-        codigo["Segurança do código<br/>(CodeQL and Scorecard)"]
+        validar["Validate<br/>Install test"]
+        lancarv["Release"]
+        publicar["Publish site"]
+        rotinas["Update catalog<br/>Catalog security<br/>Community showcase<br/>Discover projects<br/>Suggest videos<br/>Author claim · Pedido de autoria"]
+        codigo["Code security<br/>(CodeQL and Scorecard)"]
     end
 
     data --> dados --> catalog
@@ -337,11 +337,11 @@ From the push until the installed agent switches version. The `SA_AUTOMACAO` and
 sequenceDiagram
     autonumber
     actor D as Owner
-    participant AV as Action Lançar versão
-    participant TI as Testar a instalação (3 systems)
+    participant AV as Action Release
+    participant TI as Install test (3 systems)
     participant RE as GitHub Release
     participant NPM as npm
-    participant PS as Action Publicar o site
+    participant PS as Action Publish site
     participant GP as GitHub Pages (gh-pages)
     participant AG as Installed agent
 
@@ -388,6 +388,6 @@ sequenceDiagram
 ```
 
 - The agent running from outside `~/.specialist-agent/agente` (through `npx` or from the code) stays in manual mode: it looks for a version, but does not download or install it.
-- "Atualizar catálogo" (Monday) and "Vitrine da comunidade" write to `data/` and `catalog/`, and "Publicar o site" runs after them (`workflow_run` event, also under `SA_AUTOMACAO`); `/app.json` and `/catalog.json` come out of the same build.
+- "Update catalog" (Monday) and "Community showcase" write to `data/` and `catalog/`, and "Publish site" runs after them (`workflow_run` event, also under `SA_AUTOMACAO`); `/app.json` and `/catalog.json` come out of the same build.
 - The site installer (`install.sh` and `install.ps1`) reads the same `/app.json` and checks the same sha256.
 - The feed accepts Releases of this repository, `Howlks/specialist-gerenciador`, and of its old name `HerbertJulio/specialist-agent` during the owner transition; never `Howlks/specialist-agent`, which is another repository ([PUBLISHING.md](PUBLISHING.md#owner-transition)).

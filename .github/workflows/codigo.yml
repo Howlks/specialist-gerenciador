@@ -1,4 +1,4 @@
-name: Segurança do código
+name: Code security · Segurança do código
 
 # Analysis of the project's own code (CodeQL) and the OpenSSF Scorecard score.
 # Both are free only in a public repository: with the repository private, the jobs are skipped.
@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   codeql:
+    name: CodeQL analysis · Análise do CodeQL
     if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -33,6 +34,7 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
   scorecard:
+    name: OpenSSF Scorecard · Nota do OpenSSF Scorecard
     # Scorecard only scores the default branch: a manual run on another branch fails without saying anything useful.
     if: github.event.repository.visibility == 'public' && github.event_name != 'pull_request' && github.ref == 'refs/heads/v3'
     runs-on: ubuntu-latest
