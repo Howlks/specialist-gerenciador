@@ -19,7 +19,7 @@ import { useMounted } from '@/lib/useMounted'
 import type { Key } from '@/lib/i18n/texts'
 import { useToast } from '@/components/Toast'
 import { createDriveFile, type DriveFile } from '../drive/drive-file'
-import { computers, computersByItem, saveProfile, sameList, storedProfile, localProfile, profileSetup } from './sync'
+import { computers, computersByItem, onTop, saveProfile, sameList, storedProfile, localProfile, profileSetup } from './sync'
 
 /** An account error code; `blocked` is the Google window the browser blocked (R15). */
 export type AccountErrorCode = Exclude<ErrorCode, 'timeout' | 'config'> | 'blocked'
@@ -50,6 +50,8 @@ const SIGNED_OUT: AccountValue = {
 }
 const Context = createContext<AccountValue>(SIGNED_OUT)
 const WAIT_MS = 2000
+/** Focus and visibilitychange of one return to the tab, this close together, make one sync (R5). */
+const BACK_MERGE_MS = 1000
 /** While the tab is visible and the access valid, a sync every 2 minutes (R5). */
 export const POLL_MS = 120_000
 
@@ -91,8 +93,16 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   const [lastSync, setLastSync] = useState(0)
   const [lastError, setLastError] = useState<AccountValue['lastError']>(null)
   const busy = useRef(false)
-  // A sync asked for while another one runs: it runs once, right after (R5).
-  const again = useRef(false)
+  // The sync running now: "Apagar" waits for it before deleting (R14).
+  const running = useRef<Promise<void> | null>(null)
+  // A sync asked for while another one runs: it runs once, right after (R5); `loud` when the person asked for it.
+  const again = useRef<false | 'quiet' | 'loud'>(false)
+  // "Apagar" is deleting: no sync starts, so none writes the file again (R14).
+  const erasing = useRef(false)
+  // When the tab coming back last started a sync: focus and visibilitychange of one return make one sync (R5).
+  const lastBack = useRef(0)
+  // The last error code, for the toast: a background sync that fails again the same way shows none (R15).
+  const lastCode = useRef<AccountErrorCode | null>(null)
   const ready = useRef(false)
   // The Drive file after the last sync of this page and the setup it carried: a poll that lists the same file, with
   // nothing changed here, stops at the listing (R5a).
@@ -100,67 +110,96 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   // Goes up on "Sair" and "Apagar": a sync that was running then keeps its result out of this browser.
   const session = useRef(0)
 
+  // `quiet`: a sync the site started by itself, whose toast only shows for a new error code (R15).
   const error = useCallback(
-    (e: unknown) => {
+    (e: unknown, quiet = false) => {
       const raw = isAccountError(e) ? (e.code === 'timeout' ? 'network' : e.code) : 'google'
       if (raw === 'config') return
       const code: AccountErrorCode = isBlocked(e) ? 'blocked' : raw
       if (code === 'signed-out') setActive(false)
+      const repeated = code === lastCode.current
       // Closing the Google window is a choice, not a failure: the last result stays as it was.
-      if (code !== 'canceled') setLastError({ code, at: Date.now() })
-      notify(T.t(accountErrorKey(code)), 6000)
+      if (code !== 'canceled') {
+        lastCode.current = code
+        setLastError({ code, at: Date.now() })
+      }
+      if (!quiet || !repeated) notify(T.t(accountErrorKey(code)), 6000)
     },
     [notify, T],
   )
 
-  const sync = useCallback(async (): Promise<void> => {
-    if (busy.current) {
-      again.current = true
-      return
-    }
-    // Expired access: the top bar shows "Sincronizar" and the next click signs in again.
-    if (!login.session()) {
-      again.current = false
-      return setActive(false)
-    }
-    // Hidden tab: nothing goes out; the tab coming back syncs (R5).
-    if (tabHidden()) return
-    busy.current = true
-    setSyncing(true)
-    const started = session.current
-    try {
-      // After a 401, token(true) marks the session as expired: Google only gives another token with a click.
-      const drive = createDrive({ token: (forceNew) => login.token(forceNew) })
-      const setupNow = readState().setup
-      const last = stamp.current && sameList(stamp.current.setup, setupNow) ? stamp.current.file : null
-      const r = await syncDriveProfile(drive, localProfile(storedProfile(), setupNow), last)
-      if (started !== session.current) return
-      if (!r.unchanged) {
-        saveProfile(r.profile)
-        setProfile(r.profile)
-        const ids = profileSetup(r.profile)
-        if (!sameList(ids, readState().setup)) {
-          changeState((e) => ({ ...e, setup: ids }))
-          if (r.received) notify(T.t('account.received'))
-        }
+  const clearError = useCallback(() => {
+    lastCode.current = null
+    setLastError(null)
+  }, [])
+
+  const run = useCallback(
+    (quiet: boolean): Promise<void> => {
+      if (erasing.current) return Promise.resolve()
+      if (busy.current) {
+        again.current = again.current === 'loud' || !quiet ? 'loud' : 'quiet'
+        return Promise.resolve()
       }
-      // The setup this file carries: a change made here while the sync ran differs from it, so the next sync sends it.
-      stamp.current = { file: r.stamp, setup: r.unchanged ? setupNow : profileSetup(r.profile) }
-      ready.current = true
-      setLastSync(Date.now())
-      setLastError(null)
-    } catch (e) {
-      stamp.current = null
-      if (started === session.current) error(e)
-    } finally {
-      busy.current = false
-      setSyncing(false)
-      if (again.current) {
+      // Expired access: the top bar shows "Sincronizar" and the next click signs in again.
+      if (!login.session()) {
         again.current = false
-        void sync()
+        setActive(false)
+        return Promise.resolve()
       }
-    }
-  }, [login, notify, T, error])
+      // Hidden tab: nothing goes out; the tab coming back syncs (R5).
+      if (tabHidden()) return Promise.resolve()
+      busy.current = true
+      setSyncing(true)
+      const started = session.current
+      const job = (async () => {
+        try {
+          // After a 401, token(true) marks the session as expired: Google only gives another token with a click.
+          const drive = createDrive({ token: (forceNew) => login.token(forceNew) })
+          const setupNow = readState().setup
+          const last = stamp.current && sameList(stamp.current.setup, setupNow) ? stamp.current.file : null
+          const r = await syncDriveProfile(drive, localProfile(storedProfile(), setupNow), last)
+          if (started !== session.current) return
+          // A choice made here while the sync ran stays on top of the merge, and the next sync sends it (R5b).
+          const here = readState().setup
+          const changedHere = !sameList(here, setupNow)
+          if (!r.unchanged) {
+            saveProfile(r.profile)
+            setProfile(r.profile)
+            const merged = profileSetup(r.profile)
+            const ids = changedHere ? onTop(merged, setupNow, here) : merged
+            if (!sameList(ids, here)) {
+              changeState((e) => ({ ...e, setup: ids }))
+              if (r.received) notify(T.t('account.received'))
+            }
+          }
+          if (changedHere && !again.current) again.current = 'quiet'
+          // The setup this file carries: a change made here while the sync ran differs from it, so the next sync sends it.
+          stamp.current = { file: r.stamp, setup: r.unchanged ? setupNow : profileSetup(r.profile) }
+          ready.current = true
+          setLastSync(Date.now())
+          clearError()
+        } catch (e) {
+          stamp.current = null
+          if (started === session.current) error(e, quiet)
+        } finally {
+          busy.current = false
+          running.current = null
+          setSyncing(false)
+          const next = again.current
+          if (next) {
+            again.current = false
+            void run(next === 'quiet')
+          }
+        }
+      })()
+      running.current = job
+      return job
+    },
+    [login, notify, T, error, clearError],
+  )
+  // The menu button: the person asked, so an error always shows its toast.
+  const sync = useCallback(() => run(false), [run])
+  const autoSync = useCallback(() => run(true), [run])
 
   // On open: prepares Google (the click on "Entrar" cannot wait for the script) and resumes the session.
   useEffect(() => {
@@ -169,27 +208,27 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
     const s = login.session()
     setUser(s?.user ?? login.lastUser())
     setActive(!!s)
-    if (s) void sync()
+    if (s) void autoSync()
     return login.onChange((next) => {
       setActive(!!next)
       if (next) setUser(next.user)
       // Signed out in another tab (R18): the account is gone here too, and with it the Drive file access.
       else if (!login.lastUser()) {
         setUser(null)
-        setLastError(null)
+        clearError()
         ready.current = false
         stamp.current = null
       }
     })
-  }, [login, sync])
+  }, [login, autoSync, clearError])
 
   // Setup changed: syncs 2 s later (only after the first sync, and only when it differs from what the last sync carried).
   useEffect(() => {
     if (!active || !ready.current) return
     if (stamp.current && sameList(stamp.current.setup, setup)) return
-    const t = setTimeout(() => void sync(), WAIT_MS)
+    const t = setTimeout(() => void autoSync(), WAIT_MS)
     return () => clearTimeout(t)
-  }, [setup, active, sync])
+  }, [setup, active, autoSync])
 
   // The access expires with the tab in focus: the top bar switches to "Sincronizar" on time.
   useEffect(() => {
@@ -205,12 +244,16 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   }, [active, login])
 
   // Back to the tab (it becomes visible or the window gets focus): syncs if the access is still valid. Never opens
-  // the Google window: an expired access waits for the click on "Sincronizar" (R4).
+  // the Google window: an expired access waits for the click on "Sincronizar" (R4). One return usually fires both
+  // events: the second, less than 1 s after the one that started a sync, is dropped (R5).
   useEffect(() => {
     const back = () => {
       if (tabHidden()) return
-      if (login.session()) void sync()
-      else setActive(false)
+      if (!login.session()) return setActive(false)
+      const now = Date.now()
+      if (now - lastBack.current < BACK_MERGE_MS) return
+      lastBack.current = now
+      void autoSync()
     }
     window.addEventListener('focus', back)
     document.addEventListener('visibilitychange', back)
@@ -218,17 +261,17 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
       window.removeEventListener('focus', back)
       document.removeEventListener('visibilitychange', back)
     }
-  }, [login, sync])
+  }, [login, autoSync])
 
   // Every 2 minutes while the tab is visible and the access valid (R5). sync() itself skips a hidden tab and marks an
   // expired access; the listing stops a poll that finds nothing new after one request (R5a).
   useEffect(() => {
     if (!active) return
     const t = setInterval(() => {
-      if (!tabHidden()) void sync()
+      if (!tabHidden()) void autoSync()
     }, POLL_MS)
     return () => clearInterval(t)
-  }, [active, sync])
+  }, [active, autoSync])
 
   // Called right in the click: no await before it, otherwise the browser blocks the Google window.
   const signIn = useCallback(() => {
@@ -249,10 +292,10 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
     setProfile(null)
     setUser(null)
     setActive(false)
-    setLastError(null)
+    clearError()
     ready.current = false
     stamp.current = null
-  }, [])
+  }, [clearError])
 
   // "Sair": this browser only. Nothing goes to Google, so the manager stays signed in on every computer (R13).
   const signOut = useCallback(async () => {
@@ -263,19 +306,27 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   }, [login, notify, T, driveFile, leave])
 
   // Deletes the Drive file and signs out: a session left open would write the file again on the next sync. The only
-  // place that revokes the access with Google, which also disconnects the app on every computer (R14).
+  // place that revokes the access with Google, which also disconnects the app on every computer (R14). No sync starts
+  // while deleting, and one already running is waited for first, so none writes the file again after the deletes.
   const erase = useCallback(async () => {
+    erasing.current = true
+    again.current = false
     try {
-      await createDrive({ token: (forceNew) => login.token(forceNew) }).erase()
-    } catch (e) {
-      error(e)
-      return false
+      try {
+        await running.current
+        await createDrive({ token: (forceNew) => login.token(forceNew) }).erase()
+      } catch (e) {
+        error(e)
+        return false
+      }
+      driveFile?.forget()
+      await login.signOut()
+      leave()
+      notify(T.t('account.erased'))
+      return true
+    } finally {
+      erasing.current = false
     }
-    driveFile?.forget()
-    await login.signOut()
-    leave()
-    notify(T.t('account.erased'))
-    return true
   }, [login, notify, T, error, driveFile, leave])
 
   const byItem = useMemo(() => computersByItem(profile), [profile])

@@ -125,7 +125,9 @@ describe('window in demo mode', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Entrar com Google' }))
     expect(await screen.findByText('voce@exemplo.com', {}, { timeout: 3000 })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Apagar meus dados do Drive/ }))
-    expect(await screen.findByRole('dialog', { name: /Apagar seus dados do Drive/ })).toBeTruthy()
+    const confirm = await screen.findByRole('dialog', { name: /Apagar seus dados do Drive/ })
+    // The erase revokes the grant the site and the manager share (manager/google-account.md R13).
+    expect(confirm.textContent).toContain('desconecta o app da sua Conta do Google em todos os computadores e no site')
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     nav(/Instalados/)
     expect(await screen.findByRole('heading', { name: 'Escolhidos no site' })).toBeTruthy()
