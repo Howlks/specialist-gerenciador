@@ -251,7 +251,7 @@ describe('Drive share: drive.file only in the click, in memory (R2, R3)', () => 
     expect(stored).not.toContain('drive.file')
   })
 
-  it('signing out forgets the token: the next account asks again with its own e-mail and never uses the old token', async () => {
+  it('signing out forgets the token without revoking it: the next account asks again with its own e-mail and never uses the old token', async () => {
     renderShare()
     await signIn()
     await waitFor(() => expect(saveButton()).toBeTruthy())
@@ -260,7 +260,8 @@ describe('Drive share: drive.file only in the click, in memory (R2, R3)', () => 
     fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
     await waitFor(() => expect(saveButton()).toBeNull())
-    expect(fake.g.requests.some((r) => r.url.includes('/revoke') && String(r.body).includes('token=dtok'))).toBe(true)
+    // dropped, never revoked: the revocation would end the manager's session too (R3)
+    expect(fake.g.requests.some((r) => r.url.includes('/revoke'))).toBe(false)
     // another person signs in on the same tab
     fake.g.user = { sub: '43', email: 'bia@exemplo.com', name: 'Bia' }
     fake.g.driveToken = 'dtok-bia'
@@ -294,17 +295,17 @@ describe('Drive share: drive.file only in the click, in memory (R2, R3)', () => 
     await waitFor(() => expect(saveButton()).toBeNull())
     expect(openButton()).toBeNull()
     expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy()
-    expect(fake.g.requests.some((r) => r.url.includes('/revoke') && String(r.body).includes('token=dtok'))).toBe(true)
+    expect(fake.g.requests.some((r) => r.url.includes('/revoke'))).toBe(false)
   })
 
-  it('a token without drive.file is revoked and becomes the denied toast', async () => {
+  it('a token without drive.file is dropped, not revoked, and becomes the denied toast', async () => {
     fake.g.driveScope = 'openid'
     renderShare()
     await signIn()
     await waitFor(() => expect(saveButton()).toBeTruthy())
     await act(async () => fireEvent.click(saveButton()!))
     await screen.findByText(PT.t('drive.error.denied'))
-    expect(fake.g.requests.some((r) => r.url.includes('/revoke') && String(r.body).includes('dtok'))).toBe(true)
+    expect(fake.g.requests.some((r) => r.url.includes('/revoke'))).toBe(false)
     expect(fake.g.requests.some((r) => r.url.includes('/upload/') && r.auth === 'Bearer dtok')).toBe(false)
   })
 })

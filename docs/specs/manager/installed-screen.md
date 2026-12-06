@@ -45,7 +45,7 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:149` and `:159` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:153` and `:163` — `ReadPanel` and `CheckPanel` (R4, R24)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:26` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
@@ -60,7 +60,7 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:380` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
 - `apps/manager/src/interface/src/api/demo/index.ts:55` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:164` — `update`; `:178` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:169` — `update`; `:183` — `toggle` in the agent
 
 ## Tests
 

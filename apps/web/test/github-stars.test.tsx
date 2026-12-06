@@ -115,14 +115,14 @@ describe('GitHub counter', () => {
     expect(f).not.toHaveBeenCalled()
   })
 
-  it('a 403 keeps the build value, or an earlier live value, and stores no failure', async () => {
+  it('a 403 keeps the build value, or an earlier live value, and stores no failure as counts, only the time of the try', async () => {
     const refused = answer({ message: 'Forbidden' }, 403)
     vi.stubGlobal('fetch', refused)
     const { unmount } = render(<Providers config={built}><GitHubStars /></Providers>)
     await settle()
     expect(refused).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('link', { name: nameWith('1.234 estrelas e 56 forks') })).toBeTruthy()
-    expect(stored()).toBeNull()
+    expect(stored()).toEqual({ stars: null, forks: null, at: null, waitUntil: null, triedAt: expect.any(Number) })
     unmount()
 
     _resetGitHubAsk()
@@ -132,7 +132,7 @@ describe('GitHub counter', () => {
     await settle()
     expect(refused).toHaveBeenCalledTimes(2)
     expect(screen.getByRole('link', { name: nameWith('7 estrelas e 2 forks') })).toBeTruthy()
-    expect(stored()).toEqual(earlier)
+    expect(stored()).toEqual({ ...earlier, waitUntil: null, triedAt: expect.any(Number) })
   })
 
   it('a rate limit keeps the counts and asks nothing until the reset', async () => {

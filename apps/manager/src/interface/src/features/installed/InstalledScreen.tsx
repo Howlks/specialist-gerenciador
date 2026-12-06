@@ -6,6 +6,7 @@ import { ScanCube } from '../../components/Logo'
 import { securityLevel } from '../../lib/catalog'
 import { counts, idleEntries, isFirstCheck, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { AccountHint } from '../account/AccountHint'
 import { TopBar } from '../shell/TopBar'
 import { ContextShare } from '../usage/ContextShare'
 import { ChosenOnSite } from './ChosenOnSite'
@@ -104,6 +105,7 @@ export function InstalledBody() {
     return (
       <>
         <Warnings />
+        <AccountHint />
         {reading ? <ReadPanel /> : <CheckPanel />}
       </>
     )
@@ -111,6 +113,7 @@ export function InstalledBody() {
     return (
       <>
         <Warnings />
+        <AccountHint />
         <ChosenOnSite />
         <Empty title={t('inst.empty')}>
           <p>{t('inst.emptySub')}</p>
@@ -124,6 +127,7 @@ export function InstalledBody() {
   return (
     <>
       <Warnings />
+      <AccountHint />
       <ChosenOnSite />
       <ContextShare />
       <EntryTable />

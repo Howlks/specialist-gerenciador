@@ -10,6 +10,7 @@ function SignedOut() {
   const { t } = useI18n()
   const a = useActions()
   const busy = useUi((st) => st.account.busy)
+  const ended = useUi((st) => st.account.ended)
   if (busy === 'login')
     return (
       <div className={s.wait}>
@@ -21,11 +22,19 @@ function SignedOut() {
       </div>
     )
   return (
-    <ActionsRow>
-      <Button variant="pri" icon="user" onClick={() => void a.login()}>
-        {t('acc.signIn')}
-      </Button>
-    </ActionsRow>
+    <>
+      {/* Google ended the session, not "Sair": the computer is still in the local profile (google-account.md R19). */}
+      {ended && (
+        <Banner tone="warn" icon="alert">
+          {t('acc.ended')}
+        </Banner>
+      )}
+      <ActionsRow>
+        <Button variant="pri" icon="user" onClick={() => void a.login()}>
+          {t('acc.signIn')}
+        </Button>
+      </ActionsRow>
+    </>
   )
 }
 
@@ -67,6 +76,8 @@ export function AccountCard() {
   const { t, tl } = useI18n()
   const account = useUi((st) => st.account)
   if (!account.configured) return null
+  // The ended-session text already says the session is over: the `signed-out` banner would repeat it (R12, R19).
+  const error = account.error === 'signed-out' && account.ended && !account.user ? null : account.error
   return (
     <Card className={s.card}>
       <h2 className={s.title}>
@@ -74,9 +85,9 @@ export function AccountCard() {
         {t('acc.title')}
       </h2>
       <p className={s.sub}>{t('acc.sub')}</p>
-      {account.error && (
+      {error && (
         <Banner tone="warn" icon="alert">
-          {tl('acc.err.' + account.error)}
+          {tl('acc.err.' + error)}
         </Banner>
       )}
       {account.user ? <SignedIn /> : <SignedOut />}

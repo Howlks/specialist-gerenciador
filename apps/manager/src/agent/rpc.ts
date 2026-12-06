@@ -12,6 +12,8 @@ import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
 import { type Ctx, createEnv } from './env.ts'
 import { canWriteIn, inOperation } from './files.ts'
+import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
+import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { texts } from './lang.ts'
 import type { CallContext } from './server.ts'
@@ -35,6 +37,8 @@ interface RpcDeps {
   reports?: SecurityReports
   /** The library backup in Drive (tests: with a fake Drive and temp folder). */
   backup?: DriveBackup
+  /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
+  github?: GitHubCountsSource
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -80,7 +84,7 @@ const FROM_URL: readonly JobSource[] = ['site', 'terminal', 'link']
 export const windowSource = (v: unknown): JobSource => (FROM_URL.includes(v as JobSource) ? (v as JobSource) : 'window')
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
-const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa', 'contextWindow']
+const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa', 'contextWindow', 'accountHintClosed']
 
 /** Lets through only known settings with valid values. */
 export const validSettings = (patch: unknown): Partial<Settings> => onlyValidSettings(patch, FROM_WINDOW)
@@ -114,6 +118,7 @@ export function createRpc(d: RpcDeps) {
   const backup =
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
+  const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {
@@ -388,6 +393,9 @@ export function createRpc(d: RpcDeps) {
     },
     // Only reads: no key (R2).
     claudeCheck: async () => c.recheckClaude(),
+    // The live star and fork counts of the product repository (community.md R14, R15): reads only, no key, no argument.
+    // The repository is the feed's, never one the window names, so the call cannot point the agent at another address.
+    githubCounts: async () => github.get(readGithubCounts(c.feed?.github)?.repo ?? PRODUCT_REPO),
   }
 
   const methods = new Set(Object.keys(handlers))

@@ -1,5 +1,6 @@
 // The contract between the manager window and the local agent.
 // Each function becomes POST /api/call/<name> (body: the argument list); each event arrives through GET /api/events (SSE).
+import type { GitHubCounts } from '@specialist-agent/core/github-counts'
 import type { Catalog } from './catalog.ts'
 import type {
   AccountState,
@@ -106,6 +107,8 @@ export interface SaCalls {
   backupPlan(id: string): Promise<RestoreResult>
   /** Restores that copy, never replacing anything here; only with the window key (R14). */
   backupRestore(id: string): Promise<RestoreResult>
+  /** The live star and fork counts of the product repository, asked by the agent (community.md R14, R15); null when none is known. */
+  githubCounts(): Promise<GitHubCounts | null>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -159,6 +162,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   claudeUpdate: true, claudeUpdateAdmin: true, claudeCheck: true,
   securityReport: true, saveSecurityReport: true,
   backupList: true, backupNow: true, backupPlan: true, backupRestore: true,
+  githubCounts: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
