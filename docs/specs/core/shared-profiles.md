@@ -47,7 +47,7 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 ## Files
 
 - `packages/core/src/codes.ts:59` — `SharedProfile`; `:93` — `sharedProfileProblem`; `:120` — `encodeProfile`; `:125` — `decodeProfile` (R1 to R5)
-- `packages/core/src/catalog.ts:17` — `CODE_PREFIX_RE` with `sap` (R6); `scripts/validate.mjs:57` — the build's message; `scripts/community.mjs:31` — `issueCode` (R7)
+- `packages/core/src/catalog.ts:17` — `CODE_PREFIX_RE` with `sap` (R6); `scripts/validate.mjs:57` — the build's message; `scripts/community.mjs:32` — `issueCode` (R7)
 - `packages/cli/src/commands/profile-share.ts:68` — `exportProfile`; `:44` — `inContext` (R8 to R11)
 - `packages/cli/src/commands/profile-share.ts:139` — `importProfile`: preview, question and the order of R21; reuses `printPlan` and `printAdvanced` (`packages/cli/src/install/print.ts`) and `executePlan` (R12 to R22, R26)
 - `packages/cli/src/commands/profile.ts:17` — `PROFILE_ACTIONS`; `:20` — `checkProfileFlags`; `:92` — `cmdProfile`, the `--update` catalog; `packages/cli/src/args.ts:112` — `profile` flags (R25)
@@ -57,7 +57,7 @@ R26. `profile import` and `profile export` do not talk to the local agent or the
 ## Tests
 
 - `packages/core/test/profile-code.test.ts:31` — round trip and same code (R1, R2); `:46` — one case per `shape` reason, an escape sequence, a C1 code and a bidi override in a word included (R3); `:88` — a control character becomes a space and a format character goes away (R3); `:99` — `versao` 2 and the unknown field (R5); `:107` — no reader of `SA-` lists takes a `SAP-` (R4)
-- `apps/web/test/data.test.ts:271` — `sap-x` rejected, `sapo` accepted (R6); `apps/web/test/community.test.ts:48` — `SAP-abc-SA-defg` gives no code (R7)
+- `apps/web/test/data.test.ts:306` — `sap-x` rejected, `sapo` accepted (R6); `apps/web/test/community.test.ts:48` — `SAP-abc-SA-defg` gives no code (R7)
 - `packages/cli/test/profile-share.test.ts:148` — `ligados`, `guardados`, what was left out and nothing written (R8, R9); `:159` — `--format` (R10); `:169` — usage errors and unknown id (R8); `:176` — the exit-1 cases (R11); `:192` — a name over 40 letters: exit 1, the field named, no code (R11)
 - `packages/cli/test/profile-share.test.ts:206` — each exit 1 of R12, the `PLUG-` code and a program in the code included; `:229` — a program as a dependency, under its own heading (R9, R16); `:237` — `--ai cursor`, `--yes` and the flags outside their action (R14, R20, R25); `:252` — the preview with `--dry-run`, where the id video becomes video-2 (R13, R15 to R19); `:281` — `risco` with and without `--dry-run`; `:297` — `risco` already installed (R18); `packages/cli/test/profile-update.test.ts:97` — the command with --update: the downloaded catalog in the controller and in the preview (R12)
 - `packages/cli/test/profile-share.test.ts:305` — "no" (R20); `:316` — "yes" writes, runs only catalog ids, applies, `export` and `--restore` (R21 to R23); `:354` — nothing to install; `:364` — `failed` and `manual`; `:376` — an item missing after the install (R21)

@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ID_RE } from "../packages/core/src/catalog.ts";
+import { hasLabel } from "./github.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CATALOG = join(ROOT, "data", "catalogo.json");
@@ -99,7 +100,7 @@ const PROBLEMS = {
 
 /**
  * The comment, in English and then Portuguese, after the hidden mark (R4, R5). `recorded` is the status of withClaim on
- * approval, if any; `approved` says the issue already has the aprovado label.
+ * approval, if any; `approved` says the issue already has the approval label (approved, or aprovado before the rename).
  */
 export function claimComment(result, { item, issue, recorded, approved = false } = {}) {
   const fill = (s) => s.replaceAll("{file}", CLAIM_FILE).replaceAll("{url}", issue?.url || "");
@@ -145,12 +146,13 @@ export function claimComment(result, { item, issue, recorded, approved = false }
 
 /**
  * What one run does with an issue (R10): `skip` for a pull request or an issue without the `claim` label (the comment
- * stays empty); `record` only when the run asks for it (`--record`) and the issue has `aprovado`.
+ * stays empty); `record` only when the run asks for it (`--record`) and the issue has `approved` (or `aprovado`).
  */
 export function runPlan({ isPullRequest, labels, record }) {
   const names = (labels || []).map((l) => (typeof l === "string" ? l : l?.name));
-  if (isPullRequest || !names.includes("claim")) return { skip: true, record: false, approved: false };
-  const approved = names.includes("aprovado");
+  if (isPullRequest || !hasLabel(names, "claim")) return { skip: true, record: false, approved: false };
+  // The approval label is "approved"; "aprovado", its name before the rename, still counts (github-surfaces R3).
+  const approved = hasLabel(names, "approved");
   return { skip: false, record: !!record && approved, approved };
 }
 

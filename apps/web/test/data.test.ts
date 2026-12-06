@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -220,6 +220,41 @@ describe('data build', () => {
     expect(await contributorList(reply(403, { message: 'API rate limit exceeded' }), 5000, PRODUCT_REPO, community, ids)).toBeNull()
     expect(await contributorList(reply(200, { message: 'not a list' }))).toBeNull()
     expect(await contributorList((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBeNull()
+  })
+
+  it('the Discussions categories: old Portuguese names, new English names, no token or an error (community-hub R6, R14)', async () => {
+    const asked: [string, RequestInit][] = []
+    const reply = (status: number, body: unknown) =>
+      (async (url: string, init: RequestInit) => {
+        asked.push([url, init])
+        return new Response(JSON.stringify(body), { status })
+      }) as unknown as typeof fetch
+    const nodes = (list: [string, string, string][]) => ({ data: { repository: { discussionCategories: { nodes: list.map(([id, name, slug]) => ({ id, name, slug })) } } } })
+    const old = nodes([['C1', 'Duvidas', 'duvidas'], ['C2', 'Ideias', 'ideias'], ['C3', 'Mostre seu setup', 'mostre-seu-setup'], ['C4', 'Novidades', 'novidades'], ['C5', 'Pacotes', 'pacotes']])
+    expect(await discussionInfo(reply(200, old), 5000, PRODUCT_REPO, 'tk', 'C5')).toEqual({
+      slugs: { questions: 'duvidas', ideas: 'ideias', showSetup: 'mostre-seu-setup', news: 'novidades', itemComments: 'pacotes' },
+      giscusCategory: 'Pacotes',
+    })
+    expect(asked[0]![0]).toBe('https://api.github.com/graphql')
+    expect(JSON.parse(String(asked[0]![1].body)).variables).toEqual({ owner: 'Howlks', name: 'specialist-gerenciador' })
+    expect((asked[0]![1].headers as Record<string, string>).authorization).toBe('Bearer tk')
+    // After the rename, whatever slug GitHub gave the new name; the giscus name follows the id.
+    const renamed = nodes([['C1', 'Q&A', 'q-a'], ['C2', 'Ideas', 'ideas'], ['C3', 'Show and tell', 'show-and-tell'], ['C4', 'Announcements', 'announcements'], ['C5', 'Packs', 'pacotes']])
+    expect(await discussionInfo(reply(200, renamed), 5000, PRODUCT_REPO, 'tk', 'C5')).toEqual({
+      slugs: { questions: 'q-a', ideas: 'ideas', showSetup: 'show-and-tell', news: 'announcements', itemComments: 'pacotes' },
+      giscusCategory: 'Packs',
+    })
+    // A category missing from the list keeps the new English slug; an unknown giscus id gives null.
+    const some = await discussionInfo(reply(200, nodes([['C2', 'ideias', 'ideias']])), 5000, PRODUCT_REPO, 'tk', 'C9')
+    expect(some).toEqual({ slugs: { questions: 'q-a', ideas: 'ideias', showSetup: 'show-and-tell', news: 'announcements', itemComments: 'packs' }, giscusCategory: null })
+    // No token: nothing is asked. Any error: null, and the site uses the defaults.
+    const before = asked.length
+    expect(await discussionInfo(reply(200, old), 5000, PRODUCT_REPO, '', 'C5')).toBeNull()
+    expect(asked.length).toBe(before)
+    expect(await discussionInfo(reply(401, { message: 'Bad credentials' }), 5000, PRODUCT_REPO, 'tk')).toBeNull()
+    expect(await discussionInfo(reply(200, { errors: [{ message: 'Resource not accessible by integration' }] }), 5000, PRODUCT_REPO, 'tk')).toBeNull()
+    expect(await discussionInfo(reply(200, nodes([])), 5000, PRODUCT_REPO, 'tk')).toBeNull()
+    expect(await discussionInfo((async () => { throw new Error('offline') }) as unknown as typeof fetch, 5000, PRODUCT_REPO, 'tk')).toBeNull()
   })
 })
 

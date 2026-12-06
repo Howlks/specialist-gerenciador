@@ -87,7 +87,7 @@ test("a gain far above the usual pace goes to the review issue (R23)", () => {
   assert.deepEqual(report.offPace, [["a/spike", SPIKE_MIN + 10, 10]], "steady grows at its pace; small is under the minimum");
   assert.ok(SPIKE_MIN + 10 >= SPIKE_FACTOR * 10);
   const body = reviewBody(report);
-  assert.match(body, /Subida fora do ritmo[^\n]*\n- \[ \] a\/spike: \+60 na semana, ritmo de ~10 por semana/);
+  assert.match(body, /### Gain far above the usual pace[^\n]*Subida fora do ritmo[^\n]*\n- \[ \] a\/spike: \+60 this week, usual pace ~10 a week · \+60 na semana, ritmo de ~10 por semana/);
   assert.equal(reviewBody({ ...report, offPace: [] }), "", "without a spike there is nothing to review");
 });
 

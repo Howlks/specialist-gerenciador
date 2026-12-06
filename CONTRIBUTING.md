@@ -8,12 +8,12 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 
 | I want to... | Where |
 |---|---|
-| Ask a question | Discussions > Duvidas (Questions) |
-| Request a feature or a pack that does not exist yet | Discussions > Ideias (Ideas) |
-| Suggest a GitHub project for the catalog | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) (Suggest a project) |
+| Ask a question | Discussions > Q&A (Dúvidas until the owner renames the category, see [docs/COMMUNITY.md](docs/COMMUNITY.md)) |
+| Request a feature or a pack that does not exist yet | Discussions > Ideas (Ideias until the rename) |
+| Suggest a GitHub project for the catalog | [Issue "Suggest a project · Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-project.yml) |
 | Claim a catalog item I maintain | [Issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (see below) |
-| Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) (Send a pack) already filled in) |
-| Report a bug | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=erro.yml) (Report a bug) |
+| Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
+| Report a bug | [Issue "Report a bug · Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=bug.yml) |
 | Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
 | Change code or documentation | Pull request (see below) |
 
@@ -39,7 +39,7 @@ Support and affiliate links **never** change the order, the stars, the filters o
 
 1. Build the setup on the site and click **Enviar para a vitrine**.
 2. GitHub opens the form already with the `SA-` code and the items. Say what the pack is for and check the rule boxes.
-3. The issue is created with the `pack` label. When curation approves it, it gets the `aprovado` label and the pack shows in the site's showcase with your GitHub user.
+3. The issue is created with the `pack` label. When curation approves it, it gets the `approved` label (`aprovado` before the rename, which still counts) and the pack shows in the site's showcase with your GitHub user.
 4. If the text or the title changes after the approval, by someone other than the approver, the pack leaves the showcase until curation approves it again.
 
 ### Author claims
@@ -48,7 +48,7 @@ If you maintain a project that is in the catalog, you can claim its item and the
 
 1. Open the [issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) with the item page address (`/items/<id>`).
 2. Proof, one of the two: you open the issue with the GitHub account that owns the repository (a personal repository only), or the default branch of the repository has the file `.github/specialist-agent-claim` with the address of the issue. A repository owned by an organization only accepts the file. A robot checks the proof and comments; after you add the file, edit the issue to check again.
-3. Curation reviews the claim and approves it with the `aprovado` label. The item then records your login (`claim`).
+3. Curation reviews the claim and approves it with the `approved` label (`aprovado` before the rename, which still counts). The item then records your login (`claim`).
 4. Propose changes by pull request, only in the item's description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). The order of items and packs, the stars, the seal, the install and the advanced use stay with curation and the automatic analysis.
 5. When curation merges your change, the item gets `claim.reviewedAt` and the site shows "O autor revisou" (Reviewed by the author) with your login.
 
@@ -68,10 +68,11 @@ npm run typecheck  # checks the types
 
 - One change per pull request, with tests when it touches code.
 - `npm test` and `npm run typecheck` must pass. GitHub runs the same tests and really installs the agent on Windows, Mac and Linux.
-- Commits in the [Conventional Commits](https://www.conventionalcommits.org) pattern: `feat(catalogo): ...`, `fix(agente): ...`, `docs: ...`. The type decides the next version (`feat` and `fix` release a version; `docs`, `chore`, `ci`, `test` do not).
+- Commits in the [Conventional Commits](https://www.conventionalcommits.org) pattern, in English: `feat(catalog): ...`, `fix(agent): ...`, `docs: ...`. The type decides the next version (`feat` and `fix` release a version; `docs`, `chore`, `ci`, `test` do not).
 - Sign the commits with `git commit -s` ([Developer Certificate of Origin](https://developercertificate.org)): the `Signed-off-by` line says you have the right to send that code.
 - Never send a key, password, token or `.env` file.
-- Text for users always in Portuguese and in English. Code and documentation in English; public contracts (catalog keys, `SA_*` variables, URL parameters, file names in the home folder, i18n keys, issue labels) keep their names. CLI commands, subcommands and flags are in English; the Portuguese names of earlier versions are hidden aliases only (`docs/specs/core/cli-commands.md` R21).
+- Text for users always in Portuguese and in English. Code and documentation in English; public contracts (catalog keys, `SA_*` variables, URL parameters, file names in the home folder, i18n keys, issue form field ids) keep their names. Labels have English names; the earlier Portuguese ones (`aprovado`, `curadoria`, `em-analise`) were renamed in place and are still read ([docs/specs/operations/github-surfaces.md](docs/specs/operations/github-surfaces.md)).
+- Everything people see on GitHub (labels, forms, discussion categories, workflow and step names, robot issues and comments) is English first, with the Portuguese translation after it: "Video suggestions · Sugestões de vídeos". CLI commands, subcommands and flags are in English; the Portuguese names of earlier versions are hidden aliases only (`docs/specs/core/cli-commands.md` R21).
 - No `next/*` outside `apps/web`, and no hard-coded color outside the brand tokens.
 
 ## License of contributions

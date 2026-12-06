@@ -82,9 +82,26 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(i.edicoes).toContainEqual({ em: '2026-11-02T00:00:00Z', por: 'ana-dev' })
     expect(needsReview(i)).toBe(true)
     expect(needsReview(issueFromGraphQL({ ...no, lastEditedAt: null }))).toBe(false)
+    // After the rename the label is "approved": an approval under either name counts (github-surfaces R3).
+    const renamed = { ...no, timelineItems: { nodes: [no.timelineItems.nodes[0], no.timelineItems.nodes[1], { ...no.timelineItems.nodes[2], label: { name: 'approved' } }] } }
+    expect(issueFromGraphQL(renamed).aprovacao).toEqual({ em: '2026-11-03T00:00:00Z', por: 'curadora' })
+    const onlyOther = { ...no, timelineItems: { nodes: [{ ...no.timelineItems.nodes[0], label: { name: 'in-review' } }] } }
+    expect(issueFromGraphQL(onlyOther).aprovacao).toBeNull()
+  })
+  it('asks for the issues with "approved" and with the old "aprovado", each issue once (github-surfaces R3)', async () => {
+    const no = (n: number, label: string) => ({ number: n, title: `Pack: ${n}`, url: `https://github.com/dono/repo/issues/${n}`, createdAt: '2026-11-01T00:00:00Z', body: '', author: null, labels: { nodes: [{ name: 'pack' }, { name: label }] }, userContentEdits: { nodes: [] }, timelineItems: { nodes: [] } })
+    const labels: string[] = []
+    const f = (async (_url: string, init: { body: string }) => {
+      const { variables } = JSON.parse(init.body)
+      labels.push(variables.label)
+      const nodes = variables.label === 'approved' ? [no(4, 'approved'), no(2, 'approved')] : [no(3, 'aprovado'), no(2, 'aprovado')]
+      return Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: false }, nodes } } } })
+    }) as unknown as typeof fetch
+    expect((await searchIssues('dono/repo', { token: 'tk', f })).map((i: { number: number }) => i.number)).toEqual([4, 3, 2])
+    expect(labels).toEqual(['approved', 'aprovado'])
   })
   it('asks the GraphQL API for the approved issues, page by page, and reads nothing without a token', async () => {
-    const requests: { query: string; variables: { cursor: string | null } }[] = []
+    const requests: { query: string; variables: { cursor: string | null; label: string } }[] = []
     const auth: (string | undefined)[] = []
     const no = (n: number, labels = ['pack', 'aprovado']) => ({ number: n, title: `Pack: ${n}`, url: `https://github.com/dono/repo/issues/${n}`, createdAt: '2026-11-01T00:00:00Z', body: '', author: null, labels: { nodes: labels.map((name) => ({ name })) }, userContentEdits: { nodes: [] }, timelineItems: { nodes: [] } })
     const f = (async (url: string, init: { headers: Record<string, string>; body: string }) => {
@@ -92,14 +109,17 @@ describe('community showcase (scripts/community.mjs)', () => {
       const request = JSON.parse(init.body)
       requests.push(request)
       auth.push(init.headers.authorization)
+      // The new name has nothing yet; the old one has two pages.
+      if (request.variables.label === 'approved') return Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: false }, nodes: [] } } } })
       const first = !request.variables.cursor
       return Response.json({ data: { repository: { issues: { pageInfo: { hasNextPage: first, endCursor: 'c1' }, nodes: first ? [no(1), no(2, ['aprovado'])] : [no(3)] } } } })
     }) as unknown as typeof fetch
     const list = await searchIssues('dono/repo', { token: 'tk', f })
-    expect(list.map((i: { number: number }) => i.number)).toEqual([1, 3])
-    expect(requests[0]!.query).toContain('labels: ["aprovado"]')
-    expect(requests[1]!.variables.cursor).toBe('c1')
-    expect(auth).toEqual(['Bearer tk', 'Bearer tk'])
+    expect(list.map((i: { number: number }) => i.number)).toEqual([3, 1])
+    expect(requests[0]!.query).toContain('labels: [$label]')
+    expect(requests.map((r) => r.variables.label)).toEqual(['approved', 'aprovado', 'aprovado'])
+    expect(requests[2]!.variables.cursor).toBe('c1')
+    expect(auth).toEqual(['Bearer tk', 'Bearer tk', 'Bearer tk'])
     // Every label of the issue comes (GitHub allows up to 100): "pack" after the 20th still counts.
     expect(requests[0]!.query).toContain('labels(first: 100)')
     const many = [...Array.from({ length: 24 }, (_, i) => `rotulo-${i}`), 'aprovado', 'pack']

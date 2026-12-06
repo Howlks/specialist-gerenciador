@@ -8,9 +8,9 @@ import { applyMaintenance, filterSitemap, livePages, noticePage, run, shouldAppl
 
 test("it acts only with ligada as the boolean true and MANUTENCAO=1", () => {
   assert.equal(shouldApply({ ligada: true }, { MANUTENCAO: "1" }), true);
-  // The tests of "Lançar versão" and Validar run the build in an Action without the variable: the real site is tested.
-  assert.equal(shouldApply({ ligada: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Lançar versão" }), false);
-  assert.equal(shouldApply({ ligada: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Validar" }), false);
+  // The tests of "Release" and "Validate" run the build in an Action without the variable: the real site is tested.
+  assert.equal(shouldApply({ ligada: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }), false);
+  assert.equal(shouldApply({ ligada: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Validate · Validar" }), false);
   assert.equal(shouldApply({ ligada: true }, {}), false);
   assert.equal(shouldApply({ ligada: false }, { MANUTENCAO: "1" }), false);
   for (const ligada of ["false", "true", 1, "sim"]) assert.equal(shouldApply({ ligada }, { MANUTENCAO: "1" }), false, JSON.stringify(ligada));
@@ -108,7 +108,7 @@ test("with MANUTENCAO=1: pages become the notice, the legal pages, the redirects
 });
 
 test("without MANUTENCAO=1, or with ligada not the boolean true, nothing changes", () => {
-  for (const [ligada, env] of [[true, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Lançar versão" }], ["false", { MANUTENCAO: "1" }], [false, { MANUTENCAO: "1" }]]) {
+  for (const [ligada, env] of [[true, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }], ["false", { MANUTENCAO: "1" }], [false, { MANUTENCAO: "1" }]]) {
     const repo = fakeRepository({ ligada });
     try {
       const warnings = [];

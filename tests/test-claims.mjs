@@ -72,6 +72,9 @@ test("runPlan: a pull request or an issue without claim is skipped; it records o
   assert.deepEqual(runPlan({ isPullRequest: false, labels: [{ name: "claim" }], record: true }), { skip: false, record: false, approved: false });
   assert.deepEqual(runPlan({ isPullRequest: false, labels: [{ name: "claim" }, { name: "aprovado" }], record: false }), { skip: false, record: false, approved: true });
   assert.deepEqual(runPlan({ isPullRequest: false, labels: ["claim", "aprovado"], record: true }), { skip: false, record: true, approved: true });
+  // The renamed label counts the same (github-surfaces R3).
+  assert.deepEqual(runPlan({ isPullRequest: false, labels: [{ name: "claim" }, { name: "approved" }], record: true }), { skip: false, record: true, approved: true });
+  assert.deepEqual(runPlan({ isPullRequest: false, labels: ["claim", "in-review"], record: true }), { skip: false, record: false, approved: false });
 });
 
 test("withClaim records a new claim, keeps the same login and refuses another one (R5)", () => {

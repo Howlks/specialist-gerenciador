@@ -1,4 +1,4 @@
-# Dependency updates, always to v3. Only versions published at least 7 days ago (cooldown):
+# Dependency updates, always to v3. Group names show in the pull request titles, so they are in English. Only versions published at least 7 days ago (cooldown):
 # a hijacked package is usually found and removed within that time.
 version: 2
 updates:
@@ -13,10 +13,10 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      producao:
+      production:
         dependency-type: production
         update-types: [minor, patch]
-      desenvolvimento:
+      development:
         dependency-type: development
         update-types: [minor, patch]
   - package-ecosystem: github-actions

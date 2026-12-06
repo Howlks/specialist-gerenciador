@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Community showcase: reads the open issues with the labels "pack" and "aprovado" and writes data/comunidade.json
-// with only what the site needs (title, author, link, date and items), checked against the catalog.
-// A pack edited (text or title) after the last "aprovado", by someone other than the approver, stays out until
+// Community showcase: reads the open issues with the labels "pack" and "approved" (or its earlier name "aprovado",
+// scripts/github.mjs) and writes data/comunidade.json with only what the site needs (title, author, link, date and
+// items), checked against the catalog. A pack edited (text or title) after the last approval, by someone other than the approver, stays out until
 // the curation approves it again. The check is done here, on every run, and does not depend on the edit event.
 // Usage: GITHUB_TOKEN=... node scripts/community.mjs   (the edit history only comes through the GraphQL API, which needs a token)
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeCode } from "../packages/core/src/codes.ts";
+import { hasLabel, labelNames } from "./github.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_REPO = "Howlks/specialist-gerenciador";
@@ -41,7 +42,7 @@ const cleanTitle = (t) =>
 
 /**
  * Did the issue change after the approval and need a new review? Any edit of the text or the title made after
- * the last "aprovado" label by someone other than the approver counts. Without knowing when it was approved, it also needs one.
+ * the last approval label ("approved", or "aprovado" before the rename) by someone other than the approver counts. Without knowing when it was approved, it also needs one.
  * An issue without edit history (old format, only in the tests) is not checked.
  */
 export function needsReview(i) {
@@ -68,9 +69,9 @@ export function buildCommunity(issues, exists) {
   return { versao: 1, packs: packs.sort((a, b) => b.numero - a.numero) };
 }
 
-const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
+const QUERY = `query($owner: String!, $name: String!, $label: String!, $cursor: String) {
   repository(owner: $owner, name: $name) {
-    issues(first: ${PER_PAGE}, after: $cursor, states: OPEN, labels: ["aprovado"], orderBy: { field: CREATED_AT, direction: DESC }) {
+    issues(first: ${PER_PAGE}, after: $cursor, states: OPEN, labels: [$label], orderBy: { field: CREATED_AT, direction: DESC }) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number title url createdAt body lastEditedAt
@@ -93,7 +94,7 @@ const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
 /** An issue from the GraphQL API in the format buildCommunity uses, with the approval and the edits. */
 export function issueFromGraphQL(n) {
   const events = Array.isArray(n?.timelineItems?.nodes) ? n.timelineItems.nodes : [];
-  const approved = events.filter((e) => e?.__typename === "LabeledEvent" && e.label?.name === "aprovado").pop();
+  const approved = events.filter((e) => e?.__typename === "LabeledEvent" && hasLabel([e.label?.name], "approved")).pop();
   const edicoes = [
     ...(Array.isArray(n?.userContentEdits?.nodes) ? n.userContentEdits.nodes : []).map((e) => ({ em: e?.editedAt || "", por: e?.editor?.login || "" })),
     ...(n?.lastEditedAt ? [{ em: n.lastEditedAt, por: n.editor?.login || "" }] : []),
@@ -112,25 +113,30 @@ export function issueFromGraphQL(n) {
   };
 }
 
-/** The open issues with "pack" and "aprovado", with the edit history. The GitHub GraphQL API needs a token. */
+/**
+ * The open issues with "pack" and the approval label under any of its names (one query per name, each issue once),
+ * with the edit history. The GitHub GraphQL API needs a token.
+ */
 export async function searchIssues(repo, { token = "", f = globalThis.fetch } = {}) {
   if (!token) throw new Error("precisa de GITHUB_TOKEN para conferir as edições depois da aprovação");
   const [owner, name] = String(repo).split("/");
-  const all = [];
-  let cursor = null;
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const headers = { accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "specialist-agent-vitrine", authorization: `Bearer ${token}` };
-    const r = await f("https://api.github.com/graphql", { method: "POST", headers, body: JSON.stringify({ query: QUERY, variables: { owner, name, cursor } }) });
-    if (!r.ok) throw new Error(`o GitHub respondeu ${r.status}`);
-    const json = await r.json();
-    if (json?.errors?.length) throw new Error(`o GitHub recusou a consulta: ${json.errors[0]?.message || "erro"}`);
-    const list = json?.data?.repository?.issues;
-    if (!list) throw new Error("o GitHub não devolveu as issues");
-    all.push(...list.nodes.map(issueFromGraphQL).filter((i) => i.rotulos.includes("pack")));
-    if (!list.pageInfo?.hasNextPage) break;
-    cursor = list.pageInfo.endCursor;
+  const all = new Map();
+  for (const label of labelNames("approved")) {
+    let cursor = null;
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const headers = { accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "specialist-agent-vitrine", authorization: `Bearer ${token}` };
+      const r = await f("https://api.github.com/graphql", { method: "POST", headers, body: JSON.stringify({ query: QUERY, variables: { owner, name, label, cursor } }) });
+      if (!r.ok) throw new Error(`o GitHub respondeu ${r.status}`);
+      const json = await r.json();
+      if (json?.errors?.length) throw new Error(`o GitHub recusou a consulta: ${json.errors[0]?.message || "erro"}`);
+      const list = json?.data?.repository?.issues;
+      if (!list) throw new Error("o GitHub não devolveu as issues");
+      for (const i of list.nodes.map(issueFromGraphQL)) if (i.rotulos.includes("pack") && !all.has(i.number)) all.set(i.number, i);
+      if (!list.pageInfo?.hasNextPage) break;
+      cursor = list.pageInfo.endCursor;
+    }
   }
-  return all;
+  return [...all.values()].sort((a, b) => b.number - a.number);
 }
 
 async function main() {
@@ -146,7 +152,7 @@ async function main() {
   }
   const showcase = buildCommunity(issues, (id) => ids.has(id));
   writeFileSync(join(ROOT, "data/comunidade.json"), JSON.stringify(showcase, null, 1) + "\n");
-  console.log(`Vitrine da comunidade: ${showcase.packs.length} pack(s) aprovado(s) em ${repo}.`);
+  console.log(`Community showcase: ${showcase.packs.length} approved pack(s) in ${repo}.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
