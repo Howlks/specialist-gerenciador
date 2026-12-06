@@ -60,7 +60,7 @@ R27. "Janela de contexto" (Context window) switches between "Do modelo" (From th
 - `apps/manager/src/agent/agent-sources.ts:144` — `also`, the same name in other projects (R19)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:99` — one line per project of `also` (R21)
 - `packages/core/src/context-window.ts:16` — the context window table (R25); `:41` — `parseModel`; `:63` — `contextWindowFor`; `:75` — `contextModelFrom` (R26); `:85` — `contextShare` (R24)
-- `apps/manager/src/agent/scanner.ts:35` — `readContextInfo`, the default model and its window, sent with the list (R26)
+- `apps/manager/src/agent/scanner.ts:37` — `readContextInfo`, the default model and its window, sent with the list (R26)
 - `apps/manager/src/agent/store.ts:23` — the `contextWindow` setting (R27)
 - `apps/manager/src/interface/src/state/derived.ts:120` — `contextTokens`, the sum and what stays out (R24); `:110` — `weighsOnContext`
 - `apps/manager/src/interface/src/features/usage/ContextShare.tsx:15` — the sentence, the reason and "Janela de contexto" (R24 to R27); on Usage at `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:84` and on Installed at `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124`

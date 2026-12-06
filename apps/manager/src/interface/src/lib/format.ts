@@ -39,6 +39,12 @@ export function relDay(day: string | null | undefined, lang: Lang, nowDate = new
   return rel(day + 'T12:00:00', lang, nowDate.getTime())
 }
 
+/** A day (2026-11-01, or the day of an ISO time) as a date: "1 de novembro de 2026", "November 1, 2026". */
+export function fmtDay(day: string | null | undefined, lang: Lang): string {
+  const t = Date.parse(String(day || '').slice(0, 10) + 'T00:00:00Z')
+  return Number.isNaN(t) ? '' : new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(t)
+}
+
 /** Local day in the 2026-11-01 format. */
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 

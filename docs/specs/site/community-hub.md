@@ -27,7 +27,7 @@ R12. Every text of the page is in Portuguese and English.
 - `apps/web/src/features/community/CommunityHub.module.css` — the look
 - `apps/web/src/features/community/hub.ts:4` — `DISCUSSION_CATEGORIES`; `:12` — `discussionsUrl`; `:22` — `readContributors` (R6, R9)
 - `apps/web/src/features/community/data.ts:14` — `avatarSrc`, the avatar size (R10)
-- `apps/web/src/lib/config.ts:114` — `discordInvite` (R7)
+- `apps/web/src/lib/config.ts:130` — `discordInvite` (R7)
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:9` — `SITE_ROUTES` (R1)

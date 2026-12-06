@@ -5,7 +5,9 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
+import { toolDesc } from '@specialist-agent/core/connector-tools'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
+import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { buildPlan } from '@specialist-agent/core/plan'
@@ -71,6 +73,21 @@ function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
   }
 }
 
+/**
+ * A connector's tools as its author lists them (connector-tools.md R5), with the descriptions in the connector's
+ * language and the build's estimate (computed here for a catalog built before it); null without a list.
+ */
+function connectorTools(m: CatalogItem, lang: Lang) {
+  if (!Array.isArray(m.tools) || !m.tools.length) return null
+  return {
+    source: m.toolsSource || 'author',
+    checkedAt: m.toolsCheckedAt || null,
+    estimatedTokens: typeof m.toolsTok === 'number' ? m.toolsTok : listedToolsTokens(m.tools),
+    estimateNote: "Names and descriptions only; the input schemas are left out, so the real cost is higher. The list is the author's and may differ from what the installed version sends.",
+    list: m.tools.map((t) => ({ name: t.name, description: toolDesc(t, lang === 'en') })),
+  }
+}
+
 /** Advanced use: the risk (and the network warning) the agent needs to show the user before installing. */
 const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
   isAdvanced(m) ? { risk: advancedText(m, 'risco', lang), network: advancedText(m, 'rede', lang) || null } : null
@@ -85,7 +102,7 @@ export const TOOLS = [
   {
     name: 'get_item',
     short: 'Details of one catalog item, with its risk warning when advancedUse.',
-    description: 'Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis and the packs it belongs to.',
+    description: "Full details of one catalog item: what it does, how to use it, requirements, whether it runs on this PC, its security analysis, the packs it belongs to and, for an MCP connector, the tools its author lists.",
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
@@ -260,6 +277,7 @@ export function createTools({
         lastChange: m.gh?.push || null,
         securityCheck: m.seg || null,
         packs: catalog.pacotes.filter((p) => p.mods.includes(m.id)).map((p) => ({ id: p.id, name: pick(p, 'name', lang) })),
+        tools: connectorTools(m, lang),
       }
     },
     list_packs({ theme } = {}) {
