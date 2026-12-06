@@ -39,7 +39,7 @@ const GITHUB = /^https:\/\/github\.com\//
 const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//
 
 /**
- * The packs that can be shown: a title, a github.com address and at least one item still in the catalog. Ids that are
+ * The packs that can be shown: a title that is not blank, a github.com address and at least one item still in the catalog. Ids that are
  * not in the catalog are dropped, the title is cut at 80 characters, and a login that is not a GitHub login or an
  * avatar outside avatars.githubusercontent.com becomes empty.
  */
@@ -49,7 +49,7 @@ export function readCommunityPacks(raw: unknown, itemExists: (id: string) => boo
     if (!x || typeof x !== 'object') return []
     const p = x as Partial<CommunityPack>
     const itens = Array.isArray(p.itens) ? p.itens.filter((id): id is string => isText(id) && itemExists(id)) : []
-    if (!isText(p.titulo) || !isText(p.url) || !GITHUB.test(p.url) || !itens.length) return []
+    if (!isText(p.titulo) || !p.titulo.trim() || !isText(p.url) || !GITHUB.test(p.url) || !itens.length) return []
     const login = isText(p.autor?.login) && GITHUB_LOGIN.test(p.autor.login) ? p.autor.login : ''
     const avatar = isText(p.autor?.avatar) && AVATAR.test(p.autor.avatar) ? p.autor.avatar : ''
     return [{ numero: Number(p.numero) || 0, titulo: p.titulo.slice(0, 80), autor: { login, avatar }, url: p.url, criadoEm: isText(p.criadoEm) ? p.criadoEm : '', itens }]

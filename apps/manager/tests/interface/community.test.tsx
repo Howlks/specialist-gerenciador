@@ -122,7 +122,10 @@ describe('Em alta esta semana (R8, R9)', () => {
     const { store, install } = await mount()
     await toDiscover()
     const box = section('Em alta esta semana')
-    const titles = within(box).getAllByRole('article').map((a) => a.querySelector('h2')!.textContent)
+    // The section title is an h2 and each item card an h3 below it, like the pack cards.
+    expect(within(box).getByRole('heading', { level: 2, name: 'Em alta esta semana' })).toBeTruthy()
+    expect(within(box).queryAllByRole('heading', { level: 2 })).toHaveLength(1)
+    const titles = within(box).getAllByRole('article').map((a) => a.querySelector('h3')!.textContent)
     const byId = store.get().byId
     const top = Object.entries(DEMO_TRENDING)
       .sort((a, b) => b[1] - a[1])
@@ -136,7 +139,7 @@ describe('Em alta esta semana (R8, R9)', () => {
       .slice(0, 6)
       .map(([id]) => id)
       .find((id) => !have.has(id))!
-    const item = within(box).getAllByRole('article').find((a) => a.querySelector('h2')!.textContent === byId[first]!.name)!
+    const item = within(box).getAllByRole('article').find((a) => a.querySelector('h3')!.textContent === byId[first]!.name)!
     fireEvent.click(within(item).getByRole('button', { name: 'Instalar' }))
     expect(store.get().modal).toMatchObject({ type: 'plan', ids: [first] })
     expect(install).not.toHaveBeenCalled()
@@ -181,6 +184,17 @@ describe('sidebar links (R10 to R12)', () => {
     }, 'en')
     expect(foot().getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador')
     expect(foot().textContent).toBe('GitHub. Opens in the browser.')
+  })
+
+  test('one fork is singular in the visible text, in both languages', async () => {
+    for (const lang of ['pt', 'en'] as const) {
+      await mount((boot) => {
+        boot.feed = { ...boot.feed, github: { repo: 'Howlks/specialist-gerenciador', stars: null, forks: 1 } }
+      }, lang)
+      expect(foot().textContent).toContain('1 fork')
+      expect(foot().textContent).not.toMatch(/1 forks/)
+      cleanup()
+    }
   })
 
   test('the window asks nothing from GitHub or any other site: no fetch, and the source has no api.github.com', async () => {

@@ -247,6 +247,7 @@ export const base = {
   'trend.gain': (n, text) => (n === 1 ? '+1 estrela na semana' : `+${text} estrelas na semana`),
   'side.community': 'Comunidade',
   'side.github': 'GitHub',
+  'side.forks': (n, text) => (n === 1 ? '1 fork' : `${text} forks`),
   'side.githubSr': (stars, forks) =>
     (stars == null ? '' : `, ${stars.toLocaleString('pt-BR')} ${stars === 1 ? 'estrela' : 'estrelas'}`) + (forks == null ? '' : `, ${forks.toLocaleString('pt-BR')} ${forks === 1 ? 'fork' : 'forks'}`) + '. Abre no navegador.',
   got: 'Instalado',

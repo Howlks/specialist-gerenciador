@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
+import { readGithubCounts } from '@specialist-agent/core/github-repo'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
-import { GITHUB_REPO } from '../shared/site.ts'
 import type { Feed } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, repoFromUrl, writeJson } from './files.ts'
@@ -178,16 +178,6 @@ const isWebUrl = (v: unknown): v is string => {
   }
 }
 
-const count = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
-
-/** The feed's `github`: `repo` only as `owner/name` (otherwise none), `stars` and `forks` only as whole numbers of 0 or more. */
-function githubOfFeed(g: unknown): Feed['github'] {
-  if (!g || typeof g !== 'object') return undefined
-  const x = g as { repo?: unknown; stars?: unknown; forks?: unknown }
-  if (!isText(x.repo) || !GITHUB_REPO.test(x.repo)) return undefined
-  return { repo: x.repo, stars: count(x.stars), forks: count(x.forks) }
-}
-
 /**
  * The feed fields the window turns into text and links, only with the expected type: the affiliate offer only with an
  * http(s) address (a `javascript:` one would become a link), its texts only as text, `cursos` only as `true`. The rest of the
@@ -214,7 +204,8 @@ export function sanitizeFeed(f: Feed): Feed {
   const badCourses = f.cursos !== undefined && f.cursos !== true
   const app = f.app as unknown
   const badThumbs = !!app && typeof app === 'object' && 'videoThumbnails' in app && (app as { videoThumbnails?: unknown }).videoThumbnails !== true
-  const github = f.github === undefined ? undefined : githubOfFeed(f.github)
+  // The feed's `github` through the core's rule (readGithubCounts): `repo` only as `owner/name`, counts only as whole numbers of 0 or more.
+  const github = f.github === undefined ? undefined : (readGithubCounts(f.github) ?? undefined)
   const badGithub = f.github !== undefined && JSON.stringify(github) !== JSON.stringify(f.github)
   if (!changed && !badCourses && !badThumbs && !badGithub) return f
   const out: Feed = { ...f, afiliados }

@@ -27,6 +27,11 @@ describe('community packs', () => {
     expect(readCommunityPacks(undefined, inCatalog)).toEqual([])
     expect(readCommunityPacks({ packs: 'no' }, inCatalog)).toEqual([])
   })
+  it('a blank title counts as no title: the pack is dropped (manager/community.md R2)', () => {
+    const blank = (titulo: string) => ({ numero: 1, titulo, url: 'https://github.com/x/y/issues/1', itens: ['ollama'] })
+    expect(readCommunityPacks({ packs: [blank(''), blank('   '), blank('\n\t')] }, inCatalog)).toEqual([])
+    expect(readCommunityFeed({ version: 1, generatedAt: '', packs: [{ number: 1, title: ' ', url: 'https://github.com/x/y/issues/1', items: ['ollama'] }] }, inCatalog)!.packs).toEqual([])
+  })
   it('a login that is not a GitHub login becomes empty, so no reader builds a link from it', () => {
     const list = readCommunityPacks(raw, inCatalog)
     expect(list[2]).toMatchObject({ numero: 4, autor: { login: '', avatar: AVATAR } })

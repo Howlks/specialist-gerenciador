@@ -2,24 +2,23 @@ import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { InstallApp } from './InstallApp'
 import { siteUrl } from '../../lib/catalog'
-import { GITHUB_REPO, PRODUCT_REPO } from '../../../../shared/site'
+import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { useI18n, useUi } from '../../state/context'
 import u from '../../styles/utils.module.css'
 import s from './Sidebar.module.css'
 
-/** A count only as a whole number of 0 or more; anything else is unknown and is not shown (community.md R11). */
-const known = (n: unknown): number | null => (typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null)
-
 /**
- * The product repository with the feed's counts (community.md R10, R11). The counts come from the agent's feed only: the
- * window never asks GitHub (R12).
+ * The product repository with the feed's counts (community.md R10, R11), through the core's rule: a count that is not a
+ * whole number of 0 or more is unknown and is not shown. The counts come from the agent's feed only: the window never
+ * asks GitHub (R12).
  */
 function GitHubLink() {
   const { t, fmtNum } = useI18n()
-  const github = useUi((st) => st.feed.github)
-  const repo = github && typeof github.repo === 'string' && GITHUB_REPO.test(github.repo) ? github.repo : PRODUCT_REPO
-  const stars = known(github?.stars)
-  const forks = known(github?.forks)
+  const raw = useUi((st) => st.feed.github)
+  const github = readGithubCounts(raw)
+  const repo = github?.repo ?? PRODUCT_REPO
+  const stars = github?.stars ?? null
+  const forks = github?.forks ?? null
   return (
     <ExternalLink href={`https://github.com/${repo}`} className={s.link}>
       <Icon name="gh" />
@@ -32,7 +31,7 @@ function GitHubLink() {
       )}
       {forks != null && (
         <span className={s.count} aria-hidden="true">
-          {fmtNum(forks)} forks
+          {t('side.forks', forks, fmtNum(forks))}
         </span>
       )}
       <span className={u.sr}>{t('side.githubSr', stars, forks)}</span>

@@ -1,5 +1,6 @@
 // Community packs inside the agent (community.md): the cached file or the empty one on start, and the site's
 // /community.json with the feed's freshness rule (only a newer generatedAt replaces the cache).
+import { readLimited } from '@specialist-agent/core/catalog'
 import { readCommunityFeed } from '@specialist-agent/core/community'
 import type { CommunityFeed } from '../shared/types.ts'
 import { type FetchLike, httpsOrigin, siteFile, validDate } from './catalog.ts'
@@ -28,9 +29,8 @@ export async function refreshCommunity(ctx: Pick<Ctx, 'communityCache'>, site: s
   try {
     const res = await fetchImpl(siteFile(site, 'community.json'), { signal: AbortSignal.timeout(15000) })
     if (!res.ok) return null
-    if (Number(res.headers.get('content-length') || 0) > MAX_COMMUNITY_BYTES) return null
-    const text = await res.text()
-    if (text.length > MAX_COMMUNITY_BYTES) return null
+    // The core's capped read: it counts bytes while reading and stops past the limit, with or without a content-length.
+    const text = await readLimited(res, MAX_COMMUNITY_BYTES)
     const feed = readCommunityFeed(JSON.parse(text), anyItem)
     if (!feed || !validDate(feed.generatedAt)) return null
     if (current?.generatedAt && validDate(current.generatedAt) && !(Date.parse(feed.generatedAt) > Date.parse(current.generatedAt))) return null

@@ -31,7 +31,7 @@ R12. Every text of the page is in Portuguese and English.
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:9` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:62` — `mergeContributors`; `:95` — `contributorList` (R8)
+- `scripts/data.mjs:63` — `mergeContributors`; `:96` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests

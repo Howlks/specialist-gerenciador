@@ -9,8 +9,8 @@ The window reflects the community. The agent downloads the approved community pa
 ## Rules
 
 **Download**
-R1. The agent fetches `<catalog site>/community.json` only when that site is https, in the same round as the catalog and the feed, right after the feed (`catalog-and-feed.md` R5): on start and once a day. `SA_NO_NET` turns it off, and without `site` in the catalog nothing is fetched. Timeout of 15 s; a body over 1 MB is refused.
-R2. A downloaded file is accepted only with `version: 1` and a `generatedAt` greater than the current one and not more than 24 h in the future. Its packs go through the core check (`readCommunityFeed`, the same rule as `readCommunityPacks`, `operations/community-showcase.md` R21): a pack without a title, without a `https://github.com/` address or without an item is dropped, an invalid login or avatar becomes empty. Then it overwrites the cache (`~/.specialist-agent/community.json`) and the window receives the `community` event.
+R1. The agent fetches `<catalog site>/community.json` only when that site is https, in the same round as the catalog and the feed, right after the feed (`catalog-and-feed.md` R5): on start and once a day. `SA_NO_NET` turns it off, and without `site` in the catalog nothing is fetched. Timeout of 15 s; a body over 1 MB is refused, counted in bytes while it is read (the core's `readLimited`), so a body without a size is not read past the limit.
+R2. A downloaded file is accepted only with `version: 1` and a `generatedAt` greater than the current one and not more than 24 h in the future. Its packs go through the core check (`readCommunityFeed`, the same rule as `readCommunityPacks`, `operations/community-showcase.md` R21): a pack without a title (a blank one counts as none), without a `https://github.com/` address or without an item is dropped, an invalid login or avatar becomes empty. Then it overwrites the cache (`~/.specialist-agent/community.json`) and the window receives the `community` event.
 R3. On start: the cached file when it passes the same check and its `generatedAt` is readable and not more than 24 h in the future; otherwise the bundled one, which is empty (`{ version: 1, generatedAt: '', packs: [] }`). A broken or future cache is dropped, so it never blocks the next download.
 R4. When the site cannot be reached (HTTP error, no network, timeout, invalid JSON), the agent keeps what it has, without a warning and without a log line, and tries again the next day.
 
@@ -18,12 +18,12 @@ R4. When the site cannot be reached (HTTP error, no network, timeout, invalid JS
 R5. "Da comunidade" (From the community) shows the packs of the feed in the order of the file, up to 6. Before showing, the window runs the same core check against its own catalog: ids that are not in it are dropped and a pack left with no item is hidden. With no pack left, the section is hidden.
 R6. A community pack card is read-only: title, the author's login (`@login`, nothing when it is empty), the items with their catalog name and their catalog security seal ("Analisado", "Revise antes" or "Risco"; a community pack has no seal of its own, `operations/community-showcase.md` R20), the "Uso avançado" (Advanced use) tag when an item is for advanced use, the "Um item deste pack não passou na análise de segurança." (One item in this pack did not pass the security analysis.) mark when an item has the `risco` seal, the progress (installed of total) and a "Ver no GitHub" (See on GitHub) link to the pack's issue, which opens in the system browser. No avatar image: it would be a request to another site.
 R7. "Instalar o que falta (n)" (Install what's missing (n)) opens the usual install plan with the items that are not installed (`install-plan-and-advanced-use.md`): nothing runs before the window confirmation, and an item at risk or for advanced use asks for the warnings to be accepted. With every item installed, the card shows "Pack completo" (Pack complete). Clicking an item opens its drawer.
-R8. "Em alta esta semana" (Trending this week) shows up to 6 items with a weekly star gain greater than 0 (the catalog's `trending`, `core/catalog-format.md` R22), in the order of the core's `trending` sort (`core/filters-and-search.md` R4). Each card has the name, "+N estrelas na semana" (+N stars this week), the type, the security seal and "Instalar" (Install) or "Instalado" (Installed); "Instalar" opens the plan and clicking the card opens the drawer. With no item with a gain, the section is hidden. The same order stays available in the order list of the bar (`discover-screen.md` R2).
+R8. "Em alta esta semana" (Trending this week) shows up to 6 items with a weekly star gain greater than 0 (the catalog's `trending`, `core/catalog-format.md` R22), in the order of the core's `trending` sort (`core/filters-and-search.md` R4). Each card has the name, "+N estrelas na semana" (+N stars this week), the type, the security seal and "Instalar" (Install) or "Instalado" (Installed); "Instalar" opens the plan and clicking the card opens the drawer. With no item with a gain, the section is hidden. The same order stays available in the order list of the bar (`discover-screen.md` R2). In both sections the card titles are headings one level below the section title (h3 under h2).
 R9. Both sections show above the list only while no filter or search is active, so a filtered list is never pushed down.
 
 **Links**
-R10. The sidebar foot has a "Comunidade" (Community) link to `<site>/community` and a "GitHub" link to `https://github.com/<repo>`, both opened in the system browser (`catalog-and-feed.md` R13). `<repo>` is the feed's `github.repo`, or `Howlks/specialist-gerenciador` when it is missing.
-R11. The GitHub link shows the star and fork counts of the feed's `github` (`operations/data-pipeline.md` R7) in the short form of the window language. A count that is not a whole number of 0 or more is unknown and is not shown: with no count, only "GitHub" shows, never a 0. Its name for screen readers gives the whole numbers.
+R10. The sidebar foot has a "Comunidade" (Community) link to `<site>/community` and a "GitHub" link to `https://github.com/<repo>`, both opened in the system browser (`catalog-and-feed.md` R13). `<repo>` is the feed's `github.repo`, or `Howlks/specialist-gerenciador` (the core's `PRODUCT_REPO`) when it is missing or not `owner/name`.
+R11. The GitHub link shows the star and fork counts of the feed's `github` (`operations/data-pipeline.md` R7) in the short form of the window language, with the singular for one ("1 fork"). The data build, the agent's feed filter and the window read them with one core rule (`readGithubCounts`): `repo` only as `owner/name`, and a count that is not a whole number of 0 or more is unknown and is not shown: with no count, only "GitHub" shows, never a 0. Its name for screen readers gives the whole numbers.
 R12. The window never calls `api.github.com` or any other outside address for the community or the counts: they come only from the agent (`connect-src 'self'`, `local-server.md`), and the avatars are not loaded.
 
 **Demo**
@@ -32,20 +32,24 @@ R13. The demo has three sample community packs (one partly installed, one for ad
 ## Files
 
 - `apps/manager/src/agent/community.ts` — `loadCommunity` (R3), `refreshCommunity` (R1, R2, R4)
-- `apps/manager/src/agent/controller.ts:275` — the community in the fetch round
+- `apps/manager/src/agent/controller.ts:283` — `refreshCommunity`, the community in the fetch round right after the feed (R1)
 - `apps/manager/src/agent/env.ts:67` — `communityCache`
 - `packages/core/src/community.ts` — `readCommunityFeed` (R2, R5)
+- `packages/core/src/github-repo.ts` — `PRODUCT_REPO`, `readGithubCounts` (R10, R11)
+- `packages/core/src/catalog.ts` — `readLimited`, the byte-counted read (R1)
 - `apps/manager/src/interface/src/features/discover/Community.tsx` — "Da comunidade" and "Em alta esta semana" (R5 to R9)
 - `apps/manager/src/interface/src/features/shell/SideFoot.tsx` — "Comunidade" and "GitHub" links (R10, R11)
 - `apps/manager/src/interface/src/api/demo/data.ts` — `demoCommunity`, `DEMO_TRENDING` (R13)
 
 ## Tests
 
-- `apps/manager/tests/agent/community.test.ts` — only a newer `generatedAt` replaces the cache, a future one and a body that is not a version 1 feed are refused, the core check drops a pack with an outside link, the cache is read back and a broken or future cache is dropped, the site without https is not fetched (R1 to R4)
-- `apps/manager/tests/interface/community.test.tsx` — the community cards with author, seals and the risk mark, a pack with only unknown items hidden, "Instalar o que falta" opening the plan with only the missing items, the trending section and its order, both sections hidden with a filter, the `community` event updating the screen, the GitHub link with counts and without them, the Community link, and no outside request from the window (R5 to R13)
-- `packages/core/test/community.test.ts` — `readCommunityFeed` (R2)
+- `apps/manager/tests/agent/community.test.ts` — only a newer `generatedAt` replaces the cache, a future one and a body that is not a version 1 feed are refused, the core check drops a pack with an outside link, the cache is read back and a broken or future cache is dropped, the site without https is not fetched, "the 1 MB limit counts bytes while reading" (R1 to R4); "the round asks for app.json and then community.json; only a newer file sends the event and reaches boot" and "SA_NO_NET: the round fetches nothing" (R1 to R3)
+- `apps/manager/tests/interface/community.test.tsx` — the community cards with author, seals and the risk mark, a pack with only unknown items hidden, "Instalar o que falta" opening the plan with only the missing items, the trending section and its order, both sections hidden with a filter, the `community` event updating the screen, the trending cards as h3 under the section h2, the GitHub link with counts and without them, one fork in the singular, the Community link, and no outside request from the window (R5 to R13)
+- `packages/core/test/community.test.ts` — `readCommunityFeed`, and "a blank title counts as no title" (R2)
+- `packages/core/test/github-repo.test.ts` — `readGithubCounts`: an `owner/name` repo with whole counts, any other count as null, any other repo refused (R10, R11)
 
 ## Known failures
 
 - Until the first weekly stats run with `weekGain` (`operations/stats-update.md`), no catalog item has `trending`, so "Em alta esta semana" stays hidden in the real app; only the demo shows it.
 - The feed `github` counts are as fresh as the last data build: the window does not refresh them on its own (R12).
+- In a window 760 px wide or narrower the sidebar foot is hidden (`Sidebar.module.css`), as it already was for "Apoiar" (Support) and "Site": the "Comunidade" and "GitHub" links and the counts cannot be reached there until the narrow layout gets a place for them.

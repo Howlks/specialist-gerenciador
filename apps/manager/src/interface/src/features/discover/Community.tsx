@@ -122,6 +122,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
             <ItemCard
               key={m.id}
               id={m.id}
+              level={3}
               title={tx(m, 'name')}
               meta={
                 <>

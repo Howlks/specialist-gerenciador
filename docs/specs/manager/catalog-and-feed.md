@@ -40,7 +40,7 @@ R15. The catalog is trusted as the site serves it over HTTPS: it has no hash and
 ## Tests
 
 - `apps/manager/tests/agent/core.test.ts` — the app catalog, the cache only when it is newer and the broken cache ignored; a package catalog that is missing or invalid with a valid cache (R1); item translation; "a catalog from another site is refused and does not go to the cache", the current site without https is not used, a catalog dated in the future is refused and "the site catalog goes through the core download: a redirect to http and an oversized body are refused" (R2); an older feed and a feed more than 1 day in the future are refused, a cached feed with a future or unreadable date is dropped, and "a feed whose affiliate link is not http(s) or has the wrong type loses it" and "the feed GitHub counts" (R3, R4).
-- `apps/manager/tests/agent/community.test.ts` — the community file fetched in the same round with the same freshness rule (R5).
+- `apps/manager/tests/agent/community.test.ts` — "the round asks for app.json and then community.json; only a newer file sends the event and reaches boot", through the real controller, and "SA_NO_NET: the round fetches nothing" (R5).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — a blank affiliate notice in the feed falls back to the next one or to the default, in both languages (R8).
 
 ## Known failures
