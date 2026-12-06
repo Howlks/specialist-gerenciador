@@ -1,6 +1,6 @@
 :HL["/_next/static/chunks/038x_74iu28uc.css","style"]
 :HL["/_next/static/chunks/2ofyq_i17pjxo.css","style"]
-:HL["/_next/static/chunks/34kvwqvgex6o9.css","style"]
+:HL["/_next/static/chunks/1z5h8m4s4hqx9.css","style"]
 :HL["/_next/static/chunks/2idj2hw-1ls5n.css","style"]
 :HL["/_next/static/chunks/016ag6nd68g74.css","style"]
 :HL["/_next/static/chunks/07ujvy0g0ywoh.css","style"]
@@ -9,4 +9,4 @@
 3:[["children",{"s":{"n":"id","t":"d","k":"supabase-mcp","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"items","h":131136,"c":"$Q3"}]]
 1:[["children",{"s":"(site)","h":131120,"c":"$Q2"}]]
-0:{"b":"wAWUDdXtwN8zjoKYFGTW_","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"kInA-nNionT9fWB-8rkhr","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
