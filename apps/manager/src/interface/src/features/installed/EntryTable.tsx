@@ -1,4 +1,5 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { hasHooksView } from '@specialist-agent/core/hooks-view'
 import type { Ai, Entry } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { LoadingStrip, Note, ProgressBar, loadingClass } from '../../components/Blocks'
@@ -10,11 +11,12 @@ import { AI_LABEL, ENTRY_AIS, STATUS_RANK, busyKeys, counts, nameOf, statusOf, t
 import { useActions, useI18n, useUi } from '../../state/context'
 import type { Filters } from '../../state/store'
 import { EntryRow } from './EntryRow'
+import { HooksPanel } from './HooksPanel'
 import u from '../../styles/utils.module.css'
 import s from './Installed.module.css'
 
 const TYPES = ['all', 'plugin', 'mod', 'skill', 'mcp', 'app']
-const TABS: readonly InstalledTab[] = ['switchable', 'other']
+const TABS: readonly InstalledTab[] = ['switchable', 'other', 'hooks']
 const PANEL = 'inst-panel'
 type StatusFilter = Filters['installed']['status']
 
@@ -49,18 +51,26 @@ export function EntryTable() {
   const f = useUi((st) => st.filters.installed)
   const jobs = useUi((st) => st.jobs)
   const pending = useUi((st) => st.pending)
+  const hooks = useUi((st) => st.hooks)
   const tabButtons = useRef<Partial<Record<InstalledTab, HTMLButtonElement | null>>>({})
   const busy = busyKeys(jobs, pending)
   const name = (e: Entry) => nameOf(e, scan.entries, byId, i18n)
   const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('tipos', k))
 
-  // The tab bar only shows when both tabs have items; the open one starts as the first with items.
-  const groups: Record<InstalledTab, Entry[]> = { switchable: [], other: [] }
+  // The hooks and permissions are read when the screen opens and after each scan: a plugin switched off turns its hooks off (hooks-and-permissions.md R9).
+  useEffect(() => {
+    void a.loadHooks()
+  }, [a, scan.scannedAt])
+  // The tab bar only shows when more than one tab has items; the open one starts as the first with items.
+  const groups: Record<Exclude<InstalledTab, 'hooks'>, Entry[]> = { switchable: [], other: [] }
   for (const e of scan.entries) groups[tabOf(e)].push(e)
-  const withItems = TABS.filter((x) => groups[x].length)
-  const tab = f.tab && groups[f.tab].length ? f.tab : (withItems[0] ?? 'switchable')
+  const hooksShown = hasHooksView(hooks)
+  const size = (x: InstalledTab) => (x === 'hooks' ? (hooksShown && hooks ? hooks.hooks.length + hooks.permissions.length : 0) : groups[x].length)
+  const shown = (x: InstalledTab) => (x === 'hooks' ? hooksShown : groups[x].length > 0)
+  const withItems = TABS.filter(shown)
+  const tab = f.tab && shown(f.tab) ? f.tab : (withItems[0] ?? 'switchable')
   const tabbed = withItems.length > 1
-  const entries = groups[tab]
+  const entries = tab === 'hooks' ? [] : groups[tab]
   const lean = tab === 'other'
   const n = counts(scan, entries)
   const typeCount = (ty: string) => (ty === 'all' ? entries.length : entries.filter((e) => typeOf(e) === ty).length)
@@ -79,21 +89,22 @@ export function EntryTable() {
     .filter(matchQ)
     .sort((x, y) => rank(y) - rank(x) || name(x).localeCompare(name(y), locale))
   // A search with nothing here, but with results in the other tab: the empty row says so and opens it.
-  const otherTab: InstalledTab = tab === 'switchable' ? 'other' : 'switchable'
+  const otherTab: Exclude<InstalledTab, 'hooks'> = tab === 'switchable' ? 'other' : 'switchable'
   const elsewhere = !list.length && q ? groups[otherTab].filter(matchQ).length : 0
-  const tabName = (x: InstalledTab) => t(x === 'switchable' ? 'tab.switchable' : 'tab.other')
+  const tabName = (x: InstalledTab) => t(x === 'switchable' ? 'tab.switchable' : x === 'other' ? 'tab.other' : 'tab.hooks')
 
   // The chips follow the tab: changing tab keeps the search and sets type and status back to all.
   const openTab = (to: InstalledTab) => to !== tab && a.setFilter('installed', { tab: to, type: 'all', status: 'all', ai: 'all' })
   // Arrow keys, Home and End move between the tabs (WAI-ARIA tabs pattern, automatic activation).
   const onTabKey = (ev: KeyboardEvent) => {
-    const i = TABS.indexOf(tab)
+    const i = withItems.indexOf(tab)
+    const n = withItems.length
     const step = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0
-    const to = ev.key === 'Home' ? 0 : ev.key === 'End' ? TABS.length - 1 : step ? (i + step + TABS.length) % TABS.length : -1
+    const to = ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : step ? (i + step + n) % n : -1
     if (to < 0) return
     ev.preventDefault()
-    openTab(TABS[to]!)
-    tabButtons.current[TABS[to]!]?.focus()
+    openTab(withItems[to]!)
+    tabButtons.current[withItems[to]!]?.focus()
   }
 
   const statusChip = (v: StatusFilter, label: string, num: number) => (
@@ -106,7 +117,7 @@ export function EntryTable() {
       {scan.checking && <CheckStrip />}
       {tabbed && (
         <div className={s.tabs} role="tablist" aria-label={t('tab.label')} onKeyDown={onTabKey}>
-          {TABS.map((x) => (
+          {withItems.map((x) => (
             <button
               key={x}
               ref={(b) => {
@@ -121,12 +132,16 @@ export function EntryTable() {
               onClick={() => openTab(x)}
             >
               {tabName(x)}
-              <span className={s.tabCount}>{groups[x].length}</span>
+              <span className={s.tabCount}>{size(x)}</span>
             </button>
           ))}
         </div>
       )}
       <div className={s.panel} {...(tabbed ? { id: PANEL, role: 'tabpanel', 'aria-labelledby': `inst-tab-${tab}` } : {})}>
+        {tab === 'hooks' ? (
+          <HooksPanel />
+        ) : (
+          <>
         {lean && <Note>{t('tab.otherNote', t('a.remove'))}</Note>}
         <Toolbar>
           <SearchField label={t('search')} placeholder={t('search.installed')} value={f.q} onChange={(q) => a.setFilter('installed', { q })} />
@@ -195,6 +210,8 @@ export function EntryTable() {
             </Row>
           )}
         </Table>
+          </>
+        )}
       </div>
     </>
   )

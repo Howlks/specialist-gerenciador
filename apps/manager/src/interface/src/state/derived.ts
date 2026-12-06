@@ -184,10 +184,11 @@ export const versionText = (e: Entry) =>
   e.version && e.version !== 'latest' ? 'v' + e.version.replace(/^v/, '') : e.version === 'latest' ? 'latest' : e.commit ? e.commit.slice(0, 7) : '—'
 
 /** Tabs of Installed: what can be switched on and off, and the rest (programs, folders and items marked by hand). */
-export type InstalledTab = 'switchable' | 'other'
+/** The Installed tabs; hooks holds the Claude Code hooks and permission rules, not entries (hooks-and-permissions.md). */
+export type InstalledTab = 'switchable' | 'other' | 'hooks'
 
 /** Installed tab of an entry. */
-export const tabOf = (e: Entry): InstalledTab => (e.can.toggle || isOtherAi(e) ? 'switchable' : 'other')
+export const tabOf = (e: Entry): Exclude<InstalledTab, 'hooks'> => (e.can.toggle || isOtherAi(e) ? 'switchable' : 'other')
 
 /** First check: a check is running and no entry has a status yet (the screen shows the panel, not the list). */
 export const isFirstCheck = (scan: ScanState) => scan.checking && scan.entries.length > 0 && !scan.entries.some((e) => statusOf(scan, e))

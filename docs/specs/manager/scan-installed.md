@@ -8,7 +8,7 @@ The agent reads the computer and builds the list of installed things. Each thing
 
 ## Rules
 
-R1. Sources, in this order: plugins, standalone skills, MCP connectors, the skills and connectors of Cursor and Codex (`manager-across-ais.md` R1, with `CODEX_HOME` respected), folders in the base folder, apps and items marked as "já tenho" (I have it). Claude Code is read through the `specialist-context` library (`operations/supply-chain.md` R9a): its `claudePaths` gives the folders and files, with `CLAUDE_CONFIG_DIR` respected, and its `createClaudeAdapter` (no open project) reads what is installed, the same read as the context controller (`core/controller-adapters.md` R8).
+R1. Sources, in this order: plugins, standalone skills, MCP connectors, the skills and connectors of Cursor and Codex (`manager-across-ais.md` R1, with `CODEX_HOME` respected), folders in the base folder, apps and items marked as "já tenho" (I have it). Claude Code is read through the `specialist-context` library (`operations/supply-chain.md` R9a): its `claudePaths` gives the folders and files, with `CLAUDE_CONFIG_DIR` respected, and its `createClaudeAdapter` (no open project) reads what is installed, the same read as the context controller (`core/controller-adapters.md` R8). Claude Code hooks and permission rules are not entries: Installed shows them in their own tab, read apart by the library's `readHooksAndPermissions` (`hooks-and-permissions.md` R1).
 R2. Plugins: `claude plugin list --json` (45 s limit). If the output is not a list (no `claude`, command with an error or invalid JSON), the list is the adapter's plugin items: user records of `installed_plugins.json` with an `installPath`, enabled unless `false` in `enabledPlugins` of `settings.json`; a project record is left out, because no project is open, and so is a record without an `installPath`, which Claude Code has no folder to load: neither shows in Installed until the `claude` command is back (then the list is the command's again). The version and the dates come from the same record of `installed_plugins.json`. `claudeCli` is `true` whenever the command exists, even when it failed.
 R3. Skills: folders with `SKILL.md` in `~/.claude/skills` (enabled, the adapter's user skills) and in `~/.specialist-agent/disabled/skills` (disabled, the library's `skillsIn`). A folder that is a plugin (`.claude-plugin/plugin.json`) stays out. The name, the description and the cost are the library's: the name is the front matter's `name` or the folder, the description is the front matter's `description` (or the first line of the body) followed by `when_to_use`.
 R4. Connectors: `mcpServers` from `~/.claude.json` (enabled, the adapter's `servers()`) and `~/.specialist-agent/disabled/mcp.json` (disabled). User scope only: project connectors (`.mcp.json`) are not read, and a plugin's connectors show only in its inventory (R13). A disabled one with the same name as an enabled one is ignored.
@@ -35,7 +35,7 @@ R17. A plugin from the `skills-dir` marketplace becomes `kind: 'skill'`. Two plu
 - `apps/manager/src/agent/files.ts` — reading git and frontmatter without running a command
 - `apps/manager/src/agent/store.ts:63` — "já tenho" (I have it) registry
 - `apps/manager/src/agent/ops.ts:159` — `forget` step on remove
-- `apps/manager/src/agent/rpc.ts:260` and `:283` — `settings` and `mark`
+- `apps/manager/src/agent/rpc.ts:270` and `:283` — `settings` and `mark`
 - `apps/manager/src/agent/controller.ts:115` — `rescan`
 
 ## Tests

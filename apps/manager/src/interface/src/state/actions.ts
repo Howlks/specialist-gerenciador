@@ -1,6 +1,6 @@
 // What the window does when the user clicks: calls the agent and updates the state.
 import type { SaApi, UrlSource } from '../../../shared/api'
-import type { Hardware, HwError, OpenTarget, Plan, RequestOrigin, ScanState, Settings } from '../../../shared/types'
+import type { Hardware, HookView, HwError, OpenTarget, PermissionView, Plan, RequestOrigin, ScanState, Settings, StashedView } from '../../../shared/types'
 import { AgentError } from '../api/http'
 import { translator } from '../i18n'
 import { CLAUDE_SKILLS_URL } from '../lib/claude-web'
@@ -112,6 +112,15 @@ export function createActions(store: Store, api: SaApi) {
     if (!names.length) return
     const list = await api.agentSources(names).catch(() => null)
     if (list) set((s) => ({ agentSources: { ...s.agentSources, ...Object.fromEntries(list.map((x) => [x.name, x])) } }))
+  }
+
+  /** Asks the agent for the hooks and permission rules (hooks-and-permissions.md R2, R9). Without an answer the tab keeps what it had and says so. */
+  async function loadHooks() {
+    try {
+      set({ hooks: await api.hooksAndPermissions(), hooksError: false })
+    } catch {
+      set({ hooksError: true })
+    }
   }
 
   function applyScan(scan: ScanState | null | undefined) {
@@ -405,6 +414,25 @@ export function createActions(store: Store, api: SaApi) {
       } finally {
         saving(false)
       }
+    },
+    loadHooks,
+    askSettingOff: (entry: HookView | PermissionView) => set({ modal: { type: 'settingOff', entry } }),
+    askSettingOn: (entry: StashedView) => set({ modal: { type: 'settingOn', entry } }),
+    /** After the confirmation: one queue job that switches the entry off or back on (hooks-and-permissions.md R6, R7). */
+    async setting(id: string, on: boolean) {
+      withNotify()
+      const job = await orWarning(on ? api.settingOn(id) : api.settingOff(id))
+      if (job) {
+        set({ modal: null })
+        return
+      }
+      // Without the window key the call comes back empty and the banner says how to confirm; otherwise the entry changed
+      // since the read (or is no longer switched off): the tab reads again.
+      if (!get().needWindow) {
+        set({ modal: null })
+        toast(tr()('hk.changed'))
+      }
+      await loadHooks()
     },
     /** After the confirmation: the agent finds the file again and moves it to the trash (usage.md R21). */
     async removeAgent(name: string, id?: string) {
