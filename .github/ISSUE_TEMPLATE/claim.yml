@@ -1,0 +1,50 @@
+name: Claim an item · Reivindicar um item
+description: "Do you maintain a catalog project? Ask to review its description, links and videos. · Você mantém um projeto do catálogo? Peça para revisar a descrição, os links e os vídeos dele."
+title: "Claim · Autoria: "
+labels: [claim]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This claim shows that you maintain the project. One of these proofs counts:
+
+        - **You own the repository:** open this issue with the GitHub account that owns the repository. This only works for a personal repository, not an organization's.
+        - **File in the repository:** on the default branch, create the file `.github/specialist-agent-claim` with the address of this issue. It is the only proof accepted for an organization's repository. Create the file after you open the issue, then edit the issue to check again.
+
+        A robot checks the proof and comments here. Then curation reviews and approves. Once the claim is approved, you propose the item's description, links and videos by pull request. The order, the stars and the seal stay with curation and the automatic analysis.
+
+        ---
+
+        Este pedido mostra que você mantém o projeto. Vale uma destas provas:
+
+        - **Você é o dono do repositório:** abra esta issue com a conta do GitHub que é dona do repositório. Só vale para repositório de uma pessoa, não de uma organização.
+        - **Arquivo no repositório:** crie, na branch principal, o arquivo `.github/specialist-agent-claim` com o endereço desta issue. É a única prova aceita para repositório de organização. Crie o arquivo depois de abrir a issue e edite a issue para conferir de novo.
+
+        Um robô confere a prova e comenta aqui. Depois, a curadoria revisa e aprova. Com o pedido aprovado, você propõe por pull request a descrição, os links e os vídeos do item. A ordem, as estrelas e o selo continuam com a curadoria e com a análise automática.
+  - type: input
+    id: item
+    attributes:
+      label: "Catalog item · Item do catálogo"
+      description: "The item page address (/items/...) or its id. · O endereço da página do item (/items/...) ou o id dele."
+      placeholder: "https://specialistagent.com.br/items/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: prova
+    attributes:
+      label: "Proof · Prova"
+      options:
+        - "I own the repository · Sou o dono do repositório"
+        - "I created the file .github/specialist-agent-claim · Criei o arquivo .github/specialist-agent-claim"
+    validations:
+      required: true
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: Rules · Regras
+      description: "See CONTRIBUTING.md. · Veja o CONTRIBUTING.md."
+      options:
+        - label: I maintain this project or speak for the people who maintain it. · Mantenho este projeto ou falo em nome de quem o mantém.
+          required: true
+        - label: I know the claim does not change the item's order, stars or seal. · Sei que o pedido não muda a ordem, as estrelas nem o selo do item.
+          required: true

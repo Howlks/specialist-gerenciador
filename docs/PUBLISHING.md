@@ -24,6 +24,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Revisar no catálogo") |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
+| **Author claim · Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalogo.json` on approval) and issues (comments the proof) |
 | **Sugerir vídeos** | every Tuesday (suggestions) and every day (cleanup) | the `suggest` job: `SA_AUTOMACAO=ligada` and `SA_VIDEOS=ligado` (set on 2026-12-05); the `cleanup` job: none, on purpose (it only deletes its own comments older than 28 days) | `SA_YOUTUBE_API_KEY` (set on 2026-12-05; YouTube Data API v3 key restricted to that API, only in the search step) and `GITHUB_TOKEN` (comments on "Sugestões de vídeos", deletes its old comments) |
 | **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
 

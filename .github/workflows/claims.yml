@@ -1,0 +1,102 @@
+name: Author claim · Pedido de autoria
+
+# Checks an author claim (issue with the "claim" label): the issue author owns the repository, or the repository's default
+# branch has .github/specialist-agent-claim with the issue address. Comments the result. When curation adds "aprovado",
+# it checks again and writes claim { login, since } on the item in data/catalogo.json. See docs/specs/operations/author-claim.md.
+# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Claim issue number · Número da issue do pedido"
+        required: true
+        type: number
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: claims
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # A label other than claim or aprovado does not run it again.
+    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'aprovado'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install dependencies · Instalar as dependências
+        run: npm ci --ignore-scripts
+      - name: Ensure the claim label · Garantir o rótulo claim
+        run: gh label create claim --color 8250DF --description "Author claim on a catalog item · Pedido de autoria de um item do catálogo" --force
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The issue data comes in through environment variables, never pasted into the script. It writes only when the run
+      # is the aprovado label being added, or Run workflow (the script also requires the aprovado label on the issue).
+      - name: Check the proof · Conferir a prova
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          APROVADO: ${{ github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && github.event.label.name == 'aprovado') }}
+        run: |
+          if [ "$APROVADO" = "true" ]; then
+            node scripts/claims.mjs --issue "$ISSUE" --comment "$RUNNER_TEMP/claim.md" --record
+          else
+            node scripts/claims.mjs --issue "$ISSUE" --comment "$RUNNER_TEMP/claim.md"
+          fi
+      # Saved before the comment, so the issue never says a claim was recorded when the push failed.
+      - name: Record the claim if it changed · Gravar a autoria se mudou
+        id: record
+        env:
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          if git diff --quiet -- data/catalogo.json; then
+            echo "The catalog did not change."
+            exit 0
+          fi
+          node scripts/validate.mjs || exit 1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalogo.json
+          git commit -m "chore(catalog): record the author claim #$ISSUE"
+          # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
+          for tentativa in 1 2; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "The push failed (attempt $tentativa)."
+          done
+          exit 1
+      # One robot comment per issue, found by its hidden mark and updated on every run.
+      - name: Comment the result · Comentar o resultado
+        if: ${{ !cancelled() && steps.check.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          SAVED: ${{ steps.record.outcome }}
+        run: |
+          BODY="$RUNNER_TEMP/claim.md"
+          if [ ! -s "$BODY" ]; then
+            echo "Nothing to comment."
+            exit 0
+          fi
+          if [ "$SAVED" != "success" ]; then
+            printf '%s\n' '<!-- specialist-agent-claim -->' 'Saving the claim failed. Nothing was saved in the catalog; curation will run it again.' '' '---' '' 'Gravar a autoria falhou. Nada foi gravado no catálogo; a curadoria vai rodar de novo.' > "$BODY"
+          fi
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- specialist-agent-claim -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$BODY" > /dev/null
+          else
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$BODY"
+          fi
