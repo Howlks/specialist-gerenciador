@@ -4,12 +4,12 @@
 
 ## What it does
 
-It completes what `manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, from the window and from the terminal, and sees the weight of each one in tokens. The install plan says which AI each item goes into. It comes after that spec (its R1 to R10 apply). Nothing changes on the computer without the confirmation in the window; with no window open, the terminal asks. Built: the core and the terminal (R6, R8 to R14, R16, R20 for the terminal, R21), over `specialist-context` 2.1.0. Still planned: the window (R1 to R5, R7, R15, R17 to R19).
+It completes what `manager/manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, from the window and from the terminal, and sees the weight of each one in tokens. The install plan says which AI each item goes into. It comes after that spec (its R1 to R11 apply). Nothing changes on the computer without the confirmation in the window; with no window open, the terminal asks. Built: the core and the terminal (R6, R8 to R14, R16, R20 for the terminal, R21), over `specialist-context` 2.1.0. Still planned: the window (R1 to R5, R7, R15, R17 to R19).
 
 ## Rules
 
 **Reading**
-R1. The AI scan reads the controller's `items(<ai>)`, with `catalog` null, and not only `inventory`: a Cursor skill and connector stashed in the library become an entry with `enabled` false and `stored` true (a new `Entry` field). A stashed Codex connector already comes from `config.toml` with `enabled = false`. The key does not change (`cursor:skill:<folder>`). Changes `manager-across-ais.md` R1.
+R1. The AI scan reads the controller's `items(<ai>)`, with `catalog` null, and not only `inventory`: a Cursor skill and connector stashed in the library become an entry with `enabled` false and `stored` true (a new `Entry` field). A stashed Codex connector already comes from `config.toml` with `enabled = false`. The key does not change (`cursor:skill:<folder>`). Changes `manager/manager-across-ais.md` R1.
 R2. `can` of the `cursor` and `codex` entries (changes R7 there): `toggle` true only with the item manageable (the item's `manageable`) and enabled and outside the library, or stashed in the library; `remove` true only with the item manageable and outside the library; `open` false for a stashed one. An item the user disabled by hand (`enabled = false` or `[[skills.config]]` in Codex) and that is not in the library has `toggle` false. `update` follows R7 there.
 
 **Enabling and disabling**
@@ -31,10 +31,10 @@ R13. The terminal's `executePlan` runs the `mcp` step with the library's `regist
 R14. An item with a `cursor` or `codex` recipe does not pull the `claude` prerequisite: `prereqs` and `installsClaude` ignore its `need` (`packages/core/src/plan.ts:272`).
 R15. The agent's `plan` and `install` accept `ai` (`claude`, `cursor` or `codex`; any other value is `ArgumentError('ai')`; an AI missing from the computer is refused). `plan` writes nothing. The plan modal shows "Instalar em" with `Claude Code` and the present AIs, the AI on each `skill`, `mcp`, `plugin` and `mod` line, and the `skip` reason; switching AI redoes the plan. The queue job says the AI in its title when it is not Claude Code, in Portuguese and English. The pending `link` and `open` request stays without an AI, that is, Claude Code. Changes `window-confirmation.md` R1 and R8, and `install-plan-and-advanced-use.md`.
 R16. `specialist-agent install <targets> --ai claude|cursor|codex` (default `claude`; `all` is a usage error). A missing AI (its configuration folder does not exist) exits with 1 before the plan, with the expected folder. `printPlan` opens with "Destino: <IA>" and shows the AI on each item; the rest of `cli-install.md` R7 to R10 applies the same. With `--os`, presence is not checked. Changes `core/cli-install.md` and `core/cli-commands.md` R1.
-R17. `installedIds(entries, ai)` (`apps/manager/src/interface/src/state/derived.ts:15`) counts the item as installed when an entry with the `itemId` has the same `ai` or has no `ai` (folder, program and "já tenho"). The AI comes from `destination`, kept only in the window's memory, which starts at `claude` and changes in the plan modal; Discover, Packs, suggestions and the drawer use it. Changes `manager-across-ais.md` R6.
+R17. `installedIds(entries, ai)` (`apps/manager/src/interface/src/state/derived.ts:23`) counts the item as installed when an entry with the `itemId` has the same `ai` or has no `ai` (folder, program and "já tenho"). The AI comes from `destination`, kept only in the window's memory, which starts at `claude` and changes in the plan modal; Discover, Packs, suggestions and the drawer use it. Changes `manager/manager-across-ais.md` R6.
 
 **Measuring**
-R18. The `tokens` of a `cursor` and `codex` entry is the item's `cost`, also for a connector, which gets `tokensEstimated` true when the item was not measured; the column and the drawer show `~N` with the hint "estimativa". After `context --measure` (`mcp-medidas.json`), the number comes without `~`. Changes `manager-across-ais.md` R5.
+R18. The `tokens` of a `cursor` and `codex` entry is the item's `cost`, also for a connector, which gets `tokensEstimated` true when the item was not measured; the column and the drawer show `~N` with the hint "estimativa". After `context --measure` (`mcp-medidas.json`), the number comes without `~`. Changes `manager/manager-across-ais.md` R5.
 R19. With no usage history in these AIs (R10 there still applies: `—`), the "Uso" ("Usage") screen gains the "Peso por IA" section, without touching "sem uso" or "Desativar todos": for each AI with an enabled and manageable entry, the sum of `tokens` and the 8 heaviest items, with "Desligar" ("Disable") (one item, straight to the queue, as in R13 of `window-confirmation.md`) and the warning "sem histórico de uso nesta IA".
 
 **Confirmation and vocabulary**
@@ -44,12 +44,12 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 ## Files
 
 - `packages/core/src/ai-recipe.ts:124` — `aiRecipe`, the skill and connector recipe per AI; `:68` — `readMcpAdd` (R11, R12)
-- `packages/core/src/plan.ts:85`, `:281` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:139` — `Step` with `mcp` (R10, R12, R14)
+- `packages/core/src/plan.ts:85`, `:281` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:148` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:72` — `planRemoval`; `:131` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:240-245` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:46` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:69` — `registerServer`; `packages/cli/src/install/print.ts:46` — `printPlan` with "Destino" (R13, R16)
 - `packages/cli/src/commands/remove.ts:14` — `remove`; `packages/cli/src/args.ts:86` — the flags; `packages/cli/src/help.ts` (R9)
-- Still to build: `apps/manager/src/agent/other-ais.ts` (R1, R2, R18); `apps/manager/src/agent/ops.ts:22`, `:61`, `:127`, `:151` and `apps/manager/src/agent/rpc.ts:134`, `:138` (R3, R7, R13, R15); `apps/manager/src/interface/src/features/plan/PlanModal.tsx`, `apps/manager/src/interface/src/state/derived.ts:15`, `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` and the texts in `i18n/pt/base.ts` and `i18n/en/base.ts` (R15, R17 to R19)
+- Still to build: in `apps/manager/src/agent/other-ais.ts`, which today only reads (`manager/manager-across-ais.md`), R1, R2 and R18; `apps/manager/src/agent/ops.ts:22`, `:61`, `:127`, `:151` and `apps/manager/src/agent/rpc.ts:134`, `:138` (R3, R7, R13, R15); `apps/manager/src/interface/src/features/plan/PlanModal.tsx`, `apps/manager/src/interface/src/state/derived.ts:23`, `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:44` and the texts in `i18n/pt/base.ts` and `i18n/en/base.ts` (R15, R17 to R19)
 
 ## Tests
 
@@ -60,7 +60,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 
 ## Known failures
 
-- The window part is not built: the window plans only for Claude Code, `toggleSteps` and `removeSteps` decide only by `source` (a Cursor `mcp` entry would run `claude mcp remove`), and `toJobStep` refuses the `mcp` step (`apps/manager/src/agent/ops.ts:22`, `:127`, `:151`).
+- The window part is not built: the window plans only for Claude Code, `toggleSteps` and `removeSteps` give no step for a Cursor or Codex entry (`manager/manager-across-ais.md` R7), and `toJobStep` refuses the `mcp` step (`apps/manager/src/agent/ops.ts:22`, `:127`, `:151`).
 - `registry.json` does not keep the AI: an item installed in Cursor marks "já tenho" for all of them (`apps/manager/src/agent/store.ts:69`). The terminal's `install --ai` and `remove` do not touch that file.
 - A skill installed with `--ai cursor` lands in `~/.agents/skills` (R11): when Codex is on the computer it shows there too, and the library counts it as Codex's. The skills CLI has no global Cursor-only folder: `--copy` writes to the same place. Its `docs/agents.md` says `~/.cursor/skills`; R11 follows its source (read on 2026-12-05), not a real run, because the tests do not install skills.
 - Outside this spec: counting uses in Cursor and Codex. Cursor keeps its history in a database, with no text file to read. In the Codex sessions on this computer (`~/.codex/sessions/<ano>/<mês>/<dia>/rollout-*.jsonl`) I only saw `shell`, `update_plan` and `apply_patch` calls: the format of a connector call and of a skill read is not confirmed. That is why R19 measures weight and not usage. Owner: a spec to write after confirming the format; the controller's usage source (`advisor.md`, "Usage source") is the same question.

@@ -27,7 +27,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
     const advisories = Array.isArray(x.falhas) ? x.falhas.filter((a): a is string => typeof a === 'string' && !!a.trim()).slice(0, 5) : []
     return (
       <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risk, x.nivel === 'info' && s.info)}>
-        <Icon name={x.nivel === 'info' ? 'info' : 'alert'} />
+        <Icon name={x.nivel === 'info' ? 'info' : 'alert'} label={x.nivel === 'risco' ? t('seg.risco') : undefined} />
         <span>
           {tl('sega.' + x.id, limit)}
           {x.arquivo && (
@@ -70,16 +70,19 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
         <div className={s.securityGrid}>
           {sg.checks.map((c) => (
             <div key={c.id} className={s.check}>
+              {/* Each result has a name for the screen reader, not only the icon and its color (R12). */}
               {c.ok === true ? (
                 <span className={s.yes}>
-                  <Icon name="check" />
+                  <Icon name="check" label={t('seg.pass')} />
                 </span>
               ) : c.ok === false ? (
                 <span className={s.no}>
-                  <Icon name="x" />
+                  <Icon name="x" label={t('seg.fail')} />
                 </span>
               ) : (
-                <span className={s.unknown}>—</span>
+                <span className={s.unknown} role="img" aria-label={t('seg.noData')}>
+                  —
+                </span>
               )}
               <span>{tl('segc.' + c.id, limit)}</span>
             </div>

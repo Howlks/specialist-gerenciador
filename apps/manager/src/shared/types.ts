@@ -1,6 +1,8 @@
 // Data that passes between the local agent and the manager window.
+import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
+import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
 
 export type { OS }
@@ -31,6 +33,9 @@ export interface ReportedGpu {
 
 export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'
 
+/** The AI an entry belongs to: the context controller's adapter ids (`claude` is Claude Code). */
+export type { Ai }
+
 export interface Inventory {
   skills: string[]
   commands: string[]
@@ -48,6 +53,8 @@ export interface Entry {
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
+  /** The AI that owns it: Claude Code plugins, skills and connectors are `claude`; folders, programs and "já tenho" have none. */
+  ai?: Ai
   version?: string | null
   commit?: string | null
   path?: string | null
@@ -59,6 +66,8 @@ export interface Entry {
   description?: string | null
   inventory?: Inventory
   tokens?: number
+  /** A connector measured by `context --measure` (mcp-medidas.json): its tools and cost (connector-tools.md R7). */
+  measured?: MeasuredConnector
   transport?: string
   alwaysLatest?: boolean
   venv?: boolean
@@ -67,7 +76,13 @@ export interface Entry {
   marked?: boolean
 }
 
-export type ItemStatus = 'atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
+/**
+ * An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for what the manager
+ * does in Claude Code (the install, "já tenho", the site's choices, the profile and "Na web").
+ */
+export const isOtherAi = (e: { ai?: Ai | undefined }) => e.ai === 'cursor' || e.ai === 'codex'
+
+export type ItemStatus ='atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
 
 export interface StatusInfo {
   status: ItemStatus

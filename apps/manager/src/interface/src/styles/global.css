@@ -6,7 +6,7 @@
 html, body, #root { height: 100%; margin: 0 }
 body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--body); -webkit-font-smoothing: antialiased; overflow: hidden }
 button, input, select { font: inherit; color: inherit }
-a { color: var(--copper) }
+a { color: var(--copper-text) }
 [hidden] { display: none !important }
 :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px }
 

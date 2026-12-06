@@ -1,5 +1,5 @@
 // The "Na web" screen, one row per skill: what is still to send (changed since the upload first) and what is already in Claude.ai.
-import type { Entry, WebFile, WebFileState, WebRecord } from '../../../../shared/types'
+import { type Entry, type WebFile, type WebFileState, type WebRecord, isOtherAi } from '../../../../shared/types'
 
 export interface WebRow {
   /** Key of the installed item (a standalone skill or a plugin). */
@@ -19,8 +19,12 @@ const lastSegment = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() || p
 /** Real name of the .zip in the folder (on a collision it gets the item in parentheses). */
 export const fileName = (filePath: string) => lastSegment(filePath)
 
-/** Skill folders of an installed item, as the agent builds them: the standalone skill's folder or the plugin's skills. */
+/**
+ * Skill folders of an installed item, as the agent builds them: the standalone skill's folder or the plugin's skills.
+ * A Cursor or Codex skill has none: "Na web" takes Claude Code's skills (manager-across-ais.md R11).
+ */
 export function skillNames(e: Entry): string[] {
+  if (isOtherAi(e)) return []
   if (e.source === 'skill') return [e.path ? lastSegment(e.path) : e.id]
   if (e.source === 'plugin') return e.inventory?.skills || []
   return []

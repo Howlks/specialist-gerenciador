@@ -4,7 +4,7 @@ import { Button } from '../../components/Button'
 import { Card, Empty, Note, SectionHeader, Tile, Tiles } from '../../components/Blocks'
 import { Segmented } from '../../components/Segmented'
 import { lastDays } from '../../lib/format'
-import { idleEligible, nameOf, usageOf } from '../../state/derived'
+import { idleEligible, isOtherAi, nameOf, usageOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import { AgentList } from './AgentList'
@@ -69,7 +69,8 @@ export function UsageBody() {
       </Empty>
     )
   const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('tipos', k))
-  const rows = entries.filter((e) => ['plugin', 'skill', 'mcp'].includes(e.source)).map((e) => ({ e, u: usageOf(e, tt, entries) || { uses: 0, last: null } }))
+  // Cursor and Codex have no usage history here (manager-across-ais.md R10): they stay out of the lines.
+  const rows = entries.filter((e) => ['plugin', 'skill', 'mcp'].includes(e.source) && !isOtherAi(e)).map((e) => ({ e, u: usageOf(e, tt, entries) || { uses: 0, last: null } }))
   const used = rows.filter((r) => r.u.uses).sort((x, y) => y.u.uses - x.u.uses)
   const idle = rows.filter((r) => !r.u.uses && idleEligible(r.e))
   const agents = Object.entries(tt.count).filter(([k]) => k.startsWith('agent:')).sort((x, y) => y[1] - x[1]).slice(0, 8)

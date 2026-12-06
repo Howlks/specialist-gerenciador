@@ -3,7 +3,7 @@ import { cx } from '../lib/format'
 import s from './Table.module.css'
 
 /** wide: a cell that takes the rest of the row (from the name column on). */
-export const cell = { nm: s.nm, meta: s.meta, acts: s.acts, uses: s.uses, cver: s.cver, wide: s.wide }
+export const cell = { nm: s.nm, meta: s.meta, acts: s.acts, uses: s.uses, cver: s.cver, wide: s.wide, marked: s.marked, nmText: s.nmText }
 
 /** lean: without the switch and uses columns (programs and folders in Installed). */
 export function Table({ lean, children }: { lean?: boolean; children: ReactNode }) {

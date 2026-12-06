@@ -25,6 +25,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
   const scan = useUi((s) => s.scan)
   const usage = useUi((s) => s.usage?.[s.usageDays])
   const item = useUi((s) => (e.itemId ? s.byId[e.itemId] : undefined))
+  const home = useUi((s) => s.paths.home)
   const u = usageOf(e, usage, scan.entries)
   const stop = (fn: () => void) => (ev: { stopPropagation(): void }) => {
     ev.stopPropagation()
@@ -34,29 +35,24 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
     <Row off={e.enabled === false} onOpen={() => a.openEntry(e.key)}>
       {!lean && <div>{e.can.toggle && <Switch checked={e.enabled !== false} label={t('toggle', name)} busy={busy} onChange={() => void a.toggle(e.key)} />}</div>}
       <div className={cell.nm}>
-        <b>
-          {name}
+        {/* Only the name is cut: the marks stay visible, and the full name goes in the title (R16). */}
+        <b className={cell.marked}>
+          <span className={cell.nmText} title={name}>
+            {name}
+          </span>
           {securityLevel(item) === 'risco' && (
-            <>
-              {' '}
-              <Tag tone="risk" title={t('seg.tip.risco')}>
-                {t('seg.risco')}
-              </Tag>
-            </>
+            <Tag tone="risk" title={t('seg.tip.risco')}>
+              {t('seg.risco')}
+            </Tag>
           )}
-          {e.enabled === false && (
-            <>
-              {' '}
-              <Tag tone="off">{t('off')}</Tag>
-            </>
-          )}
+          {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {busy && (
-            <span style={{ color: 'var(--info)', marginLeft: 4 }}>
+            <span style={{ color: 'var(--info)', display: 'inline-flex' }}>
               <Spinner size="sm" />
             </span>
           )}
         </b>
-        <small>{sourceLine(e, t)}</small>
+        <small title={sourceLine(e, t, home)}>{sourceLine(e, t, home)}</small>
       </div>
       <div>
         <Kind kind={e.kind} label={kindLabel} />

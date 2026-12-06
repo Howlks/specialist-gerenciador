@@ -33,9 +33,9 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 ## Files
 
 - `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
-- `packages/core/src/types.ts:118` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
-- `packages/cli/src/mcp/tools.ts:245` — `get_item` with `guia` (R1 to R4); `:276` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
-- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `short` (R10); `:136` — `prune` (R3, R8)
+- `packages/core/src/types.ts:127` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
+- `packages/cli/src/mcp/tools.ts:262` — `get_item` with `guia` (R1 to R4); `:294` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
+- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `short` (R10); `:153` — `prune` (R3, R8)
 - `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together
 
 ## Tests

@@ -45,7 +45,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 - `apps/manager/src/agent/profiles.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
 - `apps/manager/src/agent/rpc.ts:119` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:242` — `handleRequest` for `profile` and `restore`
 - `apps/manager/src/agent/server.ts:383` — `/api/request` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:195` — `onRequest`
-- `apps/manager/src/shared/api.ts:33` — `SaCalls`; `apps/manager/src/shared/types.ts:205` — `JobKind`; `:388-390` — `RequestAction` and `PlanRequest` with `ia`
+- `apps/manager/src/shared/api.ts:33` — `SaCalls`; `apps/manager/src/shared/types.ts:220` — `JobKind`; `:403-405` — `RequestAction` and `PlanRequest` with `ia`
 - `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:32-37` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:69` — `openRequest`
 - `apps/manager/src/interface/src/api/demo/index.ts:156` — demo calls; `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — texts
 - [specialist-context controller.ts:671](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L671) — `changePinned` and new writes of `perfis.json` (R5, R10, R14); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan` accepts a draft
@@ -60,7 +60,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 
 ## Known failures
 
-- The manager does not use the controller: Installed does not show what the library stashed, and a skill stashed by a profile disappears from there (`apps/manager/src/agent/controller.ts:107`; see `planned/manager-across-ais.md`).
+- The manager does not use the controller: Installed does not show what the library stashed, and a skill stashed by a profile disappears from there (`apps/manager/src/agent/controller.ts:107`; see `manager/manager-across-ais.md`).
 - The plugin and connector token counts still differ: Installed takes a plugin's from `claude plugin details` and has none for a connector (`apps/manager/src/agent/claude.ts:193`), while the Perfis screen uses [specialist-context tokens.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/tokens.ts). The standalone skill count is already the same (`manager/scan-installed.md` R12). Manager task in `manager/scan-installed.md` "Known failures".
 - `profile` applies without asking (`packages/cli/src/commands/profile.ts:69`) and `--yes` is rejected by `checkFlags` (`packages/cli/src/args.ts:144`).
 - `changePinned` reads an unreadable `perfis.json` as `{}` and rewrites the file with only `fixos` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)); `profilesConfig` drops `orcamento` and `ferramentas` ([specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts)).

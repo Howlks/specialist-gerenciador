@@ -1,0 +1,98 @@
+{
+  "kind": "youtube#searchListResponse",
+  "etag": "en-etag",
+  "regionCode": "BR",
+  "pageInfo": { "totalResults": 6, "resultsPerPage": 10 },
+  "items": [
+    {
+      "kind": "youtube#searchResult",
+      "etag": "f1",
+      "id": { "kind": "youtube#video", "videoId": "enVideo0001" },
+      "snippet": {
+        "publishedAt": "2026-11-27T09:00:00Z",
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbbb1",
+        "title": "Run LLMs locally with ollama",
+        "description": "A full tutorial.",
+        "thumbnails": {},
+        "channelTitle": "Channel One",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-27T09:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "f2",
+      "id": { "kind": "youtube#video", "videoId": "ptVideo0001" },
+      "snippet": {
+        "publishedAt": "2026-11-28T14:00:00Z",
+        "channelId": "UCaaaaaaaaaaaaaaaaaaaaa1",
+        "title": "Como instalar o Ollama no Windows",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Canal Um",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-28T14:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "f3",
+      "id": { "kind": "youtube#video", "videoId": "enPriv00002" },
+      "snippet": {
+        "publishedAt": "2026-11-26T09:00:00Z",
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbbb2",
+        "title": "Ollama review",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Channel Two",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-26T09:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "f4",
+      "id": { "kind": "youtube#video", "videoId": "enNoEmb0003" },
+      "snippet": {
+        "publishedAt": "2026-11-24T09:00:00Z",
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbbb3",
+        "title": "Ollama vs LM Studio",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Channel Three",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-24T09:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "f5",
+      "id": { "kind": "youtube#video", "videoId": "enVideo0004" },
+      "snippet": {
+        "publishedAt": "2026-11-23T09:00:00Z",
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbbb4",
+        "title": "@someone &lt;b&gt;Ollama&lt;/b&gt; [click](https://example.com) #12",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "@chan_nel",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-23T09:00:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "f6",
+      "id": { "kind": "youtube#video", "videoId": "enVideo0005" },
+      "snippet": {
+        "publishedAt": "2026-11-22T09:00:00Z",
+        "channelId": "UCbbbbbbbbbbbbbbbbbbbbb5",
+        "title": "Five things about Ollama",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "Channel Five",
+        "liveBroadcastContent": "none",
+        "publishTime": "2026-11-22T09:00:00Z"
+      }
+    }
+  ]
+}

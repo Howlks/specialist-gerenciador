@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { remove } from 'specialist-context'
-import type { Entry, WebExportResult, WebFile, WebFileState, WebRecord } from '../shared/types.ts'
+import { type Entry, type WebExportResult, type WebFile, type WebFileState, type WebRecord, isOtherAi } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readFrontmatter, readJson, writeJson } from './files.ts'
 import { zipFiles } from './zip.ts'
@@ -110,7 +110,8 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
 
   /** Skill folders of an installed item: the standalone skill or the skills inside a plugin. */
   function skillDirs(entry: Partial<Entry> | null | undefined): string[] {
-    if (!entry || !entry.path) return []
+    // A Cursor or Codex skill is not taken to Claude.ai (manager-across-ais.md R11).
+    if (!entry || !entry.path || isOtherAi(entry)) return []
     const path = entry.path
     if (entry.source === 'skill') return existsSync(join(path, 'SKILL.md')) ? [path] : []
     if (entry.source === 'plugin') return (entry.inventory?.skills || []).map((s) => join(path, 'skills', s)).filter((d) => existsSync(join(d, 'SKILL.md')))
