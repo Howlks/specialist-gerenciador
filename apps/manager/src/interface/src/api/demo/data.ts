@@ -1,6 +1,6 @@
 // Demo sample data: what is "installed", status, 90 days of usage, PC and sponsorship.
 import type { CatalogItem } from '../../../../shared/catalog'
-import type { Entry, Feed, Hardware, Lang, OS, Paths, Settings, StatusInfo, UsageByDays, UsageTotals } from '../../../../shared/types'
+import type { CommunityFeed, Entry, Feed, Hardware, Lang, OS, Paths, Settings, StatusInfo, UsageByDays, UsageTotals } from '../../../../shared/types'
 import { dayKey } from '../../lib/format'
 
 const BR_ZONES = ['America/Sao_Paulo', 'America/Rio_Branco', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Bahia', 'America/Araguaina', 'America/Santarem', 'America/Porto_Velho', 'America/Boa_Vista', 'America/Eirunepe', 'America/Noronha']
@@ -127,9 +127,25 @@ export function demoHardware(os: OS): Hardware {
   return { pc: { os, brand: 'nvidia', vram: 8, ram: 32, name: 'NVIDIA GeForce RTX 4060', source: 'nvidia-smi' }, prereqs, freeDisk: 85 }
 }
 
+/** Sample weekly star gains (the catalog's `trending`), so "Em alta esta semana" shows in the demo (community.md R13). */
+export const DEMO_TRENDING: Readonly<Record<string, number>> = { 'ui-ux-pro-max': 1840, comfyui: 1210, 'open-design': 960, voicebox: 610, 'frontend-design': 420, agents: 380, wan22: 150 }
+
+/** Sample community packs (community.md R13): one partly installed, one for advanced use, one with an item to review. */
+export const demoCommunity = (): CommunityFeed => ({
+  version: 1,
+  generatedAt: '2026-12-01T08:23:00.000Z',
+  packs: [
+    { number: 31, title: 'Design de interface caprichado', author: { login: 'ana-dev', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/31', createdAt: '2026-11-28', items: ['frontend-design', 'ui-ux-pro-max', 'emil', 'open-design'] },
+    { number: 27, title: 'Engenharia reversa de apps Android', author: { login: 'rafa-sec', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/27', createdAt: '2026-11-20', items: ['apktool', 'android-re', 'frida'] },
+    { number: 22, title: 'Dublagem em casa', author: { login: '', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/22', createdAt: '2026-11-12', items: ['voice-pro', 'open-dubbing', 'kokoro'] },
+  ],
+})
+
 export const demoFeed = (lang: Lang): Feed => ({
   versao: 1,
   afiliados: { aviso: 'Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.', avisoEn: 'Affiliate link: Specialist Agent may earn a commission at no extra cost to you.', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } },
   apoio: {},
+  // Sample counts for the sidebar's GitHub link (community.md R11).
+  github: { repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 56 },
 })
 

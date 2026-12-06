@@ -39,7 +39,7 @@ const GITHUB = /^https:\/\/github\.com\//
 const AVATAR = /^https:\/\/avatars\.githubusercontent\.com\//
 
 /**
- * The packs that can be shown: a title, a github.com address and at least one item still in the catalog. Ids that are
+ * The packs that can be shown: a title that is not blank, a github.com address and at least one item still in the catalog. Ids that are
  * not in the catalog are dropped, the title is cut at 80 characters, and a login that is not a GitHub login or an
  * avatar outside avatars.githubusercontent.com becomes empty.
  */
@@ -49,7 +49,7 @@ export function readCommunityPacks(raw: unknown, itemExists: (id: string) => boo
     if (!x || typeof x !== 'object') return []
     const p = x as Partial<CommunityPack>
     const itens = Array.isArray(p.itens) ? p.itens.filter((id): id is string => isText(id) && itemExists(id)) : []
-    if (!isText(p.titulo) || !isText(p.url) || !GITHUB.test(p.url) || !itens.length) return []
+    if (!isText(p.titulo) || !p.titulo.trim() || !isText(p.url) || !GITHUB.test(p.url) || !itens.length) return []
     const login = isText(p.autor?.login) && GITHUB_LOGIN.test(p.autor.login) ? p.autor.login : ''
     const avatar = isText(p.autor?.avatar) && AVATAR.test(p.autor.avatar) ? p.autor.avatar : ''
     return [{ numero: Number(p.numero) || 0, titulo: p.titulo.slice(0, 80), autor: { login, avatar }, url: p.url, criadoEm: isText(p.criadoEm) ? p.criadoEm : '', itens }]
@@ -59,6 +59,23 @@ export function readCommunityPacks(raw: unknown, itemExists: (id: string) => boo
 /** One checked pack with the feed's English keys. */
 export function toFeedPack(p: CommunityPack): CommunityFeedPack {
   return { number: p.numero, title: p.titulo, author: { login: p.autor.login, avatar: p.autor.avatar }, url: p.url, createdAt: p.criadoEm, items: p.itens }
+}
+
+/**
+ * Reads a downloaded /community.json back (the window's side, manager/community.md R2, R5): the same check as
+ * readCommunityPacks, applied to the feed's English keys. Null when it is not a version 1 feed with a `generatedAt` text.
+ */
+export function readCommunityFeed(raw: unknown, itemExists: (id: string) => boolean): CommunityFeed | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const r = raw as { version?: unknown; generatedAt?: unknown; packs?: unknown }
+  if (r.version !== 1 || !isText(r.generatedAt)) return null
+  const list = Array.isArray(r.packs) ? r.packs : []
+  const stored = list.map((x) => {
+    if (!x || typeof x !== 'object') return null
+    const p = x as Partial<CommunityFeedPack>
+    return { numero: p.number, titulo: p.title, autor: p.author, url: p.url, criadoEm: p.createdAt, itens: p.items }
+  })
+  return { version: 1, generatedAt: r.generatedAt, packs: readCommunityPacks({ packs: stored }, itemExists).map(toFeedPack) }
 }
 
 /** The public feed: the packs that can be shown, in the order of the file (highest issue number first), and when it was made. */

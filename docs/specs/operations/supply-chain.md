@@ -49,7 +49,7 @@ R23. "Run workflow" with the `npm` field publishes to npm the `.tgz` of an alrea
 - `packages/core/package.json`, `packages/cli/package.json`, `apps/manager/package.json`, `package-lock.json` — the exact `specialist-context` version (R9a)
 - `apps/web/public/install.sh:149`, `apps/web/public/install.ps1:106` — installers and the address rule
 - `apps/manager/src/agent/agent-package.ts:19` — address rule (`isPackageUrl`); `apps/manager/src/agent/update.ts:132` — sha256 check
-- `scripts/feed-app.mjs:14`, `apps/web/src/lib/config.ts:37-42` — address rule in the feed and on the site
+- `scripts/feed-app.mjs:16`, `apps/web/src/lib/config.ts:37-42` — address rule in the feed and on the site
 - `packages/cli/src/agent/paths.ts:52` — loader with version fallback
 - `SECURITY.md`, `apps/web/src/features/legal/security-txt.ts` — how to report
 

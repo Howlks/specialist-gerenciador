@@ -65,7 +65,8 @@ describe('headings', () => {
       expect(headingJumps(), String(name)).toEqual([])
     }
     fireEvent.click(menu.getByRole('button', { name: /Descobrir/ }))
-    fireEvent.click(within(screen.getAllByRole('article')[0]!).getByRole('heading', { level: 2 }))
+    // The first item card (the community pack cards above the list open no drawer themselves, community.md R6).
+    fireEvent.click(within(screen.getAllByRole('article').find((a) => a.querySelector('h2'))!).getByRole('heading', { level: 2 }))
     const drawer = await screen.findByRole('dialog')
     // The drawer is a window: it starts at h2, right below the screen's h1.
     expect(headingJumps(drawer, 1)).toEqual([])

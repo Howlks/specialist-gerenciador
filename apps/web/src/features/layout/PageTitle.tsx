@@ -14,6 +14,7 @@ const TITLES: Record<string, Key> = {
   '/packs': 'nav.packs',
   '/pack': 'rp.title',
   '/community': 'nav.community',
+  '/profiles': 'title.profiles',
   '/setup': 'nav.setup',
   '/how-it-works': 'nav.how',
   '/badge': 'title.seal',

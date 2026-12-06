@@ -22,6 +22,7 @@ R1. Agent data in `~/.specialist-agent/`:
 | `web.json` | skills taken to the web | `web.ts` |
 | `catalog.json` | catalog downloaded from the website | `catalog.ts` and the terminal (`packages/cli/src/context.ts:67`) |
 | `app-feed.json` | feed downloaded from the website | `catalog.ts` |
+| `community.json` | community packs downloaded from the website (`community.md`) | `community.ts` |
 | `disabled/skills/` | folders of disabled skills | `claude.ts` |
 | `disabled/mcp.json` | configuration of disabled connectors (mode 600) | `claude.ts` |
 | `lixeira/` | removed folders when the system has no trash | `system.ts` |

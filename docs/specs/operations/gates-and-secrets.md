@@ -61,7 +61,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 - `.github/workflows/video-suggestions.yml` — the `suggest` job with `SA_AUTOMACAO` and `SA_VIDEOS` (R1, R3a), the ungated `cleanup` job (R4a) and `SA_YOUTUBE_API_KEY` in the search step's env only (R8a)
 - `.github/workflows/publicar-site.yml:52` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
-- `scripts/feed-app.mjs:22-40`, `scripts/courses.mjs:99-109` — agent feed and course check
+- `scripts/feed-app.mjs:24-42`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
 
 ## Tests

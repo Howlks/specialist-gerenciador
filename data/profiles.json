@@ -1,0 +1,75 @@
+{
+ "version": 1,
+ "profiles": [
+  {
+   "task": "web",
+   "id": "web-curated",
+   "nome": "Sites e apps web",
+   "nota": "Para criar sites e interfaces com cara profissional: design de verdade, documentação atualizada das bibliotecas e um navegador para o Claude testar o que fez. Banco de dados e componentes prontos ficam guardados até você precisar.",
+   "palavras": ["site", "landing", "frontend", "react", "nextjs", "tailwind", "css", "interface", "navegador"],
+   "categorias": ["sites", "design"],
+   "ligados": ["frontend-design", "ui-ux-pro-max", "context7", "playwright-mcp"],
+   "guardados": ["impeccable", "antislop", "magic-21st", "chrome-devtools", "supabase-mcp"],
+   "en": {
+    "name": "Websites and web apps",
+    "note": "For building websites and interfaces that look professional: real design skills, up-to-date library docs and a browser so Claude can test what it built. Database and ready-made components stay stashed until you need them."
+   }
+  },
+  {
+   "task": "video",
+   "id": "video-curated",
+   "nome": "Vídeo com código",
+   "nota": "Para fazer vídeos e animações com o Remotion: o Claude escreve o vídeo em código e acerta o movimento. Gerar imagens e vídeos no ComfyUI fica guardado, porque pede uma placa de vídeo boa.",
+   "palavras": ["video", "remotion", "animacao", "animation", "shorts", "youtube", "motion"],
+   "categorias": ["video", "anim"],
+   "ligados": ["remotion-skills", "claude-motion"],
+   "guardados": ["comfyui-mcp", "emil"],
+   "en": {
+    "name": "Video with code",
+    "note": "For making videos and animations with Remotion: Claude writes the video as code and gets the motion right. Generating images and video in ComfyUI stays stashed, because it needs a good graphics card."
+   }
+  },
+  {
+   "task": "games",
+   "id": "games-curated",
+   "nome": "Jogos",
+   "nota": "Para criar jogos: jogos de navegador com Three.js e Phaser ligados, e a equipe de estúdio para planejar. Godot, Unity, Blender e o som ficam guardados para quando o projeto pedir.",
+   "palavras": ["jogo", "game", "gamedev", "threejs", "phaser", "godot", "unity", "sprite"],
+   "categorias": ["jogos"],
+   "ligados": ["threejs-game", "phaser", "game-studios"],
+   "guardados": ["gamedev-skills", "img2threejs", "godot-mcp", "unity-mcp", "blender-mcp", "audio-studio"],
+   "en": {
+    "name": "Games",
+    "note": "For making games: browser games with Three.js and Phaser enabled, plus the studio team for planning. Godot, Unity, Blender and sound stay stashed for when the project needs them."
+   }
+  },
+  {
+   "task": "data",
+   "id": "data-curated",
+   "nome": "Dados e planilhas",
+   "nota": "Para trabalhar com dados: planilhas Excel, PDF e relatórios de verdade, e o banco do Supabase com SQL. Documentação de bibliotecas e a loja de agentes ficam guardadas.",
+   "palavras": ["dados", "data", "planilha", "excel", "xlsx", "csv", "sql", "relatorio", "banco"],
+   "categorias": ["docs"],
+   "ligados": ["anthropic-skills", "supabase-mcp"],
+   "guardados": ["context7", "agents"],
+   "en": {
+    "name": "Data and spreadsheets",
+    "note": "For working with data: real Excel spreadsheets, PDFs and reports, and your Supabase database with SQL. Library docs and the agent store stay stashed."
+   }
+  },
+  {
+   "task": "writing",
+   "id": "writing-curated",
+   "nome": "Escrita e documentos",
+   "nota": "Para escrever: documentos Word, PDF e apresentações de verdade. A memória entre sessões e o aprendizado com as suas correções ficam guardados, para textos longos e para o seu estilo.",
+   "palavras": ["escrita", "writing", "texto", "documento", "word", "docx", "pdf", "artigo", "apresentacao"],
+   "categorias": ["docs"],
+   "ligados": ["anthropic-skills"],
+   "guardados": ["claude-mem", "reflect"],
+   "en": {
+    "name": "Writing and documents",
+    "note": "For writing: real Word documents, PDFs and presentations. Memory across sessions and learning from your corrections stay stashed, for long texts and for your style."
+   }
+  }
+ ]
+}

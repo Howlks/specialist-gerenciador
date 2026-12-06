@@ -2,6 +2,8 @@
 // affiliates and support. It carries only public data, field by field: never the person in charge,
 // e-mail, CNPJ or the Pix key (the app only needs to know whether Pix exists). No ads and no paid sponsorship.
 
+import { readGithubCounts } from "../packages/core/src/github-repo.ts";
+
 const text = (v) => (typeof v === "string" ? v : "");
 
 // Agent package: only from the Releases of this repository, with the sha256 that the agent and the installers check.
@@ -38,4 +40,14 @@ export function buildAppFeed({ config, agora = new Date() }) {
     apoio: { githubSponsors: text(support.githubSponsors), temPix: !!(support.pix && support.pix.chave) },
     cursos: !!(config.cursos && config.cursos.mostrar === true),
   };
+}
+
+/**
+ * The product repository counts the window shows (manager/community.md R11), from catalog/repo.json: added to the feed
+ * after the data build reads them, through the core's rule (readGithubCounts): a repo that is not owner/name leaves
+ * github out; a count that is not a whole number of 0 or more goes as null (unknown).
+ */
+export function githubOf(repo) {
+  const github = readGithubCounts(repo);
+  return github ? { github } : {};
 }

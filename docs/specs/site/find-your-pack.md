@@ -21,7 +21,7 @@ R8. Extra items: outside the chosen pack, with 500 stars or more (`limiteEstrela
 R9. An item that does not run on the PC loses 3 points. An item with the `risco` seal loses 5. An item with verdict `ok` or `addon` gains 0.5.
 R10. Only an item with more than 2 points goes in, from highest to lowest; on a tie, the one with more stars. At most 4 items with a pack, 6 without a pack.
 R11. With no pack and no item, the screen says it found nothing.
-R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal.
+R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal. A pack of theme `design`, `midia` or `jogos` also gets the link "Ver perfis de <tarefa>" to `/profiles?task=web`, `video` or `games` ([../planned/profile-showcase.md](../planned/profile-showcase.md) R19).
 R13. "Plugar" ("Plug in") puts the suggested items in the setup. It is the main button only when there is no pack. The pack is plugged in from its own card.
 R14. Four ready-made ideas fill the field and search right away.
 R15. Each category synonym found adds the category weight: `pixel` 3; `dub` 2.5; `legenda`, `avatar`, `musica`, `jogos`, `local`, `auto` and `docs` 2; `voz`, `img`, `anim` and `mods` 1.5; the others 1. Several words of the same category add up.
@@ -40,7 +40,7 @@ R20. The field opens the browse block of the home page ([home-page.md](home-page
 - `packages/core/src/find-pack.ts:135` — `findPack`, stems and scoring of packs and items
 - `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
 - `apps/web/src/features/find-pack/FindBox.tsx:23` — result: pack, items and Plugar
-- `apps/web/src/features/find-pack/FindBox.tsx:69` — field, ideas, warning and window; `:101` — `goalHow`, the line that says how it works (R20)
+- `apps/web/src/features/find-pack/FindBox.tsx:69` — field, ideas, warning and window; `:110` — `goalHow`, the line that says how it works (R20)
 
 ## Tests
 
