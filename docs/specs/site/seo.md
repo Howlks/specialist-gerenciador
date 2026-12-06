@@ -15,7 +15,7 @@ R4. `WebApplication` structured data in JSON-LD: brand name and description, URL
 R5. The JSON-LD escapes `<` so it does not close the script tag.
 R6. Each page of the `(site)` group has its own canonical (its route) and alternate languages: `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>` as `x-default` (on the home page, `/?lang=pt`, `/?lang=en` and `/`), the same as its sitemap entry (R9).
 R7. Without `marca.url` in the config, `metadataBase`, canonical and alternates do not come out.
-R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/community`, `/setup`, `/how-it-works`, `/support`, `/badge`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`), the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)) one `/items/<id>` per catalog item ([item-page.md](item-page.md)) and one `/packs/<id>` per official pack ([pack-page.md](pack-page.md)). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
+R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/community`, `/profiles`, `/setup`, `/how-it-works`, `/support`, `/badge`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`), the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)) one `/items/<id>` per catalog item ([item-page.md](item-page.md)) and one `/packs/<id>` per official pack ([pack-page.md](pack-page.md)). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
 R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route, each example page, each item page and each pack page they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
 R10. With `marca.url`, `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <url>/sitemap.xml`. Without `marca.url`, it comes out without the `Sitemap` line.
 R11. The legal pages have their own canonical and alternates (see [legal-pages.md](legal-pages.md)). The title is `<título da página> · <marca>` and the description comes from the page generator, not from the slogan.
@@ -25,9 +25,10 @@ R14. Without `marca.url`, `sitemap.xml` comes out empty.
 R15. The legal pages have no Open Graph, Twitter, JSON-LD or visit stats.
 R16. The 404 page only has a title: `Página não encontrada · Page not found · <marca>`, with the brand from `marca.nome`. It has no description, canonical, alternates or Open Graph.
 R17. The shared pack page `/pack` ([shared-pack.md](shared-pack.md) R9) comes out with `noindex` and is not in the sitemap; its canonical is `/pack`, without the code, and its image the default `/og.png`.
+R18. Every page of the `(site)` group links the catalog changes feed in its head: `<link rel="alternate" type="application/rss+xml" href="/feed.xml">` ([catalog-changes-feed.md](../operations/catalog-changes-feed.md) R12). The feed is not in the sitemap.
 
 ## Files
-- `apps/web/src/app/(site)/layout.tsx:17` — site metadata; JSON-LD on line 37
+- `apps/web/src/app/(site)/layout.tsx:17` — site metadata; JSON-LD on line 37; the feed link in the head (R18)
 - `apps/web/src/lib/seo.ts:28` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:8`, `SITE_ROUTES`
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`
@@ -43,6 +44,7 @@ R17. The shared pack page `/pack` ([shared-pack.md](shared-pack.md) R9) comes ou
 - `apps/web/test/export.test.ts` — language, alternates and JSON-LD on the home page; canonical, alternates and Open Graph of `/explore`; the 404 title (R16); `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 14): without a build, R6 and R11 have no proof.
 - `apps/web/test/seal.test.tsx` — `/badge` in the sitemap
 - `tests/test-maintenance.mjs` — `noindex` of the notice and the sitemap in maintenance (R12)
+- `apps/web/test/changes-feed.test.ts` — the feed link in the `(site)` head (R18)
 - No test for R4, R5, R13, R14 and R15.
 
 ## Known failures

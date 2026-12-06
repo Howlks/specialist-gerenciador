@@ -56,11 +56,11 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:190` — `tabOf`; `:193` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:74` — `installed` (filters and open tab); `:102` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/store.ts:75` — `installed` (filters and open tab); `:105` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:380` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:53` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:163` — `update`; `:177` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:55` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:164` — `update`; `:178` — `toggle` in the agent
 
 ## Tests
 

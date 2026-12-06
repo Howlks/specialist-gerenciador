@@ -2,15 +2,23 @@
 import { afterEach, beforeEach, vi } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { _reloadState } from '@/lib/state'
-import { GITHUB_SESSION_KEY } from '@/features/layout/GitHubStars'
+import { GITHUB_SESSION_KEY, _resetGitHubAsk } from '@/features/layout/GitHubStars'
 
 // On a busy machine, the screen takes longer than the default 1 s to change after a response.
 configure({ asyncUtilTimeout: 5000 })
 
-// The GitHub counter asks api.github.com once per session: each test starts as a session that already asked, so no test
-// reaches the network. test/github-stars.test.tsx clears this to test the request with a fake fetch.
+// No test reaches the network: the global fetch refuses (a test that needs an answer stubs its own, and
+// vi.unstubAllGlobals brings back this one).
+globalThis.fetch = (async () => {
+  throw new TypeError('No network in tests')
+}) as typeof fetch
+
+// The GitHub counter asks api.github.com when the stored answer is older than a minute: each test starts with a fresh
+// stored answer without counts (the build counts show) and a page that has not asked yet.
+// test/github-stars.test.tsx replaces it to test the requests with a fake fetch.
 beforeEach(() => {
-  sessionStorage.setItem(GITHUB_SESSION_KEY, '{}')
+  _resetGitHubAsk()
+  sessionStorage.setItem(GITHUB_SESSION_KEY, JSON.stringify({ stars: null, forks: null, at: Date.now() }))
 })
 
 afterEach(() => {

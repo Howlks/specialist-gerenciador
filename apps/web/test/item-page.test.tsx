@@ -214,6 +214,53 @@ describe('the drawer over the item page (R2, R6)', () => {
   })
 })
 
+describe('the author mark (operations/author-claim.md R7, R9)', () => {
+  /** Runs `fn` with a claim on the real item, then puts the item back as it was. */
+  function withClaim(claim: unknown, fn: () => void) {
+    const item = itemById('superpowers')! as unknown as Record<string, unknown>
+    const before = item.claim
+    item.claim = claim
+    try {
+      fn()
+    } finally {
+      if (before === undefined) delete item.claim
+      else item.claim = before
+    }
+  }
+
+  it('shows "O autor revisou" with the login link on the page and in the drawer, only with reviewedAt', () => {
+    withClaim({ login: 'obra', since: '2026-12-01', reviewedAt: '2026-12-05' }, () => {
+      const { unmount } = render(<Providers><ItemPage id="superpowers" /></Providers>)
+      const link = screen.getByRole('link', { name: 'O autor revisou: @obra no GitHub' })
+      expect(link.getAttribute('href')).toBe('https://github.com/obra')
+      expect(link.textContent).toBe('@obra')
+      expect(link.closest('p')?.textContent).toBe('O autor revisou@obra')
+      unmount()
+      render(<Providers><OpenDrawer id="superpowers" /><ItemDrawer /></Providers>)
+      expect(screen.getByRole('link', { name: 'O autor revisou: @obra no GitHub' })).toBeTruthy()
+    })
+  })
+
+  it('an approved claim without a merged change, or a broken one, shows nothing', () => {
+    for (const claim of [{ login: 'obra', since: '2026-12-01' }, { login: 'obra', since: '2026-12-05', reviewedAt: '2026-12-01' }, 'obra']) {
+      withClaim(claim, () => {
+        const { unmount } = render(<Providers><ItemPage id="superpowers" /></Providers>)
+        expect(screen.queryByText('O autor revisou')).toBeNull()
+        unmount()
+      })
+    }
+  })
+
+  it('the texts exist in both languages and never say safe', () => {
+    expect(TEXTS['dr.claim']).toEqual(['O autor revisou', 'Reviewed by the author'])
+    for (const k of ['dr.claim', 'dr.claimAria'] as const) {
+      const [pt, en] = TEXTS[k]
+      expect(pt.trim() && en.trim(), k).toBeTruthy()
+      expect(`${pt} ${en}`, k).not.toMatch(/segur[oa]|\bsafe|\bsecure/i)
+    }
+  })
+})
+
 describe('route, metadata and comments (R1, R3, R6)', () => {
   it('one static page per catalog item, and no other id', () => {
     expect(dynamicParams).toBe(false)

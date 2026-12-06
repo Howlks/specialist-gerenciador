@@ -12,6 +12,7 @@ import { home } from './home'
 import { examples } from './examples'
 import { packs } from './packs'
 import { community } from './community'
+import { profiles } from './profiles'
 import { pc } from './pc'
 import { scripts } from './scripts'
 import { security } from './security'
@@ -27,6 +28,7 @@ export const TEXTS = {
   ...explore,
   ...packs,
   ...community,
+  ...profiles,
   ...setup,
   ...drawer,
   ...app,

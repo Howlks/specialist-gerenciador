@@ -21,6 +21,7 @@ import { installedIds, statusOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { DISCOVER_HASH } from '../../state/store'
 import { TopBar } from '../shell/TopBar'
+import { CommunityPacks, Trending } from './Community'
 import s from './Discover.module.css'
 
 export function DiscoverTop() {
@@ -202,6 +203,13 @@ export function DiscoverBody() {
             </Chips>
           </Group>
         </div>
+      )}
+      {/* The community and the week's trending items only above the unfiltered list (community.md R9). */}
+      {!n && !f.q && (
+        <>
+          <CommunityPacks have={have} />
+          <Trending entries={entries} ctx={ctx} have={have} />
+        </>
       )}
       <p className={s.count} aria-live="polite">
         {t('disc.count', r.list.length)}

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { encodeProfile } from '@specialist-agent/core/codes'
 import { advancedItem, itemById, type Item } from '@/lib/catalog'
 import { setupCode } from '@/lib/codes'
 import { buildPublicConfig } from '@/lib/config'
@@ -87,6 +88,25 @@ describe('shared pack: reading the code (R1, R2)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
     expect(screen.getByText('Este código traz 1 item.')).toBeTruthy()
     expect(location.pathname + location.search).toBe(`/pack?c=${code}`)
+    expect(readState().setup).toEqual([])
+  })
+
+  it('a profile code pasted here shows the profile preview and changes neither the URL nor the setup', () => {
+    openPage(null)
+    const before = location.pathname + location.search
+    const profile = { versao: 1 as const, id: 'meu-video', nome: 'Meu vídeo', nota: 'Vídeos com Remotion.', palavras: ['video'], categorias: ['video'], ligados: ['remotion-skills'], guardados: [] }
+    fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value: encodeProfile(profile) } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
+    const received = screen.getByRole('region', { name: 'Meu vídeo' })
+    expect(within(received).getByText('Perfil recebido')).toBeTruthy()
+    expect(location.pathname + location.search).toBe(before)
+    expect(readState().setup).toEqual([])
+  })
+
+  it('a profile code in ?c= is not read: it shows import.bad and the paste field (Known failures)', () => {
+    openPage(encodeProfile({ versao: 1, id: 'meu-video', nome: 'Meu vídeo', nota: 'x', palavras: [], categorias: [], ligados: ['remotion-skills'], guardados: [] }))
+    expect(screen.getByText(PT.t('import.bad'))).toBeTruthy()
+    expect(screen.getByLabelText('Recebeu um código de setup?')).toBeTruthy()
     expect(readState().setup).toEqual([])
   })
 })

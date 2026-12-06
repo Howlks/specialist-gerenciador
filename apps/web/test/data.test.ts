@@ -6,7 +6,7 @@ import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, gene
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
-import { buildAppFeed } from '../../../scripts/feed-app.mjs'
+import { buildAppFeed, githubOf } from '../../../scripts/feed-app.mjs'
 import { giscusOn, buildPublicConfig, hasSupport } from '@/lib/config'
 
 const ROOT = join(__dirname, '..', '..', '..')
@@ -81,6 +81,13 @@ describe('data build', () => {
     expect(data.app.app).not.toHaveProperty('videoThumbnails')
     expect(buildAppFeed({ config: { app: { videoThumbnails: true } } }).app.videoThumbnails).toBe(true)
     for (const videoThumbnails of [false, 'true', 1, null, undefined]) expect(buildAppFeed({ config: { app: { videoThumbnails } } }).app, String(videoThumbnails)).not.toHaveProperty('videoThumbnails')
+  })
+  it('app feed: the GitHub counts of repo.json, only owner/name and whole counts (data-pipeline R7, manager/community.md R11)', () => {
+    expect(githubOf({ repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 56 })).toEqual({ github: { repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 56 } })
+    expect(githubOf({ repo: 'Howlks/specialist-gerenciador', stars: null, forks: -1 })).toEqual({ github: { repo: 'Howlks/specialist-gerenciador', stars: null, forks: null } })
+    expect(githubOf({ repo: 'Howlks/specialist-gerenciador', stars: 1.5, forks: '3' }).github).toMatchObject({ stars: null, forks: null })
+    for (const repo of ['', 'evil.example/x/y', 'javascript:alert(1)', '../x', 7]) expect(githubOf({ repo, stars: 1, forks: 1 }), String(repo)).toEqual({})
+    expect(githubOf(null)).toEqual({})
   })
   it('courses: only public fields, no paid video or PDF', () => {
     const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'packs', 'modulos']

@@ -84,6 +84,8 @@ export interface CatalogItem {
    * (catalog-format R22). Can be 0 or negative; absent when unknown (a repository seen for the first time or not found).
    */
   trending?: number
+  /** The author claim, `{ login, since, reviewedAt? }` (operations/author-claim.md R6); the site shows the mark with `reviewedAt`. */
+  claim?: { login: string; since: string; reviewedAt?: string }
   /** The connector's tools as its author lists them, checked on `toolsCheckedAt` (connector-tools.md R1). */
   tools?: ConnectorTool[]
   toolsCheckedAt?: string

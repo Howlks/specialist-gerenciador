@@ -1,9 +1,12 @@
 // Data that passes between the local agent and the manager window.
+import type { CommunityFeed } from '@specialist-agent/core/community'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
+
+export type { CommunityFeed }
 
 export type { OS }
 export type Lang = 'pt' | 'en'
@@ -349,6 +352,8 @@ export interface Feed {
   afiliados?: { aviso?: string; avisoEn?: string; nuvem?: { nome?: string; url?: string } }
   apoio?: { githubSponsors?: string; temPix?: boolean }
   cursos?: boolean
+  /** The product repository and its counts from the data build (community.md R11); a count of `null` is unknown. */
+  github?: { repo: string; stars: number | null; forks: number | null }
 }
 
 /** The app's own trash: removed folders kept by the app and orphan .zip files of the web screen (files-on-disk.md R15). */
@@ -524,6 +529,8 @@ export interface BootData {
   settings: Settings
   catalog: Catalog
   feed: Feed
+  /** The community packs downloaded from the site (community.md R3); missing from an older agent. */
+  community?: CommunityFeed
   registry: Registry
   state: ScanState
   hw: Hardware | null

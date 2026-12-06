@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+// What changed in the catalog (operations/catalog-changes-feed.md): compares today's public catalog with the snapshot
+// stored in data/changes.json and keeps the newest 200 entries, which the site publishes as /feed.xml.
+// Never reads the git history: the Actions checkout is shallow. Usage: node scripts/changes.mjs  (or npm run changes)
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const CHANGES_FILE = join(ROOT, "data", "changes.json");
+/** How many entries the file keeps (R4). */
+export const MAX_ENTRIES = 200;
+const KIND_ORDER = ["added", "removed", "updated", "stalled"];
+const FIELDS = ["seal", "version", "name"];
+
+/**
+ * The snapshot of a public catalog (one that carries `seg` and `gh`), by item id: name, effective seal, released commit,
+ * archived and stale (R2).
+ */
+export function snapshotOf(catalog) {
+  const out = {};
+  const itens = [...(catalog.itens || [])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const item of itens) {
+    out[item.id] = {
+      name: item.name,
+      seal: effectiveLevel(item.seg),
+      version: item.seg?.commit || null,
+      archived: !!item.gh?.arquivado,
+      stale: !!item.seg?.achados?.some((a) => a.id === "parado"),
+    };
+  }
+  return out;
+}
+
+/** The entries between two snapshots, for one day, in the order of R4. */
+export function compareSnapshots(before, after, date) {
+  const entries = [];
+  for (const [id, now] of Object.entries(after)) {
+    const was = before[id];
+    if (!was) {
+      entries.push({ date, kind: "added", id, name: now.name });
+      continue;
+    }
+    const changes = {};
+    for (const f of FIELDS) if ((was[f] ?? null) !== (now[f] ?? null)) changes[f] = { from: was[f] ?? null, to: now[f] ?? null };
+    // The first release (no commit before) is not news, and a new commit alone moves every day on an active repository:
+    // the version only shows next to a seal or name change, so it never floods the feed (R3).
+    if (changes.version && changes.version.from === null) delete changes.version;
+    if (changes.seal || changes.name) entries.push({ date, kind: "updated", id, name: now.name, changes });
+    if (now.archived && !was.archived) entries.push({ date, kind: "stalled", id, name: now.name, reason: "archived" });
+    else if (now.stale && !now.archived && !was.stale && !was.archived) entries.push({ date, kind: "stalled", id, name: now.name, reason: "stale" });
+  }
+  for (const [id, was] of Object.entries(before)) if (!after[id]) entries.push({ date, kind: "removed", id, name: was.name });
+  return entries.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** The comparison of two public catalogs with their seals, for the newsletter to reuse (R7). */
+export const compareCatalogs = (oldCatalog, newCatalog, date) => compareSnapshots(snapshotOf(oldCatalog), snapshotOf(newCatalog), date);
+
+/** A snapshot as text that ignores the order of ids and of keys, to tell a real change from a reorder (R5). */
+const canonical = (snapshot) =>
+  JSON.stringify(
+    Object.keys(snapshot)
+      .sort()
+      .map((id) => [id, ...SNAPSHOT_KEYS.map((k) => snapshot[id]?.[k] ?? null)]),
+  );
+const SNAPSHOT_KEYS = ["name", "seal", "version", "archived", "stale"];
+
+/**
+ * The next data/changes.json, or null when nothing changes (R5): without a stored snapshot, it only stores one; otherwise
+ * the new entries go before the old ones and only the newest 200 stay. Items in another order are no change.
+ */
+export function nextChanges(stored, snapshot, date) {
+  if (!stored || !stored.snapshot || typeof stored.snapshot !== "object") return { version: 1, snapshot, entries: [] };
+  const fresh = compareSnapshots(stored.snapshot, snapshot, date);
+  const old = Array.isArray(stored.entries) ? stored.entries : [];
+  if (!fresh.length && stored.version === 1 && old.length <= MAX_ENTRIES && canonical(stored.snapshot) === canonical(snapshot)) return null;
+  return { version: 1, snapshot, entries: [...fresh, ...old].slice(0, MAX_ENTRIES) };
+}
+
+/** The stored file, or null when it does not exist. Invalid JSON throws (R6). */
+export function readStored(file = CHANGES_FILE) {
+  if (!existsSync(file)) return null;
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
+const readOptional = (name, fallback) => (existsSync(join(ROOT, "data", name)) ? read(name) : fallback);
+
+/** Runs the comparison on data/ and writes the file when something changed. Returns what happened. */
+export function run({ file = CHANGES_FILE, date = new Date().toISOString().slice(0, 10), inputs } = {}) {
+  const stored = readStored(file);
+  const data = inputs || {
+    catalogo: read("catalogo.json"),
+    estatisticas: read("estatisticas.json"),
+    config: read("config.json"),
+    seguranca: readOptional("seguranca.json", { conteudo: {} }),
+    revisao: readOptional("seguranca-revisao.json", {}),
+  };
+  const snapshot = snapshotOf(buildPublicCatalog(data));
+  const next = nextChanges(stored, snapshot, date);
+  if (!next) return { written: false, added: 0, first: false };
+  writeFileSync(file, JSON.stringify(next, null, 1) + "\n");
+  const first = !stored?.snapshot;
+  return { written: true, added: first ? 0 : compareSnapshots(stored.snapshot, snapshot, date).length, first };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try {
+    const r = run();
+    if (!r.written) console.log("Mudanças do catálogo: nada novo.");
+    else if (r.first) console.log("Mudanças do catálogo: retrato guardado, sem entradas na primeira vez.");
+    else console.log(`Mudanças do catálogo: ${r.added} entrada(s) nova(s).`);
+  } catch (e) {
+    console.error(`Mudanças do catálogo paradas: ${e.message}`);
+    process.exit(1);
+  }
+}

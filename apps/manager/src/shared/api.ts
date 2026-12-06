@@ -10,6 +10,7 @@ import type {
   BackupResult,
   BootData,
   Changelog,
+  CommunityFeed,
   Feed,
   Hardware,
   Job,
@@ -131,6 +132,8 @@ export interface SaEvents {
   request: PlanRequest | null
   catalog: Catalog
   feed: Feed
+  /** The community packs, when a newer file came from the site (community.md R2). */
+  community: CommunityFeed
   update: AppUpdateState
   account: AccountState
 }
@@ -159,5 +162,5 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'community', 'update', 'account'] as const satisfies readonly SaEvent[]
 

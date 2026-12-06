@@ -8,13 +8,13 @@
 
 ## Rules
 
-R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
+R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`. `data/changes.json` is not an input of the data build: the site reads it directly for `/feed.xml` (`operations/catalog-changes-feed.md`).
 R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`. Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal), when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28) and, when the stats know the weekly gain, `trending` (`core/catalog-format.md` R22).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
 R6. Security findings go out without `trecho` and without `linha`: third-party code does not go to the site.
-R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), `app.videoThumbnails` (present, as `true`, only with `config.app.videoThumbnails === true`; the window's video thumbnails, `manager/drawer-and-media.md` R27), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
+R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), `app.videoThumbnails` (present, as `true`, only with `config.app.videoThumbnails === true`; the window's video thumbnails, `manager/drawer-and-media.md` R27), affiliates, support (`githubSponsors`, `temPix`), `cursos` (true only with `config.cursos.mostrar === true`) and `github` (`repo`, `stars`, `forks`), the product repository counts of `repo.json` (R23) that the window shows ([../manager/community.md](../manager/community.md) R11), added by `githubOf` after the counts are read: a `repo` that is not `owner/name` leaves `github` out, a count that is not a whole number of 0 or more goes as `null`. The feed bundled in the agent package has no `github`.
 R8. The feed only accepts a package at `https://github.com/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `https://github.com/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (old name, owner transition), with a 64-hex sha256. `Howlks/specialist-agent` is another repository and is refused. Otherwise `url` and `sha256` are empty. Same rule as `operations/supply-chain.md` R4.
 R9. The feed carries only public data, field by field: never the person in charge, the email, the CNPJ or the Pix key.
 R10. `npm.json` stores the version published on npm, only if it is 3 or newer. Without internet or on error: empty.
@@ -35,10 +35,10 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Files
 
-- `scripts/data.mjs:140` — `generateData`; `:164` — `readInputs`; `:173` — `main`; `:28` — `npmVersion`; `:43` — `repoStats`; `:62` — `mergeContributors`; `:95` — `contributorList` (R23)
+- `scripts/data.mjs:142` — `generateData`; `:169` — `readInputs`; `:179` — `main`; `:30` — `npmVersion`; `:45` — `repoStats`; `:64` — `mergeContributors`; `:97` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `scripts/public-catalog.mjs:39` — `buildPublicCatalog`; `:15` — `sealOf`; `:34` — `gateRisk`
-- `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
+- `scripts/feed-app.mjs:13` — `agentPackage`; `:20` — `buildAppFeed`; `:50` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
@@ -46,7 +46,7 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true`, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24)
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true` and the `github` counts only as `owner/name` with whole counts, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures

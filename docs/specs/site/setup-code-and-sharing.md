@@ -18,7 +18,7 @@ R4. The site keeps only the ids that exist in the catalog, in order and without 
 R5. "Compartilhar" ("Share") opens a box with `<origem>/pack?c=<código>` and copies the link the moment the box opens. Whoever opens it sees the pack before anything goes into their setup ([shared-pack.md](shared-pack.md) R7).
 R6. The code carries only what the user plugged in, without the resolved dependencies.
 R7. `?setup=<código>` only works on the pages of the `(site)` group. The legal pages (`(legal-pt)` and `(legal-en)`) ignore the parameter.
-R8. "Recebeu um código?" on the packs page adds the items to the setup. A code with no valid id shows `import.bad`.
+R8. "Recebeu um código?" on the packs page adds the items to the setup. A code with no valid id shows `import.bad`. A profile code (`SAP-`) adds nothing: it shows the profile preview ([../planned/profile-showcase.md](../planned/profile-showcase.md) R17).
 R9. Items already in the setup do not repeat. If nothing is new, the toast is `toast.already`.
 R10. If the browser does not allow copying, the field is selected for the user to copy by hand.
 R11. With the box open, each setup change generates a new link and copies again.

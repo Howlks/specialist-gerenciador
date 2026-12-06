@@ -37,7 +37,7 @@ R22. An item whose `seg.commit` is present and does not match `^[0-9a-f]{40}$` (
 - `packages/core/src/catalog.ts:69` — `validateCatalog`
 - `packages/core/src/catalog.ts:129` — `normalizeCatalog`
 - `packages/core/src/catalog.ts:166` — `catalogUrl`
-- `packages/core/src/catalog.ts:211` — `downloadCatalog`; `:179` — `readLimited` (bytes)
+- `packages/core/src/catalog.ts:214` — `downloadCatalog`; `:182` — `readLimited` (bytes)
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--update`)

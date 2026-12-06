@@ -134,6 +134,7 @@ export function createRpc(d: RpcDeps) {
       settings: settings.get(),
       catalog: c.catalog,
       feed: c.feed,
+      community: c.community,
       registry: registry.get(),
       state: c.stateForWindow(),
       hw: c.hw,
