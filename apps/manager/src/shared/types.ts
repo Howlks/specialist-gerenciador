@@ -26,6 +26,8 @@ export interface Settings {
   placa?: ReportedGpu | null
   /** The context window picked on the Usage screen (200000 or 1000000); null follows the model (usage.md R27). */
   contextWindow?: number | null
+  /** The "sign in with Google" line on the Installed screen was closed (google-account.md R20). */
+  accountHintClosed?: boolean
 }
 
 /** Brand (nvidia, amd, intel, apple or none) and GPU memory in GB; whatever is missing follows the detected one. */
@@ -457,6 +459,8 @@ export interface AccountState {
   error: AccountErrorCode | null
   /** Items chosen on the site that are not yet on this computer. */
   chosen: string[]
+  /** Signed out by Google, not by "Sair": the local profile still has this computer (google-account.md R19). */
+  ended: boolean
 }
 
 /**

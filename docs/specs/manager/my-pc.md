@@ -30,7 +30,7 @@ R16. A thread that throws or ends without an answer does not leave the PC null: 
 - `apps/manager/src/agent/workers/hw-worker.ts:12` — detection, tools and disk (`freeDiskGB` in `packages/core/src/node/hardware.ts:91`)
 - `apps/manager/src/agent/rpc.ts:233` — changing the base folder detects again
 - `apps/manager/src/agent/controller.ts:196` — `detectHw`; `runWorker` (R16) on line 142; `withGpu` (R15) on line 159
-- `apps/manager/src/agent/store.ts:27` — `validGpu`, the check of the `placa` setting
+- `apps/manager/src/agent/store.ts:28` — `validGpu`, the check of the `placa` setting
 - `apps/manager/src/interface/src/features/pc/FixGpu.tsx:11` — fixing the GPU
 - `apps/manager/src/interface/src/state/actions.ts:351-356` — `refreshHw` and `seeFits`; `readHw` (R16) on line 98; `:84` — open, with the warning when it did not work
 - `apps/manager/src/interface/src/features/pc/PcScreen.tsx:33` — the screen and the count (line 55); "informado por você" (R15) on line 65; the reason text (R16) on line 69

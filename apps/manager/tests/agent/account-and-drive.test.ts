@@ -37,7 +37,7 @@ function google() {
 }
 
 /**
- * With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and returns null, like `vault.ts`. With
+ * With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and throws, like `vault.ts`. With
  * `apagarFalha`, deleting it throws, like `apagar` when the file is still there.
  */
 function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string | null, leituraFalha: false, apagarFalha: false }, entries: Entry[] = []) {
@@ -46,7 +46,10 @@ function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string
     clientId: 'cliente',
     clientSecret: 'segredo',
     vault: {
-      read: async () => (cofre.leituraFalha ? null : cofre.valor),
+      read: async () => {
+        if (cofre.leituraFalha) throw Object.assign(new Error('EBUSY: conta.json'), { code: 'EBUSY' })
+        return cofre.valor
+      },
       write: async (v) => {
         if (v === null && cofre.apagarFalha) throw Object.assign(new Error('EBUSY: conta.json'), { code: 'EBUSY' })
         cofre.valor = v
@@ -104,7 +107,8 @@ describe('Google account and Drive (#139)', () => {
     g.recusar = true
     cofre.leituraFalha = true
     await conta.sync()
-    expect(conta.get()).toMatchObject({ user: null, error: 'signed-out', busy: null })
+    // The vault is still there: Google ended nothing, so the card does not say it did (R19).
+    expect(conta.get()).toMatchObject({ user: null, error: 'signed-out', busy: null, ended: false })
     expect(cofre.valor).toBe(STORED)
     expect(g.revogados).toBe(0)
     // The read comes back and the next start is still signed in.
