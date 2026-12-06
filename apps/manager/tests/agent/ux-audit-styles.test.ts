@@ -1,5 +1,5 @@
 // UX audit, the styles the window tests cannot read (vitest leaves the CSS empty in jsdom): text contrast in light and dark
-// (installed-screen.md R32), the row outline inside the table and the name cut without the marks (R31, R16), the pack foot
+// (installed-screen.md R33), the row outline inside the table and the name cut without the marks (R32, R16), the pack foot
 // that wraps (packs-screen.md R5) and the Discover empty state across the grid (discover-screen.md R18).
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -68,9 +68,10 @@ const ON_SCREEN: [string, string, string][] = [
   ['suggestion eyebrow (Installed.module.css .why)', '--copper-text', '--surface'],
   ['"Prévia e vídeos" on a pack card (Media.module.css .more summary)', '--copper-text', '--surface'],
   ['check strip label (Blocks.module.css .strip)', '--copper-text', '--copper-soft'],
+  ['selected tab count (Tabs.module.css .count)', '--copper-text', '--copper-soft'],
 ]
 
-describe('text contrast (installed-screen.md R32)', () => {
+describe('text contrast (installed-screen.md R33)', () => {
   test('every text color reaches 4.5:1 on its backgrounds, in light and dark', () => {
     for (const dark of [false, true]) {
       const get = theme(dark)
@@ -147,7 +148,7 @@ describe('text contrast (installed-screen.md R32)', () => {
 })
 
 describe('layout rules', () => {
-  test('a focused row shows its outline inside the table, and only the name is cut (installed-screen.md R31, R16)', () => {
+  test('a focused row shows its outline inside the table, and only the name is cut (installed-screen.md R32, R16)', () => {
     const table = ui('components/Table.module.css')
     expect(table).toMatch(/\.table \{[^}]*overflow: hidden/)
     expect(table).toContain('.row:focus-visible { outline-offset: -2px }')

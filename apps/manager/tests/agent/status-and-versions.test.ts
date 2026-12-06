@@ -151,7 +151,8 @@ describe('git and marketplace without an answer', () => {
     const ok = execWith((_cmd, args) => (calls.push(args.slice(0, 2).join(' ')), { code: 0, out: '{}', err: '' }))
     calls.length = 0
     expect((await createClaude(ctx, ok).updatePlugin('p@m')).ok).toBe(true)
-    expect(calls).toEqual(['plugin marketplace', 'plugin update'])
+    // The version read before the plugin command (claude-code-version.md R2) is not a plugin call.
+    expect(calls.filter((c) => c !== '--version')).toEqual(['plugin marketplace', 'plugin update'])
   })
 })
 

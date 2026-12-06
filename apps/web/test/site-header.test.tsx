@@ -46,7 +46,15 @@ describe('site header', () => {
   it('the row has the sections, the compact tools (short sign-in, the star count) and a menu button that controls the menu sheet', () => {
     render(<Providers config={withSupport}><Header /></Providers>)
     const row = screen.getByRole('navigation', { name: 'Seções' })
-    expect(within(row).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(ROUTES.map((r) => r.href))
+    // No "Início" in the row: the logo is the link to the home page, marked as the current page there (R3, R4).
+    expect(within(row).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(ROUTES.map((r) => r.href).filter((h) => h !== '/'))
+    const logo = screen.getByRole('link', { name: 'Specialist Agent, início' })
+    expect(logo.getAttribute('href')).toBe('/')
+    expect(logo.getAttribute('aria-current')).toBe('page')
+    // Apoiar is the heart only in the row; the word is its name and its tooltip.
+    const support = screen.getAllByRole('button', { name: 'Apoiar' })[0]!
+    expect(seen(support)).toBe('')
+    expect(support.getAttribute('title')).toBe('Apoiar')
     const gh = screen.getByRole('link', { name: 'GitHub: Specialist Agent, 1.284 estrelas e 97 forks. Abre numa nova aba.' })
     expect(gh.getAttribute('target')).toBe('_blank')
     expect(seen(gh)).toMatch(/^1,3\smil$/)

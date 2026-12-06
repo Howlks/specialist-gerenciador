@@ -1,3 +1,7 @@
+// Part of the drawer about the catalog item, one piece per tab (drawer-and-media.md R25): what it does, the PC and the
+// preview in "Visão geral"; how to use and the catalog actions in "Instalar"; the numbers, the note and the packs in
+// "Detalhes". The videos and the security have their own tabs.
+import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { VerdictTag } from '../../components/Badges'
 import { ActionsRow, Banner, Facts } from '../../components/Blocks'
@@ -9,24 +13,18 @@ import { useVerdict } from '../../hooks/useVerdict'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
-import { videosToShow } from '@specialist-agent/core/media'
-import { Preview, Videos } from '../media/Media'
-import { SecuritySection } from './SecuritySection'
+import { ConnectorTools } from './ConnectorTools'
+import { Preview } from '../media/Media'
 import s from './Details.module.css'
 
-/** Part of the drawer about the catalog item: what it does, numbers, security, PC, how to use and packs. */
-export function CatalogDetails({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
-  const { t, tx, ptx, rel, fmtNum, level, envShort, powers, lang, lab } = useI18n()
-  const a = useActions()
-  const catalog = useUi((st) => st.catalog)
-  const brand = useUi((st) => st.hw?.pc?.brand)
-  const os = useUi((st) => st.os)
+/**
+ * "Visão geral": what it does, the advanced-use warning, the powers, a connector's tools (R28, with the installed
+ * connector's measurement when opened by key), the PC verdict (R14) and the preview (R15, R16).
+ */
+export function CatalogOverview({ item: m, measured }: { item: CatalogItem; measured?: MeasuredConnector }) {
+  const { t, tx, powers, lab } = useI18n()
   const v = useVerdict(m)
-  const g = m.gh || {}
   const list = powers(m)
-  const run = tx(m, 'run')
-  const note = tx(m, 'note')
-  const packs = catalog.pacotes.filter((p) => p.mods.includes(m.id))
   return (
     <>
       <div>
@@ -36,8 +34,6 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
         </p>
       </div>
       <AdvancedItemNotice item={m} />
-      <Preview preview={m.previa} summary={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
-      <Videos videos={videosToShow(m.videos, lang)} />
       {list.length > 0 && (
         <div>
           <h3>{t('d.powers')}</h3>
@@ -48,17 +44,7 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
           </ul>
         </div>
       )}
-      <Facts
-        items={[
-          [t('d.stars'), fmtNum(g.estrelas)],
-          [t('d.contrib'), fmtNum(g.contribuidores)],
-          [t('d.license'), g.licenca || '—'],
-          [t('d.push'), g.push ? rel(g.push) : '—'],
-          [t('d.level'), level(m.lvl)],
-          [t('d.where2'), <span className={s.envs}>{m.env.map(envShort).join(', ')}</span>],
-        ]}
-      />
-      <SecuritySection item={m} />
+      <ConnectorTools item={m} measured={measured} />
       {v && v.k !== 'addon' && (
         <div>
           <h3>{t('d.pc')}</h3>
@@ -67,21 +53,24 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
         </div>
       )}
       {v?.k === 'no' && <CloudOffer />}
+      <Preview preview={m.previa} summary={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
+    </>
+  )
+}
+
+/** "Instalar": how to use (R20) and the catalog actions (R11). */
+export function CatalogInstall({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
+  const { t, tx } = useI18n()
+  const a = useActions()
+  const brand = useUi((st) => st.hw?.pc?.brand)
+  const os = useUi((st) => st.os)
+  const run = tx(m, 'run')
+  return (
+    <>
       {run && (
         <div>
           <h3>{t('d.howto')}</h3>
           <p className={s.run}>{run.replace(/\{TORCH\}/g, brand === 'nvidia' && os !== 'mac' ? 'cuda' : 'cpu')}</p>
-        </div>
-      )}
-      {note && (
-        <Banner tone="warn" icon="alert">
-          {note}
-        </Banner>
-      )}
-      {packs.length > 0 && (
-        <div>
-          <h3>{t('d.packs')}</h3>
-          <Minis items={packs.map((p) => ({ key: p.id, label: ptx(p, 'name') }))} onPick={() => a.nav('packs')} />
         </div>
       )}
       <ActionsRow>
@@ -101,6 +90,41 @@ export function CatalogDetails({ item: m, installed, manageKey }: { item: Catalo
           GitHub
         </ExternalLink>
       </ActionsRow>
+    </>
+  )
+}
+
+/** "Detalhes": the numbers (R10), the note and the packs that contain it. */
+export function CatalogFacts({ item: m }: { item: CatalogItem }) {
+  const { t, tx, ptx, rel, fmtNum, level, envShort } = useI18n()
+  const a = useActions()
+  const catalog = useUi((st) => st.catalog)
+  const g = m.gh || {}
+  const note = tx(m, 'note')
+  const packs = catalog.pacotes.filter((p) => p.mods.includes(m.id))
+  return (
+    <>
+      <Facts
+        items={[
+          [t('d.stars'), fmtNum(g.estrelas)],
+          [t('d.contrib'), fmtNum(g.contribuidores)],
+          [t('d.license'), g.licenca || '—'],
+          [t('d.push'), g.push ? rel(g.push) : '—'],
+          [t('d.level'), level(m.lvl)],
+          [t('d.where2'), <span className={s.envs}>{m.env.map(envShort).join(', ')}</span>],
+        ]}
+      />
+      {note && (
+        <Banner tone="warn" icon="alert">
+          {note}
+        </Banner>
+      )}
+      {packs.length > 0 && (
+        <div>
+          <h3>{t('d.packs')}</h3>
+          <Minis items={packs.map((p) => ({ key: p.id, label: ptx(p, 'name') }))} onPick={() => a.nav('packs')} />
+        </div>
+      )}
     </>
   )
 }

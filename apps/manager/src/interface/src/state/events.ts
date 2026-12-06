@@ -30,6 +30,10 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
   const offs = [
     // A new scan may come after an update: the "Na web" list compares the installed skills again (on-the-web.md R20).
     api.on('state', (scan) => {
+      // A new Update Claude result that worked: the banner goes away and a short line names the version (claude-code-version.md R10).
+      const before = get().scan.claudeCode?.result
+      const after = scan.claudeCode?.result
+      if (after?.kind === 'updated' && after.version && after.at !== before?.at) actions.toast(translator(get().lang).t('cc.updated', after.version))
       actions.applyScan(scan)
       actions.refreshWeb()
     }),

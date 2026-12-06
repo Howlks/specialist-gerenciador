@@ -9,12 +9,12 @@
 ## Rules
 
 R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`.
-R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`. Do not edit by hand.
+R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`. Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
-R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats) and `seg` (security seal).
+R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal), when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28) and, when the stats know the weekly gain, `trending` (`core/catalog-format.md` R22).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
 R6. Security findings go out without `trecho` and without `linha`: third-party code does not go to the site.
-R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
+R7. `app.json` is the agent feed: `app.versao`, `app.agente` (`url`, `sha256`), `app.videoThumbnails` (present, as `true`, only with `config.app.videoThumbnails === true`; the window's video thumbnails, `manager/drawer-and-media.md` R27), affiliates, support (`githubSponsors`, `temPix`) and `cursos` (true only with `config.cursos.mostrar === true`).
 R8. The feed only accepts a package at `https://github.com/Howlks/specialist-gerenciador/releases/download/<tag>/<file>.tgz` or `https://github.com/HerbertJulio/specialist-agent/releases/download/<tag>/<file>.tgz` (old name, owner transition), with a 64-hex sha256. `Howlks/specialist-agent` is another repository and is refused. Otherwise `url` and `sha256` are empty. Same rule as `operations/supply-chain.md` R4.
 R9. The feed carries only public data, field by field: never the person in charge, the email, the CNPJ or the Pix key.
 R10. `npm.json` stores the version published on npm, only if it is 3 or newer. Without internet or on error: empty.
@@ -22,31 +22,33 @@ R11. `config.cursos.supabaseAnonKey` with a secret key (`sb_secret_` or the `ser
 R12. `scripts/build.mjs` is a shortcut for `data.mjs`.
 R13. `npm run build` runs `data.mjs`, the site build and `scripts/maintenance.mjs`, in that order.
 R14. Optional inputs, with an empty default when missing: `data/cursos.json` (`{ versao: 1, cursos: [] }`), `data/seguranca.json` (`{ conteudo: {} }`) and `data/seguranca-revisao.json` (`{}`).
-R15. Seal: `seg.verificadoEm` falls back to `estatisticas.atualizadoEm` when missing. An item that is not scanned (kind outside `plugin`, `mod`, `skill`, `mcp`) gets only the package findings (`npx`, `uvx`). `limiteEstrelas` comes from `config.curadoria.limiteEstrelas`, with default 500.
+R15. Seal: `seg.verificadoEm` falls back to `estatisticas.atualizadoEm` when missing. Every item, of any kind, takes its repository's scan record (`operations/catalog-security.md` R4, R13); a repository with only package findings (`npx`, `uvx`) brings only those, with `conteudo` not checked. `limiteEstrelas` comes from `config.curadoria.limiteEstrelas`, with default 500.
 R16. Risk gate: an item with effective seal `risco` (the curation review overrides the robot) and without `avancado` gets `avancado: 1` and the `risco` warning in PT and EN, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. Details in `operations/catalog-security.md` (R14).
-R17. `validateCourses` is part of the same check: `cursos` list required; `id` in lowercase letters, digits and hyphen, no repeats; `status` `em-breve` or `aberto`; title on the course, the module and the lesson; at least one module and one lesson per module; `checkout`, when present, with `https://`; the video of a preview lesson only as a YouTube id or link.
+R17. `validateCourses` is part of the same check: `cursos` list required; `id` in lowercase letters, digits and hyphen, no repeats; `status` `em-breve` or `aberto`; title on the course, the module and the lesson; at least one module and one lesson per module; `checkout`, when present, with `https://`; the video of a preview lesson only as a YouTube id or link; `packs`, when present, a list of catalog pack ids with no repeats, which the public file carries only when it has ids (`site/pack-page.md` R5).
 R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` and `modulos`. The video only goes in the lesson with `previa`, reduced to the YouTube id. `checkout` without `https://` goes out empty.
 R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
 R20. `npm test` goes through `data.mjs` via `npm run build`.
-R21. Only `catalog/catalog.json` is versioned; the other four are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
-R22. The site build and dev stop with exit code 1 if any of the five files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
-R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) with its stars and forks, read from the public GitHub API without a token, for the site's GitHub link ([../site/github-stars.md](../site/github-stars.md)). Without internet, on the API limit or on any error the counts are `null` and the build goes on.
+R21. Only `catalog/catalog.json` is versioned; the other five are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
+R22. The site build and dev stop with exit code 1 if any of the six files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
+R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) with its stars and forks, read from the public GitHub API without a token, for the site's GitHub link ([../site/github-stars.md](../site/github-stars.md)). Without internet, on the API limit or on any error the counts are `null` and the build goes on. It also holds `contributors`, the list of the community page ([../site/community-hub.md](../site/community-hub.md) R8): the code authors from the public contributors API without a token (no `Bot` accounts, no logins ending in `[bot]`), then the authors of the packs of `data/comunidade.json` that the showcase shows (a title, a `https://github.com/` address and at least one item still in the catalog), each with `login`, `avatar` (only from `https://avatars.githubusercontent.com/`) and `roles` (`code`, `pack` or both); `null` on any error, and the build goes on. A `data/comunidade.json` with invalid JSON stops the data step with the "Dados parados" message, like the other inputs.
+R24. `community.json` is the public feed of the community packs, with English keys: `{ version: 1, generatedAt, packs: [{ number, title, author: { login, avatar }, url, createdAt, items }] }`, with `generatedAt` the time of the data build (ISO 8601) and `packs` the packs of `data/comunidade.json` that the showcase shows, already checked by the core rule (`operations/community-showcase.md` R21, R22), in the order of the file. Without `data/comunidade.json`, `packs` is empty. The site serves it as `/community.json` (`site/routes-and-static-export.md` R3) for the window and anyone else.
 
 ## Files
 
-- `scripts/data.mjs:84` — `generateData`; `:108` — `readInputs`; `:117` — `main`; `:26` — `npmVersion`; `:41` — `repoStats` (R23)
-- `scripts/public-catalog.mjs:38` — `buildPublicCatalog`; `:13` — `sealOf`; `:33` — `gateRisk`
+- `scripts/data.mjs:140` — `generateData`; `:164` — `readInputs`; `:173` — `main`; `:28` — `npmVersion`; `:43` — `repoStats`; `:62` — `mergeContributors`; `:95` — `contributorList` (R23)
+- `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
+- `scripts/public-catalog.mjs:39` — `buildPublicCatalog`; `:15` — `sealOf`; `:34` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
-- `scripts/courses.mjs:29` — `validateCourses`; `:57` — `buildPublicCourses`; `:99` — `checkCoursesConfig`
+- `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
-- `.gitignore:11-14` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`
+- `.gitignore:11-15` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed, public courses, secret key, npm version, GitHub counts (R23)
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true`, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures
 
-- `data/config.json:53` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.
+- `data/config.json:54` points the package to `HerbertJulio/specialist-agent`. This is intentional (owner transition) and depends on the GitHub redirect.

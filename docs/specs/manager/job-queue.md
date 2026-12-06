@@ -9,13 +9,13 @@ Every change becomes a job with steps. The queue runs one job at a time, shows t
 ## Rules
 
 R1. One job at a time, in order of arrival.
-R2. Job types: `install`, `update`, `enable`, `disable`, `remove`, `rollback`.
+R2. Job types: `install`, `update`, `enable`, `disable`, `remove`, `rollback` and `claude-update` (runs `claude update`, `claude-code-version.md` R10 and R12; its target is `claude`).
 R3. States: `queued`, `running`, `waiting` (waiting for approval), `done`, `manual`, `error`, `canceled`.
 R4. The list keeps up to 60 jobs. Those still to run never leave; the oldest finished ones leave.
 R5. Log: up to 3000 lines per job, 2000 characters per line, with no ANSI codes. Blank lines are dropped and a lone `\r` becomes a line break. The window receives the last 400. Log sends are grouped in a single 120 ms timer, which sends the job that set it.
 R6. Step types: `header` (opens an item), `mkdir`, `exec`, `shell`, `fn`, `note`, `copy`, `open`.
 R7. `note`, `copy` and `open` become a manual step (`manual`). Only `open` with `auto` opens on its own (system settings).
-R8. A step with `unlessExists` is skipped if the path already exists and, with `cloneOf`, is a clone of that address, with a line in the log that says the folder was used without updating. A folder that exists and is not a clone of that address makes the step fail, with the folder and the address in the log, in Portuguese and English, without touching it (`core/install-plan.md` R24).
+R8. A step with `unlessExists` is skipped if the path already exists and, with `cloneOf`, is a clone of that address, with a line in the log that says the folder was used without updating. A folder that exists and is not a clone of that address makes the step fail, with the folder and the address in the log, in Portuguese and English, without touching it (`core/install-plan.md` R24). A step with `afterClone` runs only when the `unlessExists` step of that folder ended `ok` in the same job; otherwise it is skipped, so the fetch and checkout of the analyzed commit never touch a folder that already existed (`core/install-plan.md` R26). When a step with `afterClone` ends in error or is cancelled, the queue removes that folder, which the same job had just cloned, with a line in the log in Portuguese and English, so the next install clones again instead of reusing a clone at a commit that was not analyzed.
 R9. An error in an item's step skips the following steps of that item and moves on to the next item.
 R10. An error in a step outside an item (prerequisite), without tolerance (`lenient`), ends the job.
 R11. Final state: `error` if any item or step failed; otherwise `manual` if a manual step is left; otherwise `done`.
@@ -37,12 +37,12 @@ R26. A job that reaches the window removes its targets from the pending list.
 R27. Each `exec` or `shell` step has two limits: 15 minutes without any output and 2 hours in total. A `timeout` field (ms) in the step itself replaces both. When one runs out, the job's processes die, the step becomes `error` as in an exception (R23) and the log gets a line with the limit.
 R28. The queue does not create a job when a job still in `queued`, `running` or `waiting`, of the same type, already covers all its items (`targets`): it returns that job. The same removal confirmed in two windows, or twice, runs once. A job without items is always a new one; a finished job covers nothing.
 R29. The queue lives only in the agent's memory: restarting the agent drops the jobs and their logs, and a job cut by a restart does not resume (its processes die with the agent). The history of what was installed, updated or removed is the `job` line in `log.md` R8.
-R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
+R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, `claude update` 5 minutes, the wait for the administrator window 15 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
 
 ## Files
 
 - `apps/manager/src/agent/jobs.ts:62` — the queue; step and time limits in `:89`; running a job in `:195`; cancel, answer and clear in `:273`
-- `apps/manager/src/agent/rpc.ts:205-209` — `cancel`, `answer` and `clearJobs` coming from the window
+- `apps/manager/src/agent/rpc.ts:220-224` — `cancel`, `answer` and `clearJobs` coming from the window
 - `apps/manager/src/agent/controller.ts:245` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
 - `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)
@@ -54,7 +54,7 @@ R30. An `fn` step has no queue time limit of its own: each program it opens has 
 ## Tests
 
 - `apps/manager/tests/agent/core.test.ts` — steps, manual step, tolerated error, approval, cancel, limit of 60 and order; an acceptance with another text is denied and the command never gets it (R21); the same action confirmed twice returns the job still to run (R28); `:561` — cancel kills only the job's processes (`exec` and `fn` step), the 15-minute and 2-hour limits and the step `timeout` (R13, R27); "cancelling a removal kills the trash program, leaves the folder where it was and frees the queue at once" (R13).
-- `apps/manager/tests/agent/install-plan.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8).
+- `apps/manager/tests/agent/install-plan.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8); the fetch and checkout of the analyzed commit run only after a fresh clone, and a failed fetch removes that clone so the next install clones again (R8).
 - `apps/manager/tests/interface/regressions.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
 - `apps/manager/tests/agent/installed-and-discover-screens.test.ts` and `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).
 - Approving and cancelling from the window, opening and closing jobs and the end toasts have no test.

@@ -33,9 +33,9 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 ## Files
 
 - `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
-- `packages/core/src/types.ts:111` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
-- `packages/cli/src/mcp/tools.ts:245` — `get_item` with `guia` (R1 to R4); `:276` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
-- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `short` (R10); `:136` — `prune` (R3, R8)
+- `packages/core/src/types.ts:127` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
+- `packages/cli/src/mcp/tools.ts:262` — `get_item` with `guia` (R1 to R4); `:294` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
+- `packages/cli/src/mcp/tools.ts:85`, `:103`, `:109` — descriptions and `short` (R10); `:153` — `prune` (R3, R8)
 - `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together
 
 ## Tests
@@ -51,7 +51,7 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 - `get_item` returns raw `securityCheck`, and a null `conteudo` check looks like "does not apply": the AI does not know the code was not read. In compact mode the field is cut and the AI is left with nothing about security. `packages/cli/src/mcp/tools.ts:251`, `packages/cli/src/mcp/tools.ts:135`
 - No description tells the AI to explain the item: `install_plan` only asks for the advanced-use warnings and `open_in_app`, the user's yes. `packages/cli/src/mcp/tools.ts:105`, `:111`
 - The `install_plan` `steps` come out in Portuguese ("cria a pasta", "página para baixar") inside an answer in English. `packages/cli/src/install/print.ts:11-12`
-- `Catalog` has no `tiposInfo` or `en`, and `guia.ts` does not exist. This spec comes after `planned/guides-and-tips.md` R1 to R8 and the `recomendar` of `planned/advisor.md` R4. `packages/core/src/types.ts:111`
+- `Catalog` has no `tiposInfo` or `en`, and `guia.ts` does not exist. This spec comes after `planned/guides-and-tips.md` R1 to R8 and the `recomendar` of `planned/advisor.md` R4. `packages/core/src/types.ts:113`
 - The effective level (the review wins) is already in `packages/cli/src/mcp/tools.ts:67`; `leuDe` does not create another copy, it uses the core one that guides-and-tips consolidates.
 - Outside this spec: guide for the `instalar` items of `recomendar` (the AI calls `get_item` with the id), guide for `list_packs` and for `find_skills` (item already stashed, no install) and the profile explanation (`planned/guides-and-tips.md` R14 to R17).
 - Outside this spec: the AI saying "two items do the same thing" and tips per task. Owners: `system-tips` and `community-tips`.

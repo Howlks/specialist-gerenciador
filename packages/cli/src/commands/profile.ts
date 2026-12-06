@@ -1,17 +1,27 @@
 // specialist-agent profile: enables only what the job uses (video, web, dados, jogos...) and stashes the rest in the library.
 // profile --restore goes back to the state before the first profile. The profiles are specialist-context's.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
-import { AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
+import { AIS, AI_NAME, HOME_FOLDER, PROFILES_FILE, type Ai } from 'specialist-context'
+import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
-import { openController, readAi } from '../context-controller.ts'
+import { getCatalog } from '../context.ts'
+import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
 import { LEGACY_PROFILE_ACTIONS } from '../legacy-names.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
+import { exportProfile, importProfile, type ImportDeps } from './profile-share.ts'
 
-export type ProfileAction = 'pin' | 'unpin'
+export type ProfileAction = 'pin' | 'unpin' | 'export' | 'import'
 
-/** The English subcommands and the hidden Portuguese ones; any other word is a profile name. */
-export const PROFILE_ACTIONS: Readonly<Record<string, ProfileAction>> = { ...LEGACY_PROFILE_ACTIONS, pin: 'pin', unpin: 'unpin' }
+/** The English subcommands and the hidden Portuguese ones; any other word is a profile name. `export` and `import` have no Portuguese name. */
+export const PROFILE_ACTIONS: Readonly<Record<string, ProfileAction>> = { ...LEGACY_PROFILE_ACTIONS, pin: 'pin', unpin: 'unpin', export: 'export', import: 'import' }
+
+/** `--format` belongs only to `export` and `--update` only to `import`. */
+export function checkProfileFlags(action: ProfileAction | undefined, flags: Flags): void {
+  if (flags.format !== undefined && action !== 'export') throw new UsageError(`A opção --format só serve para ${CLI} profile export.`)
+  if (flags.update && action !== 'import') throw new UsageError(`A opção --update só serve para ${CLI} profile import.`)
+  if (flags.restore && (action === 'export' || action === 'import')) throw new UsageError(`--restore não serve para profile ${action}.`)
+}
 
 function list(ctl: ContextController): number {
   const states = ctl.library.read().profiles
@@ -22,7 +32,7 @@ function list(ctl: ContextController): number {
   const pinned = ctl.profilesConfig().pinned
   say()
   say(c.dim(`  Sempre ligados (fixos): ${pinned.length ? pinned.join(', ') : 'nenhum'}. Plugins com hooks também ficam.`))
-  say(c.dim(`  Ligar:     ${CLI} profile video [--ai claude|cursor|codex|all] [--dry-run]`))
+  say(c.dim(`  Ligar:     ${CLI} profile video [--ai ${[...AIS, 'all'].join('|')}] [--dry-run]`))
   say(c.dim(`  Voltar:    ${CLI} profile --restore`))
   say(c.dim(`  Fixar:     ${CLI} profile pin <id ou nome>   (soltar: profile unpin)`))
   say(c.dim(`  Mudar ou criar perfis: ${tilde(ctl.environment.home)}/${HOME_FOLDER}/${PROFILES_FILE}`))
@@ -39,8 +49,12 @@ function askedAis(ctl: ContextController, flags: Flags): Ai[] {
   return [present.includes('claude') ? 'claude' : present[0] || 'claude']
 }
 
-export async function profile(ctl: ContextController, rest: string[], flags: Flags): Promise<number> {
+export async function profile(ctl: ContextController, rest: string[], flags: Flags, share: { catalog?: Catalog | null; deps?: ImportDeps } = {}): Promise<number> {
   const [name, ...others] = rest
+  const action = name ? lookUp(PROFILE_ACTIONS, name) : undefined
+  checkProfileFlags(action, flags)
+  if (action === 'export') return exportProfile(ctl, share.catalog === undefined ? cliCatalogOrNull() : share.catalog, others, flags)
+  if (action === 'import') return importProfile(ctl, share.catalog === undefined ? cliCatalogOrNull() : share.catalog, others, flags, share.deps)
   if (flags.restore) {
     if (name) throw new UsageError('--restore não recebe nome de perfil.')
     let nothing = true
@@ -56,7 +70,6 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
     return 0
   }
   if (!name) return list(ctl)
-  const action = lookUp(PROFILE_ACTIONS, name)
   if (action) {
     if (!others.length) throw new UsageError(`Diga o que ${action === 'pin' ? 'fixar' : 'soltar'}: ${CLI} profile ${action} <id ou nome>`)
     const pinned = action === 'pin' ? ctl.pin(others) : ctl.unpin(others)
@@ -75,4 +88,16 @@ export async function profile(ctl: ContextController, rest: string[], flags: Fla
   return failed ? 1 : 0
 }
 
-export const cmdProfile = (rest: string[], flags: Flags) => profile(openController(), rest, flags)
+/** `profile import --update` downloads the catalog first, and the controller and the preview use that one. */
+export async function cmdProfile(rest: string[], flags: Flags): Promise<number> {
+  const action = rest[0] ? lookUp(PROFILE_ACTIONS, rest[0]) : undefined
+  checkProfileFlags(action, flags)
+  if (action !== 'export' && action !== 'import') return profile(openController(), rest, flags)
+  let catalog: Catalog | null
+  try {
+    catalog = action === 'import' && flags.update ? (await getCatalog(flags)).catalog : cliCatalogOrNull()
+  } catch {
+    catalog = null
+  }
+  return profile(openController(catalog), rest, flags, { catalog })
+}

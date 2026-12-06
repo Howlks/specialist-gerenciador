@@ -51,7 +51,7 @@ The comments of each package are stored as replies in Discussions. The site only
     "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_kgDORV50oA", "categoria": "Pacotes", "categoriaId": "DIC_kwDORV50oM4DMnDF" }
    }
    ```
-4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows. Until the next publication, `specialistagent.com.br` serves the 2026-11-20 build, without either. While maintenance mode is on, the package pages go out as the notice, so only the privacy policy (a legal page, which stays live) gets the section; the comments area shows when the site leaves maintenance.
+4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows. While maintenance mode is on, the package pages go out as the notice, so only the privacy policy (a legal page, which stays live) gets the section; the comments area shows when the site leaves maintenance.
 
 Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So changing the page address does not lose the comments.
 

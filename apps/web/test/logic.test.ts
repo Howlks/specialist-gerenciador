@@ -5,7 +5,7 @@ import { buildPublicConfig } from '@/lib/config'
 import { GPU_TABLES, parseGPU as coreParseGPU, pcKnown as corePcKnown, verdict as coreVerdict } from '@specialist-agent/core/hardware'
 import { CATALOG, ITEMS, STAR_THRESHOLD, PACKS, THEMES, itemById } from '@/lib/catalog'
 import { SYNONYMS, THEME_SYNONYMS } from '@specialist-agent/core/find-pack'
-import { setupCode, codeIds } from '@/lib/codes'
+import { setupCode, codeIds, readCode } from '@/lib/codes'
 import { BRAZIL_TIME_ZONES, detectLang } from '@/lib/i18n/detect'
 import { crc16, pixPayload } from '@/features/support/pix'
 import { findPack } from '@/features/find-pack/find'
@@ -34,6 +34,11 @@ describe('setup codes', () => {
     expect(codeIds('PLUG-' + Buffer.from('ollama').toString('base64').replace(/=+$/, ''))).toEqual(['ollama'])
     expect(codeIds('SA-' + Buffer.from('ollama,nao-existe').toString('base64url'))).toEqual(['ollama'])
     expect(codeIds('qualquer coisa')).toEqual([])
+  })
+  it('readCode keeps apart the ids that are no longer in the catalog (shared-pack R3)', () => {
+    expect(readCode('SA-' + Buffer.from('ollama,nao-existe,ollama,sumiu').toString('base64url'))).toEqual({ ids: ['ollama'], missing: ['nao-existe', 'sumiu'] })
+    expect(readCode(setupCode(['ollama', 'open-webui']))).toEqual({ ids: ['ollama', 'open-webui'], missing: [] })
+    expect(readCode('qualquer coisa')).toEqual({ ids: [], missing: [] })
   })
   it('app links to install and to a setup', () => {
     // Until the owner's cutover (planned/english-names.md R11) the local addresses carry the 3.2.0 parameter names, which every window reads.

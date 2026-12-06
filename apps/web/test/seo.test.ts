@@ -1,7 +1,8 @@
 // Metadata of each (site) route: its own canonical, alternates and Open Graph, the same alternates as the sitemap.
 import { describe, expect, it } from 'vitest'
 import { sitemapXml } from '@/features/files/public-files'
-import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
+import { ITEMS, PACKS, itemById, packById } from '@/lib/catalog'
+import { itemMetadata, itemRoute, packMetadata, packRoute, routeMetadata, SITE_ROUTES } from '@/lib/seo'
 
 const marca = { nome: 'Specialist Agent', slogan: 'Slogan', sloganEn: 'Slogan', url: 'https://example.org', prefixoCodigo: 'SA' }
 
@@ -37,6 +38,46 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
       const loc = `/examples/${slug}/`
       expect(sitemapAlternates(xml, loc), slug).toEqual({ 'pt-BR': `${loc}?lang=pt`, en: `${loc}?lang=en`, 'x-default': loc })
     }
+  })
+
+  it('an item page: its name, its description, its route as canonical and the same alternates as its sitemap entry (item-page.md R3, R4)', () => {
+    const item = itemById('superpowers')!
+    const m = itemMetadata(marca, item)
+    expect(m.title).toBe(item.name)
+    expect(m.description).toBe(item.what)
+    expect(m.alternates?.canonical).toBe('/items/superpowers')
+    expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, '/items/superpowers'))
+    expect(m.alternates?.languages).toEqual({ 'pt-BR': '/items/superpowers?lang=pt', en: '/items/superpowers?lang=en', 'x-default': '/items/superpowers' })
+    expect(m.openGraph).toMatchObject({ url: '/items/superpowers', title: `${item.name} · Specialist Agent`, description: item.what })
+    // Without its own description, the slogan stays.
+    expect(routeMetadata(marca, '/explore', 'Explorar').description).toBeUndefined()
+  })
+
+  it('the sitemap has one entry per item, with the alternates of the page (item-page.md R4)', () => {
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(marca.url, ''))
+    const items = locs.filter((l) => l.startsWith('/items/'))
+    expect(items).toEqual(ITEMS.map((m) => `/items/${m.id}`))
+    for (const m of ITEMS) expect(sitemapAlternates(xml, itemRoute(m.id)), m.id).toEqual(routeMetadata(marca, itemRoute(m.id), m.name).alternates?.languages)
+  })
+
+  it('a pack page: its name, its tagline, its route as canonical, /og.png and the same alternates as its sitemap entry (pack-page.md R11, R12)', () => {
+    const pack = packById('agencia')!
+    const m = packMetadata(marca, pack)
+    expect(m.title).toBe(pack.name)
+    expect(m.description).toBe(pack.pitch)
+    expect(m.alternates?.canonical).toBe('/packs/agencia')
+    expect(m.alternates?.languages).toEqual({ 'pt-BR': '/packs/agencia?lang=pt', en: '/packs/agencia?lang=en', 'x-default': '/packs/agencia' })
+    expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, '/packs/agencia'))
+    expect(m.openGraph).toMatchObject({ url: '/packs/agencia', title: `${pack.name} · Specialist Agent`, description: pack.pitch, images: ['/og.png'] })
+    // Without a tagline, the goal; a page with its own image passes it.
+    expect(packMetadata(marca, { ...pack, pitch: '' }).description).toBe(pack.goal)
+    expect(routeMetadata(marca, '/packs/agencia', pack.name, undefined, '/capas/agencia.png').openGraph).toMatchObject({ images: ['/capas/agencia.png'] })
+  })
+
+  it('the sitemap has one entry per pack, with the alternates of the page (pack-page.md R12)', () => {
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(marca.url, ''))
+    expect(locs.filter((l) => l.startsWith('/packs/'))).toEqual(PACKS.map((p) => `/packs/${p.id}`))
+    for (const p of PACKS) expect(sitemapAlternates(xml, packRoute(p.id)), p.id).toEqual(packMetadata(marca, p).alternates?.languages)
   })
 
   it('without marca.url: no canonical, alternates or og:url', () => {

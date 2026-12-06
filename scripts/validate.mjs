@@ -6,8 +6,10 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
+import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
+import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -30,6 +32,22 @@ export function validateOneLines(item, where) {
   return errors;
 }
 
+// What the install runs is fixed (security-phase-2 R4, R16): every package an install line downloads and runs right away
+// (npx, bunx, pnpm dlx, uvx, uv tool install) has an exact version, also in the texts that tell the person to run one
+// (run, note, msg), and a released commit is a full commit. The rule is the core's.
+export function validatePinning(item, where) {
+  const errors = [];
+  for (const line of [...installLines(item.i), ...shownTexts(item)]) {
+    for (const { runner, pkg } of unpinnedPackages(line)) {
+      errors.push(`${where}: ${runner} ${pkg ? `"${pkg}"` : "sem pacote"} sem versão exata em "${line}" (use pacote@1.2.3 no npm e no uvx, pacote==1.2.3 no --from e no uv tool install, ou @<commit de 40 hex> no endereço git)`);
+    }
+  }
+  if (item.seg && typeof item.seg === "object" && item.seg.commit !== undefined && !(typeof item.seg.commit === "string" && COMMIT_RE.test(item.seg.commit))) {
+    errors.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas`);
+  }
+  return errors;
+}
+
 const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "lvl", "i", "run"];
 
 // Item or pack id: the same format the setup codes accept, and never with the start of a code
@@ -37,7 +55,7 @@ const REQUIRED = ["id", "name", "repo", "kind", "cats", "env", "sub", "what", "l
 // Both rules come from the core, which also checks a downloaded catalog.
 export function validateId(id, where) {
   if (typeof id !== "string" || !ID_RE.test(id)) return [`${where}: id "${id}" precisa ter só letras minúsculas, números, ponto, hífen ou sublinhado (até 64)`];
-  if (CODE_PREFIX_RE.test(id)) return [`${where}: id "${id}" não pode começar com sa-, pac- ou plug- (é o começo de um código de setup)`];
+  if (CODE_PREFIX_RE.test(id)) return [`${where}: id "${id}" não pode começar com sa-, sap-, pac- ou plug- (é o começo de um código de setup ou de perfil)`];
   return [];
 }
 
@@ -189,6 +207,16 @@ export function validateFilters(item, where) {
 
 const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
+/**
+ * A connector's tool list (connector-tools.md R2, R3): the core's rules, plus the English description of every tool,
+ * so the English screens never show the Portuguese one.
+ */
+function validateTools(item, where) {
+  const errors = connectorToolsProblems(item, where);
+  if (!errors.length && Array.isArray(item.tools)) item.tools.forEach((t, n) => t.descEn === undefined && errors.push(`${where}: "tools" ${n + 1} (${t.name}): falta "descEn"`));
+  return errors;
+}
+
 /** The top-level lists and maps the checks read: without them the catalog is reported, never an exception. */
 function validateShape(catalogo, estatisticas) {
   if (!isMap(catalogo)) return ["o catálogo não é um objeto JSON"];
@@ -236,9 +264,10 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
     else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
+    errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
     if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
-    errors.push(...validateAdvanced(item, where), ...validateFilters(item, where));
+    errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where));
   }
   for (const item of catalogo.itens) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);

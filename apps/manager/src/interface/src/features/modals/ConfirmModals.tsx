@@ -29,21 +29,57 @@ export function RemoveModal({ entryKey }: { entryKey: string }) {
 }
 
 /** Confirm before moving an agent's file to the trash, with the file's path (usage.md R21). */
-export function RemoveAgentModal({ name }: { name: string }) {
+export function RemoveAgentModal({ name, id }: { name: string; id?: string }) {
   const { t } = useI18n()
   const a = useActions()
   const src = useUi((s) => s.agentSources[name])
-  if (!src?.path) return null
+  // id: the line the person clicked (the source or one of `also`); the agent trashes only its own find with that id.
+  const path = !id || src?.id === id ? src?.path : src?.also?.find((o) => o.id === id)?.path
+  if (!src || !path) return null
   return (
     <Modal labelledBy="rma-h" width={520} onClose={a.closeModal}>
       <ModalHeader id="rma-h" title={t('ua.rmTitle', agentLabel(name, src))} sub={t('ua.rmText')} />
       <ModalBody>
-        <PathText>{src.path}</PathText>
+        <PathText>{path}</PathText>
       </ModalBody>
       <ModalFooter>
         <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
-        <Button variant="solidDanger" icon="trash" onClick={() => void a.removeAgent(name)}>
+        <Button variant="solidDanger" icon="trash" onClick={() => void a.removeAgent(name, id)}>
           {t('a.remove')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
+/** Confirm before running `claude update` on this computer (claude-code-version.md R10). */
+export function ClaudeUpdateModal() {
+  const { t } = useI18n()
+  const a = useActions()
+  return (
+    <Modal labelledBy="ccu-h" width={480} onClose={a.closeModal}>
+      <ModalHeader id="ccu-h" title={t('cc.confirmTitle')} sub={t('cc.confirmText')} />
+      <ModalFooter>
+        <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
+        <Button variant="pri" onClick={() => void a.claudeUpdate()}>
+          {t('cc.confirmGo')}
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
+/** Windows, after a permission error: confirm before the administrator prompt and the PowerShell window (R12). */
+export function ClaudeUpdateAdminModal() {
+  const { t } = useI18n()
+  const a = useActions()
+  return (
+    <Modal labelledBy="cca-h" width={520} onClose={a.closeModal}>
+      <ModalHeader id="cca-h" title={t('cc.adminTitle')} sub={t('cc.adminText')} />
+      <ModalFooter>
+        <Button onClick={a.closeModal}>{t('a.cancel')}</Button>
+        <Button variant="pri" onClick={() => void a.claudeUpdateAdmin()}>
+          {t('cc.adminGo')}
         </Button>
       </ModalFooter>
     </Modal>

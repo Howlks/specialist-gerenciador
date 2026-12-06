@@ -1,10 +1,13 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
 import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
+import type { UrlSource } from '../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
 import type {
   AccountState,
   AgentSource,
   AppUpdateState,
+  BackupCopy,
+  BackupErrorCode,
   BootData,
   Feed,
   Hardware,
@@ -15,9 +18,11 @@ import type {
   Plan,
   Progress,
   Registry,
+  RestoreResult,
   PlanRequest,
   RequestOrigin,
   ScanState,
+  SecurityReport,
   Settings,
   UsageByDays,
   WebFile,
@@ -28,14 +33,21 @@ export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activ
 
 // request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.
+// source: it came in this window's address; the confirming call sends it for the log (log.md R11).
 type Modal =
-  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; request?: boolean }
+  | { type: 'plan'; ids: string[]; from: RequestOrigin; plan: Plan | null; request?: boolean; source?: UrlSource }
   | { type: 'web'; files: WebSendFile[]; folder: string; copied: boolean }
   | { type: 'remove'; key: string }
-  | { type: 'rollback'; key: string; request?: boolean }
-  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean }
+  | { type: 'rollback'; key: string; request?: boolean; source?: UrlSource }
+  | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean; source?: UrlSource }
   | { type: 'erase' }
-  | { type: 'removeAgent'; name: string }
+  | { type: 'removeAgent'; name: string; id?: string }
+  | { type: 'claudeUpdate' }
+  | { type: 'claudeUpdateAdmin' }
+  // report null: still reading; failed: the agent could not build it.
+  | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
+  // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
+  | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
 type DrawerTarget = { key: string } | { id: string }
 

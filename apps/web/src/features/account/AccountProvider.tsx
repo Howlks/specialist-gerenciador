@@ -7,6 +7,7 @@ import { createDrive, syncProfile as syncDriveProfile } from '@specialist-agent/
 import { isAccountError, type User } from '@specialist-agent/sync/google'
 import type { Device, Profile } from '@specialist-agent/sync/profile'
 import { createWebLogin, EXPIRY_MARGIN_MS, type WebLogin } from '@specialist-agent/sync/web'
+import { driveShareOn } from '@/lib/config'
 import { useConfig } from '@/lib/config-context'
 import { readState, changeState, useAppState } from '@/lib/state'
 import { browserStorage } from '@/lib/storage'
@@ -14,6 +15,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { useMounted } from '@/lib/useMounted'
 import type { Key } from '@/lib/i18n/texts'
 import { useToast } from '@/components/Toast'
+import { createDriveFile, type DriveFile } from '../drive/drive-file'
 import { computers, computersByItem, saveProfile, sameList, storedProfile, localProfile, profileSetup } from './sync'
 
 export interface AccountValue {
@@ -29,30 +31,45 @@ export interface AccountValue {
   sync: () => Promise<void>
   signOut: () => Promise<void>
   erase: () => Promise<boolean>
+  /** Send and open a pack through Drive (drive.file, asked only in the click); null while the feature is off or nobody is signed in (site/drive-share.md R1). */
+  driveFile: DriveFile | null
 }
 
 const SIGNED_OUT: AccountValue = {
   enabled: false, user: null, active: false, syncing: false, lastSync: 0, devices: [],
   computersWith: () => [], signIn: () => undefined, sync: async () => undefined, signOut: async () => undefined, erase: async () => false,
+  driveFile: null,
 }
 const Context = createContext<AccountValue>(SIGNED_OUT)
 const WAIT_MS = 2000
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const { conta } = useConfig()
+  const config = useConfig()
+  const { conta } = config
   const clientId = conta.googleClientIdWeb
   // only in the browser and after hydration: the generated HTML never has the account button
   const mounted = useMounted()
   const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, storage: browserStorage() }) : null), [clientId, mounted])
+  // The Drive share needs the Picker app id and the browser key too; its token is asked only in the click.
+  const driveOn = !!login && driveShareOn(config)
   if (!login) return <Context.Provider value={SIGNED_OUT}>{children}</Context.Provider>
-  return <AccountOn login={login}>{children}</AccountOn>
+  return <AccountOn login={login} driveOn={driveOn}>{children}</AccountOn>
 }
 
-function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }) {
+function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boolean; children: ReactNode }) {
   const T = useT()
   const notify = useToast()
+  const { conta } = useConfig()
   const { setup } = useAppState()
   const [user, setUser] = useState<User | null>(null)
+  // One Drive access per account: signing out or another account gets a new one, and the old token is
+  // forgotten and revoked (site/drive-share.md R3).
+  const driveAccount = user ? user.id || user.email : ''
+  const driveFile = useMemo<DriveFile | null>(
+    () => (driveOn && driveAccount ? createDriveFile({ clientId: conta.googleClientIdWeb, appId: conta.googlePickerAppId, apiKey: conta.googlePickerKey }) : null),
+    [driveOn, driveAccount, conta.googleClientIdWeb, conta.googlePickerAppId, conta.googlePickerKey],
+  )
+  useEffect(() => () => driveFile?.forget(), [driveFile])
   const [active, setActive] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [syncing, setSyncing] = useState(false)
@@ -107,6 +124,11 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     return login.onChange((next) => {
       setActive(!!next)
       if (next) setUser(next.user)
+      // Signed out in another tab (R18): the account is gone here too, and with it the Drive file access.
+      else if (!login.lastUser()) {
+        setUser(null)
+        ready.current = false
+      }
     })
   }, [login, sync])
 
@@ -153,6 +175,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
   }, [login, sync, error])
 
   const signOut = useCallback(async () => {
+    driveFile?.forget()
     await login.signOut()
     saveProfile(null)
     setProfile(null)
@@ -160,7 +183,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     setActive(false)
     ready.current = false
     notify(T.t('account.signedOut'))
-  }, [login, notify, T])
+  }, [login, notify, T, driveFile])
 
   // Deletes the Drive file and signs out as "Sair" does: a session left open would write the file again on the next sync.
   const erase = useCallback(async () => {
@@ -170,6 +193,7 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
       error(e)
       return false
     }
+    driveFile?.forget()
     await login.signOut()
     saveProfile(null)
     setProfile(null)
@@ -178,12 +202,12 @@ function AccountOn({ login, children }: { login: WebLogin; children: ReactNode }
     ready.current = false
     notify(T.t('account.erased'))
     return true
-  }, [login, notify, T, error])
+  }, [login, notify, T, error, driveFile])
 
   const byItem = useMemo(() => computersByItem(profile), [profile])
   const value = useMemo<AccountValue>(
-    () => ({ enabled: true, user, active, syncing, lastSync, devices: computers(profile), computersWith: (id) => byItem.get(id) ?? [], signIn, sync, signOut, erase }),
-    [user, active, syncing, lastSync, profile, byItem, signIn, sync, signOut, erase],
+    () => ({ enabled: true, user, active, syncing, lastSync, devices: computers(profile), computersWith: (id) => byItem.get(id) ?? [], signIn, sync, signOut, erase, driveFile: user ? driveFile : null }),
+    [user, active, syncing, lastSync, profile, byItem, signIn, sync, signOut, erase, driveFile],
   )
   return <Context.Provider value={value}>{children}</Context.Provider>
 }

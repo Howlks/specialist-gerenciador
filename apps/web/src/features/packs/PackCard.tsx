@@ -1,7 +1,10 @@
 'use client'
 // Pack card: theme, items (marking what is already installed or in the setup), whether it runs on the PC and plug in.
-import { Fragment, type CSSProperties } from 'react'
+// The pack page (site/pack-page.md) reuses its pieces: usePackState, PackTags, PackRisk and PackActions.
+import Link from 'next/link'
+import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { CATALOG, itemColor, themeColor, isAdvancedEntry, itemById, type Pack } from '@/lib/catalog'
+import { packRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Rich } from '@/lib/i18n/Rich'
@@ -39,6 +42,94 @@ function Progress({ n, total }: { n: number; total: number }) {
   )
 }
 
+/** What the card and the pack page share (site/packs.md R8 to R12, site/pack-page.md R2): the items, which are missing, the verdict and the items at risk. */
+export function usePackState(pack: Pack) {
+  const installed = useInstalled()
+  const verdictOf = useVerdict()
+  const items = pack.mods.flatMap((id) => itemById(id) ?? [])
+  const missing = items.filter((m) => !installed(m.id))
+  return { items, missing, nInst: items.length - missing.length, k: packVerdict(items.map((m) => verdictOf(m).k)), risk: withRisk(items) }
+}
+
+type PackState = ReturnType<typeof usePackState>
+
+/** The theme, "Pack da casa" and advanced-use tags (site/packs.md R14, R21). */
+export function PackTags({ pack, items, className }: { pack: Pack; items: PackState['items']; className?: string }) {
+  const T = useT()
+  return (
+    <div className={className ?? s.top}>
+      {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{T.themeL(pack.tema)}</ThemeTag>}
+      {pack.house ? <Tag kind="house">{T.t('tag.housePack')}</Tag> : null}
+      {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="advanced">{T.t('adv.tag')}</Tag> : null}
+    </div>
+  )
+}
+
+/** The warning naming each item with the `risco` seal, each one opening its drawer (site/packs.md R13). */
+export function PackRisk({ risk }: { risk: PackState['risk'] }) {
+  const T = useT()
+  const { openItem } = useDrawer()
+  if (!risk.length) return null
+  return (
+    <Notice kind="no">
+      <Rich
+        text={T.t('seg.packRisk')}
+        parts={{
+          x: risk.map((m, i) => (
+            <Fragment key={m.id}>
+              {i > 0 && ', '}
+              <button type="button" className="link" onClick={() => openItem(m.id)}>
+                {T.name(m)}
+              </button>
+            </Fragment>
+          )),
+        }}
+      />
+    </Notice>
+  )
+}
+
+/** The progress, the main button and the one-click links (site/packs.md R10 to R12). `children` goes after the button. */
+export function PackActions({ pack, state, children }: { pack: Pack; state: PackState; children?: ReactNode }) {
+  const T = useT()
+  const installed = useInstalled()
+  const hasApp = useHasApp()
+  const { add } = useSetupActions()
+  const { items, missing, nInst } = state
+  const pending = (missing.length ? missing : items).map((m) => m.id)
+  return (
+    <>
+      {nInst > 0 && <Progress n={nInst} total={items.length} />}
+      <div className={s.actions}>
+        {!missing.length ? (
+          <span className={buttonClasses('done', 'sm')}>
+            <Icon name="check" />
+            {T.t('pk.allInst')}
+          </span>
+        ) : (
+          <Button size="sm" variant="pri" icon="plug" onClick={() => add(missing.map((m) => m.id), T.tx(pack, 'name'))}>
+            {nInst ? T.tn('pk.addMiss', missing.length) : T.t('pk.plug')}
+          </Button>
+        )}
+        {children}
+      </div>
+      {hasApp && (
+        <AppLinks
+          ids={missing.length ? pending : []}
+          combo={missing.length === items.length ? pack.id : undefined}
+          remove={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
+        />
+      )}
+    </>
+  )
+}
+
+/** The pack's preview, or the summary of what it brings when it has none (site/preview-and-videos.md). */
+export function PackPreview({ pack, items, id, level }: { pack: Pack; items: PackState['items']; id: string; level: 2 | 3 | 4 | 5 }) {
+  const T = useT()
+  return <Preview preview={pack.previa} id={id} level={level} summary={T.t('pv.emptyPack', { n: items.length, list: items.map((x) => T.name(x)).join(', '), goal: T.tx(pack, 'goal') })} />
+}
+
 /** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). */
 export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
   const H = `h${level}` as const
@@ -46,25 +137,13 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
   const T = useT()
   const { setup } = useAppState()
   const installed = useInstalled()
-  const verdictOf = useVerdict()
-  const hasApp = useHasApp()
-  const { openItem } = useDrawer()
-  const { add } = useSetupActions()
-  const items = pack.mods.flatMap((id) => itemById(id) ?? [])
-  const missing = items.filter((m) => !installed(m.id))
-  const nInst = items.length - missing.length
-  const k = packVerdict(items.map((m) => verdictOf(m).k))
-  const risk = withRisk(items)
-  const pending = (missing.length ? missing : items).map((m) => m.id)
+  const state = usePackState(pack)
+  const { items, k } = state
   const phrase = T.tx(pack, 'pitch')
   const name = T.tx(pack, 'name')
   return (
     <article className={s.pack} id={`pack-${pack.id}`}>
-      <div className={s.top}>
-        {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{T.themeL(pack.tema)}</ThemeTag>}
-        {pack.house ? <Tag kind="house">{T.t('tag.housePack')}</Tag> : null}
-        {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="advanced">{T.t('adv.tag')}</Tag> : null}
-      </div>
+      <PackTags pack={pack} items={items} />
       <H className={s.name}>{name}</H>
       {phrase && <p className={s.tagline}>{phrase}</p>}
       <p className={`note ${s.goal}`}>{T.tx(pack, 'goal')}</p>
@@ -84,55 +163,21 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
       <VerdictRow k={k} text={T.t(`pk.${k}`)} />
       <PackExample packId={pack.id} />
       <AdvancedPackNotice pack={pack} items={items} />
-      {risk.length > 0 && (
-        <Notice kind="no">
-          <Rich
-            text={T.t('seg.packRisk')}
-            parts={{
-              x: risk.map((m, i) => (
-                <Fragment key={m.id}>
-                  {i > 0 && ', '}
-                  <button type="button" className="link" onClick={() => openItem(m.id)}>
-                    {T.name(m)}
-                  </button>
-                </Fragment>
-              )),
-            }}
-          />
-        </Notice>
-      )}
+      <PackRisk risk={state.risk} />
       <details className={media.more}>
         <summary>{T.t('pv.more')}</summary>
         <div className={media.moreBody}>
-          <Preview
-            preview={pack.previa}
-            id={`preview-pack-${pack.id}`}
-            level={child}
-            summary={T.t('pv.emptyPack', { n: items.length, list: items.map((x) => T.name(x)).join(', '), goal: T.tx(pack, 'goal') })}
-          />
+          <PackPreview pack={pack} items={items} id={`preview-pack-${pack.id}`} level={child} />
           <Videos videos={packVideos(pack, items, T.lang)} id={`videos-pack-${pack.id}`} level={child} />
         </div>
       </details>
-      {nInst > 0 && <Progress n={nInst} total={items.length} />}
-      <div className={s.actions}>
-        {!missing.length ? (
-          <span className={buttonClasses('done', 'sm')}>
-            <Icon name="check" />
-            {T.t('pk.allInst')}
-          </span>
-        ) : (
-          <Button size="sm" variant="pri" icon="plug" onClick={() => add(missing.map((m) => m.id), name)}>
-            {nInst ? T.tn('pk.addMiss', missing.length) : T.t('pk.plug')}
-          </Button>
-        )}
-      </div>
-      {hasApp && (
-        <AppLinks
-          ids={missing.length ? pending : []}
-          combo={missing.length === items.length ? pack.id : undefined}
-          remove={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
-        />
-      )}
+      <PackActions pack={pack} state={state}>
+        {/* The pack's own page (site/pack-page.md R10). */}
+        <Link className={s.page} href={packRoute(pack.id)} prefetch={false} aria-label={T.t('pp.seeAria', { x: name })}>
+          {T.t('pp.see')}
+          <Icon name="chevron" />
+        </Link>
+      </PackActions>
     </article>
   )
 }

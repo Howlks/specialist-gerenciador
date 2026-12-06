@@ -4,7 +4,7 @@
 
 ## What it does
 
-A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. The MCP tool `activate_profile` only shows what the profile would change.
+A profile turns on only what a task uses (video, web, data, games...) and stores the rest in the library. The profiles are the `specialist-context` library's ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.1.0`). `specialist-agent profile <name>` applies one; `profile --restore` goes back to the state before the first profile. The MCP tool `activate_profile` only shows what the profile would change.
 
 ## Rules
 
@@ -12,7 +12,7 @@ R1. What a profile is, which items belong to it and what applying and restoring 
 R2. The manager passes its own catalog to the library, so the default profiles take the items of the packs of their theme and installed items get the catalog's tags.
 R3. `profile` without a name lists the profiles, the active one in each AI, the pinned items and the commands. `profile <name>` applies it; `--dry-run` shows the plan without touching anything. One profile at a time: a second name is a usage error.
 R4. `--ai` not given: Claude Code, or the first AI present. `--ai all` applies to all of them (`controller-library.md` R4).
-R5. `profile pin <x>` and `profile unpin <x>` change the pinned list and keep the other keys of `perfis.json` as they were. `pin` and `unpin` (and their hidden Portuguese names, `core/cli-commands.md` R21) are reserved words; without a target, a usage error.
+R5. `profile pin <x>` and `profile unpin <x>` change the pinned list and keep the other keys of `perfis.json` as they were. `pin` and `unpin` (and their hidden Portuguese names, `core/cli-commands.md` R21), `export` and `import` are reserved words; without a target, a usage error. `profile export` and `profile import` share a profile as a `SAP-` code (`core/shared-profiles.md`).
 R6. `profile --restore <name>` is a usage error. Without an active profile, it says so and suggests `library return --all`; exits with 0.
 R7. The result names the AI and the profile, what turned on, what was stored, what stays (pinned or with hooks), the savings in tokens and that MCP servers, plugins and agents change in a new session. An item that fails makes `profile` exit with 1; an unknown profile name too.
 R8. `activate_profile` (MCP) never changes the disk. It simulates the profile only in the AI of the MCP client and returns `enabled`, `stored`, `savings` and the `command` `specialist-agent profile <name>`, which the user runs in the terminal (`mcp-connector.md` R9). There is no restore through MCP.
@@ -20,15 +20,15 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 
 ## Files
 
-- `packages/cli/src/commands/profile.ts:42` — `profile`; `:16` — `list`; `:34` — `askedAis` (R3 to R6)
+- `packages/cli/src/commands/profile.ts:52` — `profile`; `:26` — `list`; `:44` — `askedAis` (R3 to R6)
 - `packages/cli/src/commands/library.ts:16` — `showChange`, the result (R7)
-- `packages/cli/src/context-controller.ts:12` — `openController`, with the manager's catalog (R2)
+- `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog (R2)
 - `packages/cli/src/mcp/context-tools.ts:58` — `activate_profile` (R8)
 - In the library: [profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts), [catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts) and `applyProfile` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L380)
 
 ## Tests
 
-- `packages/cli/test/controller.test.ts:150` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
+- `packages/cli/test/controller.test.ts:216` — `profile` turns on and stores, and `--restore` leaves everything as before (R3, R7); `:317` — pinning applies to the profiles (R5)
 - `packages/cli/test/controller.test.ts:91-165` — `activate_profile` returns the `command` and the fake home stays the same (R8)
 - `packages/cli/test/manager-store.test.ts:136` — `profile pin` keeps the user's profile and the keys it does not know; `:147` — `--restore` over a 3.2.0 store (R1, R5)
 - `packages/cli/test/legacy-names.test.ts` — `pin` and `unpin` and their old names (R5)
@@ -37,4 +37,4 @@ R9. The active profile also matters outside this command: `find_skills` suggests
 ## Known failures
 
 - `profile pin <x>` does not warn when `<x>` matches no item: the manager does not call the library's `unmatchedPins` (`packages/cli/src/commands/profile.ts:62`).
-- Library and profiles do not sync between computers.
+- Library and profiles do not sync between computers on their own: they only move with a backup the person asks for (`manager/drive-backup-and-export.md`).

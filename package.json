@@ -1,6 +1,6 @@
 {
   "name": "specialist-agent-monorepo",
-  "version": "3.3.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -18,7 +18,7 @@
     "discover": "node scripts/discover.mjs",
     "security": "node scripts/security.mjs",
     "community": "node scripts/community.mjs",
-    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs tests/test-update.mjs",
+    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs tests/test-update.mjs tests/test-workflows.mjs",
     "app": "node scripts/app.mjs",
     "app:preview": "node scripts/data.mjs && npm run preview -w @specialist-agent/manager",
     "cli": "node packages/cli/src/main.ts",

@@ -44,7 +44,7 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 
 - `scripts/discover.mjs:17` — `searches`; `:45` — `pickSections`, candidate filter; `:82` — `outcome`, exit code
 - `scripts/security-rules.mjs:123` — findings `arquivado`, `parado` and `novo`
-- `scripts/public-catalog.mjs:32` — risk becomes advanced use; `:61` — leaves the packs
+- `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the packs
 - `scripts/validate.mjs:47` — advanced use rule
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
@@ -54,12 +54,12 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 
 ## Tests
 
-- `tests/test-security.mjs:148` — an item at risk gets advanced use and leaves the pack; the review overrides it; `:170` — a pack with all items at risk (R18)
-- `tests/test-security.mjs:190` — findings `novo`, `parado` and `arquivado` (R3, R20)
+- `tests/test-security.mjs:150` — an item at risk gets advanced use and leaves the pack; the review overrides it; `:172` — a pack with all items at risk (R18)
+- `tests/test-security.mjs:192` — findings `novo`, `parado` and `arquivado` (R3, R20)
 - `packages/core/test/filters.test.ts:114` — support filter and new projects hidden by default (R5, R6)
 - `tests/test-discover.mjs` — repeats only for projects already shown, the filters, every search failing (exit 1), failed searches in the issue (R9 to R12)
-- No test: the Action and `validateAdvanced` (R4).
+- No test: what the Action does on the runner and `validateAdvanced` (R4). Its gate is read by `tests/test-workflows.mjs` (`operations/gates-and-secrets.md` R1).
 
 ## Known failures
 
-- None known.
+None.

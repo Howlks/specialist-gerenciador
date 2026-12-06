@@ -22,7 +22,7 @@ export const ACCESS_TYPES = ['livre', 'claude', 'conta', 'chave', 'pago'] as con
 /** Download size: up to 10 MB, up to 100 MB, up to 1 GB and over 1 GB. */
 export const SIZES = ['upto10', 'upto100', 'upto1g', 'over1g'] as const
 export const STATUSES = ['instalado', 'nao', 'atualizar'] as const
-export const SORT_ORDERS = ['relevance', 'stars', 'updated', 'size', 'name', 'contrib', 'newest'] as const
+export const SORT_ORDERS = ['relevance', 'stars', 'trending', 'updated', 'size', 'name', 'contrib', 'newest'] as const
 /** Updated in the last N days. */
 export const DAY_STEPS = [0, 7, 30, 90, 180, 365] as const
 export const STAR_STEPS = [0, 100, 500, 1000, 5000, 10000, 25000, 50000, 100000] as const
@@ -64,6 +64,8 @@ export interface Attributes {
   access: string[]
   stars: number
   contributors: number
+  /** Stars gained in the last weekly stats run (the catalog's `trending`), or null if it cannot be known. */
+  trending: number | null
   /** Last push (ms), 0 if not provided. */
   push: number
   /** Repository creation (ms), 0 if not provided. */
@@ -118,9 +120,9 @@ const usesClaude = (m: CatalogItem) => m.env.some((e) => e === 'chat' || e === '
 const commandsOf = (m: CatalogItem) => (m.i?.c || []).join(' && ')
 
 /** What the install downloads is the repository itself (clone, plugin marketplace or skills installer). */
-function downloadsRepository(m: CatalogItem): boolean {
+export function downloadsRepository(m: CatalogItem): boolean {
   if (m.i?.t === 'repo' || m.i?.t === 'skilldir') return true
-  return m.i?.t === 'cmd' && /claude plugin (marketplace add|install)|skills(@latest)? add|git clone/.test(commandsOf(m))
+  return m.i?.t === 'cmd' && /claude plugin (marketplace add|install)|skills(@[\w.-]+)? add|git clone/.test(commandsOf(m))
 }
 
 export function sizeBand(mb: number | null): string {
@@ -200,6 +202,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>,
     access: [access],
     stars: gh.estrelas || 0,
     contributors: gh.contribuidores || 0,
+    trending: Number.isInteger(m.trending) ? (m.trending as number) : null,
     push: toTime(gh.push),
     created: toTime(gh.criado),
     sizeMb,
@@ -246,6 +249,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
     access: worst('access', ACCESS_WORST_FIRST),
     stars: items.reduce((n, a) => n + a.stars, 0),
     contributors: items.reduce((n, a) => n + a.contributors, 0),
+    trending: items.some((a) => a.trending != null) ? items.reduce((n, a) => n + (a.trending ?? 0), 0) : null,
     push: Math.max(0, ...items.map((a) => a.push)),
     created: Math.max(0, ...items.map((a) => a.created)),
     sizeMb,
@@ -474,9 +478,12 @@ const comparator = (order: SortOrder, points: Map<string, number>, c: FilterCont
   const name = (e: Entry) => (en ? e.nameEn : e.name)
   const size = (e: Entry) => e.attrs.sizeMb ?? Infinity
   const byStars = (a: Entry, b: Entry) => b.attrs.stars - a.attrs.stars
+  // Unknown weekly gain goes to the end, like an unknown size.
+  const gain = (e: Entry) => e.attrs.trending ?? -Infinity
   const table: Record<SortOrder, (a: Entry, b: Entry) => number> = {
     relevance: (a, b) => (points.get(b.id) ?? 0) - (points.get(a.id) ?? 0) || byStars(a, b),
     stars: byStars,
+    trending: (a, b) => (gain(a) === gain(b) ? 0 : gain(b) > gain(a) ? 1 : -1) || byStars(a, b),
     updated: (a, b) => b.attrs.push - a.attrs.push || byStars(a, b),
     size: (a, b) => size(a) - size(b) || byStars(a, b),
     name: (a, b) => name(a).localeCompare(name(b), en ? 'en' : 'pt-BR'),

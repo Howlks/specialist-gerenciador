@@ -20,7 +20,7 @@ R6. Each file evaluates on its own, and the item is rejected if either rejects i
 R7. `buildPlan` gets the `politica` option; without it, nothing changes. With it, the plan carries `recusados` (`id`, `motivo`, `arquivo` and `por`, the item that pulled it in when it is a dependency), and the rejected item leaves `items` and produces no step. Dependencies and packs count: a request with a rejected item in the plan installs nothing, not even the other items. Changes `core/install-plan.md` R1.
 
 **Where it applies**
-R8. Terminal: `install`, and the `project` plan (`planned/more-ais-and-manifest.md` R19), with a rejected item does not print the plan. It prints "Recusados pela política" (id, reason in words, file and `por`) and "Nada foi instalado.", and exits with 1, also with `--dry-run` and `--yes`, without asking. An unknown target gives the error of `core/cli-install.md` R2 first. Changes R7 and R9 there.
+R8. Terminal: `install`, and the `project` plan (`core/more-ais-and-manifest.md` R19), with a rejected item does not print the plan. It prints "Recusados pela política" (id, reason in words, file and `por`) and "Nada foi instalado.", and exits with 1, also with `--dry-run` and `--yes`, without asking. An unknown target gives the error of `core/cli-install.md` R2 first. Changes R7 and R9 there.
 R9. Connector: `install_plan` with a rejected item returns `refused` (`id`, `reason`, `file`, `via`) and empty `items`; `open_in_app` returns `sent: false` and `refused`, and sends nothing to the agent. An invalid policy returns `error` with the problems and `sent: false`. Changes `core/mcp-connector.md` R7 and R8.
 R10. Agent: `plan` (read-only) also returns `recusados`. `install` with the key and a rejected item creates no job or pending request: it answers 403 `{ ok: false, erro: 'politica', recusados }`, without going into the log as "chamada falhou". Without the key, it follows `manager/window-confirmation.md` R3 and the window shows the rejected items in the plan.
 R11. Agent: `update`, `rollback` and `toggle` to enable, for a catalog item the policy rejects, answer 403 `politica` with no job. `toggle` to disable and `remove` of a required item too, with reason `obrigatorio`. These stay as today: disabling and removing a forbidden item, updating and rolling back a required item. An installed thing without an `itemId` is not evaluated. The key check comes first, and `manager/window-confirmation.md` R9 still applies.
@@ -28,7 +28,7 @@ R12. Window: the plan lists each rejected item with reason, file and `por`, and 
 
 **Check**
 R13. `specialist-agent policy`, with no flag: with no file, it says "Sem política." and exits with 0. With a file, it shows each one (path and sha256 of the text read) and the lists, and exits with 1 if the policy is invalid (R3). It does not write, makes no network request and does not ask. Changes `core/cli-commands.md` R1.
-R14. With a valid policy, it compares with the inventory and prints three lists. **Falta** (missing): a required item with no item with equal `catalogo` in Claude Code and without the folder, by the `falta` count of `planned/more-ais-and-manifest.md` R8; a `bloqueado` one (`security-phase-2.md` R13) comes out with that mark. **Desligado** (disabled): a required item that exists and is disabled or in the library. **Proibido instalado** (forbidden installed): a `catalogo` item rejected in any present AI. It exits with 1 if any list has an item. An item without `catalogo` is not evaluated; only the count "fora do catálogo: n" comes out.
+R14. With a valid policy, it compares with the inventory and prints three lists. **Falta** (missing): a required item with no item with equal `catalogo` in Claude Code and without the folder, by the `falta` count of `core/more-ais-and-manifest.md` R8; a `bloqueado` one (`security-phase-2.md` R13) comes out with that mark. **Desligado** (disabled): a required item that exists and is disabled or in the library. **Proibido instalado** (forbidden installed): a `catalogo` item rejected in any present AI. It exits with 1 if any list has an item. An item without `catalogo` is not evaluated; only the count "fora do catálogo: n" comes out.
 R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, without the `bloqueado` one. The command never installs, enables, disables or removes: nothing changes without the user confirming in the usual plan.
 
 ## Files
@@ -36,12 +36,12 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, 
 - Built in two PRs: PR1 in the core and the terminal (R1 to R9, R13 to R15); PR2 in the agent and the window (R10 to R12).
 - `packages/core/src/politica.ts` (new) — format, validation and evaluation (R2, R3, R6); pure, like `plan.ts`, which also runs in the browser
 - `packages/core/src/node/politica.ts` (new) — finds and reads the files (R1, R4)
-- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:253` — `buildPlan` and `recusados` (R7); `:145` — `PlannedItem`
+- `packages/core/src/plan.ts:213` — `PlanOptions.politica`; `:281` — `buildPlan` and `recusados` (R7); `:169` — `PlannedItem`
 - `packages/cli/src/commands/install.ts:68` — calls `buildPlan` with the policy; `:85` — the rejection before printing the plan (R8)
 - `packages/cli/src/commands/policy.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:12` and `:15` — the command; `packages/cli/src/run.ts:56` — dispatch
-- `packages/cli/src/mcp/tools.ts:276` — `install_plan`; `:301` — `open_in_app` (R9)
-- `apps/manager/src/agent/ops.ts:57` — `installPlan` passes the policy (R7, R10); `apps/manager/src/agent/rpc.ts:106` — the check next to `inWindow`; `:134-178` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
-- `apps/manager/src/agent/server.ts:320` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:196` — `Plan` gets `recusados`
+- `packages/cli/src/mcp/tools.ts:294` — `install_plan`; `:319` — `open_in_app` (R9)
+- `apps/manager/src/agent/ops.ts:61` — `installPlan` passes the policy (R7, R10); `apps/manager/src/agent/rpc.ts:106` — the check next to `inWindow`; `:149-193` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
+- `apps/manager/src/agent/server.ts:320` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:247` — `Plan` gets `recusados`
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/manager/src/interface/src/api/http.ts:110` — the 403 `politica` (R12)
 - Specs that change with it: `core/cli-commands.md` R1, `core/cli-install.md` R7 and R9, `core/mcp-connector.md` R7 and R8, `core/install-plan.md` R1, `manager/install-plan-and-advanced-use.md` R4 and R10, `manager/window-confirmation.md`, `manager/files-on-disk.md` R1, `planned/advisor.md` R4 and R5 (`instalar` without rejected items)
 

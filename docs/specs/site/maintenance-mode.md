@@ -39,4 +39,4 @@ R13. "Publicar o site" sets `MANUTENCAO=1` in its build step, so it also publish
 - `tests/test-maintenance.mjs` — when it acts (the boolean, `MANUTENCAO=1`, an Action without the variable), the bilingual notice with the brand and the e-mail of the config, the sitemap, the live pages (`/pt/` legal pages and redirect pages included) and the public files, the removed navigation data, and the exit code without the export.
 
 ## Known failures
-- None known.
+None.

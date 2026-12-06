@@ -48,6 +48,8 @@ export const base = {
   'sega.pacote-inexistente': "Runs a package that doesn't exist in the registry.",
   'sega.pacote-vulneravel': 'Runs a package with a known security flaw.',
   'sega.pacote-recente': 'Runs a new package or a freshly published version.',
+  'sega.pos-instalacao': 'Runs a script on its own when the package is installed (npm install).',
+  'sega.binario': "Ships compiled programs, which the analysis doesn't read.",
   'side.courses': 'Courses',
   'nav.installed': 'Installed',
   'nav.discover': 'Discover',

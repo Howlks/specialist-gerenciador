@@ -48,7 +48,7 @@ describe('English routes and the redirects of the old addresses', () => {
     for (const old of OLD) expect(current).not.toContain(old)
     expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/terms', '/pt/transparency'])
     expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/terms', '/transparency'])
-    expect([...pages['(site)']].sort()).toEqual(['/', '/badge', '/explore', '/how-it-works', '/packs', '/setup', '/support'])
+    expect([...pages['(site)']].sort()).toEqual(['/', '/badge', '/community', '/explore', '/how-it-works', '/items/[id]', '/pack', '/packs', '/packs/[id]', '/setup', '/support'])
   })
 
   it('the redirect page: meta refresh 0, a script that keeps the query and the hash, a visible link', () => {
@@ -71,7 +71,7 @@ describe('English routes and the redirects of the old addresses', () => {
 
   it('the sitemap has the new routes and no old one', () => {
     const sm = sitemapXml(config.marca.url, '2026-12-04')
-    for (const route of ['/explore', '/how-it-works', '/support', '/badge', '/pt/terms', '/pt/privacy', '/pt/security', '/pt/transparency']) expect(sm).toContain(`<loc>${config.marca.url}${route}</loc>`)
+    for (const route of ['/explore', '/community', '/how-it-works', '/support', '/badge', '/pt/terms', '/pt/privacy', '/pt/security', '/pt/transparency']) expect(sm).toContain(`<loc>${config.marca.url}${route}</loc>`)
     for (const old of OLD) expect(sm, old).not.toMatch(new RegExp(`${config.marca.url}${old}(?![\\w-])`))
     // The Portuguese and English legal pages point to each other.
     expect(sm).toContain(`<loc>${config.marca.url}/pt/terms</loc><lastmod>2026-12-04</lastmod>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${config.marca.url}/pt/terms"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${config.marca.url}/terms"/>`)

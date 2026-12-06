@@ -14,7 +14,7 @@ R4. Pack attributes come from the items. Type, AI, use, category, environment, l
 R5. The packs screen does not offer the `newest` sort order or the "projetos novos" box; `order=newest` and `new=1` from the URL are dropped on open, and the URL is rewritten without them.
 R6. The chosen theme stays in `theme` in the local state. The home page uses the same theme.
 R7. The theme chips show the count of packs that pass the filters.
-R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions.
+R8. Pack card: theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions, and the "Ver o pack" ("See the pack") link to the pack's own page ([pack-page.md](pack-page.md) R10).
 R9. Pack verdict: the worst among the items. A Claude add-on counts as ok.
 R10. An item marked "Já tenho" ("I have it") shows as installed. With some installed, the progress bar shows.
 R11. Main button: puts in the setup only the missing items. With nothing installed it says "Plugar pack" ("Plug in pack"); with some installed, "Plugar os N que faltam" ("Plug in the N missing"); with all installed, it becomes "Tudo instalado" ("All installed").
@@ -34,25 +34,26 @@ R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, wi
 R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows it at the end of its card: the poster, "Exemplo feito com este pack" (Example made with this pack), or "Exemplo relacionado" (Related example) when none of the pack's items made it, the example's title and its honest caption ([example-pages.md](example-pages.md) R5). The title is the link to the example page in the page language, and it covers the whole card, so the card is one click and the link's name is the title on screen; the focus ring goes around the card.
 
 ## Files
-- `apps/web/src/features/packs/Packs.tsx:49` — `Official`, list, filters and theme, in `FilterShell`; `:21` — `PACK_ORDERS`, without `newest` (R5)
+- `apps/web/src/features/packs/Packs.tsx:50` — `Official`, list, filters and theme, in `FilterShell`; `:22` — `PACK_ORDERS`, without `newest` (R5)
 - `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, chips, column and sheet (R18 to R20)
-- `apps/web/src/features/packs/PackCard.tsx:42` — card
+- `apps/web/src/features/packs/PackCard.tsx` — card; its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackPreview`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, filter in the URL and "Limpar"
 - `apps/web/src/features/explore/filters.ts:61` — `forPacks`, what the packs screen drops (R5)
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
 - `apps/web/src/features/advanced/AdvancedNotice.tsx` — advanced use warning
-- `apps/web/src/features/layout/UrlEffects.tsx:51` — `?pack=`
+- `apps/web/src/features/layout/UrlEffects.tsx:56` — `?pack=`
 - `packages/core/src/media.ts:69` — pack videos
-- `scripts/public-catalog.mjs:32` — risk becomes advanced (`gateRisk`); `:61` — leaves the regular packs or makes the pack advanced (`noRisk`)
+- `scripts/public-catalog.mjs:33` — risk becomes advanced (`gateRisk`); `:65` — leaves the regular packs or makes the pack advanced (`noRisk`)
 
 ## Tests
 - `apps/web/test/explore.test.tsx` — pack search and filters in the URL; `order=newest` and `new=1` dropped (R5); theme in the URL (R24); the bar's count and chips and the sheet on a small screen (R18, R20)
 - `packages/core/test/filters.test.ts:65` — pack attributes
-- `tests/test-security.mjs:148` — an at-risk item becomes advanced and leaves the regular pack; `:170` — a pack with all items at risk becomes advanced (R23)
+- `tests/test-security.mjs:150` — an at-risk item becomes advanced and leaves the regular pack; `:172` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings; the example on the card, made with the pack or only related (R25)
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
 - `apps/web/test/media.test.tsx` — preview and videos on the card
 
 ## Known failures
+None.

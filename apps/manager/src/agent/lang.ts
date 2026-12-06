@@ -45,6 +45,9 @@ const PT = {
   request: 'O site pediu para instalar estes itens. Confira e confirme.',
   updateReady: (v: string) => `A versão ${v} do Specialist Agent está pronta. Reinicie para atualizar.`,
   pickFolder: 'Escolha a pasta dos programas do Specialist Agent',
+  claudeUpdate: 'Atualizar o Claude Code',
+  claudeUpdateAdmin: 'Atualizar o Claude Code como administrador',
+  pickReportFolder: 'Escolha a pasta onde salvar o relatório de segurança',
 }
 
 export type Texts = typeof PT
@@ -81,6 +84,9 @@ const EN: Texts = {
   request: 'The website asked to install these items. Review and confirm.',
   updateReady: (v) => `Specialist Agent ${v} is ready. Restart to update.`,
   pickFolder: 'Choose the folder for Specialist Agent apps',
+  claudeUpdate: 'Update Claude Code',
+  claudeUpdateAdmin: 'Update Claude Code as administrator',
+  pickReportFolder: 'Choose the folder to save the security report in',
 }
 
 // Texts of the core install steps, in English (the core uses Portuguese by default).
@@ -91,6 +97,9 @@ export const STEP_TX_EN: PlanTexts = {
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,
   opened: (name) => `I opened the ${name} page. `,
   openHint: 'Download and install it from there.',
+  noRecipe: (ai) => `No recipe for ${ai}`,
+  claudeOnly: (ai) => `No recipe for ${ai}: Claude Code only`,
+  sharedSkills: (folder) => `The skill goes to ${folder}, the skills folder Cursor and Codex both read: it works in both, if they are on this computer.`,
 }
 export const PRE_TX_EN: PrereqTexts = {
   noWinget: (label) => `${label} is missing and winget was not found. Install "App Installer" from the Microsoft Store and try again.`,

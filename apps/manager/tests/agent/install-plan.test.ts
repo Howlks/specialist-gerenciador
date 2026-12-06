@@ -1,14 +1,16 @@
 // Install plan in the agent: the core's warnings and the program updates.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { buildPlan, hasTorch } from '@specialist-agent/core/plan'
+import type { Step } from '@specialist-agent/core/types'
 import { loadCatalog } from '../../src/agent/catalog'
 import { createEnv } from '../../src/agent/env'
 import type { ExecLike } from '../../src/agent/exec'
 import { createJobs } from '../../src/agent/jobs'
-import { createOps } from '../../src/agent/ops'
+import { createOps, toJobStep } from '../../src/agent/ops'
 import { planFingerprint } from '../../src/agent/rpc'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, PC } from '../../src/shared/types'
@@ -99,4 +101,66 @@ test('in the queue, a folder that already exists is only reused if it is a clone
   expect(used.state).toBe('done')
   expect(used.steps.at(-1)!.state).toBe('skipped')
   expect(calls).toEqual([])
+})
+
+test('in the queue, the steps to the analyzed commit only run right after a fresh clone (core/install-plan.md R26)', async () => {
+  const URL = 'https://github.com/dono/projeto'
+  const COMMIT = 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4'
+  const calls: string[] = []
+  const exec: ExecLike = { ...noExec, tool: async (file, args) => (calls.push([file, ...(args ?? [])].join(' ')), { code: 0, out: '', err: '' }) }
+  const jobs = createJobs({ exec })
+  const run = async (dir: string) => {
+    calls.length = 0
+    const clone: Step = { type: 'exec', file: 'git', args: ['clone', URL, dir], unlessExists: dir, cloneOf: URL }
+    const steps = [clone, ...checkoutSteps(dir, COMMIT, { afterClone: true })].map((s) => toJobStep(s))
+    const j = jobs.add({ kind: 'install', title: 't', targets: [dir], steps: [{ k: 'header', itemId: 'a', label: 'A' }, ...steps] })
+    for (let n = 0; n < 100 && ['queued', 'running'].includes(jobs.list().find((x) => x.id === j.id)!.state); n++) await new Promise((r) => setTimeout(r, 10))
+    return jobs.list().find((x) => x.id === j.id)!
+  }
+  const fresh = await run(join(tmp(), 'novo'))
+  expect(fresh.state).toBe('done')
+  expect(calls.map((c) => c.split(' ').slice(0, 2).join(' '))).toEqual(['git clone', 'git fetch', 'git checkout'])
+  expect(calls[2]).toBe(`git checkout --detach ${COMMIT}`)
+  const same = join(tmp(), 'projeto')
+  mkdirSync(join(same, '.git'), { recursive: true })
+  writeFileSync(join(same, '.git', 'config'), `[remote "origin"]\n\turl = ${URL}\n`)
+  const kept = await run(same)
+  expect(kept.state).toBe('done')
+  expect(kept.steps.slice(1).map((s) => s.state)).toEqual(['skipped', 'skipped', 'skipped'])
+  expect(calls).toEqual([])
+})
+
+test('in the queue, a fetch of the analyzed commit that fails removes the fresh clone, and the next install clones again (job-queue R8)', async () => {
+  const URL = 'https://github.com/dono/projeto'
+  const COMMIT = 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4'
+  const calls: string[] = []
+  let fetchOk = false
+  const exec: ExecLike = {
+    ...noExec,
+    tool: async (file, args = []) => {
+      calls.push([file, ...args].join(' '))
+      // The fake clone creates the folder, like git does.
+      if (args[0] === 'clone') mkdirSync(join(args.at(-1)!, '.git'), { recursive: true })
+      return { code: args[0] === 'fetch' && !fetchOk ? 128 : 0, out: '', err: '' }
+    },
+  }
+  const jobs = createJobs({ exec })
+  const dir = join(tmp(), 'projeto')
+  const run = async () => {
+    calls.length = 0
+    const clone: Step = { type: 'exec', file: 'git', args: ['clone', URL, dir], unlessExists: dir, cloneOf: URL }
+    const steps = [clone, ...checkoutSteps(dir, COMMIT, { afterClone: true })].map((s) => toJobStep(s))
+    const j = jobs.add({ kind: 'install', title: 't', targets: [dir], steps: [{ k: 'header', itemId: 'a', label: 'A' }, ...steps] })
+    for (let n = 0; n < 100 && ['queued', 'running'].includes(jobs.list().find((x) => x.id === j.id)!.state); n++) await new Promise((r) => setTimeout(r, 10))
+    return jobs.list().find((x) => x.id === j.id)!
+  }
+  const failed = await run()
+  expect(failed.state).toBe('error')
+  expect(failed.steps.slice(1).map((s) => s.state)).toEqual(['ok', 'error', 'skipped'])
+  expect(existsSync(dir)).toBe(false)
+  expect(failed.log.join('\n')).toContain('não chegou ao commit analisado')
+  fetchOk = true
+  const retry = await run()
+  expect(retry.state).toBe('done')
+  expect(calls.map((c) => c.split(' ').slice(0, 2).join(' '))).toEqual(['git clone', 'git fetch', 'git checkout'])
 })

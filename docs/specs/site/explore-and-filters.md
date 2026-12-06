@@ -10,7 +10,7 @@ The search, the count and the active filters stay stuck under the header; the fi
 ## Rules
 R1. Groups: `kind`, `target`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. Values in the same group add up; different groups intersect.
 R2. Outside the groups: "cabe no meu PC", minimum and maximum stars, contributors, days since the last push, accepts support and "projetos novos".
-R3. Sort orders: `relevance`, `stars`, `updated`, `size`, `name`, `contrib`, `newest`.
+R3. Sort orders: `relevance`, `stars`, `trending` ("Em alta na semana", the stars gained in the last weekly stats run, [core/filters-and-search.md](../core/filters-and-search.md) R4), `updated`, `size`, `name`, `contrib`, `newest`.
 R4. An item with fewer stars than `limiteEstrelas` (500) is hidden. The screen shows how many and a button to show them.
 R5. Search: accent-insensitive, in both languages. It matches the exact word, the start of the word and, with 3 letters or more, a fragment of it. Typos only in terms with 4 letters or more (1 typo; 2 typos with 8 letters or more), on the whole word or its start.
 R6. URL parameters: `q`, `order`, `min-stars`, `max-stars`, `contrib`, `days`, `fits`, `new`, `funding`, and per group `kind`, `ai`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. The project had no users when they became English (`planned/english-names.md` R13), so the Portuguese names they replaced (`ordem`, `tipo`, `ia`…) are not read.
@@ -24,7 +24,7 @@ R13. "Cabe no meu PC" removes an item with verdict `no` or that needs more disk 
 R14. Long groups (`cat`, `license`, `language`) only show values with results or checked values.
 R15. Above 880 px the panel is a column beside the results ("Filtros" ("Filters") and the badge of R27 on top). It sticks under the bar (R26), scrolls on its own with `overscroll-behavior: contain`, and ends above the setup ruler (`--ruler-h`). The column is in the HTML, so the panel works without JavaScript on any screen. With JavaScript on a screen up to 880 px, `html.js` (set by the script before the first paint) hides it, and after hydration it is not rendered: the sheet takes its place.
 R16. Status `instalado`: an item marked "Já tenho" ("I have it") or installed on some computer of the account.
-R17. Tie-break: `relevance`, `updated`, `size`, `contrib` and `newest` break ties by stars. Unknown size goes to the end. `name` compares in the page language.
+R17. Tie-break: `relevance`, `trending`, `updated`, `size`, `contrib` and `newest` break ties by stars. Unknown size and unknown weekly gain go to the end. `name` compares in the page language.
 R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field removes the item.
 R19. URL numbers: rounded; zero, negative or invalid becomes 0. Ceiling: `min-stars` and `max-stars` 10,000,000, `contrib` 100,000, `days` 3650. A value outside the panel steps is valid (`days=45`).
 R20. Count of each value: the entries that pass everything or only fail in their own group. The star ranges respect the chosen maximum.
@@ -43,10 +43,10 @@ R32. Nothing jumps on open (CLS about 0). A filter from the link or the saved on
 R33. The note about hidden new projects (R4) is the first line of the results.
 
 ## Files
-- `packages/core/src/filters.ts:437` — `failedRules`, the rule of each filter
-- `packages/core/src/filters.ts:290` and `:308` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:490` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:571` and `:598` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:441` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:294` and `:312` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:497` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:578` and `:605` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:47` — `forSite`, the values the site never offers (R25)
 - `apps/web/src/features/explore/Explore.tsx:23` — `useFilterContext`, user context (PC, installed); `:43` — `Explore`, the screen
@@ -65,4 +65,4 @@ R33. The note about hidden new projects (R4) is the first line of the results.
 - `apps/web/test/components.test.tsx` — count of hidden items with an empty search
 
 ## Known failures
-
+None.

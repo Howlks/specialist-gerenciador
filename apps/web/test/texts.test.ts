@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CHECKS, FINDING_IDS } from '../../../scripts/security-rules.mjs'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'
+import { PACK_TABS } from '@/features/packs/pack-tabs'
 
 const SRC = join(__dirname, '..', 'src')
 const files = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? files(join(d, n)) : [join(d, n)]))
@@ -29,6 +30,7 @@ describe('dictionary', () => {
       ...['risco', 'atencao', 'info'].map((k) => `seg.nv.${k}`),
       ...['ok', 'no', 'na'].map((k) => `seg.st.${k}`),
       ...['ok', 'slow', 'no', 'none'].map((k) => `pk.${k}`),
+      ...PACK_TABS.map((t) => `pp.t.${t}`),
       ...['nvidia', 'amd', 'intel', 'apple', 'none'].flatMap((b) => [`pc.b.${b}`, `pc.o.${b}`]),
       ...['nvidia', 'amd', 'intel', 'apple'].map((b) => `pc.bl.${b}`),
       'pc.int.amd', 'pc.int.intel', 'pc.noteVar', 'pc.noteApple', 'pc.noteIntel',
@@ -38,9 +40,11 @@ describe('dictionary', () => {
     ]
     expect(dynamicKeys.filter((k) => !hasKey(k))).toEqual([])
   })
-  it('security: the 8 checks and the 22 warnings, the same ids as the check', () => {
+  it('security: the 8 checks and the 24 warnings, the same ids as the check', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
-    expect(SECURITY_IDS.findings).toHaveLength(22)
+    expect(SECURITY_IDS.findings).toHaveLength(24)
+    // Every item has its repository read now (catalog-security R4): the check text no longer leaves programs out.
+    expect(TEXTS['seg.cd.conteudo'].join(' ')).not.toMatch(/Programas não passam|Apps aren't scanned|skills e dos plugins/)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
     // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
     expect([...SECURITY_IDS.findings].sort()).toEqual([...FINDING_IDS].sort())

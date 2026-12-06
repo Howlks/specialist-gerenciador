@@ -1,31 +1,103 @@
+// Details drawer of an installed thing (key) or of a catalog item (id), organized like the site's drawer
+// (drawer-and-media.md R22 to R26): a fixed header and the tabs "Visão geral", "Instalar", "Vídeos", "Segurança" and
+// "Detalhes". A tab with nothing to show does not exist; by key with a catalog item, each tab shows the installed part
+// first and then the catalog part.
+import { useState } from 'react'
+import { videosToShow } from '@specialist-agent/core/media'
+import type { CatalogItem } from '../../../../shared/catalog'
+import type { Entry, Lang, ScanState } from '../../../../shared/types'
 import { Kind, Stars, Tag } from '../../components/Badges'
 import { Drawer } from '../../components/Drawer'
-import { isAdvancedItem } from '../../lib/catalog'
+import { Tabs, type TabItem } from '../../components/Tabs'
+import type { TextKey } from '../../i18n'
+import { isAdvancedItem, securityLevel } from '../../lib/catalog'
 import { installedIds, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
-import { CatalogDetails } from './CatalogDetails'
-import { EntryDetails } from './EntryDetails'
+import { Videos } from '../media/Media'
+import { CatalogFacts, CatalogInstall, CatalogOverview } from './CatalogDetails'
+import { EntryFacts, EntryInstall, EntryOverview, hasEntryInstallPart } from './EntryDetails'
+import { SecuritySection } from './SecuritySection'
 
-/** Details drawer of an installed thing (key) or of a catalog item (id). */
+export type DrawerTab = 'overview' | 'install' | 'videos' | 'security' | 'details'
+
+const PANEL = 'dr-panel'
+const TAB_PREFIX = 'dr-tab-'
+
+/**
+ * The tabs of what is open, in the site's order (R23). "Vídeos" only with a video R17 keeps, "Segurança" only with the
+ * section R12 shows, "Instalar" only with something to do: an installed thing outside the catalog has no videos and no
+ * security (R26).
+ */
+export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; lang: Lang; scan: Pick<ScanState, 'previous' | 'statuses'> }): { id: DrawerTab; count?: number }[] {
+  const { entry: e, item: m } = o
+  const videos = m ? videosToShow(m.videos, o.lang).length : 0
+  const tabs: { id: DrawerTab; count?: number }[] = [{ id: 'overview' }]
+  if (m || (e && hasEntryInstallPart(e, o.scan))) tabs.push({ id: 'install' })
+  if (videos) tabs.push({ id: 'videos', count: videos })
+  if (m?.seg && securityLevel(m)) tabs.push({ id: 'security' })
+  tabs.push({ id: 'details' })
+  return tabs
+}
+
+const TAB_LABEL: Record<DrawerTab, TextKey> = { overview: 'dr.tab.overview', install: 'dr.tab.install', videos: 'dr.tab.videos', security: 'dr.tab.security', details: 'dr.tab.details' }
+
+function Panel({ tab, entry: e, item: m, installed, manageEntry }: { tab: DrawerTab; entry: Entry | null; item: CatalogItem | null; installed: boolean; manageEntry: Entry | null }) {
+  const manageKey = manageEntry?.key || null
+  const { lang } = useI18n()
+  if (tab === 'install')
+    return (
+      <>
+        {e && <EntryInstall entry={e} />}
+        {m && <CatalogInstall item={m} installed={installed} manageKey={manageKey} />}
+      </>
+    )
+  if (tab === 'videos') return m ? <Videos videos={videosToShow(m.videos, lang)} /> : null
+  if (tab === 'security') return m ? <SecuritySection item={m} /> : null
+  if (tab === 'details')
+    return (
+      <>
+        {e && <EntryFacts entry={e} />}
+        {m && <CatalogFacts item={m} />}
+      </>
+    )
+  return (
+    <>
+      {e && <EntryOverview entry={e} hasItem={!!m} />}
+      {m && <CatalogOverview item={m} measured={e ? e.measured : manageEntry?.measured} />}
+    </>
+  )
+}
+
 export function ItemDrawer() {
-  const i18n = useI18n()
-  const { t, tx, lab, fmtNum } = i18n
-  const a = useActions()
   const target = useUi((s) => s.drawer)
-  const entries = useUi((s) => s.scan.entries)
+  if (!target) return null
+  // The tab state lives in a child keyed by what is open: closing unmounts it, so every opening (the same thing again
+  // or another key or id) starts on "Visão geral" (R24).
+  const targetKey = 'key' in target ? 'key:' + target.key : 'id:' + target.id
+  return <OpenDrawer key={targetKey} target={target} />
+}
+
+function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
+  const i18n = useI18n()
+  const { t, tx, lab, fmtNum, lang } = i18n
+  const a = useActions()
+  const scan = useUi((s) => s.scan)
   const byId = useUi((s) => s.byId)
   const catalog = useUi((s) => s.catalog)
-  if (!target) return null
+  const [picked, setPicked] = useState<DrawerTab>('overview')
+  const entries = scan.entries
   const e = 'key' in target ? entries.find((x) => x.key === target.key) || null : null
   const m = byId['id' in target ? target.id : e?.itemId || ''] || null
   if (!e && !m) return null
   const name = e ? nameOf(e, entries, byId, i18n) : tx(m, 'name')
   const kind = e ? e.kind : m!.kind
   const installed = !!m && installedIds(entries).has(m.id)
-  const manageKey = !e && m ? entries.find((x) => x.itemId === m.id)?.key || null : null
+  // Opened by id on an installed item: the installed entry gives the "Gerenciar" key and its measurement (connector-tools.md R7).
+  const manageEntry = !e && m ? entries.find((x) => x.itemId === m.id) || null : null
+  const tabs: TabItem<DrawerTab>[] = drawerTabs({ entry: e, item: m, lang, scan }).map((x) => ({ ...x, label: t(TAB_LABEL[x.id]) }))
+  const tab = tabs.some((x) => x.id === picked) ? picked : 'overview'
   return (
     <Drawer
-      key={'key' in target ? target.key : target.id}
       title={name}
       closeLabel={t('a.close')}
       onClose={a.closeDrawer}
@@ -38,9 +110,11 @@ export function ItemDrawer() {
           {m && <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />}
         </>
       }
+      nav={<Tabs label={t('dr.tabs')} tabs={tabs} active={tab} onPick={setPicked} idPrefix={TAB_PREFIX} panelId={PANEL} />}
+      bodyProps={{ id: PANEL, role: 'tabpanel', 'aria-labelledby': TAB_PREFIX + tab, tabIndex: 0 }}
+      scrollKey={tab}
     >
-      {e && <EntryDetails entry={e} hasItem={!!m} />}
-      {m && <CatalogDetails item={m} installed={installed} manageKey={manageKey} />}
+      <Panel tab={tab} entry={e} item={m} installed={installed} manageEntry={manageEntry} />
     </Drawer>
   )
 }

@@ -10,7 +10,8 @@
   "email": "hello@howlks.com"
  },
  "curadoria": {
-  "limiteEstrelas": 500
+  "limiteEstrelas": 500,
+  "limiteTamanhoKb": 1000000
  },
  "apoio": {
   "githubSponsors": "HerbertJulio",
@@ -38,6 +39,7 @@
  },
  "comunidade": {
   "repositorio": "",
+  "discord": "",
   "giscus": {
    "repo": "Howlks/specialist-gerenciador",
    "repoId": "R_kgDORV50oA",
@@ -48,16 +50,18 @@
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "versao": "3.3.0",
+  "versao": "3.6.0",
   "agente": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz",
-   "sha256": "a0dcba9c6c02f00d30c7d5e10cd71edf933fa36d7c913ca93882a3c6f7665bbc"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.6.0/specialist-agent-3.6.0.tgz",
+   "sha256": "1e58810eaf3fc199775ab520a3ec9ef30d6dfa87e0eec36d6b5a389a792d39f6"
   },
-  "porta": 47821
+  "porta": 47821,
+  "videoThumbnails": false
  },
  "conta": {
   "googleClientIdWeb": "906855993915-eigr5hadevv8fovidh7uest791b9v3es.apps.googleusercontent.com",
-  "googleClientIdDesktop": "906855993915-paolmupkca2941qmvtv6sl465u6nfn9e.apps.googleusercontent.com"
+  "googleClientIdDesktop": "906855993915-paolmupkca2941qmvtv6sl465u6nfn9e.apps.googleusercontent.com",
+  "googlePickerAppId": "906855993915"
  },
  "cursos": {
   "mostrar": false,
@@ -68,6 +72,9 @@
   ],
   "bucket": "cursos",
   "listaEspera": ""
+ },
+ "help": {
+  "url": ""
  },
  "en": {
   "slogan": "Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.",

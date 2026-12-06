@@ -4,7 +4,7 @@
 
 ## What it does
 
-The context controller's library and profiles exist today only on this computer. With the backup, the user sends what can be kept to a Git repository of their own, restores it on another machine with one command and sees the history of changes. Keys, tokens, `.env` and paths with personal data never go. The account synced through Drive (`core/synced-profile-and-drive.md`) does not change.
+The context controller's library and profiles exist today only on this computer and in the Drive backup (`manager/drive-backup-and-export.md`). With the Git backup, the user sends what can be kept to a Git repository of their own, restores it on another machine with one command and sees the history of changes. Keys, tokens, `.env` and paths with personal data never go. The account synced through Drive (`core/synced-profile-and-drive.md`) does not change.
 
 ## Rules
 
@@ -49,7 +49,7 @@ R25. Only `backup push` runs `git push`. `library store`, `library return` and `
 - `packages/cli/src/args.ts:15` — `backup` command; `:68` — accepted flags; `packages/cli/src/run.ts:55` — dispatch; `packages/cli/src/help.ts:32` and `:179` — general and per-command help
 - `packages/core/src/node/copia/instantaneo.ts` — new: builds the send from the manifest, `perfis.json` and the library (R5 to R11)
 - `packages/core/src/node/copia/git.ts` — new: calls `git`, validates the URL, checks for a public repository and keeps `copia.json` (R2 to R4, R14, R16, R17, R22, R24); the call model is `packages/cli/src/pro/repo.ts:56-72`
-- `packages/core/src/copia/segredos.ts` — new, no `node:`: the R8 detector and the R7 path replacement
+- `packages/core/src/backup/secrets.ts` — the detector the Drive backup already uses (`manager/drive-backup-and-export.md` R4 to R6), no `node:`: the R8 file names and key formats and the R7 path replacement; R8's home-folder and 1 MiB checks are this spec's own
 - [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts) — new `importar(guardado)`, which records and writes like `guardar` (R21); [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts) — a read that tells an unreadable manifest from an empty one (R11)
 - [specialist-context controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts) — the returned object: the controller exposes the send and `importar`; [specialist-context controller.ts:248](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248) — `ensureRouter` (R21)
 
@@ -69,9 +69,9 @@ R25. Only `backup push` runs `git push`. `library store`, `library return` and `
 - The library has no way to receive an item from outside: only `guardar` records in the manifest, and `mudar` does not leave `criarBiblioteca` ([specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts), [specialist-context library.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/library.ts)).
 - There is no reusable `git` module: the only call is in the `pro` command, inside `packages/cli` (`packages/cli/src/pro/repo.ts:56-72`).
 - `agent uninstall --all-data` deletes the whole `~/.specialist-agent`, the library and the backup clone with it (`packages/cli/src/agent/installation.ts:583-599`). The items are only safe on the remote.
-- Library and profiles do not sync between computers (`core/controller-profiles.md`, "Known failures"; `core/synced-profile-and-drive.md`, last failure): it leaves both lists when this spec comes in.
-- The R8 detector only finds known formats: a secret in another format, or in a `chave = valor` line, gets through. The R12 plan shows each file before confirming, and it is the only defense in that case (`packages/core/src/copia/segredos.ts`, new).
+- Library and profiles have no history of changes: the Drive backup (`manager/drive-backup-and-export.md`) keeps only the 5 newest copies of each computer.
+- The R8 detector only finds known formats: a secret in another format, or in a `chave = valor` line, gets through. The R12 plan shows each file before confirming, and it is the only defense in that case (`packages/core/src/backup/secrets.ts`).
 - Outside this spec: confirming `push` and `pull` in the window when it is open (today only the terminal asks) and the backup screen. No owner spec yet (`planned/profiles-screen.md` leaves it out).
 - Outside this spec: active profile and `antes` in the backup. No owner spec yet (`planned/profiles-screen.md` leaves it out).
 - Outside this spec: `toml` and `flag` items (Codex connector and options). No owner spec yet.
-- Outside this spec: merging the backup's `perfis.json` with the local one, bringing an old commit, switching remotes and the executable bit. No planned spec owns it; a profile received from outside already gets a new id in `planned/shared-profiles.md` R13.
+- Outside this spec: merging the backup's `perfis.json` with the local one, bringing an old commit, switching remotes and the executable bit. No planned spec owns it; a profile received from outside already gets a new id in `core/shared-profiles.md` R13.

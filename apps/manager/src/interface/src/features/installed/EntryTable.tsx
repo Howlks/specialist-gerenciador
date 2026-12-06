@@ -141,7 +141,7 @@ export function EntryTable() {
           ))}
         </Chips>
         <Table lean={lean}>
-          {/* The switch and actions columns have no visible title, only a name for the screen reader (R31). */}
+          {/* The switch and actions columns have no visible title, only a name for the screen reader (R32). */}
           <Row variant="head">
             {!lean && (
               <div>

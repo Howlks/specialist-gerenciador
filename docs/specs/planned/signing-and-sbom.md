@@ -20,7 +20,7 @@ R6. `AppUpdateState` (`apps/manager/src/shared/types.ts:317`) gets `motivo`: `sh
 R7. The installers `install.sh` and `install.ps1`, `npx` and the manual mode do not change: the first install still relies only on the sha256 (`supply-chain.md` R14). `README.md` (Install section, in both languages) teaches how to check the downloaded `.tgz` with `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Changes `supply-chain.md` R14.
 
 **Item card**
-R8. In `queryPackage` (`scripts/seguranca-leitura.mjs`, which `planned/analyze-outside-item.md` extracts from `scripts/security.mjs:58`), for an npm package, it reads `versions[<versão consultada>].dist.attestations`: with `provenance.predicateType` starting with `https://slsa.dev/provenance`, the package is `declarada`; without the field, `ausente`. 404 or no response: the previous data stays. PyPI does not have the field (not checked).
+R8. In `queryPackage` (`scripts/security-read.mjs`, which `planned/analyze-outside-item.md` extracted from `scripts/security.mjs`), for an npm package, it reads `versions[<versão consultada>].dist.attestations`: with `provenance.predicateType` starting with `https://slsa.dev/provenance`, the package is `declarada`; without the field, `ausente`. 404 or no response: the previous data stays. PyPI does not have the field (not checked).
 R9. With `declarada`, it reads `dist.attestations.url` and keeps `construidoEm`: the `dono/nome` the provenance states (`predicate.buildDefinition.externalParameters.workflow.repository`), without checking the signature. If the read fails, it stays `declarada` without `construidoEm`.
 R10. The public catalog carries `seg.pacotes`: `{ pacote: "npm:<nome>@<versão>", proveniencia, construidoEm }` for the item's packages (those of `operations/catalog-security.md` R10, up to 20). It does not change `seg.nivel`, the 8 checks, the `seg` filter or the risk gate. An item without an npm package does not have the field. Changes `core/catalog-format.md` R5.
 R11. The drawer's Security section, on the site and in the manager, shows the `pacotes` layer (the list of layers is that of `security-phase-2.md` R14, no new layer) with, per package, the name and version, and one line: "proveniência declarada pelo registro, construído em `<dono/nome>`", "sem proveniência no registro" or "não conferido". If `construidoEm` differs from the item's `repo` (case-insensitive), it adds "repositório diferente do item". The text says the signature was not checked, does not use "seguro" (`security-phase-2.md` R15) and no button changes. Changes `site/security-and-seals.md` R5 and `manager/drawer-and-media.md` R12.
@@ -39,7 +39,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 - `apps/manager/src/agent/update.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/manager/src/agent/signing.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/manager/package.json` — the `sigstore` library (R4)
 - `apps/manager/src/agent/agent-package.ts:19` — address rule, also for the `.sigstore.json` (R4)
 - `apps/manager/src/shared/types.ts:317` — `motivo` in `AppUpdateState` (R6); `apps/manager/src/interface/src/features/updates/UpdateBanner.tsx:16` — error text; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts`
-- `scripts/seguranca-leitura.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `seg.pacotes` (R10)
+- `scripts/security-read.mjs` — `queryPackage` (R8, R9); `scripts/public-catalog.mjs` — `seg.pacotes` (R10)
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:70`, `apps/web/src/features/security/SecuritySection.tsx:53` — `packages` layer (R11)
 - `README.md:17` — how to check the `.tgz` with `gh attestation verify` (R7)
 
@@ -53,7 +53,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 
 - The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/manager/src/agent/update.ts:111`.
 - The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
-- `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:65-67`); `seg` does not carry the packages (`scripts/public-catalog.mjs:15`).
+- `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:66-68`); `seg` does not carry the packages (`scripts/public-catalog.mjs:16`).
 - The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
 - The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).
 - suspected: the feed address is still the old owner's (`scripts/link-agent-release.mjs:17`). The attestation signed in `Howlks/specialist-gerenciador` would not match the repository GitHub redirects to.

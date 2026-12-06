@@ -1,7 +1,9 @@
 'use client'
-// Card for a catalog item: clicking opens the details drawer; "Plugar" puts it in My setup.
+// Card for a catalog item: clicking opens the details drawer; "Plugar" puts it in My setup; the link at the bottom goes to the item page.
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { STAR_THRESHOLD, advancedItem, type Item } from '@/lib/catalog'
+import { itemRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Icon } from '@/components/Icon'
@@ -80,6 +82,11 @@ export function ItemCard({ item }: { item: Item }) {
         <SecuritySeal item={item} />
       </div>
       <ItemMarks id={item.id} />
+      {/* The item's own page; the rest of the card opens the drawer. No prefetch: a grid shows dozens of cards. */}
+      <Link className={s.page} href={itemRoute(item.id)} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={T.t('dr.pageAria', { x: name })}>
+        {T.t('dr.page')}
+        <Icon name="chevron" />
+      </Link>
     </article>
   )
 }

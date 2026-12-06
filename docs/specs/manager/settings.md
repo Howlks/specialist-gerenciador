@@ -8,9 +8,9 @@ Keeps the manager's preferences: language, theme, apps folder, automatic check, 
 
 ## Rules
 
-R1. Settings and defaults: `lang` (`auto`), `theme` (`auto`), `base` (empty, which means `~/SpecialistAgent`), `autoCheck` (on), `notify` (on), `autoUpdate` (off), `placa` (null: the detected GPU; see `my-pc.md`, R15). `lastCheck` belongs to the agent only.
+R1. Settings and defaults: `lang` (`auto`), `theme` (`auto`), `base` (empty, which means `~/SpecialistAgent`), `autoCheck` (on), `notify` (on), `autoUpdate` (off), `placa` (null: the detected GPU; see `my-pc.md`, R15), `contextWindow` (null: the window of the model, `usage.md` R25 and R27). `lastCheck` belongs to the agent only.
 R2. They live in `~/.specialist-agent/app-settings.json`.
-R3. The `settings` call only accepts known keys with a valid value: `lang` in `auto|pt|en`, `theme` in `auto|light|dark`, `base` empty or an absolute path with fewer than 1000 characters, `placa` null or `{ gpu, vram }` with the values that the terminal's `--gpu` and `--vram` accept, the others booleans. The rest is ignored. The settings file goes through the same rule when read and when written: an unknown key is removed and an invalid value goes back to the default. Every setting, with or without `base`, asks for the window key; without it, 403 `confirm` and nothing changes (see `window-confirmation.md`, R1).
+R3. The `settings` call only accepts known keys with a valid value: `lang` in `auto|pt|en`, `theme` in `auto|light|dark`, `base` empty or an absolute path with fewer than 1000 characters, `placa` null or `{ gpu, vram }` with the values that the terminal's `--gpu` and `--vram` accept, `contextWindow` null, `200000` or `1000000`, the others booleans. The rest is ignored. The settings file goes through the same rule when read and when written: an unknown key is removed and an invalid value goes back to the default. Every setting, with or without `base`, asks for the window key; without it, 403 `confirm` and nothing changes (see `window-confirmation.md`, R1).
 R4. Changing `base` applies at once to the next installs, to the folder scan, to the web export folder and to My PC's free disk, which is detected again, and redoes the installed list at once. Nothing is moved: what is in the old folder stays in it and leaves the list, and the screen says so next to the setting. An item the app installed in a folder of the old base loses the app mark in `registry.json` (`via: 'app'`), so it does not come back as "já tenho" (I have it) without the folder; the "já tenho" (I have it) mark the user set stays. Going back to the old base brings the folders back, without that mark. Empty goes back to the default. A `base` that is not an absolute path, a folder that does not exist, a file or a folder that cannot be written (the agent creates and removes an empty folder in it, since the permission check ignores the Windows ACLs) is refused with 400 `argument`: nothing changes and the window says "Não troquei a pasta" (I didn't change the folder, `set.baseBad`). A valid `base` saved in the file applies from agent start; a relative one goes back to the default (R3).
 R5. The folder is picked through a native dialog: PowerShell on Windows, `osascript` on Mac, `zenity` or `kdialog` on Linux. With none, nothing happens. The dialog title follows the call's language. `pickFolder` asks for the window key. With the dialog open, the agent keeps answering the other calls and `/health`. After 10 minutes, the dialog is closed and nothing changes.
 R6. `auto` language in a window call: with `Accept-Language`, it is Portuguese if any language in the list starts with `pt` (any variant, in any position) or if the system time zone is Brazil's; without the header, the system language (locale, `LC_ALL`, `LANG`) and the time zone count. Otherwise, English.
@@ -27,16 +27,17 @@ R16. With "Avisar quando uma tarefa terminar" (Notify me when a task finishes) o
 R17. With "Atualizar sozinho" (Update automatically) on and the new version downloaded, the agent switches version without asking one minute after the last window closes, if no job is running.
 R18. With the automatic check on, the agent checks on start, if the last one is more than 6 hours old, and then every 6 hours. `lastCheck` is only written on the check of all items, not on the check of chosen items.
 R19. "Outras janelas" (Other windows): "Desconectar as outras" (Disconnect the others) keeps only this window's key (`session-and-window-key.md` R18).
-R20. "Lixeira do app" (App's trash): the size and count of the removed folders the app kept and of the orphan `.zip` files, and "Esvaziar" (Empty), disabled when it is empty, which asks for confirmation before deleting them for good (`files-on-disk.md` R15).
+R20. "Lixeira do app" (App's trash): the size and count of the removed folders the app kept and of the orphan `.zip` files, and "Esvaziar" (Empty), disabled when it is empty, which asks for confirmation before deleting them for good (`files-on-disk.md` R15). The removed folders are the agent's `lixeira`, the base folder's `.sa-lixeira` and the `.sa-lixeira` folders inside `.claude/agents` (down to 3 levels, like `usage.md` R19) of the user's Claude folder and of each project folder, or parent below the home folder, where the usage log saw an agent called (`usage.md` R23): an agent file removed on another disk lands there (`usage.md` R21). A folder is listed once, also when the usage log has it with another case on Windows (`c:\dev\loja` and `C:\dev\loja`). Links and junctions are never followed: a link inside `.claude/agents`, or a `.sa-lixeira` that is a link, is neither counted nor emptied.
 
 ## Files
 
 - `apps/manager/src/agent/store.ts:8` — defaults; `:11` — the valid value of each setting; `:48` — read and write
+- `apps/manager/src/agent/own-trash.ts:65` — the app's trash, with the extra folders (R20); `apps/manager/src/agent/agent-sources.ts:84` — `agentTrashFolders`, the `.sa-lixeira` in agents folders; `:68` — `projectAgentDirs`; `apps/manager/src/agent/controller.ts:68` — the user's and the known projects' agents folders
 - `apps/manager/src/agent/rpc.ts:73` — what the window can set; `:224` `settings` call, `:265` `pickFolder`
 - `apps/manager/src/agent/files.ts:128` — `canWriteIn`, the base folder's write test
 - `apps/manager/src/agent/system.ts:258` — folder dialog; `:32` — system program without blocking the agent, with the 10-minute limit
 - `apps/manager/src/agent/lang.ts:8` — language rule and agent texts
-- `apps/manager/src/agent/start.ts:85` — `base` on start; `:92` system and per-call language; `:159` version switch without a window
+- `apps/manager/src/agent/start.ts:86` — `base` on start; `:93` system and per-call language; `:160` version switch without a window
 - `apps/manager/src/agent/controller.ts:275` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch
@@ -48,6 +49,8 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 - `apps/manager/tests/agent/agent.test.ts` — only known and valid settings; version switch on its own only with nobody using it; `:221` — with the folder dialog open, the other calls and `/health` answer (R5).
 - `apps/manager/tests/agent/base-folder-and-removal.test.ts` — changing the base folder redoes the list at once, and the item the app installed in the old base leaves it, with the user's "já tenho" (I have it) mark kept; a settings file with an invalid value, a relative base included, goes back to the default (R3, R4); "a base folder that is relative, does not exist or is a file is refused (400 argumento) and nothing changes" (R3, R4).
 - `apps/manager/tests/interface/base-folder-and-removal.test.ts` — "a folder the agent refuses (400 argumento) changes nothing and the window says why" (R4).
+- `apps/manager/tests/agent/agent-sources.test.ts:218` — the `.sa-lixeira` of the user's and of each known project's `.claude/agents`, down to 3 levels; a folder link (a junction on Windows) and a `.sa-lixeira` that is a link neither listed nor emptied, and their targets left whole; the same folder in `c:\` and `C:\` forms counted once (Windows); Settings counts and empties a file kept there (R20).
+- `apps/manager/tests/agent/context-window.test.ts` — `contextWindow` takes only null, 200000 or 1000000, in the call and in the file (R1, R3).
 - `apps/manager/tests/agent/confirmation.test.ts:257` — a setting without the window key gives 403 and nothing changes (R3).
 - `apps/manager/tests/agent/core.test.ts` — language from the list and from the time zone, including `en-US` with a Brazil time zone.
 - `apps/manager/tests/agent/texts.test.ts` — same keys in both languages; no "em breve" (Coming soon).
@@ -57,4 +60,4 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 
 ## Known failures
 
-None.
+- The app's trash finds the `.sa-lixeira` of a project's `.claude/agents` only while the usage log still has a transcript of that project (`usage.md` R5, R23); after that, its files stay on disk without showing here.

@@ -1,5 +1,5 @@
 'use client'
-// "Enviar meu setup": opens a new GitHub issue with the code and the item list already filled in.
+// "Enviar meu pack": opens a new GitHub issue with the code and the item list already filled in.
 import { useRouter } from 'next/navigation'
 import { setupCode } from '@/lib/codes'
 import { useConfig } from '@/lib/config-context'
@@ -10,7 +10,8 @@ import { useToast } from '@/components/Toast'
 import { setupItems } from '../setup/resolve'
 import { submitPackUrl } from './submit'
 
-export function SubmitButton({ pri }: { pri?: boolean }) {
+/** lg: the main action of the empty showcase (community.md R9). */
+export function SubmitButton({ pri, lg }: { pri?: boolean; lg?: boolean }) {
   const T = useT()
   const notify = useToast()
   const router = useRouter()
@@ -25,7 +26,7 @@ export function SubmitButton({ pri }: { pri?: boolean }) {
     window.open(url, '_blank', 'noopener')
   }
   return (
-    <Button size="sm" variant={pri ? 'pri' : undefined} icon="github" onClick={submit}>
+    <Button size={lg ? 'lg' : 'sm'} variant={pri ? 'pri' : undefined} icon="github" onClick={submit}>
       {T.t('comm.send')}
     </Button>
   )

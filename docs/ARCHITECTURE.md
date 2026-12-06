@@ -42,10 +42,10 @@ specialist-agent/
 
 | Package | What it has | Where it runs |
 |---|---|---|
-| `@specialist-agent/core` | `catalog` (validation, index, search), `codes` (SA- codes), `resolve` (targets and dependencies), `hardware` (GPU and the "runs on your PC" verdict), `prereqs`, `plan` (install steps per system), `types`. In `node/`: hardware detection, program checks and reading the catalog from disk. | browser and Node; `node/*` Node only |
+| `@specialist-agent/core` | `catalog` (validation, index, search), `codes` (SA- codes), `resolve` (targets and dependencies), `hardware` (GPU and the "runs on your PC" verdict), `prereqs`, `plan` (install steps per system), `ai-recipe` (the Cursor and Codex install recipe), `types`. In `node/`: hardware detection, program checks, reading the catalog from disk, the context controller, removing Cursor and Codex items (`remove-from-ai`) and reading a git folder (`git-info`). | browser and Node; `node/*` Node only |
 | `@specialist-agent/sync` | `profile` (format, validation and merge), `drive` (read, write, sync), `web` (sign-in in the browser), `node` (sign-in in the agent with PKCE), `google` (scopes and errors) | browser and Node |
 | `@specialist-agent/manager` (private) | `src/agent` (local server, security, scan, queue, update, account), `src/interface` (screens and PWA), `src/shared` (API contract) | agent: Node 20+; window: browser |
-| `specialist-agent` (cli) | commands `open`, `agent`, `catalog`, `combos`, `install`, `link`, `rollback`, `pc`, `pro`, `mcp`, `context`, `library`, `profile` (the Portuguese names of earlier versions are hidden aliases, `docs/specs/core/cli-commands.md` R21); agent install with shortcuts and autostart on each system | Node 20+ |
+| `specialist-agent` (cli) | commands `open`, `agent`, `catalog`, `combos`, `install`, `link`, `rollback`, `pc`, `pro`, `mcp`, `context`, `library`, `profile`, `project`, `report` (the Portuguese names of earlier versions are hidden aliases, `docs/specs/core/cli-commands.md` R21); agent install with shortcuts and autostart on each system | Node 20+ |
 | `@specialist-agent/brand` | `tokens.css`, `fonts/`, `logos/` | site and manager |
 
 ## Conventions
@@ -139,7 +139,7 @@ What exists in the repository and who depends on whom. Solid arrows are imports 
 flowchart TB
     subgraph fontes["Data sources and outputs"]
         data["data/<br/>catalogo, estatisticas, seguranca,<br/>config, comunidade, cursos, manutencao"]
-        catalog["catalog/ (generated)<br/>catalog.json, app.json,<br/>cursos.json, npm.json"]
+        catalog["catalog/ (generated)<br/>catalog.json, app.json,<br/>cursos.json, npm.json,<br/>repo.json, community.json"]
     end
 
     subgraph scripts["scripts/"]
@@ -209,6 +209,7 @@ flowchart TB
 - `apps/manager` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/package.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
 - `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, the context controller's wiring) only runs in Node; the rest also runs in the browser.
 - The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its three adapters (Claude Code, Cursor and Codex) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-roteador` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
+- The library backup in Drive: `packages/core/src/backup/` holds the secret detector and the copy rules (pure), `packages/core/src/node/drive-backup.ts` builds and restores a copy through the library's export and import, `packages/sync/src/drive.ts` (`createBackupStore`) talks to the app's Drive folder and `apps/manager/src/agent/account/backup.ts` wires them to the signed-in account (`docs/specs/manager/drive-backup-and-export.md`).
 
 ### Install an item from the site in one click
 

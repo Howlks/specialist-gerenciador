@@ -3,10 +3,14 @@
 // has installed is read through the specialist-context adapter, the same read as the context controller's.
 import { existsSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { type GitInfo, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { type ContextItem, createClaudeAdapter, pluginServers, skillsIn } from 'specialist-context'
+import { CLAUDE_ACCEPT_MIN, CLAUDE_JSON_MIN } from '../shared/types.ts'
+import { LINES, isOutdated, parseClaudeVersion } from './claude-code.ts'
 import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
-import { ConfigError, type GitInfo, editConfig, isDir, moveDir, readGitInfo, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { ConfigError, editConfig, isDir, moveDir, readJson, readJsonStrict, realPath, writeJson } from './files.ts'
+import { cmpVersion } from './status.ts'
 
 type OnData = (text: string) => void
 export interface StepResult {
@@ -88,7 +92,19 @@ interface CliData {
   outcome?: string
   shownCommand?: { command?: string; text?: string; sha256?: string }
   available?: unknown[]
+  alreadyInGoalState?: boolean
 }
+
+/** A `claude` that does not know `--json` (claude-code-version.md R5). */
+const UNKNOWN_JSON = /unknown option ['"]?--json/i
+/** The plugin is already where the user asked (claude-code-version.md R6). */
+const ALREADY = /is already (enabled|disabled)/i
+/** Without --json, the update only displayed the marketplace's command (claude-code-version.md R7). */
+const SHOWN_ONLY = /only displayed|Run this command now\?/i
+/** The marketplace's repository lost its catalog (claude-code-version.md R9). */
+const MARKETPLACE_GONE = /marketplace\.json file is no longer present/i
+/** The scopes `plugin update --scope` takes besides user, which goes without the flag (claude-code-version.md R1). */
+const UPDATE_SCOPES = ['project', 'local', 'managed']
 
 export type Claude = ReturnType<typeof createClaude>
 
@@ -97,6 +113,60 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     const r = await exec.tool('claude', args, { timeout, onData })
     if (r.missing) return { ok: false, missing: true, code: null, out: '', err: '', data: null }
     return { ok: r.code === 0, missing: false, code: r.code, out: r.out, err: r.err, data: json ? (parseJsonOut(r.out) as CliData | PluginInfo[] | null) : null }
+  }
+
+  // The Claude Code version: read once per process and again when the claude on the PATH changes or someone asks
+  // (claude-code-version.md R2). `where` is the claude file the read was made with.
+  let read: { where: string; p: Promise<string | null> } | null = null
+  let known: { version: string | null; where: string | null } = { version: null, where: null }
+  // This claude refused --json once: the plugin commands go without it for the rest of the process (R5).
+  let noJson = false
+  async function readVersion(): Promise<string | null> {
+    const r = await exec.tool('claude', ['--version'], { timeout: 15000 })
+    return r.missing || r.code !== 0 ? null : parseClaudeVersion(`${r.out || ''}\n${r.err || ''}`)
+  }
+  function version(refresh = false): Promise<string | null> {
+    const where = exec.which('claude') || ''
+    if (refresh || !read || read.where !== where) {
+      const p = readVersion().then((v) => {
+        if (read?.p === p) {
+          if (v !== known.version) noJson = false
+          known = { version: v, where: where || null }
+        }
+        return v
+      })
+      read = { where, p }
+    }
+    return read.p
+  }
+  const knownVersion = () => known
+
+  /**
+   * `plugin enable|disable|uninstall|update`: with --json from 2.1.268 (or an unknown version); without it below that,
+   * and once more without it when claude says it does not know the option (claude-code-version.md R4, R5).
+   */
+  async function pluginCli(args: string[], extra: string[], { timeout, onData }: { timeout?: number; onData?: OnData }) {
+    const v = await version()
+    const json = !noJson && (!v || cmpVersion(v, CLAUDE_JSON_MIN) >= 0)
+    const r = await cli([...args, ...(json ? ['--json'] : []), ...extra], { timeout, json, onData })
+    if (json && !r.missing && !r.ok && UNKNOWN_JSON.test(r.out + r.err)) {
+      noJson = true
+      onData?.(LINES.retryNoJson + '\n')
+      return { r: await cli([...args, ...extra], { timeout, onData }), json: false, v }
+    }
+    return { r, json, v }
+  }
+
+  /** With --json, the result's outcome; without it, the exit code. A plugin already where it was asked to be counts as done (R6). */
+  function pluginOk(r: Awaited<ReturnType<typeof cli>>, json: boolean) {
+    if (r.missing) return false
+    if (json ? (r.data as CliData | null)?.alreadyInGoalState === true : !r.ok && ALREADY.test(r.out + r.err)) return true
+    return json ? outcomeOk(r) : r.ok
+  }
+
+  /** A failed plugin step with a Claude Code below the minimum: the log says it may be the cause (R8). */
+  const blameOld = (ok: boolean, v: string | null, onData?: OnData) => {
+    if (!ok && v && isOutdated(v)) onData?.(LINES.oldClaude(v) + '\n')
   }
 
   const installedFile = () => readJson<{ plugins?: Record<string, InstalledRecord | InstalledRecord[]> }>(join(ctx.pluginsDir, 'installed_plugins.json'), {})
@@ -258,8 +328,12 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
   // Enables or disables a plugin or mod.
   const setPlugin = (id: string, on: boolean, onData?: OnData): Promise<StepResult> =>
     isProtected(onData, async () => {
-      const r = await cli(['plugin', on ? 'enable' : 'disable', id, '--json'], { json: true, onData })
-      if (!r.missing) return { ok: outcomeOk(r), out: r.out + r.err }
+      const { r, json, v } = await pluginCli(['plugin', on ? 'enable' : 'disable', id], [], { onData })
+      if (!r.missing) {
+        const ok = pluginOk(r, json)
+        blameOld(ok, v, onData)
+        return { ok, out: r.out + r.err }
+      }
       editConfig(ctx.settingsJson, (s) => {
         s.enabledPlugins = { ...((s.enabledPlugins as Record<string, boolean> | undefined) || {}), [id]: !!on }
       })
@@ -267,22 +341,38 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
     })
 
   async function uninstallPlugin(id: string, onData?: OnData): Promise<StepResult> {
-    const r = await cli(['plugin', 'uninstall', id, '--json'], { json: true, timeout: 120000, onData })
-    return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
+    const { r, json, v } = await pluginCli(['plugin', 'uninstall', id], [], { timeout: 120000, onData })
+    const ok = pluginOk(r, json)
+    blameOld(ok, v, onData)
+    return { ok, missing: r.missing, out: r.out + r.err }
   }
 
   // Updates the marketplace and the plugin. If the marketplace asks to run a command, returns it for the user to approve.
   // A marketplace that did not update stops everything: the plugin would be compared with the old list and show "updated" without the new version.
-  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string): Promise<StepResult> {
+  async function updatePlugin(id: string, onData?: OnData, acceptSha?: string, scope?: string): Promise<StepResult> {
     const mkt = id.split('@')[1]
     if (mkt && mkt !== 'builtin' && mkt !== 'skills-dir') {
       const m = await cli(['plugin', 'marketplace', 'update', mkt], { timeout: 180000, onData })
-      if (!m.ok) return { ok: false, missing: m.missing, out: m.out + m.err }
+      if (!m.ok) {
+        // The marketplace's side, not the computer's: never the `marketplace remove`, which would uninstall its plugins (R9).
+        if (MARKETPLACE_GONE.test(m.out + m.err)) onData?.(LINES.marketplaceGone(mkt) + '\n')
+        return { ok: false, missing: m.missing, out: m.out + m.err }
+      }
     }
-    const r = await cli(['plugin', 'update', id, '--json', ...(acceptSha ? ['--accept-command', acceptSha] : [])], { json: true, timeout: 300000, onData })
-    const shown = (r.data as CliData | null)?.shownCommand
-    if (shown?.sha256 && !r.ok) return { ok: false, needsApproval: { command: shown.command || shown.text || '', sha256: shown.sha256 }, out: r.out + r.err }
-    return { ok: outcomeOk(r), missing: r.missing, out: r.out + r.err }
+    // Before 2.1.281, `plugin update` without --scope means user: a plugin installed at another scope names its own (R1).
+    // A user plugin goes without the flag, so it works the same on every version.
+    const at = scope && UPDATE_SCOPES.includes(scope) ? ['--scope', scope] : []
+    const { r, json, v } = await pluginCli(['plugin', 'update', id, ...at], acceptSha ? ['--accept-command', acceptSha] : [], { timeout: 300000, onData })
+    const shown = json ? (r.data as CliData | null)?.shownCommand : undefined
+    if (!r.ok && !r.missing && (shown?.sha256 || (!json && SHOWN_ONLY.test(r.out + r.err)))) {
+      // Approving needs --accept-command, which an older claude does not have: no approval, the step fails with the version (R7).
+      if (shown?.sha256 && (!v || cmpVersion(v, CLAUDE_ACCEPT_MIN) >= 0)) return { ok: false, needsApproval: { command: shown.command || shown.text || '', sha256: shown.sha256 }, out: r.out + r.err }
+      onData?.(LINES.approvalTooOld(v) + '\n')
+      return { ok: false, out: r.out + r.err }
+    }
+    const ok = pluginOk(r, json)
+    blameOld(ok, v, onData)
+    return { ok, missing: r.missing, out: r.out + r.err }
   }
 
   /** Updates one marketplace (3 min) or, without a name, all of them (5 min). */
@@ -345,5 +435,5 @@ export function createClaude(ctx: Ctx, exec: ExecLike) {
       return { ok: true, out }
     })
 
-  return { cli, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
+  return { cli, version, knownVersion, readOnce, listPlugins, marketplaces, marketplaceLatest, inventory, details, listSkills, listMcp, setPlugin, uninstallPlugin, updatePlugin, refreshMarketplaces, setSkill, setMcp, removeMcp }
 }

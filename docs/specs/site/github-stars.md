@@ -17,10 +17,10 @@ R7. Look: a pill in two parts, like a split button: the copper star and the word
 ## Files
 - `apps/web/src/features/layout/GitHubStars.tsx:13` — `GITHUB_SESSION_KEY`; `:21` — `countLabel` (R5); `:46` — `refreshCounts`, one request per tab (R3); `:71` — `GitHubStars` (R1, R4 to R6)
 - `apps/web/src/features/layout/GitHubStars.module.css` — the look (R7)
-- `apps/web/src/lib/config.ts:83` — `githubRepo`, the repository and the build counts (R1, R2, R4)
-- `scripts/data.mjs:38` — `PRODUCT_REPO`; `:41` — `repoStats` (R2)
-- `apps/web/src/features/layout/Header.tsx:96` — in the row; `:129` — in the menu; `apps/web/src/features/home/CtaBand.tsx:21` — in the closing band; `apps/web/src/features/layout/Footer.tsx:27` — in the footer (R6)
-- `apps/web/src/lib/i18n/texts/common.ts:91-97` — `gh.short`, `gh.star`, `gh.tail`, `gh.starsAria`, `gh.forksAria`
+- `apps/web/src/lib/config.ts:104` — `githubRepo`, the repository and the build counts (R1, R2, R4)
+- `scripts/data.mjs:40` — `PRODUCT_REPO`; `:43` — `repoStats` (R2)
+- `apps/web/src/features/layout/Header.tsx:97` — in the row; `:130` — in the menu; `apps/web/src/features/home/CtaBand.tsx:21` — in the closing band; `apps/web/src/features/layout/Footer.tsx:27` — in the footer (R6)
+- `apps/web/src/lib/i18n/texts/common.ts:92-98` — `gh.short`, `gh.star`, `gh.tail`, `gh.starsAria`, `gh.forksAria`
 
 ## Tests
 - `apps/web/test/github-stars.test.tsx` — short counts in each language (R5); the build counts, the link, the new tab and the name from the words on it, read out (R1, R5); only the link without counts (R4); one request per tab with no cookie or referrer, kept; a refused or failed request kept as unknown (R3); fresher counts replace the build ones and every copy shares one request (R3); the compact link, its name and tooltip (R5, R6); English, singular and plural (R5)

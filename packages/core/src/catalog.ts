@@ -1,5 +1,7 @@
 // Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
+import { connectorToolsProblems } from './connector-tools.ts'
 import { createScorer } from './filters.ts'
+import { COMMIT_RE } from './pinning.ts'
 import { norm } from './text.ts'
 import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
 
@@ -12,7 +14,7 @@ export const MAX_CATALOG_BYTES = 5 * 1024 * 1024
 
 export const ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/
 /** The start of a setup code (`codes.ts`): an item or pack id with it would be read as a code, never as the id. */
-export const CODE_PREFIX_RE = /^(sa|pac|plug)-/i
+export const CODE_PREFIX_RE = /^(sa|sap|pac|plug)-/i
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 const DIR_RE = /^[A-Za-z0-9._-]+$/
 
@@ -89,7 +91,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     const where = `item ${n + 1}${isObj(m) && typeof m.id === 'string' ? ` (${m.id})` : ''}`
     if (!isObj(m)) return void e.push(`${where}: não é um objeto`)
     if (typeof m.id !== 'string' || !ID_RE.test(m.id)) e.push(`${where}: id inválido`)
-    else if (CODE_PREFIX_RE.test(m.id)) e.push(`${where}: id começa como um código de setup (sa-, pac-, plug-) / id starts like a setup code`)
+    else if (CODE_PREFIX_RE.test(m.id)) e.push(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`)
     else if (ids.has(m.id)) e.push(`${where}: id repetido`)
     else ids.add(m.id)
     if (typeof m.name !== 'string' || !m.name.trim()) e.push(`${where}: falta o nome`)
@@ -100,6 +102,9 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     for (const k of ['os', 'req', 'gh']) if (m[k] !== undefined && !isObj(m[k])) e.push(`${where}: "${k}" inválido`)
     const err = checkInstall(m.i)
     if (err) e.push(`${where}: ${err}`)
+    // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
+    if (isObj(m.seg) && m.seg.commit !== undefined && !(typeof m.seg.commit === 'string' && COMMIT_RE.test(m.seg.commit))) e.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
+    e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null))
   })
   for (const m of items) {
     if (!isObj(m)) continue
@@ -111,7 +116,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     const where = `combo ${n + 1}${isObj(p) && typeof p.id === 'string' ? ` (${p.id})` : ''}`
     if (!isObj(p)) return void e.push(`${where}: não é um objeto`)
     if (typeof p.id !== 'string' || !ID_RE.test(p.id) || packIds.has(p.id)) e.push(`${where}: id inválido ou repetido`)
-    else if (CODE_PREFIX_RE.test(p.id)) e.push(`${where}: id começa como um código de setup (sa-, pac-, plug-) / id starts like a setup code`)
+    else if (CODE_PREFIX_RE.test(p.id)) e.push(`${where}: id começa como um código de setup ou de perfil (sa-, sap-, pac-, plug-) / id starts like a setup or profile code`)
     else packIds.add(p.id)
     if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
     if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)

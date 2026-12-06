@@ -19,7 +19,7 @@ R5. The install is `/plugin marketplace add Howlks/specialist-gerenciador` and t
 
 **In the controller**
 
-The controller is the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.0.0`); R6, R9 and R10 are its rules ([Controller](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads)), and R7 is the manager's router.
+The controller is the `specialist-context` library ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent), pinned at `2.1.0`); R6, R9 and R10 are its rules ([Controller](https://github.com/Howlks/specialist-agent/blob/v2.0.0/docs/areas/controller.md#ais-and-what-each-adapter-reads)), and R7 is the manager's router.
 
 R6. The controller treats as protected every plugin whose id, before the `@`, is `specialist-agent` (or the library's own `specialist-context`), from any marketplace. A protected plugin never goes to the library (`manageable` false).
 R7. The manager's router does not register the connector in `~/.claude.json` when `mcpServers.specialist-agent` already exists there, or when a `specialist-agent@<any marketplace>` plugin is on where Claude Code loads it: installed in the user's scope or in this project's, and not `false` in the user's or the project's `enabledPlugins`.
@@ -40,7 +40,7 @@ R12. The plugin's README asks for Node.js 20 or newer, the same `engines` `>=20`
 - `plugins/specialist-agent/bin/conector.mjs` — launcher: pinned `CLI_VERSION`, `--compact` only past `LAST_WITHOUT_COMPACT`, chooses `cmd /c npx` or `npx` and passes on the exit code
 - `scripts/version.mjs` — `pinConnector`, called by `apply` (R13)
 - `plugins/specialist-agent/README.md` — install and Node requirement
-- `packages/core/src/node/context-controller.ts:68` — `claudeRouter`, which looks for the plugin where Claude Code loads it (R7)
+- `packages/core/src/node/context-controller.ts:73` — `claudeRouter`, which looks for the plugin where Claude Code loads it (R7)
 - In the library: `isProtected` in [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/adapter.ts#L76) (R6), the plugins in the inventory in [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts#L146) and [plugin-servers.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/plugin-servers.ts) (R10), `find` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592) (R9)
 
 ## Tests

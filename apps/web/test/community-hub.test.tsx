@@ -1,0 +1,198 @@
+// The community page (docs/specs/site/community-hub.md) and the showcase that is always there (docs/specs/site/community.md).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { buildPublicConfig, discordInvite } from '@/lib/config'
+import { changeState } from '@/lib/state'
+import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
+import { sitemapXml } from '@/features/files/public-files'
+import { CommunityHub } from '@/features/community/CommunityHub'
+import { DISCUSSION_CATEGORIES, readContributors } from '@/features/community/hub'
+import { Header, ROUTES } from '@/features/layout/Header'
+import { titleOf } from '@/features/layout/PageTitle'
+import { Home } from '@/features/home/Home'
+import { metadata } from '@/app/(site)/community/page'
+import { EN, PT, Providers } from './support'
+
+// One router for the whole file, so a test can see where the submit button sends an empty setup (community.md R11).
+const router = vi.hoisted(() => ({ push: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: router.push, replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/',
+}))
+
+const ROOT = join(__dirname, '..', '..', '..')
+const realConfig = JSON.parse(readFileSync(join(ROOT, 'data/config.json'), 'utf8'))
+const AVATAR = 'https://avatars.githubusercontent.com/u/1?v=4'
+const people = [
+  { login: 'HerbertJulio', avatar: AVATAR, roles: ['code', 'pack'] },
+  { login: 'maria-dev', avatar: 'https://avatars.githubusercontent.com/u/2', roles: ['pack'] },
+]
+const section = (name: string) => screen.queryByRole('region', { name })
+
+describe('community page: route, title and header (R1, R2)', () => {
+  it('the page has its title, canonical and alternates, and is in SITE_ROUTES and the sitemap', () => {
+    expect(metadata.title).toBe('Comunidade')
+    expect(metadata.alternates?.canonical).toBe('/community')
+    expect(metadata).toEqual(routeMetadata(buildPublicConfig(realConfig).marca, '/community', 'Comunidade'))
+    expect(SITE_ROUTES).toContain('/community')
+    const sm = sitemapXml('https://example.org', '2026-12-05')
+    expect(sm).toContain('<loc>https://example.org/community</loc>')
+    expect(sm).toContain('hreflang="en" href="https://example.org/community?lang=en"')
+  })
+  it('the tab title follows the language', () => {
+    expect(titleOf('/community', PT, 'SA')).toBe('Comunidade · SA')
+    expect(titleOf('/community/', EN, 'SA')).toBe('Community · SA')
+  })
+  it('the header has "Comunidade" between Packs and Meu setup, in the row and in the menu', () => {
+    expect(ROUTES.map((r) => r.href)).toEqual(['/', '/explore', '/packs', '/community', '/setup', '/how-it-works'])
+    render(<Providers><Header /></Providers>)
+    const row = screen.getByRole('navigation', { name: 'Seções' })
+    expect(within(row).getByRole('link', { name: 'Comunidade' }).getAttribute('href')).toBe('/community')
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    const menu = document.getElementById('site-menu')!
+    expect(within(menu).getByRole('link', { name: 'Comunidade' }).getAttribute('href')).toBe('/community')
+  })
+})
+
+describe('community page: sections (R3 to R12)', () => {
+  it('with an empty config: the showcase with the submit button and the shared packs; no discussions, Discord or contributors', () => {
+    render(<Providers><CommunityHub /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Comunidade' })).toBeTruthy()
+    const showcase = section('Vitrine da comunidade')!
+    expect(within(showcase).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
+    const shared = section('Recebeu um pack de alguém?')!
+    expect(within(shared).getByRole('link', { name: /Colar um código/ }).getAttribute('href')).toBe('/pack')
+    expect(within(shared).getByRole('link', { name: 'Compartilhar meu setup' }).getAttribute('href')).toBe('/setup')
+    expect(section('Discussões no GitHub')).toBeNull()
+    expect(section('Discord')).toBeNull()
+    expect(section('Quem contribui')).toBeNull()
+    const order = [...document.querySelectorAll('section h2')].map((h) => h.textContent)
+    expect(order).toEqual(['Vitrine da comunidade', 'Recebeu um pack de alguém?'])
+  })
+
+  it('the discussions: the main link and one per category, outside links in a new tab without referrer (R6, R11)', () => {
+    render(<Providers config={buildPublicConfig(realConfig)}><CommunityHub /></Providers>)
+    const disc = section('Discussões no GitHub')!
+    const links = within(disc).getAllByRole('link')
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      'https://github.com/Howlks/specialist-gerenciador/discussions',
+      ...DISCUSSION_CATEGORIES.map((c) => `https://github.com/Howlks/specialist-gerenciador/discussions/categories/${c.slug}`),
+    ])
+    expect(links.map((a) => a.textContent?.replace(/\s*\(abre numa nova aba\)/, ''))).toEqual(['Abrir as discussões', 'Dúvidas', 'Ideias', 'Mostre seu setup', 'Novidades', 'Comentários dos itens'])
+    for (const a of links) {
+      expect(a.getAttribute('target')).toBe('_blank')
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+    }
+  })
+
+  it('Discord: only discord.gg or discord.com/invite with a code; anything else hides the section (R7)', () => {
+    expect(discordInvite('https://discord.gg/abc-123')).toBe('https://discord.gg/abc-123')
+    expect(discordInvite('  https://discord.com/invite/AbC9  ')).toBe('https://discord.com/invite/AbC9')
+    for (const bad of ['', 'http://discord.gg/abc', 'https://discord.gg/a', 'https://discord.gg/abc/def', 'https://discord.gg/abc?x=1', 'https://discord.com/abc', 'https://evil.example/discord.gg/abc', 'https://discord.gg.evil.example/abc', 'javascript:alert(1)', 42, null])
+      expect(discordInvite(bad), String(bad)).toBe('')
+
+    const { unmount } = render(<Providers config={buildPublicConfig({ comunidade: { discord: 'https://discord.gg/specialist' } })}><CommunityHub /></Providers>)
+    const join = within(section('Discord')!).getByRole('link', { name: /Entrar no Discord/ })
+    expect(join.getAttribute('href')).toBe('https://discord.gg/specialist')
+    expect(join.getAttribute('target')).toBe('_blank')
+    expect(join.getAttribute('rel')).toBe('noopener noreferrer')
+    // An outside link only: no frame or script from Discord.
+    expect(document.querySelector('iframe')).toBeNull()
+    expect(document.querySelectorAll('[src*="discord"]')).toHaveLength(0)
+    unmount()
+
+    render(<Providers config={buildPublicConfig({ comunidade: { discord: 'https://discord.gg/abc/../evil' } })}><CommunityHub /></Providers>)
+    expect(section('Discord')).toBeNull()
+  })
+
+  it('the contributors: a link to each GitHub profile, the avatar at s=64 with no referrer and the marks (R9, R10)', () => {
+    render(<Providers config={buildPublicConfig({}, {}, { contributors: people })}><CommunityHub /></Providers>)
+    const list = section('Quem contribui')!
+    const links = within(list).getAllByRole('link')
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://github.com/HerbertJulio', 'https://github.com/maria-dev'])
+    expect(links[0]!.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(links[0]!.textContent).toMatch(/HerbertJulio\s*código, pack/)
+    const img = links[0]!.querySelector('img')!
+    expect(img.getAttribute('src')).toBe(`${AVATAR}&s=64`)
+    expect(img.getAttribute('referrerpolicy')).toBe('no-referrer')
+    expect(img.getAttribute('alt')).toBe('')
+    expect(img.getAttribute('loading')).toBe('lazy')
+    expect(links[1]!.querySelector('img')!.getAttribute('src')).toBe('https://avatars.githubusercontent.com/u/2?s=64')
+  })
+
+  it('the browser checks the list again; nothing left, not a list or null hides the section (R9)', () => {
+    const list = readContributors([
+      { login: 'ok-person', avatar: 'https://evil.example/a.png', roles: ['code'] },
+      { login: 'OK-PERSON', avatar: AVATAR, roles: ['pack'] },
+      { login: 'dependabot[bot]', avatar: AVATAR, roles: ['code'] },
+      { login: '-starts-with-hyphen', avatar: AVATAR, roles: ['code'] },
+      { login: 'a'.repeat(40), avatar: AVATAR, roles: ['code'] },
+      { login: 'no-role', avatar: AVATAR, roles: ['admin'] },
+      { login: 'twice', avatar: AVATAR, roles: ['code', 'code', 'pack'] },
+      'text',
+      null,
+    ])
+    expect(list).toEqual([
+      { login: 'ok-person', avatar: '', roles: ['code'] },
+      { login: 'twice', avatar: AVATAR, roles: ['code', 'pack'] },
+    ])
+    expect(readContributors(Array.from({ length: 150 }, (_, i) => ({ login: `p${i}`, avatar: '', roles: ['code'] })))).toHaveLength(100)
+    for (const empty of [null, undefined, {}, [], [{ login: 'x[bot]', roles: ['code'] }]]) expect(readContributors(empty)).toBeNull()
+
+    render(<Providers config={buildPublicConfig({}, {}, { contributors: [{ login: 'bad login', roles: ['code'] }] })}><CommunityHub /></Providers>)
+    expect(section('Quem contribui')).toBeNull()
+  })
+
+  it('in English (R12)', () => {
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers config={buildPublicConfig({ ...realConfig, comunidade: { ...realConfig.comunidade, discord: 'https://discord.gg/specialist' } }, {}, { contributors: people })}><CommunityHub /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Community' })).toBeTruthy()
+    expect(within(section('Community showcase')!).getByRole('button', { name: 'Submit my pack' })).toBeTruthy()
+    expect(within(section('Got a pack from someone?')!).getByRole('link', { name: /Paste a code/ })).toBeTruthy()
+    expect(within(section('Discussions on GitHub')!).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' '))).toContain('Questions (opens in a new tab)')
+    expect(within(section('Discord')!).getByRole('link', { name: /Join the Discord/ })).toBeTruthy()
+    expect(within(section('Contributors')!).getAllByRole('link')[0]!.textContent).toMatch(/code, pack/)
+  })
+})
+
+describe('the showcase is always there (community.md R8 to R11, R16)', () => {
+  it('the home page shows the empty showcase with the submit button and the link to the community page', () => {
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const original = window.matchMedia
+    window.matchMedia = (media: string) => ({ ...original(media), matches: media.includes('reduce') })
+    try {
+      render(<Providers><Home /></Providers>)
+      const home = section('Comunidade')!
+      expect(within(home).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
+      expect(within(home).getByRole('link', { name: 'Ver a comunidade' }).getAttribute('href')).toBe('/community')
+    } finally {
+      window.matchMedia = original
+      getContext.mockRestore()
+    }
+  })
+
+  it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled "Pack: "', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    router.push.mockClear()
+    try {
+      render(<Providers><CommunityHub /></Providers>)
+      const button = screen.getByRole('button', { name: 'Enviar meu pack' })
+      fireEvent.click(button)
+      expect(screen.getByRole('status').textContent).toMatch(/Plugue alguns itens antes de enviar\./)
+      expect(open).not.toHaveBeenCalled()
+      expect(router.push).toHaveBeenCalledWith('/explore')
+      router.push.mockClear()
+      act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
+      fireEvent.click(button)
+      const url = new URL(String(open.mock.calls[0]![0]))
+      expect(url.pathname).toBe('/Howlks/specialist-gerenciador/issues/new')
+      expect(url.searchParams.get('title')).toBe('Pack: ')
+      expect(url.searchParams.get('template')).toBe('pack.yml')
+      expect(router.push).not.toHaveBeenCalled()
+    } finally {
+      open.mockRestore()
+    }
+  })
+})

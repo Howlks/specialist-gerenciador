@@ -6,8 +6,17 @@ import { Button } from '@/components/Button'
 import { Empty } from '@/components/Empty'
 import { useSetupActions } from '../setup/useSetup'
 import { SubmitButton } from './SubmitButton'
-import { COMMUNITY_PACKS, type CommunityPack } from './data'
+import { COMMUNITY_PACKS, avatarSrc, type CommunityPack } from './data'
 import s from './Community.module.css'
+
+/** The showcase's grid of cards; the pack page's "Comunidade" tab uses it too (pack-page.md R6). */
+export function CommunityGrid({ packs }: { packs: readonly CommunityPack[] }) {
+  return (
+    <div className={s.grid}>
+      {packs.map((p) => <CommunityCard key={p.numero || p.url} pack={p} />)}
+    </div>
+  )
+}
 
 function CommunityCard({ pack }: { pack: CommunityPack }) {
   const T = useT()
@@ -17,7 +26,7 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
     <article className={s.pack}>
       <h3>{pack.titulo}</h3>
       <div className={s.author}>
-        {pack.autor.avatar && <img src={`${pack.autor.avatar}${pack.autor.avatar.includes('?') ? '&' : '?'}s=44`} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
+        {pack.autor.avatar && <img src={avatarSrc(pack.autor.avatar, 44)} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
         <span>
           {pack.autor.login && T.t('comm.by', { x: pack.autor.login })}
           {pack.criadoEm && ` · ${T.data(pack.criadoEm)}`}
@@ -47,16 +56,14 @@ export function Community({ limit }: { limit?: number }) {
         <span>{T.t('comm.empty')}</span>
         <span className="note">{T.t('comm.sendNote')}</span>
         <div className="row-btns">
-          <SubmitButton pri />
+          <SubmitButton pri lg />
         </div>
       </Empty>
     )
   }
   return (
     <>
-      <div className={s.grid}>
-        {list.map((p) => <CommunityCard key={p.numero || p.url} pack={p} />)}
-      </div>
+      <CommunityGrid packs={list} />
       <div className="row-btns">
         <SubmitButton />
         <span className="note">{T.t('comm.sendNote')}</span>

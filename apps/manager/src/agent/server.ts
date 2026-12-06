@@ -13,7 +13,7 @@
 //   Whoever only has the cookie reads the state and makes requests, but nothing runs without the confirmation in a real window.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
-import { PLAYER_ORIGINS } from '@specialist-agent/core/media'
+import { PLAYER_ORIGINS, THUMBNAIL_ORIGIN } from '@specialist-agent/core/media'
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import { CLAIM_FRAGMENT, COOKIE, ROUTES, WINDOW_HEADER } from '../shared/routes.ts'
@@ -42,23 +42,31 @@ const summary = (s: string) => createHash('sha256').update(s).digest('hex')
 
 export { SITE_ORIGIN }
 
-export const CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: https://*.googleusercontent.com ${SITE_ORIGIN}`,
-  `media-src 'self' ${SITE_ORIGIN}`,
-  // Creator videos: only the official player, loaded after the click.
-  `frame-src ${PLAYER_ORIGINS.join(' ')}`,
-  "font-src 'self'",
-  "connect-src 'self'",
-  "manifest-src 'self'",
-  "worker-src 'self'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "frame-ancestors 'none'",
-].join('; ')
+/**
+ * The window's content policy. `thumbnails` (the feed switch `app.videoThumbnails`, drawer-and-media.md R27) adds
+ * YouTube's thumbnail host to `img-src`; off, nothing goes to YouTube before the click.
+ */
+export const contentPolicy = (thumbnails = false) =>
+  [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: https://*.googleusercontent.com ${SITE_ORIGIN}${thumbnails ? ' ' + THUMBNAIL_ORIGIN : ''}`,
+    `media-src 'self' ${SITE_ORIGIN}`,
+    // Creator videos: only the official player, loaded after the click.
+    `frame-src ${PLAYER_ORIGINS.join(' ')}`,
+    "font-src 'self'",
+    "connect-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ')
+
+/** The content policy with the switch off: the default, and the one of the pages outside the window. */
+export const CSP = contentPolicy(false)
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -102,6 +110,8 @@ export interface ServerOptions {
   onWindowRequest?: () => void
   /** Folders whose path does not go to the log, besides the home folder (the base folder). */
   roots?: () => (string | undefined)[]
+  /** The feed switch `app.videoThumbnails`, read at each window page: on, `img-src` takes the thumbnail host. Without it, off. */
+  videoThumbnails?: () => boolean
 }
 
 /** Constant-time comparison (gives no hint of the code through the response time). */
@@ -315,7 +325,7 @@ export function createLocalServer(o: ServerOptions) {
     const ext = extname(file).toLowerCase()
     const cache = rel.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'
     const header: Record<string, string> = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache }
-    if (ext === '.html') header['Content-Security-Policy'] = CSP
+    if (ext === '.html') header['Content-Security-Policy'] = contentPolicy(o.videoThumbnails?.() === true)
     if (rel === '/sw.js') header['Service-Worker-Allowed'] = '/'
     res.writeHead(200, header)
     if (req.method === 'HEAD') return res.end()

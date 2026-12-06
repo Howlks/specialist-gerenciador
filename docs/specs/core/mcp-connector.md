@@ -17,7 +17,7 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 | Tool | Parameters | Returns |
 | --- | --- | --- |
 | `search_catalog` | `query`*, `kind`, `limit` (clamped between 1 and 30, default 10) | `total` (every match, not only the page), `items[]` (id, name, kind, summary, stars, official, security, worksIn, advancedUse), `tip` |
-| `get_item` | `id`* | card, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, level, runsOnThisPC, license, lastChange, securityCheck, packs |
+| `get_item` | `id`* | card, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, level, runsOnThisPC, license, lastChange, securityCheck, packs, tools (an MCP connector's listed tools or `null`, `core/connector-tools.md` R5) |
 | `list_packs` | `theme` | `themes`, `packs[]` with items and advanced-use warnings |
 | `check_pc` | none | system, graphicsCard, graphicsMemoryGB, ramGB, appsThatUseGPU, runsWell, atTheLimit, wontRun, unknown |
 | `install_plan` | `ids[]`* (no limit on the server) | system, `advancedUse`, folder, `unknown`, prerequisites, items with steps, `howToInstall` |
@@ -44,15 +44,15 @@ R19. Hidden compatibility with 3.2.0 (`docs/specs/planned/english-names.md`, P2)
 ## Files
 
 - `packages/cli/src/mcp/server.ts:32` — `handleMessage`; `:67` — `runMcp`, reading of the lines, the process AI and the old router check (R19)
-- `packages/cli/src/mcp/tools.ts:29` — `mcpLang`; `:78` — list of tools; `:130` — `toolList`; `:185` — `askManager`, the `reason` of `open_in_app` (R8); `:217` — `createTools`, with the old names (R19)
+- `packages/cli/src/mcp/tools.ts:31` — `mcpLang`; `:78` — list of tools; `:147` — `toolList`; `:202` — `askManager`, the `reason` of `open_in_app` (R8); `:234` — `createTools`, with the old names (R19)
 - `packages/cli/src/mcp/context-tools.ts:9` — `CONTEXT_TOOLS`, list of the controller tools; `:37` — `contextTools`; `:58` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS`; `:27` — `currentArgs`; `:38` — `legacyToolList`; `:65` — `legacyRouterVisible` (R19)
-- `packages/cli/src/context-controller.ts:32` — `MCP_CLIENTS`, supported clients; `:38` — `aiOfClient` (R12)
+- `packages/cli/src/context-controller.ts:59` — `MCP_CLIENTS`, supported clients; `:65` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8); `:273` `askManager` with a fake agent: running and accepting, running and refusing (not started again), no state and no loader, started but not up, started and accepting or refusing (R8)
+- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8); `get_item` with a connector's tools in each language; `:273` `askManager` with a fake agent: running and accepting, running and refusing (not started again), no state and no loader, started but not up, started and accepting or refusing (R8)
 - `packages/cli/test/controller.test.ts` — `:45` the client name becomes the AI or `null`; `:60` compact mode; `:91` unknown client, AI change through `initialize`, find, load (the subagent `note`, `enabled`, `parts` and `howToEnable` of a stored server, the unknown id) and `activate_profile` without changing the fake home, with no 3.2.0 tool name and no library name in the replies (R9, R11, R12, R18)
 - `packages/cli/test/legacy-tools.test.ts` — the exact 3.2.0 table, old parameters, a call to an old name equal to the English one, `tools/list` with and without an old router in a temporary home (Claude Code, Cursor and Codex folders, Cursor's project rule, an unreadable file), inherited names refused, and no other source file naming the old tools (R3, R19)
 - `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)

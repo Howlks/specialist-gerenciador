@@ -13,7 +13,7 @@ const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(joi
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   it('has everything GitHub Pages, the CLI and the app need', () => {
-    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'catalog.json', 'app.json', 'courses.json', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
+    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     // Nothing shipped reads /cursos.json, so it is gone; the old logo names too.
     expect(['cursos.json', 'logo-completo.svg', 'logo-completo-animado.svg'].filter((f) => existsSync(join(OUT, f)))).toEqual([])
@@ -22,6 +22,9 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     // geradoEm changes on every "node scripts/data.mjs" (typecheck, dev, preview): compares the rest of the feed.
     const withoutTime = (text: string) => ({ ...JSON.parse(text), geradoEm: null })
     expect(withoutTime(read('app.json'))).toEqual(withoutTime(readFileSync(join(ROOT, 'catalog/app.json'), 'utf8')))
+    // generatedAt also changes on every data build: compares the packs.
+    const withoutStamp = (text: string) => ({ ...JSON.parse(text), generatedAt: null })
+    expect(withoutStamp(read('community.json'))).toEqual(withoutStamp(readFileSync(join(ROOT, 'catalog/community.json'), 'utf8')))
   })
   it('each page with a data folder also has an index.html inside it', () => {
     const pages = readdirSync(OUT).filter((n) => n.endsWith('.html') && n !== 'index.html' && existsSync(join(OUT, n.slice(0, -5))))
@@ -56,6 +59,31 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toContain(`hrefLang="en" href="${config.marca.url}/explore?lang=en"`)
     expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explore"`)
     expect(html).toContain(`<meta property="og:title" content="Explorar · ${config.marca.nome}"`)
+  })
+  it('every catalog item has items/<id>.html and items/<id>/index.html, with its own title and canonical (item-page.md R1, R3)', () => {
+    const items: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    expect(items.length).toBeGreaterThan(10)
+    const missing = items.flatMap((m) => [`items/${m.id}.html`, `items/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const html = read('items/superpowers.html')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/items/superpowers"`)
+    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/items/superpowers?lang=en"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Superpowers · ${config.marca.nome}`)
+    expect(html).toMatch(/<h1[^>]*>Superpowers<\/h1>/)
+    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
+  })
+  it('every official pack has packs/<id>.html and packs/<id>/index.html, with its own title and canonical (pack-page.md R1, R11)', () => {
+    const packs: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes
+    expect(packs.length).toBeGreaterThan(5)
+    const missing = packs.flatMap((p) => [`packs/${p.id}.html`, `packs/${p.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const pack = packs.find((p) => p.id === 'agencia')!
+    const html = read('packs/agencia.html')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/packs/agencia"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${pack.name} · ${config.marca.nome}`)
+    expect(html).toMatch(/<h1[^>]*>[^<]+<\/h1>/)
+    expect(read('packs/index.html')).toBe(read('packs.html'))
+    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
   })
   it('each old Portuguese address is a redirect page to its new address (R18)', () => {
     for (const [old, to] of Object.entries(REDIRECTS)) {
@@ -92,7 +120,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('pt/privacy.html')).toContain(`<link rel="canonical" href="${config.marca.url}/pt/privacy"`)
     expect(read('pt/privacy.html')).toContain(config.responsavel.nome)
   })
-  // The search goes through every file of the exported site; on Windows it takes longer than the default 5 seconds.
+  // The search goes through every file of the exported site; with a page per item and per pack, on Windows it takes longer than the default limit.
   it('"em breve" only on the Support page, no ads, and no config secret on the site', () => {
     const texts = all(OUT).filter((f) => /\.(html|js|txt)$/.test(f))
     const js = texts.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
@@ -104,5 +132,5 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(js).not.toMatch(/"responsavel"|supabaseAnonKey|googleClientIdDesktop/)
     if (config.responsavel.cnpj) expect(js).not.toContain(config.responsavel.cnpj)
     expect(js).not.toContain('window.claude')
-  }, 30000)
+  }, 120000)
 })

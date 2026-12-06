@@ -97,6 +97,41 @@ export function idleEligible(e: Entry) {
   return e.kind !== 'mod' && !!inv && !!(inv.skills.length || inv.agents.length || inv.mcp.length)
 }
 
+/** What goes into the context share (usage.md R24): an enabled standalone skill, plugin with an inventory (not a mod) or connector. */
+export function weighsOnContext(e: Entry) {
+  if (e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
+  return e.source !== 'plugin' || (e.kind !== 'mod' && hasInventory(e))
+}
+
+/**
+ * The tokens the enabled items take before the first message, with the R13 numbers (usage.md R24): `outside` has no number
+ * and stays out of the sum; `measuring` is a plugin whose `claude plugin details` has not answered yet (`toLoad`: not asked yet).
+ */
+export function contextTokens(entries: readonly Entry[], details: Readonly<Record<string, { tokens: number | null } | null>>) {
+  let tokens = 0
+  let outside = 0
+  let measuring = 0
+  const toLoad: string[] = []
+  for (const e of entries) {
+    if (!weighsOnContext(e)) continue
+    if (e.source === 'mcp') outside++
+    else if (e.source === 'skill') {
+      if (typeof e.tokens === 'number') tokens += e.tokens
+      else outside++
+    } else {
+      const d = details[e.key]
+      // A plugin Claude Code measured at 0 tokens has an estimate, 0, like a 0-token skill: it is in the sum, not left out.
+      const n = typeof d?.tokens === 'number' ? d.tokens : e.tokens || null
+      if (n !== null) tokens += n
+      else if (d === undefined || d === null) {
+        measuring++
+        if (d === undefined) toLoad.push(e.key)
+      } else outside++
+    }
+  }
+  return { tokens, outside, measuring, toLoad }
+}
+
 export const idleEntries = (entries: Entry[], t30: UsageTotals | null | undefined) =>
   t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30, entries)?.uses || 0) === 0) : []
 

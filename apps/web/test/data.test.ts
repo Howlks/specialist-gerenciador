@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PRODUCT_REPO, checkPixFields, checkSupportConfig, generateData, main, npmVersion, readInputs, repoStats } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
@@ -77,8 +77,13 @@ describe('data build', () => {
     expect(fake.apoio.temPix).toBe(true)
     for (const s of [...Object.values(SECRETS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(text).not.toContain(s)
   })
+  it('app feed: the video thumbnails switch goes out only as true (manager/drawer-and-media.md R27)', () => {
+    expect(data.app.app).not.toHaveProperty('videoThumbnails')
+    expect(buildAppFeed({ config: { app: { videoThumbnails: true } } }).app.videoThumbnails).toBe(true)
+    for (const videoThumbnails of [false, 'true', 1, null, undefined]) expect(buildAppFeed({ config: { app: { videoThumbnails } } }).app, String(videoThumbnails)).not.toHaveProperty('videoThumbnails')
+  })
   it('courses: only public fields, no paid video or PDF', () => {
-    const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'modulos']
+    const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'packs', 'modulos']
     expect(data.cursos.cursos.every((c: object) => Object.keys(c).every((k) => fields.includes(k)))).toBe(true)
     const fakes = buildPublicCourses({ cursos: [{ id: 't', status: 'aberto', titulo: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modulos: [{ titulo: 'M', aulas: [{ titulo: 'Paga', previa: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { titulo: 'Prévia', previa: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
     const t = JSON.stringify(fakes)
@@ -86,6 +91,23 @@ describe('data build', () => {
     expect(fakes.cursos[0].modulos[0].aulas[1].video).toBe('PREVIEW0001')
     expect(fakes.cursos[0].checkout).toBe('')
     expect(validateCourses({}).length).toBe(1)
+    expect(fakes.cursos[0]).not.toHaveProperty('packs')
+  })
+  it('courses: packs[] must name catalog packs, with no repeats, and goes to the public file (pack-page.md R5)', () => {
+    const course = (packs: unknown) => ({ cursos: [{ id: 'c', status: 'aberto', titulo: 'C', packs, modulos: [{ titulo: 'M', aulas: [{ titulo: 'A' }] }] }] })
+    const ids = ['agencia', 'dev']
+    expect(validateCourses(course(['agencia', 'dev']), ids)).toEqual([])
+    expect(validateCourses(course(undefined), ids)).toEqual([])
+    expect(validateCourses(course(['nao-existe']), ids)).toEqual(['curso c: o pack "nao-existe" não existe no catálogo'])
+    expect(validateCourses(course(['agencia', 'agencia']), ids)).toEqual(['curso c: o pack "agencia" está repetido'])
+    expect(validateCourses(course('agencia'), ids)).toEqual(['curso c: "packs" precisa ser uma lista de ids de packs'])
+    expect(validateCourses(course([1]), ids).length).toBe(1)
+    expect(buildPublicCourses(course(['agencia'])).cursos[0].packs).toEqual(['agencia'])
+    expect(buildPublicCourses(course([])).cursos[0]).not.toHaveProperty('packs')
+    // The build stops on a course that cites a pack outside the catalog.
+    const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, agora: new Date('2026-11-01T12:00:00Z') }
+    expect(() => generateData({ ...inputs, cursos: course(['nao-existe']) })).toThrow(/o pack "nao-existe" não existe no catálogo/)
+    expect(generateData({ ...inputs, cursos: course([read('data/catalogo.json').pacotes[0].id]) }).cursos.cursos[0].packs).toEqual([read('data/catalogo.json').pacotes[0].id])
     expect(youTubeId('javascript:alert(1)')).toBe('')
   })
   it('refuses the Supabase secret key', () => {
@@ -146,6 +168,52 @@ describe('data build', () => {
     expect(await repoStats(reply(200, { stargazers_count: -1, forks_count: 1.5 }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
     expect(await repoStats((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
   })
+  it('contributors: code authors without bots, then the approved pack authors; null on any error, no token (community-hub.md R8)', async () => {
+    const A = 'https://avatars.githubusercontent.com/u/'
+    const code = [
+      { login: 'HerbertJulio', avatar_url: `${A}1?v=4`, type: 'User' },
+      { login: 'dependabot[bot]', avatar_url: `${A}2?v=4`, type: 'Bot' },
+      { login: 'github-actions[bot]', avatar_url: `${A}3?v=4`, type: 'User' },
+      { login: 'renovate', avatar_url: `${A}4?v=4`, type: 'Bot' },
+      { login: 'ana', avatar_url: 'https://evil.example/a.png', type: 'User' },
+    ]
+    const packs = [{ autor: { login: 'herbertjulio', avatar: `${A}1` } }, { autor: { login: 'maria', avatar: `${A}9` } }, { autor: { login: '' } }, { autor: { login: 'bad login' } }]
+    expect(mergeContributors(code, packs)).toEqual([
+      { login: 'HerbertJulio', avatar: `${A}1?v=4`, roles: ['code', 'pack'] },
+      { login: 'ana', avatar: '', roles: ['code'] },
+      { login: 'maria', avatar: `${A}9`, roles: ['pack'] },
+    ])
+    expect(mergeContributors(Array.from({ length: 120 }, (_, i) => ({ login: `p${i}`, type: 'User' })))).toHaveLength(100)
+    const asked: [string, RequestInit][] = []
+    const reply = (status: number, body: unknown) =>
+      (async (url: string, init: RequestInit) => {
+        asked.push([url, init])
+        return new Response(JSON.stringify(body), { status })
+      }) as unknown as typeof fetch
+    // Only the packs the showcase shows count: a title, a github.com address and an item still in the catalog.
+    const ids = new Set(['ollama'])
+    const shown = (login: string, extra: Record<string, unknown> = {}) => ({ titulo: 'Meu pack', url: 'https://github.com/Howlks/specialist-gerenciador/issues/1', itens: ['ollama'], autor: { login, avatar: `${A}9` }, ...extra })
+    const community = {
+      packs: [
+        shown('herbertjulio'),
+        shown('maria'),
+        shown('gone', { itens: ['left-the-catalog'] }),
+        shown('no-title', { titulo: undefined }),
+        shown('elsewhere', { url: 'https://evil.example/issues/1' }),
+        shown('no-items', { itens: 'ollama' }),
+      ],
+    }
+    expect(shownPacks(community.packs, ids).map((p: { autor: { login: string } }) => p.autor.login)).toEqual(['herbertjulio', 'maria'])
+    expect(shownPacks(undefined, ids)).toEqual([])
+    expect(await contributorList(reply(200, code), 5000, PRODUCT_REPO, community, ids)).toHaveLength(3)
+    expect(asked[0]![0]).toBe('https://api.github.com/repos/Howlks/specialist-gerenciador/contributors?per_page=100')
+    expect(JSON.stringify(asked[0]![1].headers)).not.toMatch(/authorization/i)
+    expect(await contributorList(reply(200, []), 5000, PRODUCT_REPO, community, ids)).toEqual([{ login: 'herbertjulio', avatar: `${A}9`, roles: ['pack'] }, { login: 'maria', avatar: `${A}9`, roles: ['pack'] }])
+    expect(await contributorList(reply(200, []), 5000, PRODUCT_REPO, community)).toEqual([])
+    expect(await contributorList(reply(403, { message: 'API rate limit exceeded' }), 5000, PRODUCT_REPO, community, ids)).toBeNull()
+    expect(await contributorList(reply(200, { message: 'not a list' }))).toBeNull()
+    expect(await contributorList((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBeNull()
+  })
 })
 
 describe('config sent to the browser', () => {
@@ -192,8 +260,8 @@ describe('catalog ids', () => {
   const catalog = read('data/catalogo.json')
   const withId = (id: string) => ({ ...catalog, itens: catalog.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, id })) })
   const errors = (id: string) => validateCatalog({ catalogo: withId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
-  it('refuses an id that starts like a setup code (sa-, pac-, plug-), in any case', () => {
-    for (const id of ['sa-tools', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
+  it('refuses an id that starts like a setup or profile code (sa-, sap-, pac-, plug-), in any case', () => {
+    for (const id of ['sa-tools', 'sap-x', 'SAP-x', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
       expect(errors(id).length, id).toBeGreaterThan(0)
     }
     expect(isSetupCode('sa-tools')).toBe(true)
@@ -201,6 +269,7 @@ describe('catalog ids', () => {
   it('accepts a regular id and refuses a format the setup code cannot read', () => {
     expect(errors('samba-tools')).toEqual([])
     expect(errors('pacman')).toEqual([])
+    expect(errors('sapo')).toEqual([])
     expect(errors('Com Espaço').length).toBeGreaterThan(0)
     const pack = { ...catalog, pacotes: [{ ...catalog.pacotes[0], id: 'sa-pack' }, ...catalog.pacotes.slice(1)] }
     expect(validateCatalog({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
@@ -284,10 +353,29 @@ describe('data build inputs (data-pipeline R3)', () => {
     const body = source.slice(source.indexOf('export async function main'))
     expect(body.indexOf('readInputs()')).toBeGreaterThan(body.indexOf('try {'))
     expect(body.indexOf('readInputs()')).toBeLessThan(body.indexOf('Dados parados'))
+    // data/comunidade.json too: its read is inside a try that also ends in "Dados parados".
+    const read = body.indexOf('readJson("data/comunidade.json"')
+    expect(read).toBeGreaterThan(body.indexOf('try {', body.indexOf('readInputs()')))
+    expect(body.indexOf('Dados parados', read)).toBeGreaterThan(read)
   })
 })
 
 it('the data script exports its entry point as main, the name scripts/build.mjs imports', () => {
   expect(typeof main).toBe('function')
   expect(readFileSync(join(ROOT, 'scripts', 'build.mjs'), 'utf8')).toContain('import { main } from "./data.mjs"')
+})
+
+describe('community feed (routes-and-static-export R3, community-showcase R22)', () => {
+  it('/community.json serves catalog/community.json: English keys, version 1, generatedAt and the packs the showcase shows', async () => {
+    const { GET } = await import('@/app/community.json/route')
+    const { toFeedPack } = await import('@specialist-agent/core/community')
+    const res = GET()
+    expect(res.headers.get('content-type')).toContain('application/json')
+    const served = JSON.parse(await res.text())
+    expect(served).toEqual(read('catalog/community.json'))
+    expect(Object.keys(served)).toEqual(['version', 'generatedAt', 'packs'])
+    expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
+    const itemIds = new Set<string>(read('catalog/catalog.json').itens.map((m: { id: string }) => m.id))
+    expect(served.packs).toEqual(shownPacks(read('data/comunidade.json').packs, itemIds).map(toFeedPack))
+  })
 })

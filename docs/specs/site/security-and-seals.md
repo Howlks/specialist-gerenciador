@@ -31,14 +31,14 @@ R16. The seal language follows the page's until the user picks another.
 ### Security seal texts in the drawer
 R17. The finding text first uses the level key (`seg.f.<id>.<nivel>`), then the general one. An id outside the 22 falls to `seg.f.outro`, with the id in the text.
 R18. With a seal, the drawer's "Confiança" section does not repeat the new project and stale warnings.
-R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.reviewed`, `seg.link`, `seg.packRisk`, `seg.setRisk`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never verified, safe or guaranteed. The risk warnings the build writes on the item and on the pack (`risco`, `en.risco`, `scripts/public-catalog.mjs:27-30`), the `seal.r3` of the `/badge` page and the descriptions of `search_catalog` and `get_item` in the MCP also speak of "análise de segurança" ("security analysis").
+R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.reviewed`, `seg.link`, `seg.packRisk`, `seg.setRisk`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never verified, safe or guaranteed. The risk warnings the build writes on the item and on the pack (`risco`, `en.risco`, `scripts/public-catalog.mjs:28-31`), the `seal.r3` of the `/badge` page and the descriptions of `search_catalog` and `get_item` in the MCP also speak of "análise de segurança" ("security analysis").
 
 ## Files
 - `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:37`, `summaryKey`
 - `apps/web/src/features/security/SecuritySeal.tsx:8` — seal
 - `apps/web/src/features/security/SecuritySection.tsx:46` — drawer section
 - `apps/web/src/features/drawer/Trust.tsx:16` — new project and stale warnings only without a seal
-- `scripts/public-catalog.mjs:32` — risk becomes advanced use; `:61` — leaves the regular packs or makes the pack advanced
+- `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the regular packs or makes the pack advanced
 - `apps/web/src/features/advanced/AdvancedNotice.tsx:13` — advanced use warning
 - `apps/web/src/features/legal/security.ts` — security page
 - `apps/web/src/features/seal/snippets.ts:17` — README seal snippet
@@ -50,8 +50,8 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - `apps/web/test/legal.test.ts` — security page: the 8 checks, every per-level warning text in both languages, and "every day" (R12)
 - `apps/web/test/seal.test.tsx` — snippet, images, page and `?item=`; the package and advisory ids of a package finding in the drawer (R8)
 - `apps/web/test/texts-and-ci.test.ts` — seal texts and `seal.r3` without verified, safe or guaranteed (R19)
-- `tests/test-security.mjs:148` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
-- `tests/test-security.mjs:170` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
+- `tests/test-security.mjs:150` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
+- `tests/test-security.mjs:172` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
 - `packages/cli/test/cli.test.ts:40` — `search_catalog` and `get_item` say "security analysis" (R19)
 - No test: R5 (short commit, `notaEn`, link), R7 (drop), R17 and R18.
 

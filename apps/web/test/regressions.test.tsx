@@ -21,6 +21,7 @@ describe('tab title', () => {
     expect(titleOf('/how-it-works', EN, 'SA')).toBe('How it works · SA')
     expect(titleOf('/badge', EN, 'SA')).toBe('README badge · SA')
     expect(titleOf('/support', EN, 'SA')).toBe('Support us · SA')
+    expect(titleOf('/community', EN, 'SA')).toBe('Community · SA')
     expect(titleOf('/explore', PT, 'SA')).toBe('Explorar · SA')
     expect(titleOf('/', EN, 'SA')).toBe('SA')
   })

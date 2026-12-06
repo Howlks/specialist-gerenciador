@@ -14,7 +14,7 @@ R3. `isSetupCode` trims the spaces at the ends and matches `/^(SA|PLUG|PAC)-[A-Z
 R4. `decodeCode` returns the ids in order, without repeats.
 R5. `decodeCode` returns `[]` when the text does not match the shape of R3, the base64 does not decode, the list ends up empty or some id falls outside `^[a-z0-9][a-z0-9._-]{0,63}$`: one bad id invalidates the whole code. It accepts base64url and standard base64 (`+`, `/`, `=`).
 R6. The code does not check whether the ids exist in the catalog. The caller decides (see `targets-and-dependencies.md` and `specialist-agent-links.md`).
-R7. The build rejects an item or pack id that starts with `sa-`, `pac-` or `plug-`, in any case, so that an id is never read as a code.
+R7. The build rejects an item or pack id that starts with `sa-`, `sap-`, `pac-` or `plug-`, in any case, so that an id is never read as a code (`sap-` is the shared profile code, `core/shared-profiles.md` R6).
 R8. Before checking the ids, `decodeCode` splits by comma, trims the spaces at the ends of each id and drops empty pieces: `a,,b` becomes `['a','b']` and `a,` becomes `['a']`.
 R9. `decodeCode` does not limit the code length or the number of ids.
 R10. The community showcase takes the first code out of the issue text with the shape of R3 (`issueCode`), so a code in standard base64 comes out whole. The prefix must not be glued to a letter, digit, `_` or `-` before it: `SAP-abc-SA-defg` gives no code.
@@ -22,10 +22,10 @@ R10. The community showcase takes the first code out of the issue text with the 
 ## Files
 
 - `packages/core/src/codes.ts:6` — code shape (`CODE_RE`) and id format (`ITEM_RE`, :7)
-- `packages/core/src/codes.ts:21` — `encodeSetup`
-- `packages/core/src/codes.ts:25` — `isSetupCode`
-- `packages/core/src/codes.ts:30` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
-- `scripts/validate.mjs:38` — `validateId`, which rejects an id with a code prefix (:40); called for items at :221 and for packs at :249
+- `packages/core/src/codes.ts:22` — `encodeSetup`
+- `packages/core/src/codes.ts:26` — `isSetupCode`
+- `packages/core/src/codes.ts:31` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
+- `scripts/validate.mjs:56` — `validateId`, which rejects an id with a code prefix (:40); called for items at :221 and for packs at :249
 - `apps/web/src/lib/codes.ts:6` — the site generates the code with the core `SA-` prefix (no prefix setting in the config)
 - `scripts/community.mjs:31` — `issueCode` takes the code out of the issue text
 

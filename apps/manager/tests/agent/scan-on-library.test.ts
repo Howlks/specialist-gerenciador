@@ -3,7 +3,7 @@
 // ~/.claude or ~/.specialist-agent.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { claudePaths, createCatalogLinker, createClaudeAdapter, listingCost, type Catalog as LibraryCatalog } from 'specialist-context'
+import { MEASUREMENTS_FILE, claudePaths, createCatalogLinker, createClaudeAdapter, fullMcpCost, listingCost, measurementKey, type Catalog as LibraryCatalog } from 'specialist-context'
 import { expect, test } from 'vitest'
 import { buildMatchIndex, loadCatalog, one } from '../../src/agent/catalog'
 import { createClaude } from '../../src/agent/claude'
@@ -144,6 +144,18 @@ test('scan parity: skills, plugins and connectors are the adapter\'s items, and 
   expect(by['mcp:playwright']).toMatchObject({ alwaysLatest: true, version: 'latest', transport: 'stdio' })
   expect(by['mcp:remote']).toMatchObject({ alwaysLatest: true, transport: 'http', description: 'https://example.com/mcp' })
   expect(by['mcp:supabase']!.enabled).toBe(false)
+})
+
+test('a measured connector carries what `context --measure` found, read only (connector-tools R7)', async () => {
+  const { home, ctx } = fakeHome()
+  const tools = [{ name: 'browser_click', description: 'Click an element', inputSchema: { type: 'object' } }]
+  const key = measurementKey({ type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] })
+  write(join(ctx.data, MEASUREMENTS_FILE), { [key]: { ferramentas: tools, em: '2026-12-03T10:00:00.000Z' } })
+  const before = files(home)
+  const by = await scanOf(ctx)
+  expect(files(home)).toEqual(before)
+  expect(by['mcp:playwright']!.measured).toEqual({ at: '2026-12-03T10:00:00.000Z', tokens: fullMcpCost(tools), tools: [{ name: 'browser_click', description: 'Click an element' }] })
+  expect(by['mcp:remote']!.measured).toBeUndefined()
 })
 
 test('scan parity with CLAUDE_CONFIG_DIR: the scan reads the replaced folder, like the adapter', async () => {

@@ -14,6 +14,7 @@ R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
 R3. `SA_NPM=ligado` allows the `npm` job of "Lançar versão". Without it, the version goes out in the Release and on the site, not on npm.
 R4. "Validar", "Testar a instalação" and the `conferir` job of "Segurança do catálogo" (on pull requests) have no gate and do not write to the repository.
 R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM` (both done); with the repository public, Pages on and `specialistagent.com.br` as this repository's custom domain (all done, the domain on 2026-12-03; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO` (still missing).
+R5a. `SA_GOOGLE_PICKER_KEY` (optional): the browser key of the Google Picker for the Drive share (`site/drive-share.md` R1). It is not a secret, since it reaches the browser, but it never goes into the repository; the owner restricts it in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Only the "Gerar os dados e o site" step of "Publicar o site" reads it. Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden.
 
 **Secrets**
 R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
@@ -29,7 +30,7 @@ R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`. `SA_NO
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
 **Configuration that hides a feature** (`data/config.json`)
-R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.pix.chave` and `apoio.outros`, all three empty), `afiliados`, `comunidade.giscus` (hidden if one of the four fields is missing) and the account on the site (`conta.googleClientIdWeb`).
+R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.pix.chave` and `apoio.outros`, all three empty), `afiliados`, `comunidade.giscus` (hidden if one of the four fields is missing), the account on the site (`conta.googleClientIdWeb`) and the "Ajuda" tab of the pack pages (`help.url`, only with an https address, `site/pack-page.md` R7).
 R16. `pro.ligado: false` keeps Pro closed even with Sponsors filled in.
 
 **More gates, secrets and configuration**
@@ -44,13 +45,19 @@ R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back t
 **Protected environments**
 R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limited each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and added himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
 
+**Workflow hygiene**
+R25. A bot that pushes to the branch ("Atualizar catálogo", "Vitrine da comunidade", the `varrer` job of "Segurança do catálogo") rebases on it (`git pull --rebase origin <branch>`) before the push and, if the push fails, aborts a stuck rebase, rebases again and tries once more; a second failure fails the step. "Atualizar catálogo" ran `npm test` before the rebase, so when the rebase brings in commits it builds the catalog again and runs `scripts/validate.mjs` before the push, adding a new commit if the catalog changed (it never amends, since the rebase may have dropped its own commit). "Lançar versão" rebases before its push too, but does not retry: after the pull it checks again that the branch still holds the tested package and stops otherwise (`operations/versioning-and-release.md` R9).
+R26. Every workflow declares its `permissions`. A workflow that pushes (`git push` or the Pages deploy) has a `concurrency` group that does not cancel the run in progress.
+R27. A `run` line never carries a secret, `github.token` or event data (`${{ github.event.* }}`, and `${{ github.head_ref }}`, which the pull request author chooses): they reach the script through `env`. Every `uses:` outside the repository is pinned by a 40-character commit with the version in a comment (`operations/supply-chain.md` R10a).
+
 ## Files
 
-- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`seguranca.yml:43` only on the schedule)
+- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:46` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:55` and `.github/workflows/seguranca.yml:73` (R25)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
+- `.github/workflows/publicar-site.yml:52` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
-- `scripts/feed-app.mjs:22-38`, `scripts/courses.mjs:99-109` — agent feed and course check
+- `scripts/feed-app.mjs:22-40`, `scripts/courses.mjs:99-109` — agent feed and course check
 - `data/config.json` — public configuration; `docs/PUBLISHING.md` — how to turn it on
 
 ## Tests
@@ -60,9 +67,12 @@ R24. In "Lançar versão", the `lancar` job (version commit, tag and Release) ru
 - The `specialist-context` library's `test/core/controller-adapters.test.ts` reads `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH`; `packages/cli/test/controller.test.ts:26` — the manager's terminal tests clear `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/data.test.ts:93-94,121-128`, `components.test.tsx:83-128` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:104` — the generated site does not carry `supabaseAnonKey` (R20)
-- The workflows (R1 to R5, R17 to R19) have no test.
+- `apps/web/test/drive-share.test.tsx` — the Picker key read only from the build variable, never from `data/config.json`, and the Drive share hidden without it (R5a)
+- `tests/test-workflows.mjs` — reads every workflow as text and evaluates each job condition in three values (true, false, unknown event data): with `SA_AUTOMACAO` unset, every writing job is certainly skipped on push, schedule, issues or another workflow's end (directly or through `needs`), and every job that names the gate runs on "Run workflow" with empty inputs; the workflows with the gate are exactly the R1 list (R1, R2); the jobs without the gate only read (R4); the `npm` gate and the `npm` field skipping `versao` (R3, R18); "Publicar o site" after the other two only on `success`, with the gate (R17); "Segurança do código" gated by visibility, Scorecard off pull requests (R19); the `lancar` and `npm` environments (R24); the rebase and the single retry before every bot push, and the catalog built and validated again after a rebase that brings commits (R25); permissions and the concurrency of pushing workflows (R26); no secret, token, event data or `github.head_ref` in a `run` line and every action pinned by commit (R27).
+- No test for R5 (an order of owner steps) or for what GitHub does with the variables and environments: the test reads the files, it does not run them.
 
 ## Known failures
 
 - `SA_NPM` exists, `SA_AUTOMACAO` does not: nothing releases or publishes on its own, and "Lançar versão" (with its `npm` job) only runs through "Run workflow".
-- Leftovers from v2 that no v3 workflow uses: `APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`. They should be deleted.
+- After a rebase that brings in commits, "Atualizar catálogo" builds the catalog and runs `scripts/validate.mjs` again, not the whole `npm test`. If the incoming commits also changed `catalog/` or the data files it writes, the rebase can conflict on both tries and fail the run; the next run starts from the new branch (R25).
+- The v2 secrets (`APP_ID`, `APP_PRIVATE_KEY`, `NPM_TOKEN`, `VITEPRESS_GA_ID`) are gone from the repository. Leftovers still there: the `Preview` and `Production` environments, which no v3 workflow uses; they should be deleted. Whether a v2 secret exists at the organization level is not confirmed yet.

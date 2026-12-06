@@ -12,6 +12,11 @@
 .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
 .spark { display: flex; align-items: flex-end; gap: 2px; height: 46px }
 .spark i { flex: 1; background: color-mix(in srgb, var(--copper) 55%, transparent); border-radius: 2px 2px 0 0; min-height: 2px }
+/* The context share (usage.md R24 to R27): the sentence, the window switch and the notes. */
+.ctx { display: flex; flex-direction: column; gap: 6px }
+.ctxHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px }
+.ctxShare { margin: 0; font-weight: 600; font-size: 15px; min-width: 0; flex: 1 1 320px }
+.ctxNote { margin: 0; color: var(--faint); font-size: 12.5px; line-height: 1.5 }
 @media (max-width: 760px) {
   .brow { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 4px }
   .track { grid-column: 1 / -1; order: 3 }

@@ -4,6 +4,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSecurity, sealContent, shouldScan } from "./security-rules.mjs";
+import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
+import { listedToolsTokens } from "../packages/core/src/node/connector-tools.ts";
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
 const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSON.parse(readFileSync(join(DATA, name), "utf8")) : defaultValue);
@@ -12,11 +14,10 @@ const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSO
 // Security seal: build checks + code scan (data/seguranca.json) + curation review.
 function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
   const raw = seguranca.conteudo?.[item.repo] || null;
-  // The seal uses the released commit's code findings, or the newest reading's while none is released (security-phase-2 R17).
+  // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
+  // reading's while none is released, with today's package findings (catalog-security R13, R20).
   const conteudo = shouldScan(item) ? sealContent(raw) : null;
-  // Programs and libraries do not have their code read, but the package the install command runs (npx, uvx) is checked.
-  const dePacotes = !conteudo && raw && Array.isArray(raw.achados) ? raw.achados.filter((a) => a.pacote) : [];
-  const seg = buildSecurity({ item, stats: s, conteudo, dePacotes, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  const seg = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
   seg.verificadoEm = seg.verificadoEm || estatisticas.atualizadoEm || null;
   seg.achados = seg.achados.map(({ trecho, linha, ...a }) => a);
   return seg;
@@ -37,10 +38,17 @@ function gateRisk(item) {
 
 export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
-  const itens = catalogo.itens.map((item) => {
+  // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
+  // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
+  // (connector-tools R4); the list itself passes through as it is.
+  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
+    const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({
       ...item,
+      ...(tok !== undefined ? { tok } : {}),
+      ...(Array.isArray(item.tools) && item.tools.length ? { toolsTok: listedToolsTokens(item.tools) } : {}),
+      ...(Number.isInteger(s.weekGain) ? { trending: s.weekGain } : {}),
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],
       need: item.need || [],

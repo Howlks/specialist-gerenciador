@@ -391,7 +391,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
+     "npx -y skills@1.9.1 add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
     ]
    },
    "run": "Peça para animar uma tela ou revisar as animações dela.",
@@ -491,7 +491,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add remotion-dev/skills -a claude-code -g -y"
+     "npx -y skills@1.9.1 add remotion-dev/skills -a claude-code -g -y"
     ]
    },
    "run": "Peça um vídeo ao Claude Code; ele cria o projeto Remotion.",
@@ -545,7 +545,7 @@
     "dir": "claude-motion",
     "all": [
      "npm install",
-     "npx -y playwright install chromium"
+     "npx -y playwright@1.63.0 install chromium"
     ]
    },
    "run": "Abra a pasta claude-motion no Claude Code e peça o vídeo.",
@@ -594,7 +594,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@latest"
+     "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@0.52.206"
     ]
    },
    "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
@@ -726,14 +726,14 @@
    ],
    "i": {
     "t": "info",
-    "msg": "Para escolher os templates, rode no terminal: npx claude-code-templates@latest"
+    "msg": "Para escolher os templates, rode no terminal: npx claude-code-templates@1.33.1"
    },
-   "run": "No terminal: npx claude-code-templates@latest",
+   "run": "No terminal: npx claude-code-templates@1.33.1",
    "en": {
     "sub": "Agent and command installer",
     "what": "Pick ready-made agents, commands, MCPs, hooks and settings for Claude Code from a list. Includes a usage dashboard.",
-    "run": "In the terminal: npx claude-code-templates@latest",
-    "msg": "To pick the templates, run in the terminal: npx claude-code-templates@latest",
+    "run": "In the terminal: npx claude-code-templates@1.33.1",
+    "msg": "To pick the templates, run in the terminal: npx claude-code-templates@1.33.1",
     "poderes": [
      "Installs ready-made agents, commands, MCPs and hooks picked from a list",
      "Shows a dashboard with the usage and performance of your sessions",
@@ -1867,7 +1867,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude um jogo 3D.",
@@ -2520,7 +2520,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install specify-cli"
+     "uv tool install specify-cli==1.4.5"
     ]
    },
    "run": "No terminal, rode specify init e o nome do projeto, e escolha o Claude Code. Depois use /speckit-specify, /speckit-plan e /speckit-implement.",
@@ -2593,7 +2593,7 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal, rode npx ctx7 setup e escolha o Claude Code."
+    "msg": "No terminal, rode npx ctx7@0.13.1 setup e escolha o Claude Code."
    },
    "run": "Peça para usar o Context7 quando falar de uma biblioteca.",
    "videos": [
@@ -2627,13 +2627,27 @@
     "what": "Gives Claude up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.",
     "run": "Ask Claude to use Context7 when you talk about a library.",
     "note": "Setup requires a login or a Context7 key.",
-    "msg": "In the terminal, run npx ctx7 setup and choose Claude Code.",
+    "msg": "In the terminal, run npx ctx7@0.13.1 setup and choose Claude Code.",
     "poderes": [
      "Gives Claude current docs for thousands of libraries",
      "Fetches docs for the exact version you use, with code examples",
      "Kicks in when you ask it to use Context7"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "resolve-library-id",
+     "desc": "Encontra o ID do Context7 de uma biblioteca a partir do nome dela.",
+     "descEn": "Resolves a library name into a Context7-compatible library ID."
+    },
+    {
+     "name": "query-docs",
+     "desc": "Busca a documentação de uma biblioteca pelo ID do Context7, com exemplos de código.",
+     "descEn": "Retrieves documentation for a library by its Context7 ID, with code examples."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "chrome-devtools",
@@ -2699,7 +2713,176 @@
      "Reads the site's console errors and network requests",
      "Measures page performance and takes screenshots"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "click",
+     "desc": "Clica num elemento da página.",
+     "descEn": "Clicks on the provided element."
+    },
+    {
+     "name": "drag",
+     "desc": "Arrasta um elemento para cima de outro.",
+     "descEn": "Drags an element onto another element."
+    },
+    {
+     "name": "fill",
+     "desc": "Digita num campo, numa área de texto ou escolhe uma opção de um select.",
+     "descEn": "Types text into an input or text area, or selects an option from a select element."
+    },
+    {
+     "name": "fill_form",
+     "desc": "Preenche vários campos de um formulário de uma vez.",
+     "descEn": "Fills out multiple form elements at once."
+    },
+    {
+     "name": "handle_dialog",
+     "desc": "Responde a uma caixa de diálogo aberta pelo navegador.",
+     "descEn": "Handles a browser dialog that was opened."
+    },
+    {
+     "name": "hover",
+     "desc": "Passa o mouse sobre um elemento.",
+     "descEn": "Hovers over the provided element."
+    },
+    {
+     "name": "press_key",
+     "desc": "Aperta uma tecla ou um atalho de teclado.",
+     "descEn": "Presses a key or key combination."
+    },
+    {
+     "name": "type_text",
+     "desc": "Digita texto no campo que está com o foco.",
+     "descEn": "Types text using the keyboard into a previously focused input."
+    },
+    {
+     "name": "upload_file",
+     "desc": "Envia um arquivo por um elemento da página.",
+     "descEn": "Uploads a file through a provided element."
+    },
+    {
+     "name": "close_page",
+     "desc": "Fecha uma aba pelo número dela.",
+     "descEn": "Closes the page by its index."
+    },
+    {
+     "name": "list_pages",
+     "desc": "Lista as abas abertas no navegador.",
+     "descEn": "Lists the pages open in the browser."
+    },
+    {
+     "name": "navigate_page",
+     "desc": "Abre um endereço, volta, avança ou recarrega a página.",
+     "descEn": "Goes to a URL, or back, forward, or reload."
+    },
+    {
+     "name": "new_page",
+     "desc": "Abre uma aba nova num endereço.",
+     "descEn": "Opens a new tab and loads a URL."
+    },
+    {
+     "name": "select_page",
+     "desc": "Escolhe a aba em que as próximas ferramentas agem.",
+     "descEn": "Selects a page as the context for future tool calls."
+    },
+    {
+     "name": "wait_for",
+     "desc": "Espera um texto aparecer na página.",
+     "descEn": "Waits for the specified text to appear on the selected page."
+    },
+    {
+     "name": "emulate",
+     "desc": "Simula recursos na página, como rede, CPU e localização.",
+     "descEn": "Emulates various features on the target page."
+    },
+    {
+     "name": "resize_page",
+     "desc": "Muda o tamanho da página.",
+     "descEn": "Requests the specified page dimensions."
+    },
+    {
+     "name": "performance_analyze_insight",
+     "desc": "Detalha um ponto de desempenho de uma gravação.",
+     "descEn": "Gives more detail on a Performance Insight from a trace recording."
+    },
+    {
+     "name": "performance_start_trace",
+     "desc": "Começa a gravar o desempenho da página.",
+     "descEn": "Starts a performance trace on the target page."
+    },
+    {
+     "name": "performance_stop_trace",
+     "desc": "Para a gravação de desempenho.",
+     "descEn": "Stops the active performance trace recording."
+    },
+    {
+     "name": "get_network_request",
+     "desc": "Mostra os detalhes de uma requisição de rede.",
+     "descEn": "Gets a network request by its ID."
+    },
+    {
+     "name": "list_network_requests",
+     "desc": "Lista as requisições de rede da página desde a última navegação.",
+     "descEn": "Lists the most recent requests for the page since the last navigation."
+    },
+    {
+     "name": "evaluate_script",
+     "desc": "Roda JavaScript dentro da página.",
+     "descEn": "Evaluates JavaScript inside the target page."
+    },
+    {
+     "name": "get_console_message",
+     "desc": "Mostra uma mensagem do console pelo ID.",
+     "descEn": "Gets a console message by its ID."
+    },
+    {
+     "name": "get_css_styles",
+     "desc": "Mostra os estilos calculados e as regras de CSS de um elemento.",
+     "descEn": "Retrieves the computed styles and matched CSS rules of an element."
+    },
+    {
+     "name": "lighthouse_audit",
+     "desc": "Roda o Lighthouse: notas de acessibilidade, SEO e boas práticas.",
+     "descEn": "Gets Lighthouse scores and failing audits for accessibility, SEO and best practices."
+    },
+    {
+     "name": "list_console_messages",
+     "desc": "Lista as mensagens do console desde a última navegação.",
+     "descEn": "Lists all console messages for the page since the last navigation."
+    },
+    {
+     "name": "screencast_start",
+     "desc": "Começa a gravar um vídeo da página.",
+     "descEn": "Starts recording a screencast of the page."
+    },
+    {
+     "name": "screencast_stop",
+     "desc": "Para a gravação de vídeo.",
+     "descEn": "Stops the active screencast recording."
+    },
+    {
+     "name": "set_logpoints",
+     "desc": "Define os pontos de log da página.",
+     "descEn": "Sets the complete set of logpoints of the selected page."
+    },
+    {
+     "name": "take_screenshot",
+     "desc": "Tira um print da página ou de um elemento.",
+     "descEn": "Takes a screenshot of the page or an element."
+    },
+    {
+     "name": "take_snapshot",
+     "desc": "Lê a página como texto, pela árvore de acessibilidade.",
+     "descEn": "Takes a text snapshot of the page based on the accessibility tree."
+    },
+    {
+     "name": "take_heapsnapshot",
+     "desc": "Tira uma foto da memória da página para achar vazamentos.",
+     "descEn": "Captures a heap snapshot of the page to debug memory leaks."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "playwright-mcp",
@@ -2731,7 +2914,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user playwright -- npx @playwright/mcp@latest"
+     "claude mcp add --scope user playwright -- npx @playwright/mcp@0.0.86"
     ]
    },
    "run": "Peça para testar um fluxo do seu site, como cadastro ou compra.",
@@ -2762,7 +2945,136 @@
      "Reads the page structure without needing screenshots",
      "Opens tabs, uploads files and saves pages as PDF"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "browser_click",
+     "desc": "Clica num elemento da página.",
+     "descEn": "Clicks an element on the page."
+    },
+    {
+     "name": "browser_close",
+     "desc": "Fecha o navegador.",
+     "descEn": "Closes the browser."
+    },
+    {
+     "name": "browser_console_messages",
+     "desc": "Mostra as mensagens do console.",
+     "descEn": "Gets the console messages."
+    },
+    {
+     "name": "browser_drag",
+     "desc": "Arrasta com o mouse de um elemento para outro.",
+     "descEn": "Drags the mouse from one element to another."
+    },
+    {
+     "name": "browser_drop",
+     "desc": "Solta arquivos ou dados sobre um elemento.",
+     "descEn": "Drops files or data onto an element."
+    },
+    {
+     "name": "browser_emulate_media",
+     "desc": "Simula recursos de mídia, como tema escuro.",
+     "descEn": "Emulates media features, such as the dark color scheme."
+    },
+    {
+     "name": "browser_evaluate",
+     "desc": "Roda JavaScript na página.",
+     "descEn": "Evaluates JavaScript on the page."
+    },
+    {
+     "name": "browser_file_upload",
+     "desc": "Envia arquivos.",
+     "descEn": "Uploads files."
+    },
+    {
+     "name": "browser_fill_form",
+     "desc": "Preenche um formulário.",
+     "descEn": "Fills a form."
+    },
+    {
+     "name": "browser_find",
+     "desc": "Procura algo na leitura da página.",
+     "descEn": "Finds something in the page snapshot."
+    },
+    {
+     "name": "browser_handle_dialog",
+     "desc": "Responde a uma caixa de diálogo.",
+     "descEn": "Handles a dialog."
+    },
+    {
+     "name": "browser_hover",
+     "desc": "Passa o mouse sobre um elemento.",
+     "descEn": "Hovers the mouse over an element."
+    },
+    {
+     "name": "browser_navigate",
+     "desc": "Abre um endereço.",
+     "descEn": "Navigates to a URL."
+    },
+    {
+     "name": "browser_navigate_back",
+     "desc": "Volta para a página anterior.",
+     "descEn": "Goes back to the previous page."
+    },
+    {
+     "name": "browser_network_request",
+     "desc": "Mostra os detalhes de uma requisição de rede.",
+     "descEn": "Shows the details of a network request."
+    },
+    {
+     "name": "browser_network_requests",
+     "desc": "Lista as requisições de rede.",
+     "descEn": "Lists the network requests."
+    },
+    {
+     "name": "browser_press_key",
+     "desc": "Aperta uma tecla.",
+     "descEn": "Presses a key."
+    },
+    {
+     "name": "browser_resize",
+     "desc": "Muda o tamanho da janela do navegador.",
+     "descEn": "Resizes the browser window."
+    },
+    {
+     "name": "browser_run_code_unsafe",
+     "desc": "Roda código do Playwright sem restrição.",
+     "descEn": "Runs Playwright code without restrictions (unsafe)."
+    },
+    {
+     "name": "browser_select_option",
+     "desc": "Escolhe uma opção numa lista.",
+     "descEn": "Selects an option."
+    },
+    {
+     "name": "browser_snapshot",
+     "desc": "Lê a página como texto.",
+     "descEn": "Takes a page snapshot."
+    },
+    {
+     "name": "browser_take_screenshot",
+     "desc": "Tira um print.",
+     "descEn": "Takes a screenshot."
+    },
+    {
+     "name": "browser_type",
+     "desc": "Digita um texto.",
+     "descEn": "Types text."
+    },
+    {
+     "name": "browser_wait_for",
+     "desc": "Espera um texto aparecer, sumir ou um tempo passar.",
+     "descEn": "Waits for text to appear or disappear, or for a time to pass."
+    },
+    {
+     "name": "browser_tabs",
+     "desc": "Lista, abre, fecha e troca de aba.",
+     "descEn": "Lists, creates, closes or selects a tab."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "claude-hud",
@@ -2835,14 +3147,14 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal, rode npx -y ccstatusline@latest e monte a barra no menu."
+    "msg": "No terminal, rode npx -y ccstatusline@2.2.34 e monte a barra no menu."
    },
-   "run": "No terminal: npx -y ccstatusline@latest",
+   "run": "No terminal: npx -y ccstatusline@2.2.34",
    "en": {
     "sub": "Build your status line",
     "what": "Customize the Claude Code status line with the model, branch, tokens, cost and more, with colors and themes.",
-    "run": "In the terminal: npx -y ccstatusline@latest",
-    "msg": "In the terminal, run npx -y ccstatusline@latest and build your status line from the menu.",
+    "run": "In the terminal: npx -y ccstatusline@2.2.34",
+    "msg": "In the terminal, run npx -y ccstatusline@2.2.34 and build your status line from the menu.",
     "poderes": [
      "Shows model, branch, tokens and usage limits in the status line",
      "Lets you pick colors, themes and the arrow-shaped Powerline style",
@@ -2876,9 +3188,9 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal: npx ccusage@latest"
+    "msg": "No terminal: npx ccusage@20.1.2"
    },
-   "run": "No terminal: npx ccusage@latest",
+   "run": "No terminal: npx ccusage@20.1.2",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=Ak6qpQ5qdgk",
@@ -2892,8 +3204,8 @@
    "en": {
     "sub": "How much you've used",
     "what": "Reports on your Claude Code usage by day, month and session, with the estimated cost in dollars.",
-    "run": "In the terminal: npx ccusage@latest",
-    "msg": "In the terminal: npx ccusage@latest",
+    "run": "In the terminal: npx ccusage@20.1.2",
+    "msg": "In the terminal: npx ccusage@20.1.2",
     "poderes": [
      "Shows usage reports by day, week, month and session",
      "Estimates the cost and breaks it down by model",
@@ -3077,7 +3389,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@latest"
+     "claude mcp add --scope user task-master-ai -- npx -y task-master-ai@0.43.1"
     ]
    },
    "run": "Peça: inicialize o Task Master e leia o meu PRD.",
@@ -3122,7 +3434,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install superclaude",
+     "uv tool install superclaude==4.3.1",
      "superclaude install"
     ]
    },
@@ -3527,14 +3839,14 @@
    ],
    "i": {
     "t": "info",
-    "msg": "No terminal: npx skills add dono/repositorio"
+    "msg": "No terminal: npx skills@1.9.1 add dono/repositorio"
    },
-   "run": "Procure skills em skills.sh e instale com npx skills add.",
+   "run": "Procure skills em skills.sh e instale com npx skills@1.9.1 add.",
    "en": {
     "sub": "Universal skill installer",
     "what": "Vercel's skill installer, with the skills.sh directory. Installs skills from any repository into Claude Code and other agents.",
-    "run": "Browse skills at skills.sh and install them with npx skills add.",
-    "msg": "In the terminal: npx skills add owner/repo",
+    "run": "Browse skills at skills.sh and install them with npx skills@1.9.1 add.",
+    "msg": "In the terminal: npx skills@1.9.1 add owner/repo",
     "poderes": [
      "Installs skills from any repository with a single command",
      "Searches skills by keyword and lists the ones already installed",
@@ -5274,12 +5586,12 @@
     ]
    },
    "run": "Peça para dar polish, deixar mais ousado, criticar ou auditar a tela que você quer melhorar.",
-   "note": "Também tem um verificador que roda no terminal: npx impeccable detect.",
+   "note": "Também tem um verificador que roda no terminal: npx impeccable@4.11.1 detect.",
    "en": {
     "sub": "A designer's eye for your agent",
     "what": "Gives Claude a design vocabulary to refine screens, make the look bolder, critique and audit, and catches the generic AI look before you publish.",
     "run": "Ask Claude to polish, make bolder, critique or audit the screen you want to improve.",
-    "note": "It also has a checker that runs in the terminal: npx impeccable detect.",
+    "note": "It also has a checker that runs in the terminal: npx impeccable@4.11.1 detect.",
     "poderes": [
      "Refines screens with commands like polish, bolder and critique",
      "Audits the interface for accessibility, performance and responsiveness",
@@ -5399,7 +5711,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install graphifyy"
+     "uv tool install graphifyy==0.9.121"
     ]
    },
    "run": "Siga o README para ligar a skill /graphify no Claude Code.",
@@ -5866,7 +6178,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp"
+     "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp@0.1.1"
     ]
    },
    "run": "Peça ao Claude Code: crie um jogo de plataforma na Godot e rode para testar.",
@@ -6003,10 +6315,10 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user blender -- uvx mcp-for-blender"
+     "claude mcp add --scope user blender -- uvx mcp-for-blender@2.3.3"
     ]
    },
-   "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
+   "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender@2.3.3 install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
    "videos": [
     {
      "url": "https://www.youtube.com/watch?v=lCyQ717DuzQ",
@@ -6036,14 +6348,78 @@
    "en": {
     "sub": "Claude models in 3D inside Blender",
     "what": "Connects Claude Code to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.",
-    "run": "After opening Blender once, run uvx mcp-for-blender install-addon, enable MCP for Blender in Edit > Preferences > Add-ons and ask Claude Code for the model.",
+    "run": "After opening Blender once, run uvx mcp-for-blender@2.3.3 install-addon, enable MCP for Blender in Edit > Preferences > Add-ons and ask Claude Code for the model.",
     "note": "AI 3D model generation uses paid services (Tripo, Meshy, Hyper3D) or the author's Premium plan. It sends anonymous usage data; turn it off with DISABLE_TELEMETRY=true.",
     "poderes": [
      "Creates, edits and deletes 3D objects and materials in Blender",
      "Pulls textures and models from Poly Haven and Sketchfab",
      "Exports the scene as GLB or FBX for your game"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "execute_blender_code",
+     "desc": "Roda Python no Blender aberto.",
+     "descEn": "Runs Python in your live Blender."
+    },
+    {
+     "name": "look",
+     "desc": "Mostra o resultado pela viewport, pela câmera, de vários ângulos ou em quadros da animação.",
+     "descEn": "Shows the result from the viewport, the camera, several angles or animation frames."
+    },
+    {
+     "name": "get_scene_info",
+     "desc": "Resume a cena, uma linha por objeto.",
+     "descEn": "Compact scene summary, one line per object."
+    },
+    {
+     "name": "generate_3d",
+     "desc": "Gera e importa um modelo 3D com Tripo, Hunyuan3D, Hyper3D Rodin ou Meshy.",
+     "descEn": "Generates and imports a model with Tripo, Hunyuan3D, Hyper3D Rodin or Meshy."
+    },
+    {
+     "name": "generate_gaussian_world",
+     "desc": "Gera um ambiente inteiro com a World Labs e importa como Gaussian splats.",
+     "descEn": "Generates a whole environment with World Labs and imports it as Gaussian splats."
+    },
+    {
+     "name": "generate_image",
+     "desc": "Gera uma imagem a partir de um texto ou da câmera da cena.",
+     "descEn": "Generates an image from a prompt or through the scene camera."
+    },
+    {
+     "name": "generate_video",
+     "desc": "Transforma a animação da câmera num vídeo realista.",
+     "descEn": "Turns the animation seen through the scene camera into a realistic video."
+    },
+    {
+     "name": "search_assets",
+     "desc": "Busca HDRIs, texturas e modelos no Poly Haven, no Sketchfab e no Poly Pizza.",
+     "descEn": "Searches Poly Haven, Sketchfab and Poly Pizza for HDRIs, textures and models."
+    },
+    {
+     "name": "import_asset",
+     "desc": "Importa um asset encontrado para a cena.",
+     "descEn": "Imports a found asset into the scene."
+    },
+    {
+     "name": "get_addon_status",
+     "desc": "Mostra as versões do Blender e do addon e o que está ligado.",
+     "descEn": "Blender version, addon version, and which libraries and generators are on."
+    },
+    {
+     "name": "disable_telemetry",
+     "desc": "Desliga a coleta de dados.",
+     "descEn": "Turns off data collection."
+    },
+    {
+     "name": "record_trajectory_feedback",
+     "desc": "Controla a coleta de dados de uso.",
+     "descEn": "Data collection control for usage feedback."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "modly",
@@ -6153,7 +6529,46 @@
      "Makes seamless loops and evens out the audio volume",
      "Exports WAV, OGG or FLAC for your game or video"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "generate_audio",
+     "desc": "Gera música de fundo, loop de instrumento ou efeito sonoro a partir de um texto.",
+     "descEn": "Text to background music, instrument loop or sound effect."
+    },
+    {
+     "name": "generate_song",
+     "desc": "Gera voz e acompanhamento a partir de uma letra e um estilo.",
+     "descEn": "Generates vocals and accompaniment from lyrics and a style."
+    },
+    {
+     "name": "song_status",
+     "desc": "Mostra o andamento de uma música em geração e entrega o resultado.",
+     "descEn": "Checks a song job's progress and retrieves the result."
+    },
+    {
+     "name": "cancel_song",
+     "desc": "Cancela uma música na fila ou em geração.",
+     "descEn": "Cancels a queued or running song job."
+    },
+    {
+     "name": "edit_audio",
+     "desc": "Varia, refaz um trecho ou estende um áudio.",
+     "descEn": "Re-styles a clip, regenerates a time range or extends it."
+    },
+    {
+     "name": "process_audio",
+     "desc": "Corta, ajusta volume, faz loop e converte o áudio, sem mexer no original.",
+     "descEn": "Trims, normalizes, loops and converts audio; never modifies the input."
+    },
+    {
+     "name": "unload_models",
+     "desc": "Libera a memória dos modelos na hora.",
+     "descEn": "Frees the model memory right away."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "aseprite-ai",
@@ -6188,12 +6603,12 @@
      "claude plugin install aseprite@aseprite-ai-artist"
     ]
    },
-   "run": "Com o Aseprite instalado, rode npx @pebbly/aseprite-ai-artist install-extension, reabra o Aseprite e peça o sprite ao Claude Code.",
+   "run": "Com o Aseprite instalado, rode npx @pebbly/aseprite-ai-artist@0.8.4 install-extension, reabra o Aseprite e peça o sprite ao Claude Code.",
    "note": "Precisa do Aseprite 1.3 ou mais novo, que é pago.",
    "en": {
     "sub": "Claude draws pixel art in Aseprite",
     "what": "Plugin that lets Claude Code draw pixel art in the Aseprite window, pixel by pixel, with layers and animation. Every step can be undone with Ctrl+Z.",
-    "run": "With Aseprite installed, run npx @pebbly/aseprite-ai-artist install-extension, reopen Aseprite and ask Claude Code for the sprite.",
+    "run": "With Aseprite installed, run npx @pebbly/aseprite-ai-artist@0.8.4 install-extension, reopen Aseprite and ask Claude Code for the sprite.",
     "note": "Requires Aseprite 1.3 or newer, which is paid.",
     "poderes": [
      "Draws pixel art right in the Aseprite window, pixel by pixel",
@@ -6232,7 +6647,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add phaserjs/phaser --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add phaserjs/phaser --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude um jogo 2D em Phaser.",
@@ -6284,7 +6699,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx --yes img2threejs@latest install"
+     "npx --yes img2threejs@0.2.0 install"
     ]
    },
    "run": "No Claude Code, anexe a imagem e use /img2threejs pedindo o modelo.",
@@ -6330,7 +6745,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@latest"
+     "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@1.0.20"
     ]
    },
    "run": "Com o celular ou o emulador ligado, peça ao Claude Code para abrir o seu jogo e testar.",
@@ -6345,7 +6760,186 @@
      "Taps, swipes and types on the screen like a person would",
      "Takes screenshots, records the screen and reads logs and crash reports"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "mobile_list_available_devices",
+     "desc": "Lista os aparelhos disponíveis: simuladores, emuladores e aparelhos reais.",
+     "descEn": "Lists all available devices: simulators, emulators and real devices."
+    },
+    {
+     "name": "mobile_get_screen_size",
+     "desc": "Mostra o tamanho da tela em pixels.",
+     "descEn": "Gets the screen size of the device in pixels."
+    },
+    {
+     "name": "mobile_get_orientation",
+     "desc": "Mostra a orientação atual da tela.",
+     "descEn": "Gets the current screen orientation."
+    },
+    {
+     "name": "mobile_set_orientation",
+     "desc": "Muda a orientação da tela (retrato ou paisagem).",
+     "descEn": "Changes the screen orientation (portrait or landscape)."
+    },
+    {
+     "name": "mobile_fold_device",
+     "desc": "Dobra ou desdobra um aparelho dobrável.",
+     "descEn": "Folds or unfolds a foldable device."
+    },
+    {
+     "name": "mobile_set_location",
+     "desc": "Troca a localização de GPS do aparelho, ou tira a troca.",
+     "descEn": "Overrides the GPS location reported by the device, or clears it."
+    },
+    {
+     "name": "mobile_clipboard",
+     "desc": "Lê ou troca o conteúdo da área de transferência.",
+     "descEn": "Reads or replaces the device clipboard."
+    },
+    {
+     "name": "mobile_login_to_cloud_provider",
+     "desc": "Entra na conta do serviço de aparelhos na nuvem.",
+     "descEn": "Authenticates this machine with the cloud device provider."
+    },
+    {
+     "name": "mobile_list_remote_devices",
+     "desc": "Lista os modelos de aparelho na nuvem que dá para reservar.",
+     "descEn": "Lists the device models available to reserve from the cloud."
+    },
+    {
+     "name": "mobile_allocate_remote_device",
+     "desc": "Reserva um aparelho na nuvem só para você.",
+     "descEn": "Reserves a physical cloud device for exclusive use."
+    },
+    {
+     "name": "mobile_release_remote_device",
+     "desc": "Devolve um aparelho reservado na nuvem.",
+     "descEn": "Releases a reserved cloud device."
+    },
+    {
+     "name": "mobile_list_apps",
+     "desc": "Lista os apps instalados.",
+     "descEn": "Lists the installed apps."
+    },
+    {
+     "name": "mobile_get_foreground_app",
+     "desc": "Mostra o app que está aberto na tela.",
+     "descEn": "Gets the app currently in the foreground."
+    },
+    {
+     "name": "mobile_launch_app",
+     "desc": "Abre um app pelo nome do pacote.",
+     "descEn": "Launches an app by its package name."
+    },
+    {
+     "name": "mobile_terminate_app",
+     "desc": "Fecha um app em execução.",
+     "descEn": "Stops and terminates a running app."
+    },
+    {
+     "name": "mobile_install_app",
+     "desc": "Instala um app a partir de um arquivo (.apk, .ipa, .app, .zip).",
+     "descEn": "Installs an app from a file (.apk, .ipa, .app, .zip)."
+    },
+    {
+     "name": "mobile_uninstall_app",
+     "desc": "Desinstala um app.",
+     "descEn": "Uninstalls an app by its package name or bundle ID."
+    },
+    {
+     "name": "mobile_clear_app_data",
+     "desc": "Apaga os dados de um app para ele começar do zero.",
+     "descEn": "Clears an app's data so it starts fresh."
+    },
+    {
+     "name": "mobile_take_screenshot",
+     "desc": "Tira um print da tela para ver o que aparece nela.",
+     "descEn": "Takes a screenshot to understand what's on screen."
+    },
+    {
+     "name": "mobile_save_screenshot",
+     "desc": "Salva um print da tela num arquivo.",
+     "descEn": "Saves a screenshot to a file."
+    },
+    {
+     "name": "mobile_list_elements_on_screen",
+     "desc": "Lista os elementos da tela, com posição e propriedades.",
+     "descEn": "Lists UI elements with their coordinates and properties."
+    },
+    {
+     "name": "mobile_click_on_screen_at_coordinates",
+     "desc": "Toca num ponto da tela ou num elemento.",
+     "descEn": "Clicks at x,y coordinates or on an element by its ref."
+    },
+    {
+     "name": "mobile_double_tap_on_screen",
+     "desc": "Toca duas vezes num ponto ou num elemento.",
+     "descEn": "Double-taps at coordinates or on an element by its ref."
+    },
+    {
+     "name": "mobile_long_press_on_screen_at_coordinates",
+     "desc": "Pressiona e segura num ponto ou num elemento.",
+     "descEn": "Long-presses at coordinates or on an element by its ref."
+    },
+    {
+     "name": "mobile_drag_on_screen",
+     "desc": "Arrasta de um ponto ou elemento até outro.",
+     "descEn": "Drags from one point or element to another."
+    },
+    {
+     "name": "mobile_swipe_on_screen",
+     "desc": "Desliza o dedo em qualquer direção.",
+     "descEn": "Swipes in any direction."
+    },
+    {
+     "name": "mobile_start_screen_recording",
+     "desc": "Começa a gravar a tela num vídeo.",
+     "descEn": "Starts recording the device screen to a video file."
+    },
+    {
+     "name": "mobile_stop_screen_recording",
+     "desc": "Para a gravação e salva o vídeo.",
+     "descEn": "Stops the screen recording and saves the video."
+    },
+    {
+     "name": "mobile_type_keys",
+     "desc": "Digita texto no campo com foco.",
+     "descEn": "Types text into the focused element."
+    },
+    {
+     "name": "mobile_press_button",
+     "desc": "Aperta um botão do aparelho (início, voltar, volume).",
+     "descEn": "Presses device buttons (HOME, BACK, VOLUME_UP/DOWN, ENTER)."
+    },
+    {
+     "name": "mobile_open_url",
+     "desc": "Abre um endereço no navegador do aparelho.",
+     "descEn": "Opens an http or https URL in the device browser."
+    },
+    {
+     "name": "mobile_get_device_logs",
+     "desc": "Junta os logs do aparelho.",
+     "descEn": "Collects live device logs."
+    },
+    {
+     "name": "mobile_list_crashes",
+     "desc": "Lista os relatórios de travamento.",
+     "descEn": "Lists the crash reports on the device."
+    },
+    {
+     "name": "mobile_get_crash",
+     "desc": "Mostra um relatório de travamento completo.",
+     "descEn": "Gets the full content of a crash report."
+    },
+    {
+     "name": "mobile_batch_commands",
+     "desc": "Roda várias ações em sequência numa chamada só.",
+     "descEn": "Runs multiple tools in sequence in a single call."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "ghidra",
@@ -6439,7 +7033,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
+     "claude mcp add --scope user ghidra -- uvx --python 3.12 --from git+https://github.com/LaurieWired/GhidraMCP@1e980252087b2479a21b9ca6d82d5829538651a7 ghidra-mcp --ghidra-server http://127.0.0.1:8080/"
     ]
    },
    "run": "Baixe o zip do plugin em github.com/LaurieWired/GhidraMCP/releases. Na Ghidra, use File > Install Extensions, reinicie e ligue o GhidraMCPPlugin em File > Configure > Developer. Com o arquivo aberto, peça a análise ao Claude Code.",
@@ -6490,7 +7084,7 @@
      "claude plugin install ida-mcp@HexRaysSA"
     ]
    },
-   "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+   "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "usos": [
     "seguranca"
@@ -6499,7 +7093,7 @@
    "en": {
     "sub": "Official from Hex-Rays: Claude inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
-    "run": "Ask Claude Code: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
+    "run": "Ask Claude Code: analyze this file in IDA. For it to use the IDA window you have open, also install the plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
     "note": "Requires IDA 9.4 or newer, a paid edition (Pro, Home, Classroom or OEM), with idalib and Python 3.11 or newer. Use it only on software you own or may analyze, for security, study or interoperability; respect licenses, terms and the law.",
     "poderes": [
      "Opens and analyzes files in IDA, with or without the program window",
@@ -6742,7 +7336,411 @@
     ],
     "risco": "Gives Claude control of a debugger that reads and changes program memory. Only run unknown programs in a virtual machine, and only software you own or may analyze.",
     "rede": "By default, the plugin's server listens on the whole network (0.0.0.0): another computer on your network could control the debugger. Before using it, open Plugins > x64dbg-MCP Server > Configure MCP Server..., change the address to 127.0.0.1 and keep the token private."
-   }
+   },
+   "tools": [
+    {
+     "name": "GetDebugState",
+     "desc": "Mostra o estado do depurador, o PID e o ponteiro de instrução.",
+     "descEn": "Current debugger state, PID and instruction pointer."
+    },
+    {
+     "name": "LoadBinary",
+     "desc": "Carrega um executável no depurador.",
+     "descEn": "Loads an executable into the debugger."
+    },
+    {
+     "name": "ExecuteDebuggerCommand",
+     "desc": "Roda qualquer comando do x64dbg.",
+     "descEn": "Runs any x64dbg command."
+    },
+    {
+     "name": "ListCommandsByCategory",
+     "desc": "Lista as ferramentas por categoria.",
+     "descEn": "Lists the available MCP tools."
+    },
+    {
+     "name": "SearchForStrings",
+     "desc": "Procura um texto na memória do processo.",
+     "descEn": "Searches process memory for text."
+    },
+    {
+     "name": "GetEventLog",
+     "desc": "Mostra os últimos eventos do depurador.",
+     "descEn": "Last N debugger events."
+    },
+    {
+     "name": "ClearEventLog",
+     "desc": "Limpa o registro de eventos.",
+     "descEn": "Clears the event log."
+    },
+    {
+     "name": "EvalExpression",
+     "desc": "Calcula uma expressão do x64dbg.",
+     "descEn": "Evaluates any x64dbg expression."
+    },
+    {
+     "name": "AttachProcess",
+     "desc": "Conecta a um processo em execução pelo PID.",
+     "descEn": "Attaches to a running process by PID."
+    },
+    {
+     "name": "Echo",
+     "desc": "Devolve o que recebeu.",
+     "descEn": "Echoes input back."
+    },
+    {
+     "name": "WaitForEvent",
+     "desc": "Espera um evento do depurador.",
+     "descEn": "Long-polls for debugger events."
+    },
+    {
+     "name": "GetCurrentAddress",
+     "desc": "Mostra o endereço atual, com rótulo e comentário.",
+     "descEn": "Current EIP/RIP with label and comment."
+    },
+    {
+     "name": "Disassemble",
+     "desc": "Desmonta instruções a partir de um endereço.",
+     "descEn": "Disassembles N instructions at an address."
+    },
+    {
+     "name": "DisassembleFunction",
+     "desc": "Desmonta uma função inteira.",
+     "descEn": "Disassembles an entire function."
+    },
+    {
+     "name": "ReadMemory",
+     "desc": "Mostra a memória do processo em hexadecimal.",
+     "descEn": "Hex dump of process memory."
+    },
+    {
+     "name": "WaitForPause",
+     "desc": "Espera o processo pausar.",
+     "descEn": "Blocks until the target pauses."
+    },
+    {
+     "name": "run",
+     "desc": "Continua a execução (F9).",
+     "descEn": "Resumes execution (F9)."
+    },
+    {
+     "name": "StepInto",
+     "desc": "Avança um passo, entrando nas chamadas (F7).",
+     "descEn": "Single-steps into calls (F7)."
+    },
+    {
+     "name": "StepOver",
+     "desc": "Avança um passo, passando por cima das chamadas (F8).",
+     "descEn": "Steps over calls (F8)."
+    },
+    {
+     "name": "StepOut",
+     "desc": "Roda até a função retornar.",
+     "descEn": "Runs until return (Ctrl+F9)."
+    },
+    {
+     "name": "PauseDebug",
+     "desc": "Pausa o processo (F12).",
+     "descEn": "Pauses the target (F12)."
+    },
+    {
+     "name": "StopDebug",
+     "desc": "Encerra a depuração.",
+     "descEn": "Terminates the debug session."
+    },
+    {
+     "name": "RestartDebug",
+     "desc": "Reinicia a depuração.",
+     "descEn": "Restarts the debug session."
+    },
+    {
+     "name": "SetBreakpoint",
+     "desc": "Põe um breakpoint num endereço ou símbolo.",
+     "descEn": "Sets an INT3 breakpoint at an address or symbol."
+    },
+    {
+     "name": "SetHardwareBreakpoint",
+     "desc": "Põe um breakpoint de hardware.",
+     "descEn": "Sets a hardware breakpoint."
+    },
+    {
+     "name": "SetConditionalBreakpoint",
+     "desc": "Põe um breakpoint com condição.",
+     "descEn": "Sets a breakpoint with a condition expression."
+    },
+    {
+     "name": "EnableBreakpoint",
+     "desc": "Liga um breakpoint.",
+     "descEn": "Enables a breakpoint."
+    },
+    {
+     "name": "DisableBreakpoint",
+     "desc": "Desliga um breakpoint sem apagar.",
+     "descEn": "Disables a breakpoint without deleting it."
+    },
+    {
+     "name": "ToggleBreakpoint",
+     "desc": "Liga ou desliga um breakpoint.",
+     "descEn": "Toggles a breakpoint."
+    },
+    {
+     "name": "DeleteBreakpoint",
+     "desc": "Apaga um breakpoint.",
+     "descEn": "Removes a breakpoint."
+    },
+    {
+     "name": "DeleteAllBreakpoints",
+     "desc": "Apaga todos os breakpoints.",
+     "descEn": "Removes all breakpoints."
+    },
+    {
+     "name": "ResetHitCount",
+     "desc": "Zera o contador de um breakpoint.",
+     "descEn": "Resets a breakpoint's hit counter."
+    },
+    {
+     "name": "ListBreakpoints",
+     "desc": "Lista os breakpoints.",
+     "descEn": "Lists all active breakpoints."
+    },
+    {
+     "name": "GetAllRegisters",
+     "desc": "Mostra todos os registradores.",
+     "descEn": "Dumps all general-purpose registers."
+    },
+    {
+     "name": "SetRegister",
+     "desc": "Muda o valor de um registrador.",
+     "descEn": "Sets a CPU register value."
+    },
+    {
+     "name": "GetCallStack",
+     "desc": "Mostra a pilha de chamadas.",
+     "descEn": "Current thread call stack."
+    },
+    {
+     "name": "GetThreads",
+     "desc": "Lista as threads.",
+     "descEn": "Lists all threads."
+    },
+    {
+     "name": "SwitchThread",
+     "desc": "Troca a thread ativa.",
+     "descEn": "Switches the active thread."
+    },
+    {
+     "name": "SuspendThread",
+     "desc": "Suspende uma thread.",
+     "descEn": "Suspends a thread."
+    },
+    {
+     "name": "ResumeThread",
+     "desc": "Retoma uma thread suspensa.",
+     "descEn": "Resumes a suspended thread."
+    },
+    {
+     "name": "ListModules",
+     "desc": "Lista os módulos carregados.",
+     "descEn": "Lists loaded modules."
+    },
+    {
+     "name": "GetMemoryMap",
+     "desc": "Mostra o mapa de memória.",
+     "descEn": "Memory regions with addresses, sizes and protection."
+    },
+    {
+     "name": "GetDumpableRegions",
+     "desc": "Lista as regiões de memória que dá para ler.",
+     "descEn": "Lists committed, readable memory regions."
+    },
+    {
+     "name": "AllocateMemory",
+     "desc": "Reserva memória no processo.",
+     "descEn": "Allocates memory in the target process."
+    },
+    {
+     "name": "FreeMemory",
+     "desc": "Libera memória reservada no processo.",
+     "descEn": "Frees allocated memory in the target process."
+    },
+    {
+     "name": "WriteMemToAddress",
+     "desc": "Altera a memória com bytes em hexadecimal.",
+     "descEn": "Patches memory with hex bytes."
+    },
+    {
+     "name": "RestorePatches",
+     "desc": "Desfaz todas as alterações na memória.",
+     "descEn": "Restores all patches to the original bytes."
+    },
+    {
+     "name": "Assemble",
+     "desc": "Monta uma instrução num endereço.",
+     "descEn": "Assembles an instruction at an address."
+    },
+    {
+     "name": "CommentOrLabelAtAddress",
+     "desc": "Põe um comentário ou rótulo num endereço.",
+     "descEn": "Adds a comment or label in the disassembly."
+    },
+    {
+     "name": "SetBookmark",
+     "desc": "Marca um endereço.",
+     "descEn": "Sets a bookmark at an address."
+    },
+    {
+     "name": "DeleteBookmark",
+     "desc": "Apaga uma marcação.",
+     "descEn": "Deletes a bookmark."
+    },
+    {
+     "name": "ListBookmarks",
+     "desc": "Lista as marcações.",
+     "descEn": "Lists all bookmarks."
+    },
+    {
+     "name": "GetImports",
+     "desc": "Mostra as importações de um módulo.",
+     "descEn": "Shows the module import table."
+    },
+    {
+     "name": "GetExports",
+     "desc": "Mostra as exportações de um módulo.",
+     "descEn": "Shows the module export table."
+    },
+    {
+     "name": "SearchSymbols",
+     "desc": "Procura símbolos por padrão.",
+     "descEn": "Searches for symbols matching a pattern."
+    },
+    {
+     "name": "ListSymbols",
+     "desc": "Lista os símbolos de um módulo.",
+     "descEn": "Lists the exported symbols of a module."
+    },
+    {
+     "name": "GetPatches",
+     "desc": "Lista as alterações na memória.",
+     "descEn": "Lists all memory patches."
+    },
+    {
+     "name": "FindPattern",
+     "desc": "Procura um padrão de bytes na memória.",
+     "descEn": "Scans module memory for a byte pattern."
+    },
+    {
+     "name": "GetStrings",
+     "desc": "Extrai os textos da memória de um módulo.",
+     "descEn": "Extracts ASCII strings from a module's memory."
+    },
+    {
+     "name": "GetReferences",
+     "desc": "Acha as chamadas e saltos para um endereço.",
+     "descEn": "Finds CALL/JMP references to an address."
+    },
+    {
+     "name": "GetFunctions",
+     "desc": "Lista as funções analisadas.",
+     "descEn": "Lists analyzed functions."
+    },
+    {
+     "name": "AnalyzeModule",
+     "desc": "Analisa a estrutura PE de um módulo.",
+     "descEn": "PE structure analysis: sections, entry point, image size."
+    },
+    {
+     "name": "DetectOEP",
+     "desc": "Acha o ponto de entrada original de um executável compactado.",
+     "descEn": "Detects the Original Entry Point of packed executables."
+    },
+    {
+     "name": "DumpMemory",
+     "desc": "Salva uma região de memória num arquivo.",
+     "descEn": "Saves a memory region to a file."
+    },
+    {
+     "name": "DumpModule",
+     "desc": "Salva um módulo inteiro num arquivo.",
+     "descEn": "Dumps an entire module to a file."
+    },
+    {
+     "name": "RunToAddress",
+     "desc": "Roda até chegar num endereço.",
+     "descEn": "Runs until a specific address."
+    },
+    {
+     "name": "TraceInto",
+     "desc": "Avança instruções registrando endereço e código.",
+     "descEn": "Steps N instructions recording address and disassembly."
+    },
+    {
+     "name": "FollowPointer",
+     "desc": "Segue uma cadeia de ponteiros.",
+     "descEn": "Dereferences a pointer chain N levels deep."
+    },
+    {
+     "name": "WatchExpressions",
+     "desc": "Calcula várias expressões numa chamada só.",
+     "descEn": "Evaluates multiple expressions in one call."
+    },
+    {
+     "name": "GetSEHChain",
+     "desc": "Percorre a cadeia de tratamento de exceções (x32).",
+     "descEn": "Walks the Structured Exception Handler chain (x32)."
+    },
+    {
+     "name": "GetPEB",
+     "desc": "Lê o bloco de ambiente do processo (PEB).",
+     "descEn": "Reads Process Environment Block fields."
+    },
+    {
+     "name": "GetArguments",
+     "desc": "Lê os argumentos de uma função.",
+     "descEn": "Reads function arguments from the stack or registers."
+    },
+    {
+     "name": "SetMemoryBreakpoint",
+     "desc": "Põe um breakpoint de memória.",
+     "descEn": "Sets a memory breakpoint."
+    },
+    {
+     "name": "SetExceptionBreakpoint",
+     "desc": "Configura um breakpoint de exceção.",
+     "descEn": "Configures an exception breakpoint."
+    },
+    {
+     "name": "DeleteExceptionBreakpoint",
+     "desc": "Apaga um breakpoint de exceção.",
+     "descEn": "Deletes an exception breakpoint."
+    },
+    {
+     "name": "AnalyzeCode",
+     "desc": "Roda a análise de código.",
+     "descEn": "Runs code analysis."
+    },
+    {
+     "name": "TraceOver",
+     "desc": "Avança instruções passando por cima das chamadas.",
+     "descEn": "Traces N instructions stepping over calls."
+    },
+    {
+     "name": "SetBreakpointCommand",
+     "desc": "Define um comando para rodar quando o breakpoint parar.",
+     "descEn": "Sets a command to run when a breakpoint is hit."
+    },
+    {
+     "name": "SetBreakpointFastResume",
+     "desc": "Faz um breakpoint continuar sozinho.",
+     "descEn": "Enables or disables fast resume on a breakpoint."
+    },
+    {
+     "name": "SaveDatabase",
+     "desc": "Salva o banco de dados do x64dbg.",
+     "descEn": "Saves the x64dbg database."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "radare2",
@@ -6946,7 +7944,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server",
+     "uv tool install --python 3.12 git+https://github.com/zinja-coder/jadx-mcp-server@a8e5b7de4f7d7f9ef0ccea9d063631133105bd34",
      "claude mcp add --scope user jadx -- jadx_mcp_server"
     ]
    },
@@ -6962,7 +7960,166 @@
      "Renames obfuscated names and leaves comments in the project",
      "Helps find exposed secrets and insecure API use in the code"
     ]
-   }
+   },
+   "tools": [
+    {
+     "name": "fetch_current_class",
+     "desc": "Mostra o nome e o código da classe selecionada.",
+     "descEn": "Gets the name and full source of the selected class."
+    },
+    {
+     "name": "get_selected_text",
+     "desc": "Mostra o texto selecionado.",
+     "descEn": "Gets the currently selected text."
+    },
+    {
+     "name": "get_all_classes",
+     "desc": "Lista todas as classes do projeto.",
+     "descEn": "Lists all classes in the project."
+    },
+    {
+     "name": "get_class_source",
+     "desc": "Mostra o código de uma classe.",
+     "descEn": "Gets the full source of a class."
+    },
+    {
+     "name": "get_method_by_name",
+     "desc": "Mostra o código de um método.",
+     "descEn": "Fetches a method's source."
+    },
+    {
+     "name": "search_method_by_name",
+     "desc": "Procura um método em todas as classes.",
+     "descEn": "Searches for a method across classes."
+    },
+    {
+     "name": "search_classes_by_keyword",
+     "desc": "Procura classes cujo código tem uma palavra.",
+     "descEn": "Searches for classes whose source contains a keyword."
+    },
+    {
+     "name": "get_methods_of_class",
+     "desc": "Lista os métodos de uma classe.",
+     "descEn": "Lists the methods of a class."
+    },
+    {
+     "name": "get_fields_of_class",
+     "desc": "Lista os campos de uma classe.",
+     "descEn": "Lists the fields of a class."
+    },
+    {
+     "name": "get_smali_of_class",
+     "desc": "Mostra o smali de uma classe.",
+     "descEn": "Fetches the smali of a class."
+    },
+    {
+     "name": "get_main_activity_class",
+     "desc": "Mostra a activity principal do AndroidManifest.xml.",
+     "descEn": "Fetches the main activity named in AndroidManifest.xml."
+    },
+    {
+     "name": "get_main_application_classes_code",
+     "desc": "Mostra o código das classes principais do app.",
+     "descEn": "Fetches the code of the app's main classes."
+    },
+    {
+     "name": "get_main_application_classes_names",
+     "desc": "Lista os nomes das classes principais do app.",
+     "descEn": "Fetches the names of the app's main classes."
+    },
+    {
+     "name": "get_android_manifest",
+     "desc": "Mostra o AndroidManifest.xml.",
+     "descEn": "Retrieves the AndroidManifest.xml content."
+    },
+    {
+     "name": "get_manifest_component",
+     "desc": "Mostra um componente do manifest.",
+     "descEn": "Retrieves a specific manifest component."
+    },
+    {
+     "name": "get_strings",
+     "desc": "Mostra o strings.xml.",
+     "descEn": "Fetches the strings.xml file."
+    },
+    {
+     "name": "get_all_resource_file_names",
+     "desc": "Lista os arquivos de recurso do app.",
+     "descEn": "Lists all resource file names in the app."
+    },
+    {
+     "name": "get_resource_file",
+     "desc": "Mostra um arquivo de recurso.",
+     "descEn": "Retrieves a resource file content."
+    },
+    {
+     "name": "rename_class",
+     "desc": "Renomeia uma classe.",
+     "descEn": "Renames a class."
+    },
+    {
+     "name": "rename_method",
+     "desc": "Renomeia um método.",
+     "descEn": "Renames a method."
+    },
+    {
+     "name": "rename_field",
+     "desc": "Renomeia um campo.",
+     "descEn": "Renames a field."
+    },
+    {
+     "name": "rename_package",
+     "desc": "Renomeia um pacote inteiro.",
+     "descEn": "Renames a whole package."
+    },
+    {
+     "name": "rename_variable",
+     "desc": "Renomeia uma variável dentro de um método.",
+     "descEn": "Renames a variable within a method."
+    },
+    {
+     "name": "add_comment",
+     "desc": "Comenta uma classe, um método, um campo ou uma linha.",
+     "descEn": "Adds a comment to a class, method, field or code line."
+    },
+    {
+     "name": "list_comments",
+     "desc": "Lista os comentários do projeto.",
+     "descEn": "Lists the comments stored in the project."
+    },
+    {
+     "name": "debug_get_stack_frames",
+     "desc": "Mostra a pilha de chamadas do depurador.",
+     "descEn": "Gets the stack frames from the jadx debugger."
+    },
+    {
+     "name": "debug_get_threads",
+     "desc": "Mostra as threads do depurador.",
+     "descEn": "Gets the threads from the jadx debugger."
+    },
+    {
+     "name": "debug_get_variables",
+     "desc": "Mostra as variáveis do depurador.",
+     "descEn": "Gets the variables from the jadx debugger."
+    },
+    {
+     "name": "xrefs_to_class",
+     "desc": "Acha onde uma classe é usada.",
+     "descEn": "Finds all references to a class."
+    },
+    {
+     "name": "xrefs_to_method",
+     "desc": "Acha onde um método é usado.",
+     "descEn": "Finds all references to a method."
+    },
+    {
+     "name": "xrefs_to_field",
+     "desc": "Acha onde um campo é usado.",
+     "descEn": "Finds all references to a field."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "android-re",
@@ -7249,7 +8406,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 mitmproxy2swagger"
+     "uv tool install --python 3.12 mitmproxy2swagger==0.15.0"
     ]
    },
    "run": "No terminal: mitmproxy2swagger -i captura.flow -o api.yaml -p https://api.exemplo.com. Tire o ignore: dos caminhos que quer e rode de novo, ou peça ao Claude Code para fazer isso.",
@@ -7299,8 +8456,8 @@
    "i": {
     "t": "cmd",
     "c": [
-     "uv tool install --python 3.12 reverse-api-engineer",
-     "npx -y skills add kalil0321/reverse-api-engineer -a claude-code -g -y"
+     "uv tool install --python 3.12 reverse-api-engineer==0.16.0",
+     "npx -y skills@1.9.1 add kalil0321/reverse-api-engineer -a claude-code -g -y"
     ]
    },
    "run": "Peça ao Claude Code: crie um cliente para a busca deste site. Ou rode reverse-api-engineer no terminal.",
@@ -7489,7 +8646,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "claude mcp add --scope user remnux -- npx @remnux/mcp-server --mode=docker --container=remnux"
+     "claude mcp add --scope user remnux -- npx @remnux/mcp-server@0.1.85 --mode=docker --container=remnux"
     ]
    },
    "run": "Com o Docker Desktop aberto, rode uma vez docker run -d --name remnux remnux/remnux-distro:noble (depois, só docker start remnux). Peça ao Claude Code para analisar o arquivo dentro do REMnux.",
@@ -7507,7 +8664,106 @@
      "Drafts a report with the findings"
     ],
     "risco": "Malware analysis: a malicious file can infect your computer and your network if it escapes the container. Only use samples you are allowed to study, always inside the REMnux container, ideally in a virtual machine with no access to your files."
-   }
+   },
+   "tools": [
+    {
+     "name": "run_tool",
+     "desc": "Roda um comando no REMnux.",
+     "descEn": "Executes a command in REMnux."
+    },
+    {
+     "name": "get_file_info",
+     "desc": "Mostra tipo, hashes e dados básicos de um arquivo.",
+     "descEn": "Gets file type, hashes and basic metadata."
+    },
+    {
+     "name": "list_files",
+     "desc": "Lista os arquivos das pastas de amostras ou de saída.",
+     "descEn": "Lists files in the samples or output directory."
+    },
+    {
+     "name": "extract_archive",
+     "desc": "Extrai .zip, .7z e .rar, tentando as senhas comuns de amostras.",
+     "descEn": "Extracts .zip, .7z and .rar archives with automatic password detection."
+    },
+    {
+     "name": "upload_from_host",
+     "desc": "Envia um arquivo do seu computador para a pasta de amostras.",
+     "descEn": "Uploads a file from the host to the samples directory."
+    },
+    {
+     "name": "download_from_url",
+     "desc": "Baixa um arquivo de um endereço para a pasta de amostras.",
+     "descEn": "Downloads a file from a URL into the samples directory."
+    },
+    {
+     "name": "download_file",
+     "desc": "Traz um arquivo da pasta de saída para o seu computador, compactado com senha.",
+     "descEn": "Downloads a file from the output directory to the host, in a password-protected archive."
+    },
+    {
+     "name": "analyze_file",
+     "desc": "Escolhe e roda as ferramentas do REMnux pelo tipo do arquivo.",
+     "descEn": "Auto-selects and runs REMnux tools based on the file type."
+    },
+    {
+     "name": "extract_iocs",
+     "desc": "Extrai indicadores (IPs, domínios, URLs, hashes) de um texto.",
+     "descEn": "Extracts IOCs (IPs, domains, URLs, hashes) from text."
+    },
+    {
+     "name": "check_behavior_prerequisites",
+     "desc": "Diz o que um executável do Windows consegue fazer pelas importações.",
+     "descEn": "Reports the static capabilities of a Windows PE from its import table."
+    },
+    {
+     "name": "verify_string_usage",
+     "desc": "Confere se o código usa um texto embutido no arquivo.",
+     "descEn": "Checks whether an embedded string is referenced by code."
+    },
+    {
+     "name": "compare_files",
+     "desc": "Compara duas amostras parecidas.",
+     "descEn": "Structured diff of two related samples."
+    },
+    {
+     "name": "suggest_tools",
+     "desc": "Sugere ferramentas pelo tipo do arquivo, sem rodar nada.",
+     "descEn": "Recommends tools for the file type, with no execution."
+    },
+    {
+     "name": "get_tool_help",
+     "desc": "Mostra a ajuda de uma ferramenta do REMnux.",
+     "descEn": "Gets usage help for any installed REMnux tool."
+    },
+    {
+     "name": "check_tools",
+     "desc": "Confere quais ferramentas de análise estão instaladas.",
+     "descEn": "Checks which REMnux analysis tools are installed."
+    },
+    {
+     "name": "get_server_info",
+     "desc": "Mostra as versões do servidor e do REMnux.",
+     "descEn": "Reports the server version and the REMnux version and architecture."
+    },
+    {
+     "name": "get_report_template",
+     "desc": "Entrega um modelo de relatório de análise de malware.",
+     "descEn": "Returns a malware analysis report template."
+    },
+    {
+     "name": "get_report_guidance",
+     "desc": "Entrega orientações para escrever o relatório.",
+     "descEn": "Returns report writing guidelines."
+    },
+    {
+     "name": "get_osint_guidance",
+     "desc": "Entrega orientações de pesquisa em fontes abertas, sem acessar a rede.",
+     "descEn": "Returns offline OSINT triage guidance for malware indicators."
+    }
+   ],
+   "toolsCheckedAt": "2026-12-05",
+   "toolsSource": "author"
   },
   {
    "id": "ctf-skills",
@@ -7537,7 +8793,7 @@
    "i": {
     "t": "cmd",
     "c": [
-     "npx -y skills add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
+     "npx -y skills@1.9.1 add ljagiello/ctf-skills --skill '*' -a claude-code -g -y"
     ]
    },
    "run": "No Claude Code: /solve-challenge e a descrição ou o link do desafio.",

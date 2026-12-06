@@ -23,18 +23,25 @@ R11. Output: `{ versao: 1, packs: [{ numero, titulo, autor, url, criadoEm, itens
 R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
 R13. An edit to an approved issue by someone without write permission: removes `aprovado`, adds `em-analise` and comments in Portuguese and English.
 R14. The issue data reaches the script through an environment variable, never pasted into the command.
-R15. If `data/comunidade.json` changed, it commits and pushes as `github-actions[bot]`. Without a change, it does not commit.
+R15. If `data/comunidade.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
 R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
 R17. The repository it reads comes from `comunidade.repositorio` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
 R18. "Publicar o site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
 R19. On every run, the Action creates or forces the `pack` and `aprovado` labels, with a fixed color and description.
 R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
+**Public feed**
+R21. One check, in the core (`readCommunityPacks`), decides which packs can be shown: a title (cut at 80 characters), a `https://github.com/` address and at least one item still in the catalog; ids that left the catalog are dropped, an author login that is not a valid GitHub login (`GITHUB_LOGIN`, the same rule the contributors list of `catalog/repo.json` uses) and an avatar outside `avatars.githubusercontent.com` become empty, and an invalid `numero` becomes 0. The site showcase, the contributors list of `catalog/repo.json` and the public feed all use it.
+R22. The data build writes `catalog/community.json` and the site serves it as `/community.json`, so the window and anyone else read the approved packs without the site's code. It is a new public contract, so its keys are in English: `{ version: 1, generatedAt, packs: [{ number, title, author: { login, avatar }, url, createdAt, items }] }` (`operations/data-pipeline.md` R24), mapped by `buildCommunityFeed` from the packs R21 keeps; `data/comunidade.json` and the site showcase keep their own keys (R11). The packs change only with `data/comunidade.json` or the catalog; `generatedAt`, the time of the data build, changes on every build.
+
 ## Files
 
 - `scripts/community.mjs:20` — `repository`; `:47` — `needsReview`; `:55` — `buildCommunity`; `:116` — `searchIssues`
-- `packages/core/src/codes.ts:30` — `decodeCode`, reading the code
-- `.github/workflows/comunidade.yml` — Action
+- `packages/core/src/codes.ts:31` — `decodeCode`, reading the code
+- `packages/core/src/community.ts` — `GITHUB_LOGIN`, `readCommunityPacks` and `buildCommunityFeed` (R21, R22)
+- `scripts/data.mjs` — `shownPacks` and the write of `catalog/community.json` (R22)
+- `apps/web/src/app/community.json/route.ts` — the `/community.json` route (R22)
+- `.github/workflows/comunidade.yml` — Action; `:69` — rebase and single retry before the push (R15)
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
 - `.github/ISSUE_TEMPLATE/pack.yml` — form
 - `data/comunidade.json` — showcase (0 packs today)
@@ -43,9 +50,10 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 ## Tests
 
 - `apps/web/test/community.test.ts` — building the showcase, a code in standard base64 and a prefix inside another word (R3), repository from the config, the query asking for 100 labels and a pack label after the 20th (R10), pack edited after approval, reading the GraphQL API, pagination and errors
-- No test for the Action or for triggering "Publicar o site".
+- `tests/test-workflows.mjs` — reads the Action as text: its triggers and the gate that leaves "Run workflow" free (R12), the issue data only in `env` and no `${{ }}` with event data in a `run` line (R14), the rebase before the push and the single retry (R15), permissions, 10-minute limit and concurrency group (R16), and "Publicar o site" running only after the showcase's success, with the gate (R18)
+- `packages/core/test/community.test.ts` — the shared check, an invalid login made empty and the feed's English keys (R21, R22); `apps/web/test/logic.test.ts:279` — the site showcase through it; `apps/web/test/data.test.ts` — `/community.json` equal to `catalog/community.json` (R22)
+- No test runs the Action itself: what the GitHub runner does with it (the labels of R19, the comment of R13) is only seen in a real run.
 
 ## Known failures
 
 - The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/comunidade.json` through "Run workflow".
-- The four giscus fields are filled since 2026-12-03 (`data/config.json:41-46`), so the comments are on (`apps/web/src/lib/config.ts:81`), but they only reach `specialistagent.com.br` with the next site publication: the domain serves the 2026-11-20 build. While maintenance is on, the package pages go out as the notice, so only the "Comentários" (Comments) section of the privacy policy, a legal page, goes out (`site/maintenance-mode.md` R4). The showcase shows, because an empty `comunidade.repositorio` falls back to the default repository (`scripts/community.mjs:20-24`).

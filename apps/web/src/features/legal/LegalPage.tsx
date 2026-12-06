@@ -1,7 +1,8 @@
 // Legal page in the requested language: simple header, the text generated from the config and the footer.
 import type { Metadata } from 'next'
 import { CATALOG } from '@/lib/catalog'
-import { RAW_CONFIG } from '@/lib/data.server'
+import { driveShareOn } from '@/lib/config'
+import { RAW_CONFIG, publicConfig } from '@/lib/data.server'
 import { longDate } from '@/lib/format'
 import { PAGE_ORDER, PAGES, type LegalPage as LegalPageId } from '@/lib/pages'
 import { CubeParts } from '@/components/Logo'
@@ -23,7 +24,9 @@ const GENERATORS: Record<LegalPageId, (ctx: LegalContext) => GeneratedPage> = {
 const CFG = RAW_CONFIG as LegalConfig
 const PARTS = { top: '', left: '', right: '', f1: '', f2: '' }
 
-const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang })
+const DRIVE_SHARE = driveShareOn(publicConfig())
+
+const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG, lang, driveShare: DRIVE_SHARE })
 
 export function legalMetadata(page: LegalPageId, lang: Lang): Metadata {
   const { title, description } = buildPage(page, lang)

@@ -1,6 +1,7 @@
 // Help texts, in Portuguese. Commands and flags always appear with their English names.
 import type { Catalog } from '@specialist-agent/core/types'
 import type { Command } from './args.ts'
+import { aiNames, aiValues } from './context-controller.ts'
 import { c, say, BRAND, CLI } from './ui.ts'
 
 const row = (cmd: string, desc: string, alias = '') => say(`    ${cmd.padEnd(24)}${alias ? (desc + '  ').padEnd(46) + c.dim(alias) : desc}`)
@@ -23,6 +24,7 @@ function general(version: string) {
   row('catalog <id>', 'Mostra tudo sobre um projeto')
   row('combos [id]', 'Combos prontos de projetos', 'packs')
   row('install <alvos>', 'Instala projetos, combos ou um código SA-')
+  row('remove <itens>', 'Remove skills e conectores do Cursor e do Codex')
   row('rollback <id ou chave>', 'Volta um item para a versão de antes da atualização')
   row('pc', 'Mostra o que roda bem no seu computador', 'doctor')
   row('pro', `${BRAND} Pro (ainda não disponível) e como apoiar o projeto`)
@@ -30,6 +32,8 @@ function general(version: string) {
   row('context', 'O que cada IA carrega em toda conversa e quanto custa')
   row('library <ação>', 'Guarda e devolve skills, agentes e conectores')
   row('profile [nome]', 'Liga só o que a tarefa usa (video, web, dados, jogos...)')
+  row('project', 'Confere o specialist.json do projeto e instala o que falta')
+  row('report', 'Relatório de segurança do que está instalado nas IAs')
   row('help [comando]', 'Mostra esta ajuda')
   row('version', 'Mostra a versão', '--version')
   say()
@@ -133,8 +137,25 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('--gpu --vram --ram', 'informa a placa e a memória, se a detecção errar')
     row('--update', 'baixa o catálogo mais novo antes')
     row('--os <nome>', 'com --dry-run, mostra o plano para win, mac ou linux')
+    row('--ai <ia>', 'claude (padrão), cursor ou codex: onde entram skills e conectores')
     say()
     say('  Os programas ficam na pasta SpecialistAgent, dentro da sua pasta de usuário.')
+    say('  No Cursor e no Codex, plugins e mods ficam de fora: só existem no Claude Code.')
+  },
+  remove() {
+    say(`  ${c.bold(`${CLI} remove <itens...> [--ai cursor|codex] [--yes] [--dry-run]`)}`)
+    say('  Remove skills e conectores MCP do Cursor e do Codex. Antes, mostra o que sai e para onde vai, e pergunta.')
+    say('  A pasta da skill vai para ~/.specialist-agent/lixeira; a configuração do conector é copiada para')
+    say('  ~/.specialist-agent/removidos antes de sair do arquivo da IA. Os itens do Claude Code saem pela janela.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--ai <ia>', 'cursor ou codex (padrão: procura nos dois)')
+    row('--yes', 'remove sem perguntar', '-y')
+    row('--dry-run', 'só mostra o que sairia')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} remove cursor:mcp:figma`)
+    say(`    ${CLI} remove codex-data --ai codex --dry-run`)
   },
   pc() {
     say(`  ${c.bold(`${CLI} pc [opções]`)}  ${c.dim('doctor')}`)
@@ -168,11 +189,11 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
   },
   context() {
     say(`  ${c.bold(`${CLI} context [--ai <ia>] [--measure] [--all]`)}`)
-    say('  Mostra, para o Claude Code, o Cursor e o Codex, o que carrega em toda conversa (descrições de skills,')
-    say('  agentes, comandos, plugins, regras, instruções e ferramentas MCP) e quanto custa em tokens. Diz onde economizar.')
+    say(`  Mostra, para cada IA (${aiNames('e')}), o que carrega em toda conversa (descrições de skills, agentes,`)
+    say('  comandos, plugins, regras, instruções e ferramentas MCP) e quanto custa em tokens. Diz onde economizar.')
     say()
     say('  ' + c.bold('Opções'))
-    row('--ai <ia>', 'claude, cursor, codex ou all (padrão: as que estão no computador)')
+    row('--ai <ia>', `${aiValues()} (padrão: as que estão no computador)`)
     row('--measure', 'liga cada conector MCP do usuário e mede as ferramentas de verdade')
     row('--all', 'mostra todos os itens, também os sem custo')
   },
@@ -188,7 +209,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     row('router', 'instala o roteador e o conector (o store já faz isso)')
     say()
     say('  ' + c.bold('Opções'))
-    row('--ai <ia>', 'claude, cursor, codex ou all')
+    row('--ai <ia>', aiValues())
     row('--all', 'tudo o que pode ser guardado (menos os fixos), ou tudo de volta')
     row('--dry-run', 'só mostra o que mudaria')
     row('--project', 'no Cursor, o roteador vira uma regra .mdc do projeto aberto')
@@ -198,7 +219,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} library return --all`)
   },
   profile() {
-    say(`  ${c.bold(`${CLI} profile [nome] [--ai <ia>] [--dry-run] [--restore]`)}`)
+    say(`  ${c.bold(`${CLI} profile [nome | export <id> | import <código>] [--ai <ia>] [--dry-run] [--restore] [--format sap|sa] [--update]`)}`)
     say('  Um perfil liga só o que uma tarefa usa e guarda o resto na biblioteca. Os padrões vêm dos temas do')
     say('  catálogo (video, web, dados, jogos, dev, terminal, local, reversa); os seus ficam em ~/.specialist-agent/perfis.json.')
     say('  Plugins com hooks e os itens fixos ficam sempre ligados. Sem --ai, vale para o Claude Code.')
@@ -210,6 +231,56 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} profile pin caveman         fica ligado em todos os perfis`)
     say(`    ${CLI} profile unpin caveman       volta a seguir o perfil`)
     say(`    ${CLI} profile --restore           volta ao que era antes dos perfis`)
+    say()
+    say('  ' + c.bold('Compartilhar um perfil (só no Claude Code)'))
+    say(`    ${CLI} profile export video        mostra o código SAP- do perfil (--format sa: só a lista de itens)`)
+    say(`    ${CLI} profile import SAP-...      mostra o que instala, liga e guarda, e pergunta antes de gravar`)
+    say(`    ${CLI} profile import SAP-... --update   baixa o catálogo mais novo antes`)
+  },
+  project() {
+    say(`  ${c.bold(`${CLI} project [--check | --write] [--yes] [--dry-run] [--advanced] [--update]`)}`)
+    say('  Lê o specialist.json da pasta atual (as skills, plugins, mods e conectores do catálogo que o projeto usa) e')
+    say('  compara com o Claude Code: o que falta, o que sobra e o que está em outro commit. Mostra o plano do que falta e')
+    say('  só instala depois do seu sim; com o gerenciador ligado, o plano abre na janela. Nada é removido.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--check', 'só confere o arquivo, sem ler o computador (para CI: sai com 1 se houver problema)')
+    row('--write', 'monta o specialist.json com o que o Claude Code tem do catálogo e pergunta antes de gravar')
+    row('--yes', 'instala (ou grava, com --write) sem perguntar; ainda pergunta sobre os itens que sobram e o perfil', '-y')
+    row('--dry-run', 'só mostra o que faria')
+    row('--advanced', 'junto do --yes, confirma que leu os avisos de uso avançado')
+    row('--update', 'baixa o catálogo mais novo antes')
+    say()
+    say('  ' + c.bold('Formato'))
+    say('    { "versao": 1, "itens": ["emil", "<id>@<commit de 40 hex>"], "perfil": { "incluir": [], "excluir": [], "categorias": [] } }')
+    say('  Itens instalados de um repositório vão com o commit completo. "perfil" e "orcamento" são opcionais.')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} project --dry-run`)
+    say(`    ${CLI} project --check`)
+    say(`    ${CLI} project --write`)
+  },
+  report() {
+    say(`  ${c.bold(`${CLI} report [--ai <ia>] [--file <arquivo> [--overwrite]] [--json] [--no-fail] [--update]`)}`)
+    say(`  Relatório de segurança do que está instalado (${aiNames('e')}): o selo de cada item do catálogo, o que`)
+    say('  está em risco, o que ficou fora do catálogo (não lido), os sinais na configuração (segredo em texto puro,')
+    say('  conector por http:, conector sem versão fixa, bypassPermissions) e os ganchos e regras de permissão do')
+    say('  Claude Code. Só lê a configuração e não muda nada nela; --file grava o relatório e --update baixa o')
+    say('  catálogo. Os segredos conhecidos saem mascarados e os caminhos da sua pasta saem com ~.')
+    say('  "Analisado" quer dizer que a leitura do catálogo passou pelo item, não que ele não tem risco.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--ai <ia>', `${aiValues()} (padrão: as que estão no computador)`)
+    row('--file <arquivo>', 'grava o relatório em Markdown nesse arquivo')
+    row('--overwrite', 'junto do --file, troca um arquivo que já existe')
+    row('--json', 'mostra o relatório em JSON')
+    row('--no-fail', 'sai com 0 mesmo com item em risco ou segredo em texto puro (sem ele, sai com 2)')
+    row('--update', 'baixa o catálogo mais novo antes')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} report`)
+    say(`    ${CLI} report --file security-report.md`)
+    say(`    ${CLI} report --ai claude --json --no-fail`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)

@@ -8,7 +8,10 @@ import catalogJson from '../../../../catalog/catalog.json'
 import config from '../../../../data/config.json'
 import { createEvents } from '../../src/agent/events'
 import { createLog } from '../../src/agent/log'
-import { CSP, SITE_ORIGIN, createLocalServer } from '../../src/agent/server'
+import { THUMBNAIL_ORIGIN } from '@specialist-agent/core/media'
+import { sanitizeFeed } from '../../src/agent/catalog'
+import { CSP, SITE_ORIGIN, contentPolicy, createLocalServer } from '../../src/agent/server'
+import { videoThumbnailsOn } from '../../src/shared/site'
 import { tempFolder } from '../temp-folder'
 
 function headers(port: number, route: string): Promise<Record<string, string | string[] | undefined>> {
@@ -52,5 +55,47 @@ describe('manager content policy', () => {
   test('the content policy origin is the site of the catalog the agent ships (a domain change must move SITE_ORIGIN too)', () => {
     expect(new URL(config.marca.url).origin).toBe(SITE_ORIGIN)
     expect(new URL(catalogJson.site).origin).toBe(SITE_ORIGIN)
+  })
+})
+
+describe('video thumbnails switch (drawer-and-media.md R27)', () => {
+  const directives = (csp: string) => Object.fromEntries(csp.split('; ').map((x) => [x.split(' ')[0], x.split(' ').slice(1)]))
+  const ui = join(tempFolder('sa-miniaturas-'), 'interface')
+  mkdirSync(ui, { recursive: true })
+  writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
+  let on = false
+  const server = createLocalServer({ port: 0, token: 'y'.repeat(43), version: '9.9.9', uiDir: ui, methods: new Set(), call: async () => null, events: createEvents(), log: createLog({ dir: null }), videoThumbnails: () => on })
+  let port = 0
+  beforeAll(async () => {
+    port = await server.start()
+  })
+  afterAll(() => server.stop())
+
+  test('off by default: i.ytimg.com is nowhere in the policy; on: only in img-src', () => {
+    expect(CSP).toBe(contentPolicy(false))
+    expect(CSP).not.toContain(THUMBNAIL_ORIGIN)
+    const off = directives(contentPolicy(false))
+    const wide = directives(contentPolicy(true))
+    expect(wide['img-src']).toEqual([...off['img-src']!, THUMBNAIL_ORIGIN])
+    for (const k of Object.keys(off)) if (k !== 'img-src') expect(wide[k], k).toEqual(off[k])
+  })
+
+  test('the window page follows the feed switch at each load', async () => {
+    on = false
+    expect((await headers(port, '/'))['content-security-policy']).toBe(contentPolicy(false))
+    on = true
+    expect((await headers(port, '/'))['content-security-policy']).toBe(contentPolicy(true))
+    on = false
+    expect((await headers(port, '/'))['content-security-policy']).not.toContain(THUMBNAIL_ORIGIN)
+  })
+
+  test('a server without the switch stays off; only true in the feed turns it on', () => {
+    expect(videoThumbnailsOn(undefined)).toBe(false)
+    expect(videoThumbnailsOn({})).toBe(false)
+    for (const v of [false, 'true', 1, null]) expect(videoThumbnailsOn({ app: { videoThumbnails: v } }), String(v)).toBe(false)
+    expect(videoThumbnailsOn({ app: { videoThumbnails: true } })).toBe(true)
+    // The feed the agent keeps drops any other value, so the window and the policy read the same thing.
+    expect(sanitizeFeed({ versao: 1, app: { versao: '3.4.0', videoThumbnails: 'sim' as unknown as boolean } }).app).toEqual({ versao: '3.4.0' })
+    expect(sanitizeFeed({ versao: 1, app: { versao: '3.4.0', videoThumbnails: true } }).app).toEqual({ versao: '3.4.0', videoThumbnails: true })
   })
 })
