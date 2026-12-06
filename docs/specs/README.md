@@ -118,7 +118,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (29)
+### core (30)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -135,6 +135,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Controller: library](core/controller-library.md) — partial
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
+- [GitHub counts](core/github-counts.md)
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)
 - [Install plan](core/install-plan.md)
