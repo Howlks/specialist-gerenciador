@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDesktopLogin, pkce } from '../src/node.ts'
 import { createWebLogin, type GoogleOAuth2 } from '../src/web.ts'
-import { SCOPES, AccountError } from '../src/google.ts'
+import { SCOPES, AccountError, BlockedError, isBlocked } from '../src/google.ts'
 import { createHash } from 'node:crypto'
 
 const user = { sub: '42', email: 'ana@exemplo.com', name: 'Ana', picture: 'https://foto/ana.png' }
@@ -72,12 +72,13 @@ describe('sign-in in the desktop app', () => {
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
-  it('without the Drive permission, refuses and revokes', async () => {
+  it('without the Drive permission, refuses and drops the token without revoking it (the grant is shared with the site)', async () => {
     const g = fakeGoogle('openid email profile')
+    const vault = memoryVault()
     const login = createDesktopLogin({
       clientId: 'id',
       clientSecret: 'segredo',
-      vault: memoryVault(),
+      vault,
       fetch: g.f,
       openBrowser: (url) => {
         const u = new URL(url)
@@ -85,7 +86,8 @@ describe('sign-in in the desktop app', () => {
       },
     })
     await expect(login.signIn()).rejects.toMatchObject({ code: 'denied' })
-    expect(g.revogados).toEqual(['refresh-1'])
+    expect(g.revogados).toEqual([])
+    expect(vault.get()).toBeNull()
   })
 
   it('a revoked refresh token clears the vault and asks to sign in', async () => {
@@ -153,13 +155,45 @@ describe('sign-in on the site', () => {
     expect(seen).toEqual(['Ana', null])
   })
 
-  it('without the Drive permission, does not sign in and revokes the token', async () => {
+  it('without the Drive permission, does not sign in and drops the token without revoking it (the manager keeps its session)', async () => {
     const gis = fakeGis({ access_token: 'w', expires_in: 3600, scope: 'openid email' })
     const g = fakeGoogle()
     const login = createWebLogin({ clientId: 'id', storage: memory(), load: async () => gis.g, fetch: g.f })
     await expect(login.signIn()).rejects.toMatchObject({ code: 'denied' })
-    expect(g.revogados).toEqual(['w'])
+    expect(g.revogados).toEqual([])
     expect(login.session()).toBeNull()
+  })
+
+  it('forget deletes the session in every tab and sends nothing to Google', async () => {
+    const g = fakeGoogle()
+    const shared = memory()
+    const gis = fakeGis({ access_token: 'web-1', expires_in: 3600, scope: SCOPES.join(' ') })
+    const a = createWebLogin({ clientId: 'id', storage: shared, load: async () => gis.g, fetch: g.f })
+    const b = createWebLogin({ clientId: 'id', storage: shared, load: async () => gis.g, fetch: g.f })
+    const seen: unknown[] = []
+    a.onChange((s) => seen.push(s?.accessToken ?? null))
+    await a.signIn()
+    const before = g.trocas.length
+    a.forget()
+    expect(g.revogados).toEqual([])
+    expect(g.trocas.length).toBe(before)
+    expect(a.session()).toBeNull()
+    expect(b.session()).toBeNull()
+    expect(a.lastUser()).toBeNull()
+    expect(seen).toEqual(['web-1', null])
+    await expect(a.token()).rejects.toMatchObject({ code: 'signed-out' })
+  })
+
+  it('a Google window the browser blocked is a BlockedError, not denied', async () => {
+    const g: GoogleOAuth2 = {
+      initTokenClient: (cfg) => ({ requestAccessToken: () => setTimeout(() => cfg.error_callback?.({ type: 'popup_failed_to_open' }), 0) }),
+    }
+    const login = createWebLogin({ clientId: 'id', storage: memory(), load: async () => g, fetch: fakeGoogle().f })
+    const e = await login.signIn().catch((x: unknown) => x)
+    expect(e).toBeInstanceOf(BlockedError)
+    expect(isBlocked(e)).toBe(true)
+    expect(e).toMatchObject({ code: 'canceled' })
+    expect(isBlocked(new AccountError('denied'))).toBe(false)
   })
 
   it('signing out in another tab ends the session in this one', async () => {

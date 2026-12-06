@@ -14,6 +14,15 @@ When the person clicks **Fazer cópia agora** (Back up now) in the manager, the 
 
 No password, conversation, personal file or browsing history. The `drive.appdata` scope only sees the app's own folder: Specialist Agent cannot see any other file in the Drive. The user deletes everything, the backups included, with the **Apagar meus dados do Drive** (Delete my data from Drive) button (site or manager) or at drive.google.com, Settings, Manage apps.
 
+## Signing out and removing the access for good
+
+The site and the manager use two clients of the same Google Cloud project. When Google revokes a token, it removes every scope the project was granted, for all its clients ([Google's token revocation](https://developers.google.com/identity/protocols/oauth2/web-server)): a revocation from the site would also end the manager's session on every computer, and the other way round. So:
+
+- **Sair** (Sign out), on the site or in the manager, only forgets the session on that browser or computer. Nothing is sent to Google, and the other devices stay connected.
+- Unchecking the Drive box on the Google screen, or the same box for the Drive share (`drive.file`), refuses the sign-in or the share and drops the token, without revoking it.
+- **Apagar meus dados do Drive** is the only button that revokes. Its confirmation says it also disconnects the app from the Google account on every computer.
+- To remove the app's access for good without deleting the data, open [myaccount.google.com/connections](https://myaccount.google.com/connections) (the Google account's third-party connections), choose Specialist Agent and remove the access. The site says this after **Sair**.
+
 ## Turn on sign-in (once, about 10 minutes, free)
 
 Done on 2026-12-03: the project, both clients, the two client IDs in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret exist, and the app is published ("In production"). The site shows the button from its next publication, and the manager from the next version built by **Lançar versão**. The steps below stay as the record of how it was set up. While the fields are empty, the sign-in button does not show on the site or in the manager.
@@ -49,7 +58,7 @@ Without brand verification, the Google screen shows the domain instead of the na
 
 | Where | How it signs in | How long it lasts |
 |---|---|---|
-| Site | Google Identity Services (Google window, token model, no server). | The token lasts about 1 hour. After that, one click on **Sincronizar** (Sync) asks for another; if the user already authorized, the window opens and closes by itself. |
+| Site | Google Identity Services (Google window, token model, no server). | The token lasts about 1 hour. While it lasts, the site keeps in step by itself: on open, when the tab comes back, 2 s after a change and every 2 minutes while the tab is visible; a check that finds nothing new costs one listing. After that, one click on **Sincronizar** (Sync) asks for another; if the user already authorized, the window opens and closes by itself. The site never opens the Google window without a click. |
 | Manager | The system's default browser, returning to `http://127.0.0.1:<porta>` with PKCE (the way Google recommends for installed apps). | Until the user signs out. The refresh token stays in `~/.specialist-agent/conta/`, in a file only the user can read (permission 600), as `gh` and `gcloud` do. |
 
 The data is merged item by item: the last change wins, so the site and the manager can save in any order and on any device. The code is in `packages/sync` (with tests) and is the same on the site and in the manager.

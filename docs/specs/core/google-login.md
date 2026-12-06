@@ -9,7 +9,7 @@ Signs in with the Google account to read and write the profile on Drive. There a
 ## Rules
 
 R1. Requested scopes: `openid`, `email`, `profile` and `drive.appdata`. The manager's library backups live in the same app folder and need no other scope (`manager/drive-backup-and-export.md`). On the site, the `drive.file` scope of `site/drive-share.md` is never part of the sign-in: it has its own token client (`include_granted_scopes: false`), asked only in a click, and its token never reaches this session or `onChange`.
-R2. Without the Drive scope granted, the sign-in is rejected with the error `denied`. The token already granted is revoked: the refresh token in the manager, the access token on the site.
+R2. Without the Drive scope granted, the sign-in is rejected with the error `denied`. The token already granted is dropped and never revoked, in the manager (refresh token) and on the site (access token): Google's revocation removes every scope the project was granted, for all its clients, and the site and the manager share one project, so a revocation would end the session of every computer.
 R3. Errors have a code (`AccountError.code`): `signed-out`, `canceled`, `timeout`, `denied`, `network`, `google`, `config`. Before `planned/english-names.md` P3 they were `sem-login`, `cancelado`, `tempo`, `negado` and `rede`; no code is stored, so nothing reads the old ones.
 
 **Manager (Node)**
@@ -26,8 +26,8 @@ R11. Loads Google Identity Services and asks for the token in a popup, with the 
 R12. Keeps `user`, `accessToken` and `expiresAt` in `localStorage`, in plain text: the token lasts about one hour and only reaches the app's folder on Drive (R1), and there is no server to keep it. Without storage, the session only lasts in the tab.
 R13. There is no refresh token on the site: an expired session requires signing in again.
 R14. `onChange` notifies when the session changes, including from another tab. A session that reached the storage is read from it by `session()` and `token()`, so signing out in another tab ends it in this tab too; a session kept only in memory (R12) stays in its tab.
-R15. `signOut` revokes the access token and clears the session.
-R16. Popup closed: error `canceled`. Popup blocked: error `denied`. Any other popup error: `google`. A token response with `access_denied` becomes `denied`; any other error, or a response without a token, becomes `google`.
+R15. `signOut` revokes the access token and clears the session. `forget` clears the session and sends nothing to Google. The site's "Sair" (Sign out) uses `forget`; only "Apagar meus dados do Drive" (Delete my data from Drive) uses `signOut` (`site/site-google-account.md` R13, R14), as in the manager (R9).
+R16. Popup closed: error `canceled`. Popup blocked (`popup_failed_to_open`): a `BlockedError` (code `canceled`, `blocked: true`), the same error the Drive share uses (`site/drive-share.md` R7): the user refused nothing. Any other popup error: `google`. A token response with `access_denied` becomes `denied`; any other error, or a response without a token, becomes `google`.
 
 **Manager: return, timeouts and errors**
 R17. The return only counts with the request's `state`: a request to `127.0.0.1` without the right `state` is ignored and the sign-in keeps waiting. The return page, in pt or en, shows success or error. A path other than `/` gets 404.
@@ -48,14 +48,14 @@ R25. The installed-app secret goes inside the published package (`__SA_GOOGLE_SE
 
 - `packages/sync/src/google.ts:5` — scopes, addresses, errors, account lookup and revocation
 - `packages/sync/src/node.ts:77` — `createDesktopLogin`
-- `packages/sync/src/web.ts:114` — `createWebLogin`; the script load is in `loadGIS` (line 74)
+- `packages/sync/src/web.ts:119` — `createWebLogin`; the script load is in `loadGIS` (line 74)
 - `apps/manager/src/agent/account/account.ts:31` — account hidden without a client ID or secret
 - `packages/cli/scripts/package.mjs:51` — client ID and secret at build time
 - `docs/ACCOUNT.md` — how to configure
 
 ## Tests
 
-- `packages/sync/test/login.test.ts` — sign-in in the desktop app (PKCE, `state` ignored, `access_type`, vault, `token(true)`, sign out, forget without revoking, no Drive, `invalid_grant`, cancel) and sign-in on the site (sign in, expired session, last user, sign out, no Drive with the token revoked, sign-out in another tab, storage that refuses the write, no client ID). No test: the 60 s margin (R7 and R21), the timeout, the return page and the script load.
+- `packages/sync/test/login.test.ts` — sign-in in the desktop app (PKCE, `state` ignored, `access_type`, vault, `token(true)`, sign out, forget without revoking, no Drive with nothing revoked, `invalid_grant`, cancel) and sign-in on the site (sign in, expired session, last user, sign out that revokes, forget that sends nothing, no Drive with nothing revoked, blocked popup, sign-out in another tab, storage that refuses the write, no client ID). No test: the 60 s margin (R7 and R21), the timeout, the return page and the script load.
 
 ## Known failures
 

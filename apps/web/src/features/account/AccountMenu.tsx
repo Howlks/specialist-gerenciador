@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { time } from '@/lib/format'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
-import { useAccount } from './AccountProvider'
+import { accountErrorKey, useAccount } from './AccountProvider'
 import s from './AccountButton.module.css'
 
 export function AccountMenu({ id, close, showComputers }: { id: string; close: () => void; showComputers: () => void }) {
@@ -19,6 +19,11 @@ export function AccountMenu({ id, close, showComputers }: { id: string; close: (
         <b>{u?.nome}</b>
         <span className="note">{u?.email}</span>
         <span className="note">{account.lastSync ? T.t('account.synced', { h: time(account.lastSync, T.lang) }) : T.t('account.neverSynced')}</span>
+        {account.lastError && (
+          <span className="note" role="status">
+            {T.t('account.lastError', { h: time(account.lastError.at, T.lang), x: T.t(accountErrorKey(account.lastError.code)) })}
+          </span>
+        )}
       </div>
       <div className={s.actions}>
         <Button size="sm" icon="refresh" disabled={account.syncing} onClick={() => (account.active ? void account.sync() : account.signIn())}>

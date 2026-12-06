@@ -31,6 +31,16 @@ export const profileSetup = (p: Profile) => chosenIds(p).filter(itemExists)
 
 export const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i])
 
+/**
+ * The merged setup with the choices made here while the sync ran on top of it: what was turned on between `before`
+ * and `here` stays on, and what was turned off stays off (site-google-account.md R5b).
+ */
+export function onTop(merged: readonly string[], before: readonly string[], here: readonly string[]): string[] {
+  const off = new Set(before.filter((id) => !here.includes(id)))
+  const on = here.filter((id) => !before.includes(id) && !merged.includes(id))
+  return [...merged.filter((id) => !off.has(id)), ...on]
+}
+
 /** Names of the computers that have each item installed. */
 export function computersByItem(p: Profile | null): Map<string, string[]> {
   const map = new Map<string, string[]>()
