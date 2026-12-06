@@ -32,6 +32,17 @@ describe('legal pages', () => {
         expect(pg).toMatch(/telemetr/)
       }
     }
+    // What the agent asks the network for, the live GitHub counts of the manager window included (manager/community.md R16).
+    for (const pg of [privacyPage(ctx('pt')).body, termsPage(ctx('pt')).body]) {
+      expect(pg).toContain('community.json')
+      expect(pg).toContain('o agente pergunta à API pública do GitHub os dois números públicos do repositório do projeto')
+      expect(pg).toContain('sem cookie e sem token')
+    }
+    for (const pg of [privacyPage(ctx('en')).body, termsPage(ctx('en')).body]) {
+      expect(pg).toContain('community.json')
+      expect(pg).toContain("the agent asks GitHub's public API for the two public numbers of the project's repository")
+      expect(pg).toMatch(/no cookie and no token/)
+    }
     expect(privacyPage(ctx('pt')).body).toContain(String(config.responsavel.nome))
     expect(privacyPage(ctx('en')).title).toBe('Privacy policy')
     expect(termsPage(ctx('pt')).body).not.toMatch(/sem fins lucrativos/)

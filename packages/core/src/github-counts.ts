@@ -1,6 +1,6 @@
 // The live star and fork counts of a GitHub repository (docs/specs/core/github-counts.md): read the public API answer,
 // decide when to ask, keep the last good counts after a failure and wait after a rate limit. It touches no page: the
-// caller passes in fetch, the clock and the storage. The site's counter uses it; the manager window will too.
+// caller passes in fetch, the clock and the storage. The site's counter uses it, and so does the manager agent for its window.
 import { wholeCount } from './github-repo.ts'
 
 export interface GitHubCounts {
