@@ -34,7 +34,8 @@ interface DeviceInput {
   name: string
   os: OS
   app: string
-  entries: Entry[]
+  /** null: no read of what is installed has succeeded yet; the list the profile has for this computer stays (google-account.md R18). */
+  entries: Entry[] | null
   pc: PC | null | undefined
 }
 
@@ -47,10 +48,11 @@ const canon = (x: unknown): string =>
 const sameDevice = (a: Device, b: Device) => canon({ ...a, vistoEm: '' }) === canon({ ...b, vistoEm: '' })
 
 export function deviceSnapshot(profile: Profile, d: DeviceInput, now = new Date()): Device {
-  const snap: Device = { id: d.id, nome: d.name.slice(0, 60) || 'Computador', so: d.os, app: d.app, vistoEm: now.toISOString(), instalados: installedMap(d.entries) }
-  const pc = pcSummary(d.pc) || profile.dispositivos[d.id]?.pc
-  if (pc) snap.pc = pc
   const before = profile.dispositivos[d.id]
+  const installed = d.entries ? installedMap(d.entries) : before?.instalados || {}
+  const snap: Device = { id: d.id, nome: d.name.slice(0, 60) || 'Computador', so: d.os, app: d.app, vistoEm: now.toISOString(), instalados: installed }
+  const pc = pcSummary(d.pc) || before?.pc
+  if (pc) snap.pc = pc
   if (before && sameDevice(before, snap) && now.getTime() - Date.parse(before.vistoEm) < REFRESH_SEEN) return before
   return snap
 }

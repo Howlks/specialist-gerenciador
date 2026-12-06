@@ -30,7 +30,7 @@ const demoPlan = (id: string, done: boolean): RestoreResult => {
 
 export function createDemoAccount(emit: (a: AccountState) => void, entries: () => Entry[], signedIn: boolean) {
   let dismissed = new Set<string>()
-  let state: AccountState = { configured: true, user: signedIn ? USER : null, busy: null, lastSync: signedIn ? new Date(Date.now() - 4 * 60e3).toISOString() : null, error: null, chosen: [] }
+  let state: AccountState = { configured: true, user: signedIn ? USER : null, busy: null, lastSync: signedIn ? new Date(Date.now() - 4 * 60e3).toISOString() : null, error: null, chosen: [], ended: false }
   let loginTimer: ReturnType<typeof setTimeout> | null = null
 
   const chosen = () => {
@@ -47,7 +47,7 @@ export function createDemoAccount(emit: (a: AccountState) => void, entries: () =
 
   const calls: Pick<SaCalls, 'accountLogin' | 'accountCancel' | 'accountLogout' | 'accountSync' | 'accountFocus' | 'accountErase' | 'accountDismiss' | 'backupList' | 'backupNow' | 'backupPlan' | 'backupRestore'> = {
     accountLogin: async () => {
-      loginTimer = setTimeout(() => set({ busy: null, user: USER, lastSync: new Date().toISOString(), error: null }), 1200)
+      loginTimer = setTimeout(() => set({ busy: null, user: USER, lastSync: new Date().toISOString(), error: null, ended: false }), 1200)
       return set({ busy: 'login', error: null })
     },
     accountCancel: async () => {

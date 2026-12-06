@@ -20,7 +20,8 @@ export interface AccountDeps {
   fetch: typeof fetch
   openBrowser: (url: string) => unknown
   lang: () => Lang
-  device: () => { name: string; os: OS; app: string; entries: Entry[]; pc: PC | null | undefined }
+  /** `entries` is null until a read of what is installed succeeds (google-account.md R18). */
+  device: () => { name: string; os: OS; app: string; entries: Entry[] | null; pc: PC | null | undefined }
   knownItem: (id: string) => boolean
   emit: (state: AccountState) => void
 }
@@ -30,20 +31,42 @@ export type Account = ReturnType<typeof createAccount>
 export function createAccount(d: AccountDeps) {
   const configured = !!(d.clientId && d.clientSecret)
   let login: DesktopLogin | null = null
-  let state: AccountState = { configured, user: null, busy: null, lastSync: null, error: null, chosen: [] }
+  let state: AccountState = { configured, user: null, busy: null, lastSync: null, error: null, chosen: [], ended: false }
   let timer: ReturnType<typeof setTimeout> | null = null
   let loop: ReturnType<typeof setInterval> | null = null
   let syncing: Promise<void> | null = null
+  /** Reading the user from the vault, once, as soon as the agent starts (R18). */
+  let loading: Promise<void> | null = null
+  /** No sync before the first read of what is installed ends, good or not (R18). */
+  let started = false
   /** Time of the last sync attempt, good or not: the window focus waits 2 minutes from it. */
   let lastTry = 0
 
-  const chosen = (p: Profile) => (state.user ? chosenHere(chosenIds(p), d.device().entries, d.knownItem) : [])
+  // Before a read of what is installed succeeds, nothing says what is here: the chosen list stays empty (R18).
+  const chosen = (p: Profile) => {
+    const entries = d.device().entries
+    return state.user && entries ? chosenHere(chosenIds(p), entries, d.knownItem) : []
+  }
   const set = (patch: Partial<AccountState>) => {
     state = { ...state, ...patch }
     d.emit(state)
     return state
   }
   const codeOf = (e: unknown): AccountErrorCode => (e instanceof AccountError ? e.code : 'network')
+  const userOf = (u: { nome: string; email: string; foto?: string }) => ({ name: u.nome, email: u.email, ...(u.foto ? { picture: u.foto } : {}) })
+
+  /**
+   * Called once nobody is signed in: the local profile still has this computer only after a lost session, because "Sair"
+   * and "Apagar" clear it (R19). The device id is only read when the profile has computers, so nothing is created for it.
+   */
+  function endedHere(): boolean {
+    try {
+      const p = d.local.read()
+      return Object.keys(p.dispositivos).length > 0 && !!p.dispositivos[d.local.deviceId()]
+    } catch {
+      return false
+    }
+  }
 
   function getLogin(): DesktopLogin | null {
     if (!configured) return null
@@ -60,19 +83,20 @@ export function createAccount(d: AccountDeps) {
    */
   async function lost(l: DesktopLogin, e: unknown) {
     if (e instanceof AccountError && e.status === 401) await l.forget().catch(() => undefined)
-    return set({ busy: null, error: 'signed-out', user: null, chosen: [] })
+    return set({ busy: null, error: 'signed-out', user: null, chosen: [], ended: endedHere() })
   }
 
   async function runSync() {
     const l = getLogin()
-    if (!l || !state.user) return
+    if (!l || !state.user || !started) return
     lastTry = Date.now()
     set({ busy: 'sync', error: null })
     try {
       const local = d.local.read()
       const dev = d.device()
       const id = d.local.deviceId()
-      const withDevice = saveDevice(local, deviceSnapshot(local, { id, ...dev }))
+      // Before a read of what is installed succeeds, a computer the profile does not have yet is not added (R18).
+      const withDevice = dev.entries || local.dispositivos[id] ? saveDevice(local, deviceSnapshot(local, { id, ...dev })) : local
       const r = await syncProfile(drive(l), withDevice)
       d.local.write(r.profile)
       set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.profile) })
@@ -104,13 +128,33 @@ export function createAccount(d: AccountDeps) {
     if (state.user && !state.busy && Date.now() - lastTry > FOCUS_GAP) void sync()
   }
 
+  /**
+   * As soon as the agent starts: the user from the vault, without the network (google-login R6), so the card never offers
+   * "Entrar com Google" while the vault holds an account. No sync yet: that waits for `start` (R18).
+   */
+  function load(): Promise<void> {
+    loading ||= (async () => {
+      const l = getLogin()
+      if (!l) return
+      const user = await l.user().catch(() => null)
+      // A sign-in that already ended while the vault was read wins.
+      if (state.user || state.busy === 'login') return
+      if (user) set({ user: userOf(user), chosen: chosen(d.local.read()), ended: false })
+      else set({ ended: endedHere() })
+    })()
+    return loading
+  }
+
+  /** After the first read of what is installed, good or not (R18): the 15-minute loop and the first sync. */
   async function start() {
-    const l = getLogin()
-    if (!l) return
-    const user = await l.user().catch(() => null)
-    set({ user: user ? { name: user.nome, email: user.email, ...(user.foto ? { picture: user.foto } : {}) } : null, chosen: user ? chosen(d.local.read()) : [] })
+    if (!getLogin()) return
+    await load()
+    started = true
     loop ||= setInterval(() => void sync(), EVERY)
-    if (user) await sync()
+    if (state.user) {
+      set({ chosen: chosen(d.local.read()) })
+      await sync()
+    }
   }
 
   async function signIn() {
@@ -119,7 +163,7 @@ export function createAccount(d: AccountDeps) {
     set({ busy: 'login', error: null })
     try {
       const user = await l.signIn()
-      set({ busy: null, user: { name: user.nome, email: user.email, ...(user.foto ? { picture: user.foto } : {}) } })
+      set({ busy: null, user: userOf(user), ended: false })
       await sync()
     } catch (e) {
       set({ busy: null, error: codeOf(e) })
@@ -147,7 +191,7 @@ export function createAccount(d: AccountDeps) {
       return set({ busy: null, error: 'disk' })
     }
     d.local.clear()
-    return set({ busy: null, user: null, lastSync: null, chosen: [], error: null })
+    return set({ busy: null, user: null, lastSync: null, chosen: [], error: null, ended: false })
   }
 
   /** "Apagar meus dados do Drive": removes the file from Drive, revokes the token, clears the local copy and signs out. */
@@ -175,6 +219,7 @@ export function createAccount(d: AccountDeps) {
 
   return {
     get: () => state,
+    load,
     start,
     signIn,
     cancel,

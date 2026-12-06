@@ -176,10 +176,13 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     fetch: (url, init) => fetch(url, init),
     openBrowser: (url) => system.openUrl(url),
     lang,
-    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.entries, pc: c.hw?.pc }),
+    // Until a read of what is installed succeeds, the list is unknown (null), not empty (google-account.md R18).
+    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.scannedAt ? c.entries : null, pc: c.hw?.pc }),
     knownItem: (id) => !!c.index.byId[id],
     emit: (s) => events.emit('account', s),
   })
+  // The signed-in user from the vault, before the first read: no network, and the window never offers a sign-in it does not need.
+  account.load().catch(() => undefined)
 
   const rpc = createRpc({ c, ctx, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
   const uiDir = join(o.distDir, 'interface')
@@ -224,14 +227,18 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
 
   // The rest loads in the background: the window can already open.
   void (async () => {
-    const login = await loginShellPath(ctx.os, process.env)
-    c.exec.setPath(buildPath({ os: ctx.os, home: ctx.home, env: process.env, loginPath: login }))
-    await c.rescan()
+    try {
+      const login = await loginShellPath(ctx.os, process.env)
+      c.exec.setPath(buildPath({ os: ctx.os, home: ctx.home, env: process.env, loginPath: login }))
+      await c.rescan()
+    } finally {
+      // The account starts after the first read even when it fails: the first sync never goes out with an empty list (google-account.md R18).
+      account?.start().catch(() => undefined)
+    }
     c.detectHw().catch(() => undefined)
     c.refreshUsage().catch(() => undefined)
     c.refreshRemote().catch(() => undefined)
     c.scheduleChecks()
-    account?.start().catch(() => undefined)
     selfUpdate.start()
   })().catch((e) => log.error('loading failed', { error: errorTextWithoutPath(e, [ctx.base]) }))
 
