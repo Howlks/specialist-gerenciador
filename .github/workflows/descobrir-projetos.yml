@@ -1,4 +1,4 @@
-name: Descobrir projetos
+name: Discover projects · Descobrir projetos
 
 # Every Thursday, looks for popular projects that are not in the catalog yet
 # and opens an issue for the curation to decide. Nothing gets in on its own.
@@ -24,22 +24,19 @@ jobs:
         with:
           node-version: 24
       # Fails (exit 1) when every search fails, so an API limit or a token problem does not look like "no candidate".
-      - name: Procurar candidatos
+      - name: Search for candidates · Procurar candidatos
         run: node scripts/discover.mjs > candidatos.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Abrir issue para a curadoria
+      # The new list repeats the candidates with no decision, so the open lists of earlier weeks are closed. They are found
+      # by their title, new ("Weekly candidates") or old ("Candidatos da semana"), so the "Suggest a project" issues (same
+      # label) stay open (github-surfaces R4).
+      - name: Open the issue for curation · Abrir issue para a curadoria
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ ! -s candidatos.md ]; then
-            echo "Nenhum candidato novo."
+            echo "No new candidate."
             exit 0
           fi
-          gh label create curadoria --color FFB25E --description "Projetos para avaliar" --force
-          # The new list repeats the candidates with no decision, so the open lists of earlier weeks are closed.
-          # The title filter keeps the "Sugerir um projeto" issues (same label) open.
-          for n in $(gh issue list --label curadoria --state open --limit 100 --search 'in:title "Candidatos da semana"' --json number,title --jq '.[] | select(.title | startswith("Candidatos da semana")) | .number'); do
-            gh issue close "$n" --comment "Substituída pela lista desta semana. / Replaced by this week's list."
-          done
-          gh issue create --title "Candidatos da semana ($(date +%d/%m/%Y))" --body-file candidatos.md --label curadoria
+          node scripts/github.mjs weekly-list candidates candidatos.md

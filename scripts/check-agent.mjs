@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the real install of Specialist Agent (the "Testar a instalação" Action runs this after the installer).
+// Checks the real install of Specialist Agent (the "Install test" Action runs this after the installer).
 // Usage: node scripts/check-agent.mjs [--removido] [--node=sistema|proprio]
 //   no flag: the agent is running only on 127.0.0.1, serves the window with CSP, the API rejects whoever lacks the code,
 //              the single-use entry code works, and the shortcuts, the autostart, the specialist-agent:// links and

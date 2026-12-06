@@ -25,10 +25,11 @@ test("next version", () => {
   assert.throws(() => bump("3.0", "patch"));
 });
 
-test("release notes in Portuguese, grouped", () => {
+test("release notes grouped, with English-first headings (versioning-and-release R6)", () => {
   const n = notes(["feat(site): vitrine da comunidade", "fix(app): botão de atualizar", "docs: readme"]);
-  assert.match(n, /### Novidades\n\n- Vitrine da comunidade/);
-  assert.match(n, /### Correções e melhorias\n\n- Botão de atualizar/);
+  assert.match(n, /### New features · Novidades\n\n- Vitrine da comunidade/);
+  assert.match(n, /### Fixes and improvements · Correções e melhorias\n\n- Botão de atualizar/);
+  assert.match(notes(["feat!: novo formato"]), /^### Breaking changes · Mudanças grandes\n/);
   assert.doesNotMatch(n, /readme/);
 });
 

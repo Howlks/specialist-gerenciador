@@ -1,9 +1,10 @@
-name: Vitrine da comunidade
+name: Community showcase · Vitrine da comunidade
 
-# Builds the showcase from the packs sent as issues (label "pack") that you approved (label "aprovado").
+# Builds the showcase from the packs sent as issues (label "pack") that you approved (label "approved"; "aprovado", its
+# name before the rename, still counts: docs/specs/operations/github-surfaces.md).
 # Runs when an issue changes label, is edited or closed, every day and when you ask. Free.
-# A pack edited after the last "aprovado", by someone who did not approve it, stays out of the showcase: scripts/community.mjs checks
-# the edit history on every run. The step below only warns the user and switches the label to em-analise.
+# A pack edited after the last approval, by someone who did not approve it, stays out of the showcase: scripts/community.mjs checks
+# the edit history on every run. The step below only warns the user and switches the label to in-review.
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
@@ -32,45 +33,43 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Garantir os rótulos pack e aprovado
-        run: |
-          gh label create pack --color 1F6FEB --description "Pack enviado para a vitrine" --force
-          gh label create aprovado --color 2DA44E --description "Aparece na vitrine do site" --force
+      # Renames aprovado to approved when only the old one exists, so the label keeps its issues (github-surfaces R2).
+      - name: Ensure the labels · Garantir os rótulos
+        run: node scripts/github.mjs labels pack approved in-review
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The issue data comes in through an environment variable, never pasted into the script.
-      - name: Edição depois de aprovado volta para a análise
-        if: github.event_name == 'issues' && github.event.action == 'edited' && contains(github.event.issue.labels.*.name, 'aprovado')
+      - name: Edited after approval goes back to review · Edição depois de aprovado volta para a análise
+        if: github.event_name == 'issues' && github.event.action == 'edited' && (contains(github.event.issue.labels.*.name, 'approved') || contains(github.event.issue.labels.*.name, 'aprovado'))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUEM: ${{ github.event.sender.login }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
           PERM="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$QUEM/permission" --jq .permission 2>/dev/null || echo none)"
-          case "$PERM" in admin|maintain|write) echo "Edição da equipe."; exit 0 ;; esac
-          gh label create em-analise --color FBCA04 --description "Pack em análise pela curadoria" --force
-          gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label aprovado --add-label em-analise
-          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "O pack foi editado depois de aprovado e voltou para a análise da curadoria. / This pack was edited after approval and is back in review."
-      - name: Ler os packs aprovados
+          case "$PERM" in admin|maintain|write) echo "Edited by the team."; exit 0 ;; esac
+          node scripts/github.mjs back-to-review "$ISSUE"
+      - name: Read the approved packs · Ler os packs aprovados
         run: node scripts/community.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Salvar se mudou
+      - name: Save if it changed · Salvar se mudou
         run: |
           if git diff --quiet -- data/comunidade.json; then
-            echo "A vitrine não mudou."
+            echo "The showcase did not change."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/comunidade.json
-          git commit -m "chore(comunidade): atualiza a vitrine"
+          git commit -m "chore(community): update the showcase"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "O push falhou (tentativa $tentativa)."
+            echo "The push failed (attempt $tentativa)."
           done
           exit 1

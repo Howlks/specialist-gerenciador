@@ -60,7 +60,9 @@ export function nextVersion({ atual, tags, commits, tipo = "auto" }) {
   return { lancar: true, versao: bump(atual, weight) };
 }
 
-const TITLES = { minor: "Novidades", patch: "Correções e melhorias", major: "Mudanças grandes" };
+// English first, then the Portuguese translation (github-surfaces R1). Nothing parses these headings: the manager shows the
+// Release notes as plain text (versioning-and-release R6).
+const TITLES = { minor: "New features · Novidades", patch: "Fixes and improvements · Correções e melhorias", major: "Breaking changes · Mudanças grandes" };
 
 /** Release notes grouped, with only the title of each commit (without the type). */
 export function notes(commits) {
@@ -125,7 +127,7 @@ function main(argv) {
   const tags = publishedTags();
   const previous = lastTag(tags);
   if (pos("--notas") >= 0) {
-    console.log(notes(commitsSince(previous)) || "Ajustes internos.");
+    console.log(notes(commitsSince(previous)) || "Internal changes. · Ajustes internos.");
     return;
   }
   const tipo = pos("--tipo") >= 0 ? argv[pos("--tipo") + 1] : "auto";

@@ -1,10 +1,10 @@
-name: Atualizar catálogo
+name: Update catalog · Atualizar catálogo
 
 # Every Monday morning (Brasilia time) and when you ask in the Actions tab.
-# Writes to v3 and, afterwards, "Publicar o site" publishes. The data bot pushes straight to the branch (no pull request:
-# one opened with GITHUB_TOKEN would not run "Validar"), so it runs npm test before the push, and builds and validates the catalog
+# Writes to v3 and, afterwards, "Publish site" publishes. The data bot pushes straight to the branch (no pull request:
+# one opened with GITHUB_TOKEN would not run "Validate"), so it runs npm test before the push, and builds and validates the catalog
 # again when the rebase right before the push brings in commits.
-# Renamed, newly archived and not found repositories become an issue for the curation ("Revisar no catálogo").
+# Renamed, newly archived and not found repositories become an issue for the curation ("Catalog review").
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
@@ -32,29 +32,29 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Buscar estrelas, contribuidores e datas no GitHub
+      - name: Fetch stars, contributors and dates from GitHub · Buscar estrelas, contribuidores e datas no GitHub
         run: node scripts/update.mjs --revisar "$RUNNER_TEMP/revisar.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Verificar a segurança do código das skills, plugins, mods e conectores
+      - name: Check the code of skills, plugins, mods and connectors · Verificar o código das skills, plugins, mods e conectores
         run: node scripts/security.mjs
       # What changed since the stored snapshot goes to data/changes.json, published as /feed.xml.
-      - name: Registrar as mudanças do catálogo
+      - name: Record the catalog changes · Registrar as mudanças do catálogo
         run: node scripts/changes.mjs
-      - name: Gerar o catálogo
+      - name: Build the catalog · Gerar o catálogo
         run: node scripts/build.mjs
-      - name: Testar antes de gravar
+      - name: Test before saving · Testar antes de gravar
         run: npm test
-      - name: Salvar se algo mudou
+      - name: Save if something changed · Salvar se algo mudou
         run: |
           if git diff --quiet; then
-            echo "Nada mudou nesta semana."
+            echo "Nothing changed this week."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/estatisticas.json data/seguranca.json data/changes.json catalog
-          git commit -m "chore(catalogo): atualiza estatísticas e verificação de segurança"
+          git commit -m "chore(catalog): update the stats and the security check"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           # When the rebase brings in commits, the tree is no longer the tested one: build the catalog again and validate it
           # before the push (a new commit if the catalog changed; the bot's own commit is never amended).
@@ -64,7 +64,7 @@ jobs:
               if [ "$(git rev-parse HEAD~1)" != "$BASE" ]; then
                 node scripts/build.mjs && node scripts/validate.mjs || exit 1
                 git add catalog
-                git diff --cached --quiet || git commit -m "chore(catalogo): gera o catálogo de novo depois do rebase"
+                git diff --cached --quiet || git commit -m "chore(catalog): build the catalog again after the rebase"
                 BASE="$(git rev-parse HEAD~1)"
               fi
               if git push origin "HEAD:$GITHUB_REF_NAME"; then
@@ -72,21 +72,17 @@ jobs:
               fi
             fi
             git rebase --abort 2>/dev/null || true
-            echo "O push falhou (tentativa $tentativa)."
+            echo "The push failed (attempt $tentativa)."
           done
           exit 1
       # The issue data comes from a file written by update.mjs, never pasted into the script. The new list repeats
-      # what is still pending, so the open lists of earlier weeks are closed.
-      - name: Abrir issue para revisar o catálogo
+      # what is still pending, so the open lists of earlier weeks, new title or old, are closed (github-surfaces R4).
+      - name: Open the catalog review issue · Abrir issue para revisar o catálogo
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ ! -s "$RUNNER_TEMP/revisar.md" ]; then
-            echo "Nada para revisar no catálogo."
+            echo "Nothing to review in the catalog."
             exit 0
           fi
-          gh label create curadoria --color FFB25E --description "Projetos para avaliar" --force
-          for n in $(gh issue list --label curadoria --state open --limit 100 --search 'in:title "Revisar no catálogo"' --json number,title --jq '.[] | select(.title | startswith("Revisar no catálogo")) | .number'); do
-            gh issue close "$n" --comment "Substituída pela lista desta semana. / Replaced by this week's list."
-          done
-          gh issue create --title "Revisar no catálogo ($(date +%d/%m/%Y))" --body-file "$RUNNER_TEMP/revisar.md" --label curadoria
+          node scripts/github.mjs weekly-list review "$RUNNER_TEMP/revisar.md"

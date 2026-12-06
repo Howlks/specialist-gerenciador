@@ -1,4 +1,4 @@
-name: Validar
+name: Validate · Validar
 
 # Runs the tests and checks the types of every package on every push and in every pull request,
 # and really installs Specialist Agent on Windows, Mac and Linux.

@@ -6,7 +6,7 @@
 // catalog.json, courses.json, install.sh and install.ps1 (and their old names); robots.txt and
 // .well-known/security.txt stay too. sitemap.xml keeps only the pages that stay live, and the navigation data
 // (*.txt) of the replaced pages is deleted, so their real content does not leak.
-// The build step of "Publicar o site" sets MANUTENCAO=1; Validar, the tests of "Lançar versão" and a local build do not.
+// The build step of "Publish site" sets MANUTENCAO=1; "Validate", the tests of "Release" and a local build do not.
 // To publish in maintenance from your computer: MANUTENCAO=1 npm run build && npm run publish-site.
 import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

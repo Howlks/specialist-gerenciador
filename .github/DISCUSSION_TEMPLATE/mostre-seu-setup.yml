@@ -1,17 +1,18 @@
-title: "Meu setup: "
+# Old slug: kept until the owner confirms the category rename (docs/COMMUNITY.md); same form as show-and-tell.yml.
+title: "My setup · Meu setup: "
 body:
   - type: input
     id: codigo
     attributes:
-      label: Código do setup
-      description: "Começa com SA-. Copie em Meu setup, no site."
+      label: "Setup code · Código do setup"
+      description: "Starts with SA-. Copy it in My setup, on the site. · Começa com SA-. Copie em Meu setup, no site."
       placeholder: "SA-..."
     validations:
       required: true
   - type: textarea
     id: conte
     attributes:
-      label: O que você faz com ele
-      description: Conte para que usa e, se quiser, cole um print.
+      label: "What you do with it · O que você faz com ele"
+      description: "Tell us what you use it for and, if you want, paste a screenshot. · Conte para que usa e, se quiser, cole um print."
     validations:
       required: true

@@ -1,13 +1,12 @@
 // The community page's data: the GitHub Discussions categories and the contributors list (docs/specs/site/community-hub.md).
 
-/** The categories of the repository's Discussions, in the order the page shows them (R6). `pacotes` keeps the giscus comments. */
-export const DISCUSSION_CATEGORIES = [
-  { slug: 'duvidas', key: 'hub.cat.questions' },
-  { slug: 'ideias', key: 'hub.cat.ideas' },
-  { slug: 'mostre-seu-setup', key: 'hub.cat.showSetup' },
-  { slug: 'novidades', key: 'hub.cat.news' },
-  { slug: 'pacotes', key: 'hub.cat.itemComments' },
-] as const
+import { DISCUSSION_CATEGORIES } from '@specialist-agent/core/discussions'
+
+/**
+ * The links to the repository's Discussions categories, in the order the page shows them (R6): the category (its slug
+ * comes from the build, `config.discussions`) and the screen text. `itemComments` keeps the giscus comments.
+ */
+export const DISCUSSION_LINKS = DISCUSSION_CATEGORIES.map((c) => ({ category: c.key, text: `hub.cat.${c.key}` as const }))
 
 export const discussionsUrl = (repo: string, slug?: string) => `https://github.com/${repo}/discussions${slug ? `/categories/${slug}` : ''}`
 

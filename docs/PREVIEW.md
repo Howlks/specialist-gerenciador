@@ -69,7 +69,7 @@ An AI-generated image does not count as "before" or "after": the preview shows t
 
 ### Where suggestions come from
 
-Every Tuesday the **Sugerir vídeos** Action searches the YouTube Data API for new videos about part of the catalog items and comments them on the **Sugestões de vídeos** issue (see [CURATION.md](CURATION.md#every-week)). A suggestion is only a lead: the rules above still decide, and the check below stays mandatory for every video, suggested or not. The oEmbed answer is the only source of `titulo`, `criador` and `canal`; nothing from the YouTube Data API (titles, channel names, dates, durations from the comment) is ever stored in the catalog, and a daily cleanup deletes the comments after 28 days (by day 29, within the 30 days the YouTube API rules allow).
+Every Tuesday the **Suggest videos** Action searches the YouTube Data API for new videos about part of the catalog items and comments them on the **Video suggestions · Sugestões de vídeos** issue (see [CURATION.md](CURATION.md#every-week)). A suggestion is only a lead: the rules above still decide, and the check below stays mandatory for every video, suggested or not. The oEmbed answer is the only source of `titulo`, `criador` and `canal`; nothing from the YouTube Data API (titles, channel names, dates, durations from the comment) is ever stored in the catalog, and a daily cleanup deletes the comments after 28 days (by day 29, within the 30 days the YouTube API rules allow).
 
 ### Check before adding
 

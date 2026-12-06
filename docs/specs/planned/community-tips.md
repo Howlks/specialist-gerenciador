@@ -13,7 +13,7 @@ R1. `.github/ISSUE_TEMPLATE/dica.yml` ("Enviar uma dica") sets the label `dica` 
 R2. `urlEnviarDica(repositorio, tipo, id)` returns `https://github.com/<dono>/<repo>/issues/new?template=dica.yml&title=Dica%3A+&sobre=<tipo>%3A<id>`. With `repositorio` not in `dono/repo` form, it returns empty text and the button does not show.
 
 **Moderation and reading the issue**
-R3. Only open issues with `dica` and `aprovado`, without `pack` or `perfil`, get in. Pull requests do not get in. A tip edited after the last `aprovado`, by someone who did not approve it, stays out until approved again, and so does one with no approval date (`needsReview`, `operations/community-showcase.md` R7 and R8, unchanged).
+R3. Only open issues with `dica` and `approved` (or `aprovado`, its name before the rename), without `pack` or `perfil`, get in. Pull requests do not get in. A tip edited after the last approval, by someone who did not approve it, stays out until approved again, and so does one with no approval date (`needsReview`, `operations/community-showcase.md` R7 and R8, unchanged).
 R4. `searchIssues` uses the `labels` option (list of accepted labels) that `planned/profile-showcase.md` R4 creates, here with `['dica']`. The query, the 5 pages of 50 and the errors are the showcase ones (R9 and R10 there); the showcase stays the same.
 R5. `sobre` is the first non-empty line of the body's `### Sobre` section. It is `item` or `perfil` (any case), a colon and the id in lowercase. The item must be in the catalog; the profile, among the ids of `perfisPadrao`. Otherwise the tip stays out.
 R6. `texto` is the `### A dica` section, with control characters replaced by a space, runs of spaces joined and ends trimmed. It stays out if it has fewer than 10 or more than 400 characters, or `://`, or if it comes as `_No response_`. It is not truncated.
@@ -22,7 +22,7 @@ R8. Output of `scripts/dicas.mjs` in `data/dicas.json`: `{ versao: 1, dicas: [{ 
 
 **Action**
 R9. `.github/workflows/dicas.yml` ("Dicas da comunidade") follows `comunidade.yml`: same triggers, `SA_AUTOMACAO=ligada` (except "Run workflow"), permissions and 10 minutes, with the issue labeled `dica` and the group `dicas`. It creates or forces `dica`, `aprovado` and `em-analise`. An edit of an approved tip by someone without write access removes `aprovado`, adds `em-analise` and comments in Portuguese and English. Issue data only through environment variables.
-R10. If `data/dicas.json` changed, it commits `chore(comunidade): atualiza as dicas` as `github-actions[bot]`, runs `git pull --rebase` and only then `git push`. "Publicar o site" also starts running at the end of a successful "Dicas da comunidade" (changes `operations/site-publishing-and-maintenance.md` R1).
+R10. If `data/dicas.json` changed, it commits `chore(comunidade): atualiza as dicas` as `github-actions[bot]`, runs `git pull --rebase` and only then `git push`. "Publish site" also starts running at the end of a successful "Dicas da comunidade" (changes `operations/site-publishing-and-maintenance.md` R1).
 
 **Public data**
 R11. `scripts/data.mjs` reads `data/dicas.json` (missing means no tips) and writes `catalog/dicas.json`: `{ versao: 1, geradoEm, ligado, repositorio, dicas }`. `ligado` is `comunidade.dicas === true`; with `false`, `dicas` comes out `[]`. `repositorio` comes from `repositorio(config)`. A tip for an item or profile that no longer exists is cut with no error; a file without `versao: 1` and a `dicas` list stops the build. Changes `operations/data-pipeline.md` R2.
@@ -42,7 +42,7 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 
 ## Files
 
-- `.github/ISSUE_TEMPLATE/dica.yml` (new) — form (R1); `.github/workflows/dicas.yml` (new) — Action (R9, R10); `.github/workflows/publicar-site.yml:13` — `workflow_run` (R10)
+- `.github/ISSUE_TEMPLATE/dica.yml` (new) — form (R1); `.github/workflows/dicas.yml` (new) — Action (R9, R10); `.github/workflows/publicar-site.yml:15` — `workflow_run` (R10)
 - `scripts/dicas.mjs` (new) — body sections and `data/dicas.json` (R5 to R8); `scripts/community.mjs` — `rotulo` (R4); `data/dicas.json` (new, generated)
 - `scripts/data.mjs:66` and `:99` — `catalog/dicas.json` (R11); `apps/web/scripts/prepare.mjs:14`, `apps/web/scripts/post-build.mjs:48`, `packages/cli/scripts/package.mjs:63` and `.gitignore` — new file (R12); `apps/web/src/app/dicas.json/route.ts` (new)
 - `packages/core/src/dicas-comunidade.ts` (new) — `lerDicas`, `dicasDe`, `urlEnviarDica` (R2, R13); [specialist-context profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts) — exports the default profile ids
@@ -53,7 +53,7 @@ R22. The new texts exist in Portuguese and English on the site and in the window
 ## Tests
 
 - **Data:** `packages/core/test/dicas-comunidade.test.ts` (new) — `lerDicas`: missing item and profile, short text, long text and text with `://`, 6th tip for the same target, URL outside the pattern, broken JSON; `urlEnviarDica`; `isomorphic.test.ts` keeps passing (R2, R13).
-- **Script:** `apps/web/test/community-tips.test.ts` (new) — real form body, `_No response_`, `pack` or `perfil` together with `dica`, edit after `aprovado`, 5 per target, API errors without writing; the output passes `lerDicas`; the text of `dicas.yml` has the gate, the group and `pull --rebase`; `community.test.ts` stays green with the showcase's default `labels` (R3 to R10).
+- **Script:** `apps/web/test/community-tips.test.ts` (new) — real form body, `_No response_`, `pack` or `perfil` together with `dica`, edit after the approval, 5 per target, API errors without writing; the output passes `lerDicas`; the text of `dicas.yml` has the gate, the group and `pull --rebase`; `community.test.ts` stays green with the showcase's default `labels` (R3 to R10).
 - **Build:** `apps/web/test/data.test.ts` — `catalog/dicas.json` with `ligado` false gives an empty list, removed profile and item are cut, wrong `versao` stops (R11, R12).
 - **Screens:** `apps/web/test/components.test.tsx` — block with tips, empty, off, and a `<b>` in the text not becoming markup (R14, R15). `apps/manager/tests/agent/core.test.ts` — the newest wins, broken cache, `refreshDicasComunidade` without a greater `geradoEm`; `apps/manager/tests/interface/app.test.tsx` — block in the drawer (R16, R17). `packages/cli/test/controller.test.ts` — `profile video --explain` with the sixth part and the home unchanged (`snapshot`), local profile without the part (R18).
 - **Limits:** `packages/cli/test/controller.test.ts` — no MCP tool returns the tip text (R19). `apps/web/test/legal.test.ts` and the `agent/texts.test.ts` files — section only with `ligado`, two languages, no "seguro" (R20 to R22).

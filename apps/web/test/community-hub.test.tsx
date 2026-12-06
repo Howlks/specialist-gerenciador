@@ -1,5 +1,5 @@
 // The community page (docs/specs/site/community-hub.md) and the showcase that is always there (docs/specs/site/community.md).
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -8,7 +8,7 @@ import { changeState } from '@/lib/state'
 import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
 import { sitemapXml } from '@/features/files/public-files'
 import { CommunityHub } from '@/features/community/CommunityHub'
-import { DISCUSSION_CATEGORIES, readContributors } from '@/features/community/hub'
+import { readContributors } from '@/features/community/hub'
 import { Header, ROUTES } from '@/features/layout/Header'
 import { titleOf } from '@/features/layout/PageTitle'
 import { Home } from '@/features/home/Home'
@@ -78,15 +78,36 @@ describe('community page: sections (R3 to R12)', () => {
     render(<Providers config={buildPublicConfig(realConfig)}><CommunityHub /></Providers>)
     const disc = section('Discussões no GitHub')!
     const links = within(disc).getAllByRole('link')
+    // No categories read by the build: the new English slugs.
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       'https://github.com/Howlks/specialist-gerenciador/discussions',
-      ...DISCUSSION_CATEGORIES.map((c) => `https://github.com/Howlks/specialist-gerenciador/discussions/categories/${c.slug}`),
+      ...['q-a', 'ideas', 'show-and-tell', 'announcements', 'packs'].map((slug) => `https://github.com/Howlks/specialist-gerenciador/discussions/categories/${slug}`),
     ])
     expect(links.map((a) => a.textContent?.replace(/\s*\(abre numa nova aba\)/, ''))).toEqual(['Abrir as discussões', 'Dúvidas', 'Ideias', 'Mostre seu setup', 'Novidades', 'Comentários dos itens'])
     for (const a of links) {
       expect(a.getAttribute('target')).toBe('_blank')
       expect(a.getAttribute('rel')).toBe('noopener noreferrer')
     }
+  })
+
+  it('the category links follow the slugs the build read, before and after the owner renames them (R6, R14)', () => {
+    const before = { contributors: null, discussions: { slugs: { questions: 'duvidas', ideas: 'ideias', showSetup: 'mostre-seu-setup', news: 'novidades', itemComments: 'pacotes' }, giscusCategory: 'Pacotes' } }
+    const { unmount } = render(<Providers config={buildPublicConfig(realConfig, {}, before)}><CommunityHub /></Providers>)
+    const hrefs = () => within(section('Discussões no GitHub')!).getAllByRole('link').slice(1).map((a) => a.getAttribute('href')!.split('/categories/')[1])
+    expect(hrefs()).toEqual(['duvidas', 'ideias', 'mostre-seu-setup', 'novidades', 'pacotes'])
+    unmount()
+    // A slug that is not a GitHub slug falls back to the new English one.
+    render(<Providers config={buildPublicConfig(realConfig, {}, { discussions: { slugs: { questions: 'q-a', ideas: '../evil', showSetup: 'Show and tell' } } })}><CommunityHub /></Providers>)
+    expect(hrefs()).toEqual(['q-a', 'ideas', 'show-and-tell', 'announcements', 'packs'])
+  })
+
+  it('giscus uses the category name the build read by its id; without it, the config name (R14)', () => {
+    expect(buildPublicConfig(realConfig).comunidade.giscus.categoria).toBe(realConfig.comunidade.giscus.categoria)
+    expect(buildPublicConfig(realConfig, {}, { discussions: { giscusCategory: 'Packs' } }).comunidade.giscus.categoria).toBe('Packs')
+    expect(buildPublicConfig(realConfig, {}, { discussions: { giscusCategory: '' } }).comunidade.giscus.categoria).toBe(realConfig.comunidade.giscus.categoria)
+    // Without the category id the build has nothing to look up: the config name stays.
+    const noId = { ...realConfig, comunidade: { ...realConfig.comunidade, giscus: { ...realConfig.comunidade.giscus, categoriaId: '' } } }
+    expect(buildPublicConfig(noId, {}, { discussions: { giscusCategory: 'Packs' } }).comunidade.giscus.categoria).toBe(realConfig.comunidade.giscus.categoria)
   })
 
   it('Discord: only discord.gg or discord.com/invite with a code; anything else hides the section (R7)', () => {
@@ -153,7 +174,7 @@ describe('community page: sections (R3 to R12)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Community' })).toBeTruthy()
     expect(within(section('Community showcase')!).getByRole('button', { name: 'Submit my pack' })).toBeTruthy()
     expect(within(section('Got a pack from someone?')!).getByRole('link', { name: /Paste a code/ })).toBeTruthy()
-    expect(within(section('Discussions on GitHub')!).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' '))).toContain('Questions (opens in a new tab)')
+    expect(within(section('Discussions on GitHub')!).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' '))).toContain('Q&A (opens in a new tab)')
     expect(within(section('Discord')!).getByRole('link', { name: /Join the Discord/ })).toBeTruthy()
     expect(within(section('Contributors')!).getAllByRole('link')[0]!.textContent).toMatch(/code, pack/)
   })
@@ -192,6 +213,8 @@ describe('the showcase is always there (community.md R8 to R11, R16)', () => {
       expect(url.pathname).toBe('/Howlks/specialist-gerenciador/issues/new')
       expect(url.searchParams.get('title')).toBe('Pack: ')
       expect(url.searchParams.get('template')).toBe('pack.yml')
+      // The form the link names exists (github-surfaces R5).
+      expect(existsSync(join(ROOT, '.github/ISSUE_TEMPLATE', url.searchParams.get('template')!))).toBe(true)
       expect(router.push).not.toHaveBeenCalled()
     } finally {
       open.mockRestore()

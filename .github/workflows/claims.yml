@@ -1,7 +1,7 @@
 name: Author claim · Pedido de autoria
 
 # Checks an author claim (issue with the "claim" label): the issue author owns the repository, or the repository's default
-# branch has .github/specialist-agent-claim with the issue address. Comments the result. When curation adds "aprovado",
+# branch has .github/specialist-agent-claim with the issue address. Comments the result. When curation adds "approved" ("aprovado" before the rename),
 # it checks again and writes claim { login, since } on the item in data/catalogo.json. See docs/specs/operations/author-claim.md.
 # Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
@@ -25,8 +25,8 @@ concurrency:
 
 jobs:
   check:
-    # A label other than claim or aprovado does not run it again.
-    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'aprovado'))
+    # A label other than claim or the approval label (approved, or aprovado before the rename) does not run it again.
+    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,18 +36,18 @@ jobs:
           node-version: 24
       - name: Install dependencies · Instalar as dependências
         run: npm ci --ignore-scripts
-      - name: Ensure the claim label · Garantir o rótulo claim
-        run: gh label create claim --color 8250DF --description "Author claim on a catalog item · Pedido de autoria de um item do catálogo" --force
+      - name: Ensure the labels · Garantir os rótulos
+        run: node scripts/github.mjs labels claim approved
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # The issue data comes in through environment variables, never pasted into the script. It writes only when the run
-      # is the aprovado label being added, or Run workflow (the script also requires the aprovado label on the issue).
+      # is the approval label being added, or Run workflow (the script also requires the approval label on the issue).
       - name: Check the proof · Conferir a prova
         id: check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
-          APROVADO: ${{ github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && github.event.label.name == 'aprovado') }}
+          APROVADO: ${{ github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && (github.event.label.name == 'approved' || github.event.label.name == 'aprovado')) }}
         run: |
           if [ "$APROVADO" = "true" ]; then
             node scripts/claims.mjs --issue "$ISSUE" --comment "$RUNNER_TEMP/claim.md" --record

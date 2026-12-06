@@ -1,0 +1,37 @@
+name: Sync labels · Sincronizar rótulos
+
+# Creates or updates every label the robots and the issue forms use, with its color and "English · Português"
+# description; a label that still has its earlier Portuguese name (aprovado, curadoria, em-analise) is renamed in place,
+# so it keeps its issues. docs/specs/operations/github-surfaces.md (R2)
+# Runs when the label list changes and when you ask. Push runs only with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  push:
+    branches: [v3]
+    paths: ["scripts/github.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: labels
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Sync every label · Sincronizar todos os rótulos
+        run: node scripts/github.mjs labels --all
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

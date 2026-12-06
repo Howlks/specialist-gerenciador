@@ -1,4 +1,4 @@
-name: Segurança do código
+name: Code security · Segurança do código
 
 # Analysis of the project's own code (CodeQL) and the OpenSSF Scorecard score.
 # Both are free only in a public repository: with the repository private, the jobs are skipped.

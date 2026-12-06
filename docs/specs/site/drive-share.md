@@ -10,7 +10,7 @@ The feature stays hidden until the owner turns it on: it needs the Picker app id
 
 ## Rules
 
-R1. The two buttons only show with all of: the site's account on (`conta.googleClientIdWeb`, `site/site-google-account.md` R1), the Picker app id `conta.googlePickerAppId` (the Google Cloud project number, digits only) and the browser key from the build variable `SA_GOOGLE_PICKER_KEY`, and the account connected in this browser (a signed-in user, even with the one-hour sync access expired). With any of them missing, nothing of this feature shows, and the generated HTML never has the buttons. The key never goes into the repository: the "Publicar o site" build reads it from the repository variable of the same name.
+R1. The two buttons only show with all of: the site's account on (`conta.googleClientIdWeb`, `site/site-google-account.md` R1), the Picker app id `conta.googlePickerAppId` (the Google Cloud project number, digits only) and the browser key from the build variable `SA_GOOGLE_PICKER_KEY`, and the account connected in this browser (a signed-in user, even with the one-hour sync access expired). With any of them missing, nothing of this feature shows, and the generated HTML never has the buttons. The key never goes into the repository: the "Publish site" build reads it from the repository variable of the same name.
 R2. The Drive access is asked for apart from the sign-in, only when the user clicks one of the two buttons (incremental consent): a second Google Identity Services token client with only the `drive.file` scope and `include_granted_scopes: false`, so that token covers only `drive.file`. The sign-in scopes do not change (`core/google-login.md` R1), and opening a page or signing in never asks for `drive.file`. The request carries the account's e-mail as `login_hint`.
 R3. The `drive.file` token stays only in the page's memory, for its `expires_in` (default 3600 s) minus 60 s: it is never written to `localStorage`, `sessionStorage` or the sign-in session (`sa-account`), and it never passes through the sign-in's token handling. A token response without the `drive.file` scope is revoked and becomes the `denied` error. Reloading the page forgets it, and so do signing out ("Sair" or "Apagar meus dados do Drive"), signing out in another tab (`site/site-google-account.md` R18) and changing account: the token is revoked with Google (best effort), a request still waiting ends, a token that arrives after that is revoked, and the next account gets its own access, asked again with its own e-mail. The "Abrir no Google Drive" link of the last saved file goes away with it.
 R4. "Salvar no Google Drive" ("Save to Google Drive") sits in the Share box, under the link. The click creates one text file (`text/plain`) in the user's Drive, named "Pack do Specialist Agent.txt" ("Specialist Agent pack.txt" in English), with the `/pack?c=<code>` link (`site/shared-pack.md` R7), a line on how to open it and the code. It then opens the file in Drive in a new tab, and the box keeps the "Abrir no Google Drive" ("Open in Google Drive") link, in case the browser blocked the tab. Drive's own sharing does the rest: the site never changes who can see the file.
@@ -29,12 +29,12 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 - `apps/web/src/features/drive/DriveButtons.tsx:98` — `OpenFromDrive`, the Picker button and the code it finds (R5, R6)
 - `apps/web/src/features/drive/DriveButtons.tsx:18` — `packFileText`, the file text (R4)
 - `apps/web/src/lib/codes.ts:24` — `findCode`, the first code with a catalog id in a text (R5)
-- `apps/web/src/lib/config.ts:125` — `driveShareOn` and the `conta` fields from the config and the build variable (R1)
+- `apps/web/src/lib/config.ts:135` — `driveShareOn` and the `conta` fields from the config and the build variable (R1)
 - `apps/web/src/lib/data.server.ts:10` — the key read from the build environment (R1)
 - `apps/web/src/features/account/AccountProvider.tsx:46` — the access created only with the feature on, one per account, forgotten on sign-out, on a sign-out in another tab and on an account change (R1, R3)
 - `apps/web/src/lib/csp.ts:8` — `ALLOWED_FRAMES` (R8)
 - `apps/web/src/features/legal/privacy.ts:37` — `driveShareText`, the privacy lines (R9)
-- `.github/workflows/publicar-site.yml:52` — `SA_GOOGLE_PICKER_KEY` in the build (R1)
+- `.github/workflows/publicar-site.yml:56` — `SA_GOOGLE_PICKER_KEY` in the build (R1)
 
 ## Tests
 

@@ -16,7 +16,7 @@ No password, conversation, personal file or browsing history. The `drive.appdata
 
 ## Turn on sign-in (once, about 10 minutes, free)
 
-Done on 2026-12-03: the project, both clients, the two client IDs in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret exist, and the app is published ("In production"). The site shows the button from its next publication, and the manager from the next version built by **Lançar versão**. The steps below stay as the record of how it was set up. While the fields are empty, the sign-in button does not show on the site or in the manager.
+Done on 2026-12-03: the project, both clients, the two client IDs in `data/config.json` and the `SA_GOOGLE_DESKTOP_SECRET` secret exist, and the app is published ("In production"). The site shows the button from its next publication, and the manager from the next version built by **Release**. The steps below stay as the record of how it was set up. While the fields are empty, the sign-in button does not show on the site or in the manager.
 
 1. Open [console.cloud.google.com](https://console.cloud.google.com) with your Google account and create a project named **Specialist Agent**.
 2. In **APIs & Services > Library**, search for **Google Drive API** and click **Enable**.
@@ -28,7 +28,7 @@ Done on 2026-12-03: the project, both clients, the two client IDs in `data/confi
 5. In **Data access**, add the scopes `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `.../auth/drive.appdata`. Do not add others (sending a pack through Drive adds `.../auth/drive.file`, below).
 6. In **Clients**, create two:
    - **Web application** (the site): in **Authorized JavaScript origins**, put `https://specialistagent.com.br` and, to test on your computer, `http://localhost:4321`. No redirect URI is needed. Copy the **Client ID** to `data/config.json`, field `conta.googleClientIdWeb`.
-   - **Desktop app** (the manager): copy the **Client ID** to `conta.googleClientIdDesktop`. The **client secret** does not go into the repository: create the secret `SA_GOOGLE_DESKTOP_SECRET` in GitHub, Settings, Secrets and variables, Actions, and paste it there. The **Lançar versão** Action puts the key inside the package at build time (for an installed app, Google does not treat this key as a real secret; the protection is PKCE).
+   - **Desktop app** (the manager): copy the **Client ID** to `conta.googleClientIdDesktop`. The **client secret** does not go into the repository: create the secret `SA_GOOGLE_DESKTOP_SECRET` in GitHub, Settings, Secrets and variables, Actions, and paste it there. The **Release** Action puts the key inside the package at build time (for an installed app, Google does not treat this key as a real secret; the protection is PKCE).
 7. Commit `data/config.json`. The site publishes by itself with the sign-in button, and the next manager version already ships with sign-in.
 
 ## Send and open a pack through Drive
@@ -36,7 +36,7 @@ Done on 2026-12-03: the project, both clients, the two client IDs in `data/confi
 "Salvar no Google Drive" (in Share, on My setup) and "Abrir um pack do Drive" (on `/packs` and `/pack`) stay hidden until all of the steps below are done (`docs/specs/site/drive-share.md` R1). They ask for `drive.file` only in the click, with a token kept only in the page's memory.
 
 1. In the same Google Cloud project, **APIs & Services > Library**: search for **Google Picker API** and click **Enable** (the Drive API is already on).
-2. **APIs & Services > Credentials > Create credentials > API key**. Restrict it: **Application restrictions > Websites** with `https://specialistagent.com.br/*` and `https://docs.google.com/*`; **API restrictions** with **Google Picker API** only. The key does not go into the repository: create the repository variable `SA_GOOGLE_PICKER_KEY` (GitHub, Settings, Secrets and variables, Actions, **Variables**) with it. The **Publicar o site** build reads it from there. It is a browser key: anyone can see it in the page, so the website restriction is what protects it.
+2. **APIs & Services > Credentials > Create credentials > API key**. Restrict it: **Application restrictions > Websites** with `https://specialistagent.com.br/*` and `https://docs.google.com/*`; **API restrictions** with **Google Picker API** only. The key does not go into the repository: create the repository variable `SA_GOOGLE_PICKER_KEY` (GitHub, Settings, Secrets and variables, Actions, **Variables**) with it. The **Publish site** build reads it from there. It is a browser key: anyone can see it in the page, so the website restriction is what protects it.
 3. Copy the **project number** (Google Cloud home, **Project info**; digits only) to `data/config.json`, field `conta.googlePickerAppId`.
 4. In **Google Auth Platform > Data access**, add the scope `.../auth/drive.file` (the same step as the context controller's Drive export). It is a non-sensitive scope.
 5. Commit `data/config.json`. The next site publication shows the two buttons to whoever is signed in, and the privacy policy gets the `drive.file` line.
