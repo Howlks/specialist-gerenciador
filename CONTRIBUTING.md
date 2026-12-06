@@ -11,7 +11,7 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 | Ask a question | Discussions > Duvidas (Questions) |
 | Request a feature or a pack that does not exist yet | Discussions > Ideias (Ideas) |
 | Suggest a GitHub project for the catalog | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=sugerir-projeto.yml) (Suggest a project) |
-| Claim a catalog item I maintain | [Issue "Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (Claim an item; see below) |
+| Claim a catalog item I maintain | [Issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (see below) |
 | Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) (Send a pack) already filled in) |
 | Report a bug | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=erro.yml) (Report a bug) |
 | Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
@@ -46,7 +46,7 @@ Support and affiliate links **never** change the order, the stars, the filters o
 
 If you maintain a project that is in the catalog, you can claim its item and then propose its description, links and videos.
 
-1. Open the [issue "Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) with the item page address (`/items/<id>`).
+1. Open the [issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) with the item page address (`/items/<id>`).
 2. Proof, one of the two: you open the issue with the GitHub account that owns the repository (a personal repository only), or the default branch of the repository has the file `.github/specialist-agent-claim` with the address of the issue. A repository owned by an organization only accepts the file. A robot checks the proof and comments; after you add the file, edit the issue to check again.
 3. Curation reviews the claim and approves it with the `aprovado` label. The item then records your login (`claim`).
 4. Propose changes by pull request, only in the item's description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). The order of items and packs, the stars, the seal, the install and the advanced use stay with curation and the automatic analysis.

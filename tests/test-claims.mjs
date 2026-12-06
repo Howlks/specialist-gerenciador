@@ -14,6 +14,8 @@ test("the item comes from the page address, ?item= or the form field (R1)", () =
   assert.equal(claimedItemId("veja https://specialistagent.com.br/explore?item=claude-mem&lang=en"), "claude-mem");
   assert.equal(claimedItemId("### Item do catálogo\n\n Superpowers \n\n### Prova\n\nArquivo"), "superpowers");
   assert.equal(claimedItemId("### Item do catálogo\n\nnão sei\n"), null);
+  // The form's bilingual label (English first).
+  assert.equal(claimedItemId("### Catalog item · Item do catálogo\n\nclaude-mem\n\n### Proof · Prova\n\nx"), "claude-mem");
   assert.equal(claimedItemId(""), null);
 });
 
@@ -59,7 +61,7 @@ test("withClaim records a new claim, keeps the same login and refuses another on
   assert.equal(withClaim(catalogo, "zzz", "obra", "2026-12-05").status, "missing");
 });
 
-test("the comment is in Portuguese and English and never says safe (R4, R5)", () => {
+test("the comment is in English and then Portuguese and never says safe (R4, R5)", () => {
   const issue = { author: "obra", url: URL_12 };
   const passed = claimComment({ ok: true, proof: "issue" }, { item, issue });
   assert.match(passed, /A prova passou: @obra é o dono de `obra\/superpowers`/);
@@ -75,6 +77,11 @@ test("the comment is in Portuguese and English and never says safe (R4, R5)", ()
   for (const text of [passed, approved, missing, claimComment({ ok: false, problem: "item" }, { issue })]) {
     assert.doesNotMatch(text, /\bsegur[oa]\b|\bsafe\b|\bsecure\b/i);
     assert.match(text, /\n---\n/);
+    // English first, the Portuguese translation after the rule.
+    const [en, pt] = text.split("\n---\n");
+    assert.match(en, /\b(the|The|this|This|I|Curation|Nothing)\b/);
+    assert.doesNotMatch(en, /\b(não|prova|curadoria|Nada)\b/);
+    assert.match(pt, /\b(prova|curadoria|Nada|Não)\b/);
   }
 });
 

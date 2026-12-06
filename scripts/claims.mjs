@@ -22,7 +22,7 @@ export function claimedItemId(body) {
   const link = /\/items\/([a-z0-9][a-z0-9._-]{0,63})(?![a-z0-9._-])/i.exec(text) || /[?&]item=([a-z0-9][a-z0-9._-]{0,63})(?![a-z0-9._-])/i.exec(text);
   let id = link?.[1];
   if (!id) {
-    const field = /^###\s*Item[^\n]*\n+\s*([^\n]+)/im.exec(text);
+    const field = /^###\s*(?:Catalog item|Item)[^\n]*\n+\s*([^\n]+)/im.exec(text);
     id = field?.[1].trim();
   }
   id = String(id || "").trim().toLowerCase();
@@ -86,7 +86,7 @@ const PROBLEMS = {
   ],
 };
 
-/** The comment, in Portuguese and English (R4, R5). `recorded` is the status of withClaim on approval, if any. */
+/** The comment, in English and then Portuguese (R4, R5). `recorded` is the status of withClaim on approval, if any. */
 export function claimComment(result, { item, issue, recorded } = {}) {
   const fill = (s) => s.replaceAll("{file}", CLAIM_FILE).replaceAll("{url}", issue?.url || "");
   const pt = [];
@@ -126,7 +126,7 @@ export function claimComment(result, { item, issue, recorded } = {}) {
       en.push("Nothing was saved in the catalog.");
     }
   }
-  return `${pt.join("\n\n")}\n\n---\n\n${en.join("\n\n")}\n`;
+  return `${en.join("\n\n")}\n\n---\n\n${pt.join("\n\n")}\n`;
 }
 
 // ---------- network (GitHub API) ----------
@@ -136,7 +136,7 @@ async function api(path, token, { allow404 = false } = {}) {
     headers: { accept: "application/vnd.github+json", "user-agent": "specialist-agent-claims", ...(token ? { authorization: `Bearer ${token}` } : {}) },
   });
   if (allow404 && r.status === 404) return null;
-  if (!r.ok) throw new Error(`GitHub ${r.status} em ${path}`);
+  if (!r.ok) throw new Error(`GitHub ${r.status} on ${path}`);
   return r.json();
 }
 
@@ -161,11 +161,11 @@ async function main() {
   const opts = args(process.argv.slice(2));
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
   const home = process.env.GITHUB_REPOSITORY || "Howlks/specialist-gerenciador";
-  if (!Number.isInteger(opts.issue) || opts.issue < 1 || !opts.comment) throw new Error("use --issue <n> --comment <arquivo>");
+  if (!Number.isInteger(opts.issue) || opts.issue < 1 || !opts.comment) throw new Error("use --issue <n> --comment <file>");
   const raw = await api(`/repos/${home}/issues/${opts.issue}`, token);
   const labels = (raw.labels || []).map((l) => (typeof l === "string" ? l : l.name));
   if (raw.pull_request || !labels.includes("claim")) {
-    console.log("Não é um pedido de autoria.");
+    console.log("Not an author claim.");
     writeFileSync(opts.comment, "");
     return;
   }
@@ -190,12 +190,12 @@ async function main() {
     }
   }
   writeFileSync(opts.comment, claimComment(result, { item, issue, recorded: recorded === "none" ? "failed" : recorded }));
-  console.log(`Pedido #${opts.issue}: ${result.ok ? `prova ${result.proof}` : `sem prova (${result.problem})`}${recorded ? `, registro ${recorded}` : ""}.`);
+  console.log(`Claim #${opts.issue}: ${result.ok ? `proof ${result.proof}` : `no proof (${result.problem})`}${recorded ? `, record ${recorded}` : ""}.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   main().catch((e) => {
-    console.error(`Pedido de autoria parado: ${e.message}`);
+    console.error(`Author claim stopped: ${e.message}`);
     process.exit(1);
   });
 }
