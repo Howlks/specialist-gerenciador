@@ -50,10 +50,10 @@
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "versao": "3.6.0",
+  "versao": "3.7.0",
   "agente": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.6.0/specialist-agent-3.6.0.tgz",
-   "sha256": "1e58810eaf3fc199775ab520a3ec9ef30d6dfa87e0eec36d6b5a389a792d39f6"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.7.0/specialist-agent-3.7.0.tgz",
+   "sha256": "4a8b012a4c076a2958f9ab24adc95b574182191e32971da2efadf9a72f8bc380"
   },
   "porta": 47821,
   "videoThumbnails": false
