@@ -135,6 +135,7 @@ export const base = {
   'f.dead': 'Discontinued',
   'f.stale': 'Idle',
   'f.allTypes': 'All types',
+  'f.allAis': 'All AIs',
   'f.none': 'Nothing matches these filters.',
   search: 'Search',
   'search.installed': 'Search what is installed',
@@ -261,6 +262,7 @@ export const base = {
   // Names for the screen reader and empty states (UX audit).
   'f.byStatus': 'Filter by status',
   'f.byType': 'Filter by type',
+  'f.byAi': 'Filter by AI',
   'f.byTheme': 'Filter by theme',
   'col.toggle': 'Enabled',
   'col.actions': 'Actions',

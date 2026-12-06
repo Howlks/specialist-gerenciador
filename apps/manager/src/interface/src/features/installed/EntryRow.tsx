@@ -25,6 +25,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
   const scan = useUi((s) => s.scan)
   const usage = useUi((s) => s.usage?.[s.usageDays])
   const item = useUi((s) => (e.itemId ? s.byId[e.itemId] : undefined))
+  const home = useUi((s) => s.paths.home)
   const u = usageOf(e, usage, scan.entries)
   const stop = (fn: () => void) => (ev: { stopPropagation(): void }) => {
     ev.stopPropagation()
@@ -51,7 +52,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
             </span>
           )}
         </b>
-        <small title={sourceLine(e, t)}>{sourceLine(e, t)}</small>
+        <small title={sourceLine(e, t, home)}>{sourceLine(e, t, home)}</small>
       </div>
       <div>
         <Kind kind={e.kind} label={kindLabel} />

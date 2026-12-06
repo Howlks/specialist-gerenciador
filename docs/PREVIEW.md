@@ -67,6 +67,10 @@ An AI-generated image does not count as "before" or "after": the preview shows t
 - Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item and 4 per pack (the most the pack card shows).
 - **Never** download, cut or host the video, or the thumbnail. The site shows YouTube's own thumbnail (from `i.ytimg.com`, lazy, with no referrer) under the title and the creator, and the manager shows its own text card, with the same thumbnail only while the feed switch `app.videoThumbnails` is on (`docs/specs/manager/drawer-and-media.md` R27); the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
 
+### Where suggestions come from
+
+Every Tuesday the **Sugerir vídeos** Action searches the YouTube Data API for new videos about part of the catalog items and comments them on the **Sugestões de vídeos** issue (see [CURATION.md](CURATION.md#every-week)). A suggestion is only a lead: the rules above still decide, and the check below stays mandatory for every video, suggested or not. The oEmbed answer is the only source of `titulo`, `criador` and `canal`; nothing from the YouTube Data API (titles, channel names, dates, durations from the comment) is ever stored in the catalog, and a daily cleanup deletes the comments after 28 days (by day 29, within the 30 days the YouTube API rules allow).
+
 ### Check before adding
 
 For YouTube, oEmbed says whether the video exists and whether the owner allows embedding. Only what answers **200** gets in:

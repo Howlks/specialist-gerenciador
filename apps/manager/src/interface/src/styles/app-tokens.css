@@ -1,5 +1,5 @@
 /* App colors that complement the brand ones: sidebar, soft status backgrounds and info blue.
-   Text contrast (installed-screen.md R33): the brand's --faint is too light for text in the window, so it is overridden here,
+   Text contrast (installed-screen.md R34): the brand's --faint is too light for text in the window, so it is overridden here,
    the text on the soft pills uses the --*-text tones, darker than --copper, --ok and --slow in light (4.5:1 or more),
    and copper text (links, eyebrows, summaries) uses --copper-text, because --copper is under 4.5:1 on --bg, --panel and --copper-soft in light. */
 :root {

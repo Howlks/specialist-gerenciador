@@ -26,7 +26,7 @@ export function Suggestions() {
         {list.map((x) => {
           const title = x.pack ? ptx(x.pack, 'name') : tx(x.item, 'name')
           const action = x.pack ? t('a.complete') : t('a.install')
-          // The button carries the name of the card for the screen reader (installed-screen.md R32). A pack card opens its first
+          // The button carries the name of the card for the screen reader (installed-screen.md R33). A pack card opens its first
           // missing item, so its name says the item and the pack.
           return (
             <ItemCard

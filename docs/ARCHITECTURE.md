@@ -144,7 +144,7 @@ flowchart TB
 
     subgraph scripts["scripts/"]
         dados["data.mjs<br/>(validate, public-catalog,<br/>feed-app, courses)"]
-        robos["atualizar, seguranca,<br/>descobrir, comunidade"]
+        robos["atualizar, seguranca,<br/>descobrir, comunidade,<br/>video-suggestions"]
         lancar["versao, ligar-agente,<br/>publicar-site, manutencao,<br/>conferir-agente"]
     end
 
@@ -171,7 +171,7 @@ flowchart TB
         validar["Validar<br/>Testar a instalação"]
         lancarv["Lançar versão"]
         publicar["Publicar o site"]
-        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos"]
+        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos<br/>Sugerir vídeos"]
         codigo["Segurança do código<br/>(CodeQL and Scorecard)"]
     end
 

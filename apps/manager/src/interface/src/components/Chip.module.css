@@ -3,7 +3,7 @@
 .chip:hover { border-color: var(--line2); color: var(--ink) }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
 .static { cursor: default }
-/* The count keeps the chip color: no fade, so it reaches 4.5:1 like the label (installed-screen.md R33). */
+/* The count keeps the chip color: no fade, so it reaches 4.5:1 like the label (installed-screen.md R34). */
 .n { font-size: 11px; font-weight: 700 }
 .chip:disabled { opacity: .45; cursor: default }
 .chip:disabled:hover { border-color: var(--line); color: var(--muted) }

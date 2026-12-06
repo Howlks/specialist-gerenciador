@@ -1,6 +1,6 @@
 // Calculations made from the state: status, counts, usage and what is busy.
 import type { CatalogItem } from '../../../shared/catalog'
-import type { Entry, ItemStatus, Job, OS, ScanState, UsageTotals } from '../../../shared/types'
+import { type Ai, type Entry, type ItemStatus, type Job, type OS, type ScanState, type UsageTotals, isOtherAi } from '../../../shared/types'
 import type { CatalogText } from '../lib/catalog'
 import type { Translate } from '../i18n'
 
@@ -12,7 +12,15 @@ export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.s
 /** The worst warning appears first in the list. */
 export const STATUS_RANK: Record<ItemStatus, number> = { descontinuado: 4, atualizar: 3, parado: 2, atualizado: 1, desconhecido: 0 }
 
-export const installedIds = (entries: Entry[]) => new Set(entries.map((e) => e.itemId).filter((x): x is string => !!x))
+/** An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for the Claude Code install. */
+export { isOtherAi }
+
+/** The AIs of the chip row, in order, with the names their makers use. */
+export const ENTRY_AIS: readonly Ai[] = ['claude', 'cursor', 'codex']
+export const AI_LABEL: Record<Ai, string> = { claude: 'Claude Code', cursor: 'Cursor', codex: 'Codex' }
+
+/** Catalog items installed for the install the window makes, which goes to Claude Code: Cursor and Codex do not count (R6). */
+export const installedIds = (entries: Entry[]) => new Set(entries.filter((e) => !isOtherAi(e)).map((e) => e.itemId).filter((x): x is string => !!x))
 
 export function busyKeys(jobs: Job[], pending: ReadonlySet<string>) {
   const s = new Set(pending)
@@ -55,7 +63,8 @@ const connector = (s: string) => 'plugin:' + s.replace(/[^\w-]/g, '_') // connec
 
 /** Usage of an installed thing (usage.md, R9 and R10). `installed` is the whole list, for the fallback of R9. */
 export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed: readonly Entry[] = []): { uses: number; last: string | null } | null {
-  if (!tt) return null
+  // No usage history is read for Cursor and Codex, and Claude Code's is never theirs by name (manager-across-ais.md R10).
+  if (!tt || isOtherAi(e)) return null
   const keys = new Set<string>()
   if (e.source === 'plugin') {
     if (e.kind === 'mod' || !hasInventory(e)) return null
@@ -90,7 +99,7 @@ export function usageOf(e: Entry, tt: UsageTotals | null | undefined, installed:
  * costs 0 tokens (Claude Code leaves it out of its listing) weighs nothing, so it stays out.
  */
 export function idleEligible(e: Entry) {
-  if (!e.can.toggle || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
+  if (isOtherAi(e) || !e.can.toggle || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
   if (e.source === 'skill') return e.tokens !== 0
   if (e.source !== 'plugin') return true
   const inv = e.inventory
@@ -99,7 +108,8 @@ export function idleEligible(e: Entry) {
 
 /** What goes into the context share (usage.md R24): an enabled standalone skill, plugin with an inventory (not a mod) or connector. */
 export function weighsOnContext(e: Entry) {
-  if (e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
+  // The share is of Claude Code's context: a Cursor or Codex item weighs on its own AI (manager-across-ais.md R10).
+  if (isOtherAi(e) || e.enabled === false || !['plugin', 'skill', 'mcp'].includes(e.source)) return false
   return e.source !== 'plugin' || (e.kind !== 'mod' && hasInventory(e))
 }
 
@@ -135,10 +145,25 @@ export function contextTokens(entries: readonly Entry[], details: Readonly<Recor
 export const idleEntries = (entries: Entry[], t30: UsageTotals | null | undefined) =>
   t30 ? entries.filter(idleEligible).filter((e) => (usageOf(e, t30, entries)?.uses || 0) === 0) : []
 
-/** How many skills can be taken to the web. */
-export const webSkills = (e: Entry) => (e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)
+/** How many skills can be taken to the web. A Cursor or Codex skill is not offered (manager-across-ais.md R11). */
+export const webSkills = (e: Entry) => (isOtherAi(e) ? 0 : e.source === 'skill' ? 1 : e.source === 'plugin' ? e.inventory?.skills.length || 0 : 0)
 
-export function sourceLine(e: Entry, t: Translate): string {
+/** A path with `~` in place of the home folder (any case and slash on Windows). */
+export function tildePath(path: string, home: string | null | undefined): string {
+  if (!home) return path
+  const h = home.replace(/[\\/]+$/, '')
+  const win = /^[a-z]:[\\/]/i.test(h) || h.startsWith('\\\\')
+  const same = win ? path.slice(0, h.length).toLowerCase() === h.toLowerCase() : path.startsWith(h)
+  return same && (path.length === h.length || /[\\/]/.test(path[h.length]!)) ? '~' + path.slice(h.length) : path
+}
+
+/** The source line under the name. `home` puts `~` in the folder of a Cursor and Codex skill (manager-across-ais.md R9). */
+export function sourceLine(e: Entry, t: Translate, home?: string | null): string {
+  if (isOtherAi(e)) {
+    const ai = AI_LABEL[e.ai!]
+    if (e.source === 'mcp') return `${ai} · ${t('src.mcp')} · ${e.description || e.transport || ''}`
+    return `${ai} · ${tildePath(e.path || e.id, home)}`
+  }
   if (e.source === 'plugin') return e.id
   if (e.source === 'skill') return (e.enabled === false ? t('src.disabledSkill') : '~/.claude/skills/') + e.id
   if (e.source === 'mcp') return `${t('src.mcp')} · ${e.description || e.transport || ''}`
@@ -162,7 +187,7 @@ export const versionText = (e: Entry) =>
 export type InstalledTab = 'switchable' | 'other'
 
 /** Installed tab of an entry. */
-export const tabOf = (e: Entry): InstalledTab => (e.can.toggle ? 'switchable' : 'other')
+export const tabOf = (e: Entry): InstalledTab => (e.can.toggle || isOtherAi(e) ? 'switchable' : 'other')
 
 /** First check: a check is running and no entry has a status yet (the screen shows the panel, not the list). */
 export const isFirstCheck = (scan: ScanState) => scan.checking && scan.entries.length > 0 && !scan.entries.some((e) => statusOf(scan, e))

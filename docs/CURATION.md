@@ -19,6 +19,14 @@ On Thursday, the **Descobrir projetos** Action opens an issue with candidates. F
 
 On Monday, the **Atualizar catálogo** Action updates the stars and opens "Revisar no catálogo" when something needs a look: renamed, archived and not found repositories, and the section **Subida fora do ritmo** (Gain far above the usual pace). That section lists the repositories that gained at least 50 stars in the week and at least 5 times their usual weekly pace. They can lead the "Em alta na semana" order on the site and in the window, so check each one: a launch or a viral post is fine; signs of bought stars (a jump with no release, no news and no new issues) mean the item leaves the catalog or gets a curation note. Nothing is hidden automatically (`docs/specs/operations/stats-update.md` R23).
 
+On Tuesday, the **Sugerir vídeos** Action looks on YouTube (YouTube Data API) for new videos about a sixth of the items, the ones with fewer than 6 videos, in a rotation by `id` that covers them all every 6 weeks, and comments up to 3 per item on the standing issue **Sugestões de vídeos** (label `videos`). It is only a list: nothing enters the catalog, the site or the manager on its own. For each video you want:
+
+1. Open it and check that it shows the tool (the rules in [PREVIEW.md](PREVIEW.md#creator-videos)).
+2. Run the oEmbed check and copy `titulo`, `criador` and `canal` from its answer, never from the comment: the YouTube Data API data never goes into the catalog.
+3. Add it to the item's `videos` with the check date in `verificado`.
+
+Each comment is deleted after 28 days by a cleanup that runs every day, so it is gone by day 29 (the YouTube API rules keep that data at most 30 days); decide within four weeks. A video not taken does not come back while its comment is up, but it can come back in a later run once the comment is gone. A very long comment leaves the last items out and says which; run them again with `items`. For a backfill, **Actions > Sugerir vídeos > Run workflow** takes up to 24 ids in `items` and a window in days in `since_days` (1 to 365). When an item's name alone finds unrelated videos (a common word), give it a `videoQuery` (see the table below).
+
 ## Released commit
 
 The **Segurança do catálogo** Action reads the repository of every catalog item, of any kind, at its HEAD and records in `data/seguranca.json` the full commit it read, how many files it read and their hash, with 30 days of history. `seg.commit` names the **released** commit (`released`), not the newest one: a new commit is released after 7 days (the same day for an official item) if it did not bring a code finding above information that the released one does not have. While installs still take HEAD, the seal also shows the newest reading's new findings, so a risk in a held commit still puts the item at risk and fails the pull request check.
@@ -64,6 +72,7 @@ The **Segurança do catálogo** Action reads the repository of every catalog ite
 | `note` | Something important, such as a non-commercial license |
 | `poderes` | From 2 to 4 short sentences with what you can do with the project. They show in "Mais detalhes" (More details) in My setup. English in `en.poderes`. |
 | `videos` | Optional, also in packs. Creator videos on YouTube or Instagram: `[{ "url", "titulo", "criador", "canal", "idioma", "verificado" }]`. See [PREVIEW.md](PREVIEW.md#creator-videos). |
+| `videoQuery` | Optional, items only, 3 to 80 characters. The search term of the weekly video suggestions in place of the name (for example `"Open WebUI ollama"`). Curation only: the public catalog drops it. |
 | `previa` | Optional, also in packs. The same request without and with the item: `antes` and `depois` images, an optional short clip and a credit with license. See [PREVIEW.md](PREVIEW.md). |
 | `detect` | Optional. How the manager recognizes the program on the computer: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, connectors and folders are recognized by themselves from the install commands. |
 | `avancado`, `risco`, `rede` | Advanced use. See [Advanced use](#advanced-use). |

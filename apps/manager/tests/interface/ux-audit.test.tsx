@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 // UX audit of Installed, Discover, Packs, the drawer and the plan: names for the screen reader, keyboard, empty states and
-// text that does not hide the marks (installed-screen.md R16, R32; packs-screen.md R2, R5, R10, R17; discover-screen.md R2,
+// text that does not hide the marks (installed-screen.md R16, R33; packs-screen.md R2, R5, R10, R17; discover-screen.md R2,
 // R13, R18; drawer-and-media.md R12; install-plan-and-advanced-use.md R7, R10). Colors and CSS rules: tests/agent/ux-audit-styles.test.ts.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
@@ -58,7 +58,7 @@ describe('Installed (installed-screen.md)', () => {
     expect(name.contains(tag)).toBe(false)
   })
 
-  test('named chip groups, hidden column names, suggestion names and the row outline inside the table (R32)', async () => {
+  test('named chip groups, hidden column names, suggestion names and the row outline inside the table (R33)', async () => {
     await mount()
     expect(within(screen.getByRole('group', { name: 'Filtrar por situação' })).getByRole('button', { name: /^Todos/ })).toBeTruthy()
     expect(within(screen.getByRole('group', { name: 'Filtrar por tipo' })).getByRole('button', { name: /^Todos os tipos/ })).toBeTruthy()
@@ -74,7 +74,7 @@ describe('Installed (installed-screen.md)', () => {
     }
   })
 
-  test('a pack suggestion is named by the item it opens and by the pack (R32)', async () => {
+  test('a pack suggestion is named by the item it opens and by the pack (R33)', async () => {
     // One pack with only its first item missing: the suggestion is "Complete este pack", through that item.
     const { store } = await mount((s) => {
       const p = s.catalog.pacotes.find((x) => x.mods.length >= 2 && x.mods.every((id) => s.byId[id]))!

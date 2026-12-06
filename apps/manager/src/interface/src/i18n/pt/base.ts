@@ -134,6 +134,7 @@ export const base = {
   'f.dead': 'Descontinuados',
   'f.stale': 'Parados',
   'f.allTypes': 'Todos os tipos',
+  'f.allAis': 'Todas as IAs',
   'f.none': 'Nada com esses filtros.',
   search: 'Buscar',
   'search.installed': 'Buscar no que está instalado',
@@ -260,6 +261,7 @@ export const base = {
   // Names for the screen reader and empty states (UX audit).
   'f.byStatus': 'Filtrar por situação',
   'f.byType': 'Filtrar por tipo',
+  'f.byAi': 'Filtrar por IA',
   'f.byTheme': 'Filtrar por tema',
   'col.toggle': 'Ativado',
   'col.actions': 'Ações',

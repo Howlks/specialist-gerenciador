@@ -17,7 +17,7 @@ R6. `poderes` and `en.poderes`: 2 to 4 sentences, up to 120 characters each.
 R7. Install by type: `cmd` with a non-empty list; `one` with `win` and `mac` as text, non-empty for every system the item supports in `os` (`mac` serves Mac and Linux), and at least one of them with a command (an empty line means no command for that system, so that system must be `0` in `os`: `core/catalog-validate-download.md` R21); `open` with some https page; `info` with a message; `pip` with `dir` and `pkgs` as text; `repo` and `skilldir` with an https `url` and `dir` as text.
 R8. `deps` and `req.from` point to items that exist.
 R9. Advanced use (item and pack): `avancado` can only be `1` or `true`; `risco` is required, 20 to 500 characters, with `en.risco`; `rede` only on an item, with `en.rede`, also 20 to 500. `risco` or `rede` without `avancado` is an error.
-R10. Videos: 1 to 6 on an item, 1 to 4 on a pack (`MAX_PACK_VIDEOS` from the core, the most the pack card shows); YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error.
+R10. Videos: 1 to 6 on an item, 1 to 4 on a pack (`MAX_PACK_VIDEOS` from the core, the most the pack card shows); YouTube or Instagram `url`; `titulo` and `criador` up to 200 characters; `canal` from the same service; `verificado` (YYYY-MM-DD); `idioma` `pt` or `en`; no repeats and no unknown key. The old `video` field on the item is an error. `videoQuery`, optional and only on an item (the search term of `operations/video-suggestions.md` R7), is text of 3 to 80 characters with no line break and no space at either end; on a pack it is an error.
 R11. Preview (item and pack): only the keys `antes`, `depois`, `tarefa`, `tarefaEn`, `clipe` and `credito`. `antes` and `depois` with different `src` and different content (SHA-256 of the files), webp, avif, png or jpg image at `/previas/<id>/<arquivo>`, where the folder is the item or pack id and the file follows the id format (the clip too); up to 400 KB; `antes`, `depois` and `clipe` with `alt` and `altEn` (10 to 300); `tarefa` and `tarefaEn` (20 to 500); `clipe` optional, mp4 or webm up to 3 MB, with integer `segundos` from 1 to 20; `credito.autor` up to 120 characters and `credito.licenca` from the list; a license other than `proprio` requires an https `fonte`. The file must exist in `apps/web/public`. The clip length is the declared `segundos`; the file itself is not measured.
 R12. Filters: `usos` and `alvos` as a non-empty list, no repeats, with values from `packages/core/src/filters.ts`; `acesso` from the list there; `offline` 0, 1, `true` or `false`; `disco` a number greater than 0 and up to 2000 (GB).
 R13. Pack: `name`, `goal`, non-empty `mods` with items that exist, known `tema` (when the catalog has `temas`), no `rede`.
@@ -29,9 +29,9 @@ R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` 
 
 ## Files
 
-- `scripts/validate.mjs:233` — `validateCatalog`
-- `scripts/validate.mjs:56` — `validateId`; `:65` — `validateAdvanced`; `:27` — `validateOneLines`; `:38` — `validatePinning` (R16, R17); `:214` — `validateTools` (R18)
-- `scripts/validate.mjs:110` — `validatePreview`; `:166` — `validateVideos`; `:193` — `validateFilters`
+- `scripts/validate.mjs:243` — `validateCatalog`
+- `scripts/validate.mjs:56` — `validateId`; `:65` — `validateAdvanced`; `:27` — `validateOneLines`; `:38` — `validatePinning` (R16, R17); `:224` — `validateTools` (R18)
+- `scripts/validate.mjs:110` — `validatePreview`; `:166` — `validateVideos`; `:193` — `validateVideoQuery`; `:203` — `validateFilters`
 - `packages/core/src/pinning.ts:112` — `unpinnedPackages`; `:132` — `installLines`; `:141` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:67` — runs the validation in the data build
@@ -43,6 +43,7 @@ R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` 
 - `packages/core/test/core.test.ts:340` — the `one` rule of R7: an empty line only for a system off in `os`
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`, in the `run`, `note` and `msg` texts, in a quoted command and in `--with`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `seg.commit` is refused
+- `tests/test-video-suggestions.mjs` — `videoQuery` of R10: 3 to 80 characters, no line break or outer space, refused on a pack
 - `packages/core/test/connector-tools.test.ts` — R18: a bad name, a future date and a missing `descEn` refused by the build, the same rules in the core
 - `npm test` runs the script on the real catalog
 
