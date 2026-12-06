@@ -30,6 +30,9 @@ export function codeInUrl(search: string): string {
   return (p.get('c') ?? p.get('setup') ?? '').trim()
 }
 
+/** The code came from a computer of the person's own account (`from=pc`, account-page.md R8): nobody sent it (R11). */
+export const fromOwnPc = (search: string): boolean => new URLSearchParams(search).get('from') === 'pc'
+
 const isRisk = (m: Item) => securityLevel(m) === 'risco'
 
 /** Splits the items: those at `risco`, or that need one at `risco`, stay out (R4). */
@@ -132,14 +135,21 @@ export function ReceivedPack() {
   const open = (c: string) => {
     const u = new URL(location.href)
     u.searchParams.delete('setup')
+    // A pasted code is not the computer's any more (R11).
+    u.searchParams.delete('from')
     u.searchParams.set('c', c)
     history.replaceState(history.state, '', u.pathname + u.search + u.hash)
     setPasted(c)
   }
   const read = code ? readCode(code) : null
+  const own = pasted === null && mounted && fromOwnPc(location.search) && !!read?.ids.length
   return (
     <div className="screen">
-      <SectionHeader title={T.t('rp.title')} sub={code === null ? undefined : T.t(read?.ids.length ? 'rp.sub' : 'rp.emptySub')} primary />
+      <SectionHeader
+        title={T.t(own ? 'rp.pcTitle' : 'rp.title')}
+        sub={code === null ? undefined : T.t(own ? 'rp.pcSub' : read?.ids.length ? 'rp.sub' : 'rp.emptySub')}
+        primary
+      />
       {code === null ? null : read?.ids.length ? (
         <Preview key={code} {...read} />
       ) : (

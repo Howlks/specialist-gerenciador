@@ -10,13 +10,13 @@ const DIR = new URL("../.github/workflows/", import.meta.url);
 const GATE = "vars.SA_AUTOMACAO == 'ligada'";
 // Triggers that start a run with nobody asking: these need the gate (R1, R2).
 const AUTOMATIC = new Set(["push", "schedule", "issues", "issue_comment", "workflow_run", "release", "pull_request_target", "discussion"]);
-// R19: "Segurança do código" is gated by the repository being public, not by SA_AUTOMACAO.
+// R19: "Code security" is gated by the repository being public, not by SA_AUTOMACAO.
 const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'public'" };
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
-// R4a: the named jobs that write on their own without the gate. The cleanup of "Sugerir vídeos" only deletes the
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "labels.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
+// R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 const UNGATED = { "video-suggestions.yml": ["cleanup"] };
 
@@ -74,6 +74,7 @@ function load(file) {
     const keys = children(job.lines);
     const perms = keys.permissions ? children(keys.permissions.lines) : null;
     jobs[name] = {
+      name: unquote(keys.name?.value ?? ""),
       if: keys.if ? keys.if.value : "",
       needs: keys.needs ? list(keys.needs.value) : [],
       permissions: perms && Object.fromEntries(Object.entries(perms).map(([k, v]) => [k, v.value])),
@@ -280,7 +281,7 @@ test("automatic runs carry the gate and Run workflow stays free (gates-and-secre
   const code = byFile["codigo.yml"];
   for (const job of Object.values(code.jobs)) assert.ok(job.if.includes(OTHER_GATES["codigo.yml"]));
   assert.match(code.jobs.scorecard.if, /github\.event_name != 'pull_request'/);
-  // R4: the pull request check of "Segurança do catálogo" only reads.
+  // R4: the pull request check of "Catalog security" only reads.
   const sec = byFile["seguranca.yml"];
   assert.equal(sec.jobs.conferir.if, "github.event_name == 'pull_request'");
   assert.equal(sec.permissions.contents, "read");
@@ -404,11 +405,12 @@ test("the author claim: triggers, gate, write only on approval, permissions, lim
   const job = wf.jobs.check;
   assert.equal(job.timeout, "10");
   assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && contains\(github\.event\.issue\.labels\.\*\.name, 'claim'\)/);
-  // The record flag only goes with the aprovado label being added, or Run workflow; the data reach the script through env.
-  assert.match(wf.text, /APROVADO: \$\{\{ github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.action == 'labeled' && github\.event\.label\.name == 'aprovado'\) \}\}/);
+  // The record flag only goes with the approval label being added (new or old name), or Run workflow; the data reach the script through env.
+  assert.match(wf.text, /APROVADO: \$\{\{ github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.action == 'labeled' && \(github\.event\.label\.name == 'approved' \|\| github\.event\.label\.name == 'aprovado'\)\) \}\}/);
+  assert.match(job.if, /github\.event\.label\.name == 'approved' \|\| github\.event\.label\.name == 'aprovado'/);
   assert.match(wf.text, /if \[ "\$APROVADO" = "true" \]; then\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md" --record\n\s*else\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md"\n/);
   assert.equal(job.runs.filter((r) => /--record/.test(r)).length, 1);
-  assert.ok(job.runs.some((r) => /gh label create claim .*--force/.test(r)));
+  assert.ok(job.runs.some((r) => /^node scripts\/github\.mjs labels claim approved$/.test(r)));
   // It commits only data/catalogo.json, after the build validation.
   const save = job.runs.find((r) => /git push/.test(r));
   assert.ok(save.indexOf("node scripts/validate.mjs") < save.indexOf("git commit"));
@@ -446,7 +448,7 @@ function steps(job) {
 
 test("video suggestions: the gated suggest job, the ungated cleanup and the YouTube key in one step (gates-and-secrets R1, R3a, R4a, R8a; video-suggestions R2, R17, R18)", () => {
   const wf = byFile["video-suggestions.yml"];
-  assert.equal(wf.name, "Sugerir vídeos");
+  assert.equal(wf.name, "Suggest videos · Sugerir vídeos");
   assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
   // The weekly tick searches; the daily tick only cleans, so a comment is gone by day 29 (video-suggestions R17).
   assert.deepEqual([...children(wf.on).schedule.lines.join("\n").matchAll(/cron: "([^"]+)"/g)].map((m) => m[1]), ["29 11 * * 2", "17 3 * * *"]);
@@ -485,10 +487,62 @@ test("video suggestions: the gated suggest job, the ungated cleanup and the YouT
   const all = steps(suggest);
   const withKey = all.filter((s) => s.includes("secrets.SA_YOUTUBE_API_KEY"));
   assert.equal(withKey.length, 1);
-  assert.match(withKey[0], /name: Buscar vídeos no YouTube/);
+  assert.match(withKey[0], /name: Search YouTube for videos · Buscar vídeos no YouTube/);
   assert.match(withKey[0], /SA_YOUTUBE_API_KEY: \$\{\{ secrets\.SA_YOUTUBE_API_KEY \}\}/);
   assert.doesNotMatch(withKey[0], /GITHUB_TOKEN|GH_TOKEN|github\.token/);
   assert.deepEqual(wf.lines.filter((l) => l.includes("SA_YOUTUBE_API_KEY")).map((l) => l.trim()), ["SA_YOUTUBE_API_KEY: ${{ secrets.SA_YOUTUBE_API_KEY }}"], "the key is named only in the search step");
   // Nothing is committed or uploaded (video-suggestions R16).
   assert.doesNotMatch(wf.text, /git push|git commit|upload-artifact/);
+});
+
+test("names on GitHub: every workflow, job and step name is English first, the Portuguese after (github-surfaces R1, R8)", () => {
+  const english = /^[\x20-\x7E]+ · \S.*$/;
+  let stepsSeen = 0;
+  for (const wf of workflows) {
+    assert.match(wf.name, english, `${wf.file}: workflow name "${wf.name}"`);
+    // Without a name, the Actions tab and the pull request checks show the job id, which stays Portuguese.
+    for (const [id, job] of Object.entries(wf.jobs)) {
+      if (id === "instalar") continue; // the matrix job, named per case below
+      assert.match(job.name, english, `${wf.file}: job ${id} named "${job.name}"`);
+    }
+    for (const line of wf.lines) {
+      const m = /^\s*- name: (.+)$/.exec(line);
+      if (!m) continue;
+      stepsSeen++;
+      assert.match(unquote(m[1]), english, `${wf.file}: step name "${m[1]}"`);
+    }
+    // Labels are ensured only through scripts/github.mjs, which renames the old Portuguese label first (R2).
+    assert.doesNotMatch(wf.text, /gh label (create|edit)/, `${wf.file}: labels go through scripts/github.mjs`);
+    assert.doesNotMatch(wf.text, /--(add-|remove-)?label[ =]?["']?(aprovado|curadoria|em-analise)\b/, `${wf.file}: an old label name used to write`);
+  }
+  assert.ok(stepsSeen >= 40, `only ${stepsSeen} named steps`);
+  // The matrix job: the system and the Node case, English first; the matrix values stay (check-agent.mjs reads them).
+  const install = byFile["testar-instalacao.yml"].jobs.instalar;
+  assert.equal(install.name, "${{ matrix.os }} (${{ matrix.node == 'sistema' && 'system Node · Node do sistema' || 'own Node · Node próprio' }})");
+  assert.match(install.runs.join("\n"), /check-agent\.mjs --node=\$\{\{ matrix\.node \}\}/);
+});
+
+test("the label sync: gated on push, free on Run workflow, every label through the script (github-surfaces R2)", () => {
+  const wf = byFile["labels.yml"];
+  assert.deepEqual(wf.triggers, ["push", "workflow_dispatch"]);
+  assert.deepEqual(wf.permissions, { contents: "read", issues: "write" });
+  assert.deepEqual(wf.jobs.sync.runs, ["node scripts/github.mjs labels --all"]);
+  assert.equal(canRun(wf, "push", { SA_AUTOMACAO: "" }).sync, false);
+  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" }).sync, true);
+  // Every robot that writes a label goes through the script, with the labels it uses.
+  const uses = (file) => workflows.find((w) => w.file === file).text.match(/node scripts\/github\.mjs [^\n]+/g) ?? [];
+  assert.deepEqual(uses("comunidade.yml"), ["node scripts/github.mjs labels pack approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE"']);
+  assert.deepEqual(uses("descobrir-projetos.yml"), ["node scripts/github.mjs weekly-list candidates candidatos.md"]);
+  assert.deepEqual(uses("atualizar-catalogo.yml"), ['node scripts/github.mjs weekly-list review "$RUNNER_TEMP/revisar.md"']);
+  assert.deepEqual(uses("video-suggestions.yml"), ['node scripts/github.mjs standing-issue videos corpo.md)"']);
+  // The edit check reads the approval label under both names.
+  assert.match(byFile["comunidade.yml"].text, /contains\(github\.event\.issue\.labels\.\*\.name, 'approved'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'aprovado'\)/);
+});
+
+test("the site build reads the Discussions categories with the workflow token (community-hub R14)", () => {
+  const site = byFile["publicar-site.yml"];
+  assert.equal(site.permissions.discussions, "read");
+  assert.match(site.text, /- name: Build the data and the site[^\n]*\n\s+env:\n\s+GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+  // The release calls it: the caller grants the same permission.
+  assert.deepEqual(byFile["lancar-versao.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
 });

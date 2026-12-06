@@ -35,7 +35,7 @@ The site shows the right command for the visitor's system. The installer (the co
 
 ## Security
 
-Any program that installs things needs care. The agent follows these rules, and the **Testar a instalação** Action checks each one after a real install on Windows, Mac and Linux:
+Any program that installs things needs care. The agent follows these rules, and the **Install test** Action checks each one after a real install on Windows, Mac and Linux:
 
 - **Only on the computer.** The server listens on `127.0.0.1`, not on the network. A request with another `Host` (the DNS rebinding trick) gets 421, and a request made by another site (`Origin` and `Sec-Fetch-Site` headers) gets 403.
 - **Secret code.** The install creates a 256-bit code in `~/.specialist-agent/agente.json`, which only the user can read (permission 600 on Mac and Linux). Without it, the API answers 401. The window signs in with a single-use code that lasts 2 minutes and becomes an `HttpOnly` and `SameSite=Strict` cookie, derived from the secret code (the cookie cannot be used in its place): the secret code never shows in an address or in the process list. The terminal only sends the code to the process that `agente.json` names (pid), and, with port 47821 taken, the agent starts on one of the next 9 and records the port.
@@ -178,7 +178,7 @@ The code lives in `src/agent` (the agent: local server, install, scan, update, a
 
 ## Release versions (automatic)
 
-There is nothing to do. With each new feature that reaches the product branch, the **Lançar versão** Action:
+There is nothing to do. With each new feature that reaches the product branch, the **Release** Action:
 
 1. picks the next number from the commits (`feat` goes from 3.1.0 to 3.2.0, `fix` from 3.1.0 to 3.1.1) and runs the tests;
 2. really installs through the site command on Windows (with and without a Node.js on the computer, which it must not use), on Mac and on Linux, checks the security rules and uninstalls. If something fails, the version does not go out;
@@ -186,7 +186,7 @@ There is nothing to do. With each new feature that reaches the product branch, t
 4. publishes the same file to npm;
 5. publishes the site, which starts sending new installs, and the agents already installed, to the new version.
 
-To force a version, open **Actions > Lançar versão > Run workflow** and choose the type. Zero cost, because the repository is public.
+To force a version, open **Actions > Release > Run workflow** and choose the type. Zero cost, because the repository is public.
 
 ## Support and affiliates inside the manager
 

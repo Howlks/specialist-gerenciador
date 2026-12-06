@@ -1,41 +1,46 @@
-name: Enviar um pack
-description: "Mande o seu setup para a vitrine da comunidade. A curadoria aprova os melhores."
+name: Send a pack · Enviar um pack
+description: "Send your setup to the community showcase. Curation approves the best ones. · Mande o seu setup para a vitrine da comunidade. A curadoria aprova os melhores."
 title: "Pack: "
 labels: [pack]
 body:
   - type: markdown
     attributes:
       value: |
+        The site fills in the code and the items for you (in **My setup > Send to the showcase**). The title becomes the pack name in the showcase, up to 80 characters.
+        If you edit the pack after it is approved, it leaves the showcase until curation approves it again.
+
+        ---
+
         O site preenche o código e os itens sozinho (em **Meu setup > Enviar para a vitrine**). O título vira o nome do pack na vitrine, com até 80 letras.
         Se você editar o pack depois de aprovado, ele sai da vitrine até a curadoria aprovar de novo.
   - type: input
     id: codigo
     attributes:
-      label: "Código do setup"
-      description: "Começa com SA- (o site preenche sozinho)."
+      label: "Setup code · Código do setup"
+      description: "Starts with SA- (the site fills it in). · Começa com SA- (o site preenche sozinho)."
       placeholder: "SA-..."
     validations:
       required: true
   - type: input
     id: itens
     attributes:
-      label: "O que tem no pack"
+      label: "What is in the pack · O que tem no pack"
   - type: textarea
     id: objetivo
     attributes:
-      label: "Para que serve"
-      description: "Em uma ou duas frases, o que esse pack resolve."
+      label: "What it is for · Para que serve"
+      description: "In one or two sentences, what this pack solves. · Em uma ou duas frases, o que esse pack resolve."
     validations:
       required: true
   - type: checkboxes
     id: regras
     attributes:
-      label: Regras da vitrine
-      description: "Veja o CONTRIBUTING.md."
+      label: "Showcase rules · Regras da vitrine"
+      description: "See CONTRIBUTING.md. · Veja o CONTRIBUTING.md."
       options:
-        - label: Li as regras da curadoria.
+        - label: "I read the curation rules. · Li as regras da curadoria."
           required: true
-        - label: O pack não serve para invadir, piratear, trapacear em jogo online nem coletar dados de ninguém.
+        - label: "The pack is not for breaking into systems, piracy, cheating in online games or collecting anyone's data. · O pack não serve para invadir, piratear, trapacear em jogo online nem coletar dados de ninguém."
           required: true
-        - label: Aceito que o pack apareça no site com o meu usuário e a minha foto do GitHub.
+        - label: "I accept that the pack shows on the site with my GitHub user and photo. · Aceito que o pack apareça no site com o meu usuário e a minha foto do GitHub."
           required: true

@@ -4,7 +4,7 @@
 
 ## What it does
 
-`node scripts/update.mjs` fetches from GitHub the numbers of each catalog repository and writes `data/estatisticas.json`, with the stars each one gained since the previous run. The "Atualizar catálogo" Action runs it every Monday, together with the security scan, and opens an issue with the repositories curation must review. The weekly gain is what the site and the window sort by in "Em alta na semana" (Trending this week), through the catalog item's `trending` (`core/catalog-format.md` R22).
+`node scripts/update.mjs` fetches from GitHub the numbers of each catalog repository and writes `data/estatisticas.json`, with the stars each one gained since the previous run. The "Update catalog" Action runs it every Monday, together with the security scan, and opens an issue with the repositories curation must review. The weekly gain is what the site and the window sort by in "Em alta na semana" (Trending this week), through the catalog item's `trending` (`core/catalog-format.md` R22).
 
 ## Rules
 
@@ -21,10 +21,10 @@ R10. `arquivado` is only written when it is true.
 R11. The report in the log shows: the 8 biggest known star gains of the week (R21), the newly archived (that were not before), the renamed, the not found and the gains far above the usual pace (R23). With `--revisar <file>`, the renamed, newly archived, not found and far above the pace go to that file as a checkbox list; nothing is written when there is none.
 R12. `atualizadoEm` is the date of the day (YYYY-MM-DD).
 
-**"Atualizar catálogo" Action**
+**"Update catalog" Action**
 R13. Trigger: cron `17 9 * * 1` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
 R14. Steps: `npm ci`, `update.mjs --revisar`, `security.mjs`, `build.mjs`, `npm test`. Only when the tests pass and `git diff` sees a change in a tracked file, it commits `data/estatisticas.json`, `data/seguranca.json` and `catalog/` and pushes straight to the branch, with no pull request (`operations/supply-chain.md` R17).
-R15. Permissions: `contents: write`, `issues: write`. 45-minute limit. "Publicar o site" runs after it only if it ended with success and `SA_AUTOMACAO=ligada`. When the review file is not empty, it closes the open "Revisar no catálogo" issues of earlier weeks, with a comment, and opens "Revisar no catálogo (dd/mm/aaaa)" with the `curadoria` label.
+R15. Permissions: `contents: write`, `issues: write`. 45-minute limit. "Publish site" runs after it only if it ended with success and `SA_AUTOMACAO=ligada`. When the review file is not empty, it closes the open lists of earlier weeks, found by their title, new ("Catalog review · Revisar no catálogo") or old ("Revisar no catálogo (dd/mm/aaaa)"), with a comment, and opens "Catalog review · Revisar no catálogo (YYYY-MM-DD)" with the `curation` label (`scripts/github.mjs weekly-list review`, `github-surfaces.md` R4). The section headings are English first.
 R16. Concurrency group `catalogo`, without canceling the run in progress. Runs with Node 24.
 
 **When the fetch fails**
@@ -43,7 +43,7 @@ R23. A gain far above the usual pace goes to curation: `weekGain` of at least `S
 - `scripts/update.mjs:43` — `viaGraphQL`; `:93` — `viaSearch`; `:115` — `countContributors`
 - `scripts/update.mjs:162` — `mergeStats`, merge with the old data, weekly gain and report; `:210` — `reviewBody`
 - `scripts/update.mjs:140` — `SPIKE_MIN`; `:148` — `usualPace` (R23)
-- `scripts/update.mjs:224` — `main`, fallback through the REST search and the review file
+- `scripts/update.mjs:225` — `main`, fallback through the REST search and the review file
 - `scripts/public-catalog.mjs` — `buildPublicCatalog`, `weekGain` to `trending` (R22)
 - `.github/workflows/atualizar-catalogo.yml` — Action
 - `.github/workflows/publicar-site.yml:33` — condition to publish after the Action

@@ -6,7 +6,8 @@
 //   catalog/app.json      app feed for the computer (only public data)
 //   catalog/cursos.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
-//   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet)
+//   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet),
+//                         and its Discussions categories (null without GITHUB_TOKEN)
 //   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
+import { categoryNameById, matchDiscussionSlugs } from "../packages/core/src/discussions.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { buildAppFeed, githubOf } from "./feed-app.mjs";
@@ -107,6 +109,34 @@ export async function contributorList(f = globalThis.fetch, ms = 5000, repo = PR
 }
 
 /**
+ * The Discussions categories of the repository (community-hub.md R6, R14): with a token (the publish workflow passes
+ * GITHUB_TOKEN with discussions: read), the GraphQL API gives each category's id, name and slug; each community page
+ * link is matched by its names, new English or old Portuguese, and the giscus category name is read by its id, so both
+ * follow a category the owner renames. No token or any error: null, and the site uses the new English slugs and the
+ * giscus name of the config.
+ */
+export async function discussionInfo(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO, token = "", giscusCategoryId = "") {
+  if (!token) return null;
+  try {
+    const [owner, name] = String(repo).split("/");
+    const query = "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { discussionCategories(first: 50) { nodes { id name slug } } } }";
+    const r = await f("https://api.github.com/graphql", {
+      method: "POST",
+      signal: AbortSignal.timeout(ms),
+      headers: { accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "specialist-agent-data", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ query, variables: { owner, name } }),
+    });
+    if (!r.ok) return null;
+    const json = await r.json();
+    const nodes = json?.data?.repository?.discussionCategories?.nodes;
+    if (json?.errors?.length || !Array.isArray(nodes) || !nodes.length) return null;
+    return { slugs: matchDiscussionSlugs(nodes), giscusCategory: categoryNameById(nodes, giscusCategoryId) };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The Pix key goes as is into the BR Code (apps/web/src/features/support/pix.ts), so a typo would make a code that pays
  * no one: it must be a CPF (11 digits), a CNPJ (14 digits), an e-mail, a +55 phone or a random key (UUID), up to 77
  * characters. CPF and CNPJ go with digits only.
@@ -193,12 +223,19 @@ export async function main() {
     process.exit(1);
   }
   const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
-  const [versao, repo, contributors] = await Promise.all([npmVersion(), repoStats(), contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds)]);
+  // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
+  const giscusId = String(readJson("data/config.json", ROOT)?.comunidade?.giscus?.categoriaId ?? "");
+  const [versao, repo, contributors, discussions] = await Promise.all([
+    npmVersion(),
+    repoStats(),
+    contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds),
+    discussionInfo(globalThis.fetch, 5000, PRODUCT_REPO, process.env.GITHUB_TOKEN || "", giscusId),
+  ]);
   write("catalog/catalog.json", output.catalogo);
   write("catalog/app.json", { ...output.app, ...githubOf(repo) });
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
-  write("catalog/repo.json", { ...repo, contributors });
+  write("catalog/repo.json", { ...repo, contributors, discussions });
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
   write("catalog/community.json", communityFeed);
   console.log(

@@ -1,12 +1,13 @@
 # Blank issue disabled: questions and ideas go to Discussions, a security flaw is reported privately.
+# The Discussions links do not name a category: the owner renames the categories by hand, and their slugs may change.
 blank_issues_enabled: false
 contact_links:
-  - name: Dúvidas e ajuda / Questions and help
-    url: https://github.com/Howlks/specialist-gerenciador/discussions/categories/duvidas
-    about: Pergunte nas Discussions. Ask in Discussions.
-  - name: Ideias e pedidos de pack / Ideas and pack requests
-    url: https://github.com/Howlks/specialist-gerenciador/discussions/categories/ideias
-    about: Peça um recurso ou um pack que ainda não existe. Request a feature or a pack that does not exist yet.
-  - name: Falha de segurança / Security vulnerability
+  - name: Questions and help · Dúvidas e ajuda
+    url: https://github.com/Howlks/specialist-gerenciador/discussions/new/choose
+    about: "Ask in Discussions, in the Q&A category. · Pergunte nas Discussions, na categoria de dúvidas."
+  - name: Ideas and pack requests · Ideias e pedidos de pack
+    url: https://github.com/Howlks/specialist-gerenciador/discussions/new/choose
+    about: "Request a feature or a pack that does not exist yet, in the Ideas category. · Peça um recurso ou um pack que ainda não existe, na categoria de ideias."
+  - name: Security vulnerability · Falha de segurança
     url: https://github.com/Howlks/specialist-gerenciador/security/advisories/new
-    about: Nunca em issue pública. Veja o SECURITY.md. Never in a public issue. See SECURITY.md.
+    about: "Never in a public issue. See SECURITY.md. · Nunca em issue pública. Veja o SECURITY.md."

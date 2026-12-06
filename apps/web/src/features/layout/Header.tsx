@@ -155,7 +155,8 @@ export function Header() {
           {account.enabled && (
             <div className={s.menuRow}>
               <span className={s.menuLabel}>{T.t('nav.account')}</span>
-              <AccountButton />
+              {/* Signed in: a link to /account with the photo and the words "Minha conta"; signed out: "Entrar com Google". */}
+              <AccountButton label />
             </div>
           )}
         </div>

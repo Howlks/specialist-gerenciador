@@ -1,4 +1,4 @@
-name: Segurança do catálogo
+name: Catalog security · Segurança do catálogo
 
 # Checks every day the repository of every catalog item, of any kind: changed code is read again and the packages
 # the items run through npx or uvx are checked in the registry and in the vulnerability database (OSV). The result goes to data/seguranca.json.
@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   conferir:
+    name: Check the pull request · Conferir o pull request
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -35,14 +36,15 @@ jobs:
         with:
           node-version: 24
       # The token estimate (catalog-security R28) reads specialist-context; no package script runs.
-      - name: Instalar as dependências
+      - name: Install dependencies · Instalar as dependências
         run: npm ci --ignore-scripts
-      - name: Testar as regras
+      - name: Test the rules · Testar as regras
         run: node --test tests/test-security.mjs
-      - name: Verificar o catálogo e recusar item em risco
+      - name: Check the catalog and refuse an item at risk · Verificar o catálogo e recusar item em risco
         run: node scripts/security.mjs --falhar-em-risco
 
   varrer:
+    name: Scan the catalog · Varrer o catálogo
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SA_AUTOMACAO == 'ligada')
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -53,31 +55,31 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Instalar as dependências
+      - name: Install dependencies · Instalar as dependências
         run: npm ci --ignore-scripts
-      - name: Verificar a segurança dos repositórios do catálogo
+      - name: Check the security of the catalog repositories · Verificar a segurança dos repositórios do catálogo
         run: node scripts/security.mjs
       # What changed since the stored snapshot goes to data/changes.json, published as /feed.xml.
-      - name: Registrar as mudanças do catálogo
+      - name: Record the catalog changes · Registrar as mudanças do catálogo
         run: node scripts/changes.mjs
-      - name: Gerar o catálogo
+      - name: Build the catalog · Gerar o catálogo
         run: node scripts/build.mjs
-      - name: Salvar se algo mudou
+      - name: Save if something changed · Salvar se algo mudou
         run: |
           if git diff --quiet; then
-            echo "Nada mudou hoje."
+            echo "Nothing changed today."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/seguranca.json data/changes.json catalog
-          git commit -m "chore(catalogo): atualiza a verificação de segurança"
+          git commit -m "chore(catalog): update the security check"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "O push falhou (tentativa $tentativa)."
+            echo "The push failed (attempt $tentativa)."
           done
           exit 1

@@ -1,0 +1,72 @@
+name: Report a bug · Relatar um erro
+description: "Something on the site, in the manager or in the terminal did not work as it should. · Algo no site, no gerenciador ou no terminal não funcionou como deveria."
+title: "Bug · Erro: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for letting us know. A security flaw does **not** go here: see [SECURITY.md](https://github.com/Howlks/specialist-gerenciador/blob/v3/SECURITY.md).
+        A bug in a catalog project (the program itself) goes to that project's repository; here goes a bug of Specialist Agent when it installs, shows or updates something.
+
+        ---
+
+        Obrigado por avisar. Falha de segurança **não** vai aqui: veja o [SECURITY.md](https://github.com/Howlks/specialist-gerenciador/blob/v3/SECURITY.md).
+        Erro de um projeto do catálogo (o programa em si) vai para o repositório dele; aqui vale o erro do Specialist Agent ao instalar, mostrar ou atualizar.
+  - type: dropdown
+    id: onde
+    attributes:
+      label: "Where it happened · Onde aconteceu"
+      options:
+        - "Site (specialistagent.com.br)"
+        - "Manager (window in the browser) · Gerenciador (janela no navegador)"
+        - "Installer (install.ps1 or install.sh) · Instalador (install.ps1 ou install.sh)"
+        - "Terminal (npx specialist-agent)"
+        - "MCP connector · Conector MCP"
+        - "Catalog (install command of an item) · Catálogo (comando de instalação de um item)"
+    validations:
+      required: true
+  - type: textarea
+    id: oque
+    attributes:
+      label: "What happened · O que aconteceu"
+      description: "What you did, what you expected and what showed up. · O que você fez, o que esperava e o que apareceu."
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: "Steps to reproduce · Passos para repetir"
+      placeholder: |
+        1. I opened the manager · Abri o gerenciador
+        2. I clicked Install on Ollama · Cliquei em Instalar no Ollama
+        3. ...
+  - type: input
+    id: versao
+    attributes:
+      label: "Version · Versão"
+      description: "Run specialist-agent --version, or see it in Settings in the manager. · Rode specialist-agent --version, ou veja em Ajustes no gerenciador."
+      placeholder: "v3.2.0"
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: "System · Sistema"
+      options:
+        - Windows
+        - Mac
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: registro
+    attributes:
+      label: "Log (optional) · Registro (opcional)"
+      description: "The end of ~/.specialist-agent/logs/agente.log helps a lot. Make sure there is nothing personal in it before you paste. · O fim de ~/.specialist-agent/logs/agente.log ajuda muito. Confira que não tem nada pessoal antes de colar."
+      render: text
+  - type: checkboxes
+    id: cuidado
+    attributes:
+      label: "Before sending · Antes de enviar"
+      options:
+        - label: "I did not paste a key, password, token or personal data. · Não colei chave, senha, token nem dado pessoal."
+          required: true

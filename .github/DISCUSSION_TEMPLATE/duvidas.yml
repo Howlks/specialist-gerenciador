@@ -1,19 +1,20 @@
-title: "Dúvida: "
+# Old slug: kept until the owner confirms the category rename (docs/COMMUNITY.md); same form as q-a.yml.
+title: "Question · Dúvida: "
 body:
   - type: markdown
     attributes:
-      value: "Nunca cole chave, senha, token ou arquivo .env. Falha de segurança vai em particular: veja o SECURITY.md."
+      value: "Never paste a key, password, token or .env file. A security flaw goes privately: see SECURITY.md. · Nunca cole chave, senha, token ou arquivo .env. Falha de segurança vai em particular: veja o SECURITY.md."
   - type: textarea
     id: duvida
     attributes:
-      label: A dúvida
-      description: O que você quer fazer e o que já tentou.
+      label: "The question · A dúvida"
+      description: "What you want to do and what you already tried. · O que você quer fazer e o que já tentou."
     validations:
       required: true
   - type: dropdown
     id: sistema
     attributes:
-      label: Sistema
+      label: "System · Sistema"
       options:
         - Windows
         - Mac

@@ -1,35 +1,16 @@
 'use client'
-// At the top: "Entrar com Google" or the account photo with the menu. With expired access, a discreet "Sincronizar".
-// Hidden when sign-in is not configured.
-import { useEffect, useId, useRef, useState } from 'react'
+// At the top: "Entrar com Google", or the account photo as a link to the account page (/account). With expired access, a
+// discreet "Sincronizar" next to it. Hidden when sign-in is not configured (docs/specs/site/account-page.md R3).
+import Link from 'next/link'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { useAccount } from './AccountProvider'
-import { ComputersDialog } from './ComputersDialog'
-import { AccountMenu } from './AccountMenu'
 import s from './AccountButton.module.css'
 
-/** `short`: always the short label ("Entrar"), for the header row, where the space is counted; the name stays the full one. */
-export function AccountButton({ className, short = false }: { className?: string; short?: boolean }) {
+/** `short`: always the short label ("Entrar"), for the header row, where the space is counted; the name stays the full one. `label`: the words "Minha conta" next to the photo, for the menu row. */
+export function AccountButton({ className, short = false, label = false }: { className?: string; short?: boolean; label?: boolean }) {
   const T = useT()
   const account = useAccount()
-  const [open, setOpen] = useState(false)
-  const [pcs, setPcs] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const id = useId()
-  useEffect(() => {
-    if (!open) return
-    const outside = (e: MouseEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
-    }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', outside)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('mousedown', outside)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open])
   if (!account.enabled) return null
   const u = account.user
   if (!u) {
@@ -41,17 +22,18 @@ export function AccountButton({ className, short = false }: { className?: string
     )
   }
   return (
-    <div ref={box} className={[s.account, className].filter(Boolean).join(' ')}>
+    <div className={[s.account, className].filter(Boolean).join(' ')}>
       {!account.active && (
         <Button size="sm" icon="refresh" onClick={account.signIn} aria-label={T.t('account.expiredAria')}>
           {T.t('account.expired')}
         </Button>
       )}
-      <button type="button" className={[s.avatar, !account.active && s.expired].filter(Boolean).join(' ')} aria-expanded={open} aria-controls={id} aria-label={T.t('account.menuAria', { x: u.email })} onClick={() => setOpen((a) => !a)}>
-        {u.foto ? <img src={u.foto} alt="" referrerPolicy="no-referrer" /> : (u.nome || u.email).charAt(0).toUpperCase()}
-      </button>
-      {open && <AccountMenu id={id} close={() => setOpen(false)} showComputers={() => (setOpen(false), setPcs(true))} />}
-      <ComputersDialog open={pcs} close={() => setPcs(false)} />
+      <Link href="/account" className={[s.link, label && s.labeled].filter(Boolean).join(' ')} aria-label={T.t('account.pageAria', { x: u.email })} title={label ? undefined : T.t('account.page')}>
+        <span className={[s.avatar, !account.active && s.expired].filter(Boolean).join(' ')} aria-hidden="true">
+          {u.foto ? <img src={u.foto} alt="" referrerPolicy="no-referrer" /> : (u.nome || u.email).charAt(0).toUpperCase()}
+        </span>
+        {label && <span className={s.word}>{T.t('account.page')}</span>}
+      </Link>
     </div>
   )
 }

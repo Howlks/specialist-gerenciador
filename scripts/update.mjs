@@ -210,15 +210,16 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
 export function reviewBody(report) {
   const parts = [];
   const list = (title, items) => items.length && parts.push(`### ${title}\n${items.map((x) => `- [ ] ${x}`).join("\n")}\n`);
-  list("Renomeados: atualizar o campo repo / Renamed: update the repo field", report.renomeados);
-  list("Arquivados nesta semana / Archived this week", report.arquivados);
-  list("Não encontrados: mantive os dados antigos / Not found: the old data stays", report.sumiram);
+  // English first, then the Portuguese translation (github-surfaces R1).
+  list("Renamed: update the repo field · Renomeados: atualizar o campo repo", report.renomeados);
+  list("Archived this week · Arquivados nesta semana", report.arquivados);
+  list("Not found: the old data stays · Não encontrados: mantive os dados antigos", report.sumiram);
   list(
-    "Subida fora do ritmo: conferir antes de destacar em alta / Gain far above the usual pace: check before featuring it as trending",
-    (report.offPace || []).map(([repo, gain, pace]) => `${repo}: +${gain} na semana, ritmo de ~${pace} por semana / +${gain} this week, usual pace ~${pace} a week`),
+    "Gain far above the usual pace: check before featuring it as trending · Subida fora do ritmo: conferir antes de destacar em alta",
+    (report.offPace || []).map(([repo, gain, pace]) => `${repo}: +${gain} this week, usual pace ~${pace} a week · +${gain} na semana, ritmo de ~${pace} por semana`),
   );
   if (!parts.length) return "";
-  return `Repositórios do catálogo que precisam de revisão (\`data/catalogo.json\`). / Catalog repositories that need a review.\n\n${parts.join("\n")}`;
+  return `Catalog repositories that need a review (\`data/catalogo.json\`). · Repositórios do catálogo que precisam de revisão.\n\n${parts.join("\n")}`;
 }
 
 async function main(args) {

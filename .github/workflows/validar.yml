@@ -1,4 +1,4 @@
-name: Validar
+name: Validate · Validar
 
 # Runs the tests and checks the types of every package on every push and in every pull request,
 # and really installs Specialist Agent on Windows, Mac and Linux.
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   validar:
+    name: Validate · Validar
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -25,4 +26,5 @@ jobs:
       - run: npm test
 
   instalacao:
+    name: Install test · Testar a instalação
     uses: ./.github/workflows/testar-instalacao.yml
