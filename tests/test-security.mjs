@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings, packagesByRepo, rescanRecord, filesSha256, withReading, releaseRecord, sealContent, heldCommits, shouldSkip, releaseAll, citedFiles, byReadOrder, readOrder, binaryFindings, readingCoverage, skippedRecord, overSizeLimit, changedScripts, shouldScan, RULES_VERSION, FINDING_IDS, FINDING_LEVEL, CODE, IGNORE } from "../scripts/security-rules.mjs";
+import { checksOrigin, checkInstallation, buildSecurity, scanFile, hookFindings, overallLevel, CHECKS, isRelevant, packagesOf, packagesInFile, itemPackages, packageFindings, mergePackageFindings, withPackageFindings, packagesByRepo, rescanRecord, filesSha256, withReading, releaseRecord, sealContent, heldCommits, shouldSkip, releaseAll, citedFiles, byReadOrder, readOrder, binaryFindings, readingCoverage, skippedRecord, overSizeLimit, changedScripts, splitTools, allowedTools, frontMatterHookEvents, jsonHookEvents, accessChanges, shouldScan, RULES_VERSION, FINDING_IDS, FINDING_LEVEL, CODE, IGNORE } from "../scripts/security-rules.mjs";
 import { listingCost } from "specialist-context";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 import { validateAdvanced } from "../scripts/validate.mjs";
@@ -738,7 +738,7 @@ test("changes: a released commit that moves keeps a summary against the previous
 test("changes: the run adds the files part only to today's summaries that have none, and keeps the rest without an answer (catalog-security R27)", async () => {
   const today = "2026-11-16";
   const base = { from: C1, at: today, findings: ["hooks"] };
-  const diff = { instructions: { files: ["SKILL.md"], lines: 2 }, added: 1, removed: 0, scripts: [] };
+  const diff = { instructions: { files: ["SKILL.md"], lines: 2 }, added: 1, removed: 0, scripts: [], access: { tools: ["WebFetch"], hooks: ["Stop"] } };
   const conteudo = {
     "o/today": { released: { commit: C2, changes: { ...base } } },
     "o/old": { released: { commit: C2, changes: { ...base, at: "2026-11-15" } } },
@@ -758,6 +758,7 @@ test("changes: the run adds the files part only to today's summaries that have n
   assert.deepEqual(conteudo["o/offline"].released.changes, base, "without an answer, from, at and findings stay");
   assert.deepEqual(conteudo["o/old"].released.changes, { ...base, at: "2026-11-15" });
   assert.equal(log.length, 2);
+  assert.match(log[0], /pede agora: WebFetch, Stop, achados novos: hooks$/);
   assert.match(log[1], /sem acesso aos dois commits, achados novos: hooks$/);
 });
 
@@ -793,12 +794,72 @@ test("changes: summarizeChanges fetches the two commits and counts instructions,
       added: 1,
       removed: 1,
       scripts: [{ file: "package.json", name: "build" }, { file: "package.json", name: "postinstall" }],
+      access: { tools: [], hooks: [] },
     });
     assert.equal(await withEnv(() => summarizeChanges("dono/repo", from, "9".repeat(40), { base })), null, "a commit that cannot be fetched");
     assert.equal(await withEnv(() => summarizeChanges("dono/repo", "abc", to, { base })), null, "not a full commit");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("changes: access lists the tool permissions and hook events an update starts to ask for, on a local repository (catalog-security R27)", async () => {
+  const root = mkdtempSync(join(tmpdir(), "sa-seg-test-"));
+  try {
+    const { git, withEnv } = isolatedGit(root);
+    const src = join(root, "dono", "repo");
+    mkdirSync(join(src, "skills", "a"), { recursive: true });
+    mkdirSync(join(src, "hooks"), { recursive: true });
+    mkdirSync(join(src, "agents"), { recursive: true });
+    writeFileSync(join(src, "skills", "a", "SKILL.md"), "---\nname: a\nallowed-tools: Read, Bash(git status)\n---\n# A\n");
+    writeFileSync(join(src, "hooks", "hooks.json"), JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "echo" }] }] } }, null, 2));
+    writeFileSync(join(src, "agents", "x.md"), "---\nname: x\n---\nBody\n");
+    git(src, "init", "-q");
+    git(src, "config", "uploadpack.allowAnySHA1InWant", "true");
+    git(src, "add", "-A");
+    git(src, "commit", "-q", "-m", "first");
+    const c1 = git(src, "rev-parse", "HEAD");
+    writeFileSync(join(src, "skills", "a", "SKILL.md"), "---\nname: a\nallowed-tools:\n  - Read\n  - Bash(git status)\n  - Bash(git add *)\n  - WebFetch\n---\n# A\n");
+    writeFileSync(join(src, "hooks", "hooks.json"), JSON.stringify({ hooks: { PreToolUse: [], Stop: [{ hooks: [{ type: "command", command: "echo" }] }] } }, null, 2));
+    writeFileSync(join(src, "agents", "x.md"), "---\nname: x\nhooks:\n  SessionStart:\n    - hooks:\n        - type: command\n          command: echo hi\n---\nBody\n");
+    git(src, "add", "-A");
+    git(src, "commit", "-q", "-m", "second");
+    const c2 = git(src, "rev-parse", "HEAD");
+    writeFileSync(join(src, "skills", "a", "SKILL.md"), "---\nname: a\nallowed-tools: [Read, Bash(git status), Bash(git add *), WebFetch]\n---\n# A, with more text\n");
+    writeFileSync(join(src, "agents", "x.md"), "---\nname: x\nhooks:\n  SessionStart:\n    - hooks:\n        - type: command\n          command: echo bye\n---\nBody changed\n");
+    git(src, "add", "-A");
+    git(src, "commit", "-q", "-m", "third");
+    const c3 = git(src, "rev-parse", "HEAD");
+    const base = pathToFileURL(root).href;
+    const moved = await withEnv(() => summarizeChanges("dono/repo", c1, c2, { base }));
+    assert.deepEqual(moved.access, { tools: ["Bash(git add *)", "WebFetch"], hooks: ["SessionStart", "Stop"] }, "a Bash rule with spaces, WebFetch, a hooks.json event and a front matter event");
+    const same = await withEnv(() => summarizeChanges("dono/repo", c2, c3, { base }));
+    assert.deepEqual(same.access, { tools: [], hooks: [] }, "the same tools in another YAML form and the same events ask for nothing new");
+    assert.equal(same.instructions.files.length, 2);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("changes: access reads allowed-tools in every form and hook events from front matter, hooks.json and plugin.json (catalog-security R27)", () => {
+  assert.deepEqual(splitTools("Bash(git add *), Read  WebFetch,Read(~/x)"), ["Bash(git add *)", "Read", "WebFetch", "Read(~/x)"]);
+  assert.deepEqual(allowedTools('---\nallowed-tools: "Bash(npm run *) Edit"\n---\n'), ["Bash(npm run *)", "Edit"]);
+  assert.deepEqual(allowedTools("---\r\nallowed-tools:\r\n- 'Bash(git commit -m *)'\r\n- Grep # search\r\nname: s\r\n---\r\n"), ["Bash(git commit -m *)", "Grep"]);
+  assert.deepEqual(allowedTools('---\nallowed-tools: ["Bash(a, b)", Read]\n---\n'), ["Bash(a, b)", "Read"], "a flow list splits on commas outside parentheses and quotes");
+  assert.deepEqual(allowedTools("---\nallowed-tools: >\n  Bash(git *)\n  Read\n---\n"), ["Bash(git *)", "Read"]);
+  assert.deepEqual(allowedTools("# Title\n---\nallowed-tools: Bash\n---\n"), [], "front matter only when --- is the first line");
+  assert.deepEqual(allowedTools("---\nallowed-tools: Bash\n"), [], "no closing ---");
+  assert.deepEqual(frontMatterHookEvents("---\nhooks:\n  PreToolUse:\n    - matcher: Bash\n  'Stop':\n    - hooks: []\nname: x\n---\n"), ["PreToolUse", "Stop"]);
+  assert.deepEqual(frontMatterHookEvents("Body\nhooks:\n  Stop: []\n"), []);
+  assert.deepEqual(jsonHookEvents("hooks/hooks.json", '﻿{"description":"d","hooks":{"UserPromptSubmit":[]}}'), ["UserPromptSubmit"]);
+  assert.deepEqual(jsonHookEvents(".claude-plugin/plugin.json", JSON.stringify({ name: "p", hooks: { SessionStart: [] } })), ["SessionStart"]);
+  assert.deepEqual(jsonHookEvents("p/.claude-plugin/plugin.json", JSON.stringify({ name: "p", hooks: { hooks: { Stop: [] } } })), ["Stop"], "the hooks.json form inside plugin.json");
+  assert.deepEqual(jsonHookEvents(".claude-plugin/plugin.json", JSON.stringify({ name: "p", hooks: "./hooks/extra.json" })), [], "a path is not an event");
+  assert.deepEqual(jsonHookEvents("hooks/hooks.json", "{ not json"), []);
+  assert.deepEqual(accessChanges("skills/s/SKILL.md", null, "---\nallowed-tools: Read, Read\n---\n"), { tools: ["Read"], hooks: [] }, "a new file: everything is new, once");
+  assert.deepEqual(accessChanges(".claude-plugin/plugin.json", JSON.stringify({ hooks: { Stop: [] } }), JSON.stringify({ hooks: { Stop: [], PostToolUse: [] } })), { tools: [], hooks: ["PostToolUse"] });
+  assert.deepEqual(accessChanges("README.md", null, "---\nallowed-tools: Bash\n---\n"), { tools: [], hooks: [] }, "not an instruction file");
+  assert.deepEqual(hookFindings([{ caminho: "hooks/hooks.json", texto: "{}" }]), [{ id: "hooks", nivel: "info", arquivo: "hooks/hooks.json" }], "the R8 finding stays as it is");
 });
 
 // ---------- shared reading for an item from outside the catalog (analyze-outside-item R1, R4, R8, R10) ----------
