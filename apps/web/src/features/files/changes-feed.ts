@@ -72,14 +72,19 @@ function guid(e: ChangeEntry): string {
   return [e.date, e.kind, e.id, ...values, ...(e.reason ? [e.reason] : [])].join(':')
 }
 
-/** The feed: up to the 50 newest entries. Without `marca.url`, links are paths (R11). */
-export function changesFeedXml(url: string, brand: string, raw: unknown): string {
+/**
+ * The feed: up to the 50 newest entries. Without `marca.url`, links are paths (R11). With `currentIds`, the ids of the
+ * catalog being built, an entry of an item that is no longer there links to Explore, since its page is gone (R10).
+ */
+export function changesFeedXml(url: string, brand: string, raw: unknown, currentIds?: Iterable<string>): string {
   const u = String(url || '').replace(/\/$/, '')
   const entries = feedEntries(raw).slice(0, FEED_SIZE)
+  const current = currentIds ? new Set(currentIds) : null
   const newest = entries[0]?.date
   const items = entries.map((e) => {
     const { title, pt, en } = texts(e)
-    const link = u + (e.kind === 'removed' ? '/explore' : itemRoute(e.id))
+    const gone = e.kind === 'removed' || (current !== null && !current.has(e.id))
+    const link = u + (gone ? '/explore' : itemRoute(e.id))
     return (
       `  <item>\n` +
       `   <title>${esc(title)}</title>\n` +

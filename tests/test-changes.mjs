@@ -50,6 +50,26 @@ test("each kind of entry, with only the fields that changed (R3)", () => {
   ]);
 });
 
+test("the version alone writes no entry: neither the first release nor a new commit (R3)", () => {
+  const before = { first: snap({ name: "First" }), moved: snap({ name: "Moved", version: COMMIT_A }), sealed: snap({ name: "Sealed" }) };
+  const after = { first: snap({ name: "First", version: COMMIT_A }), moved: snap({ name: "Moved", version: COMMIT_B }), sealed: snap({ name: "Sealed", seal: "risco", version: COMMIT_B }) };
+  // The seal change keeps its entry; the first release (from null) is never listed as a version change.
+  assert.deepEqual(compareSnapshots(before, after, DAY), [
+    { date: DAY, kind: "updated", id: "sealed", name: "Sealed", changes: { seal: { from: "ok", to: "risco" } } },
+  ]);
+  // The snapshot still moves, so the file is rewritten without a new entry.
+  const versionsOnly = { first: after.first, moved: after.moved };
+  const next = nextChanges({ version: 1, snapshot: { first: before.first, moved: before.moved }, entries: [] }, versionsOnly, DAY);
+  assert.deepEqual(next, { version: 1, snapshot: versionsOnly, entries: [] });
+});
+
+test("items in another order are no change: the snapshot is sorted by id and the file is not rewritten (R5)", () => {
+  const ordered = snapshotOf(catalog(pub("b"), pub("a"), pub("c")));
+  assert.deepEqual(Object.keys(ordered), ["a", "b", "c"]);
+  const stored = { version: 1, snapshot: { c: snap({ name: "c" }), a: snap({ name: "a" }), b: snap({ name: "b" }) }, entries: [] };
+  assert.equal(nextChanges(stored, { a: snap({ name: "a" }), b: snap({ name: "b" }), c: snap({ name: "c" }) }, DAY), null);
+});
+
 test("stalled: archived turned true, or parado appeared on an item that is not archived (R3)", () => {
   const before = { arch: snap({ stale: true }), stale: snap(), both: snap(), still: snap({ stale: true }), back: snap({ archived: true }) };
   const after = { arch: snap({ archived: true, seal: "risco" }), stale: snap({ stale: true, seal: "atencao" }), both: snap({ archived: true, stale: true }), still: snap({ stale: true }), back: snap({ archived: true, stale: true }) };

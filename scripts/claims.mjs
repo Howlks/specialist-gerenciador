@@ -29,10 +29,15 @@ export function claimedItemId(body) {
   return ID_RE.test(id) ? id : null;
 }
 
-/** Issue proof (R2): only for a repository a user owns, and only when the issue author is that user. */
-export function issueProof({ author, repo, ownerType }) {
-  const owner = String(repo || "").split("/")[0];
-  return ownerType === "User" && !!author && owner.toLowerCase() === String(author).toLowerCase();
+/** The hidden mark of the robot's one comment on a claim issue, which each run updates (R4). */
+export const COMMENT_MARK = "<!-- specialist-agent-claim -->";
+
+/**
+ * Issue proof (R2): only for a repository a user owns, and only when the issue author is that user. `owner` is the
+ * owner's login as the GitHub API returns it.
+ */
+export function issueProof({ author, owner, ownerType }) {
+  return ownerType === "User" && !!author && !!owner && String(owner).toLowerCase() === String(author).toLowerCase();
 }
 
 /** File proof (R3): the claim file has the issue address, not followed by another digit. */
@@ -49,7 +54,9 @@ export function fileProof(text, issueUrl) {
 export function checkClaim({ item, issue, repoInfo, claimText }) {
   if (!item) return { ok: false, proof: null, problem: "item" };
   if (!repoInfo) return { ok: false, proof: null, problem: "repo" };
-  if (issueProof({ author: issue.author, repo: item.repo, ownerType: repoInfo.owner?.type })) return { ok: true, proof: "issue", problem: null };
+  // The API follows the redirect of a transferred or renamed repository: the catalog must name the repository first.
+  if (String(repoInfo.full_name || "").toLowerCase() !== String(item.repo || "").toLowerCase()) return { ok: false, proof: null, problem: "moved" };
+  if (issueProof({ author: issue.author, owner: repoInfo.owner?.login, ownerType: repoInfo.owner?.type })) return { ok: true, proof: "issue", problem: null };
   if (fileProof(claimText, issue.url)) return { ok: true, proof: "file", problem: null };
   return { ok: false, proof: null, problem: repoInfo.owner?.type === "User" ? "proof" : "proof-org" };
 }
@@ -76,6 +83,10 @@ const PROBLEMS = {
     "I couldn't find the catalog item in this claim. Edit the issue and add the item page address (`/items/<id>`) or its id.",
   ],
   repo: ["O repositório deste item não foi encontrado no GitHub.", "This item's repository was not found on GitHub."],
+  moved: [
+    "O repositório deste item mudou de nome ou de dono no GitHub. A curadoria precisa atualizar o catálogo antes de conferir a prova.",
+    "This item's repository was renamed or moved to another owner on GitHub. Curation must update the catalog before the proof can be checked.",
+  ],
   proof: [
     "Ainda não há prova. Ela vale se quem abriu a issue é o dono do repositório ou se a branch principal do repositório tem o arquivo `{file}` com o endereço desta issue.",
     "There is no proof yet. It counts if the person who opened this issue owns the repository, or if the repository's default branch has the file `{file}` with this issue's address.",
@@ -86,8 +97,11 @@ const PROBLEMS = {
   ],
 };
 
-/** The comment, in English and then Portuguese (R4, R5). `recorded` is the status of withClaim on approval, if any. */
-export function claimComment(result, { item, issue, recorded } = {}) {
+/**
+ * The comment, in English and then Portuguese, after the hidden mark (R4, R5). `recorded` is the status of withClaim on
+ * approval, if any; `approved` says the issue already has the aprovado label.
+ */
+export function claimComment(result, { item, issue, recorded, approved = false } = {}) {
   const fill = (s) => s.replaceAll("{file}", CLAIM_FILE).replaceAll("{url}", issue?.url || "");
   const pt = [];
   const en = [];
@@ -109,7 +123,7 @@ export function claimComment(result, { item, issue, recorded } = {}) {
     } else if (recorded === "other") {
       pt.push(`**${name}** já tem outro autor registrado. Nada foi gravado; a curadoria vai olhar este pedido.`);
       en.push(`**${name}** already has another author recorded. Nothing was saved; curation will look at this claim.`);
-    } else {
+    } else if (!approved) {
       pt.push("Agora a curadoria revisa o pedido antes de aprovar.");
       en.push("Curation now reviews the claim before approving it.");
     }
@@ -126,7 +140,18 @@ export function claimComment(result, { item, issue, recorded } = {}) {
       en.push("Nothing was saved in the catalog.");
     }
   }
-  return `${en.join("\n\n")}\n\n---\n\n${pt.join("\n\n")}\n`;
+  return `${COMMENT_MARK}\n${en.join("\n\n")}\n\n---\n\n${pt.join("\n\n")}\n`;
+}
+
+/**
+ * What one run does with an issue (R10): `skip` for a pull request or an issue without the `claim` label (the comment
+ * stays empty); `record` only when the run asks for it (`--record`) and the issue has `aprovado`.
+ */
+export function runPlan({ isPullRequest, labels, record }) {
+  const names = (labels || []).map((l) => (typeof l === "string" ? l : l?.name));
+  if (isPullRequest || !names.includes("claim")) return { skip: true, record: false, approved: false };
+  const approved = names.includes("aprovado");
+  return { skip: false, record: !!record && approved, approved };
 }
 
 // ---------- network (GitHub API) ----------
@@ -163,8 +188,8 @@ async function main() {
   const home = process.env.GITHUB_REPOSITORY || "Howlks/specialist-gerenciador";
   if (!Number.isInteger(opts.issue) || opts.issue < 1 || !opts.comment) throw new Error("use --issue <n> --comment <file>");
   const raw = await api(`/repos/${home}/issues/${opts.issue}`, token);
-  const labels = (raw.labels || []).map((l) => (typeof l === "string" ? l : l.name));
-  if (raw.pull_request || !labels.includes("claim")) {
+  const plan = runPlan({ isPullRequest: !!raw.pull_request, labels: raw.labels, record: opts.record });
+  if (plan.skip) {
     console.log("Not an author claim.");
     writeFileSync(opts.comment, "");
     return;
@@ -177,19 +202,21 @@ async function main() {
   let claimText = null;
   if (item) {
     repoInfo = await api(`/repos/${item.repo}`, token, { allow404: true });
-    if (repoInfo) claimText = await claimFileText(item.repo, repoInfo.default_branch || "main", token);
+    if (repoInfo && String(repoInfo.full_name || "").toLowerCase() === item.repo.toLowerCase()) {
+      claimText = await claimFileText(item.repo, repoInfo.default_branch || "main", token);
+    }
   }
   const result = checkClaim({ item, issue, repoInfo, claimText });
   let recorded;
-  if (opts.record && labels.includes("aprovado")) {
-    recorded = "none";
+  if (plan.record) {
+    recorded = "failed";
     if (result.ok) {
       const out = withClaim(catalogo, item.id, issue.author, new Date().toISOString().slice(0, 10));
       recorded = out.status;
       if (out.status === "recorded") writeFileSync(CATALOG, JSON.stringify(out.catalogo, null, 1) + "\n");
     }
   }
-  writeFileSync(opts.comment, claimComment(result, { item, issue, recorded: recorded === "none" ? "failed" : recorded }));
+  writeFileSync(opts.comment, claimComment(result, { item, issue, recorded, approved: plan.approved }));
   console.log(`Claim #${opts.issue}: ${result.ok ? `proof ${result.proof}` : `no proof (${result.problem})`}${recorded ? `, record ${recorded}` : ""}.`);
 }
 

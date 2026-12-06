@@ -20,7 +20,8 @@ const FIELDS = ["seal", "version", "name"];
  */
 export function snapshotOf(catalog) {
   const out = {};
-  for (const item of catalog.itens || []) {
+  const itens = [...(catalog.itens || [])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const item of itens) {
     out[item.id] = {
       name: item.name,
       seal: effectiveLevel(item.seg),
@@ -43,7 +44,10 @@ export function compareSnapshots(before, after, date) {
     }
     const changes = {};
     for (const f of FIELDS) if ((was[f] ?? null) !== (now[f] ?? null)) changes[f] = { from: was[f] ?? null, to: now[f] ?? null };
-    if (Object.keys(changes).length) entries.push({ date, kind: "updated", id, name: now.name, changes });
+    // The first release (no commit before) is not news, and a new commit alone moves every day on an active repository:
+    // the version only shows next to a seal or name change, so it never floods the feed (R3).
+    if (changes.version && changes.version.from === null) delete changes.version;
+    if (changes.seal || changes.name) entries.push({ date, kind: "updated", id, name: now.name, changes });
     if (now.archived && !was.archived) entries.push({ date, kind: "stalled", id, name: now.name, reason: "archived" });
     else if (now.stale && !now.archived && !was.stale && !was.archived) entries.push({ date, kind: "stalled", id, name: now.name, reason: "stale" });
   }
@@ -54,16 +58,25 @@ export function compareSnapshots(before, after, date) {
 /** The comparison of two public catalogs with their seals, for the newsletter to reuse (R7). */
 export const compareCatalogs = (oldCatalog, newCatalog, date) => compareSnapshots(snapshotOf(oldCatalog), snapshotOf(newCatalog), date);
 
+/** A snapshot as text that ignores the order of ids and of keys, to tell a real change from a reorder (R5). */
+const canonical = (snapshot) =>
+  JSON.stringify(
+    Object.keys(snapshot)
+      .sort()
+      .map((id) => [id, ...SNAPSHOT_KEYS.map((k) => snapshot[id]?.[k] ?? null)]),
+  );
+const SNAPSHOT_KEYS = ["name", "seal", "version", "archived", "stale"];
+
 /**
  * The next data/changes.json, or null when nothing changes (R5): without a stored snapshot, it only stores one; otherwise
- * the new entries go before the old ones and only the newest 200 stay.
+ * the new entries go before the old ones and only the newest 200 stay. Items in another order are no change.
  */
 export function nextChanges(stored, snapshot, date) {
   if (!stored || !stored.snapshot || typeof stored.snapshot !== "object") return { version: 1, snapshot, entries: [] };
   const fresh = compareSnapshots(stored.snapshot, snapshot, date);
-  const entries = [...fresh, ...(Array.isArray(stored.entries) ? stored.entries : [])].slice(0, MAX_ENTRIES);
-  const next = { version: 1, snapshot, entries };
-  return JSON.stringify(next) === JSON.stringify({ version: 1, snapshot: stored.snapshot, entries: stored.entries }) ? null : next;
+  const old = Array.isArray(stored.entries) ? stored.entries : [];
+  if (!fresh.length && stored.version === 1 && old.length <= MAX_ENTRIES && canonical(stored.snapshot) === canonical(snapshot)) return null;
+  return { version: 1, snapshot, entries: [...fresh, ...old].slice(0, MAX_ENTRIES) };
 }
 
 /** The stored file, or null when it does not exist. Invalid JSON throws (R6). */

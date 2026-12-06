@@ -43,6 +43,7 @@ jobs:
       # The issue data comes in through environment variables, never pasted into the script. It writes only when the run
       # is the aprovado label being added, or Run workflow (the script also requires the aprovado label on the issue).
       - name: Check the proof · Conferir a prova
+        id: check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
@@ -53,17 +54,9 @@ jobs:
           else
             node scripts/claims.mjs --issue "$ISSUE" --comment "$RUNNER_TEMP/claim.md"
           fi
-      - name: Comment the result · Comentar o resultado
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE: ${{ github.event.issue.number || inputs.issue }}
-        run: |
-          if [ ! -s "$RUNNER_TEMP/claim.md" ]; then
-            echo "Nothing to comment."
-            exit 0
-          fi
-          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/claim.md"
+      # Saved before the comment, so the issue never says a claim was recorded when the push failed.
       - name: Record the claim if it changed · Gravar a autoria se mudou
+        id: record
         env:
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
         run: |
@@ -85,3 +78,25 @@ jobs:
             echo "The push failed (attempt $tentativa)."
           done
           exit 1
+      # One robot comment per issue, found by its hidden mark and updated on every run.
+      - name: Comment the result · Comentar o resultado
+        if: ${{ !cancelled() && steps.check.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          SAVED: ${{ steps.record.outcome }}
+        run: |
+          BODY="$RUNNER_TEMP/claim.md"
+          if [ ! -s "$BODY" ]; then
+            echo "Nothing to comment."
+            exit 0
+          fi
+          if [ "$SAVED" != "success" ]; then
+            printf '%s\n' '<!-- specialist-agent-claim -->' 'Saving the claim failed. Nothing was saved in the catalog; curation will run it again.' '' '---' '' 'Gravar a autoria falhou. Nada foi gravado no catálogo; a curadoria vai rodar de novo.' > "$BODY"
+          fi
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- specialist-agent-claim -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$BODY" > /dev/null
+          else
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$BODY"
+          fi

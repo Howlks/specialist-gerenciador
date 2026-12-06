@@ -413,6 +413,12 @@ test("the author claim: triggers, gate, write only on approval, permissions, lim
   const save = job.runs.find((r) => /git push/.test(r));
   assert.ok(save.indexOf("node scripts/validate.mjs") < save.indexOf("git commit"));
   assert.match(save, /git add data\/catalogo\.json\n/);
+  // It saves before it comments, and updates the robot's one comment found by the hidden mark.
+  const comment = job.runs.findIndex((r) => /gh issue comment/.test(r));
+  assert.ok(job.runs.indexOf(save) < comment, "the record runs before the comment");
+  assert.match(job.runs[comment], /<!-- specialist-agent-claim -->/);
+  assert.match(job.runs[comment], /gh api -X PATCH "repos\/\$GITHUB_REPOSITORY\/issues\/comments\/\$id"/);
+  assert.match(job.runs[comment], /Nothing was saved in the catalog/);
 });
 
 test("the catalog robots record the changes and commit data/changes.json (catalog-changes-feed R8)", () => {

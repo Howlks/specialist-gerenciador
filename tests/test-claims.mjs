@@ -2,12 +2,12 @@
 // (docs/specs/operations/author-claim.md R1 to R5). Nothing here calls the network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CLAIM_FILE, checkClaim, claimComment, claimedItemId, fileProof, issueProof, withClaim } from "../scripts/claims.mjs";
+import { CLAIM_FILE, COMMENT_MARK, checkClaim, claimComment, claimedItemId, fileProof, issueProof, runPlan, withClaim } from "../scripts/claims.mjs";
 
 const URL_12 = "https://github.com/Howlks/specialist-gerenciador/issues/12";
 const item = { id: "superpowers", name: "Superpowers", repo: "obra/superpowers" };
-const user = { owner: { login: "obra", type: "User" }, default_branch: "main" };
-const org = { owner: { login: "anthropics", type: "Organization" }, default_branch: "main" };
+const user = { full_name: "obra/superpowers", owner: { login: "obra", type: "User" }, default_branch: "main" };
+const org = { full_name: "anthropics/skills", owner: { login: "anthropics", type: "Organization" }, default_branch: "main" };
 
 test("the item comes from the page address, ?item= or the form field (R1)", () => {
   assert.equal(claimedItemId("### Item do catálogo\n\nhttps://specialistagent.com.br/items/superpowers\n\n### Prova\n\nx"), "superpowers");
@@ -20,12 +20,13 @@ test("the item comes from the page address, ?item= or the form field (R1)", () =
 });
 
 test("the issue proof counts only for a user owner who opened the issue (R2)", () => {
-  assert.equal(issueProof({ author: "obra", repo: "obra/superpowers", ownerType: "User" }), true);
-  assert.equal(issueProof({ author: "OBRA", repo: "obra/superpowers", ownerType: "User" }), true);
-  assert.equal(issueProof({ author: "someone", repo: "obra/superpowers", ownerType: "User" }), false);
+  assert.equal(issueProof({ author: "obra", owner: "obra", ownerType: "User" }), true);
+  assert.equal(issueProof({ author: "OBRA", owner: "obra", ownerType: "User" }), true);
+  assert.equal(issueProof({ author: "someone", owner: "obra", ownerType: "User" }), false);
   // An organization's repository: a member with the same name as the organization does not count.
-  assert.equal(issueProof({ author: "anthropics", repo: "anthropics/skills", ownerType: "Organization" }), false);
-  assert.equal(issueProof({ author: "", repo: "obra/superpowers", ownerType: "User" }), false);
+  assert.equal(issueProof({ author: "anthropics", owner: "anthropics", ownerType: "Organization" }), false);
+  assert.equal(issueProof({ author: "", owner: "obra", ownerType: "User" }), false);
+  assert.equal(issueProof({ author: "obra", owner: undefined, ownerType: "User" }), false);
 });
 
 test("the file proof needs the exact issue address (R3)", () => {
@@ -46,6 +47,31 @@ test("checkClaim: the issue proof, the file proof, and what is missing (R2, R3)"
   assert.deepEqual(checkClaim({ item: orgItem, issue: { author: "anthropics", url: URL_12 }, repoInfo: org, claimText: URL_12 }), { ok: true, proof: "file", problem: null });
   assert.deepEqual(checkClaim({ item: null, issue, repoInfo: null, claimText: null }), { ok: false, proof: null, problem: "item" });
   assert.deepEqual(checkClaim({ item, issue, repoInfo: null, claimText: null }), { ok: false, proof: null, problem: "repo" });
+  // The catalog may differ from the API only in case.
+  assert.deepEqual(checkClaim({ item: { ...item, repo: "Obra/SuperPowers" }, issue, repoInfo: user, claimText: null }), { ok: true, proof: "issue", problem: null });
+});
+
+test("a transferred or renamed repository is refused, whatever the proof (R2, R3)", () => {
+  // GitHub redirects obra/superpowers to its new owner: the old owner must not pass, nor a file on the new repository.
+  const moved = { full_name: "carol/superpowers", owner: { login: "carol", type: "User" }, default_branch: "main" };
+  for (const author of ["obra", "carol"]) {
+    assert.deepEqual(checkClaim({ item, issue: { author, url: URL_12 }, repoInfo: moved, claimText: URL_12 }), { ok: false, proof: null, problem: "moved" });
+  }
+  const renamed = { ...user, full_name: "obra/superpowers-v2" };
+  assert.deepEqual(checkClaim({ item, issue: { author: "obra", url: URL_12 }, repoInfo: renamed, claimText: null }), { ok: false, proof: null, problem: "moved" });
+  const text = claimComment({ ok: false, proof: null, problem: "moved" }, { item, issue: { author: "obra", url: URL_12 }, recorded: "failed" });
+  assert.match(text, /renamed or moved to another owner/);
+  assert.match(text, /mudou de nome ou de dono/);
+  assert.match(text, /Nothing was saved in the catalog/);
+});
+
+test("runPlan: a pull request or an issue without claim is skipped; it records only with --record and aprovado (R10)", () => {
+  assert.deepEqual(runPlan({ isPullRequest: true, labels: ["claim", "aprovado"], record: true }), { skip: true, record: false, approved: false });
+  assert.deepEqual(runPlan({ isPullRequest: false, labels: [{ name: "bug" }], record: true }), { skip: true, record: false, approved: false });
+  // Run workflow always passes --record: without aprovado nothing is written.
+  assert.deepEqual(runPlan({ isPullRequest: false, labels: [{ name: "claim" }], record: true }), { skip: false, record: false, approved: false });
+  assert.deepEqual(runPlan({ isPullRequest: false, labels: [{ name: "claim" }, { name: "aprovado" }], record: false }), { skip: false, record: false, approved: true });
+  assert.deepEqual(runPlan({ isPullRequest: false, labels: ["claim", "aprovado"], record: true }), { skip: false, record: true, approved: true });
 });
 
 test("withClaim records a new claim, keeps the same login and refuses another one (R5)", () => {
@@ -67,6 +93,10 @@ test("the comment is in English and then Portuguese and never says safe (R4, R5)
   assert.match(passed, /A prova passou: @obra é o dono de `obra\/superpowers`/);
   assert.match(passed, /The proof passed: @obra owns/);
   assert.match(passed, /curadoria revisa o pedido/);
+  assert.ok(passed.startsWith(`${COMMENT_MARK}\n`), "the hidden mark finds the comment to update");
+  // An issue that already has aprovado does not say curation will review it.
+  const later = claimComment({ ok: true, proof: "issue" }, { item, issue, approved: true });
+  assert.doesNotMatch(later, /reviews the claim before approving|revisa o pedido antes/);
   const approved = claimComment({ ok: true, proof: "file" }, { item, issue, recorded: "recorded" });
   assert.match(approved, /\*\*Superpowers\*\* agora é mantido por @obra/);
   assert.match(approved, /"Reviewed by the author" mark shows once curation merges/);

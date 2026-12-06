@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FEED_SIZE, changesFeedXml, feedEntries } from '@/features/files/changes-feed'
+import { ITEMS } from '@/lib/catalog'
 import { publicConfig } from '@/lib/data.server'
 
 const ROOT = join(__dirname, '..', '..', '..')
@@ -87,6 +88,15 @@ describe('the items (R10, R11, R13)', () => {
     expect(feedEntries(raw).map((e) => e.id)).toEqual(['ok-one'])
   })
 
+  it('an older entry of an item that left the catalog links to Explore, not to its gone page', () => {
+    const list = items(changesFeedXml(URL, 'SA', data, ['fresh', 'renamed', 'stale']))
+    expect(list[0]).toContain(`<link>${URL}/items/fresh</link>`)
+    expect(list[2]).toContain(`<link>${URL}/explore</link>`)
+    expect(list[3]).toContain(`<link>${URL}/items/renamed</link>`)
+    expect(list[4]).toContain(`<link>${URL}/explore</link>`)
+    expect(list[5]).toContain(`<link>${URL}/items/stale</link>`)
+  })
+
   it('without marca.url the links are paths', () => {
     const xml = changesFeedXml('', 'SA', data)
     expect(xml).toContain('<link>/items/fresh</link>')
@@ -106,7 +116,7 @@ describe('the route and the head link (R9, R12)', () => {
     expect(res.headers.get('content-type')).toBe('application/rss+xml; charset=utf-8')
     const { marca } = publicConfig()
     const changes = JSON.parse(readFileSync(join(ROOT, 'data/changes.json'), 'utf8'))
-    expect(await res.text()).toBe(changesFeedXml(marca.url, marca.nome, changes))
+    expect(await res.text()).toBe(changesFeedXml(marca.url, marca.nome, changes, ITEMS.map((item) => item.id)))
   })
 
   it('every page of the (site) group links the feed in its head', () => {
