@@ -206,13 +206,23 @@ describe('GitHub counter', () => {
     expect(f).toHaveBeenCalledTimes(2)
   })
 
-  it('every copy on the page shares one request, one timer and one listener', async () => {
+  it('every copy on the page shares one request, one timer and one listener of each kind, all removed when the last copy leaves', async () => {
     const f = answer({ stargazers_count: 2000, forks_count: 60 })
     vi.stubGlobal('fetch', f)
     const listen = vi.spyOn(document, 'addEventListener')
+    const unlisten = vi.spyOn(document, 'removeEventListener')
+    const windowListen = vi.spyOn(window, 'addEventListener')
+    const windowUnlisten = vi.spyOn(window, 'removeEventListener')
     const timers = vi.spyOn(globalThis, 'setInterval')
+    const stops = vi.spyOn(globalThis, 'clearInterval')
+    const focusCalls = () => windowListen.mock.calls.filter(([type]) => type === 'focus').length
     try {
-      render(
+      // the focus listeners of the page without the control (the account sync has one)
+      render(<Providers config={built}>{null}</Providers>).unmount()
+      const without = focusCalls()
+      windowListen.mockClear()
+      listen.mockClear()
+      const { unmount } = render(
         <Providers config={built}>
           <GitHubStars />
           <GitHubStars variant="band" />
@@ -221,11 +231,72 @@ describe('GitHub counter', () => {
       )
       await waitFor(() => expect(screen.getAllByRole('link', { name: /2\.000 estrelas e 60 forks/ })).toHaveLength(3))
       expect(f).toHaveBeenCalledTimes(1)
-      expect(listen.mock.calls.filter(([type]) => type === 'visibilitychange')).toHaveLength(1)
-      expect(timers.mock.calls.filter(([, ms]) => ms === 5 * MINUTE)).toHaveLength(1)
+      const visibilityCalls = listen.mock.calls.filter(([type]) => type === 'visibilitychange')
+      expect(visibilityCalls).toHaveLength(1)
+      const handler = visibilityCalls[0]![1]
+      expect(windowListen.mock.calls.filter(([type, l]) => type === 'focus' && l === handler)).toHaveLength(1)
+      expect(focusCalls()).toBe(without + 1)
+      const started = timers.mock.calls.map(([, ms], i) => (ms === 5 * MINUTE ? timers.mock.results[i]!.value : undefined)).filter((id) => id !== undefined)
+      expect(started).toHaveLength(1)
+      // the last copy leaves: the timer stops and both listeners go
+      unmount()
+      expect(stops).toHaveBeenCalledWith(started[0])
+      expect(unlisten.mock.calls.filter(([type, l]) => type === 'visibilitychange' && l === handler)).toHaveLength(1)
+      expect(windowUnlisten.mock.calls.filter(([type, l]) => type === 'focus' && l === handler)).toHaveLength(1)
     } finally {
       listen.mockRestore()
+      unlisten.mockRestore()
+      windowListen.mockRestore()
+      windowUnlisten.mockRestore()
       timers.mockRestore()
+      stops.mockRestore()
+    }
+  })
+
+  it('without sessionStorage (all cookies blocked): the minute without a request and the wait after a rate limit hold in the page', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    vi.setSystemTime(new Date('2026-12-05T12:00:00Z'))
+    const refused = vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+    try {
+      const reset = Math.floor(Date.now() / 1000) + 10 * 60
+      const f = answer({ stargazers_count: 4, forks_count: 1 })
+      f.mockImplementationOnce(async () => ({ ok: true, status: 200, headers: headers(), json: async () => ({ stargazers_count: 3, forks_count: 1 }) }) as unknown as Response)
+      f.mockImplementation(async () => ({ ok: false, status: 403, headers: headers({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset) }), json: async () => ({ message: 'API rate limit exceeded' }) }) as unknown as Response)
+      vi.stubGlobal('fetch', f)
+      render(<Providers config={built}><GitHubStars /></Providers>)
+      await settle()
+      expect(f).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('link', { name: nameWith('3 estrelas e 1 fork') })).toBeTruthy()
+      // within the minute: no request
+      act(() => {
+        window.dispatchEvent(new Event('focus'))
+      })
+      expect(f).toHaveBeenCalledTimes(1)
+      await settle()
+      // after two minutes: asked, rate limited until the reset; the counts stay
+      advance(2 * MINUTE)
+      act(() => {
+        window.dispatchEvent(new Event('focus'))
+      })
+      expect(f).toHaveBeenCalledTimes(2)
+      await settle()
+      expect(screen.getByRole('link', { name: nameWith('3 estrelas e 1 fork') })).toBeTruthy()
+      // before the reset: no focus, visibility change or tick asks again
+      advance(2 * MINUTE)
+      act(() => {
+        window.dispatchEvent(new Event('focus'))
+      })
+      await settle()
+      setVisibility('hidden')
+      setVisibility('visible')
+      await settle()
+      advance(5 * MINUTE)
+      await settle()
+      expect(f).toHaveBeenCalledTimes(2)
+    } finally {
+      refused.mockRestore()
     }
   })
 

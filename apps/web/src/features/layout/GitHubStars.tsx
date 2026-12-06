@@ -30,20 +30,36 @@ let repoAsked = ''
 let timer: ReturnType<typeof setInterval> | null = null
 const copies = new Set<(c: GitHubCounts | null) => void>()
 
-/** sessionStorage, or nothing when the browser refuses it (the live counts then last in this page only). */
-function session(): CountsStorage | undefined {
-  try {
-    return typeof sessionStorage === 'undefined' ? undefined : sessionStorage
-  } catch {
-    return undefined
-  }
+// The stored answer is also kept in this page's memory, so the minute without a request and the wait after a rate limit
+// still hold when the browser refuses sessionStorage (for example with all cookies blocked).
+const memory = new Map<string, string>()
+
+/** The stored answer: this page's memory first (always the newest here), then sessionStorage (from an earlier page of the tab). */
+const store: CountsStorage = {
+  getItem(key) {
+    const kept = memory.get(key)
+    if (kept !== undefined) return kept
+    try {
+      return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(key)
+    } catch {
+      return null
+    }
+  },
+  setItem(key, value) {
+    memory.set(key, value)
+    try {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(key, value)
+    } catch {
+      // refused: the answer lasts in this page only
+    }
+  },
 }
 
 const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden'
 
 /** One request at a time, shared by every copy; the stored answer is reused for a minute without a request. */
 export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<GitHubCounts | null> {
-  asked ??= askGitHubCounts({ repo, key: GITHUB_SESSION_KEY, fetch: f, now: () => Date.now(), storage: session() })
+  asked ??= askGitHubCounts({ repo, key: GITHUB_SESSION_KEY, fetch: f, now: () => Date.now(), storage: store })
     .then((c) => {
       // A failure resolves to the last good counts, never to a 0: the live ones of this page stay under them.
       live = mergeCounts(c, live)
@@ -82,7 +98,7 @@ function join(repo: string, show: (c: GitHubCounts | null) => void): () => void 
   repoAsked = repo
   copies.add(show)
   // The answer kept in this tab shows at once, before any request.
-  live = mergeCounts(live, readCountsEntry(session(), GITHUB_SESSION_KEY))
+  live = mergeCounts(live, readCountsEntry(store, GITHUB_SESSION_KEY))
   if (live) show(live)
   if (copies.size === 1) {
     document.addEventListener('visibilitychange', onVisibility)
@@ -101,9 +117,10 @@ function join(repo: string, show: (c: GitHubCounts | null) => void): () => void 
   }
 }
 
-/** Test helper: forget the page state (the counts, the request, the timer and the listeners). */
+/** Test helper: forget the page state (the counts, the answer in memory, the request, the timer and the listeners). */
 export const _resetGitHubAsk = () => {
   live = null
+  memory.clear()
   asked = null
   copies.clear()
   stopTimer()
