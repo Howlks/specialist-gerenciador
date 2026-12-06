@@ -9,7 +9,7 @@ Shows the whole catalog inside the manager, with the same filter as the website.
 ## Rules
 
 R1. Uses the same functions as the website: `filterEntries`, `itemEntries`, `facetValues`, `toParams` and `fromParams`.
-R2. Bar: search, order (the core's `SORT_ORDERS`), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button. The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
+R2. Bar: search, order (the core's `SORT_ORDERS`), "Roda no meu PC" (Runs on my PC) chip with a count and "Filtros (n)" (Filters (n)) button, which says whether the panel is open (`aria-expanded`) and points to it (`aria-controls`). The "Limpar tudo" (Clear all) button only shows with an active filter or search, and keeps the order.
 R3. The panel opens on its own if a filter is already set on entry; otherwise, the list comes first.
 R4. Groups, in this order: status, type, target, use, system, GPU, environment, security, media, size, network, access, category, license, language. A group with no value is hidden from the panel.
 R5. Each value shows the count. A value with zero is disabled, unless it is checked: a checked value whose count drops to 0 can still be unchecked.
@@ -20,11 +20,12 @@ R9. Opening the window already with `#discover…` starts on this screen. The fi
 R10. "Estado" (status) has `instalado`, `nao` and `atualizar`, from the scan and the last check. An item with an update also matches `instalado`.
 R11. "Não cabe" (does not fit): the PC verdict is "não roda" (Won't run), or the item needs more disk than is free. With no free disk read, disk is ignored. With no PC read, the verdict is "configure seu PC" (Set up your PC) and the item only drops out by disk. The verdict is the core's (`my-pc.md`, R14): a Mac without RAM entered gives `none`, as in the core, and does not drop out.
 R12. The reference date for the time filters is the catalog's `atualizadoEm`.
-R13. Card: name, marks (official, new, advanced use), type, stars, security seal, summary, PC verdict and "Instalar" (Install) or "Instalado" (Installed).
+R13. Card: name, marks (official, new, advanced use), type, stars, security seal, summary, PC verdict and "Instalar" (Install) or "Instalado" (Installed). The card is named by its title for the screen reader, and the button carries the item: "Instalar: `<nome>`" (Install: `<name>`).
 R14. "Novo" (New) is an item with fewer stars than the catalog's `limiteEstrelas` (500 by default). Here new items always show; there is no "escondidos · mostrar" (hidden · show) as on the website. A link with `new=1` turns on the filter, which counts in "Filtros (n)" (Filters (n)) and shows in the bar as the checked "Mostrar projetos novos" (Show new projects) chip; clicking it turns the filter off and the chip is hidden.
 R15. "Instalar" (Install) opens the plan. Clicking the card opens the item drawer. An item with the `risco` seal is advanced use (`operations/catalog-security.md` R14): the plan asks for the warnings to be accepted.
 R16. The result count is announced (`aria-live`).
 R17. Leaving the screen clears the `#`, but the filter stays stored. On return, the `#` is rewritten and the panel opens if there is a filter.
+R18. With no result, the empty state takes the whole width of the grid. With a filter or a search on, it says "Nada com esses filtros." (Nothing matches these filters.) and has the "Limpar tudo" (Clear all) button, which keeps the order, as in R2. With nothing filtered (an empty catalog), it says "Nada no catálogo agora." (Nothing in the catalog right now.), with no button. Both "Limpar tudo" (Clear all) buttons hide themselves when clicked, so the focus goes to the search field.
 
 ## Files
 
@@ -42,6 +43,8 @@ R17. Leaving the screen clears the `#`, but the filter stays stored. On return, 
 - `apps/manager/tests/interface/discover.test.tsx` — groups with counts, values that add up, status on the computer, "Limpar tudo" (Clear all); a checked value with 0 stays enabled and unchecks (R5); the `#discover` link opens with the filter.
 - `apps/manager/tests/interface/app.test.tsx` — installing from Discover through to the Fila (Activity) screen.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — the new-projects chip shows with the filter on and turns it off (R14).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — the "Filtros" (Filters) button points to the panel (R2); the card and button names (R13); the empty state with "Limpar tudo" (Clear all), which keeps the order and gives the focus to the search, and the empty catalog text with no button, in both languages (R18).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — the empty state takes the whole grid (R18).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).
 
 ## Known failures

@@ -34,7 +34,7 @@ R11. "Na web" (`manager/on-the-web.md`) takes Claude Code's skills and connector
 - `apps/manager/src/agent/ops.ts:130` — `toggleSteps` and `:155` — `removeSteps`, no step for these entries (R7)
 - `apps/manager/src/interface/src/state/derived.ts:16` — `isOtherAi`; `:23` — `installedIds` (R6); `:65` — `usageOf`, `:101` — `idleEligible` and `:110` — `weighsOnContext` (R10); `:161` — `sourceLine` and `:152` — `tildePath` (R9); `:190` — `tabOf` (R9)
 - `apps/manager/src/interface/src/features/usage/UsageScreen.tsx:73` — lines of the Usage screen (R10)
-- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — `EntryTable`, chip row and filter by AI, and `apps/manager/src/interface/src/state/store.ts:72` — `Filters` (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:137` and `apps/manager/src/interface/src/i18n/en/base.ts:138`
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:43` — `EntryTable`, chip row and filter by AI, and `apps/manager/src/interface/src/state/store.ts:72` — `Filters` (R9); texts in `apps/manager/src/interface/src/i18n/pt/base.ts:137` and `apps/manager/src/interface/src/i18n/en/base.ts:138`
 - `apps/manager/src/interface/src/api/demo/data.ts:35` — `demoEntries`, with a Cursor skill and connector and a Codex skill in demo mode
 
 ## Tests
