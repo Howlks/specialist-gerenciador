@@ -30,6 +30,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/community?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/community"/>
   </url>
+  <url><loc>https://specialistagent.com.br/profiles</loc><lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/profiles?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/profiles?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/profiles"/>
+  </url>
   <url><loc>https://specialistagent.com.br/setup</loc><lastmod>2026-11-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/setup?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/setup?lang=en"/>
