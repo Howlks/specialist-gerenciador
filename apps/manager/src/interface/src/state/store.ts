@@ -9,6 +9,7 @@ import type {
   BackupCopy,
   BackupErrorCode,
   BootData,
+  CommunityFeed,
   Feed,
   Hardware,
   Job,
@@ -70,7 +71,8 @@ interface Toast {
 }
 
 export interface Filters {
-  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null } // tab null: the first tab with items
+  // tab null: the first tab with items; ai: the AI chip (manager-across-ais.md R9)
+  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null; ai: 'all' | import('../../../shared/types').Ai }
   /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
   discover: Filter
   packs: { theme: string }
@@ -85,6 +87,8 @@ export interface UiState {
   autoLang: Lang
   settings: Settings
   feed: Feed
+  /** The community packs the agent downloaded (community.md R3); empty until the first file. */
+  community: CommunityFeed
   registry: Registry
   paths: Paths
   catalog: Catalog
@@ -171,6 +175,7 @@ export function initialState(b: BootData): UiState {
     autoLang: b.autoLang,
     settings: b.settings,
     feed: b.feed || {},
+    community: b.community || { version: 1, generatedAt: '', packs: [] },
     registry: b.registry,
     paths: b.paths || { base: '', claudeDir: '', home: '' },
     catalog: b.catalog,
@@ -183,7 +188,7 @@ export function initialState(b: BootData): UiState {
     usageDays: 30,
     progress: {},
     checkPanelHidden: false,
-    filters: { installed: { status: 'all', type: 'all', q: '', tab: null }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '', tab: null, ai: 'all' }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

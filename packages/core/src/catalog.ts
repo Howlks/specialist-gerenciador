@@ -175,14 +175,17 @@ export const MAX_CATALOG_REDIRECTS = 3
 
 const tooBig = () => new CatalogError('o arquivo baixado é grande demais / the downloaded file is too large')
 
-/** Reads the body counting bytes, and stops as soon as it goes past `MAX_CATALOG_BYTES`. */
-async function readLimited(res: Response): Promise<string> {
+/**
+ * Reads the body counting bytes, and stops as soon as it goes past `maxBytes` (the catalog's limit by default; the
+ * manager's community download passes its own).
+ */
+export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_BYTES): Promise<string> {
   const declared = Number(res.headers?.get?.('content-length'))
-  if (declared > MAX_CATALOG_BYTES) throw tooBig()
+  if (declared > maxBytes) throw tooBig()
   const body = res.body
   if (!body || typeof body.getReader !== 'function') {
     const text = await res.text()
-    if (new TextEncoder().encode(text).length > MAX_CATALOG_BYTES) throw tooBig()
+    if (new TextEncoder().encode(text).length > maxBytes) throw tooBig()
     return text
   }
   const reader = body.getReader()
@@ -192,7 +195,7 @@ async function readLimited(res: Response): Promise<string> {
     const { done, value } = await reader.read()
     if (done) break
     total += value.byteLength
-    if (total > MAX_CATALOG_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel().catch(() => undefined)
       throw tooBig()
     }

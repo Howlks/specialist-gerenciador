@@ -1,8 +1,12 @@
 // Data that passes between the local agent and the manager window.
+import type { CommunityFeed } from '@specialist-agent/core/community'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
+import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
+
+export type { CommunityFeed }
 
 export type { OS }
 export type Lang = 'pt' | 'en'
@@ -32,6 +36,9 @@ export interface ReportedGpu {
 
 export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'
 
+/** The AI an entry belongs to: the context controller's adapter ids (`claude` is Claude Code). */
+export type { Ai }
+
 export interface Inventory {
   skills: string[]
   commands: string[]
@@ -49,6 +56,8 @@ export interface Entry {
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
+  /** The AI that owns it: Claude Code plugins, skills and connectors are `claude`; folders, programs and "já tenho" have none. */
+  ai?: Ai
   version?: string | null
   commit?: string | null
   path?: string | null
@@ -70,7 +79,13 @@ export interface Entry {
   marked?: boolean
 }
 
-export type ItemStatus = 'atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
+/**
+ * An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for what the manager
+ * does in Claude Code (the install, "já tenho", the site's choices, the profile and "Na web").
+ */
+export const isOtherAi = (e: { ai?: Ai | undefined }) => e.ai === 'cursor' || e.ai === 'codex'
+
+export type ItemStatus ='atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
 
 export interface StatusInfo {
   status: ItemStatus
@@ -335,6 +350,8 @@ export interface Feed {
   afiliados?: { aviso?: string; avisoEn?: string; nuvem?: { nome?: string; url?: string } }
   apoio?: { githubSponsors?: string; temPix?: boolean }
   cursos?: boolean
+  /** The product repository and its counts from the data build (community.md R11); a count of `null` is unknown. */
+  github?: { repo: string; stars: number | null; forks: number | null }
 }
 
 /** The app's own trash: removed folders kept by the app and orphan .zip files of the web screen (files-on-disk.md R15). */
@@ -508,6 +525,8 @@ export interface BootData {
   settings: Settings
   catalog: Catalog
   feed: Feed
+  /** The community packs downloaded from the site (community.md R3); missing from an older agent. */
+  community?: CommunityFeed
   registry: Registry
   state: ScanState
   hw: Hardware | null

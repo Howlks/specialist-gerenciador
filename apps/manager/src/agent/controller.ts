@@ -7,6 +7,7 @@ import { agentTrashFolders, projectAgentDirs, resolveAgents } from './agent-sour
 import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import type { Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
+import { loadCommunity, refreshCommunity } from './community.ts'
 import { createClaude } from './claude.ts'
 import { createClaudeCode } from './claude-code.ts'
 import type { Ctx } from './env.ts'
@@ -73,6 +74,7 @@ export function createController(d: Deps) {
   let catalog: Catalog = loadCatalog(ctx).cat
   let index = indexOf(catalog)
   let feed = loadFeed(ctx)
+  let community = loadCommunity(ctx)
   let lastScan: ScanResult | null = null
   let statuses: Record<string, StatusInfo> = readJson<{ items?: Record<string, StatusInfo> } | null>(ctx.statusFile, {})?.items || {}
   let hw: Hardware | null = null
@@ -277,6 +279,12 @@ export function createController(d: Deps) {
       feed = f
       send('feed', feed)
     }
+    // The community packs come from the same site, right after the feed (community.md R1).
+    const cm = await refreshCommunity(ctx, catalog.site, d.fetch, community)
+    if (cm) {
+      community = cm
+      send('community', community)
+    }
   }
 
   function scheduleChecks() {
@@ -329,6 +337,9 @@ export function createController(d: Deps) {
     },
     get feed() {
       return feed
+    },
+    get community() {
+      return community
     },
     get hw() {
       return withGpu(hw)

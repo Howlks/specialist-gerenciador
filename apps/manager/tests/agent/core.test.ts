@@ -160,6 +160,14 @@ describe('downloaded catalog and feed', () => {
     }
   })
 
+  test('the feed GitHub counts: only an owner/name repo, counts only as whole numbers of 0 or more (R4, community.md R11)', () => {
+    const base = { versao: 1, geradoEm: '2026-11-21T00:00:00Z', app: {}, apoio: {}, afiliados: {} }
+    const good = { ...base, github: { repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 0 } }
+    expect(sanitizeFeed(good as never)).toBe(good)
+    expect(sanitizeFeed({ ...base, github: { repo: 'Howlks/specialist-gerenciador', stars: -1, forks: '5' } } as never).github).toEqual({ repo: 'Howlks/specialist-gerenciador', stars: null, forks: null })
+    for (const github of [{ repo: 'javascript:alert(1)', stars: 1, forks: 1 }, { repo: 'evil.example/x/y', stars: 1, forks: 1 }, 'Howlks/specialist-gerenciador', null]) expect(sanitizeFeed({ ...base, github } as never), JSON.stringify(github)).not.toHaveProperty('github')
+  })
+
   test('the site catalog goes through the core download: a redirect to http and an oversized body are refused (R2)', async () => {
     const ctx = ctxFor(tmp())
     const body = JSON.stringify(freshCatalog({}))

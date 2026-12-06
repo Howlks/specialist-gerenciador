@@ -40,8 +40,8 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
   const limite = config.curadoria?.limiteEstrelas ?? 500;
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
-  // (connector-tools R4); the list itself passes through as it is.
-  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, ...item }) => {
+  // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
+  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({

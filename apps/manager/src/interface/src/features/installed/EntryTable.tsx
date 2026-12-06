@@ -1,15 +1,16 @@
 import { useRef, type KeyboardEvent } from 'react'
-import type { Entry } from '../../../../shared/types'
+import type { Ai, Entry } from '../../../../shared/types'
 import { Spinner } from '../../components/Badges'
 import { LoadingStrip, Note, ProgressBar, loadingClass } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { SearchField, Toolbar } from '../../components/Field'
 import { Row, Table, cell } from '../../components/Table'
-import { STATUS_RANK, busyKeys, counts, nameOf, statusOf, tabOf, typeOf, type InstalledTab } from '../../state/derived'
+import { AI_LABEL, ENTRY_AIS, STATUS_RANK, busyKeys, counts, nameOf, statusOf, tabOf, typeOf, type InstalledTab } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import type { Filters } from '../../state/store'
 import { EntryRow } from './EntryRow'
+import u from '../../styles/utils.module.css'
 import s from './Installed.module.css'
 
 const TYPES = ['all', 'plugin', 'mod', 'skill', 'mcp', 'app']
@@ -63,11 +64,16 @@ export function EntryTable() {
   const lean = tab === 'other'
   const n = counts(scan, entries)
   const typeCount = (ty: string) => (ty === 'all' ? entries.length : entries.filter((e) => typeOf(e) === ty).length)
+  // AI chips (manager-across-ais.md R9): only with entries of more than one AI; an entry without an AI only shows in "all".
+  const aiCount = (ai: Ai) => entries.filter((e) => e.ai === ai).length
+  const ais = ENTRY_AIS.filter((ai) => aiCount(ai))
+  const aiFilter = ais.length > 1 && f.ai !== 'all' && ais.includes(f.ai) ? f.ai : 'all'
 
   const q = f.q.trim().toLowerCase()
   const matchQ = (e: Entry) => !q || [name(e), e.name, e.id, e.description || ''].join(' ').toLowerCase().includes(q)
   const rank = (e: Entry) => STATUS_RANK[statusOf(scan, e) || 'desconhecido']
   const list = entries
+    .filter((e) => aiFilter === 'all' || e.ai === aiFilter)
     .filter((e) => f.type === 'all' || typeOf(e) === f.type)
     .filter((e) => matchStatus(f.status, statusOf(scan, e), e))
     .filter(matchQ)
@@ -78,7 +84,7 @@ export function EntryTable() {
   const tabName = (x: InstalledTab) => t(x === 'switchable' ? 'tab.switchable' : 'tab.other')
 
   // The chips follow the tab: changing tab keeps the search and sets type and status back to all.
-  const openTab = (to: InstalledTab) => to !== tab && a.setFilter('installed', { tab: to, type: 'all', status: 'all' })
+  const openTab = (to: InstalledTab) => to !== tab && a.setFilter('installed', { tab: to, type: 'all', status: 'all', ai: 'all' })
   // Arrow keys, Home and End move between the tabs (WAI-ARIA tabs pattern, automatic activation).
   const onTabKey = (ev: KeyboardEvent) => {
     const i = TABS.indexOf(tab)
@@ -124,7 +130,7 @@ export function EntryTable() {
         {lean && <Note>{t('tab.otherNote', t('a.remove'))}</Note>}
         <Toolbar>
           <SearchField label={t('search')} placeholder={t('search.installed')} value={f.q} onChange={(q) => a.setFilter('installed', { q })} />
-          <Chips>
+          <Chips label={t('f.byStatus')}>
             {statusChip('all', t('f.all'), n.all)}
             {n.up > 0 && statusChip('up', t('f.up'), n.up)}
             {n.off > 0 && statusChip('off', t('f.off'), n.off)}
@@ -132,22 +138,41 @@ export function EntryTable() {
             {n.stale > 0 && statusChip('stale', t('f.stale'), n.stale)}
           </Chips>
         </Toolbar>
-        <Chips>
+        <Chips label={t('f.byType')}>
           {TYPES.filter((ty) => typeCount(ty)).map((ty) => (
             <Chip key={ty} pressed={f.type === ty} count={typeCount(ty)} onClick={() => a.setFilter('installed', { type: ty })}>
               {ty === 'all' ? t('f.allTypes') : tl('ty.' + ty)}
             </Chip>
           ))}
         </Chips>
+        {ais.length > 1 && (
+          <Chips label={t('f.byAi')}>
+            <Chip pressed={aiFilter === 'all'} count={entries.length} onClick={() => a.setFilter('installed', { ai: 'all' })}>
+              {t('f.allAis')}
+            </Chip>
+            {ais.map((ai) => (
+              <Chip key={ai} pressed={aiFilter === ai} count={aiCount(ai)} onClick={() => a.setFilter('installed', { ai })}>
+                {AI_LABEL[ai]}
+              </Chip>
+            ))}
+          </Chips>
+        )}
         <Table lean={lean}>
+          {/* The switch and actions columns have no visible title, only a name for the screen reader (R33). */}
           <Row variant="head">
-            {!lean && <div />}
+            {!lean && (
+              <div>
+                <span className={u.sr}>{t('col.toggle')}</span>
+              </div>
+            )}
             <div>{t('col.name')}</div>
             <div>{t('col.type')}</div>
             <div className={cell.cver}>{t('col.version')}</div>
             <div>{t('col.status')}</div>
             {!lean && <div>{t('col.uses')}</div>}
-            <div />
+            <div>
+              <span className={u.sr}>{t('col.actions')}</span>
+            </div>
           </Row>
           {list.map((e) => (
             <EntryRow key={e.key} entry={e} name={name(e)} kindLabel={kindLabel(e.kind)} busy={busy.has(e.key)} lean={lean} />

@@ -4,7 +4,7 @@
 
 ## What it does
 
-Claude.ai does not let another app install skills in the user's account: there is no API for it. So the manager does every step it can: it builds one `.zip` per installed skill, copies the file's path, shows the file in its folder and opens the Claude.ai skills page (Customize › Skills, `https://claude.ai/customize/skills`). The user's part is short: + › Create skill › Upload a skill, paste the path in the file window, and "Já enviei" (I've sent it). The uploaded skill works in Claude.ai and in Claude Code on the web. Each `.zip` records a content hash of the skill, so a skill that changed after its upload (an update) asks to be sent again. The synced profile records each build (R8), but nothing reads `perfil.web` yet. The paths without a file (plugin marketplace in Claude.ai, hosted connector) are `planned/install-from-web.md`.
+Claude.ai does not let another app install skills in the user's account: there is no API for it. So the manager does every step it can: it builds one `.zip` per installed Claude Code skill (a Cursor or Codex skill or connector is not offered, `manager/manager-across-ais.md` R11), copies the file's path, shows the file in its folder and opens the Claude.ai skills page (Customize › Skills, `https://claude.ai/customize/skills`). The user's part is short: + › Create skill › Upload a skill, paste the path in the file window, and "Já enviei" (I've sent it). The uploaded skill works in Claude.ai and in Claude Code on the web. Each `.zip` records a content hash of the skill, so a skill that changed after its upload (an update) asks to be sent again. The synced profile records each build (R8), but nothing reads `perfil.web` yet. The paths without a file (plugin marketplace in Claude.ai, hosted connector) are `planned/install-from-web.md`.
 
 ## Rules
 
@@ -35,15 +35,15 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 
 - `apps/manager/src/agent/web.ts:18` — folder, exclusions and limit
 - `apps/manager/src/agent/web.ts:50` — `contentHash` (R18); `:71` — `fileState` (R20)
-- `apps/manager/src/agent/web.ts:124` — `upToDate`, with the top folder; `:59` — `validSkillName`; `:62` — `zipRoot`, the top folder (R3); `:166` — the entries under it
+- `apps/manager/src/agent/web.ts:125` — `upToDate`, with the top folder; `:59` — `validSkillName`; `:62` — `zipRoot`, the top folder (R3); `:166` — the entries under it
 - `apps/manager/src/interface/src/api/http.ts:101` — `openOnClick`, the tab and the copy started on the click (R10, R21)
-- `apps/manager/src/agent/web.ts:214` — `list` with the state; `:223` — `markSent`; `:240` — `forget`, per skill
+- `apps/manager/src/agent/web.ts:215` — `list` with the state; `:224` — `markSent`; `:241` — `forget`, per skill
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
 - `apps/manager/src/interface/src/state/actions.ts:269` — `webSend` (R10); `:299` — `webSendMany` (R21); `:332` — `webMarkSent`
 - `apps/manager/src/interface/src/lib/claude-web.ts:6` — the Claude.ai pages; `:23` — `remoteConnectorUrl` (R22)
-- `apps/manager/src/interface/src/features/web/rows.ts:30` — `webRows`, one row per skill; `:51` — `toSend`, changed first
+- `apps/manager/src/interface/src/features/web/rows.ts:34` — `webRows`, one row per skill; `:55` — `toSend`, changed first
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:253` — the screen; `:58` — the guide in place; `:16` — the disabled mark (R14); `:210` — connectors
 - `apps/manager/src/interface/src/features/web/WebGuide.tsx:8` — the steps for each system; `:22` — the path to paste
 - `apps/manager/src/interface/src/features/web/WebModal.tsx:15` — the checklist of "Enviar todas"

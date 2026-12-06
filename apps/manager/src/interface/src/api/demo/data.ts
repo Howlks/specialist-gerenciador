@@ -1,6 +1,6 @@
 // Demo sample data: what is "installed", status, 90 days of usage, PC and sponsorship.
 import type { CatalogItem } from '../../../../shared/catalog'
-import type { Entry, Feed, Hardware, Lang, OS, Paths, Settings, StatusInfo, UsageByDays, UsageTotals } from '../../../../shared/types'
+import type { CommunityFeed, Entry, Feed, Hardware, Lang, OS, Paths, Settings, StatusInfo, UsageByDays, UsageTotals } from '../../../../shared/types'
 import { dayKey } from '../../lib/format'
 
 const BR_ZONES = ['America/Sao_Paulo', 'America/Rio_Branco', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Bahia', 'America/Araguaina', 'America/Santarem', 'America/Porto_Velho', 'America/Boa_Vista', 'America/Eirunepe', 'America/Noronha']
@@ -33,9 +33,9 @@ const ago = (d: number) => new Date(Date.now() - d * DAY).toISOString()
 const NO_INV = { skills: [], commands: [], agents: [], mcp: [] }
 
 export function demoEntries(byId: Record<string, CatalogItem>, os: OS, paths: Paths & { sep: string }): Entry[] {
-  const { sep } = paths
+  const { sep, home } = paths
   const P = (id: string, item: string, o: Partial<Entry>): Entry => ({
-    key: 'plugin:' + id, source: 'plugin', id, itemId: item, kind: byId[item]?.kind || 'plugin', name: byId[item]?.name || id, enabled: true, scope: 'user',
+    key: 'plugin:' + id, source: 'plugin', id, ai: 'claude', itemId: item, kind: byId[item]?.kind || 'plugin', name: byId[item]?.name || id, enabled: true, scope: 'user',
     marketplace: id.split('@')[1], path: paths.claudeDir + sep + 'plugins' + sep + 'cache' + sep + id.split('@')[1], can: { toggle: true, update: true, remove: true, open: true }, inventory: NO_INV, ...o,
   })
   const anth = byId['anthropic-skills']?.name || 'Anthropic'
@@ -48,11 +48,15 @@ export function demoEntries(byId: Record<string, CatalogItem>, os: OS, paths: Pa
     P('claude-hud@claude-hud', 'claude-hud', { version: '0.13.0', installedAt: ago(33) }),
     P('savvy-progress@claude-kit', 'savvy-progress', { version: '1.2.0', enabled: false, installedAt: ago(12) }),
     P('skins@hellosverre-mods', 'claude-skins', { version: '0.4.1', installedAt: ago(9) }),
-    { key: 'skill:emil-design-eng', source: 'skill', id: 'emil-design-eng', itemId: 'emil', kind: 'skill', name: byId.emil?.name || 'emil-design-eng', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'emil-design-eng', tokens: 64, can: { toggle: true, update: false, remove: true, open: true } },
-    { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: byId.roblox?.name || 'roblox-game', enabled: true, commit: '9f2c1ab', remote: 'https://github.com/brockmartin/roblox-game-skill', path: paths.claudeDir + sep + 'skills' + sep + 'roblox-game', tokens: 58, can: { toggle: true, update: true, remove: true, open: true } },
-    { key: 'skill:commit-helper', source: 'skill', id: 'commit-helper', itemId: null, kind: 'skill', name: 'commit-helper', description: 'Writes commit messages in the team style.', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'commit-helper', tokens: 41, can: { toggle: true, update: false, remove: true, open: true } },
-    { key: 'mcp:playwright', source: 'mcp', id: 'playwright', itemId: 'playwright-mcp', kind: 'mcp', name: byId['playwright-mcp']?.name || 'Playwright', enabled: true, version: 'latest', transport: 'stdio', description: 'npx @playwright/mcp@latest', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
-    { key: 'mcp:supabase', source: 'mcp', id: 'supabase', itemId: 'supabase-mcp', kind: 'mcp', name: byId['supabase-mcp']?.name || 'Supabase', enabled: true, transport: 'http', description: 'https://mcp.supabase.com/mcp', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
+    { key: 'skill:emil-design-eng', source: 'skill', id: 'emil-design-eng', ai: 'claude', itemId: 'emil', kind: 'skill', name: byId.emil?.name || 'emil-design-eng', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'emil-design-eng', tokens: 64, can: { toggle: true, update: false, remove: true, open: true } },
+    { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', ai: 'claude', itemId: 'roblox', kind: 'skill', name: byId.roblox?.name || 'roblox-game', enabled: true, commit: '9f2c1ab', remote: 'https://github.com/brockmartin/roblox-game-skill', path: paths.claudeDir + sep + 'skills' + sep + 'roblox-game', tokens: 58, can: { toggle: true, update: true, remove: true, open: true } },
+    { key: 'skill:commit-helper', source: 'skill', id: 'commit-helper', ai: 'claude', itemId: null, kind: 'skill', name: 'commit-helper', description: 'Writes commit messages in the team style.', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'commit-helper', tokens: 41, can: { toggle: true, update: false, remove: true, open: true } },
+    { key: 'mcp:playwright', source: 'mcp', id: 'playwright', ai: 'claude', itemId: 'playwright-mcp', kind: 'mcp', name: byId['playwright-mcp']?.name || 'Playwright', enabled: true, version: 'latest', transport: 'stdio', description: 'npx @playwright/mcp@latest', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
+    { key: 'mcp:supabase', source: 'mcp', id: 'supabase', ai: 'claude', itemId: 'supabase-mcp', kind: 'mcp', name: byId['supabase-mcp']?.name || 'Supabase', enabled: true, transport: 'http', description: 'https://mcp.supabase.com/mcp', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
+    // Cursor and Codex (manager-across-ais.md): read-only, a skill with a remote still updates.
+    { key: 'cursor:skill:threejs-game', source: 'skill', id: 'threejs-game', ai: 'cursor', itemId: 'threejs-game', kind: 'skill', name: byId['threejs-game']?.name || 'threejs-game', enabled: true, commit: '4b8e2d1', remote: 'https://github.com/majidmanzarpour/threejs-game-skills', path: home + sep + '.cursor' + sep + 'skills' + sep + 'threejs-game', scope: 'user', tokens: 52, can: { toggle: false, update: true, remove: false, open: true } },
+    { key: 'cursor:mcp:chrome-devtools', source: 'mcp', id: 'chrome-devtools', ai: 'cursor', itemId: 'chrome-devtools', kind: 'mcp', name: byId['chrome-devtools']?.name || 'Chrome DevTools', enabled: true, version: 'latest', transport: 'stdio', description: 'npx chrome-devtools-mcp@latest', alwaysLatest: true, scope: 'user', can: { toggle: false, update: false, remove: false, open: false } },
+    { key: 'codex:skill:ctf-skills', source: 'skill', id: 'ctf-skills', ai: 'codex', itemId: 'ctf-skills', kind: 'skill', name: byId['ctf-skills']?.name || 'ctf-skills', enabled: true, path: home + sep + '.agents' + sep + 'skills' + sep + 'ctf-skills', scope: 'user', tokens: 47, can: { toggle: false, update: false, remove: false, open: true } },
     { key: 'folder:open-webui', source: 'folder', id: 'open-webui', itemId: 'open-webui', kind: 'app', name: byId['open-webui']?.name || 'Open WebUI', enabled: null, path: paths.base + sep + 'open-webui', venv: true, can: { toggle: false, update: true, remove: true, open: true } },
     { key: 'program:ollama', source: 'program', id: 'ollama', itemId: 'ollama', kind: 'app', name: byId.ollama?.name || 'Ollama', enabled: null, path: os === 'win' ? 'C:\\Users\\voce\\AppData\\Local\\Programs\\Ollama\\ollama.exe' : '/usr/local/bin/ollama', can: { toggle: false, update: true, remove: false, open: true } },
     { key: 'program:yt-dlp', source: 'program', id: 'yt-dlp', itemId: 'yt-dlp', kind: 'cli', name: byId['yt-dlp']?.name || 'yt-dlp', enabled: null, version: '2026.10.22', can: { toggle: false, update: true, remove: false, open: false } },
@@ -123,9 +127,25 @@ export function demoHardware(os: OS): Hardware {
   return { pc: { os, brand: 'nvidia', vram: 8, ram: 32, name: 'NVIDIA GeForce RTX 4060', source: 'nvidia-smi' }, prereqs, freeDisk: 85 }
 }
 
+/** Sample weekly star gains (the catalog's `trending`), so "Em alta esta semana" shows in the demo (community.md R13). */
+export const DEMO_TRENDING: Readonly<Record<string, number>> = { 'ui-ux-pro-max': 1840, comfyui: 1210, 'open-design': 960, voicebox: 610, 'frontend-design': 420, agents: 380, wan22: 150 }
+
+/** Sample community packs (community.md R13): one partly installed, one for advanced use, one with an item to review. */
+export const demoCommunity = (): CommunityFeed => ({
+  version: 1,
+  generatedAt: '2026-12-01T08:23:00.000Z',
+  packs: [
+    { number: 31, title: 'Design de interface caprichado', author: { login: 'ana-dev', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/31', createdAt: '2026-11-28', items: ['frontend-design', 'ui-ux-pro-max', 'emil', 'open-design'] },
+    { number: 27, title: 'Engenharia reversa de apps Android', author: { login: 'rafa-sec', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/27', createdAt: '2026-11-20', items: ['apktool', 'android-re', 'frida'] },
+    { number: 22, title: 'Dublagem em casa', author: { login: '', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/22', createdAt: '2026-11-12', items: ['voice-pro', 'open-dubbing', 'kokoro'] },
+  ],
+})
+
 export const demoFeed = (lang: Lang): Feed => ({
   versao: 1,
   afiliados: { aviso: 'Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.', avisoEn: 'Affiliate link: Specialist Agent may earn a commission at no extra cost to you.', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } },
   apoio: {},
+  // Sample counts for the sidebar's GitHub link (community.md R11).
+  github: { repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 56 },
 })
 

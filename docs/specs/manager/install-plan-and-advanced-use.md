@@ -14,10 +14,10 @@ R3. While the agent builds the plan, the modal shows "carregando" (loading), wit
 R4. Each item shows with a state: goes in (with "vem junto porque X precisa" (comes along because X needs it) when it is a dependency), manual step, or skipped (with the reason).
 R5. Prerequisites: each tool becomes a chip with an icon (check when present, x when missing, i when unknown), the name and, only when missing, " · vou instalar" (I will install). The icon has a name for the screen reader: "já tem", "falta" or "não verificado" (in English, "already there", "missing" or "not checked"). The explanation goes in the `title`.
 R6. Warnings: the core ones (`core/install-plan.md`, R15 and R22), which the agent sends with the type and the ids: risk in the security analysis, does not run on this PC, runs at the limit, unknown whether it runs, downloads large models, new project (with the catalog's `limiteEstrelas` in the text, 500 when missing) and PyTorch version. The window only writes the text, in Portuguese or English, with the names in its own language. The risk warning does not ask for the "li os avisos" (read-the-warnings) check (R15 applies only to advanced use). In the drawer, the new-project alert and the "popular" point of security also carry the catalog's `limiteEstrelas`.
-R7. "Ver os comandos (n)" (See the commands (n)) lists everything that will run, by item. `(terminal) $` marks what the user runs by hand; `→` marks pages; `i` marks notes.
+R7. "Ver os comandos (n)" (See the commands (n)) lists everything that will run, by item. `(terminal) $` marks what the user runs by hand; `→` marks pages; `i` marks notes. The list scrolls inside the modal, so it is a region named "Comandos do plano" (Plan commands) that the keyboard reaches with Tab and scrolls with the arrows.
 R8. The subtitle says the source: from the website, from a link, or the base folder.
 R9. The footer carries the plan's legal text.
-R10. "Instalar (n)" (Install (n)) is disabled with no active item.
+R10. "Instalar (n)" (Install (n)) is disabled with no active item. Then the title says "Nada para instalar" (Nothing to install), the disabled button says only "Instalar" (Install), so "Instalar 0 itens" (Install 0 items) shows nowhere, and a note under the list says the reason is next to each item.
 R11. Advanced use: an item marked `avancado`, or a marked pack that applies to the item.
 R12. A marked pack applies to an item when the item only exists in marked packs.
 R13. The plan warns about a marked pack when: it applies to some active item, or the whole pack comes in the plan (even with items already installed and skipped).
@@ -38,7 +38,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:149` — `plan`; `:153` — `install`, with the "li os avisos" check; `:420` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:150` — `plan`; `:154` — `install`, with the "li os avisos" check; `:421` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
 
 ## Tests
@@ -51,6 +51,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/tests/interface/install-plan.test.tsx` — risk, `none`, PyTorch and new-project warnings with the catalog's limit; the drawer's "popular" point with the limit, in both languages (R6); icon name of each prerequisite for the screen reader (R5).
 - `apps/manager/tests/agent/install-plan.test.ts` — the agent's plan carries the core warnings (R6).
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal; Esc or a click outside closes the loading plan (R3).
+- `apps/manager/tests/interface/ux-audit.test.tsx` — the commands region in the Tab order with its name (R7); the plan with every item skipped says "Nada para instalar" (Nothing to install), with the note and a plain "Instalar" (Install) button disabled, in both languages (R10).
 - No test: drawer and pack card warnings (R16, R17).
 
 ## Known failures

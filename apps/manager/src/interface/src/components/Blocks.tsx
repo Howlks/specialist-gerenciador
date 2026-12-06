@@ -30,9 +30,9 @@ export function SectionHeader({ title, sub, action }: { title: ReactNode; sub?: 
   )
 }
 
-export function Empty({ title, visual, children }: { title?: ReactNode; visual?: ReactNode; children?: ReactNode }) {
+export function Empty({ title, visual, className, children }: { title?: ReactNode; visual?: ReactNode; className?: string; children?: ReactNode }) {
   return (
-    <div className={s.empty}>
+    <div className={cx(s.empty, className)}>
       {visual}
       {title && <h2>{title}</h2>}
       {children}

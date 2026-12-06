@@ -32,7 +32,7 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 
 - `specialist-context: src/core/node/controller/sessoes.ts` (new) — `sessoesAbertas` and `avisoDeCache` (R1 to R7)
 - `apps/manager/src/agent/rpc.ts` — `sessoes` call next to the ones that do not require the key, with `claudeDir` from `apps/manager/src/agent/env.ts:56` (R8)
-- `apps/manager/src/shared/api.ts:33` — `SaCalls` with `sessoes` (R8)
+- `apps/manager/src/shared/api.ts:34` — `SaCalls` with `sessoes` (R8)
 - `apps/manager/src/interface/src/state/actions.ts:189` — `toggle`; `:201` — `disableIdle` (R11)
 - `apps/manager/src/interface/src/features/perfis/` (new, from `profiles-screen`) — the text in the profile modals (R9); the bulk modal (R10)
 - `apps/manager/src/interface/src/api/demo/index.ts` — sample `sessoes`; `i18n/pt/base.ts` and `i18n/en/base.ts` — texts (R14)
@@ -51,4 +51,4 @@ R14. The texts come out in Portuguese and in English. Demo mode returns a sample
 - suspected: the history format (`message.usage`, `cache_creation.ephemeral_1h_input_tokens`) belongs to Claude Code and may change without notice. A line that does not match what is expected is ignored (R2), and the warning goes away instead of being wrong.
 - suspected: `agora` minus the `timestamp` does not see a cache renewed by another window on the same computer after the last line written. The warning stays at the limit, never above the prompt size.
 - Usage reads the whole history in another way (`apps/manager/src/agent/usage.ts:68` goes down up to 4 levels). This spec reads only the first level and does not reuse that function.
-- Outside this spec: Cursor and Codex (no history with cache counts; `planned/manager-across-ais.md`); warning on install, update and remove; a setting to silence the warning; changes to `CLAUDE.md` and `perfis.json` outside the controller.
+- Outside this spec: Cursor and Codex (no history with cache counts; `manager/manager-across-ais.md`); warning on install, update and remove; a setting to silence the warning; changes to `CLAUDE.md` and `perfis.json` outside the controller.

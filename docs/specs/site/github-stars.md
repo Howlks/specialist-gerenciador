@@ -19,7 +19,7 @@ R7. Look: a pill in two parts, like a split button: the copper star and the word
 - `packages/core/src/github-counts.ts:116` — `askGitHubCounts`, when to ask, the last good counts and the wait after a limit (R3, R4)
 - `apps/web/src/features/layout/GitHubStars.module.css` — the look (R7)
 - `apps/web/src/lib/config.ts:104` — `githubRepo`, the repository and the build counts (R1, R2, R4)
-- `scripts/data.mjs:40` — `PRODUCT_REPO`; `:43` — `repoStats` (R2)
+- `scripts/data.mjs:42` — `PRODUCT_REPO`; `:45` — `repoStats` (R2)
 - `apps/web/src/features/layout/Header.tsx:97` — in the row; `:130` — in the menu; `apps/web/src/features/home/CtaBand.tsx:21` — in the closing band; `apps/web/src/features/layout/Footer.tsx:27` — in the footer (R6)
 - `apps/web/src/lib/i18n/texts/common.ts:92-98` — `gh.short`, `gh.star`, `gh.tail`, `gh.starsAria`, `gh.forksAria`
 

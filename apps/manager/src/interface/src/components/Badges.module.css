@@ -1,10 +1,10 @@
 .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 3px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--panel); color: var(--muted) }
 .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none }
 .pill svg { width: 13px; height: 13px }
-.ok { background: var(--ok-soft); color: var(--ok) }
-.up { background: var(--copper-soft); color: var(--copper) }
+.ok { background: var(--ok-soft); color: var(--ok-text) }
+.up { background: var(--copper-soft); color: var(--up-text) }
 .dead { background: var(--no-soft); color: var(--no) }
-.stale { background: var(--slow-soft); color: var(--slow) }
+.stale { background: var(--slow-soft); color: var(--slow-text) }
 .off { background: var(--panel); color: var(--faint) }
 .run { background: var(--info-soft); color: var(--info) }
 .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .02em; border-radius: 6px; padding: 2px 6px; background: var(--panel); color: var(--muted); text-transform: uppercase }
