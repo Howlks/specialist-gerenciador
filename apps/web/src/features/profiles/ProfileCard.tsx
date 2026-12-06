@@ -27,23 +27,23 @@ export function ProfileCounts({ view }: { view: ProfileView }) {
 export function ProfileCommand({ code, name }: { code: string; name: string }) {
   const T = useT()
   const notify = useToast()
-  const cmdField = useRef<HTMLPreElement>(null)
+  const cmdField = useRef<HTMLTextAreaElement>(null)
   const codeField = useRef<HTMLInputElement>(null)
   const command = profileImportCommand(code)
-  const copyThis = async (text: string, field: HTMLElement | null) => {
+  // Each button says what was copied: only the command can go straight into the terminal.
+  const copyThis = async (text: string, field: HTMLElement | null, done: 'pf.copied' | 'pf.codeCopied') => {
     const r = await copy(text, field)
-    notify(T.t(r === 'ok' ? 'pf.copied' : r === 'selecionado' ? 'copy.sel' : 'copy.fail'))
+    notify(T.t(r === 'ok' ? done : r === 'selecionado' ? 'copy.sel' : 'copy.fail'))
   }
   return (
     <div className={s.command}>
-      <pre ref={cmdField} className={s.cmd} tabIndex={0} aria-label={T.t('pf.cmdAria', { x: name })}>
-        {command}
-      </pre>
+      {/* A read-only field, like the code's: it has a name for screen readers and can be selected by hand. */}
+      <textarea ref={cmdField} className={s.cmd} readOnly rows={3} value={command} aria-label={T.t('pf.cmdAria', { x: name })} spellCheck={false} />
       <div className={s.actions}>
-        <Button size="sm" variant="pri" icon="copy" onClick={() => void copyThis(command, cmdField.current)}>
+        <Button size="sm" variant="pri" icon="copy" onClick={() => void copyThis(command, cmdField.current, 'pf.copied')}>
           {T.t('pf.copyCmd')}
         </Button>
-        <Button size="sm" icon="copy" onClick={() => void copyThis(code, codeField.current)}>
+        <Button size="sm" icon="copy" onClick={() => void copyThis(code, codeField.current, 'pf.codeCopied')}>
           {T.t('pf.copyCode')}
         </Button>
       </div>
@@ -54,12 +54,12 @@ export function ProfileCommand({ code, name }: { code: string; name: string }) {
 }
 
 /** The name and note in the page language for a curated profile (the code itself always carries the Portuguese). */
-const textOf = (p: ShowcaseProfile | SharedProfile, en: boolean) => ('en' in p && en ? p.en : { nome: p.nome, nota: p.nota })
+const textOf = (p: ShowcaseProfile | SharedProfile, en: boolean) => ('en' in p && en ? p.en : { name: p.nome, note: p.nota })
 
 export function ProfileCard({ profile }: { profile: ShowcaseProfile }) {
   const T = useT()
   const view = useMemo(() => profileView(profile), [profile])
-  const { nome, nota } = textOf(profile, T.lang === 'en')
+  const { name: nome, note: nota } = textOf(profile, T.lang === 'en')
   return (
     <article className={s.card} aria-labelledby={`profile-${profile.id}`}>
       <div className={s.meta}>

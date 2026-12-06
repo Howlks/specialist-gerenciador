@@ -27,7 +27,7 @@ export const isProfileTask = (v: unknown): v is ProfileTask => PROFILE_TASKS.inc
 /** A curated profile: the `SAP-` content plus its task and the English name and note (R1). */
 export interface CuratedProfile extends SharedProfile {
   task: ProfileTask
-  en: { nome: string; nota: string }
+  en: { name: string; note: string }
 }
 
 /** A curated profile ready for a card: the profile and its `SAP-` code. */
@@ -73,8 +73,8 @@ function problemsOf(p: unknown, index: number, catalog: ShowcaseCatalog, seen: S
   if ('error' in decoded) out.push(`${name}: not a valid SAP- profile (the limits of core/shared-profiles.md R3)`)
   if (!isProfileTask(p.task)) out.push(`${name}: task "${String(p.task)}" is not one of ${PROFILE_TASKS.join(', ')}`)
   const en = isObject(p.en) ? p.en : {}
-  if (letters(en.nome) < 1 || letters(en.nome) > 40) out.push(`${name}: en.nome must have 1 to 40 letters`)
-  if (letters(en.nota) < 1 || letters(en.nota) > 280) out.push(`${name}: en.nota must have 1 to 280 letters`)
+  if (letters(en.name) < 1 || letters(en.name) > 40) out.push(`${name}: en.name must have 1 to 40 letters`)
+  if (letters(en.note) < 1 || letters(en.note) > 280) out.push(`${name}: en.note must have 1 to 280 letters`)
   if (typeof p.id === 'string') {
     if (seen.has(p.id)) out.push(`${name}: the id repeats`)
     if (TAKEN_PROFILE_IDS.has(p.id)) out.push(`${name}: the id is a default profile's, an alias or a reserved word`)
@@ -84,11 +84,28 @@ function problemsOf(p: unknown, index: number, catalog: ShowcaseCatalog, seen: S
   const ids = [...(Array.isArray(p.ligados) ? p.ligados : []), ...(Array.isArray(p.guardados) ? p.guardados : [])]
   for (const id of ids) {
     const m = find(String(id))
-    if (!m || m.id !== id) out.push(`${name}: item "${String(id)}" is not in the catalog`)
-    else if (!AI_KINDS.includes(String(m.kind))) out.push(`${name}: item "${id}" is a program (${String(m.kind)}), which a profile cannot enable or stash`)
-    else if (itemSeal(m) === 'risco') out.push(`${name}: item "${id}" has the seal risco`)
+    const refused = refusedItem(String(id), find)
+    if (refused === 'missing') out.push(`${name}: item "${String(id)}" is not in the catalog`)
+    else if (refused === 'program') out.push(`${name}: item "${id}" is a program (${String(m?.kind)}), which a profile cannot enable or stash`)
+    else if (m && itemSeal(m) === 'risco') out.push(`${name}: item "${id}" has the seal risco`)
   }
   return out
+}
+
+/** Why `profile import` refuses an item id: not in the catalog, or a program (core/shared-profiles.md R12). */
+function refusedItem(id: string, find: ReturnType<typeof catalogLookup>): 'missing' | 'program' | null {
+  const m = find(id)
+  if (!m || m.id !== id) return 'missing'
+  return AI_KINDS.includes(String(m.kind)) ? null : 'program'
+}
+
+/**
+ * The ids of a received profile that `profile import` would refuse: outside the catalog or a program (`app`, `cli`,
+ * `lib`). The paste field shows `import.bad` when there is any (R17), as the data build does for a curated one (R2).
+ */
+export function refusedProfileItems(shared: Pick<SharedProfile, 'ligados' | 'guardados'>, catalog: ShowcaseCatalog): string[] {
+  const find = catalogLookup(asCatalog(catalog))
+  return [...shared.ligados, ...shared.guardados].filter((id) => refusedItem(id, find) !== null)
 }
 
 /** Every problem of data/profiles.json against the catalog; empty when it can be published (R2). */
@@ -110,7 +127,7 @@ export function readCuratedProfiles(file: unknown, catalog: ShowcaseCatalog): Sh
     if (problemsOf(p, i, catalog, seen).length) return
     const c = p as CuratedProfile
     const shared = sharedPart(c as unknown as Record<string, unknown>)
-    out.push({ ...shared, task: c.task, en: { nome: c.en.nome.trim(), nota: c.en.nota.trim() }, code: encodeProfile(shared) })
+    out.push({ ...shared, task: c.task, en: { name: c.en.name.trim(), note: c.en.note.trim() }, code: encodeProfile(shared) })
   })
   return out
 }

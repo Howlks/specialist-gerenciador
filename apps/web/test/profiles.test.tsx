@@ -133,12 +133,14 @@ describe('the card (R12 to R14)', () => {
     expect(c.getByText('Fica guardado na biblioteca')).toBeTruthy()
     expect(c.getAllByText('Analisado').length).toBeGreaterThan(0)
     expect(c.getByText(/Só para o Claude Code/)).toBeTruthy()
-    expect(c.getByLabelText('Comando para importar o perfil Sites e apps web').textContent).toBe(`npx specialist-agent profile import ${web.code}`)
+    expect((c.getByLabelText('Comando para importar o perfil Sites e apps web') as HTMLTextAreaElement).value).toBe(`npx specialist-agent profile import ${web.code}`)
     fireEvent.click(c.getByRole('button', { name: 'Copiar comando' }))
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(`npx specialist-agent profile import ${web.code}`))
     await waitFor(() => expect(toast()).toBe(PT.t('pf.copied')))
     fireEvent.click(c.getByRole('button', { name: 'Copiar código' }))
     await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(web.code))
+    // The code alone does nothing in a terminal: its toast only says it was copied.
+    await waitFor(() => expect(toast()).toBe(PT.t('pf.codeCopied')))
     expect(readState().setup).toEqual([])
   })
   it('without the clipboard, the field is selected for the user to copy', async () => {
@@ -164,7 +166,7 @@ describe('the card (R12 to R14)', () => {
     render(<Providers><Profiles profiles={[web]} /></Providers>)
     const c = within(cards()[0]!)
     expect(c.getByRole('heading', { name: 'Websites and web apps' })).toBeTruthy()
-    expect(c.getByText(web.en.nota)).toBeTruthy()
+    expect(c.getByText(web.en.note)).toBeTruthy()
     expect(c.getByText('Curated')).toBeTruthy()
     expect(c.getByRole('button', { name: 'Copy command' })).toBeTruthy()
   })
@@ -198,22 +200,33 @@ describe('the paste field reads SAP- (R17)', () => {
     expect(r.getByText('1 guardado')).toBeTruthy()
     expect(r.getByText('Instala também, fora do contexto da IA')).toBeTruthy()
     expect(r.getByText('sem estimativa')).toBeTruthy()
-    expect(r.getByLabelText('Comando para importar o perfil Meu vídeo').textContent).toBe(`npx specialist-agent profile import ${encodeProfile(profile)}`)
+    expect((r.getByLabelText('Comando para importar o perfil Meu vídeo') as HTMLTextAreaElement).value).toBe(`npx specialist-agent profile import ${encodeProfile(profile)}`)
     expect(document.activeElement).toBe(r.getByRole('heading', { name: 'Meu vídeo' }))
     expect(readState().setup).toEqual([])
     fireEvent.click(r.getByRole('button', { name: 'Fechar o perfil' }))
     expect(screen.queryByRole('region', { name: 'Meu vídeo' })).toBeNull()
   })
-  it('a newer version asks to update; a broken code or an id outside the catalog shows import.bad', () => {
+  it('a newer version says to import it in the terminal; a broken code, an id outside the catalog or a program shows import.bad', () => {
     render(<Providers><ImportCode /></Providers>)
+    const region = () => screen.queryByRole('region', { name: 'Meu vídeo' })
     const b64 = (body: unknown) => 'SAP-' + Buffer.from(JSON.stringify(body)).toString('base64url')
-    paste(b64({ ...profile, versao: 2 }))
-    expect(toast()).toBe(PT.t('pf.update'))
-    paste('SAP-!!!')
-    expect(toast()).toBe(PT.t('import.bad'))
-    paste(encodeProfile({ ...profile, guardados: ['nao-existe'] }))
-    expect(toast()).toBe(PT.t('import.bad'))
-    expect(screen.queryByRole('region', { name: 'Meu vídeo' })).toBeNull()
+    // Each failing code takes the profile received before off the screen, so the warning is not read as about it.
+    const failing: [string, string][] = [
+      [b64({ ...profile, versao: 2 }), 'pf.update'],
+      ['SAP-!!!', 'import.bad'],
+      [encodeProfile({ ...profile, guardados: ['nao-existe'] }), 'import.bad'],
+      // A program (app, cli, lib) cannot be enabled or stashed: profile import refuses it (core/shared-profiles.md R12).
+      [encodeProfile({ ...profile, guardados: ['comfyui'] }), 'import.bad'],
+      [encodeProfile({ ...profile, ligados: ['remotion-skills', 'comfyui'] }), 'import.bad'],
+    ]
+    for (const [code, key] of failing) {
+      paste(encodeProfile(profile))
+      expect(region()).toBeTruthy()
+      paste(code)
+      expect(toast(), code).toBe(PT.t(key as 'import.bad'))
+      expect(region(), code).toBeNull()
+    }
+    expect(PT.t('pf.update')).toMatch(/versão mais nova do que a deste site/)
     expect(readState().setup).toEqual([])
   })
   it('SA- still adds to the setup', () => {

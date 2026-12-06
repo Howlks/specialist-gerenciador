@@ -11,6 +11,7 @@ import {
   profilePreview,
   profileTaskOfTheme,
   readCuratedProfiles,
+  refusedProfileItems,
 } from '../src/profile-showcase.ts'
 
 const item = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: `Name ${id}`, kind: 'skill', i: { t: 'cmd' }, deps: [], ...extra })
@@ -36,7 +37,7 @@ const profile = (changes: Record<string, unknown> = {}) => ({
   categorias: ['sites'],
   ligados: ['web-skill', 'adv-mcp'],
   guardados: ['stashed-skill'],
-  en: { nome: 'Sites', nota: 'For websites.' },
+  en: { name: 'Sites', note: 'For websites.' },
   ...changes,
 })
 const file = (...profiles: unknown[]) => ({ version: 1, profiles })
@@ -59,8 +60,8 @@ describe('curated profiles: the build check (R1, R2)', () => {
   })
   it('a task outside the five, and the English text', () => {
     expect(problems({ task: 'jogos' })).toEqual(['web-curated: task "jogos" is not one of web, video, games, data, writing'])
-    expect(problems({ en: { nome: '', nota: 'x' } })).toEqual(['web-curated: en.nome must have 1 to 40 letters'])
-    expect(problems({ en: { nome: 'x', nota: 'y'.repeat(281) } })).toEqual(['web-curated: en.nota must have 1 to 280 letters'])
+    expect(problems({ en: { name: '', note: 'x' } })).toEqual(['web-curated: en.name must have 1 to 40 letters'])
+    expect(problems({ en: { name: 'x', note: 'y'.repeat(281) } })).toEqual(['web-curated: en.note must have 1 to 280 letters'])
     expect(problems({ en: undefined })).toHaveLength(2)
   })
   it('the id: repeated, a default profile, an English alias or a reserved word', () => {
@@ -85,8 +86,12 @@ describe('curated profiles in the browser (R11, R12)', () => {
     expect(list.map((p) => p.id)).toEqual(['web-curated', 'video-curated'])
     const decoded = decodeProfile(list[0]!.code)
     expect(decoded).toEqual({ versao: 1, id: 'web-curated', nome: 'Sites', nota: 'Para sites.', palavras: ['site'], categorias: ['sites'], ligados: ['web-skill', 'adv-mcp'], guardados: ['stashed-skill'] })
-    expect(list[0]!.en).toEqual({ nome: 'Sites', nota: 'For websites.' })
+    expect(list[0]!.en).toEqual({ name: 'Sites', note: 'For websites.' })
     expect(readCuratedProfiles({ version: 2, profiles: [profile()] }, catalog)).toEqual([])
+  })
+  it('a received profile: the ids profile import would refuse, outside the catalog or a program (R17)', () => {
+    expect(refusedProfileItems({ ligados: ['web-skill'], guardados: ['stashed-skill'] }, catalog)).toEqual([])
+    expect(refusedProfileItems({ ligados: ['web-skill', 'tool-app'], guardados: ['gone', 'Web-Skill'] }, catalog)).toEqual(['tool-app', 'gone', 'Web-Skill'])
   })
   it('the command is profile import with the code', () => {
     expect(profileImportCommand('SAP-abc')).toBe('npx specialist-agent profile import SAP-abc')

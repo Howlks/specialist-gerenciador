@@ -4,11 +4,12 @@
 // profile's preview and its command, and adds nothing to the setup (docs/specs/planned/profile-showcase.md R17).
 import { useState } from 'react'
 import { decodeProfile, type SharedProfile } from '@specialist-agent/core/codes'
+import { refusedProfileItems } from '@specialist-agent/core/profile-showcase'
+import { CATALOG } from '@/lib/catalog'
 import { codeIds } from '@/lib/codes'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { useToast } from '@/components/Toast'
-import { profileView } from '../profiles/data'
 import { ReceivedProfile } from '../profiles/ReceivedProfile'
 import { useSetupActions } from '../setup/useSetup'
 import s from './Packs.module.css'
@@ -31,9 +32,11 @@ export function ImportCode({ onCode, button }: Props) {
   const [profile, setProfile] = useState<SharedProfile | null>(null)
   const loadProfile = (text: string) => {
     const p = decodeProfile(text)
-    if ('error' in p) return notify(T.t(p.error === 'version' ? 'pf.update' : 'import.bad'))
-    // An id outside this catalog: `profile import` would refuse the code, so the site does too.
-    if (profileView(p).missing.length) return notify(T.t('import.bad'))
+    // A code that fails takes the profile shown before off the screen, so the warning is not read as about it.
+    const fail = (key: 'pf.update' | 'import.bad') => (setProfile(null), notify(T.t(key)))
+    if ('error' in p) return fail(p.error === 'version' ? 'pf.update' : 'import.bad')
+    // An id outside this catalog or a program: `profile import` would refuse the code, so the site does too.
+    if (refusedProfileItems(p, CATALOG).length) return fail('import.bad')
     setCode('')
     setProfile(p)
   }

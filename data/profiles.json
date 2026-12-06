@@ -11,8 +11,8 @@
    "ligados": ["frontend-design", "ui-ux-pro-max", "context7", "playwright-mcp"],
    "guardados": ["impeccable", "antislop", "magic-21st", "chrome-devtools", "supabase-mcp"],
    "en": {
-    "nome": "Websites and web apps",
-    "nota": "For building websites and interfaces that look professional: real design skills, up-to-date library docs and a browser so Claude can test what it built. Database and ready-made components stay stashed until you need them."
+    "name": "Websites and web apps",
+    "note": "For building websites and interfaces that look professional: real design skills, up-to-date library docs and a browser so Claude can test what it built. Database and ready-made components stay stashed until you need them."
    }
   },
   {
@@ -25,8 +25,8 @@
    "ligados": ["remotion-skills", "claude-motion"],
    "guardados": ["comfyui-mcp", "emil"],
    "en": {
-    "nome": "Video with code",
-    "nota": "For making videos and animations with Remotion: Claude writes the video as code and gets the motion right. Generating images and video in ComfyUI stays stashed, because it needs a good graphics card."
+    "name": "Video with code",
+    "note": "For making videos and animations with Remotion: Claude writes the video as code and gets the motion right. Generating images and video in ComfyUI stays stashed, because it needs a good graphics card."
    }
   },
   {
@@ -39,8 +39,8 @@
    "ligados": ["threejs-game", "phaser", "game-studios"],
    "guardados": ["gamedev-skills", "img2threejs", "godot-mcp", "unity-mcp", "blender-mcp", "audio-studio"],
    "en": {
-    "nome": "Games",
-    "nota": "For making games: browser games with Three.js and Phaser enabled, plus the studio team for planning. Godot, Unity, Blender and sound stay stashed for when the project needs them."
+    "name": "Games",
+    "note": "For making games: browser games with Three.js and Phaser enabled, plus the studio team for planning. Godot, Unity, Blender and sound stay stashed for when the project needs them."
    }
   },
   {
@@ -53,8 +53,8 @@
    "ligados": ["anthropic-skills", "supabase-mcp"],
    "guardados": ["context7", "agents"],
    "en": {
-    "nome": "Data and spreadsheets",
-    "nota": "For working with data: real Excel spreadsheets, PDFs and reports, and your Supabase database with SQL. Library docs and the agent store stay stashed."
+    "name": "Data and spreadsheets",
+    "note": "For working with data: real Excel spreadsheets, PDFs and reports, and your Supabase database with SQL. Library docs and the agent store stay stashed."
    }
   },
   {
@@ -67,8 +67,8 @@
    "ligados": ["anthropic-skills"],
    "guardados": ["claude-mem", "reflect"],
    "en": {
-    "nome": "Writing and documents",
-    "nota": "For writing: real Word documents, PDFs and presentations. Memory across sessions and learning from your corrections stay stashed, for long texts and for your style."
+    "name": "Writing and documents",
+    "note": "For writing: real Word documents, PDFs and presentations. Memory across sessions and learning from your corrections stay stashed, for long texts and for your style."
    }
   }
  ]
