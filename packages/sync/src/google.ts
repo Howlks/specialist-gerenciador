@@ -42,6 +42,20 @@ export class AccountError extends Error {
 
 export const isAccountError = (e: unknown): e is AccountError => e instanceof AccountError
 
+/**
+ * The browser blocked the Google window (GIS `popup_failed_to_open`): the user refused nothing, so it is not `denied`.
+ * Same error for the site's sign-in and the Drive share (core/google-login.md R16, site/drive-share.md R7).
+ */
+export class BlockedError extends AccountError {
+  readonly blocked = true
+  constructor(message = 'the browser blocked the Google window') {
+    super('canceled', message)
+    this.name = 'BlockedError'
+  }
+}
+
+export const isBlocked = (e: unknown): e is BlockedError => e instanceof AccountError && (e as Partial<BlockedError>).blocked === true
+
 /** Makes the request and turns a network failure into AccountError('network'). */
 export async function request(f: typeof fetch, url: string, init?: RequestInit): Promise<Response> {
   try {
@@ -63,7 +77,11 @@ export async function fetchUser(accessToken: string, f: typeof fetch = globalThi
   return u
 }
 
-/** Revokes the token at Google. Failures are ignored: what matters is deleting the local session. */
+/**
+ * Revokes the token at Google. Failures are ignored: what matters is deleting the local session.
+ * The revocation removes every scope the project was granted, for all its clients (site and manager share one project),
+ * so only "Apagar meus dados do Drive" calls it (core/google-login.md R2, R9, R15).
+ */
 export async function revoke(token: string, f: typeof fetch = globalThis.fetch): Promise<void> {
   try {
     await f(URLS.revoke, {

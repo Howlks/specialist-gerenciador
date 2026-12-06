@@ -18,7 +18,7 @@ export const sync = {
   'acc.signOut': 'Sign out',
   'acc.erase': 'Delete my data from Drive',
   'acc.eraseTitle': 'Delete your data from Drive?',
-  'acc.eraseText': 'The Specialist Agent files leave your Google Drive: My setup, your computers, the skills taken to the web and the library backups. Nothing changes in the programs installed on this computer. You are signed out here; sign in again whenever you want to sync.',
+  'acc.eraseText': 'The Specialist Agent files leave your Google Drive: My setup, your computers, the skills taken to the web and the library backups. Nothing changes in the programs installed on this computer. This also disconnects the app from your Google Account on every computer and on the website; sign in again whenever you want to sync.',
   'acc.eraseGo': 'Delete from Drive',
   'acc.erased': 'Your data is gone from Drive.',
   'acc.photo': (n) => `Photo of ${n}`,

@@ -130,6 +130,12 @@ describe('legal pages', () => {
       expect(pg).toContain('drive.appdata')
       expect(pg).toContain('specialist-agent.json')
       expect(pg).toContain('myaccount.google.com/permissions')
+      // signing out on the site never revokes: only deleting the Drive data does, on every computer (R8)
+      expect(pg).not.toMatch(/revogado no Google|revoked at Google/)
+    }
+    expect(pt).toContain('sem avisar o Google')
+    expect(en).toContain('without telling Google')
+    for (const pg of [pt, en]) {
       // The library backups the desktop app sends on a click, without secrets, and deleted with the rest (R8, R26).
       expect(pg).toContain('specialist-agent-backup.json')
       expect(pg).toMatch(/cópias da biblioteca inclusive|library backups included/)
