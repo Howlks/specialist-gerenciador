@@ -2,7 +2,8 @@
 // Google account (optional): only exists when the config has the site's client ID. Keeps My setup in step with the
 // app file in the user's own Drive by itself while the 1-hour access is valid: on sign-in, on open, when the tab comes
 // back, 2 s after a change and every 2 minutes while the tab is visible (site-google-account.md R5). Once expired,
-// shows "Sincronizar" and waits for the click: the browser token model gets no new token without one.
+// shows "Sincronizar" and waits for the click: the browser token model gets no new token without one. What the account has shows on /account
+// (account-page.md).
 // "Sair" sends nothing to Google; only "Apagar meus dados do Drive" revokes, because the revocation ends the
 // manager's session too (R13, R14).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -20,6 +21,7 @@ import type { Key } from '@/lib/i18n/texts'
 import { useToast } from '@/components/Toast'
 import { createDriveFile, type DriveFile } from '../drive/drive-file'
 import { computers, computersByItem, onTop, saveProfile, sameList, storedProfile, localProfile, profileSetup } from './sync'
+import { installedCount } from './account-page'
 
 /** An account error code; `blocked` is the Google window the browser blocked (R15). */
 export type AccountErrorCode = Exclude<ErrorCode, 'timeout' | 'config'> | 'blocked'
@@ -109,6 +111,8 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   const stamp = useRef<{ file: FileStamp; setup: readonly string[] } | null>(null)
   // Goes up on "Sair" and "Apagar": a sync that was running then keeps its result out of this browser.
   const session = useRef(0)
+  // A sign-in asked for the "Conta conectada" toast: the first good sync after it shows it (account-page.md R13).
+  const announce = useRef(false)
 
   // `quiet`: a sync the site started by itself, whose toast only shows for a new error code (R15).
   const error = useCallback(
@@ -169,8 +173,14 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
             const ids = changedHere ? onTop(merged, setupNow, here) : merged
             if (!sameList(ids, here)) {
               changeState((e) => ({ ...e, setup: ids }))
-              if (r.received) notify(T.t('account.received'))
+              if (r.received && !announce.current) notify(T.t('account.received'))
             }
+          }
+          if (announce.current) {
+            announce.current = false
+            const list = computers(r.unchanged ? storedProfile() : r.profile)
+            const text = T.t('account.connected', { pcs: T.tn('account.pcs', list.length), items: T.tn('account.items', installedCount(list)) })
+            notify(text, 8000, { href: '/account', label: T.t('account.seeAccount') })
           }
           if (changedHere && !again.current) again.current = 'quiet'
           // The setup this file carries: a change made here while the sync ran differs from it, so the next sync sends it.
@@ -180,6 +190,7 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
           clearError()
         } catch (e) {
           stamp.current = null
+          announce.current = false
           if (started === session.current) error(e, quiet)
         } finally {
           busy.current = false
@@ -197,7 +208,7 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
     },
     [login, notify, T, error, clearError],
   )
-  // The menu button: the person asked, so an error always shows its toast.
+  // "Sincronizar agora" on the account page: the person asked, so an error always shows its toast.
   const sync = useCallback(() => run(false), [run])
   const autoSync = useCallback(() => run(true), [run])
 
@@ -280,6 +291,7 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
         setUser(s.user)
         setActive(true)
         stamp.current = null
+        announce.current = true
         void sync()
       },
       error,
@@ -288,6 +300,7 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
 
   const leave = useCallback(() => {
     session.current++
+    announce.current = false
     saveProfile(null)
     setProfile(null)
     setUser(null)

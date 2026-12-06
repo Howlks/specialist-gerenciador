@@ -377,4 +377,10 @@ export const planHasAdvanced = (planned: readonly string[], active: readonly str
 /** Advanced use item, by its own mark or by only existing in advanced use packs. */
 export const isAdvancedItem = (m: CatalogItem | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
+/** The packs whose items are all in the list (My setup, or what one computer has installed), in catalog order. A pack with no item is never complete. */
+export function completePacks<P extends { mods: readonly string[] }>(ids: Iterable<string>, packs: readonly P[]): P[] {
+  const have = new Set(ids)
+  return packs.filter((p) => p.mods.length > 0 && p.mods.every((id) => have.has(id)))
+}
+
 export type { Catalog, CatalogIndex, CatalogItem, InstallSpec }

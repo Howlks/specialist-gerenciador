@@ -96,6 +96,23 @@ describe('site header', () => {
     }
   })
 
+  it('signed in, the account row of the menu links to /account (account-page.md R3)', () => {
+    const restore = dialogs()
+    try {
+      // a stored session whose access expired: the account shows with no request
+      localStorage.setItem('sa-account', JSON.stringify({ user: { id: '42', email: 'ana@exemplo.com', nome: 'Ana' }, accessToken: 'tok', expiresAt: 0 }))
+      render(<Providers config={withSupport}><Header /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+      const sheet = screen.getByRole('dialog', { name: 'Menu' })
+      const link = within(sheet).getByRole('link', { name: 'Minha conta: ana@exemplo.com' })
+      expect(link.getAttribute('href')).toBe('/account')
+      expect(seen(link)).toBe('AMinha conta')
+      expect(within(sheet).queryByRole('button', { name: 'Entrar com Google' })).toBeNull()
+    } finally {
+      restore()
+    }
+  })
+
   it('the saved-setup count shows on the menu button too, and is read out with its meaning', () => {
     changeState((e) => ({ ...e, setup: [ITEMS[0]!.id] }))
     render(<Providers><Header /></Providers>)

@@ -25,7 +25,7 @@ R15. Package, code, link and "Ache o seu pack" ("Find your pack") come in throug
 R16. In the row, the unplug X only shows on the chosen item. A dependency pulled by another item does not leave on its own and shows whose it is.
 R17. "Compartilhar" ("Share") shows the setup code (`setupCode`, with the brand prefix).
 R18. The "Abrir o gerenciador" ("Open the manager") link goes to the manager address with no items, to `installLink` with up to 30 items and to `setupLink` (code) above 30.
-R19. With an empty setup, the panel only shows the manager card, without items.
+R19. With an empty setup, the panel only shows the manager card, without items. When the Google account is on and its computers have catalog items installed, the empty screen also says "N itens já instalados nos seus computadores" ("N items already installed on your computers"), a link to `/account`, where each computer has "Pôr no Meu setup" ([account-page.md](account-page.md) R8).
 R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the disclaimer accepted. The box shows the system selector, the system prerequisites and the script preview. With nothing to install, it shows `set.allInst` in place of the buttons.
 
 ## Files
@@ -45,6 +45,7 @@ R20. Scripts: "Baixar" ("Download") and "Copiar" ("Copy") only work with the dis
 - `apps/web/test/components.test.tsx` — empty title, groups, disclaimer before download, plug in from the card
 - `apps/web/test/components.test.tsx:148` — with the agent published, the scripts come collapsed on a computer and expanded on a phone (R11)
 - `apps/web/test/logic.test.ts` — dependencies first, installed left out, app links
+- `apps/web/test/account-page.test.tsx:264` — the empty setup links to `/account` with the count of catalog items on the account's computers, and has no such line without them (R19)
 - No test: the manager card in the setup (R10), the ruler (R12), Clear and Undo (R5).
 
 ## Known failures

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { advancedItems, advancedText, catalogUrl, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, MAX_CATALOG_BYTES, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
+import { advancedItems, advancedText, catalogUrl, completePacks, downloadCatalog, indexCatalog, isAdvanced, matchesSearch, MAX_CATALOG_BYTES, normalizeCatalog, packHasAdvanced, resolveChoice, validateCatalog } from '../src/catalog.ts'
 import { decodeCode, encodeSetup, isSetupCode } from '../src/codes.ts'
 import { applyOverrides, parseGPU, parseOS, parseWinRegistryVram, pcKnown, torchFor, verdict, verdictCode, WIN_4GB_NOTE } from '../src/hardware.ts'
 import { loadCatalog } from '../src/node/catalog.ts'
@@ -412,5 +412,19 @@ describe('core', () => {
     eq(loadCatalog({ path: bundled, cachePath: at('offset.json', '2025-06-01T03:00:00-03:00') }).source, 'cache', 'a later instant written with an offset is newer')
     eq(loadCatalog({ path: bundled, cachePath: at('same.json', '2025-06-01T05:00:00.000Z') }).source, 'cache', 'the same instant with milliseconds is a tie, and the tie keeps the cache')
     eq(loadCatalog({ path: bundled, cachePath: at('before.json', '2025-06-01T04:00:00+00:00') }).source, 'pacote', 'an earlier instant keeps the package catalog')
+  })
+})
+
+describe('completePacks (site/account-page.md R11)', () => {
+  const packs = [
+    { id: 'a', mods: ['x', 'y'] },
+    { id: 'b', mods: ['y'] },
+    { id: 'empty', mods: [] },
+    { id: 'c', mods: ['x', 'z'] },
+  ]
+  it('keeps the packs whose items are all in the list, in catalog order; an empty pack is never complete', () => {
+    expect(completePacks(['y', 'x'], packs).map((p) => p.id)).toEqual(['a', 'b'])
+    expect(completePacks(new Set(['z']), packs)).toEqual([])
+    expect(completePacks([], packs)).toEqual([])
   })
 })
