@@ -6,6 +6,8 @@ import type {
   AccountState,
   AgentSource,
   AppUpdateState,
+  BackupCopy,
+  BackupErrorCode,
   BootData,
   Feed,
   Hardware,
@@ -16,6 +18,7 @@ import type {
   Plan,
   Progress,
   Registry,
+  RestoreResult,
   PlanRequest,
   RequestOrigin,
   ScanState,
@@ -39,8 +42,12 @@ type Modal =
   | { type: 'bulk'; action: 'remove' | 'disable' | 'enable' | 'update'; ids: string[]; from: RequestOrigin; request?: boolean; source?: UrlSource }
   | { type: 'erase' }
   | { type: 'removeAgent'; name: string; id?: string }
+  | { type: 'claudeUpdate' }
+  | { type: 'claudeUpdateAdmin' }
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
+  // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
+  | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
 type DrawerTarget = { key: string } | { id: string }
 
@@ -63,7 +70,8 @@ interface Toast {
 }
 
 export interface Filters {
-  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null } // tab null: the first tab with items
+  // tab null: the first tab with items; ai: the AI chip (manager-across-ais.md R9)
+  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null; ai: 'all' | import('../../../shared/types').Ai }
   /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
   discover: Filter
   packs: { theme: string }
@@ -176,7 +184,7 @@ export function initialState(b: BootData): UiState {
     usageDays: 30,
     progress: {},
     checkPanelHidden: false,
-    filters: { installed: { status: 'all', type: 'all', q: '', tab: null }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '', tab: null, ai: 'all' }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

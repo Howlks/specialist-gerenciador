@@ -32,6 +32,7 @@ import { Videos } from '../media/VideoCard'
 import { Preview } from '../media/Preview'
 import { Affiliates } from './Affiliates'
 import { Comments } from './Comments'
+import { ConnectorTools } from './ConnectorTools'
 import { Trust } from './Trust'
 import { HowToUse, ItemFacts } from './ItemFacts'
 import { AlreadyHave } from './AlreadyHave'
@@ -164,6 +165,7 @@ function Overview({ item }: { item: Item }) {
         </ul>
       )}
       <AdvancedNotice item={item} />
+      <ConnectorTools item={item} />
       <dl className={s.fit}>
         <div>
           <dt>{T.t('dr.worksWith')}</dt>

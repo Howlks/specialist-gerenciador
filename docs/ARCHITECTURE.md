@@ -144,7 +144,7 @@ flowchart TB
 
     subgraph scripts["scripts/"]
         dados["data.mjs<br/>(validate, public-catalog,<br/>feed-app, courses)"]
-        robos["atualizar, seguranca,<br/>descobrir, comunidade"]
+        robos["atualizar, seguranca,<br/>descobrir, comunidade,<br/>video-suggestions"]
         lancar["versao, ligar-agente,<br/>publicar-site, manutencao,<br/>conferir-agente"]
     end
 
@@ -171,7 +171,7 @@ flowchart TB
         validar["Validar<br/>Testar a instalação"]
         lancarv["Lançar versão"]
         publicar["Publicar o site"]
-        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos<br/>Pedido de autoria"]
+        rotinas["Atualizar catálogo<br/>Segurança do catálogo<br/>Vitrine da comunidade<br/>Descobrir projetos<br/>Sugerir vídeos<br/>Author claim · Pedido de autoria"]
         codigo["Segurança do código<br/>(CodeQL and Scorecard)"]
     end
 
@@ -209,6 +209,7 @@ flowchart TB
 - `apps/manager` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/package.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
 - `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, the context controller's wiring) only runs in Node; the rest also runs in the browser.
 - The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its three adapters (Claude Code, Cursor and Codex) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-roteador` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
+- The library backup in Drive: `packages/core/src/backup/` holds the secret detector and the copy rules (pure), `packages/core/src/node/drive-backup.ts` builds and restores a copy through the library's export and import, `packages/sync/src/drive.ts` (`createBackupStore`) talks to the app's Drive folder and `apps/manager/src/agent/account/backup.ts` wires them to the signed-in account (`docs/specs/manager/drive-backup-and-export.md`).
 
 ### Install an item from the site in one click
 

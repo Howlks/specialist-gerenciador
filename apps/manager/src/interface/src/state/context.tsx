@@ -3,7 +3,7 @@ import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNod
 import type { SaApi } from '../../../shared/api'
 import { translator } from '../i18n'
 import { catalogText } from '../lib/catalog'
-import { fmtNum, fmtSize, localeOf, rel, relDay } from '../lib/format'
+import { fmtDay, fmtNum, fmtSize, localeOf, rel, relDay } from '../lib/format'
 import { createActions } from './actions'
 import { createRequestActions } from './request-actions'
 import { createSyncActions } from './sync-actions'
@@ -59,6 +59,7 @@ export function useI18n() {
       rel: (iso: string | null | undefined, now?: number) => rel(iso, lang, now),
       relDay: (day: string | null | undefined) => relDay(day, lang),
       fmtNum: (n: unknown) => fmtNum(n, lang),
+      fmtDay: (day: string | null | undefined) => fmtDay(day, lang),
       fmtSize: (n: number) => fmtSize(n, lang),
     }),
     [lang, catalog],

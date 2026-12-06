@@ -13,7 +13,7 @@ The language is not synced: the site takes it from the address (`core/synced-pro
 ## Rules
 
 R1. Without `googleClientIdWeb`, nothing of the account shows. The generated HTML never has the button.
-R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`.
+R2. Sign-in through Google Identity Services, popup token model. Scopes: `openid`, `email`, `profile`, `drive.appdata`. Sending and opening a pack through Drive asks for `drive.file` apart, only in its click, with a token kept only in memory (`site/drive-share.md` R2, R3): it never changes these scopes nor goes into `sa-account`.
 R3. If the user unchecks the Drive permission, the sign-in is refused with the `denied` error and the token just granted is revoked.
 R4. The token lasts `expires_in` (default 3600 s) and counts as expired 60 s before. When expired, the top bar shows "Sincronizar" ("Sync") and waits for the click, also with the tab in focus: a timer marks the session as expired on time, and a sync that finds it expired does the same.
 R5. It syncs: on sign-in, on opening the page with a valid session, when focus returns to the tab and with the menu button. Also 2 s after the setup changes, but only after the first sync of the session; signing out and deleting reset this.
@@ -24,12 +24,12 @@ R9. Stored in the browser: `localStorage['sa-account']` (user, token and expiry)
 R10. With the profile stored, the computers keep showing after the token expires.
 R11. "Seus computadores" ("Your computers"): name, system, last seen, manager version and installed items.
 R12. An item installed on one computer gets the mark "Instalado no (nome do PC)" ("Installed on (PC name)"); on 2 or more, "Instalado em {n} computadores" ("Installed on {n} computers"), with the names in the tooltip. It counts as `instalado` in the filter.
-R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-account` and `sa-profile`. The local setup stays.
-R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes the file and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
+R13. "Sair" ("Sign out") revokes the token with Google and deletes `sa-account` and `sa-profile`; it also revokes and forgets the Drive share's `drive.file` token (`site/drive-share.md` R3). The local setup stays.
+R14. "Apagar meus dados do Drive" ("Delete my data from Drive") asks for confirmation on the page itself, deletes every file of the app folder (the setup file and the library backups the manager made, `core/synced-profile-and-drive.md` R16) and the stored profile, and signs out as in R13, so no later sync writes the file again. If deleting fails, the session stays.
 R15. An account error becomes a 6 s toast. The `signed-out` error marks the session as expired.
-R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy.
+R16. The sign-in frame (`accounts.google.com`) is allowed in the content policy; the Google Picker frame (`docs.google.com`) too, for `site/drive-share.md` R8.
 R17. If the merge changes the local setup and a change came from another device, the `account.received` toast shows.
-R18. Signing in or out in one tab changes the session in the other tabs (`storage` event of `sa-account`).
+R18. Signing in or out in one tab changes the session in the other tabs (`storage` event of `sa-account`). Signed out in another tab, this tab shows "Entrar com Google" again and forgets the Drive share's `drive.file` token (`site/drive-share.md` R3).
 R19. When the page opens, the Google script starts loading right away. With no response in 15 s, it becomes the `network` error.
 R20. A new sign-in uses `prompt: ''` and the last e-mail as `login_hint`: if the user already authorized, the popup opens and closes on its own.
 R21. The menu shows name, e-mail and the time of the last sync, or "nunca" before the first one.
@@ -53,6 +53,7 @@ R23. An item disabled on a computer (`ativo: false`) is still on its disk, so it
 - `apps/web/test/account.test.tsx:87` — deleting the Drive data revokes and signs out; returning to the tab writes nothing
 - `apps/web/test/account.test.tsx:108` — a choice this catalog does not know stays on in Drive across syncs and out of the local setup (R7)
 - `apps/web/test/account.test.tsx:126` — the access expiring with the tab in focus shows "Sincronizar" with no focus event, while Drive does not answer
+- `apps/web/test/drive-share.test.tsx` — signing out, here or in another tab, revokes and forgets the Drive share's `drive.file` token, and a sign-out in another tab shows "Entrar com Google" here (R13, R18)
 - `packages/sync/test/` — profile (count limits on the merge), Drive and sign-in
 - `packages/sync/test/login.test.ts:178` — a token refused after a 401 expires the session in every tab and keeps the last user
 - `apps/web/test/storage-keys.test.ts` — the session and the profile an older site kept under `sa-conta` and `sa-perfil` still load and move to the English keys (R9)

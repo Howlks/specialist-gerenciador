@@ -12,6 +12,7 @@ import { Notice } from '@/components/Notice'
 import { SectionHeader } from '@/components/Section'
 import { Tag } from '@/components/Tag'
 import { AdvancedSetupNotice } from '../advanced/AdvancedNotice'
+import { OpenFromDrive } from '../drive/DriveButtons'
 import { useDrawer } from '../drawer/DrawerProvider'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { useVerdict } from '../my-pc/usePC'
@@ -150,6 +151,8 @@ export function ReceivedPack() {
             </Notice>
           )}
           <ImportCode onCode={open} button={T.t('rp.see')} />
+          {/* A code from a Drive file opens here like a pasted one (site/drive-share.md R6). */}
+          <OpenFromDrive onCode={open} />
         </div>
       )}
     </div>

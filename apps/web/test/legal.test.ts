@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import config from '../../../data/config.json'
 import { cname, robotsTxt, sitemapXml } from '@/features/files/public-files'
 import { renumber, type LegalConfig } from '@/features/legal/common'
-import { privacyPage } from '@/features/legal/privacy'
+import { driveShareText, privacyPage } from '@/features/legal/privacy'
 import { securityPage } from '@/features/legal/security'
 import { buildSecurityTxt } from '@/features/legal/security-txt'
 import { termsPage } from '@/features/legal/terms'
@@ -109,7 +109,7 @@ describe('legal pages', () => {
     }
     expect(() => renumber('<h2>1. A</h2> {{ref:nada}}')).toThrow(/nada/)
   })
-  it('Google account in privacy only with sign-in configured, with drive.appdata and how to delete', () => {
+  it('Google account in privacy only with sign-in configured, with drive.appdata, the library backups and how to delete', () => {
     expect(privacyPage(ctx('pt', NO_ACCOUNT)).body).not.toContain('drive.appdata')
     // data/config.json has both client IDs since 2026-12-03, so the real privacy policy has the section.
     expect(privacyPage(ctx('pt')).body).toContain('drive.appdata')
@@ -119,12 +119,41 @@ describe('legal pages', () => {
       expect(pg).toContain('drive.appdata')
       expect(pg).toContain('specialist-agent.json')
       expect(pg).toContain('myaccount.google.com/permissions')
+      // The library backups the desktop app sends on a click, without secrets, and deleted with the rest (R8, R26).
+      expect(pg).toContain('specialist-agent-backup.json')
+      expect(pg).toMatch(/cópias da biblioteca inclusive|library backups included/)
+      // Only the known formats are found: the page does not promise that every secret stays out (R8).
+      expect(pg).toMatch(/tokens e chaves nos formatos conhecidos|tokens and keys in known formats/)
+      expect(pg).not.toMatch(/tira os segredos|takes out secrets/)
       // The language is not synced through the account (site-google-account decision): the file does not store it.
       expect(pg).not.toMatch(/Claude\.ai e o idioma|Claude\.ai and your language/)
       expect(consecutive(numbers(pg))).toBe(true)
     }
     expect(pt).toContain('Conta Google')
     expect(en).toContain('Google account')
+  })
+  it('the drive.file line only with the Drive share on, inside the Google account section (drive-share R9)', () => {
+    // off by default: the build key SA_GOOGLE_PICKER_KEY is not set
+    for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang)).body).not.toContain('drive.file')
+    const on = (lang: 'pt' | 'en') => privacyPage({ ...ctx(lang), driveShare: true }).body
+    const pt = on('pt')
+    const en = on('en')
+    expect(pt).toContain('<code>drive.file</code>')
+    expect(pt).toMatch(/só nesse clique/)
+    expect(pt).toMatch(/não é guardada no navegador/)
+    expect(en).toContain('<code>drive.file</code>')
+    expect(en).toMatch(/only in that click/)
+    expect(en).toMatch(/isn't stored in the browser/)
+    for (const pg of [pt, en]) {
+      // inside the account section, before the Limited Use statement
+      const section = pg.slice(pg.indexOf('id="conta"'))
+      expect(section.indexOf('drive.file')).toBeGreaterThan(0)
+      expect(section.indexOf('drive.file')).toBeLessThan(section.indexOf('api-services-user-data-policy'))
+      expect(consecutive(numbers(pg))).toBe(true)
+    }
+    for (const line of Object.values(driveShareText)) expect(line).not.toMatch(/\b(seguro|segura|safe|secure)\b/i)
+    // with no account configured, the Drive line has no section to go in
+    expect(privacyPage({ ...ctx('pt', NO_ACCOUNT), driveShare: true }).body).not.toContain('drive.file')
   })
   it('terms link to transparency; security with the 8 checks, contact, deadline and security.txt', () => {
     expect(termsPage(ctx('pt')).body).toContain('href="/pt/transparency"')

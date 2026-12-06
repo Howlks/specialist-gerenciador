@@ -101,7 +101,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       return [
         header,
         fn(T.updating(e.name), async (log, _job, sha) => {
-          const r = await claude.updatePlugin(e.id, log, sha)
+          const r = await claude.updatePlugin(e.id, log, sha, e.scope)
           if (r.needsApproval) return { approval: { ...r.needsApproval, text: T.approval } }
           return r
         }),
@@ -124,7 +124,11 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     return []
   }
 
+  // Cursor and Codex are read-only for now (manager-across-ais.md R7): the steps below only touch Claude Code's files.
+  const otherAi = (e: Entry) => e.ai === 'cursor' || e.ai === 'codex'
+
   function toggleSteps(e: Entry, on: boolean, { lang }: { lang: Lang }): RunStep[] {
+    if (otherAi(e)) return []
     const T = texts(lang)
     const label = on ? T.enable(e.name) : T.disable(e.name)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
@@ -149,6 +153,7 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
   }
 
   function removeSteps(e: Entry, { lang }: { lang: Lang }): RunStep[] {
+    if (otherAi(e)) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     const forget = fn(T.unmark, async () => {

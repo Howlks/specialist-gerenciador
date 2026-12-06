@@ -41,13 +41,13 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 
 - `packages/core/src/catalogo-privado.ts` (new) — `validarUrlPrivada` (R1) and `juntarPrivado`: dictionaries, check, ids, `privado: true` and dropped fields (R9 to R13)
 - `packages/core/src/node/privado.ts` (new) — reads `privado.json` and the folder's `catalog.json`, with the 5 MB limit (R4, R9)
-- `packages/core/src/catalog.ts:263` — `isNew` false for private (R16); `packages/core/src/plan.ts:167` — private items warning
+- `packages/core/src/catalog.ts:265` — `isNew` false for private (R16); `packages/core/src/plan.ts:167` — private items warning
 - `packages/cli/src/commands/private.ts` (new); `packages/cli/src/args.ts:12`, `:15`, `:96` and `packages/cli/src/run.ts:77` — the command and the `--yes` flag (R1 to R8)
 - `packages/cli/src/pro/repo.ts:46` — extract `syncGit(url, dir, env)`; `syncProRepo` calls it with the address from `:56` and does not change. The folder comes as a parameter, because `PRO_DIR` (`:20`) uses the real folder
 - `packages/cli/src/context.ts:47`, `:55` — `loadCliCatalog` and `getCatalog` merge (R14)
 - `packages/cli/src/commands/catalog.ts:41`, `packages/cli/src/commands/item-lines.ts:10`, `packages/cli/src/commands/combos.ts:46` — mark, `--all` and code without private ones (R15 to R17); `packages/cli/src/mcp/tools.ts` — `private` (R15)
 - `apps/manager/src/agent/controller.ts:69`, `:239`; `apps/manager/src/agent/catalog.ts:29`; `apps/manager/src/agent/rpc.ts:94`, `:112` — reading, new merge, `boot` and `scan` (R18)
-- `apps/manager/src/agent/account/snapshot.ts:8` — `installedMap` without private ones (R21)
+- `apps/manager/src/agent/account/snapshot.ts:9` — `installedMap` without private ones (R21)
 - `apps/manager/src/interface/src/lib/catalog.ts:56`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:43`, `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24`, `packages/core/src/plan.ts:182` — mark and warning (R19)
 
 ## Tests

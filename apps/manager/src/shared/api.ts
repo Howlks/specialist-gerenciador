@@ -6,6 +6,8 @@ import type {
   AgentRemoval,
   AgentSource,
   AppUpdateState,
+  BackupList,
+  BackupResult,
   BootData,
   Changelog,
   Feed,
@@ -17,6 +19,7 @@ import type {
   PlanRequest,
   Progress,
   Registry,
+  RestoreResult,
   ScanState,
   SecurityReport,
   SecurityReportSave,
@@ -84,10 +87,24 @@ export interface SaCalls {
   agentSources(names: string[]): Promise<AgentSource[]>
   /** Moves the user's or the project's file of this agent to the trash; the agent finds the file itself (usage.md R21). */
   removeAgent(name: string, id?: string): Promise<AgentRemoval>
+  /** "Atualizar o Claude": one job that runs `claude update` (claude-code-version.md R10). null: no claude to update. */
+  claudeUpdate(): Promise<Job | null>
+  /** Windows, after a permission error: the same update in a PowerShell window with administrator rights (R12). Takes no argument. */
+  claudeUpdateAdmin(): Promise<Job | null>
+  /** "Verificar de novo": reads the Claude Code version again (R2). */
+  claudeCheck(): Promise<ScanState>
   /** The security report of the AIs on this computer; reads only (security-report.md R9). */
   securityReport(): Promise<SecurityReport>
   /** Asks for the folder and saves the report there as Markdown, under a new name; only with the window key. */
   saveSecurityReport(): Promise<SecurityReportSave>
+  /** Every library backup in Drive, of every computer, newest first; reads only (drive-backup-and-export.md R12). */
+  backupList(): Promise<BackupList>
+  /** "Fazer cópia agora": sends the library and profiles to Drive; only with the window key (R1 to R11). */
+  backupNow(): Promise<BackupResult>
+  /** The plan of restoring that copy; changes nothing, only with the window key (R13). */
+  backupPlan(id: string): Promise<RestoreResult>
+  /** Restores that copy, never replacing anything here; only with the window key (R14). */
+  backupRestore(id: string): Promise<RestoreResult>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -136,7 +153,9 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   updateCheck: true, updateDownload: true, updateInstall: true,
   accountLogin: true, accountCancel: true, accountLogout: true, accountSync: true, accountFocus: true, accountErase: true, accountDismiss: true,
   revokeWindows: true, trashInfo: true, emptyTrash: true, agentSources: true, removeAgent: true,
+  claudeUpdate: true, claudeUpdateAdmin: true, claudeCheck: true,
   securityReport: true, saveSecurityReport: true,
+  backupList: true, backupNow: true, backupPlan: true, backupRestore: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

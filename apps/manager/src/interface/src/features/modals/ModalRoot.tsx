@@ -3,8 +3,9 @@ import { PlanModal } from '../plan/PlanModal'
 import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
 import { SecurityReportModal } from '../installed/SecurityReport'
+import { RestoreModal } from '../account/LibraryBackup'
 import { BulkModal } from './BulkModal'
-import { EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
+import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
 
 /** The confirmation window open now, if any. */
 export function ModalRoot() {
@@ -16,6 +17,9 @@ export function ModalRoot() {
   if (modal.type === 'rollback') return <RollbackModal entryKey={modal.key} />
   if (modal.type === 'bulk') return <BulkModal action={modal.action} ids={modal.ids} from={modal.from} />
   if (modal.type === 'removeAgent') return <RemoveAgentModal name={modal.name} id={modal.id} />
+  if (modal.type === 'claudeUpdate') return <ClaudeUpdateModal />
+  if (modal.type === 'claudeUpdateAdmin') return <ClaudeUpdateAdminModal />
   if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />
+  if (modal.type === 'restore') return <RestoreModal />
   return <EraseModal />
 }

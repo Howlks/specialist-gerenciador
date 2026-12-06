@@ -1,4 +1,7 @@
 // Types of the public catalog (catalog/catalog.json), the same one the site, the app and the terminal read.
+import type { ConnectorTool, ToolsSource } from './connector-tools.ts'
+
+export type { ConnectorTool, ToolsSource }
 
 export type OS = 'win' | 'mac' | 'linux'
 
@@ -83,6 +86,12 @@ export interface CatalogItem {
   trending?: number
   /** The author claim, `{ login, since, reviewedAt? }` (operations/author-claim.md R6); the site shows the mark with `reviewedAt`. */
   claim?: { login: string; since: string; reviewedAt?: string }
+  /** The connector's tools as its author lists them, checked on `toolsCheckedAt` (connector-tools.md R1). */
+  tools?: ConnectorTool[]
+  toolsCheckedAt?: string
+  toolsSource?: ToolsSource
+  /** Token estimate of the listed names and descriptions, written by the build (connector-tools.md R4). */
+  toolsTok?: number
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   avancado?: number | boolean
   risco?: string

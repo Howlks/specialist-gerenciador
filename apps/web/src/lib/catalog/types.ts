@@ -1,5 +1,6 @@
 // Types of the public catalog (catalog/catalog.json), the same file the CLI and the app use.
 import type { ItemClaim } from '@specialist-agent/core/claim'
+import type { ConnectorTool, ToolsSource } from '@specialist-agent/core/connector-tools'
 import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 
 
@@ -138,6 +139,12 @@ export interface Item {
   offline?: number | boolean
   /** Free disk space it needs, in GB (with the models). */
   disco?: number
+  /** A connector's tools as its author lists them, checked on `toolsCheckedAt` (core/connector-tools.md R1). */
+  tools?: ConnectorTool[]
+  toolsCheckedAt?: string
+  toolsSource?: ToolsSource
+  /** Token estimate of the listed names and descriptions, written by the build (core/connector-tools.md R4). */
+  toolsTok?: number
 }
 
 export interface Pack {

@@ -36,11 +36,11 @@ R22. Cancelling a job kills only the processes that job's steps opened (`job-que
 - `apps/manager/src/agent/status.ts:41` — version comparison (pre- and post-release in `:19`)
 - `apps/manager/src/agent/status.ts:59` — plugin status and from the catalog (`:68`); `:106` — output of `npm outdated`
 - `apps/manager/src/agent/status.ts:132` — full check; marketplaces one at a time in `:147`
-- `apps/manager/src/agent/claude.ts:158` — newest version in the local marketplace; `:149` — `marketplaceEntry`; `:289` — updating a marketplace
-- `apps/manager/src/agent/controller.ts:125` — `checkUpdates`; timers in `:271`
+- `apps/manager/src/agent/claude.ts:158` — newest version in the local marketplace; `:218` — `marketplaceEntry`; `:289` — updating a marketplace
+- `apps/manager/src/agent/controller.ts:130` — `checkUpdates`; timers in `:271`
 - `apps/manager/src/agent/rpc.ts:113` — the `check` request from the button
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:26` — button and progress
-- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:37` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
+- `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:38` — `checkedAt` and the reason in the drawer; `apps/manager/src/interface/src/components/StatusPill.tsx:10` — reason text (R20)
 
 ## Tests
 

@@ -1,0 +1,310 @@
+// The library backup the manager keeps in the person's Drive (manager/drive-backup-and-export.md): what one copy carries,
+// built from the library's own export with every secret and the home folder taken out, the check of a copy that comes
+// back, and the restore through the library's import, which never replaces anything that is already here.
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { backupManifestFromDisk, type ImportResult, type LeftOutReason } from 'specialist-context'
+import { MAX_BACKUP_BYTES } from '../backup/copies.ts'
+import { cleanConnector, cleanStrings, expandConnector, hasSecret, isSecretFileName, toTilde, type SecretReason } from '../backup/secrets.ts'
+import type { ContextController } from './context-controller.ts'
+
+export type BackupErrorCode = 'library' | 'too-big' | 'invalid' | 'files' | 'partial'
+
+/**
+ * `library`: the library manifest cannot be read (nothing changed); `too-big`: above 20 MB; `invalid`: a copy that is
+ * not one of ours; `files`: a file on this computer could not be read or written (a library file, the temporary
+ * folder); `partial`: the restore stopped after items had already gone into the library.
+ */
+export class BackupError extends Error {
+  readonly code: BackupErrorCode
+  constructor(code: BackupErrorCode, message?: string) {
+    super(message || code)
+    this.name = 'BackupError'
+    this.code = code
+  }
+}
+
+export interface BackupComputer {
+  id: string
+  name: string
+}
+
+/** A connector whose secret values were taken out: the field names, never the values. */
+export interface StrippedConnector {
+  id: string
+  ai: string
+  fields: string[]
+}
+
+/** An item that stayed out, with the library's reason or the detector's; `perfis.json` comes with `ai: ""`. */
+export interface BackupLeftOut {
+  id: string
+  ai: string
+  reason: LeftOutReason | SecretReason | 'unreadable'
+}
+
+/** A file of the library, relative to its folder with `/`, and its content in base64. */
+export interface BackupFile {
+  path: string
+  data: string
+}
+
+/** One copy in Drive. `manifest` is the library's backup manifest (disk format, portable paths). */
+export interface LibraryBackup {
+  version: 1
+  kind: 'library'
+  at: string
+  computer: BackupComputer
+  manifest: Record<string, unknown>
+  profiles: string | null
+  files: BackupFile[]
+  stripped: StrippedConnector[]
+  leftOut: BackupLeftOut[]
+}
+
+export interface BuiltBackup {
+  backup: LibraryBackup
+  /** The JSON that goes to Drive. */
+  text: string
+  bytes: number
+  /** How many items go. */
+  items: number
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const PROFILES_ID = 'perfis.json'
+
+/**
+ * What one copy carries (R2 to R9). Reads only. Items in place, outside the home folder or gone are left out by the
+ * library; the detector leaves out an item with a secret file, a secret in a text file or a link; connectors lose their
+ * env and header values; the home folder becomes `~`. Throws `library` for an unreadable manifest and `too-big` above
+ * 20 MB, before anything is sent.
+ */
+export function buildBackup(ctl: ContextController, { computer, now = new Date() }: { computer: BackupComputer; now?: Date }): BuiltBackup {
+  const found = ctl.library.inspect()
+  if (found.manifest === null) throw new BackupError('library', found.error)
+  let exp
+  try {
+    exp = ctl.exportLibrary()
+  } catch (e) {
+    // The manifest was read just above: what failed is an item's copy in the library (or the manifest changed meanwhile).
+    throw new BackupError('files', e instanceof Error ? e.message : String(e))
+  }
+  // The raw size first: base64 only makes it bigger, so a library past the limit is refused before reading it.
+  const raw = exp.items.reduce((n, i) => n + i.files.reduce((m, f) => m + f.size, 0), 0) + (exp.profiles?.length ?? 0)
+  if (raw > MAX_BACKUP_BYTES) throw new BackupError('too-big')
+
+  const home = ctl.environment.home
+  const folder = ctl.library.folder
+  const records = Array.isArray(exp.manifest.guardados) ? (exp.manifest.guardados as Record<string, unknown>[]) : []
+  const recordOf = (id: string, ai: string) => records.find((r) => r.id === id && r.ia === ai)
+  const leftOut: BackupLeftOut[] = exp.leftOut.map((l) => ({ id: l.id, ai: l.ai, reason: l.reason }))
+  const stripped: StrippedConnector[] = []
+  const files: BackupFile[] = []
+  const kept = new Set<Record<string, unknown>>()
+
+  for (const item of exp.items) {
+    const out = (reason: BackupLeftOut['reason']) => leftOut.push({ id: item.id, ai: item.ai, reason })
+    if (item.files.some((f) => f.link)) {
+      out('link')
+      continue
+    }
+    if (item.files.some((f) => isSecretFileName(f.path))) {
+      out('secretFile')
+      continue
+    }
+    const record = recordOf(item.id, item.ai)
+    if (!record) {
+      out('missing')
+      continue
+    }
+    const connector = isObj(record.alavanca) && record.alavanca.modo === 'json'
+    const mine: BackupFile[] = []
+    const fields: string[] = []
+    let reason: BackupLeftOut['reason'] | null = null
+    for (const f of item.files) {
+      // A file that cannot be read (locked, no permission) leaves only its item out, listed as `unreadable`.
+      let buf: Buffer
+      try {
+        buf = readFileSync(join(folder, ...f.path.split('/')))
+      } catch {
+        reason = 'unreadable'
+        break
+      }
+      if (connector) {
+        let value: unknown
+        try {
+          value = JSON.parse(buf.toString('utf8').replace(/^﻿/, ''))
+        } catch {
+          value = null
+        }
+        if (!isObj(value)) {
+          reason = 'unreadable'
+          break
+        }
+        const c = cleanConnector(value, home)
+        fields.push(...c.fields)
+        mine.push({ path: f.path, data: Buffer.from(JSON.stringify(c.value, null, 2)).toString('base64') })
+        continue
+      }
+      // A binary file is not read as text: no secret or path is looked for in it.
+      if (buf.includes(0)) {
+        mine.push({ path: f.path, data: buf.toString('base64') })
+        continue
+      }
+      const text = buf.toString('utf8')
+      if (hasSecret(text)) {
+        reason = 'secretText'
+        break
+      }
+      mine.push({ path: f.path, data: Buffer.from(toTilde(text, home)).toString('base64') })
+    }
+    if (reason) {
+      out(reason)
+      continue
+    }
+    kept.add(record)
+    files.push(...mine)
+    if (fields.length) stripped.push({ id: item.id, ai: item.ai, fields })
+  }
+
+  let profiles = exp.profiles
+  if (profiles !== null && hasSecret(profiles)) {
+    profiles = null
+    leftOut.push({ id: PROFILES_ID, ai: '', reason: 'secretText' })
+  }
+  const manifest = cleanStrings({ ...exp.manifest, guardados: records.filter((r) => kept.has(r)) }, home)
+  const backup: LibraryBackup = {
+    version: 1,
+    kind: 'library',
+    at: now.toISOString(),
+    computer: { id: computer.id, name: computer.name },
+    manifest,
+    profiles: profiles === null ? null : toTilde(profiles, home),
+    files,
+    stripped,
+    leftOut,
+  }
+  const text = JSON.stringify(backup)
+  const bytes = Buffer.byteLength(text)
+  if (bytes > MAX_BACKUP_BYTES) throw new BackupError('too-big')
+  return { backup, text, bytes, items: kept.size }
+}
+
+/** A path inside the library a copy may write to: relative, with `/`, no empty, `.` or `..` segment, no drive letter. */
+const safePath = (p: unknown): p is string =>
+  typeof p === 'string' && p.length > 0 && p.length <= 1000 && p.split('/').every((s) => s !== '' && s !== '.' && s !== '..' && !/[\\:\u0000-\u001f]/.test(s))
+
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+
+/** A copy that came back from Drive, checked (R13): anything that is not a copy of ours throws `invalid`. */
+export function parseBackup(text: string): LibraryBackup {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    throw new BackupError('invalid', 'not JSON')
+  }
+  if (!isObj(raw) || raw.version !== 1 || raw.kind !== 'library') throw new BackupError('invalid', 'not a library backup')
+  if (!isObj(raw.manifest) || !backupManifestFromDisk(raw.manifest)) throw new BackupError('invalid', 'manifest')
+  if (!Array.isArray(raw.files)) throw new BackupError('invalid', 'files')
+  const files: BackupFile[] = []
+  for (const f of raw.files) {
+    if (!isObj(f) || !safePath(f.path) || typeof f.data !== 'string' || f.data.length % 4 !== 0 || !BASE64.test(f.data)) throw new BackupError('invalid', 'file')
+    files.push({ path: f.path, data: f.data })
+  }
+  const computer = isObj(raw.computer) ? raw.computer : {}
+  const list = <T>(v: unknown, map: (x: Record<string, unknown>) => T): T[] => (Array.isArray(v) ? v.filter(isObj).map(map) : [])
+  return {
+    version: 1,
+    kind: 'library',
+    at: typeof raw.at === 'string' ? raw.at : '',
+    computer: { id: String(computer.id ?? ''), name: String(computer.name ?? '') },
+    manifest: raw.manifest,
+    profiles: typeof raw.profiles === 'string' ? raw.profiles : null,
+    files,
+    stripped: list(raw.stripped, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), fields: strings(x.fields) })),
+    leftOut: list(raw.leftOut, (x) => ({ id: String(x.id ?? ''), ai: String(x.ai ?? ''), reason: String(x.reason ?? '') as BackupLeftOut['reason'] })),
+  }
+}
+
+/** Removes the temporary folder by hand: the old Node 24 `rmSync` skips a path with an accent on Windows. */
+function removeTree(p: string): void {
+  let st
+  try {
+    st = lstatSync(p)
+  } catch {
+    return
+  }
+  if (st.isDirectory() && !st.isSymbolicLink()) {
+    for (const n of readdirSync(p)) removeTree(join(p, n))
+    rmdirSync(p)
+  } else unlinkSync(p)
+}
+
+export interface RestoreOptions {
+  /** Only the plan: nothing changes on the computer (R13). */
+  simulate?: boolean
+  /** Where the temporary folder goes (tests); the system's temp folder by default. */
+  tempRoot?: string
+}
+
+/**
+ * Brings a checked copy into the library through the library's import (R13, R14): the files go to a temporary folder,
+ * removed at the end, and every item is checked there. With `simulate`, nothing changes. Nothing local is ever replaced;
+ * an unreadable library manifest throws `library` before anything is written.
+ */
+export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { simulate = false, tempRoot = tmpdir() }: RestoreOptions = {}): ImportResult {
+  const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
+  // The local library manifest first: unreadable, nothing is written and the person is told nothing changed.
+  try {
+    ctl.library.check()
+  } catch (e) {
+    throw new BackupError('library', message(e))
+  }
+  const home = ctl.environment.home
+  const records = Array.isArray(backup.manifest.guardados) ? backup.manifest.guardados.filter(isObj) : []
+  // The connectors' files: their `~` goes back to this computer's home folder (R14), the AIs start them without a shell.
+  const connectors = records.filter((r) => isObj(r.alavanca) && r.alavanca.modo === 'json' && typeof r.para === 'string').map((r) => r.para as string)
+  const ofConnector = (p: string) => connectors.some((c) => p === c || p.startsWith(c + '/'))
+  let folder: string
+  try {
+    folder = mkdtempSync(join(tempRoot, 'sa-restore-'))
+  } catch (e) {
+    throw new BackupError('files', message(e))
+  }
+  try {
+    for (const f of backup.files) {
+      let data = Buffer.from(f.data, 'base64')
+      if (ofConnector(f.path)) {
+        try {
+          const value: unknown = JSON.parse(data.toString('utf8').replace(/^﻿/, ''))
+          if (isObj(value)) data = Buffer.from(JSON.stringify(expandConnector(value, home), null, 2))
+        } catch {
+          // Not JSON: the library's import refuses that item on its own.
+        }
+      }
+      const p = join(folder, ...f.path.split('/'))
+      try {
+        mkdirSync(dirname(p), { recursive: true })
+        writeFileSync(p, data)
+      } catch (e) {
+        throw new BackupError('files', message(e))
+      }
+    }
+    try {
+      return ctl.importLibrary({ manifest: backup.manifest, folder, profiles: backup.profiles }, { simulate })
+    } catch (e) {
+      // A simulation writes nothing; for real, a failure past the check above may come after items went in.
+      throw new BackupError(simulate ? 'library' : 'partial', message(e))
+    }
+  } finally {
+    try {
+      removeTree(folder)
+    } catch {
+      // A temporary folder left behind does not undo what was restored.
+    }
+  }
+}

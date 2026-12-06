@@ -1,0 +1,89 @@
+name: Sugerir vídeos
+
+# Every Tuesday, looks on YouTube (YouTube Data API) for new videos about a share of the catalog items and comments
+# them on the standing issue "Sugestões de vídeos" for the curation. Nothing gets into the catalog on its own.
+# The suggest job only runs on its own with SA_AUTOMACAO=ligada and SA_VIDEOS=ligado; "Run workflow" always runs it.
+# The cleanup job has no gate on purpose: it only deletes the robot's own comments older than 28 days (YouTube API
+# data is kept at most 30 days) and writes nothing to the repository, so the deletion goes on while the rest is off.
+# It runs every day (the second cron), so a comment is gone by day 29; the daily tick runs only the cleanup.
+# docs/specs/operations/video-suggestions.md and docs/specs/operations/gates-and-secrets.md (R3a, R4a, R8a)
+on:
+  schedule:
+    - cron: "29 11 * * 2"
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      items:
+        description: "Até 24 ids do catálogo, separados por vírgula (vazio: o rodízio da semana) / Up to 24 catalog ids"
+        required: false
+        default: ""
+      since_days:
+        description: "Vídeos publicados nos últimos N dias, de 1 a 365 (vazio: a janela do rodízio) / Days back, 1 to 365"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: video-suggestions
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Apagar sugestões com mais de 28 dias
+        run: node scripts/video-suggestions.mjs cleanup
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  suggest:
+    needs: cleanup
+    # !cancelled(): a failed cleanup does not hold the suggestions (it runs again the next day), but a cancel stops them.
+    # On the schedule only the weekly cron searches; the daily one is the cleanup's.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.schedule == '29 11 * * 2' && vars.SA_AUTOMACAO == 'ligada' && vars.SA_VIDEOS == 'ligado')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Ler as sugestões ainda vivas
+        run: node scripts/video-suggestions.mjs live > live-ids.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The only step with the YouTube key, and it has no GitHub token (checkout keeps none: persist-credentials false). Fails (exit 1) only when every search fails.
+      - name: Buscar vídeos no YouTube
+        run: node scripts/video-suggestions.mjs search --live live-ids.json > sugestoes.md
+        env:
+          SA_YOUTUBE_API_KEY: ${{ secrets.SA_YOUTUBE_API_KEY }}
+          SA_VIDEO_ITEMS: ${{ inputs.items }}
+          SA_VIDEO_SINCE_DAYS: ${{ inputs.since_days }}
+      - name: Comentar na issue da curadoria
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -s sugestoes.md ]; then
+            echo "Nenhuma sugestão nova."
+            exit 0
+          fi
+          gh label create videos --color C5DEF5 --description "Sugestões de vídeos para a curadoria" --force
+          n=$(gh issue list --label videos --state open --limit 100 --json number,title --jq '[.[] | select(.title == "Sugestões de vídeos")][0].number // empty')
+          if [ -z "$n" ]; then
+            node scripts/video-suggestions.mjs issue-body > corpo.md
+            url=$(gh issue create --title "Sugestões de vídeos" --body-file corpo.md --label videos)
+            n="${url##*/}"
+          fi
+          gh issue comment "$n" --body-file sugestoes.md

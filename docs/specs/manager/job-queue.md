@@ -9,7 +9,7 @@ Every change becomes a job with steps. The queue runs one job at a time, shows t
 ## Rules
 
 R1. One job at a time, in order of arrival.
-R2. Job types: `install`, `update`, `enable`, `disable`, `remove`, `rollback`.
+R2. Job types: `install`, `update`, `enable`, `disable`, `remove`, `rollback` and `claude-update` (runs `claude update`, `claude-code-version.md` R10 and R12; its target is `claude`).
 R3. States: `queued`, `running`, `waiting` (waiting for approval), `done`, `manual`, `error`, `canceled`.
 R4. The list keeps up to 60 jobs. Those still to run never leave; the oldest finished ones leave.
 R5. Log: up to 3000 lines per job, 2000 characters per line, with no ANSI codes. Blank lines are dropped and a lone `\r` becomes a line break. The window receives the last 400. Log sends are grouped in a single 120 ms timer, which sends the job that set it.
@@ -37,12 +37,12 @@ R26. A job that reaches the window removes its targets from the pending list.
 R27. Each `exec` or `shell` step has two limits: 15 minutes without any output and 2 hours in total. A `timeout` field (ms) in the step itself replaces both. When one runs out, the job's processes die, the step becomes `error` as in an exception (R23) and the log gets a line with the limit.
 R28. The queue does not create a job when a job still in `queued`, `running` or `waiting`, of the same type, already covers all its items (`targets`): it returns that job. The same removal confirmed in two windows, or twice, runs once. A job without items is always a new one; a finished job covers nothing.
 R29. The queue lives only in the agent's memory: restarting the agent drops the jobs and their logs, and a job cut by a restart does not resume (its processes die with the agent). The history of what was installed, updated or removed is the `job` line in `log.md` R8.
-R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
+R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, `claude update` 5 minutes, the wait for the administrator window 15 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
 
 ## Files
 
 - `apps/manager/src/agent/jobs.ts:62` — the queue; step and time limits in `:89`; running a job in `:195`; cancel, answer and clear in `:273`
-- `apps/manager/src/agent/rpc.ts:214-218` — `cancel`, `answer` and `clearJobs` coming from the window
+- `apps/manager/src/agent/rpc.ts:220-224` — `cancel`, `answer` and `clearJobs` coming from the window
 - `apps/manager/src/agent/controller.ts:245` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
 - `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)

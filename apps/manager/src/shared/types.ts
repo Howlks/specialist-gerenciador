@@ -1,6 +1,8 @@
 // Data that passes between the local agent and the manager window.
+import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
 import type { PC as CorePC } from '@specialist-agent/core/types'
+import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
 
 export type { OS }
@@ -31,6 +33,9 @@ export interface ReportedGpu {
 
 export type Source = 'plugin' | 'skill' | 'mcp' | 'folder' | 'program' | 'manual'
 
+/** The AI an entry belongs to: the context controller's adapter ids (`claude` is Claude Code). */
+export type { Ai }
+
 export interface Inventory {
   skills: string[]
   commands: string[]
@@ -48,6 +53,8 @@ export interface Entry {
   kind: string
   enabled: boolean | null
   can: { toggle: boolean; update: boolean; remove: boolean; open: boolean }
+  /** The AI that owns it: Claude Code plugins, skills and connectors are `claude`; folders, programs and "já tenho" have none. */
+  ai?: Ai
   version?: string | null
   commit?: string | null
   path?: string | null
@@ -59,6 +66,8 @@ export interface Entry {
   description?: string | null
   inventory?: Inventory
   tokens?: number
+  /** A connector measured by `context --measure` (mcp-medidas.json): its tools and cost (connector-tools.md R7). */
+  measured?: MeasuredConnector
   transport?: string
   alwaysLatest?: boolean
   venv?: boolean
@@ -67,7 +76,13 @@ export interface Entry {
   marked?: boolean
 }
 
-export type ItemStatus = 'atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
+/**
+ * An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for what the manager
+ * does in Claude Code (the install, "já tenho", the site's choices, the profile and "Na web").
+ */
+export const isOtherAi = (e: { ai?: Ai | undefined }) => e.ai === 'cursor' || e.ai === 'codex'
+
+export type ItemStatus ='atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
 
 export interface StatusInfo {
   status: ItemStatus
@@ -117,6 +132,40 @@ export interface Changelog {
   lang: Lang
 }
 
+/**
+ * The oldest Claude Code the manager needs: the highest requirement among the `claude` calls it makes
+ * (`plugin update --accept-command`, claude-code-version.md R1).
+ */
+export const CLAUDE_CODE_MIN = '2.1.271'
+/** `--json` on `plugin enable|disable|uninstall|update`. */
+export const CLAUDE_JSON_MIN = '2.1.268'
+/** `--accept-command` on `plugin update`. */
+export const CLAUDE_ACCEPT_MIN = '2.1.271'
+
+/** Why `claude update` left Claude Code below the minimum (claude-code-version.md R11, R12). */
+export type ClaudeUpdateFailure = 'package-manager' | 'permission' | 'busy' | 'blocked' | 'other' | 'admin-refused' | 'admin-still-old'
+
+/** The last Update Claude result. */
+export interface ClaudeUpdateResult {
+  kind: 'updated' | ClaudeUpdateFailure
+  /** The version read after the job (null: not readable). */
+  version: string | null
+  /** The last lines of the output, for `other`. */
+  tail?: string[]
+  at: string
+}
+
+/** The Claude Code the agent runs (claude-code-version.md R3). */
+export interface ClaudeCodeState {
+  /** null: no `claude`, or a version that could not be read. */
+  version: string | null
+  /** Installed and below CLAUDE_CODE_MIN. */
+  outdated: boolean
+  /** The folder of the `claude` the agent runs. */
+  dir: string | null
+  result: ClaudeUpdateResult | null
+}
+
 export interface ScanState {
   entries: Entry[]
   statuses: Record<string, StatusInfo>
@@ -126,6 +175,8 @@ export interface ScanState {
   lastCheck: string | null
   /** Previous version of each thing that can be rolled back. */
   previous?: Record<string, PreviousInfo>
+  /** The Claude Code version and the last Update Claude result (absent in an older agent). */
+  claudeCode?: ClaudeCodeState | null
   /** The default model in Claude Code's settings.json and its context window (usage.md R25, R26). */
   context?: ContextInfo
 }
@@ -166,7 +217,7 @@ export interface JobStep {
   state?: StepState
 }
 
-export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback'
+export type JobKind = 'install' | 'update' | 'enable' | 'disable' | 'remove' | 'rollback' | 'claude-update'
 export type JobState = 'queued' | 'running' | 'waiting' | 'done' | 'manual' | 'error' | 'canceled'
 export type JobResult = 'ok' | 'manual' | 'error'
 
@@ -402,6 +453,57 @@ export interface AccountState {
   /** Items chosen on the site that are not yet on this computer. */
   chosen: string[]
 }
+
+/**
+ * The library backup in Drive (drive-backup-and-export.md): an account error, or `library` (the library manifest
+ * cannot be read, nothing changed), `too-big` (above 20 MB), `invalid` (a copy that is not one of ours), `missing` (the
+ * copy is gone), `busy` (another backup or restore is running), `jobs` (an install or removal job is running), `files`
+ * (a file on this computer could not be read or written) and `partial` (the restore stopped after items went in).
+ */
+export type BackupErrorCode = AccountErrorCode | 'library' | 'too-big' | 'invalid' | 'missing' | 'busy' | 'jobs' | 'files' | 'partial'
+
+/** A copy in Drive: the computer it came from, the date and the size. `here`: made by this computer. */
+export interface BackupCopy {
+  id: string
+  computer: string
+  at: string
+  size: number
+  here: boolean
+}
+
+/** An item that stayed out of a copy and why (`perfis.json` comes with `ai: ""`). */
+export interface BackupLeftOutItem {
+  id: string
+  ai: string
+  reason: 'inPlace' | 'outsideHome' | 'missing' | 'secretFile' | 'secretText' | 'link' | 'unreadable'
+}
+
+/** A connector whose secret values stayed out: the field names to fill in again, never the values. */
+export interface BackupStripped {
+  id: string
+  ai: string
+  fields: string[]
+}
+
+export type BackupList = { ok: true; copies: BackupCopy[] } | { ok: false; error: BackupErrorCode }
+
+export type BackupResult =
+  | { ok: true; copy: BackupCopy; items: number; leftOut: BackupLeftOutItem[]; stripped: BackupStripped[]; pruned: number }
+  | { ok: false; error: BackupErrorCode; message?: string }
+
+/** One item of a restore: goes in, already here, AI missing, refused or failed; `fields` to fill in again. */
+export interface RestoreItem {
+  id: string
+  ai: string
+  status: 'imported' | 'exists' | 'aiMissing' | 'refused' | 'failed'
+  error?: string
+  fields: string[]
+}
+
+/** The plan (`done: false`, nothing changed) or the result (`done: true`) of restoring a copy. */
+export type RestoreResult =
+  | { ok: true; done: boolean; copy: BackupCopy; items: RestoreItem[]; profiles: 'written' | 'kept' | 'invalid' | 'none' | 'failed'; router: string[]; problem?: string }
+  | { ok: false; error: BackupErrorCode; message?: string }
 
 export interface SettingsResult {
   settings: Settings

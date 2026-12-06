@@ -1,6 +1,6 @@
 // Google account and sync with Drive, only in the main process: the tokens never reach the window.
 // Syncs after sign-in, on open, after each job, every 15 minutes and when the window regains focus.
-import { createDrive, syncProfile } from '@specialist-agent/sync/drive'
+import { createBackupStore, createDrive, syncProfile, type BackupStore } from '@specialist-agent/sync/drive'
 import { AccountError } from '@specialist-agent/sync/google'
 import { createDesktopLogin, type Vault, type DesktopLogin } from '@specialist-agent/sync/node'
 import { choose, chosenIds, saveDevice, saveWebUpload, type Profile } from '@specialist-agent/sync/profile'
@@ -189,6 +189,19 @@ export function createAccount(d: AccountDeps) {
     webSent: (names: string[], itemId: string | null, on: boolean) => update((p) => names.reduce((acc, name) => saveWebUpload(acc, name, { itemId: itemId || undefined, on }), p)),
     /** Recomputes the chosen ones after a new read of what is installed. */
     refreshChosen: () => (state.user ? set({ chosen: chosen(d.local.read()) }) : state),
+    /** The library backups in Drive with this account's token (drive-backup-and-export.md); null when signed out. */
+    backupStore: (): BackupStore | null => {
+      const l = getLogin()
+      return l && state.user ? createBackupStore({ token: (force) => l.token(force), fetch: d.fetch }) : null
+    },
+    /** This computer for a backup copy: its fixed id and its name. */
+    computer: () => ({ id: d.local.deviceId(), name: d.device().name }),
+    /** A Drive error of a backup call: `signed-out` signs out as in a sync (google-account.md R12); returns the code. */
+    async driveError(e: unknown): Promise<AccountErrorCode> {
+      const code = codeOf(e)
+      if (code === 'signed-out' && login) await lost(login, e)
+      return code
+    },
     stop() {
       if (loop) clearInterval(loop)
       if (timer) clearTimeout(timer)

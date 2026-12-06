@@ -20,7 +20,7 @@ R9. This screen's filters and the open tab live only in memory; they do not go t
 R10. Order: worst status first (discontinued, update, stale, up to date, unknown); then, name.
 R11. Columns: enable switch, name with source, type, version, status, uses and actions. The "Programas e pastas" (Programs and folders) tab has no switch and no uses column (R28).
 R12. The version shows `v<versão>`, `latest`, the first 7 characters of the commit or `—`.
-R13. Uses follow the period chosen on the Usage screen and show the number or `0`. They show `—` when usage has not loaded yet, when the item is a mod or a plugin without an inventory, and when the source is not plugin, skill or MCP.
+R13. Uses follow the period chosen on the Usage screen and show the number or `0`. They show `—` when usage has not loaded yet, when the item is a mod or a plugin without an inventory, when the source is not plugin, skill or MCP, and for a Cursor or Codex entry (`manager-across-ais.md` R10).
 R14. Row actions: update (if there is an update and `can.update`), open the folder (if there is a folder) and details. The whole row opens the drawer.
 R15. A busy item (job in the queue or recent click) shows the indicator and does not accept another enable/disable. The click leaves the busy state when a job event with that item arrives, or at once, if the call comes back without a job (403 `confirm` or `null`).
 R16. An item with the `risco` seal carries the mark on the row. A disabled item carries "desligado" (Off).
@@ -34,11 +34,12 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 R24. First check (a check is running and no entry has a status yet): the body shows the warnings and the panel "Procurando atualizações" (Looking for updates), with the cube, a bar that fills with `progress.check` and "12 de 40" (12 of 40); before the first count, the bar has no known end and there is no count. "Ver a lista agora" (Show the list now) hides the panel until this check ends; that choice lives only in memory, and the next check with no status shows the panel again.
 R25. A check with the list on screen (statuses already known, or the panel hidden by R24) shows a thin strip above the tabs with the same text, count and bar; the list stays usable. The panels and the strip are a `status` region; each bar is a `progressbar` with its value when the total is known.
 R26. With reduced motion (`prefers-reduced-motion: reduce`) nothing moves, but the loading signs (spinners, the cube and the bar with no known end) switch to a slow opacity pulse, so the user still sees work going on. Only the elements marked `data-pulse` are exempt from the global rule that stops animations.
-R27. Tabs: "Plugins, skills e conectores" (Plugins, skills and connectors) holds the entries with `can.toggle`; "Programas e pastas" (Programs and folders) holds the rest (programs, folders and items marked by hand). Each tab shows its count. The tab bar only shows when both have items; the open tab starts as the first one with items. The top counts (R1) and "Atualizar tudo" (Update all, R21) cover both tabs.
+R27. Tabs: "Plugins, skills e conectores" (Plugins, skills and connectors) holds the entries with `can.toggle` and the Cursor and Codex skills and connectors, which have no switch (`manager-across-ais.md` R9); "Programas e pastas" (Programs and folders) holds the rest (programs, folders and items marked by hand). Each tab shows its count. The tab bar only shows when both have items; the open tab starts as the first one with items. The top counts (R1) and "Atualizar tudo" (Update all, R21) cover both tabs.
 R28. "Programas e pastas" (Programs and folders) shows, under the tab bar, the note that these items are not switched on and off here and that, to take one out, the user opens it and uses "Remover" (Remove). Its table has no switch column and no uses column (there they are always `—`, R13).
-R29. Search and the type and status chips apply to the open tab. Changing tab keeps the search and sets type and status back to all. With a search, if the open tab has no match and the other one has, the empty row says how many are in the other tab and has a button that opens it.
+R29. Search and the type, status and AI chips apply to the open tab. Changing tab keeps the search and sets type, status and AI back to all. With a search, if the open tab has no match and the other one has, the empty row says how many are in the other tab and has a button that opens it.
 R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-selected` and `aria-controls`, and `tabpanel`; the left and right arrows open the previous and next tab, Home and End the first and the last; only the open tab is in the Tab order.
 R31. The top bar has "Relatório de segurança" (Security report), always: it opens the report view, without the window key; saving it asks for the key (`core/security-report.md` R9).
+R32. AI filter, under the type chips: with entries of more than one AI in the open tab, chips "Todas as IAs" (All AIs), "Claude Code", "Cursor" and "Codex", each with its count, only the AIs with at least 1 entry; an entry without an AI (program, folder, marked item) only shows in "Todas as IAs" (`manager-across-ais.md` R9).
 
 ## Files
 
@@ -50,12 +51,12 @@ R31. The top bar has "Relatório de segurança" (Security report), always: it op
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:165` — `tabOf`; `:168` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:66` — `installed` (filters and open tab); `:94` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:190` — `tabOf`; `:193` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/store.ts:74` — `installed` (filters and open tab); `:102` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:380` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:52` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:157` — `update`; `:171` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:53` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:163` — `update`; `:177` — `toggle` in the agent
 
 ## Tests
 
@@ -64,6 +65,7 @@ R31. The top bar has "Relatório de segurança" (Security report), always: it op
 - `apps/manager/tests/interface/window.test.tsx:126` — call without a job: no "Na fila" (Queued), the screen stays and the item does not stay busy (R15, R21).
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — an agent failure in the actions becomes a warning, with no busy item (R23); "Atualizar tudo" (Update all) without the items lacking `can.update` and hidden with none (R21); the label of the fixed list (R19); popular items that are archived or do not run on the PC stay out of the suggestions (R19).
 - `apps/manager/tests/interface/security-report.test.tsx` — the "Relatório de segurança" button opens the view (R31).
+- `apps/manager/tests/interface/app.test.tsx` — the AI chips with their counts and the filter; `—` in the uses of a Cursor entry (R13, R32).
 - The rest of the suggestions, the status and type filters themselves and "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures

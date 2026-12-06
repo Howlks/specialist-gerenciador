@@ -20,11 +20,12 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | Action | Runs by itself on | Gate | Secrets and permissions |
 |---|---|---|---|
 | **Lançar versão** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; set since 2026-12-04). |
-| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
+| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. Optional: the variable `SA_GOOGLE_PICKER_KEY` (the Google Picker browser key for the Drive share; empty hides it, see [ACCOUNT.md](ACCOUNT.md)). |
 | **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Revisar no catálogo") |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
-| **Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalogo.json` on approval) and issues (comments the proof) |
+| **Author claim · Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalogo.json` on approval) and issues (comments the proof) |
+| **Sugerir vídeos** | every Tuesday (suggestions) and every day (cleanup) | the `suggest` job: `SA_AUTOMACAO=ligada` and `SA_VIDEOS=ligado` (set on 2026-12-05); the `cleanup` job: none, on purpose (it only deletes its own comments older than 28 days) | `SA_YOUTUBE_API_KEY` (set on 2026-12-05; YouTube Data API v3 key restricted to that API, only in the search step) and `GITHUB_TOKEN` (comments on "Sugestões de vídeos", deletes its old comments) |
 | **Validar** and **Testar a instalação** | push and pull request | none: they only test | none |
 
 The v2 secrets that no v3 Action uses (`APP_ID`, `APP_PRIVATE_KEY` of the v2 release bot, `VITEPRESS_GA_ID` of the v2 site and `NPM_TOKEN`, now that Lançar versão publishes only through trusted publishing) are gone from the repository; there is no need to create them again. The `Preview` and `Production` environments are v2 leftovers too: no v3 Action uses them, and they can be deleted.
@@ -38,6 +39,8 @@ To turn the automation on, in **Settings > Secrets and variables > Actions > Var
 
 To turn it off again, delete the variable (or change its value). Nothing else changes.
 
+One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PICKER_KEY`, the browser key of the Google Picker for "Salvar no Google Drive" and "Abrir um pack do Drive". It is not a secret (it reaches the browser), but it stays out of the repository: only the "Gerar os dados e o site" step of **Publicar o site** reads it. Restrict the key in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden (`docs/specs/operations/gates-and-secrets.md` R5a, [ACCOUNT.md](ACCOUNT.md)).
+
 ## What happens by itself (with the automation on)
 
 | When | Action | What it does |
@@ -47,6 +50,7 @@ To turn it off again, delete the variable (or change its value). Nothing else ch
 | Every push and pull request | **Validar** | Tests, types and the real installation on the three systems. |
 | Every Monday | **Atualizar catálogo** | Stars, dates, licenses and the security analysis; then publishes the site. |
 | A pack issue changes | **Vitrine da comunidade** | Builds the showcase with the approved packs; then publishes the site. |
+| Every Tuesday | **Sugerir vídeos** | Comments new YouTube videos about a sixth of the catalog items on the "Sugestões de vídeos" issue, for the curation; nothing is published. A daily cleanup deletes its comments after 28 days (by day 29), even with the automation off. |
 
 Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not release a version. To force one, open **Actions > Lançar versão > Run workflow**.
 

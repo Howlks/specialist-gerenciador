@@ -15,7 +15,10 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
+// R4a: the named jobs that write on their own without the gate. The cleanup of "Sugerir vídeos" only deletes the
+// robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
+const UNGATED = { "video-suggestions.yml": ["cleanup"] };
 
 const indentOf = (line) => line.length - line.trimStart().length;
 const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
@@ -163,8 +166,9 @@ const STATUS = /\b(always|success|failure|cancelled)\(\s*\)/;
 
 // Whether each job can run, for one trigger: `vars` gives the known repository variables (the others are unknown),
 // `inputs.*` is empty (Run workflow with its defaults, or no inputs at all), and a job that needs a skipped job sees
-// `needs.<job>.result == 'skipped'` and empty outputs. Returns job name -> true, false or U.
-function canRun(wf, event, vars, visibility = U) {
+// `needs.<job>.result == 'skipped'` and empty outputs. `schedule` is the cron of a schedule tick (unknown when not
+// given). Nobody cancels the modeled run, so `cancelled()` is false. Returns job name -> true, false or U.
+function canRun(wf, event, vars, visibility = U, schedule = U) {
   const result = {};
   const pending = Object.keys(wf.jobs);
   while (pending.length) {
@@ -176,6 +180,7 @@ function canRun(wf, event, vars, visibility = U) {
     const ctx = (path) => {
       if (path === "github.event_name") return event;
       if (path === "github.event.repository.visibility") return visibility;
+      if (path === "github.event.schedule") return event === "schedule" ? schedule : "";
       let m;
       if ((m = /^vars\.(\w+)$/.exec(path))) return m[1] in vars ? vars[m[1]] : U;
       if (path.startsWith("inputs.")) return "";
@@ -189,7 +194,8 @@ function canRun(wf, event, vars, visibility = U) {
     const fn = (f, args) => {
       if (f === "always") return true;
       if (f === "success") return skipped.length ? false : job.needs.length ? U : true;
-      if (f === "failure" || f === "cancelled") return skipped.length === job.needs.length && job.needs.length ? false : U;
+      if (f === "cancelled") return false;
+      if (f === "failure") return skipped.length === job.needs.length && job.needs.length ? false : U;
       if (f === "contains" && args.every((a) => a !== U)) return String(args[0]).toLowerCase().includes(String(args[1]).toLowerCase());
       return U;
     };
@@ -250,7 +256,7 @@ test("automatic runs carry the gate and Run workflow stays free (gates-and-secre
       const on = canRun(wf, event, open, other ? "public" : U);
       for (const [name, job] of Object.entries(wf.jobs)) {
         if (on[name] !== false) opens.add(name);
-        if (writes(wf, job) || job.uses.includes("publicar-site")) {
+        if ((writes(wf, job) || job.uses.includes("publicar-site")) && !UNGATED[wf.file]?.includes(name)) {
           checked++;
           assert.equal(shut[name], false, `${wf.file} job ${name} can write on ${event} without the gate`);
         }
@@ -418,4 +424,65 @@ test("the catalog robots record the changes and commit data/changes.json (catalo
     assert.ok(changes < at(/^node scripts\/build\.mjs$/), `${file}: changes before the catalog build`);
     assert.ok(runs.some((r) => /git add [^\n]*data\/changes\.json/.test(r)), `${file}: data/changes.json in the commit`);
   }
+});
+// The `- ` items of a job's `steps:` list, each as its block of lines.
+function steps(job) {
+  const at = job.lines.findIndex((l) => /^\s*steps:\s*$/.test(l));
+  const block = section(job.lines, at, indentOf(job.lines[at]));
+  const indent = Math.min(...block.filter((l) => /^\s*- /.test(l)).map(indentOf));
+  const out = [];
+  for (const l of block) {
+    if (/^\s*- /.test(l) && indentOf(l) === indent) out.push([l]);
+    else if (out.length) out.at(-1).push(l);
+  }
+  return out.map((lines) => lines.join("\n"));
+}
+
+test("video suggestions: the gated suggest job, the ungated cleanup and the YouTube key in one step (gates-and-secrets R1, R3a, R4a, R8a; video-suggestions R2, R17, R18)", () => {
+  const wf = byFile["video-suggestions.yml"];
+  assert.equal(wf.name, "Sugerir vídeos");
+  assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
+  // The weekly tick searches; the daily tick only cleans, so a comment is gone by day 29 (video-suggestions R17).
+  assert.deepEqual([...children(wf.on).schedule.lines.join("\n").matchAll(/cron: "([^"]+)"/g)].map((m) => m[1]), ["29 11 * * 2", "17 3 * * *"]);
+  assert.deepEqual(Object.keys(children(children(children(wf.on).workflow_dispatch.lines).inputs.lines)), ["items", "since_days"]);
+  assert.deepEqual(wf.permissions, { contents: "read", issues: "write" });
+  assert.deepEqual(wf.concurrency, { group: "video-suggestions", "cancel-in-progress": "false" });
+  const { cleanup, suggest } = wf.jobs;
+  assert.deepEqual(Object.keys(wf.jobs), ["cleanup", "suggest"]);
+  for (const job of [cleanup, suggest]) {
+    assert.equal(job.timeout, "10");
+    assert.match(job.lines.join("\n"), /node-version: 24/);
+  }
+  // R4a: the cleanup runs on every tick and on Run workflow, does only the cleanup, and sees no secret but GITHUB_TOKEN.
+  assert.equal(cleanup.if, "");
+  assert.equal(cleanup.permissions, null);
+  assert.deepEqual(cleanup.runs, ["node scripts/video-suggestions.mjs cleanup"]);
+  assert.deepEqual([...cleanup.lines.join("\n").matchAll(/secrets\.(\w+)/g)].map((m) => m[1]), ["GITHUB_TOKEN"]);
+  // The suggest job comes after the cleanup; on the schedule it needs both variables.
+  assert.deepEqual(suggest.needs, ["cleanup"]);
+  assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "", SA_VIDEOS: "ligado" }).suggest, false);
+  assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "ligada", SA_VIDEOS: "" }).suggest, false);
+  const on = { SA_AUTOMACAO: "ligada", SA_VIDEOS: "ligado" };
+  assert.equal(canRun(wf, "schedule", on, U, "29 11 * * 2").suggest, true);
+  assert.equal(canRun(wf, "schedule", on, U, "17 3 * * *").suggest, false, "the daily tick only cleans");
+  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "", SA_VIDEOS: "" }).suggest, true);
+  for (const tick of ["29 11 * * 2", "17 3 * * *"]) assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "" }, U, tick).cleanup, true);
+  // A failed cleanup does not hold the suggestions; a cancel stops them.
+  assert.match(suggest.if, /^\$\{\{ !cancelled\(\) && \(/);
+  // No job keeps the GitHub token in .git/config, where the step with the YouTube key could read it (R8a).
+  for (const job of [cleanup, suggest]) {
+    const checkout = steps(job).filter((s) => s.includes("actions/checkout@"));
+    assert.equal(checkout.length, 1);
+    assert.match(checkout[0], /persist-credentials: false/);
+  }
+  // R8a: the YouTube key reaches only the search step, which has no GitHub token.
+  const all = steps(suggest);
+  const withKey = all.filter((s) => s.includes("secrets.SA_YOUTUBE_API_KEY"));
+  assert.equal(withKey.length, 1);
+  assert.match(withKey[0], /name: Buscar vídeos no YouTube/);
+  assert.match(withKey[0], /SA_YOUTUBE_API_KEY: \$\{\{ secrets\.SA_YOUTUBE_API_KEY \}\}/);
+  assert.doesNotMatch(withKey[0], /GITHUB_TOKEN|GH_TOKEN|github\.token/);
+  assert.deepEqual(wf.lines.filter((l) => l.includes("SA_YOUTUBE_API_KEY")).map((l) => l.trim()), ["SA_YOUTUBE_API_KEY: ${{ secrets.SA_YOUTUBE_API_KEY }}"], "the key is named only in the search step");
+  // Nothing is committed or uploaded (video-suggestions R16).
+  assert.doesNotMatch(wf.text, /git push|git commit|upload-artifact/);
 });

@@ -1,6 +1,7 @@
 import { Icon } from '../../components/Icon'
 import { cx } from '../../lib/format'
 import { useActions, useI18n, useUi } from '../../state/context'
+import { UpdateClaudeButton, useClaudeCode, useClaudeUpdating } from '../claude/ClaudeCodeBanner'
 import s from './Pc.module.css'
 
 /** A tool of the computer with the "?" that explains what it is for and how many items use it. */
@@ -27,6 +28,7 @@ export function PrereqCell({ id, ok }: { id: string; ok: boolean | null }) {
           </button>
         )}
       </div>
+      {id === 'claude' && <ClaudeVersion />}
       {info && open && (
         <p id={'pre-' + id}>
           {info}
@@ -34,6 +36,27 @@ export function PrereqCell({ id, ok }: { id: string; ok: boolean | null }) {
         </p>
       )}
     </div>
+  )
+}
+
+/** The claude row: the installed version and, below the minimum, the out-of-date state with the button (claude-code-version.md R10). */
+function ClaudeVersion() {
+  const { t } = useI18n()
+  const cc = useClaudeCode()
+  const updating = useClaudeUpdating()
+  if (!cc?.version) return null
+  return (
+    <>
+      <p>
+        {t('cc.version', cc.version)}
+        {cc.outdated && <span className={s.n}> · {t('cc.old')}</span>}
+      </p>
+      {cc.outdated && !updating && cc.result?.kind !== 'blocked' && (
+        <div>
+          <UpdateClaudeButton />
+        </div>
+      )}
+    </>
   )
 }
 

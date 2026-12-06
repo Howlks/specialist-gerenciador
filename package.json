@@ -1,6 +1,6 @@
 {
   "name": "specialist-agent-monorepo",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -16,10 +16,11 @@
     "validate": "node scripts/validate.mjs",
     "update-stats": "node scripts/update.mjs",
     "discover": "node scripts/discover.mjs",
+    "video-suggestions": "node scripts/video-suggestions.mjs",
     "security": "node scripts/security.mjs",
     "community": "node scripts/community.mjs",
     "changes": "node scripts/changes.mjs",
-    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs tests/test-update.mjs tests/test-workflows.mjs tests/test-changes.mjs tests/test-claims.mjs",
+    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs tests/test-update.mjs tests/test-workflows.mjs tests/test-video-suggestions.mjs tests/test-changes.mjs tests/test-claims.mjs",
     "app": "node scripts/app.mjs",
     "app:preview": "node scripts/data.mjs && npm run preview -w @specialist-agent/manager",
     "cli": "node packages/cli/src/main.ts",
