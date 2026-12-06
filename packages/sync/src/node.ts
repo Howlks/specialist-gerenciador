@@ -165,7 +165,8 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
       const d = await exchange({ code: received, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect })
       if (!d.access_token || !d.refresh_token) throw new AccountError('google', 'Google sent no tokens')
       if (!hasDriveScope(d.scope)) {
-        await revoke(d.refresh_token, f)
+        // Dropped, never revoked: the revocation would remove the whole grant of the project and end the session of
+        // every computer and of the site (core/google-login.md R2).
         throw new AccountError('denied', 'the permission for the app folder on Drive was left unchecked')
       }
       access = { token: d.access_token, expiresAt: now() + Number(d.expires_in || 3600) * 1000 }

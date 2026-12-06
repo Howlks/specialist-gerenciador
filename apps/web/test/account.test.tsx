@@ -5,9 +5,9 @@ import { SCOPES } from '@specialist-agent/sync/google'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { AccountButton } from '@/features/account/AccountButton'
-import { AccountProvider } from '@/features/account/AccountProvider'
+import { AccountProvider, POLL_MS } from '@/features/account/AccountProvider'
 import { ItemMarks } from '@/features/installed/ItemMarks'
-import { Providers } from './support'
+import { PT, Providers } from './support'
 
 const config = buildPublicConfig({ conta: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
 const remote = {
@@ -23,6 +23,8 @@ const remote = {
 function fakeDrive(initial: object = remote) {
   const pedidos: { url: string; metodo: string; corpo?: string }[] = []
   let file: string | null = JSON.stringify(initial)
+  // Drive's modifiedTime: goes up on every write.
+  let mod = 1
   const f = vi.fn(async (entry: RequestInfo | URL, init: RequestInit = {}) => {
     const url = String(entry)
     const metodo = init.method || 'GET'
@@ -31,17 +33,41 @@ function fakeDrive(initial: object = remote) {
     if (url.includes('/revoke')) return new Response('')
     if (url.includes('/upload/drive/v3/files')) {
       file = String(init.body).includes('--sa') ? String(init.body).split('\r\n\r\n')[2].split('\r\n--')[0] : String(init.body)
-      return Response.json({ id: 'f1' })
+      mod++
+      return Response.json({ id: 'f1', modifiedTime: `m${mod}` })
     }
     if (url.includes('alt=media')) return new Response(file || '', { status: file ? 200 : 404 })
     if (metodo === 'DELETE') {
       file = null
       return new Response(null, { status: 204 })
     }
-    if (url.includes('/drive/v3/files')) return Response.json({ files: file ? [{ id: 'f1' }] : [] })
+    if (url.includes('/drive/v3/files')) return Response.json({ files: file ? [{ id: 'f1', modifiedTime: `m${mod}` }] : [] })
     return new Response('?', { status: 500 })
   })
-  return { f, pedidos, arquivo: () => file }
+  /** Another device writes the file. */
+  const write = (next: object) => {
+    file = JSON.stringify(next)
+    mod++
+  }
+  return { f, pedidos, arquivo: () => file, write }
+}
+
+// Counted when fetch is called, before any answer.
+const lists = () => drive.f.mock.calls.filter(([u, i]) => !i?.method && String(u).includes('/drive/v3/files?')).length
+const downloads = () => drive.pedidos.filter((p) => p.url.includes('alt=media')).length
+const revoked = () => drive.pedidos.some((p) => p.url.includes('/revoke'))
+const setHidden = (hidden: boolean) => {
+  if (hidden) Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
+  else delete (document as unknown as { visibilityState?: unknown }).visibilityState
+}
+
+/** Signs in with the setup equal to Drive's, so no other sync is pending after the first one. */
+async function signedIn() {
+  act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
+  render(<Providers config={config}><AccountButton /></Providers>)
+  fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+  await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.ollama.em).not.toBe(remote.escolhas.ollama.em))
+  await waitFor(() => expect(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ })).toBeTruthy())
 }
 
 let drive: ReturnType<typeof fakeDrive>
@@ -53,6 +79,8 @@ beforeEach(() => {
   }
 })
 afterEach(() => {
+  vi.useRealTimers()
+  setHidden(false)
   vi.unstubAllGlobals()
   delete (window as unknown as { google?: unknown }).google
 })
@@ -80,7 +108,10 @@ describe('Google account', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
-    expect(drive.pedidos.some((p) => p.url.includes('/revoke'))).toBe(true)
+    // "Sair" sends nothing to Google: a revocation would sign the manager out on every computer (R13)
+    expect(revoked()).toBe(false)
+    expect(screen.getByText(/os seus computadores seguem conectados.*myaccount\.google\.com\/connections/)).toBeTruthy()
+    expect(localStorage.getItem('sa-account')).toBeNull()
     expect(readState().setup).toEqual(['ollama', 'superpowers'])
   })
 
@@ -92,11 +123,13 @@ describe('Google account', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Apagar meus dados do Drive' }))
     expect(screen.getByRole('alert').textContent).toMatch(/Apagar os arquivos do Specialist Agent do seu Google Drive, cópias da biblioteca inclusive/)
+    expect(screen.getByRole('alert').textContent).toMatch(/desconecta o app da sua Conta do Google em todos os computadores/)
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
     expect(drive.arquivo()).toBeNull()
     expect(drive.pedidos.some((p) => p.metodo === 'DELETE')).toBe(true)
-    expect(drive.pedidos.some((p) => p.url.includes('/revoke'))).toBe(true)
+    // the only action that revokes (R14)
+    expect(revoked()).toBe(true)
     const before = drive.pedidos.length
     await act(async () => window.dispatchEvent(new Event('focus')))
     await act(async () => new Promise((r) => setTimeout(r, 50)))
@@ -154,5 +187,85 @@ describe('Google account', () => {
     await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.n8n?.on).toBe(true))
     expect(drive.pedidos.length).toBeGreaterThan(before)
     vi.useRealTimers()
+  })
+
+  it('keeps in step every 2 minutes while the tab is visible, never while hidden; an unchanged listing skips the download (R5, R5a)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    await signedIn()
+    const before = { lists: lists(), downloads: downloads(), all: drive.pedidos.length }
+    await act(async () => vi.advanceTimersByTime(POLL_MS))
+    await waitFor(() => expect(lists()).toBe(before.lists + 1))
+    // the same file as after the last sync and nothing changed here: one request, no download
+    expect(drive.pedidos.length).toBe(before.all + 1)
+    expect(downloads()).toBe(before.downloads)
+    // hidden tab: nothing goes out
+    setHidden(true)
+    await act(async () => vi.advanceTimersByTime(POLL_MS * 3))
+    await act(async () => window.dispatchEvent(new Event('focus')))
+    expect(drive.pedidos.length).toBe(before.all + 1)
+    // another computer writes; the next poll downloads it
+    setHidden(false)
+    drive.write({ ...remote, escolhas: { ...remote.escolhas, n8n: { on: true, em: '2099-01-01T00:00:00.000Z' } } })
+    await act(async () => vi.advanceTimersByTime(POLL_MS))
+    await waitFor(() => expect(readState().setup).toEqual(['ollama', 'n8n']))
+    expect(downloads()).toBe(before.downloads + 1)
+  })
+
+  it('syncs when the tab becomes visible again', async () => {
+    await signedIn()
+    const before = lists()
+    setHidden(true)
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+    expect(lists()).toBe(before)
+    setHidden(false)
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(() => expect(lists()).toBe(before + 1))
+  })
+
+  it('a sync asked for during another one runs once, right after it (R5)', async () => {
+    await signedIn()
+    const real = drive.f.getMockImplementation()!
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    drive.f.mockImplementationOnce(async (...a) => {
+      await gate
+      return real(...a)
+    })
+    const before = lists()
+    await act(async () => window.dispatchEvent(new Event('focus')))
+    // asked three times while the first one waits on Drive: one more sync, not three, and none dropped
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'))
+      window.dispatchEvent(new Event('focus'))
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(lists()).toBe(before + 1)
+    await act(async () => release())
+    await waitFor(() => expect(lists()).toBe(before + 2))
+    await act(async () => new Promise((r) => setTimeout(r, 50)))
+    expect(lists()).toBe(before + 2)
+  })
+
+  it('keeps the last error in the menu until the next good sync (R15)', async () => {
+    await signedIn()
+    drive.f.mockImplementationOnce(async () => new Response('?', { status: 500 }))
+    await act(async () => window.dispatchEvent(new Event('focus')))
+    await screen.findByText('O Google não respondeu como esperado. Tente de novo.')
+    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
+    expect(screen.getByText(/A última sincronização falhou às .*O Google não respondeu como esperado/)).toBeTruthy()
+    await act(async () => window.dispatchEvent(new Event('focus')))
+    await waitFor(() => expect(screen.queryByText(/A última sincronização falhou/)).toBeNull())
+    expect(screen.getByText(/Sincronizado às/)).toBeTruthy()
+  })
+
+  it('a Google window the browser blocked gets its own text, not the Drive-box one (R15)', async () => {
+    ;(window as unknown as { google: unknown }).google = {
+      accounts: { oauth2: { initTokenClient: (cfg: { error_callback?: (e: object) => void }) => ({ requestAccessToken: () => cfg.error_callback?.({ type: 'popup_failed_to_open' }) }) } },
+    }
+    render(<Providers config={config}><AccountButton /></Providers>)
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+    await screen.findByText(PT.t('drive.error.blocked'))
+    expect(screen.queryByText(PT.t('account.error.denied'))).toBeNull()
+    expect(screen.queryByText(PT.t('account.error.canceled'))).toBeNull()
   })
 })

@@ -20,7 +20,7 @@ R9. `chosenIds` returns the ids that are on, from oldest to newest.
 R10. The profile file in Drive is called `specialist-agent.json`, in `appDataFolder`. The library backups are `specialist-agent-backup.json` files in the same folder (`createBackupStore`, `manager/drive-backup-and-export.md` R2); `read`, `write` and `syncProfile` never touch them. The app sees no other Drive file.
 R11. `read` lists up to 10 copies with that name, from newest to oldest, and downloads all of them. It merges the ones it could read; when there is more than one copy, it writes the merge to the newest copy in Drive and deletes the other ones, corrupted copies (invalid JSON) included. Every copy corrupted: it deletes all but the newest and returns that one marked `corrupted`, with an empty profile. No copy: returns `null`. A copy past the first 10 goes on a later read.
 R12. `write` with an id does a `PATCH`; if the file disappeared (404), it creates another.
-R13. `syncProfile`: reads Drive, merges with the local one and only writes when the merge differs from what is in Drive. With no file, it creates one with the local profile; with every copy corrupted, it writes the local profile over the newest one instead of creating another file. Returns `sent` and `received`.
+R13. `syncProfile`: reads Drive, merges with the local one and only writes when the merge differs from what is in Drive. With no file, it creates one with the local profile; with every copy corrupted, it writes the local profile over the newest one instead of creating another file. Returns `sent`, `received` and `stamp`, the file's id and `modifiedTime` after the sync (`write` returns both). It lists the copies first and `read` reuses that listing. With `last` (the stamp of the caller's previous sync, passed only when nothing changed locally since then) and a listing of that same single file with the same `modifiedTime`, it stops after that one request and returns `unchanged: true` with the local profile (`site/site-google-account.md` R5a).
 R14. A 401 response: `createDrive` calls `token(true)` and tries once more. Another 401: error `signed-out`. On the site, `token(true)` marks the stored session as expired (the user stays for the next sign-in) and fails with `signed-out`, because the token model cannot renew without a click; the manager passes the parameter on to its own sign-in.
 R15. A 403 response for missing permission: error `denied`. Any other 403: error `google` (rate limit, try again).
 R16. `erase` removes every file of the app's folder, one at a time: the profile copies and the library backups. It lists again (pages of 10, any name) until nothing is left, at most 20 rounds. An error in the middle stops it and leaves the rest.
@@ -37,9 +37,9 @@ R24. Two devices that write at the same time: the last write replaces the file (
 
 - `packages/sync/src/profile.ts:70` — limits; `:74` — id format; `:149` — `normalizeProfile`; `:240` — `merge`
 - `packages/sync/src/profile.ts:278` — `withSetup`; `:293` — `saveDevice`; `:300` — `saveWebUpload`
-- `packages/sync/src/drive.ts:56` — `createDrive`; `:112` — `read`; `:161` — `syncProfile`; `:210` — `createBackupStore`
-- `packages/sync/src/web.ts:215` — `token` on the site, `forceNew` expires the session
-- `packages/sync/src/google.ts:46` — `request` (network failure)
+- `packages/sync/src/drive.ts:72` — `createDrive`; `:128` — `read`; `:185` — `syncProfile`; `:239` — `createBackupStore`
+- `packages/sync/src/web.ts:221` — `token` on the site, `forceNew` expires the session
+- `packages/sync/src/google.ts:60` — `request` (network failure)
 
 ## Tests
 

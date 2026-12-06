@@ -27,7 +27,7 @@ function fakeDrive() {
         .filter(([, a]) => !name || a.nome === name)
         .sort((a, b) => b[1].mod - a[1].mod)
         .slice(0, pageSize)
-        .map(([id, a]) => ({ id, size: String(a.corpo.length), ...(a.props ? { appProperties: a.props } : {}) }))
+        .map(([id, a]) => ({ id, modifiedTime: 't' + a.mod, size: String(a.corpo.length), ...(a.props ? { appProperties: a.props } : {}) }))
       return Response.json({ files })
     }
     if (u.pathname.startsWith('/drive/v3/files/') && method === 'GET') {
@@ -61,14 +61,14 @@ function fakeDrive() {
       const content = parts[2]!.split('\r\n--')[0]!
       const next = 'f' + ++seq
       arquivos.set(next, { nome: meta.name, corpo: content, mod: seq, ...(meta.appProperties ? { props: meta.appProperties } : {}) })
-      return Response.json({ id: next })
+      return Response.json({ id: next, modifiedTime: 't' + seq })
     }
     if (u.pathname.startsWith('/upload/drive/v3/files/') && method === 'PATCH') {
       const a = arquivos.get(id)
       if (!a) return new Response('', { status: 404 })
       a.corpo = String(init.body)
       a.mod = ++seq
-      return Response.json({ id })
+      return Response.json({ id, modifiedTime: 't' + a.mod })
     }
     return new Response('?', { status: 500 })
   }) as typeof fetch
@@ -92,6 +92,31 @@ describe('drive', () => {
     expect(r3.sent).toBe(false)
     expect(fake.pedidos.slice(before).some((p) => p.startsWith('PATCH'))).toBe(false)
     expect(fake.arquivos.size).toBe(1)
+  })
+
+  it('with the stamp of the last sync and the same file listed, a sync stops after one request; a change elsewhere goes on with that listing', async () => {
+    const fake = fakeDrive()
+    const drive = createDrive({ token: async () => 'bom', fetch: fake.f })
+    const r1 = await syncProfile(drive, choose(emptyProfile(), ['ollama'], true))
+    expect(r1.stamp).toEqual({ id: r1.id, modifiedTime: expect.stringMatching(/^t\d+$/) })
+    let before = fake.pedidos.length
+    const r2 = await syncProfile(drive, r1.profile, r1.stamp)
+    expect(r2.unchanged).toBe(true)
+    expect(r2.stamp).toEqual(r1.stamp)
+    expect(fake.pedidos.slice(before)).toEqual(['GET /drive/v3/files'])
+    // without a modifiedTime, a stamp never matches
+    before = fake.pedidos.length
+    expect((await syncProfile(drive, r1.profile, { id: r1.id, modifiedTime: '' })).unchanged).toBeUndefined()
+    expect(fake.pedidos.slice(before).length).toBeGreaterThan(1)
+    // another device writes: the listing differs, so it downloads (listing only once) and merges
+    await createDrive({ token: async () => 'bom', fetch: fake.f }).write(choose(r1.profile, ['comfyui'], true), r1.id)
+    before = fake.pedidos.length
+    const r3 = await syncProfile(drive, r1.profile, r1.stamp)
+    expect(r3.unchanged).toBeUndefined()
+    expect(r3.received).toBe(true)
+    expect(chosenIds(r3.profile).sort()).toEqual(['comfyui', 'ollama'])
+    expect(r3.stamp.modifiedTime).not.toBe(r1.stamp.modifiedTime)
+    expect(fake.pedidos.slice(before).filter((p) => p === 'GET /drive/v3/files')).toHaveLength(1)
   })
 
   it('asks for a new token after a 401', async () => {

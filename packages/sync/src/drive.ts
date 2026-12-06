@@ -12,18 +12,32 @@ export interface DriveOptions {
   fetch?: typeof fetch
 }
 
+/** A copy of the profile file as Drive lists it: its id and when it last changed. */
+export interface FileStamp {
+  id: string
+  /** Empty when Drive did not send it: such a stamp never matches. */
+  modifiedTime: string
+}
+
 export interface ProfileFile {
   id: string
   profile: Profile
+  /** The file's modifiedTime after the read (empty when Drive did not send it). */
+  modifiedTime?: string
   /** Every copy in Drive is unreadable (invalid JSON): profile is empty and the next write goes over id. */
   corrupted?: true
 }
 
 export interface Drive {
-  /** Reads the profile. If there are duplicate copies (two devices creating at the same time), merges them all into the newest one and deletes the others, corrupted ones included. */
-  read(): Promise<ProfileFile | null>
-  /** Writes and returns the file id. Without an id, creates it. */
-  write(profile: Profile, id?: string | null): Promise<string>
+  /** The profile copies, newest first (at most 10). One request. */
+  list(): Promise<FileStamp[]>
+  /**
+   * Reads the profile. If there are duplicate copies (two devices creating at the same time), merges them all into the
+   * newest one and deletes the others, corrupted ones included. With `listed`, uses that listing instead of listing again.
+   */
+  read(listed?: FileStamp[]): Promise<ProfileFile | null>
+  /** Writes and returns the file id and its new modifiedTime. Without an id, creates it. */
+  write(profile: Profile, id?: string | null): Promise<FileStamp>
   /** Deletes the profile from Drive ("Apagar meus dados" button). */
   erase(): Promise<void>
 }
@@ -32,6 +46,8 @@ interface ListItem {
   id: string
   modifiedTime?: string
 }
+
+const stampOf = (x: { id?: unknown; modifiedTime?: unknown }): FileStamp => ({ id: String(x.id), modifiedTime: typeof x.modifiedTime === 'string' ? x.modifiedTime : '' })
 
 /** A Drive request with the token: one new token after a 401, then `signed-out`; 403 `denied` or `google`; 404 passes. */
 function createCaller(op: DriveOptions) {
@@ -86,31 +102,31 @@ export function createDrive(op: DriveOptions): Drive {
     await call(`${URLS.files}/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
 
-  async function write(profile: Profile, id?: string | null): Promise<string> {
+  async function write(profile: Profile, id?: string | null): Promise<FileStamp> {
     const body = JSON.stringify(profile)
     if (id) {
-      const r = await call(`${URLS.upload}/${encodeURIComponent(id)}?uploadType=media&fields=id`, {
+      const r = await call(`${URLS.upload}/${encodeURIComponent(id)}?uploadType=media&fields=id,modifiedTime`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
         body: body,
       })
-      if (r.status !== 404) return ((await r.json()) as { id: string }).id
+      if (r.status !== 404) return stampOf((await r.json()) as ListItem)
     }
     const boundary = 'sa' + Math.random().toString(36).slice(2)
     const meta = JSON.stringify({ name: PROFILE_FILE, parents: ['appDataFolder'], mimeType: 'application/json' })
     const multipart =
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n` +
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${boundary}--`
-    const r = await call(`${URLS.upload}?uploadType=multipart&fields=id`, {
+    const r = await call(`${URLS.upload}?uploadType=multipart&fields=id,modifiedTime`, {
       method: 'POST',
       headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
       body: multipart,
     })
-    return ((await r.json()) as { id: string }).id
+    return stampOf((await r.json()) as ListItem)
   }
 
-  async function read(): Promise<ProfileFile | null> {
-    const files = await list()
+  async function read(listed?: FileStamp[]): Promise<ProfileFile | null> {
+    const files: ListItem[] = listed ?? (await list())
     let profile: Profile | null = null
     // Copies that still exist, from the newest: the ones read and the corrupted ones.
     const found: string[] = []
@@ -127,11 +143,11 @@ export function createDrive(op: DriveOptions): Drive {
       for (const id of found.slice(1)) await remove(id).catch(() => undefined)
       return { id: newest, profile: emptyProfile(), corrupted: true }
     }
-    if (found.length === 1) return { id: newest, profile }
+    if (found.length === 1) return { id: newest, profile, modifiedTime: files.find((x) => x.id === newest)?.modifiedTime || '' }
     // Duplicate or corrupted copies: writes the merge to the newest one and deletes the others.
-    const id = await write(profile, newest)
+    const written = await write(profile, newest)
     for (const other of found.slice(1)) await remove(other).catch(() => undefined)
-    return { id, profile }
+    return { id: written.id, profile, modifiedTime: written.modifiedTime }
   }
 
   async function erase() {
@@ -144,30 +160,43 @@ export function createDrive(op: DriveOptions): Drive {
     }
   }
 
-  return { read, write, erase }
+  return { list: () => list().then((files) => files.map(stampOf)), read, write, erase }
 }
 
 export interface SyncResult {
   /** The merged profile, which site and app start using. */
   profile: Profile
   id: string
+  /** The file's id and modifiedTime after this sync: pass it as `last` to the next one. */
+  stamp: FileStamp
   /** Drive received changes from this device. */
   sent: boolean
   /** Changes arrived from another device. */
   received: boolean
+  /** The listing matched `last`: nothing was downloaded or written, and `profile` is the local one. */
+  unchanged?: true
 }
 
-/** Reads Drive, merges with the local profile and writes if something changed. */
-export async function syncProfile(drive: Drive, local: Profile): Promise<SyncResult> {
-  const remote = await drive.read()
+/**
+ * Lists Drive, reads it, merges with the local profile and writes if something changed. With `last` (the stamp of the
+ * caller's previous sync, passed only when nothing changed locally since then) and the same single file with the same
+ * modifiedTime in the listing, it stops after that one request (core/synced-profile-and-drive.md R13).
+ */
+export async function syncProfile(drive: Drive, local: Profile, last?: FileStamp | null): Promise<SyncResult> {
+  const listed = await drive.list()
+  const only = listed.length === 1 ? listed[0] : undefined
+  if (last && last.modifiedTime && only && only.id === last.id && only.modifiedTime === last.modifiedTime) {
+    return { profile: local, id: last.id, stamp: last, sent: false, received: false, unchanged: true }
+  }
+  const remote = await drive.read(listed)
   if (!remote || remote.corrupted) {
-    const id = await drive.write(local, remote?.id)
-    return { profile: local, id, sent: true, received: false }
+    const stamp = await drive.write(local, remote?.id)
+    return { profile: local, id: stamp.id, stamp, sent: true, received: false }
   }
   const merged = merge(local, remote.profile)
   const sent = !sameContent(merged, remote.profile)
-  const id = sent ? await drive.write(merged, remote.id) : remote.id
-  return { profile: merged, id, sent, received: !sameContent(merged, local) }
+  const stamp = sent ? await drive.write(merged, remote.id) : { id: remote.id, modifiedTime: remote.modifiedTime || '' }
+  return { profile: merged, id: stamp.id, stamp, sent, received: !sameContent(merged, local) }
 }
 
 /** The manager's library backups, in the same app folder as the profile (manager/drive-backup-and-export.md R2). */

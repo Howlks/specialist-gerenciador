@@ -3,7 +3,7 @@
 // the Google window opens and closes by itself.
 // Important: call `prepare()` early (when the page opens) and `signIn()` directly in the click, with no await before,
 // otherwise the browser blocks the Google window.
-import { SCOPES, AccountError, URLS, fetchUser, revoke, hasDriveScope, type User } from './google.ts'
+import { SCOPES, AccountError, BlockedError, URLS, fetchUser, revoke, hasDriveScope, type User } from './google.ts'
 
 export interface WebSession {
   user: User
@@ -58,8 +58,13 @@ export interface WebLogin {
    * is marked as expired and it fails with `signed-out`: the token model cannot renew without a click.
    */
   token(forceNew?: boolean): Promise<string>
-  /** Revokes the access and deletes the session from this browser. */
+  /**
+   * Revokes the access with Google and deletes the session from this browser. The revocation removes the whole grant of
+   * the project, the manager's included: only "Apagar meus dados do Drive" uses it (core/google-login.md R15).
+   */
   signOut(): Promise<void>
+  /** Deletes the session from this browser and sends nothing to Google: the site's "Sair". */
+  forget(): void
   /** Notifies when the session changes (also in another tab). Returns the function to stop listening. */
   onChange(fn: (s: WebSession | null) => void): () => void
 }
@@ -161,8 +166,8 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
         throw new AccountError(r.error === 'access_denied' ? 'denied' : 'google', r.error_description || r.error || 'no token')
       }
       if (!hasDriveScope(r.scope)) {
-        // The token was granted without the Drive permission: it is of no use, so it goes back to Google.
-        await revoke(r.access_token, f)
+        // The token was granted without the Drive permission: it is of no use, so it is dropped. Never revoked: the
+        // revocation would remove the whole grant of the project and sign the manager out (core/google-login.md R2).
         throw new AccountError('denied', 'the permission for the app folder on Drive was left unchecked')
       }
       const user = await fetchUser(r.access_token, f)
@@ -184,7 +189,8 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
           error_callback: (e) => {
             const p = pending
             pending = null
-            p?.reject(new AccountError(e?.type === 'popup_closed' ? 'canceled' : e?.type === 'popup_failed_to_open' ? 'denied' : 'google', e?.message || e?.type))
+            if (e?.type === 'popup_failed_to_open') p?.reject(new BlockedError(e.message || e.type))
+            else p?.reject(new AccountError(e?.type === 'popup_closed' ? 'canceled' : 'google', e?.message || e?.type))
           },
         })
       })
@@ -229,6 +235,10 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     save(null)
   }
 
+  function forget() {
+    save(null)
+  }
+
   function onChange(fn: (s: WebSession | null) => void) {
     listeners.add(fn)
     const otherTab = (e: StorageEvent) => {
@@ -249,6 +259,7 @@ export function createWebLogin(op: WebLoginOptions): WebLogin {
     signIn,
     token,
     signOut,
+    forget,
     onChange,
   }
 }

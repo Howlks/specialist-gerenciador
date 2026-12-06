@@ -43,7 +43,7 @@ R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-gith
 - `apps/web/src/features/layout/notice-script.ts:7` — reading `notice` before paint (R16)
 - `apps/web/src/lib/inline-script.ts:10` — `scriptValue`, the values written into those scripts (R16)
 - `apps/web/src/features/layout/GitHubStars.tsx:13` — `GITHUB_SESSION_KEY`, the session key (R18)
-- `packages/sync/src/web.ts:68` — `sa-account` key
+- `packages/sync/src/web.ts:73` — `sa-account` key
 
 ## Tests
 

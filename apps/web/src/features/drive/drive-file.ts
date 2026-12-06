@@ -4,7 +4,9 @@
 // never in localStorage, never in the sign-in session.
 // Important: call `prepare()` when the page opens and `save` or `pick` directly in the click, with no await before,
 // otherwise the browser blocks the Google window.
-import { AccountError, URLS, request, revoke } from '@specialist-agent/sync/google'
+// Nothing here revokes a token: Google's revocation removes the whole grant of the project, so it would also end the
+// sign-in and the manager's session on every computer (R3). Only "Apagar meus dados do Drive" revokes.
+import { AccountError, BlockedError, URLS, request } from '@specialist-agent/sync/google'
 import { loadGIS, EXPIRY_MARGIN_MS } from '@specialist-agent/sync/web'
 
 export const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
@@ -85,16 +87,12 @@ export interface DriveFile {
   save(file: { name: string; text: string }, hint?: string): Promise<SavedFile>
   /** Opens the Picker and returns the picked file's text (at most MAX_READ_BYTES), or null when the Picker is closed. Call directly in the click. */
   pick(options: { locale: string; title: string }, hint?: string): Promise<string | null>
-  /** Sign-out or another account: revokes the memory token (best effort), drops it and ends a pending request (R3). */
+  /** Sign-out or another account: drops the memory token, without revoking it, and ends a pending request (R3). */
   forget(): void
 }
 
-/** The browser blocked the Google window (GIS `popup_failed_to_open`): the user refused nothing (R7). */
-export class DriveBlockedError extends AccountError {
-  constructor(message = 'the browser blocked the Google window') {
-    super('canceled', message)
-  }
-}
+/** The browser blocked the Google window (GIS `popup_failed_to_open`): the user refused nothing (R7). The sign-in uses the same error. */
+export { BlockedError as DriveBlockedError }
 
 type WindowWithGoogle = Window & {
   gapi?: { load(name: string, cb: { callback: () => void; onerror?: () => void }): void }
@@ -162,14 +160,13 @@ export function createDriveFile(op: DriveFileOptions): DriveFile {
   async function onToken(r: TokenResponse) {
     const p = pending
     pending = null
-    // Nobody waits for it any more (the account was forgotten meanwhile): the token goes back to Google.
-    if (!p) return void (r.access_token && revoke(r.access_token, f).catch(() => undefined))
+    // Nobody waits for it any more (the account was forgotten meanwhile): the token is dropped.
+    if (!p) return
     try {
       if (r.error || !r.access_token) {
         throw new AccountError(r.error === 'access_denied' ? 'denied' : 'google', r.error_description || r.error || 'no token')
       }
       if (!String(r.scope || '').split(/\s+/).includes(DRIVE_FILE_SCOPE)) {
-        await revoke(r.access_token, f)
         throw new AccountError('denied', 'the Drive file permission was left unchecked')
       }
       memory = { token: r.access_token, expiresAt: now() + Number(r.expires_in || 3600) * 1000 }
@@ -190,7 +187,7 @@ export function createDriveFile(op: DriveFileOptions): DriveFile {
           error_callback: (e) => {
             const p = pending
             pending = null
-            if (e?.type === 'popup_failed_to_open') p?.reject(new DriveBlockedError(e.message || e.type))
+            if (e?.type === 'popup_failed_to_open') p?.reject(new BlockedError(e.message || e.type))
             else p?.reject(new AccountError(e?.type === 'popup_closed' ? 'canceled' : 'google', e?.message || e?.type))
           },
         })
@@ -291,12 +288,10 @@ export function createDriveFile(op: DriveFileOptions): DriveFile {
   }
 
   function forget() {
-    const m = memory
     memory = null
     const p = pending
     pending = null
     p?.reject(new AccountError('canceled', 'the account changed'))
-    if (m) void revoke(m.token, f).catch(() => undefined)
   }
 
   return { prepare, save, pick, forget }
