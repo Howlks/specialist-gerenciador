@@ -78,7 +78,7 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   const { setup } = useAppState()
   const [user, setUser] = useState<User | null>(null)
   // One Drive access per account: signing out or another account gets a new one, and the old token is
-  // forgotten and revoked (site/drive-share.md R3).
+  // forgotten, never revoked (site/drive-share.md R3).
   const driveAccount = user ? user.id || user.email : ''
   const driveFile = useMemo<DriveFile | null>(
     () => (driveOn && driveAccount ? createDriveFile({ clientId: conta.googleClientIdWeb, appId: conta.googlePickerAppId, apiKey: conta.googlePickerKey }) : null),
