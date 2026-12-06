@@ -6,6 +6,8 @@
 .ranges { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
 .ranges select { width: 100%; min-width: 0 }
 .count { margin: 2px 0; font-size: 13px; color: var(--muted) }
+/* The empty state takes the whole grid, not one column. */
+.grid > .none { grid-column: 1 / -1 }
 @media (max-width: 760px) {
   .grid { grid-template-columns: 1fr }
   .panel { grid-template-columns: 1fr }

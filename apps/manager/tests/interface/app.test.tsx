@@ -77,7 +77,7 @@ describe('window in demo mode', () => {
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'context7' } })
     const card = (await screen.findAllByRole('article'))[0]!
-    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar 1 item/ })
     fireEvent.click(within(plan).getByRole('button', { name: /^Instalar 1/ }))
     await waitFor(() => expect(store.get().view).toBe('activity'))
@@ -91,7 +91,7 @@ describe('window in demo mode', () => {
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'frida' } })
     const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('Frida'))!
     expect(within(card).getByText('Uso avançado')).toBeTruthy()
-    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar/ })
     expect(within(plan).getAllByText(/aparelho de teste/).length).toBeGreaterThan(0)
     const install = within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement
@@ -105,7 +105,7 @@ describe('window in demo mode', () => {
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'ghidra' } })
     const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByRole('heading', { name: /^Ghidra/ }))!
-    fireEvent.click(within(card).getByRole('button', { name: 'Instalar' }))
+    fireEvent.click(within(card).getByRole('button', { name: /^Instalar: / }))
     const plan = await screen.findByRole('dialog', { name: /Instalar/ })
     expect(within(plan).getByText(/Programas do PC por dentro:/)).toBeTruthy()
     expect((within(plan).getByRole('button', { name: /^Instalar \d/ }) as HTMLButtonElement).disabled).toBe(true)
@@ -168,6 +168,7 @@ describe('window in demo mode', () => {
     expect(row('Three.js Game Skills').textContent).toContain('—')
     // The AI chips, each with its count, and the filter.
     const chip = (name: RegExp) => screen.getByRole('button', { name })
+    expect(within(screen.getByRole('group', { name: 'Filtrar por IA' })).getByRole('button', { name: /^Todas as IAs/ })).toBeTruthy()
     expect(chip(/^Todas as IAs/)).toBeTruthy()
     expect(chip(/^Cursor\s*2$/)).toBeTruthy()
     expect(chip(/^Codex\s*1$/)).toBeTruthy()
@@ -187,7 +188,7 @@ describe('window in demo mode', () => {
 
   test('the AI chips in English, and "Na web" without Cursor and Codex (manager-across-ais R9, R11)', async () => {
     await mount(null, 'en')
-    expect(screen.getByRole('button', { name: /^All AIs/ })).toBeTruthy()
+    expect(within(screen.getByRole('group', { name: 'Filter by AI' })).getByRole('button', { name: /^All AIs/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /^Cursor\s*2$/ })).toBeTruthy()
     cleanup()
     await mount()
@@ -205,7 +206,7 @@ describe('window in demo mode', () => {
     nav(/Descobrir/)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'Three.js Game' } })
     const card = (await screen.findAllByRole('article')).find((a) => within(a).queryByText('Three.js Game Skills'))!
-    expect(within(card).getByRole('button', { name: 'Instalar' })).toBeTruthy()
+    expect(within(card).getByRole('button', { name: 'Instalar: Three.js Game Skills' })).toBeTruthy()
   })
 
   test('changing the language changes the window texts', async () => {

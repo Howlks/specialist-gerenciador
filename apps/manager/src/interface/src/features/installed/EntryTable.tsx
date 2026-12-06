@@ -10,6 +10,7 @@ import { AI_LABEL, ENTRY_AIS, STATUS_RANK, busyKeys, counts, nameOf, statusOf, t
 import { useActions, useI18n, useUi } from '../../state/context'
 import type { Filters } from '../../state/store'
 import { EntryRow } from './EntryRow'
+import u from '../../styles/utils.module.css'
 import s from './Installed.module.css'
 
 const TYPES = ['all', 'plugin', 'mod', 'skill', 'mcp', 'app']
@@ -129,7 +130,7 @@ export function EntryTable() {
         {lean && <Note>{t('tab.otherNote', t('a.remove'))}</Note>}
         <Toolbar>
           <SearchField label={t('search')} placeholder={t('search.installed')} value={f.q} onChange={(q) => a.setFilter('installed', { q })} />
-          <Chips>
+          <Chips label={t('f.byStatus')}>
             {statusChip('all', t('f.all'), n.all)}
             {n.up > 0 && statusChip('up', t('f.up'), n.up)}
             {n.off > 0 && statusChip('off', t('f.off'), n.off)}
@@ -137,7 +138,7 @@ export function EntryTable() {
             {n.stale > 0 && statusChip('stale', t('f.stale'), n.stale)}
           </Chips>
         </Toolbar>
-        <Chips>
+        <Chips label={t('f.byType')}>
           {TYPES.filter((ty) => typeCount(ty)).map((ty) => (
             <Chip key={ty} pressed={f.type === ty} count={typeCount(ty)} onClick={() => a.setFilter('installed', { type: ty })}>
               {ty === 'all' ? t('f.allTypes') : tl('ty.' + ty)}
@@ -145,7 +146,7 @@ export function EntryTable() {
           ))}
         </Chips>
         {ais.length > 1 && (
-          <Chips>
+          <Chips label={t('f.byAi')}>
             <Chip pressed={aiFilter === 'all'} count={entries.length} onClick={() => a.setFilter('installed', { ai: 'all' })}>
               {t('f.allAis')}
             </Chip>
@@ -157,14 +158,21 @@ export function EntryTable() {
           </Chips>
         )}
         <Table lean={lean}>
+          {/* The switch and actions columns have no visible title, only a name for the screen reader (R33). */}
           <Row variant="head">
-            {!lean && <div />}
+            {!lean && (
+              <div>
+                <span className={u.sr}>{t('col.toggle')}</span>
+              </div>
+            )}
             <div>{t('col.name')}</div>
             <div>{t('col.type')}</div>
             <div className={cell.cver}>{t('col.version')}</div>
             <div>{t('col.status')}</div>
             {!lean && <div>{t('col.uses')}</div>}
-            <div />
+            <div>
+              <span className={u.sr}>{t('col.actions')}</span>
+            </div>
           </Row>
           {list.map((e) => (
             <EntryRow key={e.key} entry={e} name={name(e)} kindLabel={kindLabel(e.kind)} busy={busy.has(e.key)} lean={lean} />

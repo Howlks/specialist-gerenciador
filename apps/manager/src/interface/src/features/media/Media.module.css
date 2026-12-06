@@ -31,5 +31,5 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .caption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 12px; color: var(--faint) }
 .caption a { min-height: 24px; display: inline-flex; align-items: center }
-.more summary { cursor: pointer; color: var(--copper); font-weight: 600; font-size: 13px; min-height: 24px; align-content: center }
+.more summary { cursor: pointer; color: var(--copper-text); font-weight: 600; font-size: 13px; min-height: 24px; align-content: center }
 .moreBody { display: grid; gap: 12px; margin-top: 8px }
