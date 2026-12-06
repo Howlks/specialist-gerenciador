@@ -16,6 +16,7 @@ export function createDemoHooks() {
     { id: 'permission:user:a1b2c3d4:allow:0:aa11bb22', source: 'user', file: '~/.claude/settings.json', list: 'allow', rule: 'Bash', stashable: true, broad: true },
     { id: 'permission:user:a1b2c3d4:allow:1:cc33dd44', source: 'user', file: '~/.claude/settings.json', list: 'allow', rule: 'Read(./src/**)', stashable: true, broad: false },
     { id: 'permission:local:f0e1d2c3:allow:0:ee55ff66', source: 'local', file: '~/dev/loja/.claude/settings.local.json', project: '~/dev/loja', list: 'allow', rule: 'WebFetch(domain:api.example.com)', stashable: true, broad: false },
+    { id: 'permission:project:e5f6a7b8:deny:0:2b3c4d5e', source: 'project', file: '~/dev/loja/.claude/settings.json', project: '~/dev/loja', list: 'deny', rule: 'Read(./secrets/**)', stashable: true, broad: false },
     { id: 'permission:managed:4e5f6a7b:deny:0:1a2b3c4d', source: 'managed', file: '/etc/claude-code/managed-settings.json', list: 'deny', rule: 'Read(./.env)', stashable: false, broad: false },
   ]
   const stashed: StashedView[] = [

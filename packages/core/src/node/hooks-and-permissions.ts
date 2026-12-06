@@ -67,6 +67,28 @@ function stashedText(file: string): Map<string, { run?: HookRun; rule?: string; 
   return out
 }
 
+/** Paths with `~` for the home folder: the file and, for a project entry, its folder. */
+const whereIn = (home: string) => (e: { file: string; project?: string }) => ({ file: homeTilde(e.file, home), ...(e.project ? { project: homeTilde(e.project, home) } : {}) })
+
+/** The switched-off entries, masked, reading only the stash (R7, R8): `unreadable` when the stash could not be read. */
+export function readStashed(home: string): { stashed: StashedView[]; unreadable: boolean } {
+  const stashFile = settingsStashPath(home)
+  const where = whereIn(home)
+  try {
+    const text = stashedText(stashFile)
+    const stashed = stashedSettings(stashFile).map((s) => {
+      // The place in the file: `hooks.<event>...` or `permissions.<list>.<n>`.
+      const a = s.path[1]
+      const t = text.get(s.id) || {}
+      const head = s.kind === 'hook' ? { event: String(a) } : { list: a as PermissionList }
+      return { id: s.id, kind: s.kind, source: s.source, ...where(s), ...head, ...t, at: s.at }
+    })
+    return { stashed, unreadable: false }
+  } catch {
+    return { stashed: [], unreadable: true }
+  }
+}
+
 /**
  * Every Claude Code hook and permission rule with its source, the switched-off entries and the files that could not be
  * read, for the window (R1 to R4, R7, R8). Reads only. The reasons of an unreadable file come in `lang`.
@@ -74,22 +96,8 @@ function stashedText(file: string): Map<string, { run?: HookRun; rule?: string; 
 export function readHooksView(p: HooksPlace, lang: ReportLanguage): HooksView {
   const r = readHooksAndPermissions(environment(p), options(p))
   const tilde = (path: string) => homeTilde(path, p.home)
-  const where = (e: { file: string; project?: string }) => ({ file: tilde(e.file), ...(e.project ? { project: tilde(e.project) } : {}) })
-  const stashFile = settingsStashPath(p.home)
-  let stashed: StashedView[] = []
-  let stashUnreadable = false
-  try {
-    const text = stashedText(stashFile)
-    stashed = stashedSettings(stashFile).map((s) => {
-      // The place in the file: `hooks.<event>...` or `permissions.<list>.<n>`.
-      const a = s.path[1]
-      const t = text.get(s.id) || {}
-      const head = s.kind === 'hook' ? { event: String(a) } : { list: a as PermissionList }
-      return { id: s.id, kind: s.kind, source: s.source, ...where(s), ...head, ...t, at: s.at }
-    })
-  } catch {
-    stashUnreadable = true
-  }
+  const where = whereIn(p.home)
+  const { stashed, unreadable: stashUnreadable } = readStashed(p.home)
   return {
     hooks: r.hooks.map((h) => {
       const owner = hookOwner(h.source, h.item)

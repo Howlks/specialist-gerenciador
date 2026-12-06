@@ -1,14 +1,14 @@
 // The "Hooks e permissões" calls in the agent (spec manager/hooks-and-permissions.md): reading needs no key and writes
 // nothing; switching off and on only with the window key, as a queue job whose step stashes or restores. On the fake home
 // of the core tests with a fake managed policy: the real ~/.claude, ~/.claude.json and managed policy are not touched.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { FAKE_KEYS, createReportHome } from '../../../../packages/core/test/report-home'
 import { snapshot } from '../../../../packages/core/test/fake-home'
 import type { HooksView } from '../../src/shared/types'
 import { createEnv } from '../../src/agent/env'
-import { createHooks } from '../../src/agent/hooks'
+import { createHooks, foldersToRead } from '../../src/agent/hooks'
 import type { RunStep } from '../../src/agent/jobs'
 import { createRpc } from '../../src/agent/rpc'
 import { createUsage } from '../../src/agent/usage'
@@ -60,6 +60,46 @@ describe('hooksAndPermissions (R1, R2)', () => {
     expect(none.projects).toBe(0)
     expect(none.hooks.some((h) => h.source === 'project')).toBe(false)
     expect(none.permissions.some((p) => p.source === 'local')).toBe(false)
+  })
+
+  test('the home folder is not read as a project: the user entries appear once and it does not count', async () => {
+    const { f, view, setFolders } = agent()
+    const once = await view()
+    // Claude Code run in ~ puts the home folder in the usage index, with a trailing separator or not.
+    setFolders([f.home, f.projeto, join(f.home, '.')])
+    const v = await view()
+    expect(v.projects).toBe(1)
+    expect(v.hooks.map((h) => h.id).sort()).toEqual(once.hooks.map((h) => h.id).sort())
+    expect(v.permissions.map((p) => p.id).sort()).toEqual(once.permissions.map((p) => p.id).sort())
+    expect(v.hooks.filter((h) => h.event === 'PreToolUse' && h.source === 'user')).toHaveLength(1)
+  })
+
+  test('a folder that no longer exists is not read nor counted', async () => {
+    const { f, view, setFolders } = agent()
+    setFolders([f.projeto, join(f.raiz, 'worktree-apagado')])
+    expect((await view()).projects).toBe(1)
+  })
+})
+
+describe('foldersToRead (R1)', () => {
+  const ctx = { home: '/h', claudeDir: '/cfg/.claude' }
+  test('skips the home folder, the folder whose .claude is the user\'s, repeats and missing folders', () => {
+    const exists = (d: string) => d !== '/gone'
+    expect(foldersToRead(['/h', '/h/', '/cfg', '/dev/loja', '/dev/loja', '/gone'], ctx, exists)).toEqual(['/dev/loja'])
+  })
+
+  test('whether a folder exists is asked at most once a minute', () => {
+    const f = createReportHome()
+    const dir = join(f.raiz, 'worktree')
+    mkdirSync(dir)
+    let clock = 0
+    const hooks = createHooks({ ctx: createEnv({ home: f.home, os: 'linux', env: {} }), projects: () => [dir], managedSettings: [f.managed], now: () => clock })
+    expect(hooks.read('pt').projects).toBe(1)
+    rmSync(dir, { recursive: true })
+    clock += 30_000
+    expect(hooks.read('pt').projects).toBe(1)
+    clock += 31_000
+    expect(hooks.read('pt').projects).toBe(0)
   })
 })
 

@@ -26,7 +26,7 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 - `packages/core/src/node/context-controller.ts:130` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
-- `packages/core/src/node/hooks-and-permissions.ts:74` — `readHooksView`, `:138` — `switchOff` and `:141` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
+- `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
 - The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/adapter.ts) in the library
 
 ## Tests

@@ -24,21 +24,31 @@ export function runText(run: HookRun): string {
   return run.prompt || ''
 }
 
+/** The handler types with a translated name (R3); another type shows its own name. */
+const KNOWN_RUNS: readonly string[] = ['command', 'http', 'mcp_tool', 'prompt', 'agent']
+
 function RunLine({ run, i18n: { tl } }: { run: HookRun; i18n: I18n }) {
   const text = runText(run)
   return (
     <span className={s.hkRun}>
-      <span className={s.hkRunType}>{tl(`hk.run.${run.type}`)}</span>
+      <span className={s.hkRunType}>{KNOWN_RUNS.includes(run.type) ? tl(`hk.run.${run.type}`) : run.type}</span>
       {text && <code title={text}>{short(text)}</code>}
     </span>
   )
 }
 
+/** A hook's name in a button or a title: the event, with its matcher. */
+const hookLabel = (x: { event?: string; matcher?: string }) => (x.matcher ? `${x.event} (${x.matcher})` : x.event || '')
+/** A rule's name in a button or a title: its list and the rule ("permitir Bash(rm:*)"). */
+const ruleLabel = (x: { list?: string; rule?: string }, tl: I18n['tl']) => [x.list && tl(`rep.list.${x.list}`), x.rule].filter(Boolean).join(' ')
+
 /** Where it comes from: the source, the project and the file (paths already with `~`). */
 function Where({ source, file, project, i18n: { t, tl } }: { source: string; file: string; project?: string; i18n: I18n }) {
+  // A project or local source already says "projeto": only the folder follows.
+  const inProject = project && (source === 'project' || source === 'local' ? project : t('hk.inProject', project))
   return (
     <span className={s.hkWhere}>
-      <span>{[tl(`rep.src.${source}`), project && t('hk.inProject', project)].filter(Boolean).join(' · ')}</span>
+      <span>{[tl(`rep.src.${source}`), inProject].filter(Boolean).join(' · ')}</span>
       <code>{file}</code>
     </span>
   )
@@ -73,7 +83,7 @@ function HookAction({ h, busy }: { h: HookView; busy: boolean }) {
   const entries = useUi((st) => st.scan.entries)
   if (h.stashable)
     return (
-      <Button small disabled={busy} onClick={() => a.askSettingOff(h)}>
+      <Button small disabled={busy} aria-label={t('hk.offAria', hookLabel(h))} onClick={() => a.askSettingOff(h)}>
         {busy ? <Spinner size="xs" /> : null}
         {t('hk.off')}
       </Button>
@@ -147,7 +157,7 @@ function RuleRow({ p, busy, i18n }: { p: PermissionView; busy: boolean; i18n: I1
       }
       action={
         p.stashable ? (
-          <Button small disabled={busy} onClick={() => a.askSettingOff(p)}>
+          <Button small disabled={busy} aria-label={t('hk.offAria', ruleLabel(p, tl))} onClick={() => a.askSettingOff(p)}>
             {busy ? <Spinner size="xs" /> : null}
             {t('hk.off')}
           </Button>
@@ -199,7 +209,7 @@ function StashedRow({ x, busy, i18n }: { x: StashedView; busy: boolean; i18n: I1
         )
       }
       action={
-        <Button small disabled={busy} onClick={() => a.askSettingOn(x)}>
+        <Button small disabled={busy} aria-label={t('hk.onAria', x.kind === 'hook' ? hookLabel(x) : ruleLabel(x, tl))} onClick={() => a.askSettingOn(x)}>
           {busy ? <Spinner size="xs" /> : null}
           {t('hk.on')}
         </Button>
@@ -290,12 +300,20 @@ export function SettingModal({ entry, on }: { entry: HookView | PermissionView |
   const { t, tl } = i18n
   const a = useActions()
   const hook = 'event' in entry && entry.event !== undefined
-  const label = hook ? (entry as { event: string }).event : `${tl(`rep.list.${(entry as PermissionView).list}`)}: ${(entry as PermissionView).rule}`
+  const label = hook ? hookLabel(entry as { event: string; matcher?: string }) : ruleLabel(entry as { list?: string; rule?: string }, tl)
+  const title = hook ? (on ? 'hk.onHook' : 'hk.offHook') : on ? 'hk.onRule' : 'hk.offRule'
   const run = 'run' in entry ? entry.run : undefined
+  // Switching off a deny or ask rule takes a protection away: the person is told what it was holding back.
+  const list = !hook && !on ? (entry as { list?: string }).list : undefined
   return (
     <Modal labelledBy="hk-h" width={540} onClose={a.closeModal}>
-      <ModalHeader id="hk-h" title={t(on ? 'hk.onTitle' : 'hk.offTitle', label)} sub={t(on ? 'hk.onText' : 'hk.offText')} />
+      <ModalHeader id="hk-h" title={t(title, label)} sub={t(on ? 'hk.onText' : 'hk.offText')} />
       <ModalBody>
+        {(list === 'deny' || list === 'ask') && (
+          <Banner tone="warn" icon="alert">
+            {t(list === 'deny' ? 'hk.offDeny' : 'hk.offAsk')}
+          </Banner>
+        )}
         {run && runText(run) && <PathText>{runText(run)}</PathText>}
         <PathText>{entry.file}</PathText>
       </ModalBody>
