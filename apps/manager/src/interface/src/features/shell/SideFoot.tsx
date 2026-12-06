@@ -1,24 +1,36 @@
+import { useEffect, useState } from 'react'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { InstallApp } from './InstallApp'
 import { siteUrl } from '../../lib/catalog'
+import type { GitHubCounts } from '@specialist-agent/core/github-counts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
-import { useI18n, useUi } from '../../state/context'
+import { useApi, useI18n, useUi } from '../../state/context'
+import { watchGitHubCounts } from './github-live'
 import u from '../../styles/utils.module.css'
 import s from './Sidebar.module.css'
 
+/** The live counts the agent asks GitHub for (community.md R14, R15), while the window is visible; null until the first answer. */
+function useLiveCounts(): GitHubCounts | null {
+  const api = useApi()
+  const [live, setLive] = useState<GitHubCounts | null>(null)
+  useEffect(() => watchGitHubCounts(() => api.githubCounts(), setLive), [api])
+  return live
+}
+
 /**
- * The product repository with the feed's counts (community.md R10, R11), through the core's rule: a count that is not a
- * whole number of 0 or more is unknown and is not shown. The counts come from the agent's feed only: the window never
- * asks GitHub (R12).
+ * The product repository with its counts (community.md R10, R11): each one the live count when there is one, else the
+ * feed's, through the core's rule: a count that is not a whole number of 0 or more is unknown and is not shown. Both
+ * come from the agent only: the window never asks GitHub (R12).
  */
 function GitHubLink() {
   const { t, fmtNum } = useI18n()
   const raw = useUi((st) => st.feed.github)
+  const live = useLiveCounts()
   const github = readGithubCounts(raw)
   const repo = github?.repo ?? PRODUCT_REPO
-  const stars = github?.stars ?? null
-  const forks = github?.forks ?? null
+  const stars = live?.stars ?? github?.stars ?? null
+  const forks = live?.forks ?? github?.forks ?? null
   return (
     <ExternalLink href={`https://github.com/${repo}`} className={s.link}>
       <Icon name="gh" />

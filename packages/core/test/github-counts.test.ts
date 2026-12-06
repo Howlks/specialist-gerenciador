@@ -92,9 +92,9 @@ describe('GitHub counts', () => {
     expect(readCountsEntry(throwing, KEY)).toBeNull()
   })
 
-  it('a failure keeps the last good counts and stores none', async () => {
+  it('a failure keeps the last good counts and stores only the time of the try', async () => {
     const s = memory({ stars: 5, forks: 2, at: 0 })
-    const t = 10 * GITHUB_COUNTS_FRESH_MS
+    let t = 10 * GITHUB_COUNTS_FRESH_MS
     const failures = [
       reply(403, { message: 'Forbidden' }),
       reply(500, {}),
@@ -104,15 +104,33 @@ describe('GitHub counts', () => {
       { ok: true, status: 200, headers: { get: () => null }, json: async () => { throw new SyntaxError('bad json') } },
     ]
     for (const failure of failures) {
+      t += GITHUB_COUNTS_FRESH_MS
       const f = answering(failure)
       await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => t, storage: s })).resolves.toEqual({ stars: 5, forks: 2 })
       expect(f).toHaveBeenCalledTimes(1)
-      expect(stored(s)).toEqual({ stars: 5, forks: 2, at: 0 })
+      expect(stored(s)).toEqual({ stars: 5, forks: 2, at: 0, waitUntil: null, triedAt: t })
     }
     // with no earlier counts, a failure gives none: never a 0
     const empty = memory()
     await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: answering(reply(500, {})), now: () => t, storage: empty })).resolves.toBeNull()
-    expect(empty.map.size).toBe(0)
+    expect(stored(empty)).toEqual({ stars: null, forks: null, at: null, waitUntil: null, triedAt: t })
+    expect(readCountsEntry(empty, KEY)).toMatchObject({ stars: null, forks: null })
+  })
+
+  it('within 60 s of a failed try nothing is asked', async () => {
+    const s = memory()
+    const f = answering(reply(500, {}), reply(200, { stargazers_count: 2, forks_count: 1 }))
+    await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => 1_000, storage: s })).resolves.toBeNull()
+    await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => 31_000, storage: s })).resolves.toBeNull()
+    await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => 1_000 + GITHUB_COUNTS_FRESH_MS - 1, storage: s })).resolves.toBeNull()
+    expect(f).toHaveBeenCalledTimes(1)
+    await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => 1_000 + GITHUB_COUNTS_FRESH_MS, storage: s })).resolves.toEqual({ stars: 2, forks: 1 })
+    expect(f).toHaveBeenCalledTimes(2)
+    // the good answer stores no try
+    expect(stored(s)).toEqual({ stars: 2, forks: 1, at: 1_000 + GITHUB_COUNTS_FRESH_MS, waitUntil: null })
+    // a clock earlier than the try asks
+    expect(shouldAskGitHub({ stars: null, forks: null, at: null, waitUntil: null, triedAt: 50_000 }, 40_000)).toBe(true)
+    expect(shouldAskGitHub({ stars: null, forks: null, at: null, waitUntil: null, triedAt: 50_000 }, 50_001)).toBe(false)
   })
 
   it('a good answer with one count keeps the last good other one', async () => {
@@ -127,7 +145,7 @@ describe('GitHub counts', () => {
     const reset = Math.floor(now / 1000) + 600
     const f = answering(reply(403, { message: 'API rate limit exceeded' }, { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(reset) }), reply(200, { stargazers_count: 4, forks_count: 1 }))
     await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => now, storage: s })).resolves.toEqual({ stars: 3, forks: 1 })
-    expect(stored(s)).toEqual({ stars: 3, forks: 1, at: now - 2 * GITHUB_COUNTS_FRESH_MS, waitUntil: reset * 1000 })
+    expect(stored(s)).toEqual({ stars: 3, forks: 1, at: now - 2 * GITHUB_COUNTS_FRESH_MS, waitUntil: reset * 1000, triedAt: now })
     await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => reset * 1000 - 1, storage: s })).resolves.toEqual({ stars: 3, forks: 1 })
     expect(f).toHaveBeenCalledTimes(1)
     await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => reset * 1000, storage: s })).resolves.toEqual({ stars: 4, forks: 1 })
@@ -149,6 +167,6 @@ describe('GitHub counts', () => {
     const s = memory()
     const f = answering(reply(403, {}, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1' }))
     await expect(askGitHubCounts({ repo: REPO, key: KEY, fetch: f, now: () => 5_000_000, storage: s })).resolves.toBeNull()
-    expect(s.map.size).toBe(0)
+    expect(stored(s)).toEqual({ stars: null, forks: null, at: null, waitUntil: null, triedAt: 5_000_000 })
   })
 })
