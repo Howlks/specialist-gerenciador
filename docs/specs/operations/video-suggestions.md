@@ -51,7 +51,7 @@ R19. The oEmbed check of `docs/PREVIEW.md` stays mandatory and stays the only so
 - `scripts/video-suggestions.mjs:290` — `escapeText`; `:314` — `commentBody`; `:353` — `issueBody` (R13 to R15a)
 - `scripts/video-suggestions.mjs:152` — `liveIdsFrom`; `:159` — `expiredComments`; `:396` — `runCleanup` (R14, R17)
 - `.github/workflows/video-suggestions.yml:32` — the `cleanup` job; `:48` — the gate of the `suggest` job; `:64` — the key in the search step only (R2, R17, R18)
-- `scripts/validate.mjs:192` — `validateVideoQuery`; `scripts/public-catalog.mjs:42` — `videoQuery` dropped (R7)
+- `scripts/validate.mjs:193` — `validateVideoQuery`; `scripts/public-catalog.mjs:44` — `videoQuery` dropped (R7)
 
 ## Tests
 

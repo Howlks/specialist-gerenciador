@@ -6,6 +6,8 @@ import type {
   AccountState,
   AgentSource,
   AppUpdateState,
+  BackupCopy,
+  BackupErrorCode,
   BootData,
   Feed,
   Hardware,
@@ -16,6 +18,7 @@ import type {
   Plan,
   Progress,
   Registry,
+  RestoreResult,
   PlanRequest,
   RequestOrigin,
   ScanState,
@@ -43,6 +46,8 @@ type Modal =
   | { type: 'claudeUpdateAdmin' }
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
+  // copies null: still listing; plan: the copy picked and what would come in; busy: a plan or a restore is running.
+  | { type: 'restore'; copies: BackupCopy[] | null; plan?: Extract<RestoreResult, { ok: true }>; busy?: boolean; error?: BackupErrorCode }
 
 type DrawerTarget = { key: string } | { id: string }
 

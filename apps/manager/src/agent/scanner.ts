@@ -1,7 +1,9 @@
 // Finds out what is installed on the computer and links each thing to the catalog item.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { connectorMeasurements } from '@specialist-agent/core/node/connector-tools'
 import { readGitInfo } from '@specialist-agent/core/node/git-info'
+import { MEASUREMENTS_FILE } from 'specialist-context'
 import { contextModelFrom, contextWindowFor } from '@specialist-agent/core/context-window'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { ContextInfo, Entry, Registry } from '../shared/types.ts'
@@ -110,11 +112,15 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
   }
 
   function mcps(cat: Catalog, byId: Record<string, CatalogItem>): Entry[] {
+    // What `context --measure` found, read only (connector-tools.md R7): the window never starts a connector to measure it.
+    const measuredOf = connectorMeasurements(join(ctx.data, MEASUREMENTS_FILE))
     return claude.listMcp().map((s) => {
       const itemId = one(index(cat).mcp.get(s.name))
       const c = s.config || {}
       const latest = /@latest\b/.test([c.command, ...(c.args || [])].join(' '))
+      const measured = measuredOf(c)
       return {
+        ...(measured ? { measured } : {}),
         key: 'mcp:' + s.name,
         source: 'mcp',
         id: s.name,

@@ -22,7 +22,7 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 
 ## Files
 
-- `packages/core/src/types.ts:5` — `InstallType` gains `agentfile`; `:8` — new fields of `InstallSpec` (R1)
+- `packages/core/src/types.ts:8` — `InstallType` gains `agentfile`; `:8` — new fields of `InstallSpec` (R1)
 - `packages/core/src/catalog.ts:67` — core validation; `scripts/validate.mjs:205` — the build one (R1, R10)
 - `packages/core/src/plan.ts:133` — new step, next to `skilldir` (R2, R3)
 - [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) and [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) — agents folder and inventory, which the controller already reads (R4)

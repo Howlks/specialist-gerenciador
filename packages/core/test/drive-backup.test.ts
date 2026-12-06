@@ -1,0 +1,207 @@
+// What a Drive backup copy carries and how it comes back (manager/drive-backup-and-export.md R2 to R9, R13, R14), with
+// fake home folders: the real ~/.claude, ~/.cursor, ~/.codex and ~/.specialist-agent are not touched.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, sep } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { createContextController, useManagerLanguage } from '../src/node/context-controller.ts'
+import { BackupError, buildBackup, parseBackup, restoreBackup } from '../src/node/drive-backup.ts'
+import { createFakeHome, skill, snapshot, write } from './fake-home.ts'
+import { removeTree, tempFolder } from './temp-folder.ts'
+
+useManagerLanguage()
+
+const NOW = new Date('2026-12-05T12:00:00.000Z')
+const COMPUTER = { id: 'pc-aaaaaaaa', name: 'Notebook da Ana' }
+const KEY = `ghp_${'k'.repeat(36)}`
+
+/** A fake home with four items in the library: a clean skill, a skill with a .env, one with a key and a connector with env. */
+function source() {
+  const f = createFakeHome()
+  const ctl = createContextController({ home: f.home, project: null, env: f.env, catalog: null, now: () => NOW })
+  const skills = join(f.home, '.claude', 'skills')
+  write(join(skills, 'remotion-video', 'notes.md'), `Renders go to ${join(f.home, 'videos')}.`)
+  write(join(skills, 'with-env', 'SKILL.md'), skill('with-env', 'Talks to an API.'))
+  write(join(skills, 'with-env', '.env'), 'API_KEY=abc')
+  write(join(skills, 'with-env', '.env.example'), 'API_KEY=')
+  write(join(skills, 'with-key', 'SKILL.md'), skill('with-key', `Uses the token ${KEY}.`))
+  const claudeJson = JSON.parse(readFileSync(join(f.home, '.claude.json'), 'utf8'))
+  claudeJson.mcpServers.github = { type: 'stdio', command: 'npx', args: ['-y', 'github-mcp'], env: { GITHUB_TOKEN: 'segredo-123', GH_HOST: '${HOST}' } }
+  write(join(f.home, '.claude.json'), claudeJson)
+  write(join(f.home, '.specialist-agent', 'perfis.json'), { versao: 1, perfis: {} })
+  ctl.store(['claude:skill:remotion-video', 'claude:skill:with-env', 'claude:skill:with-key', 'claude:mcp:github'], { ai: 'claude', noRouter: true })
+  return { ...f, ctl }
+}
+
+/** Another computer: Claude Code without the items of the copy, except frontend-ui, which it already has. */
+function target() {
+  const f = createFakeHome()
+  removeTree(join(f.home, '.claude', 'skills', 'remotion-video'))
+  const ctl = createContextController({ home: f.home, project: null, env: f.env, catalog: null, now: () => NOW })
+  return { ...f, ctl }
+}
+
+/** Where the library keeps the item's copy. */
+const storedPath = (ctl: ReturnType<typeof createContextController>, id: string) => ctl.library.read().stored.find((g) => g.id === id)!.storedPath!
+
+const decoded = (text: string) => {
+  const b = JSON.parse(text) as { files: { path: string; data: string }[] }
+  return b.files.map((x) => Buffer.from(x.data, 'base64').toString('utf8')).join('\n')
+}
+
+describe('buildBackup', () => {
+  it('leaves out a secret file and a key, empties the connector env and never carries the home folder', () => {
+    const { ctl, home } = source()
+    const built = buildBackup(ctl, { computer: COMPUTER, now: NOW })
+    expect(built.items).toBe(2)
+    expect(built.backup.computer).toEqual(COMPUTER)
+    expect(built.backup.at).toBe(NOW.toISOString())
+    expect(built.backup.leftOut).toEqual(
+      expect.arrayContaining([
+        { id: 'claude:skill:with-env', ai: 'claude', reason: 'secretFile' },
+        { id: 'claude:skill:with-key', ai: 'claude', reason: 'secretText' },
+      ]),
+    )
+    expect(built.backup.stripped).toEqual([{ id: 'claude:mcp:github', ai: 'claude', fields: ['env.GITHUB_TOKEN'] }])
+    const guardados = (built.backup.manifest.guardados as { id: string }[]).map((g) => g.id).sort()
+    expect(guardados).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
+    expect(built.text).not.toContain('segredo-123')
+    expect(built.text).not.toContain(KEY)
+    const files = decoded(built.text)
+    expect(files).not.toContain('segredo-123')
+    expect(files).toContain('${HOST}')
+    expect(files).toContain('Renders go to ~')
+    for (const t of [built.text, files]) expect(t.toLowerCase()).not.toContain(home.toLowerCase().replace(/\\/g, '\\\\'))
+    expect(files.toLowerCase()).not.toContain(home.toLowerCase())
+    expect(built.backup.profiles).toContain('"versao"')
+    expect(built.bytes).toBe(Buffer.byteLength(built.text))
+  })
+
+  it('refuses a library above 20 MB and an unreadable manifest, before anything else', () => {
+    const { ctl } = source()
+    writeFileSync(join(storedPath(ctl, 'claude:skill:remotion-video'), 'big.bin'), Buffer.alloc(21 * 1024 * 1024, 1))
+    expect(() => buildBackup(ctl, { computer: COMPUTER })).toThrow(expect.objectContaining({ code: 'too-big' }))
+    writeFileSync(ctl.library.file, '{ quebrado')
+    const e = (() => {
+      try {
+        buildBackup(ctl, { computer: COMPUTER })
+      } catch (x) {
+        return x
+      }
+    })()
+    expect(e).toBeInstanceOf(BackupError)
+    expect((e as BackupError).code).toBe('library')
+  })
+})
+
+describe('parseBackup', () => {
+  it('refuses what is not a copy of ours or has an unsafe path', () => {
+    const { ctl } = source()
+    const good = JSON.parse(buildBackup(ctl, { computer: COMPUTER }).text)
+    expect(parseBackup(JSON.stringify(good)).files.length).toBeGreaterThan(0)
+    const bad = [
+      'not json',
+      JSON.stringify({ ...good, version: 2 }),
+      JSON.stringify({ ...good, kind: 'other' }),
+      JSON.stringify({ ...good, manifest: { versao: 9 } }),
+      JSON.stringify({ ...good, files: [{ path: '../x', data: '' }] }),
+      JSON.stringify({ ...good, files: [{ path: 'C:/x', data: '' }] }),
+      JSON.stringify({ ...good, files: [{ path: 'a//b', data: '' }] }),
+      JSON.stringify({ ...good, files: [{ path: 'a/b', data: '***' }] }),
+    ]
+    for (const t of bad) expect(() => parseBackup(t), t.slice(0, 40)).toThrow(expect.objectContaining({ code: 'invalid' }))
+  })
+})
+
+describe('restoreBackup', () => {
+  it('the plan changes nothing; the restore brings the items in and keeps what is already here', () => {
+    const { ctl: from } = source()
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const { ctl, home } = target()
+    const temp = tempFolder('sa-restore-root-')
+    const before = snapshot(home)
+    const plan = restoreBackup(ctl, backup, { simulate: true, tempRoot: temp })
+    expect(plan.simulated).toBe(true)
+    expect(plan.items.map((i) => [i.id, i.status]).sort()).toEqual([
+      ['claude:mcp:github', 'imported'],
+      ['claude:skill:remotion-video', 'imported'],
+    ])
+    expect(snapshot(home)).toEqual(before)
+    expect(readdirSync(temp)).toEqual([])
+
+    // The computer already has its own perfis.json: it stays.
+    write(join(home, '.specialist-agent', 'perfis.json'), { versao: 1, perfis: { meu: {} } })
+    const r = restoreBackup(ctl, backup, { tempRoot: temp })
+    expect(r.items.filter((i) => i.status === 'imported').map((i) => i.id).sort()).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
+    expect(r.profiles).toBe('kept')
+    expect(JSON.parse(readFileSync(join(home, '.specialist-agent', 'perfis.json'), 'utf8')).perfis).toEqual({ meu: {} })
+    expect(readFileSync(join(storedPath(ctl, 'claude:skill:remotion-video'), 'notes.md'), 'utf8')).toBe(`Renders go to ~${sep}videos.`)
+    const connector = JSON.parse(readFileSync(storedPath(ctl, 'claude:mcp:github'), 'utf8'))
+    expect(connector.env).toEqual({ GITHUB_TOKEN: '', GH_HOST: '${HOST}' })
+    expect(readdirSync(temp)).toEqual([])
+
+    // A second restore of the same copy: everything is already here, nothing changes.
+    const again = snapshot(home)
+    expect(restoreBackup(ctl, backup, { tempRoot: temp }).items.every((i) => i.status === 'exists')).toBe(true)
+    expect(snapshot(home)).toEqual(again)
+  })
+
+  it('an unreadable library manifest on this computer stops the restore without writing anything', () => {
+    const { ctl: from } = source()
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const { ctl, home } = target()
+    write(ctl.library.file, '{ quebrado')
+    const before = snapshot(home)
+    for (const simulate of [true, false]) expect(() => restoreBackup(ctl, backup, { simulate, tempRoot: tempFolder('sa-restore-root-') })).toThrow(expect.objectContaining({ code: 'library' }))
+    expect(snapshot(home)).toEqual(before)
+  })
+
+  it('a failure inside the import is `partial` for real and `library` in the plan; a temporary folder that cannot be made is `files`', () => {
+    const { ctl: from } = source()
+    const backup = parseBackup(buildBackup(from, { computer: COMPUTER }).text)
+    const temp = tempFolder('sa-restore-root-')
+    // A controller whose import fails after its own checks (as `addOrders` could, after items went in).
+    const failing = {
+      environment: { home: '/home/bia' },
+      library: { check: () => undefined },
+      importLibrary: () => {
+        throw new Error('disk full')
+      },
+    } as unknown as ReturnType<typeof createContextController>
+    expect(() => restoreBackup(failing, backup, { tempRoot: temp })).toThrow(expect.objectContaining({ code: 'partial', message: 'disk full' }))
+    expect(() => restoreBackup(failing, backup, { simulate: true, tempRoot: temp })).toThrow(expect.objectContaining({ code: 'library' }))
+    expect(readdirSync(temp)).toEqual([])
+    expect(() => restoreBackup(failing, backup, { tempRoot: join(temp, 'nao', 'existe') })).toThrow(expect.objectContaining({ code: 'files' }))
+  })
+})
+
+describe('buildBackup with files that cannot be read', () => {
+  /** A controller whose library lists one skill whose file is not on disk (as a locked or vanished file reads). */
+  function stub(exportLibrary?: () => never) {
+    const folder = tempFolder('sa-lib-')
+    return {
+      environment: { home: '/home/ana' },
+      library: { folder, inspect: () => ({ state: 'ok', manifest: {} }) },
+      exportLibrary:
+        exportLibrary ??
+        (() => ({
+          manifest: { versao: 1, guardados: [{ id: 'claude:skill:a', ia: 'claude', alavanca: { modo: 'arquivo', caminho: '~/.claude/skills/a' }, para: 'claude/skill/a' }], ordens: {} },
+          items: [{ id: 'claude:skill:a', ai: 'claude', kind: 'skill', name: 'a', path: 'claude/skill/a', source: '', files: [{ path: 'claude/skill/a/SKILL.md', size: 3, link: false }] }],
+          leftOut: [],
+          profiles: null,
+        })),
+    } as unknown as ReturnType<typeof createContextController>
+  }
+
+  it('leaves out only the item whose file cannot be read, as `unreadable`', () => {
+    const built = buildBackup(stub(), { computer: COMPUTER })
+    expect(built.items).toBe(0)
+    expect(built.backup.leftOut).toEqual([{ id: 'claude:skill:a', ai: 'claude', reason: 'unreadable' }])
+  })
+
+  it('an item copy the export cannot read is `files`, not a manifest error', () => {
+    const ctl = stub(() => {
+      throw new Error('EBUSY: resource busy or locked')
+    })
+    expect(() => buildBackup(ctl, { computer: COMPUTER })).toThrow(expect.objectContaining({ code: 'files' }))
+  })
+})

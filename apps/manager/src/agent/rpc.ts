@@ -6,6 +6,7 @@ import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
 import type { BootData, Entry, Lang, OpenTarget, RequestAction, RequestOrigin, Settings } from '../shared/types.ts'
 import type { Account } from './account/account.ts'
+import { type DriveBackup, createDriveBackup } from './account/backup.ts'
 import type { SelfUpdate } from './update.ts'
 import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
@@ -32,6 +33,8 @@ interface RpcDeps {
   autoLang: (ctx?: CallContext) => Lang
   /** The security report (tests: with a fake managed policy). */
   reports?: SecurityReports
+  /** The library backup in Drive (tests: with a fake Drive and temp folder). */
+  backup?: DriveBackup
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -108,6 +111,9 @@ export function createRpc(d: RpcDeps) {
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
+  const backup =
+    d.backup ??
+    createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {
@@ -342,6 +348,11 @@ export function createRpc(d: RpcDeps) {
       if (!folder) return { ok: false }
       return { ok: true, path: reports.save(folder, lang()) }
     },
+    // The library backup in Drive: listing reads only; sending, the plan and the restore only with the key (drive-backup-and-export.md R1).
+    backupList: async () => backup.list(),
+    backupNow: async () => (inWindow(null), backup.backupNow(lang())),
+    backupPlan: async (id) => (inWindow(null), backup.plan(text(id, 200), lang())),
+    backupRestore: async (id) => (inWindow(null), backup.restore(text(id, 200), lang())),
     // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
     // id: the id of the line the person confirmed (a hash of its path, never a path). The agent trashes only the file of its
     // own new find with that id: a usage read that reordered or changed the projects in between cannot point to another file.

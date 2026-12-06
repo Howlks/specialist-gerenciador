@@ -25,12 +25,13 @@ R14. Error: prints the list and exits with 1. Success: prints the count of proje
 R15. A catalog without the top-level lists (`itens`, `pacotes`) or maps (`tipos`, `categorias`, `ambientes`, `prerequisitos`), with an item or pack that is not an object, or stats without `repos` is reported as errors, never as an exception; the other checks only run once the shape is right.
 R16. Exact versions (`validatePinning`, rule of the core's `unpinnedPackages`): every install line (`cmd`, the `one` lines and the `all` of `repo`) that runs `npx`, `bunx`, `pnpm dlx`, `uvx` or `uv tool install` names each package with an exact version. The texts that tell the person to run one (`run`, `note`, `i.msg`, `i.msgWin`, `i.msgMac` and their `en` versions, `shownTexts`) follow the same rule, since the person copies them. A quoted command inside a line (`bash -c "npx …"`) is read too, and the extra packages of `--with`, `-w` and `--with-editable` in `uvx` and `uv tool install` need `==<versão>`. On npm, `<pacote>@<n.n.n>` with an optional suffix (`-rc.1`), also in `-p` and `--package`; in `uvx`, `<pacote>@<versão>`; in `--from` and `uv tool install`, `<pacote>==<versão>`; a PyPI version starts with a digit. A git source ends with the full commit: `@<40 hex>` in uv, `#<40 hex>` on npm. `@latest`, another tag, a range (`^`, `~`, `>=`, `*`), a wildcard and a package without a version are errors, with the item, the package and the line. Every line of `data/catalogo.json` follows it (`planned/security-phase-2.md` R4).
 R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rule as the core (`core/catalog-validate-download.md` R22).
+R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` (`core/connector-tools.md` R2, R3: a name `^[A-Za-z0-9_.-]{1,64}$` once per list, at most 100 tools, descriptions of 1 to 160 characters, `toolsCheckedAt` a real date not in the future, `toolsSource` `author`, the extra fields only with `tools`, `tools` only on an MCP connector), plus `descEn` on every tool.
 
 ## Files
 
-- `scripts/validate.mjs:232` — `validateCatalog`
-- `scripts/validate.mjs:55` — `validateId`; `:64` — `validateAdvanced`; `:26` — `validateOneLines`; `:37` — `validatePinning` (R16, R17)
-- `scripts/validate.mjs:109` — `validatePreview`; `:165` — `validateVideos`; `:192` — `validateVideoQuery`; `:202` — `validateFilters`
+- `scripts/validate.mjs:243` — `validateCatalog`
+- `scripts/validate.mjs:56` — `validateId`; `:65` — `validateAdvanced`; `:27` — `validateOneLines`; `:38` — `validatePinning` (R16, R17); `:224` — `validateTools` (R18)
+- `scripts/validate.mjs:110` — `validatePreview`; `:166` — `validateVideos`; `:193` — `validateVideoQuery`; `:203` — `validateFilters`
 - `packages/core/src/pinning.ts:112` — `unpinnedPackages`; `:132` — `installLines`; `:141` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:67` — runs the validation in the data build
@@ -43,6 +44,7 @@ R17. `seg.commit`, when present, is 40 lowercase hex (`COMMIT_RE`), the same rul
 - `apps/web/test/media.test.tsx` — preview (`:29-67`, with the folder named after the id and the content check of R11), videos and the old `video` field, and the whole catalog passing the rules (`:167-171`)
 - `packages/core/test/pinning.test.ts` — R16: rejects `@latest`, `@next`, no version, `^`, `~`, `>=`, `*`, `==1.*`, `uvx` and `uv tool install` without a version and a git source without a commit, in `cmd`, `one` and `repo.all`, in the `run`, `note` and `msg` texts, in a quoted command and in `--with`; accepts `@1.2.3`, `-rc.1`, `-p`, `--package=`, `==1.2.3`, extras and `@<40 hex>`; every line of the real catalog passes. R17: a short, uppercase or flag-like `seg.commit` is refused
 - `tests/test-video-suggestions.mjs` — `videoQuery` of R10: 3 to 80 characters, no line break or outer space, refused on a pack
+- `packages/core/test/connector-tools.test.ts` — R18: a bad name, a future date and a missing `descEn` refused by the build, the same rules in the core
 - `npm test` runs the script on the real catalog
 
 ## Known failures

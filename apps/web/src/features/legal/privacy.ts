@@ -14,7 +14,8 @@ const googleAccount = {
 <li>O arquivo <code>specialist-agent.json</code> fica no seu Drive, na sua conta. Ele guarda as suas escolhas do Meu setup, os computadores onde você usa o app (nome, sistema, um resumo do PC e o que está instalado) e as skills preparadas para o Claude.ai. Nada disso passa por servidor nosso: o site e o app falam direto com o Google.</li>
 <li>No site, o acesso dura cerca de uma hora e fica guardado só no seu navegador. Ao sair, o acesso é revogado no Google.</li>
 <li>No app para o computador, a permissão fica num arquivo dentro da sua pasta de usuário, que só o seu usuário lê, até você sair da conta.</li>
-<li>Para apagar tudo, use "Apagar meus dados do Drive" no menu da conta, ou abra drive.google.com &gt; Configurações &gt; Gerenciar apps, escolha o Specialist Agent e apague os dados ocultos. Para tirar a permissão, acesse <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>Se você clicar em "Fazer cópia agora" no app, a mesma pasta oculta recebe também uma cópia da sua biblioteca e dos seus perfis do controlador de contexto (arquivos <code>specialist-agent-backup.json</code>, com o nome do computador e a data). Antes de enviar, o app tira os valores de <code>env</code>, os arquivos <code>.env</code> e os tokens e chaves nos formatos conhecidos, e troca o caminho da sua pasta de usuário por <code>~</code>. Ficam as 5 cópias mais novas de cada computador.</li>
+<li>Para apagar tudo, cópias da biblioteca inclusive, use "Apagar meus dados do Drive" no menu da conta, ou abra drive.google.com &gt; Configurações &gt; Gerenciar apps, escolha o Specialist Agent e apague os dados ocultos. Para tirar a permissão, acesse <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
 <li>O uso que o Specialist Agent faz das informações recebidas das APIs do Google segue a <a href="${LIMITED_USE_URL}">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</li>
 </ul>`,
   en: `
@@ -25,9 +26,24 @@ const googleAccount = {
 <li>The <code>specialist-agent.json</code> file lives in your Drive, in your account. It stores your My setup choices, the computers where you use the app (name, system, a PC summary and what is installed) and the skills prepared for Claude.ai. None of it goes through our servers: the website and the app talk straight to Google.</li>
 <li>On the website, access lasts about an hour and is stored only in your browser. When you sign out, access is revoked at Google.</li>
 <li>In the desktop app, the permission is kept in a file inside your user folder, readable only by your user, until you sign out.</li>
-<li>To delete everything, use "Delete my data from Drive" in the account menu, or open drive.google.com &gt; Settings &gt; Manage apps, pick Specialist Agent and delete the hidden data. To remove the permission, go to <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+<li>If you click "Back up now" in the app, the same hidden folder also gets a copy of your context controller library and profiles (<code>specialist-agent-backup.json</code> files, with the computer name and the date). Before sending, the app takes out <code>env</code> values, <code>.env</code> files, and tokens and keys in known formats, and replaces your user folder path with <code>~</code>. The 5 newest copies of each computer are kept.</li>
+<li>To delete everything, library backups included, use "Delete my data from Drive" in the account menu, or open drive.google.com &gt; Settings &gt; Manage apps, pick Specialist Agent and delete the hidden data. To remove the permission, go to <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
 <li>Specialist Agent's use and transfer of information received from Google APIs adheres to the <a href="${LIMITED_USE_URL}">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
 </ul>`,
+}
+
+// Sending and opening a pack through Drive (site/drive-share.md R9): only with that feature on. It goes into the
+// Google account section, after the drive.appdata line.
+export const driveShareText = {
+  pt: `<li>Se você usar "Salvar no Google Drive" ou "Abrir um pack do Drive", pedimos, só nesse clique, a permissão <code>drive.file</code>. Ela alcança apenas os arquivos que o site criou no seu Drive (o arquivo de texto com o link do pack) e os que você escolher na janela do Google. O site só lê o arquivo escolhido para achar o código do pack. Essa permissão fica apenas na memória da página: não é guardada no navegador e some quando você fecha ou recarrega a página.</li>`,
+  en: `<li>If you use "Save to Google Drive" or "Open a pack from Drive", we ask, only in that click, for the <code>drive.file</code> permission. It only reaches the files the website created in your Drive (the text file with the pack link) and the ones you pick in Google's window. The website only reads the picked file to find the pack code. This permission stays only in the page's memory: it isn't stored in the browser and goes away when you close or reload the page.</li>`,
+}
+
+/** The Google account section with the drive.file line before its last item (the Limited Use statement). */
+function withDriveShare(section: string, line: string) {
+  if (!line) return section;
+  const at = section.lastIndexOf("<li>");
+  return `${section.slice(0, at)}${line}\n${section.slice(at)}`;
 }
 
 // Comments on packages (giscus): only with giscus configured. The frame comes from giscus.app and only loads on click.
@@ -175,7 +191,8 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const lang = language(ctx);
   const n = esc(cfg.marca.nome);
   const student = studentAreaOn(cfg);
-  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + (accountOn(cfg) ? googleAccount[lang] : "") + (commentsOn(cfg) ? comments[lang] : "");
+  const account = accountOn(cfg) ? withDriveShare(googleAccount[lang], ctx.driveShare ? driveShareText[lang] : "") : "";
+  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "");
   const host = esc(siteHost(cfg));
   const support = supportChannels(cfg);
   const donations = privacyDonations(lang, support);

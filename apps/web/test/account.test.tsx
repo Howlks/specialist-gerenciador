@@ -91,7 +91,7 @@ describe('Google account', () => {
     await waitFor(() => expect(readState().setup).toEqual(['ollama', 'superpowers']))
     fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Apagar meus dados do Drive' }))
-    expect(screen.getByRole('alert').textContent).toMatch(/Apagar o arquivo/)
+    expect(screen.getByRole('alert').textContent).toMatch(/Apagar os arquivos do Specialist Agent do seu Google Drive, cópias da biblioteca inclusive/)
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
     expect(drive.arquivo()).toBeNull()

@@ -33,10 +33,10 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
 - `apps/web/src/lib/codes.ts:6` — `setupCode` (core `SA-` prefix)
 - `apps/web/src/lib/codes.ts:15` — `readCode`, the ids in the catalog and the ones that no longer exist
-- `apps/web/src/lib/codes.ts:21` — `codeIds` (filter by catalog)
+- `apps/web/src/lib/codes.ts:38` — `codeIds` (filter by catalog)
 - `packages/core/src/codes.ts:6` — prefixes accepted on read and `decodeCode`
 - `apps/web/src/features/setup/MySetup.tsx:86` — share box and "Limpar"
-- `apps/web/src/features/setup/Share.tsx:12` — `packLinkOf`, link and copy
+- `apps/web/src/features/setup/Share.tsx:13` — `packLinkOf`, link and copy
 - `apps/web/src/lib/external-scripts.ts:70` — `copy`
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=`
 - `apps/web/src/features/layout/Frame.tsx:38` — where `UrlEffects` is mounted

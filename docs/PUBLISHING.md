@@ -20,7 +20,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | Action | Runs by itself on | Gate | Secrets and permissions |
 |---|---|---|---|
 | **Lançar versão** | push to `v3` or `main` with `feat`, `fix`, `perf`, `refactor` or `revert` | `SA_AUTOMACAO=ligada`; the npm step also needs `SA_NPM=ligado` | `GITHUB_TOKEN` (automatic), npm trusted publishing (OIDC, no secret). Optional: `SA_GOOGLE_DESKTOP_SECRET` (Google sign-in; set since 2026-12-04). |
-| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. |
+| **Publicar o site** | push that changes the site or the data, and after the two below | `SA_AUTOMACAO=ligada` (when called by Lançar versão, it follows that gate) | `GITHUB_TOKEN`. Needs GitHub Pages turned on. Optional: the variable `SA_GOOGLE_PICKER_KEY` (the Google Picker browser key for the Drive share; empty hides it, see [ACCOUNT.md](ACCOUNT.md)). |
 | **Atualizar catálogo** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Revisar no catálogo") |
 | **Vitrine da comunidade** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Descobrir projetos** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
@@ -37,6 +37,8 @@ To turn the automation on, in **Settings > Secrets and variables > Actions > Var
 2. `SA_AUTOMACAO` with the value `ligada` (still missing). What it waited for is done: the repository is public, Pages is on and the domain is here (see [Move the domain](#move-the-domain)).
 
 To turn it off again, delete the variable (or change its value). Nothing else changes.
+
+One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PICKER_KEY`, the browser key of the Google Picker for "Salvar no Google Drive" and "Abrir um pack do Drive". It is not a secret (it reaches the browser), but it stays out of the repository: only the "Gerar os dados e o site" step of **Publicar o site** reads it. Restrict the key in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden (`docs/specs/operations/gates-and-secrets.md` R5a, [ACCOUNT.md](ACCOUNT.md)).
 
 ## What happens by itself (with the automation on)
 
