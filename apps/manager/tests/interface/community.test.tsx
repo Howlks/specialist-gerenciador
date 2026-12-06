@@ -8,6 +8,7 @@ import communitySource from '../../src/interface/src/features/discover/Community
 import sideFootSource from '../../src/interface/src/features/shell/SideFoot.tsx?raw'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { DEMO_TRENDING, demoCommunity } from '../../src/interface/src/api/demo/data'
+import { securityLevel } from '../../src/interface/src/lib/catalog'
 import { AppProvider } from '../../src/interface/src/state/context'
 import { installedIds } from '../../src/interface/src/state/derived'
 import { createStore, initialState } from '../../src/interface/src/state/store'
@@ -58,7 +59,7 @@ describe('Da comunidade (R5 to R7)', () => {
     const design = card('Design de interface caprichado')
     expect(within(design).getByText('por @ana-dev')).toBeTruthy()
     const byId = store.get().byId
-    const ok = demoCommunity().packs[0]!.items.filter((id) => byId[id]?.seg?.nivel === 'ok').length
+    const ok = demoCommunity().packs[0]!.items.filter((id) => securityLevel(byId[id]) === 'ok').length
     expect(ok).toBeGreaterThan(0)
     expect(within(design).getAllByText('Analisado')).toHaveLength(ok)
     expect(within(design).getByRole('link', { name: /Ver no GitHub/ }).getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador/issues/31')
