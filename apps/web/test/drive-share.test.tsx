@@ -10,6 +10,7 @@ import { readState } from '@/lib/state'
 import { TEXTS } from '@/lib/i18n/texts'
 import { drive as DRIVE_TEXTS } from '@/lib/i18n/texts/drive'
 import { AccountButton } from '@/features/account/AccountButton'
+import { useAccount } from '@/features/account/AccountProvider'
 import { DRIVE_FILE_SCOPE, type PickerResponse } from '@/features/drive/drive-file'
 import { OpenFromDrive } from '@/features/drive/DriveButtons'
 import { Packs } from '@/features/packs/Packs'
@@ -152,13 +153,20 @@ const openButton = () => screen.queryByRole('button', { name: 'Abrir um pack do 
 
 async function signIn() {
   fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('link', { name: /Minha conta: ana@exemplo.com/ })).toBeTruthy())
+}
+
+/** The account page's "Sair", without the rest of the page (site/account-page.md R6). */
+function SignOut() {
+  const account = useAccount()
+  return account.user ? <button onClick={() => void account.signOut()}>Sair</button> : null
 }
 
 function renderShare(config: PublicConfig = ON, onCode = vi.fn()) {
   render(
     <Providers config={config}>
       <AccountButton />
+      <SignOut />
       <Share code={CODE} />
       <OpenFromDrive onCode={onCode} />
     </Providers>,
@@ -257,7 +265,6 @@ describe('Drive share: drive.file only in the click, in memory (R2, R3)', () => 
     await waitFor(() => expect(saveButton()).toBeTruthy())
     await act(async () => fireEvent.click(saveButton()!))
     await screen.findByText('Abrir no Google Drive')
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
     await waitFor(() => expect(saveButton()).toBeNull())
     // dropped, never revoked: the revocation would end the manager's session too (R3)
@@ -266,7 +273,7 @@ describe('Drive share: drive.file only in the click, in memory (R2, R3)', () => 
     fake.g.user = { sub: '43', email: 'bia@exemplo.com', name: 'Bia' }
     fake.g.driveToken = 'dtok-bia'
     fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: /Sua conta: bia@exemplo.com/ })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('link', { name: /Minha conta: bia@exemplo.com/ })).toBeTruthy())
     await waitFor(() => expect(saveButton()).toBeTruthy())
     // the link of the file Ana saved does not show for Bia
     expect(screen.queryByText('Abrir no Google Drive')).toBeNull()

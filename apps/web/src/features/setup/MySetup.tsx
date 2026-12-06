@@ -1,6 +1,7 @@
 'use client'
 // My setup: what the user plugged in, with the dependencies, and the panel to install.
 import { useState } from 'react'
+import Link from 'next/link'
 import { setupCode } from '@/lib/codes'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -8,6 +9,8 @@ import { Button } from '@/components/Button'
 import { useToast } from '@/components/Toast'
 import { Empty } from '@/components/Empty'
 import { useInstalled } from '../installed/useInstalled'
+import { useAccount } from '../account/AccountProvider'
+import { installedCatalogIds } from '../account/account-page'
 import { Share } from './Share'
 import { SetupGroups } from './SetupGroups'
 import { InstallPanel, EmptyPanel } from './InstallPanel'
@@ -17,6 +20,8 @@ import s from './MySetup.module.css'
 
 function EmptySetup({ undo }: { undo: (() => void) | null }) {
   const T = useT()
+  // What the account's computers already have, to bring into My setup from the account page (R19).
+  const onPcs = installedCatalogIds(useAccount().devices).length
   return (
     <div className={s.setup}>
       <div className={s.main}>
@@ -26,6 +31,13 @@ function EmptySetup({ undo }: { undo: (() => void) | null }) {
             <Button variant="pri" href="/explore">{T.t('set.emptyExplore')}</Button>
             <Button href="/packs">{T.t('set.emptyPacks')}</Button>
           </div>
+          {onPcs > 0 && (
+            <p>
+              <Link href="/account" className="link">
+                {T.tn('account.onYourPcs', onPcs)}
+              </Link>
+            </p>
+          )}
           {undo && (
             <p className="note">
               {T.t('set.clearedUndo')}{' '}

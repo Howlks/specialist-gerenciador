@@ -55,6 +55,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 
 ### site (30)
 
+- [Account page](site/account-page.md)
 - [Back to top](site/back-to-top.md)
 - [Browser local state](site/local-state.md)
 - [Community](site/community.md)
