@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
+import { readGithubCounts } from '@specialist-agent/core/github-repo'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Feed } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -47,7 +48,7 @@ export function loadCatalog(ctx: Pick<Ctx, 'catalogCache'>, bundled: string = bu
 }
 
 /** Origin (scheme + domain) of an https address; null if it is not https. */
-const httpsOrigin = (site: string | undefined): string | null => {
+export const httpsOrigin = (site: string | undefined): string | null => {
   try {
     const u = new URL(String(site))
     return u.protocol === 'https:' ? u.origin : null
@@ -56,7 +57,7 @@ const httpsOrigin = (site: string | undefined): string | null => {
   }
 }
 
-const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
+export const siteFile = (site: string, file: string) => new URL(file, site.endsWith('/') ? site : site + '/').href
 
 /**
  * Downloads the catalog from the site, through the core's download (`downloadCatalog`): https only, each redirect checked
@@ -159,7 +160,7 @@ export function buildMatchIndex(cat: Catalog): MatchIndex {
 /** Only returns when the answer is unique: better to not recognize than to recognize wrong. */
 export const one = (set: Set<string> | undefined): string | null => (set && set.size === 1 ? [...set][0]! : null)
 
-const validDate = (d: string | undefined) => {
+export const validDate = (d: string | undefined) => {
   const t = Date.parse(d || '')
   return !Number.isNaN(t) && t <= Date.now() + 24 * 60 * 60 * 1000
 }
@@ -203,9 +204,17 @@ export function sanitizeFeed(f: Feed): Feed {
   const badCourses = f.cursos !== undefined && f.cursos !== true
   const app = f.app as unknown
   const badThumbs = !!app && typeof app === 'object' && 'videoThumbnails' in app && (app as { videoThumbnails?: unknown }).videoThumbnails !== true
-  if (!changed && !badCourses && !badThumbs) return f
+  // The feed's `github` through the core's rule (readGithubCounts): `repo` only as `owner/name`, counts only as whole numbers of 0 or more.
+  const github = f.github === undefined ? undefined : (readGithubCounts(f.github) ?? undefined)
+  const badGithub = f.github !== undefined && JSON.stringify(github) !== JSON.stringify(f.github)
+  if (!changed && !badCourses && !badThumbs && !badGithub) return f
   const out: Feed = { ...f, afiliados }
   if (badCourses) delete out.cursos
+  if (badGithub) {
+    // The repository link and its counts (community.md R10, R11): only `owner/name`, counts only as whole numbers of 0 or more.
+    if (github) out.github = github
+    else delete out.github
+  }
   if (badThumbs) {
     // The thumbnails switch only as `true` (drawer-and-media.md R27): anything else is dropped, so it stays off.
     out.app = { ...f.app }

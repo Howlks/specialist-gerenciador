@@ -1,4 +1,5 @@
 // Types of the public catalog (catalog/catalog.json), the same file the CLI and the app use.
+import type { ItemClaim } from '@specialist-agent/core/claim'
 import type { ConnectorTool, ToolsSource } from '@specialist-agent/core/connector-tools'
 import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 
@@ -129,6 +130,8 @@ export interface Item {
   os: Record<OperatingSystem, number>
   gh: Github
   seg?: Security
+  /** The author claim (operations/author-claim.md): the mark shows only with `reviewedAt`. */
+  claim?: ItemClaim
   /** Filter fields the catalog provides beyond what can be inferred. */
   usos?: string[]
   alvos?: string[]

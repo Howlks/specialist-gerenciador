@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
+import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
@@ -215,6 +216,18 @@ export function validateFilters(item, where) {
   return errors;
 }
 
+// The author claim (author-claim R6): the shape is the core's; the messages are the build's.
+const CLAIM_MESSAGES = {
+  claim: '"claim" precisa ser { login, since } (e "reviewedAt" depois do merge de uma mudança do autor)',
+  login: '"claim.login" precisa ser um usuário do GitHub',
+  since: '"claim.since" precisa ser uma data AAAA-MM-DD',
+  reviewedAt: '"claim.reviewedAt" precisa ser uma data AAAA-MM-DD, no mesmo dia de "since" ou depois',
+};
+export function validateClaim(item, where) {
+  if (item.claim === undefined) return [];
+  return claimProblems(item.claim).map((p) => `${where}: ${CLAIM_MESSAGES[p] || `"claim.${p.slice(4)}" não existe`}`);
+}
+
 const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
 /**
@@ -277,7 +290,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
     if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
-    errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where));
+    errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where), ...validateClaim(item, where));
   }
   for (const item of catalogo.itens) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);

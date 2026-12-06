@@ -45,9 +45,9 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 
 ## Files
 
-- `apps/manager/src/agent/controller.ts:252` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
+- `apps/manager/src/agent/controller.ts:254` — `onJobDone`: send after `registry.mark` (R5, R6, R9)
 - `apps/manager/src/agent/install-count.ts` (new) — builds and sends the request (R4, R7 to R9)
-- `apps/manager/src/agent/store.ts:12` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:254` — `settings` requires the key (R1, R2)
+- `apps/manager/src/agent/store.ts:12` — `VALID_SETTING` gains `contar`; `apps/manager/src/agent/rpc.ts:255` — `settings` requires the key (R1, R2)
 - `apps/manager/src/agent/store.ts:8` and `apps/manager/src/shared/types.ts:10` — default and type (R1)
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the option (R3)
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)

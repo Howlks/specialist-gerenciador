@@ -56,6 +56,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: filterWaitScript() }} />
         <script dangerouslySetInnerHTML={{ __html: noticeScript() }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        {/* The catalog changes feed (operations/catalog-changes-feed.md R12). */}
+        <link rel="alternate" type="application/rss+xml" title={`${config.marca.nome} · Mudanças no catálogo`} href="/feed.xml" />
       </head>
       <body>
         <Frame config={config} initialNow={Date.now()}>

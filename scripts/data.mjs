@@ -13,9 +13,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
+import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
-import { buildAppFeed } from "./feed-app.mjs";
+import { buildAppFeed, githubOf } from "./feed-app.mjs";
 import { checkProfiles } from "./profiles.mjs";
 import { validateCatalog } from "./validate.mjs";
 
@@ -37,8 +38,8 @@ export async function npmVersion(f = globalThis.fetch, ms = 5000) {
   }
 }
 
-/** The product's own repository: the site shows its stars and forks (docs/specs/site/github-stars.md). */
-export const PRODUCT_REPO = "Howlks/specialist-gerenciador";
+/** The product's own repository (from the core): the site shows its stars and forks (docs/specs/site/github-stars.md). */
+export { PRODUCT_REPO };
 
 /** Stars and forks of the product repository, from the public GitHub API without a token. Offline or error: null. */
 export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO) {
@@ -194,7 +195,7 @@ export async function main() {
   const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
   const [versao, repo, contributors] = await Promise.all([npmVersion(), repoStats(), contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds)]);
   write("catalog/catalog.json", output.catalogo);
-  write("catalog/app.json", output.app);
+  write("catalog/app.json", { ...output.app, ...githubOf(repo) });
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
   write("catalog/repo.json", { ...repo, contributors });

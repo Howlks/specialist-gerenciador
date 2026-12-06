@@ -93,6 +93,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Catalog and feed inside the agent](manager/catalog-and-feed.md)
 - [Check for updates and status](manager/update-check.md)
 - [Claude Code version and the Update Claude button](manager/claude-code-version.md)
+- [Community in the window](manager/community.md)
 - [Confirmation in the window](manager/window-confirmation.md)
 - [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)
@@ -117,7 +118,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (29)
+### core (30)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -134,6 +135,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Controller: library](core/controller-library.md) — partial
 - [Controller: profiles](core/controller-profiles.md)
 - [Controller: router and suggestion by task](core/controller-router-and-suggestion.md) — partial
+- [GitHub counts](core/github-counts.md)
 - [Google sign-in](core/google-login.md)
 - [Hardware and verdict](core/hardware-and-verdict.md)
 - [Install plan](core/install-plan.md)
@@ -149,8 +151,10 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (12)
+### operations (14)
 
+- [Author claim](operations/author-claim.md)
+- [Catalog changes feed](operations/catalog-changes-feed.md)
 - [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial

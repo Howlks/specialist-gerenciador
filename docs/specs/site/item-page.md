@@ -15,12 +15,13 @@ R4. The sitemap has one entry per item, `/items/<id>`, with the same alternates 
 R5. `?item=<id>` keeps opening the drawer on any page, the item page included (`site/item-drawer.md` R1). The item card and the drawer header have a "Ver a página do item" ("See the item page") link to `/items/<id>`; its accessible name adds the item name. The card's link does not open the drawer; on a plain left click the drawer's link closes the drawer before it goes, and a click that opens a new tab or window (Ctrl, Cmd, Shift, Alt or the middle button) leaves the drawer open.
 R6. Comments keep the giscus term `pacote:<id>` (`site/item-drawer.md` R21), so the page and the drawer show the same thread. giscus puts its frame in the first `.giscus` box of the document, so only one comments box exists at a time: while the drawer is open over the page, the page's comments leave, and they come back closed when the drawer closes.
 R7. Every new text exists in Portuguese and English and does not use "seguro", "segura", "safe" or "secure".
+R8. The header carries the drawer's author mark: "O autor revisou" (Reviewed by the author) with `@<login>` linked to the GitHub profile, only for an item whose `claim` has `reviewedAt` ([author-claim.md](../operations/author-claim.md) R7).
 
 ## Files
 
 - `apps/web/src/app/(site)/items/[id]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R3)
 - `apps/web/src/features/items/ItemPage.tsx:16` — `ItemPage`: trail, header, tabs and panel (R2)
-- `apps/web/src/features/drawer/ItemDrawer.tsx:79` — `ItemHeader`; `:236` — `ItemTabs`; `:245` — `ItemPanel` (R2, R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:80` — `ItemHeader`; `:254` — `ItemTabs`; `:263` — `ItemPanel` (R2, R5)
 - `apps/web/src/features/drawer/panel-scope.ts:16` — `DRAWER_SCOPE`; `:17` — `PAGE_SCOPE`: id prefix and heading level inside the panel (R2)
 - `apps/web/src/features/drawer/Comments.tsx:21` — `Comments`: one comments box at a time (R6)
 - `apps/web/src/features/catalog/ItemCard.tsx:85` — the card's link (R5)
@@ -32,7 +33,7 @@ R7. Every new text exists in Portuguese and English and does not use "seguro", "
 
 ## Tests
 
-- `apps/web/test/item-page.test.tsx` — the page shows the drawer's header as `h1`, with no close button and no link to itself, the trail, the tabs and their panels; the language switch; the link on the card and in the drawer, with the drawer closing only on a plain click; `?item=` opening the drawer over the item page; the giscus term of the page's comments and a single comments box with the drawer over the page; no id twice and the drawer's sections named by the drawer's headings with the same tab on both; `h2` sections on the page and `h3` in the drawer; `generateStaticParams` with every item; the metadata and the tab title; texts without the words in R7 (R1 to R7).
+- `apps/web/test/item-page.test.tsx` — the page shows the drawer's header as `h1`, with no close button and no link to itself, the trail, the tabs and their panels; the language switch; the link on the card and in the drawer, with the drawer closing only on a plain click; `?item=` opening the drawer over the item page; the giscus term of the page's comments and a single comments box with the drawer over the page; the author mark on the page and in the drawer only with `reviewedAt` (R8); no id twice and the drawer's sections named by the drawer's headings with the same tab on both; `h2` sections on the page and `h3` in the drawer; `generateStaticParams` with every item; the metadata and the tab title; texts without the words in R7 (R1 to R7).
 - `apps/web/test/seo.test.ts` — metadata of an item route and the same alternates as the sitemap, one entry per item (R3, R4).
 - `apps/web/test/export.test.ts` — `items/<id>.html` and `items/<id>/index.html` for every item, with the canonical and the title (R1, R3). Only runs with `apps/web/out` built.
 - `apps/web/test/routes.test.ts` — the route among the `(site)` pages (R1).

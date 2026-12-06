@@ -1,8 +1,11 @@
 'use client'
 // "Star on GitHub" with the stars and forks of the product repository (docs/specs/site/github-stars.md). The counts come
-// from the build (catalog/repo.json); the browser asks the public GitHub API once per tab for fresher ones and keeps
-// the answer in sessionStorage. No token, no cookie, no script from GitHub. Without a count, only the link shows.
+// from the build (catalog/repo.json) first; the browser then asks the public GitHub API with no cookie when the page
+// opens, when the tab comes back into view and every 5 minutes while it is visible, so a new or removed star shows by
+// itself. The rules (when to ask, the last good counts, the wait after a rate limit) live in
+// packages/core/src/github-counts.ts. No token, no cookie, no script from GitHub. Without a count, only the link shows.
 import { useEffect, useState } from 'react'
+import { GITHUB_COUNTS_EVERY_MS, askGitHubCounts, mergeCounts, readCountsEntry, type CountsStorage, type GitHubCounts } from '@specialist-agent/core/github-counts'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Language } from '@/lib/i18n/detect'
@@ -12,11 +15,6 @@ import s from './GitHubStars.module.css'
 
 export const GITHUB_SESSION_KEY = 'specialist-agent-github'
 
-interface Counts {
-  stars: number | null
-  forks: number | null
-}
-
 /** 842, 1,2 mil (pt) or 1.2k (en). */
 export function countLabel(n: number, lang: Language): string {
   if (n < 1000) return String(n)
@@ -24,67 +22,120 @@ export function countLabel(n: number, lang: Language): string {
   return lang === 'en' ? text.replace(/K$/, 'k') : text
 }
 
-const whole = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+// One state per page, shared by every copy of the control: the last good live counts, the request in flight, the
+// 5-minute timer and the listeners for the tab coming back into view.
+let live: GitHubCounts | null = null
+let asked: Promise<GitHubCounts | null> | null = null
+let repoAsked = ''
+let timer: ReturnType<typeof setInterval> | null = null
+const copies = new Set<(c: GitHubCounts | null) => void>()
 
-function readSession(): Counts | null {
-  try {
-    const raw = sessionStorage.getItem(GITHUB_SESSION_KEY)
-    if (!raw) return null
-    const j = JSON.parse(raw) as Record<string, unknown>
-    return { stars: whole(j.stars), forks: whole(j.forks) }
-  } catch {
-    return null
-  }
+// The stored answer is also kept in this page's memory, so the minute without a request and the wait after a rate limit
+// still hold when the browser refuses sessionStorage (for example with all cookies blocked).
+const memory = new Map<string, string>()
+
+/** The stored answer: this page's memory first (always the newest here), then sessionStorage (from an earlier page of the tab). */
+const store: CountsStorage = {
+  getItem(key) {
+    const kept = memory.get(key)
+    if (kept !== undefined) return kept
+    try {
+      return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(key)
+    } catch {
+      return null
+    }
+  },
+  setItem(key, value) {
+    memory.set(key, value)
+    try {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(key, value)
+    } catch {
+      // refused: the answer lasts in this page only
+    }
+  },
 }
 
-/** Null when neither count is known. */
-const known = (c: Counts) => (c.stars === null && c.forks === null ? null : c)
+const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden'
 
-let asked: Promise<Counts | null> | null = null
-
-/** One request per tab (sessionStorage lives in one tab), shared by every copy of the control on the page. */
-export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<Counts | null> {
-  const stored = readSession()
-  if (stored) return Promise.resolve(known(stored))
-  asked ??= f(`https://api.github.com/repos/${repo}`, { credentials: 'omit', referrerPolicy: 'no-referrer', headers: { accept: 'application/vnd.github+json' } })
-    .then(async (r): Promise<Record<string, unknown>> => (r.ok ? ((await r.json()) as Record<string, unknown>) : {}))
-    .catch((): Record<string, unknown> => ({}))
-    .then((j) => {
-      const counts = { stars: whole(j.stargazers_count), forks: whole(j.forks_count) }
-      try {
-        // A failed answer (limit, offline, blocked) is stored too, as unknown counts, so the tab does not ask again.
-        sessionStorage.setItem(GITHUB_SESSION_KEY, JSON.stringify(counts))
-      } catch {
-        // no storage: the counts last in this page only
-      }
-      return known(counts)
+/** One request at a time, shared by every copy; the stored answer is reused for a minute without a request. */
+export function refreshCounts(repo: string, f: typeof fetch = fetch): Promise<GitHubCounts | null> {
+  asked ??= askGitHubCounts({ repo, key: GITHUB_SESSION_KEY, fetch: f, now: () => Date.now(), storage: store })
+    .then((c) => {
+      // A failure resolves to the last good counts, never to a 0: the live ones of this page stay under them.
+      live = mergeCounts(c, live)
+      copies.forEach((show) => show(live))
+      return live
+    })
+    .finally(() => {
+      // Cleared when it settles, so the next visit, focus or tick can ask again.
+      asked = null
     })
   return asked
 }
 
-/** Test helper: forget the shared request. */
+function tick() {
+  if (visible()) void refreshCounts(repoAsked)
+}
+
+function startTimer() {
+  if (timer === null) timer = setInterval(tick, GITHUB_COUNTS_EVERY_MS)
+}
+
+function stopTimer() {
+  if (timer !== null) clearInterval(timer)
+  timer = null
+}
+
+/** The tab came back into view or the window got the focus: ask (if the answer is older than a minute) and restart the timer; hidden, nothing runs. */
+function onVisibility() {
+  if (!visible()) return stopTimer()
+  void refreshCounts(repoAsked)
+  startTimer()
+}
+
+/** A copy of the control joins the page: the first one starts the timer and the listeners, the last one to leave stops them. */
+function join(repo: string, show: (c: GitHubCounts | null) => void): () => void {
+  repoAsked = repo
+  copies.add(show)
+  // The answer kept in this tab shows at once, before any request.
+  live = mergeCounts(live, readCountsEntry(store, GITHUB_SESSION_KEY))
+  if (live) show(live)
+  if (copies.size === 1) {
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('focus', onVisibility)
+    if (visible()) {
+      void refreshCounts(repo)
+      startTimer()
+    }
+  }
+  return () => {
+    copies.delete(show)
+    if (copies.size > 0) return
+    document.removeEventListener('visibilitychange', onVisibility)
+    window.removeEventListener('focus', onVisibility)
+    stopTimer()
+  }
+}
+
+/** Test helper: forget the page state (the counts, the answer in memory, the request, the timer and the listeners). */
 export const _resetGitHubAsk = () => {
+  live = null
+  memory.clear()
   asked = null
+  copies.clear()
+  stopTimer()
+  if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility)
+  if (typeof window !== 'undefined') window.removeEventListener('focus', onVisibility)
 }
 
 /** `compact` (the header row): the star and the star count only, or the star and "GitHub" without a count. */
 export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' | 'band' | 'menu' | 'compact'; className?: string }) {
   const T = useT()
   const { github } = useConfig()
-  const [counts, setCounts] = useState<Counts>({ stars: github.stars, forks: github.forks })
-  useEffect(() => {
-    let live = true
-    refreshCounts(github.repo).then((c) => {
-      if (!live || !c) return
-      setCounts((old) => {
-        const next = { stars: c.stars ?? old.stars, forks: c.forks ?? old.forks }
-        return next.stars === old.stars && next.forks === old.forks ? old : next
-      })
-    })
-    return () => {
-      live = false
-    }
-  }, [github.repo])
+  const [fresh, setFresh] = useState<GitHubCounts | null>(null)
+  useEffect(() => join(github.repo, setFresh), [github.repo])
+  // The last good live counts of this tab, each one falling back to the build one.
+  const counts = { stars: fresh?.stars ?? github.stars, forks: fresh?.forks ?? github.forks }
   const href = `https://github.com/${github.repo}`
   const parts = [
     counts.stars !== null && T.tn('gh.starsAria', counts.stars, { n: counts.stars.toLocaleString(T.lang === 'en' ? 'en' : 'pt-BR') }),

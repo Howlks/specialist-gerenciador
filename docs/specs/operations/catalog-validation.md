@@ -29,9 +29,9 @@ R18. A connector's tools (`validateTools`): the core's `connectorToolsProblems` 
 
 ## Files
 
-- `scripts/validate.mjs:243` — `validateCatalog`
-- `scripts/validate.mjs:56` — `validateId`; `:65` — `validateAdvanced`; `:27` — `validateOneLines`; `:38` — `validatePinning` (R16, R17); `:224` — `validateTools` (R18)
-- `scripts/validate.mjs:110` — `validatePreview`; `:166` — `validateVideos`; `:193` — `validateVideoQuery`; `:203` — `validateFilters`
+- `scripts/validate.mjs:256` — `validateCatalog`
+- `scripts/validate.mjs:57` — `validateId`; `:66` — `validateAdvanced`; `:28` — `validateOneLines`; `:39` — `validatePinning` (R16, R17); `:237` — `validateTools` (R18)
+- `scripts/validate.mjs:111` — `validatePreview`; `:167` — `validateVideos`; `:194` — `validateVideoQuery`; `:204` — `validateFilters`
 - `packages/core/src/pinning.ts:112` — `unpinnedPackages`; `:132` — `installLines`; `:141` — `shownTexts`; `:14` — `COMMIT_RE`
 - `packages/core/src/filters.ts` — lists `USES`, `TARGETS` and `ACCESS_TYPES`
 - `scripts/data.mjs:67` — runs the validation in the data build

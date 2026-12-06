@@ -52,7 +52,7 @@ for (const [parent, name] of nextFolders(OUT)) {
 }
 
 const redirectPages = Object.keys(REDIRECTS).map((route) => route.slice(1) + ".html");
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...[...itemPages, ...packPages].flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...[...itemPages, ...packPages].flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));
