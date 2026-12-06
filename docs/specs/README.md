@@ -101,6 +101,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [External requests](manager/external-requests.md)
 - [Files on disk](manager/files-on-disk.md)
 - [Google account](manager/google-account.md)
+- [Hooks and permissions](manager/hooks-and-permissions.md)
 - [Install plan and advanced use](manager/install-plan-and-advanced-use.md)
 - [Install, update, enable, disable and remove](manager/install-update-toggle-remove.md)
 - [Installed screen](manager/installed-screen.md)

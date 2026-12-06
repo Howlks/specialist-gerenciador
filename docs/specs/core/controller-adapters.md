@@ -17,6 +17,7 @@ R6. The library writes its messages (item reasons, file errors) in the language 
 R7. On Windows (`os: 'win'`), the manager's connector has `command` `cmd` and `args` `["/c", "npx", ...]` in the three AIs; elsewhere, `npx` (`controller-router-and-suggestion.md` R3).
 R8. The manager's Installed scan reads Claude Code with the same library: `claudePaths` for the folders and `createClaudeAdapter` with no open project for the plugins without the `claude` command, the skills and their cost, and the user's connectors (`manager/scan-installed.md` R1 to R4 and R12). It uses the library's adapter as it is, without the manager's router, and only reads.
 R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: `claude` is Claude Code, `claude-web` the chat, and `cursor`, `codex`, `vscode`, `gemini-cli`, `opencode`, `windsurf`. Only `claude`, `cursor` and `codex` have an adapter (the library's `AIS`) and an install recipe (`INSTALL_AIS`, `packages/core/src/ai-recipe.ts:10`); the others are named only by the specs that plan them (`core/more-ais-and-manifest.md`).
+R10. Claude Code hooks and permission rules are read by the library's `readHooksAndPermissions` (pinned at `2.5.0`, [controller doc, "Hooks and permissions"](https://github.com/Howlks/specialist-agent/blob/v2.5.0/docs/areas/controller.md#hooks-and-permissions-claude-code-for-the-manager)), with no open project: the managed policy, the user's settings, the plugins, skills and subagents, and the project folders the manager passes. Switching one off or on is the library's `stashSetting` and `restoreSetting`. The manager shows them in Installed (`manager/hooks-and-permissions.md`); the adapters themselves still do not list hooks as items.
 
 ## Files
 
@@ -25,6 +26,7 @@ R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: 
 - `packages/core/src/node/context-controller.ts:130` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
+- `packages/core/src/node/hooks-and-permissions.ts:74` — `readHooksView`, `:138` — `switchOff` and `:141` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)
 - The adapters themselves: [claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/claude.ts), [cursor.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/cursor.ts), [codex.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/codex.ts) and [adapter.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/adapter.ts) in the library
 
 ## Tests
@@ -35,9 +37,10 @@ R9. The AI vocabulary, in ids, `--ai` values, the install's `ai` and the specs: 
 - `apps/manager/tests/agent/scan-on-library.test.ts` — the Installed scan equal to the adapter's items on a fake home (R8)
 - The adapters' own tests are in the library: `test/core/controller-adapters.test.ts` and, for the Codex `[[skills.config]]` of the project, `test/core/servers.test.ts`.
 - `packages/core/test/ai-recipe.test.ts` — `INSTALL_AIS` in the plan (R9)
+- `packages/core/test/hooks-and-permissions.test.ts` — the hooks and rules of every source read on a fake home, and the stash and restore byte for byte (R10)
 
 ## Known failures
 
 - Suspected: nobody checked on a real Windows whether the `cmd /c npx` connector starts in Cursor and Codex. The tests only check what is written (`packages/core/src/node/context-controller.ts:62`).
 - Cursor: `--project` without an open project creates the user skill without warning (`packages/core/src/node/context-controller.ts:87`).
-- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, hooks, `.claude/rules`, `@` imports of `CLAUDE.md`) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v2.1.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).
+- What the library does not read (Cursor commands and `.cursorrules`, Codex prompts, Cursor and Codex hooks, `.claude/rules`, `@` imports of `CLAUDE.md`; Claude Code hooks are read apart from the adapters, R10) is in its [controller doc](https://github.com/Howlks/specialist-agent/blob/v2.1.0/docs/areas/controller.md#ais-and-what-each-adapter-reads).
