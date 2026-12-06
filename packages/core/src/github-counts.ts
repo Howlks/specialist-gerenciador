@@ -1,6 +1,7 @@
 // The live star and fork counts of a GitHub repository (docs/specs/core/github-counts.md): read the public API answer,
 // decide when to ask, keep the last good counts after a failure and wait after a rate limit. It touches no page: the
 // caller passes in fetch, the clock and the storage. The site's counter uses it; the manager window will too.
+import { wholeCount } from './github-repo.ts'
 
 export interface GitHubCounts {
   stars: number | null
@@ -33,7 +34,8 @@ interface Answer {
   json(): Promise<unknown>
 }
 
-export const wholeCount = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+// One rule for a count, shared with the build counts of github-repo.ts.
+export { wholeCount }
 
 /** The counts of a GitHub API answer; null when it has neither one (a failure). */
 export function parseRepoCounts(body: unknown): GitHubCounts | null {

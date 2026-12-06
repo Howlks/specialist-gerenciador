@@ -16,7 +16,7 @@ R7. Look: a pill in two parts, like a split button: the copper star and the word
 
 ## Files
 - `apps/web/src/features/layout/GitHubStars.tsx:16` — `GITHUB_SESSION_KEY`; `:19` — `countLabel` (R5); `:61` — `refreshCounts`, one request at a time (R3, R4); `:97` — `join`, the timer and the listeners (R3); `:132` — `GitHubStars` (R1, R4 to R6)
-- `packages/core/src/github-counts.ts:116` — `askGitHubCounts`, when to ask, the last good counts and the wait after a limit (R3, R4)
+- `packages/core/src/github-counts.ts:118` — `askGitHubCounts`, when to ask, the last good counts and the wait after a limit (R3, R4)
 - `apps/web/src/features/layout/GitHubStars.module.css` — the look (R7)
 - `apps/web/src/lib/config.ts:104` — `githubRepo`, the repository and the build counts (R1, R2, R4)
 - `scripts/data.mjs:42` — `PRODUCT_REPO`; `:45` — `repoStats` (R2)
