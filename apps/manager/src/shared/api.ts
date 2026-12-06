@@ -14,6 +14,7 @@ import type {
   CommunityFeed,
   Feed,
   Hardware,
+  HooksView,
   Job,
   OpenTarget,
   OwnTrashInfo,
@@ -107,6 +108,12 @@ export interface SaCalls {
   backupPlan(id: string): Promise<RestoreResult>
   /** Restores that copy, never replacing anything here; only with the window key (R14). */
   backupRestore(id: string): Promise<RestoreResult>
+  /** The Claude Code hooks and permission rules, with where each comes from; reads only (hooks-and-permissions.md R2). */
+  hooksAndPermissions(): Promise<HooksView>
+  /** Switches a user, project or local hook or rule off, as a queue job; only with the window key (R6). null: not switchable now. */
+  settingOff(id: string): Promise<Job | null>
+  /** Puts a switched-off hook or rule back, as a queue job; only with the window key (R7). null: not switched off now. */
+  settingOn(id: string): Promise<Job | null>
   /** The live star and fork counts of the product repository, asked by the agent (community.md R14, R15); null when none is known. */
   githubCounts(): Promise<GitHubCounts | null>
 }
@@ -162,6 +169,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   claudeUpdate: true, claudeUpdateAdmin: true, claudeCheck: true,
   securityReport: true, saveSecurityReport: true,
   backupList: true, backupNow: true, backupPlan: true, backupRestore: true,
+  hooksAndPermissions: true, settingOff: true, settingOn: true,
   githubCounts: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]

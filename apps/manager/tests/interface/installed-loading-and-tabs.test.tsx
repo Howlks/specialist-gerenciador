@@ -141,19 +141,24 @@ describe('tabs (R27 to R30)', () => {
 
   test('arrows, Home and End move between the tabs and only the open one is in the Tab order', async () => {
     await mount()
+    // The demo also has hooks and permission rules: a third tab (hooks-and-permissions.md R11).
+    const hooksTab = () => tab(/^Hooks e permissões/)
+    await screen.findByRole('tab', { name: /^Hooks e permissões/ })
     firstTab().focus()
     fireEvent.keyDown(firstTab(), { key: 'ArrowRight' })
     expect(secondTab().getAttribute('aria-selected')).toBe('true')
     expect(document.activeElement).toBe(secondTab())
-    expect([firstTab().tabIndex, secondTab().tabIndex]).toEqual([-1, 0])
+    expect([firstTab().tabIndex, secondTab().tabIndex, hooksTab().tabIndex]).toEqual([-1, 0, -1])
     fireEvent.keyDown(secondTab(), { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(hooksTab())
+    fireEvent.keyDown(hooksTab(), { key: 'ArrowRight' })
     expect(document.activeElement).toBe(firstTab())
     fireEvent.keyDown(firstTab(), { key: 'ArrowLeft' })
-    expect(document.activeElement).toBe(secondTab())
-    fireEvent.keyDown(secondTab(), { key: 'Home' })
+    expect(document.activeElement).toBe(hooksTab())
+    fireEvent.keyDown(hooksTab(), { key: 'Home' })
     expect(firstTab().getAttribute('aria-selected')).toBe('true')
     fireEvent.keyDown(firstTab(), { key: 'End' })
-    expect(secondTab().getAttribute('aria-selected')).toBe('true')
+    expect(hooksTab().getAttribute('aria-selected')).toBe('true')
   })
 
   test('type and status chips count only the open tab; changing tab keeps the search and sets the chips back to all', async () => {

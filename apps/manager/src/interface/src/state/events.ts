@@ -25,6 +25,8 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
       actions.toast(text)
       if (get().settings.notify) notify('Specialist Agent', text)
     }
+    // A hook or permission rule switched off or on: the tab reads again (hooks-and-permissions.md R9).
+    if ((j.state === 'done' || j.state === 'error') && j.targets.some((k) => k.startsWith('setting:'))) void actions.loadHooks()
   }
 
   const offs = [
@@ -43,7 +45,11 @@ export function connectEvents(store: Store, api: SaApi, actions: AllActions) {
     // Usage reading that ended without a result: releases the button and replaces the "lendo" with the error.
     api.on('progress', (p) => set((s) => (p.kind === 'usage' && p.error ? { usageError: true, progress: { ...s.progress, usage: null } } : { progress: { ...s.progress, [p.kind]: p } }))),
     api.on('hw', (hw) => set({ hw })),
-    api.on('usage', (usage) => set((s) => ({ usage, progress: { ...s.progress, usage: null } }))),
+    api.on('usage', (usage) => {
+      set((s) => ({ usage, progress: { ...s.progress, usage: null } }))
+      // A new usage read may know other project folders: the hooks tab, once read, reads again (hooks-and-permissions.md R9).
+      if (get().hooks) void actions.loadHooks()
+    }),
     api.on('catalog', (catalog) => set({ catalog, byId: indexById(catalog) })),
     api.on('feed', (feed) => set({ feed: feed || {} })),
     api.on('community', (community) => community && set({ community })),
