@@ -36,7 +36,7 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 - `apps/web/src/lib/config.ts:99` — `help` in the public config (R7)
 - `apps/web/src/lib/seo.ts:18` — `packRoute`; `:54` — `packMetadata`; `:28` — `routeMetadata`, with the image (R11)
 - `apps/web/src/features/files/public-files.ts:22` — `sitemapXml` (R12)
-- `apps/web/src/features/layout/PageTitle.tsx:24` — `titleOf`, the tab title in the page language (R11)
+- `apps/web/src/features/layout/PageTitle.tsx:25` — `titleOf`, the tab title in the page language (R11)
 - `apps/web/scripts/post-build.mjs:22` — `packPages`: the `packs/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/packs.ts` — texts (R12)
 

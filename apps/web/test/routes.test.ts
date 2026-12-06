@@ -48,7 +48,7 @@ describe('English routes and the redirects of the old addresses', () => {
     for (const old of OLD) expect(current).not.toContain(old)
     expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/terms', '/pt/transparency'])
     expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/terms', '/transparency'])
-    expect([...pages['(site)']].sort()).toEqual(['/', '/badge', '/community', '/explore', '/how-it-works', '/items/[id]', '/pack', '/packs', '/packs/[id]', '/setup', '/support'])
+    expect([...pages['(site)']].sort()).toEqual(['/', '/badge', '/community', '/explore', '/how-it-works', '/items/[id]', '/pack', '/packs', '/packs/[id]', '/profiles', '/setup', '/support'])
   })
 
   it('the redirect page: meta refresh 0, a script that keeps the query and the hash, a visible link', () => {

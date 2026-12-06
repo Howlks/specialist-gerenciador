@@ -35,7 +35,7 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Files
 
-- `scripts/data.mjs:140` — `generateData`; `:164` — `readInputs`; `:173` — `main`; `:28` — `npmVersion`; `:43` — `repoStats`; `:62` — `mergeContributors`; `:95` — `contributorList` (R23)
+- `scripts/data.mjs:141` — `generateData`; `:168` — `readInputs`; `:178` — `main`; `:29` — `npmVersion`; `:44` — `repoStats`; `:63` — `mergeContributors`; `:96` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `scripts/public-catalog.mjs:39` — `buildPublicCatalog`; `:15` — `sealOf`; `:34` — `gateRisk`
 - `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
