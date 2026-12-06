@@ -22,15 +22,15 @@ R6. Each publish is a new commit on `gh-pages`. A site equal to the published on
 R11. `npm run build` runs, in this order: `scripts/data.mjs`, the `apps/web` build (with `postbuild`) and `scripts/maintenance.mjs`. The mode acts only with `ligada: true` and `MANUTENCAO=1`, which only the build step of "Publish site" sets (R3): Validate, the `testar` job of "Release" and `npm test` build and test the real site. When it acts, every `.html` in `apps/web/out` except the legal pages becomes the notice, `404.html` included; when it does not act, the script exits with 0 without touching anything.
 
 **Edge cases**
-R12. An Action called by another one accepts the `ref` input (tag or branch) and checks it out. "Release" passes the tag of the new version: the site goes out from the tag, not from the branch.
+R12. An Action called by another one accepts the `tag` input and checks it out. "Release" passes the tag of the new version, which its own job created: the site goes out from the tag, not from the branch. Empty (push, "Run workflow", after another workflow) it checks out the run's commit. The input was `ref`; it is named for what it carries, and CodeQL no longer takes it for a pull request's head (its heuristic flags a checkout from a field named like `ref`, `head` or `branch` in a workflow that `workflow_run` starts).
 R13. `publicar` requires the `gh-pages` branch on `origin`. Without it, `git fetch` fails and the script stops.
 R14. `postbuild` stops the build if `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `courses.json`, `community.json`, `install.ps1`, `install.sh`, `badge/install.svg`, `terms.html`, `pt/terms.html`, `.well-known/security.txt`, `robots.txt`, a redirect page of an old address or an old file name is missing (`site/routes-and-static-export.md` R9). It does not require `CNAME`: only the Action (R3) and `publicar` (R5) require it.
 R15. GitHub Pages serves the notice pages with status 200, and the replaced `404.html` with 404 for unknown paths: a static host cannot answer 503, so the notice relies on `noindex` (`site/maintenance-mode.md` R6).
 
 ## Files
 
-- `.github/workflows/publicar-site.yml:33` — gate and triggers; `:17` `ref` input; `:47` build step with `MANUTENCAO=1`
-- `.github/workflows/lancar-versao.yml:237` — calls publishing with the tag
+- `.github/workflows/publicar-site.yml:38` — gate; `:11` — triggers; `:22` — `tag` input; `:54` — build step with `MANUTENCAO=1`
+- `.github/workflows/lancar-versao.yml:249` — calls publishing with the tag
 - `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
 - `scripts/maintenance.mjs:23` — when the mode acts
 - `data/manutencao.json` — switch and text of the notice

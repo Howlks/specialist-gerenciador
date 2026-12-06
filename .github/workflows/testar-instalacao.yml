@@ -11,10 +11,6 @@ name: Install test · Testar a instalação
 on:
   workflow_call:
     inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
       # Name of an artifact of the same run with the .tgz and its SHA256SUMS.txt: the package that the release ships.
       # Empty (Validate): the package is built here from the checkout.
       pacote:
@@ -33,7 +29,7 @@ jobs:
         include:
           # node: the Node on the PATH when installing (sistema: a usable Node 24, which the installer must NOT use;
           # proprio: an unusable or moving one). The agent always ends on the Node the installer downloads. The values
-          # stay as they are: they name the jobs, which are required checks.
+          # stay as they are (check-agent.mjs --node reads them); the job name shows them English first.
           # casa: acento replaces the home folder (HOME or USERPROFILE) with one that has a space and an accent.
           # antes: what goes in front of the PATH only in the install step (node18, or nvm: a node in ~/.nvm).
           - os: ubuntu-latest
@@ -51,15 +47,14 @@ jobs:
           - os: windows-latest
             node: sistema
             casa: acento
-    name: ${{ matrix.os }} (Node ${{ matrix.node }})
+    name: ${{ matrix.os }} (${{ matrix.node == 'sistema' && 'system Node · Node do sistema' || 'own Node · Node próprio' }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
       SA_NO_NET: "1"
     steps:
+      # The commit of the calling run: no caller passed another one, and the unused ref input is gone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref }}
       - name: Node 18, for the installer to refuse · Node 18, para o instalador recusar
         if: matrix.antes == 'node18'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

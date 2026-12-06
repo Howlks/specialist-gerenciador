@@ -74,6 +74,7 @@ function load(file) {
     const keys = children(job.lines);
     const perms = keys.permissions ? children(keys.permissions.lines) : null;
     jobs[name] = {
+      name: unquote(keys.name?.value ?? ""),
       if: keys.if ? keys.if.value : "",
       needs: keys.needs ? list(keys.needs.value) : [],
       permissions: perms && Object.fromEntries(Object.entries(perms).map(([k, v]) => [k, v.value])),
@@ -494,11 +495,16 @@ test("video suggestions: the gated suggest job, the ungated cleanup and the YouT
   assert.doesNotMatch(wf.text, /git push|git commit|upload-artifact/);
 });
 
-test("names on GitHub: every workflow and step name is English first, the Portuguese after (github-surfaces R1)", () => {
+test("names on GitHub: every workflow, job and step name is English first, the Portuguese after (github-surfaces R1, R8)", () => {
   const english = /^[\x20-\x7E]+ · \S.*$/;
   let stepsSeen = 0;
   for (const wf of workflows) {
     assert.match(wf.name, english, `${wf.file}: workflow name "${wf.name}"`);
+    // Without a name, the Actions tab and the pull request checks show the job id, which stays Portuguese.
+    for (const [id, job] of Object.entries(wf.jobs)) {
+      if (id === "instalar") continue; // the matrix job, named per case below
+      assert.match(job.name, english, `${wf.file}: job ${id} named "${job.name}"`);
+    }
     for (const line of wf.lines) {
       const m = /^\s*- name: (.+)$/.exec(line);
       if (!m) continue;
@@ -510,8 +516,10 @@ test("names on GitHub: every workflow and step name is English first, the Portug
     assert.doesNotMatch(wf.text, /--(add-|remove-)?label[ =]?["']?(aprovado|curadoria|em-analise)\b/, `${wf.file}: an old label name used to write`);
   }
   assert.ok(stepsSeen >= 40, `only ${stepsSeen} named steps`);
-  // The matrix job names are required checks: they keep their values (install-test).
-  assert.match(byFile["testar-instalacao.yml"].text, /name: \$\{\{ matrix\.os \}\} \(Node \$\{\{ matrix\.node \}\}\)/);
+  // The matrix job: the system and the Node case, English first; the matrix values stay (check-agent.mjs reads them).
+  const install = byFile["testar-instalacao.yml"].jobs.instalar;
+  assert.equal(install.name, "${{ matrix.os }} (${{ matrix.node == 'sistema' && 'system Node · Node do sistema' || 'own Node · Node próprio' }})");
+  assert.match(install.runs.join("\n"), /check-agent\.mjs --node=\$\{\{ matrix\.node \}\}/);
 });
 
 test("the label sync: gated on push, free on Run workflow, every label through the script (github-surfaces R2)", () => {

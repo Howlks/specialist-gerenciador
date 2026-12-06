@@ -14,11 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       items:
-        description: "Up to 24 catalog ids, comma-separated (empty: this week's rotation) · Até 24 ids do catálogo, separados por vírgula"
+        description: "Up to 24 catalog ids, comma-separated (empty: this week's rotation) · Até 24 ids do catálogo, separados por vírgula (vazio: o rodízio da semana)"
         required: false
         default: ""
       since_days:
-        description: "Videos published in the last N days, 1 to 365 (empty: the rotation window) · Vídeos dos últimos N dias, de 1 a 365"
+        description: "Videos published in the last N days, 1 to 365 (empty: the rotation window) · Vídeos dos últimos N dias, de 1 a 365 (vazio: a janela do rodízio)"
         required: false
         default: ""
 
@@ -32,6 +32,7 @@ concurrency:
 
 jobs:
   cleanup:
+    name: Clean up old suggestions · Limpar sugestões antigas
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,6 +48,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   suggest:
+    name: Suggest videos · Sugerir vídeos
     needs: cleanup
     # !cancelled(): a failed cleanup does not hold the suggestions (it runs again the next day), but a cancel stops them.
     # On the schedule only the weekly cron searches; the daily one is the cleanup's.

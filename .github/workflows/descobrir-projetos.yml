@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   descobrir:
+    name: Discover projects · Descobrir projetos
     if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
     runs-on: ubuntu-latest
     timeout-minutes: 10

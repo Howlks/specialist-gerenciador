@@ -78,7 +78,7 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
   const call = async (method, path, body, { allow404 = false } = {}) => {
     const r = await fetchFn(`https://api.github.com/repos/${repo}/${path}`, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (allow404 && r.status === 404) return null;
-    if (!r.ok) throw new Error(`GitHub answered ${r.status} to ${method} ${path.split("?")[0]}`);
+    if (!r.ok) throw Object.assign(new Error(`GitHub answered ${r.status} to ${method} ${path.split("?")[0]}`), { status: r.status });
     return r.status === 204 ? null : r.json();
   };
   return {
@@ -100,23 +100,39 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
  * Makes sure a label exists with its color and description. The new name exists: it is updated (an earlier name that
  * also exists is left alone). Only an earlier name exists: it is renamed, so its issues keep it. Neither: it is created.
  * Returns "updated", "renamed" or "created".
+ * Two runs at the same time (workflows in different concurrency groups) can both see only the old name: the second
+ * rename then gets 404 (the old name is gone) or 422 (the new name exists), and the second create gets 422
+ * (already_exists). Then the new label is read again and, when it exists, updated, as `gh label create --force` did.
  */
 export async function ensureLabel(gh, name) {
   const spec = LABELS[name];
   if (!spec) throw new Error(`unknown label: ${name}`);
   const fields = { color: spec.color, description: spec.description };
-  if (await gh.label(name)) {
+  const update = async () => {
     await gh.updateLabel(name, { new_name: name, ...fields });
     return "updated";
-  }
+  };
+  const raced = async (error) => {
+    if (![404, 422].includes(error?.status) || !(await gh.label(name))) throw error;
+    return update();
+  };
+  if (await gh.label(name)) return update();
   for (const old of spec.old) {
     if (await gh.label(old)) {
-      await gh.updateLabel(old, { new_name: name, ...fields });
-      return "renamed";
+      try {
+        await gh.updateLabel(old, { new_name: name, ...fields });
+        return "renamed";
+      } catch (error) {
+        return raced(error);
+      }
     }
   }
-  await gh.createLabel({ name, ...fields });
-  return "created";
+  try {
+    await gh.createLabel({ name, ...fields });
+    return "created";
+  } catch (error) {
+    return raced(error);
+  }
 }
 
 /** The open issues with the label under any of its names, without pull requests, each once. */

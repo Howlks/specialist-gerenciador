@@ -88,6 +88,49 @@ test("ensureLabel: old only is renamed, both keep the old, neither creates, new 
   await assert.rejects(ensureLabel(c.gh, "aprovado"), /unknown label/);
 });
 
+test("ensureLabel: a run that loses the race to another one updates the label instead of failing (R2)", async () => {
+  const fail = (status) => Object.assign(new Error(`GitHub answered ${status}`), { status });
+  // Both runs saw only "aprovado"; the other one renamed it first: the PATCH on the old name gets 404.
+  const renamed = fakeRepo({ labels: ["aprovado"] });
+  let firstRead = true;
+  renamed.gh.label = async (n) => {
+    if (n === "approved" && firstRead) {
+      firstRead = false;
+      return null;
+    }
+    return renamed.store.get(n.toLowerCase()) ?? null;
+  };
+  const patch = renamed.gh.updateLabel;
+  renamed.gh.updateLabel = async (n, body) => {
+    if (n === "aprovado") {
+      await patch("aprovado", { new_name: "approved" });
+      throw fail(404);
+    }
+    return patch(n, body);
+  };
+  assert.equal(await ensureLabel(renamed.gh, "approved"), "updated");
+  assert.deepEqual(renamed.calls.at(-1), ["updateLabel", "approved", { new_name: "approved", color: "2DA44E", description: LABELS.approved.description }]);
+  // Neither existed for both runs; the other one created it first: the POST gets 422 (already_exists).
+  const created = fakeRepo();
+  created.gh.createLabel = async (body) => {
+    created.store.set(body.name.toLowerCase(), { name: body.name });
+    throw fail(422);
+  };
+  assert.equal(await ensureLabel(created.gh, "in-review"), "updated");
+  assert.deepEqual(created.calls.map((c) => c.slice(0, 2)), [["updateLabel", "in-review"]]);
+  // Any other error, or the label still missing after the 422, is not hidden.
+  const refused = fakeRepo();
+  refused.gh.createLabel = async () => {
+    throw fail(422);
+  };
+  await assert.rejects(ensureLabel(refused.gh, "in-review"), /422/);
+  const forbidden = fakeRepo({ labels: ["curadoria"] });
+  forbidden.gh.updateLabel = async () => {
+    throw fail(403);
+  };
+  await assert.rejects(ensureLabel(forbidden.gh, "curation"), /403/);
+});
+
 test("hasLabel reads the new and the old name, case ignored (R3)", () => {
   assert.ok(hasLabel(["claim", "aprovado"], "approved"));
   assert.ok(hasLabel([{ name: "Approved" }], "approved"));
@@ -171,7 +214,7 @@ test("the REST client: label lookups by name, 404 as missing, an unknown label a
   assert.deepEqual(await gh.openIssues("em-analise"), []);
   assert.deepEqual(await gh.openIssues("curation"), [{ number: 1 }]);
   const failing = github({ fetchFn: async () => new Response("", { status: 403 }) });
-  await assert.rejects(failing.createLabel({ name: "x" }), /403/);
+  await assert.rejects(failing.createLabel({ name: "x" }), (e) => e.status === 403 && /403/.test(e.message));
 });
 
 // ---------- the forms (R5, R6)

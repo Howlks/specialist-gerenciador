@@ -36,7 +36,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`, value of `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:20` — `buildAppFeed`, used in the build
 - `scripts/app.mjs:2` — `npm run app`
-- `.github/workflows/lancar-versao.yml:88-90` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
+- `.github/workflows/lancar-versao.yml:90-92` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
 
 ## Tests
 

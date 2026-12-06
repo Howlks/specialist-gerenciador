@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   check:
+    name: Check the claim · Conferir o pedido de autoria
     # A label other than claim or the approval label (approved, or aprovado before the rename) does not run it again.
     if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && contains(github.event.issue.labels.*.name, 'claim') && (github.event.action != 'labeled' || github.event.label.name == 'claim' || github.event.label.name == 'approved' || github.event.label.name == 'aprovado'))
     runs-on: ubuntu-latest

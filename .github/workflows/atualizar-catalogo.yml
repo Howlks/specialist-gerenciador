@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   atualizar:
+    name: Update the catalog · Atualizar o catálogo
     if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
     runs-on: ubuntu-latest
     timeout-minutes: 45

@@ -62,6 +62,8 @@ Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So
 
 giscus finds a package's conversation by the category **name** (`categoria`), and creates new ones in the category **id** (`categoriaId`). The id does not change with a rename; the name does. So the data build reads the current name of the category with that id (same GraphQL call as the community page) and the site uses it instead of `categoria`; without a token it uses `categoria` from the config. After the owner renames **Pacotes** to **Packs**, also change `categoria` to `"Packs"` in `data/config.json`, so a local build without a token matches too.
 
+**Right after renaming the categories, republish the site.** The giscus name is read only at build time: until the next publication the live site still sends "Pacotes", so an item's existing comments do not load and a first comment can open a second conversation for the same item. Either run **Actions > Publish site > Run workflow** as soon as the categories are renamed, or change `categoria` to `"Packs"` in `data/config.json` in the same sitting and push it to `v3`, which publishes the site (`site/community-hub.md`, Known failures).
+
 ## Support: Pix and GitHub Sponsors
 
 Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/support` page, with no link. Both are on since 2026-12-04.
