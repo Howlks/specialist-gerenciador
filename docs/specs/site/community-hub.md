@@ -32,7 +32,7 @@ R13. Profiles by task: always there. "Perfis por tarefa" ("Profiles by task") sa
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:9` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:63` — `mergeContributors`; `:96` — `contributorList` (R8)
+- `scripts/data.mjs:64` — `mergeContributors`; `:97` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests

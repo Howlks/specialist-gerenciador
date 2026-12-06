@@ -93,6 +93,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Catalog and feed inside the agent](manager/catalog-and-feed.md)
 - [Check for updates and status](manager/update-check.md)
 - [Claude Code version and the Update Claude button](manager/claude-code-version.md)
+- [Community in the window](manager/community.md)
 - [Confirmation in the window](manager/window-confirmation.md)
 - [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)
