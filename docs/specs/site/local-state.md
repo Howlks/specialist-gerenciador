@@ -25,7 +25,7 @@ R14. `savePC` writes `pc` and changes `os` when `pc.os` is `win` or `mac`.
 R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC and writes `src` `auto` if it found the brand, else `''`. If `os` is empty, it becomes `mac` when `pc.os` is `mac`, stays empty when `pc.os` is `linux` (there is no Linux script: `site/scripts-and-zip.md` R1); else, `win`.
 R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)). The filter script before the first paint reads `f` and `theme` from it the same way, only to know whether a filter will apply (see [explore-and-filters.md](explore-and-filters.md) R32). The notice script before the first paint reads `notice` from it the same way: when it is true it marks `html.notice-ok`, so the top notice, which is in the generated HTML, is hidden from the first frame (see [legal-pages.md](legal-pages.md)). The values these scripts carry (the key, the Brazilian time zones) go in as JSON with `<`, `>`, U+2028 and U+2029 written as `\u` escapes, so no value can close the script tag or end a line.
 R17. A write from another tab (a `storage` event on the key, or the storage cleared) is read again and shown; the next write starts from it, unknown fields included. The listener is on while some screen reads the state.
-R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-github`, the stars and forks the GitHub API gave in this browser tab (or unknown counts after a failed request), so each tab asks GitHub once ([github-stars.md](github-stars.md) R3). It holds only the two public numbers and goes away when the tab is closed.
+R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-github`, `{ stars, forks, at }`: the last good stars and forks the GitHub API gave in this browser tab and when, plus `waitUntil` after a rate limit ([../core/github-counts.md](../core/github-counts.md) R3, R5). It shows at once on the next page of the tab and is used again without a request for at most a minute ([github-stars.md](github-stars.md) R3). A failure is never stored as counts. It holds only the two public numbers and two times, and goes away when the tab is closed.
 
 ## Files
 
@@ -42,16 +42,16 @@ R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-gith
 - `apps/web/src/features/explore/filter-script.ts:8` — reading `f` and `theme` before paint
 - `apps/web/src/features/layout/notice-script.ts:7` — reading `notice` before paint (R16)
 - `apps/web/src/lib/inline-script.ts:10` — `scriptValue`, the values written into those scripts (R16)
-- `apps/web/src/features/layout/GitHubStars.tsx:13` — `GITHUB_SESSION_KEY`, the session key (R18)
+- `apps/web/src/features/layout/GitHubStars.tsx:16` — `GITHUB_SESSION_KEY`, the session key (R18)
 - `packages/sync/src/web.ts:68` — `sa-account` key
 
 ## Tests
 
 - `apps/web/test/explore.test.tsx:52` — a filter written by `changeState` comes back when Explore opens (in memory, without rereading `localStorage`)
 - `apps/web/test/state.test.ts:11` — a setup and a new field written by another tab are read again, shown, and kept on the next write; a write to another key is ignored
-- `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file, and starts each test as a session that already asked GitHub
+- `apps/web/test/setup.ts` — clears `localStorage` and the in-memory state before each file; each test starts with a fresh stored GitHub answer and a `fetch` that refuses, so no test reaches the network
 - `apps/web/test/site-header.test.tsx` — the notice script marks the page only when `notice` is true and survives a broken value; `scriptValue` leaves no `<`, `>`, U+2028 or U+2029 and reads back the same value (R16)
-- `apps/web/test/github-stars.test.tsx` — the session key: one request, kept, a failed one kept too (R18)
+- `apps/web/test/github-stars.test.tsx` — the session key: the answer kept with its time, shown at once on the next page, reused within the minute, and a 403 stores no failure (R18)
 - `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
 - `apps/web/test/logic.test.ts:168` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
