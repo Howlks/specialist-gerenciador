@@ -6,6 +6,8 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
+import { createHttpApi } from '../../src/interface/src/api/http'
+import { SideFoot } from '../../src/interface/src/features/shell/SideFoot'
 import githubLiveSource from '../../src/interface/src/features/shell/github-live.ts?raw'
 import { watchGitHubCounts } from '../../src/interface/src/features/shell/github-live'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -145,8 +147,27 @@ describe('the sidebar GitHub link with live counts (R11, R12, R14)', () => {
   })
 
   test('a failed call keeps the feed counts', async () => {
-    await mount(async () => Promise.reject(new Error('agent down')))
+    const spy = await mount(async () => Promise.reject(new Error('agent down')))
+    expect(spy).toHaveBeenCalled()
     expect(foot().textContent).toContain('1.234 estrelas, 56 forks. Abre no navegador.')
+  })
+
+  test("with the real HTTP API, the sidebar asks only the agent's githubCounts address", async () => {
+    const fetchSpy = vi.fn(async (..._args: unknown[]) => new Response(JSON.stringify({ ok: true, value: { stars: 0, forks: 3 } }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchSpy)
+    const boot = await createDemoApi().boot()
+    render(
+      <AppProvider store={createStore({ ...initialState(boot), lang: 'pt' })} api={createHttpApi()}>
+        <SideFoot />
+      </AppProvider>,
+    )
+    await flush()
+    expect(fetchSpy).toHaveBeenCalled()
+    const urls = fetchSpy.mock.calls.map(([url]) => String(url))
+    expect(new Set(urls)).toEqual(new Set(['/api/call/githubCounts']))
+    const init = fetchSpy.mock.calls[0]![1] as RequestInit
+    expect(init).toMatchObject({ method: 'POST', credentials: 'same-origin', body: '[]' })
+    expect(foot().textContent).toContain('0 estrelas, 3 forks. Abre no navegador.')
   })
 
   test('the window code names no outside address and calls no fetch', () => {

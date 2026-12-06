@@ -1,7 +1,7 @@
 // The live GitHub counts the agent asks for the window (docs/specs/manager/community.md R14, R15): a fake fetch and a
 // fake clock, nothing leaves the test.
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { createGitHubCounts } from '../../src/agent/github-counts'
+import { GITHUB_COUNTS_TIMEOUT_MS, createGitHubCounts } from '../../src/agent/github-counts'
 import { createRpc } from '../../src/agent/rpc'
 
 const T0 = Date.UTC(2026, 11, 5, 12)
@@ -27,7 +27,11 @@ function setup(answers: (() => Response)[], offline = false) {
 
 const REPO = 'Howlks/specialist-gerenciador'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+  vi.restoreAllMocks()
+})
 
 describe('agent: live GitHub counts (R15)', () => {
   test('a real 0 is kept, never hidden or replaced', async () => {
@@ -57,6 +61,49 @@ describe('agent: live GitHub counts (R15)', () => {
     tick(2_000)
     expect(await counts.get(REPO)).toEqual({ stars: 4, forks: 1 })
     expect(calls).toHaveLength(2)
+  })
+
+  test('a failed request is not followed by another one within the minute', async () => {
+    const { counts, calls, tick } = setup([() => new Response('', { status: 500 }), ok(2, 1)])
+    expect(await counts.get(REPO)).toBeNull()
+    tick(30_000)
+    expect(await counts.get(REPO)).toBeNull()
+    tick(29_000)
+    expect(await counts.get(REPO)).toBeNull()
+    expect(calls).toHaveLength(1)
+    tick(1_000)
+    expect(await counts.get(REPO)).toEqual({ stars: 2, forks: 1 })
+    expect(calls).toHaveLength(2)
+  })
+
+  test('a hung request ends at the 15 s limit as a failure: the last good counts come back and a later call asks again', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let now = T0
+    let n = 0
+    const fetch = vi.fn((_url: string, init?: { signal?: AbortSignal }) => {
+      n++
+      if (n !== 2) return Promise.resolve(ok(5 + n, 2)())
+      // The second request never answers: only the abort ends it.
+      return new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+    })
+    const counts = createGitHubCounts({ fetch: fetch as never, now: () => now, offline: () => false })
+    expect(await counts.get(REPO)).toEqual({ stars: 6, forks: 2 })
+    now += 61_000
+    let settled: unknown = 'pending'
+    const hung = counts.get(REPO).then((c) => (settled = c))
+    await vi.advanceTimersByTimeAsync(GITHUB_COUNTS_TIMEOUT_MS - 1)
+    expect(settled).toBe('pending')
+    await vi.advanceTimersByTimeAsync(1)
+    await hung
+    expect(settled).toEqual({ stars: 6, forks: 2 })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    // The shared request is released; within the minute of the try nothing is asked, after it a new request goes out.
+    now += 30_000
+    expect(await counts.get(REPO)).toEqual({ stars: 6, forks: 2 })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    now += 31_000
+    expect(await counts.get(REPO)).toEqual({ stars: 8, forks: 2 })
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 
   test('several windows asking at the same time share one request', async () => {
@@ -145,5 +192,14 @@ describe('rpc: githubCounts (R14, R15)', () => {
     const rpc = rpcWith({ github: { repo: 'javascript:alert(1)' } }, get)
     await rpc.call('githubCounts', ['evil/repo'], { confirmed: false, languages: [] })
     expect(get).toHaveBeenCalledWith('Howlks/specialist-gerenciador')
+  })
+
+  test('SA_NO_NET in the environment: the call asks nothing', async () => {
+    vi.stubEnv('SA_NO_NET', '1')
+    const fetch = vi.fn(async () => ok(3, 1)())
+    // The agent's own counts source, built by createRpc with the default offline check.
+    const rpc = createRpc({ c: { feed: {} }, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt', fetch } as never)
+    expect(await rpc.call('githubCounts', [], { confirmed: false, languages: [] })).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

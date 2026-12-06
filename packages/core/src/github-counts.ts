@@ -14,10 +14,12 @@ export const GITHUB_COUNTS_EVERY_MS = 5 * 60_000
 /** The longest wait after a rate limit (GitHub's limit window is one hour). */
 export const GITHUB_COUNTS_MAX_WAIT_MS = 60 * 60_000
 
-/** What the storage keeps: the last good counts, when they came, and the wait after a rate limit. */
+/** What the storage keeps: the last good counts, when they came, the wait after a rate limit and when a failed request went out. */
 export interface GitHubCountsEntry extends GitHubCounts {
   at: number | null
   waitUntil: number | null
+  /** When the last failed request was sent; absent after a good answer. */
+  triedAt?: number | null
 }
 
 /** The part of sessionStorage (or any other store) the helper uses. */
@@ -68,7 +70,10 @@ export function readCountsEntry(storage: CountsStorage | undefined, key: string)
   try {
     const j = JSON.parse(raw) as Record<string, unknown>
     if (!j || typeof j !== 'object') return null
-    return { stars: wholeCount(j.stars), forks: wholeCount(j.forks), at: time(j.at), waitUntil: time(j.waitUntil) }
+    const entry: GitHubCountsEntry = { stars: wholeCount(j.stars), forks: wholeCount(j.forks), at: time(j.at), waitUntil: time(j.waitUntil) }
+    const triedAt = time(j.triedAt)
+    if (triedAt !== null) entry.triedAt = triedAt
+    return entry
   } catch {
     return null
   }
@@ -76,11 +81,13 @@ export function readCountsEntry(storage: CountsStorage | undefined, key: string)
 
 const countsOf = (e: GitHubCountsEntry | null) => mergeCounts(e, null)
 
-/** Ask only after a rate-limit wait is over and when the stored answer is older than a minute. */
+const withinMinute = (since: number | null | undefined, now: number) => since != null && now >= since && now - since < GITHUB_COUNTS_FRESH_MS
+
+/** Ask only after a rate-limit wait is over and when the stored answer and the last failed try are older than a minute. */
 export function shouldAskGitHub(entry: GitHubCountsEntry | null, now: number): boolean {
   if (!entry) return true
   if (entry.waitUntil !== null && now < entry.waitUntil) return false
-  if (entry.at !== null && now >= entry.at && now - entry.at < GITHUB_COUNTS_FRESH_MS) return false
+  if (withinMinute(entry.at, now) || withinMinute(entry.triedAt, now)) return false
   return true
 }
 
@@ -120,29 +127,34 @@ export async function askGitHubCounts(opts: { repo: string; key: string; fetch: 
   // Called on its own, not as opts.fetch(...): a browser's fetch refuses another `this`.
   const get = opts.fetch
   const entry = readCountsEntry(storage, key)
-  if (!shouldAskGitHub(entry, now())) return countsOf(entry)
+  const sent = now()
+  if (!shouldAskGitHub(entry, sent)) return countsOf(entry)
+  /** A failure: the last good counts stay, and the time of the try is kept so the next request waits a minute (R4). */
+  const failed = (waitUntil: number | null = null) => {
+    write(storage, key, { stars: entry?.stars ?? null, forks: entry?.forks ?? null, at: entry?.at ?? null, waitUntil, triedAt: sent })
+    return countsOf(entry)
+  }
   let r: Answer
   try {
     // A plain GET with the default cache mode: no If-None-Match (a 304 counts against the limit without a token).
     r = (await get(githubRepoApi(repo), { credentials: 'omit', referrerPolicy: 'no-referrer', headers: { accept: 'application/vnd.github+json' } })) as Answer
   } catch {
-    return countsOf(entry)
+    return failed()
   }
   if (!r.ok) {
     const t = now()
     const waitUntil = rateLimitWait(r.status, r.headers, t)
-    if (waitUntil !== null && waitUntil > t) write(storage, key, { stars: entry?.stars ?? null, forks: entry?.forks ?? null, at: entry?.at ?? null, waitUntil })
-    return countsOf(entry)
+    return failed(waitUntil !== null && waitUntil > t ? waitUntil : null)
   }
   let body: unknown
   try {
     body = await r.json()
   } catch {
-    return countsOf(entry)
+    return failed()
   }
   const fresh = parseRepoCounts(body)
   const merged = mergeCounts(fresh, countsOf(entry))
-  if (!fresh || !merged) return countsOf(entry)
+  if (!fresh || !merged) return failed()
   write(storage, key, { ...merged, at: now(), waitUntil: null })
   return merged
 }

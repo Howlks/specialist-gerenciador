@@ -38,9 +38,16 @@ export function createGitHubCounts(d: GitHubCountsDeps) {
     if (!f || offline()) return Promise.resolve(stored(key))
     let p = asking.get(key)
     if (!p) {
-      // Same arguments as the core's request, with a time limit: a hung request would hold every window's call.
-      const timed = ((url: string, init?: Parameters<FetchLike>[1]) => f(url, { ...init, signal: AbortSignal.timeout(GITHUB_COUNTS_TIMEOUT_MS) })) as unknown as typeof fetch
-      p = askGitHubCounts({ repo, key, fetch: timed, now, storage }).finally(() => asking.delete(key))
+      // Same arguments as the core's request, with a time limit over the answer and its body: a hung request would hold
+      // every window's call. Past the limit the request is aborted, which the core counts as a failure.
+      const limit = new AbortController()
+      const timer = setTimeout(() => limit.abort(), GITHUB_COUNTS_TIMEOUT_MS)
+      ;(timer as { unref?: () => void }).unref?.()
+      const timed = ((url: string, init?: Parameters<FetchLike>[1]) => f(url, { ...init, signal: limit.signal })) as unknown as typeof fetch
+      p = askGitHubCounts({ repo, key, fetch: timed, now, storage }).finally(() => {
+        clearTimeout(timer)
+        asking.delete(key)
+      })
       asking.set(key, p)
     }
     return p
