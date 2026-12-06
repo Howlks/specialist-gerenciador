@@ -28,6 +28,21 @@ export interface AccountDeps {
 
 export type Account = ReturnType<typeof createAccount>
 
+/**
+ * The agent's first read of what is installed, with the account around it (R18): the user from the vault before the
+ * read, without waiting for it; the account starts after it, also when it fails. A failed read goes to `failed` and
+ * does not throw, so the rest of the agent's start still runs.
+ */
+export async function aroundFirstRead(account: Pick<Account, 'load' | 'start'> | null, read: () => Promise<void>, failed: (e: unknown) => void): Promise<void> {
+  account?.load().catch(() => undefined)
+  try {
+    await read()
+  } catch (e) {
+    failed(e)
+  }
+  account?.start().catch(() => undefined)
+}
+
 export function createAccount(d: AccountDeps) {
   const configured = !!(d.clientId && d.clientSecret)
   let login: DesktopLogin | null = null
@@ -57,10 +72,13 @@ export function createAccount(d: AccountDeps) {
 
   /**
    * Called once nobody is signed in: the local profile still has this computer only after a lost session, because "Sair"
-   * and "Apagar" clear it (R19). The device id is only read when the profile has computers, so nothing is created for it.
+   * and "Apagar" clear it (R19). Only a vault that is gone counts: Google's refusal deletes it (R12), while a vault that
+   * is still on disk but cannot be read says nothing about Google. The device id is only read when the profile has
+   * computers, so nothing is created for it.
    */
-  function endedHere(): boolean {
+  async function endedHere(): Promise<boolean> {
     try {
+      if (await d.vault.read().catch(() => 'unreadable')) return false
       const p = d.local.read()
       return Object.keys(p.dispositivos).length > 0 && !!p.dispositivos[d.local.deviceId()]
     } catch {
@@ -83,7 +101,7 @@ export function createAccount(d: AccountDeps) {
    */
   async function lost(l: DesktopLogin, e: unknown) {
     if (e instanceof AccountError && e.status === 401) await l.forget().catch(() => undefined)
-    return set({ busy: null, error: 'signed-out', user: null, chosen: [], ended: endedHere() })
+    return set({ busy: null, error: 'signed-out', user: null, chosen: [], ended: await endedHere() })
   }
 
   async function runSync() {
@@ -136,11 +154,16 @@ export function createAccount(d: AccountDeps) {
     loading ||= (async () => {
       const l = getLogin()
       if (!l) return
+      // A sign-in that started or ended while the files were read wins.
+      const signingIn = () => !!state.user || state.busy === 'login'
       const user = await l.user().catch(() => null)
-      // A sign-in that already ended while the vault was read wins.
-      if (state.user || state.busy === 'login') return
-      if (user) set({ user: userOf(user), chosen: chosen(d.local.read()), ended: false })
-      else set({ ended: endedHere() })
+      if (signingIn()) return
+      if (user) {
+        set({ user: userOf(user), chosen: chosen(d.local.read()), ended: false })
+        return
+      }
+      const ended = await endedHere()
+      if (!signingIn()) set({ ended })
     })()
     return loading
   }

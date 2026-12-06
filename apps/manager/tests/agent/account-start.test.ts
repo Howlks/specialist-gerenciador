@@ -1,10 +1,10 @@
 // The account at the agent's start (google-account.md R18, R19): the user from the vault before the first read of what
 // is installed, the first sync only after it, and the ended session worked out from the local files. The fake Google
 // answers through the fake network; nothing leaves the test.
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { URLS } from '@specialist-agent/sync/google'
 import { emptyProfile, saveDevice, type Profile } from '@specialist-agent/sync/profile'
-import { createAccount, type AccountDeps } from '../../src/agent/account/account'
+import { aroundFirstRead, createAccount, type AccountDeps } from '../../src/agent/account/account'
 import { validSettings } from '../../src/agent/rpc'
 import { DEFAULT_SETTINGS } from '../../src/agent/store'
 import type { Entry } from '../../src/shared/types'
@@ -75,8 +75,14 @@ describe('account at start (R18)', () => {
     await conta.load()
     expect(conta.get()).toMatchObject({ user: { name: 'Ana', email: 'ana@exemplo.com' }, busy: null, ended: false })
     expect(g.calls).toBe(0)
-    // During the read: a job's sync, the window focus and "Sincronizar agora" all wait.
-    conta.syncSoon()
+    // During the read: a job's sync (after its 5 seconds), the window focus and "Sincronizar agora" are all dropped.
+    vi.useFakeTimers()
+    try {
+      conta.syncSoon()
+      vi.advanceTimersByTime(5000)
+    } finally {
+      vi.useRealTimers()
+    }
     conta.onFocus()
     await conta.sync()
     expect(g.calls).toBe(0)
@@ -86,6 +92,41 @@ describe('account at start (R18)', () => {
     expect(g.listagens).toBe(1)
     expect(conta.get()).toMatchObject({ user: { name: 'Ana' }, error: null })
     expect(conta.get().lastSync).not.toBeNull()
+  })
+
+  test("the agent's start: the user is known while the first read runs, and a failed read still starts the account", async () => {
+    const { g, fetch } = google()
+    const disk = newDisk(withThisComputer())
+    const conta = setup(fetch, disk, () => null)
+    let fail!: (e: unknown) => void
+    const reading = new Promise<void>((_, reject) => (fail = reject))
+    const errors: unknown[] = []
+    const done = aroundFirstRead(conta, () => reading, (e) => errors.push(e))
+    // The read has not ended: the user is already there, and nothing went to the network.
+    await vi.waitFor(() => expect(conta.get().user?.name).toBe('Ana'))
+    expect(g.calls).toBe(0)
+    fail(new Error('the read failed'))
+    // The failed read does not throw, so the rest of the agent's start runs; the account starts and syncs once.
+    await expect(done).resolves.toBeUndefined()
+    expect(errors).toHaveLength(1)
+    await vi.waitFor(() => expect(conta.get().lastSync).not.toBeNull())
+    expect(g.listagens).toBe(1)
+    for (const body of g.sent) expect(body).not.toContain('"instalados":{}')
+  })
+
+  test("the agent's start with a good read: the account starts after it and nothing is reported", async () => {
+    const { g, fetch } = google()
+    const conta = setup(fetch, newDisk())
+    let finish!: () => void
+    const reading = new Promise<void>((resolve) => (finish = resolve))
+    const errors: unknown[] = []
+    const done = aroundFirstRead(conta, () => reading, (e) => errors.push(e))
+    await vi.waitFor(() => expect(conta.get().user?.name).toBe('Ana'))
+    expect(g.calls).toBe(0)
+    finish()
+    await done
+    await vi.waitFor(() => expect(g.listagens).toBe(1))
+    expect(errors).toEqual([])
   })
 
   test('a failed first read still starts the account, keeps the installed list the profile has and sends no empty list', async () => {
@@ -157,6 +198,17 @@ describe('session ended by Google (R19)', () => {
     const restarted = setup(fetch, erased)
     await restarted.load()
     expect(restarted.get()).toMatchObject({ user: null, ended: false })
+  })
+
+  test('a vault still on disk that cannot be read: nobody signed in, but Google is not blamed (R12, R19)', async () => {
+    const { g, fetch } = google()
+    const disk = newDisk(withThisComputer())
+    disk.cofre.valor = '{not json'
+    const conta = setup(fetch, disk)
+    await conta.start()
+    expect(conta.get()).toMatchObject({ user: null, ended: false })
+    expect(disk.cofre.valor).toBe('{not json')
+    expect(g.calls).toBe(0)
   })
 
   test('a computer never signed in: nothing to explain', async () => {

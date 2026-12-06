@@ -18,13 +18,13 @@ export function createVault(file: string): Vault {
     writeText(file, v, { mode: 0o600 })
   }
 
+  /**
+   * Null only when there is no vault (or it is empty). A file that is there but cannot be read (EBUSY, EPERM) throws:
+   * the sign-in reads it as nobody signed in, and the account does not take it for a session Google ended (R19).
+   */
   async function read() {
     if (!existsSync(file)) return null
-    try {
-      return readFileSync(file, 'utf8') || null
-    } catch {
-      return null
-    }
+    return readFileSync(file, 'utf8') || null
   }
 
   return { read, write }
