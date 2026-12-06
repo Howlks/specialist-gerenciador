@@ -2,14 +2,21 @@
 .row { display: grid; grid-template-columns: 46px minmax(0, 1fr) 112px 92px 178px 70px 92px; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-top: 1px solid var(--line); cursor: pointer; transition: background .1s }
 .row:first-child { border-top: 0 }
 .row:hover { background: color-mix(in srgb, var(--ink) 3%, transparent) }
+/* The table cuts what goes past its rounded border: the focus outline of a row goes inside it (installed-screen.md R33). */
+.row:focus-visible { outline-offset: -2px }
 .head { cursor: default; background: var(--panel); font-size: 11.5px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; padding-top: 8px; padding-bottom: 8px }
 .head:hover { background: var(--panel) }
 .row.static { cursor: default }
 .row.idle { grid-template-columns: 46px minmax(0, 1fr) 110px 160px 120px }
 .nm { display: flex; flex-direction: column; min-width: 0 }
 .nm b { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+/* Name with marks: only the name is cut, the marks and the busy sign stay visible (installed-screen.md R16). */
+.nm b.marked { display: flex; align-items: center; gap: 6px; min-width: 0 }
+.marked > * { flex: none }
+.marked > .nmText { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis }
 .nm small { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.off .nm, .off .meta { opacity: .55 }
+/* A disabled item: the name goes to --muted, the source line and the meta keep their tones, with no fade, so every text still reaches 4.5:1 (installed-screen.md R34). */
+.off .nm b { color: var(--muted) }
 .meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .acts { display: flex; justify-content: flex-end; gap: 2px }
 .uses { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--muted) }

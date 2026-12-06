@@ -41,7 +41,7 @@ R15. With a non-empty **Falta**, it ends with `specialist-agent install <ids>`, 
 - `packages/cli/src/commands/policy.ts` (new) — the command (R13 to R15); `packages/cli/src/args.ts:12` and `:15` — the command; `packages/cli/src/run.ts:56` — dispatch
 - `packages/cli/src/mcp/tools.ts:294` — `install_plan`; `:319` — `open_in_app` (R9)
 - `apps/manager/src/agent/ops.ts:61` — `installPlan` passes the policy (R7, R10); `apps/manager/src/agent/rpc.ts:106` — the check next to `inWindow`; `:150-194` — `plan`, `install`, `update`, `toggle`, `remove` and `rollback` (R10, R11)
-- `apps/manager/src/agent/server.ts:320` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:250` — `Plan` gets `recusados`
+- `apps/manager/src/agent/server.ts:320` — the 403 `politica` next to `confirmar`; `apps/manager/src/shared/types.ts:262` — `Plan` gets `recusados`
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:25` — rejected items and button; `apps/manager/src/interface/src/api/http.ts:110` — the 403 `politica` (R12)
 - Specs that change with it: `core/cli-commands.md` R1, `core/cli-install.md` R7 and R9, `core/mcp-connector.md` R7 and R8, `core/install-plan.md` R1, `manager/install-plan-and-advanced-use.md` R4 and R10, `manager/window-confirmation.md`, `manager/files-on-disk.md` R1, `planned/advisor.md` R4 and R5 (`instalar` without rejected items)
 

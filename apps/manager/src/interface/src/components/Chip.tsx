@@ -2,8 +2,13 @@ import type { ReactNode } from 'react'
 import { cx } from '../lib/format'
 import s from './Chip.module.css'
 
-export function Chips({ children }: { children: ReactNode }) {
-  return <div className={s.chips}>{children}</div>
+/** With `label`, the chips are a named group for the screen reader ("Filtrar por tipo", for example). */
+export function Chips({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className={s.chips} {...(label ? { role: 'group', 'aria-label': label } : {})}>
+      {children}
+    </div>
+  )
 }
 
 interface ChipProps {

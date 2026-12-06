@@ -1,5 +1,6 @@
 'use client'
 // Packs: the official ones (by theme, with the same search and the same filters as Explore), the setup code and the community showcase.
+import Link from 'next/link'
 import { useMemo, type CSSProperties } from 'react'
 import { SORT_ORDERS, filterEntries, activeFilterCount } from '@specialist-agent/core/filters'
 import { filterText } from '@specialist-agent/core/filter-texts'
@@ -100,6 +101,12 @@ export function Packs() {
         <Official />
       </Section>
       <ImportCode />
+      {/* The profiles by task, linked from here and from /community, not from the header (planned/profile-showcase.md R10). */}
+      <p className="note">
+        <Link className="link" href="/profiles">
+          {T.t('pf.packsLink')}
+        </Link>
+      </p>
       {/* A pack from Drive opens its preview on /pack, never straight into the setup (site/drive-share.md R6). */}
       <OpenFromDrive />
       <Section id="comunidade" title={T.t('pk.commH')} sub={T.t('pk.commSub')}>

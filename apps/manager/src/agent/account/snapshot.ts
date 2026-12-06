@@ -1,13 +1,15 @@
 // The snapshot of this computer that goes into the profile: what is installed and a summary of the PC.
 import { type Device, type InstalledItem, type Profile } from '@specialist-agent/sync/profile'
-import type { Entry, OS, PC } from '../../shared/types.ts'
+import { type Entry, type OS, type PC, isOtherAi } from '../../shared/types.ts'
 
 /** With no change in what is installed, the "visto em" only moves every 12 hours (avoids writing to Drive for nothing). */
 const REFRESH_SEEN = 12 * 3600e3
 
+/** What is installed for the profile; Cursor and Codex stay out, like in the window's install (manager-across-ais.md R6). */
 export function installedMap(entries: Entry[]): Record<string, InstalledItem> {
   const out: Record<string, InstalledItem> = {}
   for (const e of entries) {
+    if (isOtherAi(e)) continue
     const item: InstalledItem = { chave: e.key, nome: e.name, tipo: e.kind, ativo: e.enabled !== false }
     if (e.itemId) item.itemId = e.itemId
     const version = e.version || e.commit?.slice(0, 7)
@@ -53,8 +55,11 @@ export function deviceSnapshot(profile: Profile, d: DeviceInput, now = new Date(
   return snap
 }
 
-/** My setup items that are not yet on this computer (and that the catalog knows). */
+/**
+ * My setup items that are not yet on this computer (and that the catalog knows). An item only in Cursor or Codex is
+ * still missing: the install goes to Claude Code (manager-across-ais.md R6).
+ */
 export function chosenHere(chosen: string[], entries: Entry[], known: (id: string) => boolean): string[] {
-  const have = new Set(entries.map((e) => e.itemId).filter(Boolean))
+  const have = new Set(entries.filter((e) => !isOtherAi(e)).map((e) => e.itemId).filter(Boolean))
   return chosen.filter((id) => !have.has(id) && known(id))
 }

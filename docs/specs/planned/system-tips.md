@@ -40,9 +40,9 @@ R19. The computation runs in the window, with no network request and without sen
 ## Files
 
 - `packages/core/src/dicas.ts` — new: `calcularDicas`, the thresholds (100, 1,000, 4, 14 days, 5 uses, 3 folders) and the priority (R1 to R8)
-- `apps/manager/src/agent/usage.ts:214` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:288` — `UsageTotals`
-- `apps/manager/src/agent/scanner.ts:108` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:46` — `Entry`
-- `apps/manager/src/interface/src/state/derived.ts:57` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:36` — verdict of R8
+- `apps/manager/src/agent/usage.ts:214` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:300` — `UsageTotals`
+- `apps/manager/src/agent/scanner.ts:111` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:50` — `Entry`
+- `apps/manager/src/interface/src/state/derived.ts:65` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:36` — verdict of R8
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/manager/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/manager/src/interface/src/features/modals/DicaModal.tsx` — new (R14)
 - `apps/manager/src/interface/src/features/shell/views.ts:13` and `apps/manager/src/interface/src/state/store.ts:27` — the `dicas` view
 - `apps/manager/src/interface/src/state/actions.ts:180` — actions of R14 to R17; `apps/manager/src/agent/store.ts:11` — `dicasDispensadas` in `VALID_SETTING`; `apps/manager/src/agent/store.ts:8` — default
@@ -66,5 +66,5 @@ R19. The computation runs in the window, with no network request and without sen
 - The same `plugin:<id>` key serves two installs of the same plugin in different scopes. Without the `claude` command only the user records are listed, so the mix-up is left only with the command (`claude plugin list --json`) and in the `gitCommitSha` match by scope. suspected: R7 and the Installed list mix up the two. `apps/manager/src/agent/scanner.ts:46`, `apps/manager/src/agent/claude.ts:139`
 - suspected: `claude plugin install --scope project` is the command of R15; the flag was not checked in this repository's code. `apps/manager/src/agent/catalog.ts:114`
 - The `equivale` field starts empty: the curated `duplicado` tip only shows up after curation fills in pairs. `data/catalogo.json`
-- Outside this spec: the same tips in the terminal (`specialist-agent context`, `core/controller-cost-measurement.md` R16) and in the MCP connector; Cursor, Codex and other AIs (`planned/manager-across-ais.md` R10: no usage for now).
+- Outside this spec: the same tips in the terminal (`specialist-agent context`, `core/controller-cost-measurement.md` R16) and in the MCP connector; Cursor, Codex and other AIs (`manager/manager-across-ais.md` R10: no usage for now).
 - Outside this spec: scope of a loose skill, a connector and a project item; a project plugin installed in 3 or more projects, which calls for global scope; "Desativar todos" per tip type; community tips (`planned/community-tips.md`).

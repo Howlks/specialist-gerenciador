@@ -71,7 +71,8 @@ interface Toast {
 }
 
 export interface Filters {
-  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null } // tab null: the first tab with items
+  // tab null: the first tab with items; ai: the AI chip (manager-across-ais.md R9)
+  installed: { status: 'all' | 'up' | 'off' | 'dead' | 'stale'; type: string; q: string; tab: import('./derived').InstalledTab | null; ai: 'all' | import('../../../shared/types').Ai }
   /** Discover: the same filter as the site (groups, ranges, search and order), kept in the # of the window. */
   discover: Filter
   packs: { theme: string }
@@ -187,7 +188,7 @@ export function initialState(b: BootData): UiState {
     usageDays: 30,
     progress: {},
     checkPanelHidden: false,
-    filters: { installed: { status: 'all', type: 'all', q: '', tab: null }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
+    filters: { installed: { status: 'all', type: 'all', q: '', tab: null, ai: 'all' }, discover: discoverFromUrl() || emptyFilter(), packs: { theme: 'all' } },
     drawer: null,
     modal: null,
     openJobs: new Set(),

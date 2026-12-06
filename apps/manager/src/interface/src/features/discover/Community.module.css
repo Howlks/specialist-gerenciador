@@ -9,12 +9,12 @@
 .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
 .items li { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .item { border: 0; background: transparent; padding: 2px 0; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; text-align: left }
-.item:hover { color: var(--copper) }
+.item:hover { color: var(--copper-text) }
 .foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto }
 .foot > button, .foot > span:last-child { margin-left: auto }
 .progress { color: var(--muted); font-size: 12.5px }
 .link { color: var(--muted); font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; text-decoration: none }
-.link:hover { color: var(--copper) }
+.link:hover { color: var(--copper-text) }
 .trend { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px }
 .gain { display: inline-flex; gap: 5px; align-items: center; color: var(--ok); font-weight: 600 }
 @media (max-width: 760px) {

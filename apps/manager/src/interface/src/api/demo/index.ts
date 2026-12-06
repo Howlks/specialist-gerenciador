@@ -7,6 +7,7 @@ import desktopPkg from '@repo/apps/manager/package.json'
 import type { SaApi, SaEvent, SaEvents } from '../../../../shared/api'
 import type { Catalog } from '../../../../shared/catalog'
 import { type AccountState, type AgentSource, type AppUpdateState, CLAUDE_CODE_MIN, type ClaudeCodeState, type Entry, type Lang, type Registry, type ScanState, type WebRecord } from '../../../../shared/types'
+import { isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
@@ -107,7 +108,8 @@ export function createDemoApi(): SaApi {
       const title = en() ? `Install ${n} item${n === 1 ? '' : 's'}` : `Instalar ${n} ${n === 1 ? 'item' : 'itens'}`
       return jobs.run('install', title, p.steps, ids, done(() => {
         for (const i of p.items) {
-          if (i.status === 'skip' || entries.some((e) => e.itemId === i.id)) continue
+          // The install goes to Claude Code: an item that is only in Cursor or Codex still gets its entry (manager-across-ais.md R6).
+          if (i.status === 'skip' || entries.some((e) => e.itemId === i.id && !isOtherAi(e))) continue
           const m = byId[i.id]!
           const managed = MANAGED.includes(m.kind)
           const source = m.kind === 'mcp' ? 'mcp' : m.kind === 'skill' ? 'skill' : managed ? 'plugin' : 'program'
@@ -131,13 +133,14 @@ export function createDemoApi(): SaApi {
     },
     toggle: async (key, on) => {
       const e = find(key)
-      if (!e) return null
+      // Like the agent: without the permission (a Cursor or Codex entry), nothing goes into the queue.
+      if (!e || !e.can.toggle) return null
       const title = (on ? (en() ? 'Enable ' : 'Ativar ') : en() ? 'Disable ' : 'Desativar ') + e.name
       return jobs.run(on ? 'enable' : 'disable', title, [{ k: 'header', key, label: e.name }, { k: 'exec', file: 'claude', args: ['plugin', on ? 'enable' : 'disable', e.id] }], [key], done(() => (e.enabled = !!on)))
     },
     remove: async (key) => {
       const e = find(key)
-      if (!e) return null
+      if (!e || !e.can.remove) return null
       return jobs.run('remove', (en() ? 'Remove ' : 'Remover ') + e.name, [{ k: 'header', key, label: e.name }, { k: 'exec', file: 'claude', args: ['plugin', 'uninstall', e.id] }], [key], done(() => {
         const i = entries.indexOf(e)
         if (i >= 0) entries.splice(i, 1)

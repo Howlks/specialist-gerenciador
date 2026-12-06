@@ -21,7 +21,7 @@ R7. Window, on an installed connector (opened by key, or by id from the catalog,
 - `packages/core/src/connector-tools.ts:43` — `connectorToolsProblems` (R2, R3); `:86` — `toolDesc`; `:89` — `toolNamesDiffer` (R7)
 - `packages/core/src/node/connector-tools.ts:13` — `listedToolsTokens` (R4); `:22` — `connectorMeasurements` (R7)
 - `packages/core/src/catalog.ts:107` — the core validation calls it with `checkFuture` (R3)
-- `scripts/validate.mjs:214` — `validateTools`, the build validation with `descEn` (R2)
+- `scripts/validate.mjs:224` — `validateTools`, the build validation with `descEn` (R2)
 - `scripts/public-catalog.mjs:50` — `toolsTok` (R4)
 - `packages/cli/src/mcp/tools.ts:80` — `connectorTools`, the `tools` of `get_item` (R5)
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, drawer and item page (R6)
