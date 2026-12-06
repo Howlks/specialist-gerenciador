@@ -4,12 +4,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, test, vi } from 'vitest'
 import { EMPTY_COMMUNITY, MAX_COMMUNITY_BYTES, loadCommunity, refreshCommunity } from '../../src/agent/community'
 import { createEnv } from '../../src/agent/env'
+import type { CommunityFeed } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
 const SITE = 'https://specialistagent.com.br'
 const ctxFor = () => createEnv({ home: tempFolder('sa-community-'), os: 'linux', env: {} })
 const pack = (n: number, extra: object = {}) => ({ number: n, title: `Pack ${n}`, author: { login: 'ana', avatar: '' }, url: `https://github.com/Howlks/specialist-gerenciador/issues/${n}`, createdAt: '2026-11-20', items: ['ollama'], ...extra })
-const feed = (generatedAt: string, packs: object[] = [pack(1)]) => ({ version: 1, generatedAt, packs })
+const feed = (generatedAt: string, packs: object[] = [pack(1)]): CommunityFeed => ({ version: 1, generatedAt, packs: packs as CommunityFeed['packs'] })
 const resp = (body: unknown, init: ResponseInit = { status: 200 }) => vi.fn(async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), init))
 
 describe('community packs in the agent', () => {

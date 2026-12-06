@@ -38,7 +38,7 @@ R24. `community.json` is the public feed of the community packs, with English ke
 - `scripts/data.mjs:140` — `generateData`; `:164` — `readInputs`; `:173` — `main`; `:28` — `npmVersion`; `:43` — `repoStats`; `:62` — `mergeContributors`; `:95` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `scripts/public-catalog.mjs:39` — `buildPublicCatalog`; `:15` — `sealOf`; `:34` — `gateRisk`
-- `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`
+- `scripts/feed-app.mjs:11` — `agentPackage`; `:18` — `buildAppFeed`; `:48` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
@@ -46,7 +46,7 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true`, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24)
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true` and the `github` counts only as `owner/name` with whole counts, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures

@@ -16,8 +16,8 @@ R4. When the site cannot be reached (HTTP error, no network, timeout, invalid JS
 
 **Discover**
 R5. "Da comunidade" (From the community) shows the packs of the feed in the order of the file, up to 6. Before showing, the window runs the same core check against its own catalog: ids that are not in it are dropped and a pack left with no item is hidden. With no pack left, the section is hidden.
-R6. A community pack card is read-only: title, the author's login (`@login`, nothing when it is empty), the items with their catalog name and their catalog security seal ("Analisado", "Revise antes" or "Risco"; a community pack has no seal of its own, `operations/community-showcase.md` R20), the "Tem item com risco" (Has an item at risk) mark when an item has the `risco` seal, the progress (installed of total) and a "Ver no GitHub" (See on GitHub) link to the pack's issue, which opens in the system browser. No avatar image: it would be a request to another site.
-R7. "Instalar o que falta" (Install what is missing) opens the usual install plan with the items that are not installed (`install-plan-and-advanced-use.md`): nothing runs before the window confirmation, and an item at risk or for advanced use asks for the warnings to be accepted. With every item installed, the card shows "Pack completo" (Pack complete). Clicking an item opens its drawer.
+R6. A community pack card is read-only: title, the author's login (`@login`, nothing when it is empty), the items with their catalog name and their catalog security seal ("Analisado", "Revise antes" or "Risco"; a community pack has no seal of its own, `operations/community-showcase.md` R20), the "Uso avançado" (Advanced use) tag when an item is for advanced use, the "Um item deste pack não passou na análise de segurança." (One item in this pack did not pass the security analysis.) mark when an item has the `risco` seal, the progress (installed of total) and a "Ver no GitHub" (See on GitHub) link to the pack's issue, which opens in the system browser. No avatar image: it would be a request to another site.
+R7. "Instalar o que falta (n)" (Install what's missing (n)) opens the usual install plan with the items that are not installed (`install-plan-and-advanced-use.md`): nothing runs before the window confirmation, and an item at risk or for advanced use asks for the warnings to be accepted. With every item installed, the card shows "Pack completo" (Pack complete). Clicking an item opens its drawer.
 R8. "Em alta esta semana" (Trending this week) shows up to 6 items with a weekly star gain greater than 0 (the catalog's `trending`, `core/catalog-format.md` R22), in the order of the core's `trending` sort (`core/filters-and-search.md` R4). Each card has the name, "+N estrelas na semana" (+N stars this week), the type, the security seal and "Instalar" (Install) or "Instalado" (Installed); "Instalar" opens the plan and clicking the card opens the drawer. With no item with a gain, the section is hidden. The same order stays available in the order list of the bar (`discover-screen.md` R2).
 R9. Both sections show above the list only while no filter or search is active, so a filtered list is never pushed down.
 
@@ -27,13 +27,13 @@ R11. The GitHub link shows the star and fork counts of the feed's `github` (`ope
 R12. The window never calls `api.github.com` or any other outside address for the community or the counts: they come only from the agent (`connect-src 'self'`, `local-server.md`), and the avatars are not loaded.
 
 **Demo**
-R13. The demo has two sample community packs (one with an item at risk) and a weekly gain on some catalog items, so both sections show (`demo-and-preview.md` R2).
+R13. The demo has three sample community packs (one partly installed, one for advanced use, one with items marked "Revise antes") and a weekly gain on some catalog items, and GitHub counts in its feed, so both sections show (`demo-and-preview.md` R2).
 
 ## Files
 
 - `apps/manager/src/agent/community.ts` — `loadCommunity` (R3), `refreshCommunity` (R1, R2, R4)
 - `apps/manager/src/agent/controller.ts:275` — the community in the fetch round
-- `apps/manager/src/agent/env.ts:65` — `communityCache`
+- `apps/manager/src/agent/env.ts:67` — `communityCache`
 - `packages/core/src/community.ts` — `readCommunityFeed` (R2, R5)
 - `apps/manager/src/interface/src/features/discover/Community.tsx` — "Da comunidade" and "Em alta esta semana" (R5 to R9)
 - `apps/manager/src/interface/src/features/shell/SideFoot.tsx` — "Comunidade" and "GitHub" links (R10, R11)

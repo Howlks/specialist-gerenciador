@@ -42,7 +42,7 @@ R27. "Janela de contexto" (Context window) switches between "Do modelo" (From th
 - `apps/manager/src/agent/usage.ts:118` — reading a file in blocks; `:174` — incremental read; `:154` — `upgrade`, the index older than version 2 (R5)
 - `apps/manager/src/agent/usage.ts:214` — totals per window
 - `apps/manager/src/agent/workers/usage-worker.ts:5` — thread and windows
-- `apps/manager/src/agent/controller.ts:222` — `refreshUsage`, one read at a time
+- `apps/manager/src/agent/controller.ts:224` — `refreshUsage`, one read at a time
 - `apps/manager/src/interface/src/state/events.ts:36` — progress with `error` (R8)
 - `apps/manager/src/agent/env.ts:45` — Claude folder (the library's `claudePaths`) and `projectsDir`
 - `apps/manager/src/interface/src/state/derived.ts:57` — usage per thing (the only copy of the rule) and the "sem uso" (unused) rule
@@ -52,7 +52,7 @@ R27. "Janela de contexto" (Context window) switches between "Do modelo" (From th
 - `apps/manager/src/interface/src/state/actions.ts:197` — "Desativar todos" (disable all) (R14); `:365` — `loadTokens` (R13)
 - `apps/manager/src/agent/agent-sources.ts:114` — `resolveAgents`, the order of R19; `:23` — `agentFiles`; `:54` — `projectFolders`; `:11` — `BUILTIN_AGENTS`
 - `apps/manager/src/agent/usage.ts:73` — `headCwd` and `:234` — `agentFolders`, the folder of each transcript (R23)
-- `apps/manager/src/agent/controller.ts:319` — `agentSources`, with the folders of the last usage read
+- `apps/manager/src/agent/controller.ts:327` — `agentSources`, with the folders of the last usage read
 - `apps/manager/src/agent/rpc.ts:305` — the `agentSources` and `removeAgent` calls (R19, R21)
 - `apps/manager/src/interface/src/features/usage/AgentList.tsx:19` — the agent rows (R20 to R22)
 - `apps/manager/src/interface/src/features/modals/ConfirmModals.tsx:32` — `RemoveAgentModal`, the confirmation with the path (R21)

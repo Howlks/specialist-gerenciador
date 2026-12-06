@@ -1,11 +1,11 @@
 /** @vitest-environment jsdom */
 // Community in the window (community.md R5 to R13): "Da comunidade" and "Em alta esta semana" in Discover, the
 // Community and GitHub links in the sidebar, and no outside request from the window.
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/interface/src/App'
+import communitySource from '../../src/interface/src/features/discover/Community.tsx?raw'
+import sideFootSource from '../../src/interface/src/features/shell/SideFoot.tsx?raw'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { DEMO_TRENDING, demoCommunity } from '../../src/interface/src/api/demo/data'
 import { AppProvider } from '../../src/interface/src/state/context'
@@ -167,7 +167,8 @@ describe('sidebar links (R10 to R12)', () => {
   test('GitHub with the feed counts in the short form and whole numbers for screen readers; Community opens <site>/community', async () => {
     await mount()
     expect(foot().getAttribute('href')).toBe('https://github.com/Howlks/specialist-gerenciador')
-    expect(foot().textContent).toContain('1,2 mil')
+    // Intl puts a no-break space in the short form.
+    expect(foot().textContent!.replace(/\s/g, ' ')).toContain('1,2 mil')
     expect(foot().textContent).toContain('56 forks')
     expect(foot().textContent).toContain('1.234 estrelas, 56 forks. Abre no navegador.')
     expect(screen.getByRole('link', { name: /Comunidade/ }).getAttribute('href')).toBe('https://specialistagent.com.br/community')
@@ -192,6 +193,6 @@ describe('sidebar links (R10 to R12)', () => {
     } finally {
       vi.unstubAllGlobals()
     }
-    for (const f of ['discover/Community.tsx', 'shell/SideFoot.tsx']) expect(readFileSync(fileURLToPath(new URL('../../src/interface/src/features/' + f, import.meta.url)), 'utf8')).not.toMatch(/api\.github\.com|fetch\(/)
+    for (const src of [communitySource, sideFootSource]) expect(src).not.toMatch(/api\.github\.com|fetch\(/)
   })
 })
