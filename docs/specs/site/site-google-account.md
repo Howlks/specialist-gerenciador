@@ -68,7 +68,7 @@ R23. An item disabled on a computer (`ativo: false`) is still on its disk, so it
 - `apps/web/test/account.test.tsx:294` — a background sync failing again the same way shows no new toast; "Sincronizar agora" does (R15)
 - `apps/web/test/account.test.tsx:313` — a choice made while a sync runs stays here and reaches Drive (R5b)
 - `apps/web/test/account.test.tsx:326` — a sync running when `Apagar` starts is waited for, so none writes the file again (R14)
-- `apps/web/test/account-page.test.tsx:134` — the computers on the account page, each with its PC summary and its items in an open list, an item turned off marked (R11, R23); `:208` the loading, empty and error states (R11, R15)
+- `apps/web/test/account-page.test.tsx:136` — the computers on the account page, each with its PC summary and its items in an open list, an item turned off marked (R11, R23); `:210` the loading, empty and error states (R11, R15)
 - `apps/web/test/drive-share.test.tsx` — signing out, here or in another tab, forgets the Drive share's `drive.file` token with no `/revoke`, and a sign-out in another tab shows "Entrar com Google" here (R13, R18)
 - `packages/sync/test/` — profile (count limits on the merge), Drive (the stamp that stops a sync at the listing, R5a) and sign-in
 - `packages/sync/test/login.test.ts` — a refused Drive box sends no `/revoke` (R3); `forget` sends nothing; `signOut` still revokes
