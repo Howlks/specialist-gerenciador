@@ -285,18 +285,21 @@ function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boo
   }, [active, autoSync])
 
   // Called right in the click: no await before it, otherwise the browser blocks the Google window.
+  // The "Conta conectada" toast is for a new sign-in only: renewing the expired access of the same account ("Sincronizar")
+  // keeps account.received for what that sync brings (account-page.md R13).
   const signIn = useCallback(() => {
+    const before = user ? user.id || user.email : ''
     login.signIn().then(
       (s) => {
         setUser(s.user)
         setActive(true)
         stamp.current = null
-        announce.current = true
+        announce.current = !before || before !== (s.user.id || s.user.email)
         void sync()
       },
       error,
     )
-  }, [login, sync, error])
+  }, [login, sync, error, user])
 
   const leave = useCallback(() => {
     session.current++

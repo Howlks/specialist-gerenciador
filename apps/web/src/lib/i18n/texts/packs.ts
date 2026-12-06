@@ -32,6 +32,8 @@ export const packs = {
   "import.bad": ["Código inválido. Confira se copiou inteiro.", "Invalid code. Make sure you copied all of it."],
   "rp.title": ["Pack compartilhado", "Shared pack"],
   "rp.sub": ["Alguém te mandou este pack. Veja o que vem nele antes de pôr no seu setup.", "Someone sent you this pack. See what's in it before adding it to your setup."],
+  "rp.pcTitle": ["Itens do seu computador", "Items from your computer"],
+  "rp.pcSub": ["Veja o que vem antes de pôr no seu setup.", "See what's in it before adding it to your setup."],
   "rp.emptySub": ["Cole o código que você recebeu para ver o que vem no pack antes de pôr no seu setup.", "Paste the code you got to see what's in the pack before adding it to your setup."],
   "rp.see": ["Ver o pack", "See the pack"],
   "rp.itemsH": ["O que vem no pack", "What's in the pack"],

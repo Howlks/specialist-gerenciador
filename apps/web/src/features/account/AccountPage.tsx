@@ -30,17 +30,22 @@ export function AccountPage() {
   const mounted = useMounted()
   const account = useAccount()
   let body: ReactNode
+  // The subtitle lists what the signed-in account brings together: only with the sections (R4).
+  let signedIn = false
   // Without the client ID, the account does not exist on this site (R2).
   if (!conta.googleClientIdWeb) body = <Off />
   // The generated HTML and the hydration: the account is read only in the browser.
   else if (!mounted || !account.enabled) body = <p className="note" role="status">{T.t('account.loading')}</p>
   else if (!account.user) body = <SignedOut signIn={account.signIn} />
-  else body = <Sections account={account} />
+  else {
+    signedIn = true
+    body = <Sections account={account} />
+  }
   return (
     <div className={s.page}>
       <div className={s.head}>
         <h1>{T.t('account.page')}</h1>
-        <p className="note">{T.t('account.pageSub')}</p>
+        {signedIn && <p className="note">{T.t('account.pageSub')}</p>}
       </div>
       {body}
     </div>
@@ -263,7 +268,7 @@ function Computer({ device: d }: { device: Device }) {
       )}
       {code && (
         <div className={s.pcFoot}>
-          <Button size="sm" icon="plug" href={`/pack?c=${encodeURIComponent(code)}`} aria-label={T.t('account.toSetupAria', { x: d.nome })}>
+          <Button size="sm" icon="plug" href={`/pack?c=${encodeURIComponent(code)}&from=pc`} aria-label={T.t('account.toSetupAria', { x: d.nome })}>
             {T.t('account.toSetup')}
           </Button>
           <span className="note">{T.t('account.toSetupNote')}</span>
@@ -327,7 +332,7 @@ function PacksCard({ account }: { account: AccountValue }) {
             <span className={s.marks}>
               {inSetup && <Tag kind="official">{T.t('account.packInSetup')}</Tag>}
               {on.map((pc) => (
-                <Tag key={pc}>{T.t('account.packOn', { x: pc })}</Tag>
+                <Tag key={pc.id}>{T.t('account.packOn', { x: pc.nome })}</Tag>
               ))}
             </span>
           </li>

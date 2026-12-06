@@ -18,12 +18,13 @@ R7. "Compartilhar" ("Share") in My setup generates `<origem>/pack?c=<código>`. 
 R8. The page makes no network request with the code and does not store it in the browser: it stays only in the URL, which stays the same after accepting or declining, so the user can pass it on.
 R9. Fixed title ("Pack compartilhado", "Shared pack"), `noindex` and out of the sitemap. The canonical is `/pack`, without the code. The share image is the default one (`/og.png`): a static site does not generate an image per code.
 R10. Every new text exists in Portuguese and English and does not use "seguro", "segura", "safe" or "secure".
+R11. `/pack?c=<código>&from=pc` is the same preview opened from a computer of the person's own account (`account-page.md` R8): nobody sent it, so the header says "Itens do seu computador" ("Items from your computer") and "Veja o que vem antes de pôr no seu setup." ("See what's in it before adding it to your setup."). Everything else is as in R3 to R5. A code pasted on the page drops `from` and the header is the shared pack's again. The tab title stays R9's.
 
 ## Files
 
 - `apps/web/src/app/(site)/pack/page.tsx:7` — route and metadata (R1, R9)
-- `apps/web/src/features/packs/ReceivedPack.tsx:126` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
-- `apps/web/src/features/packs/ReceivedPack.tsx:66` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
+- `apps/web/src/features/packs/ReceivedPack.tsx:129` — `ReceivedPack`: reads `c`, paste field, invalid code (R1, R2, R8)
+- `apps/web/src/features/packs/ReceivedPack.tsx:69` — `Preview`: items, seal, dependencies, verdict, warnings, accept and decline (R3 to R5)
 - `apps/web/src/lib/codes.ts:15` — `readCode`, the ids in the catalog and the ones that no longer exist (R3)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the prefixes (R1)
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)
@@ -34,7 +35,7 @@ R10. Every new text exists in Portuguese and English and does not use "seguro", 
 
 ## Tests
 
-- `apps/web/test/received-pack.test.tsx` — no code; invalid code; code with no catalog id; the old `PLUG-` prefix and `setup` read on `/pack`; paste on the page; a `SAP-` pasted shows "Perfil recebido" with the same URL and an empty setup; a `SAP-` in `c` shows `import.bad` (R1, R2); preview with count, type, seal, advanced use, dependencies, ids that no longer exist, verdict and warning (R3); item at `risco` left out, an item that needs one, with the dependencies, verdict and advanced-use warning of only the items that go in, every item at `risco` (R4); accept adds without repeating, decline changes nothing and keeps the add button, the result takes the focus, same URL after the click; fake `fetch` that fails without being called and the code not stored (R5, R8); English, the new texts without "seguro", "safe" or "secure" (R10); title, `noindex`, canonical, image, tab title and sitemap (R9).
+- `apps/web/test/received-pack.test.tsx` — no code; invalid code; code with no catalog id; the old `PLUG-` prefix and `setup` read on `/pack`; paste on the page; a `SAP-` pasted shows "Perfil recebido" with the same URL and an empty setup; a `SAP-` in `c` shows `import.bad` (R1, R2); preview with count, type, seal, advanced use, dependencies, ids that no longer exist, verdict and warning (R3); item at `risco` left out, an item that needs one, with the dependencies, verdict and advanced-use warning of only the items that go in, every item at `risco` (R4); accept adds without repeating, decline changes nothing and keeps the add button, the result takes the focus, same URL after the click; fake `fetch` that fails without being called and the code not stored (R5, R8); English, the new texts without "seguro", "safe" or "secure" (R10); `from=pc` shows the header of the person's own computer, and a pasted code brings back the shared one (R11); title, `noindex`, canonical, image, tab title and sitemap (R9).
 - `apps/web/test/setup-code.test.tsx` — `?setup=` leads to `/pack?c=` once, keeping the other parameters, also with an invalid code, and in place on `/pack` (R6); the Share link `/pack?c=` (R7).
 - `apps/web/test/logic.test.ts` — `readCode` with ids that no longer exist (R3). `apps/web/test/routes.test.ts` — `/pack` is a page of the `(site)` group (R1).
 

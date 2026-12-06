@@ -16,6 +16,10 @@ import { AccountPage } from '@/features/account/AccountPage'
 import { packsComplete } from '@/features/account/account-page'
 import { MySetup } from '@/features/setup/MySetup'
 import { metadata } from '@/app/(site)/account/page'
+import { base as managerBasePt } from '../../manager/src/interface/src/i18n/pt/base'
+import { sync as managerSyncPt } from '../../manager/src/interface/src/i18n/pt/sync'
+import { base as managerBaseEn } from '../../manager/src/interface/src/i18n/en/base'
+import { sync as managerSyncEn } from '../../manager/src/interface/src/i18n/en/sync'
 import { EN, PT, Providers } from './support'
 
 const config = buildPublicConfig({ conta: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
@@ -110,12 +114,15 @@ describe('account page: before sign-in (R2)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Minha conta' })).toBeTruthy()
     expect(screen.getByText('A conta está desligada neste site.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Entrar com Google' })).toBeNull()
+    // the subtitle about what the account brings together is only for a signed-in account (R4)
+    expect(screen.queryByText(PT.t('account.pageSub'))).toBeNull()
   })
 
   it('signed out it offers the sign-in', () => {
     page()
     expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Entrar com Google' }).length).toBe(2)
+    expect(screen.queryByText(PT.t('account.pageSub'))).toBeNull()
   })
 })
 
@@ -138,6 +145,7 @@ describe('account page: the sections with data (R4, R6 to R12)', () => {
     act(() => changeState((e) => ({ ...e, setup: [...inSetup.mods] })))
     page()
     expect(screen.getAllByRole('region').map((r) => within(r).getByRole('heading', { level: 2 }).textContent)).toEqual(['Conta', 'Computadores', 'Meu setup', 'Packs', 'Configurações'])
+    expect(screen.getByText(PT.t('account.pageSub'))).toBeTruthy()
 
     const account = section('Conta')
     expect(within(account).getByText('ana@exemplo.com')).toBeTruthy()
@@ -189,9 +197,11 @@ describe('account page: the sections with data (R4, R6 to R12)', () => {
     stored(profile({ [HOME.id]: HOME }))
     page()
     const link = screen.getByRole('link', { name: 'Pôr no Meu setup os itens do PC de casa' })
-    const href = link.getAttribute('href')!
-    expect(href.startsWith('/pack?c=')).toBe(true)
-    expect(decodeCode(decodeURIComponent(href.slice('/pack?c='.length)))).toEqual(onPc.mods)
+    const url = new URL(link.getAttribute('href')!, 'https://example.org')
+    expect(url.pathname).toBe('/pack')
+    // from=pc: the preview says the items are the person's own computer's, not a pack someone sent (shared-pack.md R11)
+    expect(url.searchParams.get('from')).toBe('pc')
+    expect(decodeCode(url.searchParams.get('c')!)).toEqual(onPc.mods)
     link.addEventListener('click', (e) => e.preventDefault())
     fireEvent.click(link)
     expect(readState().setup).toEqual([])
@@ -202,7 +212,10 @@ describe('account page: the sections with data (R4, R6 to R12)', () => {
     expect(packsComplete(inSetup.mods.slice(1), [home])).toEqual([])
     const list = packsComplete(inSetup.mods, [HOME as never])
     expect(list.find((x) => x.pack.id === inSetup.id)).toMatchObject({ inSetup: true })
-    expect(list.find((x) => x.pack.id === onPc.id)).toMatchObject({ inSetup: false, on: ['PC de casa'] })
+    expect(list.find((x) => x.pack.id === onPc.id)).toMatchObject({ inSetup: false, on: [{ id: 'pc123456', nome: 'PC de casa' }] })
+    // two computers with the same name stay apart by their ids
+    const twin = { ...HOME, id: 'pc777777' }
+    expect(packsComplete([], [HOME as never, twin as never]).find((x) => x.pack.id === onPc.id)?.on).toEqual([{ id: 'pc123456', nome: 'PC de casa' }, { id: 'pc777777', nome: 'PC de casa' }])
   })
 })
 
@@ -224,7 +237,7 @@ describe('account page: loading, empty and error (R5, R9, R10, R11)', () => {
     signIn()
     await waitFor(() => expect(within(section('Computadores')).getByText('Nenhum computador ainda. Para um aparecer aqui:')).toBeTruthy())
     const pcs = section('Computadores')
-    expect(within(pcs).getByText('No gerenciador, abra Configurações > Conta.')).toBeTruthy()
+    expect(within(pcs).getByText('No gerenciador, abra Ajustes > Conta.')).toBeTruthy()
     expect(within(pcs).getByText('Entre com ana@exemplo.com.')).toBeTruthy()
     expect(within(pcs).getByRole('button', { name: 'Como instalar' })).toBeTruthy()
     expect(within(section('Meu setup')).getByText('Seu setup está vazio.')).toBeTruthy()
@@ -263,6 +276,16 @@ describe('the sign-in toast (R13) and the /setup line (my-setup.md R19)', () => 
     expect(within(toast).getByRole('link', { name: 'Ver minha conta' }).getAttribute('href')).toBe('/account')
   })
 
+  it('renewing the expired access of the same account shows no "Conta conectada", and a change from another device shows its own toast', async () => {
+    stored(profile({ [HOME.id]: HOME }))
+    google(driveWith(profile({ [HOME.id]: HOME }, { ollama: { on: true, em: '2026-11-03T10:00:00.000Z' } })))
+    render(<Providers config={config}><AccountButton /></Providers>)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'O acesso ao Drive venceu. Sincronizar de novo' })))
+    await waitFor(() => expect(readState().setup).toEqual(['ollama']))
+    expect(await screen.findByText(PT.t('account.received'), { exact: false })).toBeTruthy()
+    expect(screen.queryByText(/Conta conectada/)).toBeNull()
+  })
+
   it('an empty My setup with items on the account\'s computers links to /account', () => {
     stored(profile({ [HOME.id]: HOME }))
     render(<Providers config={config}><MySetup /></Providers>)
@@ -276,7 +299,12 @@ describe('the sign-in toast (R13) and the /setup line (my-setup.md R19)', () => 
   })
 })
 
-describe('account page texts (R14)', () => {
+describe('account page texts (R9, R14)', () => {
+  it("the steps name the screens with the words the manager's window uses", () => {
+    expect(PT.t('account.emptyPcs2')).toContain(` > `)
+    expect(EN.t('account.emptyPcs2')).toContain(` > `)
+  })
+
   it('every account text in both languages, without seguro, segura, safe or secure', () => {
     const keys = Object.keys(TEXTS).filter((k) => k.startsWith('account.'))
     expect(keys.length).toBeGreaterThan(50)

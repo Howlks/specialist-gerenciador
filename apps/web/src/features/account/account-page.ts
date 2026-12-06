@@ -38,14 +38,14 @@ export interface CompletePack {
   pack: Pack
   /** In My setup. */
   inSetup: boolean
-  /** Names of the computers that have every item of the pack. */
-  on: string[]
+  /** The computers that have every item of the pack: the id keeps two computers with the same name apart. */
+  on: { id: string; nome: string }[]
 }
 
 /** Catalog packs complete in My setup or on a computer, in catalog order (R11). */
 export function packsComplete(setup: readonly string[], devices: readonly Device[], packs: readonly Pack[] = PACKS): CompletePack[] {
   const inSetup = new Set(completePacks(setup, packs).map((p) => p.id))
-  const on = new Map<string, string[]>()
-  for (const d of devices) for (const p of completePacks(catalogIdsOf(d), packs)) on.set(p.id, [...(on.get(p.id) ?? []), d.nome])
+  const on = new Map<string, CompletePack['on']>()
+  for (const d of devices) for (const p of completePacks(catalogIdsOf(d), packs)) on.set(p.id, [...(on.get(p.id) ?? []), { id: d.id, nome: d.nome }])
   return packs.filter((p) => inSetup.has(p.id) || on.has(p.id)).map((pack) => ({ pack, inSetup: inSetup.has(pack.id), on: on.get(pack.id) ?? [] }))
 }
