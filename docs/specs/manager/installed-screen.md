@@ -45,7 +45,7 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 
 ## Files
 
-- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:149` and `:159` — `ReadPanel` and `CheckPanel` (R4, R24)
+- `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:153` and `:163` — `ReadPanel` and `CheckPanel` (R4, R24)
 - `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:26` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`

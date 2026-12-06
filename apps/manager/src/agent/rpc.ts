@@ -80,7 +80,7 @@ const FROM_URL: readonly JobSource[] = ['site', 'terminal', 'link']
 export const windowSource = (v: unknown): JobSource => (FROM_URL.includes(v as JobSource) ? (v as JobSource) : 'window')
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
-const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa', 'contextWindow']
+const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa', 'contextWindow', 'accountHintClosed']
 
 /** Lets through only known settings with valid values. */
 export const validSettings = (patch: unknown): Partial<Settings> => onlyValidSettings(patch, FROM_WINDOW)

@@ -9,7 +9,7 @@ import { useManagerLanguage } from '@specialist-agent/core/node/context-controll
 import { ROUTES } from '../shared/routes.ts'
 import { videoThumbnailsOn } from '../shared/site.ts'
 import type { Lang } from '../shared/types.ts'
-import { type Account, createAccount } from './account/account.ts'
+import { type Account, aroundFirstRead, createAccount } from './account/account.ts'
 import { createVault } from './account/vault.ts'
 import { createLocalProfile } from './account/local.ts'
 import { updateLoader, confirmVersion, createSelfUpdate, cleanVersions } from './update.ts'
@@ -176,11 +176,11 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     fetch: (url, init) => fetch(url, init),
     openBrowser: (url) => system.openUrl(url),
     lang,
-    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.entries, pc: c.hw?.pc }),
+    // Until a read of what is installed succeeds, the list is unknown (null), not empty (google-account.md R18).
+    device: () => ({ name: hostname(), os: ctx.os, app: o.version, entries: c.scannedAt ? c.entries : null, pc: c.hw?.pc }),
     knownItem: (id) => !!c.index.byId[id],
     emit: (s) => events.emit('account', s),
   })
-
   const rpc = createRpc({ c, ctx, settings, registry, selfUpdate, account, system, autoLang, fetch: (url, init) => fetch(url, init) })
   const uiDir = join(o.distDir, 'interface')
   const server = createLocalServer({
@@ -224,14 +224,21 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
 
   // The rest loads in the background: the window can already open.
   void (async () => {
-    const login = await loginShellPath(ctx.os, process.env)
-    c.exec.setPath(buildPath({ os: ctx.os, home: ctx.home, env: process.env, loginPath: login }))
-    await c.rescan()
+    // The signed-in user from the vault before the first read, the account after it even when it fails, and a failed
+    // read does not stop the rest of the start (google-account.md R18).
+    await aroundFirstRead(
+      account,
+      async () => {
+        const login = await loginShellPath(ctx.os, process.env)
+        c.exec.setPath(buildPath({ os: ctx.os, home: ctx.home, env: process.env, loginPath: login }))
+        await c.rescan()
+      },
+      (e) => log.error('the first read failed', { error: errorTextWithoutPath(e, [ctx.base]) }),
+    )
     c.detectHw().catch(() => undefined)
     c.refreshUsage().catch(() => undefined)
     c.refreshRemote().catch(() => undefined)
     c.scheduleChecks()
-    account?.start().catch(() => undefined)
     selfUpdate.start()
   })().catch((e) => log.error('loading failed', { error: errorTextWithoutPath(e, [ctx.base]) }))
 
