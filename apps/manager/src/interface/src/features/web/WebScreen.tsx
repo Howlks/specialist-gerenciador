@@ -5,7 +5,7 @@ import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { Row, Table, cell } from '../../components/Table'
 import { CLAUDE_CONNECTORS_URL, CLAUDE_SKILLS_URL, remoteConnectorUrl } from '../../lib/claude-web'
-import { nameOf } from '../../state/derived'
+import { isOtherAi, nameOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { TopBar } from '../shell/TopBar'
 import { GuideSteps, PathToPaste } from './WebGuide'
@@ -213,7 +213,8 @@ function Connectors() {
   const a = useActions()
   const entries = useUi((st) => st.scan.entries)
   const byId = useUi((st) => st.byId)
-  const list = entries.filter((e) => e.source === 'mcp')
+  // Claude Code's connectors only: a Cursor or Codex connector is not offered for Claude.ai (manager-across-ais.md R11).
+  const list = entries.filter((e) => e.source === 'mcp' && !isOtherAi(e))
   if (!list.length) return null
   return (
     <>
