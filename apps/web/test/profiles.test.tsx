@@ -126,8 +126,9 @@ describe('the card (R12 to R14)', () => {
     expect(c.getByText('Web')).toBeTruthy()
     expect(c.getByText('4 ligados')).toBeTruthy()
     expect(c.getByText('5 guardados')).toBeTruthy()
-    // No item of the catalog has tok yet (Known failures): the cost says so instead of a number.
-    expect(c.getByText('sem estimativa')).toBeTruthy()
+    // The cost line of this profile's preview. The catalog's `tok` changes with every security scan, so the expected
+    // text comes from the same preview; `costText` has its own cases, with fixed numbers, below.
+    expect(c.getByText(costText(profileView(web).cost, PT))).toBeTruthy()
     expect(c.getByText('Fica ligado')).toBeTruthy()
     expect(c.getByRole('button', { name: 'Context7' })).toBeTruthy()
     expect(c.getByText('Fica guardado na biblioteca')).toBeTruthy()
@@ -199,7 +200,7 @@ describe('the paste field reads SAP- (R17)', () => {
     expect(r.getByText('2 ligados')).toBeTruthy()
     expect(r.getByText('1 guardado')).toBeTruthy()
     expect(r.getByText('Instala também, fora do contexto da IA')).toBeTruthy()
-    expect(r.getByText('sem estimativa')).toBeTruthy()
+    expect(r.getByText(costText(profileView(profile).cost, PT))).toBeTruthy()
     expect((r.getByLabelText('Comando para importar o perfil Meu vídeo') as HTMLTextAreaElement).value).toBe(`npx specialist-agent profile import ${encodeProfile(profile)}`)
     expect(document.activeElement).toBe(r.getByRole('heading', { name: 'Meu vídeo' }))
     expect(readState().setup).toEqual([])

@@ -117,9 +117,14 @@ describe('Da comunidade (R5 to R7)', () => {
   })
 })
 
+/** Only the sample weekly gains: the catalog's own `trending` changes with every weekly update. */
+const sampleGainsOnly = (boot: Boot) => {
+  for (const m of boot.catalog.itens) if (DEMO_TRENDING[m.id] == null) delete m.trending
+}
+
 describe('Em alta esta semana (R8, R9)', () => {
   test('up to 6 items by weekly gain, with the gain, and Install opens the plan', async () => {
-    const { store, install } = await mount()
+    const { store, install } = await mount(sampleGainsOnly)
     await toDiscover()
     const box = section('Em alta esta semana')
     // The section title is an h2 and each item card an h3 below it, like the pack cards.
