@@ -29,7 +29,7 @@ R17. On Windows, an item of type `cmd`: a command with ` -- ` goes whole inside 
 R18. `pip` and `repo` items with `pipLocal` install with `uv pip install --upgrade --torch-backend=auto`. The saved brand does not go into that command: `--torch-backend=auto` lets uv detect the GPU on the machine at install time, which is more exact than the brand saved in the browser; the saved brand only replaces `{TORCH}` (R12).
 R19. The scripts work in `~/SpecialistAgent` and write the log there (`Start-Transcript` on Windows, `tee` on Mac).
 R20. Prerequisites on Windows: winget for git, node, ffmpeg and docker; uv through winget (`astral-sh.uv`) when `winget` exists, otherwise `irm https://astral.sh/uv/install.ps1 | iex`, the same rule as the core plan (`core/prerequisites.md` R7); `irm ... | iex` for claude. eSpeak NG is not installed: only its link goes in the list. On Mac: brew, and `curl ... | bash` for claude. Without `brew`, the script installs Homebrew through its remote script.
-R21. `skilldir` and `repo` items that already exist are updated with `git pull --ff-only`.
+R21. `skilldir` and `repo` items that already exist are updated to the remote HEAD the way the manager does it (`manager/install-update-toggle-remove.md` R6). On a branch, `git pull --ff-only origin HEAD`. On a detached HEAD, as in a folder the manager took to a released commit, `git fetch origin HEAD` and then `git checkout --detach FETCH_HEAD`; the fetch takes `--depth 1` only when the clone is shallow, so a full clone keeps its history. The script tells the two apart with `git symbolic-ref -q HEAD` and `git rev-parse --is-shallow-repository`, in bash on Mac and with the same commands and `$LASTEXITCODE` on Windows. The logic is written inline on the item's line, since the drawer shows that line alone (R14). As before, a failed update does not count as an error.
 R22. Copying without clipboard access opens the preview and selects the text, with the `copy.sel` toast.
 R23. Empty list: `set.allInst` shows in place of the buttons. Downloading with the empty list shows `dl.nothing`.
 R24. The "Prefere scripts?" ("Prefer scripts?") box comes expanded when the user does not have the app and collapsed when they do.
@@ -41,8 +41,8 @@ R27. Nothing is pinned: `repo` and `skilldir` items are cloned and updated from 
 
 - `apps/web/src/features/setup/Scripts.tsx:53` — download, copy, 755 (`:61`), expanded box (`:77`) and the Linux note (`:49`)
 - `apps/web/src/features/setup/InstallPanel.tsx:97` — `incl`, skipped and `primary`
-- `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, `cmd /c` at `:37`, pip at `:44`)
-- `apps/web/src/features/installer/mac.ts` — bash script (Homebrew at `:76`)
+- `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, update of an existing folder at `:27` (R21), `cmd /c` at `:48`, pip at `:55`)
+- `apps/web/src/features/installer/mac.ts` — bash script (update of an existing folder at `:22` (R21), Homebrew at `:87`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF
 - `apps/web/src/features/installer/common.ts:16-21` — `psQuote`, `shq`, `quoteWithVar`, `torch` and `winMcp` (`:50`)
 - `apps/web/src/lib/external-scripts.ts:51` — local JSZip and copy with selection (`:70`)
@@ -50,7 +50,7 @@ R27. Nothing is pinned: `repo` and `skilldir` items are cloned and updated from 
 
 ## Tests
 
-- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), uv through winget or its official installer (R20), the item-name texts quoted with the variable kept (R16). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
+- `apps/web/test/installer.test.ts` — ASCII, marketplace, `cmd /c`, CUDA, `.bat`, README and `.zip` names, a `one` item with no command for the system skipped (R9), uv through winget or its official installer (R20), the item-name texts quoted with the variable kept (R16), the update of an existing `skilldir` or `repo` folder with both branches, on a branch and detached, with and without `--depth 1`, in both scripts (R21). BOM and CRLF only on the `.ps1`; 755 and `.bat` not checked. The CUDA test passes without checking anything if the item with `{TORCH}` disappears (`:64`).
 - `apps/web/test/components.test.tsx` — download only after the disclaimer; on a Linux PC the box and the drawer show the note, the first visit picks no system, and Mac picked by hand gives the Mac script (R1)
 - `apps/web/test/texts.test.ts` — no `"`, `$`, backtick or `\` in the `sw.*` texts (R16)
 

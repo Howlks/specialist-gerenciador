@@ -59,8 +59,8 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/src/interface/src/state/store.ts:82` — `installed` (filters and open tab); `:112` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:389` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:56` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:179` — `update`; `:193` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:58` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:183` — `update`; `:197` — `toggle` in the agent
 
 ## Tests
 

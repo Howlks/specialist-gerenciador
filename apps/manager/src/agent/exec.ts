@@ -6,7 +6,8 @@ import { dirname, join, posix, win32 } from 'node:path'
 import type { OS } from '../shared/types.ts'
 import type { Env } from './env.ts'
 
-const MAX_OUT = 2 * 1024 * 1024
+/** The output a run keeps, in characters: what comes after is dropped. */
+export const MAX_OUT = 2 * 1024 * 1024
 
 export const pathKey = (env: Env) => Object.keys(env).find((k) => k.toUpperCase() === 'PATH') || 'PATH'
 

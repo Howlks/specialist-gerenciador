@@ -57,10 +57,12 @@ describe('the plan installs the analyzed commit (R2)', () => {
     expect(pinnedCommit(item({ i: { t: 'cmd', c: ['claude plugin install x'] }, seg: { commit: COMMIT } }))).toBeNull()
   })
 
-  it('stays off until the update follows the commit (PIN_COMMITS, security-phase-2 R3): the default plan clones HEAD', () => {
-    expect(PIN_COMMITS).toBe(false)
-    const steps = itemSteps(repo('https://github.com/Dono/Projeto', { commit: COMMIT }), { ...ctx, seen: new Set(), pinCommits: undefined }).steps
-    expect(steps.map((s) => (s.type === 'exec' ? `${s.file} ${s.args[0]}` : s.type))).toEqual(['git clone', 'shell'])
+  it('is on now that the update follows the commit (PIN_COMMITS, update-check R23); pinCommits: false still clones HEAD', () => {
+    expect(PIN_COMMITS).toBe(true)
+    const kinds = (pinCommits: boolean | undefined) =>
+      itemSteps(repo('https://github.com/Dono/Projeto', { commit: COMMIT }), { ...ctx, seen: new Set(), pinCommits }).steps.map((s) => (s.type === 'exec' ? `${s.file} ${s.args[0]}` : s.type))
+    expect(kinds(undefined)).toEqual(['git clone', 'git fetch', 'git checkout', 'shell'])
+    expect(kinds(false)).toEqual(['git clone', 'shell'])
   })
 
   it('the update can reuse the same two steps, without the fresh-clone condition', () => {
@@ -68,6 +70,8 @@ describe('the plan installs the analyzed commit (R2)', () => {
       [`fetch --depth 1 origin ${COMMIT}`, undefined],
       [`checkout --detach ${COMMIT}`, undefined],
     ])
+    // A full clone fetches without --depth, so it stays full.
+    expect(checkoutSteps('/p', COMMIT, { shallow: false }).map((s) => s.type === 'exec' && s.args.join(' '))).toEqual([`fetch origin ${COMMIT}`, `checkout --detach ${COMMIT}`])
   })
 })
 

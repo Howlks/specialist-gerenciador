@@ -17,7 +17,7 @@ import { detectLang, resolveLang } from '../../src/agent/lang'
 import { createOps, toJobStep } from '../../src/agent/ops'
 import { createScanner } from '../../src/agent/scanner'
 import { createSystem } from '../../src/agent/system'
-import { S, catalogStatus, cmpVersion, httpsRemote, pluginStatus, worst } from '../../src/agent/status'
+import { S, catalogStatus, cmpVersion, createUpdater, httpsRemote, pluginStatus, releasedCommit, worst } from '../../src/agent/status'
 import { createUsage, dayOf, eventsFromLine } from '../../src/agent/usage'
 import { usageOf } from '../../src/interface/src/state/derived'
 import type { Entry } from '../../src/shared/types'
@@ -248,6 +248,56 @@ describe('updates', () => {
   })
 })
 
+describe('released commit (update-check R23, install-update-toggle-remove R6, security-phase-2 R3)', () => {
+  const RELEASED = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
+  const OLD = '0123456789abcdef0123456789abcdef01234567'
+  const NEWER = 'fedcba9876543210fedcba9876543210fedcba98'
+  const pin = (id: string) => ({ ...byId[id]!, seg: { ...byId[id]!.seg!, commit: RELEASED } })
+  const roblox = pin('roblox')
+  const motion = pin('claude-motion')
+  const pinnedCat = { ...cat, itens: cat.itens.map((m) => (m.id === 'roblox' ? roblox : m)) }
+  const can = { toggle: true, update: true, remove: true, open: true }
+  const skill = (commit: string, remote = 'https://github.com/brockmartin/roblox-game-skill'): Entry => ({ key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit, remote, path: '/casa/.claude/skills/roblox-game', can })
+  const calls: string[][] = []
+  const exec: ExecLike = { ...noExec, has: () => true, tool: async (cmd, args = []) => (calls.push([cmd, ...args]), { code: 0, out: `${NEWER}\tHEAD\n`, err: '' }) }
+  const updater = createUpdater({ claude: { refreshMarketplaces: async () => ({ ok: true }), marketplaceLatest: () => null } as never, exec })
+  const lsRemote = () => calls.filter((c) => c.includes('ls-remote'))
+
+  test('status: the released commit is up to date and any other, older or newer, goes to it, with no ls-remote', async () => {
+    calls.length = 0
+    expect((await updater.check([skill(RELEASED)], pinnedCat))['skill:roblox-game']).toMatchObject({ status: S.OK })
+    for (const c of [OLD, NEWER]) expect((await updater.check([skill(c)], pinnedCat))['skill:roblox-game'], c).toMatchObject({ status: S.UPDATE, latest: 'a1b2c3d' })
+    // The same repository through SSH, in another case.
+    expect((await updater.check([skill(OLD, 'git@github.com:BrockMartin/Roblox-Game-Skill.git')], pinnedCat))['skill:roblox-game']).toMatchObject({ latest: 'a1b2c3d' })
+    expect(lsRemote()).toEqual([])
+  })
+
+  test('status: another remote or an item without seg.commit goes back to the remote HEAD', async () => {
+    calls.length = 0
+    expect((await updater.check([skill(OLD, 'https://github.com/outro/fork')], pinnedCat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
+    expect((await updater.check([skill(OLD)], cat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
+    expect(lsRemote()).toHaveLength(2)
+    expect(releasedCommit(skill(OLD), roblox)).toBe(RELEASED)
+    expect(releasedCommit({ source: 'plugin', remote: 'https://github.com/brockmartin/roblox-game-skill' }, roblox)).toBeNull()
+    expect(releasedCommit(skill(OLD), byId.roblox)).toBeNull()
+  })
+
+  test('update: fetch and check out the released commit, never pull; without seg.commit, pull the remote HEAD', () => {
+    const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
+    const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${(x.args ?? []).join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
+    const dir = '/casa/.claude/skills/roblox-game'
+    // A folder that is not a shallow clone fetches without --depth (the real-git cases are in update-git.test.ts).
+    expect(run(ops.updateSteps(skill(NEWER), roblox, { lang: 'pt', pc: null }))).toEqual([`git fetch origin ${RELEASED} @${dir}`, `git checkout --detach ${RELEASED} @${dir}`])
+    expect(ops.updateSteps(skill(NEWER), roblox, { lang: 'en', pc: null })[1]!.label).toBe('Downloading the analyzed version (a1b2c3d) from GitHub')
+    expect(run(ops.updateSteps(skill(NEWER), byId.roblox, { lang: 'pt', pc: null }))).toEqual([`git -C ${dir} pull --ff-only origin HEAD`])
+    const folder: Entry = { key: 'folder:claude-motion', source: 'folder', id: 'claude-motion', itemId: 'claude-motion', kind: 'app', name: 'Claude Motion', enabled: null, commit: OLD, remote: 'https://github.com/whaleyxbt/claude-motion', path: '/base/claude-motion', can }
+    const steps = ops.updateSteps(folder, motion, { lang: 'pt', pc: null })
+    expect(run(steps).slice(0, 2)).toEqual([`git fetch origin ${RELEASED} @/base/claude-motion`, `git checkout --detach ${RELEASED} @/base/claude-motion`])
+    // The install commands still run after it, and nothing pulls.
+    expect(steps.filter((s) => s.k === 'shell').map((s) => s.cmd)).toEqual(['npm install', 'npx -y playwright@1.63.0 install chromium'])
+    expect(steps.some((s) => s.k === 'exec' && !!s.args?.includes('pull'))).toBe(false)
+  })
+})
 test('scanner: finds plugins, skills, connectors, folders and marked items, enabled and disabled', async () => {
   const home = tmp()
   const ctx = ctxFor(home)

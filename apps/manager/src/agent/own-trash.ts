@@ -29,7 +29,7 @@ async function sizeOf(p: string): Promise<number> {
  * Removes a file or a whole folder item by item, without blocking the agent: `fs.rm` of the older Node 24 skips a path with
  * an accent on Windows. A link goes as a link; a read-only file gets write permission first.
  */
-async function removeTree(p: string): Promise<void> {
+export async function removeTree(p: string): Promise<void> {
   let st
   try {
     st = await lstat(p)

@@ -5,3 +5,21 @@
 .note { margin: 6px 0 0; color: var(--muted); font-size: 12.5px }
 .notes { margin: 0; background: var(--code); border-radius: 8px; padding: 8px 10px; font: 12px/1.55 var(--mono); max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere }
 .code { margin: 0; font: 12px var(--mono); color: var(--muted); overflow-wrap: anywhere }
+/* What a released commit changes (rollback-skip-whats-new.md R25 to R31). */
+.release { display: grid; gap: 8px }
+.ask { display: flex; gap: 10px; align-items: flex-start; border: 1px solid color-mix(in srgb, var(--slow) 40%, var(--line)); background: var(--slow-soft); border-radius: 9px; padding: 8px 10px }
+.ask > svg { margin-top: 2px; color: var(--slow); flex: none }
+.ask div { display: grid; gap: 2px; min-width: 0 }
+.ask span { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere }
+.ask code, .file code { font: 12px var(--mono) }
+.line { margin: 0 }
+.facts { margin: 0; padding-left: 18px; display: grid; gap: 2px }
+.facts ul { margin: 2px 0 0; padding-left: 18px }
+.texts { display: grid; gap: 6px }
+.file { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px }
+.file summary { cursor: pointer; overflow-wrap: anywhere }
+.status { color: var(--muted); font-size: 12px }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 6px }
+.side { display: grid; gap: 4px; align-content: start; min-width: 0 }
+.side small { color: var(--faint); font-size: 11px; font-weight: 600 }
+.side .note { margin: 0 }

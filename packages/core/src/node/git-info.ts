@@ -2,7 +2,7 @@
 // scanner and plugin list use it. The project manifest reads the installed commit with specialist-context's `gitHead`,
 // which follows the same files. Each file is read once, without checking it first: there is no gap between a check and
 // the read for another program to change the file in.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 export interface GitInfo {
@@ -33,9 +33,9 @@ function headCommit(gitDir: string, info: GitInfo) {
   if (line) info.commit = line.split(' ')[0] || null
 }
 
-/** Reads the origin and the commit of a git repository straight from the files. Null when the folder has no git. */
-export function readGitInfo(dir: string): GitInfo | null {
-  let gitDir = join(dir, '.git')
+/** The git folder of a repository: `.git`, or where its `gitdir:` file points. Null when the folder has no git. */
+function gitDirOf(dir: string): string | null {
+  const gitDir = join(dir, '.git')
   // `.git` is a folder, or a file with `gitdir:` (submodule, --separate-git-dir, worktree).
   let pointer: string | null = null
   try {
@@ -43,12 +43,32 @@ export function readGitInfo(dir: string): GitInfo | null {
   } catch (err) {
     if (errorCode(err) !== 'EISDIR') return null
   }
-  if (pointer !== null) {
-    const m = /gitdir:\s*(.+)/.exec(pointer)
-    if (!m) return null
-    // A submodule uses a relative path; --separate-git-dir and worktree use an absolute path.
-    gitDir = resolve(dir, m[1]!.trim())
+  if (pointer === null) return gitDir
+  const m = /gitdir:\s*(.+)/.exec(pointer)
+  // A submodule uses a relative path; --separate-git-dir and worktree use an absolute path.
+  return m ? resolve(dir, m[1]!.trim()) : null
+}
+
+/**
+ * Whether the repository is shallow, as `git rev-parse --is-shallow-repository` says: its git folder (the common one, for a
+ * worktree) has a `shallow` file. False when the folder has no git.
+ */
+export function isShallowRepository(dir: string): boolean {
+  const gitDir = gitDirOf(dir)
+  if (!gitDir) return false
+  let common = gitDir
+  try {
+    common = resolve(gitDir, readFileSync(join(gitDir, 'commondir'), 'utf8').trim())
+  } catch {
+    // not a worktree: the git folder is the common one
   }
+  return existsSync(join(common, 'shallow'))
+}
+
+/** Reads the origin and the commit of a git repository straight from the files. Null when the folder has no git. */
+export function readGitInfo(dir: string): GitInfo | null {
+  const gitDir = gitDirOf(dir)
+  if (!gitDir) return null
   const info: GitInfo = { url: null, commit: null, branch: null }
   try {
     const m = /\[remote "origin"\][^[]*?url\s*=\s*(\S+)/.exec(readFileSync(join(gitDir, 'config'), 'utf8'))

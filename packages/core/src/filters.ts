@@ -1,6 +1,7 @@
 // Catalog filters, search and sort: the same rule on the site (Explore and Packs) and in the manager (Discover).
 // Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
+import { installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
 import { noAccents } from './text.ts'
 
 /** Value of an attribute that the catalog does not provide. */
@@ -14,6 +15,32 @@ export const USES = ['codigo', 'web', 'video', 'imagem', 'audio', 'dados', 'jogo
 export const GPUS = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'nenhuma'] as const
 export const SYSTEMS = ['win', 'mac', 'linux'] as const
 export const SECURITY_LEVELS = ['ok', 'atencao', 'risco'] as const
+/** The label next to the seal (security-phase-2 R13), in the order the first that fits applies. */
+export const SECURITY_LABELS = ['bloqueado', 'risco', 'nao-analisado', 'fixado', 'analisado'] as const
+export type SecurityLabel = (typeof SECURITY_LABELS)[number]
+
+type Analysis = { nivel?: string; checks?: { id?: string; ok?: boolean | null }[]; revisado?: { nivel?: string; bloqueado?: unknown } }
+
+/** Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
+const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
+  const lines = installLines(m.i)
+  return lines.length > 0 && lines.every((l) => /(^|[\s"'])(npx|uvx)\s/.test(l) && !/\bskills(?:@\S*)?\s+add\b/.test(l) && !unpinnedPackages(l).length)
+}
+
+/**
+ * The label next to the seal (security-phase-2 R13), without changing `seg.nivel` or the seal filter: `bloqueado` (curation's
+ * review), `risco` (the effective level), `nao-analisado` (the `conteudo` check with no result), `fixado` (the plan takes
+ * `seg.commit`, or every command runs a package with an exact version) or `analisado`. Without `seg`, null.
+ */
+export function securityLabel(m: (Pick<CatalogItem, 'i' | 'repo'> & { seg?: unknown }) | null | undefined): SecurityLabel | null {
+  const seg = m?.seg as Analysis | null | undefined
+  if (!m || !seg) return null
+  if (seg.revisado?.bloqueado === true) return 'bloqueado'
+  if ((seg.revisado?.nivel || seg.nivel) === 'risco') return 'risco'
+  if (seg.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'nao-analisado'
+  if ((PIN_COMMITS && pinnedCommit(m)) || pinnedCommands(m)) return 'fixado'
+  return 'analisado'
+}
 export const MEDIA_TYPES = ['video', 'video-pt', 'video-en', 'previa'] as const
 /** Needs internet or works without it. */
 export const NETWORKS = ['online', 'offline'] as const

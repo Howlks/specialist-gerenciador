@@ -29,6 +29,9 @@ const PT = {
   skillLeftBehind: (source: string, destination: string, error: string) =>
     `A skill foi inteira para ${destination}, mas ${source} não saiu (${error}); outro programa pode estar usando a pasta. Feche o que usa a pasta e apague ${source} à mão.`,
   pull: 'Baixando as mudanças do GitHub',
+  fetchReleased: (c: string) => `Baixando do GitHub a versão analisada (${c})`,
+  checkoutReleased: (c: string) => `Passando para a versão analisada (${c})`,
+  checkoutLatest: 'Passando para a versão mais nova do GitHub',
   deps: 'Atualizando as dependências',
   trash: 'Mover a pasta para a lixeira',
   keptInOwnTrash: (where: string) =>
@@ -77,6 +80,9 @@ const EN: Texts = {
   skillLeftBehind: (source, destination, error) =>
     `The whole skill went to ${destination}, but ${source} was not removed (${error}); another program may be using the folder. Close it and delete ${source} by hand.`,
   pull: 'Pulling the changes from GitHub',
+  fetchReleased: (c) => `Downloading the analyzed version (${c}) from GitHub`,
+  checkoutReleased: (c) => `Switching to the analyzed version (${c})`,
+  checkoutLatest: 'Switching to the newest version from GitHub',
   deps: 'Updating dependencies',
   trash: 'Move the folder to the trash',
   keptInOwnTrash: (where) =>

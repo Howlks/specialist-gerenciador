@@ -1,0 +1,82 @@
+/** @vitest-environment jsdom */
+// The label next to the seal and the date line of the analysis (drawer-and-media.md R12, security-phase-2 R13 and R15).
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+import { securityLabel } from '@specialist-agent/core/filters'
+import type { CatalogItem } from '../../src/shared/catalog'
+import { createDemoApi } from '../../src/interface/src/api/demo'
+import { SecuritySection } from '../../src/interface/src/features/drawer/SecuritySection'
+import { AppProvider } from '../../src/interface/src/state/context'
+import { createStore, initialState } from '../../src/interface/src/state/store'
+
+afterEach(cleanup)
+
+const COMMIT = 'c0ffee1' + '0'.repeat(33)
+
+async function show(lang: 'pt' | 'en', pick: (items: CatalogItem[]) => CatalogItem) {
+  const api = createDemoApi()
+  const boot = await api.boot()
+  const store = createStore({ ...initialState(boot), lang })
+  const item = pick(boot.catalog.itens as CatalogItem[])
+  render(
+    <AppProvider store={store} api={api}>
+      <SecuritySection item={item} />
+    </AppProvider>,
+  )
+  return item
+}
+
+/** A catalog item whose seal is not risco, with the analysis changed by `seg`. */
+const withSeg = (seg: (s: NonNullable<CatalogItem['seg']>) => NonNullable<CatalogItem['seg']>) => (items: CatalogItem[]) => {
+  const m = items.find((x) => x.seg?.nivel === 'ok' && !x.seg.revisado && x.i.t === 'cmd' && securityLabel(x) === 'analisado')!
+  return { ...m, seg: seg({ ...m.seg!, revisado: undefined }) }
+}
+
+const LABELS = {
+  pt: ['Bloqueado pela curadoria', 'Código não lido', 'Instala o que foi analisado', 'Pode instalar uma versão mais nova'],
+  en: ['Blocked by curation', 'Code not read', 'Installs what was analyzed', 'May install a newer version'],
+} as const
+
+describe('the label next to the seal', () => {
+  test.each(['pt', 'en'] as const)('each label with its tooltip, in %s', async (lang) => {
+    const cases: [number, (items: CatalogItem[]) => CatalogItem][] = [
+      [0, withSeg((s) => ({ ...s, revisado: { bloqueado: true } }))],
+      [1, withSeg((s) => ({ ...s, checks: s.checks.map((c) => (c.id === 'conteudo' ? { ...c, ok: null } : c)) }))],
+      // The released commit of a skill folder (the demo gives the roblox skill one).
+      [2, (items) => items.find((x) => x.id === 'roblox')!],
+      [3, withSeg((s) => s)],
+    ]
+    for (const [i, pick] of cases) {
+      await show(lang, pick)
+      const pill = screen.getByText(LABELS[lang][i]!)
+      expect(pill.getAttribute('title')).toBeTruthy()
+      for (const other of LABELS[lang].filter((_, j) => j !== i)) expect(screen.queryByText(other)).toBeNull()
+      cleanup()
+    }
+  })
+
+  test('risco: no second pill, the seal already says it', async () => {
+    const m = await show('pt', withSeg((s) => ({ ...s, nivel: 'risco' })))
+    expect(securityLabel(m)).toBe('risco')
+    for (const label of LABELS.pt) expect(screen.queryByText(label)).toBeNull()
+  })
+})
+
+describe('the date line', () => {
+  test('with seg.commit: the date and the first 7 hex of the commit, in pt and en', async () => {
+    await show('pt', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: COMMIT })))
+    expect(screen.getByText('analisado em 3 de novembro de 2026, no commit c0ffee1')).toBeTruthy()
+    cleanup()
+    await show('en', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: COMMIT })))
+    expect(screen.getByText('analyzed on November 3, 2026, at commit c0ffee1')).toBeTruthy()
+  })
+
+  test('without seg.commit: only the date', async () => {
+    await show('pt', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: undefined })))
+    expect(screen.getByText('analisado em 3 de novembro de 2026')).toBeTruthy()
+    expect(screen.queryByText(/no commit/)).toBeNull()
+    cleanup()
+    await show('en', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: undefined })))
+    expect(screen.getByText('analyzed on November 3, 2026')).toBeTruthy()
+  })
+})

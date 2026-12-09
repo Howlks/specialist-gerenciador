@@ -232,3 +232,40 @@ describe('filter names', () => {
     expect(DAY_STEPS.map((d) => daysLabel(d, 'pt'))).toContain('Últimos 30 dias')
   })
 })
+
+describe('the label next to the seal (security-phase-2 R13)', () => {
+  const COMMIT = 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4'
+  const checks = (conteudo: boolean | null) => [{ id: 'origem', ok: true }, { id: 'conteudo', ok: conteudo }]
+  const item = (i: Record<string, unknown>, seg: Record<string, unknown> | null) =>
+    ({ id: 'x', repo: 'Dono/Projeto', i, ...(seg ? { seg: { nivel: 'ok', checks: checks(true), achados: [], ...seg } } : {}) }) as never
+  const skilldir = { t: 'skilldir', url: 'https://github.com/Dono/Projeto', dir: 'projeto' }
+
+  it('the first that fits applies: bloqueado, risco, nao-analisado, fixado, analisado', async () => {
+    const { securityLabel, SECURITY_LABELS } = await import('../src/filters.ts')
+    expect(SECURITY_LABELS).toEqual(['bloqueado', 'risco', 'nao-analisado', 'fixado', 'analisado'])
+    expect(securityLabel(item(skilldir, { nivel: 'risco', commit: COMMIT, revisado: { bloqueado: true } }))).toBe('bloqueado')
+    expect(securityLabel(item(skilldir, { nivel: 'risco', commit: COMMIT }))).toBe('risco')
+    // The curation level wins, as in the seal.
+    expect(securityLabel(item(skilldir, { nivel: 'ok', commit: COMMIT, revisado: { nivel: 'risco' } }))).toBe('risco')
+    expect(securityLabel(item(skilldir, { nivel: 'risco', revisado: { nivel: 'atencao' }, commit: COMMIT }))).toBe('fixado')
+    expect(securityLabel(item(skilldir, { checks: checks(null), commit: COMMIT }))).toBe('nao-analisado')
+    expect(securityLabel(item(skilldir, { commit: COMMIT }))).toBe('fixado')
+    expect(securityLabel(item(skilldir, {}))).toBe('analisado')
+    expect(securityLabel(item(skilldir, null))).toBeNull()
+    // A `bloqueado` that is not exactly true does not count.
+    expect(securityLabel(item(skilldir, { commit: COMMIT, revisado: { bloqueado: 'sim' } }))).toBe('fixado')
+  })
+
+  it('fixado by exact versions: every line runs npx or uvx with a version, directly or through claude mcp add, never skills add', async () => {
+    const { securityLabel } = await import('../src/filters.ts')
+    const cmd = (...c: string[]) => item({ t: 'cmd', c }, {})
+    expect(securityLabel(cmd('claude mcp add --scope user pw -- npx -y @playwright/mcp@0.0.41'))).toBe('fixado')
+    expect(securityLabel(cmd('uvx serena@0.1.4 start'))).toBe('fixado')
+    expect(securityLabel(cmd('npx -y skills@1.2.0 add dono/projeto -g'))).toBe('analisado')
+    expect(securityLabel(cmd('npx -y foo@1.0.0', 'claude plugin install bar@mkt'))).toBe('analisado')
+    expect(securityLabel(cmd('npx -y foo@latest'))).toBe('analisado')
+    expect(securityLabel(item({ t: 'pip', dir: 'x', pkgs: 'kokoro' }, {}))).toBe('analisado')
+    // Another address than the scanned repository: the plan takes HEAD, so not fixado.
+    expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analisado')
+  })
+})

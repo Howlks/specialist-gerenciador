@@ -2,6 +2,7 @@
 import type { CommunityFeed } from '@specialist-agent/core/community'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { PlanNoticeKind } from '@specialist-agent/core/plan'
+import type { AccessKind, AccessReason, ReleaseChanges } from '@specialist-agent/core/release-changes'
 import type { PC as CorePC } from '@specialist-agent/core/types'
 import type { Ai } from 'specialist-context/browser'
 import type { Catalog, OS } from './catalog.ts'
@@ -124,8 +125,46 @@ export interface PreviousInfo extends PreviousVersion {
   how: RollbackHow
 }
 
+/** One side of a changed instruction file: its text, cut at 8,000 characters (`cut`), or null when the file is over 300 KB. */
+export interface InstructionSide {
+  text: string | null
+  cut: boolean
+}
+
+/** An instruction file that differs between the commit in use and the released one (rollback-skip-whats-new.md R28). */
+export interface InstructionChange {
+  path: string
+  status: 'added' | 'removed' | 'changed'
+  before: InstructionSide | null
+  after: InstructionSide | null
+}
+
+/**
+ * Why there is no instruction text: no commit in use, no git, no network allowed, the fetch failed (R29, R31) or the file list
+ * of a commit is over what the agent reads from git (R28).
+ */
+export type InstructionWhy = 'no-commit' | 'no-git' | 'no-net' | 'fetch-failed' | 'too-many-files'
+
+/** What a released commit changes, shown before updating (rollback-skip-whats-new.md R25 to R31). */
+export interface ReleaseView {
+  /** The released commit the update takes (40 hex). */
+  commit: string
+  /** The commit it is compared with (the R13 `de`), or null when unknown. */
+  from: string | null
+  /** The catalog's summary of the last move of the released commit, or null. */
+  summary: ReleaseChanges | null
+  /** The summary starts at another commit than `from` (or `from` is unknown): it covers only the last released version. */
+  partial: boolean
+  /** What the new version starts to ask for, by plain category, with what triggered it. */
+  asks: Record<AccessKind, AccessReason[]>
+  /** The changed instruction files with their text, or why there is none. */
+  text: { files: InstructionChange[]; more: number } | { why: InstructionWhy }
+}
+
 /** What's new of an update: version notes on GitHub or the compare link of the commits. */
 export interface Changelog {
+  /** For an item that updates to its released commit: the summary, what it starts to ask for and the instruction text. */
+  release?: ReleaseView | null
   repo: string
   from: string | null
   to: string | null
