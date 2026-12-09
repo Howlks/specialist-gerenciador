@@ -254,11 +254,12 @@ export function HooksPanel() {
       {v.unreadable.length > 0 && (
         <Banner tone="warn" icon="alert">
           <span>{t('hk.unreadable', v.unreadable.length)}</span>
-          <ul className={s.hkPlain}>
+          {/* The banner's text is a <p>, so each error is a block span, not a list item. */}
+          <span className={s.hkPlain}>
             {v.unreadable.map((u) => (
-              <li key={u.file}>{u.error}</li>
+              <span key={u.file}>{u.error}</span>
             ))}
-          </ul>
+          </span>
         </Banner>
       )}
       {v.stashUnreadable && (

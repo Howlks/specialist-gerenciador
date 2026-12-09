@@ -64,6 +64,8 @@ describe('the tab (R2 to R5, R11)', () => {
       expect(within(panel).getAllByText(src).length).toBeGreaterThan(0)
     expect(within(panel).getByText(/Um arquivo não pôde ser lido/)).toBeTruthy()
     expect(within(panel).getByText(/JSON inválido/)).toBeTruthy()
+    // The banner's text is a <p>: no list or other block inside it (invalid HTML).
+    expect(panel.querySelector('p ul, p ol, p div')).toBeNull()
   })
 
   test('who switches it off: read-only policy, the plugin, the skill and the subagent (R5)', async () => {
