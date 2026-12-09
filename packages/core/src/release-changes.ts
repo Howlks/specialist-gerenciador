@@ -8,6 +8,9 @@
  */
 export const INSTRUCTION_FILE = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|commands|skills|\.claude)\/.+\.md$/i
 
+/** Each side of an instruction file shown before updating is cut at this many characters (rollback-skip-whats-new.md R28). */
+export const INSTRUCTION_TEXT_MAX = 8000
+
 export interface ReleaseChanges {
   /** The previous released commit (40 hex). */
   from: string

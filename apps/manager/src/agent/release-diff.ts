@@ -6,7 +6,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { INSTRUCTION_FILE, readReleaseChanges, startsToAsk } from '@specialist-agent/core/release-changes'
+import { INSTRUCTION_FILE, INSTRUCTION_TEXT_MAX, readReleaseChanges, startsToAsk } from '@specialist-agent/core/release-changes'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Entry, InstructionChange, InstructionSide, InstructionWhy, PreviousVersion, ReleaseView, StatusInfo } from '../shared/types.ts'
 import type { ExecLike } from './exec.ts'
@@ -15,7 +15,7 @@ import { removeTree } from './own-trash.ts'
 import { releasedCommit } from './status.ts'
 
 /** Each side of a file is cut at this many characters. */
-export const MAX_TEXT = 8000
+export const MAX_TEXT = INSTRUCTION_TEXT_MAX
 /** Files with their text; the rest is only counted. */
 export const MAX_FILES = 10
 /** A file over this size comes without its text (the scan reads up to the same size). */

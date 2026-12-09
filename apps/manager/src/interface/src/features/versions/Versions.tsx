@@ -8,9 +8,10 @@ import { ExternalLink } from '../../components/ExternalLink'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { nameOf } from '../../state/derived'
 import { useActions, useApi, useI18n, useUi } from '../../state/context'
+import { ReleaseChanges } from './ReleaseChanges'
 import s from './Versions.module.css'
 
-/** What's new in the version: loads only when the user opens it (Release notes or the compare link). */
+/** What changed in the version: loads only when the user opens it (release notes, the compare link and, for a released commit, R25 to R31). */
 export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }) {
   const { t } = useI18n()
   const api = useApi()
@@ -37,8 +38,9 @@ export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }
       )}
       {state === 'pronto' && (
         <div className={s.body}>
+          {log?.release && <ReleaseChanges view={log.release} />}
           {log?.title && <b>{log.title}</b>}
-          {log?.notes ? <pre className={s.notes}>{log.notes}</pre> : <p className={s.note}>{t('cl.none')}</p>}
+          {log?.notes ? <pre className={s.notes}>{log.notes}</pre> : !log?.release && <p className={s.note}>{t('cl.none')}</p>}
           <ActionsRow>
             {log?.compare && <ExternalLink href={log.compare}>{t('cl.compare')}</ExternalLink>}
             {log?.url && <ExternalLink href={log.url}>{t('cl.release')}</ExternalLink>}
