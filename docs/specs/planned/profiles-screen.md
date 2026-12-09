@@ -43,7 +43,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 ## Files
 
 - `apps/manager/src/agent/profiles.ts` (new) — creates the core controller and implements `contexto`, `perfis`, `perfilPlano`, `perfilSalvar`, `perfilApagar`, `perfilFixar`, `tetoSalvar` and the job steps
-- `apps/manager/src/agent/rpc.ts:138` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:247` — `handleRequest` for `profile` and `restore`
+- `apps/manager/src/agent/rpc.ts:138` — `inWindow` and the new calls; `apps/manager/src/agent/controller.ts:249` — `handleRequest` for `profile` and `restore`
 - `apps/manager/src/agent/server.ts:383` — `/api/request` with `perfil`, `restaurar`, `abrir` and `janela`; `apps/manager/src/agent/start.ts:195` — `onRequest`
 - `apps/manager/src/shared/api.ts:36` — `SaCalls`; `apps/manager/src/shared/types.ts:264` — `JobKind`; `:452-454` — `RequestAction` and `PlanRequest` with `ia`
 - `apps/manager/src/interface/src/features/perfis/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:37-42` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:69` — `openRequest`

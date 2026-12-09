@@ -164,9 +164,11 @@ export function createController(d: Deps) {
         return resolve({ result: null, error: reason(e) })
       }
       let result: T | null = null
+      let threw: HwError | null = null
       w.on('message', (m) => (result = onMessage(m) ?? result))
-      w.on('error', (e) => resolve({ result, error: result ? null : reason(e) }))
-      w.on('exit', (code) => resolve({ result, error: result ? null : { code: code } }))
+      // 'error' can come before a message the thread posted earlier; 'exit' comes after every message, so the answer waits for it.
+      w.on('error', (e) => (threw = reason(e)))
+      w.on('exit', (code) => resolve({ result, error: result ? null : threw || { code: code } }))
     })
   }
 
