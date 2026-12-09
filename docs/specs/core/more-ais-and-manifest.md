@@ -36,7 +36,7 @@ R24. `project --write` builds `itens` from the Claude Code items that have a `ca
 - `packages/cli/src/commands/project.ts:246` — `project`; `:69` — `check`; `:89` — `write`; `:197` — `compare`; `:145` — `showCommitNotes`; `:161` — `offerStash`; `:180` — `offerProfile`
 - `packages/core/src/node/context-controller.ts:275` — `pinMatch`, the pin match of R22
 - `packages/cli/src/commands/install.ts:92` — `installPlan`; `:123` — `planAdvanced`; `:138` — `confirmAndRun`, shared with `install`
-- `packages/core/src/node/git-info.ts:37` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
+- `packages/core/src/node/git-info.ts:69` — `readGitInfo`, moved from the manager; `apps/manager/src/agent/scanner.ts:128` and `apps/manager/src/agent/claude.ts:210` use it
 - `packages/cli/src/context-controller.ts:40` — `readAi`; `:52` — `CLIENT_SUBSTRINGS`; `:65` — `aiOfClient`; `:34` — `aiValues`; `:37` — `aiNames` (R3, R16, R17)
 - `packages/cli/src/help.ts:240` — `project`; `packages/cli/src/commands/profile.ts:35` and `packages/cli/src/commands/context.ts:59` — texts from `AIS` (R17)
 - `packages/cli/src/args.ts:30` — the command; `:107` — its flags; `packages/cli/src/run.ts:92` — dispatch
