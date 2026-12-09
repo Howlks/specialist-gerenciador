@@ -13,6 +13,17 @@ const PRE_MAC: Record<string, string> = {
   claude: 'tem claude || curl -fsSL https://claude.ai/install.sh | bash',
 }
 
+/**
+ * Updates a folder that is already a clone, as the manager does (R21, `manager/install-update-toggle-remove.md` R6): on a
+ * branch, pull the remote HEAD; on a detached HEAD (a folder the manager took to a released commit), fetch the remote HEAD,
+ * with `--depth 1` only in a shallow clone, and check it out. `dir` comes already quoted. Inline, with no function from the
+ * header, since the drawer shows an item's lines alone.
+ */
+export const macGitUpdate = (dir: string) =>
+  `if git -C ${dir} symbolic-ref -q HEAD >/dev/null; then git -C ${dir} pull --ff-only --quiet origin HEAD; ` +
+  `elif [ "$(git -C ${dir} rev-parse --is-shallow-repository)" = true ]; then git -C ${dir} fetch --quiet --depth 1 origin HEAD && git -C ${dir} checkout --quiet --detach FETCH_HEAD; ` +
+  `else git -C ${dir} fetch --quiet origin HEAD && git -C ${dir} checkout --quiet --detach FETCH_HEAD; fi`
+
 export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
   const i = m.i
@@ -35,9 +46,9 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     L.push(`echo "${shq(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}"`, `LINKS+=("${n}: ${shq(i.mac || '')}")`)
   } else if (i.t === 'info') L.push(`echo "${shq(message(m, '', c.T))}"`)
   else if (i.t === 'pip') L.push(`mkdir -p "${i.dir}" && cd "${i.dir}"${f}`, `uv venv --python 3.11 --allow-existing${f}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${f}`)
-  else if (i.t === 'skilldir') L.push(`if [ -d "$HOME/.claude/skills/${i.dir}" ]; then git -C "$HOME/.claude/skills/${i.dir}" pull --ff-only --quiet; else git clone --depth 1 ${i.url} "$HOME/.claude/skills/${i.dir}"${f}; fi`)
+  else if (i.t === 'skilldir') L.push(`if [ -d "$HOME/.claude/skills/${i.dir}" ]; then ${macGitUpdate(`"$HOME/.claude/skills/${i.dir}"`)}; else git clone --depth 1 ${i.url} "$HOME/.claude/skills/${i.dir}"${f}; fi`)
   else if (i.t === 'repo') {
-    L.push(`if [ -d "${i.dir}" ]; then git -C "${i.dir}" pull --ff-only --quiet; else git clone --depth 1 ${i.url} "${i.dir}"${f}; fi`, `cd "${i.dir}"${f}`)
+    L.push(`if [ -d "${i.dir}" ]; then ${macGitUpdate(`"${i.dir}"`)}; else git clone --depth 1 ${i.url} "${i.dir}"${f}; fi`, `cd "${i.dir}"${f}`)
     if (i.venv) L.push(`uv venv --python 3.11 --allow-existing${f}`)
     if (i.pipLocal) L.push(`uv pip install --upgrade --torch-backend=auto .${f}`)
     for (const cmd of i.all || []) {

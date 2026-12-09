@@ -92,6 +92,34 @@ describe('installer scripts', () => {
     expect(mac.some((l) => l.trim().startsWith('|| ERRO=1'))).toBe(false)
     expect(mac.some((l) => l.startsWith('fim '))).toBe(false)
   })
+  it('an existing skilldir or repo folder goes to the remote HEAD on a branch and detached, like the manager (R21)', () => {
+    const base = itemById('ollama')!
+    const os = { win: 1, mac: 1, linux: 1 }
+    const url = 'https://github.com/acme/tool.git'
+    const skill = { ...base, os, i: { t: 'skilldir' as const, url, dir: 'tool' } }
+    const repo = { ...base, os, i: { t: 'repo' as const, url, dir: 'tool' } }
+    const cases = [
+      { m: skill, mac: '"$HOME/.claude/skills/tool"', win: '$destino' },
+      { m: repo, mac: '"tool"', win: '"tool"' },
+    ]
+    for (const { m, mac: md, win: wd } of cases) {
+      const mac = macLines(m, ctxPT).find((l) => l.includes('git clone'))!
+      expect(mac).toContain(`if [ -d ${md} ]; then if git -C ${md} symbolic-ref -q HEAD >/dev/null; then git -C ${md} pull --ff-only --quiet origin HEAD; `)
+      expect(mac).toContain(`elif [ "$(git -C ${md} rev-parse --is-shallow-repository)" = true ]; then git -C ${md} fetch --quiet --depth 1 origin HEAD && git -C ${md} checkout --quiet --detach FETCH_HEAD; `)
+      expect(mac).toContain(`else git -C ${md} fetch --quiet origin HEAD && git -C ${md} checkout --quiet --detach FETCH_HEAD; fi; else git clone --depth 1 ${url} ${md} || ERRO=1; fi`)
+      const win = winLines(m, ctxPT).find((l) => l.includes('git clone'))!
+      expect(win).toContain(`} else { git -C ${wd} symbolic-ref -q HEAD | Out-Null; if ($LASTEXITCODE -eq 0) { git -C ${wd} pull --ff-only --quiet origin HEAD } `)
+      expect(win).toContain(`elseif ((git -C ${wd} rev-parse --is-shallow-repository) -eq "true") { git -C ${wd} fetch --quiet --depth 1 origin HEAD; if ($LASTEXITCODE -eq 0) { git -C ${wd} checkout --quiet --detach FETCH_HEAD } } `)
+      expect(win).toContain(`else { git -C ${wd} fetch --quiet origin HEAD; if ($LASTEXITCODE -eq 0) { git -C ${wd} checkout --quiet --detach FETCH_HEAD } } }`)
+      // A plain `pull` fails on a detached HEAD; the update stays out of the error flag, as before.
+      for (const line of [mac, win]) {
+        expect(line).not.toMatch(/pull --ff-only --quiet(?! origin HEAD)/)
+        expect(line.match(/ERRO=1|\$erro = \$true/g)).toHaveLength(1)
+        expect(asciiOnly(line)).toBe(true)
+      }
+      if (hasBash) expect(bashOk(mac)).toBe(true)
+    }
+  })
   it('.bat, LEIA-ME and the .zip in the page language', () => {
     expect(batText(EN)).toContain('install-windows.ps1')
     expect(readme([itemById('ollama')!], [], ctxEN).startsWith('SPECIALIST AGENT - INSTALLER')).toBe(true)

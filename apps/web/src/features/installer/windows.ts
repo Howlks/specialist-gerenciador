@@ -18,6 +18,17 @@ function prerequisite(n: string, c: ScriptContext): string {
   return lines[n] || ''
 }
 
+/**
+ * Updates a folder that is already a clone, as the manager does (R21, `manager/install-update-toggle-remove.md` R6): on a
+ * branch, pull the remote HEAD; on a detached HEAD (a folder the manager took to a released commit), fetch the remote HEAD,
+ * with `--depth 1` only in a shallow clone, and check it out. `dir` comes already quoted (or is a variable). Inline, with no
+ * function from the header, since the drawer shows an item's lines alone.
+ */
+export const winGitUpdate = (dir: string) =>
+  `git -C ${dir} symbolic-ref -q HEAD | Out-Null; if ($LASTEXITCODE -eq 0) { git -C ${dir} pull --ff-only --quiet origin HEAD } ` +
+  `elseif ((git -C ${dir} rev-parse --is-shallow-repository) -eq "true") { git -C ${dir} fetch --quiet --depth 1 origin HEAD; if ($LASTEXITCODE -eq 0) { git -C ${dir} checkout --quiet --detach FETCH_HEAD } } ` +
+  `else { git -C ${dir} fetch --quiet origin HEAD; if ($LASTEXITCODE -eq 0) { git -C ${dir} checkout --quiet --detach FETCH_HEAD } }`
+
 export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
   const i = m.i
@@ -42,9 +53,9 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     L.push(`Write-Host "${psQuote(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}" -ForegroundColor Yellow`, `$links += "${n}: ${psQuote(i.win || '')}"`)
   } else if (i.t === 'info') L.push(`Write-Host "${psQuote(message(m, '', c.T))}" -ForegroundColor Yellow`)
   else if (i.t === 'pip') L.push(`New-Item -ItemType Directory -Force -Path "${i.dir}" | Out-Null`, `Set-Location "${i.dir}"`, `uv venv --python 3.11 --allow-existing${chk}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${chk}`)
-  else if (i.t === 'skilldir') L.push(`$destino = Join-Path $HOME ".claude\\skills\\${i.dir}"`, `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { git -C $destino pull --ff-only --quiet }`)
+  else if (i.t === 'skilldir') L.push(`$destino = Join-Path $HOME ".claude\\skills\\${i.dir}"`, `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { ${winGitUpdate('$destino')} }`)
   else if (i.t === 'repo') {
-    L.push(`if (-not (Test-Path "${i.dir}")) { git clone --depth 1 ${i.url} "${i.dir}"${chk} } else { git -C "${i.dir}" pull --ff-only --quiet }`, `Set-Location "${i.dir}"`)
+    L.push(`if (-not (Test-Path "${i.dir}")) { git clone --depth 1 ${i.url} "${i.dir}"${chk} } else { ${winGitUpdate(`"${i.dir}"`)} }`, `Set-Location "${i.dir}"`)
     if (i.venv) L.push(`uv venv --python 3.11 --allow-existing${chk}`)
     if (i.pipLocal) L.push(`uv pip install --upgrade --torch-backend=auto .${chk}`)
     for (const cmd of i.all || []) {
