@@ -35,6 +35,8 @@ R14. The account page lists, for the GitHub username the person types, the items
 - `apps/web/src/features/drawer/ItemDrawer.tsx` — `AuthorMark` in `ItemHeader` (R7)
 - `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R7, R9)
 - `.github/ISSUE_TEMPLATE/claim.yml` — form
+- `apps/web/src/features/community/submit.ts:23` — `claimItemUrl`, the form with its `item` field filled, from the account page (R14)
+- `packages/core/src/author-projects.ts:41` — `authorProjects`, the items by claim login and the unclaimed items by owner (R14)
 - `.github/workflows/claims.yml` — Action (R10 to R12)
 - `CONTRIBUTING.md` and `docs/CURATION.md` — how to claim and how to approve (R8)
 
@@ -43,6 +45,7 @@ R14. The account page lists, for the GitHub username the person types, the items
 - `tests/test-claims.mjs` — the item from the text and from the field, the issue proof only for the user owner, the file proof with the exact address, the check of both, a transferred or renamed repository refused, `runPlan` (skip and the write only with the approval label, `approved` or `aprovado`), the hidden mark and no review line after approval, recording the claim (new, same login, other login), the comment in English first and then Portuguese (R1 to R5)
 - `packages/core/test/claim.test.ts` — the claim checks and the mark only with `reviewedAt` (R6, R7)
 - `apps/web/test/item-page.test.tsx` — the mark on the item page and in the drawer, with the login link, and none without `reviewedAt` (R7, R9)
+- `apps/web/test/account-projects.test.tsx:94` and `packages/core/test/author-projects.test.ts:35` — on the account page, the items by claim login ignoring case, the owner's unclaimed items with the form link filled with the `/items/<id>` address, and an item claimed by another login in neither list (R14)
 - `tests/test-workflows.mjs` — triggers, gate, the write only on approval, the record before the one updated comment, permissions, limit and concurrency (R4, R5, R10 to R12)
 - No test runs the Action itself: the label and the comment are only seen in a real run.
 

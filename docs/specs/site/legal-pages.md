@@ -51,7 +51,7 @@ R29. Terms, for a free tool kept by one person: the code is open under the MIT l
 - `apps/web/src/features/layout/TopNotice.tsx:13` — top notice; `apps/web/src/features/layout/notice-script.ts:7` — hidden before the first paint (R15)
 
 ## Tests
-- `apps/web/test/legal.test.ts` — responsible party, optional sections (courses, Google account, comments, donations), numbering, cross-references with every optional section on and off (R20), 7 days only with a sale (R9), contact with no e-mail (R4), host from `marca.url` (R7), support channels (R21), the LGPD review items (R22 to R27), the private individual and donations (R28), the terms items (R29), security, security.txt, no ads
+- `apps/web/test/legal.test.ts` — responsible party, optional sections (courses, Google account, comments, donations), numbering, cross-references with every optional section on and off (R20), 7 days only with a sale (R9), contact with no e-mail (R4), host from `marca.url` (R7), support channels (R21), the LGPD review items (R22 to R27), a click on a link to GitHub giving GitHub only the site's domain and the GitHub username kept only in the browser, in both languages (R23), the private individual and donations (R28), the terms items (R29), security, security.txt, no ads
 - `apps/web/test/data.test.ts` — the browser config carries neither the responsible party nor keys; the build stops a sale without a CNPJ (R28)
 - `apps/web/test/export.test.ts` — pages in both languages, linked to each other; no secret on the site. Only runs with `apps/web/out` generated (line 14); without a build, it is skipped.
 - `apps/web/test/site-header.test.tsx` — the top notice in the generated HTML, the script before the first paint and "Entendi" (R15)

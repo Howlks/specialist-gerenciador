@@ -38,12 +38,17 @@ R21. Every link of this section to github.com opens in a new tab with `rel="noop
 ## Files
 
 - `apps/web/src/app/(site)/account/page.tsx` — route and metadata (R1)
-- `apps/web/src/features/account/AccountPage.tsx:27` — `AccountPage`, the states before sign-in (R2) and the sections (R4 to R12)
+- `apps/web/src/features/account/AccountPage.tsx:28` — `AccountPage`, the states before sign-in (R2) and the sections (R4 to R12)
 - `apps/web/src/features/account/account-page.ts:8` — `firstSyncPending` (R5); `groupInstalled`, `deviceCode`, `installedCount` and `packsComplete` (R7, R8, R11, R13)
 - `apps/web/src/features/account/AccountButton.tsx:11` — `AccountButton`, the avatar link and the expired pill (R3)
 - `apps/web/src/features/account/AccountProvider.tsx:290` — `signIn`, which asks for the toast of R13
 - `apps/web/src/components/Toast.tsx:7` — the toast with an optional link (R13)
 - `packages/core/src/catalog.ts:381` — `completePacks` (R11)
+- `apps/web/src/features/account/AuthorSection.tsx:34` — `AuthorSection`, the username field, the lists, the numbers, the Traffic guide and the github.com links (R15 to R21)
+- `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R15)
+- `packages/core/src/author-projects.ts:8` — `readGitHubLogin` (R15); `:41` — `authorProjects` (R16 to R18); `:68` — `projectNumbers` (R19)
+- `apps/web/src/features/community/submit.ts:23` — `claimItemUrl`, the claim form with its `item` field filled (R17)
+- `apps/web/src/lib/i18n/texts/account.ts` — the `account.au.*` texts (R14 to R20)
 
 ## Tests
 
@@ -51,6 +56,8 @@ R21. Every link of this section to github.com opens in a new tab with `rel="noop
 - `apps/web/test/account.test.tsx:117` — sign out, delete and the last error, through the account page (R6)
 - `apps/web/test/site-header.test.tsx:99` — the menu's account row links to `/account` (R3)
 - `packages/core/test/core.test.ts:418` — `completePacks` (R11)
+- `apps/web/test/account-projects.test.tsx:50` — the section in every state, the account off included; an invalid username refused and not stored, a valid one stored only under its key, read back when the page opens, a broken stored value ignored, "Esquecer" (R15); the claimed items ignoring case, with "O autor revisou" only when reviewed, an item claimed by another login in neither list (R16); the owner's unclaimed items with "Reivindicar" filled with the `/items/<id>` address, with and without `marca.url` (R17); the community packs by author with items, date and issue link, and "Enviar meu pack" (R18); the numbers from the catalog fields, a missing one hidden, the catalog date, no text that gives the site a star or a visit (R19); the Traffic link and guide (R20); no `fetch` from the page, every github.com link of the section with `noopener` and never `noreferrer`, the item header, setup and star links without `noreferrer` and no layout that sets a referrer policy (R19, R21); English (R14)
+- `packages/core/test/author-projects.test.ts:19` — the username check, logins compared without regard to case and the repository owner (R15); `authorProjects` by claim, by owner without a claim and packs by author, ignoring case (R16 to R18); `projectNumbers`, a missing or broken value left out (R19)
 - No test of the two columns from 900 px (R4).
 
 ## Known failures

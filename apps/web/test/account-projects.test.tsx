@@ -2,7 +2,7 @@
 // GitHub username kept only in this browser, the items by claim and by repository owner, the community packs by author,
 // the public numbers from the catalog, the Traffic guide, no request, and links that send GitHub the site's address.
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -225,14 +225,17 @@ describe('no request and the referrer (R19, R21)', () => {
   it('the links to repositories elsewhere (item header, setup, the star link) never use noreferrer, and no layout hides the referrer', () => {
     const files = ['features/drawer/ItemDrawer.tsx', 'features/setup/SetupGroups.tsx', 'features/layout/GitHubStars.tsx', 'features/account/AuthorSection.tsx']
     for (const f of files) expect(readFileSync(join(SRC, f), 'utf8'), f).not.toMatch(/noreferrer|no-referrer/)
-    for (const f of ['app/layout.tsx', 'app/(site)/layout.tsx']) expect(readFileSync(join(SRC, f), 'utf8'), f).not.toMatch(/referrer/i)
+    const layouts = readdirSync(join(SRC, 'app'), { recursive: true, encoding: 'utf8' }).filter((f) => /(^|[\\/])layout\.tsx$/.test(f))
+    expect(layouts).toContain(join('(site)', 'layout.tsx'))
+    for (const f of layouts) expect(readFileSync(join(SRC, 'app', f), 'utf8'), f).not.toMatch(/referrer/i)
   })
 })
 
 describe('both languages (R14, R15)', () => {
   it('the section in English, and every new text without seguro, segura, safe or secure', () => {
-    author()
+    // the language is read when the page opens
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    author()
     expect(screen.getByRole('region', { name: 'Your projects and packs' })).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Your GitHub username'), { target: { value: 'ana-dev' } })
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
