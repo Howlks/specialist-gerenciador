@@ -3,7 +3,7 @@
 // byte as it was, no fetch without the network, one read per pair, and the compare link with an unknown commit in use.
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { beforeAll, describe, expect, test } from 'vitest'
@@ -33,7 +33,9 @@ const snapshot = (dir: string): string[] =>
     .filter((d) => d.isFile())
     .map((d) => {
       const p = join(d.parentPath, d.name)
-      return `${relative(dir, p)} ${statSync(p).size} ${createHash('sha256').update(readFileSync(p)).digest('hex')}`
+      // One read per file: the size and the hash come from the same bytes.
+      const bytes = readFileSync(p)
+      return `${relative(dir, p)} ${bytes.length} ${createHash('sha256').update(bytes).digest('hex')}`
     })
     .sort()
 
