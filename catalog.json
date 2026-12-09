@@ -232,6 +232,7 @@
      "Adds animations and polished details to the final code"
     ]
    },
+   "tok": 60,
    "os": {
     "win": 1,
     "mac": 1,
@@ -251,7 +252,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -308,9 +309,9 @@
       "pacote": "npm:firebase-tools@15.38.1"
      }
     ],
-    "commit": "0222014ee4c005916dd3662a736fa3d0409b89ab",
+    "commit": "d25bddab2f7022238fc260e610035b5e2a4b4362",
     "arquivos": 631,
-    "arquivosSha256": "872500106a7fb6a44b522736ef3cb1493ba4a1390da914715ed0ddd74c85c344",
+    "arquivosSha256": "67f524d08572e74553bdbc9a23f2f56d8e8d392ad26b148c31e7029a94144e69",
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -319,6 +320,26 @@
      "lidos": 631,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "0222014ee4c005916dd3662a736fa3d0409b89ab",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [
+       "plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md",
+       "plugins/claude-code-setup/skills/claude-automation-recommender/references/mcp-servers.md",
+       "plugins/project-artifact/skills/project-artifact/SKILL.md"
+      ],
+      "lines": 28
+     },
+     "added": 11,
+     "removed": 0,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     },
     "revisado": {
      "nivel": "ok",
@@ -413,7 +434,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -531,6 +552,7 @@
      "Checks contrast, button size and responsiveness before delivery"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -550,7 +572,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -589,7 +611,7 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "npm:chrome-devtools-mcp@1.15.0"
+      "pacote": "npm:chrome-devtools-mcp@1.16.0"
      },
      {
       "id": "pacote-recente",
@@ -653,6 +675,7 @@
      "Fixes choppy animations and shows where motion helps on the screen"
     ]
    },
+   "tok": 99,
    "os": {
     "win": 1,
     "mac": 1,
@@ -672,7 +695,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -707,13 +730,7 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:skills@1.10.1"
-     }
-    ],
+    "achados": [],
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -777,6 +794,7 @@
      "Flags exposed secrets, unused files and endpoints without login"
     ]
    },
+   "tok": 239,
    "os": {
     "win": 1,
     "mac": 1,
@@ -796,7 +814,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -896,6 +914,7 @@
      "Renders the final MP4, with captions, audio and map animations"
     ]
    },
+   "tok": 333,
    "os": {
     "win": 1,
     "mac": 1,
@@ -915,7 +934,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -954,24 +973,56 @@
      {
       "id": "sem-licenca",
       "nivel": "info"
-     },
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:skills@1.10.1"
      }
     ],
-    "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
-    "arquivos": 191,
-    "arquivosSha256": "ab0fee7e58fcbeafacce19d67c3d3ffbd5f46ba0e9e2c6b4bf39e692a1d4154d",
+    "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+    "arquivos": 184,
+    "arquivosSha256": "48800a5afdbb5da4a2454d4fa66267a4b45ce1036dc1b2e0c0e6503b1ca95caf",
     "leitura": {
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
      "fonte": 8,
-     "lidos": 191,
+     "lidos": 184,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [
+       "skills/remotion-best-practices/SKILL.md",
+       "skills/remotion-best-practices/remotion-captions/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-create/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-docs/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-elements/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-interactivity/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-license/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-maps/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+       "skills/remotion-best-practices/remotion-maps/techniques/mapbox/references/render-stability.md",
+       "skills/remotion-best-practices/remotion-maps/techniques/maplibre/TECHNIQUE.md",
+       "skills/remotion-best-practices/remotion-maps/techniques/maplibre/references/render-stability.md",
+       "skills/remotion-best-practices/remotion-markup/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/mapbox/references/render-stability.md",
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maplibre/TECHNIQUE.md",
+       "skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maplibre/references/render-stability.md",
+       "skills/remotion-best-practices/remotion-multimedia/REFERENCE.md",
+       "skills/remotion-best-practices/remotion-render/REFERENCE.md"
+      ],
+      "lines": 638
+     },
+     "added": 1,
+     "removed": 8,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -1044,7 +1095,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1079,13 +1130,7 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:playwright@1.65.2"
-     }
-    ],
+    "achados": [],
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -1165,7 +1210,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1273,6 +1318,7 @@
      "Reviews the site with specialist agents and a QA step"
     ]
    },
+   "tok": 924,
    "os": {
     "win": 1,
     "mac": 1,
@@ -1292,7 +1338,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1405,7 +1451,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1452,7 +1498,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 2,
-     "lidos": 885,
+     "lidos": 888,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -1517,7 +1563,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1682,7 +1728,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1733,8 +1779,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
-     "fonte": 717,
-     "lidos": 1432,
+     "fonte": 743,
+     "lidos": 1471,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -1922,7 +1968,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -1977,8 +2023,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 2,
-     "fonte": 931,
-     "lidos": 1220,
+     "fonte": 976,
+     "lidos": 1250,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -2047,7 +2093,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2087,8 +2133,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
-     "fonte": 123,
-     "lidos": 313,
+     "fonte": 124,
+     "lidos": 317,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -2159,7 +2205,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2271,7 +2317,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2392,7 +2438,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2509,7 +2555,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2622,7 +2668,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2747,7 +2793,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2876,7 +2922,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -2917,7 +2963,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 247,
+     "lidos": 252,
      "cobertura": "completa",
      "via": "repo"
     }
@@ -2993,7 +3039,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3119,7 +3165,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3240,7 +3286,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3365,7 +3411,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3485,7 +3531,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3602,7 +3648,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3737,7 +3783,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3778,7 +3824,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 808,
+     "lidos": 813,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -3869,7 +3915,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -3986,7 +4032,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4105,7 +4151,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4195,6 +4241,7 @@
      "Tests the game in the browser, takes screenshots and finds bugs and lag"
     ]
    },
+   "tok": 1156,
    "os": {
     "win": 1,
     "mac": 1,
@@ -4214,7 +4261,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4249,13 +4296,7 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:skills@1.10.1"
-     }
-    ],
+    "achados": [],
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -4310,6 +4351,7 @@
      "Reviews security, performance and data saving before you publish"
     ]
    },
+   "tok": 46,
    "os": {
     "win": 1,
     "mac": 1,
@@ -4328,7 +4370,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4429,6 +4471,7 @@
      "Shows each subagent's context, time and estimated cost"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -4448,7 +4491,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4550,6 +4593,7 @@
      "Lets you ask Claude for a custom theme and save it as your own"
     ]
    },
+   "tok": 78,
    "os": {
     "win": 1,
     "mac": 1,
@@ -4569,7 +4613,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4689,7 +4733,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4740,17 +4784,33 @@
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "15465719b28a46abe60949848124e1455292cdc3",
+    "commit": "de0b6c4363eca22369c472f9bab55342958697d1",
     "arquivos": 1500,
     "arquivosSha256": "2aa86928c780539d74bcd6efbde2632d3810908e016e6b952423707f968e3b74",
     "leitura": {
      "grandes": 1,
-     "limite": 1369,
+     "limite": 1375,
      "binarios": 0,
      "fonte": 25,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "15465719b28a46abe60949848124e1455292cdc3",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 9,
+     "removed": 0,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -4799,6 +4859,7 @@
      "Previews code, images and PDFs in a side pane"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -4818,7 +4879,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -4920,6 +4981,7 @@
      "Shows above the prompt whether the cache is warm or cold"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -4939,7 +5001,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5047,6 +5109,7 @@
      "Replays the last turn's edits one by one with Replay Theater"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -5066,7 +5129,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5167,6 +5230,7 @@
      "Merges repeated corrections into a single rule, with a count"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -5186,7 +5250,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5295,6 +5359,7 @@
      "Lets you send a page element to the agent with a shortcut"
     ]
    },
+   "tok": 0,
    "deps": [],
    "gh": {
     "estrelas": 4540,
@@ -5309,7 +5374,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5374,8 +5439,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 1,
-     "fonte": 56,
-     "lidos": 346,
+     "fonte": 57,
+     "lidos": 368,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -5464,7 +5529,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5519,17 +5584,33 @@
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "15465719b28a46abe60949848124e1455292cdc3",
+    "commit": "de0b6c4363eca22369c472f9bab55342958697d1",
     "arquivos": 1500,
     "arquivosSha256": "2aa86928c780539d74bcd6efbde2632d3810908e016e6b952423707f968e3b74",
     "leitura": {
      "grandes": 1,
-     "limite": 1369,
+     "limite": 1375,
      "binarios": 0,
      "fonte": 25,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "15465719b28a46abe60949848124e1455292cdc3",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 9,
+     "removed": 0,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -5592,6 +5673,7 @@
      "Reviews each step and digs into the real cause of bugs"
     ]
    },
+   "tok": 724,
    "os": {
     "win": 1,
     "mac": 1,
@@ -5611,7 +5693,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5727,6 +5809,7 @@
      "Lets you search the project history and view memory in a web panel"
     ]
    },
+   "tok": 2187,
    "os": {
     "win": 1,
     "mac": 1,
@@ -5746,7 +5829,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -5807,8 +5890,8 @@
      "grandes": 11,
      "limite": 0,
      "binarios": 0,
-     "fonte": 192,
-     "lidos": 1366,
+     "fonte": 197,
+     "lidos": 1431,
      "cobertura": "parcial",
      "via": "fora"
     },
@@ -5910,7 +5993,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -6060,7 +6143,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -6101,7 +6184,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 8,
-     "lidos": 176,
+     "lidos": 181,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -6361,7 +6444,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -6403,17 +6486,77 @@
       "arquivo": "package.json"
      }
     ],
-    "commit": "dff6128a7aca57ad2b8655285adeacd00a1b4d5f",
-    "arquivos": 213,
-    "arquivosSha256": "53d14a1a8f4d9af8ee146015236aaa0b3a61524e03173bf6c6bcb700ab99df93",
+    "commit": "eed66ae3859a5f93dfa2d150001358482dbd7c62",
+    "arquivos": 225,
+    "arquivosSha256": "e2dfae3f310a37df6ca30a03a65d071010f5fb8150b69367933837cb51247446",
     "leitura": {
      "grandes": 1,
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 213,
+     "lidos": 225,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "dff6128a7aca57ad2b8655285adeacd00a1b4d5f",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [
+       "skills/inspect-in-devtools/SKILL.md",
+       "skills/troubleshooting/SKILL.md"
+      ],
+      "lines": 8
+     },
+     "added": 19,
+     "removed": 13,
+     "scripts": [
+      {
+       "file": "package.json",
+       "name": "build"
+      },
+      {
+       "file": "package.json",
+       "name": "build:release"
+      },
+      {
+       "file": "package.json",
+       "name": "typecheck"
+      },
+      {
+       "file": "package.json",
+       "name": "start"
+      },
+      {
+       "file": "package.json",
+       "name": "start-debug"
+      },
+      {
+       "file": "package.json",
+       "name": "test"
+      },
+      {
+       "file": "package.json",
+       "name": "test:no-build"
+      },
+      {
+       "file": "package.json",
+       "name": "test:only"
+      },
+      {
+       "file": "package.json",
+       "name": "test:update-snapshots"
+      },
+      {
+       "file": "package.json",
+       "name": "release"
+      }
+     ],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -6628,7 +6771,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -6664,9 +6807,9 @@
      }
     ],
     "achados": [],
-    "commit": "1c3292069e5e04b6f206734eaa64464c6fc10cea",
+    "commit": "d4f1668e7c0b9cd25621548e512f64a5a56ff6d1",
     "arquivos": 12,
-    "arquivosSha256": "181599e1863034b85614d868c4af70468c2786d8811347dbcf7e02ab5a348a1f",
+    "arquivosSha256": "0eedc88f7e21b472db4e6dc3152e639cacd6cc4aefe8b0c058cf01f0bc0a7f11",
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -6675,6 +6818,24 @@
      "lidos": 12,
      "cobertura": "completa",
      "via": "fora"
+    },
+    "changes": {
+     "from": "1c3292069e5e04b6f206734eaa64464c6fc10cea",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [
+       "AGENTS.md"
+      ],
+      "lines": 5
+     },
+     "added": 2,
+     "removed": 1,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -6722,6 +6883,7 @@
      "Lists the tools, agents and tasks running right now"
     ]
    },
+   "tok": 67,
    "os": {
     "win": 1,
     "mac": 1,
@@ -6741,7 +6903,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -6853,7 +7015,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -6969,7 +7131,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7101,7 +7263,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7142,7 +7304,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 1,
-     "lidos": 529,
+     "lidos": 549,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -7190,6 +7352,7 @@
      "Resumes the session on its own when your usage limit resets"
     ]
    },
+   "tok": 4640,
    "os": {
     "win": 1,
     "mac": 1,
@@ -7209,7 +7372,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7329,7 +7492,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7439,7 +7602,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7559,7 +7722,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7608,7 +7771,7 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "npm:@upstash/context7-mcp@4.9.4"
+      "pacote": "npm:@upstash/context7-mcp@4.9.8"
      },
      {
       "id": "pacote-recente",
@@ -7688,7 +7851,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7735,7 +7898,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 275,
-     "lidos": 412,
+     "lidos": 413,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -7807,7 +7970,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7929,7 +8092,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -7969,8 +8132,8 @@
      "grandes": 7,
      "limite": 0,
      "binarios": 0,
-     "fonte": 340,
-     "lidos": 1215,
+     "fonte": 330,
+     "lidos": 1250,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -8018,6 +8181,7 @@
      "Assigns the right model to each agent, from lightest to strongest"
     ]
    },
+   "tok": 0,
    "os": {
     "win": 1,
     "mac": 1,
@@ -8037,7 +8201,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8150,7 +8314,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8191,7 +8355,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 5,
+     "lidos": 13,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -8283,7 +8447,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8319,17 +8483,33 @@
      }
     ],
     "achados": [],
-    "commit": "627ee4968208b9ee8c4f3b23292b09e2c463d036",
-    "arquivos": 118,
-    "arquivosSha256": "53cc87b4e6b50913ad0c3fe94f8a29a218b046783aa054a5c3495e45a0a3b447",
+    "commit": "fbb866474a8a513b2379399d50b0d3379cbefef6",
+    "arquivos": 119,
+    "arquivosSha256": "8f9b0251e202269ad3225fbb0146c5b82186444601c769bf4781e6b11483a15b",
     "leitura": {
      "grandes": 2,
      "limite": 0,
      "binarios": 0,
      "fonte": 22,
-     "lidos": 118,
+     "lidos": 119,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "627ee4968208b9ee8c4f3b23292b09e2c463d036",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 6,
+     "removed": 2,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -8377,6 +8557,7 @@
      "Shows agents, tokens and cost for each workflow in a dashboard"
     ]
    },
+   "tok": 335,
    "os": {
     "win": 1,
     "mac": 1,
@@ -8396,7 +8577,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8450,12 +8631,12 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "npm:claude-flow@3.82.1"
+      "pacote": "npm:claude-flow@3.85.3"
      }
     ],
     "leitura": {
      "grandes": 6,
-     "limite": 3255,
+     "limite": 3264,
      "binarios": 5,
      "fonte": 164,
      "lidos": 1500,
@@ -8523,7 +8704,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8570,7 +8751,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 95,
+     "lidos": 108,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -8636,7 +8817,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8741,6 +8922,7 @@
     ],
     "risco": "Changes the files of installed games. Never use it on online games: anti-cheat systems can ban your account for good. Back up the game first and respect each game's terms."
    },
+   "tok": 2131,
    "os": {
     "win": 1,
     "mac": 1,
@@ -8760,7 +8942,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8880,7 +9062,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -8996,7 +9178,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9111,7 +9293,7 @@
    },
    "seg": {
     "nivel": "risco",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9245,7 +9427,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9351,7 +9533,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9477,7 +9659,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9618,7 +9800,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9664,7 +9846,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 113,
-     "lidos": 726,
+     "lidos": 762,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -9748,7 +9930,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9794,8 +9976,8 @@
      "grandes": 2,
      "limite": 0,
      "binarios": 2,
-     "fonte": 834,
-     "lidos": 533,
+     "fonte": 893,
+     "lidos": 563,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -9877,7 +10059,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -9917,8 +10099,8 @@
      "grandes": 1,
      "limite": 0,
      "binarios": 0,
-     "fonte": 489,
-     "lidos": 714,
+     "fonte": 491,
+     "lidos": 731,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -10012,7 +10194,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10067,8 +10249,8 @@
      "grandes": 2,
      "limite": 0,
      "binarios": 1,
-     "fonte": 1799,
-     "lidos": 819,
+     "fonte": 1825,
+     "lidos": 881,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -10158,7 +10340,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10207,9 +10389,9 @@
     ],
     "leitura": {
      "grandes": 0,
-     "limite": 13936,
+     "limite": 14117,
      "binarios": 0,
-     "fonte": 1731,
+     "fonte": 1754,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
@@ -10298,7 +10480,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10347,9 +10529,9 @@
     ],
     "leitura": {
      "grandes": 9,
-     "limite": 4534,
+     "limite": 4740,
      "binarios": 1,
-     "fonte": 3273,
+     "fonte": 3267,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
@@ -10432,7 +10614,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10493,8 +10675,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
-     "fonte": 742,
-     "lidos": 965,
+     "fonte": 751,
+     "lidos": 976,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -10584,7 +10766,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10625,7 +10807,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 1069,
+     "lidos": 1071,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -10715,7 +10897,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10833,7 +11015,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -10950,7 +11132,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11089,7 +11271,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11212,7 +11394,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11327,7 +11509,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11373,7 +11555,7 @@
      "grandes": 1,
      "limite": 1904,
      "binarios": 0,
-     "fonte": 2066,
+     "fonte": 2064,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
@@ -11447,7 +11629,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11565,7 +11747,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11688,7 +11870,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11819,7 +12001,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -11866,7 +12048,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 90,
+     "lidos": 93,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -11938,7 +12120,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12049,7 +12231,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12090,7 +12272,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 3,
-     "lidos": 509,
+     "lidos": 513,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -12162,7 +12344,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12281,7 +12463,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12394,7 +12576,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12509,7 +12691,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12606,6 +12788,7 @@
      "Flags the generic AI look, like overused fonts and cards inside cards"
     ]
    },
+   "tok": 273,
    "os": {
     "win": 1,
     "mac": 1,
@@ -12625,7 +12808,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12669,7 +12852,7 @@
     ],
     "leitura": {
      "grandes": 30,
-     "limite": 337,
+     "limite": 345,
      "binarios": 0,
      "fonte": 0,
      "lidos": 1500,
@@ -12720,6 +12903,7 @@
      "Compresses memory files like CLAUDE.md to use fewer tokens"
     ]
    },
+   "tok": 1299,
    "os": {
     "win": 1,
     "mac": 1,
@@ -12739,7 +12923,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12851,7 +13035,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -12891,8 +13075,8 @@
      "grandes": 1,
      "limite": 0,
      "binarios": 0,
-     "fonte": 272,
-     "lidos": 774,
+     "fonte": 273,
+     "lidos": 780,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -12961,7 +13145,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13005,7 +13189,7 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "pypi:graphifyy@0.9.126"
+      "pacote": "pypi:graphifyy@0.9.129"
      }
     ],
     "leitura": {
@@ -13013,7 +13197,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 251,
+     "lidos": 252,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -13062,6 +13246,7 @@
      "Scans prompts, hooks, permissions and secrets for security issues"
     ]
    },
+   "tok": 8248,
    "os": {
     "win": 1,
     "mac": 1,
@@ -13081,7 +13266,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13177,6 +13362,7 @@
      "Reviews code on five axes and applies TDD to changes"
     ]
    },
+   "tok": 3160,
    "os": {
     "win": 1,
     "mac": 1,
@@ -13196,7 +13382,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13288,6 +13474,7 @@
      "Sets up in-app purchases and ads in your game"
     ]
    },
+   "tok": 90,
    "os": {
     "win": 1,
     "mac": 1,
@@ -13307,7 +13494,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13412,6 +13599,7 @@
      "Runs automated tests and shows detailed results"
     ]
    },
+   "tok": 816,
    "os": {
     "win": 1,
     "mac": 1,
@@ -13431,7 +13619,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13533,6 +13721,7 @@
      "Creates builds and publishes to Google Play and the App Store"
     ]
    },
+   "tok": 2490,
    "os": {
     "win": 1,
     "mac": 1,
@@ -13552,7 +13741,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13588,17 +13777,38 @@
      }
     ],
     "achados": [],
-    "commit": "1223b9b2e3e2081f6728369472601990515d9c58",
-    "arquivos": 126,
-    "arquivosSha256": "4d82cf470403d69f1c3e95f595e8b0520ac6cd2067a933c20d5e0a7ae046ed3e",
+    "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+    "arquivos": 129,
+    "arquivosSha256": "f5f80b93fb14fcb58769e16a7be0b161a456497628aabcd806f4f60949fc3b82",
     "leitura": {
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 126,
+     "lidos": 129,
      "cobertura": "completa",
      "via": "fora"
+    },
+    "changes": {
+     "from": "1223b9b2e3e2081f6728369472601990515d9c58",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [
+       "plugins/expo/skills/expo-upgrade/SKILL.md",
+       "plugins/expo/skills/expo-upgrade/references/calendar.md",
+       "plugins/expo/skills/expo-upgrade/references/contacts.md",
+       "plugins/expo/skills/expo-upgrade/references/media-library.md"
+      ],
+      "lines": 168
+     },
+     "added": 3,
+     "removed": 0,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -13668,7 +13878,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13710,7 +13920,7 @@
       "arquivo": "package.json"
      }
     ],
-    "commit": "15274606f14d3fdbd5536f1f482ab31ab2318a69",
+    "commit": "58e4f6c07df84e8235cca0f73fb869ca1661d618",
     "arquivos": 21,
     "arquivosSha256": "073f539a5af24c12afd7590abb5239beb7378a8342ba179d9e29d4fdfb8cf900",
     "leitura": {
@@ -13721,6 +13931,22 @@
      "lidos": 21,
      "cobertura": "completa",
      "via": "fora"
+    },
+    "changes": {
+     "from": "15274606f14d3fdbd5536f1f482ab31ab2318a69",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 24,
+     "removed": 1,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -13783,7 +14009,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -13897,7 +14123,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -14134,7 +14360,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -14251,7 +14477,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -14562,7 +14788,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -14597,13 +14823,7 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "pypi:mcp-for-blender@2.5.0"
-     }
-    ],
+    "achados": [],
     "leitura": {
      "grandes": 2,
      "limite": 0,
@@ -14682,7 +14902,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -14729,7 +14949,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 78,
-     "lidos": 199,
+     "lidos": 201,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -14852,7 +15072,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -14945,6 +15165,7 @@
      "Exports spritesheets, GIFs and PNGs ready for your game"
     ]
    },
+   "tok": 1300,
    "os": {
     "win": 1,
     "mac": 1,
@@ -14964,7 +15185,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15075,6 +15296,7 @@
      "Helps migrate games from Phaser 3 to Phaser 4"
     ]
    },
+   "tok": 7216,
    "os": {
     "win": 1,
     "mac": 1,
@@ -15094,7 +15316,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15129,24 +15351,56 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:skills@1.10.1"
-     }
-    ],
-    "commit": "b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7",
+    "achados": [],
+    "commit": "6ec1b74c19b97045f2df23f7a3658fcd15d81ace",
     "arquivos": 1500,
-    "arquivosSha256": "ad1200b8169d30514f7e7447da484eab06bf6d3f29b73a624ff3cd80a88e5bf8",
+    "arquivosSha256": "d73c32fa9c5a749b506a29fbd0751eabc3c690c32315e3c8ae3435132b23177b",
     "leitura": {
      "grandes": 1,
-     "limite": 818,
+     "limite": 829,
      "binarios": 0,
      "fonte": 0,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [
+       "skills/README.md",
+       "skills/animations/SKILL.md",
+       "skills/cameras/SKILL.md",
+       "skills/curves-and-paths/SKILL.md",
+       "skills/game-object-components/SKILL.md",
+       "skills/game-setup-and-config/SKILL.md",
+       "skills/input-keyboard-mouse-touch/SKILL.md",
+       "skills/loading-assets/SKILL.md",
+       "skills/masks-and-stencils/SKILL.md",
+       "skills/phaser4-core/SKILL.md",
+       "skills/physics-arcade/SKILL.md",
+       "skills/render-textures/SKILL.md",
+       "skills/scale-and-responsive/SKILL.md",
+       "skills/text-and-bitmaptext/SKILL.md",
+       "skills/tilemaps/SKILL.md",
+       "skills/world3d/SKILL.md"
+      ],
+      "lines": 51
+     },
+     "added": 43,
+     "removed": 1,
+     "scripts": [
+      {
+       "file": "package.json",
+       "name": "skills-site"
+      }
+     ],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -15213,7 +15467,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15254,7 +15508,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 145,
+     "lidos": 218,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -15504,7 +15758,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15554,11 +15808,6 @@
       "id": "hooks",
       "nivel": "info",
       "arquivo": "plugin/hooks/hooks.json"
-     },
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:@mobilenext/mobile-mcp@1.0.21"
      }
     ],
     "leitura": {
@@ -15651,7 +15900,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15690,20 +15939,36 @@
      {
       "id": "binario",
       "nivel": "info",
-      "arquivo": "GPL/DMG/data/lib/csframework.jar"
+      "arquivo": "Ghidra/RuntimeScripts/support/gradle/gradle-wrapper.jar"
      }
     ],
-    "commit": "2cd632d165458b778557647ad81bd0b3ac93b68e",
+    "commit": "736b8ecb945d6ccda4abd332ab83484770a169f0",
     "arquivos": 229,
-    "arquivosSha256": "4d2bf31e22d6a7bf94acae1a6ecc6920d1571e73d40be34b7be4df716fa46fe7",
+    "arquivosSha256": "fda03848c2816814d4c85efd7b596aa19b750f13cabbfcef23ee374ec1c64f97",
     "leitura": {
      "grandes": 0,
      "limite": 0,
-     "binarios": 16,
-     "fonte": 14736,
+     "binarios": 6,
+     "fonte": 14726,
      "lidos": 229,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "2cd632d165458b778557647ad81bd0b3ac93b68e",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 116,
+     "removed": 142,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -15773,7 +16038,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15896,7 +16161,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -15938,17 +16203,33 @@
       "arquivo": ".claude-plugin/plugin.json"
      }
     ],
-    "commit": "44a412a36369e08b2b1a5c2ea93616aab03ddcbf",
-    "arquivos": 18,
-    "arquivosSha256": "1a50f6ab7a45f3ec535e5263cb2b5db3515a4227226f6ba450bcfa12a5a71831",
+    "commit": "70c62ef21e97f723f1aa23d1cbf46056cb30d137",
+    "arquivos": 22,
+    "arquivosSha256": "4af948094aac15b2855470f45eb23d6f3b9e9490a8e65e1531c08a566826c15c",
     "leitura": {
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 18,
+     "lidos": 22,
      "cobertura": "completa",
      "via": "fora"
+    },
+    "changes": {
+     "from": "44a412a36369e08b2b1a5c2ea93616aab03ddcbf",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 4,
+     "removed": 0,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -16019,7 +16300,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -16051,7 +16332,7 @@
      },
      {
       "id": "conteudo",
-      "ok": null
+      "ok": true
      }
     ],
     "achados": [],
@@ -16060,8 +16341,8 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 734,
-     "lidos": 0,
-     "cobertura": "nenhuma",
+     "lidos": 1,
+     "cobertura": "parcial",
      "via": "fora"
     }
    }
@@ -16126,7 +16407,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -16234,7 +16515,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -16346,7 +16627,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -16875,7 +17156,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -16990,7 +17271,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17026,17 +17307,33 @@
      }
     ],
     "achados": [],
-    "commit": "dab79f9e6caeb43410bc52cb8b09bc35fbd5761b",
+    "commit": "e2b569007aca386666d430ef6bd8476a84936b2c",
     "arquivos": 168,
-    "arquivosSha256": "cda2421c984469cd3a4d5181fee106c6bb708ba9b6bfa94df1be8fdf279c182e",
+    "arquivosSha256": "b84cc6e5f75aa1f092cfaac5396c225d3a1e67e894a6d17502e9480c9624e3e4",
     "leitura": {
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
-     "fonte": 2044,
+     "fonte": 2047,
      "lidos": 168,
      "cobertura": "parcial",
      "via": "fora"
+    },
+    "changes": {
+     "from": "dab79f9e6caeb43410bc52cb8b09bc35fbd5761b",
+     "at": "2026-12-09",
+     "findings": [],
+     "instructions": {
+      "files": [],
+      "lines": 0
+     },
+     "added": 65,
+     "removed": 3,
+     "scripts": [],
+     "access": {
+      "tools": [],
+      "hooks": []
+     }
     }
    }
   },
@@ -17107,7 +17404,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17241,7 +17538,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17287,7 +17584,7 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 5,
-     "fonte": 1301,
+     "fonte": 1304,
      "lidos": 1,
      "cobertura": "parcial",
      "via": "fora"
@@ -17521,7 +17818,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17618,6 +17915,7 @@
     ],
     "risco": "Documents the private APIs of other companies' apps. Calling those APIs outside the app usually breaks the terms of use and can get your account blocked. Only use it to study apps you own or may analyze."
    },
+   "tok": 140,
    "os": {
     "win": 1,
     "mac": 1,
@@ -17636,7 +17934,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17751,7 +18049,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17867,7 +18165,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -17980,7 +18278,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18117,7 +18415,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18235,7 +18533,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18342,6 +18640,7 @@
     ],
     "risco": "Builds clients for any website's undocumented APIs. Scraping data or using a site's API without permission can break its terms of use, data protection law and other laws. Only use it on sites you own or may analyze, and review the generated code before running it."
    },
+   "tok": 118,
    "os": {
     "win": 1,
     "mac": 1,
@@ -18361,7 +18660,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18396,13 +18695,7 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:skills@1.10.1"
-     }
-    ],
+    "achados": [],
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -18476,7 +18769,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18598,7 +18891,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18717,7 +19010,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -18932,7 +19225,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -19035,6 +19328,7 @@
     ],
     "risco": "Teaches Claude to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
    },
+   "tok": 1363,
    "os": {
     "win": 1,
     "mac": 1,
@@ -19054,7 +19348,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-05",
+    "verificadoEm": "2026-12-09",
     "checks": [
      {
       "id": "origem",
@@ -19094,11 +19388,6 @@
       "id": "comando-ao-carregar",
       "nivel": "info",
       "arquivo": "ctf-misc/SKILL.md"
-     },
-     {
-      "id": "pacote-recente",
-      "nivel": "info",
-      "pacote": "npm:skills@1.10.1"
      }
     ],
     "leitura": {
