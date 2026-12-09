@@ -1,4 +1,5 @@
 // Checks whether each installed thing is up to date, has an update, was discontinued or is stale.
+import { PIN_COMMITS, pinnedCommit } from '@specialist-agent/core/pinning'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Entry, StatusInfo } from '../shared/types.ts'
 import type { Claude } from './claude.ts'
@@ -80,6 +81,16 @@ export const worst = (a: StatusInfo | null | undefined, b: StatusInfo | null | u
 export const httpsRemote = (url: string | null | undefined) => {
   const repo = repoFromUrl(url)
   return repo ? `https://github.com/${repo}` : /^https:\/\//.test(url || '') ? url! : null
+}
+
+/**
+ * The released commit a skill or folder follows (update-check.md R23): its catalog item installs seg.commit
+ * (pinnedCommit) and its remote is that item's repository. Otherwise null, and the check goes back to the remote HEAD.
+ */
+export function releasedCommit(e: Pick<Entry, 'source' | 'remote'>, m: CatalogItem | null | undefined): string | null {
+  if ((e.source !== 'skill' && e.source !== 'folder') || !m || !PIN_COMMITS) return null
+  const commit = pinnedCommit(m)
+  return commit && repoFromUrl(e.remote) === m.repo.toLowerCase() ? commit : null
 }
 
 /** The marketplace of a plugin ("name@marketplace"). */
@@ -168,7 +179,15 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
     }
 
     const git = entries.filter((e) => (e.source === 'skill' || e.source === 'folder') && e.commit && httpsRemote(e.remote))
-    await pool(git, 4, async (e) => {
+    // A folder of an item with a released commit compares with it, without the network (R23): even a newer HEAD goes back to it.
+    const released = new Map(git.map((e) => [e, releasedCommit(e, byId[e.itemId || ''])] as const))
+    for (const e of git) {
+      const commit = released.get(e)
+      if (!commit) continue
+      put(e, e.commit!.toLowerCase() === commit ? { status: S.OK } : { status: S.UPDATE, latest: commit.slice(0, 7) })
+      tick(e.name)
+    }
+    await pool(git.filter((e) => !released.get(e)), 4, async (e) => {
       const r = await remoteHeadOrReason(httpsRemote(e.remote)!)
       if ('head' in r) put(e, r.head === e.commit ? { status: S.OK } : { status: S.UPDATE, latest: r.head.slice(0, 7) })
       else put(e, { status: S.UNKNOWN, reason: r.reason })

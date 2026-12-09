@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
+import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -13,6 +14,7 @@ import type { Ctx } from './env.ts'
 import type { ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
 import type { RunStep } from './jobs.ts'
+import { releasedCommit } from './status.ts'
 import { PRE_TX_EN, STEP_TX_EN, texts } from './lang.ts'
 import type { RegistryStore } from './store.ts'
 
@@ -107,10 +109,16 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
         }),
       ]
     }
-    if (e.source === 'skill') return [header, { k: 'exec', file: 'git', args: ['-C', realPath(e.path || ''), 'pull', '--ff-only'], label: T.pull }]
+    // An item with a released commit goes to it, never to HEAD: fetch that commit and check it out (R6, update-check.md R23).
+    const released = releasedCommit(e, m)
+    const getCode = (dir: string): RunStep[] =>
+      released
+        ? checkoutSteps(dir, released).map((s, n) => toJobStep(s, { label: n ? T.checkoutReleased(released.slice(0, 7)) : T.fetchReleased(released.slice(0, 7)) }))
+        : [{ k: 'exec', file: 'git', args: ['-C', dir, 'pull', '--ff-only'], label: T.pull }]
+    if (e.source === 'skill') return [header, ...getCode(realPath(e.path || ''))]
     if (e.source === 'folder') {
       const steps = [header]
-      if (e.remote) steps.push({ k: 'exec', file: 'git', args: ['-C', e.path || '', 'pull', '--ff-only'], label: T.pull })
+      if (e.remote) steps.push(...getCode(e.path || ''))
       if (m && m.i.t === 'pip') steps.push({ k: 'shell', cmd: pipInstallCmd(m.i.pkgs!, ctx.os, { upgrade: true }), cwd: e.path || undefined, label: T.deps })
       else if (m && m.i.t === 'repo') {
         repoSteps(m, lang, torchFor(ctx.os, pc))

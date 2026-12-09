@@ -15,6 +15,7 @@ import { canWriteIn, inOperation } from './files.ts'
 import { type Hooks, createHooks } from './hooks.ts'
 import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
+import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
 import { texts } from './lang.ts'
 import type { CallContext } from './server.ts'
@@ -42,6 +43,8 @@ interface RpcDeps {
   hooks?: Hooks
   /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
   github?: GitHubCountsSource
+  /** What a released commit changes, before updating (tests: with a fake reader). Without it, made from the controller's runner. */
+  releases?: ReleaseReader
 }
 
 type Handlers = { [K in keyof SaCalls]: (...args: Parameters<SaCalls[K]>) => ReturnType<SaCalls[K]> | Awaited<ReturnType<SaCalls[K]>> }
@@ -129,6 +132,7 @@ export function createRpc(d: RpcDeps) {
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
+  const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {
@@ -230,7 +234,11 @@ export function createRpc(d: RpcDeps) {
       const e = c.entryByKey(text(key))
       if (!e) return null
       const f = process.env.SA_NO_NET ? undefined : d.fetch
-      return whatsNew(e, c.index.byId[e.itemId || ''] || null, c.statusInfo(e.key), c.versions.previous(e.key), f, lang())
+      const m = c.index.byId[e.itemId || ''] || null
+      const log = await whatsNew(e, m, c.statusInfo(e.key), c.versions.previous(e.key), f, lang())
+      // A released commit adds its summary, what it starts to ask for and the instruction text (rollback-skip-whats-new.md R25).
+      const release = log && (await releases(e, m, c.statusInfo(e.key), c.versions.previous(e.key)))
+      return log && release ? { ...log, release } : log
     },
     // Everything that changes something (even metadata and the job list) only runs through the window with the key: the cookie and the Bearer only read.
     cancel: async (id) => (inWindow(null), c.jobs.cancel(text(id))),
