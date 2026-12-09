@@ -37,7 +37,7 @@ R23. Released commit (`planned/security-phase-2.md` R3): a skill or folder with 
 - `apps/manager/src/agent/status.ts:41` — version comparison (pre- and post-release in `:19`)
 - `apps/manager/src/agent/status.ts:59` — plugin status and from the catalog (`:68`); `:106` — output of `npm outdated`
 - `apps/manager/src/agent/status.ts:132` — full check; marketplaces one at a time in `:147`
-- `apps/manager/src/agent/status.ts:100` — `releasedCommit`, the released commit of a folder (R23); `packages/core/src/pinning.ts:153` — `pinnedCommit`
+- `apps/manager/src/agent/status.ts:90` — `releasedCommit`, the released commit of a folder (R23); `packages/core/src/pinning.ts:152` — `pinnedCommit`
 - `apps/manager/src/agent/claude.ts:158` — newest version in the local marketplace; `:218` — `marketplaceEntry`; `:289` — updating a marketplace
 - `apps/manager/src/agent/controller.ts:132` — `checkUpdates`; timers in `:271`
 - `apps/manager/src/agent/rpc.ts:113` — the `check` request from the button
@@ -50,7 +50,7 @@ R23. Released commit (`planned/security-phase-2.md` R3): a skill or folder with 
 - `apps/manager/tests/agent/status-and-versions.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5).
 - `apps/manager/tests/interface/status-reason.test.ts` — text of each reason in both languages (R20).
 - `apps/manager/tests/agent/core.test.ts:570` — "cancel kills only the processes the job's steps opened": a process opened outside the queue goes on (R22).
-- `apps/manager/tests/agent/core.test.ts:250` — R23: the same commit is `atualizado` and another one, older or newer, `atualizar` with the 7 hex of `seg.commit`, with no `git ls-remote`; an SSH remote counts; another remote or an item without `seg.commit` goes back to R4.
+- `apps/manager/tests/agent/core.test.ts:266` — R23: the same commit is `atualizado` and another one, older or newer, `atualizar` with the 7 hex of `seg.commit`, with no `git ls-remote`; an SSH remote counts; another remote or an item without `seg.commit` goes back to R4.
 
 ## Known failures
 

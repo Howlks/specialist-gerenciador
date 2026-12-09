@@ -49,7 +49,7 @@ R31. Without the commit in use (no `de` at all), what's new keeps R13 (the compa
 - `apps/manager/src/agent/versions.ts:181` — write and the stored failure; `:222` — the saved one equal to the one in use leaves (R10); `:354` — job warning step
 - `apps/manager/src/agent/versions.ts:315` — what's new
 - `apps/manager/src/agent/release-diff.ts:1` — the released commit part (R25 to R31): `releaseWhatsNew`, `instructionChanges` and the temporary folder
-- `packages/core/src/release-changes.ts:1` — `readReleaseChanges`, `startsToAsk` and `INSTRUCTION_FILE` (R26 to R28)
+- `packages/core/src/release-changes.ts:43` — `readReleaseChanges`; `:103` — `startsToAsk`; `:9` — `INSTRUCTION_FILE` and `:12` — `INSTRUCTION_TEXT_MAX` (R26 to R28)
 - `apps/manager/src/interface/src/features/versions/ReleaseChanges.tsx:1` — the summary, the lines and the before and after text in the window
 - `apps/manager/src/agent/rpc.ts:155` — the `rollback`, `ignoreVersion`, `changelog` calls
 - `apps/manager/src/agent/controller.ts:245` — after the job: removes the used version and checks again; `:107` — on every read, the saved one equal to the one in use leaves (R10); `apps/manager/src/agent/jobs.ts:273` — the job cancelled in the queue also goes through the end
