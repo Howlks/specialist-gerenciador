@@ -6,5 +6,55 @@
   <atom:link href="https://specialistagent.com.br/feed.xml" rel="self" type="application/rss+xml"/>
   <description>O que entrou, saiu, mudou de selo, de versão ou de nome, ou parou no catálogo. What was added, removed, changed seal, version or name, or stopped in the catalog.</description>
   <language>pt-BR</language>
+  <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+  <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+   <title>Cache Tax: mudou · changed</title>
+   <link>https://specialistagent.com.br/items/cache-tax</link>
+   <guid isPermaLink="false">2026-12-09:updated:cache-tax:seal=ok</guid>
+   <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+   <category>updated</category>
+   <description>Cache Tax mudou: selo de Revise antes para Analisado. Cache Tax changed: seal from Review first to Analyzed.</description>
+  </item>
+  <item>
+   <title>File Tree: mudou · changed</title>
+   <link>https://specialistagent.com.br/items/filetree</link>
+   <guid isPermaLink="false">2026-12-09:updated:filetree:seal=ok</guid>
+   <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+   <category>updated</category>
+   <description>File Tree mudou: selo de Revise antes para Analisado. File Tree changed: seal from Review first to Analyzed.</description>
+  </item>
+  <item>
+   <title>Fooocus: mudou · changed</title>
+   <link>https://specialistagent.com.br/items/fooocus</link>
+   <guid isPermaLink="false">2026-12-09:updated:fooocus:seal=atencao</guid>
+   <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+   <category>updated</category>
+   <description>Fooocus mudou: selo de Analisado para Revise antes. Fooocus changed: seal from Analyzed to Review first.</description>
+  </item>
+  <item>
+   <title>GPT-SoVITS: mudou · changed</title>
+   <link>https://specialistagent.com.br/items/gpt-sovits</link>
+   <guid isPermaLink="false">2026-12-09:updated:gpt-sovits:seal=atencao</guid>
+   <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+   <category>updated</category>
+   <description>GPT-SoVITS mudou: selo de Analisado para Revise antes. GPT-SoVITS changed: seal from Analyzed to Review first.</description>
+  </item>
+  <item>
+   <title>MuseTalk: mudou · changed</title>
+   <link>https://specialistagent.com.br/items/musetalk</link>
+   <guid isPermaLink="false">2026-12-09:updated:musetalk:seal=ok</guid>
+   <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+   <category>updated</category>
+   <description>MuseTalk mudou: selo de Revise antes para Analisado. MuseTalk changed: seal from Review first to Analyzed.</description>
+  </item>
+  <item>
+   <title>Fooocus: sem atualização há mais de um ano · no update in over a year</title>
+   <link>https://specialistagent.com.br/items/fooocus</link>
+   <guid isPermaLink="false">2026-12-09:stalled:fooocus:stale</guid>
+   <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+   <category>stalled</category>
+   <description>O repositório de Fooocus está há mais de um ano sem mudanças. Fooocus&apos;s repository has had no changes for over a year.</description>
+  </item>
  </channel>
 </rss>
