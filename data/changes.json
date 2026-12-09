@@ -1,64 +1,22 @@
 {
  "version": 1,
  "snapshot": {
-  "frontend-design": {
-   "name": "Frontend Design",
-   "seal": "ok",
-   "version": "0222014ee4c005916dd3662a736fa3d0409b89ab",
-   "archived": false,
-   "stale": false
-  },
-  "anthropic-skills": {
-   "name": "Skills oficiais da Anthropic",
-   "seal": "ok",
-   "version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-   "archived": false,
-   "stale": false
-  },
-  "ui-ux-pro-max": {
-   "name": "UI UX Pro Max",
+  "ace-step": {
+   "name": "ACE-Step 1.5",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "emil": {
-   "name": "Skills do Emil Kowalski",
+  "addy-skills": {
+   "name": "Agent Skills do Addy Osmani",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "floorplan": {
-   "name": "Floorplan",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "remotion-skills": {
-   "name": "Remotion",
-   "seal": "ok",
-   "version": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
-   "archived": false,
-   "stale": false
-  },
-  "claude-motion": {
-   "name": "claude-motion",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "comfyui-mcp": {
-   "name": "ComfyUI MCP",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "antislop": {
-   "name": "AntislopUI",
+  "agent-office": {
+   "name": "Agent Office",
    "seal": "atencao",
    "version": null,
    "archived": false,
@@ -71,205 +29,79 @@
    "archived": false,
    "stale": false
   },
-  "cc-templates": {
-   "name": "Claude Code Templates",
+  "ai-town": {
+   "name": "AI Town",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "android-re": {
+   "name": "Android Reverse Engineering",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "anthropic-skills": {
+   "name": "Skills oficiais da Anthropic",
+   "seal": "ok",
+   "version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "archived": false,
+   "stale": false
+  },
+  "antislop": {
+   "name": "AntislopUI",
    "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "dyad": {
-   "name": "Dyad",
+  "anythingllm": {
+   "name": "AnythingLLM",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "open-design": {
-   "name": "Open Design",
+  "aoe": {
+   "name": "Agent of Empires",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "voicestudio": {
-   "name": "VoiceStudio",
+  "apktool": {
+   "name": "Apktool",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "voicebox": {
-   "name": "Voicebox",
+  "applio": {
+   "name": "Applio",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "chatterbox": {
-   "name": "Chatterbox",
+  "aseprite-ai": {
+   "name": "Aseprite AI Artist",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "gpt-sovits": {
-   "name": "GPT-SoVITS",
+  "audio-studio": {
+   "name": "Audio Studio MCP",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "kokoro": {
-   "name": "Kokoro",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": true
-  },
-  "voxcpm": {
-   "name": "VoxCPM",
+  "binwalk": {
+   "name": "Binwalk",
    "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "omnivoice": {
-   "name": "OmniVoice",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "rtvc": {
-   "name": "Real-Time Voice Cloning",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "voice-pro": {
-   "name": "Voice-Pro",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "open-dubbing": {
-   "name": "open-dubbing",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": true
-  },
-  "yt-auto-dub": {
-   "name": "youtube-auto-dub",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "duix-avatar": {
-   "name": "Duix Avatar",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "musetalk": {
-   "name": "MuseTalk",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": true
-  },
-  "wan22": {
-   "name": "Wan 2.2",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "ltx2": {
-   "name": "LTX-2",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "comfyui": {
-   "name": "ComfyUI",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "fooocus": {
-   "name": "Fooocus",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "ace-step": {
-   "name": "ACE-Step 1.5",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "yue": {
-   "name": "YuE 2",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "threejs-game": {
-   "name": "Three.js Game Skills",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "roblox": {
-   "name": "Roblox Game Skill",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "savvy-progress": {
-   "name": "Savvy Progress",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "claude-skins": {
-   "name": "Claude Skins",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "you-should-know": {
-   "name": "You Should Know",
-   "seal": "ok",
-   "version": "15465719b28a46abe60949848124e1455292cdc3",
-   "archived": false,
-   "stale": false
-  },
-  "filetree": {
-   "name": "File Tree",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "cache-tax": {
-   "name": "Cache Tax",
-   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -281,71 +113,85 @@
    "archived": false,
    "stale": false
   },
-  "reflect": {
-   "name": "Reflect",
+  "blender": {
+   "name": "Blender",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "terminal-browser": {
-   "name": "Terminal Browser",
+  "blender-mcp": {
+   "name": "MCP for Blender",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "claude-code": {
-   "name": "Claude Code",
-   "seal": "ok",
-   "version": "15465719b28a46abe60949848124e1455292cdc3",
-   "archived": false,
-   "stale": false
-  },
-  "superpowers": {
-   "name": "Superpowers",
+  "bmad": {
+   "name": "BMAD Method",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "claude-mem": {
-   "name": "claude-mem",
+  "burp-mcp": {
+   "name": "Burp Suite MCP Server",
+   "seal": "ok",
+   "version": "291034081160bc944b6df3eccd60c6fc99b477e1",
+   "archived": false,
+   "stale": false
+  },
+  "burp-suite": {
+   "name": "Burp Suite Community",
+   "seal": "ok",
+   "version": "291034081160bc944b6df3eccd60c6fc99b477e1",
+   "archived": false,
+   "stale": false
+  },
+  "buzz": {
+   "name": "Buzz",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "cache-tax": {
+   "name": "Cache Tax",
    "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "spec-kit": {
-   "name": "Spec Kit",
+  "capa": {
+   "name": "capa",
+   "seal": "ok",
+   "version": "4ce4cbd14379fc5f8ec68a816cb3254724c9858c",
+   "archived": false,
+   "stale": false
+  },
+  "caveman": {
+   "name": "Caveman",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "context7": {
-   "name": "Context7",
+  "cc-switch": {
+   "name": "CC Switch",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "chrome-devtools": {
-   "name": "Chrome DevTools MCP",
-   "seal": "ok",
-   "version": "dff6128a7aca57ad2b8655285adeacd00a1b4d5f",
+  "cc-templates": {
+   "name": "Claude Code Templates",
+   "seal": "atencao",
+   "version": null,
    "archived": false,
    "stale": false
   },
-  "playwright-mcp": {
-   "name": "Playwright MCP",
-   "seal": "ok",
-   "version": "1c3292069e5e04b6f206734eaa64464c6fc10cea",
-   "archived": false,
-   "stale": false
-  },
-  "claude-hud": {
-   "name": "Claude HUD",
+  "ccr": {
+   "name": "Claude Code Router",
    "seal": "ok",
    "version": null,
    "archived": false,
@@ -365,120 +211,64 @@
    "archived": false,
    "stale": false
   },
-  "bmad": {
-   "name": "BMAD Method",
+  "chatterbox": {
+   "name": "Chatterbox",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "omc": {
-   "name": "oh-my-claudecode",
+  "chrome-devtools": {
+   "name": "Chrome DevTools MCP",
+   "seal": "ok",
+   "version": "eed66ae3859a5f93dfa2d150001358482dbd7c62",
+   "archived": false,
+   "stale": false
+  },
+  "claude-code": {
+   "name": "Claude Code",
+   "seal": "ok",
+   "version": "de0b6c4363eca22369c472f9bab55342958697d1",
+   "archived": false,
+   "stale": false
+  },
+  "claude-hud": {
+   "name": "Claude HUD",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "ccr": {
-   "name": "Claude Code Router",
+  "claude-mem": {
+   "name": "claude-mem",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "claude-motion": {
+   "name": "claude-motion",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "task-master": {
-   "name": "Task Master",
+  "claude-office": {
+   "name": "Claude Office",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "superclaude": {
-   "name": "SuperClaude",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "cloudcli": {
-   "name": "CloudCLI",
-   "seal": "ok",
+  "claude-skins": {
+   "name": "Claude Skins",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
   },
   "claude-squad": {
    "name": "Claude Squad",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "aoe": {
-   "name": "Agent of Empires",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "voltagent": {
-   "name": "VoltAgent Subagents",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "magic-21st": {
-   "name": "21st Magic",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "supabase-mcp": {
-   "name": "Supabase MCP",
-   "seal": "ok",
-   "version": "627ee4968208b9ee8c4f3b23292b09e2c463d036",
-   "archived": false,
-   "stale": false
-  },
-  "ruflo": {
-   "name": "Ruflo",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "skills-cli": {
-   "name": "skills (Vercel)",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "game-studios": {
-   "name": "Claude Code Game Studios",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "universal-modder": {
-   "name": "Universal Modder",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "gamedev-skills": {
-   "name": "Gamedev Agent Skills",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "pixel-agents": {
-   "name": "Pixel Agents",
    "seal": "ok",
    "version": null,
    "archived": false,
@@ -491,379 +281,36 @@
    "archived": false,
    "stale": false
   },
-  "claude-office": {
-   "name": "Claude Office",
+  "cloudcli": {
+   "name": "CloudCLI",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "agent-office": {
-   "name": "Agent Office",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "ai-town": {
-   "name": "AI Town",
+  "comfyui": {
+   "name": "ComfyUI",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "ollama": {
-   "name": "Ollama",
+  "comfyui-mcp": {
+   "name": "ComfyUI MCP",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "open-webui": {
-   "name": "Open WebUI",
+  "context7": {
+   "name": "Context7",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "anythingllm": {
-   "name": "AnythingLLM",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "llama-cpp": {
-   "name": "llama.cpp",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "n8n": {
-   "name": "n8n",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "dify": {
-   "name": "Dify",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "openhands": {
-   "name": "OpenHands",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "yt-dlp": {
-   "name": "yt-dlp",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "whisper": {
-   "name": "Whisper",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "buzz": {
-   "name": "Buzz",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "rembg": {
-   "name": "rembg",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "upscayl": {
-   "name": "Upscayl",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "stability-matrix": {
-   "name": "Stability Matrix",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "invokeai": {
-   "name": "InvokeAI",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "framepack": {
-   "name": "FramePack",
-   "seal": "atencao",
-   "version": null,
-   "archived": false,
-   "stale": true
-  },
-  "ltx-desktop": {
-   "name": "LTX Desktop",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "liveportrait": {
-   "name": "LivePortrait",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "moneyprinterturbo": {
-   "name": "MoneyPrinterTurbo",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "videolingo": {
-   "name": "VideoLingo",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "pyvideotrans": {
-   "name": "pyVideoTrans",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "uvr": {
-   "name": "Ultimate Vocal Remover",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "applio": {
-   "name": "Applio",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "fish-speech": {
-   "name": "Fish Speech",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "f5-tts": {
-   "name": "F5-TTS",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "impeccable": {
-   "name": "Impeccable",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "caveman": {
-   "name": "Caveman",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "cc-switch": {
-   "name": "CC Switch",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "graphify": {
-   "name": "Graphify",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "ecc": {
-   "name": "ECC",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "addy-skills": {
-   "name": "Agent Skills do Addy Osmani",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "unity": {
-   "name": "Unity Agent Plugin",
-   "seal": "ok",
-   "version": "fa46de8591a2e9be4be75de54fb1fe7ca0e8f802",
-   "archived": false,
-   "stale": false
-  },
-  "unreal": {
-   "name": "Unreal Engine Skills",
-   "seal": "ok",
-   "version": "0e27bde2b55c5d3f6948532f4296aaa3654d8f4b",
-   "archived": false,
-   "stale": false
-  },
-  "expo": {
-   "name": "Expo Skills",
-   "seal": "ok",
-   "version": "1223b9b2e3e2081f6728369472601990515d9c58",
-   "archived": false,
-   "stale": false
-  },
-  "roblox-studio": {
-   "name": "Roblox Studio",
-   "seal": "ok",
-   "version": "15274606f14d3fdbd5536f1f482ab31ab2318a69",
-   "archived": false,
-   "stale": false
-  },
-  "rojo": {
-   "name": "Rojo",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "unity-mcp": {
-   "name": "MCP for Unity",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "godot": {
-   "name": "Godot Engine",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "godot-mcp": {
-   "name": "Godot MCP",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "godot-ai": {
-   "name": "Godot AI",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "blender": {
-   "name": "Blender",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "blender-mcp": {
-   "name": "MCP for Blender",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "modly": {
-   "name": "Modly",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "audio-studio": {
-   "name": "Audio Studio MCP",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "aseprite-ai": {
-   "name": "Aseprite AI Artist",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "phaser": {
-   "name": "Phaser Skills",
-   "seal": "ok",
-   "version": "b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7",
-   "archived": false,
-   "stale": false
-  },
-  "img2threejs": {
-   "name": "img2threejs",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "mobile-mcp": {
-   "name": "Mobile MCP",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "ghidra": {
-   "name": "Ghidra",
-   "seal": "ok",
-   "version": "2cd632d165458b778557647ad81bd0b3ac93b68e",
-   "archived": false,
-   "stale": false
-  },
-  "ghidra-mcp": {
-   "name": "GhidraMCP",
-   "seal": "ok",
-   "version": null,
-   "archived": false,
-   "stale": false
-  },
-  "ida-mcp": {
-   "name": "Hex-Rays IDA MCP",
-   "seal": "ok",
-   "version": "44a412a36369e08b2b1a5c2ea93616aab03ddcbf",
-   "archived": false,
-   "stale": false
-  },
-  "imhex": {
-   "name": "ImHex",
+  "ctf-skills": {
+   "name": "CTF Skills",
    "seal": "ok",
    "version": null,
    "archived": false,
@@ -876,38 +323,199 @@
    "archived": false,
    "stale": false
   },
-  "capa": {
-   "name": "capa",
-   "seal": "ok",
-   "version": "4ce4cbd14379fc5f8ec68a816cb3254724c9858c",
-   "archived": false,
-   "stale": false
-  },
-  "x64dbg": {
-   "name": "x64dbg",
+  "dify": {
+   "name": "Dify",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "x64dbg-mcp": {
-   "name": "x64dbg-MCP Server",
+  "duix-avatar": {
+   "name": "Duix Avatar",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "radare2": {
-   "name": "radare2",
+  "dyad": {
+   "name": "Dyad",
    "seal": "ok",
-   "version": "dab79f9e6caeb43410bc52cb8b09bc35fbd5761b",
+   "version": null,
    "archived": false,
    "stale": false
   },
-  "radare2-mcp": {
-   "name": "Radare2 MCP",
+  "ecc": {
+   "name": "ECC",
    "seal": "ok",
-   "version": "07462fc003b069f57cce2d8b5923cf2ac5029bb5",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "emil": {
+   "name": "Skills do Emil Kowalski",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "expo": {
+   "name": "Expo Skills",
+   "seal": "ok",
+   "version": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+   "archived": false,
+   "stale": false
+  },
+  "f5-tts": {
+   "name": "F5-TTS",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "filetree": {
+   "name": "File Tree",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "fish-speech": {
+   "name": "Fish Speech",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "floorplan": {
+   "name": "Floorplan",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "fooocus": {
+   "name": "Fooocus",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "framepack": {
+   "name": "FramePack",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": true
+  },
+  "frida": {
+   "name": "Frida",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "frontend-design": {
+   "name": "Frontend Design",
+   "seal": "ok",
+   "version": "d25bddab2f7022238fc260e610035b5e2a4b4362",
+   "archived": false,
+   "stale": false
+  },
+  "game-studios": {
+   "name": "Claude Code Game Studios",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "gamedev-skills": {
+   "name": "Gamedev Agent Skills",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "ghidra": {
+   "name": "Ghidra",
+   "seal": "ok",
+   "version": "736b8ecb945d6ccda4abd332ab83484770a169f0",
+   "archived": false,
+   "stale": false
+  },
+  "ghidra-mcp": {
+   "name": "GhidraMCP",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "godot": {
+   "name": "Godot Engine",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "godot-ai": {
+   "name": "Godot AI",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "godot-mcp": {
+   "name": "Godot MCP",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "gpt-sovits": {
+   "name": "GPT-SoVITS",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "graphify": {
+   "name": "Graphify",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "ida-mcp": {
+   "name": "Hex-Rays IDA MCP",
+   "seal": "ok",
+   "version": "70c62ef21e97f723f1aa23d1cbf46056cb30d137",
+   "archived": false,
+   "stale": false
+  },
+  "img2threejs": {
+   "name": "img2threejs",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "imhex": {
+   "name": "ImHex",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "impeccable": {
+   "name": "Impeccable",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "invokeai": {
+   "name": "InvokeAI",
+   "seal": "ok",
+   "version": null,
    "archived": false,
    "stale": false
   },
@@ -925,29 +533,43 @@
    "archived": false,
    "stale": false
   },
-  "android-re": {
-   "name": "Android Reverse Engineering",
+  "kokoro": {
+   "name": "Kokoro",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": true
+  },
+  "liveportrait": {
+   "name": "LivePortrait",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "apktool": {
-   "name": "Apktool",
+  "llama-cpp": {
+   "name": "llama.cpp",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "frida": {
-   "name": "Frida",
+  "ltx-desktop": {
+   "name": "LTX Desktop",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "objection": {
-   "name": "objection",
+  "ltx2": {
+   "name": "LTX-2",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "magic-21st": {
+   "name": "21st Magic",
    "seal": "ok",
    "version": null,
    "archived": false,
@@ -967,29 +589,148 @@
    "archived": false,
    "stale": false
   },
-  "reverse-api": {
-   "name": "Reverse API Engineer",
+  "mobile-mcp": {
+   "name": "Mobile MCP",
    "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
   },
-  "burp-suite": {
-   "name": "Burp Suite Community",
+  "modly": {
+   "name": "Modly",
    "seal": "ok",
-   "version": "291034081160bc944b6df3eccd60c6fc99b477e1",
+   "version": null,
    "archived": false,
    "stale": false
   },
-  "burp-mcp": {
-   "name": "Burp Suite MCP Server",
+  "moneyprinterturbo": {
+   "name": "MoneyPrinterTurbo",
    "seal": "ok",
-   "version": "291034081160bc944b6df3eccd60c6fc99b477e1",
+   "version": null,
    "archived": false,
    "stale": false
   },
-  "binwalk": {
-   "name": "Binwalk",
+  "musetalk": {
+   "name": "MuseTalk",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": true
+  },
+  "n8n": {
+   "name": "n8n",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "objection": {
+   "name": "objection",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "ollama": {
+   "name": "Ollama",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "omc": {
+   "name": "oh-my-claudecode",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "omnivoice": {
+   "name": "OmniVoice",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "open-design": {
+   "name": "Open Design",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "open-dubbing": {
+   "name": "open-dubbing",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": true
+  },
+  "open-webui": {
+   "name": "Open WebUI",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "openhands": {
+   "name": "OpenHands",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "phaser": {
+   "name": "Phaser Skills",
+   "seal": "ok",
+   "version": "6ec1b74c19b97045f2df23f7a3658fcd15d81ace",
+   "archived": false,
+   "stale": false
+  },
+  "pixel-agents": {
+   "name": "Pixel Agents",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "playwright-mcp": {
+   "name": "Playwright MCP",
+   "seal": "ok",
+   "version": "d4f1668e7c0b9cd25621548e512f64a5a56ff6d1",
+   "archived": false,
+   "stale": false
+  },
+  "pyvideotrans": {
+   "name": "pyVideoTrans",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "radare2": {
+   "name": "radare2",
+   "seal": "ok",
+   "version": "e2b569007aca386666d430ef6bd8476a84936b2c",
+   "archived": false,
+   "stale": false
+  },
+  "radare2-mcp": {
+   "name": "Radare2 MCP",
+   "seal": "ok",
+   "version": "07462fc003b069f57cce2d8b5923cf2ac5029bb5",
+   "archived": false,
+   "stale": false
+  },
+  "reflect": {
+   "name": "Reflect",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "rembg": {
+   "name": "rembg",
    "seal": "ok",
    "version": null,
    "archived": false,
@@ -1002,8 +743,267 @@
    "archived": false,
    "stale": false
   },
-  "ctf-skills": {
-   "name": "CTF Skills",
+  "remotion-skills": {
+   "name": "Remotion",
+   "seal": "ok",
+   "version": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+   "archived": false,
+   "stale": false
+  },
+  "reverse-api": {
+   "name": "Reverse API Engineer",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "roblox": {
+   "name": "Roblox Game Skill",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "roblox-studio": {
+   "name": "Roblox Studio",
+   "seal": "ok",
+   "version": "58e4f6c07df84e8235cca0f73fb869ca1661d618",
+   "archived": false,
+   "stale": false
+  },
+  "rojo": {
+   "name": "Rojo",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "rtvc": {
+   "name": "Real-Time Voice Cloning",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "ruflo": {
+   "name": "Ruflo",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "savvy-progress": {
+   "name": "Savvy Progress",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "skills-cli": {
+   "name": "skills (Vercel)",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "spec-kit": {
+   "name": "Spec Kit",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "stability-matrix": {
+   "name": "Stability Matrix",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "supabase-mcp": {
+   "name": "Supabase MCP",
+   "seal": "ok",
+   "version": "fbb866474a8a513b2379399d50b0d3379cbefef6",
+   "archived": false,
+   "stale": false
+  },
+  "superclaude": {
+   "name": "SuperClaude",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "superpowers": {
+   "name": "Superpowers",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "task-master": {
+   "name": "Task Master",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "terminal-browser": {
+   "name": "Terminal Browser",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "threejs-game": {
+   "name": "Three.js Game Skills",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "ui-ux-pro-max": {
+   "name": "UI UX Pro Max",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "unity": {
+   "name": "Unity Agent Plugin",
+   "seal": "ok",
+   "version": "fa46de8591a2e9be4be75de54fb1fe7ca0e8f802",
+   "archived": false,
+   "stale": false
+  },
+  "unity-mcp": {
+   "name": "MCP for Unity",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "universal-modder": {
+   "name": "Universal Modder",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "unreal": {
+   "name": "Unreal Engine Skills",
+   "seal": "ok",
+   "version": "0e27bde2b55c5d3f6948532f4296aaa3654d8f4b",
+   "archived": false,
+   "stale": false
+  },
+  "upscayl": {
+   "name": "Upscayl",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "uvr": {
+   "name": "Ultimate Vocal Remover",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "videolingo": {
+   "name": "VideoLingo",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "voice-pro": {
+   "name": "Voice-Pro",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "voicebox": {
+   "name": "Voicebox",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "voicestudio": {
+   "name": "VoiceStudio",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "voltagent": {
+   "name": "VoltAgent Subagents",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "voxcpm": {
+   "name": "VoxCPM",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "wan22": {
+   "name": "Wan 2.2",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "whisper": {
+   "name": "Whisper",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "x64dbg": {
+   "name": "x64dbg",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "x64dbg-mcp": {
+   "name": "x64dbg-MCP Server",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "you-should-know": {
+   "name": "You Should Know",
+   "seal": "ok",
+   "version": "de0b6c4363eca22369c472f9bab55342958697d1",
+   "archived": false,
+   "stale": false
+  },
+  "yt-auto-dub": {
+   "name": "youtube-auto-dub",
+   "seal": "atencao",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "yt-dlp": {
+   "name": "yt-dlp",
+   "seal": "ok",
+   "version": null,
+   "archived": false,
+   "stale": false
+  },
+  "yue": {
+   "name": "YuE 2",
    "seal": "ok",
    "version": null,
    "archived": false,
