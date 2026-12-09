@@ -63,8 +63,10 @@ export function eventsFromLine(line: string): { day: string; keys: string[]; cwd
     const m = /<command-name>\/?([^<\s]+)<\/command-name>/.exec(text)
     if (m) keys = ['cmd:' + m[1]]
   }
-  if (!keys.length) return null
-  return typeof o.cwd === 'string' && o.cwd ? { day, keys, cwd: o.cwd } : { day, keys }
+  const cwd = typeof o.cwd === 'string' && o.cwd ? o.cwd : undefined
+  // A call to a built-in tool counts nothing, but still says where the session ran (R23: the hooks tab reads that folder).
+  if (!keys.length) return cwd ? { day, keys, cwd } : null
+  return cwd ? { day, keys, cwd } : { day, keys }
 }
 
 const HEAD = 256 * 1024
@@ -132,6 +134,7 @@ function readNew(path: string, rec: FileRecord, size: number) {
         const ev = eventsFromLine(line)
         if (!ev) continue
         if (ev.cwd && !rec.cwd) rec.cwd = ev.cwd
+        if (!ev.keys.length) continue
         const d = (rec.days[ev.day] ||= {})
         for (const k of ev.keys) d[k] = (d[k] || 0) + 1
       }
@@ -240,7 +243,21 @@ export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
     return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]))
   }
 
-  return { refresh, totals, agentFolders }
+  /**
+   * Every folder a transcript of the index ran in (usage.md R23), once each (on Windows, whatever the case): the projects
+   * whose Claude Code settings the "Hooks e permissões" tab reads (hooks-and-permissions.md R1). Stays in the agent.
+   */
+  function projectFolders(): string[] {
+    const out = new Map<string, string>()
+    for (const rec of Object.values(load().files)) {
+      if (!rec.cwd) continue
+      const key = process.platform === 'win32' ? rec.cwd.toLowerCase() : rec.cwd
+      if (!out.has(key)) out.set(key, rec.cwd)
+    }
+    return [...out.values()]
+  }
+
+  return { refresh, totals, agentFolders, projectFolders }
 }
 
 const callsAgent = (rec: FileRecord) => Object.values(rec.days).some((keys) => Object.keys(keys).some((k) => k.startsWith('agent:')))

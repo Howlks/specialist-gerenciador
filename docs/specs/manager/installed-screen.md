@@ -34,10 +34,10 @@ R23. If the call to the agent fails (agent down or error) in update, update all,
 R24. First check (a check is running and no entry has a status yet): the body shows the warnings and the panel "Procurando atualizações" (Looking for updates), with the cube, a bar that fills with `progress.check` and "12 de 40" (12 of 40); before the first count, the bar has no known end and there is no count. "Ver a lista agora" (Show the list now) hides the panel until this check ends; that choice lives only in memory, and the next check with no status shows the panel again.
 R25. A check with the list on screen (statuses already known, or the panel hidden by R24) shows a thin strip above the tabs with the same text, count and bar; the list stays usable. The panels and the strip are a `status` region; each bar is a `progressbar` with its value when the total is known.
 R26. With reduced motion (`prefers-reduced-motion: reduce`) nothing moves, but the loading signs (spinners, the cube and the bar with no known end) switch to a slow opacity pulse, so the user still sees work going on. Only the elements marked `data-pulse` are exempt from the global rule that stops animations.
-R27. Tabs: "Plugins, skills e conectores" (Plugins, skills and connectors) holds the entries with `can.toggle` and the Cursor and Codex skills and connectors, which have no switch (`manager-across-ais.md` R9); "Programas e pastas" (Programs and folders) holds the rest (programs, folders and items marked by hand). Each tab shows its count. The tab bar only shows when both have items; the open tab starts as the first one with items. The top counts (R1) and "Atualizar tudo" (Update all, R21) cover both tabs.
+R27. Tabs: "Plugins, skills e conectores" (Plugins, skills and connectors) holds the entries with `can.toggle` and the Cursor and Codex skills and connectors, which have no switch (`manager-across-ais.md` R9); "Programas e pastas" (Programs and folders) holds the rest (programs, folders and items marked by hand). A third tab, "Hooks e permissões" (Hooks and permissions), holds the Claude Code hooks and permission rules (`hooks-and-permissions.md` R11). Each tab shows its count. The tab bar only shows when more than one tab has items; the open tab starts as the first one with items. The top counts (R1) and "Atualizar tudo" (Update all, R21) cover both tabs.
 R28. "Programas e pastas" (Programs and folders) shows, under the tab bar, the note that these items are not switched on and off here and that, to take one out, the user opens it and uses "Remover" (Remove). Its table has no switch column and no uses column (there they are always `—`, R13).
 R29. Search and the type, status and AI chips apply to the open tab. Changing tab keeps the search and sets type, status and AI back to all. With a search, if the open tab has no match and the other one has, the empty row says how many are in the other tab and has a button that opens it.
-R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-selected` and `aria-controls`, and `tabpanel`; the left and right arrows open the previous and next tab, Home and End the first and the last; only the open tab is in the Tab order.
+R30. The tabs follow the WAI-ARIA tabs pattern: `tablist`, `tab` with `aria-selected` and `aria-controls`, and `tabpanel`; the left and right arrows open the previous and next tab shown, Home and End the first and the last; only the open tab is in the Tab order.
 R31. The top bar has "Relatório de segurança" (Security report), always: it opens the report view, without the window key; saving it asks for the key (`core/security-report.md` R9).
 R32. AI filter, under the type chips: with entries of more than one AI in the open tab, chips "Todas as IAs" (All AIs), "Claude Code", "Cursor" and "Codex", each with its count, only the AIs with at least 1 entry; an entry without an AI (program, folder, marked item) only shows in "Todas as IAs" (`manager-across-ais.md` R9).
 R33. Screen reader and keyboard: the status chips are a group named "Filtrar por situação" (Filter by status), the type chips a group named "Filtrar por tipo" (Filter by type) and the AI chips a group named "Filtrar por IA" (Filter by AI). The column headers of the switch and of the actions have a name only for the screen reader: "Ativado" (Enabled) and "Ações" (Actions). The suggestion cards are named by their title, and their "Instalar" (Install) and "Completar" (Complete) buttons carry the name: "Instalar: `<nome>`" (Install: `<name>`). A pack card opens its first missing item (R19), so it is named by that item and the pack: "`<item>`, do pack `<pack>`" (`<item>`, from the `<pack>` pack). A focused row shows its outline inside the table, so the table's rounded border does not cut it.
@@ -46,7 +46,7 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 ## Files
 
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:14` — top, warnings and body; `:153` and `:163` — `ReadPanel` and `CheckPanel` (R4, R24)
-- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:26` — `CheckStrip` (R25)
+- `apps/manager/src/interface/src/features/installed/EntryTable.tsx:42` — tabs, search, filters and order (R27 to R30); `:28` — `CheckStrip` (R25)
 - `apps/manager/src/interface/src/features/installed/EntryRow.tsx:22` — the row (without the switch and uses cells in the lean table)
 - `apps/manager/src/interface/src/components/Blocks.tsx:107` — `ProgressBar`; `:123` — `LoadingPanel`; `:135` — `LoadingStrip`
 - `apps/manager/src/interface/src/components/Table.tsx:9` — `Table` (the lean table of R28)
@@ -55,12 +55,12 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
 - `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
 - `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
-- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:190` — `tabOf`; `:193` — `isFirstCheck`
-- `apps/manager/src/interface/src/state/store.ts:75` — `installed` (filters and open tab); `:105` — `checkPanelHidden`
-- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:380` — `hideCheckPanel`
+- `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:191` — `tabOf`; `:194` — `isFirstCheck`
+- `apps/manager/src/interface/src/state/store.ts:82` — `installed` (filters and open tab); `:112` — `checkPanelHidden`
+- `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:389` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
-- `apps/manager/src/interface/src/api/demo/index.ts:55` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:169` — `update`; `:183` — `toggle` in the agent
+- `apps/manager/src/interface/src/api/demo/index.ts:56` — `phase` (the `first-run` demo scenario: the first read and the first check)
+- `apps/manager/src/agent/rpc.ts:179` — `update`; `:193` — `toggle` in the agent
 
 ## Tests
 

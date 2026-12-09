@@ -13,6 +13,26 @@
 .panel { display: grid; gap: 14px }
 .panel > p { margin: 0 }
 .elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted) }
+/* Hooks and permissions (hooks-and-permissions.md): one list per kind, the source and the file under each entry. */
+.hk { display: grid; gap: 16px }
+.hkSection { display: grid; gap: 8px }
+.hkSection h3 { margin: 0; font: 600 13.5px/1.3 var(--display) }
+.hkNone { margin: 0; color: var(--faint); font-size: 12.5px }
+.hkList { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden }
+.hkRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; font-size: 13px; line-height: 1.45 }
+.hkRow + .hkRow { border-top: 1px solid var(--line) }
+.hkBody { display: grid; gap: 4px; min-width: 0; flex: 1 1 320px }
+.hkHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px }
+.hkRun, .hkWhere { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: 12.5px; min-width: 0 }
+.hkRunType { font-weight: 600 }
+.hkRun code, .hkWhere code, .hkRule { font-family: var(--mono); font-size: 11.5px; background: var(--code); border-radius: 6px; padding: 2px 6px; color: var(--muted); word-break: break-all }
+.hkRule { color: var(--ink) }
+.hkMuted { color: var(--muted); font-size: 12.5px }
+.hkAction { display: flex; align-items: center; gap: 8px }
+.hkWhy { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 12.5px }
+.hkLoading { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); padding: 18px 0 }
+.hkPlain { display: block; margin: 4px 0 0; padding-left: 18px }
+.hkPlain > span { display: block }
 @media (max-width: 760px) {
   .sug { grid-template-columns: 1fr }
   /* Both tabs share the row: a long name breaks inside its tab. */

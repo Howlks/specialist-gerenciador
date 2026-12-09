@@ -12,6 +12,10 @@ import type {
   CommunityFeed,
   Feed,
   Hardware,
+  HooksView,
+  HookView,
+  StashedView,
+  PermissionView,
   Job,
   Lang,
   OS,
@@ -44,6 +48,9 @@ type Modal =
   | { type: 'erase' }
   | { type: 'removeAgent'; name: string; id?: string }
   | { type: 'claudeUpdate' }
+  // Switching a hook or permission rule off (an entry of the read) or back on (a stashed one): hooks-and-permissions.md R6, R7.
+  | { type: 'settingOff'; entry: HookView | PermissionView }
+  | { type: 'settingOn'; entry: StashedView }
   | { type: 'claudeUpdateAdmin' }
   // report null: still reading; failed: the agent could not build it.
   | { type: 'securityReport'; report: SecurityReport | null; failed?: boolean; saving?: boolean }
@@ -118,6 +125,10 @@ export interface UiState {
   webGuide: WebGuide | null
   /** Where each agent of the Usage screen comes from, by name (usage.md R19). */
   agentSources: Readonly<Record<string, AgentSource>>
+  /** The Claude Code hooks and permission rules (hooks-and-permissions.md R2); null until the first answer. */
+  hooks: HooksView | null
+  /** The last read of the hooks did not answer. */
+  hooksError: boolean
   /** Items that were just enabled or disabled, before the job arrives. */
   pending: ReadonlySet<string>
   toasts: Toast[]
@@ -198,6 +209,8 @@ export function initialState(b: BootData): UiState {
     web: [],
     webGuide: null,
     agentSources: {},
+    hooks: null,
+    hooksError: false,
     pending: new Set(),
     toasts: [],
     update: b.update,

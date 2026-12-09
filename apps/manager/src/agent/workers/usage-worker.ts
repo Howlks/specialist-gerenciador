@@ -14,4 +14,4 @@ usage.refresh({
     }
   },
 })
-parentPort?.postMessage({ type: 'done', totals: Object.fromEntries(windows.map((d) => [d, usage.totals(d)])), agentFolders: usage.agentFolders() })
+parentPort?.postMessage({ type: 'done', totals: Object.fromEntries(windows.map((d) => [d, usage.totals(d)])), agentFolders: usage.agentFolders(), projectFolders: usage.projectFolders() })

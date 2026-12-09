@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
-import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
+import { IGNORE, shouldScan, isRelevant, isBinary, isOtherSource, isPackageJson, isInstructions, citedFiles, readOrder, changedScripts, accessChanges, HOOKS_JSON, PLUGIN_JSON, itemPackages, withPackageFindings, packagesByRepo, rescanRecord, skippedRecord, overSizeLimit, filesSha256, releaseAll, shouldSkip, RULES_VERSION } from "./security-rules.mjs";
 import { scanReadFiles, checkPackages, MAX_FINDINGS } from "./security-read.mjs";
 import { cloneTokens } from "../packages/core/src/node/catalog-tokens.ts";
 
@@ -112,7 +112,8 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
 /**
  * What changed between two commits of a repository (catalog-security R27): the instruction files added, removed or
  * changed (up to 20) with the lines added plus removed in them, how many files the tree gained and lost, and the
- * package.json scripts that are new or changed (up to 10). Fetches only the two commits (depth 1, blobs up to 300 KB).
+ * package.json scripts that are new or changed (up to 10), and `access`: the allowed-tools entries (up to 20) and hook events
+ * (up to 10) the new commit starts to ask for. Fetches only the two commits (depth 1, blobs up to 300 KB).
  * Returns null when a commit cannot be fetched.
  */
 export async function summarizeChanges(repo, from, to, { base = "https://github.com" } = {}) {
@@ -138,18 +139,34 @@ export async function summarizeChanges(repo, from, to, { base = "https://github.
         if (m) lines += (Number(m[1]) || 0) + (Number(m[2]) || 0);
       }
     }
-    const scripts = [];
-    for (const f of changed.filter((x) => (x.status === "A" || x.status === "M") && isPackageJson(x.caminho))) {
+    const versions = async (f) => {
       const after = await git("show", `${to}:${f.caminho}`);
-      if (after.code !== 0) continue;
+      if (after.code !== 0) return null;
       const before = f.status === "M" ? await git("show", `${from}:${f.caminho}`) : null;
-      scripts.push(...changedScripts(f.caminho, before && before.code === 0 ? before.out : null, after.out));
+      return { before: before && before.code === 0 ? before.out : null, after: after.out };
+    };
+    const kept = changed.filter((x) => x.status === "A" || x.status === "M");
+    const scripts = [];
+    for (const f of kept.filter((x) => isPackageJson(x.caminho))) {
+      const v = await versions(f);
+      if (v) scripts.push(...changedScripts(f.caminho, v.before, v.after));
+    }
+    // What the update starts to ask for: new allowed-tools entries and new hook events, file by file.
+    const tools = new Set();
+    const hooks = new Set();
+    for (const f of kept.filter((x) => isInstructions(x.caminho) || HOOKS_JSON.test(x.caminho) || PLUGIN_JSON.test(x.caminho))) {
+      const v = await versions(f);
+      if (!v) continue;
+      const a = accessChanges(f.caminho, v.before, v.after);
+      for (const t of a.tools) tools.add(t);
+      for (const h of a.hooks) hooks.add(h);
     }
     return {
       instructions: { files: instructionFiles.slice(0, 20), lines },
       added: changed.filter((f) => f.status === "A").length,
       removed: changed.filter((f) => f.status === "D").length,
       scripts: scripts.slice(0, 10),
+      access: { tools: [...tools].slice(0, 20), hooks: [...hooks].slice(0, 10) },
     };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -167,7 +184,8 @@ export async function addChangeSummaries(conteudo, { today, summarize = summariz
     if (!changes || changes.at !== today || changes.instructions) continue;
     const diff = await summarize(repo, changes.from, record.released.commit);
     if (diff) record.released = { ...record.released, changes: { ...changes, ...diff } };
-    log.push(`>  ${repo} · mudanças desde ${changes.from.slice(0, 7)}: ${diff ? `${diff.instructions.files.length} instrução(ões), +${diff.added} -${diff.removed} arquivo(s)` : "sem acesso aos dois commits"}${changes.findings.length ? `, achados novos: ${changes.findings.join(", ")}` : ""}`);
+    const asks = diff?.access ? [...diff.access.tools, ...diff.access.hooks] : [];
+    log.push(`>  ${repo} · mudanças desde ${changes.from.slice(0, 7)}: ${diff ? `${diff.instructions.files.length} instrução(ões), +${diff.added} -${diff.removed} arquivo(s)` : "sem acesso aos dois commits"}${asks.length ? `, pede agora: ${asks.join(", ")}` : ""}${changes.findings.length ? `, achados novos: ${changes.findings.join(", ")}` : ""}`);
   }
   return log;
 }

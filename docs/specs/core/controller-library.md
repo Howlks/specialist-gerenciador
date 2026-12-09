@@ -24,7 +24,7 @@ R9. The library also writes a server registration of the person's (`register`: o
 - `packages/cli/src/context-controller.ts:40` — `readAi` (R4)
 - `packages/core/src/node/context-controller.ts:256` — `store`; `:257` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)
-- `packages/cli/src/agent/installation.ts:77` — `copyPackage`; `:479` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
+- `packages/cli/src/agent/installation.ts:77` — `copyPackage`; `:491` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)
 - In the library: [library.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/library.ts), [files.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/files.ts), [store-format.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/store-format.ts) (the Portuguese keys on disk), [copy.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/copy.ts) and [remove.ts](https://github.com/Howlks/specialist-agent/blob/v2.1.0/src/core/node/controller/remove.ts)
 
 ## Tests
@@ -33,7 +33,7 @@ R9. The library also writes a server registration of the person's (`register`: o
 - `packages/cli/test/controller.test.ts:297` — targets without `--ai`: missing or ambiguous exits with 1 and nothing changes; `:317` — store and return by name (R4, R7)
 - `packages/cli/test/flags-and-errors.test.ts` — `--project` outside the router (R6)
 - `apps/manager/tests/agent/atomic-write.test.ts` — the manager's writes and moves over the library, `SourceLeftError` (R8)
-- `packages/cli/test/agent.test.ts:918` — `--all-data` takes out the router and the connector in every AI (R8)
+- `packages/cli/test/agent.test.ts:939` — `--all-data` takes out the router and the connector in every AI (R8)
 - `packages/core/test/remove-from-ai.test.ts` and `packages/cli/test/install-ai.test.ts` — `removeConnector` and `register` through the manager, its connector refused (R9)
 - The library's own tests: `test/core/servers.test.ts` (`register`, `removeConnector`, `noRouter`), `test/core/controller-library.test.ts`, `test/core/atomic-write.test.ts` and `test/core/remove-copy.test.ts`.
 
