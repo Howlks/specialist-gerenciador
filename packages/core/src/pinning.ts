@@ -4,11 +4,10 @@
 import type { CatalogItem, InstallSpec, Step } from './types.ts'
 
 /**
- * Whether the plan takes a fresh clone to `seg.commit` (`core/install-plan.md` R25). Off while the manager's status and
- * update still follow HEAD: a detached clone would show `atualizar` forever and `git pull --ff-only` would fail on it.
- * The manager PR of `planned/security-phase-2.md` R3 turns it on.
+ * Whether the plan takes a fresh clone to `seg.commit` (`core/install-plan.md` R25). On since the manager's status and
+ * update follow the released commit too (`manager/update-check.md` R23, `manager/install-update-toggle-remove.md` R6).
  */
-export const PIN_COMMITS: boolean = false
+export const PIN_COMMITS: boolean = true
 
 /** A full git commit: 40 lowercase hex. Anything else in `seg.commit` is refused, since it becomes a `git` argument. */
 export const COMMIT_RE = /^[0-9a-f]{40}$/

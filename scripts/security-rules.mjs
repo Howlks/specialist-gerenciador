@@ -1,6 +1,7 @@
 // Security check rules: 8 checks per project and the findings that explain each one.
 // Pure functions, used by the build (public catalog) and by the weekly scan (scripts/security.mjs).
 import { posix } from "node:path";
+import { INSTRUCTION_FILE } from "../packages/core/src/release-changes.ts";
 
 export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial", "comandos", "conteudo"];
 const YEAR = 365 * 864e5;
@@ -194,7 +195,8 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
 
 // ---------- code scan (skills, plugins, mods and connectors) ----------
 
-const INSTRUCTIONS = /(^|\/)(SKILL\.md|CLAUDE\.md|AGENTS\.md)$|(^|\/)(agents|commands|skills|\.claude)\/.+\.md$/i;
+// The R7 instruction files: the same rule the manager uses to show their text before an update.
+const INSTRUCTIONS = INSTRUCTION_FILE;
 export const CODE = /\.(sh|bash|zsh|ps1|psm1|bat|cmd|py|js|mjs|cjs|ts|rb|go|rs|php)$/i;
 export const IGNORE = /(^|\/)(node_modules|dist|build|vendor|test|tests|spec|__tests__|examples?|fixtures|docs?|\.github)\//i;
 // Test files outside a test folder: Go's `_test.go`, `.test.*` and `.spec.*`, Ruby's `_spec.rb` and Python's `test_*.py`.
