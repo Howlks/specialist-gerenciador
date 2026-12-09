@@ -3,14 +3,14 @@
 // byte as it was, no fetch without the network, one read per pair, and the compare link with an unknown commit in use.
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { beforeAll, describe, expect, test } from 'vitest'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, PreviousVersion } from '../../src/shared/types'
-import { createExec } from '../../src/agent/exec'
-import { MAX_TEXT, createReleaseReader, cutText, instructionChanges, releaseRange } from '../../src/agent/release-diff'
+import { MAX_OUT, createExec } from '../../src/agent/exec'
+import { MAX_TEXT, STALE_MS, createReleaseReader, cutText, instructionChanges, releaseRange, removeStale } from '../../src/agent/release-diff'
 import { whatsNew } from '../../src/agent/versions'
 import { tempFolder } from '../temp-folder'
 
@@ -101,6 +101,55 @@ describe('the 8,000-character cut (R28)', () => {
     expect(cutText('a'.repeat(MAX_TEXT - 2) + emoji + 'fim')).toEqual({ text: 'a'.repeat(MAX_TEXT - 2) + emoji, cut: true })
     expect(cutText('x'.repeat(MAX_TEXT))).toEqual({ text: 'x'.repeat(MAX_TEXT), cut: false })
     expect(cutText('linha\r\n'.repeat(10))).toEqual({ text: 'linha\r\n'.repeat(10), cut: false })
+  })
+})
+
+describe('a file list over what the agent reads from git (R28)', () => {
+  test('a list cut at the runner limit gives no text, never files wrongly added or removed', async () => {
+    const tool = async (_cmd: string, args: string[] = []) => (args.includes('ls-tree') ? { code: 0, out: '100644 blob 1234\tSKILL.md\0'.padEnd(MAX_OUT, 'x'), err: '' } : { code: 0, out: '', err: '' })
+    const r = await instructionChanges({ exec: { has: () => true, tool }, folder: '/item', url: 'file:///nada', from: 'a'.repeat(40), to: 'b'.repeat(40), net: false, tmpRoot: tempFolder('sa-rd-tmp-') })
+    expect(r).toEqual({ why: 'too-many-files' })
+  })
+})
+
+describe('temporary folders left behind (R32)', () => {
+  const age = (path: string, ms: number) => {
+    const t = new Date(Date.now() - ms)
+    utimesSync(path, t, t)
+  }
+  const folder = (root: string, name: string, ms: number) => {
+    const path = join(root, name)
+    mkdirSync(path)
+    writeFileSync(join(path, 'pack'), 'x')
+    age(path, ms)
+    return path
+  }
+  const OLD = STALE_MS + 3600e3
+
+  test('only sa-changes-<6> folders untouched for 24 h go; a fresh one, other names, a file and a link stay, and the link is not followed', async () => {
+    const root = tempFolder('sa-rd-stale-')
+    const outside = tempFolder('sa-rd-outside-')
+    writeFileSync(join(outside, 'keep.txt'), 'x')
+    age(outside, OLD)
+    folder(root, 'sa-changes-abc123', OLD)
+    folder(root, 'sa-changes-new456', 60e3)
+    folder(root, 'sa-changes-toolong7', OLD)
+    folder(root, 'outro-abc123', OLD)
+    writeFileSync(join(root, 'sa-changes-file12'), 'x')
+    age(join(root, 'sa-changes-file12'), OLD)
+    // A junction on Windows (no admin needed), a folder link elsewhere: never followed, never removed.
+    symlinkSync(outside, join(root, 'sa-changes-link12'), 'junction')
+    await removeStale(root)
+    expect(readdirSync(root).sort()).toEqual(['outro-abc123', 'sa-changes-file12', 'sa-changes-link12', 'sa-changes-new456', 'sa-changes-toolong7'])
+    expect(existsSync(join(outside, 'keep.txt'))).toBe(true)
+  })
+
+  test('each read starts by removing them, even when it ends without git', async () => {
+    const root = tempFolder('sa-rd-stale-')
+    folder(root, 'sa-changes-run123', OLD)
+    const exec = { has: () => false, tool: async () => ({ code: 1, out: '', err: '' }) }
+    expect(await instructionChanges({ exec, folder: null, url: 'file:///nada', from: 'a'.repeat(40), to: 'b'.repeat(40), net: false, tmpRoot: root })).toEqual({ why: 'no-git' })
+    expect(readdirSync(root)).toEqual([])
   })
 })
 

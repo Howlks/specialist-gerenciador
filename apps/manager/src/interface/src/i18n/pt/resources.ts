@@ -66,6 +66,7 @@ export const resources = {
   'cl.why.no-git': 'Sem o git neste computador, não mostro o texto das instruções.',
   'cl.why.no-net': 'No modo sem internet, não busquei o texto das instruções.',
   'cl.why.fetch-failed': 'Não consegui buscar as duas versões no GitHub para mostrar o texto das instruções.',
+  'cl.why.too-many-files': 'A lista de arquivos deste projeto é grande demais para comparar aqui, então não mostro o texto das instruções.',
   'pv.h': 'Prévia: o mesmo pedido sem e com ele',
   'pv.before': 'Sem',
   'pv.after': 'Com',

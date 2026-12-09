@@ -66,6 +66,7 @@ export const resources = {
   'cl.why.no-git': "Without git on this computer, I can't show the instruction text.",
   'cl.why.no-net': 'In offline mode, I did not fetch the instruction text.',
   'cl.why.fetch-failed': "I couldn't fetch both versions from GitHub to show the instruction text.",
+  'cl.why.too-many-files': "This project's file list is too large to compare here, so I don't show the instruction text.",
   'pv.h': 'Preview: the same request without and with it',
   'pv.before': 'Without',
   'pv.after': 'With',

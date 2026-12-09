@@ -139,8 +139,11 @@ export interface InstructionChange {
   after: InstructionSide | null
 }
 
-/** Why there is no instruction text: no commit in use, no git, no network allowed or the fetch failed (R29, R31). */
-export type InstructionWhy = 'no-commit' | 'no-git' | 'no-net' | 'fetch-failed'
+/**
+ * Why there is no instruction text: no commit in use, no git, no network allowed, the fetch failed (R29, R31) or the file list
+ * of a commit is over what the agent reads from git (R28).
+ */
+export type InstructionWhy = 'no-commit' | 'no-git' | 'no-net' | 'fetch-failed' | 'too-many-files'
 
 /** What a released commit changes, shown before updating (rollback-skip-whats-new.md R25 to R31). */
 export interface ReleaseView {

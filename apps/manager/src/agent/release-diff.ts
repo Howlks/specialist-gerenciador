@@ -2,14 +2,15 @@
 // release move, what the new version starts to ask for, and the text of each changed instruction file before and after.
 //
 // Nothing here writes in the item's folder: a commit already there is read with read-only git commands; a commit that is not
-// goes to a new temporary folder (the same depth-1 fetch the update makes), which is deleted at the end.
+// goes to a new temporary folder (a depth-1 fetch, as the update of a shallow clone makes), which is deleted at the end.
 import { mkdtempSync } from 'node:fs'
+import { lstat, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { INSTRUCTION_FILE, INSTRUCTION_TEXT_MAX, readReleaseChanges, startsToAsk } from '@specialist-agent/core/release-changes'
 import type { CatalogItem } from '../shared/catalog.ts'
 import type { Entry, InstructionChange, InstructionSide, InstructionWhy, PreviousVersion, ReleaseView, StatusInfo } from '../shared/types.ts'
-import type { ExecLike } from './exec.ts'
+import { MAX_OUT, type ExecLike } from './exec.ts'
 import { realPath } from './files.ts'
 import { removeTree } from './own-trash.ts'
 import { releasedCommit } from './status.ts'
@@ -48,6 +49,35 @@ async function removeTemp(dir: string, tries = 5): Promise<void> {
   }
 }
 
+/** The name of a temporary folder made here: the prefix plus the 6 letters or digits `mkdtemp` adds. */
+const TEMP_PREFIX = 'sa-changes-'
+const TEMP_NAME = /^sa-changes-[A-Za-z0-9]{6}$/
+/** A temporary folder untouched for this long was left by a read that did not finish (the agent closed mid-fetch). */
+export const STALE_MS = 24 * 3600 * 1000
+
+/**
+ * Removes the temporary folders earlier reads left in `root` (R32): only the names made here, only real folders (a link or a
+ * junction is never followed nor removed) and only those untouched for 24 h. Anything else in `root` stays.
+ */
+export async function removeStale(root: string, now = Date.now()): Promise<void> {
+  let list
+  try {
+    list = await readdir(root, { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const d of list) {
+    if (!d.isDirectory() || !TEMP_NAME.test(d.name)) continue
+    const path = join(root, d.name)
+    try {
+      const st = await lstat(path)
+      if (st.isDirectory() && !st.isSymbolicLink() && now - st.mtimeMs > STALE_MS) await removeTemp(path)
+    } catch {
+      // gone in the meantime
+    }
+  }
+}
+
 type Git = Pick<ExecLike, 'tool' | 'has'>
 type TextPart = { files: InstructionChange[]; more: number; fetched: string[] } | { why: InstructionWhy }
 
@@ -58,6 +88,8 @@ type TextPart = { files: InstructionChange[]; more: number; fetched: string[] } 
  */
 export async function instructionChanges(o: { exec: Git; folder: string | null; url: string; from: string; to: string; net: boolean; tmpRoot?: string }): Promise<TextPart> {
   const git = (args: string[], timeout = READ_MS) => o.exec.tool('git', args, { timeout })
+  const root = o.tmpRoot ?? tmpdir()
+  await removeStale(root)
   if (!o.exec.has('git')) return { why: 'no-git' }
   // `--no-optional-locks`: not even git's own optional index refresh writes in the item's folder.
   const inFolder = (dir: string, args: string[]) => git(['--no-optional-locks', '-C', dir, ...args])
@@ -69,15 +101,17 @@ export async function instructionChanges(o: { exec: Git; folder: string | null; 
   let tmp: string | null = null
   try {
     if (fetch.length) {
-      tmp = mkdtempSync(join(o.tmpRoot ?? tmpdir(), 'sa-changes-'))
+      tmp = mkdtempSync(join(root, TEMP_PREFIX))
       if ((await git(['init', '--quiet', tmp])).code !== 0) return { why: 'fetch-failed' }
       const r = await git(['-C', tmp, 'fetch', '--quiet', '--no-tags', '--depth', '1', o.url, ...fetch], FETCH_MS)
       if (r.code !== 0) return { why: 'fetch-failed' }
     }
     const where = (c: string) => (fetch.includes(c) ? tmp! : o.folder!)
-    const tree = async (c: string): Promise<Map<string, string> | null> => {
+    const tree = async (c: string): Promise<Map<string, string> | null | 'too-big'> => {
       const r = await inFolder(where(c), ['ls-tree', '-r', '-z', c])
       if (r.code !== 0) return null
+      // The runner keeps up to MAX_OUT characters: a list cut there would show files as added or removed that were not.
+      if (r.out.length >= MAX_OUT) return 'too-big'
       const out = new Map<string, string>()
       for (const line of r.out.split('\0')) {
         // `<mode> blob <id>\t<path>`: -z writes the path as it is, with no quoting.
@@ -88,6 +122,7 @@ export async function instructionChanges(o: { exec: Git; folder: string | null; 
     }
     const before = await tree(o.from)
     const after = await tree(o.to)
+    if (before === 'too-big' || after === 'too-big') return { why: 'too-many-files' }
     if (!before || !after) return { why: 'fetch-failed' }
     const paths = [...new Set([...before.keys(), ...after.keys()])].filter((p) => before.get(p) !== after.get(p)).sort()
     const side = async (c: string, blob: string | undefined): Promise<InstructionSide | null> => {
@@ -148,7 +183,8 @@ export function createReleaseReader(o: { exec: () => Git | undefined; net: () =>
       const folder = e.path ? (e.source === 'skill' ? realPath(e.path) : e.path) : null
       read = instructionChanges({ exec, folder, url: `${o.base ?? 'https://github.com'}/${m.repo}`, from: range.from, to: range.to, net: o.net(), tmpRoot: o.tmpRoot }).catch((): TextPart => ({ why: 'fetch-failed' }))
       reads.set(at, read)
-      void read.then((r) => 'why' in r && reads.delete(at))
+      // A list too large stays too large: only a read that failed is tried again.
+      void read.then((r) => 'why' in r && r.why !== 'too-many-files' && reads.delete(at))
     }
     const r = await read
     return { ...view, text: 'why' in r ? { why: r.why } : { files: r.files, more: r.more } }
