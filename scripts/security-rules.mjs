@@ -886,24 +886,51 @@ export function splitTools(value) {
   return out.map(unquote).filter(Boolean);
 }
 
-// The entries of a front matter key (`allowed-tools`): a YAML list, a flow list [a, b] or one string (catalog-security R27).
+// The line without its YAML comment: a "#" at the start or after a space, outside quotes. A quote opens only where a value
+// or a flow item starts, so the apostrophe in Bash(don't) opens nothing.
+function withoutComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if ((ch === '"' || ch === "'") && (i === 0 || /[\s[,]/.test(line[i - 1]))) quote = ch;
+    else if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
+  }
+  return line;
+}
+
+// The entries of a front matter key (`allowed-tools`): a YAML list, a flow list [a, b] or one string, each of which may go
+// on over the lines below (catalog-security R27).
 function listValue(lines, key) {
   const i = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
   if (i < 0) return [];
-  const inline = lines[i].slice(lines[i].indexOf(":") + 1).trim();
-  if (/^[|>][+-]?$/.test(inline)) {
-    // A block scalar: the indented lines below are one string.
-    const block = [];
-    for (const l of lines.slice(i + 1)) {
-      if (l.trim() && !/^\s/.test(l)) break;
-      block.push(l.trim());
-    }
-    return splitTools(block.join(" "));
+  const inline = withoutComment(lines[i].slice(lines[i].indexOf(":") + 1)).trim();
+  // The lines that go on with the value: indented or blank, up to the next line that starts at the margin.
+  const indented = [];
+  for (const l of lines.slice(i + 1)) {
+    if (l.trim() && !/^\s/.test(l)) break;
+    indented.push(l);
   }
-  if (inline && !inline.startsWith("#")) {
-    const value = /^["']/.test(inline) ? unquote(inline) : inline.replace(/\s+#.*$/, "");
+  if (/^[|>][1-9+-]*$/.test(inline)) {
+    // A block scalar: the indented lines below are one string.
+    return splitTools(indented.map((l) => l.trim()).join(" "));
+  }
+  if (inline) {
+    let value = inline;
+    if (value.startsWith("[")) {
+      // A flow list goes on until its "]", even on a line at the margin; one that never closes cannot be parsed.
+      for (let j = i + 1; !value.endsWith("]") && j < lines.length; j++) value = `${value} ${withoutComment(lines[j]).trim()}`.trim();
+    } else {
+      // A plain or quoted string goes on over the indented lines, joined by a space.
+      value = [value, ...indented.map((l) => withoutComment(l).trim())].filter(Boolean).join(" ");
+    }
+    if (/^["']/.test(value)) {
+      const quoted = /^(["'])(.*)\1$/s.exec(value);
+      return quoted ? splitTools(quoted[2]) : [];
+    }
     const flow = /^\[(.*)\]$/s.exec(value);
-    if (!flow) return splitTools(value);
+    if (!flow) return value.startsWith("[") ? [] : splitTools(value);
     // Inside a flow list, an entry is one item, quoted or not: split on commas only, outside parentheses and quotes.
     const out = [];
     let cur = "";
@@ -927,7 +954,7 @@ function listValue(lines, key) {
     if (!l.trim() || /^\s*#/.test(l)) continue;
     const m = /^\s*-\s+(.*)$/.exec(l);
     if (!m) break;
-    const item = unquote(m[1].replace(/\s+#.*$/, ""));
+    const item = unquote(withoutComment(m[1]));
     if (item) out.push(item);
   }
   return out;
@@ -973,10 +1000,16 @@ export function jsonHookEvents(file, text) {
     return [];
   }
   if (!isObject(data)) return [];
-  // hooks.json keeps the events in its "hooks" object; plugin.json's "hooks" is that object, the hooks.json form, or a path.
-  let hooks = HOOKS_JSON.test(file) ? data.hooks : PLUGIN_JSON.test(file) ? data.hooks : null;
-  if (isObject(hooks) && isObject(hooks.hooks)) hooks = hooks.hooks;
-  return isObject(hooks) ? Object.keys(hooks).filter((k) => EVENT.test(k)) : [];
+  // An events object, or the hooks.json form around one; an event is a key whose value is a list.
+  const events = (hooks) => {
+    const map = isObject(hooks) && isObject(hooks.hooks) ? hooks.hooks : hooks;
+    return isObject(map) ? Object.keys(map).filter((k) => EVENT.test(k) && Array.isArray(map[k])) : [];
+  };
+  // hooks.json keeps the events in its "hooks" object; plugin.json's "hooks" is that object, the hooks.json form, a path
+  // (which adds nothing) or a list of them.
+  if (HOOKS_JSON.test(file)) return events(data.hooks);
+  if (!PLUGIN_JSON.test(file)) return [];
+  return [...new Set((Array.isArray(data.hooks) ? data.hooks : [data.hooks]).flatMap(events))];
 }
 
 /**

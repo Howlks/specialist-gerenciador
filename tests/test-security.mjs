@@ -862,6 +862,20 @@ test("changes: access reads allowed-tools in every form and hook events from fro
   assert.deepEqual(hookFindings([{ caminho: "hooks/hooks.json", texto: "{}" }]), [{ id: "hooks", nivel: "info", arquivo: "hooks/hooks.json" }], "the R8 finding stays as it is");
 });
 
+test("changes: access reads a value over several lines, drops YAML comments and reads a list of hooks in plugin.json (catalog-security R27)", () => {
+  assert.deepEqual(allowedTools("---\nallowed-tools: [\n  Read, # files\n  Bash(git *)\n]\nname: s\n---\n"), ["Read", "Bash(git *)"], "a flow list that closes on a later line, at the margin");
+  assert.deepEqual(allowedTools("---\nallowed-tools: Read, Bash(git add *),\n  WebFetch\nname: s\n---\n"), ["Read", "Bash(git add *)", "WebFetch"], "a plain string that goes on over an indented line");
+  assert.deepEqual(allowedTools('---\nallowed-tools: "Read,\n  WebFetch"\n---\n'), ["Read", "WebFetch"], "a quoted string over two lines");
+  assert.deepEqual(allowedTools('---\nallowed-tools: "Read WebFetch" # tools\n---\n'), ["Read", "WebFetch"], "a comment after a quoted string");
+  assert.deepEqual(allowedTools("---\nallowed-tools: > # folded\n  Read\n  Grep\n---\n"), ["Read", "Grep"], "a comment after a block scalar indicator");
+  assert.deepEqual(allowedTools('---\nallowed-tools:\n  - "Bash(echo #1)"\n  - Bash(don\'t) # note\n---\n'), ["Bash(echo #1)", "Bash(don't)"], "a # inside quotes stays, an apostrophe opens no quote");
+  assert.deepEqual(allowedTools("---\nallowed-tools: [Read, Bash(git *)\nname: s\n---\n"), [], "a flow list that never closes cannot be parsed");
+  assert.deepEqual(allowedTools('---\nallowed-tools: "Read\nname: s\n---\n'), [], "a quote that never closes cannot be parsed");
+  assert.deepEqual(jsonHookEvents(".claude-plugin/plugin.json", JSON.stringify({ hooks: ["./hooks/extra.json", { hooks: { Stop: [] } }, { PreToolUse: [], Stop: [] }] })), ["Stop", "PreToolUse"], "a list of paths and objects in plugin.json");
+  assert.deepEqual(jsonHookEvents("hooks/hooks.json", JSON.stringify({ hooks: { Stop: [], description: "d", matcher: {} } })), ["Stop"], "an event holds a list");
+  assert.deepEqual(accessChanges("skills/s/SKILL.md", "---\nallowed-tools: [Read, WebFetch]\n---\n", "---\nallowed-tools: [\n  Read,\n  WebFetch,\n  Bash(curl *)\n]\n---\n"), { tools: ["Bash(curl *)"], hooks: [] }, "the same list over several lines adds only the new entry");
+});
+
 // ---------- shared reading for an item from outside the catalog (analyze-outside-item R1, R4, R8, R10) ----------
 
 test("shared reading: scanReadFiles gives scanRepo's findings and packages for the same files (analyze-outside-item R4)", async () => {
