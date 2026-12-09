@@ -33,7 +33,7 @@ R9. The library also writes a server registration of the person's (`register`: o
 - `packages/cli/test/controller.test.ts:297` — targets without `--ai`: missing or ambiguous exits with 1 and nothing changes; `:317` — store and return by name (R4, R7)
 - `packages/cli/test/flags-and-errors.test.ts` — `--project` outside the router (R6)
 - `apps/manager/tests/agent/atomic-write.test.ts` — the manager's writes and moves over the library, `SourceLeftError` (R8)
-- `packages/cli/test/agent.test.ts:935` — `--all-data` takes out the router and the connector in every AI (R8)
+- `packages/cli/test/agent.test.ts:939` — `--all-data` takes out the router and the connector in every AI (R8)
 - `packages/core/test/remove-from-ai.test.ts` and `packages/cli/test/install-ai.test.ts` — `removeConnector` and `register` through the manager, its connector refused (R9)
 - The library's own tests: `test/core/servers.test.ts` (`register`, `removeConnector`, `noRouter`), `test/core/controller-library.test.ts`, `test/core/atomic-write.test.ts` and `test/core/remove-copy.test.ts`.
 
