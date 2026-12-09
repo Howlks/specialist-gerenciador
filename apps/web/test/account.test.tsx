@@ -5,6 +5,7 @@ import { SCOPES } from '@specialist-agent/sync/google'
 import { buildPublicConfig } from '@/lib/config'
 import { readState, changeState } from '@/lib/state'
 import { AccountButton } from '@/features/account/AccountButton'
+import { AccountPage } from '@/features/account/AccountPage'
 import { AccountProvider, POLL_MS } from '@/features/account/AccountProvider'
 import { ItemMarks } from '@/features/installed/ItemMarks'
 import { useToast } from '@/components/Toast'
@@ -57,6 +58,8 @@ function fakeDrive(initial: object = remote) {
 const lists = () => drive.f.mock.calls.filter(([u, i]) => !i?.method && String(u).includes('/drive/v3/files?')).length
 const downloads = () => drive.pedidos.filter((p) => p.url.includes('alt=media')).length
 const toasts = () => screen.getAllByRole('status').map((e) => e.textContent)
+/** The header's sign-in button (the account page has its own while signed out). */
+const signInButton = () => screen.getAllByRole('button', { name: 'Entrar com Google' })[0]!
 const revoked = () => drive.pedidos.some((p) => p.url.includes('/revoke'))
 const setHidden = (hidden: boolean) => {
   if (hidden) Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
@@ -84,10 +87,10 @@ function holdNext() {
 /** Signs in with the setup equal to Drive's, so no other sync is pending after the first one. */
 async function signedIn() {
   act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
-  render(<Providers config={config}><AccountButton /><OtherToast /></Providers>)
-  fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+  render(<Providers config={config}><AccountButton /><AccountPage /><OtherToast /></Providers>)
+  fireEvent.click(signInButton())
   await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.ollama.em).not.toBe(remote.escolhas.ollama.em))
-  await waitFor(() => expect(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('link', { name: /Minha conta: ana@exemplo.com/ })).toBeTruthy())
 }
 
 let drive: ReturnType<typeof fakeDrive>
@@ -116,18 +119,19 @@ describe('Google account', () => {
     render(
       <Providers config={config}>
         <AccountButton />
+        <AccountPage />
         <ItemMarks id="superpowers" />
       </Providers>,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+    fireEvent.click(signInButton())
     await waitFor(() => expect(readState().setup).toEqual(['ollama', 'superpowers']))
     const saved = JSON.parse(drive.arquivo()!)
     expect(saved.escolhas.superpowers.on).toBe(true)
     expect(saved.escolhas.ollama.on).toBe(true)
     expect(screen.getByText('Instalado no PC de casa')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy())
+    expect(screen.queryByRole('link', { name: /Minha conta/ })).toBeNull()
     // "Sair" sends nothing to Google: a revocation would sign the manager out on every computer (R13)
     expect(revoked()).toBe(false)
     expect(screen.getByText(/os seus computadores seguem conectados.*myaccount\.google\.com\/connections/)).toBeTruthy()
@@ -137,15 +141,14 @@ describe('Google account', () => {
 
   it('deleting the Drive data also signs out, so returning to the tab does not write the file again', async () => {
     act(() => changeState((e) => ({ ...e, setup: ['superpowers'] })))
-    render(<Providers config={config}><AccountButton /></Providers>)
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
+    render(<Providers config={config}><AccountButton /><AccountPage /></Providers>)
+    fireEvent.click(signInButton())
     await waitFor(() => expect(readState().setup).toEqual(['ollama', 'superpowers']))
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Apagar meus dados do Drive' }))
     expect(screen.getByRole('alert').textContent).toMatch(/Apagar os arquivos do Specialist Agent do seu Google Drive, cópias da biblioteca inclusive/)
     expect(screen.getByRole('alert').textContent).toMatch(/desconecta o app da sua Conta do Google em todos os computadores/)
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy())
     expect(drive.arquivo()).toBeNull()
     expect(drive.pedidos.some((p) => p.metodo === 'DELETE')).toBe(true)
     // the only action that revokes (R14)
@@ -275,13 +278,12 @@ describe('Google account', () => {
     expect(lists()).toBe(before + 2)
   })
 
-  it('keeps the last error in the menu until the next good sync (R15)', async () => {
+  it('keeps the last error on the account page until the next good sync (R15)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     await signedIn()
     drive.f.mockImplementationOnce(async () => new Response('?', { status: 500 }))
     await act(async () => window.dispatchEvent(new Event('focus')))
     await screen.findByText('O Google não respondeu como esperado. Tente de novo.')
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     expect(screen.getByText(/A última sincronização falhou às .*O Google não respondeu como esperado/)).toBeTruthy()
     await act(async () => vi.advanceTimersByTime(1100))
     await act(async () => window.dispatchEvent(new Event('focus')))
@@ -289,7 +291,7 @@ describe('Google account', () => {
     expect(screen.getByText(/Sincronizado às/)).toBeTruthy()
   })
 
-  it('a background sync that fails again the same way shows no new toast; the menu button does (R15)', async () => {
+  it('a background sync that fails again the same way shows no new toast; "Sincronizar agora" does (R15)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     await signedIn()
     const failed = PT.t('account.error.google')
@@ -303,8 +305,7 @@ describe('Google account', () => {
     await waitFor(() => expect(drive.f.mock.calls.length).toBeGreaterThan(calls))
     await act(async () => new Promise((r) => setTimeout(r, 50)))
     expect(toasts()).toContain('outro aviso')
-    // the person asks with the menu button: the toast shows the error again
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
+    // the person asks with the account page's button: the toast shows the error again
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sincronizar agora' })))
     await waitFor(() => expect(toasts()).toContain(failed))
   })
@@ -328,11 +329,10 @@ describe('Google account', () => {
     act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'superpowers'] })))
     const release = holdNext()
     await act(async () => window.dispatchEvent(new Event('focus')))
-    fireEvent.click(screen.getByRole('button', { name: /Sua conta: ana@exemplo.com/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Apagar meus dados do Drive' }))
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
     await act(async () => release())
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy())
     expect(drive.arquivo()).toBeNull()
     const firstDelete = drive.pedidos.findIndex((p) => p.metodo === 'DELETE')
     const lastUpload = drive.pedidos.map((p) => p.url.includes('/upload/')).lastIndexOf(true)

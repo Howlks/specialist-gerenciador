@@ -48,6 +48,15 @@ const PT = {
   claudeUpdate: 'Atualizar o Claude Code',
   claudeUpdateAdmin: 'Atualizar o Claude Code como administrador',
   pickReportFolder: 'Escolha a pasta onde salvar o relatório de segurança',
+  settingOff: (x: string) => `Desligar ${x}`,
+  settingOn: (x: string) => `Ligar ${x} de novo`,
+  settingOffDone: (file: string) => `Tirei de ${file} e guardei no Specialist Agent. O resto do arquivo ficou igual.`,
+  settingOnDone: (file: string, exact: boolean) =>
+    exact ? `Voltou para ${file} exatamente como estava.` : `Voltou para ${file}, no mesmo lugar. O arquivo tinha mudado desde que desliguei, então o resto dele ficou como está agora.`,
+  settingOnExists: (file: string) => `Já estava de volta em ${file}: não coloquei de novo.`,
+  settingChanged: 'Isto mudou desde a última leitura. Abra a aba de novo e confira antes de mudar.',
+  settingFailed: (file: string, why: string) => `Não consegui mudar ${file} (${why}). Não mudei nada nele.`,
+  settingWhy: 'o arquivo não pôde ser lido, ou mudou desde a leitura',
 }
 
 export type Texts = typeof PT
@@ -87,6 +96,15 @@ const EN: Texts = {
   claudeUpdate: 'Update Claude Code',
   claudeUpdateAdmin: 'Update Claude Code as administrator',
   pickReportFolder: 'Choose the folder to save the security report in',
+  settingOff: (x) => `Switch off ${x}`,
+  settingOn: (x) => `Switch ${x} back on`,
+  settingOffDone: (file) => `Took it out of ${file} and kept it in Specialist Agent. The rest of the file stayed the same.`,
+  settingOnDone: (file, exact) =>
+    exact ? `Back in ${file} exactly as it was.` : `Back in ${file}, in the same place. The file had changed since I switched it off, so the rest of it stays as it is now.`,
+  settingOnExists: (file) => `It was already back in ${file}: I did not add it again.`,
+  settingChanged: 'This changed since the last read. Open the tab again and check before changing it.',
+  settingFailed: (file, why) => `Could not change ${file} (${why}). I changed nothing in it.`,
+  settingWhy: 'the file could not be read, or it changed since the read',
 }
 
 // Texts of the core install steps, in English (the core uses Portuguese by default).

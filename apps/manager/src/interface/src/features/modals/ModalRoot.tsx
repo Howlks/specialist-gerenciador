@@ -3,6 +3,7 @@ import { PlanModal } from '../plan/PlanModal'
 import { WebModal } from '../web/WebModal'
 import { RollbackModal } from '../versions/Versions'
 import { SecurityReportModal } from '../installed/SecurityReport'
+import { SettingModal } from '../installed/HooksPanel'
 import { RestoreModal } from '../account/LibraryBackup'
 import { BulkModal } from './BulkModal'
 import { ClaudeUpdateAdminModal, ClaudeUpdateModal, EraseModal, RemoveAgentModal, RemoveModal } from './ConfirmModals'
@@ -21,5 +22,7 @@ export function ModalRoot() {
   if (modal.type === 'claudeUpdateAdmin') return <ClaudeUpdateAdminModal />
   if (modal.type === 'securityReport') return <SecurityReportModal report={modal.report} failed={modal.failed} saving={modal.saving} />
   if (modal.type === 'restore') return <RestoreModal />
+  if (modal.type === 'settingOff') return <SettingModal entry={modal.entry} on={false} />
+  if (modal.type === 'settingOn') return <SettingModal entry={modal.entry} on />
   return <EraseModal />
 }

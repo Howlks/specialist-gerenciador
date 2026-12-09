@@ -833,11 +833,11 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
 
   it('counts what is stashed and what is disabled; an unreadable file counts as full', () => {
     const { c } = fakeHome()
-    expect(storedItems(c)).toEqual({ stored: 0, disabled: 0, unreadable: [], others: [] })
+    expect(storedItems(c)).toEqual({ stored: 0, disabled: 0, settings: 0, unreadable: [], others: [] })
     stored(c)
     disabledSkill(c)
     disabledMcp(c)
-    expect(storedItems(c)).toEqual({ stored: 2, disabled: 3, unreadable: [], others: [] })
+    expect(storedItems(c)).toEqual({ stored: 2, disabled: 3, settings: 0, unreadable: [], others: [] })
     writeFileSync(join(c.root, 'biblioteca', 'manifesto.json'), '{ // x\n}')
     writeFileSync(join(c.root, 'disabled', 'mcp.json'), '{"a":{},}')
     const r = storedItems(c)
@@ -865,6 +865,27 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
     // Four terminal starts: on Windows each one takes a few seconds.
   }, 60000)
 
+  it('hooks and rules switched off in the window refuse --all-data: the stash is their only copy; an unreadable stash counts as full', () => {
+    // Each case on its own fake home, with the stash written once.
+    const withStash = (text: string) => {
+      const { c } = fakeHome()
+      const stash = join(c.root, 'ajustes-guardados.json')
+      writeFileSync(stash, text)
+      return { c, stash, text }
+    }
+    const two = withStash(JSON.stringify({ versao: 1, guardados: [{ id: 'a' }, { id: 'b' }] }))
+    expect(storedItems(two.c)).toMatchObject({ settings: 2, unreadable: [] })
+    expect(() => remove({ os: 'linux', c: two.c, all: true, run: noRun })).toThrow(/2 hooks ou regras do Claude Code desligados.*ligue na janela/)
+    expect(readFileSync(two.stash, 'utf8')).toBe(two.text)
+    const other = withStash('{"versao":2}')
+    expect(storedItems(other.c)).toMatchObject({ settings: 0, unreadable: [other.stash] })
+    const broken = withStash('{ not json')
+    expect(storedItems(broken.c).unreadable).toEqual([broken.stash])
+    expect(() => remove({ os: 'linux', c: broken.c, all: true, run: noRun })).toThrow(/Não apaguei nada/)
+    expect(readFileSync(broken.stash, 'utf8')).toBe(broken.text)
+    // An empty stash (everything switched back on) does not hold anything back.
+    expect(storedItems(withStash(JSON.stringify({ versao: 1, guardados: [] })).c)).toMatchObject({ settings: 0, unreadable: [] })
+  })
   it('an unreadable manifest or disabled/mcp.json also refuses', () => {
     const { home, c } = fakeHome()
     mkdirSync(join(c.root, 'biblioteca'), { recursive: true })

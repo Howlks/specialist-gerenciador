@@ -295,6 +295,8 @@ describe('window confirmation', () => {
       ['backupNow', []],
       ['backupPlan', ['f1']],
       ['backupRestore', ['f1']],
+      ['settingOff', ['hook:user:a1b2c3d4:PreToolUse:0.0:11aa22bb']],
+      ['settingOn', ['hook:user:a1b2c3d4:PreToolUse:0.0:11aa22bb']],
     ]
     for (const [method, args] of attempts) {
       const r = await call(method, args)

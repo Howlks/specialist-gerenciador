@@ -91,6 +91,26 @@ describe('shared pack: reading the code (R1, R2)', () => {
     expect(readState().setup).toEqual([])
   })
 
+  it('from=pc: the items of the person\'s own computer, not a pack someone sent; a pasted code brings the shared header back (R11)', () => {
+    history.replaceState(null, '', `/pack?c=${encodeURIComponent(setupCode(['ollama']))}&from=pc`)
+    render(<Providers><ReceivedPack /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Itens do seu computador' })).toBeTruthy()
+    expect(screen.getByText('Veja o que vem antes de pôr no seu setup.')).toBeTruthy()
+    expect(screen.queryByText(/Alguém te mandou/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Pôr no meu setup' })).toBeTruthy()
+    expect(readState().setup).toEqual([])
+  })
+
+  it('from=pc with an invalid code keeps the shared header and the paste field; pasting drops from', () => {
+    history.replaceState(null, '', '/pack?c=nada&from=pc')
+    render(<Providers><ReceivedPack /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: 'Pack compartilhado' })).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value: setupCode(['ollama']) } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Pack compartilhado' })).toBeTruthy()
+    expect(new URLSearchParams(location.search).get('from')).toBeNull()
+  })
+
   it('a profile code pasted here shows the profile preview and changes neither the URL nor the setup', () => {
     openPage(null)
     const before = location.pathname + location.search

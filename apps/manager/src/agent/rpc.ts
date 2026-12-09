@@ -12,6 +12,7 @@ import type { FetchLike } from './catalog.ts'
 import type { Controller } from './controller.ts'
 import { type Ctx, createEnv } from './env.ts'
 import { canWriteIn, inOperation } from './files.ts'
+import { type Hooks, createHooks } from './hooks.ts'
 import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
@@ -37,6 +38,8 @@ interface RpcDeps {
   reports?: SecurityReports
   /** The library backup in Drive (tests: with a fake Drive and temp folder). */
   backup?: DriveBackup
+  /** The hooks and permissions tab (tests: with a fake managed policy). */
+  hooks?: Hooks
   /** The live GitHub counts (tests: with a fake fetch and clock). Without it, made from `fetch`. */
   github?: GitHubCountsSource
 }
@@ -74,6 +77,12 @@ const stringList = (v: unknown, max = 200): string[] => {
   return v.map((x) => text(x, 200))
 }
 const yes = (v: unknown) => v === true
+/** A hook or rule id of the library: source, hashes, event or list and place; never a path. */
+const settingId = (v: unknown): string => {
+  const id = text(v, 300)
+  if (!/^[\w:.@-]{1,300}$/.test(id)) throw new ArgumentError('id')
+  return id
+}
 
 /** Where a job came from, in its `job` line of the log. */
 type JobSource = 'window' | 'site' | 'connector' | 'link' | 'terminal'
@@ -115,6 +124,7 @@ export function createRpc(d: RpcDeps) {
   const opts = () => ({ lang: lang(), pc: c.hw?.pc || null })
   const paths = () => ({ base: ctx.base, claudeDir: ctx.claudeDir, home: ctx.home })
   const reports = d.reports ?? createSecurityReports({ ctx, catalog: () => c.catalog, version: () => c.version() })
+  const hooks = d.hooks ?? createHooks({ ctx, projects: () => c.projectFolders() })
   const backup =
     d.backup ??
     createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
@@ -359,6 +369,18 @@ export function createRpc(d: RpcDeps) {
     backupNow: async () => (inWindow(null), backup.backupNow(lang())),
     backupPlan: async (id) => (inWindow(null), backup.plan(text(id, 200), lang())),
     backupRestore: async (id) => (inWindow(null), backup.restore(text(id, 200), lang())),
+    // Hooks and permission rules: reading is free; switching one off or on only with the key, as a queue job (hooks-and-permissions.md R2, R6, R7).
+    hooksAndPermissions: async () => hooks.read(lang()),
+    settingOff: async (id) => {
+      inWindow(null)
+      const job = hooks.offJob(settingId(id), lang())
+      return job && c.jobs.add({ kind: 'disable', title: job.title, steps: job.steps, targets: [`setting:${settingId(id)}`], meta: { source: 'window' } })
+    },
+    settingOn: async (id) => {
+      inWindow(null)
+      const job = hooks.onJob(settingId(id), lang())
+      return job && c.jobs.add({ kind: 'enable', title: job.title, steps: job.steps, targets: [`setting:${settingId(id)}`], meta: { source: 'window' } })
+    },
     // The window sends the name, never a path: the agent finds the file again and only moves its own find to the trash (usage.md R21).
     // id: the id of the line the person confirmed (a hash of its path, never a path). The agent trashes only the file of its
     // own new find with that id: a usage read that reordered or changed the projects in between cannot point to another file.

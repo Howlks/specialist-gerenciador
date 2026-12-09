@@ -13,6 +13,7 @@ const TITLES: Record<string, Key> = {
   '/explore': 'nav.explore',
   '/packs': 'nav.packs',
   '/pack': 'rp.title',
+  '/account': 'account.page',
   '/community': 'nav.community',
   '/profiles': 'title.profiles',
   '/setup': 'nav.setup',
