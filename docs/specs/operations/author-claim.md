@@ -24,6 +24,9 @@ R11. The issue data and the token reach the script through environment variables
 R12. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `claims`, without canceling the run in progress. The push rebases first and tries once more (`operations/gates-and-secrets.md` R25).
 R13. A network error reading the issue or the repository stops the script with exit code 1 and writes nothing; a repository that does not exist is a failed proof, commented.
 
+**On the site**
+R14. The account page lists, for the GitHub username the person types, the items whose `claim.login` is that login, with the mark of R7, and the items of that owner's repositories that have no claim, each with "Reivindicar" ("Claim"): a link to this form with the `item` field filled with the item's `/items/<id>` address ([../site/account-page.md](../site/account-page.md) R15 to R17). The page only filters the public catalog: the claim is still proved here, by R2 or R3.
+
 ## Files
 
 - `scripts/claims.mjs:21` — `claimedItemId`; `:40` — `issueProof`; `:45` — `fileProof`; `:55` — `checkClaim`; `:69` — `withClaim`; `:105` — `claimComment`; `:151` — `runPlan` (R1 to R5, R10, R13)

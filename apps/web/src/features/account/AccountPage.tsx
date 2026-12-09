@@ -19,6 +19,7 @@ import { LanguageSelector } from '../layout/LanguageSelector'
 import { useWindows } from '../windows/WindowsProvider'
 import { accountErrorKey, useAccount, type AccountValue } from './AccountProvider'
 import { deviceCode, firstSyncPending, groupInstalled, packsComplete } from './account-page'
+import { AuthorSection } from './AuthorSection'
 import s from './AccountPage.module.css'
 
 /** How many My setup items the page lists before "e mais N" (R10). */
@@ -48,6 +49,8 @@ export function AccountPage() {
         {signedIn && <p className="note">{T.t('account.pageSub')}</p>}
       </div>
       {body}
+      {/* For authors, in every state above: it needs no Google account, only a username kept in this browser (R15). */}
+      {mounted && <AuthorSection />}
     </div>
   )
 }

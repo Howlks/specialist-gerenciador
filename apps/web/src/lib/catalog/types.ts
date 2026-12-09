@@ -132,6 +132,8 @@ export interface Item {
   seg?: Security
   /** The author claim (operations/author-claim.md): the mark shows only with `reviewedAt`. */
   claim?: ItemClaim
+  /** Stars gained in the last weekly stats run (catalog-format R22); absent when unknown, can be 0 or negative. */
+  trending?: number
   /** Filter fields the catalog provides beyond what can be inferred. */
   usos?: string[]
   alvos?: string[]

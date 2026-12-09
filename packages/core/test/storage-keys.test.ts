@@ -21,8 +21,8 @@ function memory(initial: Record<string, string> = {}) {
 }
 
 describe('the storage keys and their 3.2.0 names', () => {
-  it('the table holds exactly the 3.2.0 keys, one for each English key', () => {
-    expect(STORAGE_KEYS).toEqual({ windowKey: 'sa-window-key', account: 'sa-account', profile: 'sa-profile' })
+  it('the table holds exactly the 3.2.0 keys, one for each English key that had one', () => {
+    expect(STORAGE_KEYS).toEqual({ windowKey: 'sa-window-key', account: 'sa-account', profile: 'sa-profile', githubLogin: 'sa-github-login' })
     expect(LEGACY_STORAGE_KEYS).toEqual({ 'sa-window-key': 'sa-janela', 'sa-account': 'sa-conta', 'sa-profile': 'sa-perfil' })
   })
 
