@@ -14,7 +14,9 @@ const DEMO_FROM = '5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f'
 export function demoRelease(byId: Record<string, CatalogItem>) {
   const m = byId.roblox
   if (!m?.seg) return
-  const at = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)
+  // The commit moved two days before the analysis that released it, never after.
+  const analyzed = Date.parse(m.seg.verificadoEm || '') || Date.now()
+  const at = new Date(analyzed - 2 * 864e5).toISOString().slice(0, 10)
   m.seg.commit = DEMO_RELEASED
   m.seg.changes = {
     from: DEMO_FROM,

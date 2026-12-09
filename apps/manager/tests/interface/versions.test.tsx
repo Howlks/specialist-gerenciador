@@ -110,6 +110,8 @@ describe('what changed in a released commit (rollback-skip-whats-new R25 to R28)
     expect(within(drawer).getByText(/roda sozinho no evento PostToolUse do Claude Code/)).toBeTruthy()
     expect(within(drawer).getByText('Read(~/Documents/Roblox/**)')).toBeTruthy()
     expect(within(drawer).getAllByText(/Baixa e roda um script de instalação da internet/).length).toBeGreaterThan(0)
+    // Inside the "Por causa de:" list, the finding joins the sentence: lower-case first letter, no period of its own.
+    expect(within(drawer).getByText(/^Por causa de: , baixa e roda um script de instalação da internet$/)).toBeTruthy()
     // The lines come before the summary and the text.
     const summary = within(drawer).getByText(/Versão analisada a1b2c3d, liberada em/)
     expect(internet.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -131,6 +133,7 @@ describe('what changed in a released commit (rollback-skip-whats-new R25 to R28)
     expect(within(drawer).getByText(LINES.en.terminal)).toBeTruthy()
     expect(within(drawer).getByText(LINES.en.outside)).toBeTruthy()
     expect(within(drawer).getByText(/runs on its own at the Claude Code PostToolUse event/)).toBeTruthy()
+    expect(within(drawer).getByText(/^Because of: , downloads and runs an install script from the internet$/)).toBeTruthy()
     expect(within(drawer).getByText(/This summary covers only the last released version, since 5e6f7a8\. Yours is 9f2c1ab/)).toBeTruthy()
     expect(within(drawer).getByText('Instruction text, before and after')).toBeTruthy()
     expect(within(drawer).getAllByText('Cut at 8,000 characters.').length).toBeGreaterThan(0)
@@ -197,6 +200,7 @@ describe('what changed in a released commit (rollback-skip-whats-new R25 to R28)
       ['no-git', 'Without git on this computer'],
       ['no-net', 'In offline mode'],
       ['fetch-failed', "I couldn't fetch both versions"],
+      ['too-many-files', 'file list is too large to compare here'],
     ] as const) {
       await mount('en', <ReleaseChanges view={view({ findings: ['hooks'] }, { text: { why } })} />)
       expect(screen.getByText(new RegExp(text))).toBeTruthy()

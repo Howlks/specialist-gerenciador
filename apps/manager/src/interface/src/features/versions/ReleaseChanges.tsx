@@ -9,13 +9,18 @@ import s from './Versions.module.css'
 
 const ASK_ICON: Record<AccessKind, IconName> = { internet: 'globe', terminal: 'terminal', outside: 'folder' }
 const short = (commit: string | null | undefined) => (commit ? commit.slice(0, 7) : '')
+/** A finding's sentence inside the "Por causa de:" list: without its final period and with a lower-case first letter (not in an acronym). */
+const inList = (sentence: string) => {
+  const s = sentence.trim().replace(/\.$/, '')
+  return /^\p{Lu}\p{Ll}/u.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s
+}
 
 /** The summary, what the new version starts to ask for and the instruction text, before and after. */
 export function ReleaseChanges({ view }: { view: ReleaseView }) {
   const { t, tl, fmtDay } = useI18n()
   const { summary, asks, text } = view
   const reason = (r: AccessReason) =>
-    r.kind === 'finding' ? tl('sega.' + r.value) : r.kind === 'hook' ? t('cl.hookEvent', r.value) : <code>{r.value}</code>
+    r.kind === 'finding' ? inList(tl('sega.' + r.value)) : r.kind === 'hook' ? t('cl.hookEvent', r.value) : <code>{r.value}</code>
   const kinds = ACCESS_KINDS.filter((k) => asks[k]?.length)
   return (
     <div className={s.release}>
