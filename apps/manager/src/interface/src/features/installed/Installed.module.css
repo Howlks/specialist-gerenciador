@@ -31,7 +31,8 @@
 .hkAction { display: flex; align-items: center; gap: 8px }
 .hkWhy { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 12.5px }
 .hkLoading { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); padding: 18px 0 }
-.hkPlain { margin: 4px 0 0; padding-left: 18px }
+.hkPlain { display: block; margin: 4px 0 0; padding-left: 18px }
+.hkPlain > span { display: block }
 @media (max-width: 760px) {
   .sug { grid-template-columns: 1fr }
   /* Both tabs share the row: a long name breaks inside its tab. */
