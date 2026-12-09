@@ -1,4 +1,6 @@
+import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import type { CatalogItem } from '../../../../shared/catalog'
+import { Pill, type Tone } from '../../components/Badges'
 import { linkButtonClass } from '../../components/Button'
 import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
@@ -9,15 +11,18 @@ import { useI18n, useUi } from '../../state/context'
 import s from './Details.module.css'
 
 const TONE_CLASS = { ok: s.ok, stale: s.stale, dead: s.dead }
+// The label next to the seal (security-phase-2 R13). Risco has none: the seal already says it.
+const LABEL_TONE: Record<Exclude<SecurityLabel, 'risco'>, Tone> = { bloqueado: 'dead', 'nao-analisado': 'off', fixado: 'ok', analisado: '' }
 
 /** What the weekly security check found in the item. */
 export function SecuritySection({ item: m }: { item: CatalogItem }) {
-  const { t, tl, en, relDay } = useI18n()
+  const { t, tl, en, fmtDay } = useI18n()
   const catalog = useUi((st) => st.catalog)
   // The new project alert and the popular point use the star threshold of the catalog.
   const limit = catalog?.limiteEstrelas ?? 500
   const sg = m.seg
   const n = securityLevel(m)
+  const label = securityLabel(m)
   if (!sg || !n) return null
   const signals = sg.achados.filter((x) => x.nivel !== 'info')
   const info = sg.achados.filter((x) => x.nivel === 'info')
@@ -65,7 +70,12 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       <div className={cx(s.security, TONE_CLASS[SECURITY_TONE[n]])}>
         <div className={s.securityTop}>
           <SecurityBadge item={m} />
-          <span className={s.small}>{t('seg.when', sg.verificadoEm ? relDay(sg.verificadoEm) : '—')}</span>
+          {label && label !== 'risco' && (
+            <Pill tone={LABEL_TONE[label]} bare title={t(`seg.labelTip.${label}`)}>
+              {t(`seg.label.${label}`)}
+            </Pill>
+          )}
+          <span className={s.small}>{sg.verificadoEm ? t('seg.when', fmtDay(sg.verificadoEm), sg.commit?.slice(0, 7)) : '—'}</span>
         </div>
         <div className={s.securityGrid}>
           {sg.checks.map((c) => (

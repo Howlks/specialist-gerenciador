@@ -21,8 +21,10 @@ export interface Security {
   checks: { id: string; ok: boolean | null }[]
   /** A package finding (`pacote-*`) carries the package and, when vulnerable, up to 5 advisory ids. */
   achados: { id: string; nivel: 'info' | 'atencao' | 'risco'; arquivo?: string; pacote?: string; falhas?: string[] }[]
-  revisado?: { nivel?: SecurityLevel; nota?: string; notaEn?: string }
+  revisado?: { nivel?: SecurityLevel; nota?: string; notaEn?: string; bloqueado?: boolean }
   commit?: string
+  /** The last release move (catalog-security R27), read with readReleaseChanges from @specialist-agent/core/release-changes. */
+  changes?: unknown
 }
 
 export interface ItemEnglish {

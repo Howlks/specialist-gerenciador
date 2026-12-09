@@ -284,7 +284,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
 
   test('update: fetch and check out the released commit, never pull; without seg.commit, pull as before', () => {
     const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
-    const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${x.args.join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
+    const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${(x.args ?? []).join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
     const dir = '/casa/.claude/skills/roblox-game'
     expect(run(ops.updateSteps(skill(NEWER), roblox, { lang: 'pt', pc: null }))).toEqual([`git fetch --depth 1 origin ${RELEASED} @${dir}`, `git checkout --detach ${RELEASED} @${dir}`])
     expect(ops.updateSteps(skill(NEWER), roblox, { lang: 'en', pc: null })[1]!.label).toBe('Downloading the analyzed version (a1b2c3d) from GitHub')
@@ -294,7 +294,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
     expect(run(steps).slice(0, 2)).toEqual([`git fetch --depth 1 origin ${RELEASED} @/base/claude-motion`, `git checkout --detach ${RELEASED} @/base/claude-motion`])
     // The install commands still run after it, and nothing pulls.
     expect(steps.filter((s) => s.k === 'shell').map((s) => s.cmd)).toEqual(['npm install', 'npx -y playwright@1.63.0 install chromium'])
-    expect(steps.some((s) => s.k === 'exec' && s.args.includes('pull'))).toBe(false)
+    expect(steps.some((s) => s.k === 'exec' && !!s.args?.includes('pull'))).toBe(false)
   })
 })
 test('scanner: finds plugins, skills, connectors, folders and marked items, enabled and disabled', async () => {
