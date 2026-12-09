@@ -63,6 +63,8 @@ export interface ProjectNumbers {
 
 const count = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0
 const text = (x: unknown): x is string => typeof x === 'string' && x.trim() !== ''
+/** GitHub's SPDX value for a license file it could not identify: not a license name, so it is left out like a missing one. */
+const UNKNOWN_LICENSE = 'NOASSERTION'
 
 /** The numbers of a catalog item, from `gh` and `trending` only: a missing or broken value is left out, never made 0. */
 export function projectNumbers(item: { gh?: unknown; trending?: unknown }): ProjectNumbers {
@@ -72,7 +74,7 @@ export function projectNumbers(item: { gh?: unknown; trending?: unknown }): Proj
   if (typeof item.trending === 'number' && Number.isInteger(item.trending)) n.trending = item.trending
   if (count(gh.contribuidores)) n.contributors = gh.contribuidores
   if (text(gh.push)) n.push = gh.push
-  if (text(gh.licenca)) n.license = gh.licenca
+  if (text(gh.licenca) && gh.licenca !== UNKNOWN_LICENSE) n.license = gh.licenca
   if (gh.arquivado === true) n.archived = true
   return n
 }

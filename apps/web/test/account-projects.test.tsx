@@ -21,7 +21,7 @@ const off = buildPublicConfig({})
 const KEY = STORAGE_KEYS.githubLogin
 
 // Real catalog items with the author fields of the test: the names, ids and routes stay real.
-const [A, B, C, D, E] = ITEMS
+const [A, B, C, D, E, F] = ITEMS
 const gh = (x: Partial<Item['gh']>): Item['gh'] => ({ estrelas: 0, contribuidores: 0, apoio: false, licenca: null, push: null, criado: null, arquivado: false, ...x })
 const FAKE: Item[] = [
   { ...A!, repo: 'ana-dev/alpha', claim: { login: 'Ana-Dev', since: '2026-11-01', reviewedAt: '2026-11-20' }, gh: gh({ estrelas: 1234, contribuidores: 1, licenca: 'MIT', push: '2026-11-09', arquivado: true }), trending: -3 },
@@ -29,6 +29,7 @@ const FAKE: Item[] = [
   { ...C!, repo: 'ANA-DEV/gamma', claim: undefined, gh: gh({ estrelas: 7, contribuidores: 2 }), trending: 12 },
   { ...D!, repo: 'ana-dev/delta', claim: { login: 'bruno', since: '2026-11-03' } },
   { ...E!, repo: 'bruno/epsilon', claim: undefined },
+  { ...F!, repo: 'carla/zeta', claim: undefined },
 ]
 const PACKS: CommunityPack[] = [
   { numero: 9, titulo: 'Pack da Ana', autor: { login: 'ANA-dev', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/9', criadoEm: '2026-11-15', itens: [A!.id, C!.id] },
@@ -77,10 +78,15 @@ describe('the GitHub username (R15)', () => {
 
   it('a stored username shows its lists when the page opens; a broken stored value is ignored', () => {
     localStorage.setItem(KEY, '"ana-dev"')
-    author()
+    const first = author()
     expect(field().value).toBe('ana-dev')
     expect(screen.getByRole('heading', { level: 3, name: 'Seus projetos' })).toBeTruthy()
-    vi.unstubAllGlobals()
+    first.unmount()
+    // not JSON: read as no username, and the page still opens
+    localStorage.setItem(KEY, 'ana-dev')
+    author()
+    expect(field().value).toBe('')
+    expect(screen.queryByRole('heading', { level: 3, name: 'Seus projetos' })).toBeNull()
   })
 
   it('a stored value that is not a GitHub login counts as none', () => {
@@ -103,13 +109,30 @@ describe('the projects and packs (R16 to R18)', () => {
     expect(screen.queryByRole('link', { name: PT.name(D!) })).toBeNull()
   })
 
-  it('no claim for the login: the empty text, and no list of unclaimed items when there is none', () => {
+  it('no claim for the login: the empty text pointing to the empty claim form, and no list of unclaimed items when there is none', () => {
     author()
     type('nobody-here')
-    expect(screen.getByText('Nenhum item do catálogo tem pedido de autoria aprovado para @nobody-here.')).toBeTruthy()
+    expect(screen.getByText(/^Nenhum item do catálogo tem pedido de autoria aprovado para @nobody-here\./)).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'No seu GitHub, sem pedido de autoria' })).toBeNull()
+    const form = within(listUnder('Seus projetos')).getByRole('link', { name: 'Pedir a autoria de um item no GitHub' })
+    const url = new URL(form.getAttribute('href')!)
+    expect(`${url.origin}${url.pathname}`).toBe('https://github.com/Howlks/specialist-gerenciador/issues/new')
+    expect(url.searchParams.get('template')).toBe('claim.yml')
+    expect(url.searchParams.get('title')).toBe('Claim · Autoria: ')
+    expect(url.searchParams.has('item')).toBe(false)
+    expect(form.getAttribute('target')).toBe('_blank')
+    expect(form.getAttribute('rel')).toBe('noopener')
     expect(screen.getByText('Nenhum pack da comunidade aberto por @nobody-here foi aprovado ainda.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
+  })
+
+  it('no claim but items in the owner\'s repositories: the empty text points to Reivindicar in the list below', () => {
+    author()
+    type('carla')
+    const mine = within(listUnder('Seus projetos'))
+    expect(mine.getByText('Nenhum item do catálogo tem pedido de autoria aprovado para @carla. Para pedir a autoria de um item seu, use “Reivindicar” na lista abaixo.')).toBeTruthy()
+    expect(mine.queryByRole('link', { name: 'Pedir a autoria de um item no GitHub' })).toBeNull()
+    expect(within(listUnder('No seu GitHub, sem pedido de autoria')).getByRole('link', { name: `Reivindicar: ${PT.name(F!)}` })).toBeTruthy()
   })
 
   it('No seu GitHub, sem pedido de autoria: the owner\'s unclaimed items, each with Reivindicar filled with its /items/<id> address', () => {
@@ -172,7 +195,8 @@ describe('the public numbers (R19)', () => {
     type('ana-dev')
     const item = within(listUnder('Seus projetos')).getByRole('link', { name: PT.name(B!) }).closest('li')!
     expect(item.textContent).not.toMatch(/estrela|contribuidor|push|licença|medição/)
-    expect(screen.getByText(new RegExp(`Números do catálogo de ${PT.data(CATALOG.atualizadoEm)}\\. Esta página não consulta o GitHub e não mede nada\\.`))).toBeTruthy()
+    // "this section": the header's star link on the same page asks api.github.com (github-stars.md R3)
+    expect(screen.getByText(new RegExp(`Números do catálogo de ${PT.data(CATALOG.atualizadoEm)}\\. Esta seção não consulta o GitHub e não mede nada\\.`))).toBeTruthy()
   })
 
   it('no text says that a star or a visit came from the site', () => {
@@ -201,13 +225,25 @@ describe('visits from the site: the Traffic guide (R20)', () => {
 })
 
 describe('no request and the referrer (R19, R21)', () => {
-  it('the page sends no request, with or without a username', () => {
+  it('the page sends no request, beacon or cookie, with or without a username', () => {
     const f = vi.fn(async () => new Response('{}'))
     vi.stubGlobal('fetch', f)
-    localStorage.setItem(KEY, '"ana-dev"')
-    render(<Providers config={off}><AccountPage /></Providers>)
-    type('anthropics')
-    expect(f).not.toHaveBeenCalled()
+    const beacon = vi.fn(() => true)
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true })
+    const xhr = vi.spyOn(XMLHttpRequest.prototype, 'open')
+    try {
+      localStorage.setItem(KEY, '"ana-dev"')
+      render(<Providers config={off}><AccountPage /></Providers>)
+      type('anthropics')
+      expect(screen.getByRole('heading', { level: 3, name: 'No seu GitHub, sem pedido de autoria' })).toBeTruthy()
+      expect(f).not.toHaveBeenCalled()
+      expect(beacon).not.toHaveBeenCalled()
+      expect(xhr).not.toHaveBeenCalled()
+      expect(document.cookie).toBe('')
+    } finally {
+      xhr.mockRestore()
+      Reflect.deleteProperty(navigator, 'sendBeacon')
+    }
   })
 
   it('every github.com link of the section opens in a new tab with noopener and never noreferrer', () => {

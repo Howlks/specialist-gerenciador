@@ -24,3 +24,9 @@ export function claimItemUrl(repo: string, site: string, id: string, name: strin
   const q = new URLSearchParams({ template: 'claim.yml', title: `Claim · Autoria: ${name}`, item: `${siteBase(site)}/items/${id}` })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
+
+/** The empty "Claim an item" form, where the author fills in the item (site/account-page.md R16). */
+export function claimFormUrl(repo: string): string {
+  const q = new URLSearchParams({ template: 'claim.yml', title: 'Claim · Autoria: ' })
+  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
+}

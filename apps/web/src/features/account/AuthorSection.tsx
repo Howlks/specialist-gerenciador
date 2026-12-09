@@ -15,7 +15,7 @@ import { Button } from '@/components/Button'
 import { Tag } from '@/components/Tag'
 import { COMMUNITY_PACKS, type CommunityPack } from '../community/data'
 import { SubmitButton } from '../community/SubmitButton'
-import { claimItemUrl, siteBase } from '../community/submit'
+import { claimFormUrl, claimItemUrl, siteBase } from '../community/submit'
 import { forgetGitHubLogin, loadGitHubLogin, saveGitHubLogin } from './github-login'
 import s from './AccountPage.module.css'
 
@@ -103,7 +103,7 @@ export function AuthorSection({ items = ITEMS, packs = COMMUNITY_PACKS }: { item
 
 function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item, CommunityPack> }) {
   const T = useT()
-  const { marca } = useConfig()
+  const { comunidade, marca } = useConfig()
   return (
     <div className={s.stack}>
       <p className="note" role="status">
@@ -112,7 +112,17 @@ function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item
       <div>
         <h3>{T.t('account.au.projectsH')}</h3>
         {view.claimed.length === 0 ? (
-          <p className="note">{T.t('account.au.projectsEmpty', { x: login })}</p>
+          // Empty: it points to the claim, the items below when there are some, else the empty form (R16).
+          <p className="note">
+            {T.t('account.au.projectsEmpty', { x: login })}{' '}
+            {view.unclaimed.length > 0 ? (
+              T.t('account.au.projectsEmptyBelow')
+            ) : (
+              <a className="link" href={claimFormUrl(comunidade.repositorio)} {...GITHUB}>
+                {T.t('account.au.claimForm')}
+              </a>
+            )}
+          </p>
         ) : (
           <ul className={s.projects}>
             {view.claimed.map((m) => (

@@ -56,7 +56,7 @@ R19. `localStorage['sa-github-login']` (`STORAGE_KEYS.githubLogin` in `packages/
 - `apps/web/test/site-header.test.tsx` — the notice script marks the page only when `notice` is true and survives a broken value; `scriptValue` leaves no `<`, `>`, U+2028 or U+2029 and reads back the same value (R16)
 - `apps/web/test/github-stars.test.tsx` — the session key: the answer kept with its time, shown at once on the next page, reused within the minute, and a 403 stores no failure (R18)
 - `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
-- `apps/web/test/account-projects.test.tsx:50` — the GitHub username stored as JSON only under its key, an invalid one not stored, a stored value that is not a login ignored, "Esquecer" removes the key (R19)
+- `apps/web/test/account-projects.test.tsx:51` — the GitHub username stored as JSON only under its key, an invalid one not stored, a stored value that is not a login ignored, "Esquecer" removes the key (R19)
 - `apps/web/test/logic.test.ts:168` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 

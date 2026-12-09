@@ -45,7 +45,7 @@ R14. The account page lists, for the GitHub username the person types, the items
 - `tests/test-claims.mjs` — the item from the text and from the field, the issue proof only for the user owner, the file proof with the exact address, the check of both, a transferred or renamed repository refused, `runPlan` (skip and the write only with the approval label, `approved` or `aprovado`), the hidden mark and no review line after approval, recording the claim (new, same login, other login), the comment in English first and then Portuguese (R1 to R5)
 - `packages/core/test/claim.test.ts` — the claim checks and the mark only with `reviewedAt` (R6, R7)
 - `apps/web/test/item-page.test.tsx` — the mark on the item page and in the drawer, with the login link, and none without `reviewedAt` (R7, R9)
-- `apps/web/test/account-projects.test.tsx:94` and `packages/core/test/author-projects.test.ts:35` — on the account page, the items by claim login ignoring case, the owner's unclaimed items with the form link filled with the `/items/<id>` address, and an item claimed by another login in neither list (R14)
+- `apps/web/test/account-projects.test.tsx:100` and `packages/core/test/author-projects.test.ts:35` — on the account page, the items by claim login ignoring case, the owner's unclaimed items with the form link filled with the `/items/<id>` address, and an item claimed by another login in neither list (R14)
 - `tests/test-workflows.mjs` — triggers, gate, the write only on approval, the record before the one updated comment, permissions, limit and concurrency (R4, R5, R10 to R12)
 - No test runs the Action itself: the label and the comment are only seen in a real run.
 

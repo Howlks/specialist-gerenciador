@@ -69,6 +69,8 @@ describe('the public numbers of a project (R19)', () => {
   it('a missing or broken value is left out, never made 0; not archived says nothing', () => {
     expect(projectNumbers({ gh: { estrelas: null, contribuidores: -1, licenca: null, push: null, arquivado: false } })).toEqual({})
     expect(projectNumbers({ gh: { estrelas: '12', contribuidores: 1.5, licenca: ' ', push: '' }, trending: 2.5 })).toEqual({})
+    // GitHub's value for a license it could not identify is not a license name
+    expect(projectNumbers({ gh: { estrelas: 3, licenca: 'NOASSERTION' } })).toEqual({ stars: 3 })
     expect(projectNumbers({})).toEqual({})
   })
 })
