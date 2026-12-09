@@ -163,7 +163,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Curation and discovery](operations/curation-and-discovery.md)
 - [Data pipeline](operations/data-pipeline.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
-- [GitHub surfaces](operations/github-surfaces.md) — partial
+- [GitHub surfaces](operations/github-surfaces.md)
 - [Install test](operations/install-test.md)
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Stats update](operations/stats-update.md)
