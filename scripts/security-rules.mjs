@@ -859,6 +859,173 @@ export function changedScripts(file, beforeText, afterText) {
   return Object.keys(after).filter((name) => typeof after[name] === "string" && before[name] !== after[name]).map((name) => ({ file, name }));
 }
 
+// The front matter lines, only when "---" is the first line (catalog-security R27); null otherwise or without a closing "---".
+function frontMatterLines(text) {
+  const lines = String(text ?? "").replace(/^﻿/, "").split(/\r?\n/);
+  if (lines[0].trimEnd() !== "---") return null;
+  const end = lines.findIndex((l, i) => i > 0 && /^(---|\.\.\.)\s*$/.test(l));
+  return end < 0 ? null : lines.slice(1, end);
+}
+
+const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/s, "$2").trim();
+
+// Splits "Bash(git add *), Read WebFetch" on spaces and commas outside parentheses: ["Bash(git add *)", "Read", "WebFetch"].
+export function splitTools(value) {
+  const out = [];
+  let cur = "";
+  let depth = 0;
+  for (const ch of String(value)) {
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    if (depth === 0 && /[\s,]/.test(ch)) {
+      if (cur) out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur) out.push(cur);
+  return out.map(unquote).filter(Boolean);
+}
+
+// The line without its YAML comment: a "#" at the start or after a space, outside quotes. A quote opens only where a value
+// or a flow item starts, so the apostrophe in Bash(don't) opens nothing.
+function withoutComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if ((ch === '"' || ch === "'") && (i === 0 || /[\s[,]/.test(line[i - 1]))) quote = ch;
+    else if (ch === "#" && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
+  }
+  return line;
+}
+
+// The entries of a front matter key (`allowed-tools`): a YAML list, a flow list [a, b] or one string, each of which may go
+// on over the lines below (catalog-security R27).
+function listValue(lines, key) {
+  const i = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l));
+  if (i < 0) return [];
+  const inline = withoutComment(lines[i].slice(lines[i].indexOf(":") + 1)).trim();
+  // The lines that go on with the value: indented or blank, up to the next line that starts at the margin.
+  const indented = [];
+  for (const l of lines.slice(i + 1)) {
+    if (l.trim() && !/^\s/.test(l)) break;
+    indented.push(l);
+  }
+  if (/^[|>][1-9+-]*$/.test(inline)) {
+    // A block scalar: the indented lines below are one string.
+    return splitTools(indented.map((l) => l.trim()).join(" "));
+  }
+  if (inline) {
+    let value = inline;
+    if (value.startsWith("[")) {
+      // A flow list goes on until its "]", even on a line at the margin; one that never closes cannot be parsed.
+      for (let j = i + 1; !value.endsWith("]") && j < lines.length; j++) value = `${value} ${withoutComment(lines[j]).trim()}`.trim();
+    } else {
+      // A plain or quoted string goes on over the indented lines, joined by a space.
+      value = [value, ...indented.map((l) => withoutComment(l).trim())].filter(Boolean).join(" ");
+    }
+    if (/^["']/.test(value)) {
+      const quoted = /^(["'])(.*)\1$/s.exec(value);
+      return quoted ? splitTools(quoted[2]) : [];
+    }
+    const flow = /^\[(.*)\]$/s.exec(value);
+    if (!flow) return value.startsWith("[") ? [] : splitTools(value);
+    // Inside a flow list, an entry is one item, quoted or not: split on commas only, outside parentheses and quotes.
+    const out = [];
+    let cur = "";
+    let depth = 0;
+    let quote = null;
+    for (const ch of flow[1]) {
+      if (quote) quote = ch === quote ? null : quote;
+      else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === "(") depth++;
+      else if (ch === ")") depth = Math.max(0, depth - 1);
+      if (!quote && depth === 0 && ch === ",") {
+        out.push(cur);
+        cur = "";
+      } else cur += ch;
+    }
+    out.push(cur);
+    return out.map(unquote).filter(Boolean);
+  }
+  const out = [];
+  for (const l of lines.slice(i + 1)) {
+    if (!l.trim() || /^\s*#/.test(l)) continue;
+    const m = /^\s*-\s+(.*)$/.exec(l);
+    if (!m) break;
+    const item = unquote(withoutComment(m[1]));
+    if (item) out.push(item);
+  }
+  return out;
+}
+
+/** The `allowed-tools` entries of an instruction file's front matter (catalog-security R27). */
+export function allowedTools(text) {
+  const lines = frontMatterLines(text);
+  return lines ? listValue(lines, "allowed-tools") : [];
+}
+
+const EVENT = /^[A-Za-z][A-Za-z0-9_]{0,59}$/;
+
+/** The hook event names of a front matter `hooks` map: its keys one level below `hooks:` (catalog-security R27). */
+export function frontMatterHookEvents(text) {
+  const lines = frontMatterLines(text);
+  const i = lines ? lines.findIndex((l) => /^hooks\s*:\s*(#.*)?$/.test(l)) : -1;
+  if (i < 0) return [];
+  const out = [];
+  let indent = null;
+  for (const l of lines.slice(i + 1)) {
+    if (!l.trim() || /^\s*#/.test(l)) continue;
+    const lead = /^\s*/.exec(l)[0].length;
+    if (lead === 0) break;
+    indent ??= lead;
+    if (lead !== indent) continue;
+    const m = /^\s*(["']?)([^"':\s]+)\1\s*:/.exec(l);
+    if (m && EVENT.test(m[2])) out.push(m[2]);
+  }
+  return out;
+}
+
+export const HOOKS_JSON = /(^|\/)hooks\/hooks\.json$/;
+export const PLUGIN_JSON = /(^|\/)\.claude-plugin\/plugin\.json$/;
+const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** The hook event names a `hooks/hooks.json` or a `.claude-plugin/plugin.json` declares (catalog-security R27). */
+export function jsonHookEvents(file, text) {
+  let data;
+  try {
+    data = JSON.parse(String(text ?? "").replace(/^﻿/, ""));
+  } catch {
+    return [];
+  }
+  if (!isObject(data)) return [];
+  // An events object, or the hooks.json form around one; an event is a key whose value is a list.
+  const events = (hooks) => {
+    const map = isObject(hooks) && isObject(hooks.hooks) ? hooks.hooks : hooks;
+    return isObject(map) ? Object.keys(map).filter((k) => EVENT.test(k) && Array.isArray(map[k])) : [];
+  };
+  // hooks.json keeps the events in its "hooks" object; plugin.json's "hooks" is that object, the hooks.json form, a path
+  // (which adds nothing) or a list of them.
+  if (HOOKS_JSON.test(file)) return events(data.hooks);
+  if (!PLUGIN_JSON.test(file)) return [];
+  return [...new Set((Array.isArray(data.hooks) ? data.hooks : [data.hooks]).flatMap(events))];
+}
+
+/**
+ * What a changed file starts to ask for (catalog-security R27): the `allowed-tools` entries and the hook event names
+ * in `afterText` that `beforeText` (null for a new file) did not have.
+ */
+export function accessChanges(file, beforeText, afterText) {
+  const fresh = (read) => {
+    const before = new Set(beforeText == null ? [] : read(beforeText));
+    return [...new Set(read(afterText))].filter((x) => !before.has(x));
+  };
+  if (HOOKS_JSON.test(file) || PLUGIN_JSON.test(file)) return { tools: [], hooks: fresh((t) => jsonHookEvents(file, t)) };
+  if (INSTRUCTIONS.test(file)) return { tools: fresh(allowedTools), hooks: fresh(frontMatterHookEvents) };
+  return { tools: [], hooks: [] };
+}
+
 // Every catalog item has its repository read, of any kind, app, lib and cli included (catalog-security R4).
 export const shouldScan = (item) => !!item && typeof item.repo === "string" && item.repo.includes("/");
 

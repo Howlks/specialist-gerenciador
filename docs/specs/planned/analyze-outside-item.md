@@ -41,7 +41,7 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 ## Files
 
 - `scripts/security-read.mjs` (built) — `scanReadFiles` (`:25`, R4), `queryPackage` (`:54`, taken from the catalog scan, with `fetch` replaceable), `checkPackages` (`:89`, R8 limits: `MAX_PACKAGES`, `PACKAGES_TOTAL_MS`) and `githubAddress` (`:114`, R1); `scripts/security-read.d.mts` (new, with the core part) — types for `packages/`
-- `scripts/security.mjs` (built) — `scanRepo` calls `scanReadFiles` (`:100`) and the catalog package run calls `checkPackages` with one cache for every repository (`:178`); `:282-287` — `main()` only runs when the file is the one called (`planned/security-phase-2.md`; `planned/submit-by-url.md` builds on this spec and that one)
+- `scripts/security.mjs` (built) — `scanRepo` calls `scanReadFiles` (`:100`) and the catalog package run calls `checkPackages` with one cache for every repository (`:200`); `:304-308` — `main()` only runs when the file is the one called (`planned/security-phase-2.md`; `planned/submit-by-url.md` builds on this spec and that one)
 - `scripts/security-rules.mjs` (built) — `:9`, `:198-199` — `FINDING_LEVEL`, `CODE` and `IGNORE` exported; `:146` — `buildSecurity` with `outsideCatalog` (R10); `isBinary` and `isOtherSource` already give the `binarios` and `fonte` counters (R3)
 - `packages/core/src/node/analise.ts` (new) — `analisarPasta`, `analisarEndereco`, `analisarComando`, layers, label, cleanup and limits (R2 to R15)
 - `packages/cli/src/commands/analyze.ts` (new) — question, output and sentence per `id` (R1, R7, R13); `packages/cli/src/args.ts:12`, `:15`, `:49`, `:86` and `packages/cli/src/run.ts:77` — command and `--offline` flag; `packages/cli/src/help.ts:219` — help
