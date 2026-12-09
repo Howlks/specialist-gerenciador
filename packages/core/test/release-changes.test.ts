@@ -46,8 +46,8 @@ describe('what the new version starts to ask for (R27)', () => {
     expect(asks({ scripts: [{ file: 'package.json', name: 'postinstall' }] }).terminal).toEqual([{ kind: 'script', value: 'package.json: postinstall' }])
   })
 
-  it('files outside the project: Read, Edit or Write with an absolute or home path, and the credenciais finding', () => {
-    const tools = ['Read(~/.ssh/id_rsa)', 'Edit(//etc/hosts)', 'Write(/tmp/x)', 'Read(C:\\Users\\ana\\x)', 'Read($HOME/.aws/*)', 'Edit(%USERPROFILE%\\x)', 'Read(\\\\server\\x)']
+  it('files outside the project: Read, Edit or Write with an absolute, home or parent (..) path, and the credenciais finding', () => {
+    const tools = ['Read(~/.ssh/id_rsa)', 'Edit(//etc/hosts)', 'Write(/tmp/x)', 'Read(C:\\Users\\ana\\x)', 'Read($HOME/.aws/*)', 'Edit(%USERPROFILE%\\x)', 'Read(\\\\server\\x)', 'Read(../segredos/**)', 'Edit(./../x)', 'Write(..\\x)', 'Read(..)']
     expect(values({ access: { tools, hooks: [] } }).outside).toEqual(tools)
     expect(values({ findings: ['credenciais'] }).outside).toEqual(['credenciais'])
   })
@@ -56,7 +56,7 @@ describe('what the new version starts to ask for (R27)', () => {
     const none = { internet: [], terminal: [], outside: [] }
     expect(startsToAsk(null)).toEqual(none)
     expect(asks({})).toEqual(none)
-    expect(asks({ instructions: { files: ['SKILL.md'], lines: 40 }, added: 3, removed: 2, findings: ['telemetria', 'injecao'], access: { tools: ['Read(./docs/**)', 'Edit(src/**)', 'Read', 'Glob', 'mcp__x__y'], hooks: [] } })).toEqual(none)
+    expect(asks({ instructions: { files: ['SKILL.md'], lines: 40 }, added: 3, removed: 2, findings: ['telemetria', 'injecao'], access: { tools: ['Read(./docs/**)', 'Edit(src/**)', 'Read(..docs/x)', 'Read(.hidden/x)', 'Read', 'Glob', 'mcp__x__y'], hooks: [] } })).toEqual(none)
   })
 
   it('a tool entry by itself', () => {

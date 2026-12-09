@@ -84,8 +84,11 @@ const toolParts = (entry: string): { name: string; arg: string | null } => {
   return m ? { name: m[1]!, arg: m[2] ?? null } : { name: entry.trim(), arg: null }
 }
 
-/** A path outside the project: absolute (`/`, `//`, a drive letter, `\\`) or in the home folder (`~`, `$HOME`, `%USERPROFILE%`). */
-const OUTSIDE_PATH = /^\s*(?:[/\\~]|\$HOME\b|\$\{HOME\}|%USERPROFILE%|[A-Za-z]:[\\/])/i
+/**
+ * A path outside the project: absolute (`/`, `//`, a drive letter, `\\`), in the home folder (`~`, `$HOME`, `%USERPROFILE%`)
+ * or above it (`..`, also after `./`).
+ */
+const OUTSIDE_PATH = /^\s*(?:[/\\~]|(?:\.[/\\])*\.\.(?:[/\\]|$)|\$HOME\b|\$\{HOME\}|%USERPROFILE%|[A-Za-z]:[\\/])/i
 
 /** Which category a tool permission entry asks for, or null for none of the three. */
 export function toolAccess(entry: string): AccessKind | null {
