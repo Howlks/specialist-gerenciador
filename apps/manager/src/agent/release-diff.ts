@@ -26,6 +26,28 @@ const FULL = /^[0-9a-f]{40}$/
 
 const full = (c: string | null | undefined) => (c && FULL.test(c.toLowerCase()) ? c.toLowerCase() : null)
 
+/**
+ * One side of a file, cut at `MAX_TEXT` characters. A cut between the two halves of a surrogate pair (an emoji) would leave
+ * half a character on screen, so the cut moves one back.
+ */
+export function cutText(text: string): InstructionSide {
+  if (text.length <= MAX_TEXT) return { text, cut: false }
+  const last = text.charCodeAt(MAX_TEXT - 1)
+  return { text: text.slice(0, last >= 0xd800 && last <= 0xdbff ? MAX_TEXT - 1 : MAX_TEXT), cut: true }
+}
+
+/** The temporary folder goes even when Windows still holds a file for a moment (an antivirus, a git that was just killed). */
+async function removeTemp(dir: string, tries = 5): Promise<void> {
+  for (let n = 1; ; n++) {
+    try {
+      return await removeTree(dir)
+    } catch {
+      if (n >= tries) return
+      await new Promise((r) => setTimeout(r, 200 * n))
+    }
+  }
+}
+
 type Git = Pick<ExecLike, 'tool' | 'has'>
 type TextPart = { files: InstructionChange[]; more: number; fetched: string[] } | { why: InstructionWhy }
 
@@ -74,7 +96,7 @@ export async function instructionChanges(o: { exec: Git; folder: string | null; 
       if (!Number.isFinite(size) || size > MAX_BLOB) return { text: null, cut: false }
       const r = await inFolder(where(c), ['cat-file', 'blob', blob])
       if (r.code !== 0) return { text: null, cut: false }
-      return { text: r.out.slice(0, MAX_TEXT), cut: r.out.length > MAX_TEXT }
+      return cutText(r.out)
     }
     const files: InstructionChange[] = []
     for (const path of paths.slice(0, MAX_FILES)) {
@@ -85,7 +107,7 @@ export async function instructionChanges(o: { exec: Git; folder: string | null; 
     return { files, more: paths.length - files.length, fetched: fetch }
   } finally {
     // Item by item: `fs.rm` of an older Node skips a path with an accent on Windows (a user name like José).
-    if (tmp) await removeTree(tmp).catch(() => undefined)
+    if (tmp) await removeTemp(tmp)
   }
 }
 

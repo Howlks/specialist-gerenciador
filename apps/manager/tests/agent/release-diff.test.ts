@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, test } from 'vitest'
 import type { CatalogItem } from '../../src/shared/catalog'
 import type { Entry, PreviousVersion } from '../../src/shared/types'
 import { createExec } from '../../src/agent/exec'
-import { MAX_TEXT, createReleaseReader, instructionChanges, releaseRange } from '../../src/agent/release-diff'
+import { MAX_TEXT, createReleaseReader, cutText, instructionChanges, releaseRange } from '../../src/agent/release-diff'
 import { whatsNew } from '../../src/agent/versions'
 import { tempFolder } from '../temp-folder'
 
@@ -94,7 +94,20 @@ const item = (commit: string, changes?: unknown) =>
 const entry = (path: string | null, commit: string | null): Entry => ({ key: 'skill:projeto', source: 'skill', id: 'projeto', itemId: 'projeto', kind: 'skill', name: 'Projeto', enabled: true, commit, remote: 'https://github.com/dono/projeto', path, can })
 const saved = (commit: string): PreviousVersion => ({ key: 'skill:projeto', itemId: 'projeto', name: 'Projeto', source: 'skill', version: null, commit, npm: null, repo: 'dono/projeto', at: '2026-12-01T00:00:00Z', code: '' })
 
-describe('instruction text before and after (R28, R29)', () => {
+describe('the 8,000-character cut (R28)', () => {
+  test('a cut that would split an emoji in two moves one back; a text at the limit and CRLF line ends stay whole', () => {
+    const emoji = String.fromCodePoint(0x1f389)
+    expect(cutText('a'.repeat(MAX_TEXT - 1) + emoji + 'fim')).toEqual({ text: 'a'.repeat(MAX_TEXT - 1), cut: true })
+    expect(cutText('a'.repeat(MAX_TEXT - 2) + emoji + 'fim')).toEqual({ text: 'a'.repeat(MAX_TEXT - 2) + emoji, cut: true })
+    expect(cutText('x'.repeat(MAX_TEXT))).toEqual({ text: 'x'.repeat(MAX_TEXT), cut: false })
+    expect(cutText('linha\r\n'.repeat(10))).toEqual({ text: 'linha\r\n'.repeat(10), cut: false })
+  })
+})
+
+// Real git: each test runs a dozen git commands, which take more than the default 30 s on a busy Windows machine.
+const GIT_TESTS = { timeout: 120000 }
+
+describe('instruction text before and after (R28, R29)', GIT_TESTS, () => {
   test('the changed instruction files in path order, the text of each side, the 8,000-character cut and the file over 300 KB', async () => {
     const folder = itemFolder(root, s.url, s.first)
     const r = await instructionChanges({ exec: realExec(), folder, url: s.url, from: s.first, to: s.second, net: true, tmpRoot: tempFolder('sa-rd-tmp-') })
@@ -186,7 +199,7 @@ describe('instruction text before and after (R28, R29)', () => {
   })
 })
 
-describe('the released commit part of what\'s new (R25, R26, R30, R31)', () => {
+describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TESTS, () => {
   test('pending update: from the commit in use to seg.commit, the summary, what it starts to ask for and the text, read once', async () => {
     const folder = itemFolder(root, s.url, s.first)
     const { exec, fetches } = counting()
