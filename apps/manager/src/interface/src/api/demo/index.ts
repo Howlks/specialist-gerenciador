@@ -11,6 +11,7 @@ import { isOtherAi } from '../../state/derived'
 import { createDemoAccount } from './account'
 import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, demoEntries, demoFeed, demoHardware, demoPaths, demoSettings, demoStatuses, demoUsage } from './data'
 import { createDemoJobs, demoPlan } from './jobs'
+import { createDemoHooks } from './hooks'
 import { demoSecurityReport } from './security-report'
 import { demoChangelog, demoPrevious } from './versions'
 
@@ -82,6 +83,7 @@ export function createDemoApi(): SaApi {
   const account = createDemoAccount((a: AccountState) => emit('account', a), () => entries, scenario('account'))
   const find = (key: string) => entries.find((e) => e.key === key)
   const en = () => autoLang === 'en'
+  const hooks = createDemoHooks()
   const done = (fn: () => void) => () => {
     fn()
     emit('state', state())
@@ -261,6 +263,16 @@ export function createDemoApi(): SaApi {
     securityReport: async () => demoSecurityReport({ version: desktopPkg.version, catalogDate: cat.atualizadoEm?.slice(0, 10) ?? null }),
     // The demo writes nothing: it answers as if the file had been saved in the home folder.
     saveSecurityReport: async () => ({ ok: true, path: `~/specialist-agent-security-report-${new Date().toISOString().slice(0, 10)}.md` }),
+    // Hooks and permissions (hooks-and-permissions.md R10): switching off and on is a job that changes only the demo's memory.
+    hooksAndPermissions: async () => hooks.view(lang() === 'en'),
+    settingOff: async (id) => {
+      const label = hooks.off(id)
+      return label === null ? null : jobs.run('disable', (lang() === 'en' ? 'Switch off ' : 'Desligar ') + label, [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
+    },
+    settingOn: async (id) => {
+      const label = hooks.on(id)
+      return label === null ? null : jobs.run('enable', (lang() === 'en' ? `Switch ${label} back on` : `Ligar ${label} de novo`), [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
+    },
     ...account.calls,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]

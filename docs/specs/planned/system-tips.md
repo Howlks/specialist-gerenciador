@@ -40,7 +40,7 @@ R19. The computation runs in the window, with no network request and without sen
 ## Files
 
 - `packages/core/src/dicas.ts` — new: `calcularDicas`, the thresholds (100, 1,000, 4, 14 days, 5 uses, 3 folders) and the priority (R1 to R8)
-- `apps/manager/src/agent/usage.ts:214` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:302` — `UsageTotals`
+- `apps/manager/src/agent/usage.ts:217` — `totals` with `pastas` and `porPasta` (R10); `apps/manager/src/shared/types.ts:302` — `UsageTotals`
 - `apps/manager/src/agent/scanner.ts:111` — `tokens` and `tokensEstimado` from the core (R9); `apps/manager/src/shared/types.ts:52` — `Entry`
 - `apps/manager/src/interface/src/state/derived.ts:65` — `usageOf` with `porPasta` and `useDicas` (R4 to R8, R11); `apps/manager/src/interface/src/lib/verdict.ts:36` — verdict of R8
 - `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx:124` — banner (R12); `apps/manager/src/interface/src/features/dicas/DicasScreen.tsx` — new (R13); `apps/manager/src/interface/src/features/modals/DicaModal.tsx` — new (R14)

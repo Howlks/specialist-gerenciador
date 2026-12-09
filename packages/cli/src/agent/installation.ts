@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import type { OS } from '@specialist-agent/core/types'
-import { AIS, copyTree, readConfigJson, remove as removePath, writeText } from 'specialist-context'
+import { AIS, SETTINGS_STASH_FILE, copyTree, readConfigJson, remove as removePath, settingsStashFromDisk, writeText } from 'specialist-context'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
 import { psEncoded } from '@specialist-agent/manager/agent/system'
 import { LOADER, type AgentPaths } from './paths.ts'
@@ -419,6 +419,8 @@ export interface StoredItems {
   stored: number
   /** Skills in disabled/skills and connectors in disabled/mcp.json: only the window enables them. */
   disabled: number
+  /** Claude Code hooks and permission rules switched off in the window (ajustes-guardados.json): their only copy. */
+  settings: number
   /** Files that could not be read: they count as full. */
   unreadable: string[]
   /** Other user data in the folder: perfis.json, lixeira/ and conta/ (only those that exist and are not empty). */
@@ -427,7 +429,7 @@ export interface StoredItems {
 
 /** What the user stashed or disabled in ~/.specialist-agent that deleting the whole folder would lose. */
 export function storedItems(c: AgentPaths): StoredItems {
-  const r: StoredItems = { stored: 0, disabled: 0, unreadable: [], others: [] }
+  const r: StoredItems = { stored: 0, disabled: 0, settings: 0, unreadable: [], others: [] }
   const read = (file: string) => {
     if (!existsSync(file)) return null
     try {
@@ -450,6 +452,14 @@ export function storedItems(c: AgentPaths): StoredItems {
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT' && (e as NodeJS.ErrnoException).code !== 'ENOTDIR') r.unreadable.push(skills)
   }
+  // The stash is the only copy of a switched-off hook or rule: a note this version cannot read counts too.
+  const stash = join(c.root, SETTINGS_STASH_FILE)
+  const st = read(stash)
+  if (st) {
+    const s = settingsStashFromDisk(st)
+    if (!s) r.unreadable.push(stash)
+    else r.settings = s.stashed.length + (s.other?.length || 0)
+  }
   if (existsSync(join(c.root, 'perfis.json'))) r.others.push('perfis.json')
   for (const folder of ['lixeira', 'conta']) {
     try {
@@ -464,11 +474,13 @@ export function storedItems(c: AgentPaths): StoredItems {
 /** The refusal message for "uninstall --all-data", or null when nothing is stashed or disabled. */
 export function refusesRemoveAll(c: AgentPaths): string | null {
   const g = storedItems(c)
-  if (!g.stored && !g.disabled && !g.unreadable.length && !g.others.length) return null
+  if (!g.stored && !g.disabled && !g.settings && !g.unreadable.length && !g.others.length) return null
   const n = (x: number) => `${x} ${x === 1 ? 'item' : 'itens'}`
   const lines = ['  Não apaguei nada: ~/.specialist-agent ainda guarda coisas suas.']
   if (g.stored) lines.push(`    · ${n(g.stored)} guardado${g.stored === 1 ? '' : 's'} na biblioteca. Devolva com: specialist-agent library return --all`)
   if (g.disabled) lines.push(`    · ${n(g.disabled)} desligado${g.disabled === 1 ? '' : 's'} no gerenciador (disabled/). O terminal não liga o que está lá: ligue na janela.`)
+  if (g.settings)
+    lines.push(`    · ${g.settings} ${g.settings === 1 ? 'hook ou regra do Claude Code desligado' : 'hooks ou regras do Claude Code desligados'} no gerenciador (${SETTINGS_STASH_FILE}), a única cópia deles: ligue na janela, na aba Hooks e permissões.`)
   if (g.others.length) lines.push(`    · Também guardam dados seus: ${g.others.join(', ')}. Salve uma cópia se quiser e apague à mão.`)
   for (const file of g.unreadable) lines.push(`    · Não consegui ler ${file}; por segurança conto como cheio. Conserte ou apague o arquivo à mão.`)
   lines.push('  Sem --all-data, o uninstall tira só o agente e deixa os seus dados.')

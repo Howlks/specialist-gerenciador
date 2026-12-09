@@ -41,7 +41,7 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
-- `apps/manager/src/interface/src/state/actions.ts:269` — `webSend` (R10); `:299` — `webSendMany` (R21); `:332` — `webMarkSent`
+- `apps/manager/src/interface/src/state/actions.ts:278` — `webSend` (R10); `:308` — `webSendMany` (R21); `:341` — `webMarkSent`
 - `apps/manager/src/interface/src/lib/claude-web.ts:6` — the Claude.ai pages; `:23` — `remoteConnectorUrl` (R22)
 - `apps/manager/src/interface/src/features/web/rows.ts:34` — `webRows`, one row per skill; `:55` — `toSend`, changed first
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:253` — the screen; `:58` — the guide in place; `:16` — the disabled mark (R14); `:210` — connectors

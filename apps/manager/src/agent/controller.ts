@@ -220,13 +220,16 @@ export function createController(d: Deps) {
 
   /** The folders where each agent was called (usage.md R23): only for agentSources, never sent to the window. */
   let agentFolders: Record<string, string[]> = {}
+  /** Every folder a transcript ran in (usage.md R23): the projects the "Hooks e permissões" tab reads. Never sent to the window. */
+  let projectFolders: string[] = []
   let readingUsage: Promise<UsageByDays | null> | null = null // the read that is running: two threads would write the same usage.json
   const refreshUsage = () => (readingUsage ||= readUsage().finally(() => (readingUsage = null))) // a request midway waits for the same one
   async function readUsage() {
     const { result: r } = await runWorker<UsageByDays>('usage-worker.mjs', { ctx: { projectsDir: ctx.projectsDir, usageFile: ctx.usageFile } }, (m) => {
-      const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays; agentFolders?: Record<string, string[]> }
+      const msg = m as { type: string; done?: number; total?: number; totals?: UsageByDays; agentFolders?: Record<string, string[]>; projectFolders?: string[] }
       if (msg.type === 'progress') send('progress', { kind: 'usage', done: msg.done || 0, total: msg.total || 0 })
       if (msg.type === 'done' && msg.agentFolders) agentFolders = msg.agentFolders
+      if (msg.type === 'done' && Array.isArray(msg.projectFolders)) projectFolders = msg.projectFolders
       return msg.type === 'done' ? msg.totals : null
     })
     if (r) {
@@ -325,6 +328,8 @@ export function createController(d: Deps) {
     refreshUsage,
     /** Where each agent of the usage log comes from (usage.md R19). */
     agentSources: (names: readonly string[]) => resolveAgents(names, { entries: lastScan?.entries || [], claudeDir: ctx.claudeDir, home: ctx.home, folders: agentFolders }),
+    /** The folders of the last usage read (usage.md R23), for the hooks tab (hooks-and-permissions.md R1). */
+    projectFolders: (): readonly string[] => projectFolders,
     handleRequest,
     refreshRemote,
     scheduleChecks,
