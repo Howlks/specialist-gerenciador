@@ -45,9 +45,9 @@ describe('Discover', () => {
     expect(total()).toBeGreaterThan(n)
     fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo' }))
     expect(total()).toBe(all)
-    // The demo has 3 items with an update.
+    // The demo has 4 items with an update (one by its released commit).
     fireEvent.click(within(group('No meu computador')).getByRole('button', { name: /Com atualização/ }))
-    expect(total()).toBe(3)
+    expect(total()).toBe(4)
     fireEvent.change(screen.getByPlaceholderText(/Buscar/), { target: { value: 'superpowrs' } })
     expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
   })

@@ -31,7 +31,7 @@ describe('window in demo mode', () => {
     // Table for the screen reader: each column of each row is a cell or a column header.
     expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
     for (const line of screen.getAllByRole('row')) for (const c of Array.from(line.children)) expect(['cell', 'columnheader']).toContain(c.getAttribute('role'))
-    expect(screen.getByRole('button', { name: /Atualizar tudo \(3\)/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Atualizar tudo \(4\)/ })).toBeTruthy()
     expect(screen.getAllByText(/Atualização/).length).toBeGreaterThan(0)
   })
 

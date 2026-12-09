@@ -13,7 +13,7 @@ import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, d
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoSecurityReport } from './security-report'
-import { demoChangelog, demoPrevious } from './versions'
+import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './versions'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -31,6 +31,8 @@ export function createDemoApi(): SaApi {
   // Sample weekly gains, so "Em alta esta semana" shows (community.md R13).
   for (const m of cat.itens) if (DEMO_TRENDING[m.id] != null) m.trending = DEMO_TRENDING[m.id]
   const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+  // A released commit with its change summary, so the update and "O que mudou" show them (security-phase-2 R3).
+  demoRelease(byId)
   const autoLang: Lang = browserLang()
   const os = browserOS()
   const settings = demoSettings()
@@ -124,11 +126,16 @@ export function createDemoApi(): SaApi {
     },
     update: async (keys) => {
       const list = keys.map(find).filter((e): e is Entry => !!e)
-      const steps = list.flatMap((e) => [{ k: 'header' as const, key: e.key, label: e.name }, { k: 'exec' as const, file: e.source === 'plugin' ? 'claude' : 'git', args: e.source === 'plugin' ? ['plugin', 'update', e.id] : ['pull', '--ff-only'] }])
+      // Like the agent: an item with a released commit fetches and checks it out; the others pull (install-update-toggle-remove.md R6).
+      const released = (e: Entry) => demoReleasedCommit(e, e.itemId ? byId[e.itemId] : undefined)
+      const getCode = (e: Entry, c: string | null) => (c ? [{ k: 'exec' as const, file: 'git', args: ['fetch', '--depth', '1', 'origin', c], cwd: e.path }, { k: 'exec' as const, file: 'git', args: ['checkout', '--detach', c], cwd: e.path }] : [{ k: 'exec' as const, file: 'git', args: ['pull', '--ff-only'] }])
+      const steps = list.flatMap((e) => [{ k: 'header' as const, key: e.key, label: e.name }, ...(e.source === 'plugin' ? [{ k: 'exec' as const, file: 'claude', args: ['plugin', 'update', e.id] }] : getCode(e, released(e)))])
       const title = list.length === 1 ? (en() ? 'Update ' : 'Atualizar ') + list[0]!.name : en() ? `Update ${list.length} items` : `Atualizar ${list.length} itens`
       return jobs.run('update', title, steps, keys, done(() => {
         for (const e of list) {
-          if (statuses[e.key]?.latest) e.version = statuses[e.key]!.latest
+          const c = released(e)
+          if (c) e.commit = c
+          else if (statuses[e.key]?.latest) e.version = statuses[e.key]!.latest
           statuses[e.key] = { status: 'atualizado', checkedAt: new Date().toISOString() }
         }
       }))
@@ -166,7 +173,10 @@ export function createDemoApi(): SaApi {
       emit('state', state())
       return state()
     },
-    changelog: async (key) => demoChangelog(find(key), statuses[key], lang()),
+    changelog: async (key) => {
+      const e = find(key)
+      return demoChangelog(e, statuses[key], lang(), e?.itemId ? byId[e.itemId] : undefined)
+    },
     cancel: async (id) => jobs.cancel(id),
     answer: async () => true,
     clearJobs: async () => jobs.clear(),

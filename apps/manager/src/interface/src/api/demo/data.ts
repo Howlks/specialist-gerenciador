@@ -2,6 +2,7 @@
 import type { CatalogItem } from '../../../../shared/catalog'
 import type { CommunityFeed, Entry, Feed, Hardware, Lang, OS, Paths, Settings, StatusInfo, UsageByDays, UsageTotals } from '../../../../shared/types'
 import { dayKey } from '../../lib/format'
+import { DEMO_IN_USE, DEMO_RELEASED } from './versions'
 
 const BR_ZONES = ['America/Sao_Paulo', 'America/Rio_Branco', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Bahia', 'America/Araguaina', 'America/Santarem', 'America/Porto_Velho', 'America/Boa_Vista', 'America/Eirunepe', 'America/Noronha']
 const DAY = 864e5
@@ -49,7 +50,7 @@ export function demoEntries(byId: Record<string, CatalogItem>, os: OS, paths: Pa
     P('savvy-progress@claude-kit', 'savvy-progress', { version: '1.2.0', enabled: false, installedAt: ago(12) }),
     P('skins@hellosverre-mods', 'claude-skins', { version: '0.4.1', installedAt: ago(9) }),
     { key: 'skill:emil-design-eng', source: 'skill', id: 'emil-design-eng', ai: 'claude', itemId: 'emil', kind: 'skill', name: byId.emil?.name || 'emil-design-eng', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'emil-design-eng', tokens: 64, can: { toggle: true, update: false, remove: true, open: true } },
-    { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', ai: 'claude', itemId: 'roblox', kind: 'skill', name: byId.roblox?.name || 'roblox-game', enabled: true, commit: '9f2c1ab', remote: 'https://github.com/brockmartin/roblox-game-skill', path: paths.claudeDir + sep + 'skills' + sep + 'roblox-game', tokens: 58, can: { toggle: true, update: true, remove: true, open: true } },
+    { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', ai: 'claude', itemId: 'roblox', kind: 'skill', name: byId.roblox?.name || 'roblox-game', enabled: true, commit: DEMO_IN_USE, remote: 'https://github.com/brockmartin/roblox-game-skill', path: paths.claudeDir + sep + 'skills' + sep + 'roblox-game', tokens: 58, can: { toggle: true, update: true, remove: true, open: true } },
     { key: 'skill:commit-helper', source: 'skill', id: 'commit-helper', ai: 'claude', itemId: null, kind: 'skill', name: 'commit-helper', description: 'Writes commit messages in the team style.', enabled: true, path: paths.claudeDir + sep + 'skills' + sep + 'commit-helper', tokens: 41, can: { toggle: true, update: false, remove: true, open: true } },
     { key: 'mcp:playwright', source: 'mcp', id: 'playwright', ai: 'claude', itemId: 'playwright-mcp', kind: 'mcp', name: byId['playwright-mcp']?.name || 'Playwright', enabled: true, version: 'latest', transport: 'stdio', description: 'npx @playwright/mcp@latest', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
     { key: 'mcp:supabase', source: 'mcp', id: 'supabase', ai: 'claude', itemId: 'supabase-mcp', kind: 'mcp', name: byId['supabase-mcp']?.name || 'Supabase', enabled: true, transport: 'http', description: 'https://mcp.supabase.com/mcp', alwaysLatest: true, can: { toggle: true, update: false, remove: true, open: false } },
@@ -68,7 +69,7 @@ export function demoStatuses(entries: Entry[], checkedAt: string): Record<string
   const s: Record<string, StatusInfo> = {
     'plugin:superpowers@claude-plugins-official': { status: 'atualizar', latest: '6.4.2', checkedAt },
     'plugin:claude-hud@claude-hud': { status: 'atualizar', latest: '0.14.2', checkedAt },
-    'skill:roblox-game': { status: 'parado', checkedAt },
+    'skill:roblox-game': { status: 'atualizar', latest: DEMO_RELEASED.slice(0, 7), checkedAt },
     'skill:commit-helper': { status: 'desconhecido', checkedAt },
     'folder:open-webui': { status: 'atualizar', latest: '0.7.4', checkedAt },
     'program:ollama': { status: 'desconhecido', checkedAt },
