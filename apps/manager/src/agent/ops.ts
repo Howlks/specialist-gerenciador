@@ -4,6 +4,7 @@ import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
 import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { checkoutSteps } from '@specialist-agent/core/pinning'
+import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
 import { hasPrereq } from '@specialist-agent/core/node/prereqs'
 import { SourceLeftError } from 'specialist-context'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
@@ -110,11 +111,24 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
       ]
     }
     // An item with a released commit goes to it, never to HEAD: fetch that commit and check it out (R6, update-check.md R23).
+    // A full clone fetches without `--depth`, so it stays full and keeps its history.
     const released = releasedCommit(e, m)
+    // The others go to the remote HEAD, the commit update-check.md R4 compares with. On a branch, `pull --ff-only origin HEAD`.
+    // On a detached HEAD (a folder that followed a released commit before) a pull has no branch to merge into, and in a
+    // shallow clone the detached commit may sit below the shallow line, where git cannot see it is an ancestor: fetch the
+    // remote HEAD and check it out, as the released commit does.
+    const latest = (dir: string): RunStep[] => {
+      const info = readGitInfo(dir)
+      if (!info?.commit || info.branch) return [{ k: 'exec', file: 'git', args: ['-C', dir, 'pull', '--ff-only', 'origin', 'HEAD'], label: T.pull }]
+      return [
+        { k: 'exec', file: 'git', args: ['-C', dir, 'fetch', ...(isShallowRepository(dir) ? ['--depth', '1'] : []), 'origin', 'HEAD'], label: T.pull },
+        { k: 'exec', file: 'git', args: ['-C', dir, 'checkout', '--detach', 'FETCH_HEAD'], label: T.checkoutLatest },
+      ]
+    }
     const getCode = (dir: string): RunStep[] =>
       released
-        ? checkoutSteps(dir, released).map((s, n) => toJobStep(s, { label: n ? T.checkoutReleased(released.slice(0, 7)) : T.fetchReleased(released.slice(0, 7)) }))
-        : [{ k: 'exec', file: 'git', args: ['-C', dir, 'pull', '--ff-only'], label: T.pull }]
+        ? checkoutSteps(dir, released, { shallow: isShallowRepository(dir) }).map((s, n) => toJobStep(s, { label: n ? T.checkoutReleased(released.slice(0, 7)) : T.fetchReleased(released.slice(0, 7)) }))
+        : latest(dir)
     if (e.source === 'skill') return [header, ...getCode(realPath(e.path || ''))]
     if (e.source === 'folder') {
       const steps = [header]

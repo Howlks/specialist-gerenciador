@@ -282,16 +282,17 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
     expect(releasedCommit(skill(OLD), byId.roblox)).toBeNull()
   })
 
-  test('update: fetch and check out the released commit, never pull; without seg.commit, pull as before', () => {
+  test('update: fetch and check out the released commit, never pull; without seg.commit, pull the remote HEAD', () => {
     const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
     const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${(x.args ?? []).join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
     const dir = '/casa/.claude/skills/roblox-game'
-    expect(run(ops.updateSteps(skill(NEWER), roblox, { lang: 'pt', pc: null }))).toEqual([`git fetch --depth 1 origin ${RELEASED} @${dir}`, `git checkout --detach ${RELEASED} @${dir}`])
+    // A folder that is not a shallow clone fetches without --depth (the real-git cases are in update-git.test.ts).
+    expect(run(ops.updateSteps(skill(NEWER), roblox, { lang: 'pt', pc: null }))).toEqual([`git fetch origin ${RELEASED} @${dir}`, `git checkout --detach ${RELEASED} @${dir}`])
     expect(ops.updateSteps(skill(NEWER), roblox, { lang: 'en', pc: null })[1]!.label).toBe('Downloading the analyzed version (a1b2c3d) from GitHub')
-    expect(run(ops.updateSteps(skill(NEWER), byId.roblox, { lang: 'pt', pc: null }))).toEqual([`git -C ${dir} pull --ff-only`])
+    expect(run(ops.updateSteps(skill(NEWER), byId.roblox, { lang: 'pt', pc: null }))).toEqual([`git -C ${dir} pull --ff-only origin HEAD`])
     const folder: Entry = { key: 'folder:claude-motion', source: 'folder', id: 'claude-motion', itemId: 'claude-motion', kind: 'app', name: 'Claude Motion', enabled: null, commit: OLD, remote: 'https://github.com/whaleyxbt/claude-motion', path: '/base/claude-motion', can }
     const steps = ops.updateSteps(folder, motion, { lang: 'pt', pc: null })
-    expect(run(steps).slice(0, 2)).toEqual([`git fetch --depth 1 origin ${RELEASED} @/base/claude-motion`, `git checkout --detach ${RELEASED} @/base/claude-motion`])
+    expect(run(steps).slice(0, 2)).toEqual([`git fetch origin ${RELEASED} @/base/claude-motion`, `git checkout --detach ${RELEASED} @/base/claude-motion`])
     // The install commands still run after it, and nothing pulls.
     expect(steps.filter((s) => s.k === 'shell').map((s) => s.cmd)).toEqual(['npm install', 'npx -y playwright@1.63.0 install chromium'])
     expect(steps.some((s) => s.k === 'exec' && !!s.args?.includes('pull'))).toBe(false)

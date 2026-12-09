@@ -128,7 +128,7 @@ export function createDemoApi(): SaApi {
       const list = keys.map(find).filter((e): e is Entry => !!e)
       // Like the agent: an item with a released commit fetches and checks it out; the others pull (install-update-toggle-remove.md R6).
       const released = (e: Entry) => demoReleasedCommit(e, e.itemId ? byId[e.itemId] : undefined)
-      const getCode = (e: Entry, c: string | null) => (c ? [{ k: 'exec' as const, file: 'git', args: ['fetch', '--depth', '1', 'origin', c], cwd: e.path }, { k: 'exec' as const, file: 'git', args: ['checkout', '--detach', c], cwd: e.path }] : [{ k: 'exec' as const, file: 'git', args: ['pull', '--ff-only'] }])
+      const getCode = (e: Entry, c: string | null) => (c ? [{ k: 'exec' as const, file: 'git', args: ['fetch', '--depth', '1', 'origin', c], cwd: e.path }, { k: 'exec' as const, file: 'git', args: ['checkout', '--detach', c], cwd: e.path }] : [{ k: 'exec' as const, file: 'git', args: ['pull', '--ff-only', 'origin', 'HEAD'] }])
       const steps = list.flatMap((e) => [{ k: 'header' as const, key: e.key, label: e.name }, ...(e.source === 'plugin' ? [{ k: 'exec' as const, file: 'claude', args: ['plugin', 'update', e.id] }] : getCode(e, released(e)))])
       const title = list.length === 1 ? (en() ? 'Update ' : 'Atualizar ') + list[0]!.name : en() ? `Update ${list.length} items` : `Atualizar ${list.length} itens`
       return jobs.run('update', title, steps, keys, done(() => {

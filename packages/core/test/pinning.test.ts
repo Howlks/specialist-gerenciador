@@ -70,6 +70,8 @@ describe('the plan installs the analyzed commit (R2)', () => {
       [`fetch --depth 1 origin ${COMMIT}`, undefined],
       [`checkout --detach ${COMMIT}`, undefined],
     ])
+    // A full clone fetches without --depth, so it stays full.
+    expect(checkoutSteps('/p', COMMIT, { shallow: false }).map((s) => s.type === 'exec' && s.args.join(' '))).toEqual([`fetch origin ${COMMIT}`, `checkout --detach ${COMMIT}`])
   })
 })
 

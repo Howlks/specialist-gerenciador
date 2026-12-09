@@ -233,7 +233,7 @@ describe('update and roll back a Cursor skill, never enable or remove (R7)', () 
     const { by } = await scanOf(ctx)
     const e = by['cursor:skill:roblox-game']!
     const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
-    expect(ops.updateSteps(e, byId.roblox, { lang: 'pt', pc: null })[1]).toMatchObject({ k: 'exec', file: 'git', args: ['-C', realPath(e.path!), 'pull', '--ff-only'] })
+    expect(ops.updateSteps(e, byId.roblox, { lang: 'pt', pc: null })[1]).toMatchObject({ k: 'exec', file: 'git', args: ['-C', realPath(e.path!), 'pull', '--ff-only', 'origin', 'HEAD'] })
     const kept = capture(e, byId.roblox, { code: 'SA-x' })
     expect(kept).toMatchObject({ key: 'cursor:skill:roblox-game', commit: SHA })
     expect(rollbackHow(kept, e)).toBe('git')

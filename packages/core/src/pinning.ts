@@ -157,13 +157,15 @@ export function pinnedCommit(m: Pick<CatalogItem, 'repo' | 'i'> & { seg?: unknow
 }
 
 /**
- * Takes a folder to the commit: downloads only that commit and leaves the folder at it, detached. In the plan, `afterClone`
+ * Takes a folder to the commit: downloads that commit and leaves the folder at it, detached. In the plan, `afterClone`
  * makes both run only when the clone of the folder ran in the same run, so a folder that already existed does not change.
+ * `shallow` (the default, as the plan's clone is `--depth 1`) downloads only that commit; a full clone (`shallow: false`)
+ * fetches it without `--depth`, which would turn the clone shallow and hide its history.
  */
-export function checkoutSteps(dir: string, commit: string, { afterClone = false }: { afterClone?: boolean } = {}): Step[] {
+export function checkoutSteps(dir: string, commit: string, { afterClone = false, shallow = true }: { afterClone?: boolean; shallow?: boolean } = {}): Step[] {
   const extra = afterClone ? { afterClone: dir } : {}
   return [
-    { type: 'exec', file: 'git', args: ['fetch', '--depth', '1', 'origin', commit], cwd: dir, ...extra },
+    { type: 'exec', file: 'git', args: shallow ? ['fetch', '--depth', '1', 'origin', commit] : ['fetch', 'origin', commit], cwd: dir, ...extra },
     { type: 'exec', file: 'git', args: ['checkout', '--detach', commit], cwd: dir, ...extra },
   ]
 }
