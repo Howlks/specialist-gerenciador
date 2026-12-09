@@ -148,7 +148,7 @@ export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' 
   const compact = variant === 'compact'
   const onlyNumber = compact && counts.stars !== null
   return (
-    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener noreferrer" title={onlyNumber ? word + tail : undefined}>
+    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener" title={onlyNumber ? word + tail : undefined}>
       <span className={s.lead}>
         <Icon name="star" />
         {onlyNumber ? (

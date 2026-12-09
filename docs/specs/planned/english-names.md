@@ -60,7 +60,7 @@ R19. English is canonical for every doc; a user doc (the READMEs, `docs/APP.md`)
 - `packages/core/src/link.ts:23` — `LEGACY_LINK_ACTIONS` (R8)
 - `apps/web/src/features/app/protocol.ts:18` — `oneClickLink`, the cutover line (R8)
 - `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS` (R9)
-- `packages/core/src/storage-keys.ts:12` — `STORAGE_KEYS`; `:19` — `LEGACY_STORAGE_KEYS`; `:31` — `migrateStorageKeys` (R12)
+- `packages/core/src/storage-keys.ts:15` — `STORAGE_KEYS`; `:23` — `LEGACY_STORAGE_KEYS`; `:35` — `migrateStorageKeys` (R12)
 - `packages/core/src/window-parameters.ts:12` — `WINDOW_PARAMETERS`; `:16` — `LEGACY_WINDOW_PARAMETERS`; `:29` — `windowParameter`, the cutover line (R12)
 
 ## Tests

@@ -65,7 +65,9 @@ describe('GitHub counter', () => {
     expect(link.hasAttribute('aria-label')).toBe(false)
     expect(link.getAttribute('href')).toBe(`https://github.com/${REPO}`)
     expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    // noopener without noreferrer: GitHub gets the site's address, so the repository's Traffic lists the site (R1)
+    expect(link.getAttribute('rel')).toBe('noopener')
+    expect(link.hasAttribute('referrerpolicy')).toBe(false)
     expect(seen(link)).toMatch(/^GitHub1,2\smil56$/)
   })
 

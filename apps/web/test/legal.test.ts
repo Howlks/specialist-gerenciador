@@ -372,3 +372,17 @@ describe('kept by a private individual, donations only (site/legal-pages.md R28)
     expect(consecutive(numbers(pt)) && consecutive(numbers(en))).toBe(true)
   })
 })
+
+describe('privacy: links to GitHub and the GitHub username (R23)', () => {
+  it('a click on a link to GitHub tells GitHub the site address, the domain only, and we count nothing; the username stays in the browser', () => {
+    const site = { marca: { nome: 'X', url: 'https://example.org' } }
+    const pt = privacyPage(ctx('pt', site)).body
+    const en = privacyPage(ctx('en', site)).body
+    expect(pt).toContain('Quando você clica num link para o GitHub, o navegador conta ao GitHub o endereço do site (example.org), só o domínio, e não a página em que você estava.')
+    expect(pt).toContain('Nós não contamos esses cliques nem essas visitas.')
+    expect(pt).toContain('Se você digitar o seu usuário do GitHub na página "Minha conta", ele fica só neste navegador: não vai para o seu Drive nem para nós.')
+    expect(en).toContain("When you click a link to GitHub, your browser tells GitHub the website's address (example.org), only the domain and not the page you were on.")
+    expect(en).toContain("We don't count these clicks or visits.")
+    expect(en).toContain('If you type your GitHub username on the "My account" page, it stays only in this browser: it goes neither to your Drive nor to us.')
+  })
+})

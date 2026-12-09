@@ -7,6 +7,7 @@
 `/account`, "Minha conta" ("My account"), is the one place that shows what the Google account has, right after sign-in: the account itself, every computer with the manager and what is installed on it, My setup, the packs that are complete, and the settings.
 It replaces the account menu and the "Seus computadores" window, which kept the computers two clicks behind the avatar, in a folded list.
 It is part of the static export and is filled in the browser from the account state ([site-google-account.md](site-google-account.md)); nothing of the account is in the generated HTML.
+For authors, the page also shows their catalog projects, their community packs, the public numbers of those projects, and where GitHub shows the visits that came from the site (R15 to R21). This part works without the Google account: it only filters public data by a GitHub username kept in this browser. The site measures nothing.
 
 ## Rules
 
@@ -25,15 +26,29 @@ R12. Configurações: the language, "Meu PC" ("My PC", which opens the PC window
 R13. After a sign-in, once its first sync succeeds, a toast says "Conta conectada: N computadores, M itens instalados." ("Account connected: N computers, M items installed."), with the link "Ver minha conta" ("See my account") to `/account`, for 8 s. M counts each installed item once across computers. This toast takes the place of `account.received` on that sync. Only a new sign-in shows it: when no account was signed in, or another account signs in. Signing in again with the same account after the access expired ("Sincronizar", "Sincronizar agora") shows no such toast, and a change from another device on that sync shows `account.received` ([site-google-account.md](site-google-account.md) R17).
 R14. Every text is in Portuguese and English; none says seguro, segura, safe or secure.
 
+**Your projects and packs (for authors)**
+R15. After the page hydrates, in every state of R2 (account off, signed out, signed in), a last section "Seus projetos e packs" ("Your projects and packs") shows, full width, after the others. It has an optional field "Seu usuário no GitHub" ("Your GitHub username"), checked with `GITHUB_LOGIN` (an `@` in front is dropped). A valid username is kept only in this browser's `localStorage`, under `sa-github-login` (`STORAGE_KEYS.githubLogin`, [local-state.md](local-state.md) R19); it never goes into the Drive file, whose `normalizeProfile` keeps only known fields, so managers already installed would drop it. "Esquecer" ("Forget") removes it. An invalid one is not saved and the field says why. The section says that the data shown is public and that the site does not check that the username is the person's: it only filters the public catalog.
+R16. "Seus projetos" ("Your projects"): the catalog items whose `claim.login` equals the username, without regard to case ([../operations/author-claim.md](../operations/author-claim.md) R5 to R7). Each links to `/items/<id>`, and shows "O autor revisou" ("Reviewed by the author") when the claim has `reviewedAt`. Empty, it says no item has an approved claim for that login and points to the claim: to "Reivindicar" in the list of R17 when that list has items, else a link to the empty "Claim an item" form, in a new tab with `rel="noopener"` (R21).
+R17. "No seu GitHub, sem pedido de autoria" ("On your GitHub, with no claim"): the catalog items whose repository owner (the part of `repo` before the `/`) is the username, without regard to case, and that have no `claim`. Each has "Reivindicar" ("Claim"), a link that opens the "Claim an item" form (`.github/ISSUE_TEMPLATE/claim.yml`) in a new tab, with its `item` field filled with the item's address `<marca.url>/items/<id>` (`https://specialistagent.com.br` without `marca.url`), like the pack submit link. The list shows only when it has items. An item claimed by another login shows in neither list.
+R18. "Seus packs" ("Your packs"): the approved community packs (`readCommunityPacks`) whose author login equals the username, without regard to case, each with its title, date, items (linking to `/items/<id>`) and the link to its issue; then "Enviar meu pack" ("Send my pack"). A community pack's author is the login that opened its issue, the same identity a claim proves, so packs need no claim. Curated catalog packs belong to the project and never show here.
+R19. Numbers per project, in both lists, only from the public catalog: stars (`gh.estrelas`), the gain in the last weekly run (`trending`, with its sign), contributors (`gh.contribuidores`), last push (`gh.push`), license (`gh.licenca`; GitHub's `NOASSERTION`, a license file it could not identify, is no license name and is hidden like a missing value) and "arquivado" ("archived") when `gh.arquivado` is true. A number that is missing (not a number, or `null`) is hidden, never shown as 0. The section says the date of the catalog (`atualizadoEm`). The page sends no request to `api.github.com` or anywhere else for this section. No text says that a star or a visit came from the site: GitHub does not say where a star came from.
+R20. Visits from the site: each project has "Ver o Traffic no GitHub" ("See Traffic on GitHub"), a link to `https://github.com/<repo>/graphs/traffic`, and the section explains, once: in Insights > Traffic, "Referring sites" lists the site's domain when visits came from our links; only people with write access to the repository see that page; it covers the last 14 days and the top 10 sources; GitHub counts these visits, and we count nothing.
+R21. Every link of this section to github.com opens in a new tab with `rel="noopener"`, never `noreferrer`: the browser default (`strict-origin-when-cross-origin`) sends GitHub only the site's address, the domain without the page, which is what lets Traffic list the site ([github-stars.md](github-stars.md) R1, [legal-pages.md](legal-pages.md) R23). The site adds no analytics, beacon, counter, cookie or request of its own.
+
 ## Files
 
 - `apps/web/src/app/(site)/account/page.tsx` — route and metadata (R1)
-- `apps/web/src/features/account/AccountPage.tsx:27` — `AccountPage`, the states before sign-in (R2) and the sections (R4 to R12)
+- `apps/web/src/features/account/AccountPage.tsx:28` — `AccountPage`, the states before sign-in (R2) and the sections (R4 to R12)
 - `apps/web/src/features/account/account-page.ts:8` — `firstSyncPending` (R5); `groupInstalled`, `deviceCode`, `installedCount` and `packsComplete` (R7, R8, R11, R13)
 - `apps/web/src/features/account/AccountButton.tsx:11` — `AccountButton`, the avatar link and the expired pill (R3)
 - `apps/web/src/features/account/AccountProvider.tsx:290` — `signIn`, which asks for the toast of R13
 - `apps/web/src/components/Toast.tsx:7` — the toast with an optional link (R13)
 - `packages/core/src/catalog.ts:381` — `completePacks` (R11)
+- `apps/web/src/features/account/AuthorSection.tsx:34` — `AuthorSection`, the username field, the lists, the numbers, the Traffic guide and the github.com links (R15 to R21)
+- `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R15)
+- `packages/core/src/author-projects.ts:8` — `readGitHubLogin` (R15); `:41` — `authorProjects` (R16 to R18); `:70` — `projectNumbers` (R19)
+- `apps/web/src/features/community/submit.ts:23` — `claimItemUrl`, the claim form with its `item` field filled (R17); `:29` — `claimFormUrl`, the empty claim form (R16)
+- `apps/web/src/lib/i18n/texts/account.ts` — the `account.au.*` texts (R14 to R20)
 
 ## Tests
 
@@ -41,6 +56,8 @@ R14. Every text is in Portuguese and English; none says seguro, segura, safe or 
 - `apps/web/test/account.test.tsx:117` — sign out, delete and the last error, through the account page (R6)
 - `apps/web/test/site-header.test.tsx:99` — the menu's account row links to `/account` (R3)
 - `packages/core/test/core.test.ts:418` — `completePacks` (R11)
+- `apps/web/test/account-projects.test.tsx:51` — the section in every state, the account off included; an invalid username refused and not stored, a valid one stored only under its key, read back when the page opens, a broken stored value ignored, "Esquecer" (R15); the claimed items ignoring case, with "O autor revisou" only when reviewed, an item claimed by another login in neither list, the empty text pointing to "Reivindicar" below or else to the empty claim form (R16); the owner's unclaimed items with "Reivindicar" filled with the `/items/<id>` address, with and without `marca.url` (R17); the community packs by author with items, date and issue link, and "Enviar meu pack" (R18); the numbers from the catalog fields, a missing one hidden, the catalog date, no text that gives the site a star or a visit (R19); the Traffic link and guide (R20); no `fetch`, XHR, beacon or cookie from the page, every github.com link of the section with `noopener` and never `noreferrer`, the item header, setup and star links without `noreferrer` and no layout that sets a referrer policy (R19, R21); English (R14)
+- `packages/core/test/author-projects.test.ts:19` — the username check, logins compared without regard to case and the repository owner (R15); `authorProjects` by claim, by owner without a claim and packs by author, ignoring case (R16 to R18); `projectNumbers`, a missing or broken value and `NOASSERTION` left out (R19)
 - No test of the two columns from 900 px (R4).
 
 ## Known failures

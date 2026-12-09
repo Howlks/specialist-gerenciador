@@ -213,6 +213,7 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
 <li>Your setup, filters, computer settings, the items you marked as installed and your language choice are stored in your browser and are not sent to us.</li>
 <li>Graphics card detection uses information the browser itself provides, and it also stays on your device.</li>
 <li>If you connect the website to the desktop app, your browser only remembers that you connected before.</li>
+<li>If you type your GitHub username on the "My account" page, it stays only in this browser: it goes neither to your Drive nor to us. The page uses it only to filter the public catalog.</li>
 </ul>
 <h2>3. The desktop app</h2>
 ${appPrivacy.en(host)}
@@ -222,6 +223,7 @@ ${appPrivacy.en(host)}
 ${analytics}
 <h2>6. External and affiliate links</h2>
 <p>The catalog links to third-party websites, such as GitHub. Some links are affiliate links and are flagged. When you click, the destination website may use its own cookies, according to its policy.</p>
+<p>When you click a link to GitHub, your browser tells GitHub the website's address (${host}), only the domain and not the page you were on. GitHub shows that address to a repository's maintainers on its Traffic page. We don't count these clicks or visits.</p>
 <p>Some pages show authors' profile pictures, which come from GitHub: when the page loads, GitHub receives technical connection data, such as your IP address. To show the project's stars and forks, the browser asks GitHub's public API (api.github.com), with no cookie, when the page opens, when you come back to the tab and every 5 minutes while it is open, so GitHub receives the same technical data; the answer, two public numbers, stays in that tab until it is closed and is used again without a new request for at most a minute. The thumbnails of creators' videos come from YouTube (i.ytimg.com, with no cookie) when the list of videos is shown, so YouTube receives the same technical data. The videos themselves (YouTube in privacy-enhanced mode, or Instagram) only load after you click; from then on, that service's rules apply.</p>
 ${donations}${courses}${usesAndServices}
 <h2>8. Your rights</h2>
@@ -247,6 +249,7 @@ ${donations}${courses}${usesAndServices}
 <li>O seu setup, os filtros, a configuração do computador, o que você marcou como instalado e a escolha de idioma ficam guardados no seu navegador e não são enviados para nós.</li>
 <li>A detecção da placa de vídeo usa uma informação que o próprio navegador fornece e também fica no aparelho.</li>
 <li>Se você conectar o site ao app para o computador, o navegador guarda só a lembrança de que vocês já se conectaram.</li>
+<li>Se você digitar o seu usuário do GitHub na página "Minha conta", ele fica só neste navegador: não vai para o seu Drive nem para nós. A página usa o usuário só para filtrar o catálogo, que é público.</li>
 </ul>
 <h2>3. O app para o computador</h2>
 ${appPrivacy.pt(host)}
@@ -256,6 +259,7 @@ ${appPrivacy.pt(host)}
 ${analytics}
 <h2>6. Links externos e de afiliado</h2>
 <p>O catálogo leva a sites de terceiros, como o GitHub. Alguns links são de afiliado e aparecem sinalizados. Ao clicar, o site de destino pode usar cookies próprios, conforme a política dele.</p>
+<p>Quando você clica num link para o GitHub, o navegador conta ao GitHub o endereço do site (${host}), só o domínio, e não a página em que você estava. O GitHub mostra esse endereço a quem mantém o repositório, na página Traffic. Nós não contamos esses cliques nem essas visitas.</p>
 <p>Algumas páginas mostram a foto de perfil de autores, que vem do GitHub: ao carregar a página, o GitHub recebe dados técnicos da conexão, como o IP. Para mostrar as estrelas e os forks do projeto, o navegador consulta a API pública do GitHub (api.github.com), sem cookie, quando a página abre, quando você volta para a aba e a cada 5 minutos enquanto ela está aberta, então o GitHub recebe os mesmos dados técnicos; a resposta, dois números públicos, fica nessa aba até ela ser fechada e só é reaproveitada sem nova consulta por no máximo um minuto. As miniaturas dos vídeos de criadores vêm do YouTube (i.ytimg.com, sem cookie) quando a lista de vídeos aparece, então o YouTube recebe os mesmos dados técnicos. Os vídeos em si (YouTube, no modo de privacidade aprimorada, ou Instagram) só carregam depois que você clica; a partir daí, valem as regras do serviço.</p>
 ${donations}${courses}${usesAndServices}
 <h2>8. Seus direitos</h2>

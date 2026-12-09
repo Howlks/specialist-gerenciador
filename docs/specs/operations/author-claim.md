@@ -24,6 +24,9 @@ R11. The issue data and the token reach the script through environment variables
 R12. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `claims`, without canceling the run in progress. The push rebases first and tries once more (`operations/gates-and-secrets.md` R25).
 R13. A network error reading the issue or the repository stops the script with exit code 1 and writes nothing; a repository that does not exist is a failed proof, commented.
 
+**On the site**
+R14. The account page lists, for the GitHub username the person types, the items whose `claim.login` is that login, with the mark of R7, and the items of that owner's repositories that have no claim, each with "Reivindicar" ("Claim"): a link to this form with the `item` field filled with the item's `/items/<id>` address ([../site/account-page.md](../site/account-page.md) R15 to R17). The page only filters the public catalog: the claim is still proved here, by R2 or R3.
+
 ## Files
 
 - `scripts/claims.mjs:21` — `claimedItemId`; `:40` — `issueProof`; `:45` — `fileProof`; `:55` — `checkClaim`; `:69` — `withClaim`; `:105` — `claimComment`; `:151` — `runPlan` (R1 to R5, R10, R13)
@@ -32,6 +35,8 @@ R13. A network error reading the issue or the repository stops the script with e
 - `apps/web/src/features/drawer/ItemDrawer.tsx` — `AuthorMark` in `ItemHeader` (R7)
 - `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R7, R9)
 - `.github/ISSUE_TEMPLATE/claim.yml` — form
+- `apps/web/src/features/community/submit.ts:23` — `claimItemUrl`, the form with its `item` field filled, from the account page (R14)
+- `packages/core/src/author-projects.ts:41` — `authorProjects`, the items by claim login and the unclaimed items by owner (R14)
 - `.github/workflows/claims.yml` — Action (R10 to R12)
 - `CONTRIBUTING.md` and `docs/CURATION.md` — how to claim and how to approve (R8)
 
@@ -40,6 +45,7 @@ R13. A network error reading the issue or the repository stops the script with e
 - `tests/test-claims.mjs` — the item from the text and from the field, the issue proof only for the user owner, the file proof with the exact address, the check of both, a transferred or renamed repository refused, `runPlan` (skip and the write only with the approval label, `approved` or `aprovado`), the hidden mark and no review line after approval, recording the claim (new, same login, other login), the comment in English first and then Portuguese (R1 to R5)
 - `packages/core/test/claim.test.ts` — the claim checks and the mark only with `reviewedAt` (R6, R7)
 - `apps/web/test/item-page.test.tsx` — the mark on the item page and in the drawer, with the login link, and none without `reviewedAt` (R7, R9)
+- `apps/web/test/account-projects.test.tsx:100` and `packages/core/test/author-projects.test.ts:35` — on the account page, the items by claim login ignoring case, the owner's unclaimed items with the form link filled with the `/items/<id>` address, and an item claimed by another login in neither list (R14)
 - `tests/test-workflows.mjs` — triggers, gate, the write only on approval, the record before the one updated comment, permissions, limit and concurrency (R4, R5, R10 to R12)
 - No test runs the Action itself: the label and the comment are only seen in a real run.
 

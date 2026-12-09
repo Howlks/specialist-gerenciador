@@ -46,3 +46,16 @@
 .marks{display:flex;flex-wrap:wrap;gap:6px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600;font-size:14px}
 .drive{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+/* Your projects and packs (R15 to R21): full width, after the other sections, in every state of the page. */
+.author h3{margin-bottom:6px}
+.loginForm{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.loginForm label{font-weight:600}
+.loginRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.loginRow input{flex:1 1 220px;max-width:320px;font-family:var(--mono)}
+.error{color:var(--no);font-size:13.5px}
+.projects{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.project{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;display:flex;flex-direction:column;gap:6px;background:var(--raise);min-width:0}
+.projectHead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;overflow-wrap:anywhere}
+.projectHead a{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.projectHead a:hover{text-decoration-color:var(--copper)}
+.projectLinks{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13.5px;overflow-wrap:anywhere}

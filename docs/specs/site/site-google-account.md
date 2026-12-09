@@ -47,7 +47,7 @@ R23. An item disabled on a computer (`ativo: false`) is still on its disk, so it
 - `packages/sync/src/web.ts:221` — `token`, which expires the session after a 401; `forget` on line 238
 - `packages/sync/src/drive.ts:185` — `syncProfile` with the stamp of the last sync (R5a)
 - `apps/web/src/features/account/sync.ts:24` — profile sent (unknown choices kept) and setup that comes back from the profile; `onTop` on line 38 (R5b)
-- `apps/web/src/features/account/AccountPage.tsx:27` — `AccountPage`: last error, sync, sign out and delete, and the computers (R11, R14, R15, R21)
+- `apps/web/src/features/account/AccountPage.tsx:28` — `AccountPage`: last error, sync, sign out and delete, and the computers (R11, R14, R15, R21)
 - `apps/web/src/features/installed/ItemMarks.tsx:50` — computers mark
 - `packages/sync/src/web.ts:133` — session in the browser
 - `packages/sync/src/drive.ts:107` — reading, duplicate copies and writing on Drive

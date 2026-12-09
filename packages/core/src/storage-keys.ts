@@ -8,11 +8,15 @@
 // Hidden means: nothing else names the old keys. This file is the only source file that lists them;
 // packages/core/test/storage-keys.test.ts checks each one and that no other source file names them.
 
-/** The keys: the window key of the manager window (`localStorage` of 127.0.0.1:<port>), the site's Google session and profile. */
+/**
+ * The keys: the window key of the manager window (`localStorage` of 127.0.0.1:<port>), the site's Google session and
+ * profile, and the GitHub username typed on the site's account page (site/account-page.md R15; it has no 3.2.0 name).
+ */
 export const STORAGE_KEYS = {
   windowKey: 'sa-window-key',
   account: 'sa-account',
   profile: 'sa-profile',
+  githubLogin: 'sa-github-login',
 } as const
 
 /** English key → 3.2.0 key. */

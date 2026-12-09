@@ -12,3 +12,21 @@ export function submitPackUrl(repo: string, codigo: string, names: readonly stri
   const q = new URLSearchParams({ template: 'pack.yml', title: 'Pack: ', codigo, itens: names.join(', ') })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
+
+/** The site's address (`marca.url`), without the final slash; the public site when it is empty. */
+export const siteBase = (site: string): string => (site || 'https://specialistagent.com.br').replace(/\/+$/, '')
+
+/**
+ * The "Claim an item" form (operations/author-claim.md R1) with its `item` field filled with the item's page address
+ * (site/account-page.md R17).
+ */
+export function claimItemUrl(repo: string, site: string, id: string, name: string): string {
+  const q = new URLSearchParams({ template: 'claim.yml', title: `Claim · Autoria: ${name}`, item: `${siteBase(site)}/items/${id}` })
+  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
+}
+
+/** The empty "Claim an item" form, where the author fills in the item (site/account-page.md R16). */
+export function claimFormUrl(repo: string): string {
+  const q = new URLSearchParams({ template: 'claim.yml', title: 'Claim · Autoria: ' })
+  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
+}

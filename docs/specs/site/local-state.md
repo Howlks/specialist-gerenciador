@@ -26,6 +26,7 @@ R15. On the first visit (`pc.src` empty), `detectOnFirstVisit` detects the PC an
 R16. The script before the first paint reads `lang` straight from the same key, outside `state.ts`, with the same rule as `normLang` (see [language.md](language.md)). The filter script before the first paint reads `f` and `theme` from it the same way, only to know whether a filter will apply (see [explore-and-filters.md](explore-and-filters.md) R32). The notice script before the first paint reads `notice` from it the same way: when it is true it marks `html.notice-ok`, so the top notice, which is in the generated HTML, is hidden from the first frame (see [legal-pages.md](legal-pages.md)). The values these scripts carry (the key, the Brazilian time zones) go in as JSON with `<`, `>`, U+2028 and U+2029 written as `\u` escapes, so no value can close the script tag or end a line.
 R17. A write from another tab (a `storage` event on the key, or the storage cleared) is read again and shown; the next write starts from it, unknown fields included. The listener is on while some screen reads the state.
 R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-github`, `{ stars, forks, at }`: the last good stars and forks the GitHub API gave in this browser tab and when, plus `waitUntil` after a rate limit and `triedAt` after a failed request ([../core/github-counts.md](../core/github-counts.md) R3 to R5). It shows at once on the next page of the tab and is used again without a request for at most a minute ([github-stars.md](github-stars.md) R3). A failure is never stored as counts. It holds only the two public numbers and these times, and goes away when the tab is closed.
+R19. `localStorage['sa-github-login']` (`STORAGE_KEYS.githubLogin` in `packages/core/src/storage-keys.ts`) keeps the GitHub username typed on the account page ([account-page.md](account-page.md) R15), as a JSON string. It is written only when it passes `GITHUB_LOGIN`, and on read anything else is ignored as no username. "Esquecer" removes the key. It is not part of `specialist-agent-v1` and never goes into the Drive file; it has no older name to move.
 
 ## Files
 
@@ -44,6 +45,8 @@ R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-gith
 - `apps/web/src/lib/inline-script.ts:10` — `scriptValue`, the values written into those scripts (R16)
 - `apps/web/src/features/layout/GitHubStars.tsx:16` — `GITHUB_SESSION_KEY`, the session key (R18)
 - `packages/sync/src/web.ts:73` — `sa-account` key
+- `packages/core/src/storage-keys.ts:15` — `STORAGE_KEYS`, with `githubLogin` (R19)
+- `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R19)
 
 ## Tests
 
@@ -53,6 +56,7 @@ R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-gith
 - `apps/web/test/site-header.test.tsx` — the notice script marks the page only when `notice` is true and survives a broken value; `scriptValue` leaves no `<`, `>`, U+2028 or U+2029 and reads back the same value (R16)
 - `apps/web/test/github-stars.test.tsx` — the session key: the answer kept with its time, shown at once on the next page, reused within the minute, and a 403 stores no failure (R18)
 - `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
+- `apps/web/test/account-projects.test.tsx:51` — the GitHub username stored as JSON only under its key, an invalid one not stored, a stored value that is not a login ignored, "Esquecer" removes the key (R19)
 - `apps/web/test/logic.test.ts:168` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 

@@ -144,7 +144,7 @@ describe('account page: the sections with data (R4, R6 to R12)', () => {
     stored(profile({ [WORK.id]: WORK, [HOME.id]: HOME }))
     act(() => changeState((e) => ({ ...e, setup: [...inSetup.mods] })))
     page()
-    expect(screen.getAllByRole('region').map((r) => within(r).getByRole('heading', { level: 2 }).textContent)).toEqual(['Conta', 'Computadores', 'Meu setup', 'Packs', 'Configurações'])
+    expect(screen.getAllByRole('region').map((r) => within(r).getByRole('heading', { level: 2 }).textContent)).toEqual(['Conta', 'Computadores', 'Meu setup', 'Packs', 'Configurações', 'Seus projetos e packs'])
     expect(screen.getByText(PT.t('account.pageSub'))).toBeTruthy()
 
     const account = section('Conta')
