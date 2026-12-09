@@ -157,7 +157,7 @@
   },
   "cache-tax": {
    "name": "Cache Tax",
-   "seal": "atencao",
+   "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
@@ -374,7 +374,7 @@
   },
   "filetree": {
    "name": "File Tree",
-   "seal": "atencao",
+   "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
@@ -395,10 +395,10 @@
   },
   "fooocus": {
    "name": "Fooocus",
-   "seal": "ok",
+   "seal": "atencao",
    "version": null,
    "archived": false,
-   "stale": false
+   "stale": true
   },
   "framepack": {
    "name": "FramePack",
@@ -417,7 +417,7 @@
   "frontend-design": {
    "name": "Frontend Design",
    "seal": "ok",
-   "version": "d25bddab2f7022238fc260e610035b5e2a4b4362",
+   "version": "4e594c24ccc40b701c7e2966896132f353cb8503",
    "archived": false,
    "stale": false
   },
@@ -472,7 +472,7 @@
   },
   "gpt-sovits": {
    "name": "GPT-SoVITS",
-   "seal": "ok",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -612,10 +612,10 @@
   },
   "musetalk": {
    "name": "MuseTalk",
-   "seal": "atencao",
+   "seal": "ok",
    "version": null,
    "archived": false,
-   "stale": true
+   "stale": false
   },
   "n8n": {
    "name": "n8n",
@@ -697,7 +697,7 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "d4f1668e7c0b9cd25621548e512f64a5a56ff6d1",
+   "version": "954f81afe2c4cf9caa5da46a65a307831d7554fa",
    "archived": false,
    "stale": false
   },
@@ -1010,5 +1010,73 @@
    "stale": false
   }
  },
- "entries": []
+ "entries": [
+  {
+   "date": "2026-12-09",
+   "kind": "updated",
+   "id": "cache-tax",
+   "name": "Cache Tax",
+   "changes": {
+    "seal": {
+     "from": "atencao",
+     "to": "ok"
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "updated",
+   "id": "filetree",
+   "name": "File Tree",
+   "changes": {
+    "seal": {
+     "from": "atencao",
+     "to": "ok"
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "updated",
+   "id": "fooocus",
+   "name": "Fooocus",
+   "changes": {
+    "seal": {
+     "from": "ok",
+     "to": "atencao"
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "updated",
+   "id": "gpt-sovits",
+   "name": "GPT-SoVITS",
+   "changes": {
+    "seal": {
+     "from": "ok",
+     "to": "atencao"
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "updated",
+   "id": "musetalk",
+   "name": "MuseTalk",
+   "changes": {
+    "seal": {
+     "from": "atencao",
+     "to": "ok"
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "stalled",
+   "id": "fooocus",
+   "name": "Fooocus",
+   "reason": "stale"
+  }
+ ]
 }

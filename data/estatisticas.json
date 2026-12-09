@@ -1,85 +1,93 @@
 {
- "atualizadoEm": "2026-11-09",
+ "atualizadoEm": "2026-12-09",
  "repos": {
   "anthropics/claude-plugins-official": {
-   "estrelas": 46604,
-   "contribuidores": 45,
+   "estrelas": 49517,
+   "contribuidores": 49,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-11-20",
    "linguagem": "Python",
-   "tamanho": 18637
+   "tamanho": 22081,
+   "weekGain": 2913
   },
   "anthropics/skills": {
-   "estrelas": 190717,
+   "estrelas": 206374,
    "contribuidores": 17,
    "apoio": false,
    "licenca": null,
-   "push": "2026-11-06",
+   "push": "2026-12-04",
    "criado": "2025-09-22",
    "linguagem": "Python",
-   "tamanho": 5502
+   "tamanho": 6003,
+   "weekGain": 15657
   },
   "nextlevelbuilder/ui-ux-pro-max-skill": {
-   "estrelas": 147315,
-   "contribuidores": 113,
+   "estrelas": 161696,
+   "contribuidores": 142,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-07",
+   "push": "2026-12-09",
    "criado": "2025-11-30",
    "linguagem": "Python",
-   "tamanho": 8625
+   "tamanho": 9376,
+   "weekGain": 14381
   },
   "emilkowalski/skills": {
-   "estrelas": 55353,
+   "estrelas": 64123,
    "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-03-16",
    "linguagem": "Markdown",
-   "tamanho": 230
+   "tamanho": 990,
+   "weekGain": 8770
   },
   "haydenschmitty/floorplan": {
-   "estrelas": 3341,
-   "contribuidores": 9,
+   "estrelas": 7832,
+   "contribuidores": 24,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-02",
+   "push": "2026-11-16",
    "criado": "2026-10-27",
    "linguagem": "JavaScript",
-   "tamanho": 6159
+   "tamanho": 7263,
+   "weekGain": 4491
   },
   "remotion-dev/skills": {
-   "estrelas": 6700,
+   "estrelas": 9068,
    "contribuidores": 1,
    "apoio": false,
    "licenca": null,
-   "push": "2026-11-09",
+   "push": "2026-12-07",
    "criado": "2026-01-19",
    "linguagem": "TypeScript",
-   "tamanho": 634
+   "tamanho": 773,
+   "weekGain": 2368
   },
   "whaleyxbt/claude-motion": {
-   "estrelas": 919,
+   "estrelas": 1131,
    "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-11-08",
    "criado": "2026-09-29",
    "linguagem": "JavaScript",
-   "tamanho": 14821
+   "tamanho": 14821,
+   "weekGain": 212
   },
   "artokun/comfyui-mcp": {
-   "estrelas": 904,
-   "contribuidores": 21,
+   "estrelas": 995,
+   "contribuidores": 23,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-07",
    "criado": "2026-02-15",
    "linguagem": "TypeScript",
-   "tamanho": 98978
+   "tamanho": 98297,
+   "weekGain": 91
   },
   "Adefebrian/AntislopUI": {
    "estrelas": 19,
@@ -89,147 +97,162 @@
    "push": "2026-06-02",
    "criado": "2026-06-02",
    "linguagem": "JavaScript",
-   "tamanho": 110
+   "tamanho": 110,
+   "weekGain": 0
   },
   "wshobson/agents": {
-   "estrelas": 42363,
-   "contribuidores": 96,
+   "estrelas": 43386,
+   "contribuidores": 103,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-08",
    "criado": "2025-07-24",
    "linguagem": "Python",
-   "tamanho": 5072
+   "tamanho": 6987,
+   "weekGain": 1023
   },
   "davila7/claude-code-templates": {
-   "estrelas": 33239,
-   "contribuidores": 168,
+   "estrelas": 34925,
+   "contribuidores": 262,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-07-04",
    "linguagem": "Python",
-   "tamanho": 303529
+   "tamanho": 336552,
+   "weekGain": 1686
   },
   "dyad-sh/dyad": {
-   "estrelas": 22244,
-   "contribuidores": 39,
+   "estrelas": 22563,
+   "contribuidores": 41,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-04-11",
    "linguagem": "TypeScript",
-   "tamanho": 63161
+   "tamanho": 63625,
+   "weekGain": 319
   },
   "nexu-io/open-design": {
-   "estrelas": 106814,
-   "contribuidores": 451,
+   "estrelas": 111712,
+   "contribuidores": 456,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-04-28",
    "linguagem": "TypeScript",
-   "tamanho": 3656240
+   "tamanho": 3662907,
+   "weekGain": 4898
   },
   "debpalash/VoiceStudio": {
-   "estrelas": 105985,
-   "contribuidores": 160,
+   "estrelas": 125194,
+   "contribuidores": 181,
    "apoio": true,
    "licenca": "AGPL-3.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-04-09",
    "linguagem": "Python",
-   "tamanho": 204988
+   "tamanho": 231271,
+   "weekGain": 19209
   },
   "jamiepine/voicebox": {
-   "estrelas": 60275,
-   "contribuidores": 105,
+   "estrelas": 62389,
+   "contribuidores": 124,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-07",
+   "push": "2026-12-09",
    "criado": "2026-01-25",
    "linguagem": "Python",
-   "tamanho": 102546
+   "tamanho": 107128,
+   "weekGain": 2114
   },
   "resemble-ai/chatterbox": {
-   "estrelas": 27713,
+   "estrelas": 28624,
    "contribuidores": 17,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-11-04",
    "criado": "2025-04-23",
    "linguagem": "Python",
-   "tamanho": 1557
+   "tamanho": 1557,
+   "weekGain": 911
   },
   "RVC-Boss/GPT-SoVITS": {
-   "estrelas": 64643,
+   "estrelas": 164,
    "contribuidores": 101,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
-   "criado": "2024-01-14",
+   "push": "2026-11-11",
+   "criado": "2026-11-23",
    "linguagem": "Python",
-   "tamanho": 14891
+   "tamanho": 14906,
+   "weekGain": -64479
   },
   "hexgrad/kokoro": {
-   "estrelas": 10014,
+   "estrelas": 10709,
    "contribuidores": 23,
    "apoio": true,
    "licenca": "Apache-2.0",
    "push": "2025-08-06",
    "criado": "2025-01-10",
    "linguagem": "JavaScript",
-   "tamanho": 29122
+   "tamanho": 29122,
+   "weekGain": 695
   },
   "OpenBMB/VoxCPM": {
-   "estrelas": 42092,
+   "estrelas": 43830,
    "contribuidores": 31,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-11-09",
    "criado": "2025-09-16",
    "linguagem": "Python",
-   "tamanho": 4267
+   "tamanho": 4267,
+   "weekGain": 1738
   },
   "k2-fsa/OmniVoice": {
-   "estrelas": 16432,
-   "contribuidores": 21,
+   "estrelas": 17936,
+   "contribuidores": 22,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-02",
+   "push": "2026-11-23",
    "criado": "2026-03-31",
    "linguagem": "Python",
-   "tamanho": 1152
+   "tamanho": 1157,
+   "weekGain": 1504
   },
   "CorentinJ/Real-Time-Voice-Cloning": {
-   "estrelas": 60238,
+   "estrelas": 60269,
    "contribuidores": 20,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2026-03-09",
    "criado": "2019-05-26",
    "linguagem": "Python",
-   "tamanho": 369730
+   "tamanho": 369730,
+   "weekGain": 31
   },
   "abus-aikorea/voice-pro": {
-   "estrelas": 13419,
-   "contribuidores": 1,
+   "estrelas": 13523,
+   "contribuidores": 4,
    "apoio": true,
    "licenca": "GPL-3.0",
-   "push": "2026-07-13",
+   "push": "2026-12-09",
    "criado": "2024-07-29",
    "linguagem": "Python",
-   "tamanho": 86340
+   "tamanho": 87477,
+   "weekGain": 104
   },
   "Softcatala/open-dubbing": {
-   "estrelas": 441,
+   "estrelas": 443,
    "contribuidores": 2,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2025-07-08",
    "criado": "2024-09-14",
    "linguagem": "Python",
-   "tamanho": 15211
+   "tamanho": 15211,
+   "weekGain": 2
   },
   "heyncth/youtube-auto-dub": {
    "estrelas": 310,
@@ -239,1187 +262,1306 @@
    "push": "2026-10-20",
    "criado": "2026-01-05",
    "linguagem": "Python",
-   "tamanho": 20182
+   "tamanho": 20182,
+   "weekGain": 0
   },
   "duixcom/Duix-Avatar": {
-   "estrelas": 16280,
+   "estrelas": 16727,
    "contribuidores": 8,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2026-04-21",
    "criado": "2024-12-24",
    "linguagem": "C",
-   "tamanho": 98909
+   "tamanho": 98909,
+   "weekGain": 447
   },
   "TMElyralab/MuseTalk": {
-   "estrelas": 6911,
-   "contribuidores": 21,
+   "estrelas": 7182,
+   "contribuidores": 23,
    "apoio": false,
-   "licenca": "NOASSERTION",
-   "push": "2025-09-26",
+   "licenca": "MIT",
+   "push": "2026-11-30",
    "criado": "2024-03-26",
    "linguagem": "Python",
-   "tamanho": 26377
+   "tamanho": 26272,
+   "weekGain": 271
   },
   "Wan-Video/Wan2.2": {
-   "estrelas": 18490,
+   "estrelas": 19473,
    "contribuidores": 14,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-09-21",
    "criado": "2025-07-28",
    "linguagem": "Python",
-   "tamanho": 8346
+   "tamanho": 8346,
+   "weekGain": 983
   },
   "Lightricks/LTX-2": {
-   "estrelas": 10164,
-   "contribuidores": 8,
+   "estrelas": 10581,
+   "contribuidores": 9,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-05",
+   "push": "2026-11-24",
    "criado": "2026-01-03",
    "linguagem": "Python",
-   "tamanho": 2934
+   "tamanho": 2691,
+   "weekGain": 417
   },
   "Comfy-Org/ComfyUI": {
-   "estrelas": 145974,
-   "contribuidores": 362,
+   "estrelas": 150665,
+   "contribuidores": 370,
    "apoio": false,
    "licenca": "GPL-3.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-01-17",
    "linguagem": "Python",
-   "tamanho": 107473
+   "tamanho": 110358,
+   "weekGain": 4691
   },
   "lllyasviel/Fooocus": {
-   "estrelas": 53858,
+   "estrelas": 54089,
    "contribuidores": 59,
    "apoio": false,
    "licenca": "GPL-3.0",
    "push": "2025-12-01",
    "criado": "2023-08-09",
    "linguagem": "Python",
-   "tamanho": 34158
+   "tamanho": 34158,
+   "weekGain": 231
   },
   "ace-step/ACE-Step-1.5": {
-   "estrelas": 14567,
-   "contribuidores": 85,
+   "estrelas": 15695,
+   "contribuidores": 84,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-11-08",
    "criado": "2025-09-04",
    "linguagem": "Python",
-   "tamanho": 14289
+   "tamanho": 14289,
+   "weekGain": 1128
   },
   "multimodal-art-projection/YuE": {
-   "estrelas": 13280,
+   "estrelas": 13945,
    "contribuidores": 14,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-11-01",
    "criado": "2025-01-23",
    "linguagem": "Python",
-   "tamanho": 33179
+   "tamanho": 33179,
+   "weekGain": 665
   },
   "majidmanzarpour/threejs-game-skills": {
-   "estrelas": 2772,
+   "estrelas": 3575,
    "contribuidores": 1,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-09-28",
+   "push": "2026-12-09",
    "criado": "2026-06-14",
    "linguagem": "Python",
-   "tamanho": 444
+   "tamanho": 571,
+   "weekGain": 803
   },
   "brockmartin/roblox-game-skill": {
-   "estrelas": 419,
+   "estrelas": 588,
    "contribuidores": 1,
    "apoio": false,
    "licenca": null,
    "push": "2026-03-04",
    "criado": "2026-03-04",
    "linguagem": null,
-   "tamanho": 331
+   "tamanho": 331,
+   "weekGain": 169
   },
   "JohnnyVizz/claude-kit": {
-   "estrelas": 362,
+   "estrelas": 480,
    "contribuidores": 10,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-12",
    "criado": "2026-10-04",
    "linguagem": "TypeScript",
-   "tamanho": 245
+   "tamanho": 245,
+   "weekGain": 118
   },
   "hellosverre/claude-skins": {
-   "estrelas": 278,
+   "estrelas": 368,
    "contribuidores": 13,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-11-22",
    "criado": "2026-10-02",
    "linguagem": "TypeScript",
-   "tamanho": 8694
+   "tamanho": 8856,
+   "weekGain": 90
   },
   "anthropics/claude-code": {
-   "estrelas": 155070,
-   "contribuidores": 59,
+   "estrelas": 158689,
+   "contribuidores": 60,
    "apoio": false,
    "licenca": null,
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-02-22",
    "linguagem": "TypeScript",
-   "tamanho": 34245
+   "tamanho": 39614,
+   "weekGain": 3619
   },
   "data-goblin/claude-code-filetree": {
-   "estrelas": 399,
-   "contribuidores": 22,
+   "estrelas": 542,
+   "contribuidores": 27,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-10-02",
    "linguagem": "TypeScript",
-   "tamanho": 18184
+   "tamanho": 18704,
+   "weekGain": 143
   },
   "karanb192/cache-tax": {
-   "estrelas": 367,
-   "contribuidores": 8,
-   "apoio": false,
+   "estrelas": 504,
+   "contribuidores": 11,
+   "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-06",
    "criado": "2026-09-18",
    "linguagem": "TypeScript",
-   "tamanho": 8004
+   "tamanho": 8215,
+   "weekGain": 137
   },
   "anthropics/claude-code-playground": {
-   "estrelas": 353,
+   "estrelas": 1591,
    "contribuidores": 1,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-06",
+   "push": "2026-11-30",
    "criado": "2026-09-25",
    "linguagem": "JavaScript",
-   "tamanho": 688
+   "tamanho": 690,
+   "weekGain": 1238
   },
   "BayramAnnakov/claude-reflect": {
-   "estrelas": 1931,
+   "estrelas": 2020,
    "contribuidores": 8,
    "apoio": true,
    "licenca": "MIT",
    "push": "2026-10-03",
    "criado": "2026-01-03",
    "linguagem": "Python",
-   "tamanho": 305
+   "tamanho": 305,
+   "weekGain": 89
   },
   "zenbu-labs/terminal-browser": {
-   "estrelas": 4540,
-   "contribuidores": 8,
+   "estrelas": 5325,
+   "contribuidores": 10,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-08",
+   "push": "2026-12-09",
    "criado": "2026-07-06",
-   "linguagem": "TypeScript",
-   "tamanho": 24254
+   "linguagem": "Rust",
+   "tamanho": 26396,
+   "weekGain": 785
   },
   "obra/superpowers": {
-   "estrelas": 315056,
+   "estrelas": 335482,
    "contribuidores": 44,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-03",
+   "push": "2026-12-09",
    "criado": "2025-10-09",
    "linguagem": "Shell",
-   "tamanho": 8099
+   "tamanho": 8422,
+   "weekGain": 20426
   },
   "thedotmack/claude-mem": {
-   "estrelas": 115334,
-   "contribuidores": 363,
+   "estrelas": 122372,
+   "contribuidores": 450,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-08-31",
    "linguagem": "TypeScript",
-   "tamanho": 801908
+   "tamanho": 1050612,
+   "weekGain": 7038
   },
   "github/spec-kit": {
-   "estrelas": 148982,
-   "contribuidores": 344,
+   "estrelas": 154819,
+   "contribuidores": 382,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-08-21",
    "linguagem": "Python",
-   "tamanho": 22318
+   "tamanho": 24983,
+   "weekGain": 5837
   },
   "upstash/context7": {
-   "estrelas": 64424,
-   "contribuidores": 147,
+   "estrelas": 66177,
+   "contribuidores": 149,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-03-26",
    "linguagem": "TypeScript",
-   "tamanho": 48521
+   "tamanho": 53835,
+   "weekGain": 1753
   },
   "ChromeDevTools/chrome-devtools-mcp": {
-   "estrelas": 55018,
-   "contribuidores": 163,
+   "estrelas": 62974,
+   "contribuidores": 189,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-09-11",
    "linguagem": "TypeScript",
-   "tamanho": 21953
+   "tamanho": 15197,
+   "weekGain": 7956
   },
   "microsoft/playwright-mcp": {
-   "estrelas": 39385,
-   "contribuidores": 72,
+   "estrelas": 40832,
+   "contribuidores": 74,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-03-21",
    "linguagem": "TypeScript",
-   "tamanho": 2005
+   "tamanho": 2078,
+   "weekGain": 1447
   },
   "jarrodwatts/claude-hud": {
-   "estrelas": 29143,
-   "contribuidores": 140,
+   "estrelas": 29368,
+   "contribuidores": 143,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-08",
    "criado": "2026-01-02",
    "linguagem": "JavaScript",
-   "tamanho": 3917
+   "tamanho": 3896,
+   "weekGain": 225
   },
   "sirmalloc/ccstatusline": {
-   "estrelas": 13558,
-   "contribuidores": 125,
+   "estrelas": 13761,
+   "contribuidores": 124,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-07",
    "criado": "2025-08-08",
    "linguagem": "TypeScript",
-   "tamanho": 15639
+   "tamanho": 15268,
+   "weekGain": 203
   },
   "ccusage/ccusage": {
-   "estrelas": 19379,
-   "contribuidores": 83,
+   "estrelas": 19807,
+   "contribuidores": 84,
    "apoio": true,
-   "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "licenca": "MIT",
+   "push": "2026-12-09",
    "criado": "2025-05-29",
    "linguagem": "Rust",
-   "tamanho": 19705
+   "tamanho": 26670,
+   "weekGain": 428
   },
   "bmad-code-org/BMAD-METHOD": {
-   "estrelas": 55173,
-   "contribuidores": 164,
+   "estrelas": 56431,
+   "contribuidores": 167,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-08",
+   "push": "2026-12-09",
    "criado": "2025-04-13",
    "linguagem": "Python",
-   "tamanho": 55344
+   "tamanho": 62509,
+   "weekGain": 1258
   },
   "Yeachan-Heo/oh-my-claudecode": {
-   "estrelas": 40716,
-   "contribuidores": 187,
+   "estrelas": 41287,
+   "contribuidores": 194,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-01-09",
    "linguagem": "TypeScript",
-   "tamanho": 161197
+   "tamanho": 179397,
+   "weekGain": 571
   },
   "musistudio/claude-code-router": {
-   "estrelas": 38069,
-   "contribuidores": 72,
+   "estrelas": 38553,
+   "contribuidores": 82,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-10",
+   "push": "2026-11-21",
    "criado": "2025-02-25",
    "linguagem": "TypeScript",
-   "tamanho": 46809
+   "tamanho": 49318,
+   "weekGain": 484
   },
   "eyaltoledano/claude-task-master": {
-   "estrelas": 28332,
+   "estrelas": 28616,
    "contribuidores": 57,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-04-28",
+   "push": "2026-12-02",
    "criado": "2025-03-04",
    "linguagem": "JavaScript",
-   "tamanho": 29288
+   "tamanho": 29084,
+   "weekGain": 284
   },
   "SuperClaude-Org/SuperClaude_Framework": {
-   "estrelas": 23930,
-   "contribuidores": 47,
+   "estrelas": 23995,
+   "contribuidores": 49,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-09-27",
+   "push": "2026-12-03",
    "criado": "2025-06-22",
    "linguagem": "Python",
-   "tamanho": 4156
+   "tamanho": 4575,
+   "weekGain": 65
   },
   "siteboon/claudecodeui": {
-   "estrelas": 14530,
-   "contribuidores": 120,
+   "estrelas": 14957,
+   "contribuidores": 134,
    "apoio": false,
    "licenca": "AGPL-3.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-06-25",
    "linguagem": "TypeScript",
-   "tamanho": 21960
+   "tamanho": 22979,
+   "weekGain": 427
   },
   "smtg-ai/claude-squad": {
-   "estrelas": 8759,
-   "contribuidores": 20,
+   "estrelas": 8954,
+   "contribuidores": 21,
    "apoio": false,
    "licenca": "AGPL-3.0",
-   "push": "2026-08-20",
+   "push": "2026-11-13",
    "criado": "2025-03-09",
    "linguagem": "Go",
-   "tamanho": 3441
+   "tamanho": 3440,
+   "weekGain": 195
   },
   "agent-of-empires/agent-of-empires": {
-   "estrelas": 3959,
-   "contribuidores": 135,
+   "estrelas": 5487,
+   "contribuidores": 149,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-01-09",
    "linguagem": "Rust",
-   "tamanho": 86455
+   "tamanho": 124047,
+   "weekGain": 1528
   },
   "VoltAgent/awesome-claude-code-subagents": {
-   "estrelas": 26448,
+   "estrelas": 27057,
    "contribuidores": 46,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-11-02",
    "criado": "2025-07-30",
    "linguagem": "Shell",
-   "tamanho": 937
+   "tamanho": 937,
+   "weekGain": 609
   },
   "21st-dev/magic-mcp": {
-   "estrelas": 6436,
-   "contribuidores": 7,
+   "estrelas": 6926,
+   "contribuidores": 8,
    "apoio": false,
    "licenca": "ISC",
-   "push": "2026-09-09",
+   "push": "2026-12-09",
    "criado": "2025-02-19",
    "linguagem": "TypeScript",
-   "tamanho": 1548
+   "tamanho": 1588,
+   "weekGain": 490
   },
   "supabase/mcp": {
-   "estrelas": 3002,
-   "contribuidores": 37,
+   "estrelas": 3045,
+   "contribuidores": 50,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2024-12-20",
    "linguagem": "TypeScript",
-   "tamanho": 4432
+   "tamanho": 6267,
+   "weekGain": 43
   },
   "ruvnet/ruflo": {
-   "estrelas": 81348,
-   "contribuidores": 95,
+   "estrelas": 83792,
+   "contribuidores": 113,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-06-02",
    "linguagem": "TypeScript",
-   "tamanho": 666172
+   "tamanho": 762746,
+   "weekGain": 2444
   },
   "vercel-labs/skills": {
-   "estrelas": 38730,
-   "contribuidores": 175,
+   "estrelas": 42973,
+   "contribuidores": 215,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-06",
+   "push": "2026-12-09",
    "criado": "2026-01-14",
    "linguagem": "TypeScript",
-   "tamanho": 2307
+   "tamanho": 2986,
+   "weekGain": 4243
   },
   "Donchitos/Claude-Code-Game-Studios": {
-   "estrelas": 37471,
+   "estrelas": 42753,
    "contribuidores": 1,
    "apoio": true,
    "licenca": "MIT",
    "push": "2026-11-09",
    "criado": "2026-02-12",
    "linguagem": "Shell",
-   "tamanho": 5612
+   "tamanho": 5612,
+   "weekGain": 5282
   },
   "rehan-remade/universal-modder": {
-   "estrelas": 9557,
-   "contribuidores": 172,
+   "estrelas": 10126,
+   "contribuidores": 186,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-09-30",
    "linguagem": "Python",
-   "tamanho": 41431
+   "tamanho": 41875,
+   "weekGain": 569
   },
   "gamedev-skills/awesome-gamedev-agent-skills": {
-   "estrelas": 8003,
-   "contribuidores": 11,
+   "estrelas": 14166,
+   "contribuidores": 13,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-07",
    "criado": "2026-06-24",
    "linguagem": "Python",
-   "tamanho": 4384
+   "tamanho": 10994,
+   "weekGain": 6163
   },
   "pixel-agents-hq/pixel-agents": {
-   "estrelas": 10127,
+   "estrelas": 10633,
    "contribuidores": 21,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-03",
+   "push": "2026-11-29",
    "criado": "2026-02-08",
    "linguagem": "TypeScript",
-   "tamanho": 4703
+   "tamanho": 7285,
+   "weekGain": 506
   },
   "rullerzhou-afk/clawd-on-desk": {
-   "estrelas": 6700,
-   "contribuidores": 131,
+   "estrelas": 6897,
+   "contribuidores": 136,
    "apoio": false,
    "licenca": "AGPL-3.0",
-   "push": "2026-11-09",
+   "push": "2026-12-02",
    "criado": "2026-03-18",
    "linguagem": "JavaScript",
-   "tamanho": 628375
+   "tamanho": 627921,
+   "weekGain": 197
   },
   "paulrobello/claude-office": {
-   "estrelas": 606,
+   "estrelas": 635,
    "contribuidores": 18,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-05",
+   "push": "2026-12-08",
    "criado": "2026-01-22",
    "linguagem": "TypeScript",
-   "tamanho": 4733
+   "tamanho": 4822,
+   "weekGain": 29
   },
   "W17ant/Claude-Office": {
-   "estrelas": 350,
+   "estrelas": 452,
    "contribuidores": 3,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-06",
    "criado": "2026-03-17",
    "linguagem": "TypeScript",
-   "tamanho": 115489
+   "tamanho": 146488,
+   "weekGain": 102
   },
   "a16z-infra/ai-town": {
-   "estrelas": 10774,
-   "contribuidores": 46,
+   "estrelas": 10912,
+   "contribuidores": 48,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-05",
+   "push": "2026-12-08",
    "criado": "2023-07-16",
    "linguagem": "TypeScript",
-   "tamanho": 18901
+   "tamanho": 18967,
+   "weekGain": 138
   },
   "ollama/ollama": {
-   "estrelas": 186438,
-   "contribuidores": 629,
+   "estrelas": 189753,
+   "contribuidores": 638,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-06-26",
    "linguagem": "Go",
-   "tamanho": 97169
+   "tamanho": 100653,
+   "weekGain": 3315
   },
   "open-webui/open-webui": {
-   "estrelas": 158224,
-   "contribuidores": 893,
+   "estrelas": 160664,
+   "contribuidores": 897,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-10-06",
    "linguagem": "Svelte",
-   "tamanho": 550466
+   "tamanho": 940819,
+   "weekGain": 2440
   },
   "Mintplex-Labs/anything-llm": {
-   "estrelas": 68111,
-   "contribuidores": 293,
+   "estrelas": 69041,
+   "contribuidores": 312,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-06-04",
    "linguagem": "JavaScript",
-   "tamanho": 96426
+   "tamanho": 97122,
+   "weekGain": 930
   },
   "ggml-org/llama.cpp": {
-   "estrelas": 133840,
-   "contribuidores": 2219,
+   "estrelas": 138425,
+   "contribuidores": 2405,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-03-10",
    "linguagem": "C++",
-   "tamanho": 491931
+   "tamanho": 547119,
+   "weekGain": 4585
   },
   "n8n-io/n8n": {
-   "estrelas": 209923,
-   "contribuidores": 850,
+   "estrelas": 213587,
+   "contribuidores": 909,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2019-06-22",
    "linguagem": "TypeScript",
-   "tamanho": 797344
+   "tamanho": 979298,
+   "weekGain": 3664
   },
   "langgenius/dify": {
-   "estrelas": 160773,
-   "contribuidores": 1622,
+   "estrelas": 162737,
+   "contribuidores": 1667,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-04-12",
    "linguagem": "Python",
-   "tamanho": 703818
+   "tamanho": 778177,
+   "weekGain": 1964
   },
   "OpenHands/OpenHands": {
-   "estrelas": 93046,
-   "contribuidores": 594,
+   "estrelas": 95241,
+   "contribuidores": 614,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2024-03-13",
    "linguagem": "TypeScript",
-   "tamanho": 651002
+   "tamanho": 744524,
+   "weekGain": 2195
   },
   "yt-dlp/yt-dlp": {
-   "estrelas": 206465,
-   "contribuidores": 1761,
+   "estrelas": 214248,
+   "contribuidores": 1770,
    "apoio": true,
    "licenca": "Unlicense",
-   "push": "2026-11-04",
+   "push": "2026-12-09",
    "criado": "2020-10-26",
    "linguagem": "Python",
-   "tamanho": 65029
+   "tamanho": 65619,
+   "weekGain": 7783
   },
   "openai/whisper": {
-   "estrelas": 112299,
+   "estrelas": 114425,
    "contribuidores": 84,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-08-31",
    "criado": "2022-09-16",
    "linguagem": "Python",
-   "tamanho": 12797
+   "tamanho": 12797,
+   "weekGain": 2126
   },
   "chidiwilliams/buzz": {
-   "estrelas": 22561,
-   "contribuidores": 51,
+   "estrelas": 23394,
+   "contribuidores": 56,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-06",
    "criado": "2022-09-24",
    "linguagem": "Python",
-   "tamanho": 50088
+   "tamanho": 50741,
+   "weekGain": 833
   },
   "danielgatis/rembg": {
-   "estrelas": 25400,
-   "contribuidores": 92,
+   "estrelas": 26077,
+   "contribuidores": 97,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-06",
+   "push": "2026-12-09",
    "criado": "2020-08-10",
    "linguagem": "Python",
-   "tamanho": 89581
+   "tamanho": 90007,
+   "weekGain": 677
   },
   "upscayl/upscayl": {
-   "estrelas": 52100,
+   "estrelas": 54091,
    "contribuidores": 49,
    "apoio": true,
    "licenca": "AGPL-3.0",
-   "push": "2026-10-05",
+   "push": "2026-12-09",
    "criado": "2022-07-30",
    "linguagem": "TypeScript",
-   "tamanho": 568363
+   "tamanho": 579044,
+   "weekGain": 1991
   },
   "LykosAI/StabilityMatrix": {
-   "estrelas": 9007,
-   "contribuidores": 32,
+   "estrelas": 9124,
+   "contribuidores": 35,
    "apoio": true,
    "licenca": "AGPL-3.0",
-   "push": "2026-10-21",
+   "push": "2026-11-24",
    "criado": "2023-06-13",
    "linguagem": "C#",
-   "tamanho": 148026
+   "tamanho": 149482,
+   "weekGain": 117
   },
   "invoke-ai/InvokeAI": {
-   "estrelas": 29045,
-   "contribuidores": 424,
+   "estrelas": 29309,
+   "contribuidores": 438,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2022-08-17",
    "linguagem": "TypeScript",
-   "tamanho": 454920
+   "tamanho": 492623,
+   "weekGain": 264
   },
   "lllyasviel/FramePack": {
-   "estrelas": 17347,
+   "estrelas": 17435,
    "contribuidores": 1,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2025-10-16",
    "criado": "2025-04-12",
    "linguagem": "Python",
-   "tamanho": 76
+   "tamanho": 76,
+   "weekGain": 88
   },
   "Lightricks/LTX-Desktop": {
-   "estrelas": 2237,
+   "estrelas": 2416,
    "contribuidores": 6,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-10-19",
+   "push": "2026-11-23",
    "criado": "2026-03-04",
-   "linguagem": "TypeScript",
-   "tamanho": 174711
+   "linguagem": "Python",
+   "tamanho": 201555,
+   "weekGain": 179
   },
   "KlingAIResearch/LivePortrait": {
-   "estrelas": 19440,
+   "estrelas": 19715,
    "contribuidores": 12,
    "apoio": false,
    "licenca": "NOASSERTION",
    "push": "2026-06-01",
    "criado": "2024-07-03",
    "linguagem": "Python",
-   "tamanho": 39665
+   "tamanho": 39665,
+   "weekGain": 275
   },
   "harry0703/MoneyPrinterTurbo": {
-   "estrelas": 141544,
-   "contribuidores": 169,
+   "estrelas": 148567,
+   "contribuidores": 196,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-07",
+   "push": "2026-12-09",
    "criado": "2024-03-11",
    "linguagem": "Python",
-   "tamanho": 541362
+   "tamanho": 543087,
+   "weekGain": 7023
   },
   "Huanshere/VideoLingo": {
-   "estrelas": 19126,
+   "estrelas": 19558,
    "contribuidores": 24,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-09-30",
+   "push": "2026-11-13",
    "criado": "2024-08-09",
    "linguagem": "Python",
-   "tamanho": 16284
+   "tamanho": 21457,
+   "weekGain": 432
   },
   "jianchang512/pyvideotrans": {
-   "estrelas": 19688,
-   "contribuidores": 56,
+   "estrelas": 20013,
+   "contribuidores": 76,
    "apoio": true,
    "licenca": "GPL-3.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2023-10-02",
    "linguagem": "Python",
-   "tamanho": 499714
+   "tamanho": 501102,
+   "weekGain": 325
   },
   "Anjok07/ultimatevocalremovergui": {
-   "estrelas": 27067,
+   "estrelas": 27601,
    "contribuidores": 8,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-06",
    "criado": "2020-07-20",
    "linguagem": "Python",
-   "tamanho": 560939
+   "tamanho": 560939,
+   "weekGain": 534
   },
   "IAHispano/Applio": {
-   "estrelas": 3984,
-   "contribuidores": 159,
+   "estrelas": 4144,
+   "contribuidores": 162,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-04",
+   "push": "2026-12-08",
    "criado": "2023-08-07",
    "linguagem": "Python",
-   "tamanho": 53180
+   "tamanho": 53232,
+   "weekGain": 160
   },
   "fishaudio/fish-speech": {
-   "estrelas": 33640,
+   "estrelas": 34099,
    "contribuidores": 104,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-02",
+   "push": "2026-12-07",
    "criado": "2023-10-10",
    "linguagem": "Python",
-   "tamanho": 33162
+   "tamanho": 33236,
+   "weekGain": 459
   },
   "SWivid/F5-TTS": {
-   "estrelas": 15545,
+   "estrelas": 15745,
    "contribuidores": 66,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-03",
+   "push": "2026-12-08",
    "criado": "2024-10-08",
    "linguagem": "Python",
-   "tamanho": 2429
+   "tamanho": 2436,
+   "weekGain": 200
   },
   "pbakaus/impeccable": {
-   "estrelas": 106768,
-   "contribuidores": 62,
+   "estrelas": 124583,
+   "contribuidores": 71,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-11-16",
    "linguagem": "Rust",
-   "tamanho": 898719
+   "tamanho": 976075,
+   "weekGain": 17815
   },
   "JuliusBrussee/caveman": {
-   "estrelas": 118604,
-   "contribuidores": 116,
+   "estrelas": 125842,
+   "contribuidores": 117,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-08",
    "criado": "2026-04-04",
    "linguagem": "Go",
-   "tamanho": 21750
+   "tamanho": 25689,
+   "weekGain": 7238
   },
   "farion1231/cc-switch": {
-   "estrelas": 153048,
-   "contribuidores": 335,
+   "estrelas": 160171,
+   "contribuidores": 412,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2025-08-04",
    "linguagem": "Rust",
-   "tamanho": 114862
+   "tamanho": 132294,
+   "weekGain": 7123
   },
   "Graphify-Labs/graphify": {
-   "estrelas": 144943,
-   "contribuidores": 408,
+   "estrelas": 159099,
+   "contribuidores": 457,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-04-03",
    "linguagem": "Python",
-   "tamanho": 35258
+   "tamanho": 39670,
+   "weekGain": 14156
   },
   "affaan-m/ECC": {
-   "estrelas": 300144,
-   "contribuidores": 478,
+   "estrelas": 320224,
+   "contribuidores": 547,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-07",
    "criado": "2026-01-18",
    "linguagem": "JavaScript",
-   "tamanho": 62777
+   "tamanho": 64984,
+   "weekGain": 20080
   },
   "addyosmani/agent-skills": {
-   "estrelas": 114497,
-   "contribuidores": 97,
+   "estrelas": 123804,
+   "contribuidores": 112,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-01",
+   "push": "2026-12-03",
    "criado": "2026-02-15",
    "linguagem": "JavaScript",
-   "tamanho": 1943
+   "tamanho": 2359,
+   "weekGain": 9307
   },
   "Unity-Technologies/unity-agent-plugin": {
-   "estrelas": 622,
+   "estrelas": 725,
    "contribuidores": 11,
    "apoio": false,
    "licenca": "NOASSERTION",
-   "push": "2026-11-06",
+   "push": "2026-12-09",
    "criado": "2026-08-06",
    "linguagem": "C#",
-   "tamanho": 1841
+   "tamanho": 2567,
+   "weekGain": 103
   },
   "EpicGames/unreal-engine-skills-for-claude-code-plugin": {
-   "estrelas": 1933,
+   "estrelas": 2136,
    "contribuidores": 4,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-10-27",
    "criado": "2026-06-08",
    "linguagem": "Shell",
-   "tamanho": 75
+   "tamanho": 75,
+   "weekGain": 203
   },
   "expo/skills": {
-   "estrelas": 4100,
-   "contribuidores": 31,
+   "estrelas": 4369,
+   "contribuidores": 33,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-06",
+   "push": "2026-12-09",
    "criado": "2025-11-30",
-   "linguagem": "Shell",
-   "tamanho": 4649
+   "linguagem": "Python",
+   "tamanho": 4604,
+   "weekGain": 269
   },
   "Roblox/creator-docs": {
-   "estrelas": 896,
-   "contribuidores": 322,
+   "estrelas": 942,
+   "contribuidores": 329,
    "apoio": false,
    "licenca": "CC-BY-4.0",
-   "push": "2026-11-07",
+   "push": "2026-12-09",
    "criado": "2023-08-28",
    "linguagem": "TypeScript",
-   "tamanho": 34419
+   "tamanho": 30643,
+   "weekGain": 46
   },
   "rojo-rbx/rojo": {
-   "estrelas": 1859,
+   "estrelas": 1952,
    "contribuidores": 60,
    "apoio": false,
    "licenca": "MPL-2.0",
-   "push": "2026-10-31",
+   "push": "2026-12-09",
    "criado": "2017-11-30",
    "linguagem": "Rust",
-   "tamanho": 4946
+   "tamanho": 5015,
+   "weekGain": 93
   },
   "CoplayDev/unity-mcp": {
-   "estrelas": 15831,
-   "contribuidores": 94,
+   "estrelas": 16566,
+   "contribuidores": 99,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-30",
+   "push": "2026-11-17",
    "criado": "2025-03-18",
    "linguagem": "C#",
-   "tamanho": 46029
+   "tamanho": 46046,
+   "weekGain": 735
   },
   "godotengine/godot": {
-   "estrelas": 119877,
-   "contribuidores": 4004,
+   "estrelas": 121843,
+   "contribuidores": 4028,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2014-01-04",
    "linguagem": "C++",
-   "tamanho": 1931870
+   "tamanho": 2026212,
+   "weekGain": 1966
   },
   "Coding-Solo/godot-mcp": {
-   "estrelas": 6579,
+   "estrelas": 6983,
    "contribuidores": 8,
    "apoio": true,
    "licenca": "MIT",
    "push": "2026-04-16",
    "criado": "2025-02-26",
    "linguagem": "JavaScript",
-   "tamanho": 109
+   "tamanho": 109,
+   "weekGain": 404
   },
   "hi-godot/godot-ai": {
-   "estrelas": 3468,
-   "contribuidores": 38,
+   "estrelas": 4012,
+   "contribuidores": 41,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2026-04-12",
    "linguagem": "GDScript",
-   "tamanho": 36696
+   "tamanho": 38453,
+   "weekGain": 544
   },
   "blender/blender": {
-   "estrelas": 21809,
-   "contribuidores": 1602,
+   "estrelas": 23310,
+   "contribuidores": 1640,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2019-10-09",
    "linguagem": "C++",
-   "tamanho": 1448427
+   "tamanho": 1480028,
+   "weekGain": 1501
   },
   "ahujasid/mcp-for-blender": {
-   "estrelas": 33771,
-   "contribuidores": 47,
+   "estrelas": 38074,
+   "contribuidores": 52,
    "apoio": false,
-   "licenca": "MIT",
-   "push": "2026-11-04",
+   "licenca": "GPL-3.0",
+   "push": "2026-12-08",
    "criado": "2025-03-07",
    "linguagem": "Python",
-   "tamanho": 2106
+   "tamanho": 3470,
+   "weekGain": 4303
   },
   "lightningpixel/modly": {
-   "estrelas": 8603,
-   "contribuidores": 26,
+   "estrelas": 8979,
+   "contribuidores": 29,
    "apoio": true,
-   "licenca": "NOASSERTION",
-   "push": "2026-11-08",
+   "licenca": "MIT",
+   "push": "2026-12-09",
    "criado": "2026-03-17",
    "linguagem": "TypeScript",
-   "tamanho": 25574
+   "tamanho": 26509,
+   "weekGain": 376
   },
   "kanaworksai-hue/audio-studio-mcp": {
-   "estrelas": 625,
+   "estrelas": 742,
    "contribuidores": 1,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-24",
+   "push": "2026-11-22",
    "criado": "2026-10-18",
    "linguagem": "Python",
-   "tamanho": 15103
+   "tamanho": 25402,
+   "weekGain": 117
   },
   "with-pebbly/aseprite-ai-artist": {
-   "estrelas": 653,
-   "contribuidores": 3,
+   "estrelas": 845,
+   "contribuidores": 5,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-01",
    "criado": "2026-09-08",
    "linguagem": "TypeScript",
-   "tamanho": 67081
+   "tamanho": 67224,
+   "weekGain": 192
   },
   "phaserjs/phaser": {
-   "estrelas": 40681,
-   "contribuidores": 676,
+   "estrelas": 41002,
+   "contribuidores": 706,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-08-21",
+   "push": "2026-12-09",
    "criado": "2013-04-12",
    "linguagem": "JavaScript",
-   "tamanho": 479407
+   "tamanho": 484689,
+   "weekGain": 321
   },
   "img2threejs/img2threejs": {
-   "estrelas": 21051,
+   "estrelas": 22944,
    "contribuidores": 3,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-05",
+   "push": "2026-12-09",
    "criado": "2026-07-15",
    "linguagem": "Python",
-   "tamanho": 36361
+   "tamanho": 46105,
+   "weekGain": 1893
   },
   "mobile-next/mobile-mcp": {
-   "estrelas": 10438,
-   "contribuidores": 35,
+   "estrelas": 11238,
+   "contribuidores": 37,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-07",
+   "push": "2026-12-09",
    "criado": "2025-03-28",
    "linguagem": "TypeScript",
-   "tamanho": 4436
+   "tamanho": 4586,
+   "weekGain": 800
   },
   "NationalSecurityAgency/ghidra": {
-   "estrelas": 99053,
-   "contribuidores": 485,
+   "estrelas": 102592,
+   "contribuidores": 508,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2019-03-01",
    "linguagem": "Java",
-   "tamanho": 417982
+   "tamanho": 419192,
+   "weekGain": 3539
   },
   "LaurieWired/GhidraMCP": {
-   "estrelas": 11862,
+   "estrelas": 12213,
    "contribuidores": 10,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-10-10",
    "criado": "2025-03-23",
    "linguagem": "Java",
-   "tamanho": 414
+   "tamanho": 414,
+   "weekGain": 351
   },
   "HexRaysSA/ida-mcp": {
-   "estrelas": 1574,
+   "estrelas": 1763,
    "contribuidores": 5,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-10-28",
+   "push": "2026-12-07",
    "criado": "2026-08-27",
    "linguagem": "Python",
-   "tamanho": 409
+   "tamanho": 451,
+   "weekGain": 189
   },
   "WerWolv/ImHex": {
-   "estrelas": 55802,
-   "contribuidores": 192,
+   "estrelas": 56255,
+   "contribuidores": 199,
    "apoio": true,
    "licenca": "GPL-2.0",
-   "push": "2026-10-09",
+   "push": "2026-12-09",
    "criado": "2020-11-10",
    "linguagem": "C++",
-   "tamanho": 53325
+   "tamanho": 55729,
+   "weekGain": 453
   },
   "horsicq/Detect-It-Easy": {
-   "estrelas": 11925,
-   "contribuidores": 64,
+   "estrelas": 12096,
+   "contribuidores": 67,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-08",
+   "push": "2026-12-09",
    "criado": "2014-06-01",
    "linguagem": "JavaScript",
-   "tamanho": 32653
+   "tamanho": 33543,
+   "weekGain": 171
   },
   "mandiant/capa": {
-   "estrelas": 6315,
-   "contribuidores": 94,
+   "estrelas": 6403,
+   "contribuidores": 98,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-06",
+   "push": "2026-12-04",
    "criado": "2020-06-16",
    "linguagem": "Python",
-   "tamanho": 33426
+   "tamanho": 33465,
+   "weekGain": 88
   },
   "x64dbg/x64dbg": {
-   "estrelas": 50257,
-   "contribuidores": 186,
+   "estrelas": 50531,
+   "contribuidores": 187,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-06",
    "criado": "2015-04-11",
    "linguagem": "C++",
-   "tamanho": 65391
+   "tamanho": 65966,
+   "weekGain": 274
   },
   "duty1g/x64dbg-mcp-server": {
-   "estrelas": 2810,
+   "estrelas": 2970,
    "contribuidores": 6,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-03",
+   "push": "2026-11-25",
    "criado": "2026-08-22",
    "linguagem": "Zig",
-   "tamanho": 1735
+   "tamanho": 1788,
+   "weekGain": 160
   },
   "radareorg/radare2": {
-   "estrelas": 25379,
-   "contribuidores": 1299,
+   "estrelas": 25607,
+   "contribuidores": 1323,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-09",
+   "push": "2026-12-09",
    "criado": "2012-07-03",
    "linguagem": "C",
-   "tamanho": 214326
+   "tamanho": 220940,
+   "weekGain": 228
   },
   "radareorg/radare2-mcp": {
-   "estrelas": 360,
+   "estrelas": 397,
    "contribuidores": 13,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-10-15",
+   "push": "2026-11-26",
    "criado": "2025-03-22",
    "linguagem": "C",
-   "tamanho": 848
+   "tamanho": 643,
+   "weekGain": 37
   },
   "skylot/jadx": {
-   "estrelas": 51726,
-   "contribuidores": 182,
+   "estrelas": 52276,
+   "contribuidores": 189,
    "apoio": false,
    "licenca": "Apache-2.0",
-   "push": "2026-11-08",
+   "push": "2026-12-09",
    "criado": "2013-03-18",
    "linguagem": "Java",
-   "tamanho": 26440
+   "tamanho": 27506,
+   "weekGain": 550
   },
   "zinja-coder/jadx-ai-mcp": {
-   "estrelas": 3002,
-   "contribuidores": 9,
+   "estrelas": 3100,
+   "contribuidores": 10,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-10-19",
+   "push": "2026-12-01",
    "criado": "2025-04-07",
    "linguagem": "Java",
-   "tamanho": 29037
+   "tamanho": 29057,
+   "weekGain": 98
   },
   "SimoneAvogadro/android-reverse-engineering-skill": {
-   "estrelas": 8690,
+   "estrelas": 8878,
    "contribuidores": 9,
    "apoio": false,
    "licenca": "Apache-2.0",
    "push": "2026-10-12",
    "criado": "2026-02-02",
    "linguagem": "Shell",
-   "tamanho": 1570
+   "tamanho": 1570,
+   "weekGain": 188
   },
   "iBotPeaches/Apktool": {
-   "estrelas": 27125,
-   "contribuidores": 131,
+   "estrelas": 27510,
+   "contribuidores": 132,
    "apoio": true,
    "licenca": "Apache-2.0",
-   "push": "2026-11-09",
+   "push": "2026-12-07",
    "criado": "2012-03-19",
    "linguagem": "Java",
-   "tamanho": 361568
+   "tamanho": 361557,
+   "weekGain": 385
   },
   "frida/frida": {
-   "estrelas": 22729,
-   "contribuidores": 53,
+   "estrelas": 23202,
+   "contribuidores": 54,
    "apoio": true,
    "licenca": "NOASSERTION",
-   "push": "2026-11-07",
+   "push": "2026-12-09",
    "criado": "2013-04-12",
    "linguagem": "Meson",
-   "tamanho": 21173
+   "tamanho": 21217,
+   "weekGain": 473
   },
   "sensepost/objection": {
-   "estrelas": 9496,
+   "estrelas": 9554,
    "contribuidores": 72,
    "apoio": false,
    "licenca": "GPL-3.0",
    "push": "2026-10-27",
    "criado": "2017-06-29",
    "linguagem": "Python",
-   "tamanho": 11065
+   "tamanho": 11065,
+   "weekGain": 58
   },
   "mitmproxy/mitmproxy": {
-   "estrelas": 46755,
-   "contribuidores": 638,
+   "estrelas": 47417,
+   "contribuidores": 642,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-09",
+   "push": "2026-12-08",
    "criado": "2010-02-16",
    "linguagem": "Python",
-   "tamanho": 69497
+   "tamanho": 70081,
+   "weekGain": 662
   },
   "alufers/mitmproxy2swagger": {
-   "estrelas": 9704,
+   "estrelas": 9756,
    "contribuidores": 25,
    "apoio": false,
    "licenca": null,
-   "push": "2026-11-09",
+   "push": "2026-11-23",
    "criado": "2022-05-11",
    "linguagem": "HTML",
-   "tamanho": 8984
+   "tamanho": 8984,
+   "weekGain": 52
   },
   "kalil0321/reverse-api-engineer": {
-   "estrelas": 3030,
-   "contribuidores": 10,
+   "estrelas": 5389,
+   "contribuidores": 12,
    "apoio": false,
    "licenca": "MIT",
-   "push": "2026-11-08",
+   "push": "2026-11-29",
    "criado": "2025-12-23",
    "linguagem": "Python",
-   "tamanho": 24601
+   "tamanho": 50851,
+   "weekGain": 2359
   },
   "PortSwigger/mcp-server": {
-   "estrelas": 7,
+   "estrelas": 33,
    "contribuidores": 15,
    "apoio": false,
    "licenca": "GPL-3.0",
    "push": "2026-11-05",
    "criado": "2026-11-03",
    "linguagem": "Kotlin",
-   "tamanho": 38112
+   "tamanho": 38112,
+   "weekGain": 26
   },
   "ReFirmLabs/binwalk": {
-   "estrelas": 14644,
+   "estrelas": 14781,
    "contribuidores": 105,
    "apoio": false,
    "licenca": "MIT",
    "push": "2026-08-11",
    "criado": "2013-11-15",
    "linguagem": "Rust",
-   "tamanho": 53121
+   "tamanho": 53121,
+   "weekGain": 137
   },
   "REMnux/remnux-mcp-server": {
-   "estrelas": 141,
+   "estrelas": 142,
    "contribuidores": 3,
    "apoio": false,
    "licenca": "GPL-3.0",
-   "push": "2026-11-02",
+   "push": "2026-11-23",
    "criado": "2026-02-02",
    "linguagem": "TypeScript",
-   "tamanho": 1114
+   "tamanho": 1212,
+   "weekGain": 1
   },
   "ljagiello/ctf-skills": {
-   "estrelas": 3667,
+   "estrelas": 3859,
    "contribuidores": 6,
    "apoio": true,
    "licenca": "MIT",
-   "push": "2026-11-06",
+   "push": "2026-12-05",
    "criado": "2026-02-01",
    "linguagem": "Python",
-   "tamanho": 2648
+   "tamanho": 2824,
+   "weekGain": 192
   }
  }
 }
