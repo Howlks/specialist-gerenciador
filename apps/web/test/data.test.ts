@@ -283,8 +283,8 @@ describe('config sent to the browser', () => {
 })
 
 describe('comments (giscus)', () => {
-  it('on in the repository config, with the Pacotes category of this repository', () => {
-    expect(config.comunidade.giscus).toEqual({ repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDORV50oA', categoria: 'Pacotes', categoriaId: 'DIC_kwDORV50oM4DMnDF' })
+  it('on in the repository config, with the Packs category of this repository', () => {
+    expect(config.comunidade.giscus).toEqual({ repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDORV50oA', categoria: 'Packs', categoriaId: 'DIC_kwDORV50oM4DMnDF' })
     expect(buildPublicConfig(config).comunidade.giscus).toEqual(config.comunidade.giscus)
     expect(giscusOn(buildPublicConfig(config))).toBe(true)
   })

@@ -262,12 +262,11 @@ test("every link to an issue form names a form that exists (R5)", () => {
   assert.ok(found >= 4, `only ${found} links found`);
 });
 
-test("discussion forms: one for the new slug and one for the old, the same form, English first (R6)", () => {
-  const pairs = [["q-a", "duvidas"], ["ideas", "ideias"], ["show-and-tell", "mostre-seu-setup"]];
-  for (const [slug, old] of pairs) {
+test("discussion forms: one per category slug, none left for an old slug, English first (R6)", () => {
+  const slugs = ["ideas", "q-a", "show-and-tell"];
+  assert.deepEqual(readdirSync(new URL(".github/DISCUSSION_TEMPLATE/", ROOT)).sort(), slugs.map((s) => `${s}.yml`));
+  for (const slug of slugs) {
     const now = read(`.github/DISCUSSION_TEMPLATE/${slug}.yml`);
-    const before = read(`.github/DISCUSSION_TEMPLATE/${old}.yml`);
-    assert.equal(before.replace(/^#.*\n/, ""), now, `${old}.yml is a copy of ${slug}.yml`);
     assert.match(quoted(now.match(/^title: (.+)$/m)[1]), /^[\x20-\x7E]+ · .+$/);
     for (const m of now.matchAll(/^\s+label: (.+)$/gm)) assert.match(quoted(m[1]), /^[\x20-\x7E]+ · .+$/);
   }
