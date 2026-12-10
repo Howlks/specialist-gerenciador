@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { coverNames, coverOf } from "./covers.mjs";
 import { buildSecurity, sealContent, shouldScan } from "./security-rules.mjs";
 import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
 import { listedToolsTokens } from "../packages/core/src/node/connector-tools.ts";
@@ -36,7 +37,8 @@ function gateRisk(item) {
   return { ...item, avancado: 1, risco: RISK_WARNING, en: { ...(item.en || {}), risco: RISK_WARNING_EN } };
 }
 
-export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}) }) {
+// `covers` is what readCovers found in apps/web/public/covers; without it, no pack gets a cover (pack-cover R3).
+export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}), covers }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
@@ -75,6 +77,13 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
     if (!mods.length) return { ...p, avancado: 1, risco: PACK_RISK_WARNING, en: { ...(p.en || {}), risco: PACK_RISK_WARNING_EN } };
     return { ...p, mods };
   };
+  // The cover is chosen here, from the files and with no network: the pack's own, otherwise its theme's, otherwise
+  // none. One written by hand is dropped, like `tok` and `trending`.
+  const names = coverNames(covers);
+  const withCover = ({ cover: _handWritten, ...p }) => {
+    const cover = coverOf(p, names);
+    return cover ? { ...p, cover } : p;
+  };
   return {
     nome: config.marca.nome,
     site: config.marca.url || null,
@@ -89,6 +98,6 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
     temas: catalogo.temas || {},
     en: catalogo.en || {},
     itens,
-    pacotes: catalogo.pacotes.map(noRisk),
+    pacotes: catalogo.pacotes.map((p) => withCover(noRisk(p))),
   };
 }

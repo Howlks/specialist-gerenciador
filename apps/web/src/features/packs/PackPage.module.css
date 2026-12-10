@@ -7,6 +7,8 @@
 .trail [aria-current]{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .head{display:flex;flex-direction:column;gap:var(--s2)}
 .head h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0}
+/* The cover (site/pack-cover.md R3): whole, at the top of the header, with its space kept before it loads. */
+.cover{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:var(--s2)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tagline{font-size:var(--fs-md,16px);line-height:1.45;font-weight:600;color:var(--ink);margin:0}
 

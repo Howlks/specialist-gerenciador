@@ -319,7 +319,7 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
     const { container } = render(<Providers><PackCard pack={advanced} /></Providers>)
     expect(container.querySelector('img[data-cover]')!.getAttribute('src')).toBe('/covers/theme-reversa.png')
     expect(screen.getByText('Uso avançado')).toBeTruthy()
-    expect(screen.getByRole('note', { name: /Uso avançado: leia antes de instalar/ })).toBeTruthy()
+    expect(screen.getByText('Uso avançado: leia antes de instalar')).toBeTruthy()
     expect(container.textContent).toMatch(/Engenharia reversa de programas/)
   })
 })

@@ -19550,7 +19550,8 @@
     "name": "Agency-quality websites",
     "goal": "Beautiful animated screens and websites. Works in all three versions of Claude.",
     "pitch": "Want a website that looks agency-made? This pack gives Claude the eye of a senior designer."
-   }
+   },
+   "cover": "/covers/theme-design.png"
   },
   {
    "id": "agentes-jogo",
@@ -19568,7 +19569,8 @@
     "name": "Agents as a game",
     "goal": "Watch your agents work as if in a game: a pixel art office, a little pet that reacts on your desktop, a HUD with context and tasks, and terminal themes.",
     "pitch": "Watch your agents work as game characters, right on your screen."
-   }
+   },
+   "cover": "/covers/theme-terminal.png"
   },
   {
    "id": "mods-essenciais",
@@ -19589,7 +19591,8 @@
     "name": "Essential mods kit",
     "goal": "A brake on dangerous commands with a replay of edits, a HUD with context, limits and agents, a live file tree, themes, a cache cost warning, a memory of your corrections and Anthropic's mod that points out what slipped by.",
     "pitch": "The mods every Claude Code setup should have: safer, better looking and smarter, in a few minutes."
-   }
+   },
+   "cover": "/covers/theme-terminal.png"
   },
   {
    "id": "canal",
@@ -19607,7 +19610,8 @@
     "name": "Video factory for your channel",
     "goal": "An explainer video with narration, images and animation, from a script.",
     "pitch": "Got a channel? Script, narration and animation straight out of Claude Code."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "metodo",
@@ -19626,7 +19630,8 @@
     "name": "Methodical coding",
     "goal": "Claude plans before coding, checks the current documentation, remembers previous sessions and tests in the browser.",
     "pitch": "No more messy code: Claude plans, tests and double-checks before delivering."
-   }
+   },
+   "cover": "/covers/theme-dev.png"
   },
   {
    "id": "app-banco",
@@ -19644,7 +19649,8 @@
     "name": "Full app with a database",
     "goal": "From database to screen: tables in Supabase, methodical work, a polished look and the flow tested in the browser.",
     "pitch": "From login to database: get your app off the ground without setting up a server."
-   }
+   },
+   "cover": "/covers/theme-design.png"
   },
   {
    "id": "ia-local",
@@ -19661,7 +19667,8 @@
     "name": "Free AI on your PC",
     "goal": "Open models running on your computer, with a chat in the browser and conversations with your documents, no monthly fee.",
     "pitch": "Free AI with no internet needed, and your data stays on your computer."
-   }
+   },
+   "cover": "/covers/theme-local.png"
   },
   {
    "id": "shorts",
@@ -19679,7 +19686,8 @@
     "name": "Shorts on autopilot",
     "goal": "A short video from a topic, with narration, downloaded references and subtitles.",
     "pitch": "Shorts and Reels on autopilot: script, voice, subtitles and editing."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "legendas",
@@ -19696,7 +19704,8 @@
     "name": "Subtitles and translation",
     "goal": "Transcribes, subtitles and translates videos, and splits the voice from the soundtrack to dub without losing the music.",
     "pitch": "Subtitle and translate any video in minutes, without paying by the minute."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "dublagem",
@@ -19712,7 +19721,8 @@
     "name": "Dubbing with the original voice",
     "goal": "The video in another language, with the presenter's voice and lip sync.",
     "pitch": "Dubbing into another language that keeps the speaker's original voice."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "apresentador",
@@ -19728,7 +19738,8 @@
     "name": "Virtual presenter",
     "goal": "An avatar of you speaking the script, no recording needed.",
     "pitch": "A virtual presenter that speaks your text in your voice."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "clipe",
@@ -19745,7 +19756,8 @@
     "name": "Music video with your own song",
     "goal": "Original music, generated scenes and animated lyrics.",
     "pitch": "Make the song and the video with AI, from chorus to animation."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "imagem",
@@ -19762,7 +19774,8 @@
     "name": "Complete image studio",
     "goal": "Generates images with the best apps, boosts the resolution and removes backgrounds in batches.",
     "pitch": "Generate, upscale and cut out images on your PC, no subscription."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "video-modesto",
@@ -19779,7 +19792,8 @@
     "name": "AI video on a modest graphics card",
     "goal": "Animates images and faces on 6 to 8 GB graphics cards and improves the quality at the end.",
     "pitch": "AI video even with a modest graphics card."
-   }
+   },
+   "cover": "/covers/theme-midia.png"
   },
   {
    "id": "jogos-roblox",
@@ -19797,7 +19811,8 @@
     "name": "Roblox games",
     "goal": "Roblox Studio connected to Claude Code: it writes Luau scripts, builds the map, generates 3D models and playtests in Play mode. Plus Roblox skills and Rojo to keep everything in files.",
     "pitch": "Want to make your own Roblox games? This pack connects Claude to Roblox Studio so it codes, builds and tests with you."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "jogos-unity",
@@ -19815,7 +19830,8 @@
     "name": "Unity games",
     "goal": "Unity's official plugin plus MCP for Unity: Claude sets up the project, works in the editor and writes the C#, with game skills and a team of agents. For PC and mobile.",
     "pitch": "Want to make Unity games for PC or mobile? This pack brings Unity's official plugin and lets Claude work in the editor for you."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "jogos-unreal",
@@ -19833,7 +19849,8 @@
     "name": "Unreal games",
     "goal": "Epic's official plugin connects Claude to Unreal Editor, with hundreds of tools for actors, Blueprints, materials and effects. Plus Unreal skills, a team of agents and Blender for 3D models.",
     "pitch": "Want to make games in Unreal Engine? This pack brings Epic's official plugin and puts Claude inside the editor."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "jogos-godot",
@@ -19852,7 +19869,8 @@
     "name": "Godot games, from PC to phone",
     "goal": "Godot, free and lightweight, with Claude in charge: it creates scenes, runs the game, reads the errors and edits the open scene. Games export to PC and Android, and Claude tests them on your phone.",
     "pitch": "Want to make free games for PC and phone? This pack pairs Godot with Claude, from the first prototype to testing on Android."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "jogo",
@@ -19871,7 +19889,8 @@
     "name": "Browser game",
     "goal": "2D games with Phaser and 3D games with Three.js, with code-built 3D models and polished menus. Claude opens the game in Chrome, reads the errors and tests it before you publish.",
     "pitch": "Want to make a game that runs in the browser? This pack takes you from zero to playable."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "jogos-arte",
@@ -19891,7 +19910,8 @@
     "name": "Art, 3D and sound for games",
     "goal": "3D models in Blender and from a photo, pixel art in Aseprite, images and sprites with transparent backgrounds, and music and sound effects generated on your PC.",
     "pitch": "Want to create your game's art and sound? This pack makes 3D models, sprites, music and sound effects with AI, on your PC."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "games-agentes",
@@ -19909,7 +19929,8 @@
     "name": "Game studio with agents",
     "goal": "A team of agents to make your game, skills for each engine and mods for games you already own.",
     "pitch": "Build a game studio with agents: designer, programmer and tester working together."
-   }
+   },
+   "cover": "/covers/theme-jogos.png"
   },
   {
    "id": "dev",
@@ -19927,7 +19948,8 @@
     "name": "Dev with superpowers",
     "goal": "Agents, commands, documents and a map of your code.",
     "pitch": "Hundreds of ready-made agents and skills for your everyday coding."
-   }
+   },
+   "cover": "/covers/theme-dev.png"
   },
   {
    "id": "central",
@@ -19945,7 +19967,8 @@
     "name": "Agent command center",
     "goal": "Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.",
     "pitch": "See what your agents are doing, how much they spend and where they are, in a single dashboard."
-   }
+   },
+   "cover": "/covers/theme-terminal.png"
   },
   {
    "id": "economia",
@@ -19963,7 +19986,8 @@
     "name": "Spend fewer tokens",
     "goal": "See where your usage goes, avoid rewriting the cache for nothing and send simple tasks to cheaper models.",
     "pitch": "Spend fewer tokens and see where every part of your plan goes."
-   }
+   },
+   "cover": "/covers/theme-terminal.png"
   },
   {
    "id": "automacao",
@@ -19979,7 +20003,8 @@
     "name": "No-code automation",
     "goal": "Workflows that connect apps and AI, with free local models.",
     "pitch": "Automate tasks without coding, with AI running on your PC."
-   }
+   },
+   "cover": "/covers/theme-local.png"
   },
   {
    "id": "reversa-pc",
@@ -20001,7 +20026,8 @@
     "goal": "Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.",
     "pitch": "Want to understand how a program works inside? This pack has Claude read its code alongside you.",
     "risco": "Reverse engineering of programs. Only open programs you own, open source programs or programs you may analyze, and never to crack licenses or copy protection. Only run unknown files in a virtual machine."
-   }
+   },
+   "cover": "/covers/theme-reversa.png"
   },
   {
    "id": "reversa-android",
@@ -20023,7 +20049,8 @@
     "goal": "Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.",
     "pitch": "Want to understand how an Android app works and who it talks to? This pack opens the APK and Claude explains the code.",
     "risco": "Reverse engineering of Android apps. Only use it on apps you own or may analyze, on a test device. Never to pirate, strip ads or use another company's API without permission."
-   }
+   },
+   "cover": "/covers/theme-reversa.png"
   },
   {
    "id": "reversa-web",
@@ -20046,7 +20073,8 @@
     "goal": "See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.",
     "pitch": "Want to find the API a website or app uses, even without docs? This pack captures the traffic and Claude writes the API.",
     "risco": "Traffic capture and security testing. Only test your own site or one you have written permission to test: breaking into someone else's system is a crime. Captures can contain passwords and personal data."
-   }
+   },
+   "cover": "/covers/theme-reversa.png"
   },
   {
    "id": "reversa-firmware",
@@ -20068,7 +20096,8 @@
     "goal": "Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.",
     "pitch": "Want to see what runs inside your router or board? This pack opens the firmware and Claude explains the code.",
     "risco": "Opens device firmware. Flashing modified firmware can brick the device for good and void the warranty. Only use it on devices you own and don't share other companies' firmware."
-   }
+   },
+   "cover": "/covers/theme-reversa.png"
   },
   {
    "id": "reversa-ctf",
@@ -20090,7 +20119,8 @@
     "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.",
     "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner.",
     "risco": "Attack practice and malware analysis. Only use it on CTFs, labs and samples you are allowed to study, always isolated in a virtual machine or in the REMnux container."
-   }
+   },
+   "cover": "/covers/theme-reversa.png"
   }
  ]
 }

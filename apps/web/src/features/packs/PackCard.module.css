@@ -1,4 +1,6 @@
 .pack{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+/* The cover (site/pack-cover.md R5): from edge to edge at the top of the card, cut to 16 by 9 (the sides of the 1200 by 630 file go). */
+.cover{display:block;width:calc(100% + 28px);max-width:none;height:auto;margin:-14px -14px 0;aspect-ratio:16/9;object-fit:cover;border-radius:13px 13px 0 0;border-bottom:1px solid var(--line);background:var(--panel)}
 .name{font-size:17px;line-height:1.25;margin:0}
 .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:22px}
 .tagline{font-size:14.5px;line-height:1.45;font-weight:600;color:var(--ink)}

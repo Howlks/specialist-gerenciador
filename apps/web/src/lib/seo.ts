@@ -47,8 +47,17 @@ export function routeMetadata(marca: PublicConfig['marca'], route: string, title
 /** An item page: its name as the title and what it does as the description, in Portuguese like the HTML (site/item-page.md R3). */
 export const itemMetadata = (marca: PublicConfig['marca'], item: Item): Metadata => routeMetadata(marca, itemRoute(item.id), item.name, item.what || item.sub || undefined)
 
+/** The size every cover has (site/pack-cover.md R1); `/og.png` has the same, so the screens reserve the space before it loads. */
+export const COVER_SIZE = { width: 1200, height: 630 } as const
+
+/**
+ * The cover a pack shows on its card, on its page and in its share image: the one the build chose (the pack's own file,
+ * otherwise its theme's), otherwise the default image (site/pack-cover.md R3).
+ */
+export const packCover = (pack: Pick<Pack, 'cover'>): string => pack.cover || DEFAULT_IMAGE
+
 /**
  * A pack page: its name as the title and its tagline (the goal when there is none) as the description, in Portuguese like
- * the HTML; the image is `/og.png` until the pack has a cover (site/pack-page.md R11, planned/pack-cover.md).
+ * the HTML; the image is the pack's cover (site/pack-page.md R11, site/pack-cover.md R4).
  */
-export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata => routeMetadata(marca, packRoute(pack.id), pack.name, pack.pitch || pack.goal || undefined)
+export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata => routeMetadata(marca, packRoute(pack.id), pack.name, pack.pitch || pack.goal || undefined, packCover(pack))

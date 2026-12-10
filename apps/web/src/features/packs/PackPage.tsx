@@ -21,7 +21,7 @@ import { useInstalled } from '../installed/useInstalled'
 import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { findingCounts, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
-import { PackActions, PackPreview, PackRisk, PackTags, usePackState } from './PackCard'
+import { PackActions, PackCover, PackPreview, PackRisk, PackTags, usePackState } from './PackCard'
 import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
 import s from './PackPage.module.css'
 
@@ -212,6 +212,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
         <span aria-current="page">{name}</span>
       </nav>
       <header className={s.head}>
+        <PackCover pack={pack} className={s.cover} />
         <PackTags pack={pack} items={state.items} className={s.tags} />
         <h1>{name}</h1>
         {phrase && <p className={s.tagline}>{phrase}</p>}
