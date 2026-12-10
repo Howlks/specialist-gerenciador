@@ -66,16 +66,16 @@ export function plan(modules, { exists = existsSync } = {}) {
 
 /** Runs `npm` or `node` from the root, with the output on the terminal. Returns the exit code. */
 function exec(cmd, args) {
-  let file = process.execPath;
-  let argv = args;
-  let shell = false;
-  if (cmd === "npm") {
-    // Under `npm run`, npm says where its own script is: no shell and no npm.cmd on Windows.
-    const own = process.env.npm_execpath;
-    if (own && /\.[cm]?js$/.test(own)) argv = [own, ...args];
-    else [file, shell] = [process.platform === "win32" ? "npm.cmd" : "npm", process.platform === "win32"];
-  }
-  const done = spawnSync(file, argv, { cwd: ROOT, stdio: "inherit", shell });
+  const options = { cwd: ROOT, stdio: "inherit" };
+  // Under `npm run`, npm says where its own script is: no shell and no npm.cmd on Windows.
+  const own = process.env.npm_execpath;
+  let done;
+  if (cmd !== "npm") done = spawnSync(process.execPath, args, options);
+  else if (own && /\.[cm]?js$/.test(own)) done = spawnSync(process.execPath, [own, ...args], options);
+  // Outside npm, Windows only starts npm.cmd through a shell. The arguments are fixed words, with no space in them.
+  else if (process.platform === "win32") done = spawnSync(["npm.cmd", ...args].join(" "), { ...options, shell: true });
+  else done = spawnSync("npm", args, options);
+  if (done.error) console.error(`check: could not start ${cmd}: ${done.error.message}`);
   return done.status ?? 1;
 }
 

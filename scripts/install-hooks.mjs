@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Points git at .githooks in this clone, so the pre-push hook guards v3 (docs/specs/operations/method-gates.md R19).
 // npm runs it after `npm install` and `npm ci` (the `prepare` script). It never fails an install, and it changes
-// nothing in CI, outside a git clone, or in a clone that already uses another hooks folder.
+// nothing in CI, outside the top of a git clone, or in a clone that already uses another hooks folder.
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,9 +14,11 @@ const exec = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8
 
 /** Sets `core.hooksPath` and says what happened: "ci", "no-git", "kept" (another folder is set), "same" or "set". */
 export function installHooks({ run = exec, env = process.env } = {}) {
-  if (env.CI || env.GITHUB_ACTIONS) return "ci";
+  const on = (value) => Boolean(value) && value !== "false" && value !== "0";
+  if (on(env.CI) || on(env.GITHUB_ACTIONS)) return "ci";
   try {
-    run("git", ["rev-parse", "--is-inside-work-tree"]);
+    // Empty only at the top of a work tree: a copy of this folder inside another repository leaves that one alone.
+    if (run("git", ["rev-parse", "--show-cdup"]) !== "") return "no-git";
   } catch {
     return "no-git";
   }

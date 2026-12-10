@@ -19,11 +19,14 @@ export const NEEDED = ["Validate", "Install test"];
 const PASSED = new Set(["success", "skipped", "neutral"]);
 /** Between two looks at the runs, and between two tries of the live check. */
 const POLL_MS = 20_000;
-const LIVE_TRIES = 10;
+const LIVE_TRIES = 11;
+/** The longest wait for the runs, in minutes. */
+const MAX_WAIT = 720;
 const LIVE_MS = 30_000;
 
 const exec = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-const reason = (e) => String(e?.stderr || e?.message || e).trim().split("\n").filter(Boolean).at(-1) || "no reason given";
+/** What a failed command said, on one line. */
+const reason = (e) => String(e?.stderr || e?.message || e).split("\n").map((l) => l.trim()).filter(Boolean).join(" ") || "no reason given";
 
 /** The pull request number and the minutes to wait for the runs. Throws on anything else. */
 export function parseArgs(argv) {
@@ -34,14 +37,25 @@ export function parseArgs(argv) {
   if (argv.length > 1) {
     if (argv[1] !== "--wait") throw new Error(`unknown argument: ${argv[1]}`);
     wait = Number(argv[2]);
-    if (!argv[2] || argv.length > 3 || !Number.isFinite(wait) || wait <= 0) throw new Error("--wait needs a number of minutes");
+    if (!argv[2] || argv.length > 3 || !(wait > 0 && wait <= MAX_WAIT)) throw new Error(`--wait needs a number of minutes, ${MAX_WAIT} at most`);
   }
   return { pr, wait };
 }
 
+/** One entry per check: a workflow that ran again leaves its earlier attempt in the list, and only the latest counts. */
+function latest(rollup) {
+  const byName = new Map();
+  for (const c of rollup || []) {
+    const key = `${c.workflowName || ""}/${c.name || c.context || ""}`;
+    const seen = byName.get(key);
+    if (!seen || String(c.startedAt || "") >= String(seen.startedAt || "")) byName.set(key, c);
+  }
+  return [...byName.values()];
+}
+
 /** Sorts the checks of a pull request: still running, ended without success, and the needed ones with no success. */
 export function judgeChecks(rollup) {
-  const checks = (rollup || []).map((c) => {
+  const checks = latest(rollup).map((c) => {
     const status = c.__typename === "StatusContext";
     const result = String((status ? c.state : c.conclusion) || "").toLowerCase();
     const running = status ? ["pending", "expected"].includes(result) : c.status !== "COMPLETED";
@@ -72,6 +86,7 @@ function refusal(view) {
 async function follow(sha, pr, { repo, run, out, sleep, now, wait }) {
   const deadline = now() + wait * 60_000;
   const told = new Set();
+  let listed = -1;
   for (;;) {
     const runs = JSON.parse(run("gh", ["run", "list", "-R", repo, "--commit", sha, "--limit", "30", "--json", "workflowName,status,conclusion,url"]));
     const open = runs.filter((r) => r.status !== "completed");
@@ -85,7 +100,10 @@ async function follow(sha, pr, { repo, run, out, sleep, now, wait }) {
       out(`${r.workflowName} waits for an approval: ${r.url}`);
     }
     // "Validate" runs on every push to the branch: until it shows, GitHub has not listed the runs of this commit yet.
-    if (!open.length && runs.some((r) => r.workflowName.startsWith(NEEDED[0]))) {
+    // And the list must be the same on two looks in a row: a run that shows up late is still followed.
+    const settled = !open.length && runs.length === listed && runs.some((r) => r.workflowName.startsWith(NEEDED[0]));
+    listed = runs.length;
+    if (settled) {
       for (const r of runs) out(`${r.workflowName}  ${r.conclusion}`);
       return "";
     }
@@ -109,13 +127,20 @@ async function ship({ pr, wait }, io) {
     const why = refusal(view);
     if (why) return out(why), 1;
     out(`#${view.number} ${view.title}: every check passed.`);
+    let failure = null;
     try {
       // -R keeps gh away from the local branches; --match-head-commit merges only what the checks saw.
       run("gh", ["pr", "merge", pr, "-R", repo, "--merge", "--delete-branch", "--match-head-commit", view.headRefOid]);
     } catch (e) {
-      return out(`#${view.number} was not merged: ${reason(e)}`), 1;
+      failure = e;
     }
+    // What GitHub says decides: gh can fail after the merge went through, and the merge commit takes a moment to show.
     view = read();
+    for (let i = 1; i < 5 && view.state === "MERGED" && !view.mergeCommit?.oid; i++) {
+      await sleep(3_000);
+      view = read();
+    }
+    if (view.state !== "MERGED") return out(`#${view.number} was not merged: ${failure ? reason(failure) : "GitHub still shows it open"}`), 1;
   }
   const sha = view.mergeCommit?.oid;
   if (!sha) return out(`#${view.number} has no merge commit yet. Run again: npm run ship -- ${pr}`), 1;

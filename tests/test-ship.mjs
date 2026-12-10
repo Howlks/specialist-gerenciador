@@ -54,6 +54,7 @@ test("the arguments: the pull request number and how long to wait", () => {
   assert.throws(() => parseArgs([]), /which pull request/);
   assert.throws(() => parseArgs(["abc"]), /not a pull request number: abc/);
   assert.throws(() => parseArgs(["267", "--wait", "soon"]), /--wait needs a number of minutes/);
+  assert.throws(() => parseArgs(["267", "--wait", "1e308"]), /--wait needs a number of minutes, 720 at most/);
   assert.throws(() => parseArgs(["267", "--force"]), /unknown argument: --force/);
 });
 
@@ -69,6 +70,12 @@ test("the checks: pending, failing and the two that must be there", () => {
   assert.deepEqual(judged.failing, ["Validate · Validar", "old bot"]);
   assert.deepEqual(judged.missing, ["Validate", "Install test"]);
   assert.deepEqual(judgeChecks([]).missing, ["Validate", "Install test"]);
+  // A skipped "Validate" is not a "Validate" that passed.
+  assert.deepEqual(judgeChecks([check("Validate · Validar", "SKIPPED"), GREEN[1]]), { pending: [], failing: [], missing: ["Validate"] });
+  // A workflow that ran again: the earlier attempt stays in the list, and only the latest one counts.
+  const again = [{ ...check("Validate · Validar", "FAILURE"), startedAt: "2026-12-10T01:00:00Z" }, { ...check("Validate · Validar"), startedAt: "2026-12-10T02:00:00Z" }, GREEN[1]];
+  assert.deepEqual(judgeChecks(again), { pending: [], failing: [], missing: [] });
+  assert.deepEqual(judgeChecks(again.toReversed()), { pending: [], failing: [], missing: [] });
 });
 
 test("a green pull request: merges what was checked, follows the merge commit and ends live", async () => {
@@ -76,7 +83,10 @@ test("a green pull request: merges what was checked, follows the merge commit an
   assert.equal(await main(["7"], w.io), 0);
   assert.equal(w.calls[0], "gh repo view --json nameWithOwner --jq .nameWithOwner");
   assert.ok(w.calls.includes(`gh pr merge 7 -R Howlks/specialist-gerenciador --merge --delete-branch --match-head-commit ${HEAD}`));
-  assert.equal(w.calls.filter((c) => c.startsWith("gh run list")).length, 3);
+  // Three looks until the runs end, and one more that finds the same list.
+  assert.equal(w.calls.filter((c) => c.startsWith("gh run list")).length, 4);
+  // It approves nothing, and it only ever calls these.
+  assert.ok(w.calls.every((c) => /^gh (repo view|pr view|pr merge|run list) /.test(c)), w.calls.join("\n"));
   assert.match(w.calls.at(-1), new RegExp(`^gh run list -R Howlks/specialist-gerenciador --commit ${MERGE} `));
   assert.match(w.lines.join("\n"), /merged: bbbbbbbbb/);
   assert.match(w.lines.join("\n"), /Publish site · Publicar o site {2}success/);
@@ -100,6 +110,13 @@ test("refused before the merge: draft, other base, conflicts, pending, failing, 
     assert.match(w.lines.at(-1), message);
     assert.equal(w.lived(), 0);
   }
+});
+
+test("a run that GitHub lists late is still followed", async () => {
+  const w = world({ polls: [[workflow("Validate · Validar")], [workflow("Validate · Validar"), workflow("Publish site · Publicar o site", "in_progress", null)], DONE] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.equal(w.calls.filter((c) => c.startsWith("gh run list")).length, 3);
+  assert.match(w.lines.join("\n"), /Publish site · Publicar o site {2}success/);
 });
 
 test("already merged: no second merge, it follows the merge commit", async () => {
@@ -135,13 +152,27 @@ test("the site or npm take a moment: the live check is tried again, and its last
   const never = world({ lives: [behind] });
   assert.equal(await main(["7"], never.io), 1);
   assert.equal(never.lines.at(-1), "Not live: site.");
+  // Eleven tries, 30 seconds apart: five minutes.
+  assert.equal(never.lived(), 11);
 });
 
 test("gh refuses the merge: the reason is printed and nothing is followed", async () => {
-  const w = world({ fail: "gh pr merge" });
+  const w = world({ views: [pr()], fail: "gh pr merge" });
   assert.equal(await main(["7"], w.io), 1);
   assert.match(w.lines.at(-1), /^#7 was not merged: gh: gh pr merge refused$/);
   assert.ok(!w.calls.some((c) => c.startsWith("gh run list")));
+});
+
+test("gh fails after the merge went through: what GitHub says decides, and the runs are followed", async () => {
+  const w = world({ fail: "gh pr merge" });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.match(w.lines.join("\n"), /merged: bbbbbbbbb/);
+});
+
+test("the merge commit takes a moment to show: the pull request is read again", async () => {
+  const w = world({ views: [pr(), pr({ state: "MERGED" }), pr({ state: "MERGED", mergeCommit: { oid: MERGE } })] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.equal(w.calls.filter((c) => c.startsWith("gh pr view")).length, 3);
 });
 
 test("a wrong argument: exit 2 and the usage", async () => {

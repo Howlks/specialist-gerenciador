@@ -31,7 +31,9 @@ function bare(owner, name) {
 }
 
 const product = bare("Howlks", "specialist-gerenciador");
+const oldName = bare("HerbertJulio", "specialist-agent");
 const fork = bare("someone", "specialist-gerenciador");
+const lookalikes = [bare("myHowlks", "specialist-gerenciador"), bare("Howlks", "specialist-gerenciador-docs")];
 const work = join(tmp, "work");
 mkdirSync(work);
 git(work, ["init", "-q"]);
@@ -65,12 +67,20 @@ test("a push to v3 or main of the product repository is refused, with what to do
     assert.match(done.stderr, new RegExp(`a push to ${branch} is refused\\. Push your branch, open a pull request and merge it with: npm run ship -- <PR>`));
     assert.ok(!has(product, branch), `${branch} reached the remote`);
   }
+  // The same repository under its old name, and its address written without ".git" or with a slash at the end.
+  for (const remote of [oldName, `${product}/`, product.replace(/\.git$/, "")]) {
+    const done = push(remote, "v3");
+    assert.notEqual(done.status, 0, remote);
+    assert.match(done.stderr, /a push to v3 is refused/, remote);
+  }
 });
 
 test("a fork is free: the hook only guards the product repository", () => {
-  const done = push(fork, "v3");
-  assert.equal(done.status, 0, done.stderr);
-  assert.ok(has(fork, "v3"));
+  for (const remote of [fork, ...lookalikes]) {
+    const done = push(remote, "v3");
+    assert.equal(done.status, 0, done.stderr);
+    assert.ok(has(remote, "v3"), remote);
+  }
 });
 
 test("inside GitHub Actions the hook does nothing: the robots push to v3", () => {
@@ -103,10 +113,23 @@ test("npm install points the clone at the hooks folder, and never over another c
   assert.equal(other.done, "kept");
   for (const w of [again, other]) assert.ok(!w.calls.includes("git config core.hooksPath .githooks"));
 
-  assert.equal(world({ "git rev-parse --is-inside-work-tree": new Error("not a repository") }).done, "no-git");
+  assert.equal(world({ "git rev-parse --show-cdup": new Error("not a repository") }).done, "no-git");
+  // A copy of this folder inside another repository: that repository is left alone.
+  const nested = world({ "git rev-parse --show-cdup": "../", "git config --get core.hooksPath": unset });
+  assert.equal(nested.done, "no-git");
+  assert.deepEqual(nested.calls, ["git rev-parse --show-cdup"]);
   for (const env of [{ CI: "true" }, { GITHUB_ACTIONS: "true" }]) {
     const ci = world({}, env);
     assert.equal(ci.done, "ci");
     assert.equal(ci.calls.length, 0);
   }
+  assert.equal(world({ "git config --get core.hooksPath": unset }, { CI: "false", GITHUB_ACTIONS: "" }).done, "set");
+});
+
+test("npm install runs it, and it never fails an install", () => {
+  assert.equal(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts.prepare, "node scripts/install-hooks.mjs");
+  // In CI it changes nothing, so the real script can run here: it exits with 0 and says nothing.
+  const done = spawnSync(process.execPath, [join(ROOT, "scripts", "install-hooks.mjs")], { encoding: "utf8", env: { ...process.env, CI: "true" } });
+  assert.equal(done.status, 0);
+  assert.equal(done.stdout + done.stderr, "");
 });

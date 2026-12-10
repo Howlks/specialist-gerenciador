@@ -4,6 +4,7 @@
 //   node --test tests/test-check.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { MODULES, main, nodeOk, parseArgs, plan } from "../scripts/check.mjs";
 
 /** A `run` that records each command and answers with the exit code of the first matching entry in `fail`. */
@@ -93,4 +94,18 @@ test("it stops before any step: old Node, no dependencies, no module", async () 
   assert.equal(await main([], none.io), 2);
   assert.equal(none.calls.length, 0);
   assert.match(none.lines.join("\n"), /manager, web, core, cli, sync, brand, root/);
+
+  const wrong = world();
+  assert.equal(await main(["core", "nope"], wrong.io), 2);
+  assert.equal(wrong.calls.length, 0);
+  assert.match(wrong.lines.join("\n"), /unknown module: nope\. One or more of: manager, web, core, cli, sync, brand, root/);
+});
+
+test("the root tests are one list: npm test runs it, and every file in it exists", () => {
+  const { scripts } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.match(scripts.test, /&& npm run test:root$/);
+  const files = scripts["test:root"].replace(/^node --test /, "").split(" ");
+  assert.ok(files.length > 10);
+  for (const file of files) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} is in test:root and not in the repository`);
+  assert.equal(scripts.check, "node scripts/check.mjs");
 });

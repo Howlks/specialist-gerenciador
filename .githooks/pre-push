@@ -4,8 +4,10 @@
 # It does nothing inside GitHub Actions, where the robots push to v3, and nothing for another remote, such as a fork.
 [ "${GITHUB_ACTIONS:-}" = "true" ] && exit 0
 url=$(printf '%s' "${2:-}" | tr '[:upper:]' '[:lower:]')
+url=${url%/}
+url=${url%.git}
 case "$url" in
-  *howlks/specialist-gerenciador* | *herbertjulio/specialist-agent*) ;;
+  *[:/]howlks/specialist-gerenciador | *[:/]herbertjulio/specialist-agent) ;;
   *) exit 0 ;;
 esac
 while read -r _local _local_sha remote _remote_sha; do
