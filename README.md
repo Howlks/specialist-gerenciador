@@ -106,6 +106,7 @@ The Actions that publish, release a version or write to the repository stay off 
 | With each new feature | The **Release** Action picks the next number from the commits, runs the tests, really installs on Windows, Mac and Linux, creates the Release with the agent package, publishes the same package to npm and updates the site. Installed managers update themselves. |
 | With each push | **Validate** runs the tests, checks the types and tests the install on the three systems. **Publish site** publishes the site when it or the data changes. |
 | Every Monday | **Update catalog** fetches stars, contributors, license and dates and runs the security check. |
+| Every Monday | **Numbers dashboard** adds the week's public numbers (downloads, stars, issues, packs) to `data/numbers.json`. |
 | Every Thursday | **Discover projects** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
 | When a pack issue changes | **Community showcase** builds the list with the approved packs. |
 | When an author claims an item | **Author claim · Pedido de autoria** checks the proof and comments; curation approves. |
