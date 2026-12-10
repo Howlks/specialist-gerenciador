@@ -16,7 +16,7 @@ R4. `npm run live` fetches `origin/v3` and compares the version in its root `pac
 ## Files
 
 - `.githooks/pre-push` — the hook; `scripts/install-hooks.mjs:16` — `installHooks`; `.gitattributes` — LF for the hooks (R1)
-- `scripts/check.mjs:17` — `MODULES`; `:33` — `parseArgs`; `:40` — `nodeOk`; `:50` — `plan`, the steps of each module (R2); `:84` — `main` and the exit code
+- `scripts/check.mjs:17` — `MODULES`; `:33` — `parseArgs`; `:40` — `nodeOk`; `:50` — `plan`, the steps of each module (R2); `:85` — `main` and the exit code
 - `scripts/ship.mjs:21` — `NEEDED`, the checks a pull request must have; `:24` — `NOT_FOLLOWED`; `:62` — `judgeChecks`; `:77` — `refusal`, why a pull request is not merged; `:94` — `policyNow`, the policy read again; `:102` — `follow`, the runs of the merge commit; `:136` — `ship`, the merge and the live check (R3)
 - `scripts/live.mjs:29` — `parseArgs`; `:37` — `readBranch`, the version, the package name and the site address on `origin/v3`; `:57` — `checkVersions` (R4); `:83` — `checkSite`, the `--site` mode; `:103` — `main` and the exit code
 - `package.json:31` — the `check`, `ship`, `live` and `prepare` scripts

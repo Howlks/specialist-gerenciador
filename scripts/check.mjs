@@ -23,8 +23,8 @@ export const MODULES = {
   brand: "packages/brand",
   root: "",
 };
-/** One of the files scripts/data.mjs generates for the site. */
-const GENERATED = "catalog/app.json";
+/** The files scripts/data.mjs generates for the site and git ignores. */
+const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json"].map((file) => `catalog/${file}`);
 /** The tests every module runs, once they exist (R1 to R13). */
 const SHARED_TESTS = ["tests/test-boundaries.mjs", "tests/test-context-budget.mjs"];
 const names = Object.keys(MODULES).join(", ");
@@ -55,8 +55,9 @@ export function plan(modules, { exists = existsSync } = {}) {
       steps.push({ label: "tests of root", cmd: "npm", args: ["run", "test:root"] });
       continue;
     }
-    // The site imports files that scripts/data.mjs generates and git ignores: a fresh clone does not have them yet.
-    if (name === "web" && !exists(join(ROOT, GENERATED))) steps.push({ label: "site data", cmd: "node", args: ["scripts/data.mjs"] });
+    // The site imports files that scripts/data.mjs generates and git ignores: a fresh clone has none of them, and a
+    // clone from before the newest one lacks it.
+    if (name === "web" && GENERATED.some((file) => !exists(join(ROOT, file)))) steps.push({ label: "site data", cmd: "node", args: ["scripts/data.mjs"] });
     steps.push({ label: `types of ${name}`, cmd: "npm", args: ["run", "typecheck", "-w", MODULES[name], "--if-present"] });
     steps.push({ label: `tests of ${name}`, cmd: "npm", args: ["run", "test", "-w", MODULES[name], "--if-present"] });
   }

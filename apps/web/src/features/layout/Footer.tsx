@@ -4,13 +4,15 @@ import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
+import { NEWSLETTER_ROUTE } from '@/lib/seo'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
 import { useWindows } from '../windows/WindowsProvider'
 import { GitHubStars } from './GitHubStars'
 import s from './Footer.module.css'
 
-export function Footer() {
+/** `newsletter`: there is a published issue, so the list has a link (site/newsletter.md R9). */
+export function Footer({ newsletter = false }: { newsletter?: boolean }) {
   const T = useT()
   const config = useConfig()
   const { open } = useWindows()
@@ -42,6 +44,7 @@ export function Footer() {
           </div>
           <div>
             <b>{T.t('foot.project')}</b>
+            {newsletter && <Link href={NEWSLETTER_ROUTE}>{T.t('nav.newsletter')}</Link>}
             <Link href="/support">{T.t('foot.support')}</Link>
             <a href={legalLink('transparency', T.lang)}>{T.t('foot.transp')}</a>
             <a href={legalLink('terms', T.lang)}>{T.t('foot.terms')}</a>

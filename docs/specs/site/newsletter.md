@@ -12,7 +12,7 @@ R1. `/newsletter` lists the published issues, newest first. Each one is a link t
 R2. `/newsletter/<week>` shows one issue: the trail back to the list, with the week; the title as the page heading; the body. Under the body, a link to the issue before it and one to the issue after it, each only when there is one. Any other address under `/newsletter/` is the 404 page.
 R3. One route file serves the list and the issues (an optional catch-all whose first page is the list). The static export refuses a dynamic route with no page to generate, and the site can have no published issue.
 R4. The body is the blocks of the data file, each as its element: a heading as `h2` or `h3`, a paragraph as `p`, a list as `ul` or `ol` (with its `start` when it has one), inline code as `code`, a link as `a`. Every text of the file goes into the page as text, never as HTML.
-R5. A link to an address of this site (the same origin as `marca.url`) stays in the tab and goes by its path, so it works on a copy of the site too. Any other link opens in a new tab with `rel="noopener"`. An address that is not `https://` shows as text.
+R5. A link to an address of this site (the same origin as `marca.url`) stays in the tab and goes by its path, so it works on a copy of the site too. It is a plain link, so an address of the site that is not a page (`/feed.xml`) works like any other. Any other link opens in a new tab with `rel="noopener"`. An address that is not `https://` shows as text.
 R6. Screen texts exist in Portuguese and English. In English an issue shows `titleEn` when it has one, otherwise `title`. The body comes out in the language it was written in: the English list and the English issue say that it is in Portuguese, and the body is marked as Portuguese (`lang`).
 R7. The generated HTML is in Portuguese: the list has the title "Newsletter" and a description of its own; an issue has its `title` as the title and its week as the description. Canonical, alternates and Open Graph follow `site/seo.md`. With no issue published, the list comes out with `noindex`. In the browser the tab title follows the chosen language; until the page says which issue it shows, the title of the HTML stays.
 R8. With a published issue, the sitemap lists `/newsletter` and one address per issue, each with its alternates. With none, it lists neither.
@@ -42,4 +42,4 @@ R10. Not built yet: `/newsletter.xml`, the feed with the 20 newest issues.
 
 - Until the first issue is published, nothing on the site links to `/newsletter` (R9): the address works and says that there is none.
 - An issue has no date of its own: the page shows the week, not the day it was published.
-- A link to a file of this site (`/feed.xml`) goes through the page navigation like a link to a page: it opens, after one request that fails.
+- A link of the body to a page of this site loads the page again, instead of changing it in place like the links of the site itself (R5).

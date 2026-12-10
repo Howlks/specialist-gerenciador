@@ -4,6 +4,7 @@
 import type { Metadata } from 'next'
 import type { Item, Pack } from '@/lib/catalog'
 import type { PublicConfig } from '@/lib/config'
+import { weekParts, type IssueSummary } from '@/lib/newsletter'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
 export const SITE_ROUTES = ['/explore', '/packs', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/badge'] as const
@@ -16,6 +17,12 @@ export const itemRoute = (id: string) => `/items/${id}`
 
 /** The address of a pack's own page (site/pack-page.md R1). */
 export const packRoute = (id: string) => `/packs/${id}`
+
+/** The list of published newsletters (site/newsletter.md R1). Out of SITE_ROUTES: it is in the sitemap only with an issue (R8). */
+export const NEWSLETTER_ROUTE = '/newsletter'
+
+/** The address of an issue's own page (site/newsletter.md R2). */
+export const newsletterRoute = (week: string) => `${NEWSLETTER_ROUTE}/${week}`
 
 /** The default share image; a page with an image of its own passes it to routeMetadata (site/pack-page.md R11). */
 export const DEFAULT_IMAGE = '/og.png'
@@ -61,3 +68,9 @@ export const packCover = (pack: Pick<Pack, 'cover'>): string => pack.cover || DE
  * the HTML; the image is the pack's cover (site/pack-page.md R11, site/pack-cover.md R4).
  */
 export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata => routeMetadata(marca, packRoute(pack.id), pack.name, pack.pitch || pack.goal || undefined, packCover(pack))
+
+/** An issue page: its title, and its week as the description, in Portuguese like the HTML (site/newsletter.md R7). */
+export function newsletterMetadata(marca: PublicConfig['marca'], issue: IssueSummary): Metadata {
+  const week = weekParts(issue.week)
+  return routeMetadata(marca, newsletterRoute(issue.week), issue.title, week ? `Newsletter da semana ${week.number} de ${week.year}.` : undefined)
+}

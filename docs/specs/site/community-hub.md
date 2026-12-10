@@ -36,7 +36,7 @@ R14. The Discussions categories at build time: the owner renamed them by hand fr
 - `apps/web/src/lib/config.ts:140` — `discordInvite` (R7)
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
-- `apps/web/src/lib/seo.ts:9` — `SITE_ROUTES` (R1)
+- `apps/web/src/lib/seo.ts:10` — `SITE_ROUTES` (R1)
 - `scripts/data.mjs:69` — `mergeContributors`; `:102` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 

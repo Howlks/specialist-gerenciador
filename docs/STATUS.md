@@ -10,7 +10,7 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Weekly newsletter, the pages on the site, the feed and the header link (`specs/operations/weekly-newsletter.md` R9, R10, R12).
+1. Weekly newsletter, the feed `/newsletter.xml` with the 20 newest issues (`specs/site/newsletter.md` R10).
 2. Weekly newsletter, each draft compares from the commit the draft before read, so no change falls between two weeks (`specs/operations/weekly-newsletter.md` R14).
 3. Weekly newsletter, the curator is told when a draft is saved (`specs/operations/weekly-newsletter.md` R13).
 4. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
@@ -36,6 +36,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-10 · Weekly newsletter, the pages: `/newsletter` lists the published issues and `/newsletter/<week>` shows one, in both languages · #278
 - 2026-12-10 · Weekly newsletter, the published issues in the site data: the data build writes them to `catalog/newsletter.json` as blocks · #277
 - 2026-12-10 · Weekly newsletter, the Friday robot: the Action "Weekly newsletter" runs the draft script every Friday and saves `data/newsletter/<week>.md` on `v3` with `published: false` · #276
 - 2026-12-10 · Weekly newsletter, the draft script: `node scripts/newsletter.mjs` writes `data/newsletter/<week>.md` with the seals and findings that changed, the items and packs in and out and the 8 biggest star gains since the last commit of at least 7 days ago · #275
@@ -45,4 +46,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-10 · Pack cover, first slice: a cover on every pack card, on the pack page and in the link preview; a cover for each of the 30 packs and one per theme · #270 · 3.11.0
 - 2026-12-10 · Pull request policy in "Validate": one slice at a time, a `fix` comes with a test, only people sign commits; `ship` requires the check · #269
 - 2026-12-10 · Flows and delivery commands: `docs/FLOWS.md`, `npm run check`, `npm run ship`, the pre-push hook that guards `v3`, the rollback steps · #268
-- 2026-12-10 · Delivery registry (this file) and `npm run live` · #267

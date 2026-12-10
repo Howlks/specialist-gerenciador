@@ -1,0 +1,35 @@
+/* The newsletter pages: the list and one issue, in one column of reading width like the item page. */
+.page{width:100%;max-width:760px;margin-inline:auto;gap:var(--s6)}
+
+/* The list: one row per issue, the week over the title. */
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.row{display:flex;flex-direction:column;gap:2px;padding:var(--s4) 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.week{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+.title{font:700 var(--fs-lg)/1.3 var(--display);letter-spacing:-.01em}
+.row:hover .title{color:var(--copper)}
+
+/* One issue. The trail is the item page's. */
+.trail{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-sm);color:var(--muted)}
+.trail a{color:var(--muted);text-decoration:none;flex:none}
+.trail a:hover{color:var(--copper)}
+.trail [aria-current]{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.head{display:flex;flex-direction:column;gap:var(--s2)}
+.head h1{font:700 clamp(24px,4vw,32px)/1.2 var(--display);letter-spacing:-.02em}
+
+/* The body: what a person wrote, so long words and addresses may break. */
+.body{display:flex;flex-direction:column;gap:var(--s3);font-size:var(--fs-lg);line-height:1.65;overflow-wrap:anywhere}
+.body h2{font:700 var(--fs-xl)/1.25 var(--display);letter-spacing:-.01em;margin-top:var(--s5)}
+.body h2:first-child{margin-top:0}
+.body h3{font:700 var(--fs-lg)/1.3 var(--body);margin-top:var(--s2)}
+.body ul,.body ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:var(--s1)}
+.body code{font:.86em var(--mono);background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.body a{text-underline-offset:2px}
+
+/* The issue before on the left, the issue after on the right, each in its place even when the other is missing. */
+.more{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);border-top:1px solid var(--line);padding-top:var(--s5)}
+.more a{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
+.more a:hover{border-color:var(--card-hover)}
+.more .newer{grid-column:2;text-align:right}
+.dir{font-size:var(--fs-sm);color:var(--muted)}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:560px){.more{grid-template-columns:1fr}.more .newer{grid-column:1;text-align:left}}
