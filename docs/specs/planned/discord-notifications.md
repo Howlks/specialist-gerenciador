@@ -11,7 +11,7 @@ When a community pack is approved, a version is released or a newsletter is publ
 R1. The webhook address lives in the secret `SA_DISCORD_WEBHOOK`. Without the secret, the step is skipped with no error. The address never shows in the log or in an error message.
 R2. Pack approved: after "Community showcase" writes a new pack to `data/comunidade.json`, the message carries the author's login and the issue link.
 R3. New version: at the end of "Release", the message carries the number and the Release link.
-R4. Newsletter published: on the push that changes `publicado` to `true` in a file of `data/boletim/`, the message carries the title and the page link (`planned/weekly-newsletter.md` R9).
+R4. Newsletter published: on the push that changes `published` to `true` in a file of `data/newsletter/`, the message carries the title and the page link (`operations/weekly-newsletter.md` R9).
 R5. The message is built only from the project's fixed text, numbers, logins and https links to the site or GitHub. Issue title, issue body and a name given by the submitter do not go in.
 R6. `allowed_mentions` goes empty: the message does not mention a person or role, even if the login carries `@`.
 R7. Each notification goes out once: running the Action again with no new data does not send another message.
@@ -23,7 +23,7 @@ R9. It only sends with `SA_AUTOMACAO=ligada`. A manual "Run workflow" also sends
 - `scripts/avisar.mjs` (new) — builds and sends the message; `f` swappable for the test (R1, R5 to R8)
 - `.github/workflows/comunidade.yml` — step after writing (R2)
 - `.github/workflows/lancar-versao.yml` — step at the end of the `lancar` job (R3)
-- `.github/workflows/boletim.yml` (from `planned/weekly-newsletter.md`) or `publicar-site.yml` — newsletter step (R4)
+- `.github/workflows/newsletter.yml` (from `operations/weekly-newsletter.md`) or `publicar-site.yml` — newsletter step (R4)
 - `scripts/community.mjs:56` — `buildCommunity`, where the new pack comes from (R2, R7)
 - `docs/specs/operations/gates-and-secrets.md` — the new secret goes into the list of R6 to R8
 

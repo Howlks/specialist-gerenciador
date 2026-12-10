@@ -86,7 +86,7 @@
     "docs/specs/planejado/aviso-de-cache.md": "docs/specs/planned/cache-cost-warning.md",
     "docs/specs/planejado/avisos-no-discord.md": "docs/specs/planned/discord-notifications.md",
     "docs/specs/planejado/backup-em-git.md": "docs/specs/planned/git-backup.md",
-    "docs/specs/planejado/boletim-semanal.md": "docs/specs/planned/weekly-newsletter.md",
+    "docs/specs/planejado/boletim-semanal.md": "docs/specs/operations/weekly-newsletter.md",
     "docs/specs/planejado/capa-do-pack.md": "docs/specs/site/pack-cover.md",
     "docs/specs/planejado/catalogo-privado.md": "docs/specs/planned/private-catalog.md",
     "docs/specs/planejado/conector-hospedado.md": "docs/specs/planned/hosted-connector.md",
