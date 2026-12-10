@@ -405,6 +405,84 @@ describe('data build inputs (data-pipeline R3)', () => {
   })
 })
 
+describe('newsletters in the data build (weekly-newsletter R9, R11; data-pipeline R25)', () => {
+  const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config }
+  const site = String(config.marca.url).replace(/\/$/, '')
+  const here = read('data/catalogo.json').itens[0].id as string
+  const pack = read('data/catalogo.json').pacotes[0].id as string
+  const issue = (week: string, header: string, body: string) => ({ name: `${week}.md`, text: `---\nweek: ${week}\n${header}\n---\n\n${body}` })
+  const body = [
+    `- [Fica](${site}/items/${here}) e [Saiu](${site}/items/nao-existe-mais)`,
+    `- [Pack](${site}/packs/${pack}/) e [Pack que saiu](${site}/packs/nao-existe-mais?lang=pt)`,
+    `- [Fora](https://github.com/items/nao-existe-mais) e [Explorar](${site}/explore)`,
+    '',
+  ].join('\n')
+
+  it('keeps the published files, newest first, with their blocks; a draft never goes in', () => {
+    const { newsletter } = generateData({
+      ...inputs,
+      newsletters: [
+        issue('2026-W49', 'title: Antiga\ntitleEn: Old\npublished: true', 'Texto.\n'),
+        issue('2026-W51', 'title:\ntitleEn:\npublished: false', '## Segurança\n'),
+        issue('2026-W50', 'title: Nova\ntitleEn:\npublished: yes', body),
+      ],
+    })
+    expect(newsletter.issues.map((i: { week: string }) => i.week)).toEqual(['2026-W50', '2026-W49'])
+    expect(newsletter.issues[1]).toEqual({ week: '2026-W49', title: 'Antiga', titleEn: 'Old', blocks: [{ type: 'paragraph', content: [{ text: 'Texto.' }] }] })
+    // A link to the page of an item or pack the catalog no longer has loses its address; any other link stays.
+    expect(newsletter.issues[0].blocks).toEqual([
+      {
+        type: 'list',
+        ordered: false,
+        items: [
+          [{ text: 'Fica', href: `${site}/items/${here}` }, { text: ' e ' }, { text: 'Saiu' }],
+          [{ text: 'Pack', href: `${site}/packs/${pack}/` }, { text: ' e ' }, { text: 'Pack que saiu' }],
+          [{ text: 'Fora', href: 'https://github.com/items/nao-existe-mais' }, { text: ' e ' }, { text: 'Explorar', href: `${site}/explore` }],
+        ],
+      },
+    ])
+  })
+
+  it('no file and no folder give an empty list', () => {
+    expect(generateData(inputs).newsletter).toEqual({ issues: [] })
+    expect(generateData({ ...inputs, newsletters: [] }).newsletter).toEqual({ issues: [] })
+  })
+
+  it('stops with the file named when a file breaks a rule', () => {
+    const bad = [issue('2026-W50', 'title:\npublished: true', 'Texto.\n'), { name: 'rascunho.md', text: 'x' }]
+    expect(() => generateData({ ...inputs, newsletters: bad })).toThrow(/2 problema\(s\):\n- data\/newsletter\/2026-W50\.md: `published: true` with an empty `title`\n- data\/newsletter\/rascunho\.md: the file name is not an ISO week/)
+  })
+
+  it('reads the .md files of data/newsletter, in name order, and nothing else of the folder', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sa-newsletter-'))
+    const files = ['catalogo.json', 'estatisticas.json', 'config.json']
+    const folder = join(root, 'data', 'newsletter')
+    try {
+      mkdirSync(join(root, 'data'))
+      for (const f of files) writeFileSync(join(root, 'data', f), readFileSync(join(ROOT, 'data', f)))
+      expect(readInputs(root).newsletters).toEqual([])
+      mkdirSync(folder)
+      writeFileSync(join(folder, '2026-W51.md'), 'b')
+      writeFileSync(join(folder, '2026-W50.md'), 'a')
+      writeFileSync(join(folder, 'notes.txt'), 'c')
+      expect(readInputs(root).newsletters).toEqual([{ name: '2026-W50.md', text: 'a' }, { name: '2026-W51.md', text: 'b' }])
+    } finally {
+      for (const f of ['2026-W50.md', '2026-W51.md', 'notes.txt']) if (existsSync(join(folder, f))) unlinkSync(join(folder, f))
+      if (existsSync(folder)) rmdirSync(folder)
+      for (const f of files) if (existsSync(join(root, 'data', f))) unlinkSync(join(root, 'data', f))
+      rmdirSync(join(root, 'data'))
+      rmdirSync(root)
+    }
+  })
+
+  it('main writes catalog/newsletter.json, and the site refuses to build without it', () => {
+    const source = readFileSync(join(ROOT, 'scripts', 'data.mjs'), 'utf8')
+    expect(source).toContain('write("catalog/newsletter.json", output.newsletter);')
+    expect(readFileSync(join(ROOT, 'apps', 'web', 'scripts', 'prepare.mjs'), 'utf8')).toContain('"community.json", "newsletter.json"]')
+    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/newsletter.json')
+  })
+})
+
 it('the data script exports its entry point as main, the name scripts/build.mjs imports', () => {
   expect(typeof main).toBe('function')
   expect(readFileSync(join(ROOT, 'scripts', 'build.mjs'), 'utf8')).toContain('import { main } from "./data.mjs"')

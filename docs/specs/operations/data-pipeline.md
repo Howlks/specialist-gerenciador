@@ -9,7 +9,7 @@
 ## Rules
 
 R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`. The cover files of `apps/web/public/covers/` are an input too: the build reads their names (`site/pack-cover.md` R3). `data/changes.json` is not an input of the data build: the site reads it directly for `/feed.xml` (`operations/catalog-changes-feed.md`).
-R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`. Do not edit by hand.
+R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`. Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal), when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28) and, when the stats know the weekly gain, `trending` (`core/catalog-format.md` R22).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
@@ -28,21 +28,23 @@ R17. `validateCourses` is part of the same check: `cursos` list required; `id` i
 R18. `catalog/cursos.json` carries only `id`, `status`, `titulo`, `subtitulo`, `nivel`, `duracao`, `preco`, `checkout`, `certificado`, `gratis`, `en` and `modulos`. The video only goes in the lesson with `previa`, reduced to the YouTube id. `checkout` without `https://` goes out empty.
 R19. `checkCoursesConfig` also checks: `supabaseUrl` only as `https://<host>[:porta]` or `http://localhost`/`127.0.0.1`; URL and key come together; `listaEspera` with `https://`; `bucket` only with lowercase letters, digits, dot, hyphen and underscore; `login`, when present, a non-empty list with only `google` and `email`.
 R20. `npm test` goes through `data.mjs` via `npm run build`.
-R21. Only `catalog/catalog.json` is versioned; the other five are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
-R22. The site build and dev stop with exit code 1 if any of the six files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
+R21. Only `catalog/catalog.json` is versioned; the other six are in `.gitignore`. The test requires `catalog/catalog.json` to equal the generated output.
+R22. The site build and dev stop with exit code 1 if any of the seven files in `catalog/` is missing (`apps/web/scripts/prepare.mjs`, via `predev` and `prebuild`).
 R23. `repo.json` holds the product repository (`Howlks/specialist-gerenciador`) with its stars and forks, read from the public GitHub API without a token, for the site's GitHub link ([../site/github-stars.md](../site/github-stars.md)). Without internet, on the API limit or on any error the counts are `null` and the build goes on. It also holds `contributors`, the list of the community page ([../site/community-hub.md](../site/community-hub.md) R8): the code authors from the public contributors API without a token (no `Bot` accounts, no logins ending in `[bot]`), then the authors of the packs of `data/comunidade.json` that the showcase shows (a title, a `https://github.com/` address and at least one item still in the catalog), each with `login`, `avatar` (only from `https://avatars.githubusercontent.com/`) and `roles` (`code`, `pack` or both); `null` on any error, and the build goes on. A `data/comunidade.json` with invalid JSON stops the data step with the "Dados parados" message, like the other inputs.
 R24. `community.json` is the public feed of the community packs, with English keys: `{ version: 1, generatedAt, packs: [{ number, title, author: { login, avatar }, url, createdAt, items }] }`, with `generatedAt` the time of the data build (ISO 8601) and `packs` the packs of `data/comunidade.json` that the showcase shows, already checked by the core rule (`operations/community-showcase.md` R21, R22), in the order of the file. Without `data/comunidade.json`, `packs` is empty. The site serves it as `/community.json` (`site/routes-and-static-export.md` R3) for the window and anyone else.
+R25. `newsletter.json` holds the published newsletters, with English keys: `{ issues: [{ week, title, titleEn, blocks }] }`, newest week first. The input is the `.md` files of `data/newsletter/`; a file with `published: false` never goes in, and a file the rules refuse stops the build like any other problem (R3; `operations/weekly-newsletter.md` R9 to R11). Without the folder, `issues` is empty. No page reads the file yet.
 
 ## Files
 
 - `scripts/data.mjs:173` — `generateData`; `:203` — `readInputs`; `:214` — `main`; `:33` — `npmVersion`; `:48` — `repoStats`; `:67` — `mergeContributors`; `:100` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
+- `packages/core/src/newsletter.ts` — `newsletterIssues` (R25)
 - `scripts/public-catalog.mjs:41` — `buildPublicCatalog`; `:16` — `sealOf`; `:35` — `gateRisk`
 - `scripts/feed-app.mjs:13` — `agentPackage`; `:20` — `buildAppFeed`; `:50` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
-- `.gitignore:11-15` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`
+- `.gitignore:11-16` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`
 
 ## Tests
 

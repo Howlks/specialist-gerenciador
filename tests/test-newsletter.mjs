@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { newsletterIssues, readNewsletter } from "../packages/core/src/newsletter.ts";
 import { compare, draft, main, sections } from "../scripts/newsletter.mjs";
 
 const SITE = "https://site.example";
@@ -220,6 +221,26 @@ test("only a file whose header says `published: false` is rewritten (R7)", () =>
   for (const broken of ["Só um texto, sem cabeçalho.\n" + QUIET, HEADER.replace("published: false\n", "") + QUIET, HEADER.replace("published: false", "published: talvez") + QUIET, HEADER.replace("---\n\n", "") + QUIET]) {
     assert.throws(() => draft(broken, "2026-W50", WEEK), /^Error: has no header with `published: false`$/, broken.slice(0, 60));
   }
+});
+
+test("the draft script and the data build read `published` the same way, and the data build takes a new draft (R7, R11)", () => {
+  const flags = ["published: true", "published:true", "Published: True", 'published: "true"', "published: yes", "published : true", "published: true # sent on Friday", "published: false", "published: talvez", "published: no", "published:"];
+  for (const flag of flags) {
+    const file = HEADER.replace("published: false", flag) + QUIET;
+    const read = readNewsletter(file).published;
+    // Neither true nor false: the script does not touch the file, and the data build stops on it.
+    if (read === null) assert.throws(() => draft(file, "2026-W50", WEEK), /has no header/, flag);
+    else assert.equal(draft(file, "2026-W50", WEEK) === null, read, flag);
+  }
+  assert.equal(readNewsletter("Só um texto, sem cabeçalho.\n" + QUIET).published, null);
+  // What a first run writes is a draft the data build takes: no problem, and nothing published.
+  const first = draft(null, "2026-W50", WEEK);
+  assert.deepEqual(newsletterIssues([{ name: "2026-W50.md", text: first }]), { issues: [], problems: [] });
+  // The same file with a title and the flag turned is an issue, with the three sections as blocks.
+  const { issues, problems } = newsletterIssues([{ name: "2026-W50.md", text: first.replace("title:", "title: Selos da semana").replace("published: false", "published: true") }]);
+  assert.deepEqual(problems, []);
+  assert.equal(issues[0].title, "Selos da semana");
+  assert.deepEqual(issues[0].blocks.filter((b) => b.type === "heading").map((b) => b.content[0].text), ["Segurança", "O que mudou", "Em alta"]);
 });
 
 // --- A repository made for the test, with made-up data that the real catalog builder reads. ---
