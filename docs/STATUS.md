@@ -34,6 +34,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-10 · Nothing fails in silence: "Robot watch" opens an issue when a robot fails and closes it on the next success, `npm test` runs every `tests/test-*.mjs` by pattern, "Catalog security" tests before it saves · #271
 - 2026-12-10 · Pack cover, first slice: a cover on every pack card, on the pack page and in the link preview; a cover for each of the 30 packs and one per theme · #270 · 3.11.0
 - 2026-12-10 · Pull request policy in "Validate": one slice at a time, a `fix` comes with a test, only people sign commits; `ship` requires the check · #269
 - 2026-12-10 · Flows and delivery commands: `docs/FLOWS.md`, `npm run check`, `npm run ship`, the pre-push hook that guards `v3`, the rollback steps · #268
