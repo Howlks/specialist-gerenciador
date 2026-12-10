@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-10T02:45:40.551Z",
+ "geradoEm": "2026-12-10T03:51:05.887Z",
  "app": {
   "versao": "3.10.1",
   "agente": {
@@ -28,7 +28,7 @@
  "cursos": false,
  "github": {
   "repo": "Howlks/specialist-gerenciador",
-  "stars": 1,
-  "forks": 0
+  "stars": null,
+  "forks": null
  }
 }
