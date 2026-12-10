@@ -23,6 +23,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | **Update catalog** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes to `v3` after `npm test`) and issues (opens "Catalog review · Revisar no catálogo") |
 | **Community showcase** | a pack issue changes, and every day | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents and issues |
 | **Discover projects** | every Thursday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` (opens an issue) |
+| **Numbers dashboard** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `data/numbers.json` to `v3`); it reads only public numbers |
 | **Author claim · Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalogo.json` on approval) and issues (comments the proof) |
 | **Suggest videos** | every Tuesday (suggestions) and every day (cleanup) | the `suggest` job: `SA_AUTOMACAO=ligada` and `SA_VIDEOS=ligado` (set on 2026-12-05); the `cleanup` job: none, on purpose (it only deletes its own comments older than 28 days) | `SA_YOUTUBE_API_KEY` (set on 2026-12-05; YouTube Data API v3 key restricted to that API, only in the search step) and `GITHUB_TOKEN` (comments on "Sugestões de vídeos", deletes its old comments) |
 | **Validate** and **Install test** | push and pull request | none: they only test | none |
@@ -49,6 +50,7 @@ One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PIC
 | Every push and pull request | **Validate** | Tests, types and the real installation on the three systems. |
 | Every Monday | **Update catalog** | Stars, dates, licenses and the security analysis; then publishes the site. |
 | A pack issue changes | **Community showcase** | Builds the showcase with the approved packs; then publishes the site. |
+| Every Monday | **Numbers dashboard** | Adds one line to `data/numbers.json` with the week's public numbers: npm and Release downloads, stars, forks, open issues, packs submitted and approved, catalog size. Nothing is published yet. |
 | Every Tuesday | **Suggest videos** | Comments new YouTube videos about a sixth of the catalog items on the "Video suggestions · Sugestões de vídeos" issue, for the curation; nothing is published. A daily cleanup deletes its comments after 28 days (by day 29), even with the automation off. |
 
 Commits with only `docs`, `ci`, `chore`, `test`, `style` or `build` do not release a version. To force one, open **Actions > Release > Run workflow**.

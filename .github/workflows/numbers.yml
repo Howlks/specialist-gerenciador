@@ -1,0 +1,57 @@
+name: Numbers dashboard · Painel de números
+
+# Every Monday, after "Update catalog", and when you ask in the Actions tab.
+# Gathers the project's public numbers (npm downloads, Release downloads, stars, forks, open issues, packs submitted and
+# approved, catalog size) and adds one line for the week to data/numbers.json. Nothing comes from anyone's computer.
+# It installs nothing: scripts/numbers.mjs uses only Node. The bot pushes straight to the branch, like the other data
+# robots. It runs one at a time with "Update catalog" and "Catalog security" (same concurrency group); the rebase before
+# the push covers the robots of the other groups (docs/specs/operations/numbers-dashboard.md).
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  schedule:
+    - cron: "43 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogo
+  cancel-in-progress: false
+
+jobs:
+  numbers:
+    name: Gather the numbers · Juntar os números
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Read the week's numbers · Ler os números da semana
+        run: node scripts/numbers.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save if it changed · Salvar se mudou
+        run: |
+          # The file is new on the first run: staged first, so a new file counts as a change.
+          git add data/numbers.json
+          if git diff --cached --quiet; then
+            echo "The numbers did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(numbers): add the week's numbers"
+          # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
+          for tentativa in 1 2; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "The push failed (attempt $tentativa)."
+          done
+          exit 1

@@ -105,7 +105,7 @@
     "docs/specs/planejado/nota-por-avaliacao.md": "docs/specs/planned/eval-score.md",
     "docs/specs/planejado/pack-compartilhado.md": "docs/specs/planned/shared-pack.md",
     "docs/specs/planejado/pagina-do-pack.md": "docs/specs/planned/pack-page.md",
-    "docs/specs/planejado/painel-de-numeros.md": "docs/specs/planned/numbers-dashboard.md",
+    "docs/specs/planejado/painel-de-numeros.md": "docs/specs/operations/numbers-dashboard.md",
     "docs/specs/planejado/perfil-por-ferramenta.md": "docs/specs/planned/per-tool-profile.md",
     "docs/specs/planejado/perfis-compartilhados.md": "docs/specs/core/shared-profiles.md",
     "docs/specs/planejado/politica-de-equipe.md": "docs/specs/planned/team-policy.md",

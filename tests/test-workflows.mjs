@@ -16,7 +16,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "labels.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "labels.yml", "lancar-versao.yml", "numbers.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -367,7 +367,7 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
       }
     }
   }
-  assert.equal(found, 5, "the four data robots and the release push");
+  assert.equal(found, 6, "the five data robots and the release push");
 });
 
 test("no secret, token or event data in a run line (gates-and-secrets R27; community-showcase R14)", () => {
@@ -616,6 +616,36 @@ test("the robot watch: every robot in its list, no gate, issues only, the run th
   // It installs nothing: the script and what it imports use only Node.
   assert.ok(!/npm (ci|install)/.test(text));
   for (const file of ["robot-watch.mjs", "github.mjs", "is-main.mjs"]) {
+    const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
+    assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs" || i === "./is-main.mjs"), `${file}: ${imports}`);
+  }
+});
+
+test("the numbers dashboard: weekly, gated, contents only, its own file, nothing installed (numbers-dashboard R8)", () => {
+  const wf = byFile["numbers.yml"];
+  assert.equal(wf.name, "Numbers dashboard · Painel de números");
+  assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
+  assert.match(children(wf.on).schedule.lines.join("\n"), /cron: "\d+ \d+ \* \* 1"/);
+  assert.deepEqual(wf.permissions, { contents: "write" });
+  // One at a time with "Update catalog", which pushes to the same branch on the same morning.
+  assert.deepEqual(wf.concurrency, { group: "catalogo", "cancel-in-progress": "false" });
+  assert.deepEqual(wf.concurrency, byFile["atualizar-catalogo.yml"].concurrency);
+  const job = wf.jobs.numbers;
+  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
+  assert.equal(job.permissions, null);
+  assert.equal(job.timeout, "10");
+  // The script, then the commit of its file and of nothing else. A file that is new counts as a change.
+  assert.equal(job.runs.length, 2);
+  assert.equal(job.runs[0], "node scripts/numbers.mjs");
+  assert.deepEqual(job.runs[1].match(/^\s*git add .*$/gm).map((l) => l.trim()), ["git add data/numbers.json"]);
+  assert.match(job.runs[1], /if git diff --cached --quiet; then/);
+  assert.deepEqual(job.runs[1].match(/^\s*git commit .*$/gm).map((l) => l.trim()), [`git commit -m "chore(numbers): add the week's numbers"`]);
+  // It installs nothing: the script and what it imports use only Node. Its only credential is the job's token.
+  const text = job.lines.join("\n");
+  assert.ok(!/npm (ci|install|test)/.test(text));
+  assert.deepEqual(text.match(/uses: [^@\s]+/g), ["uses: actions/checkout", "uses: actions/setup-node"]);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.GITHUB_TOKEN"]);
+  for (const file of ["numbers.mjs", "github.mjs", "is-main.mjs"]) {
     const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
     assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs" || i === "./is-main.mjs"), `${file}: ${imports}`);
   }
