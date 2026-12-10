@@ -10,14 +10,14 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Module boundaries test, with the nine known exceptions and the ceiling of bare errors (R1 to R9).
-2. Numbers dashboard, first slice (`specs/planned/numbers-dashboard.md`).
-3. Weekly newsletter, first slice (`specs/planned/weekly-newsletter.md`).
-4. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
-5. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
-6. Weekly health report (R24).
-7. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
-8. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
+1. Numbers dashboard, first slice (`specs/planned/numbers-dashboard.md`).
+2. Weekly newsletter, first slice (`specs/planned/weekly-newsletter.md`).
+3. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
+4. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
+5. Weekly health report (R24).
+6. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
+7. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
+8. Module boundaries, the listed exceptions: a public path for the test helpers of the core, so the 15 imports by path from the tests of the manager and of the terminal leave the list (R3, R7).
 
 ## Parked
 
@@ -34,6 +34,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-10 · Module boundaries test: an import that crosses a module limit fails `npm test` and `npm run check` with the rule, the file and the fix; the 24 known exceptions only shrink and `new Error(` in `src` stays at 43 or goes down · #273
 - 2026-12-10 · Nothing fails in silence: "Robot watch" opens an issue when a robot fails and closes it on the next success, `npm test` runs every `tests/test-*.mjs` by pattern, "Catalog security" tests before it saves · #271
 - 2026-12-10 · Pack cover, first slice: a cover on every pack card, on the pack page and in the link preview; a cover for each of the 30 packs and one per theme · #270 · 3.11.0
 - 2026-12-10 · Pull request policy in "Validate": one slice at a time, a `fix` comes with a test, only people sign commits; `ship` requires the check · #269
