@@ -153,7 +153,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (14)
+### operations (16)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -165,6 +165,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
 - [GitHub surfaces](operations/github-surfaces.md)
 - [Install test](operations/install-test.md)
+- [Method gates](operations/method-gates.md) — partial
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)
 - [Stats update](operations/stats-update.md)
 - [Supply chain of the project itself](operations/supply-chain.md) — partial

@@ -67,6 +67,7 @@ specialist-agent/
 | `npm run cli -- catalogo voz` | runs the terminal straight from the code |
 | `npm run build -w specialist-agent` | builds the npm package in `packages/cli/dist` (terminal, agent and window) |
 | `npm run app` | opens the manager from the code, without installing |
+| `npm run live` | says whether the version on `v3` is the one on npm and on the site (exit 0); with `-- --site <commit>`, whether the site was published for a merge that released no version |
 
 The site and manager commands are in [PUBLISHING.md](PUBLISHING.md) and [APP.md](APP.md).
 
