@@ -5,7 +5,7 @@
 //
 // Usage:
 //   node scripts/numbers.mjs   reads npm and GitHub, then adds or replaces the line of this week
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_REPO } from "./github.mjs";
@@ -221,9 +221,19 @@ export async function main({ env = process.env, root = ROOT, fetchFn = globalThi
     out(`numbers: ${e.message}. Nothing written.`);
     return 1;
   }
-  if (existsSync(path)) {
+  // Read without asking first whether it is there: the first run has no file, and that is the only error let through.
+  let text = null;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    if (e.code !== "ENOENT") {
+      out(`numbers: ${FILE} cannot be read (${e.message}). Nothing written.`);
+      return 1;
+    }
+  }
+  if (text !== null) {
     try {
-      data = parseFile(readFileSync(path, "utf8"));
+      data = parseFile(text);
     } catch (e) {
       out(`numbers: ${FILE} is not in the format (${e.message}). Nothing written: fix or delete the file.`);
       return 1;

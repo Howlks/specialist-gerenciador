@@ -217,6 +217,13 @@ test("a local file that cannot be read stops the script (R4)", async (t) => {
   const second = await run(broken, network());
   assert.equal(second.code, 1);
   assert.equal(second.lines[0], "numbers: data/comunidade.json cannot be read (no list in `packs`). Nothing written.");
+  // The stored file too: only a file that is not there yet is taken as a first run.
+  const blocked = folder(t);
+  mkdirSync(join(blocked, "data/numbers.json"));
+  const third = await run(blocked, network());
+  assert.equal(third.code, 1);
+  assert.equal(third.lines.length, 1);
+  assert.match(third.lines[0], /^numbers: data\/numbers\.json cannot be read \(.+\)\. Nothing written\.$/);
 });
 
 test("the same week replaces its line, and a new week goes after it (R5)", async (t) => {
