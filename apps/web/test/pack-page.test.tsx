@@ -57,6 +57,19 @@ describe('pack page: header and tabs (R2, R9)', () => {
     expect(selected().getAttribute('aria-controls')).toBe('pk-panel')
   })
 
+  it('the cover the build chose, or /og.png without one, in the header above the name, with an empty alt (pack-cover.md R3)', () => {
+    at(`/packs/${AGENCIA.id}`)
+    const { container } = render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    const covers = container.querySelectorAll('header img[data-cover]')
+    expect(covers).toHaveLength(1)
+    const cover = covers[0]!
+    expect(cover.getAttribute('src')).toBe(AGENCIA.cover ?? '/og.png')
+    expect(cover.getAttribute('alt')).toBe('')
+    expect(cover.getAttribute('width')).toBe('1200')
+    expect(cover.getAttribute('height')).toBe('630')
+    expect(cover.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('"Instalar": each item with its type and level, opening its drawer; the verdict and the main button', () => {
     at(`/packs/${AGENCIA.id}`)
     render(<Providers><PackPage id={AGENCIA.id} /><DrawerId /></Providers>)
@@ -317,11 +330,11 @@ describe('routes, metadata and texts (R1, R11, R12)', () => {
     expect(generateStaticParams()).toEqual(PACKS.map((p) => ({ id: p.id })))
   })
 
-  it('the metadata: name, tagline, canonical, alternates and /og.png', async () => {
+  it('the metadata: name, tagline, canonical, alternates and the cover as the share image (pack-cover.md R4)', async () => {
     const m = await generateMetadata({ params: Promise.resolve({ id: AGENCIA.id }) })
     expect(m.title).toBe(AGENCIA.name)
     expect(m.description).toBe(AGENCIA.pitch)
-    expect(m.openGraph).toMatchObject({ title: `${AGENCIA.name} · Specialist Agent`, description: AGENCIA.pitch, images: ['/og.png'] })
+    expect(m.openGraph).toMatchObject({ title: `${AGENCIA.name} · Specialist Agent`, description: AGENCIA.pitch, images: [AGENCIA.cover ?? '/og.png'] })
     if (realConfig.marca.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCIA.id}`)
     expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
   })

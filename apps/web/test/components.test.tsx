@@ -290,3 +290,36 @@ describe('My PC window', () => {
     }
   })
 })
+
+describe('pack cover on the card (site/pack-cover.md)', () => {
+  const agencia = packById('agencia')!
+  it('shows the cover the build chose, or /og.png without one, above the name, with an empty alt (R3, R5)', () => {
+    const own = { ...agencia, id: 'com-capa', cover: '/covers/agencia.png' }
+    const fromTheme = { ...agencia, id: 'capa-do-tema', cover: `/covers/theme-${agencia.tema}.png` }
+    const none = { ...agencia, id: 'sem-capa', cover: undefined }
+    const { container } = render(<Providers><PackCard pack={own} /><PackCard pack={fromTheme} /><PackCard pack={none} /></Providers>)
+    const cards = [...container.querySelectorAll('article')]
+    expect(cards.map((c) => c.querySelectorAll('img[data-cover]').length)).toEqual([1, 1, 1])
+    const covers = cards.map((c) => c.querySelector('img[data-cover]')!)
+    expect(covers.map((i) => i.getAttribute('src'))).toEqual(['/covers/agencia.png', `/covers/theme-${agencia.tema}.png`, '/og.png'])
+    cards.forEach((card, n) => {
+      const img = covers[n]!
+      // Decorative: the pack name is the card title, so a screen reader skips the picture.
+      expect(img.getAttribute('alt')).toBe('')
+      expect(img.getAttribute('width')).toBe('1200')
+      expect(img.getAttribute('height')).toBe('630')
+      expect(img.getAttribute('loading')).toBe('lazy')
+      const title = card.querySelector('h3')!
+      expect(title.textContent).toBe(agencia.name)
+      expect(img.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+  })
+  it('an advanced-use pack with a cover keeps its tag and its warning (R7)', () => {
+    const advanced = { ...packById('reversa-pc')!, cover: '/covers/theme-reversa.png' }
+    const { container } = render(<Providers><PackCard pack={advanced} /></Providers>)
+    expect(container.querySelector('img[data-cover]')!.getAttribute('src')).toBe('/covers/theme-reversa.png')
+    expect(screen.getByText('Uso avançado')).toBeTruthy()
+    expect(screen.getByRole('note', { name: /Uso avançado: leia antes de instalar/ })).toBeTruthy()
+    expect(container.textContent).toMatch(/Engenharia reversa de programas/)
+  })
+})
