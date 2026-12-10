@@ -23,7 +23,7 @@ R12. Not built yet: the newsletter goes into the site header and the pages go in
 
 ## Files
 
-- `scripts/newsletter.mjs` — the two catalogs, the comparison, the template and the rewrite of the sections (R1 to R7)
+- `scripts/newsletter.mjs:33` — `compare`, what changed between the two sides (R3 to R5); `:77` — `sections`, the template (R2 to R5); `:102` — `draft`, the header and the rewrite of the sections (R2, R7); `:128` — `load`, one side from its five data files (R1, R6); `:163` — `main`, the commit of 7 days ago and the exit code (R1, R6)
 - `scripts/changes.mjs:59` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:41` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
