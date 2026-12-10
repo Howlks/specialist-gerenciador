@@ -74,6 +74,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Maintenance mode](site/maintenance-mode.md)
 - [My PC and verdict](site/my-pc-and-verdict.md)
 - [My setup](site/my-setup.md)
+- [Newsletter pages](site/newsletter.md) — partial
 - [One click (`specialist-agent://` links)](site/one-click.md)
 - [Pack cover](site/pack-cover.md) — partial
 - [Pack page](site/pack-page.md)
