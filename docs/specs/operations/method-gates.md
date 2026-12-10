@@ -1,10 +1,10 @@
 # Method gates
 
-> Status: planned · Area: operations
+> Status: partial · Area: operations
 
 ## What it does
 
-The checks that keep the way of working in `docs/FLOWS.md` true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy, the guard of `v3`, the delivery commands and the watch on the robots. Each rule fails with a message that says what to do, because an agent reads it.
+The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy, the guard of `v3`, the delivery commands and the watch on the robots. The way of working is the "Every session" block of `AGENTS.md` and the registry in `docs/STATUS.md`; `docs/FLOWS.md` comes with R19 to R21. Each rule fails with a message that says what to do, because an agent reads it. Only R22 has code today. `docs/STATUS.md` follows R13, with no test yet.
 
 ## Rules
 
@@ -38,7 +38,7 @@ R18. The job only reads (`contents: read`, `pull-requests: read`), uses no secre
 R19. `.githooks/pre-push` refuses a push to `v3` or `main` and says to open a pull request. `npm install` sets `core.hooksPath` to `.githooks` in the clone. Inside GitHub Actions the hook does nothing, since the robots push there (`docs/adr/0002-v3-guard.md`).
 R20. `npm run check -- <module>` runs the `typecheck` and `test` of that workspace, then the boundaries and context budget tests. Without a module it lists the six names. It stops first, naming the version it needs, when the running Node is older than `engines.node` in `package.json`.
 R21. `npm run ship -- <PR>` stops unless every check of the pull request ended in success, with none pending and with "Validate" and "Install test" present. Then it merges with a merge commit, deletes the branch, waits for "Release" or "Publish site" when the merge starts one, and runs `live`. It approves nothing: the `lancar` and `npm` environments stay with the owner.
-R22. `npm run live` compares the version in the root `package.json` of `origin/v3` with the version of `specialist-agent` on npm and with `app.versao` in the site's `app.json`. It prints one line per target and exits with 1 when one differs. With `--site <commit>` it passes when the last "Publish site" run for that commit ended in success.
+R22. `npm run live` fetches `origin/v3` and compares the version in its root `package.json` with the `latest` version of the npm package (the name in `packages/cli/package.json`) and with `app.versao` in the site's `app.json` (the address in `marca.url` of `data/config.json`). It prints one line per target and exits with 0 when both carry the version, with 1 when one differs or does not answer, and with 2 for a wrong argument. With `--site <commit>` it passes when the last "Publish site" run for that commit ended in success: the check for a merge that releases no version. It only reads, and uses `gh` only for `--site`.
 
 **Nothing fails in silence**
 R23. "Robot watch · Vigia dos robôs" runs when a scheduled workflow, "Release" or "Publish site" ends. On a failure it opens one issue for that workflow ("Robot failing · Robô falhando:" and the workflow's name), or comments on the open one, with the link to the run. On the next success it closes the issue. It has `issues: write` only, checks out nothing and has no `SA_AUTOMACAO` gate, like the `cleanup` job (`operations/gates-and-secrets.md` R4a).
@@ -46,18 +46,28 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 
 ## Files
 
-All planned; none exists yet.
+- `scripts/live.mjs:28` — `parseArgs`; `:36` — `readBranch`, the version, the package name and the site address on `origin/v3`; `:56` — `checkVersions` (R22); `:82` — `checkSite`, the `--site` mode; `:102` — `main` and the exit code
+- `package.json:30` — the `live` script
+- `docs/STATUS.md` — the registry (R13)
+- `docs/adr/0001-module-boundaries-check.md`, `docs/adr/0002-v3-guard.md` — the decisions behind R1 to R9 and behind R19 and R21
+
+Planned, not in the repository yet:
 
 - `tests/test-boundaries.mjs`, `tests/test-context-budget.mjs`, `tests/test-pr-policy.mjs`
-- `scripts/check.mjs`, `scripts/ship.mjs`, `scripts/live.mjs`, `scripts/pr-policy.mjs`, `scripts/health.mjs`
-- `.githooks/pre-push`; `package.json` (the `check`, `ship`, `live`, `health` and `prepare` scripts, and `test` by pattern)
+- `scripts/check.mjs`, `scripts/ship.mjs`, `scripts/pr-policy.mjs`, `scripts/health.mjs`
+- `.githooks/pre-push`; `package.json` (the `check`, `ship`, `health` and `prepare` scripts, and `test` by pattern)
 - `.github/workflows/validar.yml` (the `policy` job), `.github/workflows/robot-watch.yml`, `.github/workflows/health.yml`
+- `docs/FLOWS.md`; an `AGENTS.md` and a `CLAUDE.md` in each module
 
 ## Tests
 
-No test yet. Each script gets its `tests/test-*.mjs`, written before it, with made-up answers from `gh` and `npm` in place of the network.
+- `tests/test-live.mjs` — the arguments; live and not live with made-up answers from git, npm and the site (another version, no answer, no version in the answer, `origin/v3` that cannot be read); `--site` with a run that ended in success, one that failed, one still running, none, and a commit that does not exist; the exit codes 0, 1 and 2 (R22)
+- R1 to R21, R23 and R24: no test yet. Each script gets its `tests/test-*.mjs`, written before it, with made-up answers from `gh` and `npm` in place of the network.
 
 ## Known failures
+
+- `npm run live` compares versions and does not know that a release is on its way. Between a merge that will release a version and the end of "Release", the three targets still agree on the previous version, and it passes. Until `ship` waits for the run (R21), run it only after "Release" ended.
+- A merge that touches neither `apps/web/`, `packages/`, `data/`, `catalog/` nor `scripts/` starts no "Publish site", so `--site` finds no run for it and fails. Nothing is published by such a merge: it is done when it is on `v3`.
 
 - `tests/test-css-modules.mjs` is in no script, so it never runs. It fails today on `apps/manager/src/interface/src/features/versions/ReleaseChanges.tsx`, where a parameter named `s` hides the CSS module import `s` (R14).
 - The "Protect v3" ruleset requires no pull request and no check (R19, R21).
