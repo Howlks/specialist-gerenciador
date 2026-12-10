@@ -59,7 +59,11 @@ test("the plan: types and tests of the module, then the checks every change need
     "npm run test -w apps/web --if-present",
     "node scripts/check-spec-refs.mjs",
   ]);
-  assert.ok(!lines(["web"], only("app.json")).includes("node scripts/data.mjs"));
+  // A clone from before a page read a new generated file has the others and lacks that one: it builds them again.
+  const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json"];
+  const allBut = (missing) => (path) => GENERATED.some((f) => f !== missing && path.endsWith(f));
+  for (const missing of GENERATED) assert.ok(lines(["web"], allBut(missing)).includes("node scripts/data.mjs"), missing);
+  assert.ok(!lines(["web"], allBut("")).includes("node scripts/data.mjs"));
   // The boundaries and the context budget tests join when they exist.
   assert.equal(lines(["brand"], only("test-boundaries.mjs")).at(-1), "node --test tests/test-boundaries.mjs");
   assert.deepEqual(lines(["brand"], () => true).slice(-2), ["node --test tests/test-boundaries.mjs", "node --test tests/test-context-budget.mjs"]);

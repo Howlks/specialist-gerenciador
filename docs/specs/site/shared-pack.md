@@ -31,7 +31,7 @@ R11. `/pack?c=<código>&from=pc` is the same preview opened from a computer of t
 - `apps/web/src/features/setup/Share.tsx:13` — `packLinkOf`, the new link (R7)
 - `apps/web/src/features/setup/useSetup.ts:26` — `add` and the toasts (R5)
 - `apps/web/src/features/packs/ImportCode.tsx:27` — `ImportCode`, the paste field, reused in R2 with `onCode`
-- `apps/web/src/features/layout/PageTitle.tsx:12` — `TITLES`, the tab title (R9)
+- `apps/web/src/features/layout/PageTitle.tsx:14` — `TITLES`, the tab title (R9)
 
 ## Tests
 

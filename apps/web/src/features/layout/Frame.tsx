@@ -24,10 +24,12 @@ import { BackToTop } from './BackToTop'
 interface Props {
   config: PublicConfig
   initialNow: number
+  /** There is a published newsletter: the footer links to the list (site/newsletter.md R9). */
+  newsletter?: boolean
   children: ReactNode
 }
 
-export function Frame({ config, initialNow, children }: Props) {
+export function Frame({ config, initialNow, newsletter, children }: Props) {
   return (
     <ConfigProvider config={config}>
       <LanguageProvider initialNow={initialNow}>
@@ -42,7 +44,7 @@ export function Frame({ config, initialNow, children }: Props) {
                 <main className="gutter page-main">
                   <div className="wrap">{children}</div>
                 </main>
-                <Footer />
+                <Footer newsletter={newsletter} />
                 <Ruler />
                 <BackToTop />
                 <ItemDrawer />

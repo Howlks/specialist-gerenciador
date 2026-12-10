@@ -1,13 +1,15 @@
 'use client'
 // Tab title in the user's language. The generated HTML comes out in Portuguese (metadata of each page); in the browser,
 // the title follows the chosen language, including with ?lang=en and after each page change.
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { itemById, packById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
+import { NEWSLETTER_ROUTE } from '@/lib/seo'
+import { ownTitle, subscribeOwnTitle, type OwnTitle } from './page-title'
 
 const TITLES: Record<string, Key> = {
   '/explore': 'nav.explore',
@@ -20,11 +22,18 @@ const TITLES: Record<string, Key> = {
   '/how-it-works': 'nav.how',
   '/badge': 'title.seal',
   '/support': 'title.support',
+  [NEWSLETTER_ROUTE]: 'nav.newsletter',
 }
 
-/** "Explore · Specialist Agent"; an item or pack page uses its name; the home page and the routes without their own title keep only the brand. */
-export function titleOf(route: string, T: Translator, brand: string): string {
+/**
+ * "Explore · Specialist Agent"; an item or pack page uses its name; the home page and the routes without their own title
+ * keep only the brand. A newsletter issue uses the title its page gave (`own`); until the page gives it the answer is
+ * null, and the tab keeps the title of the HTML (site/newsletter.md R7).
+ */
+export function titleOf(route: string, T: Translator, brand: string, own: OwnTitle | null = null): string | null {
   const path = route.replace(/\/+$/, '') || '/'
+  if (own?.route === path) return `${(T.en && own.en) || own.pt} · ${brand}`
+  if (path.startsWith(`${NEWSLETTER_ROUTE}/`)) return null
   const item = /^\/items\/([^/]+)$/.exec(path)?.[1]
   const m = item ? itemById(item) : undefined
   if (m) return `${T.name(m)} · ${brand}`
@@ -40,8 +49,10 @@ export function PageTitle() {
   const T = useT()
   const route = usePathname() || '/'
   const { marca } = useConfig()
+  const own = useSyncExternalStore(subscribeOwnTitle, ownTitle, () => null)
   useEffect(() => {
-    const title = titleOf(route, T, marca.nome)
+    const title = titleOf(route, T, marca.nome, own)
+    if (title === null) return
     const apply = () => {
       if (document.title !== title) document.title = title
     }
@@ -50,6 +61,6 @@ export function PageTitle() {
     const obs = new MutationObserver(apply)
     obs.observe(document.head, { subtree: true, childList: true, characterData: true })
     return () => obs.disconnect()
-  }, [route, T, marca.nome])
+  }, [route, T, marca.nome, own])
   return null
 }

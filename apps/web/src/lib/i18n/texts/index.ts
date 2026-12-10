@@ -18,6 +18,7 @@ import { scripts } from './scripts'
 import { security } from './security'
 import { setup } from './setup'
 import { oneClick } from './one-click'
+import { newsletter } from './newsletter'
 
 export const TEXTS = {
   ...common,
@@ -38,6 +39,7 @@ export const TEXTS = {
   ...account,
   ...drive,
   ...oneClick,
+  ...newsletter,
 }
 
 export type Key = keyof typeof TEXTS
