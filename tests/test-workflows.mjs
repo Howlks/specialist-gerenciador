@@ -639,9 +639,11 @@ test("the numbers dashboard: weekly, gated, contents only, its own file, nothing
   assert.equal(job.runs[0], "node scripts/numbers.mjs");
   assert.deepEqual(job.runs[1].match(/^\s*git add .*$/gm).map((l) => l.trim()), ["git add data/numbers.json"]);
   assert.match(job.runs[1], /if git diff --cached --quiet; then/);
+  assert.deepEqual(job.runs[1].match(/^\s*git commit .*$/gm).map((l) => l.trim()), [`git commit -m "chore(numbers): add the week's numbers"`]);
   // It installs nothing: the script and what it imports use only Node. Its only credential is the job's token.
   const text = job.lines.join("\n");
   assert.ok(!/npm (ci|install|test)/.test(text));
+  assert.deepEqual(text.match(/uses: [^@\s]+/g), ["uses: actions/checkout", "uses: actions/setup-node"]);
   assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.GITHUB_TOKEN"]);
   for (const file of ["numbers.mjs", "github.mjs", "is-main.mjs"]) {
     const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);

@@ -4,7 +4,8 @@ name: Numbers dashboard · Painel de números
 # Gathers the project's public numbers (npm downloads, Release downloads, stars, forks, open issues, packs submitted and
 # approved, catalog size) and adds one line for the week to data/numbers.json. Nothing comes from anyone's computer.
 # It installs nothing: scripts/numbers.mjs uses only Node. The bot pushes straight to the branch, like the other data
-# robots, and shares their concurrency group so two pushes never race (docs/specs/operations/numbers-dashboard.md).
+# robots. It runs one at a time with "Update catalog" and "Catalog security" (same concurrency group); the rebase before
+# the push covers the robots of the other groups (docs/specs/operations/numbers-dashboard.md).
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:

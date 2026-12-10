@@ -194,8 +194,6 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Install from the web](planned/install-from-web.md): Lets the user put skills, plugins and connectors into their AI from the site, without the manager.
 - [Manage Cursor and Codex](planned/manage-cursor-and-codex.md): Completes what `manager/manager-across-ais.md` left: after reading the skills and connectors of Cursor and Codex, the user enables, disables, removes and installs in them, through the window and the terminal, and sees the weight of each one in tokens.
-
-
 - [Private catalog next to the public one](planned/private-catalog.md): The user or the team points Specialist Agent to their own Git repository, with items and packs in the same format as the catalog.
 - [Profile showcase](planned/profile-showcase.md): For those who do not know what to install: a `/profiles` page with profiles by task (web, video, games, data and writing), some curated in the repository and others sent by the community.
 - [Profile that enables only some of a connector's tools](planned/per-tool-profile.md): Today a profile enables the whole MCP connector or stashes the whole connector.
