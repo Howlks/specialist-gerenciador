@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+ <channel>
+  <title>Specialist Agent · Newsletter</title>
+  <link>https://specialistagent.com.br/newsletter</link>
+  <atom:link href="https://specialistagent.com.br/newsletter.xml" rel="self" type="application/rss+xml"/>
+  <description>O que mudou no catálogo a cada semana: selos de segurança, o que entrou ou saiu e os projetos que mais cresceram. What changed in the catalog each week: security seals, what came in or left and the projects that grew the most. The issues are written in Portuguese.</description>
+  <language>pt-BR</language>
+ </channel>
+</rss>
