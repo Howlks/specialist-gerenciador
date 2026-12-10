@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The only way to merge a pull request into v3 (docs/specs/operations/method-gates.md R21, docs/adr/0002-v3-guard.md).
-// It refuses a pull request with a failing, pending or missing check, merges exactly the commit that was checked,
+// It refuses a pull request with a failing, pending or missing check, or one that does not follow the pull request
+// policy as GitHub has it at that moment (scripts/pr-policy.mjs), merges exactly the commit that was checked,
 // follows the runs the merge starts ("Validate", "Release", "Publish site") and ends with the live check.
 // It approves nothing: the `lancar` and `npm` environments of "Release" wait for the owner.
 //
@@ -10,7 +11,9 @@
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMain } from "./is-main.mjs";
 import { BRANCH, checkVersions } from "./live.mjs";
+import { judge } from "./pr-policy.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = "Usage: npm run ship -- <PR> [--wait <minutes>]";
@@ -82,6 +85,17 @@ function refusal(view) {
   return "";
 }
 
+/**
+ * The pull request policy, judged with what GitHub has now: the check on the pull request is as old as its last run,
+ * and a new title, a label or another pull request that was opened again start no run. Returns the failing rules.
+ */
+function policyNow(pr, repo, run) {
+  const one = (path) => JSON.parse(run("gh", ["api", `repos/${repo}/${path}`]));
+  // With --jq ".[]", gh prints one item per line, whatever the number of pages.
+  const all = (path) => run("gh", ["api", `repos/${repo}/${path}`, "--paginate", "--jq", ".[]"]).split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+  return judge({ pr: one(`pulls/${pr}`), open: all("pulls?state=open&per_page=100"), files: all(`pulls/${pr}/files?per_page=100`), commits: all(`pulls/${pr}/commits?per_page=100`) });
+}
+
 /** Waits for the runs of the merge commit. Returns "" when all ended well, or the line that says why not. */
 async function follow(sha, pr, { repo, run, out, sleep, now, wait }) {
   const deadline = now() + wait * 60_000;
@@ -126,6 +140,11 @@ async function ship({ pr, wait }, io) {
   } else {
     const why = refusal(view);
     if (why) return out(why), 1;
+    const broken = policyNow(pr, repo, run);
+    if (broken.length) {
+      for (const line of broken) out(`policy: ${line}`);
+      return out(`#${view.number} does not follow the pull request policy as it is now. Fix it, then: npm run ship -- ${pr}`), 1;
+    }
     out(`#${view.number} ${view.title}: every check passed.`);
     let failure = null;
     try {
@@ -175,4 +194,4 @@ export async function main(argv, { run = exec, out = console.log, sleep = (ms) =
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = await main(process.argv.slice(2));
+if (isMain(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

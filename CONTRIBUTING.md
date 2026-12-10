@@ -66,7 +66,7 @@ npm run typecheck  # checks the types
 
 ## Pull requests
 
-- One change per pull request, with tests when it touches code. A pull request whose title starts with `fix` and that changes code under a `src` folder or `scripts/` must add or change a test file.
+- One change per pull request, with tests when it touches code. A pull request whose title has the type `fix` (`fix:`, `fix(scope):`) and that changes code under a `src` folder or `scripts/` must add or change a test file.
 - `npm test` and `npm run typecheck` must pass. GitHub runs the same tests and really installs the agent on Windows, Mac and Linux.
 - Commits in the [Conventional Commits](https://www.conventionalcommits.org) pattern, in English: `feat(catalog): ...`, `fix(agent): ...`, `docs: ...`. The type decides the next version (`feat` and `fix` release a version; `docs`, `chore`, `ci`, `test` do not).
 - Sign the commits with `git commit -s` ([Developer Certificate of Origin](https://developercertificate.org)): the `Signed-off-by` line says you have the right to send that code.

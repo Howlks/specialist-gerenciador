@@ -567,9 +567,9 @@ test("the pull request policy: only on a pull request, read only, the number thr
   assert.match(text, /persist-credentials: false/);
   // It installs nothing: the script and the client it imports use only Node.
   assert.ok(!/npm (ci|install)/.test(text));
-  for (const file of ["pr-policy.mjs", "github.mjs"]) {
+  for (const file of ["pr-policy.mjs", "github.mjs", "is-main.mjs"]) {
     const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
-    assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs"), `${file}: ${imports}`);
+    assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs" || i === "./is-main.mjs"), `${file}: ${imports}`);
   }
   // `ship` asks for a check by the start of its name: each one is a job of this workflow.
   for (const need of NEEDED) assert.ok(Object.values(wf.jobs).some((j) => j.name.startsWith(need)), `no job named "${need}"`);
