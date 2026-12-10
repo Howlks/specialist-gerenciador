@@ -25,7 +25,7 @@ R8. "Apoiar" shows only when Pix or GitHub Sponsors is on ([support.md](support.
 
 ## Tests
 - `apps/web/test/site-header.test.tsx` — the row: the sections without "Início", the logo as the current page at home, "Apoiar" as the heart with its name and tooltip, the compact tools and the button with its attributes and its name (R3 to R5); the menu: the sections, language, PC, account, GitHub and support, and a section closes it (R6, R7); signed in, the account row is a link to `/account` (`apps/web/test/site-header.test.tsx:99`, R6); the setup count on the button and how it is read out (R5)
-- `apps/web/test/components.test.tsx:254` — support only with Pix or GitHub Sponsors (R8)
+- `apps/web/test/components.test.tsx:256` — support only with Pix or GitHub Sponsors (R8)
 - No test of the widths (R4) or of `--header-h` (R2). With the sixth section the 1280 px row was checked by measuring the text with the advance widths of the site's own fonts (no kerning, so a little wider than real), in the worst case: support and the Google account on, a PC name at the 156 px limit, a two-digit setup count and "12,3 mil" stars, a 17 px scrollbar. Before this change the row needed 1306 px in Portuguese and 1267 px in English against 1231 px of room, so "Como funciona" ran into the tools. Without "Início" in the row and with "Apoiar" as the heart, it needs about 1206 px in Portuguese and 1154 px in English. On 2026-12-05 the live site was checked in a browser at 1280x800, in Portuguese and English: one row, no overlap, no horizontal scroll.
 
 ## Known failures

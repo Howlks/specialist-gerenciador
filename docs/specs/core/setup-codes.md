@@ -25,7 +25,7 @@ R10. The community showcase takes the first code out of the issue text with the 
 - `packages/core/src/codes.ts:22` — `encodeSetup`
 - `packages/core/src/codes.ts:26` — `isSetupCode`
 - `packages/core/src/codes.ts:31` — `decodeCode`; uses only `btoa`, `atob` and `TextEncoder` (:9-19), without `Buffer`
-- `scripts/validate.mjs:58` — `validateId`, which rejects an id with a code prefix (:40); called for items at :221 and for packs at :249
+- `scripts/validate.mjs:58` — `validateId`, which rejects an id with a code prefix (:60); called for items at :274 and for packs at :303
 - `apps/web/src/lib/codes.ts:6` — the site generates the code with the core `SA-` prefix (no prefix setting in the config)
 - `scripts/community.mjs:32` — `issueCode` takes the code out of the issue text
 
@@ -33,7 +33,7 @@ R10. The community showcase takes the first code out of the issue text with the 
 
 - `packages/core/test/core.test.ts:88` — round trip, `PLUG-`, `PAC-`, `sa-`, code from the old site, invalid shape (`SA-%%%`), odd id, `isSetupCode`
 - `packages/core/test/isomorphic.test.ts` — the code equals the base64url of Node's `Buffer`, another prefix, invalid shape (`SA-***`)
-- `apps/web/test/data.test.ts:191-208` — R7, and `isSetupCode('sa-tools')` true
+- `apps/web/test/data.test.ts:193-210` — R7, and `isSetupCode('sa-tools')` true
 - `packages/core/test/link.test.ts` — `SA-` code in the links; `PLUG-` rejected in the link
 - `apps/manager/tests/agent/versions.test.ts:52` — the code of the previous versions goes back to the ids
 - `apps/web/test/community.test.ts` — `issueCode` with standard base64 and with a prefix glued to another word (R10)

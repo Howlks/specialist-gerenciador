@@ -67,6 +67,8 @@ describe('pack page: header and tabs (R2, R9)', () => {
     expect(cover.getAttribute('alt')).toBe('')
     expect(cover.getAttribute('width')).toBe('1200')
     expect(cover.getAttribute('height')).toBe('630')
+    // At the top of the page it loads at once: only the card waits for the screen (R5).
+    expect(cover.hasAttribute('loading')).toBe(false)
     expect(cover.compareDocumentPosition(screen.getByRole('heading', { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 

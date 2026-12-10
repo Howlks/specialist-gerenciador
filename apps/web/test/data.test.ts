@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
-import { COVER_MAX_BYTES, coverProblems, pngSize, readCovers } from '../../../scripts/covers.mjs'
+import { COVER_HEIGHT, COVER_MAX_BYTES, COVER_WIDTH, coverProblems, pngSize, readCovers } from '../../../scripts/covers.mjs'
+import { buildPublicCatalog } from '../../../scripts/public-catalog.mjs'
+import { COVER_SIZE } from '@/lib/seo'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
 import { buildAppFeed, githubOf } from '../../../scripts/feed-app.mjs'
@@ -473,6 +475,10 @@ describe('pack covers (site/pack-cover.md)', () => {
   })
   it('without the covers the catalog check reads no cover, and the data build stops with the list (R2)', () => {
     expect(validateCatalog({ catalogo: catalog, estatisticas: read('data/estatisticas.json') })).toEqual([])
+    // A catalog the real folder would refuse (a pack id that is a theme cover name): nothing about covers comes back.
+    const clash = { ...catalog, pacotes: [{ ...first, id: `theme-${theme}` }, ...catalog.pacotes.slice(1)] }
+    expect(coverProblems(readCovers(), clash).length).toBeGreaterThan(0)
+    expect(validateCatalog({ catalogo: clash, estatisticas: null }).filter((e: string) => e.includes('cover'))).toEqual([])
     expect(() => generateData({ catalogo: catalog, estatisticas: read('data/estatisticas.json'), config, covers: [cover('nao-existe.png')] })).toThrow(/covers\/nao-existe\.png: the name is neither/)
   })
   it('pngSize reads the width and the height of a PNG and nothing of another file', () => {
@@ -525,5 +531,13 @@ describe('pack covers (site/pack-cover.md)', () => {
   it('a cover written by hand in the catalog is refused: only the files decide it (R3)', () => {
     const hand = { ...catalog, pacotes: [{ ...first, cover: 'https://example.com/x.png' }, ...catalog.pacotes.slice(1)] }
     expect(validateCatalog({ catalogo: hand, estatisticas: null }).filter((e: string) => e.includes('"cover"'))).toEqual([`pack ${first.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`])
+    // Called outside the data build (no check before it), the public catalog still never carries that one.
+    const direct = (covers?: object[]) => buildPublicCatalog({ catalogo: hand, estatisticas: read('data/estatisticas.json'), config, covers }).pacotes.find((p: PublicPack) => p.id === first.id)
+    expect(direct()).not.toHaveProperty('cover')
+    expect(direct([cover(`theme-${first.tema}.png`)]).cover).toBe(`/covers/theme-${first.tema}.png`)
+  })
+  it('the size the site writes on the picture is the size of a cover, and /og.png has it too (R1, R5)', () => {
+    expect(COVER_SIZE).toEqual({ width: COVER_WIDTH, height: COVER_HEIGHT })
+    expect(pngSize(readFileSync(join(ROOT, 'apps', 'web', 'public', 'og.png')).subarray(0, 24))).toEqual(COVER_SIZE)
   })
 })

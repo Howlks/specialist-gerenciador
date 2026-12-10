@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -313,6 +315,18 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
       expect(title.textContent).toBe(agencia.name)
       expect(img.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
+  })
+  it('the card cuts the cover to 16 by 9 from edge to edge, and the pack page shows it whole (R5)', () => {
+    const rule = (...file: string[]) => /(^|\n)\.cover\{([^}]*)\}/.exec(readFileSync(join(__dirname, '..', 'src', 'features', 'packs', ...file), 'utf8'))?.[2] ?? ''
+    const card = rule('PackCard.module.css')
+    expect(card).toMatch(/aspect-ratio:16\/9/)
+    expect(card).toMatch(/object-fit:cover/)
+    // Edge to edge: it takes back the 14 px padding of the card on both sides and at the top.
+    expect(card).toMatch(/width:calc\(100% \+ 28px\)/)
+    expect(card).toMatch(/margin:-14px -14px 0/)
+    const page = rule('PackPage.module.css')
+    expect(page).toMatch(/aspect-ratio:1200\/630/)
+    expect(page).not.toMatch(/object-fit/)
   })
   it('an advanced-use pack with a cover keeps its tag and its warning (R7)', () => {
     const advanced = { ...packById('reversa-pc')!, cover: '/covers/theme-reversa.png' }
