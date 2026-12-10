@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // "Done means live": is the version on the branch the one people get?
 // Compares the version in package.json on origin/v3 with the npm package and with the site's app.json, the file the
-// installed agent updates itself from (docs/specs/operations/method-gates.md R22). It only reads: git, the npm registry,
+// installed agent updates itself from (docs/specs/operations/delivery-commands.md R4). It only reads: git, the npm registry,
 // the site and, for --site, `gh`.
 //
 // Usage:

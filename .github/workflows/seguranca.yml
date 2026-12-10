@@ -3,6 +3,7 @@ name: Catalog security · Segurança do catálogo
 # Checks every day the repository of every catalog item, of any kind: changed code is read again and the packages
 # the items run through npx or uvx are checked in the registry and in the vulnerability database (OSV). The result goes to data/seguranca.json.
 # In a pull request that touches the catalog or the rules, the check runs without writing and rejects an item marked as risk.
+# A push by a robot starts no "Validate", so the scan runs npm test on what it is about to save, before the commit.
 # Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMACAO=ligada. See docs/specs/operations.
 on:
   schedule:
@@ -64,6 +65,8 @@ jobs:
         run: node scripts/changes.mjs
       - name: Build the catalog · Gerar o catálogo
         run: node scripts/build.mjs
+      - name: Test before saving · Testar antes de gravar
+        run: npm test
       - name: Save if something changed · Salvar se algo mudou
         run: |
           if git diff --quiet; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Points git at .githooks in this clone, so the pre-push hook guards v3 (docs/specs/operations/method-gates.md R19).
+// Points git at .githooks in this clone, so the pre-push hook guards v3 (docs/specs/operations/delivery-commands.md R1).
 // npm runs it after `npm install` and `npm ci` (the `prepare` script). It never fails an install, and it changes
 // nothing in CI, outside the top of a git clone, or in a clone that already uses another hooks folder.
 import { execFileSync } from "node:child_process";

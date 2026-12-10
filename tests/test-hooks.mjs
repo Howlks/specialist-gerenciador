@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tests of the guard of v3 (docs/specs/operations/method-gates.md R19): the pre-push hook, run by a real git against
+// Tests of the guard of v3 (docs/specs/operations/delivery-commands.md R1): the pre-push hook, run by a real git against
 // repositories in a temporary folder, and the script that points a clone at the hooks folder.
 //   node --test tests/test-hooks.mjs
 import { after, test } from "node:test";

@@ -1,0 +1,64 @@
+name: Robot watch · Vigia dos robôs
+
+# Nothing fails in silence (docs/specs/operations/method-gates.md R23): when a robot ends in failure, one issue is opened
+# for that workflow, or the open one gets a comment with the run; the next run that passes closes it.
+# The list below is every workflow with a schedule, plus the release and the site: a new robot joins it (a test checks).
+# No SA_AUTOMACAO gate, on purpose: the job writes issues only. It runs the script of the default branch, never the
+# commit of the run it watches, and installs nothing. "Run workflow" tries it with a made-up name and conclusion.
+on:
+  workflow_run:
+    workflows:
+      - "Update catalog · Atualizar catálogo"
+      - "Code security · Segurança do código"
+      - "Community showcase · Vitrine da comunidade"
+      - "Discover projects · Descobrir projetos"
+      - "Release · Lançar versão"
+      - "Publish site · Publicar o site"
+      - "Catalog security · Segurança do catálogo"
+      - "Suggest videos · Sugerir vídeos"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      workflow:
+        description: "Workflow name to try · Nome do workflow para testar"
+        required: true
+        default: "Watch trial · Teste do vigia"
+      conclusion:
+        description: "Conclusion to try · Conclusão para testar"
+        required: true
+        type: choice
+        options: [failure, success]
+
+permissions:
+  contents: read
+
+# One at a time: two runs of the same robot ending together would open two issues.
+concurrency:
+  group: robot-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Watch the run · Vigiar a execução
+    # A check of a pull request is not a robot: its author already sees it fail.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Open, comment on or close the issue · Abrir, comentar ou fechar a issue
+        run: node scripts/robot-watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WATCH_WORKFLOW: ${{ github.event.workflow_run.name || inputs.workflow }}
+          WATCH_CONCLUSION: ${{ github.event.workflow_run.conclusion || inputs.conclusion }}
+          WATCH_EVENT: ${{ github.event.workflow_run.event || 'workflow_dispatch' }}
+          WATCH_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}

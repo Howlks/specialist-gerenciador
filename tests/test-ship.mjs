@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tests of the merge command (docs/specs/operations/method-gates.md R21), with made-up answers from `gh` and from the
+// Tests of the merge command (docs/specs/operations/delivery-commands.md R3), with made-up answers from `gh` and from the
 // live check, and a clock that only moves when the script waits.
 //   node --test tests/test-ship.mjs
 import { test } from "node:test";

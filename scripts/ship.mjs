@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The only way to merge a pull request into v3 (docs/specs/operations/method-gates.md R21, docs/adr/0002-v3-guard.md).
+// The only way to merge a pull request into v3 (docs/specs/operations/delivery-commands.md R3, docs/adr/0002-v3-guard.md).
 // It refuses a pull request with a failing, pending or missing check, or one that does not follow the pull request
 // policy as GitHub has it at that moment (scripts/pr-policy.mjs), merges exactly the commit that was checked,
 // follows the runs the merge starts ("Validate", "Release", "Publish site") and ends with the live check.

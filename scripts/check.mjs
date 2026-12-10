@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The check before a commit: the types and the tests of the module that changed, then the checks every change needs
-// (docs/specs/operations/method-gates.md R20). The full gate (npm test, npm run typecheck and the install test) runs in
+// (docs/specs/operations/delivery-commands.md R2). The full gate (npm test, npm run typecheck and the install test) runs in
 // CI, on every pull request.
 //
 // Usage:
