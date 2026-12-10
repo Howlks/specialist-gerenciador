@@ -591,19 +591,27 @@ test("the robot watch: every robot in its list, no gate, issues only, the run th
   assert.ok(!wf.text.includes("SA_AUTOMACAO =="), "the watch has no gate");
   assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" }).watch, true);
   assert.match(job.if, /github\.event\.workflow_run\.event != 'pull_request'/);
-  // It reads the repository and writes issues, nothing else; one run at a time.
+  // It reads the repository and the jobs of a run, and writes issues, nothing else.
   assert.deepEqual(wf.permissions, { contents: "read" });
-  assert.deepEqual(job.permissions, { contents: "read", issues: "write" });
-  assert.deepEqual(wf.concurrency, { group: "robot-watch", "cancel-in-progress": "false" });
+  assert.deepEqual(job.permissions, { actions: "read", contents: "read", issues: "write" });
   assert.equal(job.timeout, "5");
+  // One at a time for each workflow watched, on the job: a skipped run of a pull request takes nobody's place.
+  assert.equal(wf.concurrency, null);
+  const group = children(children(job.lines).concurrency.lines);
+  assert.equal(group.group.value, "robot-watch-${{ github.event.workflow_run.workflow_id || 'trial' }}");
+  assert.equal(group["cancel-in-progress"].value, "false");
+  // "Run workflow" tries it: a name and one of two conclusions, used when there is no finished run.
+  const inputs = children(children(children(wf.on).workflow_dispatch.lines).inputs.lines);
+  assert.deepEqual(Object.keys(inputs), ["workflow", "conclusion"]);
+  assert.deepEqual(list(children(inputs.conclusion.lines).options.value), ["failure", "success"]);
   // The script of the default branch, never the commit of the run it watches; the finished run through env.
   assert.deepEqual(job.runs, ["node scripts/robot-watch.mjs"]);
   const text = job.lines.join("\n");
   assert.ok(!/\bref:/.test(text), "the checkout names no ref");
   assert.match(text, /persist-credentials: false/);
   assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.GITHUB_TOKEN"]);
-  for (const [name, from] of [["WATCH_WORKFLOW", "name"], ["WATCH_CONCLUSION", "conclusion"], ["WATCH_EVENT", "event"], ["WATCH_URL", "html_url"]]) {
-    assert.ok(text.includes(`${name}: \${{ github.event.workflow_run.${from} || `), `${name} comes from the finished run`);
+  for (const [name, from, other] of [["WATCH_WORKFLOW", "name", "inputs.workflow"], ["WATCH_CONCLUSION", "conclusion", "inputs.conclusion"], ["WATCH_EVENT", "event", "'workflow_dispatch'"], ["WATCH_URL", "html_url", "format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id)"]]) {
+    assert.ok(text.includes(`${name}: \${{ github.event.workflow_run.${from} || ${other} }}`), `${name} comes from the finished run, or from "Run workflow"`);
   }
   // It installs nothing: the script and what it imports use only Node.
   assert.ok(!/npm (ci|install)/.test(text));

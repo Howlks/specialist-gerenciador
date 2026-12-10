@@ -116,6 +116,8 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
     comment: (n, body) => call("POST", `issues/${n}/comments`, { body }),
     removeLabel: (n, name) => call("DELETE", `issues/${n}/labels/${encodeURIComponent(name)}`, null, { allow404: true }),
     addLabels: (n, labels) => call("POST", `issues/${n}/labels`, { labels }),
+    // What the robot watch reads (scripts/robot-watch.mjs): the jobs of a run, 100 at most, with their conclusion.
+    runJobs: async (id) => (await call("GET", `actions/runs/${id}/jobs?per_page=${PER_PAGE}`))?.jobs ?? [],
   };
 }
 

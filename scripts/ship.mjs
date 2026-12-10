@@ -20,6 +20,8 @@ const USAGE = "Usage: npm run ship -- <PR> [--wait <minutes>]";
 /** The checks a pull request must have, by the start of their name ("Validate · Validar", "Install test · … / ubuntu-latest …"). */
 export const NEEDED = ["Validate", "Install test", "Pull request policy"];
 const PASSED = new Set(["success", "skipped", "neutral"]);
+/** Not part of a delivery, by the start of the name: the watch reports on the other runs, and its own run takes the head of `v3` as its commit. */
+const NOT_FOLLOWED = ["Robot watch"];
 /** Between two looks at the runs, and between two tries of the live check. */
 const POLL_MS = 20_000;
 const LIVE_TRIES = 11;
@@ -102,7 +104,8 @@ async function follow(sha, pr, { repo, run, out, sleep, now, wait }) {
   const told = new Set();
   let listed = -1;
   for (;;) {
-    const runs = JSON.parse(run("gh", ["run", "list", "-R", repo, "--commit", sha, "--limit", "30", "--json", "workflowName,status,conclusion,url"]));
+    const listedNow = JSON.parse(run("gh", ["run", "list", "-R", repo, "--commit", sha, "--limit", "30", "--json", "workflowName,status,conclusion,url"]));
+    const runs = listedNow.filter((r) => !NOT_FOLLOWED.some((name) => r.workflowName.startsWith(name)));
     const open = runs.filter((r) => r.status !== "completed");
     const failed = runs.filter((r) => r.status === "completed" && !PASSED.has(r.conclusion));
     if (failed.length) {

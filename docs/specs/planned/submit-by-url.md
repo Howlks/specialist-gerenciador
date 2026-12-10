@@ -48,7 +48,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - `scripts/security-rules.mjs:201` — `IGNORE` exported (R6)
 - `.github/workflows/propor-projeto.yml` (new) — the Action (R13, R15, R16)
 - `.github/ISSUE_TEMPLATE/suggest-project.yml:9` — the "Repository · Repositório" label is the key of R1; the description starts stating the format of R2 and that the Action comments
-- `package.json:21` — `propose` script and the new test in the `npm test` list
+- `package.json:21` — `propose` script; the new test is found by the `npm test` pattern
 - `docs/CURATION.md:13` and `CONTRIBUTING.md:13` — say that the suggestion gets the reading
 - Specs that change with it: `docs/specs/operations/curation-and-discovery.md` R19 and R23 (the missing scan then applies only to the weekly list); `docs/specs/operations/catalog-security.md` in Files (`scanRepo` exported). `community-showcase.md`, `site/community.md` and `core/catalog-format.md` do not change.
 

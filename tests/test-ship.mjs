@@ -193,6 +193,14 @@ test("a run fails after the merge: says which one and does not call it live", as
   assert.equal(w.lived(), 0);
 });
 
+test("the robot watch is not part of the delivery: its runs neither hold nor fail the merge", async () => {
+  const watch = (status, conclusion) => workflow("Robot watch · Vigia dos robôs", status, conclusion);
+  const w = world({ polls: [[...DONE, watch("completed", "failure"), watch("completed", "cancelled"), watch("in_progress", null)]] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.ok(!w.lines.join("\n").includes("Robot watch"));
+  assert.match(w.lines.at(-1), /^Live: /);
+});
+
 test("a run waits for an approval: says so once, then gives up after the wait and says how to go on", async () => {
   const w = world({ polls: [[workflow("Validate · Validar"), workflow("Release · Lançar versão", "waiting", null)]] });
   assert.equal(await main(["7", "--wait", "2"], w.io), 1);

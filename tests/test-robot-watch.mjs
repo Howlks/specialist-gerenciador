@@ -9,7 +9,7 @@ const RUN = "https://github.com/Howlks/specialist-gerenciador/actions/runs/123";
 const ROBOT = "Update catalog · Atualizar catálogo";
 
 /** A fake repository: the labels by name and the issues; every write is recorded. */
-function fakeRepo(issues = []) {
+function fakeRepo(issues = [], jobs = {}) {
   const calls = [];
   const labels = new Set();
   let next = 100;
@@ -27,6 +27,10 @@ function fakeRepo(issues = []) {
       calls.push(["createIssue", issue.number]);
       return issue;
     },
+    runJobs: async (id) => {
+      calls.push(["runJobs", String(id)]);
+      return jobs[id] ?? [];
+    },
     comment: async (n, body) => void calls.push(["comment", n, body]),
     updateIssue: async (n, body) => {
       calls.push(["updateIssue", n, body]);
@@ -40,7 +44,10 @@ const open = (number, title, over = {}) => ({ number, title, state: "open", labe
 test("what a finished run means: failing, passing, or nothing to do", () => {
   for (const conclusion of ["failure", "timed_out", "startup_failure"]) assert.equal(verdict({ conclusion, event: "schedule" }), "failing", conclusion);
   assert.equal(verdict({ conclusion: "success", event: "push" }), "passing");
-  for (const conclusion of ["cancelled", "skipped", "neutral", "action_required", "stale", "", undefined]) assert.equal(verdict({ conclusion, event: "schedule" }), "ignore", String(conclusion));
+  for (const conclusion of ["skipped", "neutral", "action_required", "stale", "", undefined]) assert.equal(verdict({ conclusion, event: "schedule" }), "ignore", String(conclusion));
+  // A cancelled run of the schedule ran out of time or lost its place: nobody was there to cancel it. Elsewhere a cancel is a choice.
+  assert.equal(verdict({ conclusion: "cancelled", event: "schedule" }), "failing");
+  for (const event of ["push", "workflow_run", "workflow_dispatch", "", undefined]) assert.equal(verdict({ conclusion: "cancelled", event }), "ignore", String(event));
   // A check of a pull request is not a robot: its author already sees it.
   for (const event of ["pull_request", "pull_request_target"]) {
     assert.equal(verdict({ conclusion: "failure", event }), "ignore");
@@ -63,15 +70,10 @@ test("a failure with no open issue opens one for that workflow, with the link to
   const made = issues.find((i) => i.number === 100);
   assert.equal(made.title, failingTitle(ROBOT));
   assert.deepEqual(made.labels, [ROBOT_LABEL]);
-  // English first, the Portuguese after the rule; the run and the conclusion in both.
+  // English first, the Portuguese after the rule; the workflow, the conclusion and the run in both.
   const [en, pt] = made.body.split("\n\n---\n\n");
-  for (const half of [en, pt]) {
-    assert.ok(half.includes(RUN), half);
-    assert.ok(half.includes("`failure`"), half);
-    assert.ok(half.includes(ROBOT), half);
-  }
-  assert.match(en, /closes by itself/);
-  assert.match(pt, /fecha sozinha/);
+  assert.equal(en, `The workflow **${ROBOT}** ended with \`failure\`.\n\nRun: ${RUN}\n\nThis issue closes by itself on the next run of this workflow that passes.`);
+  assert.equal(pt, `O workflow **${ROBOT}** terminou com \`failure\`.\n\nExecução: ${RUN}\n\nEsta issue fecha sozinha na próxima execução deste workflow que passar.`);
 });
 
 test("a failure with the issue open comments on it and opens no other", async () => {
@@ -80,8 +82,7 @@ test("a failure with the issue open comments on it and opens no other", async ()
   assert.deepEqual(out, { action: "commented", issue: 7 });
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].slice(0, 2), ["comment", 7]);
-  assert.ok(calls[0][2].includes(RUN) && calls[0][2].includes("`timed_out`"));
-  assert.match(calls[0][2], /^Failed again .* · Falhou de novo/);
+  assert.equal(calls[0][2], `Failed again (\`timed_out\`) · Falhou de novo: ${RUN}`);
 });
 
 test("the next success comments and closes every open issue of that workflow, and only of that one", async () => {
@@ -96,14 +97,43 @@ test("the next success comments and closes every open issue of that workflow, an
   const out = await watch(gh, { workflow: ROBOT, conclusion: "success", event: "schedule", url: RUN });
   assert.deepEqual(out, { action: "closed", issue: 7 });
   assert.deepEqual(calls.map((c) => c.slice(0, 2)), [["comment", 7], ["updateIssue", 7], ["comment", 9], ["updateIssue", 9]]);
-  assert.match(calls[0][2], /^Passing again · Voltou a passar: /);
-  assert.ok(calls[0][2].includes(RUN));
+  assert.equal(calls[0][2], `Passing again · Voltou a passar: ${RUN}`);
   assert.deepEqual(calls[1][2], { state: "closed", state_reason: "completed" });
   assert.deepEqual(issues.filter((i) => i.state === "open").map((i) => i.number), [8, 11, 12]);
 });
 
+test("a success closes the issue only when the jobs that failed ran and passed", async () => {
+  const body = `The workflow **${ROBOT}** ended with \`failure\`.\n\nRun: https://github.com/Howlks/specialist-gerenciador/actions/runs/50\n\n---\n\n...`;
+  const job = (name, conclusion) => ({ name, conclusion });
+  const failed = [job("suggest", "failure"), job("cleanup", "success")];
+  const world = (passing) => fakeRepo([open(7, failingTitle(ROBOT), { body })], { 50: failed, 123: passing });
+  const success = { workflow: ROBOT, conclusion: "success", event: "schedule", url: RUN };
+  // The daily tick ran only the other job: the issue stays open, and nothing is written.
+  const skipped = world([job("cleanup", "success"), job("suggest", "skipped")]);
+  assert.deepEqual(await watch(skipped.gh, success), { action: "kept", issue: 7 });
+  assert.deepEqual(skipped.calls, [["runJobs", "50"], ["runJobs", "123"]]);
+  assert.equal(skipped.issues[0].state, "open");
+  // The job that failed is not in the run at all (another branch, a renamed job): the same.
+  const absent = world([job("cleanup", "success")]);
+  assert.deepEqual(await watch(absent.gh, success), { action: "kept", issue: 7 });
+  // It ran and passed: closed.
+  const ran = world([job("cleanup", "success"), job("suggest", "success")]);
+  assert.deepEqual(await watch(ran.gh, success), { action: "closed", issue: 7 });
+  assert.equal(ran.issues[0].state, "closed");
+  // A job over its time limit ends as cancelled: it counts as one that failed.
+  const timedOut = fakeRepo([open(7, failingTitle(ROBOT), { body })], { 50: [job("scan", "cancelled")], 123: [job("scan", "skipped")] });
+  assert.deepEqual(await watch(timedOut.gh, success), { action: "kept", issue: 7 });
+  // No job failed in the run of the issue (it could not start), or the run that passed has no link: any success closes.
+  const noJob = fakeRepo([open(7, failingTitle(ROBOT), { body })], { 50: [], 123: [] });
+  assert.deepEqual(await watch(noJob.gh, success), { action: "closed", issue: 7 });
+  assert.deepEqual(noJob.calls.filter((c) => c[0] === "runJobs"), [["runJobs", "50"]]);
+  const noLink = world([job("suggest", "skipped")]);
+  assert.deepEqual(await watch(noLink.gh, { ...success, url: "" }), { action: "closed", issue: 7 });
+  assert.deepEqual(noLink.calls.filter((c) => c[0] === "runJobs"), []);
+});
+
 test("a success with nothing open, and a run that means nothing, write nothing", async () => {
-  for (const run of [{ conclusion: "success", event: "schedule" }, { conclusion: "cancelled", event: "schedule" }, { conclusion: "failure", event: "pull_request" }]) {
+  for (const run of [{ conclusion: "success", event: "schedule" }, { conclusion: "cancelled", event: "push" }, { conclusion: "failure", event: "pull_request" }]) {
     const { gh, calls } = fakeRepo([open(8, failingTitle("Release · Lançar versão"))]);
     // A run that means nothing does not even read the issues.
     if (run.conclusion !== "success") gh.openIssues = async () => assert.fail("read the issues for a run that means nothing");
@@ -140,7 +170,7 @@ test("the command: the run comes through the environment; exit 0 when done, 1 wh
   assert.match(lines.at(-1), /^Update catalog · Atualizar catálogo: failure\. Opened issue #5\.$/);
   // Nothing to do says so, and asks GitHub nothing.
   requests.length = 0;
-  assert.equal(await main({ ...env, WATCH_CONCLUSION: "cancelled" }, io(answers([]))), 0);
+  assert.equal(await main({ ...env, WATCH_CONCLUSION: "cancelled", WATCH_EVENT: "push" }, io(answers([]))), 0);
   assert.deepEqual(requests, []);
   assert.match(lines.at(-1), /cancelled\. Nothing to do\.$/);
   // GitHub refuses: exit 1, with what it answered.

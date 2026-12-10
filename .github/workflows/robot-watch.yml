@@ -32,11 +32,6 @@ on:
 permissions:
   contents: read
 
-# One at a time: two runs of the same robot ending together would open two issues.
-concurrency:
-  group: robot-watch
-  cancel-in-progress: false
-
 jobs:
   watch:
     name: Watch the run · Vigiar a execução
@@ -44,7 +39,13 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # One at a time for each workflow watched: two of its runs ending together would open two issues. On the job, so a
+    # skipped run of a pull request does not take the place of one that waits.
+    concurrency:
+      group: robot-watch-${{ github.event.workflow_run.workflow_id || 'trial' }}
+      cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
       issues: write
     steps:
