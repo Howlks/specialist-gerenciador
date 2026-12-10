@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { NEEDED } from "../scripts/ship.mjs";
 
 const DIR = new URL("../.github/workflows/", import.meta.url);
 const GATE = "vars.SA_AUTOMACAO == 'ligada'";
@@ -546,4 +547,30 @@ test("the site build reads the Discussions categories with the workflow token (c
   assert.match(site.text, /- name: Build the data and the site[^\n]*\n\s+env:\n\s+GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   // The release calls it: the caller grants the same permission.
   assert.deepEqual(byFile["lancar-versao.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
+});
+
+test("the pull request policy: only on a pull request, read only, the number through env (method-gates R18)", () => {
+  const wf = byFile["validar.yml"];
+  assert.deepEqual(wf.triggers, ["push", "pull_request"]);
+  assert.deepEqual(wf.permissions, { contents: "read" });
+  const job = wf.jobs.policy;
+  assert.deepEqual(job.permissions, { contents: "read", "pull-requests": "read" });
+  assert.equal(job.timeout, "5");
+  assert.equal(canRun(wf, "push", {}).policy, false);
+  assert.equal(canRun(wf, "pull_request", {}).policy, true);
+  assert.equal(canRun(wf, "push", {}).validar, true, "the tests run on a push too");
+  assert.deepEqual(job.runs, ['node scripts/pr-policy.mjs "$PR_NUMBER"']);
+  const text = job.lines.join("\n");
+  assert.match(text, /PR_NUMBER: \$\{\{ github\.event\.pull_request\.number \}\}/);
+  // Its only credential is the job's own token, which the checkout does not leave behind.
+  assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.GITHUB_TOKEN"]);
+  assert.match(text, /persist-credentials: false/);
+  // It installs nothing: the script and the client it imports use only Node.
+  assert.ok(!/npm (ci|install)/.test(text));
+  for (const file of ["pr-policy.mjs", "github.mjs"]) {
+    const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
+    assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs"), `${file}: ${imports}`);
+  }
+  // `ship` asks for a check by the start of its name: each one is a job of this workflow.
+  for (const need of NEEDED) assert.ok(Object.values(wf.jobs).some((j) => j.name.startsWith(need)), `no job named "${need}"`);
 });

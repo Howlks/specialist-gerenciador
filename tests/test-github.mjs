@@ -64,6 +64,7 @@ test("labels: English names, 'English · Português' descriptions within GitHub'
   assert.deepEqual(labelNames("approved"), ["approved", "aprovado"]);
   assert.deepEqual(labelNames("curation"), ["curation", "curadoria"]);
   assert.deepEqual(labelNames("in-review"), ["in-review", "em-analise"]);
+  assert.deepEqual(labelNames("urgent"), ["urgent"]);
   assert.deepEqual(labelNames("pack"), ["pack"]);
 });
 
@@ -217,6 +218,32 @@ test("the REST client: label lookups by name, 404 as missing, an unknown label a
   await assert.rejects(failing.createLabel({ name: "x" }), (e) => e.status === 403 && /403/.test(e.message));
 });
 
+test("the REST client: a list is read page by page until a short page, 30 pages at most (method-gates R15 to R17)", async () => {
+  const asked = [];
+  const items = (n) => Array.from({ length: n }, (_, i) => ({ i }));
+  const fetchFn = async (url) => {
+    asked.push(url.replace("https://api.github.com/repos/o/r/", ""));
+    if (url.includes("/pulls/7/files")) return Response.json(items(url.endsWith("page=3") ? 3 : 100));
+    if (url.includes("/pulls/7/commits")) return Response.json(items(2));
+    if (url.includes("pulls?state=open")) return Response.json([]);
+    return Response.json({ number: 7 });
+  };
+  const gh = github({ repo: "o/r", fetchFn });
+  assert.equal((await gh.pullFiles(7)).length, 203);
+  assert.equal((await gh.pullCommits(7)).length, 2);
+  assert.deepEqual(await gh.openPulls(), []);
+  assert.deepEqual(await gh.pull(7), { number: 7 });
+  assert.deepEqual(asked, [
+    "pulls/7/files?per_page=100&page=1", "pulls/7/files?per_page=100&page=2", "pulls/7/files?per_page=100&page=3",
+    "pulls/7/commits?per_page=100&page=1", "pulls?state=open&per_page=100&page=1", "pulls/7",
+  ]);
+  let calls = 0;
+  const endless = github({ repo: "o/r", fetchFn: async () => (calls++, Response.json(items(100))) });
+  assert.equal((await endless.pullFiles(7)).length, 3000);
+  assert.equal(calls, 30);
+  // A pull request that is not there is an error, never an empty answer.
+  await assert.rejects(github({ fetchFn: async () => new Response("", { status: 404 }) }).pull(7), (e) => e.status === 404);
+});
 // ---------- the forms (R5, R6)
 
 const yamlList = (text, key) => (text.match(new RegExp(`^${key}: \\[([^\\]]*)\\]`, "m"))?.[1] ?? "").split(",").map((s) => s.trim()).filter(Boolean);

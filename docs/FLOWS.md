@@ -9,6 +9,7 @@ How a slice goes from the queue to live. The queue is in [STATUS.md](STATUS.md);
 - Start: branch from `v3`, make the first commit (the failing test or the spec), open a draft pull request with the brief below.
 - End: `npm run ship -- <PR>` exits 0. Its last step is the live check.
 - A session that ends before that pushes what is done and rewrites the handoff in the description. Nothing stays only on the machine.
+- One at a time is checked: a second open pull request of yours fails "Pull request policy" until the first is shipped or closed. What cannot wait gets the `urgent` label, then "Re-run jobs".
 
 ```markdown
 ## Slice · Fatia
@@ -53,10 +54,12 @@ A new subagent that did not write the code. It gets the diff and the spec, and n
 
 A local push to `v3` or `main` is refused by the pre-push hook that `npm install` sets up. Never pass it with `--no-verify`.
 
+"Pull request policy" also fails a commit signed by a bot or an AI tool (author, committer, `Co-authored-by` or a "Generated with" line). The way out is new commits on a new branch, never a force push. To read a verdict before CI does: `node scripts/pr-policy.mjs <PR>`.
+
 ## Tests
 
 - In `packages/core` the test comes before the code.
-- A bug gets a test that fails before the fix.
+- A bug gets a test that fails before the fix. A `fix` pull request that changes code and no test file fails "Pull request policy".
 - A test reads fixtures. It never reads live data or depends on today's date.
 - A flaky test is fixed or deleted in the next slice. It is never run again until it passes.
 

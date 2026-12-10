@@ -12,6 +12,7 @@ const check = (name, conclusion = "SUCCESS", status = "COMPLETED") => ({ __typen
 const GREEN = [
   check("Validate · Validar"),
   check("Install test · Testar a instalação / ubuntu-latest (system Node · Node do sistema)"),
+  check("Pull request policy · Regras do pull request"),
   check("OpenSSF Scorecard · Nota do OpenSSF Scorecard", "SKIPPED"),
   { __typename: "StatusContext", context: "CodeQL", state: "SUCCESS" },
 ];
@@ -58,7 +59,7 @@ test("the arguments: the pull request number and how long to wait", () => {
   assert.throws(() => parseArgs(["267", "--force"]), /unknown argument: --force/);
 });
 
-test("the checks: pending, failing and the two that must be there", () => {
+test("the checks: pending, failing and the three that must be there", () => {
   assert.deepEqual(judgeChecks(GREEN), { pending: [], failing: [], missing: [] });
   const judged = judgeChecks([
     check("Validate · Validar", "FAILURE"),
@@ -68,12 +69,14 @@ test("the checks: pending, failing and the two that must be there", () => {
   ]);
   assert.deepEqual(judged.pending, ["CodeQL analysis · Análise do CodeQL", "license"]);
   assert.deepEqual(judged.failing, ["Validate · Validar", "old bot"]);
-  assert.deepEqual(judged.missing, ["Validate", "Install test"]);
-  assert.deepEqual(judgeChecks([]).missing, ["Validate", "Install test"]);
+  assert.deepEqual(judged.missing, ["Validate", "Install test", "Pull request policy"]);
+  assert.deepEqual(judgeChecks([]).missing, ["Validate", "Install test", "Pull request policy"]);
   // A skipped "Validate" is not a "Validate" that passed.
-  assert.deepEqual(judgeChecks([check("Validate · Validar", "SKIPPED"), GREEN[1]]), { pending: [], failing: [], missing: ["Validate"] });
+  assert.deepEqual(judgeChecks([check("Validate · Validar", "SKIPPED"), GREEN[1], GREEN[2]]), { pending: [], failing: [], missing: ["Validate"] });
+  // The policy job that did not run, as on a pull request whose workflow skips it, is not a policy that passed.
+  assert.deepEqual(judgeChecks([GREEN[0], GREEN[1], check("Pull request policy · Regras do pull request", "SKIPPED")]), { pending: [], failing: [], missing: ["Pull request policy"] });
   // A workflow that ran again: the earlier attempt stays in the list, and only the latest one counts.
-  const again = [{ ...check("Validate · Validar", "FAILURE"), startedAt: "2026-12-10T01:00:00Z" }, { ...check("Validate · Validar"), startedAt: "2026-12-10T02:00:00Z" }, GREEN[1]];
+  const again = [{ ...check("Validate · Validar", "FAILURE"), startedAt: "2026-12-10T01:00:00Z" }, { ...check("Validate · Validar"), startedAt: "2026-12-10T02:00:00Z" }, GREEN[1], GREEN[2]];
   assert.deepEqual(judgeChecks(again), { pending: [], failing: [], missing: [] });
   assert.deepEqual(judgeChecks(again.toReversed()), { pending: [], failing: [], missing: [] });
 });
@@ -100,7 +103,8 @@ test("refused before the merge: draft, other base, conflicts, pending, failing, 
     [pr({ mergeable: "CONFLICTING" }), /#7 has conflicts with v3/],
     [pr({ statusCheckRollup: [...GREEN, check("Code security", null, "QUEUED")] }), /#7 has checks still running: Code security\. Wait for them: gh pr checks 7 --watch/],
     [pr({ statusCheckRollup: [...GREEN, check("Extra", "FAILURE")] }), /#7 has failing checks: Extra\./],
-    [pr({ statusCheckRollup: [check("Validate · Validar")] }), /#7 has no successful "Install test" check/],
+    [pr({ statusCheckRollup: [check("Validate · Validar")] }), /#7 has no successful "Install test" and "Pull request policy" check/],
+    [pr({ statusCheckRollup: GREEN.filter((c) => !String(c.name).startsWith("Pull request policy")) }), /#7 has no successful "Pull request policy" check/],
     [pr({ state: "CLOSED" }), /#7 is closed/],
   ];
   for (const [view, message] of cases) {

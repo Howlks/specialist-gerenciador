@@ -15,7 +15,7 @@ import { BRANCH, checkVersions } from "./live.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = "Usage: npm run ship -- <PR> [--wait <minutes>]";
 /** The checks a pull request must have, by the start of their name ("Validate · Validar", "Install test · … / ubuntu-latest …"). */
-export const NEEDED = ["Validate", "Install test"];
+export const NEEDED = ["Validate", "Install test", "Pull request policy"];
 const PASSED = new Set(["success", "skipped", "neutral"]);
 /** Between two looks at the runs, and between two tries of the live check. */
 const POLL_MS = 20_000;

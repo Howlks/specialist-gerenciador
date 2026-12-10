@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // What the robots write on GitHub, in one place: the issue labels and the robot issues found by their title.
+// And the small REST client they share, with what the pull request policy reads.
 // Labels have English names; the earlier Portuguese name is renamed in place when only it exists, so the label keeps its
 // issues. Everything that reads a label or a robot title accepts the old and the new one, so earlier issues still count.
 // docs/specs/operations/github-surfaces.md
@@ -16,6 +17,9 @@ import { fileURLToPath } from "node:url";
 export const DEFAULT_REPO = "Howlks/specialist-gerenciador";
 /** GitHub refuses a label description over 100 characters. */
 export const MAX_DESCRIPTION = 100;
+/** A list is read 100 items at a time, 30 pages at most. */
+const PER_PAGE = 100;
+const MAX_PAGES = 30;
 
 /** Every label a robot or a form uses: English name, color, "English · Português" description and the earlier names. */
 export const LABELS = {
@@ -25,6 +29,8 @@ export const LABELS = {
   curation: { color: "FFB25E", description: "Projects to evaluate · Projetos para avaliar", old: ["curadoria"] },
   claim: { color: "8250DF", description: "Author claim on a catalog item · Pedido de autoria de um item do catálogo", old: [] },
   videos: { color: "C5DEF5", description: "Video suggestions for curation · Sugestões de vídeos para a curadoria", old: [] },
+  // Read by the pull request policy (scripts/pr-policy.mjs): it lets a second open pull request of the same person through.
+  urgent: { color: "D93F0B", description: "Cannot wait for the open pull request · Não pode esperar o pull request aberto", old: [] },
 };
 
 const lower = (s) => String(s ?? "").toLowerCase();
@@ -81,7 +87,22 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
     if (!r.ok) throw Object.assign(new Error(`GitHub answered ${r.status} to ${method} ${path.split("?")[0]}`), { status: r.status });
     return r.status === 204 ? null : r.json();
   };
+  // Every page of a list, 100 items at a time, up to the 3,000 files GitHub lists for a pull request.
+  const paged = async (path) => {
+    const all = [];
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const items = await call("GET", `${path}${path.includes("?") ? "&" : "?"}per_page=${PER_PAGE}&page=${page}`);
+      all.push(...items);
+      if (items.length < PER_PAGE) break;
+    }
+    return all;
+  };
   return {
+    // What the pull request policy reads (scripts/pr-policy.mjs).
+    pull: (n) => call("GET", `pulls/${n}`),
+    openPulls: () => paged("pulls?state=open"),
+    pullFiles: (n) => paged(`pulls/${n}/files`),
+    pullCommits: (n) => paged(`pulls/${n}/commits`),
     label: (name) => call("GET", `labels/${encodeURIComponent(name)}`, null, { allow404: true }),
     updateLabel: (name, body) => call("PATCH", `labels/${encodeURIComponent(name)}`, body),
     createLabel: (body) => call("POST", "labels", body),
