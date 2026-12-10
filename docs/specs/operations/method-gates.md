@@ -47,7 +47,7 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 - `.github/workflows/validar.yml:35` — the `policy` job
 - `package.json:24` — `test:root`, every `tests/test-*.mjs` by pattern (R14)
 - `scripts/robot-watch.mjs:34` — `verdict`, what a finished run means; `:44` — `ranWhatFailed`, the jobs read before closing; `:68` — `watch`, the issue opened, commented on, closed or kept; `:94` — `main` and the exit code (R23)
-- `.github/workflows/robot-watch.yml:10` — the workflows watched; `:37` — the `watch` job (R23); `scripts/github.mjs:120` — `runJobs`
+- `.github/workflows/robot-watch.yml:10` — the workflows watched; `:38` — the `watch` job (R23); `scripts/github.mjs:120` — `runJobs`
 - `.github/workflows/seguranca.yml:68`, `.github/workflows/atualizar-catalogo.yml:47` — "Test before saving" (R23a)
 - `docs/STATUS.md` — the registry (R13); `docs/FLOWS.md` — the flows; `.claude/commands/` — the `/slice`, `/bug` and `/handoff` shortcuts
 - `scripts/boundaries.mjs:44` — `specifiers`, what a file imports; `:98` — `judge`, the rule one import breaks and its fix (R1 to R6, R8); `:149` — `violations`; `:165` — `compare`, new and gone against the list (R7); `:172` — `bareErrors` (R9); `:196` — `readModules`
