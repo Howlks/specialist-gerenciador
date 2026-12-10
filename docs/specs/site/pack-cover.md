@@ -13,13 +13,13 @@ R2. The build stops, with the list of errors, when: the file name is not `<pack 
 R3. Order of choice: the pack cover; otherwise the theme's; otherwise `/og.png`. The data build chooses, from the files and with no network request, and writes the site address in the pack's `cover` field of the public catalog (`/covers/<file>`); without a cover the field is absent, and the card and the pack page show `/og.png`. A `cover` written by hand in `data/catalogo.json` stops the build.
 R4. The share image of `/packs/<id>` (`og:image` and `twitter:image`) is the cover chosen in R3 (`site/pack-page.md` R11).
 R5. On the card, the cover goes above the name, from edge to edge, cropped to 16 by 9 (40 pixels go on each side), with an empty `alt`: the pack name is already in the card title. The card loads it only near the screen. On the pack page it is whole, at the top of the header, also with an empty `alt`.
-R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML. The seven theme covers have no text.
+R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML. The 37 covers of today have no text.
 R7. The cover of an advanced-use pack does not replace or hide the tag and the risk warning (`site/packs.md` R14).
 R8. Not built: the manager uses the same covers, read from the site at the `marca.url` address plus the pack's `cover`, with the order of R3. Without network, it shows the card without a cover.
 
 ## Files
 
-- `apps/web/public/covers/` — the cover files: one per theme today (R1)
+- `apps/web/public/covers/` — the cover files: one per pack and one per theme (R1)
 - `scripts/covers.mjs:41` — `readCovers`; `:21` — `pngSize`, from the first 24 bytes of the file (R1, R2)
 - `scripts/covers.mjs:61` — `coverProblems` (R2); `:94` — `coverOf`: the pack's file, otherwise its theme's (R3)
 - `scripts/validate.mjs:258` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
@@ -39,8 +39,7 @@ R8. Not built: the manager uses the same covers, read from the site at the `marc
 
 ## Known failures
 
-- No pack has a cover of its own yet: the 30 packs show the cover of their theme, so the cards of one theme show the same picture.
 - R8 is not built: the manager's Packs screen shows no cover.
-- The theme covers were drawn by a script that is not in the repository; only the PNG files are versioned.
+- The covers were drawn by a script that is not in the repository; only the PNG files are versioned. A new pack shows the cover of its theme until someone draws its own.
 - Only the first 24 bytes of a cover are read: a file cut short after its header passes the check and shows as a broken image.
 - Outside this spec: cover for a pack submitted by the community.
