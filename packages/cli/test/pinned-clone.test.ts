@@ -57,7 +57,8 @@ function run(url: string, dir: string, commit: string) {
   return executePlan({ os: 'linux', base: join(folder, 'base'), home: folder, torch: 'cpu', items: [it], prereqs: [], prereqSteps: [], warnings: [], installsClaude: false, hasPrereq: () => null, labels: {} } as unknown as Plan)
 }
 
-describe('install at the analyzed commit, with real git', () => {
+// Each case starts a real git about ten times; on Windows that alone can pass the default 5 seconds.
+describe('install at the analyzed commit, with real git', { timeout: 120000 }, () => {
   it('a fresh clone ends detached at the released commit, not at HEAD', () => {
     const { url, first, second } = source()
     const dir = join(folder, 'base', 'projeto')
