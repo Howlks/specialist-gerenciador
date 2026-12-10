@@ -168,28 +168,45 @@ const packIdsOf = (catalogo) => (Array.isArray(catalogo?.pacotes) ? catalogo.pac
 const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
 
 /**
- * Checks everything and returns the public files. Throws an error with the list of problems.
- * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
- * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
- */
-/**
  * Says whether an address is the page of an item or pack of this site that the catalog no longer has: the newsletter
- * keeps the text of such a link and drops its address (weekly-newsletter R11). Any other address is not gone.
+ * keeps the text of such a link and drops its address (weekly-newsletter R11). Both addresses are read as URLs, so the
+ * host in another letter case, a `:443`, a query, a `#part`, a closing slash and `.html` are the same page, and a host
+ * that only starts like the site's is another site. Any other address is not gone, and none is when the site has no
+ * address that reads as a URL.
  */
 export function gonePage(site, catalog) {
-  const base = String(site || "").replace(/\/+$/, "");
+  let base;
+  try {
+    base = new URL(String(site ?? ""));
+  } catch {
+    return () => false;
+  }
+  const root = base.pathname.replace(/\/+$/, "");
   const ids = { items: new Set(catalog.itens.map((m) => m.id)), packs: new Set(catalog.pacotes.map((p) => p.id)) };
   return (href) => {
-    const page = base && href.startsWith(`${base}/`) && /^(items|packs)\/([^/?#]+)\/?(?:[?#].*)?$/.exec(href.slice(base.length + 1));
+    let url;
+    try {
+      url = new URL(href);
+    } catch {
+      return false;
+    }
+    if (url.origin !== base.origin || !url.pathname.startsWith(`${root}/`)) return false;
+    const page = /^(items|packs)\/([^/]+?)(?:\.html)?\/?$/.exec(url.pathname.slice(root.length + 1));
     if (!page) return false;
     try {
       return !ids[page[1]].has(decodeURIComponent(page[2]));
     } catch {
+      // An id with a broken `%` is the id of no page.
       return true;
     }
   };
 }
 
+/**
+ * Checks everything and returns the public files. Throws an error with the list of problems.
+ * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
+ * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
+ */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, covers, newsletters = [], agora = new Date() }) {
   const errors = [...validateCatalog({ catalogo, estatisticas, covers }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
@@ -220,16 +237,31 @@ function readJson(p, root) {
   }
 }
 
-/** The `.md` files of a folder as `{ name, text }`, in name order; none when the folder is not there. */
+/**
+ * The `.md` files of data/newsletter as `{ name, text }`, in name order, with the extension in any letter case so
+ * that the build stops on `.MD` by its name; none when the folder is not there. Anything else that cannot be read
+ * stops the build with its name: the folder when it is a file, an entry named `.md` that is not a file, a file that
+ * does not open.
+ */
 function readNewsletterFiles(folder) {
-  let names;
+  let entries;
   try {
-    names = readdirSync(folder);
+    entries = readdirSync(folder, { withFileTypes: true });
   } catch (e) {
     if (e.code === "ENOENT") return [];
-    throw e;
+    throw new Error(`data/newsletter: cannot be read (${e.code || e.message})`);
   }
-  return names.filter((name) => name.endsWith(".md")).sort().map((name) => ({ name, text: readFileSync(join(folder, name), "utf8") }));
+  return entries
+    .filter((entry) => /\.md$/i.test(entry.name))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map((entry) => {
+      if (!entry.isFile()) throw new Error(`data/newsletter/${entry.name}: not a file`);
+      try {
+        return { name: entry.name, text: readFileSync(join(folder, entry.name), "utf8") };
+      } catch (e) {
+        throw new Error(`data/newsletter/${entry.name}: cannot be read (${e.code || e.message})`);
+      }
+    });
 }
 
 /**

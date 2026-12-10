@@ -218,8 +218,9 @@ test("only a file whose header says `published: false` is rewritten (R7)", () =>
   // The word in the body is not the header.
   assert.equal(draft(HEADER + "published: true\n\n" + QUIET, "2026-W50", WEEK), HEADER + "published: true\n\n" + WEEK);
   // No header, no `published`, or a value that is neither: the script cannot tell, and does not touch the file.
-  for (const broken of ["Só um texto, sem cabeçalho.\n" + QUIET, HEADER.replace("published: false\n", "") + QUIET, HEADER.replace("published: false", "published: talvez") + QUIET, HEADER.replace("---\n\n", "") + QUIET]) {
-    assert.throws(() => draft(broken, "2026-W50", WEEK), /^Error: has no header with `published: false`$/, broken.slice(0, 60));
+  // The same goes for a header with a line that is not one of the four keys, or with a key twice (R11).
+  const odd = [HEADER.replace("published: false", "author: me\npublished: false"), HEADER.replace("published: false", "published: true\npublished: false")];
+  for (const broken of ["Só um texto, sem cabeçalho.\n" + QUIET, HEADER.replace("published: false\n", "") + QUIET, HEADER.replace("published: false", "published: talvez") + QUIET, HEADER.replace("---\n\n", "") + QUIET, ...odd.map((header) => header + QUIET)]) {    assert.throws(() => draft(broken, "2026-W50", WEEK), /^Error: has no header with `published: false`$/, broken.slice(0, 60));
   }
 });
 
