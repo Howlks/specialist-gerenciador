@@ -18,7 +18,7 @@ R7. "Ajuda" ("Help") tab: exists only when `data/config.json` has `help.url` wit
 R8. The open tab is kept in `?tab=`, with the values `install`, `security`, `learn`, `community` and `help` (English names, `planned/english-names.md` R1). An unknown value, or the value of a tab with no content, opens "Instalar". Switching tabs uses `history.replaceState`, without reloading, and keeps the other parameters; "Instalar" removes `tab`.
 R9. The tabs are the site's `Tabs` (`tablist`): the arrow keys, `Home` and `End` switch tabs, `Tab` enters the panel, and the panel has the tab name as its accessible name. Their ids carry the page's own prefix (`pk-`), so the item drawer can open over the page with no id twice.
 R10. The pack card gets the link "Ver o pack" ("See the pack") to `/packs/<id>`, on `/packs` and on the home page; its accessible name adds the pack name, and it does not prefetch. `?pack=<id>` still scrolls to the card (`site/packs.md` R15).
-R11. Title `<pack name> · <marca>`, description from the tagline (the goal when there is none), canonical `/packs/<id>` and the alternates of `site/seo.md` R6, through `packMetadata`. The HTML comes out in Portuguese; in the browser the tab title follows the language with the name from the pack's `en` block. The share image is the cover from `planned/pack-cover.md`; without a cover, `/og.png` (`routeMetadata` takes the image).
+R11. Title `<pack name> · <marca>`, description from the tagline (the goal when there is none), canonical `/packs/<id>` and the alternates of `site/seo.md` R6, through `packMetadata`. The HTML comes out in Portuguese; in the browser the tab title follows the language with the name from the pack's `en` block. The share image is the cover from [pack-cover.md](pack-cover.md) R4: the pack's own, otherwise its theme's; without a cover, `/og.png` (`routeMetadata` takes the image).
 R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alternates. Every new text exists in Portuguese and English and does not use "seguro", "segura", "safe" or "secure".
 
 ## Files
@@ -27,14 +27,14 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 - `apps/web/src/features/packs/PackPage.tsx:183` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
 - `apps/web/src/features/packs/pack-tabs.ts:60` — `packTabs`; `:65` — `tabFromUrl`; `:71` — `writeTabUrl` (R2 to R8)
 - `apps/web/src/features/packs/pack-tabs.ts:43` — `packCourses`; `:49` — `communityVariations` (R4, R6)
-- `apps/web/src/features/packs/PackCard.tsx:46` — `usePackState`; `:93` — `PackActions`: the card's pieces the page reuses (R2)
-- `apps/web/src/features/packs/PackCard.tsx:134` — `PackCard`, with the "Ver o pack" link (R10)
+- `apps/web/src/features/packs/PackCard.tsx:46` — `usePackState`; `:101` — `PackActions`: the card's pieces the page reuses (R2)
+- `apps/web/src/features/packs/PackCard.tsx:142` — `PackCard`, with the "Ver o pack" link (R10)
 - `apps/web/src/features/community/Community.tsx:13` — `CommunityGrid`, the showcase's cards (R6)
 - `apps/web/src/features/security/security.ts:88` — `notRead`; `:91` — `findingCounts` (R3)
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:103` — `help` in the public config (R7)
-- `apps/web/src/lib/seo.ts:18` — `packRoute`; `:54` — `packMetadata`; `:28` — `routeMetadata`, with the image (R11)
+- `apps/web/src/lib/seo.ts:18` — `packRoute`; `:63` — `packMetadata`; `:28` — `routeMetadata`, with the image (R11)
 - `apps/web/src/features/files/public-files.ts:22` — `sitemapXml` (R12)
 - `apps/web/src/features/layout/PageTitle.tsx:26` — `titleOf`, the tab title in the page language (R11)
 - `apps/web/scripts/post-build.mjs:22` — `packPages`: the `packs/<id>/` folders and the export check (R1)

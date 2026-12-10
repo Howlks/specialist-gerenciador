@@ -35,9 +35,9 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Files
 
-- `scripts/data.mjs:172` — `generateData`; `:199` — `readInputs`; `:209` — `main`; `:32` — `npmVersion`; `:47` — `repoStats`; `:66` — `mergeContributors`; `:99` — `contributorList` (R23)
+- `scripts/data.mjs:173` — `generateData`; `:203` — `readInputs`; `:214` — `main`; `:33` — `npmVersion`; `:48` — `repoStats`; `:67` — `mergeContributors`; `:100` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
-- `scripts/public-catalog.mjs:39` — `buildPublicCatalog`; `:15` — `sealOf`; `:34` — `gateRisk`
+- `scripts/public-catalog.mjs:41` — `buildPublicCatalog`; `:16` — `sealOf`; `:35` — `gateRisk`
 - `scripts/feed-app.mjs:13` — `agentPackage`; `:20` — `buildAppFeed`; `:50` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`
