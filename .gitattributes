@@ -1,0 +1,2 @@
+# The git hooks are shell scripts: LF on every system, or sh cannot run them on a Windows checkout.
+.githooks/* text eol=lf

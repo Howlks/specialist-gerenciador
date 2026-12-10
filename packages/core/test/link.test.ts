@@ -96,7 +96,8 @@ describe('the 3.2.0 action names (hidden compatibility)', () => {
     expect(readLink(buildLink('remove', ['ollama'], { legacy: true }), index)?.action).toBe('remove')
   })
 
-  it('no other source file writes an old link: only packages/core/src/link.ts names the old actions', () => {
+  // It reads every source file of the repository: on a busy machine that passes the default 5 seconds.
+  it('no other source file writes an old link: only packages/core/src/link.ts names the old actions', { timeout: 30000 }, () => {
     const SCANNED = /^(apps|packages)\/[^/]+\/(src|public|scripts)\/|^scripts\/|^\.github\/|^plugins\/|^\.claude-plugin\/|^(?:(?:apps|packages)\/[^/]+\/)?README\.md$|^docs\/APP\.md$/
     const OLD_LINK = /specialist-agent:\/\/(?:instalar|remover|desligar)\b/i
     const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' })

@@ -6,11 +6,10 @@ The code lives on the `v3` branch (the default branch) of the public repository 
 
 The repository has been public since 2026-12-03. GitHub no longer asks for a sign-in to download a Release, also through the old address `HerbertJulio/specialist-agent`, which redirects here: the installers and the agent update can download the package. `/plugin marketplace add Howlks/specialist-gerenciador` no longer needs a sign-in either. The domain is done: since 2026-12-03, `specialistagent.com.br` is the custom domain of this repository's Pages, with HTTPS enforced (see [Move the domain](#move-the-domain)).
 
-Each publication so far went out through **Run workflow** (of **Publish site** or of **Release**, which publishes the site after the release): the English addresses (`/install.sh`, `/install.ps1`, `/explore`) answer, the old ones stay as redirects and copies (`docs/specs/site/routes-and-static-export.md` R18 and R19), and `/app.json` names the last released version.
+Until 2026-12-09 each publication went out through **Run workflow** (of **Publish site** or of **Release**, which publishes the site after the release). Since that day the variable `SA_AUTOMACAO=ligada` exists, and the release, the site and the robots run by themselves (see below). The English addresses (`/install.sh`, `/install.ps1`, `/explore`) answer, the old ones stay as redirects and copies (`docs/specs/site/routes-and-static-export.md` R18 and R19), and `/app.json` names the last released version. npm is ready too: `SA_NPM=ligado` exists and the trusted publisher points here (step 2 of [Set up once](#set-up-once)).
 
 Still missing:
 
-- **The variable.** `SA_AUTOMACAO` does not exist yet, so nothing releases or publishes by itself (see below). It is the only thing left before the robots and the release run by themselves. npm is ready: `SA_NPM=ligado` exists and the trusted publisher points here (step 2 of [Set up once](#set-up-once)).
 - **The v2 leftovers.** The unused `Preview` and `Production` environments (**Settings > Environments**) can be deleted, and no v2 secret should exist at the organization level (**Howlks > Settings > Secrets and variables > Actions**).
 
 ## Automation stays off until you turn it on
@@ -35,7 +34,7 @@ Private vulnerability reporting is on (see [COMMUNITY.md](COMMUNITY.md#security-
 To turn the automation on, in **Settings > Secrets and variables > Actions > Variables**:
 
 1. `SA_NPM` with the value `ligado` (done on 2026-12-03, after the npm trusted publisher switch in step 2 below).
-2. `SA_AUTOMACAO` with the value `ligada` (still missing). What it waited for is done: the repository is public, Pages is on and the domain is here (see [Move the domain](#move-the-domain)).
+2. `SA_AUTOMACAO` with the value `ligada` (done on 2026-12-09). What it waited for was done first: the repository is public, Pages is on and the domain is here (see [Move the domain](#move-the-domain)).
 
 To turn it off again, delete the variable (or change its value). Nothing else changes.
 
@@ -85,6 +84,21 @@ Do not start with step 2: from the moment the domain leaves the old repository, 
 So the tested package, the Release asset, `SHA256SUMS.txt`, the sha256 in `/app.json` and the npm file are the same bytes.
 
 No store, no Microsoft or Apple developer account and no certificate are needed: the manager is installed by a command, in the home folder, and the package is checked by its sha256 (see [APP.md](APP.md)).
+
+## Roll back
+
+A change that should not be live is taken back by a new merge, never by rewriting `v3`.
+
+1. Find the merge commit of the pull request that brought it: `gh pr view <PR> --json mergeCommit`.
+2. On a branch from `v3`, run `git revert -m 1 --no-edit <merge commit>` and then give the commit a subject the release reads: `git commit --amend -m "revert: <title of the pull request>"`. git's own subject (`Revert "…"`) releases nothing, because `scripts/version.mjs` reads the type before the colon.
+3. Open the pull request and, when its checks are green, merge it with `npm run ship -- <PR>`. It follows "Release" and "Publish site" and ends with the live check.
+
+What the revert does:
+
+- **A released version** (the change touched `apps/` or `packages/`). `revert` releases the next patch version (`docs/specs/operations/versioning-and-release.md` R2), and the release waits for your approval of the `lancar` and `npm` environments, like any other. The bad version is replaced, not removed: npm does not take a version back, and an installed agent only moves to a greater version (`docs/specs/manager/agent-self-update.md` R3). Installed agents see the new one within 6 hours; the download waits for a click unless the user turned "Atualizar sozinho" on (R1 and R6 there).
+- **Only the site or the data.** The merge starts **Publish site**, which publishes `v3` again in a few minutes.
+
+If the site must go back before the revert is merged: **Actions > Publish site > Run workflow**, choosing the tag of the previous version in "Use workflow from" (`gh workflow run publicar-site.yml --ref v<previous version>`). It publishes the site as it was at that tag, with that tag's `/app.json`. It lasts only until the next publication: any push to `v3` that changes the site or the data, the daily showcase and the weekly catalog publish `v3` again. This path has not been used yet.
 
 ## Owner transition
 

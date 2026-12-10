@@ -1,0 +1,21 @@
+#!/bin/sh
+# Refuses a push to v3 or main of the product repository: a change gets there through a pull request, merged with
+# `npm run ship -- <PR>` (docs/specs/operations/method-gates.md R19, docs/adr/0002-v3-guard.md).
+# It does nothing inside GitHub Actions, where the robots push to v3, and nothing for another remote, such as a fork.
+[ "${GITHUB_ACTIONS:-}" = "true" ] && exit 0
+url=$(printf '%s' "${2:-}" | tr '[:upper:]' '[:lower:]')
+url=${url%/}
+url=${url%.git}
+case "$url" in
+  *[:/]howlks/specialist-gerenciador | *[:/]herbertjulio/specialist-agent) ;;
+  *) exit 0 ;;
+esac
+while read -r _local _local_sha remote _remote_sha; do
+  case "$remote" in
+    refs/heads/v3 | refs/heads/main)
+      echo "pre-push: a push to ${remote#refs/heads/} is refused. Push your branch, open a pull request and merge it with: npm run ship -- <PR>" >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0

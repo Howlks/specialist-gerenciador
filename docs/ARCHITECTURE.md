@@ -67,6 +67,8 @@ specialist-agent/
 | `npm run cli -- catalogo voz` | runs the terminal straight from the code |
 | `npm run build -w specialist-agent` | builds the npm package in `packages/cli/dist` (terminal, agent and window) |
 | `npm run app` | opens the manager from the code, without installing |
+| `npm run check -- core` | before a commit: the types and the tests of one module (`manager`, `web`, `core`, `cli`, `sync`, `brand` or `root`), then the spec references |
+| `npm run ship -- 123` | merges a pull request whose checks are all green, follows the release or the site publishing and ends with the live check ([FLOWS.md](FLOWS.md)) |
 | `npm run live` | says whether the version on `v3` is the one on npm and on the site (exit 0); with `-- --site <commit>`, whether the site was published for a merge that released no version |
 
 The site and manager commands are in [PUBLISHING.md](PUBLISHING.md) and [APP.md](APP.md).

@@ -11,7 +11,7 @@ The "Protect v3" ruleset only blocks deleting the branch and force pushes. Nothi
 
 - `.githooks/pre-push` refuses a local push to `v3` or `main`. `npm install` points `core.hooksPath` at the folder. Inside GitHub Actions the hook does nothing.
 - `npm run ship -- <PR>` is the only way to merge. It refuses a pull request with a failing, pending or missing check.
-- Both are rules of `docs/specs/operations/method-gates.md` (R19 and R21). Neither is written yet: they are the slice at the top of the queue in `docs/STATUS.md`.
+- Both are rules of `docs/specs/operations/method-gates.md` (R19 and R21). The guard is local: `git push --no-verify` and the merge button on GitHub pass by it, and `AGENTS.md` forbids both.
 
 ## Rejected
 
