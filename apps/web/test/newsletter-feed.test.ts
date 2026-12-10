@@ -27,7 +27,7 @@ const W50: NewsletterIssue = {
       ],
     },
     { type: 'heading', level: 3, content: [{ text: 'Detalhe' }] },
-    { type: 'list', ordered: false, items: [[{ text: 'um' }], [{ text: 'dois ' }, { text: 'x', code: true }]] },
+    { type: 'list', ordered: false, items: [[{ text: 'um' }], [{ text: 'dois ' }, { text: '<img src=x onerror="a&b">', code: true }]] },
     { type: 'list', ordered: true, start: 3, items: [[{ text: 'três' }], [{ text: 'quatro' }]] },
     { type: 'list', ordered: true, items: [[{ text: 'primeiro' }], [{ text: 'barra a mais', href: `${SITE}//evil.example/x?a=1#b` }]] },
     {
@@ -123,7 +123,7 @@ describe('an item (R11)', () => {
         '<h2>Segurança</h2>',
         `<p>Veja <a href="${SITE}/items/cache-tax?lang=pt#top">Cache Tax</a> e <a href="https://github.com/a/b?x=1&amp;y=&quot;2&quot;">o repositório</a>: <code>ofuscado</code> &lt;b&gt;não é HTML&lt;/b&gt; &amp; &quot;aspas&quot; d&#39;água</p>`,
         '<h3>Detalhe</h3>',
-        '<ul><li>um</li><li>dois <code>x</code></li></ul>',
+        '<ul><li>um</li><li>dois <code>&lt;img src=x onerror=&quot;a&amp;b&quot;&gt;</code></li></ul>',
         '<ol start="3"><li>três</li><li>quatro</li></ol>',
         // A link to this site goes where the page of the issue takes it: one slash at the start of the path.
         `<ol><li>primeiro</li><li><a href="${SITE}/evil.example/x?a=1#b">barra a mais</a></li></ol>`,
@@ -149,6 +149,47 @@ describe('an item (R11)', () => {
     expect(xml).toContain(`<link>${under}/newsletter/2026-W50</link>`)
   })
 
+  it('a character XML refuses is left out, so a reader can still read the file; the others stay', () => {
+    // Pasted from a terminal or a PDF: control characters, the two last code points of the plane, half of a pair.
+    const refused = [0, 1, 8, 0xb, 0xc, 0x1b, 0x1f, 0xfffe, 0xffff, 0xd800].map((code) => String.fromCharCode(code)).join('')
+    const kept = `tab${String.fromCharCode(9)}e ${String.fromCodePoint(0x1f600)}`
+    const dirty = (word: string) => `${word}${refused}${kept}`
+    const issue: NewsletterIssue = {
+      week: '2026-W50',
+      title: dirty('título'),
+      titleEn: '',
+      blocks: [{ type: 'paragraph', content: [{ text: dirty('texto') }, { text: dirty('código'), code: true }, { text: dirty('link'), href: 'https://github.com/a/b' }] }],
+    }
+    const xml = newsletterFeedXml(SITE, 'SA', [issue])
+    const doc = new DOMParser().parseFromString(xml, 'application/xml')
+    expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
+    expect(doc.querySelector('item > title')?.textContent).toBe(`título${kept}`)
+    expect(doc.querySelector('item > description')?.textContent).toBe(`<p>texto${kept}<code>código${kept}</code><a href="https://github.com/a/b">link${kept}</a></p>`)
+  })
+
+  it('the file is read as XML: the channel, and one item per issue with its five parts', () => {
+    const doc = new DOMParser().parseFromString(newsletterFeedXml(SITE, 'SA', ISSUES), 'application/xml')
+    expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
+    expect(doc.querySelectorAll('channel > item')).toHaveLength(3)
+    for (const item of doc.querySelectorAll('item')) expect([...item.children].map((part) => part.tagName)).toEqual(['title', 'link', 'guid', 'pubDate', 'description'])
+    expect(doc.querySelector('channel > title')?.textContent).toBe('SA · Newsletter')
+    expect(doc.querySelectorAll('item > title')[1].textContent).toBe('Selos & "aspas" <da> semana')
+  })
+
+  it('a heading level and a list start that the data build never writes do not reach the file as typed', () => {
+    const issue = {
+      week: '2026-W50',
+      title: 'T',
+      titleEn: '',
+      blocks: [
+        { type: 'heading', level: '2><script>x</script', content: [{ text: 'a' }] },
+        { type: 'list', ordered: true, start: '3" onclick="x', items: [[{ text: 'b' }]] },
+        { type: 'list', ordered: true, start: 2.5, items: [[{ text: 'c' }]] },
+      ],
+    } as unknown as NewsletterIssue
+    expect(read(description(items(newsletterFeedXml(SITE, 'SA', [issue]))[0]))).toBe('<h2>a</h2>\n<ol><li>b</li></ol>\n<ol><li>c</li></ol>')
+  })
+
   it('an issue whose week cannot be read is left out', () => {
     const list = items(newsletterFeedXml(SITE, 'SA', [text('2026-W54', 'Semana que não existe'), text('../x', 'Outro'), W49]))
     expect(list).toHaveLength(1)
@@ -160,6 +201,9 @@ describe('an item (R11)', () => {
     expect(weekFriday('2026-W01')).toBe('2026-01-02')
     expect(weekFriday('2025-W01')).toBe('2025-01-03')
     expect(weekFriday('2020-W53')).toBe('2021-01-01')
+    // Week 1 is the week of January 4: 2027 starts on a Friday, which still belongs to week 53 of 2026.
+    expect(weekFriday('2027-W01')).toBe('2027-01-08')
+    expect(weekFriday('2026-W53')).toBe('2027-01-01')
     expect(weekFriday('2026-W54')).toBeNull()
     expect(weekFriday('2026-50')).toBeNull()
     expect(weekFriday('')).toBeNull()

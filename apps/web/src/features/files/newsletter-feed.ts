@@ -9,8 +9,22 @@ import { NEWSLETTER_FEED, NEWSLETTER_ROUTE, newsletterRoute } from '@/lib/seo'
 /** How many issues the feed shows (R10). */
 export const NEWSLETTER_FEED_SIZE = 20
 
-/** A text as the content of an element or of an attribute, in XML and in HTML alike. */
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+/**
+ * Whether XML 1.0 lets a file hold this character. One that it does not (a control character pasted from a terminal,
+ * half of a pair) makes a reader refuse the whole feed, and the page of the issue shows nothing wrong.
+ */
+const xmlChar = (code: number) => code === 0x9 || code === 0xa || code === 0xd || (code >= 0x20 && code <= 0xd7ff) || (code >= 0xe000 && code <= 0xfffd) || code >= 0x10000
+
+/** A text as the content of an element or of an attribute, in XML and in HTML alike, without what XML refuses (R11). */
+const esc = (s: string) =>
+  Array.from(s)
+    .filter((char) => xmlChar(char.codePointAt(0) ?? 0))
+    .join('')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 const rfc822 = (day: string) => new Date(`${day}T12:00:00Z`).toUTCString()
 
 /**
@@ -28,12 +42,16 @@ const inline = (parts: readonly NewsletterInline[], site: string) =>
     })
     .join('')
 
+/** A block as its element. Only text goes through `esc`, so nothing else of the data is written as it comes. */
 function block(b: NewsletterBlock, site: string): string {
-  if (b.type === 'heading') return `<h${b.level}>${inline(b.content, site)}</h${b.level}>`
+  if (b.type === 'heading') {
+    const tag = b.level === 3 ? 'h3' : 'h2'
+    return `<${tag}>${inline(b.content, site)}</${tag}>`
+  }
   if (b.type === 'paragraph') return `<p>${inline(b.content, site)}</p>`
   const items = b.items.map((item) => `<li>${inline(item, site)}</li>`).join('')
   if (!b.ordered) return `<ul>${items}</ul>`
-  return `<ol${b.start === undefined ? '' : ` start="${Number(b.start)}"`}>${items}</ol>`
+  return `<ol${Number.isInteger(b.start) ? ` start="${b.start}"` : ''}>${items}</ol>`
 }
 
 /** The body of an issue as HTML, one block per line: the same elements as its page (R4, R11). */

@@ -1,5 +1,6 @@
-// What the newsletter pages work out from an issue: its week in words, its title in the page language and where each
-// of its links goes (site/newsletter.md R1, R5, R6). Pure, so the list, the issue page and the metadata share it.
+// What the newsletter pages and the feed work out from an issue: its week in words and as a date, its title in the
+// page language and where each of its links goes (site/newsletter.md R1, R5, R6, R11). Pure, so the list, the issue
+// page, the metadata and the feed share it.
 import { NEWSLETTER_WEEK_RE, type NewsletterIssue } from '@specialist-agent/core/newsletter'
 import type { Translator } from './i18n/translate'
 
