@@ -3,7 +3,8 @@
 // It refuses a pull request with a failing, pending or missing check, or one that does not follow the pull request
 // policy as GitHub has it at that moment (scripts/pr-policy.mjs), merges exactly the commit that was checked,
 // follows the runs the merge starts ("Validate", "Release", "Publish site") and ends with the live check.
-// It approves nothing: the `lancar` and `npm` environments of "Release" wait for the owner.
+// It approves nothing: the `lancar` and `npm` environments of "Release" wait for the owner. The one thing it asks
+// GitHub to do again is a run whose job no runner ever took: that is not a failure of the change.
 //
 // Usage:
 //   node scripts/ship.mjs <PR> [--wait <minutes>]   exits with 0 only when the change is live
@@ -22,6 +23,8 @@ export const NEEDED = ["Validate", "Install test", "Pull request policy"];
 const PASSED = new Set(["success", "skipped", "neutral"]);
 /** Not part of a delivery, by the start of the name: the watch reports on the other runs, and its own run takes the head of `v3` as its commit. */
 const NOT_FOLLOWED = ["Robot watch"];
+/** How many times a run whose job GitHub never started is run again. */
+const RERUNS = 3;
 /** Between two looks at the runs, and between two tries of the live check. */
 const POLL_MS = 20_000;
 const LIVE_TRIES = 11;
@@ -73,6 +76,16 @@ export function judgeChecks(rollup) {
   };
 }
 
+/**
+ * Whether a run that ended in failure only failed because GitHub never started one of its jobs: every job that did not
+ * pass was cancelled without one step, so no runner took it. A job stopped by a time limit has steps, and a job cut
+ * short by another one's failure has that failure next to it. `jobs` is what `gh run view --json jobs` gives.
+ */
+export function neverStarted(jobs) {
+  const stopped = (Array.isArray(jobs) ? jobs : []).filter((j) => !PASSED.has(j?.conclusion));
+  return stopped.length > 0 && stopped.every((j) => j?.conclusion === "cancelled" && Array.isArray(j.steps) && !j.steps.length);
+}
+
 /** Why this pull request is not merged, with what to do, or "" when it can be. */
 function refusal(view) {
   const n = view.number;
@@ -102,12 +115,45 @@ function policyNow(pr, repo, run) {
 async function follow(sha, pr, { repo, run, out, sleep, now, wait }) {
   const deadline = now() + wait * 60_000;
   const told = new Set();
+  /** The runs asked to run again, by their number: the attempt that failed and how many times it was asked. */
+  const asked = new Map();
+  /**
+   * Whether a run that ended without success is on its way again: GitHub never started one of its jobs, and was asked
+   * to run the failed ones again. A run that was cancelled is somebody's decision, and is left alone.
+   */
+  const again = (r) => {
+    const last = asked.get(r.databaseId);
+    // Asked already, and GitHub still shows the attempt that failed: the new one takes a moment to show.
+    if (last && last.attempt === r.attempt) return true;
+    if (r.conclusion !== "failure") return false;
+    let jobs;
+    try {
+      jobs = JSON.parse(run("gh", ["run", "view", String(r.databaseId), "-R", repo, "--json", "jobs"])).jobs;
+    } catch {
+      return false;
+    }
+    if (!neverStarted(jobs)) return false;
+    const rerun = `gh run rerun ${r.databaseId} -R ${repo} --failed`;
+    const times = (last?.times ?? 0) + 1;
+    if (times > RERUNS) return out(`${r.workflowName}: GitHub did not start a job in ${times} attempts. Later: ${rerun}, then npm run ship -- ${pr}`), false;
+    try {
+      run("gh", rerun.split(" ").slice(1));
+    } catch (e) {
+      return out(`${r.workflowName}: GitHub never started a job, and it could not be run again: ${reason(e)}`), false;
+    }
+    asked.set(r.databaseId, { attempt: r.attempt, times });
+    const names = jobs.filter((j) => j.conclusion === "cancelled").map((j) => `"${j.name}"`).join(", ");
+    out(`${r.workflowName}: GitHub never started ${names} (cancelled with no step). Its failed jobs run again, try ${times} of ${RERUNS}: ${r.url}`);
+    return true;
+  };
   let listed = -1;
   for (;;) {
-    const listedNow = JSON.parse(run("gh", ["run", "list", "-R", repo, "--commit", sha, "--limit", "30", "--json", "workflowName,status,conclusion,url"]));
+    const listedNow = JSON.parse(run("gh", ["run", "list", "-R", repo, "--commit", sha, "--limit", "30", "--json", "workflowName,status,conclusion,url,databaseId,attempt"]));
     const runs = listedNow.filter((r) => !NOT_FOLLOWED.some((name) => r.workflowName.startsWith(name)));
-    const open = runs.filter((r) => r.status !== "completed");
-    const failed = runs.filter((r) => r.status === "completed" && !PASSED.has(r.conclusion));
+    const ended = runs.filter((r) => r.status === "completed" && !PASSED.has(r.conclusion));
+    const retried = ended.filter(again);
+    const open = [...runs.filter((r) => r.status !== "completed"), ...retried];
+    const failed = ended.filter((r) => !retried.includes(r));
     if (failed.length) {
       for (const r of failed) out(`${r.workflowName}  ${r.conclusion}  ${r.url}`);
       return "Not live: a run of the merge commit failed. Fix it in a new pull request, or roll back (docs/PUBLISHING.md).";
