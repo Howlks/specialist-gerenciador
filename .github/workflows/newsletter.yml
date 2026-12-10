@@ -36,6 +36,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          # No npm cache in a job that can push, even if package.json names a package manager one day.
+          package-manager-cache: false
       # The catalog builder the script reuses imports a package. No install script runs in a job that can push.
       - name: Install dependencies · Instalar as dependências
         run: npm ci --ignore-scripts

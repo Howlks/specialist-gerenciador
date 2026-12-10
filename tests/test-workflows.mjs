@@ -1,6 +1,7 @@
 // The GitHub Actions workflows, read as text: gates, pinned actions, permissions, concurrency, bot pushes and secrets.
 // docs/specs/operations/gates-and-secrets.md (R1 to R4, R17 to R19, R24 to R27), community-showcase.md (R12 to R18),
-// author-claim.md (R10 to R12), catalog-changes-feed.md (R8) and method-gates.md (R18, R23, R23a).
+// author-claim.md (R10 to R12), catalog-changes-feed.md (R8), numbers-dashboard.md (R8), weekly-newsletter.md (R8)
+// and method-gates.md (R18, R23, R23a).
 // Nothing here runs a workflow: the files are parsed with a small reader for the subset of YAML they use.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -651,31 +652,65 @@ test("the numbers dashboard: weekly, gated, contents only, its own file, nothing
   }
 });
 
-test("the weekly newsletter: Friday, gated, contents only, the whole history, only the draft folder saved (weekly-newsletter R8)", () => {
+test("the weekly newsletter: one Friday tick, gated, contents only, no secret, the whole history, only the draft folder saved (weekly-newsletter R8)", () => {
   const wf = byFile["newsletter.yml"];
+  const code = (lines) => lines.map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
   assert.equal(wf.name, "Weekly newsletter · Newsletter semanal");
+  // Nothing at the top but these keys, and one job: a top-level `env:` or a second job would escape what is pinned below.
+  assert.deepEqual(Object.keys(children(wf.lines)), ["name", "on", "permissions", "concurrency", "jobs"]);
+  assert.deepEqual(Object.keys(wf.jobs), ["draft"]);
   assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
-  assert.match(children(wf.on).schedule.lines.join("\n"), /cron: "\d+ \d+ \* \* 5"/);
+  // One tick, on Friday: a second cron line, or the Friday one commented out, fails here.
+  const crons = code(children(wf.on).schedule.lines);
+  assert.equal(crons.length, 1);
+  assert.match(crons[0], /^- cron: "\d+ \d+ \* \* 5"$/);
   assert.deepEqual(wf.permissions, { contents: "write" });
+  // A group of its own: no other workflow uses it, so a long run of another robot never takes the place of this one.
   assert.deepEqual(wf.concurrency, { group: "newsletter", "cancel-in-progress": "false" });
+  assert.deepEqual(workflows.filter((w) => w.concurrency?.group === "newsletter").map((w) => w.file), ["newsletter.yml"]);
   const job = wf.jobs.draft;
+  assert.deepEqual(Object.keys(children(job.lines)), ["name", "if", "runs-on", "timeout-minutes", "steps"]);
   assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
-  assert.equal(job.permissions, null);
   assert.equal(job.timeout, "10");
-  // The dependencies the catalog builder needs (no install script next to a token that pushes), the script, then the
-  // commit of the draft folder and of nothing else.
+  // Five steps with these lines and no other: no step is skipped, allowed to fail or handed a variable.
+  const all = steps(job).map((s) => code(s.split("\n")));
+  assert.equal(all.length, 5);
+  // The checkout keeps its token for the push and brings the whole history: the script compares today with a commit
+  // made at least 7 days ago, and the default checkout brings only the last one.
+  assert.match(all[0][0], /^- uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+$/);
+  assert.deepEqual(all[0].slice(1), ["with:", "fetch-depth: 0"]);
+  // Node, with the npm cache off: nothing a pull request stored is restored in a job that can push.
+  assert.match(all[1][0], /^- uses: actions\/setup-node@[0-9a-f]{40} # v[\d.]+$/);
+  assert.deepEqual(all[1].slice(1), ["with:", "node-version: 24", "package-manager-cache: false"]);
+  // The dependencies the catalog builder imports, with no install script, then the script.
+  assert.deepEqual(all[2], ["- name: Install dependencies · Instalar as dependências", "run: npm ci --ignore-scripts"]);
+  assert.deepEqual(all[3], ["- name: Write the draft of the week · Escrever o rascunho da semana", "run: node scripts/newsletter.mjs"]);
+  // The save, line by line: only the draft folder is staged (a new file counts as a change), one commit, then the
+  // rebase and the second try of the other data robots.
+  assert.deepEqual(all[4].slice(0, 2), ["- name: Save if it changed · Salvar se mudou", "run: |"]);
   assert.equal(job.runs.length, 3);
-  assert.deepEqual(job.runs.slice(0, 2), ["npm ci --ignore-scripts", "node scripts/newsletter.mjs"]);
-  assert.deepEqual(job.runs[2].match(/^\s*git add .*$/gm).map((l) => l.trim()), ["git add data/newsletter"]);
-  assert.match(job.runs[2], /if git diff --cached --quiet; then/);
-  assert.deepEqual(job.runs[2].match(/^\s*git commit .*$/gm).map((l) => l.trim()), ['git commit -m "chore(newsletter): write the draft of the week"']);
-  const text = job.lines.join("\n");
-  assert.deepEqual(text.match(/uses: [^@\s]+/g), ["uses: actions/checkout", "uses: actions/setup-node"]);
-  // The script compares with a commit of at least 7 days ago, so the checkout brings the whole history of the branch.
-  assert.match(text, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n(?:\s+#.*\n)*\s+fetch-depth: 0\n/);
-  // No secret at all: the push uses the token the checkout keeps, and the script uses no network. No npm cache either.
-  assert.equal(text.match(/secrets\.\w+/g), null);
-  assert.ok(!/GITHUB_TOKEN|GH_TOKEN|cache:|npm test/.test(text));
+  assert.deepEqual(code(job.runs[2].split("\n")), [
+    "git add data/newsletter",
+    "if git diff --cached --quiet; then",
+    'echo "The draft did not change."',
+    "exit 0",
+    "fi",
+    'git config user.name "github-actions[bot]"',
+    'git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
+    'git commit -m "chore(newsletter): write the draft of the week"',
+    "for tentativa in 1 2; do",
+    'if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then',
+    "exit 0",
+    "fi",
+    "git rebase --abort 2>/dev/null || true",
+    'echo "The push failed (attempt $tentativa)."',
+    "done",
+    "exit 1",
+  ]);
+  // No secret, no token, no variable for a step and no expression, anywhere in the file: the push uses the token the
+  // checkout keeps, and the script uses no network.
+  const file = code(wf.lines).join("\n");
+  assert.ok(!/\bsecrets\b|github\.token|GITHUB_TOKEN|GH_TOKEN|\benv:|\$\{\{/.test(file));
 });
 
 test("a robot that saves catalog data runs npm test first, on what it is about to save (method-gates R23a)", () => {

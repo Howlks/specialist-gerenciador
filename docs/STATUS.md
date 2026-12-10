@@ -11,14 +11,15 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
 1. Weekly newsletter, the pages on the site and the feed (`specs/operations/weekly-newsletter.md` R9 to R12).
-2. Weekly newsletter, the curator is told when a draft is saved (`specs/operations/weekly-newsletter.md` R13).
-3. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
-4. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
-5. Weekly health report (R24).
-6. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
-7. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
-8. Module boundaries, the listed exceptions: a public path for the test helpers of the core, so the 15 imports by path from the tests of the manager and of the terminal leave the list (R3, R7).
-9. Numbers dashboard, the site serves the file at `/numbers.json` (`specs/operations/numbers-dashboard.md` R9).
+2. Weekly newsletter, each draft compares from the commit the draft before read, so no change falls between two weeks (`specs/operations/weekly-newsletter.md` R14).
+3. Weekly newsletter, the curator is told when a draft is saved (`specs/operations/weekly-newsletter.md` R13).
+4. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
+5. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
+6. Weekly health report (R24).
+7. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
+8. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
+9. Module boundaries, the listed exceptions: a public path for the test helpers of the core, so the 15 imports by path from the tests of the manager and of the terminal leave the list (R3, R7).
+10. Numbers dashboard, the site serves the file at `/numbers.json` (`specs/operations/numbers-dashboard.md` R9).
 
 ## Parked
 
