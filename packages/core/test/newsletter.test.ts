@@ -1,5 +1,5 @@
 // The weekly newsletter files: the header, the blocks of the body and the published issues the data build keeps
-// (operations/weekly-newsletter.md R2, R9 to R11). Every file here is made up.
+// (operations/weekly-newsletter.md R2, R9 to R11, R14). Every file here is made up.
 import { describe, expect, it } from 'vitest'
 import { NEWSLETTER_WEEK_RE, newsletterBlocks, newsletterInline, newsletterIssues, readNewsletter } from '../src/newsletter.ts'
 
@@ -9,7 +9,7 @@ const HEADER = 'week: 2026-W50\ntitle: Selos da semana\ntitleEn: Seals of the we
 const char = (code: number) => String.fromCharCode(code)
 const NO_HEADER = 'no header: a `---` line, the four keys and a `---` line'
 const NO_FLAG = 'the header has no `published: true` or `published: false`'
-const unread = (body: string, problem: string) => ({ published: null, week: '', title: '', titleEn: '', body, problem })
+const unread = (body: string, problem: string) => ({ published: null, week: '', title: '', titleEn: '', commit: '', body, problem })
 
 describe('readNewsletter (R2, R7, R11)', () => {
   it('reads the four keys and the body after the header', () => {
@@ -18,6 +18,7 @@ describe('readNewsletter (R2, R7, R11)', () => {
       week: '2026-W50',
       title: 'Selos da semana',
       titleEn: 'Seals of the week',
+      commit: '',
       body: '## Segurança\n\nNada mudou.\n',
       problem: null,
     })
@@ -25,7 +26,7 @@ describe('readNewsletter (R2, R7, R11)', () => {
 
   it('reads a file with a BOM, CRLF, blank lines before the header and quoted values', () => {
     const text = `${char(0xfeff)}\r\n---\r\nweek: "2026-W50"\r\ntitle: 'Selos: o que mudou'\r\ntitleEn:\r\npublished: false\r\n---\r\n\r\nUma linha.\r\nOutra.\r\n`
-    expect(readNewsletter(text)).toEqual({ published: false, week: '2026-W50', title: 'Selos: o que mudou', titleEn: '', body: 'Uma linha.\nOutra.\n', problem: null })
+    expect(readNewsletter(text)).toEqual({ published: false, week: '2026-W50', title: 'Selos: o que mudou', titleEn: '', commit: '', body: 'Uma linha.\nOutra.\n', problem: null })
   })
 
   it('reads `published` as the draft script does: true or yes is published, false is a draft, the rest is neither', () => {
@@ -45,7 +46,16 @@ describe('readNewsletter (R2, R7, R11)', () => {
 
   it('the keys are read in any letter case, and a header closed on the last line of the file is a header', () => {
     expect(readNewsletter(file('WEEK: 2026-W50\nTitle: A\nTITLEEN: B\nPublished: TRUE'))).toMatchObject({ published: true, week: '2026-W50', title: 'A', titleEn: 'B', problem: null })
-    expect(readNewsletter('---\nweek: 2026-W50\ntitle: A\ntitleEn:\npublished: false\n---')).toEqual({ published: false, week: '2026-W50', title: 'A', titleEn: '', body: '', problem: null })
+    expect(readNewsletter('---\nweek: 2026-W50\ntitle: A\ntitleEn:\npublished: false\n---')).toEqual({ published: false, week: '2026-W50', title: 'A', titleEn: '', commit: '', body: '', problem: null })
+  })
+
+  it('reads the `commit` line the draft script writes, a fifth key a header may have (R14)', () => {
+    const id = '0123456789abcdef0123456789abcdef01234567'
+    expect(readNewsletter(file(`${HEADER}\npublished: false\ncommit: ${id}`))).toMatchObject({ published: false, title: 'Selos da semana', commit: id, problem: null })
+    expect(readNewsletter(file(`${HEADER}\nCOMMIT : "${id}"\npublished: true`))).toMatchObject({ published: true, commit: id, problem: null })
+    // An empty line names no commit; the key twice is a header that is not read.
+    expect(readNewsletter(file(`${HEADER}\npublished: true\ncommit:`))).toMatchObject({ published: true, commit: '', problem: null })
+    expect(readNewsletter(file(`${HEADER}\ncommit: ${id}\npublished: true\ncommit: ${id}`))).toMatchObject({ published: null, commit: '', problem: 'the header has `commit` twice' })
   })
 
   it('a text with no header has no flag and keeps the whole text as the body', () => {
@@ -58,8 +68,8 @@ describe('readNewsletter (R2, R7, R11)', () => {
     expect(readNewsletter('---\rweek: 2026-W50\rpublished: true\r---\r')).toMatchObject({ published: null, problem: NO_HEADER })
   })
 
-  it('a header with a line that is not one of the four keys, or with a key twice, is not read', () => {
-    const not = (line: string) => `the header has a line that is not \`week\`, \`title\`, \`titleEn\` or \`published\`: "${line}"`
+  it('a header with a line that is not one of its keys, or with a key twice, is not read', () => {
+    const not = (line: string) => `the header has a line that is not \`week\`, \`title\`, \`titleEn\`, \`published\` or \`commit\`: "${line}"`
     expect(readNewsletter(file(`${HEADER}\nauthor: me\npublished: true`))).toEqual(unread('## Segurança\n\nNada mudou.\n', not('author: me')))
     expect(readNewsletter(file(`${HEADER}\npublised: true`)).problem).toBe(not('publised: true'))
     expect(readNewsletter(file(`${HEADER}\n# a note\npublished: true`)).problem).toBe(not('# a note'))
@@ -74,7 +84,7 @@ describe('readNewsletter (R2, R7, R11)', () => {
     const start = '---\nweek: 2026-W50\ntitle: A\npublished: true\n----\n\nTexto.\n'
     expect(readNewsletter(start)).toMatchObject({ published: null, problem: NO_HEADER })
     // With a rule line further down, the header would run up to it: the line that is not a key stops the reading.
-    expect(readNewsletter(`${start}\n---\n\nMais.\n`)).toMatchObject({ published: null, problem: 'the header has a line that is not `week`, `title`, `titleEn` or `published`: "----"' })
+    expect(readNewsletter(`${start}\n---\n\nMais.\n`)).toMatchObject({ published: null, problem: 'the header has a line that is not `week`, `title`, `titleEn`, `published` or `commit`: "----"' })
   })
 
   it('the week pattern takes weeks 01 to 53 and nothing else', () => {
@@ -297,6 +307,9 @@ describe('newsletterIssues (R9, R11)', () => {
     expect(issues.map((i) => i.week)).toEqual(['2027-W01', '2026-W50', '2026-W09'])
     expect(issues[1]).toEqual({ week: '2026-W50', title: 'Semana 2026-W50', titleEn: '', blocks: [{ type: 'paragraph', content: [{ text: 'Texto.' }] }] })
     expect(newsletterIssues([])).toEqual({ issues: [], problems: [] })
+    // The `commit` line of the draft script is accepted, and is not part of the issue (R14).
+    const named = { name: '2026-W50.md', text: file(`week: 2026-W50\ntitle: Semana 2026-W50\ntitleEn:\npublished: true\ncommit: ${'a'.repeat(40)}`, 'Texto.\n') }
+    expect(newsletterIssues([named])).toEqual({ issues: [issues[1]], problems: [] })
   })
 
   it('names the file and the reason of each thing that stops the build, in name order, and keeps none of those files', () => {
@@ -316,7 +329,7 @@ describe('newsletterIssues (R9, R11)', () => {
       { name: '2026-W38.md', text: file('week: 2026-W38\ntitle: x\nauthor: me\npublished: true') },
     ])
     expect(problems).toEqual([
-      '2026-W38.md: the header has a line that is not `week`, `title`, `titleEn` or `published`: "author: me"',
+      '2026-W38.md: the header has a line that is not `week`, `title`, `titleEn`, `published` or `commit`: "author: me"',
       '2026-W39.md: the header has `title` twice',
       `2026-W40.md: ${NO_HEADER}`,
       `2026-W41.md: ${NO_FLAG}`,
