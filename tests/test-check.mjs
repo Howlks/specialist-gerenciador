@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Tests of the check before a commit (docs/specs/operations/method-gates.md R20), with made-up commands in place of
+// Tests of the check before a commit (docs/specs/operations/delivery-commands.md R2), with made-up commands in place of
 // npm and node.
 //   node --test tests/test-check.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { MODULES, main, nodeOk, parseArgs, plan } from "../scripts/check.mjs";
 
 /** A `run` that records each command and answers with the exit code of the first matching entry in `fail`. */
@@ -101,11 +101,14 @@ test("it stops before any step: old Node, no dependencies, no module", async () 
   assert.match(wrong.lines.join("\n"), /unknown module: nope\. One or more of: manager, web, core, cli, sync, brand, root/);
 });
 
-test("the root tests are one list: npm test runs it, and every file in it exists", () => {
+test("the root tests are a pattern, not a list: npm test runs every tests/test-*.mjs (method-gates R14)", () => {
   const { scripts } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(scripts.test, /&& npm run test:root$/);
-  const files = scripts["test:root"].replace(/^node --test /, "").split(" ");
-  assert.ok(files.length > 10);
-  for (const file of files) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} is in test:root and not in the repository`);
+  // Quoted, so Node expands it the same way on every system; no file is named.
+  assert.equal(scripts["test:root"], 'node --test "tests/test-*.mjs"');
+  // Every script in tests/ is a test the pattern finds: a helper would live in a folder.
+  const here = readdirSync(new URL("./", import.meta.url), { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name);
+  assert.ok(here.length > 15);
+  for (const name of here) assert.match(name, /^test-[\w-]+\.mjs$/, `tests/${name} is outside the pattern of npm test`);
   assert.equal(scripts.check, "node scripts/check.mjs");
 });

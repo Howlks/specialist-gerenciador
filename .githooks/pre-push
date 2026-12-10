@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refuses a push to v3 or main of the product repository: a change gets there through a pull request, merged with
-# `npm run ship -- <PR>` (docs/specs/operations/method-gates.md R19, docs/adr/0002-v3-guard.md).
+# `npm run ship -- <PR>` (docs/specs/operations/delivery-commands.md R1, docs/adr/0002-v3-guard.md).
 # It does nothing inside GitHub Actions, where the robots push to v3, and nothing for another remote, such as a fork.
 [ "${GITHUB_ACTIONS:-}" = "true" ] && exit 0
 url=$(printf '%s' "${2:-}" | tr '[:upper:]' '[:lower:]')

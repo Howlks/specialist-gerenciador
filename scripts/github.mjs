@@ -31,6 +31,8 @@ export const LABELS = {
   videos: { color: "C5DEF5", description: "Video suggestions for curation · Sugestões de vídeos para a curadoria", old: [] },
   // Read by the pull request policy (scripts/pr-policy.mjs): it lets a second open pull request of the same person through.
   urgent: { color: "D93F0B", description: "Cannot wait for the open pull request · Não pode esperar o pull request aberto", old: [] },
+  // Put by the robot watch (scripts/robot-watch.mjs) on the issue of a workflow that is failing.
+  robot: { color: "B60205", description: "A robot of the repository is failing · Um robô do repositório está falhando", old: [] },
 };
 
 const lower = (s) => String(s ?? "").toLowerCase();
@@ -114,6 +116,8 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
     comment: (n, body) => call("POST", `issues/${n}/comments`, { body }),
     removeLabel: (n, name) => call("DELETE", `issues/${n}/labels/${encodeURIComponent(name)}`, null, { allow404: true }),
     addLabels: (n, labels) => call("POST", `issues/${n}/labels`, { labels }),
+    // What the robot watch reads (scripts/robot-watch.mjs): the jobs of a run, 100 at most, with their conclusion.
+    runJobs: async (id) => (await call("GET", `actions/runs/${id}/jobs?per_page=${PER_PAGE}`))?.jobs ?? [],
   };
 }
 

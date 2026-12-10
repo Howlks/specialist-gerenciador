@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tests of the merge command (docs/specs/operations/method-gates.md R21), with made-up answers from `gh` and from the
+// Tests of the merge command (docs/specs/operations/delivery-commands.md R3), with made-up answers from `gh` and from the
 // live check, and a clock that only moves when the script waits.
 //   node --test tests/test-ship.mjs
 import { test } from "node:test";
@@ -191,6 +191,14 @@ test("a run fails after the merge: says which one and does not call it live", as
   assert.match(w.lines.join("\n"), /Validate · Validar {2}failure {2}https:\/\/example\.test\/Validate/);
   assert.match(w.lines.at(-1), /^Not live: a run of the merge commit failed/);
   assert.equal(w.lived(), 0);
+});
+
+test("the robot watch is not part of the delivery: its runs neither hold nor fail the merge", async () => {
+  const watch = (status, conclusion) => workflow("Robot watch · Vigia dos robôs", status, conclusion);
+  const w = world({ polls: [[...DONE, watch("completed", "failure"), watch("completed", "cancelled"), watch("in_progress", null)]] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.ok(!w.lines.join("\n").includes("Robot watch"));
+  assert.match(w.lines.at(-1), /^Live: /);
 });
 
 test("a run waits for an approval: says so once, then gives up after the wait and says how to go on", async () => {
