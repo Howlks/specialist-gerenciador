@@ -675,8 +675,9 @@ test("the weekly newsletter: one Friday tick, gated, contents only, no secret, t
   // Five steps with these lines and no other: no step is skipped, allowed to fail or handed a variable.
   const all = steps(job).map((s) => code(s.split("\n")));
   assert.equal(all.length, 5);
-  // The checkout keeps its token for the push and brings the whole history: the script compares today with a commit
-  // made at least 7 days ago, and the default checkout brings only the last one.
+  // The checkout keeps its token for the push and brings the whole history: the script compares today with an older
+  // commit (the one the draft before names, or one made at least 7 days ago), and the default checkout brings only the
+  // last one.
   assert.match(all[0][0], /^- uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+$/);
   assert.deepEqual(all[0].slice(1), ["with:", "fetch-depth: 0"]);
   // Node, with the npm cache off: nothing a pull request stored is restored in a job that can push.

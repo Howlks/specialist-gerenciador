@@ -25,8 +25,8 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 
 ## Files
 
-- `scripts/newsletter.mjs:46` — `compare`, what changed between the two sides (R3 to R5); `:95` — `sections`, the template (R2 to R5); `:124` — `draft`, the header and the rewrite of the sections (R2, R7); `:151` — `load`, one side from its five data files (R1, R6); `:181` — `main`, the two commits and the exit code (R1, R6, R14)
-- `packages/core/src/newsletter.ts:68` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:202` — `newsletterBlocks`, the blocks of the body (R10); `:256` — `newsletterIssues`, the published files and what stops the build (R9, R11)
+- `scripts/newsletter.mjs:51` — `compare`, what changed between the two sides (R3 to R5); `:100` — `sections`, the template (R2 to R5); `:129` — `draft`, the header and the rewrite of the sections (R2, R7); `:155` — `withCommit`, the `commit` line (R14); `:168` — `load`, one side from its five data files (R1, R6); `:227` — `main`, the two commits and the exit code (R1, R6, R14)
+- `packages/core/src/newsletter.ts:71` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:206` — `newsletterBlocks`, the blocks of the body (R10); `:260` — `newsletterIssues`, the published files and what stops the build (R9, R11)
 - `scripts/data.mjs:246` — `readNewsletterFiles`, the `.md` files of the folder; `:177` — `gonePage`, the pages the catalog no longer has (R11)
 - `scripts/changes.mjs:59` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:41` — `buildPublicCatalog`, the catalog with its seals (R1)

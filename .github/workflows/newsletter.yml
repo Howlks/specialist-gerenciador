@@ -2,7 +2,8 @@ name: Weekly newsletter · Newsletter semanal
 
 # Every Friday and when you ask in the Actions tab.
 # Writes the draft of the week's newsletter to data/newsletter/<week>.md: the seals and findings that changed, the items
-# and packs that came in or left and the biggest star gains since the last commit made at least 7 days ago. The draft says
+# and packs that came in or left and the biggest star gains since the commit the draft of the week before names (with no
+# such commit, since the last one made at least 7 days ago). The draft names its own commit in its header. It says
 # `published: false`: a person reviews it, completes it and publishes it in a pull request, which runs "Validate". A file
 # already published is never rewritten. Nothing comes from anyone's computer and the script uses no network: it reads the
 # repository and its history. The bot pushes the draft straight to the branch, like the other data robots (a pull request
@@ -31,7 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The script compares today with a commit made at least 7 days ago: the default checkout brings only the last one.
+          # The script compares today with an older commit, the one the draft before names or one made at least 7 days
+          # ago: the default checkout brings only the last one.
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
