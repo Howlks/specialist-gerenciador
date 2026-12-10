@@ -16,6 +16,7 @@ on:
       - "Publish site · Publicar o site"
       - "Catalog security · Segurança do catálogo"
       - "Suggest videos · Sugerir vídeos"
+      - "Numbers dashboard · Painel de números"
     types: [completed]
   workflow_dispatch:
     inputs:

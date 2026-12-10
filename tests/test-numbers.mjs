@@ -114,6 +114,15 @@ test("a number that did not arrive is null, and the others stay (R4)", async (t)
   );
 });
 
+test("a search that GitHub cut short gives no number (R4)", async (t) => {
+  const root = folder(t);
+  const net = network({ [OPEN]: () => json({ total_count: 2, incomplete_results: true }), [PACKS]: () => json({ total_count: 7, incomplete_results: false }) });
+  const { code, lines } = await run(root, net);
+  assert.equal(code, 0);
+  assert.equal(stored(root), file(FIRST.replace('"openIssues":4', '"openIssues":null')));
+  assert.deepEqual(lines, ["numbers: 2026-W50 written to data/numbers.json (npm 321, releases 125, stars 12, forks 3, open issues no answer, packs submitted 7)."]);
+});
+
 test("no network source answers: exit 1 and nothing written (R4)", async (t) => {
   const down = () => json({ message: "down" }, 503);
   const net = network({ [NPM]: down, [REPOSITORY]: down, [OPEN]: down, [PACKS]: down, [`${RELEASES} page=1`]: down });
