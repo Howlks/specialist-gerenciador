@@ -11,8 +11,8 @@ const ASK_ICON: Record<AccessKind, IconName> = { internet: 'globe', terminal: 't
 const short = (commit: string | null | undefined) => (commit ? commit.slice(0, 7) : '')
 /** A finding's sentence inside the "Por causa de:" list: without its final period and with a lower-case first letter (not in an acronym). */
 const inList = (sentence: string) => {
-  const s = sentence.trim().replace(/\.$/, '')
-  return /^\p{Lu}\p{Ll}/u.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s
+  const text = sentence.trim().replace(/\.$/, '')
+  return /^\p{Lu}\p{Ll}/u.test(text) ? text[0]!.toLowerCase() + text.slice(1) : text
 }
 
 /** The summary, what the new version starts to ask for and the instruction text, before and after. */
