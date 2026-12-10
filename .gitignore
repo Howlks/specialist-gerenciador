@@ -13,3 +13,6 @@ catalog/cursos.json
 catalog/npm.json
 catalog/repo.json
 catalog/community.json
+# Claude Code: only the shared commands are versioned.
+.claude/*
+!.claude/commands/
