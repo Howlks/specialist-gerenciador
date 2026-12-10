@@ -17,6 +17,7 @@ on:
       - "Catalog security · Segurança do catálogo"
       - "Suggest videos · Sugerir vídeos"
       - "Numbers dashboard · Painel de números"
+      - "Weekly newsletter · Newsletter semanal"
     types: [completed]
   workflow_dispatch:
     inputs:

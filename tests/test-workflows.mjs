@@ -662,9 +662,10 @@ test("the weekly newsletter: Friday, gated, contents only, the whole history, on
   assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
   assert.equal(job.permissions, null);
   assert.equal(job.timeout, "10");
-  // The dependencies the catalog builder needs, the script, then the commit of the draft folder and of nothing else.
+  // The dependencies the catalog builder needs (no install script next to a token that pushes), the script, then the
+  // commit of the draft folder and of nothing else.
   assert.equal(job.runs.length, 3);
-  assert.deepEqual(job.runs.slice(0, 2), ["npm ci", "node scripts/newsletter.mjs"]);
+  assert.deepEqual(job.runs.slice(0, 2), ["npm ci --ignore-scripts", "node scripts/newsletter.mjs"]);
   assert.deepEqual(job.runs[2].match(/^\s*git add .*$/gm).map((l) => l.trim()), ["git add data/newsletter"]);
   assert.match(job.runs[2], /if git diff --cached --quiet; then/);
   assert.deepEqual(job.runs[2].match(/^\s*git commit .*$/gm).map((l) => l.trim()), ['git commit -m "chore(newsletter): write the draft of the week"']);
@@ -672,9 +673,9 @@ test("the weekly newsletter: Friday, gated, contents only, the whole history, on
   assert.deepEqual(text.match(/uses: [^@\s]+/g), ["uses: actions/checkout", "uses: actions/setup-node"]);
   // The script compares with a commit of at least 7 days ago, so the checkout brings the whole history of the branch.
   assert.match(text, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n(?:\s+#.*\n)*\s+fetch-depth: 0\n/);
-  // No secret at all: the push uses the token the checkout keeps, and the script uses no network.
+  // No secret at all: the push uses the token the checkout keeps, and the script uses no network. No npm cache either.
   assert.equal(text.match(/secrets\.\w+/g), null);
-  assert.ok(!/GITHUB_TOKEN|GH_TOKEN/.test(text));
+  assert.ok(!/GITHUB_TOKEN|GH_TOKEN|cache:|npm test/.test(text));
 });
 
 test("a robot that saves catalog data runs npm test first, on what it is about to save (method-gates R23a)", () => {

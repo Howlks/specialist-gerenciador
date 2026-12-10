@@ -2,6 +2,7 @@
 // The newsletter draft of the week (docs/specs/operations/weekly-newsletter.md R1 to R7): what changed between the
 // public catalog of the last commit made at least 7 days ago and today's, as fixed-template text. No AI and no network.
 // A person reviews the file, completes it and sets `published: true`; nothing here publishes.
+// The Action "Weekly newsletter" runs it every Friday (R8).
 //
 // Usage:
 //   node scripts/newsletter.mjs   writes data/newsletter/<week>.md, or rewrites its three generated sections
