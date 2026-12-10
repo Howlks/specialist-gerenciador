@@ -8,7 +8,7 @@
 
 ## Rules
 
-R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`. `data/changes.json` is not an input of the data build: the site reads it directly for `/feed.xml` (`operations/catalog-changes-feed.md`).
+R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`. The cover files of `apps/web/public/covers/` are an input too: the build reads their names (`site/pack-cover.md` R3). `data/changes.json` is not an input of the data build: the site reads it directly for `/feed.xml` (`operations/catalog-changes-feed.md`).
 R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`. Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal), when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28) and, when the stats know the weekly gain, `trending` (`core/catalog-format.md` R22).
@@ -35,9 +35,9 @@ R24. `community.json` is the public feed of the community packs, with English ke
 
 ## Files
 
-- `scripts/data.mjs:172` — `generateData`; `:199` — `readInputs`; `:209` — `main`; `:32` — `npmVersion`; `:47` — `repoStats`; `:66` — `mergeContributors`; `:99` — `contributorList` (R23)
+- `scripts/data.mjs:173` — `generateData`; `:203` — `readInputs`; `:214` — `main`; `:33` — `npmVersion`; `:48` — `repoStats`; `:67` — `mergeContributors`; `:100` — `contributorList` (R23)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
-- `scripts/public-catalog.mjs:39` — `buildPublicCatalog`; `:15` — `sealOf`; `:34` — `gateRisk`
+- `scripts/public-catalog.mjs:41` — `buildPublicCatalog`; `:16` — `sealOf`; `:35` — `gateRisk`
 - `scripts/feed-app.mjs:13` — `agentPackage`; `:20` — `buildAppFeed`; `:50` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:14` — checks the files in `catalog/`

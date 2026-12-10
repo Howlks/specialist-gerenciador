@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { CATALOG, itemColor, themeColor, isAdvancedEntry, itemById, type Pack } from '@/lib/catalog'
-import { packRoute } from '@/lib/seo'
+import { COVER_SIZE, packCover, packRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Rich } from '@/lib/i18n/Rich'
@@ -52,6 +52,14 @@ export function usePackState(pack: Pack) {
 }
 
 type PackState = ReturnType<typeof usePackState>
+
+/**
+ * The pack's cover (site/pack-cover.md R3, R5). It is decoration: the name, the theme and the warnings are in the HTML
+ * next to it, so the `alt` is empty. The card loads it only when it comes near the screen; the pack page, at once.
+ */
+export function PackCover({ pack, className, lazy }: { pack: Pack; className?: string; lazy?: boolean }) {
+  return <img data-cover="" className={className} src={packCover(pack)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading={lazy ? 'lazy' : undefined} decoding="async" />
+}
 
 /** The theme, "Pack da casa" and advanced-use tags (site/packs.md R14, R21). */
 export function PackTags({ pack, items, className }: { pack: Pack; items: PackState['items']; className?: string }) {
@@ -143,6 +151,7 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
   const name = T.tx(pack, 'name')
   return (
     <article className={s.pack} id={`pack-${pack.id}`}>
+      <PackCover pack={pack} className={s.cover} lazy />
       <PackTags pack={pack} items={items} />
       <H className={s.name}>{name}</H>
       {phrase && <p className={s.tagline}>{phrase}</p>}

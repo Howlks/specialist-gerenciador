@@ -85,6 +85,20 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('packs/index.html')).toBe(read('packs.html'))
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
   })
+  it('the page of a pack with a cover points to it in the share image, and the cover file is exported (pack-cover.md R1, R4)', () => {
+    const packs: { id: string; cover?: string }[] = JSON.parse(read('catalog.json')).pacotes
+    const withCover = packs.filter((p) => p.cover)
+    expect(withCover.length).toBeGreaterThan(0)
+    for (const p of withCover) {
+      expect(p.cover).toMatch(/^\/covers\/[a-z0-9._-]+\.png$/)
+      expect(existsSync(join(OUT, p.cover!.slice(1))), p.cover).toBe(true)
+      const html = read(`packs/${p.id}.html`)
+      expect(html, p.id).toContain(`<meta property="og:image" content="${config.marca.url}${p.cover}"`)
+      expect(html, p.id).toContain(`<meta name="twitter:image" content="${config.marca.url}${p.cover}"`)
+    }
+    // A pack with no cover of its own or of its theme keeps the default image.
+    for (const p of packs.filter((x) => !x.cover)) expect(read(`packs/${p.id}.html`), p.id).toContain(`<meta property="og:image" content="${config.marca.url}/og.png"`)
+  })
   it('each old Portuguese address is a redirect page to its new address (R18)', () => {
     for (const [old, to] of Object.entries(REDIRECTS)) {
       const html = read(`${old.slice(1)}.html`)

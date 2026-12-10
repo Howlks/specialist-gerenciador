@@ -10,14 +10,15 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Pack cover, first slice (`specs/planned/pack-cover.md`).
-2. Nothing fails in silence: `npm test` finds every `tests/test-*.mjs` by pattern, the CSS modules test passes again, "Robot watch" opens an issue when a robot fails, and "Catalog security" runs the tests before it pushes (R14, R23).
+1. Nothing fails in silence: `npm test` finds every `tests/test-*.mjs` by pattern, the CSS modules test passes again, "Robot watch" opens an issue when a robot fails, and "Catalog security" runs the tests before it pushes (R14, R23).
+2. Module boundaries test, with the nine known exceptions and the ceiling of bare errors (R1 to R9).
 3. Numbers dashboard, first slice (`specs/planned/numbers-dashboard.md`).
-4. Module boundaries test, with the nine known exceptions and the ceiling of bare errors (R1 to R9).
-5. Weekly newsletter, first slice (`specs/planned/weekly-newsletter.md`).
-6. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
-7. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
-8. Weekly health report (R24).
+4. Weekly newsletter, first slice (`specs/planned/weekly-newsletter.md`).
+5. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
+6. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
+7. Weekly health report (R24).
+8. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
+9. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
 
 ## Parked
 
@@ -34,6 +35,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-10 · Pack cover, first slice: a cover on every pack card, on the pack page and in the link preview; a cover for each of the 30 packs and one per theme · #270
 - 2026-12-10 · Pull request policy in "Validate": one slice at a time, a `fix` comes with a test, only people sign commits; `ship` requires the check · #269
 - 2026-12-10 · Flows and delivery commands: `docs/FLOWS.md`, `npm run check`, `npm run ship`, the pre-push hook that guards `v3`, the rollback steps · #268
 - 2026-12-10 · Delivery registry (this file) and `npm run live` · #267

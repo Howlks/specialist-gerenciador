@@ -160,6 +160,8 @@ export interface Pack {
   videos?: CreatorVideo[]
   /** The same request without and with the pack. */
   previa?: Preview
+  /** The cover the build chose, as a site address: the pack's own file or its theme's (site/pack-cover.md R3). */
+  cover?: string
   /** Advanced-use pack: shows the "risco" warning before installing. */
   avancado?: number | boolean
   risco?: string

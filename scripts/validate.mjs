@@ -11,6 +11,7 @@ import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts"
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
 import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
+import { coverProblems, readCovers } from "./covers.mjs";
 
 const INSTALL_TYPES = {
   cmd: (i) => Array.isArray(i.c) && i.c.length > 0 && i.c.every((c) => typeof c === "string" && c.trim()),
@@ -253,7 +254,8 @@ function validateShape(catalogo, estatisticas) {
   return errors;
 }
 
-export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash }) {
+// `covers` is what readCovers found in apps/web/public/covers (pack-cover R2); without it, no cover file is checked.
+export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash, covers }) {
   const shape = validateShape(catalogo, estatisticas);
   if (shape.length) return shape;
   const errors = [];
@@ -306,16 +308,19 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (catalogo.temas && !catalogo.temas[p.tema]) errors.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
     if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
     if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
+    // The build writes it from the files (pack-cover R3); a hand-written one could point outside the site.
+    if (p.cover !== undefined) errors.push(`pack ${p.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`);
     errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
   }
+  if (covers) errors.push(...coverProblems(covers, catalogo));
   return errors;
 }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-  const errors = validateCatalog({ catalogo: read("data/catalogo.json"), estatisticas: read("data/estatisticas.json") });
+  const errors = validateCatalog({ catalogo: read("data/catalogo.json"), estatisticas: read("data/estatisticas.json"), covers: readCovers() });
   if (errors.length) {
     console.error(`Catálogo com ${errors.length} problema(s):\n- ` + errors.join("\n- "));
     process.exit(1);

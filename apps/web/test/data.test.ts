@@ -4,6 +4,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
+import { COVER_HEIGHT, COVER_MAX_BYTES, COVER_WIDTH, coverProblems, pngSize, readCovers } from '../../../scripts/covers.mjs'
+import { buildPublicCatalog } from '../../../scripts/public-catalog.mjs'
+import { COVER_SIZE } from '@/lib/seo'
 import { isSetupCode } from '@specialist-agent/core/codes'
 import { checkCoursesConfig, checkSalesConfig, youTubeId, buildPublicCourses, validateCourses } from '../../../scripts/courses.mjs'
 import { buildAppFeed, githubOf } from '../../../scripts/feed-app.mjs'
@@ -25,7 +28,7 @@ const secretConfig = {
 }
 
 describe('data build', () => {
-  const data = generateData({ catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, cursos: read('data/cursos.json'), agora: new Date('2026-11-01T12:00:00Z') })
+  const data = generateData({ catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, cursos: read('data/cursos.json'), covers: readCovers(), agora: new Date('2026-11-01T12:00:00Z') })
   it('catalog with every item and pack, equal to catalog/catalog.json', () => {
     expect(data.catalogo.itens).toHaveLength(read('data/catalogo.json').itens.length)
     expect(data.catalogo.pacotes).toHaveLength(read('data/catalogo.json').pacotes.length)
@@ -419,5 +422,122 @@ describe('community feed (routes-and-static-export R3, community-showcase R22)',
     expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
     const itemIds = new Set<string>(read('catalog/catalog.json').itens.map((m: { id: string }) => m.id))
     expect(served.packs).toEqual(shownPacks(read('data/comunidade.json').packs, itemIds).map(toFeedPack))
+  })
+})
+
+describe('pack covers (site/pack-cover.md)', () => {
+  type PublicPack = { id: string; tema: string; cover?: string }
+  const catalog = read('data/catalogo.json')
+  const first: PublicPack = catalog.pacotes[0]
+  const theme = Object.keys(catalog.temas)[0]
+  // The first 24 bytes of a PNG: the signature, then the IHDR chunk with the width and the height.
+  const png = (width = 1200, height = 630) => {
+    const head = Buffer.alloc(24)
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(head)
+    head.writeUInt32BE(13, 8)
+    head.write('IHDR', 12, 'latin1')
+    head.writeUInt32BE(width, 16)
+    head.writeUInt32BE(height, 20)
+    return head
+  }
+  const cover = (name: string, over: object = {}) => ({ name, bytes: 50_000, head: png(), file: true, ...over })
+  const problems = (...covers: object[]) => validateCatalog({ catalogo: catalog, estatisticas: null, covers }).filter((e: string) => e.startsWith('covers/'))
+
+  it('a pack cover and a theme cover with the right name, size and weight pass (R1)', () => {
+    expect(problems(cover(`${first.id}.png`), cover(`theme-${theme}.png`), cover(`${catalog.pacotes[1].id}.png`, { bytes: COVER_MAX_BYTES }))).toEqual([])
+    expect(COVER_MAX_BYTES).toBe(200 * 1024)
+  })
+  it('stops on a name that is neither a pack id nor theme-<theme> (R2)', () => {
+    expect(problems(cover('nao-existe.png'))).toEqual([`covers/nao-existe.png: the name is neither a pack id nor theme-<theme> (themes: ${Object.keys(catalog.temas).join(', ')})`])
+    expect(problems(cover('theme-nao-existe.png')).join()).toMatch(/^covers\/theme-nao-existe\.png: the name is neither a pack id nor theme-<theme>/)
+    // The old Portuguese prefix and a name in capitals are not theme covers either.
+    expect(problems(cover(`tema-${theme}.png`), cover(`Theme-${theme}.png`))).toHaveLength(2)
+  })
+  it('stops on an image that is not 1200 by 630 (R2)', () => {
+    expect(problems(cover(`${first.id}.png`, { head: png(1200, 628) }))).toEqual([`covers/${first.id}.png: 1200 by 628 pixels; a cover is 1200 by 630`])
+    expect(problems(cover(`theme-${theme}.png`, { head: png(630, 1200) }))).toEqual([`covers/theme-${theme}.png: 630 by 1200 pixels; a cover is 1200 by 630`])
+  })
+  it('stops on a file over 200 KB (R2)', () => {
+    expect(problems(cover(`${first.id}.png`, { bytes: COVER_MAX_BYTES + 1 }))).toEqual([`covers/${first.id}.png: 201 KB; the limit is 200 KB`])
+  })
+  it('stops on a file that is not PNG: another extension, another content or a folder (R2)', () => {
+    expect(problems(cover(`${first.id}.jpg`))).toEqual([`covers/${first.id}.jpg: a cover is a .png file, with the extension in lowercase`])
+    expect(problems(cover(`${first.id}.PNG`))).toEqual([`covers/${first.id}.PNG: a cover is a .png file, with the extension in lowercase`])
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(20)])
+    expect(problems(cover(`${first.id}.png`, { head: jpeg }))).toEqual([`covers/${first.id}.png: not a PNG image`])
+    expect(problems(cover(`${first.id}.png`, { head: png().subarray(0, 20) }))).toEqual([`covers/${first.id}.png: not a PNG image`])
+    expect(problems(cover(`${first.id}.png`, { file: false, head: Buffer.alloc(0) }))).toEqual([`covers/${first.id}.png: a cover is a file, not a folder`])
+  })
+  it('lists every problem, and a pack id that is a theme cover name is refused (R2)', () => {
+    expect(problems(cover('nao-existe.png'), cover(`${first.id}.png`, { head: png(100, 100), bytes: COVER_MAX_BYTES + 1 }))).toHaveLength(3)
+    const clash = { ...catalog, pacotes: [{ ...first, id: `theme-${theme}` }, ...catalog.pacotes.slice(1)] }
+    expect(coverProblems([], clash)).toEqual([`pack theme-${theme}: the id is the cover name of the theme "${theme}" (covers/theme-${theme}.png); pick another id`])
+  })
+  it('without the covers the catalog check reads no cover, and the data build stops with the list (R2)', () => {
+    expect(validateCatalog({ catalogo: catalog, estatisticas: read('data/estatisticas.json') })).toEqual([])
+    // A catalog the real folder would refuse (a pack id that is a theme cover name): nothing about covers comes back.
+    const clash = { ...catalog, pacotes: [{ ...first, id: `theme-${theme}` }, ...catalog.pacotes.slice(1)] }
+    expect(coverProblems(readCovers(), clash).length).toBeGreaterThan(0)
+    expect(validateCatalog({ catalogo: clash, estatisticas: null }).filter((e: string) => e.includes('cover'))).toEqual([])
+    expect(() => generateData({ catalogo: catalog, estatisticas: read('data/estatisticas.json'), config, covers: [cover('nao-existe.png')] })).toThrow(/covers\/nao-existe\.png: the name is neither/)
+  })
+  it('pngSize reads the width and the height of a PNG and nothing of another file', () => {
+    expect(pngSize(png(1200, 630))).toEqual({ width: 1200, height: 630 })
+    expect(pngSize(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBeNull()
+    expect(pngSize(Buffer.alloc(0))).toBeNull()
+  })
+  it('readCovers reads the name, the weight and the first bytes of each file; a dot name is skipped and a missing folder has none (R1)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sa-covers-'))
+    const names = ['b.png', 'a.txt', '.DS_Store']
+    try {
+      writeFileSync(join(dir, 'b.png'), Buffer.concat([png(), Buffer.alloc(100)]))
+      writeFileSync(join(dir, 'a.txt'), 'oi')
+      writeFileSync(join(dir, '.DS_Store'), 'x')
+      mkdirSync(join(dir, 'c'))
+      const list = readCovers(dir)
+      expect(list.map((c: { name: string }) => c.name)).toEqual(['a.txt', 'b.png', 'c'])
+      expect(list[1]).toMatchObject({ name: 'b.png', bytes: 124, file: true })
+      expect(pngSize(list[1].head)).toEqual({ width: 1200, height: 630 })
+      expect(list[2]).toMatchObject({ name: 'c', file: false })
+      expect(readCovers(join(dir, 'nao-existe'))).toEqual([])
+    } finally {
+      for (const n of names) unlinkSync(join(dir, n))
+      rmdirSync(join(dir, 'c'))
+      rmdirSync(dir)
+    }
+  })
+  it('the covers of the repository pass, and every pack of the real catalog gets the cover the files give it (R1, R3)', () => {
+    const real = readCovers()
+    expect(coverProblems(real, catalog)).toEqual([])
+    const names = new Set(real.map((c: { name: string }) => c.name))
+    for (const p of read('catalog/catalog.json').pacotes as PublicPack[]) {
+      const expected = names.has(`${p.id}.png`) ? `/covers/${p.id}.png` : names.has(`theme-${p.tema}.png`) ? `/covers/theme-${p.tema}.png` : undefined
+      expect(p.cover, p.id).toBe(expected)
+    }
+  })
+  it('the build writes the cover of each pack: its own, otherwise its theme\'s, otherwise none (R3)', () => {
+    const inputs = { catalogo: catalog, estatisticas: read('data/estatisticas.json'), config }
+    const packs: PublicPack[] = generateData({ ...inputs, covers: [cover(`${first.id}.png`), cover(`theme-${first.tema}.png`)] }).catalogo.pacotes
+    expect(packs.find((p) => p.id === first.id)!.cover).toBe(`/covers/${first.id}.png`)
+    const sameTheme = packs.filter((p) => p.tema === first.tema && p.id !== first.id)
+    expect(sameTheme.length).toBeGreaterThan(0)
+    for (const p of sameTheme) expect(p.cover).toBe(`/covers/theme-${first.tema}.png`)
+    const otherThemes = packs.filter((p) => p.tema !== first.tema)
+    expect(otherThemes.length).toBeGreaterThan(0)
+    for (const p of otherThemes) expect(p).not.toHaveProperty('cover')
+    // Without the covers, no pack gets one.
+    for (const p of generateData(inputs).catalogo.pacotes) expect(p).not.toHaveProperty('cover')
+  })
+  it('a cover written by hand in the catalog is refused: only the files decide it (R3)', () => {
+    const hand = { ...catalog, pacotes: [{ ...first, cover: 'https://example.com/x.png' }, ...catalog.pacotes.slice(1)] }
+    expect(validateCatalog({ catalogo: hand, estatisticas: null }).filter((e: string) => e.includes('"cover"'))).toEqual([`pack ${first.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`])
+    // Called outside the data build (no check before it), the public catalog still never carries that one.
+    const direct = (covers?: object[]) => buildPublicCatalog({ catalogo: hand, estatisticas: read('data/estatisticas.json'), config, covers }).pacotes.find((p: PublicPack) => p.id === first.id)
+    expect(direct()).not.toHaveProperty('cover')
+    expect(direct([cover(`theme-${first.tema}.png`)]).cover).toBe(`/covers/theme-${first.tema}.png`)
+  })
+  it('the size the site writes on the picture is the size of a cover, and /og.png has it too (R1, R5)', () => {
+    expect(COVER_SIZE).toEqual({ width: COVER_WIDTH, height: COVER_HEIGHT })
+    expect(pngSize(readFileSync(join(ROOT, 'apps', 'web', 'public', 'og.png')).subarray(0, 24))).toEqual(COVER_SIZE)
   })
 })

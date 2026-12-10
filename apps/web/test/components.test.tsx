@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -288,5 +290,50 @@ describe('My PC window', () => {
       else delete dialog.showModal
       getContext.mockRestore()
     }
+  })
+})
+
+describe('pack cover on the card (site/pack-cover.md)', () => {
+  const agencia = packById('agencia')!
+  it('shows the cover the build chose, or /og.png without one, above the name, with an empty alt (R3, R5)', () => {
+    const own = { ...agencia, id: 'com-capa', cover: '/covers/agencia.png' }
+    const fromTheme = { ...agencia, id: 'capa-do-tema', cover: `/covers/theme-${agencia.tema}.png` }
+    const none = { ...agencia, id: 'sem-capa', cover: undefined }
+    const { container } = render(<Providers><PackCard pack={own} /><PackCard pack={fromTheme} /><PackCard pack={none} /></Providers>)
+    const cards = [...container.querySelectorAll('article')]
+    expect(cards.map((c) => c.querySelectorAll('img[data-cover]').length)).toEqual([1, 1, 1])
+    const covers = cards.map((c) => c.querySelector('img[data-cover]')!)
+    expect(covers.map((i) => i.getAttribute('src'))).toEqual(['/covers/agencia.png', `/covers/theme-${agencia.tema}.png`, '/og.png'])
+    cards.forEach((card, n) => {
+      const img = covers[n]!
+      // Decorative: the pack name is the card title, so a screen reader skips the picture.
+      expect(img.getAttribute('alt')).toBe('')
+      expect(img.getAttribute('width')).toBe('1200')
+      expect(img.getAttribute('height')).toBe('630')
+      expect(img.getAttribute('loading')).toBe('lazy')
+      const title = card.querySelector('h3')!
+      expect(title.textContent).toBe(agencia.name)
+      expect(img.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+  })
+  it('the card cuts the cover to 16 by 9 from edge to edge, and the pack page shows it whole (R5)', () => {
+    const rule = (...file: string[]) => /(^|\n)\.cover\{([^}]*)\}/.exec(readFileSync(join(__dirname, '..', 'src', 'features', 'packs', ...file), 'utf8'))?.[2] ?? ''
+    const card = rule('PackCard.module.css')
+    expect(card).toMatch(/aspect-ratio:16\/9/)
+    expect(card).toMatch(/object-fit:cover/)
+    // Edge to edge: it takes back the 14 px padding of the card on both sides and at the top.
+    expect(card).toMatch(/width:calc\(100% \+ 28px\)/)
+    expect(card).toMatch(/margin:-14px -14px 0/)
+    const page = rule('PackPage.module.css')
+    expect(page).toMatch(/aspect-ratio:1200\/630/)
+    expect(page).not.toMatch(/object-fit/)
+  })
+  it('an advanced-use pack with a cover keeps its tag and its warning (R7)', () => {
+    const advanced = { ...packById('reversa-pc')!, cover: '/covers/theme-reversa.png' }
+    const { container } = render(<Providers><PackCard pack={advanced} /></Providers>)
+    expect(container.querySelector('img[data-cover]')!.getAttribute('src')).toBe('/covers/theme-reversa.png')
+    expect(screen.getByText('Uso avançado')).toBeTruthy()
+    expect(screen.getByText('Uso avançado: leia antes de instalar')).toBeTruthy()
+    expect(container.textContent).toMatch(/Engenharia reversa de programas/)
   })
 })

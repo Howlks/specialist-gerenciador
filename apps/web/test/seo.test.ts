@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { sitemapXml } from '@/features/files/public-files'
 import { ITEMS, PACKS, itemById, packById } from '@/lib/catalog'
-import { itemMetadata, itemRoute, packMetadata, packRoute, routeMetadata, SITE_ROUTES } from '@/lib/seo'
+import { itemMetadata, itemRoute, packCover, packMetadata, packRoute, routeMetadata, SITE_ROUTES } from '@/lib/seo'
 
 const marca = { nome: 'Specialist Agent', slogan: 'Slogan', sloganEn: 'Slogan', url: 'https://example.org', prefixoCodigo: 'SA' }
 
@@ -68,10 +68,15 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     expect(m.alternates?.canonical).toBe('/packs/agencia')
     expect(m.alternates?.languages).toEqual({ 'pt-BR': '/packs/agencia?lang=pt', en: '/packs/agencia?lang=en', 'x-default': '/packs/agencia' })
     expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, '/packs/agencia'))
-    expect(m.openGraph).toMatchObject({ url: '/packs/agencia', title: `${pack.name} · Specialist Agent`, description: pack.pitch, images: ['/og.png'] })
+    // The share image is the pack's cover: its own, its theme's, or /og.png without one (pack-cover.md R4).
+    expect(m.openGraph).toMatchObject({ url: '/packs/agencia', title: `${pack.name} · Specialist Agent`, description: pack.pitch, images: [pack.cover ?? '/og.png'] })
+    expect(packMetadata(marca, { ...pack, cover: '/covers/agencia.png' }).openGraph).toMatchObject({ images: ['/covers/agencia.png'] })
+    expect(packMetadata(marca, { ...pack, cover: undefined }).openGraph).toMatchObject({ images: ['/og.png'] })
+    expect(packCover({ cover: '/covers/theme-design.png' })).toBe('/covers/theme-design.png')
+    expect(packCover({})).toBe('/og.png')
     // Without a tagline, the goal; a page with its own image passes it.
     expect(packMetadata(marca, { ...pack, pitch: '' }).description).toBe(pack.goal)
-    expect(routeMetadata(marca, '/packs/agencia', pack.name, undefined, '/capas/agencia.png').openGraph).toMatchObject({ images: ['/capas/agencia.png'] })
+    expect(routeMetadata(marca, '/packs/agencia', pack.name, undefined, '/covers/agencia.png').openGraph).toMatchObject({ images: ['/covers/agencia.png'] })
   })
 
   it('the sitemap has one entry per pack, with the alternates of the page (pack-page.md R12)', () => {

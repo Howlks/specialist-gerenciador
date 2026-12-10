@@ -89,7 +89,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 - `apps/web/test/home.test.tsx:61` — "Peça direto" only with npm; `:65` — the six requests (R19)
 - `apps/web/test/home.test.tsx:37` — tab contents and links (R20); `:47` — click and arrow keys (R21)
 - `apps/web/test/home.test.tsx:272` — question links (R23)
-- `apps/web/test/components.test.tsx:230` — hero and steps without the agent; `:236` — with the agent; `:242` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
+- `apps/web/test/components.test.tsx:232` — hero and steps without the agent; `:238` — with the agent; `:244` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
 - `apps/web/test/home.test.tsx:284` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:324` — the heading, the buttons and the stars of the closing band (R25)
 - `apps/web/test/logo-cube.test.tsx` — the cube stops and the still logo shows when reduce motion is turned on, turns again when it is off, starts late when reduce motion was on at first, and the still logo comes back for good when the WebGL context is lost (R25)
 - `apps/web/test/home.test.tsx:333` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)
