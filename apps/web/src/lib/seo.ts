@@ -24,6 +24,9 @@ export const NEWSLETTER_ROUTE = '/newsletter'
 /** The address of an issue's own page (site/newsletter.md R2). */
 export const newsletterRoute = (week: string) => `${NEWSLETTER_ROUTE}/${week}`
 
+/** The RSS feed of the published newsletters, a file and not a page (site/newsletter.md R10). */
+export const NEWSLETTER_FEED = '/newsletter.xml'
+
 /** The default share image; a page with an image of its own passes it to routeMetadata (site/pack-page.md R11). */
 export const DEFAULT_IMAGE = '/og.png'
 

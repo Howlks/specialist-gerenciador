@@ -29,7 +29,7 @@ R18. Every page of the `(site)` group links the catalog changes feed in its head
 
 ## Files
 - `apps/web/src/app/(site)/layout.tsx:17` — site metadata; JSON-LD on line 37; the feed link in the head (R18)
-- `apps/web/src/lib/seo.ts:35` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:10`, `SITE_ROUTES`
+- `apps/web/src/lib/seo.ts:38` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:10`, `SITE_ROUTES`
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`
 - `apps/web/src/features/legal/LegalPage.tsx:28` — legal page metadata

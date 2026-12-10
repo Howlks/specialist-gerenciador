@@ -29,7 +29,7 @@ const W50: NewsletterIssue = {
     { type: 'heading', level: 3, content: [{ text: 'Detalhe' }] },
     { type: 'list', ordered: false, items: [[{ text: 'um' }], [{ text: 'dois ' }, { text: 'x', code: true }]] },
     { type: 'list', ordered: true, start: 3, items: [[{ text: 'três' }], [{ text: 'quatro' }]] },
-    { type: 'list', ordered: true, items: [[{ text: 'primeiro' }]] },
+    { type: 'list', ordered: true, items: [[{ text: 'primeiro' }], [{ text: 'barra a mais', href: `${SITE}//evil.example/x?a=1#b` }]] },
     {
       type: 'paragraph',
       content: [{ text: 'golpe', href: 'javascript:alert(1)' }, { text: ' e ' }, { text: 'sem cadeado', href: 'http://site.example/x' }, { text: ' e ' }, { text: 'npx y', code: true, href: 'https://github.com/a/c' }],
@@ -97,6 +97,7 @@ describe('the channel (R10)', () => {
     expect(xml).toContain('<atom:link href="/newsletter.xml" rel="self"')
     expect(xml).toContain('<link>/newsletter/2026-W51</link>')
     expect(read(description(items(xml)[1]))).toContain(`<a href="${SITE}/items/cache-tax?lang=pt#top">Cache Tax</a>`)
+    expect(read(description(items(xml)[1]))).toContain(`<a href="${SITE}//evil.example/x?a=1#b">barra a mais</a>`)
   })
 })
 
@@ -124,7 +125,8 @@ describe('an item (R11)', () => {
         '<h3>Detalhe</h3>',
         '<ul><li>um</li><li>dois <code>x</code></li></ul>',
         '<ol start="3"><li>três</li><li>quatro</li></ol>',
-        '<ol><li>primeiro</li></ol>',
+        // A link to this site goes where the page of the issue takes it: one slash at the start of the path.
+        `<ol><li>primeiro</li><li><a href="${SITE}/evil.example/x?a=1#b">barra a mais</a></li></ol>`,
         '<p>golpe e sem cadeado e <a href="https://github.com/a/c"><code>npx y</code></a></p>',
       ].join('\n'),
     )
@@ -137,6 +139,14 @@ describe('an item (R11)', () => {
     // An address that is not https shows its text, with no link.
     expect(read(raw)).not.toContain('javascript:')
     expect(read(raw)).not.toContain('http://site.example')
+  })
+
+  it('a site that lives under a folder: a link to it keeps its path once', () => {
+    const under = `${SITE}/base`
+    const issue: NewsletterIssue = { week: '2026-W50', title: 'T', titleEn: '', blocks: [{ type: 'paragraph', content: [{ text: 'item', href: `${under}/items/x` }] }] }
+    const xml = newsletterFeedXml(`${under}/`, 'SA', [issue])
+    expect(read(description(items(xml)[0]))).toBe(`<p><a href="${under}/items/x">item</a></p>`)
+    expect(xml).toContain(`<link>${under}/newsletter/2026-W50</link>`)
   })
 
   it('an issue whose week cannot be read is left out', () => {
