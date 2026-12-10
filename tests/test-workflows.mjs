@@ -1,6 +1,6 @@
 // The GitHub Actions workflows, read as text: gates, pinned actions, permissions, concurrency, bot pushes and secrets.
 // docs/specs/operations/gates-and-secrets.md (R1 to R4, R17 to R19, R24 to R27), community-showcase.md (R12 to R18),
-// author-claim.md (R10 to R12) and catalog-changes-feed.md (R8).
+// author-claim.md (R10 to R12), catalog-changes-feed.md (R8) and method-gates.md (R18, R23, R23a).
 // Nothing here runs a workflow: the files are parsed with a small reader for the subset of YAML they use.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -19,7 +19,8 @@ const NO_RETRY = new Set(["lancar-versao.yml"]);
 const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "labels.yml", "lancar-versao.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
-const UNGATED = { "video-suggestions.yml": ["cleanup"] };
+// method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
+const UNGATED = { "video-suggestions.yml": ["cleanup"], "robot-watch.yml": ["watch"] };
 
 const indentOf = (line) => line.length - line.trimStart().length;
 const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
@@ -573,4 +574,51 @@ test("the pull request policy: only on a pull request, read only, the number thr
   }
   // `ship` asks for a check by the start of its name: each one is a job of this workflow.
   for (const need of NEEDED) assert.ok(Object.values(wf.jobs).some((j) => j.name.startsWith(need)), `no job named "${need}"`);
+});
+
+test("the robot watch: every robot in its list, no gate, issues only, the run through env, nothing installed (method-gates R23)", () => {
+  const wf = byFile["robot-watch.yml"];
+  assert.deepEqual(wf.triggers, ["workflow_run", "workflow_dispatch"]);
+  // Every workflow with a schedule, plus the release and the site. A new robot must join the list, by its exact name.
+  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["lancar-versao.yml", "publicar-site.yml"].includes(w.file)).map((w) => w.name);
+  const on = children(children(wf.on).workflow_run.lines);
+  const watched = on.workflows.lines.filter((l) => l.trim().startsWith("- ")).map((l) => unquote(l.trim().slice(2)));
+  assert.deepEqual([...watched].sort(), [...robots].sort());
+  assert.ok(watched.length >= 8 && !watched.includes(wf.name), "the watch does not watch itself");
+  assert.deepEqual(list(on.types.value), ["completed"]);
+  // No gate: a failure is seen with SA_AUTOMACAO off. A check of a pull request is not a robot.
+  const job = wf.jobs.watch;
+  assert.ok(!wf.text.includes("SA_AUTOMACAO =="), "the watch has no gate");
+  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" }).watch, true);
+  assert.match(job.if, /github\.event\.workflow_run\.event != 'pull_request'/);
+  // It reads the repository and writes issues, nothing else; one run at a time.
+  assert.deepEqual(wf.permissions, { contents: "read" });
+  assert.deepEqual(job.permissions, { contents: "read", issues: "write" });
+  assert.deepEqual(wf.concurrency, { group: "robot-watch", "cancel-in-progress": "false" });
+  assert.equal(job.timeout, "5");
+  // The script of the default branch, never the commit of the run it watches; the finished run through env.
+  assert.deepEqual(job.runs, ["node scripts/robot-watch.mjs"]);
+  const text = job.lines.join("\n");
+  assert.ok(!/\bref:/.test(text), "the checkout names no ref");
+  assert.match(text, /persist-credentials: false/);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.GITHUB_TOKEN"]);
+  for (const [name, from] of [["WATCH_WORKFLOW", "name"], ["WATCH_CONCLUSION", "conclusion"], ["WATCH_EVENT", "event"], ["WATCH_URL", "html_url"]]) {
+    assert.ok(text.includes(`${name}: \${{ github.event.workflow_run.${from} || `), `${name} comes from the finished run`);
+  }
+  // It installs nothing: the script and what it imports use only Node.
+  assert.ok(!/npm (ci|install)/.test(text));
+  for (const file of ["robot-watch.mjs", "github.mjs", "is-main.mjs"]) {
+    const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
+    assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs" || i === "./is-main.mjs"), `${file}: ${imports}`);
+  }
+});
+
+test("a robot that saves catalog data runs npm test first, on what it is about to save (method-gates R23a)", () => {
+  for (const [file, name] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {
+    const runs = byFile[file].jobs[name].runs;
+    const at = (re) => runs.findIndex((r) => re.test(r));
+    const tested = at(/^npm test$/);
+    assert.ok(tested > at(/^node scripts\/build\.mjs$/), `${file}: npm test after the catalog build`);
+    assert.ok(tested >= 0 && tested < at(/\bgit commit\b/), `${file}: npm test before the commit`);
+  }
 });

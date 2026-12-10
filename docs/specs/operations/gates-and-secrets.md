@@ -14,7 +14,8 @@ R2. Without `SA_AUTOMACAO`, these workflows only run through "Run workflow".
 R3. `SA_NPM=ligado` allows the `npm` job of "Release". Without it, the version goes out in the Release and on the site, not on npm.
 R3a. `SA_VIDEOS=ligado` (set on 2026-12-05), together with `SA_AUTOMACAO`, allows the weekly `suggest` job of "Suggest videos" (`operations/video-suggestions.md` R2). "Run workflow" runs it without either.
 R4. "Validate", "Install test" and the `conferir` job of "Catalog security" (on pull requests) have no gate and do not write to the repository.
-R4a. The `cleanup` job of "Suggest videos" has no gate on purpose and runs on every schedule tick (its own daily cron and the weekly one) and first on "Run workflow": it only deletes the robot's own marked comments older than 28 days on the issues with the label `videos`, so each is gone by day 29 (YouTube API data is kept at most 30 days, `operations/video-suggestions.md` R17), with `GITHUB_TOKEN` only, and writes nothing to the repository. It is the one job with `issues: write` that runs on its own without `SA_AUTOMACAO`.
+R4a. The `cleanup` job of "Suggest videos" has no gate on purpose and runs on every schedule tick (its own daily cron and the weekly one) and first on "Run workflow": it only deletes the robot's own marked comments older than 28 days on the issues with the label `videos`, so each is gone by day 29 (YouTube API data is kept at most 30 days, `operations/video-suggestions.md` R17), with `GITHUB_TOKEN` only, and writes nothing to the repository. It is one of the two jobs with `issues: write` that run on their own without `SA_AUTOMACAO` (R4b).
+R4b. The `watch` job of "Robot watch" has no gate on purpose: with the gate off a robot started by hand can still fail, and the failure must be seen. It opens, comments on and closes only the issue of the failing workflow, with `GITHUB_TOKEN` only, and writes nothing to the repository (`operations/method-gates.md` R23).
 R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM` (both done); with the repository public, Pages on and `specialistagent.com.br` as this repository's custom domain (all done, the domain on 2026-12-03; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO` (still missing).
 R5a. `SA_GOOGLE_PICKER_KEY` (optional): the browser key of the Google Picker for the Drive share (`site/drive-share.md` R1). It is not a secret, since it reaches the browser, but it never goes into the repository; the owner restricts it in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Only the "Gerar os dados e o site" step of "Publish site" reads it. Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden.
 
@@ -55,10 +56,11 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 
 ## Files
 
-- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:46` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:55` and `.github/workflows/seguranca.yml:73` (R25)
+- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:49` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:55` and `.github/workflows/seguranca.yml:73` (R25)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `.github/workflows/video-suggestions.yml` — the `suggest` job with `SA_AUTOMACAO` and `SA_VIDEOS` (R1, R3a), the ungated `cleanup` job (R4a) and `SA_YOUTUBE_API_KEY` in the search step's env only (R8a)
+- `.github/workflows/robot-watch.yml` — the ungated `watch` job (R4b)
 - `.github/workflows/publicar-site.yml:58` — `SA_GOOGLE_PICKER_KEY` passed only to the build step (R5a)
 - `packages/cli/src/pro/repo.ts`, `owner.ts` — Pro; `apps/web/src/lib/config.ts:50-86` — what the site reads and hides
 - `scripts/feed-app.mjs:24-42`, `scripts/courses.mjs:99-109` — agent feed and course check

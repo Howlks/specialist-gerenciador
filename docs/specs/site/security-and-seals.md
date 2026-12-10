@@ -56,4 +56,4 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - No test: R5 (short commit, `notaEn`, link), R7 (drop), R17 and R18.
 
 ## Known failures
-- Waits on the owner: the scheduled daily check only runs with the repository variable `SA_AUTOMACAO=ligada` (`.github/workflows/seguranca.yml:43`, `operations/gates-and-secrets.md`). Until it is turned on, the "todo dia" (every day) of the pages does not hold.
+- Waits on the owner: the scheduled daily check only runs with the repository variable `SA_AUTOMACAO=ligada` (`.github/workflows/seguranca.yml:49`, `operations/gates-and-secrets.md`). Until it is turned on, the "todo dia" (every day) of the pages does not hold.

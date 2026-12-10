@@ -1,6 +1,6 @@
 # Flows
 
-How a slice goes from the queue to live. The queue is in [STATUS.md](STATUS.md); the checks named here are specified in [method gates](specs/operations/method-gates.md).
+How a slice goes from the queue to live. The queue is in [STATUS.md](STATUS.md); the checks named here are specified in [method gates](specs/operations/method-gates.md), and the commands in [delivery commands](specs/operations/delivery-commands.md).
 
 ## The slice
 
