@@ -190,7 +190,7 @@ test("a second run rewrites only the generated sections (R7)", () => {
   assert.equal(draft(written, "2026-W50", WEEK), written);
   // A file saved with the line ends of Windows, or with a byte order mark, is read the same way.
   assert.equal(draft((mine + QUIET).replaceAll("\n", "\r\n"), "2026-W50", WEEK), mine + WEEK);
-  assert.equal(draft("﻿" + mine + QUIET, "2026-W50", WEEK), mine + WEEK);
+  assert.equal(draft("\uFEFF" + mine + QUIET, "2026-W50", WEEK), mine + WEEK);
   // Without a generated heading there is nothing to replace: the sections go to the end.
   assert.equal(draft(mine, "2026-W50", WEEK), mine + WEEK);
 });
@@ -214,7 +214,7 @@ test("only a file whose header says `published: false` is rewritten (R7)", () =>
   for (const flag of ["published: true", "published:true", "Published: True", 'published: "true"', "published: yes", "published : true", "published: true # sent on Friday"]) {
     assert.equal(draft(HEADER.replace("published: false", flag) + QUIET, "2026-W50", WEEK), null, flag);
   }
-  assert.equal(draft("﻿\n--- \n" + HEADER.slice(4).replace("published: false", "published: true") + QUIET, "2026-W50", WEEK), null);
+  assert.equal(draft("\uFEFF\n--- \n" + HEADER.slice(4).replace("published: false", "published: true") + QUIET, "2026-W50", WEEK), null);
   // The word in the body is not the header.
   assert.equal(draft(HEADER + "published: true\n\n" + QUIET, "2026-W50", WEEK), HEADER + "published: true\n\n" + WEEK);
   // No header, no `published`, or a value that is neither: the script cannot tell, and does not touch the file.

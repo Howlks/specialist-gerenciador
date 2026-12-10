@@ -9,13 +9,15 @@
 //   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet),
 //                         and its Discussions categories (null without GITHUB_TOKEN)
 //   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+//   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
 import { categoryNameById, matchDiscussionSlugs } from "../packages/core/src/discussions.ts";
+import { newsletterIssues } from "../packages/core/src/newsletter.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { readCovers } from "./covers.mjs";
@@ -170,7 +172,25 @@ const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + err
  * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
-export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, covers, agora = new Date() }) {
+/**
+ * Says whether an address is the page of an item or pack of this site that the catalog no longer has: the newsletter
+ * keeps the text of such a link and drops its address (weekly-newsletter R11). Any other address is not gone.
+ */
+export function gonePage(site, catalog) {
+  const base = String(site || "").replace(/\/+$/, "");
+  const ids = { items: new Set(catalog.itens.map((m) => m.id)), packs: new Set(catalog.pacotes.map((p) => p.id)) };
+  return (href) => {
+    const page = base && href.startsWith(`${base}/`) && /^(items|packs)\/([^/?#]+)\/?(?:[?#].*)?$/.exec(href.slice(base.length + 1));
+    if (!page) return false;
+    try {
+      return !ids[page[1]].has(decodeURIComponent(page[2]));
+    } catch {
+      return true;
+    }
+  };
+}
+
+export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, covers, newsletters = [], agora = new Date() }) {
   const errors = [...validateCatalog({ catalogo, estatisticas, covers }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config, covers });
@@ -179,8 +199,12 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   // The curated profiles of /profiles go only with items the public catalog has (profile-showcase R2).
   const profileErrors = checkProfiles(profiles, publicCatalog);
   if (profileErrors.length) throw problems(profileErrors);
+  // The published newsletters, as the blocks the site shows (weekly-newsletter R9 to R11).
+  const newsletter = newsletterIssues(newsletters, gonePage(publicCatalog.site, publicCatalog));
+  if (newsletter.problems.length) throw problems(newsletter.problems.map((p) => `data/newsletter/${p}`));
   return {
     catalogo: publicCatalog,
+    newsletter: { issues: newsletter.issues },
     app: buildAppFeed({ config, agora }),
     cursos: buildPublicCourses(cursos),
   };
@@ -196,9 +220,21 @@ function readJson(p, root) {
   }
 }
 
+/** The `.md` files of a folder as `{ name, text }`, in name order; none when the folder is not there. */
+function readNewsletterFiles(folder) {
+  let names;
+  try {
+    names = readdirSync(folder);
+  } catch (e) {
+    if (e.code === "ENOENT") return [];
+    throw e;
+  }
+  return names.filter((name) => name.endsWith(".md")).sort().map((name) => ({ name, text: readFileSync(join(folder, name), "utf8") }));
+}
+
 /**
- * The inputs of the data build in root/data (data/cursos.json and data/profiles.json are optional), and the cover files of
- * root/apps/web/public/covers. Throws naming the file it cannot read.
+ * The inputs of the data build in root/data (data/cursos.json and data/profiles.json are optional), the cover files of
+ * root/apps/web/public/covers and the newsletter files of root/data/newsletter. Throws naming the file it cannot read.
  */
 export function readInputs(root = ROOT) {
   return {
@@ -208,6 +244,7 @@ export function readInputs(root = ROOT) {
     cursos: existsSync(join(root, "data/cursos.json")) ? readJson("data/cursos.json", root) : undefined,
     profiles: existsSync(join(root, "data/profiles.json")) ? readJson("data/profiles.json", root) : undefined,
     covers: readCovers(join(root, "apps", "web", "public", "covers")),
+    newsletters: readNewsletterFiles(join(root, "data", "newsletter")),
   };
 }
 
@@ -243,9 +280,10 @@ export async function main() {
   write("catalog/repo.json", { ...repo, contributors, discussions });
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
   write("catalog/community.json", communityFeed);
+  write("catalog/newsletter.json", output.newsletter);
   console.log(
     `Dados gerados em catalog/: ${output.catalogo.itens.length} projetos, ${output.catalogo.pacotes.length} packs, ` +
-      `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
+      `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${output.newsletter.issues.length} newsletters; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }
 

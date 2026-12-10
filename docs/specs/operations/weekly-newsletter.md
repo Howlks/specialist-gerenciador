@@ -25,9 +25,9 @@ R14. Not built yet: a draft names the commit it read as today's side, and the dr
 
 ## Files
 
-- `scripts/newsletter.mjs:45` — `compare`, what changed between the two sides (R3 to R5); `:94` — `sections`, the template (R2 to R5); `:123` — `draft`, the header and the rewrite of the sections (R2, R7); `:151` — `load`, one side from its five data files (R1, R6); `:181` — `main`, the commit of 7 days ago and the exit code (R1, R6)
-- `packages/core/src/newsletter.ts:1` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:1` — `newsletterBlocks`, the blocks of the body (R10); `:1` — `newsletterIssues`, the published files and what stops the build (R9, R11)
-- `scripts/data.mjs:1` — `readNewsletterFiles`, the `.md` files of the folder; `:1` — `gonePage`, the pages the catalog no longer has (R11)
+- `scripts/newsletter.mjs:46` — `compare`, what changed between the two sides (R3 to R5); `:95` — `sections`, the template (R2 to R5); `:124` — `draft`, the header and the rewrite of the sections (R2, R7); `:151` — `load`, one side from its five data files (R1, R6); `:181` — `main`, the commit of 7 days ago and the exit code (R1, R6)
+- `packages/core/src/newsletter.ts:47` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:148` — `newsletterBlocks`, the blocks of the body (R10); `:196` — `newsletterIssues`, the published files and what stops the build (R9, R11)
+- `scripts/data.mjs:224` — `readNewsletterFiles`, the `.md` files of the folder; `:179` — `gonePage`, the pages the catalog no longer has (R11)
 - `scripts/changes.mjs:59` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:41` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
