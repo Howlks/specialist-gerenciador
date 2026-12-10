@@ -1,5 +1,5 @@
-// The newsletter pages: the list, one issue, the route that serves both, the metadata, the tab title, the sitemap and
-// the footer link (docs/specs/site/newsletter.md R1 to R9). Every issue here is made up.
+// The newsletter pages: the list, one issue, the route that serves both, the metadata, the tab title, the sitemap, the
+// footer link and the links to the feed (docs/specs/site/newsletter.md R1 to R9, R12). Every issue here is made up.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -97,6 +97,18 @@ describe('the list, /newsletter (R1, R6)', () => {
     const links = within(screen.getByRole('list')).getAllByRole('link')
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/newsletter/2026-W51', '/newsletter/2026-W50', '/newsletter/2026-W49'])
     expect(links.map((a) => a.textContent)).toEqual(['Semana 51 de 2026A mais nova', 'Semana 50 de 2026Selos da semana', 'Semana 49 de 2026Só em português'])
+  })
+
+  it('with an issue the list links to the feed, a plain link: the address is a file, not a page (R12)', () => {
+    show(<NewsletterList issues={ISSUES} />)
+    const feed = screen.getByRole('link', { name: 'Acompanhe pelo feed RSS' })
+    expect(feed.getAttribute('href')).toBe('/newsletter.xml')
+    expect(feed.hasAttribute('data-router')).toBe(false)
+    expect(screen.getByRole('list').contains(feed)).toBe(false)
+    cleanup()
+    english()
+    show(<NewsletterList issues={ISSUES} />)
+    expect(screen.getByRole('link', { name: 'Follow the RSS feed' }).getAttribute('href')).toBe('/newsletter.xml')
   })
 
   it('in English: the week and `titleEn`, and `title` when there is no `titleEn`', () => {
@@ -428,6 +440,18 @@ describe('the tab title, the sitemap and the footer (R7 to R9)', () => {
     const sm = await GET().text()
     expect(sm.match(/<loc>[^<]*\/newsletter[^<]*<\/loc>/g)).toEqual(['', '/2026-W51', '/2026-W50', '/2026-W49'].map((w) => `<loc>${SITE}/newsletter${w}</loc>`))
     expect(page()).toContain('href="/newsletter"')
+    // The feed is a file, not a page: it never goes into the sitemap (R12).
+    expect(sm).not.toContain('newsletter.xml')
+  })
+
+  it('the head names the newsletter feed only when there is a published issue (R12)', async () => {
+    const { default: Layout } = await import('@/app/(site)/layout')
+    const head = () => /<head>([\s\S]*?)<\/head>/.exec(renderToStaticMarkup(<Layout>x</Layout>))?.[1] ?? ''
+    expect(head()).toContain('href="/feed.xml"')
+    expect(head()).not.toContain('newsletter.xml')
+    data.issues = ISSUES
+    expect(head()).toContain('<link rel="alternate" type="application/rss+xml" title="SA · Newsletter" href="/newsletter.xml"/>')
+    expect(head()).toContain('href="/feed.xml"')
   })
 
   it('the footer links to the newsletter only when there is a published issue, and the header has no link', () => {

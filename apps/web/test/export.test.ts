@@ -13,7 +13,7 @@ const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(joi
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   it('has everything GitHub Pages, the CLI and the app need', () => {
-    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'feed.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
+    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'feed.xml', 'newsletter.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     // Nothing shipped reads /cursos.json, so it is gone; the old logo names too.
     expect(['cursos.json', 'logo-completo.svg', 'logo-completo-animado.svg'].filter((f) => existsSync(join(OUT, f)))).toEqual([])
@@ -85,7 +85,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('packs/index.html')).toBe(read('packs.html'))
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
   })
-  it('the newsletter list is exported, with one page per published issue; the footer link, the sitemap and the noindex follow the data (newsletter.md R1, R7 to R9)', () => {
+  it('the newsletter list is exported, with one page per published issue; the footer link, the sitemap, the feed and the noindex follow the data (newsletter.md R1, R7 to R10, R12)', () => {
     const issues: { week: string; title: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/newsletter.json'), 'utf8')).issues
     const html = read('newsletter.html')
     expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/newsletter"`)
@@ -103,6 +103,14 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(/<meta name="robots" content="noindex/.test(html)).toBe(!some)
     expect(read('index.html').includes('href="/newsletter"')).toBe(some)
     expect(read('sitemap.xml').includes('/newsletter')).toBe(some)
+    // The feed is always there, with one item per issue up to 20; the head names it only when there is an issue.
+    const feed = read('newsletter.xml')
+    expect(feed.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')).toBe(true)
+    expect(feed).toContain(`<atom:link href="${config.marca.url}/newsletter.xml" rel="self" type="application/rss+xml"/>`)
+    expect(feed.split('<item>').length - 1).toBe(Math.min(issues.length, 20))
+    for (const i of issues.slice(0, 20)) expect(feed, i.week).toContain(`<link>${config.marca.url}/newsletter/${i.week}</link>`)
+    expect(read('index.html').includes('href="/newsletter.xml"')).toBe(some)
+    expect(html.includes('href="/newsletter.xml"')).toBe(some)
   })
   it('the page of a pack with a cover points to it in the share image, and the cover file is exported (pack-cover.md R1, R4)', () => {
     const packs: { id: string; cover?: string }[] = JSON.parse(read('catalog.json')).pacotes

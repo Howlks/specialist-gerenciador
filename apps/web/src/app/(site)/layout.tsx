@@ -11,7 +11,7 @@ import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import { languageScript } from '@/lib/i18n/language-script'
 import { NEWSLETTERS } from '@/lib/newsletter.server'
-import { routeMetadata } from '@/lib/seo'
+import { NEWSLETTER_FEED, routeMetadata } from '@/lib/seo'
 
 const config = publicConfig()
 const url = config.marca.url
@@ -59,6 +59,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         {/* The catalog changes feed (operations/catalog-changes-feed.md R12). */}
         <link rel="alternate" type="application/rss+xml" title={`${config.marca.nome} · Mudanças no catálogo`} href="/feed.xml" />
+        {/* The newsletter feed, once there is an issue to read (site/newsletter.md R12). */}
+        {NEWSLETTERS.length > 0 && <link rel="alternate" type="application/rss+xml" title={`${config.marca.nome} · Newsletter`} href={NEWSLETTER_FEED} />}
       </head>
       <body>
         <Frame config={config} initialNow={Date.now()} newsletter={NEWSLETTERS.length > 0}>

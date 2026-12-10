@@ -7,6 +7,10 @@
 .week{font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}
 .title{font:700 var(--fs-lg)/1.3 var(--display);letter-spacing:-.01em}
 .row:hover .title{color:var(--copper)}
+/* The link to the feed, under the list. */
+.feed{font-size:var(--fs-sm);color:var(--muted)}
+.feed a{color:inherit;text-underline-offset:2px}
+.feed a:hover{color:var(--copper)}
 
 /* One issue. The trail is the item page's. */
 .trail{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-sm);color:var(--muted)}
