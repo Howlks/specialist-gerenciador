@@ -50,6 +50,8 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 - `.github/workflows/robot-watch.yml:10` — the workflows watched; `:36` — the `watch` job (R23); `scripts/github.mjs:120` — `runJobs`
 - `.github/workflows/seguranca.yml:68`, `.github/workflows/atualizar-catalogo.yml:47` — "Test before saving" (R23a)
 - `docs/STATUS.md` — the registry (R13); `docs/FLOWS.md` — the flows; `.claude/commands/` — the `/slice`, `/bug` and `/handoff` shortcuts
+- `scripts/boundaries.mjs:37` — `specifiers`, what a file imports; `:65` — `judge`, the rule one import breaks and its fix (R1 to R6, R8); `:112` — `violations`; `:128` — `compare`, new and gone against the list (R7); `:135` — `bareErrors` (R9); `:159` — `readModules`
+- `tests/test-boundaries.mjs:16` — `KNOWN`, the listed exceptions (R7); `:47` — `ERROR_CEILING` (R9)
 - `docs/adr/0001-module-boundaries-check.md` — the decision behind R1 to R9
 
 Planned, not in the repository yet:
