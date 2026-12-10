@@ -4,20 +4,21 @@
 
 ## What it does
 
-The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy and the watch on the robots. The guard of `v3` and the delivery commands are in `operations/delivery-commands.md`. The way of working is the "Every session" block of `AGENTS.md`, the registry in `docs/STATUS.md` and the flows in `docs/FLOWS.md`. Each rule fails with a message that says what to do, because an agent reads it. R14 to R18, R23 and R23a have code today. `docs/STATUS.md` follows R13, with no test yet.
+The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy and the watch on the robots. The guard of `v3` and the delivery commands are in `operations/delivery-commands.md`. The way of working is the "Every session" block of `AGENTS.md`, the registry in `docs/STATUS.md` and the flows in `docs/FLOWS.md`. Each rule fails with a message that says what to do, because an agent reads it. R1 to R9, R14 to R18, R23 and R23a have code today. `docs/STATUS.md` follows R13, with no test yet.
 
 ## Rules
 
-**Module boundaries** (`tests/test-boundaries.mjs`)
-R1. `packages/core`, `packages/sync` and `packages/brand` import no internal package (`@specialist-agent/*` or `specialist-agent`).
+**Module boundaries** (`scripts/boundaries.mjs`, `tests/test-boundaries.mjs`)
+The six modules are `apps/manager`, `apps/web`, `packages/core`, `packages/cli`, `packages/sync` and `packages/brand`. The rules read what every code file in them imports (`import`, `export ... from`, `import()`, `require()`, `vi.mock()`), tests and build scripts included. An import reaches another module by its package name (`@specialist-agent/*`, `specialist-agent`) or by a path that lands in its folder: relative, `@/` in the site, `@repo/` in the manager. The files outside the modules (`catalog/`, `data/`, `scripts/`) are not judged.
+R1. `packages/core`, `packages/sync` and `packages/brand` import no other module.
 R2. `apps/web` does not import the manager or the terminal. `apps/manager` does not import the site or the terminal.
-R3. An import of another package uses the package name and a path that its `exports` declares, never a relative path that leaves the package.
-R4. In `apps/manager/src`, `interface` and `agent` do not import each other. Both may import `shared`.
-R5. In `apps/web/src/features`, a feature imports another only through that feature's `index.ts`.
-R6. The files directly in `packages/core/src` and in `packages/core/src/backup` import no `node:` module.
-R7. The known exceptions are a list in the test: nine today, six for R3 and three for R5. The test fails on a new violation and on a listed exception that is gone from the code, so the list only shrinks.
+R3. Where a module may import another, it uses the package name and a path that the other's `exports` declares, never a path into its folder. A module with no `exports` (the site, the terminal) is imported by none.
+R4. In `apps/manager/src`, `interface` and `agent` do not import each other, and `shared` imports neither. Both may import `shared`.
+R5. In `apps/web/src` the layers point one way: `app`, then `features`, then `components` and `lib`. `components` and `lib` import no feature, and nothing outside `app` imports it. A feature may import another feature.
+R6. The files directly in `packages/core/src` and in `packages/core/src/backup` also run in the browser: they import no Node built-in, with or without `node:`, and no file of `src/node`.
+R7. The known exceptions are a list in the test, 24 today: 5 for R2 (the site's tests compare its texts and its download allowlist with the manager's), 15 for R3 (the tests of the manager and of the terminal borrow the test helpers of the core) and 4 for R5. The test fails on a new violation and on a listed exception that is gone from the code, so the list only shrinks.
 R8. A failure names the rule, the file and the import, and says how to fix it.
-R9. The test counts `new Error(` in the `src` folders. The ceiling is a number in the test, 43 today, that only goes down. A new error that leaves a module is a class of that module with a `code`.
+R9. The test counts `new Error(` in the `src` folders of the modules. The ceiling is a number in the test, 43 today, that only goes down: more fails, and fewer fails until the number is lowered. A new error that leaves a module is a class of that module with a `code`.
 
 **Context budget** (`tests/test-context-budget.mjs`)
 R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; a file in `docs/adr/` 2,500; a spec 16,000.
@@ -53,7 +54,7 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 
 Planned, not in the repository yet:
 
-- `tests/test-boundaries.mjs`, `tests/test-context-budget.mjs`
+- `tests/test-context-budget.mjs`
 - `scripts/health.mjs`; `package.json` (the `health` script)
 - `.github/workflows/health.yml`
 - an `AGENTS.md` and a `CLAUDE.md` in each module
@@ -64,10 +65,14 @@ Planned, not in the repository yet:
 - `tests/test-workflows.mjs` — the `policy` job: only on a pull request, its permissions, the number through `env`, no install, every check `ship` needs is a job of "Validate" (R18); the watch: its list is every workflow with a schedule plus the release and the site, no gate, its permissions, one run at a time for each workflow, the inputs of "Run workflow", the run through `env`, no install (R23); `npm test` after the catalog build and before the commit in the two catalog robots (R23a); `tests/test-github.mjs` — the lists read page by page
 - `tests/test-check.mjs` — `test:root` is the pattern, and every script in `tests/` matches it (R14); `tests/test-css-modules.mjs` runs again with it
 - `tests/test-robot-watch.mjs` — with a made-up repository: what each conclusion and event means, a cancelled run of the schedule included; a failure opens the issue or comments on the open one; a success closes every open issue of that workflow and of no other, and only when the jobs that failed ran and passed; nothing is written for a run that means nothing; the name on one line and a link that is not a run left out; the exit codes (R23)
-- R1 to R13 and R24: no test yet. Each script gets its `tests/test-*.mjs`, written before it, with made-up answers from `gh` and `npm` in place of the network.
+- `tests/test-boundaries.mjs` — with a made-up repository: every way a file names another; each of R1 to R6 broken and kept, by name, by path and through an alias; an import named twice; new and gone against the list; the whole message of each rule; the errors counted in `src` only; the modules read from a folder with installed and built files. Then this repository: nothing new, nothing listed that is gone, the errors at the ceiling (R1 to R9)
+- R10 to R13 and R24: no test yet. Each script gets its `tests/test-*.mjs`, written before it, with made-up answers from `gh` and `npm` in place of the network.
 
 ## Known failures
 
+- The imports are read with patterns, not with a parser: an import whose path is built at run time is not seen, and one written inside a text or a comment is read as real. A file read from the disk (`readFileSync`, `new URL`) is not an import (R1 to R6).
+- The scripts at the root read `packages/core/src` by path: the root is not a module, so nothing judges it (R3).
+- A feature of the site imports any file of another feature: no feature has an `index.ts`. The reason is in `docs/adr/0001-module-boundaries-check.md` (R5).
 - The `policy` job runs the script of the pull request itself, as the tests do, so a pull request that changes the script or the job is judged by its own version (R18).
 - R17 knows the AI tools by a list in the script: a tool that signs like a person passes. GitHub lists 250 commits of a pull request at most, and the rest is not read.
 - The check is as old as its last run: a label, a new title, or another pull request closed or opened again start none. "Re-run jobs" or a push refresh it; `ship` judges again (R15; `operations/delivery-commands.md` R3).
