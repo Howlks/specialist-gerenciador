@@ -93,7 +93,10 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toMatch(/<h1[^>]*>Newsletter<\/h1>/)
     expect(read('newsletter/index.html')).toBe(html)
     expect(issues.flatMap((i) => [`newsletter/${i.week}.html`, `newsletter/${i.week}/index.html`]).filter((f) => !existsSync(join(OUT, f)))).toEqual([])
-    for (const i of issues) expect(/<title>([^<]*)<\/title>/.exec(read(`newsletter/${i.week}.html`))?.[1], i.week).toBe(`${i.title} · ${config.marca.nome}`.replace(/&/g, '&amp;'))
+    // A title is what a person typed: the HTML writes its quotes, `&`, `<` and `>` as entities.
+    const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'" }
+    const typed = (html: string) => html.replace(/&(?:amp|lt|gt|quot|#x27);/g, (entity) => ENTITIES[entity])
+    for (const i of issues) expect(typed(/<title>([^<]*)<\/title>/.exec(read(`newsletter/${i.week}.html`))?.[1] ?? ''), i.week).toBe(`${i.title} · ${config.marca.nome}`)
     // With no issue published: the page says so, search engines are asked not to keep it, and nothing points to it.
     const some = issues.length > 0
     expect(html.includes('Nenhuma edição publicada ainda.')).toBe(!some)

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import type { NewsletterIssue } from '@specialist-agent/core/newsletter'
 import { NewsletterIssuePage } from '@/features/newsletter/NewsletterIssue'
 import { NewsletterList } from '@/features/newsletter/NewsletterList'
 import { publicConfig } from '@/lib/data.server'
 import { TEXTS } from '@/lib/i18n/texts'
+import type { IssueSummary } from '@/lib/newsletter'
 import { NEWSLETTERS } from '@/lib/newsletter.server'
 import { NEWSLETTER_ROUTE, newsletterMetadata, routeMetadata } from '@/lib/seo'
 
@@ -19,6 +21,9 @@ export const dynamicParams = false
 export function generateStaticParams() {
   return [{ week: [] as string[] }, ...NEWSLETTERS.map((issue) => ({ week: [issue.week] }))]
 }
+
+/** What another page shows of an issue: never its body, which goes only to the issue's own page. */
+const summaryOf = ({ week, title, titleEn }: NewsletterIssue): IssueSummary => ({ week, title, titleEn })
 
 /** The place of the issue of an address in the list, -1 when the address is not of a published issue. */
 const placeOf = (week: string[]) => (week.length === 1 ? NEWSLETTERS.findIndex((issue) => issue.week === week[0]) : -1)
@@ -37,11 +42,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { week = [] } = await params
-  if (!week.length) return <NewsletterList issues={NEWSLETTERS.map(({ week, title, titleEn }) => ({ week, title, titleEn }))} />
+  if (!week.length) return <NewsletterList issues={NEWSLETTERS.map(summaryOf)} />
   const place = placeOf(week)
   const issue = NEWSLETTERS[place]
   if (!issue) notFound()
-  // Newest first: the issue of the week before comes after it in the list.
-  const summary = (i: number) => (NEWSLETTERS[i] ? { week: NEWSLETTERS[i].week, title: NEWSLETTERS[i].title, titleEn: NEWSLETTERS[i].titleEn } : undefined)
-  return <NewsletterIssuePage issue={issue} older={summary(place + 1)} newer={place > 0 ? summary(place - 1) : undefined} />
+  // Newest first: the issue of the week before comes after it in the list. Past either end of the list there is none.
+  const [older, newer] = [NEWSLETTERS[place + 1], NEWSLETTERS[place - 1]]
+  return <NewsletterIssuePage issue={issue} older={older && summaryOf(older)} newer={newer && summaryOf(newer)} />
 }

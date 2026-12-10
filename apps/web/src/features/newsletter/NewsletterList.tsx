@@ -3,7 +3,7 @@
 // issue, in the order to show them; the body of an issue goes only to its own page.
 import Link from 'next/link'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { issueTitle, weekLabel, type IssueSummary } from '@/lib/newsletter'
+import { issueTitle, titleLang, weekLabel, type IssueSummary } from '@/lib/newsletter'
 import { newsletterRoute } from '@/lib/seo'
 import { Empty } from '@/components/Empty'
 import { SectionHeader } from '@/components/Section'
@@ -20,7 +20,9 @@ export function NewsletterList({ issues }: { issues: readonly IssueSummary[] }) 
             <li key={issue.week}>
               <Link href={newsletterRoute(issue.week)} className={s.row}>
                 <span className={s.week}>{weekLabel(T, issue.week)}</span>
-                <span className={s.title}>{issueTitle(issue, T.en)}</span>
+                <span className={s.title} lang={titleLang(issue, T.en)}>
+                  {issueTitle(issue, T.en)}
+                </span>
               </Link>
             </li>
           ))}

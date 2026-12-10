@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import type { NewsletterBlock, NewsletterInline, NewsletterIssue } from '@specialist-agent/core/newsletter'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { issueTitle, linkTarget, weekLabel, type IssueSummary } from '@/lib/newsletter'
+import { issueTitle, linkTarget, titleLang, weekLabel, type IssueSummary } from '@/lib/newsletter'
 import { NEWSLETTER_ROUTE, newsletterRoute } from '@/lib/seo'
 import { clearOwnTitle, setOwnTitle } from '../layout/page-title'
 import s from './Newsletter.module.css'
@@ -82,7 +82,7 @@ export function NewsletterIssuePage({ issue, older, newer }: Props) {
         <span aria-current="page">{weekLabel(T, issue.week)}</span>
       </nav>
       <header className={s.head}>
-        <h1>{issueTitle(issue, T.en)}</h1>
+        <h1 lang={titleLang(issue, T.en)}>{issueTitle(issue, T.en)}</h1>
         {T.en && <p className="note">{T.t('nl.inPt')}</p>}
       </header>
       {/* The body is in the language it was written in: on the English screen it is marked as Portuguese (R6). */}
@@ -96,13 +96,17 @@ export function NewsletterIssuePage({ issue, older, newer }: Props) {
           {older && (
             <Link href={newsletterRoute(older.week)}>
               <span className={s.dir}>{T.t('nl.older')}</span>
-              <span className={s.name}>{issueTitle(older, T.en)}</span>
+              <span className={s.name} lang={titleLang(older, T.en)}>
+                {issueTitle(older, T.en)}
+              </span>
             </Link>
           )}
           {newer && (
             <Link href={newsletterRoute(newer.week)} className={s.newer}>
               <span className={s.dir}>{T.t('nl.newer')}</span>
-              <span className={s.name}>{issueTitle(newer, T.en)}</span>
+              <span className={s.name} lang={titleLang(newer, T.en)}>
+                {issueTitle(newer, T.en)}
+              </span>
             </Link>
           )}
         </nav>

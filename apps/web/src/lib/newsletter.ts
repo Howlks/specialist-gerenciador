@@ -20,6 +20,9 @@ export function weekLabel(T: Translator, week: string): string {
 /** The title in English when the issue has one, otherwise the title it was written with (R6). */
 export const issueTitle = (issue: IssueSummary, en: boolean): string => (en && issue.titleEn) || issue.title
 
+/** The language to mark that title with: Portuguese on the English screen, when the issue has no English title (R6). */
+export const titleLang = (issue: IssueSummary, en: boolean): 'pt-BR' | undefined => (en && !issue.titleEn ? 'pt-BR' : undefined)
+
 /**
  * Where a link of the body goes (R5): `path` for an address of this site, which the page follows in the same tab;
  * `href` for any other https address, which opens in a new tab; null for anything else, which shows as text.
@@ -39,5 +42,7 @@ export function linkTarget(href: string, site: string): { path: string } | { hre
   } catch {
     // no site address
   }
-  return url.origin === origin ? { path: url.pathname + url.search + url.hash } : { href }
+  if (url.origin !== origin) return { href }
+  // One slash at the start: a browser reads a path that starts with two (`//evil.example/x`) as another host.
+  return { path: url.pathname.replace(/^\/+/, '/') + url.search + url.hash }
 }

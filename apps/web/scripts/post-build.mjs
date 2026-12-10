@@ -20,7 +20,12 @@ for (const [old, current] of Object.entries(LEGACY_FILES)) {
 const CATALOG = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/catalog.json", import.meta.url)), "utf8"));
 const itemPages = CATALOG.itens.map((m) => `items/${m.id}`);
 const packPages = CATALOG.pacotes.map((p) => `packs/${p.id}`);
-for (const page of [...itemPages, ...packPages]) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
+// The newsletter list and one page per published issue (site/newsletter.md R1, R2): the same, and with no issue the
+// list has no page under it to make its folder.
+const NEWSLETTER = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/newsletter.json", import.meta.url)), "utf8"));
+const newsletterPages = ["newsletter", ...NEWSLETTER.issues.map((issue) => `newsletter/${issue.week}`)];
+const foldered = [...itemPages, ...packPages, ...newsletterPages];
+for (const page of foldered) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
 
 const pageFolders = (d) => {
   for (const name of readdirSync(d)) {
@@ -52,7 +57,7 @@ for (const [parent, name] of nextFolders(OUT)) {
 }
 
 const redirectPages = Object.keys(REDIRECTS).map((route) => route.slice(1) + ".html");
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...[...itemPages, ...packPages].flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));

@@ -1,17 +1,18 @@
 // The newsletter pages: the list, one issue, the route that serves both, the metadata, the tab title, the sitemap and
 // the footer link (docs/specs/site/newsletter.md R1 to R9). Every issue here is made up.
+import { renderToStaticMarkup } from 'react-dom/server'
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NewsletterIssue } from '@specialist-agent/core/newsletter'
 import { buildPublicConfig } from '@/lib/config'
-import { issueTitle, linkTarget, weekLabel, weekParts } from '@/lib/newsletter'
+import { issueTitle, linkTarget, titleLang, weekLabel, weekParts } from '@/lib/newsletter'
 import { changeState } from '@/lib/state'
 import { newsletterMetadata, newsletterRoute } from '@/lib/seo'
 import { TEXTS } from '@/lib/i18n/texts'
 import { sitemapXml } from '@/features/files/public-files'
 import { Footer } from '@/features/layout/Footer'
 import { ROUTES } from '@/features/layout/Header'
-import { titleOf } from '@/features/layout/PageTitle'
+import { PageTitle, titleOf } from '@/features/layout/PageTitle'
 import { clearOwnTitle, ownTitle, setOwnTitle, subscribeOwnTitle } from '@/features/layout/page-title'
 import { NewsletterIssuePage } from '@/features/newsletter/NewsletterIssue'
 import { NewsletterList } from '@/features/newsletter/NewsletterList'
@@ -59,6 +60,11 @@ vi.mock('next/navigation', () => ({
     throw new Error('NOT_FOUND')
   },
 }))
+// jsdom cannot tell the router's link from a plain one: here the router's carries a mark.
+vi.mock('next/link', async () => {
+  const { createElement } = await import('react')
+  return { default: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => createElement('a', { href, 'data-router': '', ...rest }, children) }
+})
 // The route reads the real data file and the real config; here it gets the made-up issues (none, for the empty site)
 // and the made-up site.
 const data = vi.hoisted(() => ({ issues: [] as unknown[] }))
@@ -77,6 +83,7 @@ const show = (ui: React.ReactNode) => render(<Providers config={config}>{ui}</Pr
 /** The element that holds the blocks of the issue on the screen. */
 const body = () => screen.getByRole('heading', { level: 2, name: 'Segurança' }).parentElement!
 const hrefs = (el: HTMLElement) => within(el).getAllByRole('link').map((a) => a.getAttribute('href'))
+const summary = ({ week, title, titleEn }: NewsletterIssue) => ({ week, title, titleEn })
 
 afterEach(() => {
   setOwnTitle(null)
@@ -98,7 +105,15 @@ describe('the list, /newsletter (R1, R6)', () => {
     const links = within(screen.getByRole('list')).getAllByRole('link')
     expect(links.map((a) => a.textContent)).toEqual(['Week 51 of 2026The newest', 'Week 50 of 2026Seals of the week', 'Week 49 of 2026Só em português'])
     // The list says beforehand that the issues are in Portuguese.
-    expect(document.body.textContent).toContain('written in Portuguese')
+    expect(document.body.textContent).toContain('What changed in the catalog each week')
+    expect(document.body.textContent).toContain('The issues are written in Portuguese.')
+    // A title with no English version is marked as Portuguese; the others, and all of them in Portuguese, are not.
+    expect(links.map((a) => a.querySelector('[lang]')?.getAttribute('lang') ?? null)).toEqual([null, null, 'pt-BR'])
+    cleanup()
+    act(() => changeState((s) => ({ ...s, lang: 'pt' })))
+    show(<NewsletterList issues={ISSUES} />)
+    expect(screen.getByRole('list').querySelector('[lang]')).toBeNull()
+    expect(document.body.textContent).not.toContain('Portuguese')
   })
 
   it('with no issue: it says so, and there is no list', () => {
@@ -144,6 +159,9 @@ describe('one issue, /newsletter/<week> (R2, R4 to R6)', () => {
     ])
     // Code inside a link stays code.
     expect(links[2].querySelector('code')!.textContent).toBe('npx y')
+    // The links of the body are plain links: one may point to an address of the site that is not a page.
+    expect(links.filter((a) => a.hasAttribute('data-router'))).toEqual([])
+    expect(screen.getByRole('link', { name: 'Newsletter' }).hasAttribute('data-router')).toBe(true)
     expect(body().lastElementChild!.textContent).toBe('golpe e sem cadeado e npx y')
   })
 
@@ -154,14 +172,20 @@ describe('one issue, /newsletter/<week> (R2, R4 to R6)', () => {
     for (const out of ['https://github.com/a/b', 'https://site.example.evil.example/items/x', 'https://site.example:8443/items/x']) expect(linkTarget(out, SITE), out).toEqual({ href: out })
     // Without a site address every https link goes out.
     expect(linkTarget('https://site.example/items/x', '')).toEqual({ href: 'https://site.example/items/x' })
+    // A path that starts with two slashes would leave the site: it comes out with one.
+    expect(linkTarget(`${SITE}//evil.example/x?a=1#h`, SITE)).toEqual({ path: '/evil.example/x?a=1#h' })
+    expect(linkTarget(`${SITE}/.//evil.example/y`, SITE)).toEqual({ path: '/evil.example/y' })
+    expect(linkTarget(`${SITE}/a/..///evil.example`, SITE)).toEqual({ path: '/evil.example' })
+    expect(linkTarget(`${SITE}//items/cache-tax`, SITE)).toEqual({ path: '/items/cache-tax' })
     for (const bad of ['javascript:alert(1)', 'http://site.example/x', '/items/x', '//site.example/x', 'data:text/html,x', '', 'https://', ' https://site.example/x']) expect(linkTarget(bad, SITE), bad).toBeNull()
   })
 
   it('in English: `titleEn` as the heading and a note that the body is in Portuguese; in Portuguese, no note', () => {
-    const note = TEXTS['nl.inPt'][1]
+    const note = 'This issue is written in Portuguese.'
     const pt = show(<NewsletterIssuePage issue={W50} />)
     expect(pt.container.textContent).not.toContain(note)
     expect(pt.container.textContent).not.toContain(TEXTS['nl.inPt'][0])
+    expect(screen.getByRole('heading', { level: 1 }).hasAttribute('lang')).toBe(false)
     cleanup()
     english()
     const en = show(<NewsletterIssuePage issue={W50} />)
@@ -171,6 +195,12 @@ describe('one issue, /newsletter/<week> (R2, R4 to R6)', () => {
     // The body stays as it was written, and says in which language.
     expect(body().querySelector('h3')!.textContent).toBe('Detalhe')
     expect(body().getAttribute('lang')).toBe('pt-BR')
+    // The title is in English, so it is not marked; one with no English version is.
+    expect(screen.getByRole('heading', { level: 1 }).hasAttribute('lang')).toBe(false)
+    cleanup()
+    show(<NewsletterIssuePage issue={W49} />)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Só em português')
+    expect(screen.getByRole('heading', { level: 1 }).getAttribute('lang')).toBe('pt-BR')
   })
 
   it('weekParts, weekLabel and issueTitle', () => {
@@ -184,6 +214,7 @@ describe('one issue, /newsletter/<week> (R2, R4 to R6)', () => {
     expect(issueTitle(W50, false)).toBe('Selos da semana')
     expect(issueTitle(W50, true)).toBe('Seals of the week')
     expect(issueTitle(W49, true)).toBe('Só em português')
+    expect([titleLang(W50, false), titleLang(W50, true), titleLang(W49, false), titleLang(W49, true)]).toEqual([undefined, undefined, undefined, 'pt-BR'])
   })
 
   it('links to the issue before and to the issue after, each only when there is one', () => {
@@ -193,12 +224,26 @@ describe('one issue, /newsletter/<week> (R2, R4 to R6)', () => {
       ['/newsletter/2026-W49', 'Edição anteriorSó em português'],
       ['/newsletter/2026-W51', 'Edição seguinteA mais nova'],
     ])
+    expect(within(more).getAllByRole('link').every((a) => a.hasAttribute('data-router'))).toBe(true)
+    expect(more.querySelector('[lang]')).toBeNull()
     both.unmount()
     const oldest = show(<NewsletterIssuePage issue={W49} newer={W50} />)
     expect(within(screen.getByRole('navigation', { name: 'Outras edições' })).getAllByRole('link').map((a) => [a.getAttribute('href'), a.textContent])).toEqual([['/newsletter/2026-W50', 'Edição seguinteSelos da semana']])
     oldest.unmount()
     show(<NewsletterIssuePage issue={W50} />)
     expect(screen.queryByRole('navigation', { name: 'Outras edições' })).toBeNull()
+  })
+
+  it('in English the links around say so, with `titleEn`, and a title with no English version is marked as Portuguese', () => {
+    english()
+    show(<NewsletterIssuePage issue={W50} older={W49} newer={W51} />)
+    const links = within(screen.getByRole('navigation', { name: 'Other issues' })).getAllByRole('link')
+    expect(links.map((a) => a.textContent)).toEqual(['Previous issueSó em português', 'Next issueThe newest'])
+    expect(links.map((a) => a.querySelector('[lang]')?.getAttribute('lang') ?? null)).toEqual(['pt-BR', null])
+    cleanup()
+    // The issue before, when it has an English title.
+    show(<NewsletterIssuePage issue={W51} older={W50} />)
+    expect(within(screen.getByRole('navigation', { name: 'Other issues' })).getAllByRole('link').map((a) => a.textContent)).toEqual(['Previous issueSeals of the week'])
   })
 })
 
@@ -230,6 +275,15 @@ describe('the route that serves both (R1 to R3, R7)', () => {
     cleanup()
     show(await Page(params('2026-W49')))
     expect(hrefs(screen.getByRole('navigation', { name: 'Outras edições' }))).toEqual(['/newsletter/2026-W50'])
+  })
+
+  it('the list gets no body, and an issue gets its own body and only the titles of the ones around it', async () => {
+    data.issues = ISSUES
+    const { default: Page } = await route()
+    expect((await Page(params())).props).toEqual({ issues: ISSUES.map(summary) })
+    expect((await Page(params('2026-W50'))).props).toEqual({ issue: W50, older: summary(W49), newer: summary(W51) })
+    expect((await Page(params('2026-W51'))).props).toEqual({ issue: W51, older: summary(W50), newer: undefined })
+    expect((await Page(params('2026-W49'))).props).toEqual({ issue: W49, older: undefined, newer: summary(W50) })
   })
 
   it('with no issue the route still renders the list, which says that there is none', async () => {
@@ -303,6 +357,39 @@ describe('the tab title, the sitemap and the footer (R7 to R9)', () => {
     expect(ownTitle()).toBeNull()
   })
 
+  it('the tab: the title of the HTML stays until the issue gives its own, which then follows the language', async () => {
+    // usePathname answers /newsletter/2026-W50 in this file.
+    document.title = 'Do HTML'
+    const alone = show(<PageTitle />)
+    expect(document.title).toBe('Do HTML')
+    alone.unmount()
+    const both = show(
+      <>
+        <PageTitle />
+        <NewsletterIssuePage issue={W50} />
+      </>,
+    )
+    expect(document.title).toBe('Selos da semana · SA')
+    // The issue leaves and the next page brings its title: the tab is not put back to the issue's.
+    both.rerender(
+      <Providers config={config}>
+        <PageTitle />
+      </Providers>,
+    )
+    document.title = 'Da próxima página'
+    await new Promise((done) => setTimeout(done, 0))
+    expect(document.title).toBe('Da próxima página')
+    both.unmount()
+    english()
+    show(
+      <>
+        <PageTitle />
+        <NewsletterIssuePage issue={W50} />
+      </>,
+    )
+    expect(document.title).toBe('Seals of the week · SA')
+  })
+
   it('a page that leaves late does not take back the title the next page gave', () => {
     const a = { route: '/newsletter/2026-W50', pt: 'A', en: '' }
     const b = { route: '/newsletter/2026-W49', pt: 'B', en: '' }
@@ -329,6 +416,18 @@ describe('the tab title, the sitemap and the footer (R7 to R9)', () => {
     expect(sm).toContain(`<loc>${SITE}/newsletter</loc><lastmod>2026-12-10</lastmod>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}/newsletter?lang=pt"/>`)
     expect(sm).toContain(`hreflang="en" href="${SITE}/newsletter/2026-W50?lang=en"`)
     expect(sm).toContain(`hreflang="x-default" href="${SITE}/newsletter/2026-W51"`)
+  })
+
+  it('the sitemap route and the layout take the issues from the data: with one, the addresses and the footer link; with none, neither', async () => {
+    const { GET } = await import('@/app/sitemap.xml/route')
+    const { default: Layout } = await import('@/app/(site)/layout')
+    const page = () => renderToStaticMarkup(<Layout>x</Layout>)
+    expect(await GET().text()).not.toContain('/newsletter')
+    expect(page()).not.toContain('href="/newsletter"')
+    data.issues = ISSUES
+    const sm = await GET().text()
+    expect(sm.match(/<loc>[^<]*\/newsletter[^<]*<\/loc>/g)).toEqual(['', '/2026-W51', '/2026-W50', '/2026-W49'].map((w) => `<loc>${SITE}/newsletter${w}</loc>`))
+    expect(page()).toContain('href="/newsletter"')
   })
 
   it('the footer links to the newsletter only when there is a published issue, and the header has no link', () => {
