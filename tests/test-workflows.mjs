@@ -64,8 +64,9 @@ function runs(lines) {
 }
 
 function load(file) {
-  const text = readFileSync(new URL(file, DIR), "utf8");
-  const lines = text.split(/\r?\n/);
+  // A Windows checkout brings the files with CRLF; the rules below are written for LF.
+  const text = readFileSync(new URL(file, DIR), "utf8").replace(/\r\n/g, "\n");
+  const lines = text.split("\n");
   const top = children(lines);
   const on = top.on ?? top['"on"'];
   const triggers = on.value ? list(on.value) : Object.keys(children(on.lines));
