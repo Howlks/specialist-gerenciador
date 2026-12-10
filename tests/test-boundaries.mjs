@@ -83,25 +83,45 @@ test("every way a file names another is read, and nothing else", () => {
     'const important = "from";',
     'export const q = "./not-an-import";',
     "const r = await import(`./built-${name}`);",
+    // With a comment in the way, with no space at all, between backticks.
+    'import {\n  s, // one\n  t /* two */,\n} from "./commented";',
+    'import{u}from"./tight";',
+    'export{v}from"./export-tight";',
+    'const w = await import(/* @vite-ignore */ "./hinted");',
+    "const x = await import(`./backticks`);",
+    'const y = require.resolve("./resolved");',
+    'const z = import.meta.glob("./pages/*.tsx");',
+    'vi.doMock("./do-mock");\nvi.unmock("./unmock");\nvi.doUnmock("./do-unmock");\nawait vi.importMock("./import-mock");',
   ].join("\n");
-  assert.deepEqual(specifiers(text).sort(), [
-    "./actual",
-    "./actual",
-    "./both",
+  assert.deepEqual(specifiers(text), [
     "./default",
-    "./dynamic",
-    "./export-all",
-    "./export-named",
-    "./export-namespace",
-    "./export-type",
-    "./mocked",
     "./named",
     "./namespace",
-    "./require",
+    "./both",
+    "./type",
     "./side-effect.css",
     "./single-quotes",
-    "./type",
+    "./export-named",
+    "./export-all",
+    "./export-namespace",
+    "./export-type",
+    "./dynamic",
     "./type-query",
+    "./require",
+    "./mocked",
+    "./actual",
+    "./actual",
+    "./commented",
+    "./tight",
+    "./export-tight",
+    "./hinted",
+    "./backticks",
+    "./resolved",
+    "./pages/*.tsx",
+    "./do-mock",
+    "./unmock",
+    "./do-unmock",
+    "./import-mock",
   ]);
 });
 
@@ -115,6 +135,8 @@ test("core, sync and brand import no other module, by name or by path (R1)", () 
   assert.deepEqual(broken("packages/brand/build.mjs", "@specialist-agent/manager/agent"), ["R1 -> @specialist-agent/manager/agent"]);
   // Its own files, a package from npm with a similar name and the files outside the modules are not another module.
   assert.deepEqual(broken("packages/core/test/core.test.ts", "../src/catalog", "specialist-context", "specialist-agent-extra", "../../../scripts/validate.mjs"), []);
+  // A script at the root is in no module: nothing judges it.
+  assert.deepEqual(broken("scripts/data.mjs", "../packages/core/src/catalog.ts", "@specialist-agent/manager/agent"), []);
 });
 
 test("the site and the manager import neither each other nor the terminal (R2)", () => {
@@ -128,7 +150,13 @@ test("the site and the manager import neither each other nor the terminal (R2)",
     "R2 -> specialist-agent",
     "R2 -> ../../../../packages/cli/src/index",
   ]);
+  // Through the site's alias, and with a bundler's query after the path.
+  assert.deepEqual(broken("apps/web/src/lib/a.ts", "@/../../manager/src/shared/api", "../../../manager/src/shared/texts.txt?raw"), [
+    "R2 -> @/../../manager/src/shared/api",
+    "R2 -> ../../../manager/src/shared/texts.txt?raw",
+  ]);
   assert.deepEqual(broken("apps/web/src/lib/a.ts", "@specialist-agent/core/catalog", "@specialist-agent/sync/drive", "@specialist-agent/brand/tokens.css"), []);
+  assert.deepEqual(broken("apps/web/src/lib/a.ts", "@specialist-agent/brand/tokens.css?inline", "./a.txt?raw"), []);
   assert.deepEqual(broken("apps/manager/src/agent/a.ts", "@specialist-agent/core/node/hardware", "@specialist-agent/sync/drive"), []);
   assert.deepEqual(broken("packages/cli/src/index.ts", "@specialist-agent/core/catalog", "@specialist-agent/manager/agent"), []);
 });
@@ -137,6 +165,14 @@ test("another module is imported by its name and a path its exports declare (R3)
   // By path: relative, or through the manager's alias for the repository.
   assert.deepEqual(broken("packages/cli/test/a.test.ts", "../../core/test/fake-home.ts"), ["R3 -> ../../core/test/fake-home.ts"]);
   assert.deepEqual(broken("apps/manager/tests/a.test.ts", "@repo/packages/core/src/catalog"), ["R3 -> @repo/packages/core/src/catalog"]);
+  // The folder of the module itself, and the link npm makes to it.
+  assert.deepEqual(broken("packages/cli/src/a.ts", "../../core"), ["R3 -> ../../core"]);
+  assert.deepEqual(broken("packages/cli/test/a.test.ts", "../../../node_modules/@specialist-agent/core/test/fake-home.ts"), [
+    "R3 -> ../../../node_modules/@specialist-agent/core/test/fake-home.ts",
+  ]);
+  assert.deepEqual(broken("apps/manager/tests/a.test.ts", "@repo/node_modules/@specialist-agent/core", "@repo/node_modules/vitest/config"), [
+    "R3 -> @repo/node_modules/@specialist-agent/core",
+  ]);
   // By name, through a path that is not declared, or into a module that declares none.
   assert.deepEqual(broken("packages/cli/src/a.ts", "@specialist-agent/manager/interface/App", "@specialist-agent/manager", "@specialist-agent/web/lib/config"), [
     "R3 -> @specialist-agent/manager/interface/App",
@@ -158,10 +194,32 @@ test("another module is imported by its name and a path its exports declare (R3)
   assert.deepEqual(broken("apps/web/test/a.test.ts", "../../../scripts/data.mjs", "@/lib/config"), []);
 });
 
+test("the exports of a package are read as Node reads them (R3)", () => {
+  /** The imports of `@specialist-agent/sync` that a site file may not make, when its `exports` are these. */
+  const refused = (exports, ...subs) =>
+    violations({
+      packages: { ...PACKAGES, "packages/sync": { name: "@specialist-agent/sync", exports } },
+      files: [{ path: "apps/web/src/lib/a.ts", text: subs.map((sub) => `import x from "@specialist-agent/sync${sub}";`).join("\n") }],
+    }).map((v) => v.spec.slice("@specialist-agent/sync".length));
+  // One file for the whole package, as a text or as conditions: only the package itself.
+  assert.deepEqual(refused("./src/index.ts", "", "/drive"), ["/drive"]);
+  assert.deepEqual(refused({ types: "./index.d.ts", import: "./index.mjs" }, "", "/drive"), ["/drive"]);
+  assert.deepEqual(refused({ ".": { import: "./index.mjs" }, "./drive": "./src/drive.ts" }, "", "/drive", "/web"), ["/web"]);
+  // A `*` takes one character or more, and what comes after it must match too.
+  assert.deepEqual(refused({ "./*.css": "./styles/*.css" }, "/a.css", "/themes/dark.css", "/a.js", "/.css"), ["/a.js", "/.css"]);
+  // A path set to null is closed, and the longer pattern wins over the shorter.
+  assert.deepEqual(refused({ "./*": "./src/*.ts", "./internal/*": null, "./closed": null }, "/drive", "/internal/a", "/closed"), ["/internal/a", "/closed"]);
+});
+
 test("in the manager, interface and agent do not import each other and shared imports neither (R4)", () => {
   assert.deepEqual(broken("apps/manager/src/interface/src/App.tsx", "../../agent/server"), ["R4 -> ../../agent/server"]);
   assert.deepEqual(broken("apps/manager/src/agent/server.ts", "../interface/src/api"), ["R4 -> ../interface/src/api"]);
   assert.deepEqual(broken("apps/manager/src/shared/api.ts", "../agent/server", "../interface/src/api"), ["R4 -> ../agent/server", "R4 -> ../interface/src/api"]);
+  // Through the manager's alias, and through the manager's own package name.
+  assert.deepEqual(broken("apps/manager/src/agent/server.ts", "@repo/apps/manager/src/interface/src/api"), ["R4 -> @repo/apps/manager/src/interface/src/api"]);
+  assert.deepEqual(broken("apps/manager/src/interface/src/App.tsx", "@specialist-agent/manager/agent/server", "@specialist-agent/manager/shared/api"), [
+    "R4 -> @specialist-agent/manager/agent/server",
+  ]);
   assert.deepEqual(broken("apps/manager/src/interface/src/App.tsx", "../../shared/api", "./pages/Home"), []);
   assert.deepEqual(broken("apps/manager/src/agent/server.ts", "../shared/api", "./state"), []);
   // The rule is about `src`: a test may set up both sides.
@@ -177,6 +235,9 @@ test("in the site, components and lib import no feature and nothing imports app 
   assert.deepEqual(broken("apps/web/src/features/legal/LegalRoot.tsx", "@/app/globals.css"), ["R5 -> @/app/globals.css"]);
   assert.deepEqual(broken("apps/web/src/lib/config.ts", "../app/layout"), ["R5 -> ../app/layout"]);
   assert.deepEqual(broken("apps/web/src/components/Button.tsx", "@/app/globals.css"), ["R5 -> @/app/globals.css"]);
+  // Through the site's own package name, and from a file that is in no layer.
+  assert.deepEqual(broken("apps/web/src/lib/config.ts", "@specialist-agent/web/src/features/community/hub"), ["R5 -> @specialist-agent/web/src/features/community/hub"]);
+  assert.deepEqual(broken("apps/web/src/instrumentation.ts", "@/app/layout", "./app", "@/features/packs/Packs", "@/lib/config"), ["R5 -> @/app/layout", "R5 -> ./app"]);
   // Downwards and sideways.
   assert.deepEqual(broken("apps/web/src/app/packs/page.tsx", "@/features/packs/Packs", "@/components/Button", "@/lib/config", "../layout"), []);
   assert.deepEqual(broken("apps/web/src/features/packs/Packs.tsx", "../explore/filters", "@/features/setup/useSetup", "@/components/Button", "@/lib/config"), []);
@@ -194,7 +255,9 @@ test("the core files that also run in the browser import nothing of Node (R6)", 
     "R6 -> ./node/hardware",
   ]);
   assert.deepEqual(broken("packages/core/src/backup/copies.ts", "node:path", "../node/drive-backup"), ["R6 -> node:path", "R6 -> ../node/drive-backup"]);
-  assert.deepEqual(broken("packages/core/src/catalog.ts", "./codes", "./backup/copies", "specialist-context"), []);
+  assert.deepEqual(broken("packages/core/src/catalog.ts", "@specialist-agent/core/node/hardware", "@specialist-agent/core/codes"), ["R6 -> @specialist-agent/core/node/hardware"]);
+  // `buffer/` is the package from npm, not the built-in.
+  assert.deepEqual(broken("packages/core/src/catalog.ts", "./codes", "./backup/copies", "specialist-context", "buffer/"), []);
   // The Node side of the core and its tests are free to.
   assert.deepEqual(broken("packages/core/src/node/hardware.ts", "node:os", "../hardware"), []);
   assert.deepEqual(broken("packages/core/test/core.test.ts", "node:fs", "../src/node/hardware"), []);
@@ -220,7 +283,7 @@ test("a failure names the rule, the file and the import, and says how to fix it 
     repo({
       "packages/core/src/catalog.ts": 'import a from "@specialist-agent/sync/drive";\nimport b from "node:fs";',
       "apps/web/src/lib/a.ts": 'import a from "@specialist-agent/manager/agent";\nimport b from "@specialist-agent/sync/src/drive";\nimport c from "@/features/packs/Packs";',
-      "packages/cli/test/a.test.ts": 'import a from "../../core/test/fake-home.ts";',
+      "packages/cli/test/a.test.ts": 'import a from "../../core/test/fake-home.ts";\nimport b from "@specialist-agent/manager";',
       "apps/manager/src/agent/server.ts": 'import a from "../interface/src/api";',
     }),
   );
@@ -231,6 +294,7 @@ test("a failure names the rule, the file and the import, and says how to fix it 
     'R3 apps/web/src/lib/a.ts imports "@specialist-agent/sync/src/drive". `@specialist-agent/sync` does not export `./src/drive`. Import a path that `packages/sync/package.json` declares in `exports`, or add this one there when it is meant to be public.',
     'R5 apps/web/src/lib/a.ts imports "@/features/packs/Packs". In the site the layers point one way: `app`, then `features`, then `components` and `lib`. Move the code down to the layer of the file that needs it, or pass it in from above.',
     'R3 packages/cli/test/a.test.ts imports "../../core/test/fake-home.ts". Another module is imported by its package name, `@specialist-agent/core`, through a path its `exports` declare. A file that is not exported is private to `packages/core`.',
+    'R3 packages/cli/test/a.test.ts imports "@specialist-agent/manager". `@specialist-agent/manager` does not export `.`. Import a path that `apps/manager/package.json` declares in `exports`, or add this one there when it is meant to be public.',
     'R4 apps/manager/src/agent/server.ts imports "../interface/src/api". In the manager, `interface` and `agent` do not import each other and `shared` imports neither. Code that both sides need goes in `apps/manager/src/shared`.',
   ]);
 });
@@ -238,15 +302,16 @@ test("a failure names the rule, the file and the import, and says how to fix it 
 test("the bare errors are counted in the src folders only (R9)", () => {
   const { files } = repo({
     "packages/cli/src/a.ts": 'throw new Error("a");\nif (x) throw new Error(`b`);',
+    "packages/cli/src/commands/b.ts": 'throw new Error("d");',
     "packages/core/src/node/b.ts": 'throw new Error("c");\nthrow new TypeError("typed");\nthrow new CatalogError("coded");',
     "apps/manager/src/agent/c.ts": "const error = new Error (text);",
     "packages/cli/test/a.test.ts": 'throw new Error("in a test");',
     "apps/web/scripts/prepare.mjs": 'throw new Error("in a build script");',
   });
-  assert.deepEqual(bareErrors(files), { total: 4, byModule: { "packages/cli": 2, "packages/core": 1, "apps/manager": 1 } });
+  assert.deepEqual(bareErrors(files), { total: 5, byModule: { "packages/cli": 3, "packages/core": 1, "apps/manager": 1 } });
 });
 
-test("the modules are read from the disk: code files only, no installed or built folder", (t) => {
+test("the modules are read from the disk: code files only, no installed, built or static folder", (t) => {
   const root = mkdtempSync(join(tmpdir(), "boundaries-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const write = (path, text) => {
@@ -260,18 +325,33 @@ test("the modules are read from the disk: code files only, no installed or built
   write("apps/web/scripts/prepare.mjs", "export {};");
   write("apps/web/src/app/globals.css", "body {}");
   write("apps/web/README.md", "# site");
+  // Skipped directly in a module: built and static folders, and names that start with a dot. Installed files, anywhere.
   write("apps/web/node_modules/react/index.js", "module.exports = {};");
+  write("apps/web/src/features/packs/node_modules/x/index.js", "module.exports = {};");
   write("apps/web/.next/server/page.js", "module.exports = {};");
   write("apps/web/out/_next/chunk.js", "0;");
+  write("apps/web/public/vendor/lib.js", "0;");
+  write("apps/web/coverage/report.js", "0;");
   write("packages/cli/dist/index.js", "0;");
+  write("apps/manager/dist-demo/a.js", "0;");
+  write("apps/manager/dist-previa/a.js", "0;");
   write("scripts/data.mjs", "export {};");
+  // Deeper down the same names are code like any other.
+  write("apps/web/src/app/.well-known/security.txt/route.ts", "export {};");
+  write("apps/web/src/features/out/Out.tsx", "export {};");
+  write("apps/manager/src/agent/dist/pack.ts", "export {};");
 
   const read = readModules(root);
   assert.deepEqual(read.packages, PACKAGES);
-  assert.deepEqual(
-    read.files.map((f) => f.path).sort(),
-    ["apps/web/scripts/prepare.mjs", "apps/web/src/app/page.tsx", "packages/core/src/catalog.ts", "packages/core/src/node/hardware.ts"],
-  );
+  assert.deepEqual(read.files.map((f) => f.path).sort(), [
+    "apps/manager/src/agent/dist/pack.ts",
+    "apps/web/scripts/prepare.mjs",
+    "apps/web/src/app/.well-known/security.txt/route.ts",
+    "apps/web/src/app/page.tsx",
+    "apps/web/src/features/out/Out.tsx",
+    "packages/core/src/catalog.ts",
+    "packages/core/src/node/hardware.ts",
+  ]);
   assert.equal(read.files.find((f) => f.path === "packages/core/src/catalog.ts").text, "export const a = 1;");
 });
 
