@@ -1,7 +1,7 @@
 name: Validate · Validar
 
 # Runs the tests and checks the types of every package on every push and in every pull request,
-# and really installs Specialist Agent on Windows, Mac and Linux.
+# really installs Specialist Agent on Windows, Mac and Linux, and checks a pull request against the policy.
 on:
   push:
     branches: [main, v3]
@@ -28,3 +28,28 @@ jobs:
   instalacao:
     name: Install test · Testar a instalação
     uses: ./.github/workflows/testar-instalacao.yml
+
+  # One slice at a time, a fix comes with a test, only people sign commits (docs/specs/operations/method-gates.md R15 to R18).
+  # It only reads, and it reads the pull request anew on every run: after adding the "urgent" label or changing the
+  # title, run this job again.
+  policy:
+    name: Pull request policy · Regras do pull request
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # The number comes in through an environment variable; the title, the names and the files are read by the script.
+      - name: Check the pull request · Conferir o pull request
+        run: node scripts/pr-policy.mjs "$PR_NUMBER"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

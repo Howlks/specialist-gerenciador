@@ -12,6 +12,7 @@ const check = (name, conclusion = "SUCCESS", status = "COMPLETED") => ({ __typen
 const GREEN = [
   check("Validate · Validar"),
   check("Install test · Testar a instalação / ubuntu-latest (system Node · Node do sistema)"),
+  check("Pull request policy · Regras do pull request"),
   check("OpenSSF Scorecard · Nota do OpenSSF Scorecard", "SKIPPED"),
   { __typename: "StatusContext", context: "CodeQL", state: "SUCCESS" },
 ];
@@ -23,7 +24,17 @@ const DONE = [workflow("Validate · Validar"), workflow("Publish site · Publica
  * A world for one run: `views` are the answers of `gh pr view`, in order (the last one repeats); `polls` the answers of
  * `gh run list`, in order (the last one repeats); `lives` the answers of the live check, in order (the last one repeats).
  */
-function world({ views = [pr(), pr({ state: "MERGED", mergeCommit: { oid: MERGE } })], polls = [DONE], lives = [{ ok: true, lines: ["Live: specialist-agent 3.10.1."] }], fail } = {}) {
+// What the policy reads through `gh api`: the pull request as GitHub has it now, its files, its commits, the open ones.
+const ANA = { name: "Ana Lima", email: "ana@example.test" };
+const NOW = {
+  pr: { number: 7, title: "chore: a slice", user: { login: "ana", type: "User" }, author_association: "MEMBER", labels: [] },
+  files: [{ filename: "docs/STATUS.md", status: "modified", changes: 2 }],
+  commits: [{ sha: HEAD, author: { login: "ana" }, committer: { login: "ana" }, commit: { author: ANA, committer: ANA, message: "chore: a slice" } }],
+  open: [],
+};
+
+function world({ views = [pr(), pr({ state: "MERGED", mergeCommit: { oid: MERGE } })], polls = [DONE], lives = [{ ok: true, lines: ["Live: specialist-agent 3.10.1."] }], fail, now = {} } = {}) {
+  const api = { ...NOW, ...now };
   const calls = [];
   const lines = [];
   let clock = 0;
@@ -36,6 +47,12 @@ function world({ views = [pr(), pr({ state: "MERGED", mergeCommit: { oid: MERGE 
     if (line.startsWith("gh repo view")) return "Howlks/specialist-gerenciador";
     if (line.startsWith("gh pr view")) return JSON.stringify(next(views, "gh pr view"));
     if (line.startsWith("gh run list")) return JSON.stringify(next(polls, "gh run list"));
+    if (line.startsWith("gh api")) {
+      if (/\/pulls\/7$/.test(args[1])) return JSON.stringify(api.pr);
+      // A list comes one item per line, as `--jq ".[]"` prints it.
+      const items = args[1].includes("/files") ? api.files : args[1].includes("/commits") ? api.commits : api.open;
+      return items.map((item) => JSON.stringify(item)).join("\r\n");
+    }
     return "";
   };
   const io = {
@@ -58,7 +75,7 @@ test("the arguments: the pull request number and how long to wait", () => {
   assert.throws(() => parseArgs(["267", "--force"]), /unknown argument: --force/);
 });
 
-test("the checks: pending, failing and the two that must be there", () => {
+test("the checks: pending, failing and the three that must be there", () => {
   assert.deepEqual(judgeChecks(GREEN), { pending: [], failing: [], missing: [] });
   const judged = judgeChecks([
     check("Validate · Validar", "FAILURE"),
@@ -68,12 +85,14 @@ test("the checks: pending, failing and the two that must be there", () => {
   ]);
   assert.deepEqual(judged.pending, ["CodeQL analysis · Análise do CodeQL", "license"]);
   assert.deepEqual(judged.failing, ["Validate · Validar", "old bot"]);
-  assert.deepEqual(judged.missing, ["Validate", "Install test"]);
-  assert.deepEqual(judgeChecks([]).missing, ["Validate", "Install test"]);
+  assert.deepEqual(judged.missing, ["Validate", "Install test", "Pull request policy"]);
+  assert.deepEqual(judgeChecks([]).missing, ["Validate", "Install test", "Pull request policy"]);
   // A skipped "Validate" is not a "Validate" that passed.
-  assert.deepEqual(judgeChecks([check("Validate · Validar", "SKIPPED"), GREEN[1]]), { pending: [], failing: [], missing: ["Validate"] });
+  assert.deepEqual(judgeChecks([check("Validate · Validar", "SKIPPED"), GREEN[1], GREEN[2]]), { pending: [], failing: [], missing: ["Validate"] });
+  // The policy job that did not run, as on a pull request whose workflow skips it, is not a policy that passed.
+  assert.deepEqual(judgeChecks([GREEN[0], GREEN[1], check("Pull request policy · Regras do pull request", "SKIPPED")]), { pending: [], failing: [], missing: ["Pull request policy"] });
   // A workflow that ran again: the earlier attempt stays in the list, and only the latest one counts.
-  const again = [{ ...check("Validate · Validar", "FAILURE"), startedAt: "2026-12-10T01:00:00Z" }, { ...check("Validate · Validar"), startedAt: "2026-12-10T02:00:00Z" }, GREEN[1]];
+  const again = [{ ...check("Validate · Validar", "FAILURE"), startedAt: "2026-12-10T01:00:00Z" }, { ...check("Validate · Validar"), startedAt: "2026-12-10T02:00:00Z" }, GREEN[1], GREEN[2]];
   assert.deepEqual(judgeChecks(again), { pending: [], failing: [], missing: [] });
   assert.deepEqual(judgeChecks(again.toReversed()), { pending: [], failing: [], missing: [] });
 });
@@ -86,7 +105,16 @@ test("a green pull request: merges what was checked, follows the merge commit an
   // Three looks until the runs end, and one more that finds the same list.
   assert.equal(w.calls.filter((c) => c.startsWith("gh run list")).length, 4);
   // It approves nothing, and it only ever calls these.
-  assert.ok(w.calls.every((c) => /^gh (repo view|pr view|pr merge|run list) /.test(c)), w.calls.join("\n"));
+  assert.ok(w.calls.every((c) => /^gh (repo view|pr view|pr merge|run list|api) /.test(c)), w.calls.join("\n"));
+  // The four reads of the policy, each a plain GET, all before the merge.
+  const reads = w.calls.filter((c) => c.startsWith("gh api "));
+  assert.deepEqual(reads, [
+    "gh api repos/Howlks/specialist-gerenciador/pulls/7",
+    "gh api repos/Howlks/specialist-gerenciador/pulls?state=open&per_page=100 --paginate --jq .[]",
+    "gh api repos/Howlks/specialist-gerenciador/pulls/7/files?per_page=100 --paginate --jq .[]",
+    "gh api repos/Howlks/specialist-gerenciador/pulls/7/commits?per_page=100 --paginate --jq .[]",
+  ]);
+  assert.ok(w.calls.indexOf(reads.at(-1)) < w.calls.findIndex((c) => c.startsWith("gh pr merge")));
   assert.match(w.calls.at(-1), new RegExp(`^gh run list -R Howlks/specialist-gerenciador --commit ${MERGE} `));
   assert.match(w.lines.join("\n"), /merged: bbbbbbbbb/);
   assert.match(w.lines.join("\n"), /Publish site · Publicar o site {2}success/);
@@ -100,7 +128,8 @@ test("refused before the merge: draft, other base, conflicts, pending, failing, 
     [pr({ mergeable: "CONFLICTING" }), /#7 has conflicts with v3/],
     [pr({ statusCheckRollup: [...GREEN, check("Code security", null, "QUEUED")] }), /#7 has checks still running: Code security\. Wait for them: gh pr checks 7 --watch/],
     [pr({ statusCheckRollup: [...GREEN, check("Extra", "FAILURE")] }), /#7 has failing checks: Extra\./],
-    [pr({ statusCheckRollup: [check("Validate · Validar")] }), /#7 has no successful "Install test" check/],
+    [pr({ statusCheckRollup: [check("Validate · Validar")] }), /#7 has no successful "Install test" and "Pull request policy" check/],
+    [pr({ statusCheckRollup: GREEN.filter((c) => !String(c.name).startsWith("Pull request policy")) }), /#7 has no successful "Pull request policy" check/],
     [pr({ state: "CLOSED" }), /#7 is closed/],
   ];
   for (const [view, message] of cases) {
@@ -110,6 +139,36 @@ test("refused before the merge: draft, other base, conflicts, pending, failing, 
     assert.match(w.lines.at(-1), message);
     assert.equal(w.lived(), 0);
   }
+});
+
+test("refused before the merge: the policy as GitHub has it now, whatever the check said earlier", async () => {
+  const fix = { ...NOW.pr, title: "fix(cli): the backup" };
+  const code = [{ filename: "packages/cli/src/backup.ts", status: "modified", changes: 4 }];
+  const signed = [{ ...NOW.commits[0], commit: { ...NOW.commits[0].commit, message: "chore: a slice\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" } }];
+  const cases = [
+    // The title became a fix after the green run.
+    [{ pr: fix, files: code }, /^policy: A fix comes with a test \(R16\)/],
+    // An earlier pull request of the same person was opened again.
+    [{ open: [{ ...NOW.pr, number: 3, title: "feat: the earlier slice" }] }, /^policy: One slice at a time \(R15\): #3 /],
+    [{ commits: signed }, /^policy: Only people sign commits \(R17\)/],
+  ];
+  for (const [now, message] of cases) {
+    const w = world({ now });
+    assert.equal(await main(["7"], w.io), 1, String(message));
+    assert.ok(!w.calls.some((c) => c.startsWith("gh pr merge")), String(message));
+    assert.match(w.lines[0], message);
+    assert.equal(w.lines.at(-1), "#7 does not follow the pull request policy as it is now. Fix it, then: npm run ship -- 7");
+    assert.equal(w.lived(), 0);
+  }
+  // A read that fails is not a pass: nothing is merged.
+  const unread = world({ fail: "gh api" });
+  assert.equal(await main(["7"], unread.io), 1);
+  assert.ok(!unread.calls.some((c) => c.startsWith("gh pr merge")));
+  assert.match(unread.lines.at(-1), /^ship: gh: gh api refused$/);
+  // A merged pull request is only followed: the policy is not asked again.
+  const merged = world({ views: [pr({ state: "MERGED", mergeCommit: { oid: MERGE } })], now: { pr: fix, files: code } });
+  assert.equal(await main(["7"], merged.io), 0);
+  assert.ok(!merged.calls.some((c) => c.startsWith("gh api")));
 });
 
 test("a run that GitHub lists late is still followed", async () => {
