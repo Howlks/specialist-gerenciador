@@ -20,14 +20,18 @@
     "security": "node scripts/security.mjs",
     "community": "node scripts/community.mjs",
     "changes": "node scripts/changes.mjs",
-    "test": "node scripts/validate.mjs && npm run build && vitest run && node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs tests/test-update.mjs tests/test-workflows.mjs tests/test-video-suggestions.mjs tests/test-changes.mjs tests/test-claims.mjs tests/test-github.mjs tests/test-live.mjs",
+    "test": "node scripts/validate.mjs && npm run build && vitest run && npm run test:root",
+    "test:root": "node --test tests/test-security.mjs tests/test-version.mjs tests/test-files.mjs tests/test-spec-refs.mjs tests/test-maintenance.mjs tests/test-publish-site.mjs tests/test-discover.mjs tests/test-update.mjs tests/test-workflows.mjs tests/test-video-suggestions.mjs tests/test-changes.mjs tests/test-claims.mjs tests/test-github.mjs tests/test-live.mjs tests/test-check.mjs tests/test-ship.mjs tests/test-hooks.mjs",
     "app": "node scripts/app.mjs",
     "app:preview": "node scripts/data.mjs && npm run preview -w @specialist-agent/manager",
     "cli": "node packages/cli/src/main.ts",
     "typecheck": "node scripts/data.mjs && npm run typecheck --workspaces --if-present",
     "test:unit": "vitest run",
     "release-version": "node scripts/version.mjs",
-    "live": "node scripts/live.mjs"
+    "check": "node scripts/check.mjs",
+    "ship": "node scripts/ship.mjs",
+    "live": "node scripts/live.mjs",
+    "prepare": "node scripts/install-hooks.mjs"
   },
   "engines": {
     "node": ">=22.22"

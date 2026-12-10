@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+// Tests of the merge command (docs/specs/operations/method-gates.md R21), with made-up answers from `gh` and from the
+// live check, and a clock that only moves when the script waits.
+//   node --test tests/test-ship.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { judgeChecks, main, parseArgs } from "../scripts/ship.mjs";
+
+const HEAD = "a".repeat(40);
+const MERGE = "b".repeat(40);
+const check = (name, conclusion = "SUCCESS", status = "COMPLETED") => ({ __typename: "CheckRun", name, status, conclusion });
+const GREEN = [
+  check("Validate · Validar"),
+  check("Install test · Testar a instalação / ubuntu-latest (system Node · Node do sistema)"),
+  check("OpenSSF Scorecard · Nota do OpenSSF Scorecard", "SKIPPED"),
+  { __typename: "StatusContext", context: "CodeQL", state: "SUCCESS" },
+];
+const pr = (over = {}) => ({ number: 7, title: "chore: a slice", state: "OPEN", isDraft: false, baseRefName: "v3", headRefOid: HEAD, mergeable: "MERGEABLE", mergeCommit: null, statusCheckRollup: GREEN, ...over });
+const workflow = (workflowName, status = "completed", conclusion = "success") => ({ workflowName, status, conclusion, url: `https://example.test/${workflowName.split(" ")[0]}` });
+const DONE = [workflow("Validate · Validar"), workflow("Publish site · Publicar o site")];
+
+/**
+ * A world for one run: `views` are the answers of `gh pr view`, in order (the last one repeats); `polls` the answers of
+ * `gh run list`, in order (the last one repeats); `lives` the answers of the live check, in order (the last one repeats).
+ */
+function world({ views = [pr(), pr({ state: "MERGED", mergeCommit: { oid: MERGE } })], polls = [DONE], lives = [{ ok: true, lines: ["Live: specialist-agent 3.10.1."] }], fail } = {}) {
+  const calls = [];
+  const lines = [];
+  let clock = 0;
+  let lived = 0;
+  const next = (list, key) => list[Math.min(calls.filter((c) => c.startsWith(key)).length - 1, list.length - 1)];
+  const run = (cmd, args) => {
+    const line = [cmd, ...args].join(" ");
+    calls.push(line);
+    if (fail && line.includes(fail)) throw Object.assign(new Error("failed"), { stderr: `gh: ${fail} refused\n` });
+    if (line.startsWith("gh repo view")) return "Howlks/specialist-gerenciador";
+    if (line.startsWith("gh pr view")) return JSON.stringify(next(views, "gh pr view"));
+    if (line.startsWith("gh run list")) return JSON.stringify(next(polls, "gh run list"));
+    return "";
+  };
+  const io = {
+    run,
+    out: (l) => lines.push(l),
+    sleep: async (ms) => void (clock += ms),
+    now: () => clock,
+    live: async () => lives[Math.min(lived++, lives.length - 1)],
+  };
+  return { io, calls, lines, lived: () => lived };
+}
+
+test("the arguments: the pull request number and how long to wait", () => {
+  assert.deepEqual(parseArgs(["267"]), { pr: "267", wait: 45 });
+  assert.deepEqual(parseArgs(["#267", "--wait", "10"]), { pr: "267", wait: 10 });
+  assert.throws(() => parseArgs([]), /which pull request/);
+  assert.throws(() => parseArgs(["abc"]), /not a pull request number: abc/);
+  assert.throws(() => parseArgs(["267", "--wait", "soon"]), /--wait needs a number of minutes/);
+  assert.throws(() => parseArgs(["267", "--force"]), /unknown argument: --force/);
+});
+
+test("the checks: pending, failing and the two that must be there", () => {
+  assert.deepEqual(judgeChecks(GREEN), { pending: [], failing: [], missing: [] });
+  const judged = judgeChecks([
+    check("Validate · Validar", "FAILURE"),
+    check("CodeQL analysis · Análise do CodeQL", null, "IN_PROGRESS"),
+    { __typename: "StatusContext", context: "license", state: "PENDING" },
+    { __typename: "StatusContext", context: "old bot", state: "ERROR" },
+  ]);
+  assert.deepEqual(judged.pending, ["CodeQL analysis · Análise do CodeQL", "license"]);
+  assert.deepEqual(judged.failing, ["Validate · Validar", "old bot"]);
+  assert.deepEqual(judged.missing, ["Validate", "Install test"]);
+  assert.deepEqual(judgeChecks([]).missing, ["Validate", "Install test"]);
+});
+
+test("a green pull request: merges what was checked, follows the merge commit and ends live", async () => {
+  const w = world({ polls: [[], [workflow("Validate · Validar", "in_progress", null)], DONE] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.equal(w.calls[0], "gh repo view --json nameWithOwner --jq .nameWithOwner");
+  assert.ok(w.calls.includes(`gh pr merge 7 -R Howlks/specialist-gerenciador --merge --delete-branch --match-head-commit ${HEAD}`));
+  assert.equal(w.calls.filter((c) => c.startsWith("gh run list")).length, 3);
+  assert.match(w.calls.at(-1), new RegExp(`^gh run list -R Howlks/specialist-gerenciador --commit ${MERGE} `));
+  assert.match(w.lines.join("\n"), /merged: bbbbbbbbb/);
+  assert.match(w.lines.join("\n"), /Publish site · Publicar o site {2}success/);
+  assert.equal(w.lines.at(-1), "Live: specialist-agent 3.10.1.");
+});
+
+test("refused before the merge: draft, other base, conflicts, pending, failing, missing, closed", async () => {
+  const cases = [
+    [pr({ isDraft: true }), /#7 is a draft\. Mark it ready first: gh pr ready 7/],
+    [pr({ baseRefName: "main" }), /#7 targets main, not v3/],
+    [pr({ mergeable: "CONFLICTING" }), /#7 has conflicts with v3/],
+    [pr({ statusCheckRollup: [...GREEN, check("Code security", null, "QUEUED")] }), /#7 has checks still running: Code security\. Wait for them: gh pr checks 7 --watch/],
+    [pr({ statusCheckRollup: [...GREEN, check("Extra", "FAILURE")] }), /#7 has failing checks: Extra\./],
+    [pr({ statusCheckRollup: [check("Validate · Validar")] }), /#7 has no successful "Install test" check/],
+    [pr({ state: "CLOSED" }), /#7 is closed/],
+  ];
+  for (const [view, message] of cases) {
+    const w = world({ views: [view] });
+    assert.equal(await main(["7"], w.io), 1, String(message));
+    assert.ok(!w.calls.some((c) => c.startsWith("gh pr merge")), String(message));
+    assert.match(w.lines.at(-1), message);
+    assert.equal(w.lived(), 0);
+  }
+});
+
+test("already merged: no second merge, it follows the merge commit", async () => {
+  const w = world({ views: [pr({ state: "MERGED", mergeCommit: { oid: MERGE } })] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.ok(!w.calls.some((c) => c.startsWith("gh pr merge")));
+  assert.match(w.lines[0], /#7 is already merged/);
+});
+
+test("a run fails after the merge: says which one and does not call it live", async () => {
+  const w = world({ polls: [[workflow("Validate · Validar", "completed", "failure"), workflow("Publish site · Publicar o site", "in_progress", null)]] });
+  assert.equal(await main(["7"], w.io), 1);
+  assert.match(w.lines.join("\n"), /Validate · Validar {2}failure {2}https:\/\/example\.test\/Validate/);
+  assert.match(w.lines.at(-1), /^Not live: a run of the merge commit failed/);
+  assert.equal(w.lived(), 0);
+});
+
+test("a run waits for an approval: says so once, then gives up after the wait and says how to go on", async () => {
+  const w = world({ polls: [[workflow("Validate · Validar"), workflow("Release · Lançar versão", "waiting", null)]] });
+  assert.equal(await main(["7", "--wait", "2"], w.io), 1);
+  assert.equal(w.lines.filter((l) => /waits for an approval/.test(l)).length, 1);
+  assert.match(w.lines.at(-1), /^Not live yet: still running after 2 minutes \(Release · Lançar versão\)\. Run again to keep following: npm run ship -- 7$/);
+  assert.equal(w.lived(), 0);
+});
+
+test("the site or npm take a moment: the live check is tried again, and its last answer decides", async () => {
+  const behind = { ok: false, lines: ["site  3.10.0  differs", "Not live: site."] };
+  const slow = world({ lives: [behind, behind, { ok: true, lines: ["Live: specialist-agent 3.10.1."] }] });
+  assert.equal(await main(["7"], slow.io), 0);
+  assert.equal(slow.lived(), 3);
+  assert.ok(!slow.lines.includes("Not live: site."));
+
+  const never = world({ lives: [behind] });
+  assert.equal(await main(["7"], never.io), 1);
+  assert.equal(never.lines.at(-1), "Not live: site.");
+});
+
+test("gh refuses the merge: the reason is printed and nothing is followed", async () => {
+  const w = world({ fail: "gh pr merge" });
+  assert.equal(await main(["7"], w.io), 1);
+  assert.match(w.lines.at(-1), /^#7 was not merged: gh: gh pr merge refused$/);
+  assert.ok(!w.calls.some((c) => c.startsWith("gh run list")));
+});
+
+test("a wrong argument: exit 2 and the usage", async () => {
+  const w = world();
+  assert.equal(await main([], w.io), 2);
+  assert.match(w.lines.at(-1), /^Usage: /);
+  assert.equal(w.calls.length, 0);
+});
