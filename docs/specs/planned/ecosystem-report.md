@@ -17,7 +17,7 @@ R6. Generating the same quarter again redoes the numbers and keeps `publicado`, 
 R7. `/report` lists the published ones, from newest to oldest. `/report/<trimestre>` shows one, with the numbers, the date of the data and the fixed notice that a pattern read does not catch a well-written attack (`operations/catalog-security.md`).
 R8. The page says which types the read covers and which are left out, with the count of each, so the "items read" number does not pass for "all items".
 R9. The texts do not use "seguro", "segura", "safe" or "secure" and exist in Portuguese and English.
-R10. No Action of its own: it runs by hand, or in the "Boletim" of the first week of the quarter, which puts the file in the same pull request (`planned/weekly-newsletter.md` R8).
+R10. No Action of its own: it runs by hand, or in the newsletter Action of the first week of the quarter, which delivers the file with the draft (`operations/weekly-newsletter.md` R8).
 
 ## Files
 
