@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readNewsletter } from "../packages/core/src/newsletter.ts";
 import { compareCatalogs } from "./changes.mjs";
 import { isMain } from "./is-main.mjs";
 import { isoWeek } from "./numbers.mjs";
@@ -122,12 +123,11 @@ export function sections(diff, site) {
  */
 export function draft(existing, week, generated) {
   if (existing == null || !existing.trim()) return `---\nweek: ${week}\ntitle:\ntitleEn:\npublished: false\n---\n\n${generated}`;
-  const text = existing.replace(/^﻿/, "").replace(/\r\n/g, "\n");
-  const header = /^\s*---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text);
-  const flag = header && /^published[ \t]*:[ \t]*["']?([A-Za-z]+)["']?[ \t]*(?:#.*)?$/im.exec(header[1]);
-  const published = flag?.[1].toLowerCase();
-  if (published === "true" || published === "yes") return null;
-  if (published !== "false") throw new Error("has no header with `published: false`");
+  const text = (existing.charCodeAt(0) === 0xfeff ? existing.slice(1) : existing).replace(/\r\n/g, "\n");
+  // The same reading of `published` as the data build of the site, so both agree on what is published (R11).
+  const { published } = readNewsletter(existing);
+  if (published === true) return null;
+  if (published !== false) throw new Error("has no header with `published: false`");
   const kept = [];
   let at = -1;
   let generatedPart = false;

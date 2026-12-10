@@ -142,7 +142,7 @@ What exists in the repository and who depends on whom. Solid arrows are imports 
 flowchart TB
     subgraph fontes["Data sources and outputs"]
         data["data/<br/>catalogo, estatisticas, seguranca,<br/>config, comunidade, cursos, manutencao"]
-        catalog["catalog/ (generated)<br/>catalog.json, app.json,<br/>cursos.json, npm.json,<br/>repo.json, community.json"]
+        catalog["catalog/ (generated)<br/>catalog.json, app.json,<br/>cursos.json, npm.json,<br/>repo.json, community.json,<br/>newsletter.json"]
     end
 
     subgraph scripts["scripts/"]

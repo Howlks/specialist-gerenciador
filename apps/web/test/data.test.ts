@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, gonePage, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { COVER_HEIGHT, COVER_MAX_BYTES, COVER_WIDTH, coverProblems, pngSize, readCovers } from '../../../scripts/covers.mjs'
 import { buildPublicCatalog } from '../../../scripts/public-catalog.mjs'
@@ -402,6 +402,136 @@ describe('data build inputs (data-pipeline R3)', () => {
     const read = body.indexOf('readJson("data/comunidade.json"')
     expect(read).toBeGreaterThan(body.indexOf('try {', body.indexOf('readInputs()')))
     expect(body.indexOf('Dados parados', read)).toBeGreaterThan(read)
+  })
+})
+
+describe('newsletters in the data build (weekly-newsletter R9, R11; data-pipeline R25)', () => {
+  const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config }
+  const site = String(config.marca.url).replace(/\/$/, '')
+  const here = read('data/catalogo.json').itens[0].id as string
+  const pack = read('data/catalogo.json').pacotes[0].id as string
+  const issue = (week: string, header: string, body: string) => ({ name: `${week}.md`, text: `---\nweek: ${week}\n${header}\n---\n\n${body}` })
+  const body = [
+    `- [Fica](${site}/items/${here}) e [Saiu](${site}/items/nao-existe-mais)`,
+    `- [Pack](${site}/packs/${pack}/) e [Pack que saiu](${site}/packs/nao-existe-mais?lang=pt)`,
+    `- [Fora](https://github.com/items/nao-existe-mais) e [Explorar](${site}/explore)`,
+    '',
+  ].join('\n')
+
+  it('keeps the published files, newest first, with their blocks; a draft never goes in', () => {
+    const { newsletter } = generateData({
+      ...inputs,
+      newsletters: [
+        issue('2026-W49', 'title: Antiga\ntitleEn: Old\npublished: true', 'Texto.\n'),
+        issue('2026-W51', 'title:\ntitleEn:\npublished: false', '## Segurança\n'),
+        issue('2026-W50', 'title: Nova\ntitleEn:\npublished: yes', body),
+      ],
+    })
+    expect(newsletter.issues.map((i: { week: string }) => i.week)).toEqual(['2026-W50', '2026-W49'])
+    expect(newsletter.issues[1]).toEqual({ week: '2026-W49', title: 'Antiga', titleEn: 'Old', blocks: [{ type: 'paragraph', content: [{ text: 'Texto.' }] }] })
+    // A link to the page of an item or pack the catalog no longer has loses its address; any other link stays.
+    expect(newsletter.issues[0].blocks).toEqual([
+      {
+        type: 'list',
+        ordered: false,
+        items: [
+          [{ text: 'Fica', href: `${site}/items/${here}` }, { text: ' e ' }, { text: 'Saiu' }],
+          [{ text: 'Pack', href: `${site}/packs/${pack}/` }, { text: ' e ' }, { text: 'Pack que saiu' }],
+          [{ text: 'Fora', href: 'https://github.com/items/nao-existe-mais' }, { text: ' e ' }, { text: 'Explorar', href: `${site}/explore` }],
+        ],
+      },
+    ])
+  })
+
+  it('no file and no folder give an empty list', () => {
+    expect(generateData(inputs).newsletter).toEqual({ issues: [] })
+    expect(generateData({ ...inputs, newsletters: [] }).newsletter).toEqual({ issues: [] })
+  })
+
+  it('stops with the file named when a file breaks a rule', () => {
+    const bad = [issue('2026-W50', 'title:\npublished: true', 'Texto.\n'), { name: 'rascunho.md', text: 'x' }]
+    expect(() => generateData({ ...inputs, newsletters: bad })).toThrow(/2 problema\(s\):\n- data\/newsletter\/2026-W50\.md: `published: true` with an empty `title`\n- data\/newsletter\/rascunho\.md: the file name is not an ISO week/)
+  })
+
+  it('reads the .md files of data/newsletter, in name order, and nothing else of the folder', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sa-newsletter-'))
+    const files = ['catalogo.json', 'estatisticas.json', 'config.json']
+    const folder = join(root, 'data', 'newsletter')
+    try {
+      mkdirSync(join(root, 'data'))
+      for (const f of files) writeFileSync(join(root, 'data', f), readFileSync(join(ROOT, 'data', f)))
+      expect(readInputs(root).newsletters).toEqual([])
+      mkdirSync(folder)
+      writeFileSync(join(folder, '2026-W51.md'), 'b')
+      writeFileSync(join(folder, '2026-W50.md'), 'a')
+      writeFileSync(join(folder, 'notes.txt'), 'c')
+      expect(readInputs(root).newsletters).toEqual([{ name: '2026-W50.md', text: 'a' }, { name: '2026-W51.md', text: 'b' }])
+      // The extension in capitals is read too, so that the build stops on the file by its name instead of skipping it.
+      writeFileSync(join(folder, '2026-W52.MD'), 'd')
+      expect(readInputs(root).newsletters.map((n: { name: string }) => n.name)).toEqual(['2026-W50.md', '2026-W51.md', '2026-W52.MD'])
+      expect(() => generateData({ ...inputs, newsletters: readInputs(root).newsletters.slice(2) })).toThrow(/data\/newsletter\/2026-W52\.MD: the file name is not an ISO week/)
+      // An entry named .md that is not a file stops the reading, with its name.
+      mkdirSync(join(folder, '2026-W53.md'))
+      expect(() => readInputs(root)).toThrow(/^data\/newsletter\/2026-W53\.md: not a file$/)
+    } finally {
+      if (existsSync(join(folder, '2026-W53.md'))) rmdirSync(join(folder, '2026-W53.md'))
+      for (const f of ['2026-W50.md', '2026-W51.md', '2026-W52.MD', 'notes.txt']) if (existsSync(join(folder, f))) unlinkSync(join(folder, f))
+      if (existsSync(folder)) rmdirSync(folder)
+      for (const f of files) if (existsSync(join(root, 'data', f))) unlinkSync(join(root, 'data', f))
+      rmdirSync(join(root, 'data'))
+      rmdirSync(root)
+    }
+  })
+
+  it('a data/newsletter that is not a folder stops the reading, with its name', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sa-newsletter-'))
+    const files = ['catalogo.json', 'estatisticas.json', 'config.json']
+    try {
+      mkdirSync(join(root, 'data'))
+      for (const f of files) writeFileSync(join(root, 'data', f), readFileSync(join(ROOT, 'data', f)))
+      writeFileSync(join(root, 'data', 'newsletter'), 'x')
+      expect(() => readInputs(root)).toThrow(/^data\/newsletter: cannot be read \(ENOTDIR\)$/)
+    } finally {
+      for (const f of [...files, 'newsletter']) if (existsSync(join(root, 'data', f))) unlinkSync(join(root, 'data', f))
+      rmdirSync(join(root, 'data'))
+      rmdirSync(root)
+    }
+  })
+
+  it('gonePage: only the page of an item or pack of this site that the catalog does not have is gone', () => {
+    const catalog = { itens: [{ id: 'alpha' }, { id: 'a b' }], pacotes: [{ id: 'tres' }] }
+    const there = ['/items/alpha', '/items/alpha/', '/items/alpha.html', '/items/alpha?lang=pt', '/items/alpha#x', '/items/a%20b', '/items/%61lpha', '/packs/tres', '/packs/tres/?lang=pt#x']
+    // An id the catalog does not have, an item id asked as a pack and the other way round, and an id with a broken `%`.
+    const gone = ['/items/beta', '/items/beta/', '/items/beta.html', '/items/beta?lang=pt#x', '/packs/alpha', '/items/tres', '/items/%zz']
+    // Not the page of an item or pack: nothing to say about it.
+    const other = ['', '/', '/items', '/items/', '/items/beta/extra', '/explore', '/x/items/beta', '/Items/beta', '/packs']
+    for (const site of ['https://site.example', 'https://site.example/', 'https://SITE.example', 'https://site.example:443///']) {
+      const check = gonePage(site, catalog)
+      for (const path of there) expect(check(`https://site.example${path}`), `${site} ${path}`).toBe(false)
+      for (const path of gone) expect(check(`https://site.example${path}`), `${site} ${path}`).toBe(true)
+      for (const path of other) expect(check(`https://site.example${path}`), `${site} ${path}`).toBe(false)
+      // The host in another letter case and the port of https are the same site.
+      expect(check('https://SITE.Example:443/items/beta')).toBe(true)
+      expect(check('https://SITE.Example:443/items/alpha')).toBe(false)
+      // Another site, even one whose address starts the same, another port and another scheme.
+      for (const href of ['https://site.example.evil.example/items/beta', 'https://site.examples/items/beta', 'https://site.example:8443/items/beta', 'http://site.example/items/beta', 'https://github.com/items/beta', 'not an address']) expect(check(href), href).toBe(false)
+    }
+    // A site under a path: only the pages under that path are its pages.
+    const under = gonePage('https://site.example/base/', catalog)
+    expect(under('https://site.example/base/items/beta')).toBe(true)
+    expect(under('https://site.example/base/items/alpha')).toBe(false)
+    expect(under('https://site.example/items/beta')).toBe(false)
+    expect(under('https://site.example/basement/items/beta')).toBe(false)
+    expect(under('https://site.example/abcd/items/beta')).toBe(false)
+    // Without an address that reads as a URL, the site has no page to lose.
+    for (const site of ['', undefined, null, 'site.example', '/']) expect(gonePage(site, catalog)('https://site.example/items/beta'), String(site)).toBe(false)
+  })
+
+  it('main writes catalog/newsletter.json, and the site refuses to build without it', () => {
+    const source = readFileSync(join(ROOT, 'scripts', 'data.mjs'), 'utf8')
+    expect(source).toContain('write("catalog/newsletter.json", output.newsletter);')
+    expect(readFileSync(join(ROOT, 'apps', 'web', 'scripts', 'prepare.mjs'), 'utf8')).toContain('"community.json", "newsletter.json"]')
+    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/newsletter.json')
   })
 })
 
