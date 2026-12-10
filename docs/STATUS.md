@@ -10,7 +10,7 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Numbers dashboard, first slice (`specs/planned/numbers-dashboard.md`).
+1. Numbers dashboard, first slice (`specs/operations/numbers-dashboard.md`).
 2. Weekly newsletter, first slice (`specs/planned/weekly-newsletter.md`).
 3. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
 4. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).

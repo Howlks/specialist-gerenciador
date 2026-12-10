@@ -102,7 +102,7 @@ export function CommunityHub() {
         </Section>
       )}
       {/* Later sections go here, in this order: tips (planned/community-tips.md), supporters (site/support.md) and numbers
-          (planned/numbers-dashboard.md). The newsletter and the profile pages link from this page, not from the header. */}
+          (operations/numbers-dashboard.md). The newsletter and the profile pages link from this page, not from the header. */}
     </div>
   )
 }
