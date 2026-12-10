@@ -217,8 +217,10 @@ test("a job GitHub never started: cancelled with no step, and no other job faile
   // A job that failed, also next to one cancelled before it started (a matrix that stops at the first failure).
   assert.equal(neverStarted(BROKEN), false);
   assert.equal(neverStarted([...NO_RUNNER, job("Tests · Testes", "failure")]), false);
-  // A job cancelled after it started: a time limit, or a person.
+  // A job cancelled after it started: a time limit, or a person. And a job that failed before its first step.
   assert.equal(neverStarted([job("Install test", "cancelled", 2)]), false);
+  assert.equal(neverStarted([job("Install test", "failure", 0)]), false);
+  assert.equal(neverStarted([job("Install test", "timed_out", 0)]), false);
   // Every job passed or was skipped, no job at all, and answers of another shape: nothing says "never started".
   assert.equal(neverStarted([job("Tests · Testes"), job("Release", "skipped", 0)]), false);
   assert.equal(neverStarted([]), false);
@@ -233,6 +235,8 @@ test("a run that failed because GitHub never started a job is run again, and fol
   const w = world({ polls: [failed, failed, [VALIDATED, release("in_progress", null, 2)], [VALIDATED, release("completed", "success", 2)]], jobs: [NO_RUNNER] });
   assert.equal(await main(["7"], w.io), 0);
   assert.deepEqual(w.calls.filter((c) => /^gh run (view|rerun) /.test(c)), [`gh run view 13 -R ${REPO} --json jobs`, `gh run rerun 13 -R ${REPO} --failed`]);
+  // The list asks for the number of each run and for its attempt: that is how a run asked again is told from a new failure.
+  assert.ok(w.calls.filter((c) => c.startsWith("gh run list")).every((c) => c.endsWith(" --json workflowName,status,conclusion,url,databaseId,attempt")));
   assert.deepEqual(w.lines.filter((l) => l.includes("never started")), [
     'Release · Lançar versão: GitHub never started "Install test · Testar a instalação / macos-latest" (cancelled with no step). Its failed jobs run again, try 1 of 3: https://example.test/Release',
   ]);
@@ -258,6 +262,13 @@ test("a run asked to run again that GitHub never shows as running: asked once, a
   assert.equal(w.calls.filter((c) => c.startsWith("gh run rerun")).length, 1);
   assert.equal(w.calls.filter((c) => c.startsWith("gh run view")).length, 1);
   assert.match(w.lines.at(-1), /^Not live yet: still running after 2 minutes \(Release · Lançar versão\)\. Run again to keep following: npm run ship -- 7$/);
+});
+
+test("a run of the merge commit that was skipped is not a failed run", async () => {
+  const w = world({ polls: [[...DONE, workflow("Release · Lançar versão", "completed", "skipped"), workflow("Code security · Segurança do código", "completed", "neutral")]] });
+  assert.equal(await main(["7"], w.io), 0);
+  assert.ok(!w.calls.some((c) => /^gh run (view|rerun) /.test(c)));
+  assert.match(w.lines.join("\n"), /Release · Lançar versão {2}skipped/);
 });
 
 test("a run that failed for another reason, or that a person cancelled, is not run again", async () => {
