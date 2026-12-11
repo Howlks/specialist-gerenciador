@@ -74,7 +74,7 @@ test("the plan: types and tests of the module, then the checks every change need
 test("every step passes: exit 0 and the last line says so", async () => {
   const w = world({ exists: (p) => p.endsWith("node_modules") });
   assert.equal(await main(["core"], w.io), 0);
-  assert.equal(w.calls.length, 3);
+  assert.equal(w.calls.length, 4);
   assert.match(w.lines.at(-1), /^check: ok \(core\)/);
 });
 

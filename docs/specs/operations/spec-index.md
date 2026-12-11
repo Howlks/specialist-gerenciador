@@ -1,6 +1,6 @@
 # Spec index
 
-> Status: planned · Area: operations
+> Status: ready · Area: operations
 
 ## What it does
 
@@ -20,10 +20,10 @@ R9. `npm test` and `npm run check` run the check of R8 (`operations/delivery-com
 
 ## Files
 
-Planned, not in the repository yet:
-
-- `scripts/spec-index.mjs`
-- the step in `scripts/check.mjs`
+- `scripts/spec-index.mjs:42` — `specFiles` (R1); `:53` — `readSpecs`, the problems of each spec (R1, R4, R5, R7); `:25` — `firstSentence` (R6); `:79` — `render` (R3 to R6); `:96` — `withIndex`, the markers (R2); `:113` — `main` and the exit code (R8)
+- `scripts/check.mjs:65` — the step in `npm run check` (R9)
+- `tests/test-context-budget.mjs:92` — the limit of the file (`operations/method-gates.md` R10)
+- `docs/specs/README.md` — the index, between the markers
 
 ## Tests
 

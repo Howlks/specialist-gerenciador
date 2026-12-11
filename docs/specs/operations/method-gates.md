@@ -21,7 +21,7 @@ R8. A failure names the rule, the file and the import, and says how to fix it.
 R9. The test counts `new Error(` in the `src` folders of the modules. The ceiling is a number in the test, 43 today, that only goes down: more fails, and fewer fails until the number is lowered. A new error that leaves a module is a class of that module with a `code`.
 
 **Context budget** (`tests/test-context-budget.mjs`)
-R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; `docs/ARCHITECTURE.md` 6,000; a file in `docs/adr/` 2,500; a spec 16,000; the spec index `docs/specs/README.md` 20,000 (`planned/spec-index.md`). A character is a code point and a line end one; a spec is a `.md` file other than the index.
+R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; `docs/ARCHITECTURE.md` 6,000; a file in `docs/adr/` 2,500; a spec 16,000; the spec index `docs/specs/README.md` 20,000 (`operations/spec-index.md`). A character is a code point and a line end one; a spec is a `.md` file other than the index.
 R11. The eleven specs above 16,000 today are listed in the test with their size. A listed spec may not grow, and it leaves the list when it fits. The list only shrinks.
 R12. Each of the six modules has an `AGENTS.md`, and a `CLAUDE.md` whose only line is `@AGENTS.md`.
 R13. `docs/STATUS.md` has the headings "Queue", "Parked" and "Delivered", with at most ten items under "Queue" and ten under "Delivered".
@@ -88,4 +88,3 @@ Planned, not in the repository yet:
 - The tests of R23a run in the job that holds the token that can push, as in "Update catalog": a dependency of the tests would run with it.
 - `node --test` with a pattern that matches no file exits with 0, and the test that pins the pattern is itself found by it (R14).
 - The watch finds its issue by the exact title: a workflow that is renamed while failing leaves its issue open (R23).
-- The index in `docs/specs/README.md` names a generator, `.claude/skills/spec-check/indice.mjs`, that is not in the repository, and has no limit (17,672 characters).

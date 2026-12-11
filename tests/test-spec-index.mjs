@@ -1,9 +1,9 @@
-// The index of the specs, written by a script: docs/specs/planned/spec-index.md R1 to R9.
+// The index of the specs, written by a script: docs/specs/operations/spec-index.md R1 to R9.
 //   node --test tests/test-spec-index.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,6 +103,7 @@ test("without --fix an index out of date is only reported, from the first line t
   // A spec added, a title changed, a status changed: each one makes the index out of date again.
   within({}, (root) => {
     run(["--fix"], root);
+    mkdirSync(join(root, "docs/specs/operations"));
     writeFileSync(join(root, "docs/specs/operations/new.md"), spec("New", "ready"));
     assert.deepEqual(run([], root), { code: 1, lines: [`docs/specs/README.md: the index is out of date from line 21. ${FIX}`] });
     run(["--fix"], root);
@@ -163,9 +164,10 @@ test("the first sentence of what a planned spec does (R6)", () => {
 /** The lines printed for a made-up repository with `change`, with --fix, and whether the README was left as it was. */
 const problems = (change) =>
   within(change, (root) => {
-    const before = index(root);
+    const exists = () => existsSync(join(root, "docs/specs/README.md"));
+    const before = exists() && index(root);
     const result = run(["--fix"], root);
-    assert.equal(index(root), before, "a problem leaves the README as it was");
+    assert.equal(exists() && index(root), before, "a problem leaves the README as it was");
     return result;
   });
 
