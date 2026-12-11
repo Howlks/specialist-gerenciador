@@ -1,4 +1,4 @@
-// The weekly newsletter files of data/newsletter/ (operations/weekly-newsletter.md R2, R7, R9 to R11): the header of
+// The weekly newsletter files of data/newsletter/ (operations/weekly-newsletter.md R2, R7, R9 to R11, R14): the header of
 // a file, the few blocks its body can hold and the list of published issues the data build keeps. Pure: the callers
 // read the folder. The draft script reads `published` here too, so the script and the site agree on what is published.
 
@@ -11,6 +11,8 @@ export interface NewsletterFile {
   week: string
   title: string
   titleEn: string
+  /** What the `commit` line says, as typed: the draft script writes it and reads it back (R14). Empty without one. */
+  commit: string
   /** The text after the header, with `\n` line ends; the whole text when there is no header. */
   body: string
   /** Why the header cannot be read, as the end of a build message; null when it can. */
@@ -37,28 +39,49 @@ export interface NewsletterIssue {
   blocks: NewsletterBlock[]
 }
 
-const HEADER_RE = /^\s*---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/
-const KEYS = ['week', 'title', 'titleEn', 'published'] as const
+// The opening line, the lines between and the closing line.
+const HEADER_RE = /^(\s*---[ \t]*\n)([\s\S]*?)(\n---[ \t]*(?:\n|$))/
+const KEYS = ['week', 'title', 'titleEn', 'published', 'commit'] as const
 type Key = (typeof KEYS)[number]
 
 /**
- * The four values of a header. Its lines are the four keys, in any letter case, once each, and blank lines; anything
- * else is a header the build does not guess at (a mistyped closing line would swallow the text under it).
+ * The values of a header. Its lines are the four keys a person fills in and the `commit` of the draft script, in any
+ * letter case, once each, and blank lines; anything else is a header the build does not guess at (a mistyped closing
+ * line would swallow the text under it).
  */
 function headerValues(header: string): { values: Record<Key, string>; problem: string | null } {
-  const values: Record<Key, string> = { week: '', title: '', titleEn: '', published: '' }
+  const values: Record<Key, string> = { week: '', title: '', titleEn: '', published: '', commit: '' }
   const seen = new Set<Key>()
   for (const raw of header.split('\n')) {
     const line = raw.trim()
     if (!line) continue
-    const pair = /^([A-Za-z]+)[ \t]*:([\s\S]*)$/.exec(line)
-    const key = pair && KEYS.find((k) => k.toLowerCase() === pair[1].toLowerCase())
-    if (!pair || !key) return { values, problem: `the header has a line that is not \`week\`, \`title\`, \`titleEn\` or \`published\`: "${line.slice(0, 40)}"` }
-    if (seen.has(key)) return { values, problem: `the header has \`${key}\` twice` }
-    seen.add(key)
-    values[key] = pair[2].replace(/\s+/g, ' ').trim()
+    const set = keyOf(line)
+    if (!set) return { values, problem: `the header has a line that is not \`week\`, \`title\`, \`titleEn\`, \`published\` or \`commit\`: "${line.slice(0, 40)}"` }
+    if (seen.has(set.key)) return { values, problem: `the header has \`${set.key}\` twice` }
+    seen.add(set.key)
+    values[set.key] = set.value.replace(/\s+/g, ' ').trim()
   }
   return { values, problem: null }
+}
+
+/** The key a line of the header sets and the text after its colon; null for a line that sets none. */
+function keyOf(line: string): { key: Key; value: string } | null {
+  const pair = /^([A-Za-z]+)[ \t]*:([\s\S]*)$/.exec(line.trim())
+  const key = pair && KEYS.find((k) => k.toLowerCase() === pair[1].toLowerCase())
+  return pair && key ? { key, value: pair[2] } : null
+}
+
+/**
+ * The same text with `commit: <id>` as the last line of its header, or with no `commit` line when there is no id
+ * (R14). The other lines of the header and the text after it stay as they are. For a text with `\n` line ends and no
+ * BOM, as the draft script writes it; one with no header comes back as it is.
+ */
+export function newsletterWithCommit(text: string, commit: string): string {
+  const header = HEADER_RE.exec(text)
+  if (!header) return text
+  const [all, open, lines, close] = header
+  const kept = lines.split('\n').filter((line) => keyOf(line)?.key !== 'commit')
+  return open + [...kept, ...(commit ? [`commit: ${commit}`] : [])].join('\n') + close + text.slice(all.length)
 }
 
 /** A value without one pair of quotes around all of it. */
@@ -70,9 +93,9 @@ export function readNewsletter(text: string): NewsletterFile {
   // A BOM, by its code: an invisible character does not belong in the source.
   const clean = (raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw).replace(/\r\n/g, '\n')
   const header = HEADER_RE.exec(clean)
-  const unread = { published: null, week: '', title: '', titleEn: '', body: (header ? clean.slice(header[0].length) : clean).replace(/^\n+/, '') }
-  if (!header) return { ...unread, problem: 'no header: a `---` line, the four keys and a `---` line' }
-  const { values, problem } = headerValues(header[1])
+  const unread = { published: null, week: '', title: '', titleEn: '', commit: '', body: (header ? clean.slice(header[0].length) : clean).replace(/^\n+/, '') }
+  if (!header) return { ...unread, problem: 'no header: a `---` line, the keys and a `---` line' }
+  const { values, problem } = headerValues(header[2])
   if (problem) return { ...unread, problem }
   const flag = /^["']?([A-Za-z]+)["']?[ \t]*(?:#.*)?$/.exec(values.published)?.[1].toLowerCase()
   const published = flag === 'true' || flag === 'yes' ? true : flag === 'false' ? false : null
@@ -82,6 +105,7 @@ export function readNewsletter(text: string): NewsletterFile {
     week: unquoted(values.week),
     title: unquoted(values.title),
     titleEn: unquoted(values.titleEn),
+    commit: unquoted(values.commit),
     problem: published === null ? 'the header has no `published: true` or `published: false`' : null,
   }
 }
