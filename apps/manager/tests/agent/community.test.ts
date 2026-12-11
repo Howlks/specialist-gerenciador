@@ -3,8 +3,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { EMPTY_COMMUNITY, MAX_COMMUNITY_BYTES, loadCommunity, refreshCommunity } from '../../src/agent/community'
+import { bundledCatalogText } from '../../src/agent/catalog'
 import { createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
+import type { Log } from '../../src/agent/log'
 import { createRpc } from '../../src/agent/rpc'
 import { createRegistry, createSettings } from '../../src/agent/store'
 import type { CommunityFeed } from '../../src/shared/types'
@@ -107,7 +109,7 @@ describe('community packs in the agent', () => {
 })
 
 /** The real controller and calls in a fake home: the fetch is a fake that records every address it is asked for. */
-function agentWith(answer: (url: string) => Response) {
+function agentWith(answer: (url: string) => Response, log?: Log) {
   const home = tempFolder('sa-community-agent-')
   const ctx = createEnv({ home, os: 'linux', env: {} })
   const settings = createSettings(ctx)
@@ -115,7 +117,7 @@ function agentWith(answer: (url: string) => Response) {
   const asked: string[] = []
   const events: { ev: string; data: unknown }[] = []
   const fetch = vi.fn(async (url: string) => (asked.push(url), answer(url)))
-  const c = createController({ ctx, here: tempFolder('sa-community-threads-'), settings, registry, lang: () => 'pt', version: '0.0.0', emit: (ev, data) => void events.push({ ev, data }), fetch, openUrl: () => undefined, trash: async () => false })
+  const c = createController({ ctx, here: tempFolder('sa-community-threads-'), settings, registry, lang: () => 'pt', version: '0.0.0', emit: (ev, data) => void events.push({ ev, data }), fetch, openUrl: () => undefined, trash: async () => false, log })
   const rpc = createRpc({ c, ctx, settings, registry, selfUpdate: { get: () => null }, account: { get: () => null }, system: {}, autoLang: () => 'pt' } as never)
   const boot = () => rpc.call('boot', [], { languages: [], confirmed: true }) as Promise<{ community?: CommunityFeed }>
   return { c, ctx, asked, events, fetch, boot }
@@ -156,6 +158,21 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
     await c.refreshRemote()
     expect(events.filter((e) => e.ev === 'community')).toHaveLength(2)
     expect((await boot()).community!.generatedAt).toBe(generatedAt)
+  })
+
+  test('the round hands its log to the catalog download: a catalog that does not match app.json is not used and writes a warn line (catalog-and-feed.md R2)', async () => {
+    const warn = vi.fn()
+    const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), atualizadoEm: now() })
+    const appFeed = { versao: 1, geradoEm: now(), app: {}, apoio: {}, afiliados: {}, catalogo: { sha256: 'a'.repeat(64) } }
+    const { c, ctx, events } = agentWith((url) => {
+      if (url.endsWith('/catalog.json')) return new Response(fresh)
+      if (url.endsWith('/app.json')) return new Response(JSON.stringify(appFeed))
+      return new Response('', { status: 404 })
+    }, { info: vi.fn(), warn, error: vi.fn() })
+    await c.refreshRemote()
+    expect(events.some((e) => e.ev === 'catalog')).toBe(false)
+    expect(existsSync(ctx.catalogCache)).toBe(false)
+    expect(warn).toHaveBeenCalledWith('the downloaded catalog was not kept: it does not match the site feed', { error: expect.stringMatching(/não bate com o sha256/) })
   })
 
   test('SA_NO_NET: the round fetches nothing, so no community file is asked for', async () => {

@@ -2,7 +2,7 @@
 // asks for <site>/app.json and keeps the catalog only when its sha256 matches; with SPECIALIST_CATALOG_URL it says the
 // check is off. homedir() is a temp folder in this file, so the real ~/.specialist-agent is never written; fetch is a fake.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -49,11 +49,14 @@ beforeAll(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
+  // Each test starts with no downloaded copy (the folder is the temp one, checked above).
+  rmSync(CACHE(), { force: true })
 })
 
 describe('--update checks the catalog against the site feed (R11, R23)', () => {
   it('a catalog that does not match app.json is not kept, and the message says why', async () => {
-    vi.stubEnv('SPECIALIST_CATALOG_URL', '')
+    // Blank is not set: the address is the site's, so the check runs.
+    vi.stubEnv('SPECIALIST_CATALOG_URL', '  ')
     for (const feed of [{ catalogo: { sha256: 'a'.repeat(64) } }, { versao: 1 }]) {
       const asked = site(feed)
       const { res, log } = await update()
@@ -74,6 +77,18 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
     expect(log).toContain('Catálogo atualizado')
     expect(log).not.toContain('SPECIALIST_CATALOG_URL')
     expect(readFileSync(CACHE(), 'utf8')).toBe(CATALOG_TEXT)
+  })
+
+  it('from the site, a catalog that points to another site is refused before the feed is asked for', async () => {
+    vi.stubEnv('SPECIALIST_CATALOG_URL', '')
+    const other = JSON.stringify({ ...JSON.parse(CATALOG_TEXT), site: 'https://outro.example' })
+    const asked: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (asked.push(String(url)), new Response(String(url).endsWith('/app.json') ? JSON.stringify({ catalogo: { sha256: sha256(other) } }) : other))))
+    const { res, log } = await update()
+    expect(asked).toEqual([`${SITE}/catalog.json`])
+    expect(res.source).not.toBe('cache')
+    expect(log).toContain('aponta para outro site')
+    expect(existsSync(CACHE())).toBe(false)
   })
 
   it('with SPECIALIST_CATALOG_URL the feed is not asked for, and a line before the download says so', async () => {

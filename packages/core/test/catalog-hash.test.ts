@@ -107,11 +107,19 @@ describe('downloadCatalog with feedUrl (R23)', () => {
     expect(MAX_FEED_BYTES).toBe(1024 * 1024)
   })
 
-  it('a feed address that is not https is refused before any request to it', async () => {
-    const s = site({ [CAT]: catalog() })
-    const error = await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: 'http://exemplo.com.br/app.json' }).catch((e: unknown) => e)
-    expect((error as CatalogError).code).toBe('hash')
-    expect(s.calls).toEqual([CAT])
+  it('a feed address that is not https, or empty, is refused before any request to it', async () => {
+    for (const feedUrl of ['http://exemplo.com.br/app.json', '']) {
+      const s = site({ [CAT]: catalog() })
+      const error = await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl }).catch((e: unknown) => e)
+      expect((error as CatalogError).code, feedUrl).toBe('hash')
+      expect(s.calls).toEqual([CAT])
+    }
+  })
+
+  it('the feed limit is not the catalog limit: a catalog over 1 MB still downloads and is checked', async () => {
+    const big = text.replace('{', '{' + ' '.repeat(MAX_FEED_BYTES))
+    const s = site({ [CAT]: catalog(big), [FEED]: json({ catalogo: { sha256: createHash('sha256').update(big, 'utf8').digest('hex') } }) })
+    expect((await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: FEED })).text).toBe(big)
   })
 
   it('a catalog that already failed does not ask for the feed, and its error has no code', async () => {
