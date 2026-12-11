@@ -19,12 +19,29 @@ const README = "docs/specs/README.md";
 const START = "<!-- index:start";
 const END = "<!-- index:end";
 const STATUS = "> Status: ";
+/** A spec's file name (R1). */
+const NAME = /^[a-z0-9-]+\.md$/;
+const HEADING = /^#{1,6}(\s|$)/;
+const FENCE = /^\s*(```|~~~)/;
 const english = new Intl.Collator("en");
 
-/** The first sentence of a paragraph, its line breaks read as spaces: up to the first `.`, `!` or `?` followed by a space or the end, or all of it (R6). */
+/** The first sentence of a paragraph, its runs of white space read as one space: up to the first `.`, `!` or `?` followed by a space or the end, or all of it (R6). */
 export function firstSentence(paragraph) {
   const text = paragraph.replace(/\s+/g, " ").trim();
   return /^.*?[.!?](?= |$)/.exec(text)?.[0] ?? text;
+}
+
+/** The lines of a spec with each code block, its fences included, as blank lines: nothing in one is read (R5, R6). */
+function outsideCode(lines) {
+  let fence = null;
+  return lines.map((line) => {
+    const mark = FENCE.exec(line)?.[1];
+    if (mark && (fence === null || mark === fence)) {
+      fence = fence === null ? mark : null;
+      return "";
+    }
+    return fence === null ? line : "";
+  });
 }
 
 /** The first paragraph under the line `## What it does`, or null. It may start right under the heading, and ends at a blank line or a heading. */
@@ -34,16 +51,16 @@ function whatItDoes(lines) {
   let i = at + 1;
   while (i < lines.length && lines[i].trim() === "") i++;
   const paragraph = [];
-  for (; i < lines.length && lines[i].trim() !== "" && !lines[i].startsWith("#"); i++) paragraph.push(lines[i]);
+  for (; i < lines.length && lines[i].trim() !== "" && !HEADING.test(lines[i]); i++) paragraph.push(lines[i]);
   return paragraph.length ? paragraph.join("\n") : null;
 }
 
-/** Every `.md` file under docs/specs except the index, as paths with "/", sorted. */
+/** Every `.md` file under docs/specs, the extension in any case, except the index, as paths with "/", sorted. */
 function specFiles(root) {
   const dir = join(root, "docs/specs");
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((d) => d.isFile() && d.name.endsWith(".md"))
+    .filter((d) => d.isFile() && /\.md$/i.test(d.name))
     .map((d) => relative(root, join(d.parentPath, d.name)).replaceAll("\\", "/"))
     .filter((path) => path !== README)
     .sort();
@@ -59,9 +76,13 @@ export function readSpecs(root) {
       problems.push(`${path}: a spec goes directly in docs/specs/site, manager, core, operations or planned. Move it there.`);
       continue;
     }
+    if (!NAME.test(file)) {
+      problems.push(`${path}: a spec's file name has only lowercase letters, digits and dashes, and ends in .md. Rename it.`);
+      continue;
+    }
     let text = readFileSync(join(root, path), "utf8");
     if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    const lines = outsideCode(text.replace(/\r\n/g, "\n").split("\n"));
     const found = problems.length;
     const title = lines[0].startsWith("# ") ? lines[0].slice(2).trim() : "";
     if (!title) problems.push(`${path}: the first line is not "# " and the title. Write the title there.`);
@@ -83,7 +104,7 @@ export function render(specs) {
     lines.push(`### ${area} (${own.length})`, "");
     const usual = area === "planned" ? "planned" : "ready";
     for (const s of own) {
-      const title = s.title.replace(/[[\]]/g, (c) => `\\${c}`);
+      const title = s.title.replace(/[\\[\]]/g, (c) => `\\${c}`);
       const status = s.status === usual ? "" : ` — ${s.status}`;
       lines.push(`- [${title}](${area}/${s.file})${status}${area === "planned" ? `: ${firstSentence(s.what)}` : ""}`);
     }
@@ -92,13 +113,14 @@ export function render(specs) {
   return lines;
 }
 
-/** The text with `body` between the markers, or null unless there is one start marker and, after it, one end (R2). */
-function withIndex(text, body) {
-  const lines = text.split("\n");
+/** The file with `body` between the markers, each line ending as the start marker's line does; null unless there is one start marker and, after it, one end. The lines outside stay as they are, line ends included (R2). */
+function withIndex(raw, body) {
+  const lines = raw.split("\n");
   const at = (marker) => lines.flatMap((line, i) => (line.startsWith(marker) ? [i] : []));
   const [starts, ends] = [at(START), at(END)];
   if (starts.length !== 1 || ends.length !== 1 || ends[0] < starts[0]) return null;
-  return [...lines.slice(0, starts[0] + 1), ...body, ...lines.slice(ends[0])].join("\n");
+  const cr = lines[starts[0]].endsWith("\r") ? "\r" : "";
+  return [...lines.slice(0, starts[0] + 1), ...body.map((line) => line + cr), ...lines.slice(ends[0])].join("\n");
 }
 
 /** The number of the first line where two texts differ, counted from 1. */
@@ -119,23 +141,22 @@ export function main(argv, { root = ROOT, out = console.log } = {}) {
   const { specs, problems } = readSpecs(root);
   const path = join(root, README);
   const raw = existsSync(path) ? readFileSync(path, "utf8") : null;
-  const text = raw?.replace(/\r\n/g, "\n");
-  const next = raw === null ? null : withIndex(text, render(specs));
+  const next = raw === null ? null : withIndex(raw, render(specs));
   if (raw === null) problems.push(`${README} is missing: bring it back from v3 (git checkout origin/v3 -- ${README}).`);
-  else if (next === null) problems.push(`${README}: the index needs one line that starts with "${START}" and, after it, one that starts with "${END}". Bring them back from v3: git checkout origin/v3 -- ${README}.`);
+  else if (next === null) problems.push(`${README}: the index needs one line that starts with "${START}" and, after it, one that starts with "${END}". Write the two lines back around the index; git show origin/v3:${README} has them.`);
   if (problems.length) {
     for (const line of problems) out(line);
     return 1;
   }
-  if (next === text) {
+  if (next === raw) {
     out(`${README}: the index is current, ${specs.length} specs.`);
     return 0;
   }
   if (!argv.includes("--fix")) {
-    out(`${README}: the index is out of date from line ${firstDifference(text, next)}. Run node scripts/spec-index.mjs --fix.`);
+    out(`${README}: the index is out of date from line ${firstDifference(raw, next)}. Run node scripts/spec-index.mjs --fix.`);
     return 1;
   }
-  writeFileSync(path, raw.includes("\r\n") ? next.replace(/\n/g, "\r\n") : next);
+  writeFileSync(path, next);
   out(`${README}: the index is written, ${specs.length} specs.`);
   return 0;
 }

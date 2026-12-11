@@ -112,16 +112,28 @@ test("without --fix an index out of date is only reported, from the first line t
   });
 });
 
-test("only the lines between the markers change; the text around them and the markers stay as written (R2, R3)", () => {
-  const around = `# Other title\r\n\r\n${START}\r\n${END}\r\nTail with no end of line`;
+test("only the lines between the markers change; the text around them, the markers and their line ends stay as written (R2, R3)", () => {
+  const [start, end] = ["<!-- index:start custom -->", "<!-- index:end keep -->"];
+  const around = `# Other title\r\n\r\n${start}\r\n${end}\r\nTail with no end of line`;
   within({ "docs/specs/README.md": around, "docs/specs/site/cover.md": null, "docs/specs/site/send.md": null }, (root) => {
-    assert.equal(run(["--fix"], root).code, 0);
+    assert.deepEqual(run(["--fix"], root), { code: 0, lines: ["docs/specs/README.md: the index is written, 4 specs."] });
     const text = index(root);
-    assert.ok(text.startsWith(`# Other title\r\n\r\n${START}\r\n\r\n### site (1)\r\n\r\n- [SEO (title)](site/seo.md)\r\n\r\n### manager (0)\r\n`), text);
-    assert.ok(text.endsWith(`- [Zeta](planned/zeta.md): Does Z.\r\n\r\n${END}\r\nTail with no end of line`), text);
-    // The file had CRLF line ends: every line end it has now is CRLF.
+    assert.ok(text.startsWith(`# Other title\r\n\r\n${start}\r\n\r\n### site (1)\r\n\r\n- [SEO (title)](site/seo.md)\r\n\r\n### manager (0)\r\n`), text);
+    assert.ok(text.endsWith(`- [Zeta](planned/zeta.md): Does Z.\r\n\r\n${end}\r\nTail with no end of line`), text);
+    // The file had CRLF line ends: every line end it has now is CRLF, and the check reads it as current.
     assert.ok(!/[^\r]\n/.test(text), "a line end without CR");
+    assert.deepEqual(run([], root), { code: 0, lines: ["docs/specs/README.md: the index is current, 4 specs."] });
   });
+  // Mixed line ends: the lines outside keep theirs, and the index takes the one of the start marker's line.
+  const body = WRITTEN.slice(WRITTEN.indexOf(START) + START.length + 1, WRITTEN.indexOf(END));
+  for (const [before, cr] of [[`# Specs\r\nText\nMore\r\n${START}\r\n${END}\nAfter\n`, "\r"], [`# Specs\r\n${START}\n${END}\r\nAfter\r\n`, ""]]) {
+    within({ "docs/specs/README.md": before }, (root) => {
+      assert.equal(run(["--fix"], root).code, 0);
+      const line = `${START}${cr}\n`;
+      assert.equal(index(root), before.replace(line, line + body.replace(/\n/g, `${cr}\n`)));
+      assert.equal(run([], root).code, 0);
+    });
+  }
   // A file with LF line ends keeps them.
   within({}, (root) => {
     run(["--fix"], root);
@@ -143,6 +155,15 @@ test("the title leaves out the spaces around it and a byte order mark before the
   within({ "docs/specs/site/seo.md": "# SEO (title)  \n\n> Status: ready\n", "docs/specs/site/send.md": `${bom}#   Send a pack\n\n> Status: ready\n` }, (root) => {
     assert.equal(run(["--fix"], root).code, 0);
     assert.equal(index(root), WRITTEN);
+  });
+});
+
+test("a backslash in a title is escaped, a code block is not read, and a line that starts with # inside a paragraph is no heading (R4 to R6)", () => {
+  const fenced = "# Fenced\n\n```\n> Status: ready\n## What it does\n```\n\n> Status: planned\n\n## What it does\n\n~~~\nWrong one. Code.\n~~~\n\nIssue\n#123 is fixed by this. More.\n";
+  within({ "docs/specs/site/p.md": spec("Path C:\\", "ready"), "docs/specs/planned/fenced.md": fenced }, (root) => {
+    assert.equal(run(["--fix"], root).code, 0);
+    assert.ok(index(root).includes("- [Path C:\\\\](site/p.md)\n"), index(root));
+    assert.ok(index(root).includes("- [Fenced](planned/fenced.md): Issue #123 is fixed by this.\n"), index(root));
   });
 });
 
@@ -219,6 +240,11 @@ test("a .md file anywhere else under docs/specs is a problem; another kind of fi
     assert.deepEqual(problems({ [path]: spec("X", "ready") }), { code: 1, lines: [where(path)] }, path);
   }
   within({ "docs/specs/core/notes.txt": "x", "docs/specs/core/page.mdx": "x", "docs/specs/other/data.json": "{}" }, (root) => assert.equal(run(["--fix"], root).code, 0));
+  // A spec's file name: lowercase letters, digits and dashes, and .md in lowercase.
+  const name = (path) => `${path}: a spec's file name has only lowercase letters, digits and dashes, and ends in .md. Rename it.`;
+  for (const path of ["docs/specs/site/x.MD", "docs/specs/site/x.Md", "docs/specs/core/Big.md", "docs/specs/core/my spec.md", "docs/specs/core/a_b.md", "docs/specs/core/a(1).md"]) {
+    assert.deepEqual(problems({ [path]: spec("X", "ready") }), { code: 1, lines: [name(path)] }, path);
+  }
   // The problems follow the paths, not the order the folders are read in.
   assert.deepEqual(problems({ "docs/specs/x.md": spec("X", "ready"), "docs/specs/core/a.md": "# A\n" }).lines, [
     'docs/specs/core/a.md: no line that starts with "> Status: ". Write one under the title, with ready, partial or planned.',
@@ -227,7 +253,7 @@ test("a .md file anywhere else under docs/specs is a problem; another kind of fi
 });
 
 test("the markers: one of each, the start first; otherwise a problem and nothing is written (R2)", () => {
-  const markers = 'docs/specs/README.md: the index needs one line that starts with "<!-- index:start" and, after it, one that starts with "<!-- index:end". Bring them back from v3: git checkout origin/v3 -- docs/specs/README.md.';
+  const markers = 'docs/specs/README.md: the index needs one line that starts with "<!-- index:start" and, after it, one that starts with "<!-- index:end". Write the two lines back around the index; git show origin/v3:docs/specs/README.md has them.';
   for (const text of [
     "# Specs\n",
     `# Specs\n\n${START}\n`,
