@@ -16,8 +16,8 @@ R5. A tool that throws returns the text `Error: ...` with `isError: true`. A too
 
 | Tool | Parameters | Returns |
 | --- | --- | --- |
-| `search_catalog` | `query`*, `kind`, `limit` (clamped between 1 and 30, default 10) | `total` (every match, not only the page), `items[]` (id, name, kind, summary, stars, official, security, worksIn, advancedUse), `tip` |
-| `get_item` | `id`* | card, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, level, runsOnThisPC, license, lastChange, securityCheck, packs, tools (an MCP connector's listed tools or `null`, `core/connector-tools.md` R5) |
+| `search_catalog` | `query`*, `kind`, `limit` (clamped between 1 and 30, default 10) | `total` (every match, not only the page), `items[]` (id, name, kind, summary, stars, official, security, securityLabel, worksIn, advancedUse), `tip` |
+| `get_item` | `id`* | card, securityLabelNote, repo, whatItDoes, howToUse, note, advancedWarning, advancedPacks, level, runsOnThisPC, license, lastChange, securityCheck, packs, tools (an MCP connector's listed tools or `null`, `core/connector-tools.md` R5) |
 | `list_packs` | `theme` | `themes`, `packs[]` with items and advanced-use warnings |
 | `check_pc` | none | system, graphicsCard, graphicsMemoryGB, ramGB, appsThatUseGPU, runsWell, atTheLimit, wontRun, unknown |
 | `install_plan` | `ids[]`* (no limit on the server) | system, `advancedUse`, folder, `unknown`, prerequisites, items with steps, `howToInstall` |
@@ -40,11 +40,12 @@ R16. The hardware is detected once per process, on the first call of `get_item`,
 R17. The warnings of `install_plan` join the advanced-use packs asked for by name and the advanced-use packs that contain items of the plan.
 R18. The controller tools are served by the `specialist-context` library's controller with the manager's router and connector (`controller-adapters.md` R2). Their names, parameters and reply keys are the library's own: `load_skill` returns the library's reply as it is, and `kind` uses the library's words (`skill`, `agent`, `command`, `plugin`, `mcp`), while the ids keep their segments (`claude:agente:<name>`).
 R19. Hidden compatibility with 3.2.0 (`docs/specs/planned/english-names.md`, P2). `packages/cli/src/mcp/legacy-tools.ts` is the only source file that names the 3.2.0 tools: `achar_skills` (`tarefa`, `limite`), `carregar_skill` (`id`) and `ativar_perfil` (`nome`). A call to an old name always works: its old parameters are read as the English ones (an English one that also came wins) and the reply is the English tool's. `tools/list` shows the old names only while a router that names them is visible to the client's AI (the router files `controller-router-and-suggestion.md` R5 lists, read only, an unreadable file does not count), after the English tools, each with the description `Same as <tool>.` and the old parameter names: a client lets the AI call only listed tools. Nobody else pays for them in the context. The manager never rewrites an old router; it leaves when the library empties, and the next one names the English tools (`controller-router-and-suggestion.md` R9).
+R20. Every card carries `securityLabel`, the label the core computes next to the seal (`securityLabel`, `planned/security-phase-2.md` R13): `bloqueado`, `risco`, `nao-analisado`, `fixado` or `analisado`, and `null` without an analysis. `get_item` adds `securityLabelNote`, what the label means in the connector's language (`SECURITY_LABEL_NOTES`), without the words safe, secure, seguro or segura (R15 of the same spec); the compact answer keeps both.
 
 ## Files
 
 - `packages/cli/src/mcp/server.ts:32` — `handleMessage`; `:67` — `runMcp`, reading of the lines, the process AI and the old router check (R19)
-- `packages/cli/src/mcp/tools.ts:31` — `mcpLang`; `:78` — list of tools; `:147` — `toolList`; `:202` — `askManager`, the `reason` of `open_in_app` (R8); `:234` — `createTools`, with the old names (R19)
+- `packages/cli/src/mcp/tools.ts:31` — `mcpLang`; `:57` — `SECURITY_LABEL_NOTES` and `:76` — `itemCard`, the label (R20); `:78` — list of tools; `:147` — `toolList`; `:202` — `askManager`, the `reason` of `open_in_app` (R8); `:234` — `createTools`, with the old names (R19)
 - `packages/cli/src/mcp/context-tools.ts:9` — `CONTEXT_TOOLS`, list of the controller tools; `:37` — `contextTools`; `:58` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS`; `:27` — `currentArgs`; `:38` — `legacyToolList`; `:65` — `legacyRouterVisible` (R19)
 - `packages/cli/src/context-controller.ts:59` — `MCP_CLIENTS`, supported clients; `:65` — `aiOfClient` (R12)
