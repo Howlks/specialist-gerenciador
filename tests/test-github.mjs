@@ -144,6 +144,12 @@ test("robot issue titles: English first, found under the new or the old title (R
   for (const spec of Object.values(BOT_ISSUES)) assert.match(spec.title, /^[\x20-\x7E]+ · .+$/);
   assert.equal(weeklyTitle("review", Date.parse("2026-12-07T09:17:00Z")), "Catalog review · Revisar no catálogo (2026-12-07)");
   assert.equal(weeklyTitle("candidates", Date.parse("2026-12-10T10:41:00Z")), "Weekly candidates · Candidatos da semana (2026-12-10)");
+  // The notice of a newsletter draft: weekly, under `curation`, with no earlier title (weekly-newsletter R13).
+  assert.deepEqual(BOT_ISSUES.newsletter, { title: "Newsletter draft · Rascunho da newsletter", old: [], label: "curation", dated: true });
+  assert.equal(weeklyTitle("newsletter", Date.parse("2026-12-11T12:40:00Z")), "Newsletter draft · Rascunho da newsletter (2026-12-11)");
+  assert.ok(isBotIssue("newsletter", "Newsletter draft · Rascunho da newsletter (2026-12-11)"));
+  assert.ok(!isBotIssue("newsletter", "Weekly candidates · Candidatos da semana (2026-12-10)"));
+  assert.ok(!isBotIssue("candidates", "Newsletter draft · Rascunho da newsletter (2026-12-11)"));
   assert.ok(isBotIssue("review", "Revisar no catálogo (30/11/2026)"));
   assert.ok(isBotIssue("review", "Catalog review · Revisar no catálogo (2026-12-07)"));
   assert.ok(isBotIssue("candidates", "Candidatos da semana (03/12/2026)"));
