@@ -4,7 +4,7 @@
 
 ## What it does
 
-The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy and the watch on the robots. The guard of `v3` and the delivery commands are in `operations/delivery-commands.md`. The way of working is the "Every session" block of `AGENTS.md`, the registry in `docs/STATUS.md` and the flows in `docs/FLOWS.md`. Each rule fails with a message that says what to do, because an agent reads it. R1 to R9, R14 to R18, R23 and R23a have code today. `docs/STATUS.md` follows R13, with no test yet.
+The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy and the watch on the robots. The guard of `v3` and the delivery commands are in `operations/delivery-commands.md`. The way of working is the "Every session" block of `AGENTS.md`, the registry in `docs/STATUS.md` and the flows in `docs/FLOWS.md`. Each rule fails with a message that says what to do, because an agent reads it. R1 to R18, R23 and R23a have code today.
 
 ## Rules
 
@@ -21,9 +21,9 @@ R8. A failure names the rule, the file and the import, and says how to fix it.
 R9. The test counts `new Error(` in the `src` folders of the modules. The ceiling is a number in the test, 43 today, that only goes down: more fails, and fewer fails until the number is lowered. A new error that leaves a module is a class of that module with a `code`.
 
 **Context budget** (`tests/test-context-budget.mjs`)
-R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; a file in `docs/adr/` 2,500; a spec 16,000.
-R11. The eleven specs above 16,000 today are listed in the test with their size. A listed spec may not grow, and it leaves the list when it fits.
-R12. Each of the six modules (`apps/manager`, `apps/web`, `packages/core`, `packages/cli`, `packages/sync`, `packages/brand`) has an `AGENTS.md`, and a `CLAUDE.md` whose only line is `@AGENTS.md`.
+R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; a file in `docs/adr/` 2,500; a spec 16,000. A character is a code point and a line end one; a spec is a `.md` file, and the index `docs/specs/README.md` is none.
+R11. The eleven specs above 16,000 today are listed in the test with their size. A listed spec may not grow, and it leaves the list when it fits. The list only shrinks.
+R12. Each of the six modules has an `AGENTS.md`, and a `CLAUDE.md` whose only line is `@AGENTS.md`.
 R13. `docs/STATUS.md` has the headings "Queue", "Parked" and "Delivered", with at most ten items under "Queue" and ten under "Delivered".
 
 **No test outside the gate** (`package.json`)
@@ -53,13 +53,12 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 - `scripts/boundaries.mjs:44` — `specifiers`, what a file imports; `:98` — `judge`, the rule one import breaks and its fix (R1 to R6, R8); `:149` — `violations`; `:165` — `compare`, new and gone against the list (R7); `:172` — `bareErrors` (R9); `:196` — `readModules`
 - `tests/test-boundaries.mjs:16` — `KNOWN`, the listed exceptions (R7); `:47` — `ERROR_CEILING` (R9)
 - `docs/adr/0001-module-boundaries-check.md` — the decision behind R1 to R9
+- `tests/test-context-budget.mjs:22` — `LISTED` (R11); `:64` — `problems`, every rule broken (R10 to R13)
 
 Planned, not in the repository yet:
 
-- `tests/test-context-budget.mjs`
 - `scripts/health.mjs`; `package.json` (the `health` script)
 - `.github/workflows/health.yml`
-- an `AGENTS.md` and a `CLAUDE.md` in each module
 
 ## Tests
 
@@ -68,12 +67,13 @@ Planned, not in the repository yet:
 - `tests/test-check.mjs` — `test:root` is the pattern, and every script in `tests/` matches it (R14); `tests/test-css-modules.mjs` runs again with it
 - `tests/test-robot-watch.mjs` — with a made-up repository: what each conclusion and event means, a cancelled run of the schedule included; a failure opens the issue or comments on the open one; a success closes every open issue of that workflow and of no other, and only when the jobs that failed ran and passed; nothing is written for a run that means nothing; the name on one line and a link that is not a run left out; the exit codes (R23)
 - `tests/test-boundaries.mjs` — with a made-up repository: every way a file names another, with comments and with no spaces; each of R1 to R6 broken and kept, by name and by path; an alias, a module's own name, the link in `node_modules` and a bundler's query read as paths; the `exports` as Node reads them; an import named twice; new and gone against the list; the whole message of each rule; the errors counted in `src` only; the modules read from a folder with installed, built and static files. Then this repository: nothing new, nothing listed that is gone, the errors at the ceiling (R1 to R9)
-- R10 to R13 and R24: no test yet. Each script gets its `tests/test-*.mjs`, written before it, with made-up answers from `gh` and `npm` in place of the network.
+- `tests/test-context-budget.mjs` — this repository, and a made-up one with each limit crossed, a listed spec grown, fitting or gone, a module file missing or wrong, a registry heading missing or twice, each list marker (R10 to R13)
+- R24: no test yet.
 
 ## Known failures
 
 - The imports are read with patterns, not with a parser: a path built at run time and a list given to `import.meta.glob` are not seen, and an import written inside a text or a comment is read as real. A file read from the disk (`readFileSync`, `new URL`) and an `@import` or a `url()` in a CSS file are not imports to this test; `packages/brand` has no code file, so R1 judges nothing there today (R1 to R6).
-- Only the review keeps a pull request from adding a line to the list of exceptions or raising the ceiling, and a new error from having no `code` (R7, R9).
+- Only the review keeps a pull request from adding a line to a list of exceptions or of long specs, or raising a ceiling or a listed size, and a new error from having no `code` (R7, R9, R11).
 - The scripts at the root read `packages/core/src` by path: the root is not a module, so nothing judges it (R3).
 - A feature of the site imports any file of another feature: no feature has an `index.ts`. The reason is in `docs/adr/0001-module-boundaries-check.md` (R5).
 - The `policy` job runs the script of the pull request itself, as the tests do, so a pull request that changes the script or the job is judged by its own version (R18).
@@ -88,4 +88,4 @@ Planned, not in the repository yet:
 - The tests of R23a run in the job that holds the token that can push, as in "Update catalog": a dependency of the tests would run with it.
 - `node --test` with a pattern that matches no file exits with 0, and the test that pins the pattern is itself found by it (R14).
 - The watch finds its issue by the exact title: a workflow that is renamed while failing leaves its issue open (R23).
-- The index in `docs/specs/README.md` names a generator, `.claude/skills/spec-check/indice.mjs`, that is not in the repository.
+- The index in `docs/specs/README.md` names a generator, `.claude/skills/spec-check/indice.mjs`, that is not in the repository, and has no limit (17,672 characters).
