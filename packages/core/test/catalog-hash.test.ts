@@ -117,7 +117,8 @@ describe('downloadCatalog with feedUrl (R23)', () => {
   })
 
   it('the feed limit is not the catalog limit: a catalog over 1 MB still downloads and is checked', async () => {
-    const big = text.replace('{', '{' + ' '.repeat(MAX_FEED_BYTES))
+    expect(text[0]).toBe('{')
+    const big = '{' + ' '.repeat(MAX_FEED_BYTES) + text.slice(1)
     const s = site({ [CAT]: catalog(big), [FEED]: json({ catalogo: { sha256: createHash('sha256').update(big, 'utf8').digest('hex') } }) })
     expect((await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: FEED })).text).toBe(big)
   })

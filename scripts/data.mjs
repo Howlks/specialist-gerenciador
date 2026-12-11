@@ -27,12 +27,12 @@ import { checkProfiles } from "./profiles.mjs";
 import { validateCatalog } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-/** The text of every public file: the same the site routes serve, so the sha256 of the catalog matches what is downloaded. */
-const jsonText = (value) => JSON.stringify(value, null, 1) + "\n";
 const write = (p, value) => {
   mkdirSync(dirname(join(ROOT, p)), { recursive: true });
-  writeFileSync(join(ROOT, p), jsonText(value));
+  writeFileSync(join(ROOT, p), JSON.stringify(value, null, 1) + "\n");
 };
+/** The text the site routes serve for a public file (`apps/web/src/app/catalog.json/route.ts`): the catalog hash is of it. */
+const jsonText = (value) => JSON.stringify(value, null, 1) + "\n";
 
 /** Published CLI version on npm, only if it is 3 or newer. Offline or error: "". */
 export async function npmVersion(f = globalThis.fetch, ms = 5000) {
