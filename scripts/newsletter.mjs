@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NEWSLETTER_WEEK_RE, readNewsletter } from "../packages/core/src/newsletter.ts";
+import { NEWSLETTER_WEEK_RE, newsletterWithCommit, readNewsletter } from "../packages/core/src/newsletter.ts";
 import { compareCatalogs } from "./changes.mjs";
 import { isMain } from "./is-main.mjs";
 import { isoWeek } from "./numbers.mjs";
@@ -23,8 +23,6 @@ export const FOLDER = "data/newsletter";
 const FILES = ["catalogo.json", "estatisticas.json", "config.json", "seguranca.json", "seguranca-revisao.json"];
 /** The same five, as git names them from the root. */
 const PATHS = FILES.map((file) => `data/${file}`);
-/** The full id of a commit, as a run writes it. Nothing else read from a file goes to git as a commit. */
-const COMMIT_RE = /^[0-9a-f]{40}$/;
 const DAY = 86_400_000;
 /** How many repositories "Em alta" lists. */
 const RISING = 8;
@@ -149,18 +147,6 @@ export function draft(existing, week, generated) {
 }
 
 /**
- * The same file with `commit: <id>` as the last line of its header, or with no such line when there is no commit
- * (R14). `text` is what `draft` returns: its header is one the script could read, so every line of it is a key.
- */
-export function withCommit(text, commit) {
-  const lines = text.split("\n");
-  const open = lines.findIndex((line) => line.trim());
-  const close = lines.findIndex((line, i) => i > open && /^---[ \t]*$/.test(line));
-  const header = lines.slice(open + 1, close).filter((line) => !/^\s*commit[ \t]*:/i.test(line));
-  return [...lines.slice(0, open + 1), ...header, ...(commit ? [`commit: ${commit}`] : []), ...lines.slice(close)].join("\n");
-}
-
-/**
  * One side: the public catalog built from the five data files, and its stats. `read(name)` gives the text of a file of
  * `data/` and throws when it cannot. Every file must be there: a side without its security record would show every
  * seal as changed (R6).
@@ -195,8 +181,8 @@ function textOf(path) {
 const gitIn = (root) => (args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
 
 /**
- * The file of the newest week before this one, published or not, and the commit its header names: "" when it names
- * none, or something that is not a full id. Null without such a file (R14).
+ * The file of the newest week before this one, published or not, and what its header names as its commit, as typed:
+ * "" when it names nothing, or cannot be read (the entry, or its header). Null without such a file (R14).
  */
 function before(root, week) {
   let names;
@@ -208,18 +194,25 @@ function before(root, week) {
   }
   const weeks = names.filter((name) => name.endsWith(".md") && NEWSLETTER_WEEK_RE.test(name.slice(0, -3)) && name.slice(0, -3) < week);
   if (!weeks.length) return null;
-  const name = `${FOLDER}/${weeks.sort().at(-1)}`;
-  const { commit } = readNewsletter(textOf(join(root, name)) ?? "");
-  return { name, commit: COMMIT_RE.test(commit) ? commit : "" };
+  // The newest one, whatever the order the folder is listed in.
+  const name = `${FOLDER}/${weeks.reduce((a, b) => (a > b ? a : b))}`;
+  let read = { commit: "", problem: "not read" };
+  try {
+    read = readNewsletter(readFileSync(join(root, name), "utf8"));
+  } catch {
+    // An entry that is not a file a run can read names no commit.
+  }
+  return { name, commit: read.problem ? "" : read.commit };
 }
 
 /**
  * The commit today's side is: the newest one of the branch's own line that changed one of the five data files, which
- * are the same in every commit after it. "" when the folder has a change of its own in one of them: then today's side
- * is no commit (R14).
+ * are the same in every commit after it. "" when the folder has a change of its own in one of them, staged or not, or
+ * one of them git does not track (listed whatever the person's git is set to list): then today's side is no commit
+ * (R14).
  */
 function dataCommit(git) {
-  if (git(["--no-optional-locks", "status", "--porcelain", "--", ...PATHS]).trim()) return "";
+  if (git(["--no-optional-locks", "status", "--porcelain", "--untracked-files=normal", "--", ...PATHS]).trim()) return "";
   return git(["rev-list", "-1", "--first-parent", "HEAD", "--", ...PATHS]).trim();
 }
 
@@ -232,7 +225,8 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
     const site = String(today.config?.marca?.url ?? "").replace(/\/+$/, "");
     if (!site.startsWith("https://")) throw new Error("data/config.json of today has no https address in `marca.url`");
     // The branch's own line only: a commit of a branch merged later is older than its merge, and is not what the
-    // branch had that day. The commit the draft before names counts when it is in that line; without it, 7 days back.
+    // branch had that day. What the draft before names counts when it is one of the ids of that line, written in full:
+    // nothing else read from a file reaches git as a commit. Without it, 7 days back.
     const last = before(root, week);
     let commit;
     let named = false;
@@ -260,9 +254,9 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
     }
     const made = git(["show", "-s", "--format=%cs", commit]).trim();
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, withCommit(text, mine));
+    writeFileSync(path, newsletterWithCommit(text, mine));
     const changes = diff.itemsIn.length + diff.itemsOut.length + diff.packsIn.length + diff.packsOut.length + diff.archived.length;
-    const from = !last ? "" : named ? `, the one ${last.name} names` : `. ${last.name} names no commit of this branch: this is the last one made at least 7 days ago`;
+    const from = !last ? "" : named ? `, the one ${last.name} names` : `. ${last.name} names no commit of this branch's own line: this is the last one made at least 7 days ago`;
     out(`newsletter: ${week} written to ${name} (security ${diff.seals.length + diff.findings.length}, changes ${changes}, rising ${diff.rising.length}), against the commit ${short} of ${made}${from}.`);
     return 0;
   } catch (e) {

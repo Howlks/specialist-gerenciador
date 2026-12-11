@@ -1,13 +1,13 @@
 // The weekly newsletter files: the header, the blocks of the body and the published issues the data build keeps
 // (operations/weekly-newsletter.md R2, R9 to R11, R14). Every file here is made up.
 import { describe, expect, it } from 'vitest'
-import { NEWSLETTER_WEEK_RE, newsletterBlocks, newsletterInline, newsletterIssues, readNewsletter } from '../src/newsletter.ts'
+import { NEWSLETTER_WEEK_RE, newsletterBlocks, newsletterInline, newsletterIssues, newsletterWithCommit, readNewsletter } from '../src/newsletter.ts'
 
 const file = (header: string, body = '## Segurança\n\nNada mudou.\n') => `---\n${header}\n---\n\n${body}`
 const HEADER = 'week: 2026-W50\ntitle: Selos da semana\ntitleEn: Seals of the week'
 // A character by its code: an invisible one is never typed in this file.
 const char = (code: number) => String.fromCharCode(code)
-const NO_HEADER = 'no header: a `---` line, the four keys and a `---` line'
+const NO_HEADER = 'no header: a `---` line, the keys and a `---` line'
 const NO_FLAG = 'the header has no `published: true` or `published: false`'
 const unread = (body: string, problem: string) => ({ published: null, week: '', title: '', titleEn: '', commit: '', body, problem })
 
@@ -56,6 +56,23 @@ describe('readNewsletter (R2, R7, R11)', () => {
     // An empty line names no commit; the key twice is a header that is not read.
     expect(readNewsletter(file(`${HEADER}\npublished: true\ncommit:`))).toMatchObject({ published: true, commit: '', problem: null })
     expect(readNewsletter(file(`${HEADER}\ncommit: ${id}\npublished: true\ncommit: ${id}`))).toMatchObject({ published: null, commit: '', problem: 'the header has `commit` twice' })
+  })
+
+  it('writes the `commit` line as the last one of the header, replaces it and takes it away (R14)', () => {
+    const id = 'a'.repeat(40)
+    const draft = file(`${HEADER}\npublished: false`)
+    const named = file(`${HEADER}\npublished: false\ncommit: ${id}`)
+    expect(newsletterWithCommit(draft, id)).toBe(named)
+    expect(newsletterWithCommit(named, id)).toBe(named)
+    // The line is found wherever it is and however its key is typed; the other lines keep their order.
+    expect(newsletterWithCommit(file(`  COMMIT : ${'b'.repeat(40)}\n${HEADER}\npublished: false`), id)).toBe(named)
+    expect(newsletterWithCommit(named, '')).toBe(draft)
+    expect(newsletterWithCommit(draft, '')).toBe(draft)
+    // Only the header: the same words in the body stay. What it writes is read back.
+    expect(newsletterWithCommit(file(`${HEADER}\npublished: false`, `commit: ${id}\n`), id)).toBe(file(`${HEADER}\npublished: false\ncommit: ${id}`, `commit: ${id}\n`))
+    expect(readNewsletter(newsletterWithCommit(draft, id))).toMatchObject({ published: false, commit: id, problem: null })
+    // A text with no header comes back as it is.
+    for (const text of ['', 'Texto.\n', `commit: ${id}\n`, '---\nweek: 2026-W50\n']) expect(newsletterWithCommit(text, id)).toBe(text)
   })
 
   it('a text with no header has no flag and keeps the whole text as the body', () => {

@@ -6,8 +6,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { newsletterIssues, readNewsletter } from "../packages/core/src/newsletter.ts";
-import { compare, draft, main, sections, withCommit } from "../scripts/newsletter.mjs";
+import { newsletterIssues, newsletterWithCommit as withCommit, readNewsletter } from "../packages/core/src/newsletter.ts";
+import { compare, draft, main, sections } from "../scripts/newsletter.mjs";
 
 const SITE = "https://site.example";
 const item = (id, { name = id, repo = `o/${id}`, nivel = "ok", revisado, achados = [], arquivado = false } = {}) => ({
@@ -445,6 +445,13 @@ test("the header names the commit of today's side in its last line (R14)", () =>
   const mine = "\n" + HEADER.replace("title:", "title: Minha semana");
   const body = `commit: ${"f".repeat(40)}\n\n${WEEK}`;
   assert.equal(withCommit(mine + body, SHA), withLine(mine, `commit: ${SHA}`) + body);
+  // A closing line with a blank after it is the closing line, and an indented `commit` line is the line.
+  const blank = (header) => header.replace("---\n\n", "--- \n\n");
+  assert.equal(withCommit(blank(HEADER) + WEEK, SHA), blank(named) + WEEK);
+  assert.equal(withCommit(HEADER.replace("title:\n", `\t commit: ${"f".repeat(40)}\ntitle:\n`) + WEEK, SHA), named + WEEK);
+  assert.equal(withCommit(HEADER.replace("title:\n", `\t commit: ${"f".repeat(40)}\ntitle:\n`) + WEEK, ""), HEADER + WEEK);
+  // A text with no header, or with one that never closes, comes back as it is.
+  for (const loose of ["Sem cabeçalho.\n", `commit: ${SHA}\n`, "---\nweek: 2026-W50\npublished: false\n\nTexto.\n", ""]) assert.equal(withCommit(loose, SHA), loose);
   // The script and the data build read what it writes, and the next run keeps the line.
   assert.equal(readNewsletter(named + WEEK).commit, SHA);
   assert.equal(draft(named + QUIET, "2026-W50", WEEK), named + WEEK);
@@ -478,8 +485,11 @@ test("a draft names the newest commit of the branch's own line that changed a da
   const first = readFileSync(file, "utf8");
   assert.ok(first.startsWith(start(merged)), first);
   // The Action saves the draft. The second run has no new data, its own commit is not a data commit: no byte changes.
+  // The file of the week itself is not "the draft before": the run says nothing about a file that names a commit.
   save(git, "2026-12-11T12:05:00Z");
-  assert.equal(run(root, "2026-12-12T09:00:00Z").code, 0);
+  const again = run(root, "2026-12-12T09:00:00Z");
+  assert.equal(again.code, 0);
+  assert.match(again.lines[0], /, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
   assert.equal(readFileSync(file, "utf8"), first);
   // A data file changed in the folder and not committed: today's side is no commit, and the line goes away.
   write({ "estatisticas.json": { ...TODAY["estatisticas.json"], atualizadoEm: "2026-12-12" } });
@@ -489,6 +499,32 @@ test("a draft names the newest commit of the branch's own line that changed a da
   save(git, "2026-12-12T10:30:00Z");
   assert.equal(run(root, "2026-12-12T11:00:00Z").code, 0);
   assert.ok(readFileSync(file, "utf8").startsWith(start(head(git))));
+  // Each of the five files counts: the same data typed another way is a change of the file. Left in the folder, the
+  // line goes away; committed, that commit is the one named.
+  const line = () => {
+    assert.equal(run(root, "2026-12-13T09:00:00Z").code, 0);
+    return readFileSync(file, "utf8");
+  };
+  Object.keys(TODAY).forEach((name, i) => {
+    const before = head(git);
+    write({ [name]: JSON.stringify(JSON.parse(readFileSync(join(root, "data", name), "utf8")), null, 1) });
+    assert.ok(line().startsWith(start("")), name);
+    save(git, `2026-12-12T12:0${i}:00Z`);
+    assert.notEqual(head(git), before);
+    assert.ok(line().startsWith(start(head(git))), `${name}, committed`);
+  });
+  // A change that is staged and not committed is a change of the folder too.
+  write({ "config.json": JSON.stringify(CONFIG, null, 3) });
+  git(["add", "-A"]);
+  assert.ok(line().startsWith(start("")));
+  save(git, "2026-12-12T12:30:00Z");
+  assert.ok(line().startsWith(start(head(git))));
+  // A data file git no longer tracks is still in the folder: today's side is no commit, whatever the person's git is
+  // set to list.
+  git(["config", "status.showUntrackedFiles", "no"]);
+  git(["rm", "-q", "--cached", "data/config.json"]);
+  git(["commit", "-q", "-m", "a data file out of git"], "2026-12-12T13:00:00Z");
+  assert.ok(line().startsWith(start("")));
 });
 
 test("the next draft compares from the commit the draft before names (R14)", (t) => {
@@ -517,6 +553,9 @@ test("the next draft compares from the commit the draft before names (R14)", (t)
   // What the draft of week 50 had is not news again.
   assert.doesNotMatch(next, /Selos que mudaram|Saiu|\[D\]/);
   save(git, "2026-12-18T14:05:00Z");
+  // A second run in the week, a day later and with no new data: from the named commit, no byte changes.
+  assert.equal(run(root, "2026-12-19T15:00:00Z").code, 0);
+  assert.equal(readFileSync(join(root, week51), "utf8"), next);
   // The Friday after, the run starts at 09:00 and no data changed. Seven days back is before "b" gained its stars: by
   // the 7 days, they would be news twice.
   const week52 = "data/newsletter/2026-W52.md";
@@ -542,26 +581,39 @@ test("a draft before that names no commit of the branch's own line: the 7 days, 
   write(TODAY);
   const folder = join(root, "data/newsletter");
   mkdirSync(folder);
-  /** The file of another week, published, with the lines given at the end of its header. */
-  const before = (week, ...lines) => writeFileSync(join(folder, `${week}.md`), text("---", `week: ${week}`, "title: Uma semana", "titleEn:", "published: true", ...lines, "---", "", "Texto."));
+  /** A file of the folder with a header the build reads, published, with the lines given at the end of that header. */
+  const entry = (name, ...lines) => writeFileSync(join(folder, name), text("---", `week: ${name.slice(0, 8)}`, "title: Uma semana", "titleEn:", "published: true", ...lines, "---", "", "Texto."));
+  /** The file of another week. */
+  const before = (week, ...lines) => entry(`${week}.md`, ...lines);
   const written = (id, day, tail) => ({ code: 0, lines: [`newsletter: 2026-W50 written to ${DRAFT} (security 3, changes 2, rising 1), against the commit ${id.slice(0, 9)} of ${day}${tail}`] });
-  const sevenDaysRule = written(sevenDays, "2026-12-03", ". data/newsletter/2026-W49.md names no commit of this branch: this is the last one made at least 7 days ago.");
+  const sevenDaysRule = written(sevenDays, "2026-12-03", ". data/newsletter/2026-W49.md names no commit of this branch's own line: this is the last one made at least 7 days ago.");
   // No line, an empty one, a short id, the commit of the merged branch, an id no commit has, and a word git would read
   // as an option.
   for (const lines of [[], ["commit:"], [`commit: ${older.slice(0, 9)}`], [`commit: ${aside}`], [`commit: ${"f".repeat(40)}`], ["commit: --all"]]) {
     before("2026-W49", ...lines);
     assert.deepEqual(run(root), sevenDaysRule, lines[0]);
   }
+  // A header that cannot be read names no commit, whatever its `commit` line says: no `published`, one that says
+  // neither, another line, a key twice. Nor does an entry that is not a file.
+  const week49 = join(folder, "2026-W49.md");
+  for (const lines of [[], ["published: talvez"], ["published: true", "autor: eu"], ["published: true", "title: Outra"]]) {
+    writeFileSync(week49, text("---", "week: 2026-W49", "title: Uma semana", ...lines, `commit: ${older}`, "---", "", "Texto."));
+    assert.deepEqual(run(root), sevenDaysRule, lines.join());
+  }
+  rmSync(week49);
+  mkdirSync(week49);
+  assert.deepEqual(run(root), sevenDaysRule);
+  rmSync(week49, { recursive: true });
   // The full id of a commit of the branch's own line, in a published file: the draft starts there, three weeks back.
   before("2026-W49", `commit: ${older}`);
   assert.deepEqual(run(root), written(older, "2026-11-20", ", the one data/newsletter/2026-W49.md names."));
   assert.match(readFileSync(join(root, DRAFT), "utf8"), /\+1\.500 estrelas, 2\.500 no total/);
-  // The file that counts is the one of the newest earlier week: not an older week, not a later one, not another file.
+  // The file that counts is the one of the newest earlier week: not an older week, not a later one, and not a file
+  // whose name is not a week and `.md`, also when the name sorts after that week's.
   before("2026-W48", `commit: ${older}`);
   before("2026-W51", `commit: ${older}`);
   before("2025-W53", `commit: ${older}`);
-  writeFileSync(join(folder, "notes.md"), text("---", `commit: ${older}`, "---"));
-  writeFileSync(join(folder, "2026-W49.txt"), text("---", `commit: ${older}`, "---"));
+  for (const name of ["notes.md", "2026-W49.txt", "2026-W49x.md", "2026-W49.zz", "2026-W4a.md"]) entry(name, `commit: ${older}`);
   before("2026-W49");
   assert.deepEqual(run(root), sevenDaysRule);
   before("2026-W49", `commit: ${sevenDays}`);

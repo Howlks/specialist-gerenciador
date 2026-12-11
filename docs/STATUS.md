@@ -36,7 +36,7 @@ Not in the queue until the line says what unblocks it.
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
 - 2026-12-10 · Weekly newsletter, one draft starts where the other ended: a draft names the commit of its data and the next one compares from it, so no change is left out or told twice · #281
-- 2026-12-10 · Weekly newsletter, the feed: `/newsletter.xml` has the 20 newest published issues, body included · #279
+- 2026-12-10 · Weekly newsletter, the feed: `/newsletter.xml` has the 20 newest published issues, body included · #279 · 3.13.0
 - 2026-12-10 · Weekly newsletter, the pages: `/newsletter` lists the published issues and `/newsletter/<week>` shows one, in both languages · #278 · 3.12.0
 - 2026-12-10 · Weekly newsletter, the published issues in the site data: the data build writes them to `catalog/newsletter.json` as blocks · #277
 - 2026-12-10 · Weekly newsletter, the Friday robot: the Action "Weekly newsletter" runs the draft script every Friday and saves `data/newsletter/<week>.md` on `v3` with `published: false` · #276
