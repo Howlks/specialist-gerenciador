@@ -1,6 +1,6 @@
 # Health report
 
-> Status: partial · Area: operations
+> Status: ready · Area: operations
 
 ## What it does
 
@@ -14,7 +14,7 @@ R2. Robots failing: the open issues with the `robot` label (`operations/method-g
 R3. Forgotten branches: every branch but the default one and `gh-pages` (the published site, which a robot writes) that is the head of no open pull request of this repository and whose last commit is more than 14 days old, by its committer date. Oldest first, with the days. A branch whose pull request was merged or closed is listed: it was left behind. A branch whose commit GitHub does not find is left out.
 R4. Waiting pull requests: the open ones created more than 7 days ago, oldest first, with the days, and drafts marked.
 R5. Unfinished specs: the `.md` files in any folder under `docs/specs/` of the checkout whose first status line is `> Status: partial`, by path, each with its first `# ` heading (its path when it has none) and a link on the default branch. A checkout with no `docs/specs/` is an error.
-R6. Every title and name is written on one line, cut at 200 characters, inside a code span with its backticks turned into `'`, so a mention or a link in it does nothing. A section shows 50 items and then how many more there are, so the body fits in an issue.
+R6. Every issue and pull request title and branch name is written on one line, cut at 200 characters, inside a code span with its backticks turned into `'`, so a mention or a link in it does nothing; a spec's heading comes from the checkout and is written as it is. A section shows 50 items and then how many more there are, so the body fits in an issue.
 R7. Days are whole days, rounded down, counted from the start of the run.
 
 **The issue**
@@ -26,10 +26,10 @@ R10. "Repository health · Saúde do repositório" runs every Monday and with "R
 
 ## Files
 
-- `scripts/health.mjs` — `partialSpecs` (R5); `gather` (R2 to R5, R7); `reportBody` (R1, R6); `keep` (R8); `main` and the exit codes (R9)
-- `scripts/github.mjs` — the `health` label; `repository`, `branches` and `commit` in the client (R3, R8)
-- `.github/workflows/health.yml` — the robot (R10); `.github/workflows/robot-watch.yml` — its list
-- `package.json` — the `health` script (R1)
+- `scripts/health.mjs:41` — `partialSpecs` (R5); `:63` — `gather`, with `gh-pages` left out at `:29` (R2 to R5, R7); `:92` — `SECTIONS` and `:109` — `reportBody` (R1, R6); `:133` — `keep` (R8); `:156` — `main` and the exit codes (R9)
+- `scripts/github.mjs:37` — the `health` label; `:126` — `repository`, `:127` — `branches` and `:128` — `commit` in the client (R3, R8)
+- `.github/workflows/health.yml:22` — the robot (R10); `.github/workflows/robot-watch.yml:21` — its place in the list of the watch
+- `package.json:34` — the `health` script (R1)
 
 ## Tests
 

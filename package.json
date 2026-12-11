@@ -31,6 +31,7 @@
     "check": "node scripts/check.mjs",
     "ship": "node scripts/ship.mjs",
     "live": "node scripts/live.mjs",
+    "health": "node scripts/health.mjs",
     "prepare": "node scripts/install-hooks.mjs"
   },
   "engines": {

@@ -1,0 +1,43 @@
+name: Repository health · Saúde do repositório
+
+# Every Monday and when you ask in the Actions tab (docs/specs/operations/health-report.md).
+# Keeps one issue with what was left behind: the robots failing, the branches older than 14 days with no open pull
+# request, the pull requests open for more than 7 days and the specs with the partial status. It reads the repository
+# and writes only that issue and its label, with GITHUB_TOKEN, and installs nothing. The robot watch sees it fail.
+# Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  schedule:
+    - cron: "43 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Write the report · Escrever o relatório
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The code (the specs), the branches and the pull requests read; only the issue written.
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Keep the health issue · Manter a issue de saúde
+        run: node scripts/health.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

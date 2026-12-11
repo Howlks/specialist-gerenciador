@@ -230,7 +230,7 @@ test("the issue: opened when missing, rewritten in place, one kept, closed when 
   assert.deepEqual(repo.calls, []);
 });
 
-/** A made-up GitHub API over fetch: answers by method and path, records every call. */
+/** A made-up GitHub API over fetch: answers by method and path (a function gives the status too), records every call. */
 function fakeFetch(routes, seen) {
   return async (url, init = {}) => {
     const u = new URL(url);
@@ -251,8 +251,8 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
     "GET /commits/abc": { commit: { committer: { date: ago(20) } } },
     "GET /pulls": [],
     "GET /issues": [],
-    "POST /labels": [201, { name: HEALTH_LABEL }],
-    "POST /issues": [201, { number: 77 }],
+    "POST /labels": () => [201, { name: HEALTH_LABEL }],
+    "POST /issues": () => [201, { number: 77 }],
   };
   try {
     let seen = [];
@@ -268,7 +268,7 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
     assert.equal(out.at(-1), "Opened issue #77: 0 robots failing, 1 branches, 0 pull requests, 1 specs.");
     // GitHub refuses: 1, with what it answered.
     out.length = 0;
-    assert.equal(await main([], {}, { log: (l) => out.push(l), fetchFn: fakeFetch({ ...routes, "GET /pulls": [500, {}] }, []), root, now: NOW }), 1);
+    assert.equal(await main([], {}, { log: (l) => out.push(l), fetchFn: fakeFetch({ ...routes, "GET /pulls": () => [500, {}] }, []), root, now: NOW }), 1);
     assert.match(out.join("\n"), /GitHub answered 500 to GET pulls/);
   } finally {
     rmSync(root, { recursive: true, force: true });

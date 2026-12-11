@@ -169,7 +169,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Delivery commands](operations/delivery-commands.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
 - [GitHub surfaces](operations/github-surfaces.md)
-- [Health report](operations/health-report.md) — partial
+- [Health report](operations/health-report.md)
 - [Install test](operations/install-test.md)
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md) — partial
