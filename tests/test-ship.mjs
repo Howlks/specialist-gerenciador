@@ -239,7 +239,7 @@ test("a run that failed because GitHub never started a job is run again, and fol
   const w = world({ polls: [failed, failed, [VALIDATED, release("in_progress", null, 2)], [VALIDATED, release("completed", "success", 2)]], jobs: [NO_RUNNER], approvals });
   assert.equal(await main(["7"], w.io), 0);
   // Its jobs and its approvals are read once, before it runs again.
-  assert.deepEqual(w.calls.filter((c) => /^gh run (view|rerun) |\/approvals$/.test(c)), [
+  assert.deepEqual(w.calls.filter((c) => /^gh run (?:view|rerun) /.test(c) || c.endsWith("/approvals")), [
     `gh run view 13 -R ${REPO} --json jobs`,
     `gh api repos/${REPO}/actions/runs/13/approvals`,
     `gh run rerun 13 -R ${REPO} --failed`,
