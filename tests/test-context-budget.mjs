@@ -162,6 +162,8 @@ test("R10: each limit, counted with line ends as one character", () => {
   assert.deepEqual(check({ "docs/FLOWS.md": "x".repeat(7001) }), ["R10 docs/FLOWS.md: 7001 characters, the limit for docs/FLOWS.md is 7000. Cut it down."]);
   assert.deepEqual(check({ "docs/ARCHITECTURE.md": "x".repeat(6000) }), []);
   assert.deepEqual(check({ "docs/ARCHITECTURE.md": "x".repeat(6001) }), ["R10 docs/ARCHITECTURE.md: 6001 characters, the limit for docs/ARCHITECTURE.md is 6000. Cut it down."]);
+  assert.deepEqual(check({ "docs/specs/README.md": "x".repeat(20000) }), []);
+  assert.deepEqual(check({ "docs/specs/README.md": "x".repeat(20001) }), ["R10 docs/specs/README.md: 20001 characters, the limit for the spec index is 20000. Shorten the text above the index or the first sentence of the planned specs, then run node scripts/spec-index.mjs --fix."]);
   assert.deepEqual(check({ "docs/adr/sub/0002-y.md": "x".repeat(2501) }), ["R10 docs/adr/sub/0002-y.md: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
   assert.deepEqual(check({ "docs/specs/site/deep/b.md": "x".repeat(16001) }), ["R10 docs/specs/site/deep/b.md: 16001 characters, the limit for a spec is 16000. Cut it down or split it; the list of R11 takes no new spec."]);
   assert.deepEqual(check({ "docs/adr/notes.txt": "x".repeat(2501) }), ["R10 docs/adr/notes.txt: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);

@@ -41,15 +41,16 @@ test("the Node version: at least the one in engines.node", () => {
   assert.equal(nodeOk("22.18.0", "*"), true);
 });
 
-test("the plan: types and tests of the module, then the checks every change needs", () => {
+test("the plan: types and tests of the module, then the checks every change needs, the spec index among them", () => {
   const only = (file) => (path) => path.endsWith(file);
   const lines = (modules, exists = () => false) => plan(modules, { exists }).map((s) => [s.cmd, ...s.args].join(" "));
   assert.deepEqual(lines(["core"]), [
     "npm run typecheck -w packages/core --if-present",
     "npm run test -w packages/core --if-present",
     "node scripts/check-spec-refs.mjs",
+    "node scripts/spec-index.mjs",
   ]);
-  assert.deepEqual(lines(["root"]), ["node scripts/validate.mjs", "npm run test:root", "node scripts/check-spec-refs.mjs"]);
+  assert.deepEqual(lines(["root"]), ["node scripts/validate.mjs", "npm run test:root", "node scripts/check-spec-refs.mjs", "node scripts/spec-index.mjs"]);
   // A fresh clone has no generated site data: the web module builds it first, and only then.
   assert.deepEqual(lines(["sync", "web"]), [
     "npm run typecheck -w packages/sync --if-present",
@@ -58,6 +59,7 @@ test("the plan: types and tests of the module, then the checks every change need
     "npm run typecheck -w apps/web --if-present",
     "npm run test -w apps/web --if-present",
     "node scripts/check-spec-refs.mjs",
+    "node scripts/spec-index.mjs",
   ]);
   // A clone from before a page read a new generated file has the others and lacks that one: it builds them again.
   const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json"];
