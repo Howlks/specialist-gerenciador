@@ -7,7 +7,7 @@
 //
 // Usage (the Actions run it with GITHUB_TOKEN and GITHUB_REPOSITORY):
 //   node scripts/github.mjs labels <name...>                  creates, updates or renames the labels (--all: every label)
-//   node scripts/github.mjs weekly-list <review|candidates> <body-file>
+//   node scripts/github.mjs weekly-list <review|candidates|newsletter> <body-file>
 //                                                             closes the earlier open lists and opens this week's
 //   node scripts/github.mjs standing-issue videos <body-file> prints the number of the open standing issue (opens it if missing)
 //   node scripts/github.mjs back-to-review <issue>            an approved pack edited by someone else goes back to review
@@ -53,6 +53,8 @@ export function hasLabel(labels, name) {
 export const BOT_ISSUES = {
   review: { title: "Catalog review · Revisar no catálogo", old: ["Revisar no catálogo"], label: "curation", dated: true },
   candidates: { title: "Weekly candidates · Candidatos da semana", old: ["Candidatos da semana"], label: "curation", dated: true },
+  // The notice of a newsletter draft (weekly-newsletter R13): a new one replaces the earlier open ones.
+  newsletter: { title: "Newsletter draft · Rascunho da newsletter", old: [], label: "curation", dated: true },
   videos: { title: "Video suggestions · Sugestões de vídeos", old: ["Sugestões de vídeos"], label: "videos", dated: false },
 };
 

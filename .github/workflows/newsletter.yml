@@ -8,7 +8,8 @@ name: Weekly newsletter · Newsletter semanal
 # already published is never rewritten. Nothing comes from anyone's computer and the script uses no network: it reads the
 # repository and its history. The bot pushes the draft straight to the branch, like the other data robots (a pull request
 # opened with GITHUB_TOKEN would not run "Validate"); the rebase before the push covers the other robots
-# (docs/specs/operations/weekly-newsletter.md R8).
+# (docs/specs/operations/weekly-newsletter.md R8). When a draft is saved, a second job, which can only open issues and
+# installs nothing, tells the curator with the link to the file and the steps to publish it (R13).
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
@@ -29,6 +30,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # For the notice: the file saved and the commit that saved it, empty when nothing was saved.
+    outputs:
+      file: ${{ steps.save.outputs.file }}
+      commit: ${{ steps.save.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,6 +51,7 @@ jobs:
       - name: Write the draft of the week · Escrever o rascunho da semana
         run: node scripts/newsletter.mjs
       - name: Save if it changed · Salvar se mudou
+        id: save
         run: |
           # The file is new on the first run of a week: staged first, so a new file counts as a change.
           git add data/newsletter
@@ -59,9 +65,40 @@ jobs:
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              # Only a push that went through: the draft of the commit just pushed, and that commit.
+              echo "file=$(git diff-tree --no-commit-id --name-only -r HEAD -- data/newsletter | head -n 1)" >> "$GITHUB_OUTPUT"
+              echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
             echo "The push failed (attempt $tentativa)."
           done
           exit 1
+
+  tell:
+    name: Tell the curator · Avisar a curadoria
+    needs: draft
+    if: needs.draft.outputs.file != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Only the issues: this job writes nothing in the repository and runs no installed package.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # The file and the commit come from the first job as variables, never into the script text.
+      - name: Open the issue · Abrir a issue
+        env:
+          FILE: ${{ needs.draft.outputs.file }}
+          COMMIT: ${{ needs.draft.outputs.commit }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/aviso.md"
+          node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/aviso.md"

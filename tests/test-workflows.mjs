@@ -356,7 +356,8 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
         const pull = lines.findIndex((l) => /\bgit pull --rebase origin "\$\{?GITHUB_REF_NAME\}?"/.test(l));
         assert.ok(pull >= 0 && pull <= push, `${where} pushes without rebasing on the branch first`);
         if (NO_RETRY.has(wf.file)) continue;
-        assert.match(script, /for (\w+) in 1 2; do\n\s*if git pull --rebase origin "\$GITHUB_REF_NAME"( && |; then\n)[\s\S]*?git push origin "HEAD:\$GITHUB_REF_NAME"; then\n\s*exit 0\n\s*fi\n[\s\S]*?git rebase --abort 2>\/dev\/null \|\| true\n[\s\S]*?done\n\s*exit 1/, `${where} must retry the push once`);
+        // Between the push that went through and its exit, only comments and outputs of the step (weekly-newsletter R13).
+        assert.match(script, /for (\w+) in 1 2; do\n\s*if git pull --rebase origin "\$GITHUB_REF_NAME"( && |; then\n)[\s\S]*?git push origin "HEAD:\$GITHUB_REF_NAME"; then\n(?:\s*(?:#[^\n]*|echo "[^\n]*" >> "\$GITHUB_OUTPUT")\n)*\s*exit 0\n\s*fi\n[\s\S]*?git rebase --abort 2>\/dev\/null \|\| true\n[\s\S]*?done\n\s*exit 1/, `${where} must retry the push once`);
         // The catalog bot ran npm test before the rebase: when the rebase brings in commits it builds and validates again.
         if (wf.file === "atualizar-catalogo.yml") {
           const pulled = script.indexOf('git pull --rebase');
