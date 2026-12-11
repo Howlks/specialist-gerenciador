@@ -23,7 +23,7 @@ export const NEEDED = ["Validate", "Install test", "Pull request policy"];
 const PASSED = new Set(["success", "skipped", "neutral"]);
 /** Not part of a delivery, by the start of the name: the watch reports on the other runs, and its own run takes the head of `v3` as its commit. */
 const NOT_FOLLOWED = ["Robot watch"];
-/** How many times a run whose job GitHub never started is run again. */
+/** How many times a run whose job GitHub never started is run again: up to its attempt 4, whoever asked for the others. */
 const RERUNS = 3;
 /** Between two looks at the runs, and between two tries of the live check. */
 const POLL_MS = 20_000;
@@ -115,49 +115,62 @@ function policyNow(pr, repo, run) {
 async function follow(sha, pr, { repo, run, out, sleep, now, wait }) {
   const deadline = now() + wait * 60_000;
   const told = new Set();
-  /** The runs asked to run again, by their number: the attempt that failed and how many times it was asked. */
+  /** The attempt of each run asked to run again, by its number: until GitHub shows a newer one, the run is on its way. */
   const asked = new Map();
   /**
-   * Whether a run that ended without success is on its way again: GitHub never started one of its jobs, and was asked
-   * to run the failed ones again. A run that was cancelled is somebody's decision, and is left alone.
+   * What a run that ended without success is, by reading only: "asked" when it was asked to run again and GitHub still
+   * shows the attempt that failed (the new one takes a moment to show); "unstarted" when it failed only because GitHub
+   * never started one of its jobs; "failed" otherwise. A run that was cancelled, or in which somebody refused an
+   * approval, is somebody's decision: it is never run again. Unstarted runs come with the names of the jobs.
    */
-  const again = (r) => {
-    const last = asked.get(r.databaseId);
-    // Asked already, and GitHub still shows the attempt that failed: the new one takes a moment to show.
-    if (last && last.attempt === r.attempt) return true;
-    if (r.conclusion !== "failure") return false;
-    let jobs;
+  const sort = (r) => {
+    if (asked.get(r.databaseId) === r.attempt) return { kind: "asked" };
+    if (r.conclusion !== "failure") return { kind: "failed" };
     try {
-      jobs = JSON.parse(run("gh", ["run", "view", String(r.databaseId), "-R", repo, "--json", "jobs"])).jobs;
-    } catch {
-      return false;
-    }
-    if (!neverStarted(jobs)) return false;
-    const rerun = `gh run rerun ${r.databaseId} -R ${repo} --failed`;
-    const times = (last?.times ?? 0) + 1;
-    if (times > RERUNS) return out(`${r.workflowName}: GitHub did not start a job in ${times} attempts. Later: ${rerun}, then npm run ship -- ${pr}`), false;
-    try {
-      run("gh", rerun.split(" ").slice(1));
+      const { jobs } = JSON.parse(run("gh", ["run", "view", String(r.databaseId), "-R", repo, "--json", "jobs"]));
+      if (!neverStarted(jobs)) return { kind: "failed" };
+      const reviews = JSON.parse(run("gh", ["api", `repos/${repo}/actions/runs/${r.databaseId}/approvals`]));
+      if (!Array.isArray(reviews) || reviews.some((x) => x?.state === "rejected")) return { kind: "failed" };
+      return { kind: "unstarted", names: jobs.filter((j) => j.conclusion === "cancelled").map((j) => `"${j.name}"`).join(", ") };
     } catch (e) {
-      return out(`${r.workflowName}: GitHub never started a job, and it could not be run again: ${reason(e)}`), false;
+      out(`${r.workflowName}: why it failed could not be read: ${reason(e)}`);
+      return { kind: "failed" };
     }
-    asked.set(r.databaseId, { attempt: r.attempt, times });
-    const names = jobs.filter((j) => j.conclusion === "cancelled").map((j) => `"${j.name}"`).join(", ");
-    out(`${r.workflowName}: GitHub never started ${names} (cancelled with no step). Its failed jobs run again, try ${times} of ${RERUNS}: ${r.url}`);
-    return true;
   };
   let listed = -1;
   for (;;) {
     const listedNow = JSON.parse(run("gh", ["run", "list", "-R", repo, "--commit", sha, "--limit", "30", "--json", "workflowName,status,conclusion,url,databaseId,attempt"]));
     const runs = listedNow.filter((r) => !NOT_FOLLOWED.some((name) => r.workflowName.startsWith(name)));
-    const ended = runs.filter((r) => r.status === "completed" && !PASSED.has(r.conclusion));
-    const retried = ended.filter(again);
-    const open = [...runs.filter((r) => r.status !== "completed"), ...retried];
-    const failed = ended.filter((r) => !retried.includes(r));
+    const ended = runs.filter((r) => r.status === "completed" && !PASSED.has(r.conclusion)).map((r) => ({ ...r, ...sort(r) }));
+    // A run that really failed ends it before anything runs again: the owner is not asked to approve a release of a
+    // commit whose other run failed.
+    const failed = ended.filter((r) => r.kind === "failed");
     if (failed.length) {
       for (const r of failed) out(`${r.workflowName}  ${r.conclusion}  ${r.url}`);
       return "Not live: a run of the merge commit failed. Fix it in a new pull request, or roll back (docs/PUBLISHING.md).";
     }
+    // GitHub counts the attempts, so the limit holds across runs of `ship` and reruns asked by hand. Past it, nothing
+    // more runs again.
+    const unstarted = ended.filter((r) => r.kind === "unstarted");
+    const later = (r) => `Later: gh run rerun ${r.databaseId} -R ${repo} --failed`;
+    let stuck = false;
+    for (const r of unstarted.filter((r) => r.attempt > RERUNS)) {
+      out(`${r.workflowName}: GitHub did not start a job in ${r.attempt} attempts. ${later(r)}`);
+      stuck = true;
+    }
+    for (const r of stuck ? [] : unstarted) {
+      try {
+        run("gh", ["run", "rerun", String(r.databaseId), "-R", repo, "--failed"]);
+      } catch (e) {
+        out(`${r.workflowName}: GitHub never started a job, and it could not be run again: ${reason(e)}. ${later(r)}`);
+        stuck = true;
+        continue;
+      }
+      asked.set(r.databaseId, r.attempt);
+      out(`${r.workflowName}: GitHub never started ${r.names} (cancelled with no step). Its failed jobs run again, try ${r.attempt} of ${RERUNS}: ${r.url}`);
+    }
+    if (stuck) return `Not live: GitHub never started a job of the merge commit, which is not the change's fault. Run it again later (the lines above), then: npm run ship -- ${pr}`;
+    const open = [...runs.filter((r) => r.status !== "completed"), ...ended];
     for (const r of open.filter((r) => r.status === "waiting" && !told.has(r.url))) {
       told.add(r.url);
       out(`${r.workflowName} waits for an approval: ${r.url}`);
