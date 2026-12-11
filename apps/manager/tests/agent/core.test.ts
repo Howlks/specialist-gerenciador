@@ -1,5 +1,6 @@
 // App tests without opening a window: language, catalog, usage, bridge, scanner, actions and queue.
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
@@ -93,12 +94,43 @@ test('the bundled catalog opens even with the clock behind', () => {
 describe('downloaded catalog and feed', () => {
   const resp = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 })
   const freshCatalog = (extra: object) => ({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString(), ...extra })
-
+  const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
+  /** The site: the catalog at catalog.json and, at app.json, `feed` or a feed with the sha256 of that catalog text. */
+  const withFeed = (body: unknown, feed?: unknown) => async (url: string) => {
+    const text = JSON.stringify(body)
+    return new Response(url.endsWith('/app.json') ? JSON.stringify(feed === undefined ? { catalogo: { sha256: sha256(text) } } : feed) : text, { status: 200 })
+  }
   test('a catalog from another site is refused and does not go to the cache', async () => {
     const ctx = ctxFor(tmp())
     expect(await refreshCatalog(ctx, cat, resp(freshCatalog({ site: 'https://outro.example' })))).toBeNull()
     expect(existsSync(ctx.catalogCache)).toBe(false)
-    expect(await refreshCatalog(ctx, cat, resp(freshCatalog({})))).not.toBeNull()
+    expect(await refreshCatalog(ctx, cat, withFeed(freshCatalog({})))).not.toBeNull()
+  })
+
+  test('a catalog that does not match the sha256 in the site feed is not kept, and the log says why (R2)', async () => {
+    const fresh = freshCatalog({})
+    const warn = vi.fn()
+    const log = { info: vi.fn(), warn, error: vi.fn() }
+    for (const feed of [{ catalogo: { sha256: 'a'.repeat(64) } }, { versao: 1 }]) {
+      const ctx = ctxFor(tmp())
+      expect(await refreshCatalog(ctx, cat, withFeed(fresh, feed), log)).toBeNull()
+      expect(existsSync(ctx.catalogCache)).toBe(false)
+    }
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(warn.mock.calls[0]).toEqual(['the downloaded catalog was not kept: it does not match the site feed', { error: expect.stringMatching(/não bate com o sha256/) }])
+    expect(warn.mock.calls[1][1]).toEqual({ error: expect.stringMatching(/não traz o sha256/) })
+    // Another failure (a server error, a catalog from another site) writes no line: the next round tries again.
+    expect(await refreshCatalog(ctxFor(tmp()), cat, async () => new Response('x', { status: 500 }), log)).toBeNull()
+    expect(await refreshCatalog(ctxFor(tmp()), cat, withFeed(freshCatalog({ site: 'https://outro.example' })), log)).toBeNull()
+    expect(warn).toHaveBeenCalledTimes(2)
+    // The matching feed keeps it, asked for after the catalog.
+    const asked: string[] = []
+    const site = withFeed(fresh)
+    const ctx = ctxFor(tmp())
+    expect(await refreshCatalog(ctx, cat, async (url: string) => (asked.push(url), site(url)), log)).not.toBeNull()
+    expect(asked.map((u) => u.slice(u.lastIndexOf('/') + 1))).toEqual(['catalog.json', 'app.json'])
+    expect(existsSync(ctx.catalogCache)).toBe(true)
+    expect(warn).toHaveBeenCalledTimes(2)
   })
 
   test('the current catalog site without https is not used', async () => {
@@ -109,7 +141,7 @@ describe('downloaded catalog and feed', () => {
 
   test('a catalog dated in the future is refused', async () => {
     const ctx = ctxFor(tmp())
-    expect(await refreshCatalog(ctx, cat, resp(freshCatalog({ atualizadoEm: '2999-01-01' })))).toBeNull()
+    expect(await refreshCatalog(ctx, cat, withFeed(freshCatalog({ atualizadoEm: '2999-01-01' })))).toBeNull()
     expect(existsSync(ctx.catalogCache)).toBe(false)
   })
 
@@ -176,7 +208,7 @@ describe('downloaded catalog and feed', () => {
     const huge = async () => new Response(body, { status: 200, headers: { 'content-length': String(50 * 1024 * 1024) } })
     expect(await refreshCatalog(ctx, cat, huge)).toBeNull()
     expect(existsSync(ctx.catalogCache)).toBe(false)
-    expect(await refreshCatalog(ctx, cat, async () => new Response(body, { status: 200 }))).not.toBeNull()
+    expect(await refreshCatalog(ctx, cat, withFeed(JSON.parse(body)))).not.toBeNull()
     expect(existsSync(ctx.catalogCache)).toBe(true)
   })
 })
