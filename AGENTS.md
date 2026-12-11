@@ -13,6 +13,7 @@ AI package manager: catalog, local manager, terminal and context controller. The
 ## Before you change anything
 
 - Read the feature's spec in `docs/specs/` (the index is `docs/specs/README.md`). Only that one.
+- Read the `AGENTS.md` of the module you change: each of the six (`apps/*`, `packages/*`) has one.
 - If the behavior changes, change the spec in the same commit. A new feature starts with the spec, in `docs/specs/planned/`.
 - A past decision and its reason are in `docs/adr/`. Read one only before changing that decision; a new one copies `0000-template.md`.
 
