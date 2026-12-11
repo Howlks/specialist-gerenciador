@@ -30,7 +30,7 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 - `apps/web/src/features/packs/PackCard.tsx:46` — `usePackState`; `:101` — `PackActions`: the card's pieces the page reuses (R2)
 - `apps/web/src/features/packs/PackCard.tsx:142` — `PackCard`, with the "Ver o pack" link (R10)
 - `apps/web/src/features/community/Community.tsx:13` — `CommunityGrid`, the showcase's cards (R6)
-- `apps/web/src/features/security/security.ts:88` — `notRead`; `:91` — `findingCounts` (R3)
+- `apps/web/src/features/security/security.ts:89` — `notRead`; `:92` — `findingCounts` (R3)
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:103` — `help` in the public config (R7)

@@ -1,5 +1,6 @@
 // Security seal of each item: comes from the daily automatic check (m.seg). The curation review overrides the check.
 // "info" warnings are only good to know: they show as "bom saber" and never change the seal.
+import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import type { SecurityFinding, SecurityCheck, Item, SecurityReview } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
@@ -95,3 +96,9 @@ export function findingCounts(m: Item): Record<FindingLevel, number> {
 }
 
 export const shortCommit = (m: Item) => (typeof m.seg?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.seg.commit) ? m.seg.commit.slice(0, 7) : '')
+
+/**
+ * The label next to the summary (security-phase-2 R13), computed in the core as in the manager and the connector. The site's
+ * item carries the same fields the core reads (`i`, `repo`, `seg`), with looser types.
+ */
+export const labelOf = (m: Item): SecurityLabel | null => securityLabel(m as unknown as Parameters<typeof securityLabel>[0])

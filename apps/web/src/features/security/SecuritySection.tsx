@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
 import { Notice } from '@/components/Notice'
 import { Icon } from '@/components/Icon'
-import { SECURITY_COLOR, findings, orderedChecks, shortCommit, securityDate, checkStatus, findingLevel, securityLevel, reviewNote, findingText, summaryKey } from './security'
+import { SECURITY_COLOR, findings, orderedChecks, shortCommit, securityDate, checkStatus, findingLevel, securityLevel, reviewNote, findingText, summaryKey, labelOf } from './security'
 import { usePanelScope } from '../drawer/panel-scope'
 import s from './SecuritySection.module.css'
 
@@ -54,6 +54,8 @@ export function SecuritySection({ item }: { item: Item }) {
   const note = reviewNote(item, T)
   const { strong, info } = findings(item)
   const checks = orderedChecks(item)
+  // The label next to the summary (security-phase-2 R13). Risco has none: the seal already says it.
+  const label = labelOf(item)
   return (
     <div className={s.section}>
       <div className={s.box} style={{ '--vc': SECURITY_COLOR[k] } as CSSProperties}>
@@ -62,6 +64,11 @@ export function SecuritySection({ item }: { item: Item }) {
         </i>
         <div>
           <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
+          {label && label !== 'risco' && (
+            <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
+              {T.t(`seg.label.${label}` as 'seg.label.fixado')}
+            </span>
+          )}
           {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
         </div>
       </div>

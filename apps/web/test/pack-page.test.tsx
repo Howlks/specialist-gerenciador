@@ -249,13 +249,13 @@ describe('"Segurança" (R3)', () => {
     // seg.nivel says "ok", but the curation review sets the seal.
     expect(reviewed).toContain('Revise antes')
     expect(reviewed).toContain(PT.t('seg.whenV', { d, v: 'abc1234' }))
-    expect(reviewed).toContain('na versão abc1234')
+    expect(reviewed).toContain('no commit abc1234')
     expect(reviewed).toContain('Atenção: 2 · Bom saber: 1')
     expect(reviewed).not.toContain('Risco')
     const clean = lineOf(fake({ nivel: 'ok', verificadoEm: '2026-11-02' }))
     expect(clean).toContain('Analisado')
     expect(clean).toContain(PT.t('seg.when', { d }))
-    expect(clean).not.toContain('na versão')
+    expect(clean).not.toContain('no commit')
     expect(clean).toContain('Nenhum achado')
   })
 

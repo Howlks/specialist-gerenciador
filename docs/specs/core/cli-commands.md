@@ -63,7 +63,7 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:120` — `parseArgs`: short flag, unknown flag, missing value
+- `packages/cli/test/cli.test.ts:157` — `parseArgs`: short flag, unknown flag, missing value
 - `packages/cli/test/cli.test.ts:126` — real commands: no command, `help install`, `--version`, `version`, catalog, `pc`, `pro xpto`, unknown command
 - `packages/cli/test/controller.test.ts:38-46` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
