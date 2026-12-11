@@ -6,7 +6,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LABELS, MAX_DESCRIPTION } from "../scripts/github.mjs";
-import { BRANCH_DAYS, HEALTH_LABEL, HEALTH_TITLE, MAX_ITEMS, PULL_DAYS, gather, isEmpty, keep, main, partialSpecs, reportBody } from "../scripts/health.mjs";
+import { BRANCH_DAYS, HEALTH_LABEL, HEALTH_TITLE, HEALTH_WORKFLOW, MAX_BODY, MAX_ITEMS, PULL_DAYS, changedNote, gather, isEmpty, keep, main, partialSpecs, reportBody } from "../scripts/health.mjs";
+import { failingTitle } from "../scripts/robot-watch.mjs";
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-14T09:41:00Z");
@@ -34,14 +35,18 @@ function fakeRepo({ branches = [], pulls = [], issues = [] } = {}) {
   const gh = {
     repository: async () => REPO,
     branches: async () => branches.map((b) => ({ name: b.name, commit: { sha: `sha-${b.name}` } })),
-    commit: async (sha) => {
-      calls.push(["commit", sha]);
-      const b = branches.find((x) => `sha-${x.name}` === sha);
-      return b?.date ? { commit: { committer: { date: b.date } } } : null;
+    // As GitHub answers GET branches/<name>: the last commit with its dates; null when the branch is gone.
+    branch: async (name) => {
+      calls.push(["branch", name]);
+      const b = branches.find((x) => x.name === name);
+      return b?.date ? { name, commit: { sha: `sha-${name}`, commit: { committer: { date: b.date } } } } : null;
     },
     openPulls: async () => pulls,
     label: async (name) => (labels.has(name) ? { name } : null),
-    updateLabel: async (name) => ({ name }),
+    updateLabel: async (name) => {
+      calls.push(["updateLabel", name]);
+      return { name };
+    },
     createLabel: async (body) => {
       labels.add(body.name);
       calls.push(["createLabel", body.name]);
@@ -135,6 +140,7 @@ test("the four lists: robots failing, forgotten branches, waiting pull requests,
       { name: "exactly-14", date: ago(BRANCH_DAYS) },
       { name: "just-over", date: ago(BRANCH_DAYS, 1) },
       { name: "feat/old one", date: ago(30.5) },
+      { name: "fix)x", date: ago(20) },
       { name: "gone", date: null },
       { name: "fresh", date: ago(1) },
     ],
@@ -146,7 +152,8 @@ test("the four lists: robots failing, forgotten branches, waiting pull requests,
       pull(13, "Older draft", 20, { draft: true }),
       pull(14, "Deleted fork", 30, { head: { ref: "fresh", repo: null } }),
     ],
-    issues: [robotIssue(8, "Robot failing · Robô falhando: B"), robotIssue(3, "Robot failing · Robô falhando: A"), { ...robotIssue(4, "A pull request"), pull_request: {} }, { ...robotIssue(5, "Other"), labels: ["bug"] }],
+    // The issue of the health robot's own failure is closed by the watch once this run passes.
+    issues: [robotIssue(8, "Robot failing · Robô falhando: B"), robotIssue(3, "Robot failing · Robô falhando: A"), robotIssue(2, failingTitle(HEALTH_WORKFLOW)), { ...robotIssue(4, "A pull request"), pull_request: {} }, { ...robotIssue(5, "Other"), labels: ["bug"] }],
   });
   try {
     const lists = await gather(gh, { now: NOW, root });
@@ -158,9 +165,11 @@ test("the four lists: robots failing, forgotten branches, waiting pull requests,
     assert.deepEqual(lists.branches, [
       { name: "branch-9", days: 60, url: `${SITE}/tree/branch-9` },
       { name: "feat/old one", days: 30, url: `${SITE}/tree/feat/old%20one` },
+      // A bracket would end the Markdown link: encoded.
+      { name: "fix)x", days: 20, url: `${SITE}/tree/fix%29x` },
       { name: "just-over", days: 14, url: `${SITE}/tree/just-over` },
     ]);
-    assert.deepEqual(calls.filter((c) => c[0] === "commit").map((c) => c[1]).sort(), ["sha-branch-9", "sha-exactly-14", "sha-feat/old one", "sha-fresh", "sha-gone", "sha-just-over"]);
+    assert.deepEqual(calls.filter((c) => c[0] === "branch").map((c) => c[1]).sort(), ["branch-9", "exactly-14", "feat/old one", "fix)x", "fresh", "gone", "just-over"]);
     assert.deepEqual(lists.pulls, [
       { number: 14, title: "Deleted fork", days: 30, draft: false, url: `${SITE}/pull/14` },
       { number: 13, title: "Older draft", days: 20, draft: true, url: `${SITE}/pull/13` },
@@ -186,7 +195,7 @@ test("the body: English first, a count per section, None when empty, every title
   };
   const body = reportBody(lists);
   const lines = body.split("\n");
-  assert.equal(lines[0], "Week of 2026-12-14 · Semana de 2026-12-14");
+  assert.equal(lines[0], "Run of 2026-12-14 · Execução de 2026-12-14");
   assert.ok(lines.includes("## Robots failing · Robôs falhando (1)"));
   assert.ok(lines.includes("## Branches older than 14 days with no open pull request · Branches com mais de 14 dias sem pull request aberto (0)"));
   assert.ok(lines.includes("## Pull requests open for more than 7 days · Pull requests abertos há mais de 7 dias (2)"));
@@ -206,6 +215,16 @@ test("the body: English first, a count per section, None when empty, every title
   assert.ok(big.includes(`- [issue 1](${SITE}/issues/1): \`${"x".repeat(200)}\``));
   assert.ok(!isEmpty(lists));
   assert.ok(isEmpty({ ...empty, date: "2026-12-14" }));
+  // A title is cut by characters, never in the middle of one.
+  const smile = String.fromCodePoint(0x1f600);
+  const cut = reportBody({ ...empty, date: "2026-12-14", robots: [{ number: 1, title: `${"x".repeat(199)}${smile}${smile}`, url: `${SITE}/issues/1` }] });
+  assert.ok(cut.includes(`: \`${"x".repeat(199)}${smile}\``));
+  // Long lines stop the body under GitHub's limit, every heading still there, the rest counted.
+  const long = (n) => Array.from({ length: n }, (_, i) => ({ number: i, title: "t".repeat(200), name: `b${i}`, days: 20, draft: false, path: `p${i}`, url: `${SITE}/${"u".repeat(1500)}/${i}` }));
+  const huge = reportBody({ date: "2026-12-14", robots: long(50), branches: long(50), pulls: long(50), specs: long(50) });
+  assert.ok(huge.length <= 65_536 && huge.length > MAX_BODY - 2000, String(huge.length));
+  assert.equal(huge.split("\n").filter((l) => l.startsWith("## ")).length, 4);
+  assert.ok(huge.split("\n").filter((l) => /^- and \d+ more · e mais \d+$/.test(l)).length >= 2);
 });
 
 test("the issue: opened when missing, rewritten in place, one kept, closed when the lists are empty (R8)", async () => {
@@ -231,6 +250,18 @@ test("the issue: opened when missing, rewritten in place, one kept, closed when 
   assert.deepEqual(repo.calls, []);
 });
 
+test("the issue: a comment tells the people who follow it, only when the lists changed (R8)", async () => {
+  const repo = fakeRepo({ issues: [{ number: 9, title: HEALTH_TITLE, state: "open", labels: [HEALTH_LABEL], body: "Run of 2026-12-07\r\n\r\n- a" }] });
+  // A new date alone: rewritten, no comment, and the label is not written again.
+  assert.deepEqual(await keep(repo.gh, { body: "Run of 2026-12-14\n\n- a", empty: false, note: "N" }), { action: "updated", issue: 9 });
+  assert.deepEqual(repo.calls, [["updateIssue", 9, "body"]]);
+  // Another list: the comment after the new body.
+  await keep(repo.gh, { body: "Run of 2026-12-21\n\n- b", empty: false, note: "N" });
+  assert.deepEqual(repo.calls.slice(1), [["updateIssue", 9, "body"], ["comment", 9, "N"]]);
+  const note = changedNote({ robots: [1], branches: [], pulls: [1, 2], specs: [1, 2, 3] });
+  assert.equal(note, "The lists changed: 1 robots failing, 0 branches, 2 pull requests, 3 specs. · As listas mudaram: 1 robôs falhando, 0 branches, 2 pull requests, 3 specs.");
+});
+
 /** A made-up GitHub API over fetch: answers by method and path (a function gives the status too), records every call. */
 function fakeFetch(routes, seen) {
   return async (url, init = {}) => {
@@ -249,7 +280,7 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
   const routes = {
     "GET /": REPO,
     "GET /branches": [{ name: "old", commit: { sha: "abc" } }],
-    "GET /commits/abc": { commit: { committer: { date: ago(20) } } },
+    "GET /branches/old": { name: "old", commit: { sha: "abc", commit: { committer: { date: ago(20) } } } },
     "GET /pulls": [],
     "GET /issues": [],
     "POST /labels": () => [201, { name: HEALTH_LABEL }],
@@ -260,7 +291,7 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
     const out = [];
     assert.equal(await main(["--print"], {}, { log: (l) => out.push(l), fetchFn: fakeFetch(routes, seen), root, now: NOW }), 0);
     assert.ok(seen.every((c) => c.startsWith("GET ")), seen.join(" "));
-    assert.match(out.join("\n"), /^Week of 2026-12-14/);
+    assert.match(out.join("\n"), /^Run of 2026-12-14/);
     assert.match(out.join("\n"), /\[`old`\]\(https:\/\/github\.com\/Howlks\/specialist-gerenciador\/tree\/old\): 20 days/);
     seen = [];
     out.length = 0;
@@ -271,6 +302,9 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
     out.length = 0;
     assert.equal(await main([], {}, { log: (l) => out.push(l), fetchFn: fakeFetch({ ...routes, "GET /pulls": () => [500, {}] }, []), root, now: NOW }), 1);
     assert.match(out.join("\n"), /GitHub answered 500 to GET pulls/);
+    out.length = 0;
+    assert.equal(await main([], {}, { log: (l) => out.push(l), fetchFn: fakeFetch({ ...routes, "GET /": () => [500, {}] }, []), root, now: NOW }), 1);
+    assert.match(out.join("\n"), /GitHub answered 500 to GET the repository/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -285,7 +319,7 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
   }
 });
 
-test("the client reads the repository, the branches page by page and a commit, 404 as null", async () => {
+test("the client reads the repository, the branches page by page and one branch, 404 as null", async () => {
   const { github } = await import("../scripts/github.mjs");
   const seen = [];
   const routes = {
@@ -297,8 +331,8 @@ test("the client reads the repository, the branches page by page and a commit, 4
   const gh = github({ token: "t", repo: "Howlks/specialist-gerenciador", fetchFn: (url, init) => (urls.push(url), fake(url, init)) });
   assert.equal((await gh.repository()).default_branch, "v3");
   assert.equal((await gh.branches()).length, 103);
-  assert.equal(await gh.commit("missing"), null);
-  assert.deepEqual(seen, ["GET /", "GET /branches?per_page=100&page=1", "GET /branches?per_page=100&page=2", "GET /commits/missing"]);
+  assert.equal(await gh.branch("gone/one"), null);
+  assert.deepEqual(seen, ["GET /", "GET /branches?per_page=100&page=1", "GET /branches?per_page=100&page=2", "GET /branches/gone%2Fone"]);
   // The repository itself is read with no slash at the end.
   assert.equal(urls[0], "https://api.github.com/repos/Howlks/specialist-gerenciador");
 });
