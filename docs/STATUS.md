@@ -10,7 +10,7 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Security, phase 2, what is left: the label on the site, in the connector and in the report, and `bloqueado` in curation (`specs/planned/security-phase-2.md` R13 to R15).
+1. Security, phase 2, what is left: the per-item report `/security/<id>` (R14), and `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
 2. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
 3. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
 4. Module boundaries, the listed exceptions: a public path for the test helpers of the core, so the 15 imports by path from the tests of the manager and of the terminal leave the list (R3, R7).
@@ -31,6 +31,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-11 · Security, phase 2, the label on the site and in the connector: the site drawer shows the core label next to the summary (none for `risco`) and the date line names the commit; the connector cards carry `securityLabel` and `get_item` says what it means · #291 · 3.15.0
 - 2026-12-11 · Method gates, the weekly health report: `npm run health` and the Monday robot keep one issue, "Repository health · Saúde do repositório", with the robots failing, the branches older than 14 days with no open pull request, the pull requests open for more than 7 days and the partial specs (`specs/operations/health-report.md`) · #289
 - 2026-12-11 · Security, phase 2, the catalog hash: the site feed `app.json` carries the sha256 of `/catalog.json`, and the terminal (`--update`) and the agent keep a downloaded catalog only when it matches · #288 · 3.14.0
 - 2026-12-11 · Module context, the spec index: `scripts/spec-index.mjs` writes the index of `docs/specs/README.md` from the specs, `npm test` and `npm run check` fail while it is out of date, and the index has a limit of 20,000 characters · #287
@@ -40,4 +41,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-11 · `ship` runs again a run whose job GitHub never started: after the merge, a run that failed only because no runner took a job is run again up to its attempt 4, and nothing runs again next to a real failure or a refused approval · #283
 - 2026-12-10 · Weekly newsletter, one draft starts where the other ended: a draft names the commit of its data and the next one compares from it, so no change is left out or told twice · #281
 - 2026-12-10 · Weekly newsletter, the feed: `/newsletter.xml` has the 20 newest published issues, body included · #279 · 3.13.0
-- 2026-12-10 · Weekly newsletter, the pages: `/newsletter` lists the published issues and `/newsletter/<week>` shows one, in both languages · #278 · 3.12.0
