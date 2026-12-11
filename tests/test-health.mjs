@@ -225,6 +225,7 @@ test("the issue: opened when missing, rewritten in place, one kept, closed when 
   // Empty: every open one is closed with a comment; none open, nothing is written, not even the label.
   assert.deepEqual(await keep(repo.gh, { body: "B4", empty: true }), { action: "closed", issue: 31 });
   assert.deepEqual(repo.issues.filter((i) => i.state === "open").map((i) => i.number), []);
+  assert.deepEqual(repo.calls.slice(-2), [["comment", 31, "The four lists are empty. · As quatro listas estão vazias."], ["updateIssue", 31, "state,state_reason"]]);
   repo = fakeRepo();
   assert.deepEqual(await keep(repo.gh, { body: "B5", empty: true }), { action: "none", issue: null });
   assert.deepEqual(repo.calls, []);
