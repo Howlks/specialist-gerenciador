@@ -283,12 +283,19 @@ export async function downloadCatalog(
   const catalog = parseCatalogText(text, 'o catálogo baixado', { checkFuture: true })
   // A catalog that points to another site cannot change where the next ones come from.
   if (expectedSite && httpsOrigin(catalog.site) !== httpsOrigin(expectedSite)) throw new CatalogError('o catálogo baixado aponta para outro site')
-  if (feedUrl !== undefined) await checkAgainstFeed(text, feedUrl, fetchImpl, timeoutMs)
+  if (feedUrl !== undefined) await checkCatalogFeed(text, feedUrl, { fetchImpl, timeoutMs })
   return { catalog, text }
 }
 
-/** R23: the sha256 of the catalog text must be the `catalogo.sha256` of the site feed; anything else is a `hash` error. */
-async function checkAgainstFeed(text: string, url: string, fetchImpl: typeof fetch, timeoutMs: number): Promise<void> {
+/**
+ * R23: the sha256 of the catalog text must be the `catalogo.sha256` of the site feed at `url`; anything else is a `hash`
+ * error. `downloadCatalog` calls it with `feedUrl`; the agent calls it itself, only for a catalog newer than its own.
+ */
+export async function checkCatalogFeed(
+  text: string,
+  url: string,
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000 }: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<void> {
   let feedText: string
   try {
     feedText = await getHttps(url, 'o app.json', fetchImpl, timeoutMs, MAX_FEED_BYTES)

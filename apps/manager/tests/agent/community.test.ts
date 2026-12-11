@@ -1,10 +1,11 @@
 // Community packs inside the agent (community.md R1 to R4): the cache, the download and its freshness rule. Fake home in a
 // temp folder; no request leaves the test (fetch is a fake).
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { EMPTY_COMMUNITY, MAX_COMMUNITY_BYTES, loadCommunity, refreshCommunity } from '../../src/agent/community'
 import { bundledCatalogText } from '../../src/agent/catalog'
-import { createController } from '../../src/agent/controller'
+import { CATALOG_RETRY_MS, createController } from '../../src/agent/controller'
 import { createEnv } from '../../src/agent/env'
 import type { Log } from '../../src/agent/log'
 import { createRpc } from '../../src/agent/rpc'
@@ -172,7 +173,51 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
     await c.refreshRemote()
     expect(events.some((e) => e.ev === 'catalog')).toBe(false)
     expect(existsSync(ctx.catalogCache)).toBe(false)
-    expect(warn).toHaveBeenCalledWith('the downloaded catalog was not kept: it does not match the site feed', { error: expect.stringMatching(/não bate com o sha256/) })
+    expect(warn).toHaveBeenCalledWith('the downloaded catalog was not kept: it could not be checked against the site feed', { error: expect.stringMatching(/não bate com o sha256/) })
+  })
+
+  test('after a hash error the round runs once more 15 minutes later, and the retry schedules no other (catalog-and-feed.md R2)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      expect(CATALOG_RETRY_MS).toBe(15 * 60_000)
+      const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), atualizadoEm: now() })
+      let sha256 = 'a'.repeat(64)
+      const site = (url: string) => {
+        if (url.endsWith('/catalog.json')) return new Response(fresh)
+        if (url.endsWith('/app.json')) return new Response(JSON.stringify({ versao: 1, geradoEm: now(), app: {}, apoio: {}, afiliados: {}, catalogo: { sha256 } }))
+        return new Response('', { status: 404 })
+      }
+      const catalogAsks = (asked: string[]) => asked.filter((u) => u.endsWith('/catalog.json')).length
+      // The site publishes in between: the retry finds both files from the same build and keeps the catalog.
+      const first = agentWith(site)
+      await first.c.refreshRemote()
+      expect(first.events.some((e) => e.ev === 'catalog')).toBe(false)
+      sha256 = createHash('sha256').update(fresh, 'utf8').digest('hex')
+      await vi.advanceTimersByTimeAsync(CATALOG_RETRY_MS - 1000)
+      expect(catalogAsks(first.asked)).toBe(1)
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(catalogAsks(first.asked)).toBe(2)
+      // The retry round finishes on its own (the hash is computed outside the fake clock).
+      await vi.waitFor(() => expect(first.events.some((e) => e.ev === 'catalog')).toBe(true))
+      // Still wrong at the retry: two failed rounds get one retry, and the retry schedules no other.
+      sha256 = 'b'.repeat(64)
+      const warn = vi.fn()
+      const second = agentWith(site, { info: vi.fn(), warn, error: vi.fn() })
+      await second.c.refreshRemote()
+      await second.c.refreshRemote()
+      expect(warn).toHaveBeenCalledTimes(2)
+      await vi.advanceTimersByTimeAsync(CATALOG_RETRY_MS)
+      await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(3))
+      await vi.advanceTimersByTimeAsync(4 * CATALOG_RETRY_MS)
+      expect(catalogAsks(second.asked)).toBe(3)
+      // The next round of its own (the daily one) that fails gets its retry again.
+      await second.c.refreshRemote()
+      await vi.advanceTimersByTimeAsync(CATALOG_RETRY_MS)
+      await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(5))
+      expect(catalogAsks(second.asked)).toBe(5)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test('SA_NO_NET: the round fetches nothing, so no community file is asked for', async () => {

@@ -73,6 +73,8 @@ export async function getCatalog(flags: Flags, log: (line: string) => void = say
   } catch (err) {
     log(c.yellow(`  Não consegui atualizar o catálogo: ${err instanceof Error ? err.message : String(err)}. Vou usar o que já está no computador.`))
     if (err instanceof CatalogError) err.details.slice(0, 5).forEach((d) => log(c.dim('    - ' + d)))
+    // Right after a publish the site's cache can serve the two files from different builds for some minutes (R11).
+    if (err instanceof CatalogError && err.code === 'hash') log(c.dim('  O site pode estar no meio de uma publicação: tente de novo em 15 minutos.'))
   }
   return res
 }

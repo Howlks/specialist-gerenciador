@@ -117,7 +117,7 @@ describe('downloaded catalog and feed', () => {
       expect(existsSync(ctx.catalogCache)).toBe(false)
     }
     expect(warn).toHaveBeenCalledTimes(2)
-    expect(warn.mock.calls[0]).toEqual(['the downloaded catalog was not kept: it does not match the site feed', { error: expect.stringMatching(/não bate com o sha256/) }])
+    expect(warn.mock.calls[0]).toEqual(['the downloaded catalog was not kept: it could not be checked against the site feed', { error: expect.stringMatching(/não bate com o sha256/) }])
     expect(warn.mock.calls[1][1]).toEqual({ error: expect.stringMatching(/não traz o sha256/) })
     // Another failure (a server error, a catalog from another site) writes no line: the next round tries again.
     expect(await refreshCatalog(ctxFor(tmp()), cat, async () => new Response('x', { status: 500 }), log)).toBeNull()
@@ -130,6 +130,12 @@ describe('downloaded catalog and feed', () => {
     expect(await refreshCatalog(ctx, cat, async (url: string) => (asked.push(url), site(url)), log)).not.toBeNull()
     expect(asked.map((u) => u.slice(u.lastIndexOf('/') + 1))).toEqual(['catalog.json', 'app.json'])
     expect(existsSync(ctx.catalogCache)).toBe(true)
+    expect(warn).toHaveBeenCalledTimes(2)
+    // A catalog that is not newer is not kept anyway, so the feed is not asked for and a broken feed writes nothing.
+    const again: string[] = []
+    const broken = withFeed(fresh, { versao: 1 })
+    expect(await refreshCatalog(ctxFor(tmp()), fresh, async (url: string) => (again.push(url), broken(url)), log)).toBeNull()
+    expect(again.map((u) => u.slice(u.lastIndexOf('/') + 1))).toEqual(['catalog.json'])
     expect(warn).toHaveBeenCalledTimes(2)
   })
 

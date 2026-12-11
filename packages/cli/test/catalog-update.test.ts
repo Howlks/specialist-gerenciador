@@ -2,11 +2,11 @@
 // asks for <site>/app.json and keeps the catalog only when its sha256 matches; with SPECIALIST_CATALOG_URL it says the
 // check is off. homedir() is a temp folder in this file, so the real ~/.specialist-agent is never written; fetch is a fake.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { tempFolder } from './temp-folder.ts'
+import { removeTree, tempFolder } from './temp-folder.ts'
 
 const state = vi.hoisted(() => ({ home: '' }))
 
@@ -50,7 +50,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
   // Each test starts with no downloaded copy (the folder is the temp one, checked above).
-  rmSync(CACHE(), { force: true })
+  removeTree(CACHE())
 })
 
 describe('--update checks the catalog against the site feed (R11, R23)', () => {
@@ -64,6 +64,7 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
       expect(res.source).not.toBe('cache')
       expect(log).toContain('Não consegui atualizar o catálogo')
       expect(log).toMatch(/não bate com o sha256 do app\.json do site|não traz o sha256 do catálogo/)
+      expect(log).toContain('O site pode estar no meio de uma publicação: tente de novo em 15 minutos.')
       expect(existsSync(CACHE())).toBe(false)
     }
   })
@@ -88,6 +89,8 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
     expect(asked).toEqual([`${SITE}/catalog.json`])
     expect(res.source).not.toBe('cache')
     expect(log).toContain('aponta para outro site')
+    // Only a hash error says the site may be publishing.
+    expect(log).not.toContain('tente de novo em 15 minutos')
     expect(existsSync(CACHE())).toBe(false)
   })
 

@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LEGACY_FILES, REDIRECTS } from "../src/lib/redirects.ts";
+import { feedHashProblem } from "./feed-hash.mjs";
 
 const OUT = fileURLToPath(new URL("../out", import.meta.url));
 
@@ -61,6 +62,11 @@ const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.js
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));
+  process.exit(1);
+}
+const feedProblem = feedHashProblem(OUT);
+if (feedProblem) {
+  console.error("Export com problema: " + feedProblem + ". Rode npm run data antes do build.");
   process.exit(1);
 }
 console.log("Site estático pronto em apps/web/out" + (existsSync(join(OUT, "CNAME")) ? " (com CNAME)." : "."));
