@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import * as en from '@/app/(legal-en)/security/[id]/page'
 import * as pt from '@/app/(legal-pt)/pt/security/[id]/page'
 import { sitemapXml } from '@/features/files/public-files'
-import { SecurityReport, reportPath } from '@/features/security/SecurityReport'
+import { SecurityReport } from '@/features/security/SecurityReport'
 import { SecuritySection } from '@/features/security/SecuritySection'
 import { ITEMS, itemById, type Item } from '@/lib/catalog'
 import { publicConfig } from '@/lib/data.server'
+import { reportLink } from '@/lib/pages'
 import { changeState } from '@/lib/state'
 import { runsPackage } from '@specialist-agent/core/security-layers'
 import { Providers } from './support'
@@ -48,8 +49,8 @@ describe('routes (R20)', () => {
     expect(pt.dynamicParams).toBe(false)
     expect(en.dynamicParams).toBe(false)
     await expect(pt.default({ params: Promise.resolve({ id: 'no-such-item' }) })).rejects.toThrow()
-    expect(reportPath('superpowers', 'pt')).toBe('/pt/security/superpowers')
-    expect(reportPath('superpowers', 'en')).toBe('/security/superpowers')
+    expect(reportLink('superpowers', 'pt')).toBe('/pt/security/superpowers')
+    expect(reportLink('superpowers', 'en')).toBe('/security/superpowers')
   })
   it('the metadata names the item and points at both languages; the reports are not in the sitemap', async () => {
     const url = String(publicConfig().marca.url).replace(/\/$/, '')
@@ -155,7 +156,8 @@ describe('findings by layer (R22, R23)', () => {
     expect(container.textContent).toContain('1,632')
     expect(container.textContent).toContain('Not checked')
     expect(container.textContent).toContain('Install commands')
-    expect(container.textContent).toContain('May install a newer version')
+    // With no code read, the label is nao-analisado.
+    expect(container.textContent).toContain('Code not read.')
   })
 })
 

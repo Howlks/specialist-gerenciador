@@ -42,7 +42,7 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 - `specialist-context: src/core/controller/explicar.ts` (new) — files that change and security count (R15, R16); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/profile.ts:42` and `packages/cli/src/args.ts:100` — `--explain` (R14)
 - `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
-- `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:182` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:46` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
+- `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:182` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:15` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `features/security/SecuritySection.tsx:14` — blocks (R11, R9); `apps/manager/src/shared/catalog.ts` — type; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 
 ## Tests

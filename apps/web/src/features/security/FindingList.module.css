@@ -1,0 +1,5 @@
+.findings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.finding{--k:var(--slow);border:1px solid color-mix(in srgb,var(--k) 32%,var(--line));background:color-mix(in srgb,var(--k) 7%,transparent);border-radius:var(--r-sm);padding:8px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.risco{--k:var(--no)}
+.info{--k:var(--line2);background:var(--raise)}
+.finding code{font:12px/1.45 var(--mono);color:var(--muted);overflow-wrap:anywhere}

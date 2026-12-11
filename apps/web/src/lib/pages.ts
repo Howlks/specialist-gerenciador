@@ -12,3 +12,5 @@ export const PAGES = {
 export type LegalPage = keyof typeof PAGES
 export const PAGE_ORDER: readonly LegalPage[] = ['terms', 'privacy', 'transparency', 'security']
 export const legalLink = (p: LegalPage, lang: Language) => `/${PAGES[p][lang]}`
+/** The report of one item, under the security page (site/security-and-seals.md R20). */
+export const reportLink = (id: string, lang: Language) => `${legalLink('security', lang)}/${id}`
