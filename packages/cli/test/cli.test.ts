@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { SECURITY_LABELS, securityLabel } from '@specialist-agent/core/filters'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { encodeSetup } from '@specialist-agent/core/codes'
 import { buildPlan } from '@specialist-agent/core/plan'
@@ -13,7 +14,7 @@ import { loadCliCatalog } from '../src/context.ts'
 import { openDestination } from '../src/commands/open.ts'
 import { hasInPreview } from '../src/commands/install.ts'
 import { handleMessage } from '../src/mcp/server.ts'
-import { askManager, createTools, expandIds, MAX_REQUEST_IDS, mcpLang, TOOLS, type AgentProbes } from '../src/mcp/tools.ts'
+import { askManager, createTools, expandIds, MAX_REQUEST_IDS, mcpLang, prune, SECURITY_LABEL_NOTES, TOOLS, type AgentProbes } from '../src/mcp/tools.ts'
 import { proOwner } from '../src/pro/owner.ts'
 import { buyUrl, copyPackFiles, DEFAULT_PRO_REPO, listPacks, planPackCopy, proRepo, proRepoOf, SUPPORT_URL } from '../src/pro/repo.ts'
 import { tempFolder } from './temp-folder.ts'
@@ -41,6 +42,44 @@ describe('terminal', () => {
       const d = TOOLS.find((t) => t.name === name)!.description
       expect(d, name).toMatch(/security analysis/)
       expect(d, name).not.toMatch(/verified|verify|security check|safe|guarantee/i)
+    }
+    // The search names the label next to the seal (security-phase-2 R13).
+    expect(TOOLS.find((t) => t.name === 'search_catalog')!.description).toMatch(/securityLabel/)
+  })
+
+  it('mcp: the label next to the seal on every card, what it means in get_item, in the connector language (security-phase-2 R13, R15)', async () => {
+    const catalog = structuredClone(loadCliCatalog().catalog)
+    const base = { catalog, os: 'win' as const, detect: () => ({ os: 'win' as const, brand: '', vram: null, ram: null }) }
+    const seg = (over: object = {}) => ({ nivel: 'ok', verificadoEm: '2026-11-01', checks: [{ id: 'conteudo', ok: true }], achados: [], ...over })
+    const ollama = catalog.itens.find((m) => m.id === 'ollama')!
+    const en = createTools({ ...base, lang: 'en' })
+    const pt = createTools({ ...base, lang: 'pt' })
+    // Every card of a search carries the core's label: null without an analysis.
+    const search: any = await en.search_catalog({ query: 'mcp', limit: 30 })
+    ok(search.items.length > 5, 'a search with cards')
+    for (const card of search.items) eq(card.securityLabel, securityLabel(catalog.itens.find((m) => m.id === card.id)), `${card.id}: the core label`)
+    delete (ollama as { seg?: unknown }).seg
+    const none: any = await en.get_item({ id: 'ollama' })
+    eq([none.securityLabel, none.securityLabelNote], [null, null], 'no analysis, no label and no note')
+    Object.assign(ollama, { seg: seg({ revisado: { nivel: 'ok', bloqueado: true } }) })
+    const blocked: any = await en.get_item({ id: 'ollama' })
+    eq(blocked.securityLabel, 'bloqueado', 'curation blocked it')
+    eq(blocked.securityLabelNote, SECURITY_LABEL_NOTES.bloqueado.en, 'the note in English')
+    eq(((await pt.get_item({ id: 'ollama' })) as any).securityLabelNote, SECURITY_LABEL_NOTES.bloqueado.pt, 'the note in Portuguese')
+    Object.assign(ollama, { seg: seg({ nivel: 'risco' }) })
+    eq(((await en.get_item({ id: 'ollama' })) as any).securityLabel, 'risco', 'risco is the effective level')
+    // The compact answer keeps the label and its note.
+    const short: any = prune(await en.get_item({ id: 'ollama' }))
+    eq([short.securityLabel, typeof short.securityLabelNote], ['risco', 'string'], 'compact keeps the label')
+    // A note for each label, in both languages, never promising safety.
+    for (const label of SECURITY_LABELS) {
+      for (const lang of ['pt', 'en'] as const) {
+        const note = SECURITY_LABEL_NOTES[label][lang]
+        ok(note.trim().length > 10, `${label} ${lang}: a note`)
+        expect(note, `${label} ${lang}`).not.toMatch(/\b(seguro|segura|seguros|seguras|safe|secure|verified|guarantee)\b/i)
+        // The compact answer drops securityCheck and tip: a note never sends the agent to them.
+        expect(note, `${label} ${lang}`).not.toMatch(/securityCheck|\btip\b/)
+      }
     }
   })
 

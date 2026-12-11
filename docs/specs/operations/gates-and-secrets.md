@@ -69,7 +69,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 ## Tests
 
 - `packages/core/test/core.test.ts:336-363` — `SPECIALIST_CATALOG_URL` and http refused (R9)
-- `packages/cli/test/cli.test.ts:51-59` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
+- `packages/cli/test/cli.test.ts:90-98` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - The `specialist-context` library's `test/core/controller-adapters.test.ts` reads `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH`; `packages/cli/test/controller.test.ts:26` — the manager's terminal tests clear `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/data.test.ts:95-96,123-130`, `components.test.tsx:85-130` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:104` — the generated site does not carry `supabaseAnonKey` (R20)

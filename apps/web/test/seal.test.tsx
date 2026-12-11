@@ -10,7 +10,9 @@ import { Seal } from '@/features/seal/Seal'
 import { SEAL_FILE, sealSnippets } from '@/features/seal/snippets'
 import { WhyManager } from '@/features/one-click/WhyManager'
 import { SecuritySection } from '@/features/security/SecuritySection'
-import { itemById } from '@/lib/catalog'
+import { labelOf } from '@/features/security/security'
+import { securityLabel } from '@specialist-agent/core/filters'
+import { ITEMS, itemById, type Item } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
 import { hasKey } from '@/lib/i18n/texts'
 import { Providers } from './support'
@@ -29,6 +31,56 @@ describe('security section of the drawer', () => {
     expect(screen.getByText('npm:x@1.0.0').tagName).toBe('CODE')
     expect(screen.getByText('GHSA-aaaa-bbbb-cccc').tagName).toBe('CODE')
     expect(screen.getByText('CVE-2026-1').tagName).toBe('CODE')
+  })
+
+  // The label next to the summary (security-phase-2 R13) and the date line with the commit (R15).
+  const COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
+  const seg = (over: object = {}) => ({ nivel: 'ok', verificadoEm: '2026-11-01', commit: COMMIT, checks: [{ id: 'conteudo', ok: true }], achados: [], ...over })
+  const shown = (base: Item, over: object = {}) => {
+    const { container, unmount } = render(
+      <Providers>
+        <SecuritySection item={{ ...base, seg: seg(over) } as Item} />
+      </Providers>,
+    )
+    const pill = container.querySelector('[data-label]')
+    const sr = pill?.nextElementSibling?.classList.contains('sr') ? pill.nextElementSibling.textContent : ''
+    const out = { label: pill?.getAttribute('data-label') ?? null, text: pill?.textContent ?? '', tip: pill?.getAttribute('title') ?? '', sr, body: container.textContent ?? '' }
+    unmount()
+    return out
+  }
+
+  it('the label next to the summary, with its tooltip, and none for risco (security-phase-2 R13)', () => {
+    const plugin = itemById('superpowers')!
+    // A plugin through a marketplace stays analisado; an item whose commands all run exact versions is fixado.
+    expect(labelOf({ ...plugin, seg: seg() })).toBe('analisado')
+    const pinned = ITEMS.find((m) => labelOf({ ...m, seg: seg() }) === 'fixado')
+    expect(pinned).toBeTruthy()
+    expect(shown(plugin)).toMatchObject({ label: 'analisado', text: 'Pode instalar uma versão mais nova' })
+    expect(shown(plugin).tip).toMatch(/versão mais recente do autor/)
+    // The tooltip is also read by a screen reader, right after the label.
+    expect(shown(plugin).sr).toBe(shown(plugin).tip)
+    expect(shown(pinned!)).toMatchObject({ label: 'fixado', text: 'Instala uma versão fixa' })
+    // The site scripts clone HEAD (security-phase-2 R18): seg.commit alone, fixado in the core, stays analisado here.
+    const byCommit = ITEMS.find((m) => securityLabel({ ...m, seg: seg() } as never) === 'fixado' && labelOf({ ...m, seg: seg() }) === 'analisado')
+    expect(byCommit).toBeTruthy()
+    expect(shown(byCommit!).label).toBe('analisado')
+    expect(shown(plugin, { revisado: { nivel: 'ok', bloqueado: true } })).toMatchObject({ label: 'bloqueado', text: 'Bloqueado pela curadoria' })
+    expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'nao-analisado', text: 'Código não lido' })
+    // The seal already says Risco: no second label.
+    expect(shown(plugin, { nivel: 'risco' }).label).toBeNull()
+    expect(shown(plugin, { revisado: { nivel: 'risco' } }).label).toBeNull()
+  })
+
+  it('the date line names the first 7 hex of the commit, and the label is in English (security-phase-2 R13, R15)', () => {
+    const plugin = itemById('superpowers')!
+    const pt = shown(plugin)
+    expect(pt.body).toMatch(/Analisado em .+, no commit abcdef1\./)
+    expect(pt.body).not.toContain(COMMIT)
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    const en = shown(plugin)
+    expect(en).toMatchObject({ label: 'analisado', text: 'May install a newer version' })
+    expect(en.tip).toMatch(/latest version/)
+    expect(en.body).toMatch(/Analyzed on .+, at commit abcdef1\./)
   })
 })
 

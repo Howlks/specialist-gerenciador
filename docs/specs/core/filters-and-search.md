@@ -32,12 +32,12 @@ R20. The site does not offer the `status` value `atualizar`, because it does not
 
 ## Files
 
-- `packages/core/src/filters.ts:61` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:176` — `itemAttributes`; `:247` — `packAttributes`
-- `packages/core/src/filters.ts:321` — `matchScore` and `createScorer` (`:339`)
-- `packages/core/src/filters.ts:458` and `:468` — `statusOf` and `failedRules`; `:524` — `filterEntries`
-- `packages/core/src/filters.ts:588` — `toParams`; `:605` — `fromParams`
-- `packages/core/src/filters.ts:564` — `facetValues`
+- `packages/core/src/filters.ts:65` — `FACETS` and fixed values
+- `packages/core/src/filters.ts:180` — `itemAttributes`; `:251` — `packAttributes`
+- `packages/core/src/filters.ts:325` — `matchScore` and `createScorer` (`:343`)
+- `packages/core/src/filters.ts:462` and `:472` — `statusOf` and `failedRules`; `:528` — `filterEntries`
+- `packages/core/src/filters.ts:592` — `toParams`; `:609` — `fromParams`
+- `packages/core/src/filters.ts:568` — `facetValues`
 - `packages/core/src/catalog.ts:352` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields

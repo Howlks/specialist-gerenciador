@@ -249,14 +249,30 @@ describe('"Segurança" (R3)', () => {
     // seg.nivel says "ok", but the curation review sets the seal.
     expect(reviewed).toContain('Revise antes')
     expect(reviewed).toContain(PT.t('seg.whenV', { d, v: 'abc1234' }))
-    expect(reviewed).toContain('na versão abc1234')
+    expect(reviewed).toContain('no commit abc1234')
     expect(reviewed).toContain('Atenção: 2 · Bom saber: 1')
     expect(reviewed).not.toContain('Risco')
     const clean = lineOf(fake({ nivel: 'ok', verificadoEm: '2026-11-02' }))
     expect(clean).toContain('Analisado')
     expect(clean).toContain(PT.t('seg.when', { d }))
-    expect(clean).not.toContain('na versão')
+    expect(clean).not.toContain('no commit')
     expect(clean).toContain('Nenhum achado')
+  })
+
+  it('the label of the drawer next to the date, with its tooltip: none for risco nor for "Não lido" (security-phase-2 R13)', () => {
+    const labelIn = (seg: Item['seg']) => {
+      const { container, unmount } = render(<Providers><ul><SecurityLine item={fake(seg)} /></ul></Providers>)
+      const pill = container.querySelector('[data-label]')
+      const out = { label: pill?.getAttribute('data-label') ?? null, text: pill?.textContent ?? '', tip: pill?.getAttribute('title') ?? '' }
+      unmount()
+      return out
+    }
+    const base = { nivel: 'ok', verificadoEm: '2026-11-02', checks: [{ id: 'conteudo', ok: true }] }
+    expect(labelIn(base as Item['seg'])).toEqual({ label: 'analisado', text: PT.t('seg.label.analisado'), tip: PT.t('seg.labelTip.analisado') })
+    expect(labelIn({ ...base, revisado: { nivel: 'ok', bloqueado: true } } as Item['seg']).label).toBe('bloqueado')
+    expect(labelIn({ ...base, nivel: 'risco' } as Item['seg']).label).toBeNull()
+    expect(labelIn(undefined).label).toBeNull()
+    expect(labelIn({ ...base, leitura: { cobertura: 'nenhuma' } } as Item['seg']).label).toBeNull()
   })
 
   it('an item with no seal, or with no code read and no review, shows "Não lido" and no counts', () => {
