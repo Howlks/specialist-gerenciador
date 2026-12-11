@@ -45,7 +45,7 @@ R20. Every card carries `securityLabel`, the label the core computes next to the
 ## Files
 
 - `packages/cli/src/mcp/server.ts:32` — `handleMessage`; `:67` — `runMcp`, reading of the lines, the process AI and the old router check (R19)
-- `packages/cli/src/mcp/tools.ts:32` — `mcpLang`; `:55` — `SECURITY_LABEL_NOTES` and `:71` — `itemCard`, the label (R20); `:78` — list of tools; `:158` — `toolList`; `:213` — `askManager`, the `reason` of `open_in_app` (R8); `:245` — `createTools`, with the old names (R19)
+- `packages/cli/src/mcp/tools.ts:32` — `mcpLang`; `:55` — `SECURITY_LABEL_NOTES` and `:71` — `itemCard`, the label (R20); `:106` — `TOOLS`, list of tools; `:158` — `toolList`; `:213` — `askManager`, the `reason` of `open_in_app` (R8); `:245` — `createTools`, with the old names (R19)
 - `packages/cli/src/mcp/context-tools.ts:9` — `CONTEXT_TOOLS`, list of the controller tools; `:37` — `contextTools`; `:58` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS`; `:27` — `currentArgs`; `:38` — `legacyToolList`; `:65` — `legacyRouterVisible` (R19)
 - `packages/cli/src/context-controller.ts:59` — `MCP_CLIENTS`, supported clients; `:65` — `aiOfClient` (R12)
@@ -53,7 +53,7 @@ R20. Every card carries `securityLabel`, the label the core computes next to the
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8); `get_item` with a connector's tools in each language; `:273` `askManager` with a fake agent: running and accepting, running and refusing (not started again), no state and no loader, started but not up, started and accepting or refusing (R8)
+- `packages/cli/test/cli.test.ts` — "MCP connector": initialize, notification, unknown method, search, plan, request and warnings; `mcpLang` order (R11), `total` of every match, `found` and the `brew` step from the checks of the computer (R7), each `reason` of `open_in_app` and the 200-id limit (R8); `get_item` with a connector's tools in each language; `:273` `askManager` with a fake agent: running and accepting, running and refusing (not started again), no state and no loader, started but not up, started and accepting or refusing (R8); the core's label on every card, its note in `get_item` in both languages, kept by the compact answer and never citing what it drops (R20)
 - `packages/cli/test/controller.test.ts` — `:45` the client name becomes the AI or `null`; `:60` compact mode; `:91` unknown client, AI change through `initialize`, find, load (the subagent `note`, `enabled`, `parts` and `howToEnable` of a stored server, the unknown id) and `activate_profile` without changing the fake home, with no 3.2.0 tool name and no library name in the replies (R9, R11, R12, R18)
 - `packages/cli/test/legacy-tools.test.ts` — the exact 3.2.0 table, old parameters, a call to an old name equal to the English one, `tools/list` with and without an old router in a temporary home (Claude Code, Cursor and Codex folders, Cursor's project rule, an unreadable file), inherited names refused, and no other source file naming the old tools (R3, R19)
 - `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)

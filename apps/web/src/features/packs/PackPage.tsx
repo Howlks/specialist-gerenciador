@@ -20,7 +20,7 @@ import { PackExample } from '../examples/PackExample'
 import { useInstalled } from '../installed/useInstalled'
 import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
-import { findingCounts, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
+import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
 import { PackActions, PackCover, PackPreview, PackRisk, PackTags, usePackState } from './PackCard'
 import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
 import s from './PackPage.module.css'
@@ -80,6 +80,8 @@ export function SecurityLine({ item }: { item: Item }) {
   const v = shortCommit(item)
   const counts = findingCounts(item)
   const shown = FINDING_LEVELS.filter((l) => counts[l] > 0)
+  // The label of the drawer (security-phase-2 R13): none for risco, which the seal says, nor for "Não lido".
+  const label = unread ? null : labelOf(item)
   return (
     <li>
       <button type="button" className={s.line} onClick={() => openItem(item.id)}>
@@ -93,6 +95,11 @@ export function SecurityLine({ item }: { item: Item }) {
           </span>
         )}
         <span className={s.lineMeta}>
+          {label && label !== 'risco' && (
+            <span className={s.lineLabel} data-label={label} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
+              {T.t(`seg.label.${label}` as 'seg.label.fixado')}
+            </span>
+          )}
           {unread ? T.t('pp.notReadNote') : d ? (v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })) : null}
           {!unread && (
             <span className={s.counts}>{shown.length ? shown.map((l) => `${T.t(`seg.nv.${l}`)}: ${counts[l]}`).join(' · ') : T.t('pp.noFindings')}</span>

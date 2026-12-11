@@ -77,6 +77,8 @@ describe('terminal', () => {
         const note = SECURITY_LABEL_NOTES[label][lang]
         ok(note.trim().length > 10, `${label} ${lang}: a note`)
         expect(note, `${label} ${lang}`).not.toMatch(/\b(seguro|segura|seguros|seguras|safe|secure|verified|guarantee)\b/i)
+        // The compact answer drops securityCheck and tip: a note never sends the agent to them.
+        expect(note, `${label} ${lang}`).not.toMatch(/securityCheck|\btip\b/)
       }
     }
   })

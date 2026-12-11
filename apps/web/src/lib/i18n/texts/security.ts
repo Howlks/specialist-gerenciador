@@ -16,11 +16,11 @@ export const security = {
   // The label next to the summary (security-phase-2 R13), the same as in the manager. Risco has none: the seal says it.
   "seg.label.bloqueado": ["Bloqueado pela curadoria", "Blocked by curation"],
   "seg.label.nao-analisado": ["Código não lido", "Code not read"],
-  "seg.label.fixado": ["Instala o que foi analisado", "Installs what was analyzed"],
+  "seg.label.fixado": ["Instala uma versão fixa", "Installs a pinned version"],
   "seg.label.analisado": ["Pode instalar uma versão mais nova", "May install a newer version"],
   "seg.labelTip.bloqueado": ["A curadoria bloqueou este item: ele não instala.", "Curation blocked this item: it does not install."],
   "seg.labelTip.nao-analisado": ["A análise não leu o código deste item: grande demais, erro ao baixar ou nada que ela leia.", "The analysis did not read this item's code: too large, a download error or nothing it reads."],
-  "seg.labelTip.fixado": ["A instalação usa exatamente a versão analisada: o commit liberado ou versões exatas dos pacotes.", "The install uses exactly the analyzed version: the released commit or exact package versions."],
+  "seg.labelTip.fixado": ["A instalação usa uma versão fixa, que não muda sozinha: o commit analisado ou uma versão exata do pacote.", "The install uses a pinned version that does not change on its own: the analyzed commit or an exact package version."],
   "seg.labelTip.analisado": ["Foi analisado, mas a instalação pega a versão mais recente do autor, que pode ser mais nova que a analisada.", "It was analyzed, but the install takes the author's latest version, which may be newer than the analyzed one."],
   "seg.checksH": ["As 8 verificações", "The 8 checks"],
   "seg.st.ok": ["passou", "passed"],

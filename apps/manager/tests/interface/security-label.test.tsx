@@ -33,8 +33,8 @@ const withSeg = (seg: (s: NonNullable<CatalogItem['seg']>) => NonNullable<Catalo
 }
 
 const LABELS = {
-  pt: ['Bloqueado pela curadoria', 'Código não lido', 'Instala o que foi analisado', 'Pode instalar uma versão mais nova'],
-  en: ['Blocked by curation', 'Code not read', 'Installs what was analyzed', 'May install a newer version'],
+  pt: ['Bloqueado pela curadoria', 'Código não lido', 'Instala uma versão fixa', 'Pode instalar uma versão mais nova'],
+  en: ['Blocked by curation', 'Code not read', 'Installs a pinned version', 'May install a newer version'],
 } as const
 
 describe('the label next to the seal', () => {

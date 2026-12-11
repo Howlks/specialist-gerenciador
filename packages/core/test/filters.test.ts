@@ -268,4 +268,12 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     // Another address than the scanned repository: the plan takes HEAD, so not fixado.
     expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analisado')
   })
+
+  it('commitPinned false: seg.commit does not count, exact versions still do (the site scripts take HEAD until R18)', async () => {
+    const { securityLabel } = await import('../src/filters.ts')
+    expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: false })).toBe('analisado')
+    expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: true })).toBe('fixado')
+    expect(securityLabel(item({ t: 'cmd', c: ['uvx serena@0.1.4 start'] }, {}), { commitPinned: false })).toBe('fixado')
+    expect(securityLabel(item(skilldir, { commit: COMMIT, revisado: { bloqueado: true } }), { commitPinned: false })).toBe('bloqueado')
+  })
 })

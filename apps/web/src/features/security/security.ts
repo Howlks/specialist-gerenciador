@@ -97,8 +97,12 @@ export function findingCounts(m: Item): Record<FindingLevel, number> {
 
 export const shortCommit = (m: Item) => (typeof m.seg?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.seg.commit) ? m.seg.commit.slice(0, 7) : '')
 
+type LabelInput = NonNullable<Parameters<typeof securityLabel>[0]>
+
 /**
- * The label next to the summary (security-phase-2 R13), computed in the core as in the manager and the connector. The site's
- * item carries the same fields the core reads (`i`, `repo`, `seg`), with looser types.
+ * The label next to the summary (security-phase-2 R13), computed in the core as in the manager and the connector, from the
+ * fields it reads (`i`, `repo`, `seg`; the site's `i` has looser types). `seg.commit` does not make it `fixado`: the site
+ * scripts still clone HEAD (security-phase-2 R18), so on the site only exact package versions do.
  */
-export const labelOf = (m: Item): SecurityLabel | null => securityLabel(m as unknown as Parameters<typeof securityLabel>[0])
+export const labelOf = (m: Item): SecurityLabel | null =>
+  securityLabel({ repo: m.repo, i: m.i as unknown as LabelInput['i'], seg: m.seg }, { commitPinned: false })

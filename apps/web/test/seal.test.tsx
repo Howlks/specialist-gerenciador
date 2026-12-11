@@ -10,6 +10,7 @@ import { Seal } from '@/features/seal/Seal'
 import { SEAL_FILE, sealSnippets } from '@/features/seal/snippets'
 import { WhyManager } from '@/features/one-click/WhyManager'
 import { SecuritySection } from '@/features/security/SecuritySection'
+import { labelOf } from '@/features/security/security'
 import { securityLabel } from '@specialist-agent/core/filters'
 import { ITEMS, itemById, type Item } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
@@ -42,7 +43,8 @@ describe('security section of the drawer', () => {
       </Providers>,
     )
     const pill = container.querySelector('[data-label]')
-    const out = { label: pill?.getAttribute('data-label') ?? null, text: pill?.textContent ?? '', tip: pill?.getAttribute('title') ?? '', body: container.textContent ?? '' }
+    const sr = pill?.nextElementSibling?.classList.contains('sr') ? pill.nextElementSibling.textContent : ''
+    const out = { label: pill?.getAttribute('data-label') ?? null, text: pill?.textContent ?? '', tip: pill?.getAttribute('title') ?? '', sr, body: container.textContent ?? '' }
     unmount()
     return out
   }
@@ -50,12 +52,18 @@ describe('security section of the drawer', () => {
   it('the label next to the summary, with its tooltip, and none for risco (security-phase-2 R13)', () => {
     const plugin = itemById('superpowers')!
     // A plugin through a marketplace stays analisado; an item whose commands all run exact versions is fixado.
-    expect(securityLabel({ ...plugin, seg: seg() })).toBe('analisado')
-    const pinned = ITEMS.find((m) => securityLabel({ ...m, seg: seg() }) === 'fixado')
+    expect(labelOf({ ...plugin, seg: seg() })).toBe('analisado')
+    const pinned = ITEMS.find((m) => labelOf({ ...m, seg: seg() }) === 'fixado')
     expect(pinned).toBeTruthy()
     expect(shown(plugin)).toMatchObject({ label: 'analisado', text: 'Pode instalar uma versão mais nova' })
     expect(shown(plugin).tip).toMatch(/versão mais recente do autor/)
-    expect(shown(pinned!)).toMatchObject({ label: 'fixado', text: 'Instala o que foi analisado' })
+    // The tooltip is also read by a screen reader, right after the label.
+    expect(shown(plugin).sr).toBe(shown(plugin).tip)
+    expect(shown(pinned!)).toMatchObject({ label: 'fixado', text: 'Instala uma versão fixa' })
+    // The site scripts clone HEAD (security-phase-2 R18): seg.commit alone, fixado in the core, stays analisado here.
+    const byCommit = ITEMS.find((m) => securityLabel({ ...m, seg: seg() } as never) === 'fixado' && labelOf({ ...m, seg: seg() }) === 'analisado')
+    expect(byCommit).toBeTruthy()
+    expect(shown(byCommit!).label).toBe('analisado')
     expect(shown(plugin, { revisado: { nivel: 'ok', bloqueado: true } })).toMatchObject({ label: 'bloqueado', text: 'Bloqueado pela curadoria' })
     expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'nao-analisado', text: 'Código não lido' })
     // The seal already says Risco: no second label.

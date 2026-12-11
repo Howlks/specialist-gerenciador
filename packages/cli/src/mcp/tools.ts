@@ -54,9 +54,9 @@ type Seg = { nivel?: string; revisado?: { nivel?: string } }
 /** What the label next to the seal means (security-phase-2 R13), in the connector's language; never a promise of safety. */
 export const SECURITY_LABEL_NOTES: Record<SecurityLabel, Record<Lang, string>> = {
   bloqueado: { pt: 'A curadoria bloqueou este item: ele não instala.', en: 'Curation blocked this item: it does not install.' },
-  risco: { pt: 'A análise achou um risco: leia o securityCheck com a pessoa antes de instalar.', en: 'The analysis found a risk: read the securityCheck with the user before installing.' },
+  risco: { pt: 'A análise achou um risco: avise a pessoa e só instale se ela confirmar.', en: 'The analysis found a risk: tell the user and install only if they confirm.' },
   'nao-analisado': { pt: 'A análise não leu o código deste item: grande demais, erro ao baixar ou nada que ela leia.', en: "The analysis did not read this item's code: too large, a download error or nothing it reads." },
-  fixado: { pt: 'A instalação usa exatamente a versão analisada: o commit liberado ou versões exatas dos pacotes.', en: 'The install uses exactly the analyzed version: the released commit or exact package versions.' },
+  fixado: { pt: 'A instalação usa uma versão fixa, que não muda sozinha: o commit analisado ou uma versão exata do pacote.', en: 'The install uses a pinned version that does not change on its own: the analyzed commit or an exact package version.' },
   analisado: { pt: 'Foi analisado, mas a instalação pega a versão mais recente do autor, que pode ser mais nova que a analisada.', en: "It was analyzed, but the install takes the author's latest version, which may be newer than the analyzed one." },
 }
 
@@ -107,7 +107,7 @@ export const TOOLS = [
   {
     name: 'search_catalog',
     short: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
-    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco) and a securityLabel: fixado installs exactly what was analyzed, analisado may install a newer version, nao-analisado means the code was not read, bloqueado means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
+    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco) and a securityLabel: fixado installs a pinned version (the analyzed commit or an exact package version), analisado may install a newer version, nao-analisado means the code was not read, bloqueado means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {

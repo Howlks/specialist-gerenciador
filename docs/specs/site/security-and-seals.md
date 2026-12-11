@@ -13,7 +13,7 @@ R1. Levels: `ok`, `atencao`, `risco`. An item without `seg` shows no seal.
 R2. The curation review (`seg.revisado.nivel`) beats the automatic check.
 R3. The seal shows on the item card, in the drawer and in the "Ache o seu pack" ("Find your pack") result.
 R4. The seal tooltip carries the summary, the check date and whether curation reviewed it. When the review changes the level, the summary (`seg.sum.rev.<nivel>`) says the curation set it; otherwise it speaks of the automatic analysis (`seg.sum.<nivel>`). The drawer summary follows the same rule.
-R5. Drawer section: summary with date and short commit ("Analisado em <data>, no commit <7 hex>." / "Analyzed on <date>, at commit <7 hex>."), next to the summary the label the core computes (`securityLabel`, `planned/security-phase-2.md` R13) with its tooltip ("Bloqueado pela curadoria" (Blocked by curation), "Código não lido" (Code not read), "Instala o que foi analisado" (Installs what was analyzed) or "Pode instalar uma versão mais nova" (May install a newer version); none for `risco`, which the seal already says), curation note (`notaEn` in English, when it exists), findings, "bom saber" ("Good to know"), the 8 checks and a link to the security page in the current language. The short commit is the first 7 characters and only shows when the commit has 7 to 40 hex characters.
+R5. Drawer section: summary with date and short commit ("Analisado em <data>, no commit <7 hex>." / "Analyzed on <date>, at commit <7 hex>."), next to the summary the label the core computes (`securityLabel`, `planned/security-phase-2.md` R13) with its tooltip ("Bloqueado pela curadoria" (Blocked by curation), "Código não lido" (Code not read), "Instala uma versão fixa" (Installs a pinned version) or "Pode instalar uma versão mais nova" (May install a newer version); none for `risco`, which the seal already says; a screen reader reads the tooltip right after it), curation note (`notaEn` in English, when it exists), findings, "bom saber" ("Good to know"), the 8 checks and a link to the security page in the current language. The short commit is the first 7 characters and only shows when the commit has 7 to 40 hex characters. On the site `seg.commit` alone does not make the label `fixado` (`labelOf` passes `commitPinned: false`): the site scripts still clone HEAD (`planned/security-phase-2.md` R18), so only exact package versions do.
 R6. A finding of level `info` goes in "bom saber" ("Good to know") and does not change the seal.
 R7. Check: `ok`, failed or not applicable. "Oficial" ("Official") without a seal counts as not applicable. A check with an id outside the 8 is dropped.
 R8. The finding's file shows. The package finding shows its package (`pacote`) and up to 5 advisory ids (`falhas`). Code snippet and line never reach the site.
@@ -36,7 +36,7 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 ## Files
 - `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:37`, `summaryKey`
 - `apps/web/src/features/security/SecuritySeal.tsx:8` — seal
-- `apps/web/src/features/security/SecuritySection.tsx:46` — drawer section
+- `apps/web/src/features/security/SecuritySection.tsx:46` — drawer section; `apps/web/src/features/security/security.ts:107` — `labelOf`, the label without `seg.commit` (R5)
 - `apps/web/src/features/drawer/Trust.tsx:16` — new project and stale warnings only without a seal
 - `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the regular packs or makes the pack advanced
 - `apps/web/src/features/advanced/AdvancedNotice.tsx:13` — advanced use warning
@@ -48,8 +48,8 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - `apps/web/test/logic.test.ts` — the review beats the check; the summary says the curation set the level (R4)
 - `apps/web/test/texts.test.ts` — 8 checks and 22 warnings with the same ids as the check
 - `apps/web/test/legal.test.ts` — security page: the 8 checks, every per-level warning text in both languages, and "every day" (R12)
-- `apps/web/test/seal.test.tsx` — snippet, images, page and `?item=`; the package and advisory ids of a package finding in the drawer (R8); the label of each kind with its tooltip, none for `risco`, and the date line with the 7 hex of the commit, in both languages (R5)
-- `apps/web/test/texts-and-ci.test.ts` — seal texts and `seal.r3` without verified, safe or guaranteed; a text and a tooltip for each label but `risco` (R19)
+- `apps/web/test/seal.test.tsx` — snippet, images, page and `?item=`; the package and advisory ids of a package finding in the drawer (R8); the label of each kind with its tooltip, read by a screen reader, none for `risco`, `analisado` for an item `fixado` only by its commit, and the date line with the 7 hex of the commit, in both languages (R5)
+- `apps/web/test/texts-and-ci.test.ts` — seal texts and `seal.r3` without verified, safe or guaranteed; no `seg.*` or `pp.*` text with seguro, segura, safe or secure; a text and a tooltip for each label but `risco` (R19)
 - `tests/test-security.mjs:150` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
 - `tests/test-security.mjs:172` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
 - `packages/cli/test/cli.test.ts:41` — `search_catalog` and `get_item` say "security analysis" (R19)

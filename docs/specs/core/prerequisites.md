@@ -43,7 +43,7 @@ R20. A package manager is used when one exists (`winget` on Windows, `brew` on M
 - `packages/core/test/core.test.ts:196` — order, Windows with and without winget (also `uv`), `installsClaude`, Mac with and without Homebrew, Linux with apt and `sudo`, Linux as root without `sudo`, R2
 - `packages/core/test/prerequisites.test.ts` — Linux without `sudo` and without a known package manager: manual step with the label of all of them (R10)
 - `packages/core/test/install-plan.test.ts` — an item skipped for lack of a command does not pull a prerequisite (R2)
-- `packages/cli/test/cli.test.ts:100` — simulation of Linux, Mac and Windows
+- `packages/cli/test/cli.test.ts:140` — simulation of Linux, Mac and Windows
 - No test: R12 (Docker note), R14, R18, R19.
 
 ## Known failures

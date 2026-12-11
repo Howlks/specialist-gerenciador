@@ -45,7 +45,7 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 ## Tests
 
 - `packages/cli/test/cli.test.ts` — "pro (offline)": R1, R2, R13, R14, R8, R22, R11, R23 and "todos"
-- `packages/cli/test/cli.test.ts:226` — `pro` and `pro xpto` (R3, R4)
+- `packages/cli/test/cli.test.ts:228` — `pro` and `pro xpto` (R3, R4)
 
 ## Known failures
 

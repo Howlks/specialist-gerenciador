@@ -15,6 +15,12 @@ describe('security seal', () => {
     expect(TEXTS['seg.b.ok']).toEqual(['Analisado', 'Analyzed'])
   })
 
+  it('no text of the drawer section or the pack page says seguro, segura, safe or secure, in either language (security-phase-2 R15)', () => {
+    const texts = Object.entries(TEXTS).filter(([k]) => /^(seg|pp)\./.test(k))
+    expect(texts.length).toBeGreaterThan(40)
+    expect(texts.filter(([, v]) => /segur[oa]s?\b|safe|secure/i.test(v.join(' '))).map(([k]) => k)).toEqual([])
+  })
+
   it('every label next to the seal has its text and its tooltip in both languages, risco none (security-phase-2 R13, R15)', () => {
     for (const label of SECURITY_LABELS) {
       for (const key of [`seg.label.${label}`, `seg.labelTip.${label}`]) {

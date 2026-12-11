@@ -65,9 +65,13 @@ export function SecuritySection({ item }: { item: Item }) {
         <div>
           <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
           {label && label !== 'risco' && (
-            <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
-              {T.t(`seg.label.${label}` as 'seg.label.fixado')}
-            </span>
+            <>
+              <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
+                {T.t(`seg.label.${label}` as 'seg.label.fixado')}
+              </span>
+              {/* The tooltip only shows to a mouse: a screen reader reads it here. */}
+              <span className="sr">{T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}</span>
+            </>
           )}
           {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
         </div>

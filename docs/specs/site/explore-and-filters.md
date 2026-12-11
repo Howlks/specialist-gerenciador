@@ -43,10 +43,10 @@ R32. Nothing jumps on open (CLS about 0). A filter from the link or the saved on
 R33. The note about hidden new projects (R4) is the first line of the results.
 
 ## Files
-- `packages/core/src/filters.ts:468` — `failedRules`, the rule of each filter
-- `packages/core/src/filters.ts:321` and `:339` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:524` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:605` and `:632` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:472` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:325` and `:343` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:528` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:609` and `:636` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:47` — `forSite`, the values the site never offers (R25)
 - `apps/web/src/features/explore/Explore.tsx:23` — `useFilterContext`, user context (PC, installed); `:43` — `Explore`, the screen

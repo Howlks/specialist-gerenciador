@@ -44,7 +44,7 @@ R19. The MCP connector (`expandIds`) uses `resolveTargets`: it accepts the same 
 
 - `packages/core/test/core.test.ts:104` — chained and cyclic dependencies, `why`
 - `packages/core/test/core.test.ts:117` — targets, combos, prefix case, code, no repeats, suggestion by edit distance
-- `packages/cli/test/cli.test.ts:264` — `expandIds` with `combo:`, code and an id as a single text
+- `packages/cli/test/cli.test.ts:266` — `expandIds` with `combo:`, code and an id as a single text
 - `packages/cli/test/flags-and-errors.test.ts` — `expandIds` with `pacote:`, empty and null skipped, `unknown` with `kind` and `fromCode`, `install_plan` with `pacote:`, and the warning of the advanced-use pack requested through `pacote:` with the items also in a regular pack (R19)
 - No test: trimming, `used` of a code, points 3 and 2 and the normalization of `suggest`.
 

@@ -31,7 +31,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-11 · Security, phase 2, the label on the site and in the connector: the site drawer shows the core label next to the summary (none for `risco`) and the date line names the commit; the connector cards carry `securityLabel` and `get_item` says what it means · #291 · 3.15.0
+- 2026-12-11 · Security, phase 2, the label on the site and in the connector: the site drawer and the pack page show the core label (none for `risco`; on the site `fixado` only by exact versions, since the scripts clone HEAD) and the date line names the commit; the connector cards carry `securityLabel` and `get_item` says what it means · #291 · 3.15.0
 - 2026-12-11 · Method gates, the weekly health report: `npm run health` and the Monday robot keep one issue, "Repository health · Saúde do repositório", with the robots failing, the branches older than 14 days with no open pull request, the pull requests open for more than 7 days and the partial specs (`specs/operations/health-report.md`) · #289
 - 2026-12-11 · Security, phase 2, the catalog hash: the site feed `app.json` carries the sha256 of `/catalog.json`, and the terminal (`--update`) and the agent keep a downloaded catalog only when it matches · #288 · 3.14.0
 - 2026-12-11 · Module context, the spec index: `scripts/spec-index.mjs` writes the index of `docs/specs/README.md` from the specs, `npm test` and `npm run check` fail while it is out of date, and the index has a limit of 20,000 characters · #287
