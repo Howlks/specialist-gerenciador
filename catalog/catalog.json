@@ -253,7 +253,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -307,12 +307,17 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "npm:firebase-tools@15.38.1"
+      "pacote": "npm:firebase-tools@15.39.0"
+     },
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.87"
      }
     ],
-    "commit": "4e594c24ccc40b701c7e2966896132f353cb8503",
+    "commit": "2129cb698e2d84db817eeb381d24d0c770a4d7fd",
     "arquivos": 632,
-    "arquivosSha256": "33000f3d495b2203605acd2b8b16f9767b446cde52eeeed3a7b32713602f46ff",
+    "arquivosSha256": "15696f6d99ab2b1b534595fa4ea8734936f7f5d2c56715ee86a565c6e22743a4",
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -323,15 +328,15 @@
      "via": "fora"
     },
     "changes": {
-     "from": "d25bddab2f7022238fc260e610035b5e2a4b4362",
-     "at": "2026-12-09",
+     "from": "4e594c24ccc40b701c7e2966896132f353cb8503",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
      "added": 3,
-     "removed": 0,
+     "removed": 1,
      "scripts": [],
      "access": {
       "tools": [],
@@ -571,7 +576,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -607,6 +612,11 @@
      }
     ],
     "achados": [
+     {
+      "id": "pacote-recente",
+      "nivel": "info",
+      "pacote": "npm:@playwright/mcp@0.0.87"
+     },
      {
       "id": "pacote-recente",
       "nivel": "info",
@@ -695,7 +705,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -1214,7 +1224,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -1271,7 +1281,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 590,
+     "lidos": 593,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -1570,7 +1580,7 @@
    },
    "seg": {
     "nivel": "atencao",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -1669,7 +1679,7 @@
     ],
     "leitura": {
      "grandes": 6,
-     "limite": 3978,
+     "limite": 3979,
      "binarios": 0,
      "fonte": 136,
      "lidos": 1500,
@@ -1736,7 +1746,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -1788,7 +1798,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 743,
-     "lidos": 1471,
+     "lidos": 1472,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -1978,7 +1988,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -2033,8 +2043,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 2,
-     "fonte": 976,
-     "lidos": 1250,
+     "fonte": 978,
+     "lidos": 1253,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -2104,7 +2114,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -2145,7 +2155,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 124,
-     "lidos": 317,
+     "lidos": 318,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -2944,7 +2954,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -3807,7 +3817,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -3848,7 +3858,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 813,
+     "lidos": 811,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -4294,7 +4304,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -4766,7 +4776,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -4817,7 +4827,7 @@
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "de0b6c4363eca22369c472f9bab55342958697d1",
+    "commit": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
     "arquivos": 1500,
     "arquivosSha256": "2aa86928c780539d74bcd6efbde2632d3810908e016e6b952423707f968e3b74",
     "leitura": {
@@ -4830,14 +4840,14 @@
      "via": "fora"
     },
     "changes": {
-     "from": "15465719b28a46abe60949848124e1455292cdc3",
-     "at": "2026-12-09",
+     "from": "de0b6c4363eca22369c472f9bab55342958697d1",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 9,
+     "added": 1,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -4913,7 +4923,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -5404,7 +5414,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -5560,7 +5570,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -5615,7 +5625,7 @@
       "arquivo": "mods/agents-md/hooks/hooks.json"
      }
     ],
-    "commit": "de0b6c4363eca22369c472f9bab55342958697d1",
+    "commit": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
     "arquivos": 1500,
     "arquivosSha256": "2aa86928c780539d74bcd6efbde2632d3810908e016e6b952423707f968e3b74",
     "leitura": {
@@ -5628,14 +5638,14 @@
      "via": "fora"
     },
     "changes": {
-     "from": "15465719b28a46abe60949848124e1455292cdc3",
-     "at": "2026-12-09",
+     "from": "de0b6c4363eca22369c472f9bab55342958697d1",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 9,
+     "added": 1,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -6028,7 +6038,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -6179,7 +6189,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -6481,7 +6491,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -6516,78 +6526,48 @@
       "ok": true
      }
     ],
-    "achados": [
-     {
-      "id": "pos-instalacao",
-      "nivel": "info",
-      "arquivo": "package.json"
-     }
-    ],
-    "commit": "eed66ae3859a5f93dfa2d150001358482dbd7c62",
-    "arquivos": 225,
-    "arquivosSha256": "e2dfae3f310a37df6ca30a03a65d071010f5fb8150b69367933837cb51247446",
+    "achados": [],
+    "commit": "fa590dc689738fe3f19148be4c3de1e0664e951e",
+    "arquivos": 212,
+    "arquivosSha256": "f80ec35afdd61331237e20cb95527423f4328f749733572eb0b4a436975a07e4",
     "leitura": {
-     "grandes": 1,
+     "grandes": 0,
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 225,
-     "cobertura": "parcial",
+     "lidos": 212,
+     "cobertura": "completa",
      "via": "fora"
     },
     "changes": {
-     "from": "dff6128a7aca57ad2b8655285adeacd00a1b4d5f",
-     "at": "2026-12-09",
+     "from": "eed66ae3859a5f93dfa2d150001358482dbd7c62",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [
-       "skills/inspect-in-devtools/SKILL.md",
-       "skills/troubleshooting/SKILL.md"
+       "AGENTS.md",
+       "skills/chrome-devtools-cli/references/debugging-and-network.md"
       ],
-      "lines": 8
+      "lines": 393
      },
-     "added": 19,
-     "removed": 13,
+     "added": 31,
+     "removed": 16,
      "scripts": [
-      {
-       "file": "package.json",
-       "name": "build"
-      },
       {
        "file": "package.json",
        "name": "build:release"
       },
       {
        "file": "package.json",
-       "name": "typecheck"
+       "name": "format"
       },
       {
        "file": "package.json",
-       "name": "start"
+       "name": "check-format"
       },
       {
        "file": "package.json",
-       "name": "start-debug"
-      },
-      {
-       "file": "package.json",
-       "name": "test"
-      },
-      {
-       "file": "package.json",
-       "name": "test:no-build"
-      },
-      {
-       "file": "package.json",
-       "name": "test:only"
-      },
-      {
-       "file": "package.json",
-       "name": "test:update-snapshots"
-      },
-      {
-       "file": "package.json",
-       "name": "release"
+       "name": "gen"
       }
      ],
      "access": {
@@ -6809,7 +6789,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -6845,9 +6825,9 @@
      }
     ],
     "achados": [],
-    "commit": "954f81afe2c4cf9caa5da46a65a307831d7554fa",
+    "commit": "a01a6ab31664b05cae989d2037fa3aa373002f46",
     "arquivos": 12,
-    "arquivosSha256": "35f28b0dfb030ff1e12ea7d16ecbb02bfc222bcccbbe6fe8400a49795286bb9a",
+    "arquivosSha256": "358f4398cf386ae67bf2058a1b122b60f2802812ec8ba000869148b527868ca3",
     "leitura": {
      "grandes": 0,
      "limite": 0,
@@ -6858,8 +6838,8 @@
      "via": "fora"
     },
     "changes": {
-     "from": "d4f1668e7c0b9cd25621548e512f64a5a56ff6d1",
-     "at": "2026-12-09",
+     "from": "954f81afe2c4cf9caa5da46a65a307831d7554fa",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
@@ -7170,7 +7150,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -7815,7 +7795,7 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "npm:@upstash/context7-mcp@4.9.8"
+      "pacote": "npm:@upstash/context7-mcp@4.9.9"
      },
      {
       "id": "pacote-recente",
@@ -7896,7 +7876,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -7942,8 +7922,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
-     "fonte": 275,
-     "lidos": 413,
+     "fonte": 276,
+     "lidos": 414,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -8139,7 +8119,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -8179,8 +8159,8 @@
      "grandes": 7,
      "limite": 0,
      "binarios": 0,
-     "fonte": 330,
-     "lidos": 1250,
+     "fonte": 331,
+     "lidos": 1253,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -8497,7 +8477,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -8533,28 +8513,28 @@
      }
     ],
     "achados": [],
-    "commit": "fbb866474a8a513b2379399d50b0d3379cbefef6",
-    "arquivos": 119,
-    "arquivosSha256": "8f9b0251e202269ad3225fbb0146c5b82186444601c769bf4781e6b11483a15b",
+    "commit": "85d9d8601d7c6a1399ecc924a4124d5080961e32",
+    "arquivos": 122,
+    "arquivosSha256": "669654ecf70b30c2dc8db00269c82e3c8869a9a349592282edd48d25aa93cfe6",
     "leitura": {
      "grandes": 2,
      "limite": 0,
      "binarios": 0,
      "fonte": 22,
-     "lidos": 119,
+     "lidos": 122,
      "cobertura": "parcial",
      "via": "fora"
     },
     "changes": {
-     "from": "627ee4968208b9ee8c4f3b23292b09e2c463d036",
-     "at": "2026-12-09",
+     "from": "fbb866474a8a513b2379399d50b0d3379cbefef6",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 6,
-     "removed": 2,
+     "added": 5,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -8628,7 +8608,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -8682,12 +8662,12 @@
      {
       "id": "pacote-recente",
       "nivel": "info",
-      "pacote": "npm:claude-flow@3.85.3"
+      "pacote": "npm:claude-flow@3.85.6"
      }
     ],
     "leitura": {
      "grandes": 6,
-     "limite": 3264,
+     "limite": 3268,
      "binarios": 5,
      "fonte": 164,
      "lidos": 1500,
@@ -8756,7 +8736,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -8803,7 +8783,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 108,
+     "lidos": 109,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -9861,7 +9841,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -9907,7 +9887,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 113,
-     "lidos": 762,
+     "lidos": 764,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -10122,7 +10102,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -10163,7 +10143,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 495,
-     "lidos": 735,
+     "lidos": 736,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -10258,7 +10238,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -10313,7 +10293,7 @@
      "grandes": 2,
      "limite": 0,
      "binarios": 1,
-     "fonte": 1825,
+     "fonte": 1828,
      "lidos": 881,
      "cobertura": "parcial",
      "via": "fora"
@@ -10405,7 +10385,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -10454,9 +10434,9 @@
     ],
     "leitura": {
      "grandes": 0,
-     "limite": 14117,
+     "limite": 14215,
      "binarios": 0,
-     "fonte": 1754,
+     "fonte": 1770,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
@@ -10546,7 +10526,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -10595,9 +10575,9 @@
     ],
     "leitura": {
      "grandes": 9,
-     "limite": 4740,
+     "limite": 4757,
      "binarios": 1,
-     "fonte": 3267,
+     "fonte": 3272,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
@@ -10681,7 +10661,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -10742,8 +10722,8 @@
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
-     "fonte": 751,
-     "lidos": 976,
+     "fonte": 764,
+     "lidos": 993,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -10834,7 +10814,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -11203,7 +11183,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -11583,7 +11563,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -11627,9 +11607,9 @@
     ],
     "leitura": {
      "grandes": 1,
-     "limite": 1904,
+     "limite": 1910,
      "binarios": 0,
-     "fonte": 2064,
+     "fonte": 2065,
      "lidos": 1500,
      "cobertura": "parcial",
      "via": "fora"
@@ -12311,7 +12291,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -12893,7 +12873,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -12937,7 +12917,7 @@
     ],
     "leitura": {
      "grandes": 30,
-     "limite": 345,
+     "limite": 328,
      "binarios": 0,
      "fonte": 0,
      "lidos": 1500,
@@ -13122,7 +13102,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -13162,8 +13142,8 @@
      "grandes": 1,
      "limite": 0,
      "binarios": 0,
-     "fonte": 273,
-     "lidos": 780,
+     "fonte": 274,
+     "lidos": 785,
      "cobertura": "parcial",
      "via": "fora"
     }
@@ -13813,7 +13793,7 @@
      "Creates builds and publishes to Google Play and the App Store"
     ]
    },
-   "tok": 2490,
+   "tok": 2390,
    "trending": 269,
    "os": {
     "win": 1,
@@ -13834,7 +13814,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -13870,32 +13850,34 @@
      }
     ],
     "achados": [],
-    "commit": "d7589dd9875ad491421babcd1cc530a330cee9d4",
-    "arquivos": 129,
-    "arquivosSha256": "f5f80b93fb14fcb58769e16a7be0b161a456497628aabcd806f4f60949fc3b82",
+    "commit": "612db15b0997d15eb5632e768a85fd5c10d6e25f",
+    "arquivos": 130,
+    "arquivosSha256": "37eea1d54c075dea604df4344cc55e9822f6c5c298c82a1834f7a847e5cdf741",
     "leitura": {
      "grandes": 0,
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 129,
+     "lidos": 130,
      "cobertura": "completa",
      "via": "fora"
     },
     "changes": {
-     "from": "1223b9b2e3e2081f6728369472601990515d9c58",
-     "at": "2026-12-09",
+     "from": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [
-       "plugins/expo/skills/expo-upgrade/SKILL.md",
-       "plugins/expo/skills/expo-upgrade/references/calendar.md",
-       "plugins/expo/skills/expo-upgrade/references/contacts.md",
-       "plugins/expo/skills/expo-upgrade/references/media-library.md"
+       "plugins/expo/skills/eas-simulator/SKILL.md",
+       "plugins/expo/skills/eas-simulator/references/commands.md",
+       "plugins/expo/skills/eas-simulator/references/controllers.md",
+       "plugins/expo/skills/eas-simulator/references/logs-and-crashes.md",
+       "plugins/expo/skills/eas-simulator/references/network-requests.md",
+       "plugins/expo/skills/eas-simulator/references/troubleshooting.md"
       ],
-      "lines": 168
+      "lines": 259
      },
-     "added": 3,
+     "added": 1,
      "removed": 0,
      "scripts": [],
      "access": {
@@ -13972,7 +13954,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -14014,7 +13996,7 @@
       "arquivo": "package.json"
      }
     ],
-    "commit": "58e4f6c07df84e8235cca0f73fb869ca1661d618",
+    "commit": "8e4567e7c7d1905eb160a7b44ccfbe2fc87526fa",
     "arquivos": 21,
     "arquivosSha256": "073f539a5af24c12afd7590abb5239beb7378a8342ba179d9e29d4fdfb8cf900",
     "leitura": {
@@ -14027,15 +14009,15 @@
      "via": "fora"
     },
     "changes": {
-     "from": "15274606f14d3fdbd5536f1f482ab31ab2318a69",
-     "at": "2026-12-09",
+     "from": "58e4f6c07df84e8235cca0f73fb869ca1661d618",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 24,
-     "removed": 1,
+     "added": 1,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -15421,7 +15403,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -15457,9 +15439,9 @@
      }
     ],
     "achados": [],
-    "commit": "6ec1b74c19b97045f2df23f7a3658fcd15d81ace",
+    "commit": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
     "arquivos": 1500,
-    "arquivosSha256": "d73c32fa9c5a749b506a29fbd0751eabc3c690c32315e3c8ae3435132b23177b",
+    "arquivosSha256": "66e46a46231228d70b239d01044d73a951e94e4e9657a49a3d0499a135a4322d",
     "leitura": {
      "grandes": 1,
      "limite": 829,
@@ -15470,38 +15452,16 @@
      "via": "fora"
     },
     "changes": {
-     "from": "b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7",
-     "at": "2026-12-09",
+     "from": "6ec1b74c19b97045f2df23f7a3658fcd15d81ace",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
-      "files": [
-       "skills/README.md",
-       "skills/animations/SKILL.md",
-       "skills/cameras/SKILL.md",
-       "skills/curves-and-paths/SKILL.md",
-       "skills/game-object-components/SKILL.md",
-       "skills/game-setup-and-config/SKILL.md",
-       "skills/input-keyboard-mouse-touch/SKILL.md",
-       "skills/loading-assets/SKILL.md",
-       "skills/masks-and-stencils/SKILL.md",
-       "skills/phaser4-core/SKILL.md",
-       "skills/physics-arcade/SKILL.md",
-       "skills/render-textures/SKILL.md",
-       "skills/scale-and-responsive/SKILL.md",
-       "skills/text-and-bitmaptext/SKILL.md",
-       "skills/tilemaps/SKILL.md",
-       "skills/world3d/SKILL.md"
-      ],
-      "lines": 51
+      "files": [],
+      "lines": 0
      },
-     "added": 43,
-     "removed": 1,
-     "scripts": [
-      {
-       "file": "package.json",
-       "name": "skills-site"
-      }
-     ],
+     "added": 0,
+     "removed": 0,
+     "scripts": [],
      "access": {
       "tools": [],
       "hooks": []
@@ -15573,7 +15533,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -15614,7 +15574,7 @@
      "limite": 0,
      "binarios": 0,
      "fonte": 0,
-     "lidos": 218,
+     "lidos": 223,
      "cobertura": "completa",
      "via": "fora"
     }
@@ -15865,7 +15825,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -16008,7 +15968,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -16050,7 +16010,7 @@
       "arquivo": "Ghidra/RuntimeScripts/support/gradle/gradle-wrapper.jar"
      }
     ],
-    "commit": "736b8ecb945d6ccda4abd332ab83484770a169f0",
+    "commit": "9b9a220484fd71b5b0f7ab0d6a97dfd8efd9e3d7",
     "arquivos": 229,
     "arquivosSha256": "fda03848c2816814d4c85efd7b596aa19b750f13cabbfcef23ee374ec1c64f97",
     "leitura": {
@@ -16063,15 +16023,15 @@
      "via": "fora"
     },
     "changes": {
-     "from": "2cd632d165458b778557647ad81bd0b3ac93b68e",
-     "at": "2026-12-09",
+     "from": "736b8ecb945d6ccda4abd332ab83484770a169f0",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 116,
-     "removed": 142,
+     "added": 0,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -16411,7 +16371,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -16519,7 +16479,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -17387,7 +17347,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",
@@ -17423,7 +17383,7 @@
      }
     ],
     "achados": [],
-    "commit": "e2b569007aca386666d430ef6bd8476a84936b2c",
+    "commit": "a0f8fab815d428302fae10605960bc1a78794233",
     "arquivos": 168,
     "arquivosSha256": "b84cc6e5f75aa1f092cfaac5396c225d3a1e67e894a6d17502e9480c9624e3e4",
     "leitura": {
@@ -17436,15 +17396,15 @@
      "via": "fora"
     },
     "changes": {
-     "from": "dab79f9e6caeb43410bc52cb8b09bc35fbd5761b",
-     "at": "2026-12-09",
+     "from": "e2b569007aca386666d430ef6bd8476a84936b2c",
+     "at": "2026-12-11",
      "findings": [],
      "instructions": {
       "files": [],
       "lines": 0
      },
-     "added": 65,
-     "removed": 3,
+     "added": 12,
+     "removed": 0,
      "scripts": [],
      "access": {
       "tools": [],
@@ -18287,7 +18247,7 @@
    },
    "seg": {
     "nivel": "ok",
-    "verificadoEm": "2026-12-09",
+    "verificadoEm": "2026-12-11",
     "checks": [
      {
       "id": "origem",

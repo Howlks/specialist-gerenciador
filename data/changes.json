@@ -221,14 +221,14 @@
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "eed66ae3859a5f93dfa2d150001358482dbd7c62",
+   "version": "fa590dc689738fe3f19148be4c3de1e0664e951e",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "de0b6c4363eca22369c472f9bab55342958697d1",
+   "version": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
    "archived": false,
    "stale": false
   },
@@ -361,7 +361,7 @@
   "expo": {
    "name": "Expo Skills",
    "seal": "ok",
-   "version": "d7589dd9875ad491421babcd1cc530a330cee9d4",
+   "version": "612db15b0997d15eb5632e768a85fd5c10d6e25f",
    "archived": false,
    "stale": false
   },
@@ -417,7 +417,7 @@
   "frontend-design": {
    "name": "Frontend Design",
    "seal": "ok",
-   "version": "4e594c24ccc40b701c7e2966896132f353cb8503",
+   "version": "2129cb698e2d84db817eeb381d24d0c770a4d7fd",
    "archived": false,
    "stale": false
   },
@@ -438,7 +438,7 @@
   "ghidra": {
    "name": "Ghidra",
    "seal": "ok",
-   "version": "736b8ecb945d6ccda4abd332ab83484770a169f0",
+   "version": "9b9a220484fd71b5b0f7ab0d6a97dfd8efd9e3d7",
    "archived": false,
    "stale": false
   },
@@ -683,7 +683,7 @@
   "phaser": {
    "name": "Phaser Skills",
    "seal": "ok",
-   "version": "6ec1b74c19b97045f2df23f7a3658fcd15d81ace",
+   "version": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
    "archived": false,
    "stale": false
   },
@@ -697,7 +697,7 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "954f81afe2c4cf9caa5da46a65a307831d7554fa",
+   "version": "a01a6ab31664b05cae989d2037fa3aa373002f46",
    "archived": false,
    "stale": false
   },
@@ -711,7 +711,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "e2b569007aca386666d430ef6bd8476a84936b2c",
+   "version": "a0f8fab815d428302fae10605960bc1a78794233",
    "archived": false,
    "stale": false
   },
@@ -767,7 +767,7 @@
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "58e4f6c07df84e8235cca0f73fb869ca1661d618",
+   "version": "8e4567e7c7d1905eb160a7b44ccfbe2fc87526fa",
    "archived": false,
    "stale": false
   },
@@ -823,7 +823,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "fbb866474a8a513b2379399d50b0d3379cbefef6",
+   "version": "85d9d8601d7c6a1399ecc924a4124d5080961e32",
    "archived": false,
    "stale": false
   },
@@ -984,7 +984,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "de0b6c4363eca22369c472f9bab55342958697d1",
+   "version": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
    "archived": false,
    "stale": false
   },
