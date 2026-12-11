@@ -1,6 +1,6 @@
 # Architecture
 
-Specialist Agent is a monorepo with npm workspaces. Each part of the product is a package with a single responsibility, strict TypeScript and its own tests. The business rules (catalog, dependencies, install plan, whether it runs on the PC) exist only once, in `packages/core`, and are the same on the site, in the manager and in the terminal.
+Specialist Agent is a monorepo with npm workspaces. Each part of the product is a package with a single responsibility; the code packages have strict TypeScript and their own tests. The business rules (catalog, dependencies, install plan, whether it runs on the PC) exist only once, in `packages/core`, and are the same on the site, in the manager and in the terminal.
 
 ```
 specialist-agent/
@@ -14,7 +14,9 @@ specialist-agent/
 │   └── brand/        colors, fonts and logos
 ├── data/             the catalog source, curation and configuration (edited by hand)
 ├── catalog/          the generated public catalog (the terminal and the manager read from here)
+├── plugins/          the Claude Code plugin that turns on the MCP connector
 ├── scripts/          data build, security, curation and publishing
+├── tests/            the tests of the scripts and of the workflows (`npm run test:root`)
 └── docs/
 ```
 
@@ -40,7 +42,8 @@ specialist-agent/
 
 ## Modules
 
-Each of the six modules has an `AGENTS.md` that says what it has, how to check it, what it may import and what to watch out for: [apps/manager](../apps/manager/AGENTS.md), [apps/web](../apps/web/AGENTS.md), [packages/core](../packages/core/AGENTS.md), [packages/cli](../packages/cli/AGENTS.md), [packages/sync](../packages/sync/AGENTS.md) and [packages/brand](../packages/brand/AGENTS.md). The imports between them are tested (`docs/specs/operations/method-gates.md` R1 to R9).
+Each of the six modules has an `AGENTS.md` that says what it has, how to check it, what it may import and what to watch out for: [apps/manager](../apps/manager/AGENTS.md), [apps/web](../apps/web/AGENTS.md), [packages/core](../packages/core/AGENTS.md), [packages/cli](../packages/cli/AGENTS.md), [packages/sync](../packages/sync/AGENTS.md) and [packages/brand](../packages/brand/AGENTS.md). The imports between them are tested (`docs/specs/operations/method-gates.md` R1 to R8).
+
 ## Commands
 
 | Command | What it does |
@@ -48,7 +51,7 @@ Each of the six modules has an `AGENTS.md` that says what it has, how to check i
 | `npm install` | installs everything (once) |
 | `npm test` | validates the catalog and runs all the tests |
 | `npm run typecheck` | checks the types |
-| `npm run cli -- catalogo voz` | runs the terminal straight from the code |
+| `npm run cli -- catalog voz` | runs the terminal straight from the code |
 | `npm run build -w specialist-agent` | builds the npm package in `packages/cli/dist` (terminal, agent and window) |
 | `npm run app` | opens the manager from the code, without installing |
 | `npm run check -- core` | before a commit: the types and the tests of one module (`manager`, `web`, `core`, `cli`, `sync`, `brand` or `root`), then the spec references |
