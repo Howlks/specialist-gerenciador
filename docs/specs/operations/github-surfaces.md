@@ -17,7 +17,7 @@ R6. Discussions: the five categories have English names, set in the GitHub UI by
 R7. The pull request template is English first, with the Portuguese line after each heading and checkbox.
 R8. Workflows: every workflow `name:`, job `name:` and step `name:` is "English · Português" ("Validate · Validar", "Publish site · Publicar o site"); a job without a name would show its Portuguese id in the Actions tab and in the pull request checks. The matrix job of "Install test" is named per case, "<os> (system Node · Node do sistema)" or "<os> (own Node · Node próprio)"; its matrix values (`sistema`, `proprio`) stay, because `check-agent.mjs --node` reads them. No check is required by the ruleset (`supply-chain.md` R17), so the check names can change. The `workflow_run.workflows` list of "Publish site" names the new display names in the same change. The workflow file names, the job ids, the environments (`lancar`, `npm`) and the repository variables keep their names: npm trusted publishing and the owner's settings point at them. Bot commits are in English (`chore(community): update the showcase`, `chore(catalog): update the stats and the security check`, `chore(catalog): update the security check`); error annotations are English first; plain log lines are English. Dependabot's group names, which show in its pull request titles, are `production` and `development`.
 R9. Release notes: the headings are "Breaking changes · Mudanças grandes", "New features · Novidades", "Fixes and improvements · Correções e melhorias" and "How to install · Como instalar", the install text English then Portuguese, and "Internal changes. · Ajustes internos." with no weighty commit. No installed version parses the notes by heading: the manager's "Novidades da versão" shows the Release body as plain text, and the site, `packages/core` and the scripts do not read it (`versioning-and-release.md` R6).
-R10. Robot issue bodies and comments are English first: the weekly candidates (the topic headings too), the catalog review, the video suggestions comment and its standing issue body, the claim comment (already so) and the back-to-review comment.
+R10. Robot issue bodies and comments are English first: the weekly candidates (the topic headings too), the catalog review, the video suggestions comment and its standing issue body, the newsletter draft notice (`operations/weekly-newsletter.md` R13), the claim comment (already so) and the back-to-review comment.
 
 ## Files
 
@@ -27,7 +27,7 @@ R10. Robot issue bodies and comments are English first: the weekly candidates (t
 - `scripts/community.mjs` — the showcase query per label name and the approval of either name (R3)
 - `scripts/claims.mjs` — `runPlan`, the approval of either name (R3)
 - `scripts/version.mjs` — the release note headings (R9)
-- `scripts/discover.mjs`, `scripts/update.mjs`, `scripts/video-suggestions.mjs` — the robot issue bodies and comments (R10)
+- `scripts/discover.mjs`, `scripts/update.mjs`, `scripts/video-suggestions.mjs`, `scripts/newsletter-notice.mjs` — the robot issue bodies and comments (R10)
 - `.github/workflows/labels.yml` — "Sync labels" (R2)
 - `.github/ISSUE_TEMPLATE/` — the issue forms and the chooser (R5, R6); `.github/DISCUSSION_TEMPLATE/` — the discussion forms (R6)
 - `.github/pull_request_template.md` (R7); `.github/dependabot.yml` (R8)

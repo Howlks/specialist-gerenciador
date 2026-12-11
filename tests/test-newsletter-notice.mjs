@@ -27,9 +27,9 @@ test("the issue: the file and the commit linked, the steps to publish, English f
       `1. [Edit the file](${edit}) and choose "Create a new branch for this commit and start a pull request". Never commit it to \`v3\` straight away.`,
       "2. Fill in `title` and `titleEn`, read the three sections and add your own text under a `## ` heading of yours.",
       "3. Change `published: false` to `published: true`.",
-      '4. Open the pull request. "Validate" checks the file; merge it with `npm run ship -- <number>`.',
+      '4. Open the pull request, with a title like `chore(newsletter): publish 2026-W50`. If another pull request of yours is open, add the `urgent` label to this one. "Validate" checks the file; merge it with `npm run ship -- <number>`.',
       "",
-      "While the file says `published: false`, a later run of the same week rewrites only the generated sections.",
+      "While the file says `published: false`, a later run of the same week rewrites only the generated sections; if that makes your pull request conflict, update its branch.",
       "",
       "---",
       "",
@@ -40,9 +40,9 @@ test("the issue: the file and the commit linked, the steps to publish, English f
       `1. [Edite o arquivo](${edit}) e escolha "Create a new branch for this commit and start a pull request". Nunca faça o commit direto no \`v3\`.`,
       "2. Preencha `title` e `titleEn`, leia as três seções e escreva o seu texto sob um título `## ` seu.",
       "3. Troque `published: false` por `published: true`.",
-      '4. Abra o pull request. O "Validate" confere o arquivo; faça o merge com `npm run ship -- <número>`.',
+      '4. Abra o pull request, com um título como `chore(newsletter): publish 2026-W50`. Se outro pull request seu estiver aberto, ponha o rótulo `urgent` neste. O "Validate" confere o arquivo; faça o merge com `npm run ship -- <número>`.',
       "",
-      "Enquanto o arquivo disser `published: false`, outra rodada da mesma semana reescreve só as seções geradas.",
+      "Enquanto o arquivo disser `published: false`, outra rodada da mesma semana reescreve só as seções geradas; se isso deixar o seu pull request em conflito, atualize o branch dele.",
       "",
     ].join("\n"),
   );
@@ -66,17 +66,24 @@ test("what the issue does not take: a file outside the drafts, a week that does 
   for (const repo of ["", "Howlks", "Howlks/a b", "a/b/c", "a/b)[x"]) refused({ repo }, /^Error: not a repository/);
   for (const branch of ["", "v3 x", "v3)", "a\nb"]) refused({ branch }, /^Error: not a branch name/);
   for (const server of ["", "http://github.com", "https://github.com/x", "https://git hub.com"]) refused({ server }, /^Error: not a server address/);
+  // The reason names the value refused.
+  assert.throws(() => noticeBody({ file: "README.md", commit: COMMIT }), { message: 'not a draft of data/newsletter/: "README.md"' });
 });
 
 test("the command: the file and the commit as arguments, the rest from the run; the text on stdout", () => {
-  const env = { ...process.env, GITHUB_REPOSITORY: "Howlks/specialist-gerenciador", GITHUB_REF_NAME: "v3", GITHUB_SERVER_URL: "https://github.com" };
+  const env = { ...process.env, GITHUB_REPOSITORY: "Fork/copy", GITHUB_REF_NAME: "main", GITHUB_SERVER_URL: "https://git.example" };
   const ok = spawnSync(process.execPath, [SCRIPT, FILE, COMMIT], { encoding: "utf8", env });
   assert.equal(ok.status, 0, ok.stderr);
-  assert.equal(ok.stdout, noticeBody({ file: FILE, commit: COMMIT }));
-  // Outside a run: the repository, the branch and the server of this project.
+  assert.equal(ok.stdout, noticeBody({ file: FILE, commit: COMMIT, repo: "Fork/copy", branch: "main", server: "https://git.example" }));
+  // Outside a run, or a variable set but empty: the repository, the branch and the server of this project.
   const bare = { ...process.env };
   for (const key of ["GITHUB_REPOSITORY", "GITHUB_REF_NAME", "GITHUB_SERVER_URL"]) delete bare[key];
-  assert.equal(spawnSync(process.execPath, [SCRIPT, FILE, COMMIT], { encoding: "utf8", env: bare }).stdout, ok.stdout);
+  const empty = { ...process.env, GITHUB_REPOSITORY: "", GITHUB_REF_NAME: "", GITHUB_SERVER_URL: "" };
+  for (const outside of [bare, empty]) {
+    const run = spawnSync(process.execPath, [SCRIPT, FILE, COMMIT], { encoding: "utf8", env: outside });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, noticeBody({ file: FILE, commit: COMMIT }));
+  }
   // A missing or wrong argument: exit 1, the reason, nothing on stdout.
   for (const args of [[], [FILE], [FILE, "abc"], ["README.md", COMMIT], [FILE, COMMIT, "more"]]) {
     const bad = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8", env });

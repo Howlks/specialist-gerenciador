@@ -39,9 +39,9 @@ export function noticeBody({ file, commit, repo = DEFAULT_REPO, branch = "v3", s
     `1. [Edit the file](${edit}) and choose ${choice}. Never commit it to \`${branch}\` straight away.`,
     "2. Fill in `title` and `titleEn`, read the three sections and add your own text under a `## ` heading of yours.",
     "3. Change `published: false` to `published: true`.",
-    '4. Open the pull request. "Validate" checks the file; merge it with `npm run ship -- <number>`.',
+    `4. Open the pull request, with a title like \`chore(newsletter): publish ${week}\`. If another pull request of yours is open, add the \`urgent\` label to this one. "Validate" checks the file; merge it with \`npm run ship -- <number>\`.`,
     "",
-    "While the file says `published: false`, a later run of the same week rewrites only the generated sections.",
+    "While the file says `published: false`, a later run of the same week rewrites only the generated sections; if that makes your pull request conflict, update its branch.",
     "",
     "---",
     "",
@@ -52,9 +52,9 @@ export function noticeBody({ file, commit, repo = DEFAULT_REPO, branch = "v3", s
     `1. [Edite o arquivo](${edit}) e escolha ${choice}. Nunca faça o commit direto no \`${branch}\`.`,
     "2. Preencha `title` e `titleEn`, leia as três seções e escreva o seu texto sob um título `## ` seu.",
     "3. Troque `published: false` por `published: true`.",
-    '4. Abra o pull request. O "Validate" confere o arquivo; faça o merge com `npm run ship -- <número>`.',
+    `4. Abra o pull request, com um título como \`chore(newsletter): publish ${week}\`. Se outro pull request seu estiver aberto, ponha o rótulo \`urgent\` neste. O "Validate" confere o arquivo; faça o merge com \`npm run ship -- <número>\`.`,
     "",
-    "Enquanto o arquivo disser `published: false`, outra rodada da mesma semana reescreve só as seções geradas.",
+    "Enquanto o arquivo disser `published: false`, outra rodada da mesma semana reescreve só as seções geradas; se isso deixar o seu pull request em conflito, atualize o branch dele.",
     "",
   ].join("\n");
 }

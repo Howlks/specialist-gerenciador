@@ -65,9 +65,12 @@ jobs:
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
-              # Only a push that went through: the draft of the commit just pushed, and that commit.
-              echo "file=$(git diff-tree --no-commit-id --name-only -r HEAD -- data/newsletter | head -n 1)" >> "$GITHUB_OUTPUT"
-              echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              # Only a push that carried this run's commit: the rebase drops it when the same draft is already on the
+              # branch (a run of an older commit, "Re-run all jobs"). Then the draft of that commit, and the commit.
+              if [ -n "$(git rev-list FETCH_HEAD..HEAD)" ]; then
+                echo "file=$(git diff-tree --no-commit-id --name-only -r HEAD -- data/newsletter | head -n 1)" >> "$GITHUB_OUTPUT"
+                echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              fi
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
@@ -93,12 +96,14 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      # The file and the commit come from the first job as variables, never into the script text.
-      - name: Open the issue · Abrir a issue
+      # The file and the commit come from the first job as variables, never into the script text, and the step that
+      # writes the text has no token.
+      - name: Write the notice · Escrever o aviso
         env:
           FILE: ${{ needs.draft.outputs.file }}
           COMMIT: ${{ needs.draft.outputs.commit }}
+        run: node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/aviso.md"
+      - name: Open the issue · Abrir a issue
+        env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/aviso.md"
-          node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/aviso.md"
+        run: node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/aviso.md"
