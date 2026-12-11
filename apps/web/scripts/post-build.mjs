@@ -16,10 +16,11 @@ for (const [old, current] of Object.entries(LEGACY_FILES)) {
   copyFileSync(join(OUT, current), join(OUT, old));
 }
 
-// One page per catalog item (site/item-page.md R1) and per official pack (site/pack-page.md R1): the folder copy below
-// needs items/<id>/ and packs/<id>/ to exist, and the Linux build does not always make them.
+// One page per catalog item (site/item-page.md R1), its report in each language (site/security-and-seals.md R20) and one
+// per official pack (site/pack-page.md R1): the folder copy below needs items/<id>/, security/<id>/, pt/security/<id>/ and
+// packs/<id>/ to exist, and the Linux build does not always make them.
 const CATALOG = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/catalog.json", import.meta.url)), "utf8"));
-const itemPages = CATALOG.itens.map((m) => `items/${m.id}`);
+const itemPages = CATALOG.itens.flatMap((m) => [`items/${m.id}`, `security/${m.id}`, `pt/security/${m.id}`]);
 const packPages = CATALOG.pacotes.map((p) => `packs/${p.id}`);
 // The newsletter list and one page per published issue (site/newsletter.md R1, R2): the same, and with no issue the
 // list has no page under it to make its folder.
@@ -58,7 +59,7 @@ for (const [parent, name] of nextFolders(OUT)) {
 }
 
 const redirectPages = Object.keys(REDIRECTS).map((route) => route.slice(1) + ".html");
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "feed.xml", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));

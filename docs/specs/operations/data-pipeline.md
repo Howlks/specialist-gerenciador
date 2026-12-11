@@ -43,7 +43,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 - `scripts/feed-app.mjs:13` — `agentPackage`; `:20` — `buildAppFeed`; `:50` — `githubOf` (R7)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`; `:117` — `checkCoursesConfig`
 - `apps/web/scripts/prepare.mjs:18` — checks the files in `catalog/`
-- `apps/web/scripts/feed-hash.mjs` — `feedHashProblem`, run by `apps/web/scripts/post-build.mjs:67` on the export (R7)
+- `apps/web/scripts/feed-hash.mjs` — `feedHashProblem`, run by `apps/web/scripts/post-build.mjs:68` on the export (R7)
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
 - `.gitignore:11-16` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`
 

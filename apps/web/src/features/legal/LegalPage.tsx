@@ -4,10 +4,9 @@ import { CATALOG } from '@/lib/catalog'
 import { driveShareOn } from '@/lib/config'
 import { RAW_CONFIG, publicConfig } from '@/lib/data.server'
 import { longDate } from '@/lib/format'
-import { PAGE_ORDER, PAGES, type LegalPage as LegalPageId } from '@/lib/pages'
-import { CubeParts } from '@/components/Logo'
-import { BackToTop } from '../layout/BackToTop'
+import { PAGES, type LegalPage as LegalPageId } from '@/lib/pages'
 import { UI, type LegalConfig, type LegalContext, type GeneratedPage } from './common'
+import { LegalShell } from './LegalShell'
 import { privacyPage } from './privacy'
 import { securityPage } from './security'
 import { termsPage } from './terms'
@@ -22,7 +21,6 @@ const GENERATORS: Record<LegalPageId, (ctx: LegalContext) => GeneratedPage> = {
   security: securityPage,
 }
 const CFG = RAW_CONFIG as LegalConfig
-const PARTS = { top: '', left: '', right: '', f1: '', f2: '' }
 
 const DRIVE_SHARE = driveShareOn(publicConfig())
 
@@ -45,36 +43,10 @@ export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
   const other: Lang = lang === 'en' ? 'pt' : 'en'
   const { title, body } = buildPage(page, lang)
   return (
-    <div className={s.page}>
-      <div className={s.wrap}>
-        <header className={s.top}>
-          <a className={s.brand} href={ui.home}>
-            <svg viewBox="5 10.9 54 54" aria-hidden="true">
-              <CubeParts cls={PARTS} />
-            </svg>
-            <span>
-              Specialist <b>Agent</b>
-            </span>
-          </a>
-          <nav className={s.nav}>
-            {PAGE_ORDER.map((p, i) => (
-              <a key={p} href={`/${PAGES[p][lang]}`} aria-current={p === page ? 'page' : undefined}>
-                {ui.nav[i]}
-              </a>
-            ))}
-            <a className={s.language} href={`/${PAGES[page][other]}`} hrefLang={ui.other.hreflang} lang={ui.other.lang}>
-              {ui.other.name}
-            </a>
-          </nav>
-        </header>
-        <main>
-          <h1 className={s.title}>{title}</h1>
-          <p className={s.muted}>{ui.updated(longDate(CATALOG.atualizadoEm, lang))}</p>
-          <div className={s.body} dangerouslySetInnerHTML={{ __html: body }} />
-        </main>
-        <footer className={s.footer}>{ui.footer(CFG.marca.nome)}</footer>
-      </div>
-      <BackToTop lang={lang} />
-    </div>
+    <LegalShell lang={lang} current={page} otherHref={`/${PAGES[page][other]}`} brand={CFG.marca.nome}>
+      <h1 className={s.title}>{title}</h1>
+      <p className={s.muted}>{ui.updated(longDate(CATALOG.atualizadoEm, lang))}</p>
+      <div className={s.body} dangerouslySetInnerHTML={{ __html: body }} />
+    </LegalShell>
   )
 }

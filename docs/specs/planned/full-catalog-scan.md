@@ -9,7 +9,7 @@ The daily code read starts covering every catalog item, not only `plugin`, `mod`
 ## Rules
 
 **What is read**
-R1. Every item has its repository (`item.repo`) scanned, of any type, including `app`, `lib` and `cli`: today 62 of the 142 repositories, with 80 missing (82 items). `shouldScan` (`scripts/security-rules.mjs:1030`) applies to all and the seal uses the scan result, not only the package findings (`scripts/public-catalog.mjs:16-18`). Changes `operations/catalog-security.md` R4 and R13 and `operations/data-pipeline.md` R15.
+R1. Every item has its repository (`item.repo`) scanned, of any type, including `app`, `lib` and `cli`: today 62 of the 142 repositories, with 80 missing (82 items). `shouldScan` (`scripts/security-rules.mjs:1014`) applies to all and the seal uses the scan result, not only the package findings (`scripts/public-catalog.mjs:16-18`). Changes `operations/catalog-security.md` R4 and R13 and `operations/data-pipeline.md` R15.
 R2. `.rb`, `.go`, `.rs` and `.php` go into `CODE` and go through the code patterns of `operations/catalog-security.md` R9, with what each language uses. `_test.go` and `spec/` stay out, like `test/`.
 
 - `credenciais` (only on the line that reads the file): Go `os.ReadFile`, `ioutil.ReadFile`, `os.Open`; Ruby `File.read`, `File.open`, `IO.read`; Rust `fs::read`, `fs::read_to_string`, `File::open`; PHP `file_get_contents`, `fopen`, `readfile`.
@@ -41,7 +41,7 @@ R14. The run that reads the 142 repositories again is manual and local (`node sc
 ## Files
 
 - Built in PR1: `scripts/security-rules.mjs`, `scripts/security.mjs`, `scripts/public-catalog.mjs` and `data/config.json` (see `operations/catalog-security.md` Files); `apps/web/src/lib/i18n/security-ids.ts`, `apps/web/src/lib/i18n/texts/security.ts` and `apps/manager/src/interface/src/i18n/*/base.ts` got the `pos-instalacao` and `binario` texts and the site's new `conteudo` text (R12)
-- `apps/web/src/lib/catalog/types.ts:88` — `Security` type with `leitura`; `apps/web/src/features/security/security.ts:46` — `securityTip` (R13); `apps/web/src/features/security/SecuritySection.tsx:46` — block (R11)
+- `apps/web/src/lib/catalog/types.ts:88` — `Security` type with `leitura`; `apps/web/src/features/security/security.ts:46` — `securityTip` (R13); `apps/web/src/features/security/SecuritySection.tsx:15` — block (R11)
 - `apps/manager/src/shared/catalog.ts:18` — `Security` type; `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — block; `apps/manager/src/interface/src/i18n/pt/base.ts:35` and `apps/manager/src/interface/src/i18n/en/base.ts:36` — `segc.conteudo` text (R11, R12)
 - Specs that change together: `operations/catalog-security.md` R3, R4, R9, R13 and R22 to R27, `operations/data-pipeline.md` R15 and `core/catalog-format.md` R5 (done in PR1); `site/security-and-seals.md` R5 and R12; `manager/drawer-and-media.md` R12. In phase 2: R13 (`nao-analisado` no longer applies to app, lib and cli that were read) and R14 (the `instrucoes` and `codigo` layers are no longer "não conferido" for them). The 8 `repo` items of type `app`, `cli` and `lib` start coming out with `seg.commit`, and phase 2 R2 starts applying to them.
 

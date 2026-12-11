@@ -14,7 +14,7 @@ const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(joi
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   it('has everything GitHub Pages, the CLI and the app need', () => {
-    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'feed.xml', 'newsletter.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
+    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'pt/security/index.html', 'security/index.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'feed.xml', 'newsletter.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     // Nothing shipped reads /cursos.json, so it is gone; the old logo names too.
     expect(['cursos.json', 'logo-completo.svg', 'logo-completo-animado.svg'].filter((f) => existsSync(join(OUT, f)))).toEqual([])
@@ -76,6 +76,16 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Superpowers · ${config.marca.nome}`)
     expect(html).toMatch(/<h1[^>]*>Superpowers<\/h1>/)
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
+  })
+  it('every catalog item has its report in both languages, with its folders, and none in the sitemap (security-and-seals.md R20)', () => {
+    const items: { id: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    const missing = items.flatMap((m) => [`security/${m.id}.html`, `security/${m.id}/index.html`, `pt/security/${m.id}.html`, `pt/security/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const html = read('pt/security/superpowers.html')
+    expect(html).toContain('<html lang="pt-BR"')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/pt/security/superpowers"`)
+    expect(read('security/superpowers.html')).toContain('<html lang="en"')
+    expect(read('sitemap.xml')).not.toContain('/security/')
   })
   it('every official pack has packs/<id>.html and packs/<id>/index.html, with its own title and canonical (pack-page.md R1, R11)', () => {
     const packs: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes

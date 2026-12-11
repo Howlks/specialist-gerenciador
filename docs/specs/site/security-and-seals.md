@@ -4,6 +4,7 @@
 
 ## What it does
 Shows the security seal of each item, with the checks and the findings of the daily check.
+Each item also gets a report page with the analyzed commit, the hash of the files read and the findings by layer.
 It also generates the "Instalar com Specialist Agent" ("Install with Specialist Agent") seal for the README of other projects.
 The site only shows: the calculation is done by `scripts/security.mjs` (operations spec). The commit shown is the one scanned, while installing takes the current `HEAD` (pinning it is in `planned/security-phase-2.md`), and only some items get their content scanned; the rest get package findings only (`planned/full-catalog-scan.md`).
 
@@ -13,7 +14,7 @@ R1. Levels: `ok`, `atencao`, `risco`. An item without `seg` shows no seal.
 R2. The curation review (`seg.revisado.nivel`) beats the automatic check.
 R3. The seal shows on the item card, in the drawer and in the "Ache o seu pack" ("Find your pack") result.
 R4. The seal tooltip carries the summary, the check date and whether curation reviewed it. When the review changes the level, the summary (`seg.sum.rev.<nivel>`) says the curation set it; otherwise it speaks of the automatic analysis (`seg.sum.<nivel>`). The drawer summary follows the same rule.
-R5. Drawer section: summary with date and short commit ("Analisado em <data>, no commit <7 hex>." / "Analyzed on <date>, at commit <7 hex>."), next to the summary the label the core computes (`securityLabel`, `planned/security-phase-2.md` R13) with its tooltip ("Bloqueado pela curadoria" (Blocked by curation), "Código não lido" (Code not read), "Instala uma versão fixa" (Installs a pinned version) or "Pode instalar uma versão mais nova" (May install a newer version); none for `risco`, which the seal already says; a screen reader reads the tooltip right after it), curation note (`notaEn` in English, when it exists), findings, "bom saber" ("Good to know"), the 8 checks and a link to the security page in the current language. The short commit is the first 7 characters and only shows when the commit has 7 to 40 hex characters. On the site `seg.commit` alone does not make the label `fixado` (`labelOf` passes `commitPinned: false`): the site scripts still clone HEAD (`planned/security-phase-2.md` R18), so only exact package versions do.
+R5. Drawer section: summary with date and short commit ("Analisado em <data>, no commit <7 hex>." / "Analyzed on <date>, at commit <7 hex>."), next to the summary the label the core computes (`securityLabel`, `planned/security-phase-2.md` R13) with its tooltip ("Bloqueado pela curadoria" (Blocked by curation), "Código não lido" (Code not read), "Instala uma versão fixa" (Installs a pinned version) or "Pode instalar uma versão mais nova" (May install a newer version); none for `risco`, which the seal already says; a screen reader reads the tooltip right after it), curation note (`notaEn` in English, when it exists), findings, "bom saber" ("Good to know"), the 8 checks, a link to the item's report (R20, "Ver o relatório completo" ("See the full report")) and a link to the security page, both in the current language. The short commit is the first 7 characters and only shows when the commit has 7 to 40 hex characters. On the site `seg.commit` alone does not make the label `fixado` (`labelOf` passes `commitPinned: false`): the site scripts still clone HEAD (`planned/security-phase-2.md` R18), so only exact package versions do.
 R6. A finding of level `info` goes in "bom saber" ("Good to know") and does not change the seal.
 R7. Check: `ok`, failed or not applicable. "Oficial" ("Official") without a seal counts as not applicable. A check with an id outside the 8 is dropped.
 R8. The finding's file shows. The package finding shows its package (`pacote`) and up to 5 advisory ids (`falhas`). Code snippet and line never reach the site.
@@ -33,16 +34,23 @@ R17. The finding text first uses the level key (`seg.f.<id>.<nivel>`), then the 
 R18. With a seal, the drawer's "Confiança" section does not repeat the new project and stale warnings.
 R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `seg.whenV`, `seg.reviewed`, `seg.link`, `seg.packRisk`, `seg.setRisk`, `seg.label.*`, `seg.labelTip.*`) say "Analisado" ("Analyzed") and "análise" ("analysis"), never verified, safe, secure, seguro, segura or guaranteed. The risk warnings the build writes on the item and on the pack (`risco`, `en.risco`, `scripts/public-catalog.mjs:28-31`), the `seal.r3` of the `/badge` page and the descriptions of `search_catalog` and `get_item` in the MCP also speak of "análise de segurança" ("security analysis").
 
+### Per-item report
+R20. Each catalog item has `/pt/security/<id>` and `/security/<id>` in the static build, in the groups of the legal pages, with their header and footer; another id falls on `404.html`. The language link goes to the same report in the other language, and a link goes back to the item page (`/items/<id>?lang=<pt|en>`, in the report's language). The reports are not in `sitemap.xml`.
+R21. With `seg`: the summary with the date and "Revisado pela curadoria" when reviewed (R4), the label with its tooltip as text (R5) and the curation note. Then "O que a análise leu" ("What the analysis read"): with `seg.commit`, the full commit (40 hex, linking to `https://github.com/<repo>/tree/<commit>`, "ver no GitHub"), `arquivos` and `arquivosSha256` with how to compute it again (`planned/security-phase-2.md` R1); without it but with the `conteudo` check answered, the commit read is not released yet (`planned/security-phase-2.md` R17) and the files read come from `seg.leitura.lidos`; with `conteudo` unanswered, "O código deste item não foi lido" ("This item's code was not read"). Each value only when the catalog has it. Without `seg`: "Este item ainda não foi analisado" ("This item has not been analyzed yet") and no layers.
+R22. The findings by layer, in the order of `securityLayers` (`packages/core/src/security-layers.ts`): `instalacao`, `instrucoes`, `codigo`, `pacotes` and `reputacao` (`planned/security-phase-2.md` R14). A layer whose checks have a result is "Conferido" ("Checked"), with its findings or "Nenhum aviso" ("No warnings"); `instalacao` also needs an install line. One without is "Não conferido" ("Not checked"), never with "Nenhum aviso"; it still lists a finding it has, and for `instrucoes` and `codigo` says it comes from an earlier reading. `pacotes` shows only when the plan runs a registry package the analysis queries (`packagesOf`: `npx`, `bunx`, `pnpm dlx` or `uvx`, not a git or URL address), or a finding names one, and is then "Conferido".
+R23. A finding shows as in R8 and R17: the text, the file, the package and up to 5 advisory ids, never a snippet or a line.
+
 ## Files
-- `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:37`, `summaryKey`
+- `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:38`, `summaryKey`
 - `apps/web/src/features/security/SecuritySeal.tsx:8` — seal
-- `apps/web/src/features/security/SecuritySection.tsx:46` — drawer section; `apps/web/src/features/security/security.ts:107` — `labelOf`, the label without `seg.commit` (R5)
+- `apps/web/src/features/security/SecuritySection.tsx:15` — drawer section; `apps/web/src/features/security/security.ts:107` — `labelOf`, the label without `seg.commit` (R5)
 - `apps/web/src/features/drawer/Trust.tsx:16` — new project and stale warnings only without a seal
 - `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the regular packs or makes the pack advanced
 - `apps/web/src/features/advanced/AdvancedNotice.tsx:13` — advanced use warning
 - `apps/web/src/features/legal/security.ts` — security page
 - `apps/web/src/features/seal/snippets.ts:17` — README seal snippet
 - `apps/web/src/features/seal/Seal.tsx:37` — the `/badge` page
+- `packages/core/src/security-layers.ts` — `securityLayers`, `findingLayer`, `runsPackage` (R22); `apps/web/src/features/security/SecurityReport.tsx` — the report (R20 to R23); `apps/web/src/features/security/FindingList.tsx` — a finding, in the drawer and in the report (R8, R23); `apps/web/src/app/(legal-pt)/pt/security/[id]/page.tsx` and `apps/web/src/app/(legal-en)/security/[id]/page.tsx` — its routes; `apps/web/src/features/legal/LegalShell.tsx` — the header and footer of the legal pages and of the report
 
 ## Tests
 - `apps/web/test/logic.test.ts` — the review beats the check; the summary says the curation set the level (R4)
@@ -53,7 +61,10 @@ R19. The seal and summary texts (`seg.h`, `seg.b.*`, `seg.sum.*`, `seg.when`, `s
 - `tests/test-security.mjs:150` — risk becomes advanced use, leaves the pack and the review undoes it; the risk warning says "análise" (R19)
 - `tests/test-security.mjs:172` — a pack whose items are all at risk becomes advanced use with the risk text, and the review undoes it (R11, R19)
 - `packages/cli/test/cli.test.ts:41` — `search_catalog` and `get_item` say "security analysis" (R19)
-- No test: R5 (`notaEn`, link), R7 (drop), R17 and R18.
+- `packages/core/test/security-layers.test.ts` — the layer of each finding, the order, when a layer ran (`instalacao` without an install line, `pacotes` with `packagesRead`), when `pacotes` shows (not for a git address), and no finding of the real catalog left out (R22)
+- `apps/web/test/security-report.test.tsx` — a route per item in both languages, the commit and its link, the hash, a commit not released yet and code not read, the layers with "Não conferido" and never "Nenhum aviso" there, no snippet or line, no layers without `seg`, the language and item links, the metadata, out of the sitemap and the drawer link (R5, R20 to R23)
+- `apps/web/test/export.test.ts` — `security/<id>.html`, `pt/security/<id>.html` and their folders for each item (R20)
+- No test: R5 (`notaEn`, the security page link), R7 (drop), R17 and R18.
 
 ## Known failures
 - Waits on the owner: the scheduled daily check only runs with the repository variable `SA_AUTOMACAO=ligada` (`.github/workflows/seguranca.yml:49`, `operations/gates-and-secrets.md`). Until it is turned on, the "todo dia" (every day) of the pages does not hold.

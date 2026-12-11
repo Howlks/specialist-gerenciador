@@ -46,8 +46,9 @@ describe('English routes and the redirects of the old addresses', () => {
 
   it('no page outside the redirects answers at an old address, and the Portuguese legal pages live under /pt/', () => {
     for (const old of OLD) expect(current).not.toContain(old)
-    expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/terms', '/pt/transparency'])
-    expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/terms', '/transparency'])
+    // Under the security page, the report of each item (security-and-seals.md R20).
+    expect([...pages['(legal-pt)']].sort()).toEqual(['/pt/privacy', '/pt/security', '/pt/security/[id]', '/pt/terms', '/pt/transparency'])
+    expect([...pages['(legal-en)']].sort()).toEqual(['/privacy', '/security', '/security/[id]', '/terms', '/transparency'])
     expect([...pages['(site)']].sort()).toEqual(['/', '/account', '/badge', '/community', '/explore', '/how-it-works', '/items/[id]', '/newsletter/[[...week]]', '/pack', '/packs', '/packs/[id]', '/profiles', '/setup', '/support'])
   })
 

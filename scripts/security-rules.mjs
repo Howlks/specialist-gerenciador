@@ -2,6 +2,10 @@
 // Pure functions, used by the build (public catalog) and by the weekly scan (scripts/security.mjs).
 import { posix } from "node:path";
 import { INSTRUCTION_FILE } from "../packages/core/src/release-changes.ts";
+// The install lines and the registry packages a command runs: one rule with the site report (security-phase-2 R14).
+import { installationLines, packagesOf } from "../packages/core/src/security-layers.ts";
+
+export { packagesOf };
 
 export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial", "comandos", "conteudo"];
 const YEAR = 365 * 864e5;
@@ -68,7 +72,6 @@ export function checksOrigin(url, repo) {
   });
 }
 
-const installationLines = (i = {}) => [...(i.c || []), ...(i.all || []), i.win || "", i.mac || "", i.pkgs ? "uv pip install " + i.pkgs : ""].filter(Boolean);
 const urlsOf = (text) => [...String(text).matchAll(/https?:\/\/[^\s"'|)]+/g)].map((m) => m[0]);
 
 // Checks where the install comes from and whether the commands have anything dangerous.
@@ -545,28 +548,7 @@ export function scanFile(filePath, text, repo = "", { cited = false } = {}) {
 
 // ---------- packages the item downloads and runs right away (npx, uvx) ----------
 
-const NPX = /\b(?:npx|bunx|pnpm\s+dlx)\s+((?:-[\w-]+\s+)*)((?:@[\w.-]+\/)?[a-zA-Z0-9][\w.-]*)(?:@([\w.-]+))?(?![\w.\-:+/])/g;
-const UVX = /\buvx\s+((?:(?:--python|-p|--with|--index-url|--extra-index-url|--index)\s+\S+\s+|-(?!-from\b)[\w-]+\s+)*)(?:--from\s+(\S+)\s+)?(?:-[\w-]+\s+)*([a-zA-Z0-9][\w.-]*)(?:(?:==|@)([\w.]+))?(?![\w.\-:+/])/g;
-
-// npm and PyPI packages cited in a command text. Local paths and git or URL addresses are left out: a name followed by
-// ":", "+" or "/" (github:owner/repo, git+https://..., https://..., owner/repo) is not a registry package.
-export function packagesOf(text) {
-  const list = [];
-  const joinPackage = (eco, nome, version) => {
-    const v = version && /^\d/.test(version) ? version : null;
-    if (nome && !list.some((p) => p.eco === eco && p.nome === nome)) list.push({ eco, nome, versao: v });
-  };
-  const t = String(text || "");
-  for (const m of t.matchAll(NPX)) joinPackage("npm", m[2], m[3]);
-  for (const m of t.matchAll(UVX)) {
-    if (!m[2]) joinPackage("PyPI", m[3], m[4]);
-    else if (!/[/:]/.test(m[2])) {
-      const from = /^([\w.-]+?)(?:\[[^\]]*\])?(?:==([\w.]+))?$/.exec(m[2]);
-      if (from) joinPackage("PyPI", from[1], from[2]);
-    }
-  }
-  return list;
-}
+// npm and PyPI packages cited in a command text: `packagesOf`, in `packages/core/src/security-layers.ts`.
 
 // The .mcp.json (and the plugin.json) keeps the command apart from the arguments: joins the two before searching.
 export function packagesInFile(filePath, text) {
