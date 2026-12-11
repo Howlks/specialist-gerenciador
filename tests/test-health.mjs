@@ -298,6 +298,20 @@ test("the command: --print writes nothing, a run keeps the issue, the exit codes
     assert.equal(await main([], { GITHUB_TOKEN: "t", GITHUB_REPOSITORY: "Howlks/specialist-gerenciador" }, { log: (l) => out.push(l), fetchFn: fakeFetch(routes, seen), root, now: NOW }), 0);
     assert.ok(seen.includes("POST /issues"), seen.join(" "));
     assert.equal(out.at(-1), "Opened issue #77: 0 robots failing, 1 branches, 0 pull requests, 1 specs.");
+    // Open with other lists: rewritten, and the comment with the counts.
+    seen = [];
+    let said = "";
+    const open = { number: 77, title: HEALTH_TITLE, state: "open", labels: [{ name: HEALTH_LABEL }], body: "Run of 2026-12-07\n\nold" };
+    const again = {
+      ...routes,
+      "GET /issues": (u) => [200, u.searchParams.get("labels") === HEALTH_LABEL ? [open] : []],
+      "PATCH /issues/77": () => [200, {}],
+      "POST /issues/77/comments": (u, init) => ((said = JSON.parse(init.body).body), [201, {}]),
+    };
+    assert.equal(await main([], {}, { log: (l) => out.push(l), fetchFn: fakeFetch(again, seen), root, now: NOW }), 0);
+    assert.ok(seen.includes("PATCH /issues/77") && !seen.includes("POST /issues"), seen.join(" "));
+    assert.equal(said, "The lists changed: 0 robots failing, 1 branches, 0 pull requests, 1 specs. · As listas mudaram: 0 robôs falhando, 1 branches, 0 pull requests, 1 specs.");
+    assert.equal(out.at(-1), "Rewrote issue #77: 0 robots failing, 1 branches, 0 pull requests, 1 specs.");
     // GitHub refuses: 1, with what it answered.
     out.length = 0;
     assert.equal(await main([], {}, { log: (l) => out.push(l), fetchFn: fakeFetch({ ...routes, "GET /pulls": () => [500, {}] }, []), root, now: NOW }), 1);
