@@ -32,7 +32,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-11 · Security, phase 2, the catalog hash: the site feed `app.json` carries the sha256 of `/catalog.json`, and the terminal (`--update`) and the agent keep a downloaded catalog only when it matches · #PRNUM · 3.14.0
+- 2026-12-11 · Security, phase 2, the catalog hash: the site feed `app.json` carries the sha256 of `/catalog.json`, and the terminal (`--update`) and the agent keep a downloaded catalog only when it matches · #288 · 3.14.0
 - 2026-12-11 · Module context, the spec index: `scripts/spec-index.mjs` writes the index of `docs/specs/README.md` from the specs, `npm test` and `npm run check` fail while it is out of date, and the index has a limit of 20,000 characters · #287
 - 2026-12-11 · Module context, the code map: `docs/ARCHITECTURE.md` keeps the map (the tree, how the parts connect, the modules, the commands, the publishing) under 6,000 characters, and the diagrams move to `docs/DIAGRAMS.md` · #286
 - 2026-12-11 · Module context, first slice: an `AGENTS.md` in each of the six modules, and `npm test` keeps what an agent reads under its limits (the root and module `AGENTS.md`, the registry, the flows, the decisions, the specs; the eleven long specs may only shrink) · #285
