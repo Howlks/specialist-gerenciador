@@ -65,6 +65,7 @@ test("labels: English names, 'English · Português' descriptions within GitHub'
   assert.deepEqual(labelNames("curation"), ["curation", "curadoria"]);
   assert.deepEqual(labelNames("in-review"), ["in-review", "em-analise"]);
   assert.deepEqual(labelNames("urgent"), ["urgent"]);
+  assert.deepEqual(labelNames("health"), ["health"]);
   assert.deepEqual(labelNames("pack"), ["pack"]);
 });
 

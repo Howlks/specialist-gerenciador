@@ -18,6 +18,7 @@ on:
       - "Suggest videos · Sugerir vídeos"
       - "Numbers dashboard · Painel de números"
       - "Weekly newsletter · Newsletter semanal"
+      - "Repository health · Saúde do repositório"
     types: [completed]
   workflow_dispatch:
     inputs:

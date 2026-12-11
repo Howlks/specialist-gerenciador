@@ -33,6 +33,8 @@ export const LABELS = {
   urgent: { color: "D93F0B", description: "Cannot wait for the open pull request · Não pode esperar o pull request aberto", old: [] },
   // Put by the robot watch (scripts/robot-watch.mjs) on the issue of a workflow that is failing.
   robot: { color: "B60205", description: "A robot of the repository is failing · Um robô do repositório está falhando", old: [] },
+  // Put by the weekly health report (scripts/health.mjs) on the one issue it keeps.
+  health: { color: "0E8A16", description: "Weekly health of the repository · Saúde semanal do repositório", old: [] },
 };
 
 const lower = (s) => String(s ?? "").toLowerCase();
@@ -86,9 +88,9 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
     ...(token ? { authorization: `Bearer ${token}` } : {}),
   };
   const call = async (method, path, body, { allow404 = false } = {}) => {
-    const r = await fetchFn(`https://api.github.com/repos/${repo}/${path}`, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const r = await fetchFn(`https://api.github.com/repos/${repo}${path ? `/${path}` : ""}`, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (allow404 && r.status === 404) return null;
-    if (!r.ok) throw Object.assign(new Error(`GitHub answered ${r.status} to ${method} ${path.split("?")[0]}`), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(`GitHub answered ${r.status} to ${method} ${path.split("?")[0] || "the repository"}`), { status: r.status });
     return r.status === 204 ? null : r.json();
   };
   // Every page of a list, 100 items at a time, up to the 3,000 files GitHub lists for a pull request.
@@ -120,6 +122,11 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
     addLabels: (n, labels) => call("POST", `issues/${n}/labels`, { labels }),
     // What the robot watch reads (scripts/robot-watch.mjs): the jobs of a run, 100 at most, with their conclusion.
     runJobs: async (id) => (await call("GET", `actions/runs/${id}/jobs?per_page=${PER_PAGE}`))?.jobs ?? [],
+    // What the health report reads (scripts/health.mjs): the default branch, every branch, and one branch with the
+    // date of its last commit (no diff, unlike commits/<sha>; 404 when it was deleted meanwhile).
+    repository: () => call("GET", ""),
+    branches: () => paged("branches"),
+    branch: (name) => call("GET", `branches/${encodeURIComponent(name)}`, null, { allow404: true }),
   };
 }
 

@@ -33,7 +33,7 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
 - `apps/web/src/lib/i18n/texts/security.ts:4` — the words of the seals on the site (R3)
 - `.github/workflows/newsletter.yml` — the Action (R8, R13); `.github/workflows/robot-watch.yml` — its name in the list of the watch
-- `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:53` — `BOT_ISSUES`, its title
+- `scripts/newsletter-notice.mjs:23` — `noticeBody`, the issue that tells the curator (R13); `:63` — `main`; `scripts/github.mjs:55` — `BOT_ISSUES`, its title
 - `data/newsletter/` — one file per week, written by the Action
 
 ## Tests
