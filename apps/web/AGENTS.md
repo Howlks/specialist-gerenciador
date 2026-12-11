@@ -5,7 +5,7 @@ The site: Next.js with a static export to GitHub Pages, published by "Publish si
 ## Work here
 
 - `npm run check -- web` before a commit: the types, then the tests (`test/`, Vitest).
-- `npm run dev -w @specialist-agent/web` serves it on port 4321. `scripts/prepare.mjs` runs before (the brand files into `public/`, the data check) and `scripts/post-build.mjs` after the build (what Pages needs, the old file names). `npm run build` at the root builds the data first.
+- `npm run dev` at the root builds the data, then serves the site on port 4321. `scripts/prepare.mjs` runs first (the brand files into `public/`; it stops when the data was not built) and `scripts/post-build.mjs` after a build (what Pages needs, the old file names).
 - The behavior is in `docs/specs/site/`.
 
 ## Boundaries
@@ -22,4 +22,4 @@ The site: Next.js with a static export to GitHub Pages, published by "Publish si
 
 - Static export: no server route and no code that runs on a request.
 - A feature without its configuration stays hidden; no "em breve" (Coming soon), except on the Support page.
-- The security seal says "analisado" (analyzed), never "seguro" (safe).
+- Only erasable TypeScript (`erasableSyntaxOnly`): no `enum`, no `namespace`.

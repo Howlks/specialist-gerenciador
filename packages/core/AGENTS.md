@@ -6,6 +6,7 @@ The business rules, once, for the site, the manager and the terminal: the catalo
 
 - `npm run check -- core` before a commit: the types, then the tests (`test/`, Vitest).
 - The behavior is in `docs/specs/core/` and in the spec of each feature that uses a rule.
+- The made-up home folder of the tests: `test/fake-home.ts` and `test/temp-folder.ts`.
 
 ## Boundaries
 
@@ -18,4 +19,4 @@ The business rules, once, for the site, the manager and the terminal: the catalo
 - A rule used in two places lives here once, never copied into the site or the manager.
 - The rules of the context controller live in the library `specialist-context`; `src/node/context-controller.ts` only wires it to the manager.
 - The scripts at the root read `src` by path: after a change of a signature, run `npm run check -- root` too.
-- Only syntax Node runs directly: imports with the `.ts` extension, no `enum`, no `namespace`.
+- Only erasable TypeScript (`erasableSyntaxOnly`), imports with the `.ts` extension: Node runs these files as they are.

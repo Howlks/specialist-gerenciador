@@ -33,22 +33,31 @@ const LISTED = {
   "docs/specs/site/home-page.md": 17583,
 };
 
-/** The size R10 counts: the characters of the text with its line ends as LF. */
-const size = (text) => text.replace(/\r\n/g, "\n").length;
+/** The size R10 counts: the characters (code points) of the text, with its line ends as LF. */
+const size = (text) => [...text.replace(/\r\n/g, "\n")].length;
 
 const read = (root, path) => readFileSync(join(root, path), "utf8");
-const markdown = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { recursive: true }) : [])
-  .map((p) => join(dir, String(p)).replaceAll("\\", "/"))
-  .filter((p) => p.endsWith(".md"))
+/** The files under a folder of the repository, in every subfolder, as paths with "/". */
+const files = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { recursive: true, withFileTypes: true }) : [])
+  .filter((d) => d.isFile())
+  .map((d) => relative(root, join(d.parentPath, d.name)).replaceAll("\\", "/"))
   .sort();
 
-/** The items under a `## ` heading of the registry, up to the next one: the lines that start with "- " or "1. ". */
+/**
+ * The items under the line `## <heading>` of the registry, up to the next `#` or `##` heading: the lines that start
+ * with a list marker ("- ", "* ", "+ ", "1. ", "1) "). A heading written twice counts both. Null with no such line.
+ */
 function items(text, heading) {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  const start = lines.findIndex((l) => l.trim() === `## ${heading}`);
-  if (start < 0) return null;
-  const end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
-  return lines.slice(start + 1, end < 0 ? undefined : end).filter((l) => /^(?:- |\d+\. )/.test(l)).length;
+  let inside = false;
+  let found = false;
+  let count = 0;
+  for (const line of text.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^#{1,2} /.test(line)) {
+      inside = line.trim() === `## ${heading}`;
+      found ||= inside;
+    } else if (inside && /^(?:[-*+] |\d+[.)] )/.test(line)) count++;
+  }
+  return found ? count : null;
 }
 
 /** Every rule broken in a repository folder, each as a line that says what to do. Empty when all of R10 to R13 hold. */
@@ -66,19 +75,19 @@ function problems(root, listed = LISTED) {
     else over(agents, LIMITS.module, "a module's AGENTS.md");
     if (!existsSync(join(root, claude)) || read(root, claude).trim() !== "@AGENTS.md") out.push(`R12 ${claude} must have only the line @AGENTS.md.`);
   }
-  if (!existsSync(join(root, "docs/STATUS.md"))) out.push("R13 docs/STATUS.md is missing.");
+  if (!existsSync(join(root, "docs/STATUS.md"))) out.push("R13 docs/STATUS.md is missing: bring it back from v3 (git checkout origin/v3 -- docs/STATUS.md).");
   else {
     over("docs/STATUS.md", LIMITS.status, "docs/STATUS.md");
     const status = read(root, "docs/STATUS.md");
     for (const heading of ["Queue", "Parked", "Delivered"]) {
       const n = items(status, heading);
-      if (n === null) out.push(`R13 docs/STATUS.md has no "## ${heading}" heading.`);
+      if (n === null) out.push(`R13 docs/STATUS.md has no line "## ${heading}": the registry keeps that heading, written exactly so.`);
       else if (heading !== "Parked" && n > 10) out.push(`R13 docs/STATUS.md has ${n} items under "${heading}", the limit is 10. ${heading === "Queue" ? "Park the ones at the bottom." : "Drop the oldest."}`);
     }
   }
   if (existsSync(join(root, "docs/FLOWS.md"))) over("docs/FLOWS.md", LIMITS.flows, "docs/FLOWS.md");
-  for (const path of markdown(root, "docs/adr")) over(path, LIMITS.adr, "a file in docs/adr/");
-  const specs = markdown(root, "docs/specs").filter((p) => p !== "docs/specs/README.md");
+  for (const path of files(root, "docs/adr")) over(path, LIMITS.adr, "a file in docs/adr/");
+  const specs = files(root, "docs/specs").filter((p) => p.endsWith(".md") && p !== "docs/specs/README.md");
   for (const path of specs) {
     const n = size(read(root, path));
     const was = listed[path];
@@ -97,8 +106,8 @@ test("this repository keeps to R10 to R13", () => {
   assert.deepEqual(problems(ROOT), []);
 });
 
-test("the list of R11 has the eleven specs above the limit today, none at or under it", () => {
-  assert.equal(Object.keys(LISTED).length, 11);
+test("the list of R11 only shrinks from the eleven specs above the limit when it was made, none at or under it", () => {
+  assert.ok(Object.keys(LISTED).length <= 11, "the list of R11 takes no new spec: cut the new one under the limit instead");
   assert.ok(Object.values(LISTED).every((n) => n > LIMITS.spec));
 });
 
@@ -139,6 +148,8 @@ test("a made-up repository that keeps every rule has no problem; the index of th
 
 test("R10: each limit, counted with line ends as one character", () => {
   assert.equal(size("a\r\nb"), 3);
+  assert.equal(size("\u{1F600}"), 1);
+  assert.deepEqual(check({ "packages/sync/AGENTS.md": "\u{1F600}".repeat(2000) }), []);
   assert.deepEqual(check({ "AGENTS.md": "x".repeat(4500) }), []);
   assert.deepEqual(check({ "AGENTS.md": "x\r\n".repeat(2250) }), []);
   assert.deepEqual(check({ "AGENTS.md": "x".repeat(4501) }), ["R10 AGENTS.md: 4501 characters, the limit for the root AGENTS.md is 4500. Cut it down."]);
@@ -149,7 +160,9 @@ test("R10: each limit, counted with line ends as one character", () => {
   assert.deepEqual(check({ "docs/FLOWS.md": "x".repeat(7001) }), ["R10 docs/FLOWS.md: 7001 characters, the limit for docs/FLOWS.md is 7000. Cut it down."]);
   assert.deepEqual(check({ "docs/adr/sub/0002-y.md": "x".repeat(2501) }), ["R10 docs/adr/sub/0002-y.md: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
   assert.deepEqual(check({ "docs/specs/site/deep/b.md": "x".repeat(16001) }), ["R10 docs/specs/site/deep/b.md: 16001 characters, the limit for a spec is 16000. Cut it down or split it; the list of R11 takes no new spec."]);
-  assert.deepEqual(check({ "docs/specs/site/b.md": "x".repeat(16000), "docs/specs/site/c.txt": "x".repeat(16001) }), []);
+  assert.deepEqual(check({ "docs/adr/notes.txt": "x".repeat(2501) }), ["R10 docs/adr/notes.txt: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
+  // A spec is a .md file; another file, or a folder whose name ends in .md, is not read as one.
+  assert.deepEqual(check({ "docs/specs/site/b.md": "x".repeat(16000), "docs/specs/site/c.txt": "x".repeat(16001), "docs/specs/site/d.md/e.txt": "x" }), []);
 });
 
 test("R11: a listed spec may not grow, leaves the list when it fits, and the list names no spec that is gone", () => {
@@ -160,8 +173,10 @@ test("R11: a listed spec may not grow, leaves the list when it fits, and the lis
   assert.deepEqual(check({ "docs/specs/core/big.md": null }), ["R11 docs/specs/core/big.md is in the list but not in docs/specs/: take it out of the list in tests/test-context-budget.mjs."]);
 });
 
-test("R12: each module has its AGENTS.md and a CLAUDE.md with only @AGENTS.md", () => {
-  assert.deepEqual(check({ "apps/web/AGENTS.md": null }), ["R12 apps/web/AGENTS.md is missing: write what an agent needs to work in apps/web, in 2000 characters at most."]);
+test("R12: each of the six modules has its AGENTS.md and a CLAUDE.md with only @AGENTS.md", () => {
+  for (const m of ["apps/manager", "apps/web", "packages/core", "packages/cli", "packages/sync", "packages/brand"]) {
+    assert.deepEqual(check({ [`${m}/AGENTS.md`]: null }), [`R12 ${m}/AGENTS.md is missing: write what an agent needs to work in ${m}, in 2000 characters at most.`]);
+  }
   for (const text of [null, "", "@AGENTS.md\nmore\n", "# Claude\n@AGENTS.md\n"]) {
     assert.deepEqual(check({ "packages/brand/CLAUDE.md": text }), ["R12 packages/brand/CLAUDE.md must have only the line @AGENTS.md."], String(text));
   }
@@ -176,11 +191,21 @@ test("R13: the registry has its three headings and at most ten items in the queu
   assert.deepEqual(check({ "docs/STATUS.md": status(numbered(10), dashed(15), dashed(10)) }), []);
   assert.deepEqual(check({ "docs/STATUS.md": status(numbered(11), "", dashed(10)) }), ['R13 docs/STATUS.md has 11 items under "Queue", the limit is 10. Park the ones at the bottom.']);
   assert.deepEqual(check({ "docs/STATUS.md": status("", "", dashed(11)) }), ['R13 docs/STATUS.md has 11 items under "Delivered", the limit is 10. Drop the oldest.']);
-  // A line that continues an item, or text that is not an item, does not count; the next heading ends the section.
-  assert.deepEqual(check({ "docs/STATUS.md": status(`${numbered(10)}  more of item 10\nText.\n`, "", `${dashed(10)}\n## Later\n\n${dashed(5)}`) }), []);
-  assert.deepEqual(check({ "docs/STATUS.md": "# Status\n\n## Queue\n\n## Delivered\n" }), ['R13 docs/STATUS.md has no "## Parked" heading.']);
-  assert.deepEqual(check({ "docs/STATUS.md": "# Status\n\n### Queue\n\n## Parked\n\n## Delivered\n" }), ['R13 docs/STATUS.md has no "## Queue" heading.']);
-  assert.deepEqual(check({ "docs/STATUS.md": null }), ["R13 docs/STATUS.md is missing."]);
+  const queue11 = 'R13 docs/STATUS.md has 11 items under "Queue", the limit is 10. Park the ones at the bottom.';
+  // Every list marker counts, and a heading written twice counts both times.
+  for (const marker of ["* ", "+ ", "1) ", "12. "]) {
+    assert.deepEqual(check({ "docs/STATUS.md": status(`${marker}item\n`.repeat(11), "", "") }), [queue11], marker);
+  }
+  assert.deepEqual(check({ "docs/STATUS.md": `${status(numbered(6), "", "")}\n## Queue\n\n${numbered(5)}` }), [queue11]);
+  // A line that continues an item, an item inside an item, or text that is not an item, does not count. The next `#`
+  // or `##` heading ends the section, and a deeper one does not.
+  assert.deepEqual(check({ "docs/STATUS.md": status(`${numbered(10)}  more of item 10\n  - a detail\nText.\n`, "", `${dashed(10)}\n# Other\n\n${dashed(5)}\n## Later\n\n${dashed(5)}`) }), []);
+  assert.deepEqual(check({ "docs/STATUS.md": status(`${numbered(6)}\n### Later\n\n${numbered(5)}`, "", "") }), [queue11]);
+  const missing = (heading) => `R13 docs/STATUS.md has no line "## ${heading}": the registry keeps that heading, written exactly so.`;
+  assert.deepEqual(check({ "docs/STATUS.md": "# Status\n\n## Queue\n\n## Delivered\n" }), [missing("Parked")]);
+  assert.deepEqual(check({ "docs/STATUS.md": "# Status\n\n### Queue\n\n## Parked\n\n## Delivered\n" }), [missing("Queue")]);
+  assert.deepEqual(check({ "docs/STATUS.md": "# Status\n\n## Queue (top first)\n\n## Parked\n\n## Delivered\n" }), [missing("Queue")]);
+  assert.deepEqual(check({ "docs/STATUS.md": null }), ["R13 docs/STATUS.md is missing: bring it back from v3 (git checkout origin/v3 -- docs/STATUS.md)."]);
 });
 
 test("the messages name the rule and the file: every problem starts with R10 to R13 and a path of the repository", () => {
