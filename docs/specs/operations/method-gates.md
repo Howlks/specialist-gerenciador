@@ -4,7 +4,7 @@
 
 ## What it does
 
-The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy and the watch on the robots. The guard of `v3` and the delivery commands are in `operations/delivery-commands.md`. The way of working is the "Every session" block of `AGENTS.md`, the registry in `docs/STATUS.md` and the flows in `docs/FLOWS.md`. Each rule fails with a message that says what to do, because an agent reads it. R1 to R18, R23 and R23a have code today.
+The checks that keep the way of working true without anyone remembering it: module boundaries, the size of what an agent reads, pull request policy and the watch on the robots. The guard of `v3` and the delivery commands are in `operations/delivery-commands.md`. The way of working is the "Every session" block of `AGENTS.md`, the registry in `docs/STATUS.md` and the flows in `docs/FLOWS.md`. Each rule fails with a message that says what to do, because an agent reads it. R1 to R18, R23, R23a and R24 have code today.
 
 ## Rules
 
@@ -38,7 +38,7 @@ R18. The job runs only on a pull request, only reads (`contents: read`, `pull-re
 **Nothing fails in silence**
 R23. "Robot watch · Vigia dos robôs" runs when a workflow with a schedule, "Release" or "Publish site" ends, unless a pull request started that run. A run that failed, timed out or could not start, and a run of the schedule that was cancelled (a job over its time limit ends so), opens one issue for that workflow ("Robot failing · Robô falhando:" and the workflow's name, on one line and up to 200 characters, with the `robot` label, created when missing), or comments on the open one, with the link to the run when it is the address of a run. The next run that passes comments and closes it, when the jobs that failed in the run of the issue ran and passed in this one; otherwise the issue stays open and nothing is written. Another cancelled run and a skipped one change nothing. The job has no `SA_AUTOMACAO` gate (`operations/gates-and-secrets.md` R4b): it reads the repository and the jobs of a run and writes issues only, runs `scripts/robot-watch.mjs` of the branch the workflow runs on, the default one for a finished run, never the commit of the run it watches, and installs nothing. One run at a time for each workflow watched. "Run workflow" takes a workflow name and a conclusion, to try it. `node scripts/robot-watch.mjs` exits with 0 when done or with nothing to do, with 1 when GitHub refuses, and with 2 when the run is not in the environment.
 R23a. A robot that saves catalog data on `v3` runs `npm test` on what it is about to save, before the commit: "Update catalog" and the `varrer` job of "Catalog security". A push by a robot starts no "Validate", so this is the only check that commit gets.
-R24. `npm run health` runs every week and keeps one issue with: the robots failing, the branches older than 14 days with no pull request, the pull requests open for more than 7 days, and the specs with the `partial` status.
+R24. Every week one issue says what was left behind: the robots failing, the forgotten branches, the waiting pull requests and the unfinished specs (`operations/health-report.md`).
 
 ## Files
 
@@ -54,12 +54,6 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 - `tests/test-boundaries.mjs:16` — `KNOWN`, the listed exceptions (R7); `:47` — `ERROR_CEILING` (R9)
 - `docs/adr/0001-module-boundaries-check.md` — the decision behind R1 to R9
 - `tests/test-context-budget.mjs:22` — `LISTED` (R11); `:63` — `problems`, every rule broken (R10 to R13)
-
-Planned, not in the repository yet:
-
-- `scripts/health.mjs`; `package.json` (the `health` script)
-- `.github/workflows/health.yml`
-
 ## Tests
 
 - `tests/test-pr-policy.mjs` — with made-up answers from the API: who waits for whom and the `urgent` label; a fix with each kind of test file, moved and deleted files, other titles; people, tools and bots in each place a commit is signed, and lines of any length; one line per failing rule, each kept on one line; the exit codes; the command started for real, also through a link (R15 to R18)
@@ -68,7 +62,7 @@ Planned, not in the repository yet:
 - `tests/test-robot-watch.mjs` — with a made-up repository: what each conclusion and event means, a cancelled run of the schedule included; a failure opens the issue or comments on the open one; a success closes every open issue of that workflow and of no other, and only when the jobs that failed ran and passed; nothing is written for a run that means nothing; the name on one line and a link that is not a run left out; the exit codes (R23)
 - `tests/test-boundaries.mjs` — with a made-up repository: every way a file names another, with comments and with no spaces; each of R1 to R6 broken and kept, by name and by path; an alias, a module's own name, the link in `node_modules` and a bundler's query read as paths; the `exports` as Node reads them; an import named twice; new and gone against the list; the whole message of each rule; the errors counted in `src` only; the modules read from a folder with installed, built and static files. Then this repository: nothing new, nothing listed that is gone, the errors at the ceiling (R1 to R9)
 - `tests/test-context-budget.mjs` — this repository, and a made-up one with each limit crossed, a listed spec grown, fitting or gone, a module file missing or wrong, a registry heading missing or twice, each list marker (R10 to R13)
-- R24: no test yet.
+- R24: in `operations/health-report.md`.
 
 ## Known failures
 

@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -625,6 +625,35 @@ test("the robot watch: every robot in its list, no gate, issues only, the run th
     const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
     assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || i === "./github.mjs" || i === "./is-main.mjs"), `${file}: ${imports}`);
   }
+});
+
+test("the health robot: Monday, gated, reads and writes issues only, nothing installed, one at a time (health-report R10)", () => {
+  const wf = byFile["health.yml"];
+  assert.equal(wf.name, "Repository health · Saúde do repositório");
+  assert.deepEqual(wf.triggers, ["schedule", "workflow_dispatch"]);
+  assert.match(children(wf.on).schedule.lines.join("\n"), /cron: "\d+ \d+ \* \* 1"/);
+  assert.deepEqual(wf.permissions, { contents: "read" });
+  assert.deepEqual(wf.concurrency, { group: "health", "cancel-in-progress": "false" });
+  assert.deepEqual(Object.keys(wf.jobs), ["report"]);
+  const job = wf.jobs.report;
+  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
+  assert.deepEqual(job.permissions, { contents: "read", issues: "write", "pull-requests": "read" });
+  assert.equal(job.timeout, "5");
+  assert.deepEqual(job.runs, ["node scripts/health.mjs"]);
+  // It installs nothing: the script and what it imports use only Node. Its only credential is the job's token, not kept by the checkout.
+  const text = job.lines.join("\n");
+  assert.ok(!/npm (ci|install|test)/.test(text));
+  assert.ok(!/\bref:/.test(text), "the checkout names no ref");
+  assert.match(text, /persist-credentials: false/);
+  assert.match(text, /package-manager-cache: false/);
+  assert.deepEqual(text.match(/uses: [^@\s]+/g), ["uses: actions/checkout", "uses: actions/setup-node"]);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.GITHUB_TOKEN"]);
+  for (const file of ["health.mjs", "robot-watch.mjs", "github.mjs", "is-main.mjs"]) {
+    const imports = [...readFileSync(new URL(`../scripts/${file}`, import.meta.url), "utf8").matchAll(/^import .* from "([^"]+)";/gm)].map((m) => m[1]);
+    assert.ok(imports.length && imports.every((i) => i.startsWith("node:") || ["./github.mjs", "./is-main.mjs", "./robot-watch.mjs"].includes(i)), `${file}: ${imports}`);
+  }
+  // The robot watch sees it fail (method-gates R23).
+  assert.ok(byFile["robot-watch.yml"].text.includes(`- "${wf.name}"`));
 });
 
 test("the numbers dashboard: weekly, gated, contents only, its own file, nothing installed (numbers-dashboard R8)", () => {
