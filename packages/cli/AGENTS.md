@@ -21,4 +21,4 @@ The npm package `specialist-agent`: the terminal, the MCP connector, the local a
 
 - `agent setup`, `agent uninstall`, `open` and `agent start` act on the real home folder, the shortcuts and the autostart: try them in the tests, with a made-up home, never on your machine.
 - The version comes from the commit types, through "Release": `feat` a minor; `fix`, `perf`, `refactor` and `revert` a patch. Never publish by hand.
-- Only erasable TypeScript (`erasableSyntaxOnly`): `npm run cli` runs the source as it is.
+- Only erasable TypeScript (`erasableSyntaxOnly`), imports with the `.ts` extension: `npm run cli` runs the source as it is.

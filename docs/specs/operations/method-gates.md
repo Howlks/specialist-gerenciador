@@ -21,7 +21,7 @@ R8. A failure names the rule, the file and the import, and says how to fix it.
 R9. The test counts `new Error(` in the `src` folders of the modules. The ceiling is a number in the test, 43 today, that only goes down: more fails, and fewer fails until the number is lowered. A new error that leaves a module is a class of that module with a `code`.
 
 **Context budget** (`tests/test-context-budget.mjs`)
-R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; a file in `docs/adr/` 2,500; a spec 16,000. A character is a code point and a line end one; a spec is a `.md` file, and the index `docs/specs/README.md` is none.
+R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; `docs/ARCHITECTURE.md` 6,000; a file in `docs/adr/` 2,500; a spec 16,000. A character is a code point and a line end one; a spec is a `.md` file, and the index `docs/specs/README.md` is none.
 R11. The eleven specs above 16,000 today are listed in the test with their size. A listed spec may not grow, and it leaves the list when it fits. The list only shrinks.
 R12. Each of the six modules has an `AGENTS.md`, and a `CLAUDE.md` whose only line is `@AGENTS.md`.
 R13. `docs/STATUS.md` has the headings "Queue", "Parked" and "Delivered", with at most ten items under "Queue" and ten under "Delivered".

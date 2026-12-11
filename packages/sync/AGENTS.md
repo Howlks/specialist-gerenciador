@@ -23,4 +23,4 @@ Sign-in with Google and the user's profile in their own Drive (the hidden `appDa
 
 - The scopes are what the user agreed to: a new one changes Google's consent screen and needs a decision first.
 - No token, code or profile of a real account in a log, a message or a test.
-- Only erasable TypeScript (`erasableSyntaxOnly`): no `enum`, no `namespace`.
+- Only erasable TypeScript (`erasableSyntaxOnly`), imports with the `.ts` extension: no `enum`, no `namespace`.
