@@ -22,7 +22,7 @@ R9. The test counts `new Error(` in the `src` folders of the modules. The ceilin
 
 **Context budget** (`tests/test-context-budget.mjs`)
 R10. Limits in characters: the root `AGENTS.md` 4,500; a module's `AGENTS.md` 2,000; `docs/STATUS.md` 5,000; `docs/FLOWS.md` 7,000; `docs/ARCHITECTURE.md` 6,000; a file in `docs/adr/` 2,500; a spec 16,000; the spec index `docs/specs/README.md` 20,000 (`operations/spec-index.md`). A character is a code point and a line end one; a spec is a `.md` file other than the index.
-R11. The eleven specs above 16,000 today are listed in the test with their size. A listed spec may not grow, and it leaves the list when it fits. The list only shrinks.
+R11. The specs above 16,000 when it was made (eleven; ten after `planned/security-phase-2.md` fit) are listed in the test with their size. A listed spec may not grow, and it leaves the list when it fits. The list only shrinks.
 R12. Each of the six modules has an `AGENTS.md`, and a `CLAUDE.md` whose only line is `@AGENTS.md`.
 R13. `docs/STATUS.md` has the headings "Queue", "Parked" and "Delivered", with at most ten items under "Queue" and ten under "Delivered".
 
@@ -53,7 +53,7 @@ R24. `npm run health` runs every week and keeps one issue with: the robots faili
 - `scripts/boundaries.mjs:44` — `specifiers`, what a file imports; `:98` — `judge`, the rule one import breaks and its fix (R1 to R6, R8); `:149` — `violations`; `:165` — `compare`, new and gone against the list (R7); `:172` — `bareErrors` (R9); `:196` — `readModules`
 - `tests/test-boundaries.mjs:16` — `KNOWN`, the listed exceptions (R7); `:47` — `ERROR_CEILING` (R9)
 - `docs/adr/0001-module-boundaries-check.md` — the decision behind R1 to R9
-- `tests/test-context-budget.mjs:22` — `LISTED` (R11); `:64` — `problems`, every rule broken (R10 to R13)
+- `tests/test-context-budget.mjs:22` — `LISTED` (R11); `:63` — `problems`, every rule broken (R10 to R13)
 
 Planned, not in the repository yet:
 

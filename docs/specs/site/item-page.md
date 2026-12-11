@@ -28,7 +28,7 @@ R8. The header carries the drawer's author mark: "O autor revisou" (Reviewed by 
 - `apps/web/src/lib/seo.ts:16` — `itemRoute`; `:58` — `itemMetadata` (R3)
 - `apps/web/src/features/files/public-files.ts:22` — `sitemapXml` (R4)
 - `apps/web/src/features/layout/PageTitle.tsx:33` — `titleOf`, the tab title in the page language (R3)
-- `apps/web/scripts/post-build.mjs:21` — `itemPages`: the `items/<id>/` folders and the export check (R1)
+- `apps/web/scripts/post-build.mjs:22` — `itemPages`: the `items/<id>/` folders and the export check (R1)
 - `apps/web/src/lib/i18n/texts/drawer.ts` — texts (R7)
 
 ## Tests

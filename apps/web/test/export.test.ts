@@ -1,4 +1,5 @@
 // Checks the exported site (apps/web/out), as it goes to GitHub Pages. Run the build first (npm run build).
+import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -25,6 +26,10 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     // generatedAt also changes on every data build: compares the packs.
     const withoutStamp = (text: string) => ({ ...JSON.parse(text), generatedAt: null })
     expect(withoutStamp(read('community.json'))).toEqual(withoutStamp(readFileSync(join(ROOT, 'catalog/community.json'), 'utf8')))
+  })
+  it('the feed carries the sha256 of the bytes /catalog.json serves (core/catalog-validate-download.md R23)', () => {
+    const served = createHash('sha256').update(readFileSync(join(OUT, 'catalog.json'))).digest('hex')
+    expect(JSON.parse(read('app.json')).catalogo).toEqual({ sha256: served })
   })
   it('each page with a data folder also has an index.html inside it', () => {
     const pages = readdirSync(OUT).filter((n) => n.endsWith('.html') && n !== 'index.html' && existsSync(join(OUT, n.slice(0, -5))))

@@ -24,6 +24,8 @@ import { withSkipped, rollbackHow, createVersions } from './versions.ts'
 import { createWeb } from './web.ts'
 
 const DAY = 24 * 3600e3
+/** After a hash error the round runs once more this much later: longer than the 10 minutes the site's cache keeps a file. */
+export const CATALOG_RETRY_MS = 15 * 60e3
 const CHECK_EVERY = 6 * 3600e3
 
 /** Catalog index with the full items (the window's ones). */
@@ -270,9 +272,26 @@ export function createController(d: Deps) {
   const jobs = createJobs({ exec, emit: (job) => send('job', job), openUrl: (url) => void d.openUrl(url), onDone: onJobDone })
   const ops = createOps({ ctx, claude, exec, trash: (p, signal) => d.trash(p, signal).catch(() => false), registry })
 
-  async function refreshRemote() {
+  let retryPending = false
+  /**
+   * Right after a publish the site's cache can serve catalog.json and app.json from different builds for some minutes, so
+   * a hash error runs the round once more 15 minutes later; the round that retries does not schedule another
+   * (catalog-and-feed.md R2).
+   */
+  const retryLater = () => {
+    if (retryPending) return
+    retryPending = true
+    setTimeout(() => {
+      retryPending = false
+      void round(true).catch(() => undefined)
+    }, CATALOG_RETRY_MS).unref?.()
+  }
+
+  const refreshRemote = () => round(false)
+
+  async function round(again: boolean) {
     if (process.env.SA_NO_NET) return
-    const cat = await refreshCatalog(ctx, catalog, d.fetch)
+    const cat = await refreshCatalog(ctx, catalog, d.fetch, d.log, again ? undefined : retryLater)
     if (cat) {
       catalog = cat
       index = indexOf(catalog)

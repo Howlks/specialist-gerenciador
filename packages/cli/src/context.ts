@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { catalogUrl, downloadCatalog, CatalogError } from '@specialist-agent/core/catalog'
+import { catalogUrl, downloadCatalog, CatalogError, feedUrl } from '@specialist-agent/core/catalog'
 import { loadCatalog, saveCache, type LoadedCatalog } from '@specialist-agent/core/node/catalog'
 import { BASE_DIR_NAME } from '@specialist-agent/core/plan'
 import type { Flags } from './args.ts'
@@ -61,15 +61,20 @@ export async function getCatalog(flags: Flags, log: (line: string) => void = say
     log(c.yellow(wrap('Não há endereço para baixar um catálogo novo. Defina a variável SPECIALIST_CATALOG_URL com um endereço https.', 2)))
     return res
   }
+  // From the site, the catalog is checked against the sha256 in <site>/app.json; another address has no feed to check with.
+  const fromEnv = Boolean(process.env.SPECIALIST_CATALOG_URL?.trim())
+  if (fromEnv) log(c.yellow('  Com SPECIALIST_CATALOG_URL, o catálogo baixado não é conferido com o app.json do site.'))
   log(c.dim(`  Baixando o catálogo de ${url}...`))
   try {
-    const { catalog, text } = await downloadCatalog(url, { expectedSite: process.env.SPECIALIST_CATALOG_URL?.trim() ? undefined : res.catalog.site })
+    const { catalog, text } = await downloadCatalog(url, fromEnv ? {} : { expectedSite: res.catalog.site, feedUrl: feedUrl(res.catalog) ?? undefined })
     saveCache(text, CACHE_PATH)
     res = { catalog, source: 'cache', path: CACHE_PATH }
     log(c.green(`  ✓ Catálogo atualizado: ${catalog.itens.length} projetos, dados de ${fmtDate(catalog.atualizadoEm)}.`))
   } catch (err) {
     log(c.yellow(`  Não consegui atualizar o catálogo: ${err instanceof Error ? err.message : String(err)}. Vou usar o que já está no computador.`))
     if (err instanceof CatalogError) err.details.slice(0, 5).forEach((d) => log(c.dim('    - ' + d)))
+    // Right after a publish the site's cache can serve the two files from different builds for some minutes (R11).
+    if (err instanceof CatalogError && err.code === 'hash') log(c.dim('  O site pode estar no meio de uma publicação: tente de novo em 15 minutos.'))
   }
   return res
 }

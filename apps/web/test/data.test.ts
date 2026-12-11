@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -64,8 +65,16 @@ describe('data build', () => {
     expect(error).toContain('item ollama: "risco" só vale com "avancado": 1')
     expect(error).toContain(`pack ${catalogo.pacotes[0].id}: uso avançado sem o aviso "risco"`)
   })
+  it('app feed: the sha256 of the catalog text, the one written to catalog/catalog.json and served at /catalog.json (R7)', () => {
+    const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
+    expect(data.app.catalogo).toEqual({ sha256: sha256(JSON.stringify(data.catalogo, null, 1) + '\n') })
+    // The files the data build wrote before the tests: the feed names the catalog next to it, as the site route serves it
+    // (the same text on any line ending of the checkout).
+    const served = JSON.stringify(JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')), null, 1) + '\n'
+    expect(read('catalog/app.json').catalogo.sha256).toBe(sha256(served))
+  })
   it('app feed: only the agreed fields and nothing private', () => {
-    expect(Object.keys(data.app)).toEqual(['versao', 'geradoEm', 'app', 'afiliados', 'apoio', 'cursos'])
+    expect(Object.keys(data.app)).toEqual(['versao', 'geradoEm', 'app', 'afiliados', 'apoio', 'cursos', 'catalogo'])
     expect(data.app.cursos).toBe(false)
     expect(data.app.app.agente).toEqual(config.app.agente)
     expect(buildAppFeed({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })

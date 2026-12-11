@@ -10,7 +10,7 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
+1. Security, phase 2, what is left: the label on the site, in the connector and in the report, and `bloqueado` in curation (`specs/planned/security-phase-2.md` R13 to R15).
 2. Weekly health report (R24).
 3. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
 4. The cover drawing script and its part list in the repository, so a new pack gets its cover in the same pull request (`specs/site/pack-cover.md`, known failures).
@@ -32,6 +32,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-11 · Security, phase 2, the catalog hash: the site feed `app.json` carries the sha256 of `/catalog.json`, and the terminal (`--update`) and the agent keep a downloaded catalog only when it matches · #288 · 3.14.0
 - 2026-12-11 · Module context, the spec index: `scripts/spec-index.mjs` writes the index of `docs/specs/README.md` from the specs, `npm test` and `npm run check` fail while it is out of date, and the index has a limit of 20,000 characters · #287
 - 2026-12-11 · Module context, the code map: `docs/ARCHITECTURE.md` keeps the map (the tree, how the parts connect, the modules, the commands, the publishing) under 6,000 characters, and the diagrams move to `docs/DIAGRAMS.md` · #286
 - 2026-12-11 · Module context, first slice: an `AGENTS.md` in each of the six modules, and `npm test` keeps what an agent reads under its limits (the root and module `AGENTS.md`, the registry, the flows, the decisions, the specs; the eleven long specs may only shrink) · #285
@@ -41,4 +42,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-10 · Weekly newsletter, the feed: `/newsletter.xml` has the 20 newest published issues, body included · #279 · 3.13.0
 - 2026-12-10 · Weekly newsletter, the pages: `/newsletter` lists the published issues and `/newsletter/<week>` shows one, in both languages · #278 · 3.12.0
 - 2026-12-10 · Weekly newsletter, the published issues in the site data: the data build writes them to `catalog/newsletter.json` as blocks · #277
-- 2026-12-10 · Weekly newsletter, the Friday robot: the Action "Weekly newsletter" runs the draft script every Friday and saves `data/newsletter/<week>.md` on `v3` with `published: false` · #276

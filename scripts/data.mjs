@@ -3,13 +3,14 @@
 // that the site publishes and that the CLI and the app use. The site itself is built afterwards, by Next (npm run build).
 // Usage: node scripts/data.mjs   (without internet, the CLI counts as "ainda não publicado no npm")
 //   catalog/catalog.json  catalog with stats and security seal
-//   catalog/app.json      app feed for the computer (only public data)
+//   catalog/app.json      app feed for the computer (only public data), with the sha256 of catalog/catalog.json
 //   catalog/cursos.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
 //   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet),
 //                         and its Discussions categories (null without GITHUB_TOKEN)
 //   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
 //   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +31,8 @@ const write = (p, value) => {
   mkdirSync(dirname(join(ROOT, p)), { recursive: true });
   writeFileSync(join(ROOT, p), JSON.stringify(value, null, 1) + "\n");
 };
+/** The text the site routes serve for a public file (`apps/web/src/app/catalog.json/route.ts`): the catalog hash is of it. */
+const jsonText = (value) => JSON.stringify(value, null, 1) + "\n";
 
 /** Published CLI version on npm, only if it is 3 or newer. Offline or error: "". */
 export async function npmVersion(f = globalThis.fetch, ms = 5000) {
@@ -219,10 +222,12 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   // The published newsletters, as the blocks the site shows (weekly-newsletter R9 to R11).
   const newsletter = newsletterIssues(newsletters, gonePage(publicCatalog.site, publicCatalog));
   if (newsletter.problems.length) throw problems(newsletter.problems.map((p) => `data/newsletter/${p}`));
+  // The feed carries the sha256 of the catalog text, which the terminal and the agent check a download against (R7).
+  const sha256 = createHash("sha256").update(jsonText(publicCatalog), "utf8").digest("hex");
   return {
     catalogo: publicCatalog,
     newsletter: { issues: newsletter.issues },
-    app: buildAppFeed({ config, agora }),
+    app: { ...buildAppFeed({ config, agora }), catalogo: { sha256 } },
     cursos: buildPublicCourses(cursos),
   };
 }
