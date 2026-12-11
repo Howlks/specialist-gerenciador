@@ -50,6 +50,9 @@ describe('routes (R20)', () => {
     expect(en.dynamicParams).toBe(false)
     await expect(pt.default({ params: Promise.resolve({ id: 'no-such-item' }) })).rejects.toThrow()
     await expect(en.default({ params: Promise.resolve({ id: 'no-such-item' }) })).rejects.toThrow()
+    // Each route renders the report in its own language.
+    expect((await pt.default({ params: Promise.resolve({ id: 'superpowers' }) })).props).toMatchObject({ lang: 'pt' })
+    expect((await en.default({ params: Promise.resolve({ id: 'superpowers' }) })).props).toMatchObject({ lang: 'en' })
     expect(reportLink('superpowers', 'pt')).toBe('/pt/security/superpowers')
     expect(reportLink('superpowers', 'en')).toBe('/security/superpowers')
   })
@@ -136,6 +139,8 @@ describe('findings by layer (R22, R23)', () => {
     expect(inst!.text).toContain('Pede a senha de administrador do computador.')
     expect(instr!.text).toContain('skills/a/SKILL.md')
     expect(code!.text).toContain('hooks/hooks.json')
+    // Read this time: no word about an earlier reading.
+    expect(code!.text).not.toContain('leitura anterior')
     expect(rep!.text).toContain('Projeto novo, com menos de 500 estrelas.')
     const empty = show(withSeg(PLUGIN, seg({ achados: [] })))
     expect(layers(empty.container).every((l) => l.text.includes('Nenhum aviso.'))).toBe(true)
