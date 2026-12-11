@@ -138,6 +138,14 @@ test("a spec written with CRLF line ends reads the same (R4 to R6)", () => {
   });
 });
 
+test("the title leaves out the spaces around it and a byte order mark before the file (R4)", () => {
+  const bom = String.fromCharCode(0xfeff);
+  within({ "docs/specs/site/seo.md": "# SEO (title)  \n\n> Status: ready\n", "docs/specs/site/send.md": `${bom}#   Send a pack\n\n> Status: ready\n` }, (root) => {
+    assert.equal(run(["--fix"], root).code, 0);
+    assert.equal(index(root), WRITTEN);
+  });
+});
+
 test("two specs with the same title follow their file names (R4)", () => {
   within({ "docs/specs/manager/b.md": spec("Same", "ready"), "docs/specs/manager/a.md": spec("Same", "ready") }, (root) => {
     run(["--fix"], root);
@@ -158,6 +166,11 @@ test("the first sentence of what a planned spec does (R6)", () => {
   within({ "docs/specs/planned/zeta.md": "# Zeta\n\n> Status: planned\n\n## What it does\nFirst line\nsecond line\n\nNext paragraph. More.\n" }, (root) => {
     run(["--fix"], root);
     assert.ok(index(root).includes("- [Zeta](planned/zeta.md): First line second line\n"));
+  });
+  // Only the heading "## What it does" counts, spaces after it aside, and not another that starts like it.
+  within({ "docs/specs/planned/zeta.md": "# Zeta\n\n> Status: planned\n\n## Whatever\n\nWrong one.\n\n## What it does \n\nRight one. More.\n" }, (root) => {
+    run(["--fix"], root);
+    assert.ok(index(root).includes("- [Zeta](planned/zeta.md): Right one.\n"));
   });
 });
 
@@ -205,7 +218,12 @@ test("a .md file anywhere else under docs/specs is a problem; another kind of fi
   for (const path of ["docs/specs/x.md", "docs/specs/site/deep/x.md", "docs/specs/other/x.md", "docs/specs/planned/old/x.md"]) {
     assert.deepEqual(problems({ [path]: spec("X", "ready") }), { code: 1, lines: [where(path)] }, path);
   }
-  within({ "docs/specs/core/notes.txt": "x", "docs/specs/other/data.json": "{}" }, (root) => assert.equal(run(["--fix"], root).code, 0));
+  within({ "docs/specs/core/notes.txt": "x", "docs/specs/core/page.mdx": "x", "docs/specs/other/data.json": "{}" }, (root) => assert.equal(run(["--fix"], root).code, 0));
+  // The problems follow the paths, not the order the folders are read in.
+  assert.deepEqual(problems({ "docs/specs/x.md": spec("X", "ready"), "docs/specs/core/a.md": "# A\n" }).lines, [
+    'docs/specs/core/a.md: no line that starts with "> Status: ". Write one under the title, with ready, partial or planned.',
+    where("docs/specs/x.md"),
+  ]);
 });
 
 test("the markers: one of each, the start first; otherwise a problem and nothing is written (R2)", () => {

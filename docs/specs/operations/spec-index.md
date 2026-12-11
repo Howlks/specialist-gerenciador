@@ -11,7 +11,7 @@ A script writes the index at the end of `docs/specs/README.md` from the specs th
 R1. A spec is a `.md` file directly in `docs/specs/site`, `manager`, `core`, `operations` or `planned`. Any other `.md` file under `docs/specs`, the `README.md` aside, is a problem.
 R2. The index is between a line that starts with `<!-- index:start` and one that starts with `<!-- index:end`, one of each, in that order. Only the lines between them change; a marker missing, written twice or out of order is a problem.
 R3. The areas come in the order of R1, each as `### <area> (<number of specs>)`, a blank line, one line per spec and a blank line. A blank line follows the start marker.
-R4. A spec's line is `- [<title>](<area>/<file>)`. The title is its first line, after `# `, with `[` and `]` escaped. The lines follow the titles as English sorts them, then the file names.
+R4. A spec's line is `- [<title>](<area>/<file>)`. The title is its first line after `# `, without the spaces around it or a byte order mark before it, with `[` and `]` escaped. The lines follow the titles as English sorts them, then the file names.
 R5. The status is the word after `> Status: `: `ready`, `partial` or `planned`. It follows the link as ` — <status>` when it is not the usual one for the folder: `ready` outside `planned/`, `planned` in it.
 R6. A line of `planned/` ends with `: ` and the first sentence of the first paragraph under `## What it does`, its line breaks read as spaces. The sentence ends at the first `.`, `!` or `?` followed by a space or by the end of the paragraph; with none, it is the whole paragraph.
 R7. A spec without the title on its first line, without the status line, with another status, or, in `planned/`, without a paragraph under `## What it does`, is a problem.
