@@ -291,9 +291,13 @@ test("the client reads the repository, the branches page by page and a commit, 4
     "GET /": REPO,
     "GET /branches": (u) => [200, Array.from({ length: u.searchParams.get("page") === "1" ? 100 : 3 }, (_, i) => ({ name: `b${i}` }))],
   };
-  const gh = github({ token: "t", repo: "Howlks/specialist-gerenciador", fetchFn: fakeFetch(routes, seen) });
+  const urls = [];
+  const fake = fakeFetch(routes, seen);
+  const gh = github({ token: "t", repo: "Howlks/specialist-gerenciador", fetchFn: (url, init) => (urls.push(url), fake(url, init)) });
   assert.equal((await gh.repository()).default_branch, "v3");
   assert.equal((await gh.branches()).length, 103);
   assert.equal(await gh.commit("missing"), null);
   assert.deepEqual(seen, ["GET /", "GET /branches?per_page=100&page=1", "GET /branches?per_page=100&page=2", "GET /commits/missing"]);
+  // The repository itself is read with no slash at the end.
+  assert.equal(urls[0], "https://api.github.com/repos/Howlks/specialist-gerenciador");
 });
