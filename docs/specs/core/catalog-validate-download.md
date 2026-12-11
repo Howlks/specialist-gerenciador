@@ -37,16 +37,18 @@ R23. With `feedUrl`, `downloadCatalog`, after R12 and R13, downloads the site fe
 - `packages/core/src/catalog.ts:44` — `checkInstall` (ways to install)
 - `packages/core/src/catalog.ts:69` — `validateCatalog`
 - `packages/core/src/catalog.ts:129` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:166` — `catalogUrl`
-- `packages/core/src/catalog.ts:214` — `downloadCatalog`; `:182` — `readLimited` (bytes)
+- `packages/core/src/catalog.ts:169` — `catalogUrl`
+- `packages/core/src/catalog.ts:278` — `downloadCatalog`; `:200` — `readLimited` (bytes); `:291` — `checkAgainstFeed`, `:177` — `feedUrl` and `:183` — `sha256Hex` (R23)
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
-- `packages/cli/src/context.ts:55` — `getCatalog` (`--update`)
+- `packages/cli/src/context.ts:55` — `getCatalog` (`--update`; the feed and the warning of R11)
 - `packages/cli/src/args.ts:55` — `--update`
 
 ## Tests
 
 - `packages/core/test/core.test.ts:321` — validation (folder `..`, repo without https, unknown type, new version, dependency and combo with a missing item, repeated id, id read as a setup code), `catalogUrl`, accepted and rejected download (http, not JSON, redirect to http, server error), the 5 MB limit in bytes (multibyte text, streamed body, declared size), redirects followed by hand (http refused before the request, https followed, hidden redirect, no `location`, too many), newer, older and broken cache, and the cache date compared as a date (offset, milliseconds, earlier instant).
+- `packages/core/test/catalog-hash.test.ts` — R23: `sha256Hex` against Node's sha256, `feedUrl`, the match kept (catalog, then feed), one byte more, a feed without the hash or with one that is not 64 lowercase hex, a feed that does not download (server error, redirect to http, over 1 MB, no network), a feed address on http refused before the request, and no feed asked for after a failed catalog.
+- `packages/cli/test/catalog-update.test.ts` — R11 and R23 in `--update`, with `homedir()` in a temp folder: from the site the feed is asked for and a mismatch keeps nothing; with `SPECIALIST_CATALOG_URL` only the catalog is asked for, after the warning line.
 - `packages/core/test/pinning.test.ts` — R22: `b5b01ac4f889`, `--upload-pack=x`, uppercase hex, a number and `null` are refused; 40 lowercase hex passes and survives `normalizeCatalog`.
 - `packages/core/test/core.test.ts:62-73` — `resolveChoice` and `matchesSearch`. The same file checks the build's `one` rule (R21).
 - No test: the 15 s limit, R17, R18, R19 and the `--update` gate. No test proves that the validation runs in the browser.

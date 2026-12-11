@@ -36,7 +36,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 
 ## Files
 
-- `scripts/data.mjs:210` — `generateData`; `:271` — `readInputs`; `:283` — `main`; `:35` — `npmVersion`; `:50` — `repoStats`; `:69` — `mergeContributors`; `:102` — `contributorList` (R23)
+- `scripts/data.mjs:213` — `generateData`; `:276` — `readInputs`; `:288` — `main`; `:38` — `npmVersion`; `:53` — `repoStats`; `:72` — `mergeContributors`; `:105` — `contributorList` (R23); `:226` — `createHash`, the `catalogo.sha256` of the feed (R7)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `packages/core/src/newsletter.ts` — `newsletterIssues` (R25)
 - `scripts/public-catalog.mjs:41` — `buildPublicCatalog`; `:16` — `sealOf`; `:35` — `gateRisk`
@@ -48,7 +48,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 
 ## Tests
 
-- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (with `app.videoThumbnails` only as `true` and the `github` counts only as `owner/name` with whole counts, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24), the published newsletters and each thing about them that stops the build (R25), `newsletter.json` in the list of `prepare.mjs` and in `.gitignore` (R21, R22)
+- `apps/web/test/data.test.ts` — catalog equal to the versioned one, a public catalog the core refuses stops the build and a file with invalid JSON is named (R3), gate, feed (the `catalogo.sha256` of the catalog text, also in `apps/web/test/export.test.ts` against the exported `/catalog.json`; with `app.videoThumbnails` only as `true` and the `github` counts only as `owner/name` with whole counts, R7), public courses, secret key, npm version, GitHub counts and contributors (R23), `/community.json` equal to `catalog/community.json` with the shown packs (R24), the published newsletters and each thing about them that stops the build (R25), `newsletter.json` in the list of `prepare.mjs` and in `.gitignore` (R21, R22)
 - `tests/test-security.mjs` — public catalog with the seal and without code snippets; risk gate and review
 
 ## Known failures

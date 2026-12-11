@@ -2,12 +2,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
+import { CatalogError, downloadCatalog, indexCatalog, parseCatalogText } from '@specialist-agent/core/catalog'
 import { readGithubCounts } from '@specialist-agent/core/github-repo'
 import type { Catalog, CatalogItem } from '../shared/catalog.ts'
 import type { Feed } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, repoFromUrl, writeJson } from './files.ts'
+import type { Log } from './log.ts'
 
 export { indexCatalog }
 export type FetchLike = (url: string, init?: { signal?: AbortSignal; redirect?: 'follow' | 'manual' | 'error'; headers?: Record<string, string> }) => Promise<Response>
@@ -62,19 +63,21 @@ export const siteFile = (site: string, file: string) => new URL(file, site.endsW
 /**
  * Downloads the catalog from the site, through the core's download (`downloadCatalog`): https only, each redirect checked
  * before following it, a size limit and the format check; a catalog that points to another site is refused, so it cannot
- * change where the next ones come from. Keeps it only if newer. `SPECIALIST_CATALOG_URL` is a terminal option: the agent
- * fetches only `<site>/catalog.json`.
+ * change where the next ones come from. It is kept only when its sha256 is the one in `<site>/app.json` (catalog-and-feed
+ * R2), and only if newer. `SPECIALIST_CATALOG_URL` is a terminal option: the agent fetches only `<site>/catalog.json`.
  */
-export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Catalog | null, fetchImpl: FetchLike): Promise<Catalog | null> {
+export async function refreshCatalog(ctx: Pick<Ctx, 'catalogCache'>, current: Catalog | null, fetchImpl: FetchLike, log?: Log): Promise<Catalog | null> {
   const site = current?.site
   if (!site || !httpsOrigin(site)) return null
   try {
-    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site })
+    const { catalog, text } = await downloadCatalog(siteFile(site, 'catalog.json'), { fetchImpl: fetchImpl as typeof fetch, expectedSite: site, feedUrl: siteFile(site, 'app.json') })
     const cat = catalog as Catalog
     if (time(cat) <= time(current)) return null
     writeJson(ctx.catalogCache, JSON.parse(text))
     return cat
-  } catch {
+  } catch (err) {
+    // Only a catalog that does not match the feed is worth a line; any other failure is tried again next round.
+    if (err instanceof CatalogError && err.code === 'hash') log?.warn('the downloaded catalog was not kept: it does not match the site feed', { error: err.message })
     return null
   }
 }

@@ -143,10 +143,13 @@ export function normalizeCatalog(cat: Catalog): Catalog {
 
 export class CatalogError extends Error {
   readonly details: string[]
-  constructor(message: string, details: string[] = []) {
+  /** `hash`: the catalog downloaded fine but could not be checked against the site feed (R23). */
+  readonly code?: 'hash'
+  constructor(message: string, details: string[] = [], code?: 'hash') {
     super(message)
     this.name = 'CatalogError'
     this.details = details
+    if (code) this.code = code
   }
 }
 
@@ -170,8 +173,23 @@ export function catalogUrl(cat: Pick<Catalog, 'site'> | null | undefined, env: R
   return null
 }
 
+/** The site feed next to the catalog: `<site>/app.json`, whose `catalogo.sha256` checks a downloaded catalog (R23). */
+export function feedUrl(cat: Pick<Catalog, 'site'> | null | undefined): string | null {
+  if (cat && typeof cat.site === 'string' && cat.site.trim()) return cat.site.trim().replace(/\/+$/, '') + '/app.json'
+  return null
+}
+
+/** sha256 of the UTF-8 bytes of a text, in lowercase hex. Web Crypto, so it also runs in the browser. */
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 /** How many redirects `downloadCatalog` follows, each one checked before the request. */
 export const MAX_CATALOG_REDIRECTS = 3
+
+/** Size limit of the site feed downloaded to check the catalog (R23). */
+export const MAX_FEED_BYTES = 1024 * 1024
 
 const tooBig = () => new CatalogError('o arquivo baixado é grande demais / the downloaded file is too large')
 
@@ -210,18 +228,18 @@ export async function readLimited(res: Response, maxBytes: number = MAX_CATALOG_
   return new TextDecoder().decode(all)
 }
 
-/** Downloads a new catalog, only over https, and checks the format before using it. */
-export async function downloadCatalog(
-  url: string,
-  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string } = {},
-): Promise<{ catalog: Catalog; text: string }> {
+/**
+ * GET over https only. Follows each redirect by hand, checking the new address before any request goes to it, and
+ * returns the body read up to `maxBytes`. `what` names the file in the messages ("o catálogo", "o app.json").
+ */
+async function getHttps(url: string, what: string, fetchImpl: typeof fetch, timeoutMs: number, maxBytes: number): Promise<string> {
   let u: URL
   try {
     u = new URL(url)
   } catch {
     throw new CatalogError(`endereço inválido: ${url}`)
   }
-  if (u.protocol !== 'https:') throw new CatalogError('o catálogo só pode ser baixado por https')
+  if (u.protocol !== 'https:') throw new CatalogError(`${what} só pode ser baixado por https`)
   if (typeof fetchImpl !== 'function') throw new CatalogError('este Node não consegue baixar arquivos; use o Node 18 ou mais novo')
   const signal = AbortSignal.timeout(timeoutMs)
   let res: Response
@@ -250,11 +268,46 @@ export async function downloadCatalog(
   if (!res.ok) throw new CatalogError(`o servidor respondeu ${res.status}`)
   // A fetch that follows redirects on its own (ignoring `redirect: 'manual'`) still cannot land on http.
   if (res.url && !res.url.startsWith('https:')) throw new CatalogError('o endereço redirecionou para fora do https')
-  const text = await readLimited(res)
+  return readLimited(res, maxBytes)
+}
+
+/**
+ * Downloads a new catalog, only over https, and checks the format before using it. With `feedUrl` (the site's
+ * `app.json`), also downloads that feed and keeps the catalog only when its text has the feed's `catalogo.sha256` (R23).
+ */
+export async function downloadCatalog(
+  url: string,
+  { fetchImpl = globalThis.fetch, timeoutMs = 15000, expectedSite, feedUrl }: { fetchImpl?: typeof fetch; timeoutMs?: number; expectedSite?: string; feedUrl?: string } = {},
+): Promise<{ catalog: Catalog; text: string }> {
+  const text = await getHttps(url, 'o catálogo', fetchImpl, timeoutMs, MAX_CATALOG_BYTES)
   const catalog = parseCatalogText(text, 'o catálogo baixado', { checkFuture: true })
   // A catalog that points to another site cannot change where the next ones come from.
   if (expectedSite && httpsOrigin(catalog.site) !== httpsOrigin(expectedSite)) throw new CatalogError('o catálogo baixado aponta para outro site')
+  if (feedUrl !== undefined) await checkAgainstFeed(text, feedUrl, fetchImpl, timeoutMs)
   return { catalog, text }
+}
+
+/** R23: the sha256 of the catalog text must be the `catalogo.sha256` of the site feed; anything else is a `hash` error. */
+async function checkAgainstFeed(text: string, url: string, fetchImpl: typeof fetch, timeoutMs: number): Promise<void> {
+  let feedText: string
+  try {
+    feedText = await getHttps(url, 'o app.json', fetchImpl, timeoutMs, MAX_FEED_BYTES)
+  } catch (err) {
+    const why = err instanceof Error && err.message ? err.message : 'erro de rede'
+    throw new CatalogError(`não consegui conferir o catálogo com o app.json do site (${why}) / could not check the catalog against the site app.json`, [], 'hash')
+  }
+  let expected: unknown
+  try {
+    expected = (JSON.parse(feedText) as { catalogo?: { sha256?: unknown } } | null)?.catalogo?.sha256
+  } catch {
+    expected = undefined
+  }
+  if (typeof expected !== 'string' || !/^[0-9a-f]{64}$/.test(expected)) {
+    throw new CatalogError('o app.json do site não traz o sha256 do catálogo / the site app.json does not carry the catalog sha256', [], 'hash')
+  }
+  if ((await sha256Hex(text)) !== expected) {
+    throw new CatalogError('o catálogo baixado não bate com o sha256 do app.json do site / the downloaded catalog does not match the sha256 in the site app.json', [], 'hash')
+  }
 }
 
 export function indexCatalog(cat: Pick<Catalog, 'itens' | 'pacotes'>): CatalogIndex {

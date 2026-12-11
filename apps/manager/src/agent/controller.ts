@@ -272,7 +272,7 @@ export function createController(d: Deps) {
 
   async function refreshRemote() {
     if (process.env.SA_NO_NET) return
-    const cat = await refreshCatalog(ctx, catalog, d.fetch)
+    const cat = await refreshCatalog(ctx, catalog, d.fetch, d.log)
     if (cat) {
       catalog = cat
       index = indexOf(catalog)

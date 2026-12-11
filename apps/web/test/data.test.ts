@@ -68,9 +68,12 @@ describe('data build', () => {
   it('app feed: the sha256 of the catalog text, the one written to catalog/catalog.json and served at /catalog.json (R7)', () => {
     const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
     expect(data.app.catalogo).toEqual({ sha256: sha256(JSON.stringify(data.catalogo, null, 1) + '\n') })
-    // The files the data build wrote before the tests: the feed names the catalog next to it.
-    expect(read('catalog/app.json').catalogo.sha256).toBe(sha256(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')))
-  })  it('app feed: only the agreed fields and nothing private', () => {
+    // The files the data build wrote before the tests: the feed names the catalog next to it, as the site route serves it
+    // (the same text on any line ending of the checkout).
+    const served = JSON.stringify(JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')), null, 1) + '\n'
+    expect(read('catalog/app.json').catalogo.sha256).toBe(sha256(served))
+  })
+  it('app feed: only the agreed fields and nothing private', () => {
     expect(Object.keys(data.app)).toEqual(['versao', 'geradoEm', 'app', 'afiliados', 'apoio', 'cursos', 'catalogo'])
     expect(data.app.cursos).toBe(false)
     expect(data.app.app.agente).toEqual(config.app.agente)
