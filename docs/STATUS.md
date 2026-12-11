@@ -10,8 +10,8 @@ The slice in progress is the open pull request that is not Dependabot's: [open p
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Weekly newsletter, each draft compares from the commit the draft before read, so no change falls between two weeks (`specs/operations/weekly-newsletter.md` R14).
-2. Weekly newsletter, the curator is told when a draft is saved (`specs/operations/weekly-newsletter.md` R13).
+1. Weekly newsletter, the curator is told when a draft is saved (`specs/operations/weekly-newsletter.md` R13).
+2. `ship` runs again a job GitHub never started (cancelled with no step, as the macOS job of 2026-12-10) before it calls the run failed (`specs/operations/delivery-commands.md`).
 3. Module context: an `AGENTS.md` in each of the six modules, the context budget test, `docs/ARCHITECTURE.md` cut down to the map, the spec index generator in `scripts/` (R10 to R13).
 4. Security, phase 2: what stayed out of 3.10.0 (`specs/planned/security-phase-2.md`).
 5. Weekly health report (R24).
@@ -35,7 +35,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-10 · Weekly newsletter, the feed: `/newsletter.xml` has the 20 newest published issues, body included · #279
+- 2026-12-10 · Weekly newsletter, one draft starts where the other ended: a draft names the commit of its data and the next one compares from it, so no change is left out or told twice · #281
+- 2026-12-10 · Weekly newsletter, the feed: `/newsletter.xml` has the 20 newest published issues, body included · #279 · 3.13.0
 - 2026-12-10 · Weekly newsletter, the pages: `/newsletter` lists the published issues and `/newsletter/<week>` shows one, in both languages · #278 · 3.12.0
 - 2026-12-10 · Weekly newsletter, the published issues in the site data: the data build writes them to `catalog/newsletter.json` as blocks · #277
 - 2026-12-10 · Weekly newsletter, the Friday robot: the Action "Weekly newsletter" runs the draft script every Friday and saves `data/newsletter/<week>.md` on `v3` with `published: false` · #276
@@ -44,4 +45,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-10 · Module boundaries test: an import that crosses a module limit fails `npm test` and `npm run check` with the rule, the file and the fix; the 24 known exceptions only shrink and `new Error(` in `src` stays at 43 or goes down · #273
 - 2026-12-10 · Nothing fails in silence: "Robot watch" opens an issue when a robot fails and closes it on the next success, `npm test` runs every `tests/test-*.mjs` by pattern, "Catalog security" tests before it saves · #271
 - 2026-12-10 · Pack cover, first slice: a cover on every pack card, on the pack page and in the link preview; a cover for each of the 30 packs and one per theme · #270 · 3.11.0
-- 2026-12-10 · Pull request policy in "Validate": one slice at a time, a `fix` comes with a test, only people sign commits; `ship` requires the check · #269

@@ -56,7 +56,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 
 ## Files
 
-- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:49` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:63`, `.github/workflows/seguranca.yml:81`, `.github/workflows/numbers.yml:49` and `.github/workflows/newsletter.yml:58` (R25)
+- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:49` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:63`, `.github/workflows/seguranca.yml:81`, `.github/workflows/numbers.yml:49` and `.github/workflows/newsletter.yml:60` (R25)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `.github/workflows/video-suggestions.yml` — the `suggest` job with `SA_AUTOMACAO` and `SA_VIDEOS` (R1, R3a), the ungated `cleanup` job (R4a) and `SA_YOUTUBE_API_KEY` in the search step's env only (R8a)
