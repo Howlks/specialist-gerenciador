@@ -77,6 +77,16 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toMatch(/<h1[^>]*>Superpowers<\/h1>/)
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
   })
+  it('every catalog item has its report in both languages, with its folders, and none in the sitemap (security-and-seals.md R20)', () => {
+    const items: { id: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    const missing = items.flatMap((m) => [`security/${m.id}.html`, `security/${m.id}/index.html`, `pt/security/${m.id}.html`, `pt/security/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const html = read('pt/security/superpowers.html')
+    expect(html).toContain('<html lang="pt-BR"')
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/pt/security/superpowers"`)
+    expect(read('security/superpowers.html')).toContain('<html lang="en"')
+    expect(read('sitemap.xml')).not.toContain('/security/')
+  })
   it('every official pack has packs/<id>.html and packs/<id>/index.html, with its own title and canonical (pack-page.md R1, R11)', () => {
     const packs: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes
     expect(packs.length).toBeGreaterThan(5)
