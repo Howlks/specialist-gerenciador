@@ -49,6 +49,7 @@ describe('routes (R20)', () => {
     expect(pt.dynamicParams).toBe(false)
     expect(en.dynamicParams).toBe(false)
     await expect(pt.default({ params: Promise.resolve({ id: 'no-such-item' }) })).rejects.toThrow()
+    await expect(en.default({ params: Promise.resolve({ id: 'no-such-item' }) })).rejects.toThrow()
     expect(reportLink('superpowers', 'pt')).toBe('/pt/security/superpowers')
     expect(reportLink('superpowers', 'en')).toBe('/security/superpowers')
   })
@@ -57,14 +58,14 @@ describe('routes (R20)', () => {
     const m = await en.generateMetadata({ params: Promise.resolve({ id: 'superpowers' }) })
     expect(String(m.title)).toContain(PLUGIN.name)
     expect(m.alternates?.canonical).toBe(`${url}/security/superpowers`)
-    expect(m.alternates?.languages).toMatchObject({ 'pt-BR': `${url}/pt/security/superpowers`, en: `${url}/security/superpowers` })
+    expect(m.alternates?.languages).toMatchObject({ 'pt-BR': `${url}/pt/security/superpowers`, en: `${url}/security/superpowers`, 'x-default': `${url}/pt/security/superpowers` })
     expect((await pt.generateMetadata({ params: Promise.resolve({ id: 'superpowers' }) })).alternates?.canonical).toBe(`${url}/pt/security/superpowers`)
     expect(sitemapXml(url, '2026-12-11', [])).not.toContain('/security/')
   })
   it('the language link goes to the same report, and a link goes back to the item page', () => {
     const { container, unmount } = show(withSeg(PLUGIN, seg()))
     expect(container.querySelector('a[hreflang="en"]')?.getAttribute('href')).toBe('/security/superpowers')
-    expect(screen.getByRole('link', { name: 'Ver a página do item' }).getAttribute('href')).toBe('/items/superpowers')
+    expect(screen.getByRole('link', { name: 'Ver a página do item' }).getAttribute('href')).toBe('/items/superpowers?lang=pt')
     unmount()
     const english = show(withSeg(PLUGIN, seg()), 'en')
     expect(english.container.querySelector('a[hreflang="pt-BR"]')?.getAttribute('href')).toBe('/pt/security/superpowers')
@@ -84,6 +85,8 @@ describe('what was analyzed (R21)', () => {
     const commit = screen.getByText(COMMIT)
     expect(commit.tagName).toBe('CODE')
     expect(commit.closest('a')?.getAttribute('href')).toBe(`https://github.com/${PLUGIN.repo}/tree/${COMMIT}`)
+    expect(commit.closest('a')?.textContent).toContain('ver no GitHub')
+    expect(screen.getByRole('heading', { level: 2, name: 'O que a análise leu' })).toBeTruthy()
     expect(body).toContain('1.632')
     expect(screen.getByText(SHA).tagName).toBe('CODE')
     expect(body).toContain('em ordem de caminho')
@@ -92,16 +95,28 @@ describe('what was analyzed (R21)', () => {
     const { container } = show(withSeg(PLUGIN, seg({ revisado: { nivel: 'ok', nota: 'O aviso vem de outro plugin.' } })))
     expect(container.textContent).toContain('A curadoria revisou a análise e não achou problemas.')
     expect(container.textContent).toContain('O aviso vem de outro plugin.')
+    // Curation kept the level: the summary still says it reviewed (R4).
+    expect(show(withSeg(PLUGIN, seg({ revisado: { nivel: 'atencao', nota: '' } }))).container.textContent).toContain('Revisado pela curadoria.')
   })
-  it('without a commit, says so, with no link, no count and no hash', () => {
-    const { container } = show(withSeg(PLUGIN, seg({ commit: undefined, arquivos: undefined, arquivosSha256: undefined })))
-    expect(container.textContent).toContain('Nenhum commit analisado.')
+  // 122 of the 144 items have their code read with no released commit yet (security-phase-2 R17).
+  const unreleased = { commit: undefined, arquivos: undefined, arquivosSha256: undefined, leitura: { lidos: 232, cobertura: 'completa' } }
+  it('the code read with no released commit: says the commit is not released, with the files read, and no link or hash', () => {
+    const { container } = show(withSeg(PLUGIN, seg(unreleased)))
+    expect(container.textContent).toContain('O commit lido ainda não foi liberado')
+    expect(container.textContent).toContain('232')
     expect(container.querySelector('a[href^="https://github.com/"]')).toBeNull()
     expect(container.textContent).not.toContain('sha256')
+    expect(container.textContent).not.toContain('O código deste item não foi lido.')
+  })
+  it('the code not read: says so, with no file count', () => {
+    const { container } = show(withSeg(PLUGIN, seg(unreleased, { conteudo: null })))
+    expect(container.textContent).toContain('O código deste item não foi lido.')
+    expect(container.textContent).not.toContain('232')
+    expect(container.textContent).not.toContain('ainda não foi liberado')
   })
   it('a commit that is not 40 hex does not show', () => {
     const { container } = show(withSeg(PLUGIN, seg({ commit: 'b5b01ac4f889' })))
-    expect(container.textContent).toContain('Nenhum commit analisado.')
+    expect(container.textContent).toContain('O commit lido ainda não foi liberado')
     expect(container.textContent).not.toContain('b5b01ac4f889')
   })
   it('without `seg`, says it was not analyzed and shows no layer', () => {
@@ -132,6 +147,11 @@ describe('findings by layer (R22, R23)', () => {
     const code = within(container.querySelector('[data-layer="codigo"]') as HTMLElement)
     expect(code.getByText('Não conferido')).toBeTruthy()
     expect(code.getByText('hooks/hooks.json').tagName).toBe('CODE')
+    expect(list.find((l) => l.id === 'codigo')!.text).toContain('Os avisos abaixo vêm de uma leitura anterior.')
+    // A layer not read and with no finding never says "Nenhum aviso".
+    const empty = layers(show(withSeg(PLUGIN, seg({ achados: [] }, { conteudo: null }))).container)
+    for (const id of ['instrucoes', 'codigo']) expect(empty.find((l) => l.id === id)!.text, id).not.toContain('Nenhum aviso')
+    expect(empty.find((l) => l.id === 'codigo')!.text).not.toContain('leitura anterior')
   })
   it('`pacotes` shows when the plan runs a package, or when a finding names one, with its package and advisories', () => {
     const npx = ITEMS.find((m) => runsPackage(m.i))!
@@ -146,9 +166,9 @@ describe('findings by layer (R22, R23)', () => {
   })
   it('never a snippet or a line', () => {
     const { container } = show(withSeg(PLUGIN, seg()))
-    const html = container.innerHTML
-    expect(html).not.toContain('SNIPPET-NEVER-SHOWN')
-    expect(html).not.toMatch(/SKILL\.md:42|>42</)
+    expect(container.innerHTML).not.toContain('SNIPPET-NEVER-SHOWN')
+    const finding = [...container.querySelectorAll('li')].find((li) => li.textContent?.includes('skills/a/SKILL.md'))!
+    expect(finding.textContent).not.toContain('42')
   })
   it('in English', () => {
     const { container } = show(withSeg(PLUGIN, seg({}, { conteudo: null })), 'en')

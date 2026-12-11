@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SECURITY_LAYERS, findingLayer, runsPackage, securityLayers } from '../src/security-layers.ts'
+import { SECURITY_LAYERS, findingLayer, installationLines, runsPackage, securityLayers } from '../src/security-layers.ts'
 
 const checks = (ok: Partial<Record<string, boolean | null>>) =>
   ['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'].map((id) => ({ id, ok: id in ok ? ok[id]! : true }))
@@ -53,6 +53,9 @@ describe('the layers of an item (R14)', () => {
     const none = { licenca: null, manutencao: null, popular: null, comunidade: null }
     expect(securityLayers({ i: plugin, seg: { checks: checks(none), achados: [] } })!.at(-1)!.read).toBe(false)
     expect(securityLayers({ i: plugin, seg: { checks: checks({ ...none, comunidade: false }), achados: [] } })!.at(-1)!.read).toBe(true)
+    // With no install line there was nothing to read, even with `comandos` answered.
+    expect(securityLayers({ i: { t: 'repo', url: 'https://github.com/a/b' }, seg: { checks: checks({}), achados: [] } })![0]).toMatchObject({ id: 'instalacao', read: false })
+    expect(securityLayers({ i: { t: 'pip', pkgs: 'x==1.0' }, seg: { checks: checks({}), achados: [] } })![0]).toMatchObject({ id: 'instalacao', read: true })
     // `origem` and `oficial` are no layer's.
     expect(securityLayers({ i: plugin, seg: { checks: [{ id: 'origem', ok: true }, { id: 'oficial', ok: true }], achados: [] } })!.map((l) => l.read)).toEqual([false, false, false, false])
   })
@@ -81,11 +84,22 @@ describe('the layers of an item (R14)', () => {
 })
 
 describe('the plan runs a package', () => {
+  it('`pacotes` is not read for an analysis that could not query the registries', () => {
+    const npx = { t: 'cmd', c: ['npx -y x@1.0.0'] }
+    expect(securityLayers({ i: npx, seg: { checks: checks({}), achados: [] } }, { packagesRead: false })!.find((l) => l.id === 'pacotes')!.read).toBe(false)
+    expect(securityLayers({ i: npx, seg: { checks: checks({}), achados: [] } })!.find((l) => l.id === 'pacotes')!.read).toBe(true)
+  })
+  it('the install lines the `comandos` check reads, with `uv pip install` of a pip item', () => {
+    expect(installationLines({ t: 'one', all: ['a', '  '], win: 'w', c: ['c'] })).toEqual(['c', 'a', 'w'])
+    expect(installationLines({ t: 'pip', pkgs: 'x==1.0 y==2.0' })).toEqual(['uv pip install x==1.0 y==2.0'])
+    expect(installationLines(undefined)).toEqual([])
+  })
   it('npx, bunx, pnpm dlx and uvx, the ones the analysis queries', () => {
     for (const c of ['npx -y x@1.0.0', 'claude mcp add x -- npx x@1.0.0', 'bunx x@1.0.0', 'pnpm dlx x@1.0.0', 'uvx x@1.0.0', 'claude mcp add x -- uvx --from x==1.0 x'])
       expect(runsPackage({ t: 'cmd', c: [c] }), c).toBe(true)
     expect(runsPackage({ t: 'one', all: ['npx x@1.0.0'] })).toBe(true)
-    for (const c of ['uv tool install x==1.0.0', 'npm install -g x', 'git clone https://github.com/a/npx', 'claude plugin install x@y', 'pnpm install'])
+    // A git or URL address is not a registry package: nothing is queried (ghidra-mcp).
+    for (const c of ['uv tool install x==1.0.0', 'npm install -g x', 'git clone https://github.com/a/npx', 'claude plugin install x@y', 'pnpm install', 'claude mcp add g -- uvx --python 3.12 --from git+https://github.com/a/b b-mcp', 'npx github:owner/repo'])
       expect(runsPackage({ t: 'cmd', c: [c] }), c).toBe(false)
     expect(runsPackage(undefined)).toBe(false)
   })
