@@ -62,6 +62,7 @@ export function plan(modules, { exists = existsSync } = {}) {
     steps.push({ label: `tests of ${name}`, cmd: "npm", args: ["run", "test", "-w", MODULES[name], "--if-present"] });
   }
   steps.push({ label: "spec references", cmd: "node", args: ["scripts/check-spec-refs.mjs"] });
+  steps.push({ label: "spec index", cmd: "node", args: ["scripts/spec-index.mjs"] });
   for (const file of SHARED_TESTS) if (exists(join(ROOT, file))) steps.push({ label: file, cmd: "node", args: ["--test", file] });
   return steps;
 }

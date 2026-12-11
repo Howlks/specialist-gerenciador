@@ -13,7 +13,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MODULES = ["apps/manager", "apps/web", "packages/core", "packages/cli", "packages/sync", "packages/brand"];
 
 /** R10: the limits in characters, line ends counted as one. */
-const LIMITS = { root: 4500, module: 2000, status: 5000, flows: 7000, architecture: 6000, adr: 2500, spec: 16000 };
+const LIMITS = { root: 4500, module: 2000, status: 5000, flows: 7000, architecture: 6000, adr: 2500, spec: 16000, index: 20000 };
 
 /**
  * R11: the specs above the limit, with their size when the list was made. One may not grow, and it leaves the list
@@ -63,9 +63,9 @@ function items(text, heading) {
 /** Every rule broken in a repository folder, each as a line that says what to do. Empty when all of R10 to R13 hold. */
 function problems(root, listed = LISTED) {
   const out = [];
-  const over = (path, limit, what) => {
+  const over = (path, limit, what, fix = "Cut it down.") => {
     const n = size(read(root, path));
-    if (n > limit) out.push(`R10 ${path}: ${n} characters, the limit for ${what} is ${limit}. Cut it down.`);
+    if (n > limit) out.push(`R10 ${path}: ${n} characters, the limit for ${what} is ${limit}. ${fix}`);
   };
   if (existsSync(join(root, "AGENTS.md"))) over("AGENTS.md", LIMITS.root, "the root AGENTS.md");
   for (const m of MODULES) {
@@ -88,6 +88,9 @@ function problems(root, listed = LISTED) {
   if (existsSync(join(root, "docs/FLOWS.md"))) over("docs/FLOWS.md", LIMITS.flows, "docs/FLOWS.md");
   if (existsSync(join(root, "docs/ARCHITECTURE.md"))) over("docs/ARCHITECTURE.md", LIMITS.architecture, "docs/ARCHITECTURE.md");
   for (const path of files(root, "docs/adr")) over(path, LIMITS.adr, "a file in docs/adr/");
+  if (existsSync(join(root, "docs/specs/README.md"))) {
+    over("docs/specs/README.md", LIMITS.index, "the spec index", "Shorten the text above the index or the first sentence of the planned specs, then run node scripts/spec-index.mjs --fix.");
+  }
   const specs = files(root, "docs/specs").filter((p) => p.endsWith(".md") && p !== "docs/specs/README.md");
   for (const path of specs) {
     const n = size(read(root, path));
@@ -162,6 +165,8 @@ test("R10: each limit, counted with line ends as one character", () => {
   assert.deepEqual(check({ "docs/FLOWS.md": "x".repeat(7001) }), ["R10 docs/FLOWS.md: 7001 characters, the limit for docs/FLOWS.md is 7000. Cut it down."]);
   assert.deepEqual(check({ "docs/ARCHITECTURE.md": "x".repeat(6000) }), []);
   assert.deepEqual(check({ "docs/ARCHITECTURE.md": "x".repeat(6001) }), ["R10 docs/ARCHITECTURE.md: 6001 characters, the limit for docs/ARCHITECTURE.md is 6000. Cut it down."]);
+  assert.deepEqual(check({ "docs/specs/README.md": "x".repeat(20000) }), []);
+  assert.deepEqual(check({ "docs/specs/README.md": "x".repeat(20001) }), ["R10 docs/specs/README.md: 20001 characters, the limit for the spec index is 20000. Shorten the text above the index or the first sentence of the planned specs, then run node scripts/spec-index.mjs --fix."]);
   assert.deepEqual(check({ "docs/adr/sub/0002-y.md": "x".repeat(2501) }), ["R10 docs/adr/sub/0002-y.md: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
   assert.deepEqual(check({ "docs/specs/site/deep/b.md": "x".repeat(16001) }), ["R10 docs/specs/site/deep/b.md: 16001 characters, the limit for a spec is 16000. Cut it down or split it; the list of R11 takes no new spec."]);
   assert.deepEqual(check({ "docs/adr/notes.txt": "x".repeat(2501) }), ["R10 docs/adr/notes.txt: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
