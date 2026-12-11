@@ -140,7 +140,13 @@ export function main(argv, { root = ROOT, out = console.log } = {}) {
   }
   const { specs, problems } = readSpecs(root);
   const path = join(root, README);
-  const raw = existsSync(path) ? readFileSync(path, "utf8") : null;
+  // Read without checking first: a check and then a read or a write could see two different files.
+  let raw = null;
+  try {
+    raw = readFileSync(path, "utf8");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
   const next = raw === null ? null : withIndex(raw, render(specs));
   if (raw === null) problems.push(`${README} is missing: bring it back from v3 (git checkout origin/v3 -- ${README}).`);
   else if (next === null) problems.push(`${README}: the index needs one line that starts with "${START}" and, after it, one that starts with "${END}". Write the two lines back around the index; git show origin/v3:${README} has them.`);
