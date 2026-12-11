@@ -13,7 +13,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MODULES = ["apps/manager", "apps/web", "packages/core", "packages/cli", "packages/sync", "packages/brand"];
 
 /** R10: the limits in characters, line ends counted as one. */
-const LIMITS = { root: 4500, module: 2000, status: 5000, flows: 7000, adr: 2500, spec: 16000 };
+const LIMITS = { root: 4500, module: 2000, status: 5000, flows: 7000, architecture: 6000, adr: 2500, spec: 16000 };
 
 /**
  * R11: the specs above the limit, with their size when the list was made. One may not grow, and it leaves the list
@@ -86,6 +86,7 @@ function problems(root, listed = LISTED) {
     }
   }
   if (existsSync(join(root, "docs/FLOWS.md"))) over("docs/FLOWS.md", LIMITS.flows, "docs/FLOWS.md");
+  if (existsSync(join(root, "docs/ARCHITECTURE.md"))) over("docs/ARCHITECTURE.md", LIMITS.architecture, "docs/ARCHITECTURE.md");
   for (const path of files(root, "docs/adr")) over(path, LIMITS.adr, "a file in docs/adr/");
   const specs = files(root, "docs/specs").filter((p) => p.endsWith(".md") && p !== "docs/specs/README.md");
   for (const path of specs) {
@@ -118,6 +119,7 @@ function repo(change = {}) {
     "AGENTS.md": "# Root\n",
     "docs/STATUS.md": "# Status\n\n## Now\n\n## Queue\n\n1. One\n2. Two\n\n## Parked\n\n- A\n\n## Delivered\n\n- B\n",
     "docs/FLOWS.md": "# Flows\n",
+    "docs/ARCHITECTURE.md": "# Architecture\n",
     "docs/adr/0001-x.md": "# X\n",
     "docs/specs/README.md": "x".repeat(LIMITS.spec + 1),
     "docs/specs/core/a.md": "# A\n",
@@ -158,6 +160,8 @@ test("R10: each limit, counted with line ends as one character", () => {
   assert.equal(size(long), 5001);
   assert.deepEqual(check({ "docs/STATUS.md": long }), ["R10 docs/STATUS.md: 5001 characters, the limit for docs/STATUS.md is 5000. Cut it down."]);
   assert.deepEqual(check({ "docs/FLOWS.md": "x".repeat(7001) }), ["R10 docs/FLOWS.md: 7001 characters, the limit for docs/FLOWS.md is 7000. Cut it down."]);
+  assert.deepEqual(check({ "docs/ARCHITECTURE.md": "x".repeat(6000) }), []);
+  assert.deepEqual(check({ "docs/ARCHITECTURE.md": "x".repeat(6001) }), ["R10 docs/ARCHITECTURE.md: 6001 characters, the limit for docs/ARCHITECTURE.md is 6000. Cut it down."]);
   assert.deepEqual(check({ "docs/adr/sub/0002-y.md": "x".repeat(2501) }), ["R10 docs/adr/sub/0002-y.md: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
   assert.deepEqual(check({ "docs/specs/site/deep/b.md": "x".repeat(16001) }), ["R10 docs/specs/site/deep/b.md: 16001 characters, the limit for a spec is 16000. Cut it down or split it; the list of R11 takes no new spec."]);
   assert.deepEqual(check({ "docs/adr/notes.txt": "x".repeat(2501) }), ["R10 docs/adr/notes.txt: 2501 characters, the limit for a file in docs/adr/ is 2500. Cut it down."]);
