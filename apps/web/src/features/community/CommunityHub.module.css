@@ -8,4 +8,10 @@
 .login{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .roles{display:flex;gap:4px;margin-left:auto;flex:none}
 .roles>span{font:600 11px/1.6 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.creators{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.creator{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.creatorName{font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.creatorName:hover{color:var(--copper)}
+.creatorMeta{font:600 11px/1.6 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.creatorItems{font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.chip,.person{transition:none}}

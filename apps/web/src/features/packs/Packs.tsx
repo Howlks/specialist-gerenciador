@@ -13,6 +13,7 @@ import { Empty } from '@/components/Empty'
 import { Icon } from '@/components/Icon'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
+import { COMMUNITY_PACKS } from '../community/data'
 import { ExploreTabs } from '../explore/ExploreTabs'
 import { PACK_ENTRIES } from '../explore/filters'
 import { useFilters } from '../explore/useFilters'
@@ -146,9 +147,12 @@ export function Packs() {
       </p>
       {/* A pack from Drive opens its preview on /pack, never straight into the setup (site/drive-share.md R6). */}
       <OpenFromDrive />
-      <Section id="comunidade" title={T.t('pk.commH')} sub={T.t('pk.commSub')}>
-        <Community />
-      </Section>
+      {/* The community showcase only with an approved pack (community.md R8). */}
+      {COMMUNITY_PACKS.length > 0 && (
+        <Section id="comunidade" title={T.t('pk.commH')} sub={T.t('pk.commSub')}>
+          <Community />
+        </Section>
+      )}
     </div>
   )
 }

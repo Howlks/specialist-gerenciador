@@ -1,4 +1,4 @@
-// The community page (docs/specs/site/community-hub.md) and the showcase that is always there (docs/specs/site/community.md).
+// The community page (docs/specs/site/community-hub.md) and the invitation to send the first pack (docs/specs/site/community.md).
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
@@ -73,11 +73,13 @@ describe('header: the packs are a tab of Explore (site-header.md R4)', () => {
 })
 
 describe('community page: sections (R3 to R12)', () => {
-  it('with an empty config: the showcase with the submit button and the shared packs; no discussions, Discord or contributors', () => {
+  it('with an empty config and no community pack: no showcase, the creators, the invitation with the submit button and the shared packs; no discussions, Discord or contributors', () => {
     render(<Providers><CommunityHub /></Providers>)
     expect(screen.getByRole('heading', { level: 1, name: 'Comunidade' })).toBeTruthy()
-    const showcase = section('Vitrine da comunidade')!
-    expect(within(showcase).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
+    expect(section('Vitrine da comunidade')).toBeNull()
+    expect(section('Criadores que mostram os itens')).toBeTruthy()
+    const invite = section('Mostre o seu setup')!
+    expect(within(invite).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
     const shared = section('Recebeu um pack de alguém?')!
     expect(within(shared).getByRole('link', { name: /Colar um código/ }).getAttribute('href')).toBe('/pack')
     expect(within(shared).getByRole('link', { name: 'Compartilhar meu setup' }).getAttribute('href')).toBe('/setup')
@@ -85,7 +87,7 @@ describe('community page: sections (R3 to R12)', () => {
     expect(section('Discord')).toBeNull()
     expect(section('Quem contribui')).toBeNull()
     const order = [...document.querySelectorAll('section h2')].map((h) => h.textContent)
-    expect(order).toEqual(['Vitrine da comunidade', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
+    expect(order).toEqual(['Criadores que mostram os itens', 'Mostre o seu setup', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
     // The profile showcase links from here, not from the header (planned/profile-showcase.md R10).
     expect(within(section('Perfis por tarefa')!).getByRole('link', { name: /Ver os perfis/ }).getAttribute('href')).toBe('/profiles')
   })
@@ -188,7 +190,8 @@ describe('community page: sections (R3 to R12)', () => {
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
     render(<Providers config={buildPublicConfig({ ...realConfig, comunidade: { ...realConfig.comunidade, discord: 'https://discord.gg/specialist' } }, {}, { contributors: people })}><CommunityHub /></Providers>)
     expect(screen.getByRole('heading', { level: 1, name: 'Community' })).toBeTruthy()
-    expect(within(section('Community showcase')!).getByRole('button', { name: 'Submit my pack' })).toBeTruthy()
+    expect(within(section('Show your setup')!).getByRole('button', { name: 'Submit my pack' })).toBeTruthy()
+    expect(section('Creators who show the items')).toBeTruthy()
     expect(within(section('Got a pack from someone?')!).getByRole('link', { name: /Paste a code/ })).toBeTruthy()
     expect(within(section('Discussions on GitHub')!).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' '))).toContain('Q&A (opens in a new tab)')
     expect(within(section('Discord')!).getByRole('link', { name: /Join the Discord/ })).toBeTruthy()
@@ -196,7 +199,7 @@ describe('community page: sections (R3 to R12)', () => {
   })
 })
 
-describe('the showcase is always there (community.md R8 to R11)', () => {
+describe('the invitation to send the first pack (community.md R9 to R11)', () => {
   it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled "Pack: "', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     router.push.mockClear()

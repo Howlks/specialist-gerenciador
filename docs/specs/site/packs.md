@@ -32,7 +32,7 @@ R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, wi
 R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows it at the end of its card: the poster, "Exemplo feito com este pack" (Example made with this pack), or "Exemplo relacionado" (Related example) when none of the pack's items made it, the example's title and its honest caption ([example-pages.md](example-pages.md) R5). The title is the link to the example page in the page language, and it covers the whole card, so the card is one click and the link's name is the title on screen; the focus ring goes around the card.
 
 ## Files
-- `apps/web/src/features/packs/Packs.tsx:64` — `Official`, the search field, the theme chips, the list and the announcement (R1, R2, R19, R20); `:34` — `searchOnly`, what the page keeps from the URL (R3)
+- `apps/web/src/features/packs/Packs.tsx:65` — `Official`, the search field, the theme chips, the list and the announcement (R1, R2, R19, R20); `:35` — `searchOnly`, what the page keeps from the URL (R3)
 - `apps/web/src/features/packs/Packs.module.css:13` — the list hidden while a search or theme from the link applies (R20)
 - `apps/web/src/features/packs/PackCard.tsx:148` — `PackCard`; `:106` — `PackActions`, "Instalar" and the add button on the card, the add button and the one-click links on the pack page (R8, R11, R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)

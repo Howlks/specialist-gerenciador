@@ -56,9 +56,9 @@ export function communityVariations(pack: Pick<Pack, 'mods'>, list: readonly Com
     .map((x) => x.p)
 }
 
-/** The tabs with content, in order: "Instalar", "Segurança" and "Comunidade" always; "Aprender" with a video or a course; "Ajuda" with `help.url` (R2 to R7). */
-export function packTabs({ videos, courses, helpUrl }: { videos: number; courses: number; helpUrl: string }): PackTab[] {
-  return PACK_TABS.filter((t) => (t === 'learn' ? videos + courses > 0 : t === 'help' ? !!helpUrl : true))
+/** The tabs with content, in order: "Instalar" and "Segurança" always; "Aprender" with a video or a course; "Comunidade" with a community variation; "Ajuda" with `help.url` (R2 to R7). */
+export function packTabs({ videos, courses, helpUrl, community }: { videos: number; courses: number; helpUrl: string; community: number }): PackTab[] {
+  return PACK_TABS.filter((t) => (t === 'learn' ? videos + courses > 0 : t === 'help' ? !!helpUrl : t === 'community' ? community > 0 : true))
 }
 
 /** The tab in `?tab=` when the pack has it; otherwise "Instalar" (R8). */

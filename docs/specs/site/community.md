@@ -5,7 +5,7 @@
 ## What it does
 
 Showcase of packs sent by the community and approved by curation.
-A submission is a GitHub issue with the setup code. Today the showcase is empty (`data/comunidade.json` has no packs). The showcase is on `/packs` and on the community page ([community-hub.md](community-hub.md)), always visible.
+A submission is a GitHub issue with the setup code. Today the showcase is empty (`data/comunidade.json` has no packs). The showcase is on `/packs` and on the community page ([community-hub.md](community-hub.md)), only when it has a pack.
 
 ## Rules
 
@@ -16,8 +16,8 @@ R4. The avatar only shows if it comes from `https://avatars.githubusercontent.co
 R5. The title is cut at 80 characters.
 R6. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
 R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
-R8. The showcase is always visible on `/packs` and on `/community`, with all of its packs. The home page has no community section ([home-page.md](home-page.md) R20). The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
-R9. An empty showcase, wherever it is (R8), shows the invitation to send the first pack and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style.
+R8. The showcase is on `/packs` and on `/community`, with all of its packs, only when it has at least one: an empty showcase is not shown anywhere. The home page has no community section ([home-page.md](home-page.md) R20). The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
+R9. With no pack, `/community` shows the invitation to send the first pack ("Mostre o seu setup", [community-hub.md](community-hub.md) R4) and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style; `/packs` shows nothing of the community.
 R10. "Enviar meu pack" ("Submit my pack") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
 R11. With an empty setup, the button warns ("Adicione alguns itens antes de enviar.", "Add some items before submitting.") and goes to `/explore`.
 R12. The issue repository comes from `comunidade.repositorio` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
@@ -46,8 +46,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 
 - `apps/web/test/logic.test.ts` — default repository, issue link, check in the browser
 - `apps/web/test/community.test.ts` — script that generates the showcase
-- `apps/web/test/components.test.tsx` — empty showcase with the button (R9)
-- `apps/web/test/community-hub.test.tsx` — the empty showcase with the button on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11)
+- `apps/web/test/community-hub.test.tsx` — no showcase and the invitation with the button on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11)
 - `apps/web/test/home.test.tsx` — the home page without the showcase and its "Enviar meu pack" button (R8)
 
 ## Known failures

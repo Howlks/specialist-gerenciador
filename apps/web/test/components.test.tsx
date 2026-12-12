@@ -273,7 +273,7 @@ describe('no "em breve": what appears depends on the config', () => {
       else delete dialog.showModal
     }
   })
-  it('an empty community showcase invites people to submit the first pack', () => {
+  it('the community showcase ends with the submit button (community.md R15)', () => {
     render(<Providers><Community /></Providers>)
     expect(screen.getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
   })

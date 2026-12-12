@@ -165,10 +165,10 @@ function CommunityPanel({ pack }: { pack: Pack }) {
       <h2 id="pk-community" className="h4">
         {T.t('pp.commH')}
       </h2>
-      <p className="note">{T.t(list.length ? 'pp.commIntro' : 'pp.commEmpty')}</p>
-      {list.length > 0 && <CommunityGrid packs={list} />}
+      <p className="note">{T.t('pp.commIntro')}</p>
+      <CommunityGrid packs={list} />
       <div className="row-btns">
-        <SubmitButton pri={!list.length} />
+        <SubmitButton />
         <span className="note">{T.t('comm.sendNote')}</span>
       </div>
     </section>
@@ -202,7 +202,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
   const state = usePackState(pack)
   const videos = packVideos(pack, state.items, T.lang)
   const courses = packCourses(pack.id, allCourses)
-  const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url })
+  const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url, community: communityVariations(pack, COMMUNITY_PACKS).length })
   const [picked, setPicked] = useState<PackTab>('install')
   // The tab from the address, after the page opens (the static HTML always shows "Instalar").
   useEffect(() => {

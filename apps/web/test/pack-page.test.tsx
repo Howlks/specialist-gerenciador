@@ -135,16 +135,16 @@ describe('pack page: header and tabs (R2, R9)', () => {
 
 describe('the tabs with content (R4, R6, R7)', () => {
   it('"Aprender" shows with the pack videos and disappears with no video and no course', () => {
-    expect(packTabs({ videos: 0, courses: 0, helpUrl: '' })).toEqual(['install', 'security', 'community'])
-    expect(packTabs({ videos: 0, courses: 1, helpUrl: '' })).toEqual(['install', 'security', 'learn', 'community'])
+    expect(packTabs({ videos: 0, courses: 0, helpUrl: '', community: 0 })).toEqual(['install', 'security'])
+    expect(packTabs({ videos: 0, courses: 1, helpUrl: '', community: 1 })).toEqual(['install', 'security', 'learn', 'community'])
     const { unmount } = render(<Providers><PackPage id={WITH_VIDEOS.id} /></Providers>)
-    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender', 'Comunidade'])
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender'])
     fireEvent.click(screen.getByRole('tab', { name: 'Aprender' }))
     expect(screen.getByRole('heading', { level: 2, name: PT.t('vd.h') })).toBeTruthy()
     unmount()
     expect(NO_VIDEOS).toBeTruthy()
     render(<Providers><PackPage id={NO_VIDEOS.id} /></Providers>)
-    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Comunidade'])
+    expect(tabNames()).toEqual(['Instalar', 'Segurança'])
   })
 
   it('"Ajuda" only with an https help.url; it shows the text and the link in another tab', () => {
@@ -156,7 +156,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
     }
     expect(buildPublicConfig(realConfig).help.url).toBe('')
     render(<Providers config={withHelp(HELP)}><PackPage id={NO_VIDEOS.id} /></Providers>)
-    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Comunidade', 'Ajuda'])
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Ajuda'])
     fireEvent.click(screen.getByRole('tab', { name: 'Ajuda' }))
     const link = screen.getByRole('link', { name: 'Abrir a página de ajuda' })
     expect(link.getAttribute('href')).toBe(HELP)
@@ -164,12 +164,9 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(link.getAttribute('rel')).toContain('noopener')
   })
 
-  it('"Comunidade" with no variation: a short line and only the submit button', () => {
+  it('"Comunidade" shows only with a variation: with none (the data today) the tab is not there', () => {
     render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
-    fireEvent.click(screen.getByRole('tab', { name: 'Comunidade' }))
-    const panel = screen.getByRole('tabpanel', { name: 'Comunidade' })
-    expect(panel.textContent).toContain(PT.t('pp.commEmpty'))
-    expect(within(panel).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
+    expect(screen.queryByRole('tab', { name: 'Comunidade' })).toBeNull()
   })
 
   it('community variations: only packs with every item, newest first, up to 6', () => {
@@ -210,7 +207,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
     ] })
     at(`/packs/${NO_VIDEOS.id}?tab=learn`)
     const { unmount } = render(<Providers><PackPage id={NO_VIDEOS.id} courses={courses} /></Providers>)
-    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender', 'Comunidade'])
+    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender'])
     let panel = screen.getByRole('tabpanel', { name: 'Aprender' })
     expect(within(panel).getByRole('heading', { level: 2, name: 'Cursos' })).toBeTruthy()
     let list = within(panel).getAllByRole('listitem')
@@ -330,10 +327,10 @@ describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
   })
 
   it('a valid value opens its tab; switching writes ?tab= with replaceState and keeps the other parameters', () => {
-    at(`/packs/${AGENCIA.id}?lang=pt&tab=community`)
+    at(`/packs/${AGENCIA.id}?lang=pt&tab=security`)
     const length = history.length
     render(<Providers config={withHelp(HELP)}><PackPage id={AGENCIA.id} /></Providers>)
-    expect(selected().textContent).toBe('Comunidade')
+    expect(selected().textContent).toBe('Segurança')
     fireEvent.click(screen.getByRole('tab', { name: 'Ajuda' }))
     expect(location.search).toBe('?lang=pt&tab=help')
     fireEvent.click(screen.getByRole('tab', { name: 'Instalar' }))
@@ -344,7 +341,7 @@ describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
   it('the arrows, Home and End switch tabs and move the focus; the panel takes its name from the tab', () => {
     render(<Providers config={withHelp(HELP)}><PackPage id={WITH_VIDEOS.id} /></Providers>)
     const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1'])
+    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
     fireEvent.keyDown(selected(), { key: 'ArrowRight' })
     expect(selected().textContent).toBe('Segurança')
     expect(document.activeElement).toBe(selected())

@@ -1,15 +1,23 @@
 'use client'
-// The community page (docs/specs/site/community-hub.md): the showcase and the shared packs always; the discussions,
-// Discord and the contributors only when their config or data is there. Outside links only, no widget or script.
+// The community page (docs/specs/site/community-hub.md): the showcase only with packs, otherwise the invitation to send
+// the first one; the creators from the catalog videos; the shared packs always; the discussions, Discord and the
+// contributors only when their config or data is there. Outside links only, no widget or script.
 import Link from 'next/link'
+import { ITEMS } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { Section, SectionHeader } from '@/components/Section'
 import { Community } from './Community'
-import { avatarSrc } from './data'
+import { Creators } from './Creators'
+import { creatorsOf } from './creator-list'
+import { COMMUNITY_PACKS, avatarSrc } from './data'
 import { DISCUSSION_LINKS, discussionsUrl, type Contributor } from './hub'
+import { SubmitButton } from './SubmitButton'
 import s from './CommunityHub.module.css'
+
+/** The creators of the catalog videos, read once at build time (R15). */
+const CREATORS = creatorsOf(ITEMS)
 
 /** Every outside link of the page: a new tab, no opener and no referrer (R11). */
 const OUT = { target: '_blank', rel: 'noopener noreferrer' } as const
@@ -41,6 +49,8 @@ function Contributors({ list }: { list: Contributor[] }) {
 
 export function CommunityHub() {
   const T = useT()
+  const packs = COMMUNITY_PACKS.length
+  const creators = CREATORS
   const config = useConfig()
   const discussions = config.comunidade.giscus.repo
   const discord = config.comunidade.discord
@@ -48,9 +58,24 @@ export function CommunityHub() {
   return (
     <div className="screen">
       <SectionHeader title={T.t('hub.h')} sub={T.t('hub.sub')} primary />
-      <Section id="hubShowcase" title={T.t('hub.showcaseH')} sub={T.t('hub.showcaseSub')}>
-        <Community />
-      </Section>
+      {packs > 0 && (
+        <Section id="hubShowcase" title={T.t('hub.showcaseH')} sub={T.t('hub.showcaseSub')}>
+          <Community />
+        </Section>
+      )}
+      {creators.length > 0 && (
+        <Section id="hubCreators" title={T.t('hub.crH')} sub={T.t('hub.crSub')}>
+          <Creators list={creators} />
+        </Section>
+      )}
+      {packs === 0 && (
+        <Section id="hubSubmit" title={T.t('hub.submitH')} sub={T.t('hub.submitSub')}>
+          <div className="row-btns">
+            <SubmitButton pri />
+            <span className="note">{T.t('comm.sendNote')}</span>
+          </div>
+        </Section>
+      )}
       <Section id="hubShared" title={T.t('hub.sharedH')} sub={T.t('hub.sharedSub')}>
         <div className="row-btns">
           {/* The shared pack page (site/shared-pack.md): the code opens there, with its preview, before going into the setup. */}

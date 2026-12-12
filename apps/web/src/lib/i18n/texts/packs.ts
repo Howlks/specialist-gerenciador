@@ -57,7 +57,6 @@ export const packs = {
   "rp.added": ["Pronto: os itens estão no seu setup.", "Done: the items are in your setup."],
   "rp.declined": ["Tudo bem: nada mudou no seu setup.", "No problem: nothing changed in your setup."],
   "rp.goSetup": ["Ver meu setup", "See my setup"],
-  "comm.empty": ["Ainda não há packs da comunidade. Monte o seu setup e seja a primeira pessoa a enviar um pack.", "There are no community packs yet. Build your setup and be the first to submit a pack."],
   "comm.send": ["Enviar meu pack", "Submit my pack"],
   "comm.sendNote": ["Abre uma sugestão pública no GitHub com o código do seu setup. A curadoria aprova os melhores.", "Opens a public suggestion on GitHub with your setup code. Curators approve the best ones."],
   "comm.use": ["Usar este setup", "Use this setup"],
@@ -78,7 +77,6 @@ export const packs = {
   "pp.coursesH": ["Cursos", "Courses"],
   "pp.commH": ["Variações da comunidade", "Community variations"],
   "pp.commIntro": ["Variações deste pack enviadas pela comunidade e aprovadas pela curadoria: cada uma traz todos os itens dele.", "Variations of this pack sent by the community and approved by the curators: each one has all of its items."],
-  "pp.commEmpty": ["Ainda não há variações deste pack. Monte a sua no setup e envie para a curadoria.", "There are no variations of this pack yet. Build yours in your setup and send it to the curators."],
   "pp.helpText": ["Ficou com alguma dúvida sobre este pack ou sobre como instalar? A página de ajuda responde às perguntas mais comuns e mostra como falar com a gente.", "Got a question about this pack or about installing it? The help page answers the most common questions and shows how to reach us."],
   "pp.helpLink": ["Abrir a página de ajuda", "Open the help page"],
 } as const
