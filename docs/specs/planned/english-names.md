@@ -68,7 +68,7 @@ R30. Slice 15, docs and leftovers: English is canonical for every doc and a user
 - `packages/core/src/filters.ts:151` — `FilterableItem`, the filter fields of slice 1 (R16)
 - `scripts/validate.mjs:206` — `validateFilters`, and the `powers` check (R16)
 - `scripts/maintenance.mjs:216` — `run`, which reads `data/maintenance.json` (R17)
-- `scripts/newsletter.mjs:225` — `namesAt`; `scripts/added.mjs:56` — `seedFromHistory`: older commits read across the rename (R17)
+- `scripts/newsletter.mjs:243` — `namesAt`; `scripts/added.mjs:56` — `seedFromHistory`: older commits read across the rename (R17)
 - `packages/core/src/types.ts:148` — `Catalog`; `packages/core/src/catalog.ts:69` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog`; `packages/core/src/context-catalog.ts:11` — `contextCatalog` (R18)
 
 ## Tests
@@ -94,4 +94,4 @@ R30. Slice 15, docs and leftovers: English is canonical for every doc and a user
 - Until slice 13, the site's links carry Portuguese action names, and the site's and the terminal's window addresses carry Portuguese parameter names.
 - A site tab opened before the deploy that writes `sa-conta` after a newer tab moved it loses that write when the newer tab already holds `sa-account` (the English key wins).
 - With no compatibility (R13, R14), what an older version saved under a renamed name is not read: after R13a the disclaimer, the theme, the free disk, the Google session and the saved explore filter reset, and links with `?tipo=`, `?ordem=`, `?tema=`, `#descobrir` or `?cenario=` open without them.
-- After R18, older commits have `itens` and `pacotes`, which nothing reads (R14): the first newsletter draft shows every item and pack as new, and `added.mjs --seed` dates no id before the slice.
+- After R18, older commits have `itens` and `pacotes`, which nothing reads (R14): the newsletter compares from the first commit with `items` (`operations/weekly-newsletter.md` R6), and `added.mjs --seed` dates no id before the slice.

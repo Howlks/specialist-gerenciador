@@ -222,6 +222,24 @@ function dataCommit(git) {
  * data file moved that way keeps its history however much it changed later (english-names R17). Maps the path of today
  * to the path of then.
  */
+/**
+ * `commit` itself when its catalog has the English envelope (`items`); otherwise the first commit after it, on this
+ * branch's own line, whose catalog has it (weekly-newsletter R6). Without one, `commit`.
+ */
+function sinceEnglishEnvelope(git, commit) {
+  const hasItems = (c) => {
+    try {
+      const path = namesAt(git, c).get("data/catalog.json") ?? "data/catalog.json";
+      return Array.isArray(JSON.parse(git(["show", `${c}:./${path}`])).items);
+    } catch {
+      return false;
+    }
+  };
+  if (hasItems(commit)) return commit;
+  const later = git(["rev-list", "--reverse", "--first-parent", `${commit}..HEAD`]).split("\n").filter(Boolean);
+  return later.find(hasItems) ?? commit;
+}
+
 function namesAt(git, commit) {
   const names = new Map();
   for (const line of git(["log", "--reverse", "--format=", "--name-status", "-M", "--diff-filter=R", `${commit}..HEAD`, "--", "data/"]).split("\n")) {
@@ -259,6 +277,10 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
       throw new Error("git could not read the history");
     }
     if (!commit) throw new Error("no commit made at least 7 days ago");
+    // A catalog from before the English envelope (english-names R18) has no `items`: compare from the first commit of
+    // this line whose catalog has it, so a renamed key never makes every item and pack read as new.
+    commit = sinceEnglishEnvelope(git, commit);
+    at = namesAt(git, commit);
     const short = commit.slice(0, 9);
     const diff = compare(load((file) => git(["show", `${commit}:./${at.get(`data/${file}`) ?? `data/${file}`}`]), `the commit ${short}`), today);
     const path = join(root, name);

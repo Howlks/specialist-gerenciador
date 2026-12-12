@@ -390,6 +390,19 @@ test("a data file renamed since the older commit is read under its name of then 
   assert.equal(code, 0, lines.join("\n"));
   assert.match(lines[0], /\(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
 });
+
+test("a catalog from before the English envelope is skipped for the first commit that has it (R6, english-names R18)", (t) => {
+  const { root, commit, write } = repository(t);
+  const { items, packs } = OLD["catalog.json"];
+  commit("2026-12-01T10:00:00Z", { ...OLD, "catalog.json": { itens: items, pacotes: packs } });
+  commit("2026-12-05T10:00:00Z", OLD);
+  commit("2026-12-06T10:00:00Z", { "note.json": { later: true } });
+  write(TODAY);
+  const { code, lines } = run(root);
+  assert.equal(code, 0, lines.join("\n"));
+  // Compared from the rename, not from the old envelope: "a" and "b" do not read as new, only "d" does.
+  assert.match(lines[0], /\(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-05\.$/);
+});
 test("nothing to compare with, or a data file that cannot be read: exit 1 and nothing written (R6)", (t) => {
   const nothing = (repo, expected, now) => {
     const result = run(repo.root, now);
