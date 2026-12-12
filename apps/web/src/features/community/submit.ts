@@ -38,3 +38,11 @@ export function creatorFixUrl(repo: string, name: string, path: string): string 
   const q = new URLSearchParams({ title: `Creator page · Página do criador: ${name}`, body: `${path}\n\n` })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
+/**
+ * The "Show a creator course" form (site/creator-courses.md R6), with the creator's name in the title and the channel
+ * filled in.
+ */
+export function creatorCourseUrl(repo: string, name: string, channel: string): string {
+  const q = new URLSearchParams({ template: 'creator-course.yml', title: `Creator course · Curso do criador: ${name}`, canal: channel })
+  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
+}

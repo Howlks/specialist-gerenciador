@@ -17,3 +17,4 @@
 .creatorMeta a:hover{color:var(--copper)}
 .creatorItems{font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.chip,.person{transition:none}}
+.creatorCourse{color:var(--ink)}

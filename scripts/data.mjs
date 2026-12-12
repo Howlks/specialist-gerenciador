@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
 import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
+import { catalogChannels, creatorCourseProblems } from "../packages/core/src/creator-courses.ts";
 import { categoryNameById, matchDiscussionSlugs } from "../packages/core/src/discussions.ts";
 import { newsletterIssues } from "../packages/core/src/newsletter.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
@@ -247,7 +248,7 @@ export function gonePage(site, catalog) {
  * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
-export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, covers, newsletters = [], agora = new Date() }) {
+export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, creatorCourses, covers, newsletters = [], agora = new Date() }) {
   const errors = [...validateCatalog({ catalogo, estatisticas, covers }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config, covers });
@@ -256,6 +257,9 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   // The curated profiles of /profiles go only with items the public catalog has (profile-showcase R2).
   const profileErrors = checkProfiles(profiles, publicCatalog);
   if (profileErrors.length) throw problems(profileErrors);
+  // The creators' courses go only with a channel of the public catalog's videos (site/creator-courses.md R2).
+  const courseErrors = creatorCourses === undefined ? [] : creatorCourseProblems(creatorCourses, catalogChannels(publicCatalog.itens)).map((e) => `creator-courses: ${e}`);
+  if (courseErrors.length) throw problems(courseErrors);
   // The published newsletters, as the blocks the site shows (weekly-newsletter R9 to R11).
   const newsletter = newsletterIssues(newsletters, gonePage(publicCatalog.site, publicCatalog));
   if (newsletter.problems.length) throw problems(newsletter.problems.map((p) => `data/newsletter/${p}`));
@@ -307,7 +311,7 @@ function readNewsletterFiles(folder) {
 }
 
 /**
- * The inputs of the data build in root/data (data/cursos.json and data/profiles.json are optional), the cover files of
+ * The inputs of the data build in root/data (data/cursos.json, data/profiles.json and data/creator-courses.json are optional), the cover files of
  * root/apps/web/public/covers and the newsletter files of root/data/newsletter. Throws naming the file it cannot read.
  */
 export function readInputs(root = ROOT) {
@@ -317,6 +321,7 @@ export function readInputs(root = ROOT) {
     config: readJson("data/config.json", root),
     cursos: existsSync(join(root, "data/cursos.json")) ? readJson("data/cursos.json", root) : undefined,
     profiles: existsSync(join(root, "data/profiles.json")) ? readJson("data/profiles.json", root) : undefined,
+    creatorCourses: existsSync(join(root, "data/creator-courses.json")) ? readJson("data/creator-courses.json", root) : undefined,
     covers: readCovers(join(root, "apps", "web", "public", "covers")),
     newsletters: readNewsletterFiles(join(root, "data", "newsletter")),
   };

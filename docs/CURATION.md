@@ -40,6 +40,10 @@ An issue with the `claim` label is an author claiming an item. The **Author clai
 3. The author then proposes changes by pull request. Accept only the description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). Refuse a change to the order of items or packs, the stars, the seal, the install or the advanced use.
 4. When you merge a change proposed by the claim's login, add `"reviewedAt": "<AAAA-MM-DD>"` (the merge day) to the item's `claim` in that pull request. Only then the site shows "O autor revisou" (Reviewed by the author) with the login. The build refuses a `reviewedAt` before `since`.
 
+## Creator courses
+
+An issue with the `course` label is a creator asking to show a course on their page (`docs/specs/site/creator-courses.md`). Check that the channel is the one the catalog links and that the person speaks for it (a link to the issue from the channel's description or a pinned comment is enough), open the sales page, then add `{ "channel", "title", "url", "lang" }` to `data/creator-courses.json`, with `"en": { "title" }` when the course has an English title. Set `"affiliate": true` only when the link is an affiliate link of the person who keeps the project; the page then shows the affiliate notice. The data build stops on a channel the catalog does not link and on a fourth course for one channel.
+
 ## Catalog changes feed
 
 `data/changes.json` keeps what changed in the catalog: items added, removed, with a new seal, version or name, and items that stopped (archived or with no push for a year). The catalog and security robots update it on each run (`node scripts/changes.mjs`, or `npm run changes`), comparing with the snapshot in the same file, and the site publishes it as `/feed.xml`. Do not edit the file by hand; an item added by a merge shows in the feed on the next robot run (`docs/specs/operations/catalog-changes-feed.md`).
