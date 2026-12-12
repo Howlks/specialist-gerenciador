@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildPublicConfig, discordInvite } from '@/lib/config'
 import { changeState } from '@/lib/state'
 import { routeMetadata, SITE_ROUTES } from '@/lib/seo'
@@ -16,9 +16,10 @@ import { EN, PT, Providers } from './support'
 
 // One router for the whole file, so a test can see where the submit button sends an empty setup (community.md R11).
 const router = vi.hoisted(() => ({ push: vi.fn() }))
+const path = vi.hoisted(() => ({ now: '/' }))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: router.push, replace: vi.fn(), prefetch: vi.fn() }),
-  usePathname: () => '/',
+  usePathname: () => path.now,
 }))
 
 const ROOT = join(__dirname, '..', '..', '..')
@@ -44,14 +45,30 @@ describe('community page: route, title and header (R1, R2)', () => {
     expect(titleOf('/community', PT, 'SA')).toBe('Comunidade · SA')
     expect(titleOf('/community/', EN, 'SA')).toBe('Community · SA')
   })
-  it('the header has "Comunidade" between Packs and Meu setup, in the row and in the menu', () => {
-    expect(ROUTES.map((r) => r.href)).toEqual(['/', '/explore', '/packs', '/community', '/setup', '/how-it-works'])
+  it('the header has "Comunidade" between Novidades and Meu setup, in the row and in the menu', () => {
+    expect(ROUTES.map((r) => r.href)).toEqual(['/', '/explore', '/news', '/community', '/setup', '/how-it-works'])
     render(<Providers><Header /></Providers>)
     const row = screen.getByRole('navigation', { name: 'Seções' })
     expect(within(row).getByRole('link', { name: 'Comunidade' }).getAttribute('href')).toBe('/community')
     fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     const menu = document.getElementById('site-menu')!
     expect(within(menu).getByRole('link', { name: 'Comunidade' }).getAttribute('href')).toBe('/community')
+  })
+})
+
+describe('header: the packs are a tab of Explore (site-header.md R4)', () => {
+  afterEach(() => {
+    path.now = '/'
+  })
+  it('Explore stays marked on /packs and on a pack page; Novidades on /news', () => {
+    for (const [at, marked] of [['/packs', 'Explorar'], ['/packs/agencia', 'Explorar'], ['/explore', 'Explorar'], ['/news', 'Novidades'], ['/packsx', null]] as const) {
+      path.now = at
+      const { unmount } = render(<Providers><Header /></Providers>)
+      const row = screen.getByRole('navigation', { name: 'Seções' })
+      expect(within(row).queryAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent)).toEqual(marked ? [marked] : [])
+      expect(within(row).queryByRole('link', { name: 'Packs' })).toBeNull()
+      unmount()
+    }
   })
 })
 

@@ -15,6 +15,7 @@ import { useAccount } from '../account/AccountProvider'
 import { useVerdict } from '../my-pc/usePC'
 import { ITEM_ENTRIES } from './filters'
 import { FilterShell } from './FilterShell'
+import { ExploreTabs } from './ExploreTabs'
 import { PackMatches } from './PackMatches'
 import { useFilters } from './useFilters'
 import s from './Explore.module.css'
@@ -50,6 +51,7 @@ export function Explore() {
   const total = r.list.length
   return (
     <div className="screen">
+      <ExploreTabs current="items" />
       <SectionHeader title={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.atualizadoEm) })} primary />
       <FilterShell
         f={f}

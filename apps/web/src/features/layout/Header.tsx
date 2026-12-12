@@ -25,7 +25,7 @@ import s from './Header.module.css'
 export const ROUTES = [
   { href: '/', labelKey: 'nav.home' },
   { href: '/explore', labelKey: 'nav.explore' },
-  { href: '/packs', labelKey: 'nav.packs' },
+  { href: '/news', labelKey: 'nav.news' },
   { href: '/community', labelKey: 'nav.community' },
   { href: '/setup', labelKey: 'nav.setup' },
   { href: '/how-it-works', labelKey: 'nav.how' },
@@ -55,10 +55,12 @@ export function Header() {
   }, [])
   // A new page closes the menu.
   useEffect(() => setMenu(false), [current])
-  // The row leaves out "Início": the logo next to it is the link to the home page (R3).
+  // The row leaves out "Início": the logo next to it is the link to the home page (R3). The packs are a tab of Explore, so
+  // Explore stays marked on /packs and on a pack page (R4).
+  const here = (href: string) => current === href || (href === '/explore' && /^\/packs(\/|$)/.test(current || ''))
   const links = (cls: string, onPick?: () => void, row = false) =>
     ROUTES.filter((r) => !row || r.href !== '/').map((r) => (
-      <Link key={r.href} href={r.href} className={cls} aria-current={current === r.href ? 'page' : undefined} onClick={onPick}>
+      <Link key={r.href} href={r.href} className={cls} aria-current={here(r.href) ? 'page' : undefined} onClick={onPick}>
         {T.t(r.labelKey)}
         {r.href === '/setup' && setup.length > 0 && <span className={s.count}>{setup.length}</span>}
       </Link>
