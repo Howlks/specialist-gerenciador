@@ -1,6 +1,6 @@
 'use client'
-// The page of one official pack, /packs/<id> (site/pack-page.md): the header, then the tabs Instalar, Segurança, Aprender,
-// Comunidade and Ajuda, each only with content. The open tab lives in ?tab=. The install data and actions come from the
+// The page of one official pack, /packs/<id> (site/pack-page.md): the header, then the tabs Instalar, Modo, Segurança,
+// Aprender, Comunidade and Ajuda, each only with content. The open tab lives in ?tab=. The install data and actions come from the
 // pack card's pieces; the item drawer opens over the page, so the tab and panel ids carry their own prefix (pk-).
 import Link from 'next/link'
 import { useEffect, useState, type CSSProperties } from 'react'
@@ -22,6 +22,8 @@ import { useInstalled } from '../installed/useInstalled'
 import { Preview } from '../media/Preview'
 import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
+import { ProfileCard } from '../profiles/ProfileCard'
+import { profileOfTheme, type ShowcaseProfile } from '../profiles/data'
 import { WithShare } from '../share/ShareMenu'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
 import { PackActions, PackCover, PackRisk, PackTags, usePackState } from './PackCard'
@@ -175,6 +177,26 @@ function CommunityPanel({ pack }: { pack: Pack }) {
   )
 }
 
+/** "Modo": the curated profile of the pack's theme, with the profile page's card (R13). */
+function ModePanel({ profile }: { profile: ShowcaseProfile }) {
+  const T = useT()
+  const task = T.t(`pf.task.${profile.task}`)
+  return (
+    <section className={s.block} aria-labelledby="pk-mode">
+      <h2 id="pk-mode" className="h4">
+        {T.t('pp.modeH')}
+      </h2>
+      <p className="note">{T.t('pp.modeIntro', { x: task })}</p>
+      <ProfileCard profile={profile} />
+      <p className="note">
+        <Link className="link" href={`/profiles?task=${profile.task}`}>
+          {T.t('pp.modeAll', { x: task })}
+        </Link>
+      </p>
+    </section>
+  )
+}
+
 function HelpPanel({ url }: { url: string }) {
   const T = useT()
   return (
@@ -202,7 +224,8 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
   const state = usePackState(pack)
   const videos = packVideos(pack, state.items, T.lang)
   const courses = packCourses(pack.id, allCourses)
-  const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url, community: communityVariations(pack, COMMUNITY_PACKS).length })
+  const profile = profileOfTheme(pack.tema)
+  const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url, community: communityVariations(pack, COMMUNITY_PACKS).length, mode: !!profile })
   const [picked, setPicked] = useState<PackTab>('install')
   // The tab from the address, after the page opens (the static HTML always shows "Instalar").
   useEffect(() => {
@@ -242,7 +265,9 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
         />
       </header>
       <div id={PANEL} role="tabpanel" aria-labelledby={`${TAB_PREFIX}${tab}`} tabIndex={0} className={s.panel} key={tab}>
-        {tab === 'security' ? (
+        {tab === 'mode' && profile ? (
+          <ModePanel profile={profile} />
+        ) : tab === 'security' ? (
           <SecurityPanel items={state.items} />
         ) : tab === 'learn' ? (
           <LearnPanel videos={videos} courses={courses} />

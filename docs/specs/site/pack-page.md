@@ -4,7 +4,7 @@
 
 ## What it does
 
-Each official pack has its own page, `/packs/<id>`. It shows what the pack installs and up to four more tabs: security, learn, community and help. Only a tab that has content shows up. A person's setup code opens on another page (`site/shared-pack.md`).
+Each official pack has its own page, `/packs/<id>`. It shows what the pack installs and up to five more tabs: mode, security, learn, community and help. Only a tab that has content shows up. A person's setup code opens on another page (`site/shared-pack.md`).
 
 ## Rules
 
@@ -15,21 +15,23 @@ R4. "Aprender" ("Learn") tab: the pack's videos (`packVideos`, at most 4, in the
 R5. `data/cursos.json` gets the optional `packs[]` field in each course, with pack ids. `validateCourses` rejects a value that is not a list, an id that is not a pack in the catalog and a repeated id. The public file carries `packs` only when the list has ids (`operations/data-pipeline.md` R17).
 R6. "Comunidade" ("Community") tab: the approved packs in `data/comunidade.json` that contain all items of this pack, newest to oldest by `criadoEm`, up to 6, with the showcase's card, and the "Enviar meu pack" ("Submit my pack") button (`site/community.md`). With none, the tab is not there.
 R7. "Ajuda" ("Help") tab: exists only when `data/config.json` has `help.url` with an https address. It shows a fixed text and the link, which opens in another tab. An empty or invalid field hides the tab, like the features in `operations/gates-and-secrets.md` R15.
-R8. The open tab is kept in `?tab=`, with the values `install`, `security`, `learn`, `community` and `help` (English names, `planned/english-names.md` R1). An unknown value, or the value of a tab with no content, opens "Instalar". Switching tabs uses `history.replaceState`, without reloading, and keeps the other parameters; "Instalar" removes `tab`.
+R8. The open tab is kept in `?tab=`, with the values `install`, `mode`, `security`, `learn`, `community` and `help` (English names, `planned/english-names.md` R1). An unknown value, or the value of a tab with no content, opens "Instalar". Switching tabs uses `history.replaceState`, without reloading, and keeps the other parameters; "Instalar" removes `tab`.
 R9. The tabs are the site's `Tabs` (`tablist`): the arrow keys, `Home` and `End` switch tabs, `Tab` enters the panel, and the panel has the tab name as its accessible name. Their ids carry the page's own prefix (`pk-`), so the item drawer can open over the page with no id twice.
 R10. The pack card's main button, "Instalar" ("Install"), is a link to `/packs/<id>`, wherever the card shows; its accessible name adds the pack name ("Instalar o pack <nome>"), and it does not prefetch. `?pack=<id>` still scrolls to the card (`site/packs.md` R15).
 R11. Title `<pack name> · <marca>`, description from the tagline (the goal when there is none), canonical `/packs/<id>` and the alternates of `site/seo.md` R6, through `packMetadata`. The HTML comes out in Portuguese; in the browser the tab title follows the language with the name from the pack's `en` block. The share image is the cover from [pack-cover.md](pack-cover.md) R4: the pack's own, otherwise its theme's; without a cover, `/og.png` (`routeMetadata` takes the image).
 R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alternates. Every new text exists in Portuguese and English and does not use "seguro", "segura", "safe" or "secure".
+R13. "Modo" ("Mode") tab, right after "Instalar": the curated profile of the pack's theme ([../planned/profile-showcase.md](../planned/profile-showcase.md) R1), the first in `data/profiles.json` whose task is the theme's (`profileTaskOfTheme`: `design` is web, `midia` is video, `jogos` is games). It says that, after installing, a profile keeps on only what the task needs and stashes the rest, so Claude Code loads less context, and shows the card of `/profiles` (name, note, counts, cost, preview and the command to copy, profile-showcase R12 to R14) and the "Ver os perfis de <tarefa>" ("See the <task> profiles") link to `/profiles?task=<task>`. A pack whose theme has no profile has no "Modo" tab. It is how the profiles become a mode of the pack, phase 2 of "Descobrir num lugar só".
 
 ## Files
 
 - `apps/web/src/app/(site)/packs/[id]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R11)
-- `apps/web/src/features/packs/PackPage.tsx:194` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
+- `apps/web/src/features/packs/PackPage.tsx:216` — `PackPage`: header, tabs, `?tab=` and the panels (R2 to R9)
 - `apps/web/src/features/packs/pack-tabs.ts:60` — `packTabs`; `:65` — `tabFromUrl`; `:71` — `writeTabUrl` (R2 to R8)
 - `apps/web/src/features/packs/pack-tabs.ts:43` — `packCourses`; `:49` — `communityVariations` (R4, R6)
 - `apps/web/src/features/packs/PackCard.tsx:47` — `usePackState`; `:106` — `PackActions`: the card's pieces the page reuses (R2)
 - `apps/web/src/features/packs/PackCard.tsx:148` — `PackCard`, with the "Instalar" link (R10)
 - `apps/web/src/features/community/Community.tsx:12` — `CommunityGrid`, the showcase's cards (R6)
+- `apps/web/src/features/profiles/data.ts:15` — `profileOfTheme`; `apps/web/src/features/profiles/ProfileCard.tsx:59` — `ProfileCard`, the card the "Modo" tab shows (R13)
 - `apps/web/src/features/security/security.ts:89` — `notRead`; `:92` — `findingCounts`; `:107` — `labelOf` (R3)
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
@@ -42,7 +44,7 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 
 ## Tests
 
-- `apps/web/test/pack-page.test.tsx` — the header and the tabs; the tab that disappears with no content; `?tab=` with an unknown value and the value of a missing tab, and `replaceState` on a switch; effective seal (the review over `seg.nivel`), date, short commit, "Não lido" and the count text per level on a line rendered from a fixed item, the label with its tooltip and none for `risco` or "Não lido", and the drawer from a line; courses by `packs[]` and the "Aprender" course list in both languages, from an injected course list; community variations up to 6, newest first; `help.url` empty and without https; keyboard on the tabs; "Instalar" with no "Ainda sem prévia", with the add button as the main one and the one-click links; the card's "Instalar" link; `generateStaticParams`, metadata and tab title; texts without the words in R12 (R1 to R12).
+- `apps/web/test/pack-page.test.tsx` — the header and the tabs; the tab that disappears with no content; `?tab=` with an unknown value and the value of a missing tab, and `replaceState` on a switch; effective seal (the review over `seg.nivel`), date, short commit, "Não lido" and the count text per level on a line rendered from a fixed item, the label with its tooltip and none for `risco` or "Não lido", and the drawer from a line; courses by `packs[]` and the "Aprender" course list in both languages, from an injected course list; community variations up to 6, newest first; `help.url` empty and without https; keyboard on the tabs; "Instalar" with no "Ainda sem prévia", with the add button as the main one and the one-click links; the card's "Instalar" link; `generateStaticParams`, metadata and tab title; texts without the words in R12; "Modo" with the profile of the theme, its card, command and link, `?tab=mode`, and no tab for a theme with no profile (R1 to R13).
 - `apps/web/test/seo.test.ts` — metadata of a pack route, the image, and one sitemap entry per pack with the same alternates (R11, R12).
 - `apps/web/test/export.test.ts` — `packs/<id>.html` and `packs/<id>/index.html` for every pack, with the canonical (R1). Only runs with `apps/web/out` built.
 - `apps/web/test/legal.test.ts` — the sitemap with the packs (R12). `apps/web/test/data.test.ts` — `packs[]` with a missing or repeated id stops the build, and the public file carries it (R5).
