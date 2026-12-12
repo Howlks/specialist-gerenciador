@@ -163,8 +163,8 @@ test("refused before the merge: the policy as GitHub has it now, whatever the ch
   const cases = [
     // The title became a fix after the green run.
     [{ pr: fix, files: code }, /^policy: A fix comes with a test \(R16\)/],
-    // An earlier pull request of the same person was opened again.
-    [{ open: [{ ...NOW.pr, number: 3, title: "feat: the earlier slice" }] }, /^policy: One slice at a time \(R15\): #3 /],
+    // Three earlier pull requests of the same person are open again.
+    [{ open: [3, 4, 5].map((number) => ({ ...NOW.pr, number, title: "feat: an earlier slice" })) }, /^policy: At most 3 slices at a time \(R15\): #3 /],
     [{ commits: signed }, /^policy: Only people sign commits \(R17\)/],
   ];
   for (const [now, message] of cases) {

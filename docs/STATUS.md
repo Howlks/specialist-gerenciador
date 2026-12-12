@@ -4,7 +4,7 @@ The registry of work: what is in progress, what comes next, what is parked and w
 
 ## Now
 
-The slice in progress is the open pull request that is not Dependabot's: [open pull requests](https://github.com/Howlks/specialist-gerenciador/pulls). Its description holds the slice brief and the handoff. There is one at most.
+The slices in progress are the open pull requests that are not Dependabot's: [open pull requests](https://github.com/Howlks/specialist-gerenciador/pulls). Each description holds the slice brief and the handoff. There are three at most, in files that do not overlap.
 
 ## Queue
 
