@@ -3,7 +3,6 @@
 import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
-import { Empty } from '@/components/Empty'
 import { useSetupActions } from '../setup/useSetup'
 import { SubmitButton } from './SubmitButton'
 import { COMMUNITY_PACKS, avatarSrc, type CommunityPack } from './data'
@@ -47,19 +46,9 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
   )
 }
 
+/** The showcase with every approved pack; its pages show it only when there is one (community.md R8, R9). */
 export function Community() {
   const T = useT()
-  if (!COMMUNITY_PACKS.length) {
-    return (
-      <Empty>
-        <span>{T.t('comm.empty')}</span>
-        <span className="note">{T.t('comm.sendNote')}</span>
-        <div className="row-btns">
-          <SubmitButton pri lg />
-        </div>
-      </Empty>
-    )
-  }
   return (
     <>
       <CommunityGrid packs={COMMUNITY_PACKS} />
