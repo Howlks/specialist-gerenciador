@@ -57,7 +57,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 
 ## Known failures
 
-- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" only shows the empty state (`apps/web/src/features/media/Preview.tsx:21`).
+- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" shows nothing on the site (`apps/web/src/features/media/Preview.tsx:19`) and only the empty state in the manager.
 - `validateCatalog` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validate.mjs:216-242`).
 - Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:21`): without R11, the new order would show in Packs, where all tie.
 - `ctx` (0 to 4) is a hand-written guess, not a measurement, and the site adds it up as "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolve.ts:31`). It is not the score's `tokens`.

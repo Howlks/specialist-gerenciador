@@ -18,10 +18,11 @@ import { SubmitButton } from '../community/SubmitButton'
 import { useDrawer } from '../drawer/DrawerProvider'
 import { PackExample } from '../examples/PackExample'
 import { useInstalled } from '../installed/useInstalled'
+import { Preview } from '../media/Preview'
 import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
-import { PackActions, PackCover, PackPreview, PackRisk, PackTags, usePackState } from './PackCard'
+import { PackActions, PackCover, PackRisk, PackTags, usePackState } from './PackCard'
 import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
 import s from './PackPage.module.css'
 
@@ -64,7 +65,8 @@ function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof us
       <PackExample packId={pack.id} />
       <AdvancedPackNotice pack={pack} items={items} />
       <PackRisk risk={state.risk} />
-      <PackPreview pack={pack} items={items} id="pk-preview" level={2} />
+      {/* Without a preview, nothing: the items above already say what the pack brings (site/preview-and-videos.md R8). */}
+      <Preview preview={pack.previa} id="pk-preview" level={2} />
       <PackActions pack={pack} state={state} />
     </>
   )

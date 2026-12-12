@@ -4,7 +4,7 @@
 
 ## What it does
 
-Rules shared by the site and the manager for showing the preview (before and after) and the creator videos of an item or pack. Nothing is downloaded or hosted: only the official player, after the click. Today no item or pack has a preview yet (`previa`), so only the empty state shows; the first ones will be the owner's own screenshots (`credito.licenca: proprio`) of the most installed packs.
+Rules shared by the site and the manager for showing the preview (before and after) and the creator videos of an item or pack. Nothing is downloaded or hosted: only the official player, after the click. Today no item or pack has a preview yet (`previa`), so only the manager's empty state shows (the site shows nothing in its place); the first ones will be the owner's own screenshots (`credito.licenca: proprio`) of the most installed packs.
 
 ## Rules
 

@@ -212,46 +212,51 @@ describe('Explore', () => {
 })
 
 describe('Packs', () => {
-  it('the search and the filters apply to the packs, in the URL', () => {
-    render(<Providers><Packs /></Providers>)
-    const all = document.querySelectorAll('article[id^="pack-"]').length
-    fireEvent.click(within(group(/^Para que serve$/)).getByRole('button', { name: /^Segurança/ }))
-    const security = document.querySelectorAll('article[id^="pack-"]').length
-    expect(security).toBeGreaterThan(0)
-    expect(security).toBeLessThan(all)
-    expect(location.search).toContain('use=seguranca')
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'andriod' } })
-    expect(document.getElementById('pack-reversa-android')).toBeTruthy()
-    expect(document.querySelectorAll('article[id^="pack-"]').length).toBeLessThan(security)
-  })
+  const shown = () => [...document.querySelectorAll('article[id^="pack-"]')].map((a) => a.id.slice(5))
 
-  it('Packs use the same bar: count and chips, and on a small screen the same sheet (R18, R20)', () => {
-    history.replaceState(null, '', '/packs?use=seguranca')
+  it('the search applies to the packs and goes to the URL as q; with it, one grid instead of the groups (R1, R2, R17)', async () => {
     render(<Providers><Packs /></Providers>)
-    const bar = screen.getByRole('search')
-    const shown = document.querySelectorAll('article[id^="pack-"]').length
-    expect(within(bar).getByText(shown === 1 ? '1 pack' : `${shown} packs`)).toBeTruthy()
-    expect(within(bar).getByRole('button', { name: 'Remover filtro Segurança' })).toBeTruthy()
-    cleanup()
-    const restore = smallScreen()
-    try {
-      render(<Providers><Packs /></Providers>)
-      fireEvent.click(screen.getByRole('button', { name: 'Filtros (1)' }))
-      const sheet = screen.getByRole('dialog', { name: 'Filtros (1)' })
-      expect(within(sheet).getByRole('button', { name: shown === 1 ? 'Ver 1 resultado' : `Ver ${shown} resultados` })).toBeTruthy()
-    } finally {
-      cleanup()
-      restore()
-    }
-  })
-
-  it('the `newest` sort order and the new-projects box from the link are dropped: the packs stay grouped by theme', () => {
-    history.replaceState(null, '', '/packs?order=newest&new=1&lang=pt')
-    render(<Providers><Packs /></Providers>)
-    expect(location.search).toBe('?lang=pt')
-    expect((screen.getByRole('combobox', { name: 'Ordenar por' }) as HTMLSelectElement).value).toBe('relevance')
+    const all = shown().length
     expect(document.querySelectorAll('h3 > i').length).toBeGreaterThan(1)
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar packs' }), { target: { value: 'andriod' } })
+    expect(shown()).toContain('reversa-android')
+    expect(shown().length).toBeLessThan(all)
+    expect(new URLSearchParams(location.search).get('q')).toBe('andriod')
+    expect(document.querySelectorAll('h3 > i')).toHaveLength(0)
+    // The count is heard once the typing stops (R19).
+    const n = shown().length
+    await waitFor(() => expect(screen.getAllByRole('status').map((s) => s.textContent)).toContainEqual(n === 1 ? '1 pack encontrado' : `${n} packs encontrados`))
+  })
+
+  it('no filter column, sort order, "Filtros" button or copy link: the search field and the theme chips only (R20)', () => {
+    render(<Providers><Packs /></Providers>)
+    expect(screen.getAllByRole('searchbox')).toHaveLength(1)
+    expect(screen.getByRole('group', { name: 'Filtrar packs por tema' })).toBeTruthy()
+    expect(screen.queryByRole('complementary', { name: 'Filtros' })).toBeNull()
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Filtros/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Copiar/ })).toBeNull()
+    expect(screen.queryByText('Para que serve', { selector: 'summary span' })).toBeNull()
+  })
+
+  it('a filter, a sort order or "projetos novos" from an Explore link is dropped and leaves the URL; q, theme and lang stay (R3)', () => {
+    history.replaceState(null, '', '/packs?use=seguranca&order=newest&new=1&q=video&lang=pt&theme=midia')
+    render(<Providers><Packs /></Providers>)
+    expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({ q: 'video', lang: 'pt', theme: 'midia' })
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('video')
+  })
+
+  it('with no pack found, "Limpar tudo" clears the search and the theme (R19)', () => {
+    render(<Providers><Packs /></Providers>)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Filtrar packs por tema' })).getAllByRole('button')[1]!)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzzqqqqxxxx' } })
+    expect(shown()).toHaveLength(0)
+    expect(screen.getByText('Nada com esses filtros.', { exact: false })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar tudo' }))
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('')
+    expect(location.search).toBe('')
+    expect(document.querySelectorAll('h3 > i').length).toBeGreaterThan(1)
   })
 
   it('the theme goes to the URL, and a link with a theme opens with only that theme', () => {
@@ -261,7 +266,6 @@ describe('Packs', () => {
     fireEvent.click(chip)
     const theme = new URLSearchParams(location.search).get('theme')
     expect(theme).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Copiar/ })).toBeTruthy()
     fireEvent.click(within(themes).getAllByRole('button')[0]!)
     expect(location.search).not.toContain('theme=')
     unmount()

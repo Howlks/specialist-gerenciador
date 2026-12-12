@@ -19,14 +19,14 @@ R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.
 R8. The port comes from `app.porta` in the config. Outside an integer from 1 to 65535 (empty, zero, negative, a fraction or not a number) it becomes 47821. An agent on another port of its range is reached only through the `specialist-agent://` link, which reads the port from `agente.json` (`manager/local-server.md` R21).
 R9. The manager card also offers the direct local address: `?install=` up to 30 ids, `?code=SA-...` above that, and only the manager address with no items.
 R10. While a link is opening, the buttons are disabled.
-R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. This holds on the manager card, in the drawer and on the pack card, which keep the "Como instalar" button (R18). The phone is `pc.os = mobile` or, after the page mounts, a phone browser.
+R11. On a phone there is no Install or Remove button: only the notice to open the site on the computer. This holds on the manager card, in the drawer and on the pack page, which keep the "Como instalar" button (R18). The phone is `pc.os = mobile` or, after the page mounts, a phone browser.
 R12. Item drawer: "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") for the item, always both, whether the item is installed or not.
 R13. With no agent published, the first of the home page's three steps shows the scripts path and, with version 3 on npm, `npx specialist-agent` ([home-page.md](home-page.md) R16).
 R14. The agent refuses the whole link if any part is outside the format. Limits and accepted format: `docs/specs/core/specialist-agent-links.md`.
-R15. Pack card: nothing installed, Install carries `combo:<pack id>`. Partly installed, Install carries the missing ones and Remove carries the installed ones. All installed, only Remove.
+R15. Pack page, "Instalar" tab: nothing installed, Install carries `combo:<pack id>`. Partly installed, Install carries the missing ones and Remove carries the installed ones. All installed, only Remove. The pack card has no one-click link: its "Instalar" goes to the pack page (`site/packs.md` R8).
 R16. My setup panel: the manager card with the items to install. It has Install and the "Abrir com o gerenciador" link, with no Remove.
 R17. "Como instalar" ("How to install") window and empty My setup: the manager card with no items. There is no Install or Remove, only the link to the manager address.
-R18. Drawer and pack card always show the "Como instalar" ("How to install") button, which opens that window.
+R18. Drawer and pack page always show the "Como instalar" ("How to install") button, which opens that window.
 R19. The link code and the card's `?code=` (R9) always use the core's `SA-` prefix. The config has no prefix setting (`site/setup-code-and-sharing.md` R1).
 R20. With the agent published, the first of the home page's three steps shows the install command and the "Abrir o gerenciador" ("Open the manager") button, and the hero and the closing band show "Instalar o Specialist Agent" ("Install Specialist Agent"). On a phone, those two buttons disappear.
 
@@ -38,14 +38,14 @@ R20. With the agent published, the first of the home page's three steps shows th
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:45` port
 - `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:43`)
 - `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
-- `apps/web/src/features/packs/PackCard.tsx:127` — pack buttons
+- `apps/web/src/features/packs/PackCard.tsx:106` — `PackActions`: the pack buttons, on the pack page only
 - `apps/web/src/features/drawer/ItemDrawer.tsx:172` — item buttons
 - `apps/web/src/features/home/Steps.tsx:45` — `Install`, the first home page step; `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the install button of the hero and the closing band
 - `packages/core/src/link.ts:47` — link reading in the agent
 
 ## Tests
 
-- `apps/web/test/one-click.test.tsx` — the 3.2.0 action names on the buttons (R2), combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack card (R11)
+- `apps/web/test/one-click.test.tsx` — the 3.2.0 action names on the buttons (R2), combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack page (R11); no one-click link on the pack card, even with the agent (R15, R18)
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?code=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:72` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule

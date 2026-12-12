@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { act, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { changeState } from '@/lib/state'
+import { packById } from '@/lib/catalog'
 import { PageTitle, titleOf } from '@/features/layout/PageTitle'
 import { Packs } from '@/features/packs/Packs'
 import { EN, PT, Providers } from './support'
@@ -57,7 +58,7 @@ describe('page headings', () => {
   /** Headings in page order: each one goes down at most one level and siblings do not become children. */
   const levels = (root: ParentNode) => Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => Number(h.tagName[1]))
   const gaps = (ns: number[]) => ns.filter((n, i) => n > (i ? ns[i - 1]! : 0) + 1)
-  it('Packs: theme (h3) > pack (h4) > preview and videos (h5), without skipping a level', () => {
+  it('Packs: theme (h3) > pack (h4) > preview and videos (h5, only with a preview), without skipping a level', () => {
     const { container } = render(<Providers><Packs /></Providers>)
     const ns = levels(container)
     expect(ns[0]).toBe(1)
@@ -65,7 +66,10 @@ describe('page headings', () => {
     const pack = container.querySelector('article[id^="pack-"]')!
     expect(pack.querySelector('h4')).toBeTruthy()
     expect(pack.querySelector('h3')).toBeNull()
-    expect(pack.querySelector('h5')).toBeTruthy()
+    // Without a preview, the videos box is named by its summary and has no heading (preview-and-videos.md R8).
+    for (const card of container.querySelectorAll('article[id^="pack-"]')) {
+      expect(card.querySelectorAll('h5').length > 0, card.id).toBe(!!packById(card.id.slice(5))?.previa)
+    }
   })
 })
 
