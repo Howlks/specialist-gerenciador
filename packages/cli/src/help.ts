@@ -37,6 +37,7 @@ function general(version: string) {
   row('geo ask <arquivo>', 'Pergunta a outras IAs com a sua chave, digitada só aqui')
   row('skill create [pasta]', 'Cria uma skill nova respondendo algumas perguntas')
   row('skill validate <pasta>', 'Confere o formato e a segurança de uma skill')
+  row('skill publish <pasta>', 'Confere e mostra como pôr a skill no catálogo')
   row('help [comando]', 'Mostra esta ajuda')
   row('version', 'Mostra a versão', '--version')
   say()
@@ -320,6 +321,11 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say('  Lê também o resto da pasta (scripts, referências, configuração), sem internet: os pacotes citados ficam "não conferidos".')
     say('  Só lê. Sai com 0 se passou e com 1 se não passou.')
     say()
+    say(`  ${c.bold(`${CLI} skill publish <pasta ou SKILL.md>`)}`)
+    say('  Faz a mesma conferência do skill validate e, só se passar, mostra os passos para pôr a skill no catálogo')
+    say('  (repositório público, licença, o formulário "Sugerir um projeto", a curadoria decide) e o endereço do')
+    say('  formulário já com o nome e a descrição. Não envia nada e não pede conta nem token: quem envia é você.')
+    say()
     say('  ' + c.bold('Opções'))
     row('--dry-run', 'só mostra a prévia e as conferências, não grava')
     row('--yes', 'grava sem a última pergunta', '-y')
@@ -337,6 +343,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} skill create --ai all`)
     say(`    ${CLI} skill create --from respostas.json --ai claude --yes`)
     say(`    ${CLI} skill validate ~/.claude/skills/revisar-pdf`)
+    say(`    ${CLI} skill publish ./revisar-pdf`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)

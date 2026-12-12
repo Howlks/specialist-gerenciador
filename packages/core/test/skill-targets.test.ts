@@ -169,6 +169,7 @@ describe('R14: skill validate', () => {
       file: join(dir, 'SKILL.md'),
       format: { errors: [], warnings: [] },
       security: { level: 'ok', findings: [] },
+      header: { name: GOOD.name, description: GOOD.description },
       folder: { read, level: 'ok', findings: [], packages: [] },
       ok: true,
     })

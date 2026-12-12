@@ -6,7 +6,7 @@ import { closeSync, fstatSync, openSync, readdirSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { overallLevel, type FoundPackage } from '../../../../scripts/security-read.mjs'
 import { analisarPasta, type Leitura } from './analise.ts'
-import { FILE_MAX_BYTES, checkSkill, readCapped, scanSkill, type FormatCheck, type SecurityRead, type SkillFinding } from './skill-draft.ts'
+import { FILE_MAX_BYTES, checkSkill, readCapped, scanSkill, skillHeader, type FormatCheck, type SecurityRead, type SkillFinding } from './skill-draft.ts'
 
 /** A file name of a license, without its extension, lowercase (`LICENSE`, `LICENSE.md`, `COPYING.txt`). */
 const LICENSE_NAMES = new Set(['license', 'licence', 'copying', 'unlicense'])
@@ -19,6 +19,8 @@ export interface SkillValidation {
   format: FormatCheck
   /** Null when the file is over the read limit: it is not read, so not scanned. */
   security: SecurityRead | null
+  /** The header's `name` and `description` (`skill publish`, R17); empty when not read or missing. */
+  header: { name: string; description: string }
   /** The rest of the skill's folder (R16): what was read, the findings outside the SKILL.md and the packages, not checked. */
   folder: FolderRead
   /** No format error and a security level `ok`, in the SKILL.md and in the rest of the folder: the exit code 0. */
@@ -100,13 +102,15 @@ export function validateSkill(path: string): SkillValidation | { error: Validate
   const warnings: FormatCheck['warnings'] = []
   let format: FormatCheck
   let security: SecurityRead | null = null
+  let header = { name: '', description: '' }
   if (read.over) format = { errors: [{ id: 'file-too-large' }], warnings }
   else {
     const text = new TextDecoder('utf-8').decode(read.bytes)
     format = checkSkill(text, { folder: basename(folder) })
     security = scanSkill(text)
+    header = skillHeader(text)
   }
   if (!hasLicense(folder)) format.warnings.push({ id: 'sem-licenca' })
   const rest = readFolder(folder, opened.file)
-  return { file: opened.file, format, security, folder: rest, ok: !format.errors.length && security?.level === 'ok' && rest.level === 'ok' }
+  return { file: opened.file, format, security, header, folder: rest, ok: !format.errors.length && security?.level === 'ok' && rest.level === 'ok' }
 }

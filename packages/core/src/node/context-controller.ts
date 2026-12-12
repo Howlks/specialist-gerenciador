@@ -32,9 +32,10 @@ import {
   type SecurityReport,
   type Summary,
 } from 'specialist-context'
+import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
 import type { Catalog } from '../types.ts'
 
-export const MANAGER_ROUTER_NAME = 'specialist-roteador'
+export { MANAGER_ROUTER_NAME }
 export const MANAGER_SERVER_NAME = 'specialist-agent'
 
 /** The command name in the library's messages ("specialist-agent library return ..."). */

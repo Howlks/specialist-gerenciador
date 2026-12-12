@@ -4,7 +4,7 @@ import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
-import { NEWS_ROUTE, NEWSLETTER_ROUTE } from '@/lib/seo'
+import { CREATE_SKILL_ROUTE, NEWS_ROUTE, NEWSLETTER_ROUTE } from '@/lib/seo'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
 import { useWindows } from '../windows/WindowsProvider'
@@ -42,6 +42,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
             )}
             <Link href="/how-it-works">{T.t('nav.how')}</Link>
             <Link href="/badge">{T.t('foot.badge')}</Link>
+            <Link href={CREATE_SKILL_ROUTE}>{T.t('cs.title')}</Link>
           </div>
           <div>
             <b>{T.t('foot.project')}</b>

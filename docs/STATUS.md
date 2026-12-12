@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Create a skill, slice 4: "Num projeto" in the manager screen, through the agent's own folder dialog, and `skill validate` reads the whole skill folder with no network (`specs/core/create-skill.md` R16, `specs/manager/create-skill-screen.md` R6) · #336
+- 2026-12-12 · Create a skill, slice 5 (done): the site page `/create-skill` builds the SKILL.md in the browser with the same core template and downloads it, nothing sent; `skill publish` validates and prints the prefilled catalog proposal (`specs/site/create-skill-page.md`, `specs/core/create-skill.md` R17) · #337
+- 2026-12-12 · Create a skill, slice 4: "Num projeto" in the manager screen, through the agent's own folder dialog, and `skill validate` reads the whole skill folder with no network (`specs/core/create-skill.md` R16, `specs/manager/create-skill-screen.md` R6) · #336 · 3.52.0
 - 2026-12-12 · Create a skill, slice 3: the "Criar" screen in the manager asks the same questions, shows the preview, the format check and the security read, and saves to the chosen AIs, all or none, never replacing (`specs/manager/create-skill-screen.md`) · #335 · 3.51.0
 - 2026-12-12 · Create a skill, slice 2: `skill create --ai claude|cursor|codex|all [--project]` writes into each AI's skills folder, all or nothing, never overwriting; `--from <answers.json>`; `skill validate <path>` (`specs/core/create-skill.md` R12 to R15) · #334 · 3.50.0
 - 2026-12-12 · Create a skill, slice 1: `specialist-agent skill create` asks a few questions in the terminal and saves a SKILL.md only when the format and the security read pass, never overwriting (`specs/core/create-skill.md`) · #333 · 3.49.0
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · `geo ask`: the GEO skill can ask OpenAI, Gemini and Perplexity with the user's own keys, typed only in a hidden prompt of their terminal, never saved or shown (`specs/core/cli-geo-ask.md`) · #330 · 3.46.0
 - 2026-12-12 · Site in maintenance with a preview key: visitors see the notice, `?preview=<key>` unlocks the site in that browser (`specs/site/maintenance-mode.md` R14 to R19) · #329
 - 2026-12-12 · Install plan shows the token weight of each item and the total (`specs/manager/install-plan-and-advanced-use.md` R23) · #328 · 3.45.0
-- 2026-12-12 · Supporters list on `/support`: names that asked, with the month, never amounts, from an opt-in form (`specs/site/supporters.md`) · #327 · 3.44.0

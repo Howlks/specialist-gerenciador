@@ -22,6 +22,7 @@ import { newsletter } from './newsletter'
 import { share } from './share'
 import { news } from './news'
 import { compare } from './compare'
+import { createSkill } from './create-skill'
 
 export const TEXTS = {
   ...common,
@@ -46,6 +47,7 @@ export const TEXTS = {
   ...news,
   ...share,
   ...compare,
+  ...createSkill,
 }
 
 export type Key = keyof typeof TEXTS
