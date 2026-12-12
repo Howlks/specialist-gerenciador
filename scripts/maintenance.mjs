@@ -29,25 +29,28 @@ export const isPreviewHash = (h) => typeof h === "string" && h.length === 64 && 
 export const NOTICE_FILE = "maintenance.html";
 
 /**
- * The gate put right after <head> of every page that would be replaced (R15 to R17): the page stays hidden; with
- * ?preview=<key> the browser hashes the key and, when it matches, remembers the hash in localStorage and shows the page;
- * ?preview=off forgets it. Without a match, the visitor goes to the notice. Without JavaScript too (noscript refresh).
- * The parameter leaves the address bar before anything else, so the key is not kept in the history entry.
+ * The gate put right after <head> of every page that would be replaced (R15 to R17). The page itself stays whole and
+ * indexable: no noindex, no redirect, and without JavaScript (search engines that do not run it) it shows as it is.
+ * With JavaScript, the notice (/maintenance.html) covers the page in a full-window frame, unless ?preview=<key> matches:
+ * the browser hashes the key and, on a match, remembers the hash in localStorage and leaves the page uncovered;
+ * ?preview=off forgets it. The page is hidden only while the key is being checked, so it never flashes. The parameter
+ * leaves the address bar before anything else, so the key is not kept in the history entry.
  */
 export function gateSnippet(hash) {
   if (!isPreviewHash(hash)) throw new Error("gateSnippet: the hash must be 64 lowercase hex");
-  const go = `location.replace("/${NOTICE_FILE}")`;
   const js =
-    `(function(){var H="${hash}",K="sa-preview";function show(){var s=document.getElementById("sa-gate");if(s)s.remove()}function lock(){${go}}` +
+    `(function(){var H="${hash}",K="sa-preview";function show(){var s=document.getElementById("sa-gate");if(s)s.remove()}` +
+    `function lock(){var d=document.documentElement,f=document.createElement("iframe");f.src="/${NOTICE_FILE}";f.title="Em manutenção · Under maintenance";` +
+    `f.setAttribute("style","position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483647;visibility:visible;background:#f3f3f0");` +
+    `d.appendChild(f);d.style.overflow="hidden";show()}` +
     `try{var u=new URL(location.href),k=u.searchParams.get("preview");` +
     `if(k!==null){u.searchParams.delete("preview");history.replaceState(history.state,"",u.pathname+u.search+u.hash);` +
     `if(k==="off"){localStorage.removeItem(K);lock();return}` +
     `crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return(x<16?"0":"")+x.toString(16)}).join("");` +
     `if(h===H){localStorage.setItem(K,H);show()}else{localStorage.removeItem(K);lock()}},lock);return}` +
     `if(localStorage.getItem(K)===H)show();else lock()}catch(e){lock()}})();`
-  return `<meta name="robots" content="noindex"><style id="sa-gate">html{visibility:hidden}</style><noscript><meta http-equiv="refresh" content="0;url=/${NOTICE_FILE}"></noscript><script>${js}</script>`;
+  return `<style id="sa-gate">html{visibility:hidden}</style><script>${js}</script>`;
 }
-
 /** Puts the gate right after the opening <head> tag; a page without one gets it at the very start. */
 export function withGate(html, hash) {
   const snippet = gateSnippet(hash);
@@ -187,7 +190,17 @@ export function applyMaintenance(site, page, keepPages = [], previewHash = null)
   walk(site, "", false);
   if (gate) writeFileSync(join(site, NOTICE_FILE), page);
   const sitemap = join(site, "sitemap.xml");
-  if (existsSync(sitemap)) writeFileSync(sitemap, filterSitemap(readFileSync(sitemap, "utf8"), keep));
+  // Gate mode keeps every page in the sitemap: the pages are whole and stay indexed (R18).
+  if (!gate) {
+    // One read, then the write; a missing sitemap is skipped (no exists-then-read race).
+    let xml = null;
+    try {
+      xml = readFileSync(sitemap, "utf8");
+    } catch {
+      xml = null;
+    }
+    if (xml !== null) writeFileSync(sitemap, filterSitemap(xml, keep));
+  }
   return { replaced, removed };
 }
 
