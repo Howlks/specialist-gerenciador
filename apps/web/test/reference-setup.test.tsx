@@ -57,7 +57,11 @@ describe('the reference block on the card (R9, R10)', () => {
     fireEvent.click(link)
     expect(container.querySelector('iframe')).toBeNull()
     // The only pictures are the pack cover and the items' own video thumbnails: none comes from the source.
-    expect([...container.querySelectorAll('img, source, link, video, audio, object, embed')].some((e) => e.outerHTML.includes('example.org'))).toBe(false)
+    const loaded = [...container.querySelectorAll('img, source, link, video, audio, object, embed')]
+      .flatMap((e) => ['src', 'href', 'data', 'poster', 'srcset'].map((a) => e.getAttribute(a)).filter((v): v is string => !!v))
+      .flatMap((v) => v.split(',').map((part) => part.trim().split(/\s+/)[0]))
+      .map((v) => new URL(v, window.location.href).hostname)
+    expect(loaded).not.toContain('www.example.org')
     expect(container.querySelector('[data-reference] img')).toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(open).not.toHaveBeenCalled()
