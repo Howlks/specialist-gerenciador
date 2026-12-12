@@ -1,6 +1,6 @@
 {
   "name": "specialist-agent-monorepo",
-  "version": "3.53.1",
+  "version": "3.53.2",
   "private": true,
   "type": "module",
   "workspaces": [
