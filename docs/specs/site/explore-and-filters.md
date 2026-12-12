@@ -43,6 +43,7 @@ R32. Nothing jumps on open (CLS about 0). A filter from the link or the saved on
 R33. The note about hidden new projects (R4) is the first line of the item results, under the packs row (R34).
 R34. With a search, the packs it finds (`bestPacks`: 3 at most, best first, [core/filters-and-search.md](../core/filters-and-search.md) R22) show in a compact row above the items, under the heading "Packs para "{q}"" ("Packs for "{q}""). Each is a link to its page (`/packs/<id>`) with its cover, name and theme. The screen reader hears only the heading and the links: the cover has an empty `alt` and the theme is hidden from it. Three columns on a wide screen; one line that scrolls sideways up to 600 px. No search or no pack found: no row. The row is part of the list `html.filter-wait` hides (R32), so a search from the link does not make it jump.
 R35. Above the title, `/explore` and `/packs` share two tabs, "Projetos" ("Projects") and "Packs", each with how many the catalog has (`ExploreTabs`). They are links to the two pages, in a `nav` named "Explorar"; the tab of the page has `aria-current="page"`. The header has no Packs section: the packs are reached from this tab, the home page and the footer.
+R36. In the default view, "Em alta na semana" ("Trending this week") sits above the item grid ([trending-week.md](trending-week.md)).
 
 ## Files
 - `packages/core/src/filters.ts:519` — `failedRules`, the rule of each filter
@@ -52,7 +53,7 @@ R35. Above the title, `/explore` and `/packs` share two tabs, "Projetos" ("Proje
 - `packages/core/src/filters.ts:656` and `:683` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:47` — `forSite`, the values the site never offers (R25)
-- `apps/web/src/features/explore/Explore.tsx:26` — `useFilterContext`, user context (PC, installed); `:46` — `Explore`, the screen
+- `apps/web/src/features/explore/Explore.tsx:27` — `useFilterContext`, user context (PC, installed); `:47` — `Explore`, the screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
 - `apps/web/src/features/explore/FilterShell.tsx:89` — `FilterShell`, bar, column and sheet (R15, R26, R27, R29 to R32); `:31` — `useNarrow`
 - `apps/web/src/features/explore/FilterShell.module.css:6` — sticky bar and its band; `:68` — sticky column; `:76` — list hidden by `html.filter-wait`

@@ -89,6 +89,7 @@ export const common = {
   "foot.security": ["Segurança", "Security"],
   "foot.legal": ["Dados do GitHub de {date}. O Specialist Agent não é afiliado à Anthropic. Claude e Claude Code são marcas da Anthropic.", "GitHub data from {date}. Specialist Agent is not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic."],
   "foot.owners": ["Os projetos pertencem aos seus autores.", "Projects belong to their authors."],
+  "foot.amazon": ["Como associado da Amazon, quem mantém o Specialist Agent ganha com compras qualificadas.", "As an Amazon Associate, the person who keeps Specialist Agent earns from qualifying purchases."],
   "gh.short": ["GitHub", "GitHub"],
   "gh.star": ["Dar estrela no GitHub", "Star on GitHub"],
   "gh.tail": [": Specialist Agent{counts}. Abre numa nova aba.", ": Specialist Agent{counts}. Opens in a new tab."],
