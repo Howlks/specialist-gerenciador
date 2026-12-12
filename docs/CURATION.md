@@ -177,6 +177,7 @@ A skill made by Howlks lives in this repository, in `skills/<id>/SKILL.md`, and 
 4. **No promise.** No text of the skill, the item or its pack promises or guarantees a result; a sentence about a guarantee always negates it ("nada garante", "with no promise"). `tests/test-house-skills.mjs` checks it.
 5. **No cost.** No paid API, key or sign-in. Then run `npm run added` and `node --test tests/test-house-skills.mjs`.
 6. **Heavy work on the PC.** When the skill runs a local program that needs the GPU or memory (as `video-cuts` runs Whisper), set `"req": { "from": "<that item's id>" }`, so the site and the manager show that item's PC verdict on the skill. Keep `need: ["node"]`, put the program in the same pack and never let the skill install it.
+7. **Made with AI.** A skill that makes media other people will see (video, image, voice) shows in the media itself that it was made with AI, for its whole length, and never offers a version without that label (as `ugc-video-ad` does with "Feito com IA" / "Made with AI"). A real person's face or voice only with their written consent, and no fake testimonial. The test names the label and the refusal.
 
 ## Advanced use
 

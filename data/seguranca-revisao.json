@@ -28,5 +28,10 @@
   "nivel": "atencao",
   "nota": "A skill é um único arquivo de instruções (skills/video-cuts/SKILL.md), sem script. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
   "notaEn": "The skill is a single instruction file (skills/video-cuts/SKILL.md), with no script. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
+ },
+ "ugc-video-ad": {
+  "nivel": "atencao",
+  "nota": "A skill é um único arquivo de instruções (skills/ugc-video-ad/SKILL.md), sem script: o pequeno programa de narração que ela mostra é escrito pelo Claude na pasta do anúncio, à vista do usuário. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
+  "notaEn": "The skill is a single instruction file (skills/ugc-video-ad/SKILL.md), with no script: the small voiceover program it shows is written by Claude in the ad's folder, where the user sees it. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
  }
 }
