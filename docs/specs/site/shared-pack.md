@@ -29,7 +29,7 @@ R11. `/pack?c=<código>&from=pc` is the same preview opened from a computer of t
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the prefixes (R1)
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=` leads to the new page (R6)
 - `apps/web/src/features/setup/Share.tsx:13` — `packLinkOf`, the new link (R7)
-- `apps/web/src/features/setup/useSetup.ts:26` — `add` and the toasts (R5)
+- `apps/web/src/features/setup/useSetup.ts:29` — `add` and the toasts (R5)
 - `apps/web/src/features/packs/ImportCode.tsx:27` — `ImportCode`, the paste field, reused in R2 with `onCode`
 - `apps/web/src/features/layout/PageTitle.tsx:15` — `TITLES`, the tab title (R9)
 

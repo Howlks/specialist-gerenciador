@@ -30,14 +30,16 @@ R20. The part search only exists on an item with `req.r`. With `amazonTag`, it b
 R21. Comments (giscus): only with the four config fields. The `giscus.app` script only loads on click. Each item uses the fixed term `pacote:<id>`, with `strict`, `loading` lazy, theme `preferred_color_scheme` and `lang` `pt` or `en` by the language. Before the click there is a link to the Discussions of the giscus repository.
 R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that it takes the whole screen.
 R23. "Vem nos packs" ("In these packs") lists, in catalog order, every pack whose `mods` has the item, each a link to `/packs/<id>`. With no such pack, the row does not exist (R10).
+R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup" is disabled, with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note under it, named by `aria-describedby`; one already in the setup can still come out. The card's add button reads "Bloqueado pela curadoria" and is disabled, and the one-click Install (R19) is disabled with the same reason. `useSetupActions` never adds it (drawer, card, pack, code or link), the setup scripts leave it out even when saved before it was blocked or pulled as a dependency (`forInstall`), and the item's script prints that it was skipped. A pack's add skips it and names it (`site/packs.md` R11).
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:50` — `drawerTabs`, the tabs of an item (R8); `:77` — `ItemHeader`, also the item page's (R6); `:296` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:52` — `drawerTabs`, the tabs of an item (R8); `:79` — `ItemHeader`, also the item page's (R6); `:311` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
-- `apps/web/src/features/setup/useSetup.ts:13` — add to the setup
-- `apps/web/src/features/drawer/ItemDrawer.tsx:204` — `packsWith`, the packs that bring an item (R23)
+- `apps/web/src/features/setup/useSetup.ts:14` — add to the setup; `apps/web/src/features/setup/resolve.ts:45` — `forInstall` (R24)
+- `apps/web/src/features/security/security.ts:54` — `isBlocked`; `:57` — `blockedReason`; `apps/web/src/features/security/BlockedReason.tsx:7` — `BlockedReason` (R24)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:218` — `packsWith`, the packs that bring an item (R23)
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, a connector's tools (R9)
@@ -51,6 +53,7 @@ R23. "Vem nos packs" ("In these packs") lists, in catalog order, every pack whos
 - `apps/web/test/seal.test.tsx` — `?item=` opens the drawer; the URL follows opening, switching and closing (R3)
 - `apps/web/test/components.test.tsx` — advanced use, giscus on and off, Esc with and without a window open over the drawer (R4)
 - `apps/web/test/connector-tools.test.tsx` — a connector's tools in the overview, in both languages, and none without a list (R9, R10)
+- `apps/web/test/blocked-item.test.tsx` — R24: the drawer and card buttons disabled with the reason in both languages, one in the setup comes out, the one-click Install disabled, the pack's add skips it and names it, the scripts leave it out
 - No test of focus and Tab, "Já tenho", affiliates, trust, details sheet, script and R22.
 
 ## Known failures

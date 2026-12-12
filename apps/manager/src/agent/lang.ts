@@ -116,6 +116,7 @@ const EN: Texts = {
 // Texts of the core install steps, in English (the core uses Portuguese by default).
 const OS_EN: Record<OS, string> = { win: 'Windows', mac: 'Mac', linux: 'Linux' }
 export const STEP_TX_EN: PlanTexts = {
+  blocked: 'blocked by curation',
   noOs: (os) => 'no version for ' + OS_EN[os],
   noCmd: (os) => 'no install command for ' + OS_EN[os],
   linuxBrew: (name, line) => `On Linux, install ${name} with your distribution's package manager. On Mac the command is: ${line}`,

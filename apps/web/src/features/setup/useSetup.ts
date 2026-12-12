@@ -5,6 +5,7 @@ import { itemById } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { useToast } from '@/components/Toast'
+import { isBlocked } from '../security/security'
 
 export function useSetupActions() {
   const T = useT()
@@ -18,6 +19,8 @@ export function useSetupActions() {
           notify(T.t('toast.out', { x: T.name(m) }))
           return { ...e, setup: e.setup.filter((x) => x !== id) }
         }
+        // Curation blocked it (security-phase-2 R13): it does not go in. The button is already disabled.
+        if (isBlocked(m)) return e
         const extra = m.deps.filter((d) => !e.setup.includes(d)).flatMap((d) => itemById(d) ?? [])
         notify(T.t('toast.in', { x: T.name(m) }) + (extra.length ? T.t('toast.with', { x: extra.map((d) => T.name(d)).join(T.t('ui.and')) }) : ''))
         return { ...e, setup: [...e.setup, id] }
@@ -25,7 +28,8 @@ export function useSetupActions() {
     }
     const add = (ids: readonly string[], label?: string) => {
       changeState((e) => {
-        const added = ids.filter((id, ix) => itemById(id) && !e.setup.includes(id) && ids.indexOf(id) === ix)
+        // A blocked item stays out (a pack, a setup code or a link that has one adds the rest).
+        const added = ids.filter((id, ix) => itemById(id) && !isBlocked(itemById(id)) && !e.setup.includes(id) && ids.indexOf(id) === ix)
         notify(added.length ? T.tn('toast.many', added.length, { x: label || T.t('toast.pack') }) : T.t('toast.already'))
         return added.length ? { ...e, setup: [...e.setup, ...added] } : e
       })

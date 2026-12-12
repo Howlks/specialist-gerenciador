@@ -2,7 +2,7 @@
 // One click under items and packs: "Instalar" and "Remover" open the manager through the specialist-agent:// link,
 // which starts the agent if it is stopped and shows the install plan or the confirmation. If the link does not open (old agent
 // or not installed), the usual path appears: the manager's local address and how to install.
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Icon } from '@/components/Icon'
@@ -19,6 +19,8 @@ interface Props {
   combo?: string
   /** Items the Remover button asks to take out. Without the list, there is no Remover. */
   remove?: readonly string[]
+  /** Curation blocked the item (security-phase-2 R13): the Instalar button is disabled, with this reason next to it. */
+  blocked?: string
 }
 
 type Failure = { action: 'install' | 'remove'; href: string } | null
@@ -53,10 +55,11 @@ export function OneClickFailure({ failure }: { failure: Failure }) {
   )
 }
 
-export function AppLinks({ ids, ask, combo, remove }: Props) {
+export function AppLinks({ ids, ask, combo, remove, blocked }: Props) {
   const T = useT()
   const { open } = useWindows()
   const onPhone = useOnPhone()
+  const reasonId = useId()
   const { tryOpen: tryAction, failure, opening } = useOneClick()
   const attempt = (action: 'install' | 'remove') => tryAction(action, action === 'install' ? ids : remove || [], combo)
   const howTo = (
@@ -77,10 +80,15 @@ export function AppLinks({ ids, ask, combo, remove }: Props) {
     <div className={s.links}>
       {ask && <span className="note">{T.t('app.haveQ')}</span>}
       {ids.length > 0 && (
-        <button type="button" className="link" onClick={() => void attempt('install')} disabled={opening}>
+        <button type="button" className="link" onClick={() => void attempt('install')} disabled={opening || !!blocked} aria-describedby={blocked ? reasonId : undefined}>
           <Icon name="app" />
           {T.t('oneClick.install')}
         </button>
+      )}
+      {ids.length > 0 && blocked && (
+        <span className="note" id={reasonId} data-blocked="">
+          {blocked}
+        </span>
       )}
       {remove && remove.length > 0 && (
         <button type="button" className="link" onClick={() => void attempt('remove')} disabled={opening}>

@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { advancedItems, advancedPacksFor, advancedPacksOf, advancedText, byStars, indexCatalog, isAdvanced, isAdvancedItem, matchesSearch, packHasAdvanced } from '@specialist-agent/core/catalog'
 import { toolDesc } from '@specialist-agent/core/connector-tools'
-import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
+import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import { currentOS, verdict } from '@specialist-agent/core/hardware'
 import { listedToolsTokens } from '@specialist-agent/core/node/connector-tools'
 import { detectHardware } from '@specialist-agent/core/node/hardware'
@@ -59,6 +59,8 @@ export const SECURITY_LABEL_NOTES: Record<SecurityLabel, Record<Lang, string>> =
   fixado: { pt: 'A instalação usa uma versão fixa, que não muda sozinha: o commit analisado ou uma versão exata do pacote.', en: 'The install uses a pinned version that does not change on its own: the analyzed commit or an exact package version.' },
   analisado: { pt: 'Foi analisado, mas a instalação pega a versão mais recente do autor, que pode ser mais nova que a analisada.', en: "It was analyzed, but the install takes the author's latest version, which may be newer than the analyzed one." },
 }
+/** What the agent tells the user about the blocked items of a plan or a request (security-phase-2 R13). */
+const BLOCKED_MESSAGE = 'Curation blocked these items: they do not install. Tell the user and do not offer to install them.'
 
 /** Also searches the item's English texts. */
 function matchesEnglish(m: CatalogItem, words: string[]): boolean {
@@ -315,8 +317,14 @@ export function createTools({
       for (const p of advancedPacksFor(enabled, catalog.pacotes)) requests.add(p.id)
       const packs = catalog.pacotes.filter((p) => requests.has(p.id))
       const advanced = advancedItems(enabled, index.byId)
+      // Curation blocked them (security-phase-2 R13): the plan skips them and the connector never offers to install them.
+      const blocked = plan.items.filter((it) => isBlockedItem(it.m)).map((it) => it.m.id)
+      const installable = list.filter((id) => !blocked.includes(id))
       return {
         system: os,
+        blocked: blocked.length
+          ? { mustShowUser: BLOCKED_MESSAGE, items: blocked.map((id) => ({ id, note: blockedNote(index.byId[id], lang) || null })) }
+          : null,
         advancedUse: advanced.length || packs.length
           ? {
               mustShowUser: 'Show these warnings to the user and get an explicit yes before installing.',
@@ -328,12 +336,18 @@ export function createTools({
         unknown,
         prerequisites: plan.prereqs.map((p) => ({ id: p.id, found: p.found })),
         items: plan.items.map((it) => ({ id: it.m.id, status: it.status, reason: it.reason || null, comesWith: it.why ? it.why.id : null, steps: it.steps.map(stepText) })),
-        howToInstall: `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${list.join(' ')}`,
+        howToInstall: installable.length
+          ? `Send it to the Specialist Agent manager with open_in_app, or run in a terminal: npx specialist-agent install ${installable.join(' ')}`
+          : 'Nothing to install: curation blocked every item asked for.',
       }
     },
     async open_in_app({ ids }) {
-      const { ids: list, unknown } = expandIds(ids, index)
-      if (!list.length) return { error: 'No known ids.', unknown }
+      const { ids: all, unknown } = expandIds(ids, index)
+      if (!all.length) return { error: 'No known ids.', unknown }
+      // A blocked item is never sent to the manager (security-phase-2 R13), which would skip it anyway.
+      const blocked = all.filter((id) => isBlockedItem(index.byId[id]))
+      const list = all.filter((id) => !blocked.includes(id))
+      if (!list.length) return { error: 'Curation blocked every item asked for: they do not install.', blocked, unknown }
       if (list.length > MAX_REQUEST_IDS) return { error: `Too many items: ${list.length} after expanding the packs, and the manager takes at most ${MAX_REQUEST_IDS} per request. Send fewer ids.`, unknown }
       const answer = await request(list, os)
       const reason: AskResult = answer === true ? 'sent' : answer === false ? 'not-installed' : answer
@@ -344,7 +358,7 @@ export function createTools({
         'not-started': `The Specialist Agent manager is installed, but it did not start. Ask the user to run: ${run} (and, if it still does not open: npx specialist-agent agent status).`,
         refused: `The Specialist Agent manager is running, but it refused the request. Ask the user to run: ${run}`,
       }
-      return { sent: reason === 'sent', reason, ids: list, unknown, message: messages[reason] }
+      return { sent: reason === 'sent', reason, ids: list, unknown, ...(blocked.length ? { blocked, blockedMessage: BLOCKED_MESSAGE } : {}), message: messages[reason] }
     },
   }
 }

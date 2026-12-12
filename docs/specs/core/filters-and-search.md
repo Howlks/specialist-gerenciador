@@ -34,14 +34,14 @@ R22. `bestPacks` gives the packs a search finds, best first (points, then summed
 
 ## Files
 
-- `packages/core/src/filters.ts:66` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:185` — `itemAttributes`; `:256` — `packAttributes`
-- `packages/core/src/filters.ts:330` — `matchScore` and `createScorer` (`:369`)
-- `packages/core/src/filters.ts:355` — `synonymScore`, a word's synonym value (R21); `:460` — `bestPacks` (R22)
+- `packages/core/src/filters.ts:82` — `FACETS` and fixed values
+- `packages/core/src/filters.ts:201` — `itemAttributes`; `:272` — `packAttributes`
+- `packages/core/src/filters.ts:346` — `matchScore` and `createScorer` (`:385`)
+- `packages/core/src/filters.ts:371` — `synonymScore`, a word's synonym value (R21); `:476` — `bestPacks` (R22)
 - `packages/core/src/find-pack.ts:134` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:509` and `:519` — `statusOf` and `failedRules`; `:575` — `filterEntries`
-- `packages/core/src/filters.ts:639` — `toParams`; `:656` — `fromParams`
-- `packages/core/src/filters.ts:615` — `facetValues`
+- `packages/core/src/filters.ts:525` and `:535` — `statusOf` and `failedRules`; `:591` — `filterEntries`
+- `packages/core/src/filters.ts:655` — `toParams`; `:672` — `fromParams`
+- `packages/core/src/filters.ts:631` — `facetValues`
 - `packages/core/src/catalog.ts:352` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields

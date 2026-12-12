@@ -39,7 +39,7 @@ R23. `verdictCode(item, pc, lookup)` is the only verdict rule: it returns the ve
 - `packages/core/src/hardware.ts:137` — `parseWinRegistryVram`; `:148` — `parseWinVideo`
 - `packages/core/src/plan.ts:177` — warning for an item that does not run
 - `packages/cli/src/commands/catalog.ts:117` — verdict in `catalog <id>`
-- `packages/cli/src/mcp/tools.ts:302` — `check_pc`; `:224` PC kept in the session
+- `packages/cli/src/mcp/tools.ts:304` — `check_pc`; `:224` PC kept in the session
 - `apps/web/src/features/my-pc/verdict.ts:27` — the site's texts for each verdict code
 - `apps/web/src/features/my-pc/detection.ts:25` — detection in the browser
 - `apps/manager/src/interface/src/lib/verdict.ts:17` — `VERDICT_TEXTS`, the manager's window texts for each code; `:36` — `verdict`, the window's call

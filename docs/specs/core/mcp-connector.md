@@ -41,15 +41,17 @@ R17. The warnings of `install_plan` join the advanced-use packs asked for by nam
 R18. The controller tools are served by the `specialist-context` library's controller with the manager's router and connector (`controller-adapters.md` R2). Their names, parameters and reply keys are the library's own: `load_skill` returns the library's reply as it is, and `kind` uses the library's words (`skill`, `agent`, `command`, `plugin`, `mcp`), while the ids keep their segments (`claude:agente:<name>`).
 R19. Hidden compatibility with 3.2.0 (`docs/specs/planned/english-names.md`, P2). `packages/cli/src/mcp/legacy-tools.ts` is the only source file that names the 3.2.0 tools: `achar_skills` (`tarefa`, `limite`), `carregar_skill` (`id`) and `ativar_perfil` (`nome`). A call to an old name always works: its old parameters are read as the English ones (an English one that also came wins) and the reply is the English tool's. `tools/list` shows the old names only while a router that names them is visible to the client's AI (the router files `controller-router-and-suggestion.md` R5 lists, read only, an unreadable file does not count), after the English tools, each with the description `Same as <tool>.` and the old parameter names: a client lets the AI call only listed tools. Nobody else pays for them in the context. The manager never rewrites an old router; it leaves when the library empties, and the next one names the English tools (`controller-router-and-suggestion.md` R9).
 R20. Every card carries `securityLabel`, the label the core computes next to the seal (`securityLabel`, `planned/security-phase-2.md` R13): `bloqueado`, `risco`, `nao-analisado`, `fixado` or `analisado`, and `null` without an analysis. `get_item` adds `securityLabelNote`, what the label means in the connector's language (`SECURITY_LABEL_NOTES`), without the words safe, secure, seguro or segura (R15 of the same spec); the compact answer keeps both.
+R21. The connector never offers a blocked item (`isBlockedItem`, `core/install-plan.md` R27). `install_plan` returns it skipped with no steps, lists it in `blocked`, also when an asked item pulls it in as a dependency (`mustShowUser` and each id with curation's note in the connector's language; `null` with none) and leaves it out of `howToInstall`. `open_in_app` sends only the other ids and returns `blocked`; with only blocked ids it sends nothing and returns an `error`.
 
 ## Files
 
 - `packages/cli/src/mcp/server.ts:32` — `handleMessage`; `:67` — `runMcp`, reading of the lines, the process AI and the old router check (R19)
-- `packages/cli/src/mcp/tools.ts:32` — `mcpLang`; `:55` — `SECURITY_LABEL_NOTES` and `:71` — `itemCard`, the label (R20); `:106` — `TOOLS`, list of tools; `:158` — `toolList`; `:213` — `askManager`, the `reason` of `open_in_app` (R8); `:245` — `createTools`, with the old names (R19)
+- `packages/cli/src/mcp/tools.ts:32` — `mcpLang`; `:55` — `SECURITY_LABEL_NOTES` and `:73` — `itemCard`, the label (R20); `:108` — `TOOLS`, list of tools; `:160` — `toolList`; `:215` — `askManager`, the `reason` of `open_in_app` (R8); `:247` — `createTools`, with the old names (R19)
 - `packages/cli/src/mcp/context-tools.ts:9` — `CONTEXT_TOOLS`, list of the controller tools; `:37` — `contextTools`; `:58` — `activate_profile` (R9, R11, R18)
 - `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS`; `:27` — `currentArgs`; `:38` — `legacyToolList`; `:65` — `legacyRouterVisible` (R19)
 - `packages/cli/src/context-controller.ts:59` — `MCP_CLIENTS`, supported clients; `:65` — `aiOfClient` (R12)
 - In the library: `find` and `load` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L592)
+- `packages/cli/src/mcp/tools.ts:321` — the blocked items of `install_plan`; `:348` — those of `open_in_app` (R21)
 
 ## Tests
 
@@ -58,6 +60,7 @@ R20. Every card carries `securityLabel`, the label the core computes next to the
 - `packages/cli/test/legacy-tools.test.ts` — the exact 3.2.0 table, old parameters, a call to an old name equal to the English one, `tools/list` with and without an old router in a temporary home (Claude Code, Cursor and Codex folders, Cursor's project rule, an unreadable file), inherited names refused, and no other source file naming the old tools (R3, R19)
 - `packages/cli/test/flags-and-errors.test.ts` — `ids` with `pacote:`, empty and null, `unknown` with `kind` and `fromCode` (R6)
 - `-32700` and `-32600` have no test.
+- `packages/cli/test/cli.test.ts` — R21: `install_plan` skips and names a blocked item, also as a dependency, `open_in_app` sends only the rest and refuses only blocked ids
 
 ## Known failures
 

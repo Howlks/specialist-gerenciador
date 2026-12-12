@@ -2,6 +2,7 @@
 import { resolveDeps } from '@specialist-agent/core/resolve'
 import { ITEMS, itemById, type Item } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
+import { isBlocked } from '../security/security'
 
 export interface ResolvedSetup {
   ids: string[]
@@ -37,6 +38,9 @@ export function contextInfo(list: readonly Item[], T: Translator): ContextInfo {
   }
 }
 
-/** What goes to the installer: without what is already installed, unless the user asks. */
+/**
+ * What goes to the installer: without what is already installed, unless the user asks, and never an item curation
+ * blocked (security-phase-2 R13), even one saved in the setup before it was blocked or pulled as a dependency.
+ */
 export const forInstall = (list: readonly Item[], installed: (id: string) => boolean, include: boolean) =>
-  include ? [...list] : list.filter((m) => !installed(m.id))
+  list.filter((m) => !isBlocked(m) && (include || !installed(m.id)))

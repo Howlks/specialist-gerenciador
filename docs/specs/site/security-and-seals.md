@@ -43,7 +43,7 @@ R23. A finding shows as in R8 and R17: the text, the file, the package and up to
 ## Files
 - `apps/web/src/features/security/security.ts:19` — level with the review, finding text, short commit; `:38`, `summaryKey`
 - `apps/web/src/features/security/SecuritySeal.tsx:8` — seal
-- `apps/web/src/features/security/SecuritySection.tsx:15` — drawer section; `apps/web/src/features/security/security.ts:107` — `labelOf`, the label without `seg.commit` (R5)
+- `apps/web/src/features/security/SecuritySection.tsx:15` — drawer section; `apps/web/src/features/security/security.ts:118` — `labelOf`, the label without `seg.commit` (R5)
 - `apps/web/src/features/drawer/Trust.tsx:16` — new project and stale warnings only without a seal
 - `scripts/public-catalog.mjs:33` — risk becomes advanced use; `:65` — leaves the regular packs or makes the pack advanced
 - `apps/web/src/features/advanced/AdvancedNotice.tsx:13` — advanced use warning

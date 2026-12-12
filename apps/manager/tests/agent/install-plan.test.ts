@@ -164,3 +164,45 @@ test('in the queue, a fetch of the analyzed commit that fails removes the fresh 
   expect(retry.state).toBe('done')
   expect(calls.map((c) => c.split(' ').slice(0, 2).join(' '))).toEqual(['git clone', 'git fetch', 'git checkout'])
 })
+
+test('a blocked item gets no step and comes out skipped with the reason; the rest of the plan installs (security-phase-2 R13)', () => {
+  const { ops } = opsFor()
+  const [a, b] = cat.itens.filter((m) => m.os.linux && m.i.t === 'cmd')
+  const blocked = { ...a!, seg: { ...(a!.seg || { nivel: 'ok', checks: [], achados: [] }), revisado: { bloqueado: true, nota: 'motivo' } } } as CatalogItem
+  const fake = { ...cat, itens: cat.itens.map((m) => (m.id === a!.id ? blocked : m)) }
+  const index = indexCatalog(fake)
+  for (const lang of ['pt', 'en'] as const) {
+    const p = ops.installPlan([a!.id, b!.id], fake, index, { lang, pc: null })
+    expect(p.items.find((i) => i.id === a!.id)).toMatchObject({ status: 'skip', reason: lang === 'pt' ? 'bloqueado pela curadoria' : 'blocked by curation' })
+    expect(p.items.find((i) => i.id === b!.id)!.status).toBe('install')
+    expect(p.steps.some((s) => s.itemId === a!.id)).toBe(false)
+    expect(p.steps.some((s) => s.itemId === b!.id)).toBe(true)
+  }
+})
+
+test('the agent refuses an install of only blocked items, even with the window key, and creates no job', async () => {
+  const { createRpc, ArgumentError } = await import('../../src/agent/rpc')
+  const blocked = { ...cat.itens[0]!, seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true } } } as CatalogItem
+  const added: unknown[] = []
+  const c = { index: { byId: { [blocked.id]: blocked } }, catalog: cat, hw: null, pendingRequest: null, jobs: { add: (j: unknown) => (added.push(j), 'job') }, ops: { installPlan: () => { throw new Error('no plan for a blocked item') } } }
+  const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  const install = rpc.call('install', [[blocked.id], true], { languages: [], confirmed: true } as never)
+  await expect(install).rejects.toBeInstanceOf(ArgumentError)
+  await expect(install).rejects.toThrow('blocked')
+  expect(added).toEqual([])
+  // Without the window key either: the refusal comes first, so no install request is stored and no window opens.
+  let stored = 0
+  Object.assign(c, { handleRequest: () => (stored++, true) })
+  await expect(rpc.call('install', [[blocked.id], true], { languages: [], confirmed: false } as never)).rejects.toThrow('blocked')
+  expect(stored).toBe(0)
+})
+
+test('a blocked item gets no update step: curation often blocks a bad new release (security-phase-2 R13)', () => {
+  const { ops } = opsFor()
+  const base = cat.itens[0]!
+  const m = { ...base, id: 'prog-blocked', os: { win: true, mac: true, linux: true }, i: { t: 'repo', url: 'https://github.com/x/y', dir: 'y', all: ['uv pip install -r requirements.txt'] } } as CatalogItem
+  const e = { key: 'program:prog-blocked', source: 'program', id: 'prog-blocked', name: 'Prog', itemId: 'prog-blocked' } as Entry
+  expect(ops.updateSteps(e, m, { lang: 'pt', pc: null }).length).toBeGreaterThan(0)
+  const blocked = { ...m, seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true } } } as CatalogItem
+  expect(ops.updateSteps(e, blocked, { lang: 'pt', pc: null })).toEqual([])
+})

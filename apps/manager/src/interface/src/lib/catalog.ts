@@ -1,6 +1,7 @@
 // Catalog texts in the window language and the colors of each type.
 import type { Catalog, CatalogItem, CatalogLabels, Pack, SecurityLevel } from '../../../shared/catalog'
 import { advancedPacksForPlan as coreAdvancedPacksForPlan, securityLevel as coreSecurityLevel } from '@specialist-agent/core/catalog'
+import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { SITE_ORIGIN } from '../../../shared/site'
 import type { Lang } from '../../../shared/types'
 
@@ -50,6 +51,14 @@ export type CatalogText = ReturnType<typeof catalogText>
 
 /** Security level: the one reviewed by the curation outweighs the automatic one. */
 export const securityLevel = (m: CatalogItem | null | undefined) => coreSecurityLevel(m) as SecurityLevel | null
+/** Curation blocked the item (security-phase-2 R13, the core rule): its install button is disabled. */
+export const isBlocked = (m: CatalogItem | null | undefined): boolean => isBlockedItem(m)
+/** `label` ("Bloqueado pela curadoria") with curation's note in the window language. Empty when the item is not blocked. */
+export function blockedReason(m: CatalogItem | null | undefined, label: string, lang: Lang): string {
+  if (!isBlockedItem(m)) return ''
+  const note = blockedNote(m, lang)
+  return note ? `${label}: ${note}` : label
+}
 
 export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as const
 

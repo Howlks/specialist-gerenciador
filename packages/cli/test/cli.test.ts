@@ -83,6 +83,31 @@ describe('terminal', () => {
     }
   })
 
+  it('mcp: a blocked item is never offered: install_plan skips it and names it, open_in_app does not send it (security-phase-2 R13)', async () => {
+    const catalog = structuredClone(loadCliCatalog().catalog)
+    const ollama = catalog.itens.find((m) => m.id === 'ollama')!
+    Object.assign(ollama, { seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true, nota: 'motivo', notaEn: 'reason' } } })
+    const sent: string[][] = []
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async (ids) => (sent.push(ids), true) })
+    const plan: any = await tools.install_plan({ ids: ['ollama', 'emil'] })
+    expect(plan.items.find((it: any) => it.id === 'ollama')).toMatchObject({ status: 'skip', steps: [] })
+    expect(plan.blocked).toMatchObject({ items: [{ id: 'ollama', note: 'reason' }] })
+    expect(plan.blocked.mustShowUser).not.toMatch(/\b(safe|secure)\b/i)
+    expect(plan.howToInstall).toMatch(/install emil$/)
+    const app: any = await tools.open_in_app({ ids: ['ollama', 'emil'] })
+    expect([app.sent, app.ids, app.blocked]).toEqual([true, ['emil'], ['ollama']])
+    expect(sent).toEqual([['emil']])
+    const only: any = await tools.open_in_app({ ids: ['ollama'] })
+    expect(only).toMatchObject({ error: expect.stringMatching(/blocked/), blocked: ['ollama'] })
+    expect(sent).toHaveLength(1)
+    // Without a blocked item, no blocked field.
+    expect(((await tools.install_plan({ ids: ['emil'] })) as any).blocked).toBeNull()
+    // A blocked item pulled in as a dependency is named too, while the item asked for stays installable.
+    Object.assign(catalog.itens.find((m) => m.id === 'emil')!, { deps: ['ollama'] })
+    const dep: any = await tools.install_plan({ ids: ['emil'] })
+    expect([dep.blocked?.items.map((it: any) => it.id), dep.howToInstall]).toEqual([['ollama'], expect.stringMatching(/install emil$/)])
+  })
+
   it('pro (offline)', async () => {
     eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
     throws(() => proRepo({}), 'sem conta patrocinada, o Pro fica fechado', (e) => /ainda não abriu/.test(e.message))

@@ -80,9 +80,12 @@ export interface SecurityFinding {
 }
 
 export interface SecurityReview {
-  nivel: string
+  /** Missing in a review that only blocks: the effective level stays the scan's. */
+  nivel?: string
   nota?: string
   notaEn?: string
+  /** Curation blocked the item (security-phase-2 R13): it does not go into the setup or the scripts. */
+  bloqueado?: boolean
 }
 
 interface Security {

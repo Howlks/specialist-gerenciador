@@ -27,6 +27,7 @@ R16. The result count is announced (`aria-live`).
 R17. Leaving the screen clears the `#`, but the filter stays stored. On return, the `#` is rewritten and the panel opens if there is a filter.
 R18. With no result, the empty state takes the whole width of the grid. With a filter or a search on, it says "Nada com esses filtros." (Nothing matches these filters.) and has the "Limpar tudo" (Clear all) button, which keeps the order, as in R2. With nothing filtered (an empty catalog), it says "Nada no catálogo agora." (Nothing in the catalog right now.), with no button. Both "Limpar tudo" (Clear all) buttons hide themselves when clicked, so the focus goes to the search field.
 R19. With no filter and no search active, "Da comunidade" (From the community) and "Em alta esta semana" (Trending this week) show above the list ([community.md](community.md) R5 to R9).
+R20. An item curation blocked (`core/install-plan.md` R27): the card's button reads "Bloqueado pela curadoria" ("Blocked by curation") and is disabled; its name and tip carry curation's note. The same on the "Em alta esta semana" (Trending this week) cards; a community pack leaves it out of "Instalar o que falta" (Install what is missing) and names it in a line ("Bloqueado pela curadoria, fica fora da instalação: …").
 
 ## Files
 
@@ -39,6 +40,7 @@ R19. With no filter and no search active, "Da comunidade" (From the community) a
 - `apps/manager/src/interface/src/lib/verdict.ts:36` — the core's verdict with the window's text
 - `packages/core/src/filters.ts` — the filter
 - `packages/core/src/filter-texts.ts:85` — filter texts ("Limpar tudo", "Filtros")
+- `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:33` — `DiscoverCard`, the blocked button; `apps/manager/src/interface/src/features/discover/Community.tsx:33` — `PackCard`, the blocked line, and `:125` — the trending button (R20)
 
 ## Tests
 
@@ -49,6 +51,7 @@ R19. With no filter and no search active, "Da comunidade" (From the community) a
 - `apps/manager/tests/agent/ux-audit-styles.test.ts` — the empty state takes the whole grid (R18).
 - `apps/manager/tests/interface/community.test.tsx` — the community and trending sections above the list, hidden with a filter (R19).
 - `apps/manager/tests/interface/verdict.test.ts` — the window's verdict equals the core's for every catalog item, and a Mac without RAM gives `none` (R11).
+- `apps/manager/tests/interface/blocked-item.test.tsx` — R20: the card button reads "Bloqueado pela curadoria" and is disabled, in both languages; the trending buttons disabled and the community pack line with no install button
 
 ## Known failures
 

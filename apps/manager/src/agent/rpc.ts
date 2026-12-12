@@ -2,6 +2,7 @@
 // The arguments arrive over the local network, so each one is checked before use.
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { planHasAdvanced } from '@specialist-agent/core/catalog'
+import { isBlockedItem } from '@specialist-agent/core/filters'
 import { decodeCode, isSetupCode } from '@specialist-agent/core/codes'
 import type { SaCalls } from '../shared/api.ts'
 import type { BootData, Entry, Lang, OpenTarget, RequestAction, RequestOrigin, Settings } from '../shared/types.ts'
@@ -171,7 +172,10 @@ export function createRpc(d: RpcDeps) {
       return { ...p, steps: p.steps.map(({ run: _run, ...s }) => s), fingerprint: await planFingerprint(p) }
     },
     install: async (ids, warningsRead, fingerprint, from) => {
-      inWindow('install', stringList(ids))
+      // Only blocked items asked for (security-phase-2 R13): nothing to install, and the agent refuses before it opens the window.
+      const asked = stringList(ids)
+      if (asked.length && asked.every((id) => isBlockedItem(c.index.byId[id]))) throw new ArgumentError('blocked')
+      inWindow('install', asked)
       const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), fingerprint)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)

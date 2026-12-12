@@ -1,6 +1,6 @@
 // Security seal of each item: comes from the daily automatic check (m.seg). The curation review overrides the check.
 // "info" warnings are only good to know: they show as "bom saber" and never change the seal.
-import { securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
+import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import type { SecurityFinding, SecurityCheck, Item, SecurityReview } from '@/lib/catalog'
 import type { Translator } from '@/lib/i18n/translate'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
@@ -50,6 +50,16 @@ export function securityTip(m: Item, T: Translator): string {
   return T.t(k) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.reviewed') : '')
 }
 
+/** Curation blocked the item (security-phase-2 R13, the core rule): it does not go into the setup, the scripts or a one-click link. */
+export const isBlocked = (m: Item | undefined): boolean => isBlockedItem(m)
+
+/** "Bloqueado pela curadoria", with curation's note when there is one. Empty when the item is not blocked. */
+export function blockedReason(m: Item, T: Translator): string {
+  if (!isBlocked(m)) return ''
+  const note = blockedNote(m, T.en ? 'en' : 'pt')
+  return T.t('seg.label.bloqueado') + (note ? `: ${note}` : '')
+}
+
 export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risco')
 
 export type CheckStatus = 'ok' | 'no' | 'na'
@@ -77,7 +87,8 @@ export function findings(m: Item): { strong: SecurityFinding[]; info: SecurityFi
 }
 
 export function reviewNote(m: Item, T: Translator): string {
-  const r = review(m)
+  // A review that only blocks has no level, and its note is still curation's reason.
+  const r = review(m) ?? (isBlockedItem(m) ? m.seg!.revisado! : null)
   if (!r) return ''
   return String(T.en && typeof r.notaEn === 'string' && r.notaEn.trim() ? r.notaEn : r.nota || '').trim()
 }

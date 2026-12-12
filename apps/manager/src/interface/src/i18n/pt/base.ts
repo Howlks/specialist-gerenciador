@@ -23,6 +23,7 @@ export const base = {
   'seg.reviewed': 'Revisado pela curadoria.',
   'seg.how': 'Como analisamos',
   'seg.packRisk': 'Um item deste pack não passou na análise de segurança.',
+  'seg.packBlocked': (names) => `Bloqueado pela curadoria, fica fora da instalação: ${names}.`,
   'seg.installedRisk': (names) => `${names.length === 1 ? names[0] + ' não passou' : names.length + ' itens instalados não passaram'} na análise de segurança desta semana. Veja o que foi achado e considere desativar ou remover.`,
   'seg.see': 'Ver o que foi achado',
   'segc.origem': 'Instala do repositório original ou do fabricante',

@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import type { CatalogIndex, Step } from '@specialist-agent/core/types'
 import { torchFor } from '@specialist-agent/core/hardware'
+import { isBlockedItem } from '@specialist-agent/core/filters'
 import { buildPlan, itemSteps, pipInstallCmd } from '@specialist-agent/core/plan'
 import { checkoutSteps } from '@specialist-agent/core/pinning'
 import { isShallowRepository, readGitInfo } from '@specialist-agent/core/node/git-info'
@@ -78,14 +79,17 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     })
     const steps: RunStep[] = [{ k: 'mkdir', path: ctx.base }]
     for (const s of plan.prereqSteps) steps.push(toJobStep(s, { label: T.prep(s.label || ''), refreshPath: true }))
+    // A blocked item never gets a step (security-phase-2 R13): the core plan already skips it, and the agent checks the
+    // same core rule again, so no request (window, link or connector) runs it.
+    const skipped = (it: (typeof plan.items)[number]) => it.status === 'skip' || isBlockedItem(it.m)
     for (const it of plan.items) {
-      if (it.status === 'skip') continue
+      if (skipped(it)) continue
       steps.push({ k: 'header', itemId: it.m.id, label: it.m.name })
       it.steps.forEach((s) => steps.push(toJobStep(s, { itemId: it.m.id })))
     }
     return {
       steps,
-      items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: it.status, reason: it.reason || null, why: it.why ? it.why.id : null })),
+      items: plan.items.map((it) => ({ id: it.m.id, name: it.m.name, status: skipped(it) ? 'skip' : it.status, reason: it.reason || null, why: it.why ? it.why.id : null })),
       prereqs: plan.prereqs.map((p) => ({ id: p.id, label: p.label, found: p.found })),
       warnings: plan.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })),
       torch: plan.torch,
@@ -98,6 +102,8 @@ export function createOps({ ctx, claude, exec, trash, registry }: OpsDeps) {
     itemSteps(loc(lang)(m), { os: ctx.os, base: ctx.base, home: ctx.home, torch, seen: new Set(), has, join }).steps
 
   function updateSteps(e: Entry, m: CatalogItem | null | undefined, { lang, pc }: { lang: Lang; pc: PC | null }): RunStep[] {
+    // A blocked item gets no update either: curation often blocks a bad new release (security-phase-2 R13).
+    if (isBlockedItem(m)) return []
     const T = texts(lang)
     const header: RunStep = { k: 'header', key: e.key, label: e.name }
     if (e.source === 'plugin') {
