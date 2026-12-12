@@ -62,7 +62,7 @@ test("the plan: types and tests of the module, then the checks every change need
     "node scripts/spec-index.mjs",
   ]);
   // A clone from before a page read a new generated file has the others and lacks that one: it builds them again.
-  const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json"];
+  const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json", "tips.json"];
   const allBut = (missing) => (path) => GENERATED.some((f) => f !== missing && path.endsWith(f));
   for (const missing of GENERATED) assert.ok(lines(["web"], allBut(missing)).includes("node scripts/data.mjs"), missing);
   assert.ok(!lines(["web"], allBut("")).includes("node scripts/data.mjs"));

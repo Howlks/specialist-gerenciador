@@ -24,7 +24,7 @@ export const MODULES = {
   root: "",
 };
 /** The files scripts/data.mjs generates for the site and git ignores. */
-const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json"].map((file) => `catalog/${file}`);
+const GENERATED = ["app.json", "cursos.json", "npm.json", "repo.json", "community.json", "newsletter.json", "tips.json"].map((file) => `catalog/${file}`);
 /** The tests every module runs, once they exist (R1 to R13). */
 const SHARED_TESTS = ["tests/test-boundaries.mjs", "tests/test-context-budget.mjs"];
 const names = Object.keys(MODULES).join(", ");

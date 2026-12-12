@@ -1,4 +1,5 @@
 // Window state in a single place. The components read slices with useUi() and only redraw when the slice changes.
+import { EMPTY_TIPS } from '@specialist-agent/core/community-tips'
 import { fromParams, emptyFilter, type Filter } from '@specialist-agent/core/filters'
 import type { UrlSource } from '../../../shared/api'
 import type { Catalog, CatalogItem } from '../../../shared/catalog'
@@ -10,6 +11,7 @@ import type {
   BackupErrorCode,
   BootData,
   CommunityFeed,
+  TipsFile,
   Feed,
   Hardware,
   HooksView,
@@ -96,6 +98,8 @@ export interface UiState {
   feed: Feed
   /** The community packs the agent downloaded (community.md R3); empty until the first file. */
   community: CommunityFeed
+  /** The community tips the agent has (operations/community-tips.md R17); off and empty from an older agent. */
+  tips: TipsFile
   registry: Registry
   paths: Paths
   catalog: Catalog
@@ -187,6 +191,7 @@ export function initialState(b: BootData): UiState {
     settings: b.settings,
     feed: b.feed || {},
     community: b.community || { version: 1, generatedAt: '', packs: [] },
+    tips: b.tips || EMPTY_TIPS,
     registry: b.registry,
     paths: b.paths || { base: '', claudeDir: '', home: '' },
     catalog: b.catalog,

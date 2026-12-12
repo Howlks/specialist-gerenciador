@@ -9,7 +9,7 @@
 ## Rules
 
 R1. Input, edited by hand or by a robot: `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/cursos.json`, `data/seguranca.json`, `data/seguranca-revisao.json`. The cover files of `apps/web/public/covers/` are an input too: the build reads their names (`site/pack-cover.md` R3). So are the `.md` files of `data/newsletter/` (R25). `data/changes.json` is not an input of the data build: the site reads it directly for `/feed.xml` (`operations/catalog-changes-feed.md`).
-R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`. Do not edit by hand.
+R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`, `catalog/tips.json` (the approved community tips, `community-tips.md` R11; a `data/tips.json` without `version: 1` and a `tips` list stops the build). Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/cursos.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal), when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28) and, when the stats know the weekly gain, `trending` (`core/catalog-format.md` R22).
 R5. `atualizadoEm` of the public catalog is the one from the stats. `site` comes from `config.marca.url`.
@@ -36,7 +36,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 
 ## Files
 
-- `scripts/data.mjs:251` — `generateData`; `:317` — `readInputs`; `:330` — `main`; `:39` — `npmVersion`; `:54` — `repoStats`; `:110` — `mergeContributors`; `:143` — `contributorList` (R23); `:267` — `createHash`, the `catalogo.sha256` of the feed (R7)
+- `scripts/data.mjs:268` — `generateData`; `:334` — `readInputs`; `:347` — `main`; `:42` — `npmVersion`; `:57` — `repoStats`; `:113` — `mergeContributors`; `:160` — `contributorList` (R23); `:284` — `createHash`, the `catalogo.sha256` of the feed (R7)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `packages/core/src/newsletter.ts` — `newsletterIssues` (R25)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`; `:17` — `sealOf`; `:36` — `gateRisk`
@@ -45,7 +45,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 - `apps/web/scripts/prepare.mjs:18` — checks the files in `catalog/`
 - `apps/web/scripts/feed-hash.mjs` — `feedHashProblem`, run by `apps/web/scripts/post-build.mjs:68` on the export (R7)
 - `package.json` — scripts `data`, `build`, `dev`, `typecheck`, `app:preview`, `test`
-- `.gitignore:11-16` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`
+- `.gitignore:11-17` — `catalog/app.json`, `catalog/cursos.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`, `catalog/tips.json`
 
 ## Tests
 

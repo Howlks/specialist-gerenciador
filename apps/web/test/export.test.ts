@@ -26,7 +26,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   })
 
   it('has everything GitHub Pages, the CLI and the app need', () => {
-    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'pt/security/index.html', 'security/index.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'feed.xml', 'feed.json', 'news.html', 'newsletter.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
+    const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'pt/security/index.html', 'security/index.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'tips.json', 'feed.xml', 'feed.json', 'news.html', 'newsletter.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     // Nothing shipped reads /cursos.json, so it is gone; the old logo names too.
     expect(['cursos.json', 'logo-completo.svg', 'logo-completo-animado.svg'].filter((f) => existsSync(join(OUT, f)))).toEqual([])
@@ -38,6 +38,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     // generatedAt also changes on every data build: compares the packs.
     const withoutStamp = (text: string) => ({ ...JSON.parse(text), generatedAt: null })
     expect(withoutStamp(read('community.json'))).toEqual(withoutStamp(readFileSync(join(ROOT, 'catalog/community.json'), 'utf8')))
+    expect(withoutStamp(read('tips.json'))).toEqual(withoutStamp(readFileSync(join(ROOT, 'catalog/tips.json'), 'utf8')))
   })
   it('the feed carries the sha256 of the bytes /catalog.json serves (core/catalog-validate-download.md R23)', () => {
     const served = createHash('sha256').update(readFileSync(join(OUT, 'catalog.json'))).digest('hex')

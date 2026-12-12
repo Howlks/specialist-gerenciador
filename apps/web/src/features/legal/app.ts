@@ -7,7 +7,7 @@ export const appTerms = {
 <ul>
 <li>O ${n} roda no seu computador: um agente local, instalado na sua pasta de usuário sem administrador, e o gerenciador, que abre no navegador. Ele instala, atualiza, liga e desliga projetos de terceiros, e sempre mostra o plano e pede a sua confirmação antes de mudar alguma coisa.</li>
 <li>Para mostrar o que está instalado e as estatísticas de uso, ele lê as configurações do Claude Code (<code>~/.claude</code> e <code>~/.claude.json</code>) e o histórico local das sessões (<code>~/.claude/projects</code>). Essa leitura acontece só no seu computador, e nada disso é enviado para lugar nenhum.</li>
-<li>Para procurar atualizações, ele fala com o GitHub (pelo git) e com ${host} (os arquivos catalog.json, app.json e community.json), sem mandar nenhum identificador seu.</li>
+<li>Para procurar atualizações, ele fala com o GitHub (pelo git) e com ${host} (os arquivos catalog.json, app.json, community.json e tips.json), sem mandar nenhum identificador seu.</li>
 <li>Enquanto a janela do gerenciador está aberta, o agente pergunta à API pública do GitHub os dois números públicos do repositório do projeto (estrelas e forks), sem cookie e sem token.</li>
 <li>O agente só escuta no endereço local 127.0.0.1 e só aceita a janela do próprio gerenciador, com um código secreto criado na instalação e guardado só para o seu usuário. O site não conversa com o seu computador: os links dele só abrem o gerenciador.</li>
 <li>Para se atualizar, o agente baixa a versão nova das Releases do GitHub e confere a impressão digital (sha256) publicada no site antes de usar.</li>
@@ -18,7 +18,7 @@ export const appTerms = {
 <ul>
 <li>${n} runs on your computer: a local agent, installed in your user folder without administrator rights, and the manager, which opens in your browser. It installs, updates, enables and disables third-party projects, and it always shows you the plan and asks for your confirmation before changing anything.</li>
 <li>To show what is installed and your usage statistics, it reads your Claude Code settings (<code>~/.claude</code> and <code>~/.claude.json</code>) and your local session history (<code>~/.claude/projects</code>). This happens only on your computer, and none of it is sent anywhere.</li>
-<li>To check for updates, it contacts GitHub (through git) and ${host} (the catalog.json, app.json and community.json files), without sending any identifier of yours.</li>
+<li>To check for updates, it contacts GitHub (through git) and ${host} (the catalog.json, app.json, community.json and tips.json files), without sending any identifier of yours.</li>
 <li>While the manager window is open, the agent asks GitHub's public API for the two public numbers of the project's repository (stars and forks), with no cookie and no token.</li>
 <li>The agent only listens on the local address 127.0.0.1 and only accepts the manager's own window, with a secret code created at install time and readable only by your user. The website never talks to your computer: its links only open the manager.</li>
 <li>To update itself, the agent downloads the new version from the GitHub Releases and checks the fingerprint (sha256) published on the website before using it.</li>
@@ -32,7 +32,7 @@ export const appPrivacy = {
 <ul>
 <li>O Specialist Agent roda no seu computador e não pede cadastro.</li>
 <li>Ele lê as configurações do Claude Code (<code>~/.claude</code> e <code>~/.claude.json</code>) e o histórico local das sessões (<code>~/.claude/projects</code>) só no seu computador, para mostrar o que está instalado e as suas estatísticas de uso. Nada disso é enviado para nós nem para ninguém.</li>
-<li>Para procurar atualizações, ele consulta o GitHub (pelo git) e o site ${host} (os arquivos catalog.json, app.json e community.json), sem enviar identificadores. Como em qualquer acesso, esses serviços podem registrar dados técnicos da conexão, como o endereço IP (veja o item {{ref:hospedagem}}).</li>
+<li>Para procurar atualizações, ele consulta o GitHub (pelo git) e o site ${host} (os arquivos catalog.json, app.json, community.json e tips.json), sem enviar identificadores. Como em qualquer acesso, esses serviços podem registrar dados técnicos da conexão, como o endereço IP (veja o item {{ref:hospedagem}}).</li>
 <li>Enquanto a janela do gerenciador está aberta, o agente pergunta à API pública do GitHub os dois números públicos do repositório do projeto: estrelas e forks. O pedido vai sem cookie e sem token, no máximo uma vez por minuto, e a janela pergunta ao agente, nunca direto ao GitHub. O GitHub pode registrar dados técnicos da conexão, como o IP.</li>
 <li>O instalador baixa o agente das Releases do GitHub e, se o computador não tem Node.js, baixa o Node.js de nodejs.org.</li>
 <li>O conector que o Specialist Agent liga nas IAs (Claude Code, Cursor e Codex) é iniciado pela própria IA com o <code>npx</code>, que busca o pacote <code>specialist-agent</code> no registro do npm. O npm pode registrar dados técnicos da conexão, como o IP.</li>
@@ -44,7 +44,7 @@ export const appPrivacy = {
 <ul>
 <li>Specialist Agent runs on your computer and doesn't ask you to sign up.</li>
 <li>It reads your Claude Code settings (<code>~/.claude</code> and <code>~/.claude.json</code>) and your local session history (<code>~/.claude/projects</code>) only on your computer, to show what is installed and your usage statistics. None of it is sent to us or to anyone else.</li>
-<li>To check for updates, it contacts GitHub (through git) and the ${host} website (the catalog.json, app.json and community.json files), without sending identifiers. As with any connection, these services may log technical connection data, such as your IP address (see section {{ref:hospedagem}}).</li>
+<li>To check for updates, it contacts GitHub (through git) and the ${host} website (the catalog.json, app.json, community.json and tips.json files), without sending identifiers. As with any connection, these services may log technical connection data, such as your IP address (see section {{ref:hospedagem}}).</li>
 <li>While the manager window is open, the agent asks GitHub's public API for the two public numbers of the project's repository: stars and forks. The request carries no cookie and no token, goes out at most once a minute, and the window asks the agent, never GitHub directly. GitHub may log technical connection data, such as your IP address.</li>
 <li>The installer downloads the agent from the GitHub Releases and, if the computer has no Node.js, downloads Node.js from nodejs.org.</li>
 <li>The connector Specialist Agent turns on in the AIs (Claude Code, Cursor and Codex) is started by the AI itself with <code>npx</code>, which fetches the <code>specialist-agent</code> package from the npm registry. npm may log technical connection data, such as your IP address.</li>

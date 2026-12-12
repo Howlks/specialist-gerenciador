@@ -1,7 +1,7 @@
 name: Publish site · Publicar o site
 
 # Builds the site (apps/web) and publishes it to GitHub Pages (branch gh-pages), which serves specialistagent.com.br.
-# Runs when the site or the data change, after the weekly bot and the showcase, on every released version
+# Runs when the site or the data change, after the weekly bot, the showcase and the tips, on every released version
 # and when you ask. Free in a public repository.
 # Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
@@ -13,7 +13,7 @@ on:
     branches: [main, v3]
     paths: ["apps/web/**", "packages/**", "data/**", "catalog/**", "scripts/**"]
   workflow_run:
-    workflows: ["Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade"]
+    workflows: ["Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade", "Community tips · Dicas da comunidade"]
     types: [completed]
   workflow_dispatch:
   workflow_call:

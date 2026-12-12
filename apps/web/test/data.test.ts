@@ -567,7 +567,7 @@ describe('newsletters in the data build (weekly-newsletter R9, R11; data-pipelin
   it('main writes catalog/newsletter.json, and the site refuses to build without it', () => {
     const source = readFileSync(join(ROOT, 'scripts', 'data.mjs'), 'utf8')
     expect(source).toContain('write("catalog/newsletter.json", output.newsletter);')
-    expect(readFileSync(join(ROOT, 'apps', 'web', 'scripts', 'prepare.mjs'), 'utf8')).toContain('"community.json", "newsletter.json"]')
+    expect(readFileSync(join(ROOT, 'apps', 'web', 'scripts', 'prepare.mjs'), 'utf8')).toContain('"community.json", "newsletter.json", "tips.json"]')
     expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/newsletter.json')
   })
 })
@@ -589,6 +589,23 @@ describe('community feed (routes-and-static-export R3, community-showcase R22)',
     expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
     const itemIds = new Set<string>(read('catalog/catalog.json').itens.map((m: { id: string }) => m.id))
     expect(served.packs).toEqual(shownPacks(read('data/comunidade.json').packs, itemIds).map(toFeedPack))
+  })
+})
+
+describe('community tips (routes-and-static-export R3, community-tips R11, R12)', () => {
+  it('/tips.json serves catalog/tips.json: version 1, generatedAt, enabled, repository and the checked tips', async () => {
+    const { GET } = await import('@/app/tips.json/route')
+    const { readTips } = await import('@specialist-agent/core/community-tips')
+    const res = GET()
+    expect(res.headers.get('content-type')).toContain('application/json')
+    const served = JSON.parse(await res.text())
+    expect(served).toEqual(read('catalog/tips.json'))
+    expect(Object.keys(served)).toEqual(['version', 'generatedAt', 'enabled', 'repository', 'tips'])
+    expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
+    expect(served.enabled).toBe(read('data/config.json').comunidade.tips === true)
+    expect(readTips(served).tips).toEqual(served.tips)
+    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/tips.json')
+    expect(readFileSync(join(ROOT, 'packages', 'cli', 'scripts', 'package.mjs'), 'utf8')).toContain("copyFileSync(join(ROOT, 'catalog', 'tips.json'), join(DIST, 'tips.json'))")
   })
 })
 

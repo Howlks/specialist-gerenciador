@@ -32,6 +32,9 @@
 .tools code { font-family: var(--mono); font-size: 12px; justify-self: start; background: var(--code); padding: 1px 6px; border-radius: 5px; word-break: break-all }
 .tools span { color: var(--muted) }
 .toolsH { margin: 12px 0 4px; font-size: 13px }
+.tips { margin: 8px 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px }
+.tips li { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px }
+.tips p { margin: 0; overflow-wrap: anywhere }
 @media (max-width: 760px) {
   .securityGrid { grid-template-columns: 1fr }
 }

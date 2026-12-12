@@ -10,12 +10,14 @@
 //                         and its Discussions categories (null without GITHUB_TOKEN)
 //   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
 //   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
+//   catalog/tips.json     the approved community tips of data/tips.json, with generatedAt (published as /tips.json)
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
 import { GITHUB_LOGIN, buildCommunityFeed, readCommunityPacks } from "../packages/core/src/community.ts";
+import { checkTips } from "../packages/core/src/community-tips.ts";
 import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
 import { catalogChannels, creatorCourseProblems } from "../packages/core/src/creator-courses.ts";
 import { categoryNameById, matchDiscussionSlugs } from "../packages/core/src/discussions.ts";
@@ -23,6 +25,7 @@ import { newsletterIssues } from "../packages/core/src/newsletter.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { readCovers } from "./covers.mjs";
+import { repository } from "./community.mjs";
 import { buildAppFeed, githubOf } from "./feed-app.mjs";
 import { checkProfiles } from "./profiles.mjs";
 import { validateCatalog } from "./validate.mjs";
@@ -134,6 +137,20 @@ export function mergeContributors(code, packs = []) {
  */
 export function shownPacks(packs, itemIds) {
   return readCommunityPacks({ packs }, (id) => itemIds.has(id));
+}
+
+/**
+ * The public tips file (operations/community-tips.md R11): `{ version: 1, generatedAt, enabled, repository, tips }`.
+ * `enabled` is `comunidade.tips === true`; off, the list is empty. A tip about an item the catalog no longer has is cut
+ * without an error (the core check, the same the screens apply). A data/tips.json without `version: 1` and a `tips`
+ * list stops the build; a missing one (null) means no tips.
+ */
+export function publicTips(raw, config, itemIds, now = new Date()) {
+  if (raw !== null && raw !== undefined && (!raw || typeof raw !== "object" || raw.version !== 1 || !Array.isArray(raw.tips))) {
+    throw new Error("data/tips.json: needs version 1 and a tips list");
+  }
+  const enabled = config?.comunidade?.tips === true;
+  return { version: 1, generatedAt: now.toISOString(), enabled, repository: repository(config), tips: enabled && raw ? checkTips(raw.tips, (id) => itemIds.has(id)) : [] };
 }
 
 /**
@@ -337,13 +354,16 @@ export async function main() {
   }
   // A broken data/comunidade.json stops the data step like the other inputs (the showcase would not build either).
   let community = {};
+  let tips;
+  const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
   try {
     if (existsSync(join(ROOT, "data/comunidade.json"))) community = readJson("data/comunidade.json", ROOT);
+    // The tips: a broken data/tips.json stops the build too (community-tips R11).
+    tips = publicTips(existsSync(join(ROOT, "data/tips.json")) ? readJson("data/tips.json", ROOT) : null, readJson("data/config.json", ROOT), itemIds);
   } catch (e) {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
-  const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
   // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
   const giscusId = String(readJson("data/config.json", ROOT)?.comunidade?.giscus?.categoriaId ?? "");
   const [versao, repo, contributors, discussions, releases] = await Promise.all([
@@ -361,9 +381,10 @@ export async function main() {
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
   write("catalog/community.json", communityFeed);
   write("catalog/newsletter.json", output.newsletter);
+  write("catalog/tips.json", tips);
   console.log(
     `Dados gerados em catalog/: ${output.catalogo.itens.length} projetos, ${output.catalogo.pacotes.length} packs, ` +
-      `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${output.newsletter.issues.length} newsletters; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
+      `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }
 

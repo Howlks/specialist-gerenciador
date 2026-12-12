@@ -8,6 +8,7 @@
 //   dist/interface/             the window (React), served by the agent on 127.0.0.1
 //   dist/icones/                shortcut icons
 //   dist/catalog.json           the bundled catalog
+//   dist/tips.json              the bundled community tips (the agent downloads newer ones later)
 //   dist/licencas/              the bundled licenses: OFL for the fonts, the third-party packages bundled in the window and
 //                               in the .mjs files (TERCEIROS.txt), CC BY for the catalog and the brand note
 import { build } from 'esbuild'
@@ -61,6 +62,7 @@ const nodeBuild = await build({
 mkdirSync(join(DIST, 'icones'), { recursive: true })
 for (const n of ['icone.png', 'icone.ico']) copyFileSync(join(MANAGER, 'build', n), join(DIST, 'icones', n))
 copyFileSync(join(ROOT, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
+copyFileSync(join(ROOT, 'catalog', 'tips.json'), join(DIST, 'tips.json'))
 copyFileSync(join(ROOT, 'LICENSE'), join(PKG, 'LICENSE'))
 // The window carries the brand fonts (SIL OFL 1.1), which require the license text alongside: each family needs its own
 // OFL file, or the build stops. The catalog is CC BY 4.0.

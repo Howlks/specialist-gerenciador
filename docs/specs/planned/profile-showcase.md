@@ -14,7 +14,7 @@ R2. `scripts/profiles.mjs` (new, `checkProfiles`), called by `generateData` afte
 
 **Community submission and curation**
 R3. `.github/ISSUE_TEMPLATE/profile.yml` (new), "Send a profile · Enviar um perfil": label `profile`, title `Profile · Perfil: `, fields `Profile code · Código do perfil` (required, starts with `SAP-`; the text says to run `npx specialist-agent profile export <id>`), `Task · Tarefa` (list: `web`, `video`, `games · jogos`, `data · dados`, `writing · escrita`, `other · outra`; required), `What it is for · Para que serve` and the three checkboxes of `pack.yml`.
-R4. The Action ensures the `profile` label (`scripts/github.mjs`, English name and "English · Português" description) and also runs on issues with `profile`. `searchIssues` gets the `labels` option (list of accepted labels; default `['pack', 'profile']`) and keeps the approved issue with any of them; `planned/community-tips.md` R4 uses it with `['tip']`. With `profile` it is a profile, even with `pack`; with no label list (test format) it is a pack, as today. Changes `operations/community-showcase.md` R1, R2, R12 and R19.
+R4. The Action ensures the `profile` label (`scripts/github.mjs`, English name and "English · Português" description) and also runs on issues with `profile`. `searchIssues` already takes the `labels` option (list of accepted labels, `operations/community-tips.md` R4, which uses it with `['tip']`); its default becomes `['pack', 'profile']`. With `profile` it is a profile, even with `pack`; with no label list (test format) it is a pack, as today. Changes `operations/community-showcase.md` R1, R2, R12 and R19.
 R5. `buildCommunity` returns `{ versao: 1, packs, perfis }`. `packs` does not change. `perfis` goes from the highest number to the lowest, with at most 100, each one `{ numero, autor, url, criadoEm, task, codigo, funcionou: { sim, nao } }`. Changes `operations/community-showcase.md` R11.
 R6. For a profile, rules R2, R6, R7 and R8 of `operations/community-showcase.md` apply, plus the link rule of R4: open issue, approved, no edit after the approval by someone other than the approver, author and avatar checked, GitHub link. The issue title is not kept: the card uses the code's `nome`.
 R7. The `codigo` is the first `SAP-` in the issue text that is not glued to a letter, digit, `_` or `-`, read by `decodeProfile`. `shape` or `version` leaves the profile out. An id in `ligados` or `guardados` outside `data/catalogo.json` also leaves the whole profile out, because `profile import` would reject it (`core/shared-profiles.md` R12). The file keeps the `encodeProfile` of what was read: a field the reader does not know is not kept.
@@ -35,10 +35,10 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 
 ## Files
 
-- `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:258` — `checkProfiles`, after the public catalog (R1, R2)
+- `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:275` — `checkProfiles`, after the public catalog (R1, R2)
 - `packages/core/src/profile-showcase.ts` (new) — `PROFILE_TASKS`, `curatedProfileProblems`, `readCuratedProfiles`, `profileImportCommand`, `profileTaskOfTheme` and the re-exported `profilePreview` (R1, R2, R11 to R14, R19)
 - `.github/ISSUE_TEMPLATE/profile.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `profile` label (R3, R4)
-- `scripts/community.mjs:56` — `buildCommunity`; `:71` — query with `reactions`; `:120` — `searchIssues` (R4 to R9)
+- `scripts/community.mjs:56` — `buildCommunity`; `:71` — query with `reactions`; `:121` — `searchIssues` (R4 to R9)
 - `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card, preview and chips (R10 to R15); `packages/core/src/community.ts:46` — `readCommunityPacks`, model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `submitProfileUrl` next to `submitPackUrl` (R10, with R3)
 - `apps/web/src/features/layout/PageTitle.tsx:23` — `title.profiles`; `apps/web/src/lib/seo.ts:11` — `SITE_ROUTES` (R10); `apps/web/src/features/community/CommunityHub.tsx:87` — `hubProfiles`; `apps/web/src/features/packs/Packs.tsx:145` — `pf.packsLink` (R10)

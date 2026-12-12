@@ -40,7 +40,7 @@ R25. A failure copying a file: shows the error, goes on with the others and exit
 - `packages/cli/src/pro/repo.ts:25` — `proRepo`; `:32` — `buyUrl`; `:47` — `syncProRepo`
 - `packages/cli/src/pro/repo.ts:89` — `listPacks`; `:129` — `planPackCopy`; `:162` — `copyPackFiles`
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`
-- `packages/cli/scripts/package.mjs:55` — `__SA_SPONSORS__` at build time
+- `packages/cli/scripts/package.mjs:56` — `__SA_SPONSORS__` at build time
 
 ## Tests
 

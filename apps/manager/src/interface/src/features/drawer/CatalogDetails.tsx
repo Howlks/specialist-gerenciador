@@ -1,6 +1,7 @@
 // Part of the drawer about the catalog item, one piece per tab (drawer-and-media.md R25): what it does, the PC and the
-// preview in "Visão geral"; how to use and the catalog actions in "Instalar"; the numbers, the note and the packs in
-// "Detalhes". The videos and the security have their own tabs.
+// preview in "Visão geral"; how to use and the catalog actions in "Instalar"; the numbers, the note, the packs and the
+// community tips in "Detalhes". The videos and the security have their own tabs.
+import { sendTipUrl, tipsFor } from '@specialist-agent/core/community-tips'
 import type { MeasuredConnector } from '@specialist-agent/core/connector-tools'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { VerdictTag } from '../../components/Badges'
@@ -102,7 +103,7 @@ export function CatalogInstall({ item: m, installed, manageKey }: { item: Catalo
   )
 }
 
-/** "Detalhes": the numbers (R10), the note and the packs that contain it. */
+/** "Detalhes": the numbers (R10), the note, the packs that contain it and the community tips. */
 export function CatalogFacts({ item: m }: { item: CatalogItem }) {
   const { t, tx, ptx, rel, fmtNum, level, envShort } = useI18n()
   const a = useActions()
@@ -133,6 +134,50 @@ export function CatalogFacts({ item: m }: { item: CatalogItem }) {
           <Minis items={packs.map((p) => ({ key: p.id, label: ptx(p, 'name') }))} onPick={() => a.nav('packs')} />
         </div>
       )}
+      <CatalogTips item={m} />
     </>
+  )
+}
+
+/**
+ * "Dicas da comunidade" (operations/community-tips.md R16): the tips the agent has for this item, as plain text, with the
+ * login, the date and the issue link, and the "Enviar uma dica" form. Off in the tips file: nothing shows (R14).
+ */
+export function CatalogTips({ item: m }: { item: CatalogItem }) {
+  const { t, fmtDay } = useI18n()
+  const file = useUi((st) => st.tips)
+  if (!file?.enabled) return null
+  const tips = tipsFor(file, 'item', m.id)
+  const send = sendTipUrl(file.repository, 'item', m.id)
+  return (
+    <div>
+      <h3>{t('tips.h')}</h3>
+      {tips.length ? (
+        <ul className={s.tips}>
+          {tips.map((tip) => (
+            <li key={tip.number}>
+              {/* Third-party text: always a plain text node, never markup or a link. */}
+              <p>{tip.text}</p>
+              <span className={s.small}>
+                {t('tips.by', tip.author)}
+                {tip.createdAt && ` · ${fmtDay(tip.createdAt)}`}
+                {' · '}
+                <ExternalLink href={tip.url}>{t('tips.github')}</ExternalLink>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={s.small}>{t('tips.empty')}</p>
+      )}
+      {send && (
+        <ActionsRow>
+          <ExternalLink href={send} className={linkButtonClass(undefined, false)}>
+            <Icon name="gh" />
+            {t('tips.send')}
+          </ExternalLink>
+        </ActionsRow>
+      )}
+    </div>
   )
 }

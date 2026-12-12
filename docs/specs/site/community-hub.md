@@ -5,7 +5,7 @@
 ## What it does
 One place for the community, at `/community` ("Comunidade" / "Community"): the showcase of community packs, the creators whose videos the catalog links, how to use a pack someone shared, the GitHub Discussions, the Discord server and the people who contributed.
 The shared packs block and the link to the profiles by task are always there. The showcase shows only with an approved pack; until then, an invitation to send the first one takes its place. The other sections show only when their data or config is filled, so an empty config leaves no dead block: the Discord section stays hidden until the server exists and its invite is in `data/config.json` (`comunidade.discord`).
-The page leaves room, in this order after the contributors, for tips ([../planned/community-tips.md](../planned/community-tips.md)), supporters ([support.md](support.md)) and numbers ([../operations/numbers-dashboard.md](../operations/numbers-dashboard.md)). The newsletter ([../planned/weekly-newsletter.md](../planned/weekly-newsletter.md)) links from this page when it exists, and the profile showcase ([../planned/profile-showcase.md](../planned/profile-showcase.md)) already does (R13); neither gets a header entry.
+The page leaves room, in this order after the contributors, for tips ([../operations/community-tips.md](../operations/community-tips.md), shown today on each item), supporters ([support.md](support.md)) and numbers ([../operations/numbers-dashboard.md](../operations/numbers-dashboard.md)). The newsletter ([../planned/weekly-newsletter.md](../planned/weekly-newsletter.md)) links from this page when it exists, and the profile showcase ([../planned/profile-showcase.md](../planned/profile-showcase.md)) already does (R13); neither gets a header entry.
 
 ## Rules
 R1. The route is `/community`, in the `(site)` group ([routes-and-static-export.md](routes-and-static-export.md) R1). The generated HTML has the title "Comunidade" with its own canonical, alternates and Open Graph ([seo.md](seo.md) R3); in the browser the tab title follows the language: "Comunidade · <marca>" or "Community · <marca>". The route is in `SITE_ROUTES`, so the sitemap lists it with its alternates ([seo.md](seo.md) R8). Maintenance mode replaces it like the other pages of the group ([maintenance-mode.md](maintenance-mode.md) R4).
@@ -32,7 +32,7 @@ R15. Creators: "Criadores que mostram os itens" ("Creators who show the items"),
 - `apps/web/src/features/community/Creators.tsx:28` — `Creators`, the list and "Ver todos" (R15)
 - `apps/web/src/features/community/hub.ts:9` — `DISCUSSION_LINKS`; `:11` — `discussionsUrl`; `:21` — `readContributors` (R6, R9)
 - `packages/core/src/discussions.ts:19` — `DISCUSSION_CATEGORIES`; `:56` — `matchDiscussionSlugs`; `:68` — `readDiscussionSlugs`; `:79` — `categoryNameById` (R6, R14)
-- `scripts/data.mjs:162` — `discussionInfo` (R14)
+- `scripts/data.mjs:179` — `discussionInfo` (R14)
 - `apps/web/src/lib/config.ts:120` — `giscus`, the category name the build read (R14)
 - `.github/workflows/publicar-site.yml` — `GITHUB_TOKEN` and `discussions: read` for the build (R14)
 - `apps/web/src/features/community/data.ts:14` — `avatarSrc`, the avatar size (R10)
@@ -40,7 +40,7 @@ R15. Creators: "Criadores que mostram os itens" ("Creators who show the items"),
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)
 - `apps/web/src/features/layout/PageTitle.tsx:11` — the tab title (R1)
 - `apps/web/src/lib/seo.ts:11` — `SITE_ROUTES` (R1)
-- `scripts/data.mjs:110` — `mergeContributors`; `:143` — `contributorList` (R8)
+- `scripts/data.mjs:113` — `mergeContributors`; `:160` — `contributorList` (R8)
 - `apps/web/src/lib/i18n/texts/community.ts` — the texts (R12)
 
 ## Tests

@@ -39,6 +39,7 @@
  },
  "comunidade": {
   "repositorio": "",
+  "tips": true,
   "discord": "",
   "giscus": {
    "repo": "Howlks/specialist-gerenciador",

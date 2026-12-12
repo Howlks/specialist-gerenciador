@@ -37,8 +37,8 @@ R16. The privacy page's part about the desktop app (`site/legal-pages.md` R7) sa
 ## Files
 
 - `apps/manager/src/agent/community.ts` — `loadCommunity` (R3), `refreshCommunity` (R1, R2, R4)
-- `apps/manager/src/agent/controller.ts:307` — `refreshCommunity`, the community in the fetch round right after the feed (R1)
-- `apps/manager/src/agent/env.ts:67` — `communityCache`
+- `apps/manager/src/agent/controller.ts:309` — `refreshCommunity`, the community in the fetch round right after the feed (R1)
+- `apps/manager/src/agent/env.ts:69` — `communityCache`
 - `packages/core/src/community.ts` — `readCommunityFeed` (R2, R5)
 - `packages/core/src/github-repo.ts` — `PRODUCT_REPO`, `readGithubCounts` (R10, R11)
 - `packages/core/src/catalog.ts` — `readLimited`, the byte-counted read (R1)

@@ -40,6 +40,7 @@ The installer puts a small agent in your home folder, creates the shortcut and o
 - **Filters**: type, which AI it works with (Claude Code, Cursor, Codex, ChatGPT), what it is for, system, whether it runs on your PC (memory, GPU and disk), GPU, license, stars, update, security, video or preview, language, size, internet, account or key, and what is already installed. Each value shows how many remain, the search tolerates typos and the filter stays in the link, the same on the site and in the manager. What the catalog does not state shows as "não informado" (not stated).
 - **Terminal and MCP connector**: `npx specialist-agent` also installs from the terminal and connects the catalog to Claude Code.
 - **Community showcase**: packs sent as an issue and approved by curation show up on the site.
+- **Community tips**: a short tip about an item, sent as an issue and approved by curation, shows on the item in the site and in the manager.
 - **Security analysis**: 8 automatic checks per project, shown on the site and in the manager.
 - **Zero cost**: site on GitHub Pages, bots, install tests and packages on GitHub Actions, sign-in data in each user's Drive.
 
@@ -110,6 +111,7 @@ The Actions that publish, release a version or write to the repository stay off 
 | Every Thursday | **Discover projects** opens an issue with popular projects for curation to review. Nothing gets in by itself. |
 | Every Friday | **Weekly newsletter** writes the draft of the week's newsletter to `data/newsletter/`. A person reviews and publishes it. |
 | When a pack issue changes | **Community showcase** builds the list with the approved packs. |
+| When a tip issue changes | **Community tips** builds the list with the approved tips. |
 | When an author claims an item | **Author claim · Pedido de autoria** checks the proof and comments; curation approves. |
 
 How to publish and what to set up once: [docs/PUBLISHING.md](docs/PUBLISHING.md).

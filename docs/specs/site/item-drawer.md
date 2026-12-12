@@ -15,7 +15,7 @@ R5. Switching items scrolls back to the top and opens the "Visão geral" ("Overv
 R6. Fixed header, only: the kind icon, the name, the `owner/repo` link to `github.com/<repo>`, the "O autor revisou" (Reviewed by the author) mark with the login, only after curation merged a change the author proposed ([author-claim.md](../operations/author-claim.md) R7), the "Ver a página do item" ("See the item page") link to `/items/<id>` ([item-page.md](item-page.md) R5), the kind, the "analisado" seal (never "seguro"), the "Uso avançado" ("Advanced use") tag on an advanced item, the close button and "Adicionar ao setup" ("Add to setup"), the one verb the site uses to put something in the setup. Below it, the tabs; only the body scrolls. On a screen under 541 px tall, the whole panel scrolls.
 R7. Tabs follow the WAI-ARIA pattern with automatic activation: only the selected tab is in the Tab order; arrows (wrapping), Home and End move and select. On a narrow screen the list scrolls sideways on one line. Only the selected panel is rendered.
 R8. Tabs, in order: "Visão geral", "Instalar" ("Install"), "Vídeos" ("Videos", with the count, only with a video R24 of `preview-and-videos.md` keeps), "Segurança" ("Security"), "Detalhes" ("Details").
-R9. Overview: the sub line, what it does, the powers, the advanced use warning, an MCP connector's tools as its author lists them, with the day they were checked and the token estimate (`core/connector-tools.md` R6), a card with where it works, the "runs on my PC" verdict, the GitHub stars and last push and the packs that bring the item (R23), the affiliates and the preview. Install: the "installed" marks, one click, the script, "Como usar" ("How to use") and "Já tenho" ("I have it"). Security: the security section and the trust signals. Details: the details sheet and the comments.
+R9. Overview: the sub line, what it does, the powers, the advanced use warning, an MCP connector's tools as its author lists them, with the day they were checked and the token estimate (`core/connector-tools.md` R6), a card with where it works, the "runs on my PC" verdict, the GitHub stars and last push and the packs that bring the item (R23), the affiliates and the preview. Install: the "installed" marks, one click, the script, "Como usar" ("How to use") and "Já tenho" ("I have it"). Security: the security section and the trust signals. Details: the details sheet, the community tips ([../operations/community-tips.md](../operations/community-tips.md) R15) and the comments.
 R10. A section with nothing to show does not exist: no empty placeholder. With no preview, the overview has no preview block.
 R11. Every label is in the page language. An item text uses `en` in English and falls back to the Portuguese one; nothing is machine-translated. A video title stays in its own language, marked with `lang` and a PT or EN badge.
 R12. "Adicionar ao setup" toggles the item (pressed, it reads "No seu setup", "In your setup") in the setup (`aria-pressed`). It only writes the item id to `setup`. The toast names the dependencies not yet in the setup; they go in later, when the setup is resolved (`resolver`).
@@ -33,19 +33,20 @@ R23. "Vem nos packs" ("In these packs") lists, in catalog order, every pack whos
 R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup" is disabled, with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note under it, named by `aria-describedby`; one already in the setup can still come out. The card's add button reads "Bloqueado pela curadoria" and is disabled, and the one-click Install (R19) is disabled with the same reason. `useSetupActions` never adds it (drawer, card, pack, code or link), the setup scripts leave it out even when saved before it was blocked or pulled as a dependency (`forInstall`), and the item's script prints that it was skipped. A pack's add skips it and names it (`site/packs.md` R11).
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:52` — `drawerTabs`, the tabs of an item (R8); `:79` — `ItemHeader`, also the item page's (R6); `:311` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:53` — `drawerTabs`, the tabs of an item (R8); `:80` — `ItemHeader`, also the item page's (R6); `:313` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
 - `apps/web/src/features/setup/useSetup.ts:14` — add to the setup; `apps/web/src/features/setup/resolve.ts:45` — `forInstall` (R24)
 - `apps/web/src/features/security/security.ts:54` — `isBlocked`; `:57` — `blockedReason`; `apps/web/src/features/security/BlockedReason.tsx:7` — `BlockedReason` (R24)
-- `apps/web/src/features/drawer/ItemDrawer.tsx:218` — `packsWith`, the packs that bring an item (R23)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:219` — `packsWith`, the packs that bring an item (R23)
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, a connector's tools (R9)
 - `apps/web/src/features/drawer/Trust.tsx:12` — GitHub signals
 - `apps/web/src/features/drawer/ItemFacts.tsx:26` — `ItemFacts`, details sheet; `:58` — `HowToUse`
 - `apps/web/src/features/drawer/Comments.tsx:21` — giscus
+- `apps/web/src/features/drawer/CommunityTips.tsx:16` — `CommunityTips`, in the Details tab
 - `apps/web/src/features/layout/UrlEffects.tsx:54` — `?item=`
 
 ## Tests

@@ -8,6 +8,7 @@ import type { Catalog, CatalogItem, Pack } from '../shared/catalog.ts'
 import type { Hardware, HwError, Job, Lang, PlanRequest, PreviousInfo, RequestAction, RequestOrigin, ScanState, StatusInfo, UsageByDays } from '../shared/types.ts'
 import { type FetchLike, indexCatalog, loadCatalog, loadFeed, refreshCatalog, refreshFeed } from './catalog.ts'
 import { loadCommunity, refreshCommunity } from './community.ts'
+import { loadTips, refreshTips } from './tips.ts'
 import { createClaude } from './claude.ts'
 import { createClaudeCode } from './claude-code.ts'
 import type { Ctx } from './env.ts'
@@ -77,6 +78,7 @@ export function createController(d: Deps) {
   let index = indexOf(catalog)
   let feed = loadFeed(ctx)
   let community = loadCommunity(ctx)
+  let tips = loadTips(ctx)
   let lastScan: ScanResult | null = null
   let statuses: Record<string, StatusInfo> = readJson<{ items?: Record<string, StatusInfo> } | null>(ctx.statusFile, {})?.items || {}
   let hw: Hardware | null = null
@@ -309,6 +311,12 @@ export function createController(d: Deps) {
       community = cm
       send('community', community)
     }
+    // The community tips come from the same site, right after the community packs (community-tips R17).
+    const tp = await refreshTips(ctx, catalog.site, d.fetch, tips)
+    if (tp) {
+      tips = tp
+      send('tips', tips)
+    }
   }
 
   function scheduleChecks() {
@@ -366,6 +374,9 @@ export function createController(d: Deps) {
     },
     get community() {
       return community
+    },
+    get tips() {
+      return tips
     },
     get hw() {
       return withGpu(hw)

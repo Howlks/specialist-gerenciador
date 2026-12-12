@@ -38,7 +38,7 @@ R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.p
 R16. `pro.ligado: false` keeps Pro closed even with Sponsors filled in.
 
 **More gates, secrets and configuration**
-R17. "Publish site" after "Update catalog" or "Community showcase" (`workflow_run` event, which names them by their display names, "Update catalog · Atualizar catálogo" and "Community showcase · Vitrine da comunidade") only runs with `SA_AUTOMACAO` and with the other workflow in `success`: running those two by hand does not publish the site without the gate. When called by "Release", it inherits the caller's event.
+R17. "Publish site" after "Update catalog", "Community showcase" or "Community tips" (`workflow_run` event, which names them by their display names, "Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade" and "Community tips · Dicas da comunidade") only runs with `SA_AUTOMACAO` and with the other workflow in `success`: running those by hand does not publish the site without the gate. When called by "Release", it inherits the caller's event.
 R18. "Run workflow" of "Release" with the `npm` field filled in skips the `versao` and `lancar` jobs and runs only `npm`, which still requires `SA_NPM`.
 R19. "Code security" (CodeQL and Scorecard) does not use `SA_AUTOMACAO`: the gate is the repository being public. It runs on push and pull request on `v3`, on the schedule and through "Run workflow"; Scorecard does not run on pull requests and publishes the score externally (`publish_results: true`).
 R20. `cursos.supabaseUrl` and `cursos.supabaseAnonKey` live in `data/config.json`. The build stops if the key is the `service_role` one (`sb_secret_...` or the `service_role` role). The site does not take these fields to the browser.
@@ -56,7 +56,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 
 ## Files
 
-- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:49` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/atualizar-catalogo.yml:63`, `.github/workflows/seguranca.yml:81`, `.github/workflows/numbers.yml:49` and `.github/workflows/newsletter.yml:66` (R25)
+- `.github/workflows/*.yml` — condition `vars.SA_AUTOMACAO == 'ligada'` in the R1 jobs (`.github/workflows/seguranca.yml:49` only on the schedule); the rebase and retry before each bot push at `.github/workflows/comunidade.yml:69`, `.github/workflows/tips.yml:70`, `.github/workflows/atualizar-catalogo.yml:63`, `.github/workflows/seguranca.yml:81`, `.github/workflows/numbers.yml:49` and `.github/workflows/newsletter.yml:66` (R25)
 - `.github/workflows/lancar-versao.yml:44,203` — gate of the `versao` job and condition `vars.SA_NPM == 'ligado'`
 - `.github/workflows/publicar-site.yml:33` — gate and `workflow_run`; `codigo.yml:19,36` — gate by visibility
 - `.github/workflows/video-suggestions.yml` — the `suggest` job with `SA_AUTOMACAO` and `SA_VIDEOS` (R1, R3a), the ungated `cleanup` job (R4a) and `SA_YOUTUBE_API_KEY` in the search step's env only (R8a)

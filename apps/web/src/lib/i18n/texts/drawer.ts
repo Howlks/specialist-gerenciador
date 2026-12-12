@@ -7,6 +7,12 @@ export const drawer = {
   "dr.tab.videos": ["Vídeos", "Videos"],
   "dr.tab.security": ["Segurança", "Security"],
   "dr.tab.details": ["Detalhes", "Details"],
+  // Community tips (operations/community-tips.md R15): the tip text itself is never translated.
+  "tips.h": ["Dicas da comunidade", "Community tips"],
+  "tips.by": ["por {x}", "by {x}"],
+  "tips.github": ["Ver no GitHub", "See on GitHub"],
+  "tips.empty": ["Ainda sem dicas para este item.", "No tips for this item yet."],
+  "tips.send": ["Enviar uma dica", "Send a tip"],
   "dr.repoAria": ["{x} no GitHub", "{x} on GitHub"],
   "dr.page": ["Ver a página do item", "See the item page"],
   "dr.pageAria": ["Ver a página do item: {x}", "See the item page: {x}"],

@@ -85,6 +85,8 @@ A pack edited (text or title) after the last approval (`approved`, or `aprovado`
 
 The labels were renamed from Portuguese to English (`aprovado` to `approved`, `curadoria` to `curation`, `em-analise` to `in-review`) in place, by `scripts/github.mjs`, so they keep their issues; run **Actions > Sync labels > Run workflow** once to do it right away ([specs/operations/github-surfaces.md](specs/operations/github-surfaces.md) R2).
 
+Community tips (label `tip`) follow the same stages and the same edit rule, through the **Community tips** Action and `data/tips.json`; how to read one is in [CURATION.md](CURATION.md#community-tips).
+
 Advanced-use packages enter the showcase only with the risk warning of each item (see [CURATION.md](CURATION.md#advanced-use)).
 
 ## Moderation

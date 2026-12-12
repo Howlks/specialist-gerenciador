@@ -37,7 +37,7 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 ## Files
 
 - `scripts/github.mjs` — the labels and `back-to-review` (R13, R19)
-- `scripts/community.mjs:20` — `repository`; `:48` — `needsReview`; `:56` — `buildCommunity`; `:120` — `searchIssues`
+- `scripts/community.mjs:20` — `repository`; `:48` — `needsReview`; `:56` — `buildCommunity`; `:121` — `searchIssues` (its `labels` option, default `["pack"]`, also serves the tips: `community-tips.md` R4)
 - `packages/core/src/codes.ts:31` — `decodeCode`, reading the code
 - `packages/core/src/community.ts` — `GITHUB_LOGIN`, `readCommunityPacks` and `buildCommunityFeed` (R21, R22)
 - `scripts/data.mjs` — `shownPacks` and the write of `catalog/community.json` (R22)
