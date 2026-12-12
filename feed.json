@@ -177,10 +177,10 @@
    ]
   },
   {
-   "id": "release:3.52.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.52.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.23.0 a 3.52.0 · Manager release: Specialist Agent 3.23.0 to 3.52.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.23.0 a 3.52.0. Project target in the Criar screen and skill validate reads the whole folder Criar screen to create a skill through the agent Skill create --ai, --project and --from, and skill validate Create a skill from a few questions, checked before saving Customer service and itemized quote packs for small businesses Marketplace listing pack for Shopee and Mercado Livre Marketplace-listing checks the cutout name and leaves a margin on white Geo ask asks OpenAI, Gemini and Perplexity with the user's own keys\n\nManager release: Specialist Agent 3.23.0 to 3.52.0. Project target in the Criar screen and skill validate reads the whole folder Criar screen to create a skill through the agent Skill create --ai, --project and --from, and skill validate Create a skill from a few questions, checked before saving Customer service and itemized quote packs for small businesses Marketplace listing pack for Shopee and Mercado Livre Marketplace-listing checks the cutout name and leaves a margin on white Geo ask asks OpenAI, Gemini and Perplexity with the user's own keys",
+   "id": "release:3.53.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.53.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.24.0 a 3.53.0 · Manager release: Specialist Agent 3.24.0 to 3.53.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.24.0 a 3.53.0. /create-skill page on the site and skill publish Project target in the Criar screen and skill validate reads the whole folder Criar screen to create a skill through the agent Skill create --ai, --project and --from, and skill validate Create a skill from a few questions, checked before saving Customer service and itemized quote packs for small businesses Marketplace listing pack for Shopee and Mercado Livre Marketplace-listing checks the cutout name and leaves a margin on white\n\nManager release: Specialist Agent 3.24.0 to 3.53.0. /create-skill page on the site and skill publish Project target in the Criar screen and skill validate reads the whole folder Criar screen to create a skill through the agent Skill create --ai, --project and --from, and skill validate Create a skill from a few questions, checked before saving Customer service and itemized quote packs for small businesses Marketplace listing pack for Shopee and Mercado Livre Marketplace-listing checks the cutout name and leaves a margin on white",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
