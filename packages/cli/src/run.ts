@@ -18,6 +18,7 @@ import { cmdProject } from './commands/project.ts'
 import { cmdRemove } from './commands/remove.ts'
 import { cmdReport } from './commands/report.ts'
 import { cmdGeo } from './commands/geo.ts'
+import { cmdSkill } from './commands/skill.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -99,6 +100,8 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
       return cmdReport(flags)
     case 'geo':
       return cmdGeo(rest)
+    case 'skill':
+      return cmdSkill(rest, flags)
     default:
       return 1
   }
