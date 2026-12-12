@@ -7,10 +7,10 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.26.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.26.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.26.0 · Manager release: Specialist Agent 3.17.0 to 3.26.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.26.0. Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed Name the news stylesheet after its component Understand what a search word means and show the packs it finds on Explore Item shows the packs that bring it; one verb to add to the setup Calmer pack cards and a simpler /packs\n\nManager release: Specialist Agent 3.17.0 to 3.26.0. Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed Name the news stylesheet after its component Understand what a search word means and show the packs it finds on Explore Item shows the packs that bring it; one verb to add to the setup Calmer pack cards and a simpler /packs",
+   "id": "release:3.27.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.27.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.27.0 · Manager release: Specialist Agent 3.17.0 to 3.27.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.27.0. A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed Name the news stylesheet after its component Understand what a search word means and show the packs it finds on Explore Item shows the packs that bring it; one verb to add to the setup\n\nManager release: Specialist Agent 3.17.0 to 3.27.0. A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed Name the news stylesheet after its component Understand what a search word means and show the packs it finds on Explore Item shows the packs that bring it; one verb to add to the setup",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
@@ -139,8 +139,8 @@
   {
    "id": "release:3.2.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.2.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.0.0 a 3.2.0 · Manager release: Specialist Agent 3.0.0 to 3.2.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.0.0 a 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro Atualização do app baixa só o que mudou, não o instalador inteiro Pacote da Microsoft Store e instaladores menores Vitrine da comunidade com os packs aprovados nas issues do GitHub Entrar com Google e sincronizar o Meu setup pelo Drive do próprio usuário Site em Next.js com telas, gaveta, janelas e dados gerados em catalog/ Login com Google e perfil no Drive do próprio usuário\n\nManager release: Specialist Agent 3.0.0 to 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro Atualização do app baixa só o que mudou, não o instalador inteiro Pacote da Microsoft Store e instaladores menores Vitrine da comunidade com os packs aprovados nas issues do GitHub Entrar com Google e sincronizar o Meu setup pelo Drive do próprio usuário Site em Next.js com telas, gaveta, janelas e dados gerados em catalog/ Login com Google e perfil no Drive do próprio usuário",
+   "title": "Versão do gerenciador: Specialist Agent 3.1.0 a 3.2.0 · Manager release: Specialist Agent 3.1.0 to 3.2.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.1.0 a 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro Atualização do app baixa só o que mudou, não o instalador inteiro Pacote da Microsoft Store e instaladores menores\n\nManager release: Specialist Agent 3.1.0 to 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro Atualização do app baixa só o que mudou, não o instalador inteiro Pacote da Microsoft Store e instaladores menores",
    "date_published": "2026-11-02T12:00:00Z",
    "tags": [
     "app"
