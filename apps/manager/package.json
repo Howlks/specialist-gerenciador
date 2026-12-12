@@ -1,6 +1,6 @@
 {
   "name": "@specialist-agent/manager",
-  "version": "3.37.0",
+  "version": "3.38.0",
   "description": "The Specialist Agent manager: the local agent (Node, on 127.0.0.1) and the React window it serves.",
   "author": {
     "name": "Herbert Vicente Cotta Julio",
