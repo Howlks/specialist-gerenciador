@@ -12,7 +12,7 @@ import { Empty } from '@/components/Empty'
 import { Icon, type IconName } from '@/components/Icon'
 import { SectionHeader } from '@/components/Section'
 import { cardText } from './news-text'
-import s from './News.module.css'
+import s from './NewsPage.module.css'
 
 const KIND_ICON: Record<NewsKind, IconName> = { item: 'spark', pack: 'list', app: 'app', newsletter: 'bulb' }
 
