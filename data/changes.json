@@ -4,42 +4,42 @@
   "ace-step": {
    "name": "ACE-Step 1.5",
    "seal": "ok",
-   "version": null,
+   "version": "ca1e85fe9430179831e6bc6be790c332190a3866",
    "archived": false,
    "stale": false
   },
   "addy-skills": {
    "name": "Agent Skills do Addy Osmani",
    "seal": "ok",
-   "version": null,
+   "version": "57d90c8b288b6d87787e6451f24af6e095ef4488",
    "archived": false,
    "stale": false
   },
   "agent-office": {
    "name": "Agent Office",
    "seal": "atencao",
-   "version": null,
+   "version": "ff2b52f530ebaa30ca8a48445ec7384d1fbf43a6",
    "archived": false,
    "stale": false
   },
   "agents": {
    "name": "Agents",
    "seal": "ok",
-   "version": null,
+   "version": "e66c24f24d475dff3d34cc3042038b4003ced44e",
    "archived": false,
    "stale": false
   },
   "ai-town": {
    "name": "AI Town",
    "seal": "ok",
-   "version": null,
+   "version": "5c91ce6f83cc62e1bc5bf2e3f51732c455064b9d",
    "archived": false,
    "stale": false
   },
   "android-re": {
    "name": "Android Reverse Engineering",
    "seal": "ok",
-   "version": null,
+   "version": "0c7cf89830993df7dfc178498f69952262808bea",
    "archived": false,
    "stale": false
   },
@@ -53,47 +53,54 @@
   "antislop": {
    "name": "AntislopUI",
    "seal": "atencao",
-   "version": null,
+   "version": "d12026c34452d797a63e5261cda5280ed56279b2",
    "archived": false,
    "stale": false
   },
   "anythingllm": {
    "name": "AnythingLLM",
    "seal": "ok",
-   "version": null,
+   "version": "b01447009150507ae0cfd1304e3492fcaf2a92d8",
    "archived": false,
    "stale": false
   },
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": null,
+   "version": "fd1363ab1f19f71228180ae32682e238c0606e8b",
    "archived": false,
    "stale": false
   },
   "apktool": {
    "name": "Apktool",
    "seal": "ok",
-   "version": null,
+   "version": "111870fc920b8645e13dd63393ce8b40657afe94",
    "archived": false,
    "stale": false
   },
   "applio": {
    "name": "Applio",
    "seal": "ok",
-   "version": null,
+   "version": "264342672625f4fe4249e2f4d1c5c3a613a932a5",
    "archived": false,
    "stale": false
   },
   "aseprite-ai": {
    "name": "Aseprite AI Artist",
    "seal": "ok",
-   "version": null,
+   "version": "cd1bd2fa812b7bd2bdfb02c90462d986a33745f8",
    "archived": false,
    "stale": false
   },
   "audio-studio": {
    "name": "Audio Studio MCP",
+   "seal": "ok",
+   "version": "1ae03be80f01be61e39fe73c2a5302db35249d15",
+   "archived": false,
+   "stale": false
+  },
+  "auto-editor": {
+   "name": "Auto-Editor",
    "seal": "ok",
    "version": null,
    "archived": false,
@@ -102,7 +109,7 @@
   "binwalk": {
    "name": "Binwalk",
    "seal": "ok",
-   "version": null,
+   "version": "26713972e3f9f52dc37d4a421c4554b0bd9e82ef",
    "archived": false,
    "stale": false
   },
@@ -123,13 +130,20 @@
   "blender-mcp": {
    "name": "MCP for Blender",
    "seal": "ok",
-   "version": null,
+   "version": "69efd711b98d028424098e6deeb77f0327e2dcd6",
    "archived": false,
    "stale": false
   },
   "bmad": {
    "name": "BMAD Method",
    "seal": "ok",
+   "version": "c978bf8542c3f13f734dc70356266d40514c3a94",
+   "archived": false,
+   "stale": false
+  },
+  "brand-in-ai-answers": {
+   "name": "Marca nas respostas das IAs",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -151,14 +165,14 @@
   "buzz": {
    "name": "Buzz",
    "seal": "ok",
-   "version": null,
+   "version": "35a00879f2908d347c4589fa9612a3e28aa3679e",
    "archived": false,
    "stale": false
   },
   "cache-tax": {
    "name": "Cache Tax",
    "seal": "ok",
-   "version": null,
+   "version": "5ae0a1d6c318c66a2d4a2c2fd8e01c25f49ad2a2",
    "archived": false,
    "stale": false
   },
@@ -172,146 +186,153 @@
   "caveman": {
    "name": "Caveman",
    "seal": "ok",
-   "version": null,
+   "version": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
    "archived": false,
    "stale": false
   },
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": null,
+   "version": "519440492cfaafa1374a326f901f8f7887a191aa",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "atencao",
-   "version": null,
+   "version": "e7d2e4b27ed678da180fbd1f14d7452bb20750d4",
    "archived": false,
    "stale": false
   },
   "ccr": {
    "name": "Claude Code Router",
    "seal": "ok",
-   "version": null,
+   "version": "6b6ca0cbc47398fb95d55cf01cc5734d45da1130",
    "archived": false,
    "stale": false
   },
   "ccstatusline": {
    "name": "ccstatusline",
    "seal": "ok",
-   "version": null,
+   "version": "0c94df755665ed7794f082863821fd5f428cdf60",
    "archived": false,
    "stale": false
   },
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": null,
+   "version": "59e1eb55ad9961dd9c9c634fd99d8eefe87978a2",
    "archived": false,
    "stale": false
   },
   "chatterbox": {
    "name": "Chatterbox",
    "seal": "ok",
-   "version": null,
+   "version": "ab55923c27757c90cfcc407baa57dc25a7d25217",
    "archived": false,
    "stale": false
   },
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "fa590dc689738fe3f19148be4c3de1e0664e951e",
+   "version": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
+   "version": "ec74d79ab9a5dac3a50308dcb56ba69edcea78f1",
    "archived": false,
    "stale": false
   },
   "claude-hud": {
    "name": "Claude HUD",
    "seal": "ok",
-   "version": null,
+   "version": "9ad5b4eff0bd0192ce005b60618a9b9555da2a0f",
    "archived": false,
    "stale": false
   },
   "claude-mem": {
    "name": "claude-mem",
    "seal": "atencao",
-   "version": null,
+   "version": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
    "archived": false,
    "stale": false
   },
   "claude-motion": {
    "name": "claude-motion",
    "seal": "ok",
-   "version": null,
+   "version": "6f80380b91858dad66524a5b34e027dad656d538",
    "archived": false,
    "stale": false
   },
   "claude-office": {
    "name": "Claude Office",
    "seal": "ok",
-   "version": null,
+   "version": "978b13450474e0e56f89ca6926e1021320727742",
    "archived": false,
    "stale": false
   },
   "claude-skins": {
    "name": "Claude Skins",
    "seal": "atencao",
-   "version": null,
+   "version": "a4cdb19de27e08f985e4842d43cd19ccda60ffea",
    "archived": false,
    "stale": false
   },
   "claude-squad": {
    "name": "Claude Squad",
    "seal": "ok",
-   "version": null,
+   "version": "070eb9387cda2be2e64aa1a32ee81be160c457a1",
    "archived": false,
    "stale": false
   },
   "clawd-on-desk": {
    "name": "Clawd on Desk",
    "seal": "atencao",
-   "version": null,
+   "version": "e2895e63c58632e8f1ced28bc0fe6bc0ad739c43",
    "archived": false,
    "stale": false
   },
   "cloudcli": {
    "name": "CloudCLI",
    "seal": "ok",
-   "version": null,
+   "version": "747a8e2fd219ca9c0baa576e710577f2056dabd2",
    "archived": false,
    "stale": false
   },
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": null,
+   "version": "8c0b9b2e2c908dc4c708eae46b65b08ee90a9d6a",
    "archived": false,
    "stale": false
   },
   "comfyui-mcp": {
    "name": "ComfyUI MCP",
    "seal": "ok",
-   "version": null,
+   "version": "40f3003620357f67d3fa45ed36c8fbe9ba695d66",
    "archived": false,
    "stale": false
   },
   "context7": {
    "name": "Context7",
    "seal": "ok",
-   "version": null,
+   "version": "864b5aaa70c18658aa052de12e7d19ef9ba49cc4",
    "archived": false,
    "stale": false
   },
   "ctf-skills": {
    "name": "CTF Skills",
    "seal": "ok",
+   "version": "dd4ff9c794958019f3bc20ca0be02580bc813923",
+   "archived": false,
+   "stale": false
+  },
+  "customer-replies": {
+   "name": "Respostas para clientes",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -319,118 +340,125 @@
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": null,
+   "version": "e8278341cdad044375a3a5ac4bff1a691d0c5736",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": null,
+   "version": "8394eb190b16544e0d6c8b005fd18d7f07a00e71",
    "archived": false,
    "stale": false
   },
   "duix-avatar": {
    "name": "Duix Avatar",
    "seal": "ok",
-   "version": null,
+   "version": "1328feb5871448c8fa3d0e45b3bbc87e7c1d458a",
    "archived": false,
    "stale": false
   },
   "dyad": {
    "name": "Dyad",
    "seal": "ok",
-   "version": null,
+   "version": "15b38419ee5d14e7626bebd8b31260d8acd98013",
    "archived": false,
    "stale": false
   },
   "ecc": {
    "name": "ECC",
    "seal": "ok",
-   "version": null,
+   "version": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
    "archived": false,
    "stale": false
   },
   "emil": {
    "name": "Skills do Emil Kowalski",
    "seal": "ok",
-   "version": null,
+   "version": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
    "archived": false,
    "stale": false
   },
   "expo": {
    "name": "Expo Skills",
    "seal": "ok",
-   "version": "612db15b0997d15eb5632e768a85fd5c10d6e25f",
+   "version": "6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f",
    "archived": false,
    "stale": false
   },
   "f5-tts": {
    "name": "F5-TTS",
    "seal": "ok",
-   "version": null,
+   "version": "e37d1844d5f9d0aa3e8f83bdea4ca84728afe3ac",
    "archived": false,
    "stale": false
   },
   "filetree": {
    "name": "File Tree",
    "seal": "ok",
-   "version": null,
+   "version": "ed9ef590ccbeda26515eafa2309ab036dc971a7b",
    "archived": false,
    "stale": false
   },
   "fish-speech": {
    "name": "Fish Speech",
    "seal": "ok",
-   "version": null,
+   "version": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1",
    "archived": false,
    "stale": false
   },
   "floorplan": {
    "name": "Floorplan",
    "seal": "ok",
-   "version": null,
+   "version": "94f81b463b7617e06d873ac71323ce71644c8399",
    "archived": false,
    "stale": false
   },
   "fooocus": {
    "name": "Fooocus",
    "seal": "atencao",
-   "version": null,
+   "version": "ae05379cc97bc4361ec8b4ec90193dab21be763f",
    "archived": false,
    "stale": true
   },
   "framepack": {
    "name": "FramePack",
    "seal": "atencao",
-   "version": null,
+   "version": "97fe5dbe06ac1f337ece08935b1076a35eefeeb9",
    "archived": false,
    "stale": true
   },
   "frida": {
    "name": "Frida",
    "seal": "ok",
-   "version": null,
+   "version": "ada423e3cf18b204ff5df3713a6622b4f511023a",
    "archived": false,
    "stale": false
   },
   "frontend-design": {
    "name": "Frontend Design",
    "seal": "ok",
-   "version": "2129cb698e2d84db817eeb381d24d0c770a4d7fd",
+   "version": "c976f697a0dd0ea98e9836908c6954f490674239",
    "archived": false,
    "stale": false
   },
   "game-studios": {
    "name": "Claude Code Game Studios",
    "seal": "ok",
-   "version": null,
+   "version": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
    "archived": false,
    "stale": false
   },
   "gamedev-skills": {
    "name": "Gamedev Agent Skills",
    "seal": "atencao",
+   "version": "523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10",
+   "archived": false,
+   "stale": false
+  },
+  "geo-seo-claude": {
+   "name": "GEO-SEO Claude",
+   "seal": "ok",
    "version": null,
    "archived": false,
    "stale": false
@@ -438,14 +466,14 @@
   "ghidra": {
    "name": "Ghidra",
    "seal": "ok",
-   "version": "9b9a220484fd71b5b0f7ab0d6a97dfd8efd9e3d7",
+   "version": "89a3e1f6f0cf3749f0e894f9dd4cce771955dde7",
    "archived": false,
    "stale": false
   },
   "ghidra-mcp": {
    "name": "GhidraMCP",
    "seal": "ok",
-   "version": null,
+   "version": "1e980252087b2479a21b9ca6d82d5829538651a7",
    "archived": false,
    "stale": false
   },
@@ -459,28 +487,28 @@
   "godot-ai": {
    "name": "Godot AI",
    "seal": "ok",
-   "version": null,
+   "version": "dcb4e04c69397024f525f41c9a0b9f89849b2e16",
    "archived": false,
    "stale": false
   },
   "godot-mcp": {
    "name": "Godot MCP",
    "seal": "ok",
-   "version": null,
+   "version": "1209744fad78f3998f98c7394fd0f6ef50da5281",
    "archived": false,
    "stale": false
   },
   "gpt-sovits": {
    "name": "GPT-SoVITS",
    "seal": "atencao",
-   "version": null,
+   "version": "6d51ffceafbf240145619af4c92408a6e54b7924",
    "archived": false,
    "stale": false
   },
   "graphify": {
    "name": "Graphify",
    "seal": "ok",
-   "version": null,
+   "version": "32836e2b92d7e5e65f709f6d920e4c13af5e59f6",
    "archived": false,
    "stale": false
   },
@@ -494,83 +522,90 @@
   "img2threejs": {
    "name": "img2threejs",
    "seal": "ok",
-   "version": null,
+   "version": "0c0c49bc168e648dbaf9c8c080474de0b3a941b6",
    "archived": false,
    "stale": false
   },
   "imhex": {
    "name": "ImHex",
    "seal": "ok",
-   "version": null,
+   "version": "79932e28700fab72ba6fd782fbeef17d35e97134",
    "archived": false,
    "stale": false
   },
   "impeccable": {
    "name": "Impeccable",
    "seal": "ok",
-   "version": null,
+   "version": "fd00b34ef636a3b69b82e500b18370664dc9274e",
    "archived": false,
    "stale": false
   },
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": null,
+   "version": "8e4a7a3555143c02f62a5dca87d0df1a0d20062e",
    "archived": false,
    "stale": false
   },
   "jadx": {
    "name": "jadx",
    "seal": "ok",
-   "version": null,
+   "version": "32290b9209520a2fe20e1810b401a5bb95d8e51c",
    "archived": false,
    "stale": false
   },
   "jadx-ai-mcp": {
    "name": "JADX-AI-MCP",
    "seal": "ok",
-   "version": null,
+   "version": "e2275bfb47afbc9e6b7022a19e78456b1ff7f078",
    "archived": false,
    "stale": false
   },
   "kokoro": {
    "name": "Kokoro",
    "seal": "atencao",
-   "version": null,
+   "version": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
    "archived": false,
    "stale": true
   },
   "liveportrait": {
    "name": "LivePortrait",
    "seal": "ok",
-   "version": null,
+   "version": "9b294b3d0536135442ea73cb01e6cb3ca7029dd3",
    "archived": false,
    "stale": false
   },
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": null,
+   "version": "489b7443e8611f256bef3bdd0d3344ec4510060d",
    "archived": false,
    "stale": false
   },
   "ltx-desktop": {
    "name": "LTX Desktop",
    "seal": "ok",
-   "version": null,
+   "version": "2ab055b98f7590581c56f9e0b2ff55ac56d459b7",
    "archived": false,
    "stale": false
   },
   "ltx2": {
    "name": "LTX-2",
    "seal": "ok",
-   "version": null,
+   "version": "c3a7efb18256cba2d76cc32f5b47811d7c9ad642",
    "archived": false,
    "stale": false
   },
   "magic-21st": {
    "name": "21st Magic",
    "seal": "ok",
+   "version": "6b5299e8a83ceffa73d4fc4e148905bb3eeeeb55",
+   "archived": false,
+   "stale": false
+  },
+  "marketplace-listing": {
+   "name": "Anúncio para Shopee e Mercado Livre",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -578,77 +613,77 @@
   "mitmproxy": {
    "name": "mitmproxy",
    "seal": "ok",
-   "version": null,
+   "version": "96f268eeb1845a5d269a2081bcfb3bef34b438ac",
    "archived": false,
    "stale": false
   },
   "mitmproxy2swagger": {
    "name": "mitmproxy2swagger",
    "seal": "ok",
-   "version": null,
+   "version": "f432acafa5907258f0f529ff582c75fefdca00d7",
    "archived": false,
    "stale": false
   },
   "mobile-mcp": {
    "name": "Mobile MCP",
    "seal": "ok",
-   "version": null,
+   "version": "d1e946953e533dfa047932b2b1b998fe944323e7",
    "archived": false,
    "stale": false
   },
   "modly": {
    "name": "Modly",
    "seal": "ok",
-   "version": null,
+   "version": "fdd73bf894e173185307e36d1cd8754543ba9250",
    "archived": false,
    "stale": false
   },
   "moneyprinterturbo": {
    "name": "MoneyPrinterTurbo",
    "seal": "ok",
-   "version": null,
+   "version": "0be66770674d811ae742798444a69544a29512fb",
    "archived": false,
    "stale": false
   },
   "musetalk": {
    "name": "MuseTalk",
    "seal": "ok",
-   "version": null,
+   "version": "c7513c27150a86d8c11222a5058940269fd06196",
    "archived": false,
    "stale": false
   },
   "n8n": {
    "name": "n8n",
    "seal": "ok",
-   "version": null,
+   "version": "51b3b102b0b00638ad73c1b46c15c649f0475489",
    "archived": false,
    "stale": false
   },
   "objection": {
    "name": "objection",
    "seal": "ok",
-   "version": null,
+   "version": "3ef6f9bdcd64c6181a1b01eb11104b7204ec6308",
    "archived": false,
    "stale": false
   },
   "ollama": {
    "name": "Ollama",
    "seal": "ok",
-   "version": null,
+   "version": "5823000cfc7ce4f4d30b291503eeedd0441a9510",
    "archived": false,
    "stale": false
   },
   "omc": {
    "name": "oh-my-claudecode",
    "seal": "ok",
-   "version": null,
+   "version": "a1ae209c28689111e35f71886a04f4ebf61d3188",
    "archived": false,
    "stale": false
   },
   "omnivoice": {
    "name": "OmniVoice",
    "seal": "ok",
-   "version": null,
+   "version": "4d5ed0f0621507e8aebd4560bde316549e85c553",
    "archived": false,
    "stale": false
   },
@@ -662,21 +697,21 @@
   "open-dubbing": {
    "name": "open-dubbing",
    "seal": "atencao",
-   "version": null,
+   "version": "bff534d3accafb02a84f1356dd02585929e436fd",
    "archived": false,
    "stale": true
   },
   "open-webui": {
    "name": "Open WebUI",
    "seal": "ok",
-   "version": null,
+   "version": "926f826eaef6179c092a936eede6c7363e425975",
    "archived": false,
    "stale": false
   },
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": null,
+   "version": "4788dd6fe6d58d6964a4f1c065f65113ef96f59b",
    "archived": false,
    "stale": false
   },
@@ -690,20 +725,27 @@
   "pixel-agents": {
    "name": "Pixel Agents",
    "seal": "ok",
-   "version": null,
+   "version": "4dd14d612fd37d89ffbbc977959f572395c4eec8",
    "archived": false,
    "stale": false
   },
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "a01a6ab31664b05cae989d2037fa3aa373002f46",
+   "version": "0b105c561e9838fb4532d98804ac7da85c4bf345",
    "archived": false,
    "stale": false
   },
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
+   "version": "c7a28777210b263de5ceae8bdb0f5bdb8c01deda",
+   "archived": false,
+   "stale": false
+  },
+  "quote-builder": {
+   "name": "Orçamento detalhado",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -711,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "a0f8fab815d428302fae10605960bc1a78794233",
+   "version": "27997b408e7b320550e6861271929911b62d1d72",
    "archived": false,
    "stale": false
   },
@@ -725,14 +767,14 @@
   "reflect": {
    "name": "Reflect",
    "seal": "ok",
-   "version": null,
+   "version": "b6c42326903af3dd2bf3772b979730a44d8548ca",
    "archived": false,
    "stale": false
   },
   "rembg": {
    "name": "rembg",
    "seal": "ok",
-   "version": null,
+   "version": "e5126449265131d794fa441263b2f3f9df1b78db",
    "archived": false,
    "stale": false
   },
@@ -753,70 +795,70 @@
   "reverse-api": {
    "name": "Reverse API Engineer",
    "seal": "ok",
-   "version": null,
+   "version": "5868caea31f0f50442a716a6a1a993f049a525a6",
    "archived": false,
    "stale": false
   },
   "roblox": {
    "name": "Roblox Game Skill",
    "seal": "atencao",
-   "version": null,
+   "version": "3f38c3f6cce34d325b7e504bb7f39f41051d4c47",
    "archived": false,
    "stale": false
   },
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "8e4567e7c7d1905eb160a7b44ccfbe2fc87526fa",
+   "version": "f1ece7cb80df667ec3578df1f85fd4581a167278",
    "archived": false,
    "stale": false
   },
   "rojo": {
    "name": "Rojo",
    "seal": "ok",
-   "version": null,
+   "version": "84e098e7522752d6ded3be11d6caf4dd255d51b8",
    "archived": false,
    "stale": false
   },
   "rtvc": {
    "name": "Real-Time Voice Cloning",
    "seal": "ok",
-   "version": null,
+   "version": "890f3a03187195b9829db2079b75c2ba2ab0405c",
    "archived": false,
    "stale": false
   },
   "ruflo": {
    "name": "Ruflo",
    "seal": "ok",
-   "version": null,
+   "version": "c2949a38abfbcd697aceec44a28e2aab90bdbe99",
    "archived": false,
    "stale": false
   },
   "savvy-progress": {
    "name": "Savvy Progress",
    "seal": "atencao",
-   "version": null,
+   "version": "c871c153ead54ad9547cc717d0f3e5a676c73986",
    "archived": false,
    "stale": false
   },
   "skills-cli": {
    "name": "skills (Vercel)",
    "seal": "ok",
-   "version": null,
+   "version": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
    "archived": false,
    "stale": false
   },
   "spec-kit": {
    "name": "Spec Kit",
    "seal": "ok",
-   "version": null,
+   "version": "be0c8d65066b576ddf734ea7a58db0b45c0e0b0f",
    "archived": false,
    "stale": false
   },
   "stability-matrix": {
    "name": "Stability Matrix",
    "seal": "ok",
-   "version": null,
+   "version": "3e85ca63da1825952c4a8a3087e2e240bc7db580",
    "archived": false,
    "stale": false
   },
@@ -830,34 +872,41 @@
   "superclaude": {
    "name": "SuperClaude",
    "seal": "ok",
-   "version": null,
+   "version": "ad307ed7640ea8a70a973a97343a766afe711154",
    "archived": false,
    "stale": false
   },
   "superpowers": {
    "name": "Superpowers",
    "seal": "ok",
-   "version": null,
+   "version": "22f0b463e7a5e579904dd6211a520321035526f7",
    "archived": false,
    "stale": false
   },
   "task-master": {
    "name": "Task Master",
    "seal": "ok",
-   "version": null,
+   "version": "c0c98d367c55296bfe69e65680625b6db437af02",
    "archived": false,
    "stale": false
   },
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": null,
+   "version": "ebbde087a00896e1412c383e3a6d0f5cb56d8470",
    "archived": false,
    "stale": false
   },
   "threejs-game": {
    "name": "Three.js Game Skills",
    "seal": "ok",
+   "version": "8cbda8bbfeb9b47b4c683bc32edb9bf04e3e16e2",
+   "archived": false,
+   "stale": false
+  },
+  "ugc-video-ad": {
+   "name": "Anúncio UGC feito com IA",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -865,7 +914,7 @@
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": null,
+   "version": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
    "archived": false,
    "stale": false
   },
@@ -879,14 +928,14 @@
   "unity-mcp": {
    "name": "MCP for Unity",
    "seal": "ok",
-   "version": null,
+   "version": "19b66ecef4ac3a9be22a7a62ea21accb975c39e7",
    "archived": false,
    "stale": false
   },
   "universal-modder": {
    "name": "Universal Modder",
    "seal": "ok",
-   "version": null,
+   "version": "a34eae75732d7fd5e7810abde188063e72829525",
    "archived": false,
    "stale": false
   },
@@ -900,13 +949,20 @@
   "upscayl": {
    "name": "Upscayl",
    "seal": "ok",
-   "version": null,
+   "version": "a00d55fee90e0f9435d5eaa86e76700df8199af8",
    "archived": false,
    "stale": false
   },
   "uvr": {
    "name": "Ultimate Vocal Remover",
    "seal": "ok",
+   "version": "a5f88453bfb2b38b05a965bcf67727243e0cbf19",
+   "archived": false,
+   "stale": false
+  },
+  "video-cuts": {
+   "name": "Cortes de vídeo",
+   "seal": "atencao",
    "version": null,
    "archived": false,
    "stale": false
@@ -914,103 +970,151 @@
   "videolingo": {
    "name": "VideoLingo",
    "seal": "ok",
-   "version": null,
+   "version": "d2d5a046d97526ae4950294cc5663ad520b22f52",
    "archived": false,
    "stale": false
   },
   "voice-pro": {
    "name": "Voice-Pro",
    "seal": "ok",
-   "version": null,
+   "version": "7231384f797091dc0d6d0470360fc6fcc2095d0c",
    "archived": false,
    "stale": false
   },
   "voicebox": {
    "name": "Voicebox",
    "seal": "ok",
-   "version": null,
+   "version": "53e5d6693e527b491d346893f2820bde6c7fcf11",
    "archived": false,
    "stale": false
   },
   "voicestudio": {
    "name": "VoiceStudio",
    "seal": "ok",
-   "version": null,
+   "version": "f022edea2f0b9d1ed5e3be89a6141e6e8b61a0a8",
    "archived": false,
    "stale": false
   },
   "voltagent": {
    "name": "VoltAgent Subagents",
    "seal": "ok",
-   "version": null,
+   "version": "ed74d115b7fb7026a22a4f816a8e3250f425e3b4",
    "archived": false,
    "stale": false
   },
   "voxcpm": {
    "name": "VoxCPM",
    "seal": "ok",
-   "version": null,
+   "version": "300e4260b509066151d623dc9c0aa922cf82232b",
    "archived": false,
    "stale": false
   },
   "wan22": {
    "name": "Wan 2.2",
    "seal": "ok",
-   "version": null,
+   "version": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
    "archived": false,
    "stale": false
   },
   "whisper": {
    "name": "Whisper",
    "seal": "ok",
-   "version": null,
+   "version": "86098128c0b4f24f0e2aa2994de830614b474227",
    "archived": false,
    "stale": false
   },
   "x64dbg": {
    "name": "x64dbg",
    "seal": "ok",
-   "version": null,
+   "version": "e77968e1d34efdda59ca50260a4d1dcfdfbca5fa",
    "archived": false,
    "stale": false
   },
   "x64dbg-mcp": {
    "name": "x64dbg-MCP Server",
    "seal": "ok",
-   "version": null,
+   "version": "cdca5f0364f059bbb0617afcc126439867a5ffa3",
    "archived": false,
    "stale": false
   },
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
+   "version": "ec74d79ab9a5dac3a50308dcb56ba69edcea78f1",
    "archived": false,
    "stale": false
   },
   "yt-auto-dub": {
    "name": "youtube-auto-dub",
    "seal": "atencao",
-   "version": null,
+   "version": "bc55893d2bd88b8da6e03739ce3826c09e83ef23",
    "archived": false,
    "stale": false
   },
   "yt-dlp": {
    "name": "yt-dlp",
    "seal": "ok",
-   "version": null,
+   "version": "cf8ce41aae220a49bb23194afb7785059a1aa523",
    "archived": false,
    "stale": false
   },
   "yue": {
    "name": "YuE 2",
    "seal": "ok",
-   "version": null,
+   "version": "1116bea76032bee5668e5f097294d082fa0b84f0",
    "archived": false,
    "stale": false
   }
  },
  "entries": [
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "auto-editor",
+   "name": "Auto-Editor"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "brand-in-ai-answers",
+   "name": "Marca nas respostas das IAs"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "customer-replies",
+   "name": "Respostas para clientes"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "geo-seo-claude",
+   "name": "GEO-SEO Claude"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "marketplace-listing",
+   "name": "Anúncio para Shopee e Mercado Livre"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "quote-builder",
+   "name": "Orçamento detalhado"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "ugc-video-ad",
+   "name": "Anúncio UGC feito com IA"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "added",
+   "id": "video-cuts",
+   "name": "Cortes de vídeo"
+  },
   {
    "date": "2026-12-09",
    "kind": "updated",
