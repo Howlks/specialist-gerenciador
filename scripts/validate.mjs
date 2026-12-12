@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CODE_PREFIX_RE, ID_RE } from "../packages/core/src/catalog.ts";
+import { CODE_PREFIX_RE, ID_RE, pluginProblems } from "../packages/core/src/catalog.ts";
 import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
@@ -296,6 +296,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where), ...validateClaim(item, where));
   }
+  // The item's Claude Code plugin, for the generated marketplace (site/install-with-ai.md R7): the core rule.
+  errors.push(...pluginProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
   for (const item of catalogo.items) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);
     if (item.req?.from && !ids.has(item.req.from)) errors.push(`item ${item.id}: req.from "${item.req.from}" não existe`);

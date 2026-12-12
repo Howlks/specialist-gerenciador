@@ -13,6 +13,8 @@ export const installWithAI = {
   "iwa.cmdNote": ["Rode no terminal, na ordem. O site só mostra o comando: nada muda no seu computador por aqui.", "Run them in the terminal, in order. The site only shows the command: nothing changes on your computer from here."],
   "iwa.cmdAria": ["Comandos para instalar {x}", "Commands to install {x}"],
   "iwa.copy": ["Copiar", "Copy"],
+  "iwa.addNote": ["Primeiro, uma vez só: adicione o marketplace do Specialist Agent. Cada plugin dele vem preso ao commit que a análise de segurança leu.", "First, only once: add the Specialist Agent marketplace. Each of its plugins is pinned to the commit the security analysis read."],
+  "iwa.addAria": ["Comando para adicionar o marketplace do Specialist Agent", "Command to add the Specialist Agent marketplace"],
   "iwa.builtin": ["Já vem no Claude", "Already in Claude"],
   "iwa.none": ["Sem caminho nesta IA", "No path in this AI"],
   "iwa.today": ["Hoje o caminho é o gerenciador ou o script de instalação deste site.", "Today the path is the manager or this site's install script."],} as const

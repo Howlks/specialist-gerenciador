@@ -11,6 +11,8 @@
 //   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
 //   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
 //   catalog/tips.json     the approved community tips of data/tips.json, with generatedAt (published as /tips.json)
+//   .claude-plugin/marketplace.json  the Claude Code marketplace: the house plugin and the offerable catalog plugins
+//                         (site/install-with-ai.md R9), from the public catalog and with no network
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,6 +24,7 @@ import { PRODUCT_REPO } from "../packages/core/src/github-repo.ts";
 import { catalogChannels, creatorCourseProblems } from "../packages/core/src/creator-courses.ts";
 import { categoryNameById, matchDiscussionSlugs } from "../packages/core/src/discussions.ts";
 import { newsletterIssues } from "../packages/core/src/newsletter.ts";
+import { marketplaceText } from "../packages/core/src/web-install.ts";
 import { buildPublicCatalog } from "./public-catalog.mjs";
 import { checkCoursesConfig, checkSalesConfig, buildPublicCourses, validateCourses } from "./courses.mjs";
 import { readCovers } from "./covers.mjs";
@@ -287,6 +290,7 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
     newsletter: { issues: newsletter.issues },
     app: { ...buildAppFeed({ config, agora }), catalogo: { sha256 } },
     cursos: buildPublicCourses(cursos),
+    marketplace: marketplaceText(publicCatalog),
   };
 }
 
@@ -392,6 +396,7 @@ export async function main() {
   write("catalog/community.json", communityFeed);
   write("catalog/newsletter.json", output.newsletter);
   write("catalog/tips.json", tips);
+  writeFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), output.marketplace);
   console.log(
     `Dados gerados em catalog/: ${output.catalogo.items.length} projetos, ${output.catalogo.packs.length} packs, ` +
       `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
