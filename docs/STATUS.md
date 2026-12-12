@@ -31,7 +31,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Public creator profile: `/creators/<name>` for each creator of the catalog videos, with the videos, the projects and the packs (`specs/site/creator-page.md`) · #PRNUM
+- 2026-12-12 · Public creator profile: `/creators/<name>` for each creator of the catalog videos, with the videos, the projects and the packs (`specs/site/creator-page.md`) · #311
 - 2026-12-12 · Submit a project by its URL: a robot reads the suggested repository without running it and comments a draft card (`specs/operations/submit-by-url.md`) · #310
 - 2026-12-12 · Discover, phase 2: profiles as a mode of the pack, the "Modo" tab (`specs/site/pack-page.md` R13) · #309 · 3.28.0
 - 2026-12-12 · Discover, phase 2: a share image for each item page, drawn at build time (`specs/site/share.md` R6) · #307 · 3.27.0
