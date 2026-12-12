@@ -1,0 +1,12 @@
+{
+  "facts": "fatos-do-negocio.md",
+  "customer": "Cliente Exemplo",
+  "date": "2026-12-12",
+  "items": [
+    { "item": "Bolo de chocolate", "qty": 2.5 },
+    { "item": "Brigadeiro tradicional", "qty": 1 },
+    { "item": "Caixa para transporte", "qty": 1 }
+  ],
+  "discountPercent": 0,
+  "notes": ["Retirada na loja, combinada pelo WhatsApp."]
+}
