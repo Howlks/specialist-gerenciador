@@ -156,12 +156,15 @@ export function applyMaintenance(site, page, keepPages = [], previewHash = null)
   let removed = 0;
   // route: the path of the folder inside the site, without slashes at the ends ("" at the top, "pt" in out/pt).
   const walk = (folder, route, insideNavigation) => {
-    const names = readdirSync(folder);
-    for (const name of names) {
+    // Dirents, not statSync: no check-then-use race between the stat and the read or write (CodeQL js/file-system-race).
+    const entries = readdirSync(folder, { withFileTypes: true });
+    const names = entries.map((entry) => entry.name);
+    for (const entry of entries) {
+      const name = entry.name;
       const filePath = join(folder, name);
       const path = route ? `${route}/${name}` : name;
       if (keep.has(path)) continue; // the folder of a kept page (terms/index.html and its navigation data)
-      if (statSync(filePath).isDirectory()) {
+      if (entry.isDirectory()) {
         if (!route && name === "_next") continue; // scripts and styles, still used by the kept pages
         walk(filePath, path, insideNavigation || isNavigationData(name));
         continue;
