@@ -605,7 +605,11 @@ describe('community tips (routes-and-static-export R3, community-tips R11, R12)'
     expect(served.enabled).toBe(read('data/config.json').comunidade.tips === true)
     expect(readTips(served).tips).toEqual(served.tips)
     expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/tips.json')
-    expect(readFileSync(join(ROOT, 'packages', 'cli', 'scripts', 'package.mjs'), 'utf8')).toContain("copyFileSync(join(ROOT, 'catalog', 'tips.json'), join(DIST, 'tips.json'))")
+    const pkg = readFileSync(join(ROOT, 'packages', 'cli', 'scripts', 'package.mjs'), 'utf8')
+    expect(pkg).toContain("const TIPS = join(ROOT, 'catalog', 'tips.json')")
+    expect(pkg).toContain("if (existsSync(TIPS)) copyFileSync(TIPS, join(DIST, 'tips.json'))")
+    // Built without the data build (the install test, the release), the package ships tips turned off.
+    expect(pkg).toContain("enabled: false")
   })
 })
 
