@@ -128,8 +128,7 @@ export const _resetGitHubAsk = () => {
   if (typeof window !== 'undefined') window.removeEventListener('focus', onVisibility)
 }
 
-/** `compact` (the header row): the star and the star count only, or the star and "GitHub" without a count. */
-export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' | 'band' | 'menu' | 'compact'; className?: string }) {
+export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' | 'band' | 'menu'; className?: string }) {
   const T = useT()
   const { github } = useConfig()
   const [fresh, setFresh] = useState<GitHubCounts | null>(null)
@@ -145,25 +144,14 @@ export function GitHubStars({ variant = 'pill', className }: { variant?: 'pill' 
   // so a voice command that says what is on the screen reaches the link.
   const word = T.t(variant === 'band' ? 'gh.star' : 'gh.short')
   const tail = T.t('gh.tail', { counts: parts.length ? `, ${parts.join(T.lang === 'en' ? ' and ' : ' e ')}` : '' })
-  const compact = variant === 'compact'
-  const onlyNumber = compact && counts.stars !== null
   return (
-    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener" title={onlyNumber ? word + tail : undefined}>
+    <a className={[s.gh, s[variant], className].filter(Boolean).join(' ')} href={href} target="_blank" rel="noopener">
       <span className={s.lead}>
         <Icon name="star" />
-        {onlyNumber ? (
-          <>
-            <span className={s.num} aria-hidden="true">
-              {countLabel(counts.stars!, T.lang)}
-            </span>
-            <span className="sr">{word}</span>
-          </>
-        ) : (
-          <span className={s.word}>{word}</span>
-        )}
+        <span className={s.word}>{word}</span>
         <span className="sr">{tail}</span>
       </span>
-      {!compact && (counts.stars !== null || counts.forks !== null) && (
+      {(counts.stars !== null || counts.forks !== null) && (
         <span className={s.counts} aria-hidden="true">
           {counts.stars !== null && <span className={s.count}>{countLabel(counts.stars, T.lang)}</span>}
           {counts.forks !== null && (

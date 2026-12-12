@@ -2,29 +2,27 @@
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   .top{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:saturate(150%) blur(14px);backdrop-filter:saturate(150%) blur(14px)}
 }
-.row{display:flex;align-items:center;gap:var(--s4);min-height:60px;padding-block:8px}
-.brand{flex:none;display:flex;align-items:center}
-.nav{display:flex;gap:2px;flex:1 1 auto;min-width:0}
+/* Three columns: the logo, the sections in the true middle and, at the right, the sign-in and the menu (R3, R4). */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--s4);min-height:60px;padding-block:8px}
+.brand{display:flex;align-items:center;justify-self:start}
+.nav{display:flex;gap:2px;justify-self:center}
 .link{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:14.5px;padding:8px;border-radius:9px;display:flex;gap:6px;align-items:center;transition:color var(--dur-2),background-color var(--dur-2)}
 .link:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .link[aria-current="page"]{color:var(--ink);background:var(--panel)}
 .count{font:600 11.5px/1.6 var(--mono);background:var(--copper);color:var(--on-copper);border-radius:999px;padding:0 7px;min-width:20px;text-align:center}
-.tools{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.tools{display:flex;align-items:center;gap:8px;justify-self:end}
+.account{display:flex}
 .support{border-radius:999px}
-/* In the row, Apoiar is the heart only (its word is for screen readers and the tooltip), so the row fits from 1280 px (R4). */
-.supportIcon{padding:5px 9px}
 .support svg{color:#d6336c}
-.gh{flex:none}
-/* A long GPU name ends in "…" instead of pushing the row. */
-.tools .pc{max-width:156px}
 
-/* The menu button: from 1279 px down the tools move into the menu, and from 899 px down the sections too. */
-.menuBtn{display:none;position:relative;align-items:center;gap:8px;margin-left:auto;min-height:40px;padding:0 14px 0 12px;border:1px solid var(--line2);border-radius:var(--r-pill);background:var(--raise);color:var(--ink);font:600 14px/1 var(--body);cursor:pointer;transition:border-color var(--dur-2),background-color var(--dur-2)}
+/* The menu button is always there: it holds the tools at every width, and from 899 px down the sections too. */
+.menuBtn{display:inline-flex;position:relative;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border:1px solid var(--line2);border-radius:var(--r-pill);background:var(--raise);color:var(--ink);font:600 14px/1 var(--body);cursor:pointer;transition:border-color var(--dur-2),background-color var(--dur-2)}
 .menuBtn:hover{border-color:var(--card-hover)}
 .menuBtn[aria-expanded="true"]{background:var(--panel)}
 .menuBtn svg{width:18px;height:18px;flex:none}
-@media (max-width:1279px){.tools{display:none}.menuBtn{display:inline-flex}}
-@media (max-width:899px){.nav{display:none}}
+/* From 1099 px down the sign-in leaves the row for the menu, and the sections sit in the middle of what is left. */
+@media (max-width:1099px){.row{grid-template-columns:auto minmax(0,1fr) auto}.account{display:none}}
+@media (max-width:899px){.row{grid-template-columns:minmax(0,1fr) auto}.nav{display:none}}
 @media (max-width:760px){.row{min-height:56px}}
 @media (max-width:400px){
   .menuWord{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
