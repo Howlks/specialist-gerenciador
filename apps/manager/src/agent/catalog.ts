@@ -13,14 +13,14 @@ import { type Log, errorTextWithoutPath } from './log.ts'
 export { indexCatalog }
 export type FetchLike = (url: string, init?: { signal?: AbortSignal; redirect?: 'follow' | 'manual' | 'error'; headers?: Record<string, string> }) => Promise<Response>
 
-const time = (c: { atualizadoEm?: string } | null | undefined) => Date.parse(c?.atualizadoEm || '') || 0
+const time = (c: { updatedAt?: string } | null | undefined) => Date.parse(c?.updatedAt || '') || 0
 const parse = (text: string, origin: string, checkFuture = true) => parseCatalogText(text, origin, { checkFuture }) as Catalog
 
 /** The bundled catalog: next to the package (dist/catalog.json) or, in source, at the repository root. */
 export function bundledCatalogText(): string {
   const here = dirname(fileURLToPath(import.meta.url))
   for (const f of [join(here, 'catalog.json'), join(here, '..', '..', '..', '..', 'catalog', 'catalog.json')]) if (existsSync(f)) return readFileSync(f, 'utf8')
-  return '{"itens":[],"combos":[]}'
+  return '{"items":[],"packs":[]}'
 }
 
 /**
@@ -152,7 +152,7 @@ function indexCommand(idx: MatchIndex, c: string, id: string) {
 /** Indexes to recognize what is on the computer. */
 export function buildMatchIndex(cat: Catalog): MatchIndex {
   const idx: MatchIndex = { plugin: new Map(), pluginName: new Map(), mcp: new Map(), skill: new Map(), repo: new Map(), dir: new Map(), cmd: new Map(), npm: new Map(), mkt: new Map() }
-  for (const m of cat.itens) {
+  for (const m of cat.items) {
     const i = m.i || {}
     const lines = [...(i.t === 'cmd' ? i.c || [] : []), ...(i.t === 'repo' ? i.all || [] : []), i.msg || '', i.win || '', i.mac || '']
     for (const c of lines) indexCommand(idx, c, m.id)

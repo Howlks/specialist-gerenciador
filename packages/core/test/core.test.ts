@@ -45,9 +45,9 @@ const prereqSteps = (...a: Parameters<typeof prereqStepsReal>) => prereqStepsRea
 const cmds = (steps: Step[]) => steps.flatMap((s) => (s.type === 'shell' ? [s.cmd] : []))
 
 // Small made-up catalog, for cases the real catalog does not have.
-function fakeCatalog(items: Record<string, unknown>[], pacotes: unknown[] = []): Catalog {
-  const base = { versao: 1, limiteEstrelas: 500, categorias: { codigo: 'Código' }, tipos: { plugin: 'Plugin', app: 'Programa' }, ambientes: { ccpc: { nome: 'Claude Code no PC', curto: 'Code no PC' }, app: { nome: 'Programa no PC', curto: 'Programa' } }, prerequisitos: { claude: 'Claude Code', git: 'Git' } }
-  const full = { ...base, itens: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), pacotes }
+function fakeCatalog(items: Record<string, unknown>[], packs: unknown[] = []): Catalog {
+  const base = { version: 1, starThreshold: 500, categories: { codigo: 'Código' }, kinds: { plugin: 'Plugin', app: 'Programa' }, environments: { ccpc: { name: 'Claude Code no PC', short: 'Code no PC' }, app: { name: 'Programa no PC', short: 'Programa' } }, prerequisites: { claude: 'Claude Code', git: 'Git' } }
+  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs }
   return normalizeCatalog(full as unknown as Catalog)
 }
 
@@ -55,18 +55,18 @@ describe('core', () => {
   it('catalog', async () => {
     ok(existsSync(CATALOG_PATH), 'existe catalog/catalog.json')
     eq(validateCatalog(JSON.parse(readFileSync(CATALOG_PATH, 'utf8'))), [], 'o catálogo real passa na validação')
-    ok(cat.itens.length > 50 && cat.pacotes.length > 10, 'o catálogo tem itens e combos')
+    ok(cat.items.length > 50 && cat.packs.length > 10, 'o catálogo tem itens e combos')
     for (const id of ['framepack', 'ltx-desktop', 'upscayl', 'ollama', 'whisper', 'buzz', 'comfyui', 'comfyui-mcp', 'claude-motion', 'remotion-skills', 'rtvc', 'kokoro', 'threejs-game', 'terminal-browser', 'claude-squad', 'yt-dlp', 'roblox', 'voice-pro', 'yt-auto-dub', 'dyad']) {
       ok(!!byId[id], `o item ${id} existe`)
     }
-    eq(resolveChoice('Programa', cat.tipos, 'type'), 'app', '--type aceita o nome "Programa"')
-    eq(resolveChoice('conector mcp', cat.tipos, 'type'), 'mcp', '--type aceita "conector mcp"')
-    eq(resolveChoice('vídeo', cat.categorias, 'category'), 'video', '--category aceita acento')
-    eq(resolveChoice('navegador', cat.ambientes, 'where'), 'chat', '--where aceita "navegador"')
+    eq(resolveChoice('Programa', cat.kinds, 'type'), 'app', '--type aceita o nome "Programa"')
+    eq(resolveChoice('conector mcp', cat.kinds, 'type'), 'mcp', '--type aceita "conector mcp"')
+    eq(resolveChoice('vídeo', cat.categories, 'category'), 'video', '--category aceita acento')
+    eq(resolveChoice('navegador', cat.environments, 'where'), 'chat', '--where aceita "navegador"')
     // Names only the aliases know, under the keys the terminal passes (the --type and --where flag names).
-    eq(resolveChoice('connector', cat.tipos, 'type'), 'mcp', '--type takes the alias "connector"')
-    eq(resolveChoice('browser', cat.ambientes, 'where'), 'chat', '--where takes the alias "browser"')
-    eq(resolveChoice('xyz', cat.tipos, 'type'), null, 'valor desconhecido devolve null')
+    eq(resolveChoice('connector', cat.kinds, 'type'), 'mcp', '--type takes the alias "connector"')
+    eq(resolveChoice('browser', cat.environments, 'where'), 'chat', '--where takes the alias "browser"')
+    eq(resolveChoice('xyz', cat.kinds, 'type'), null, 'valor desconhecido devolve null')
     ok(matchesSearch(byId.kokoro, ['voz'], cat), 'a busca "voz" acha o Kokoro')
     ok(!matchesSearch(byId.ollama, ['voz', 'piano'], cat), 'a busca exige todas as palavras')
     ok(matchesSearch(byId.ollama, ['olama'], cat) && matchesSearch(byId.blender, ['blendr'], cat), 'a busca do terminal aceita erro de digitação')
@@ -75,8 +75,8 @@ describe('core', () => {
 
   it('advanced use', () => {
     const reverse = ['remnux-mcp', 'ctf-skills', 'apktool', 'frida', 'objection', 'android-re', 'reverse-api', 'mitmproxy2swagger', 'universal-modder', 'x64dbg-mcp']
-    eq(cat.itens.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reverse].sort(), 'os itens de uso avançado do catálogo')
-    eq(cat.pacotes.filter((p) => isAdvanced(p)).map((p) => p.tema), ['reversa', 'reversa', 'reversa', 'reversa', 'reversa'], 'os 5 packs do tema reversa')
+    eq(cat.items.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reverse].sort(), 'os itens de uso avançado do catálogo')
+    eq(cat.packs.filter((p) => isAdvanced(p)).map((p) => p.theme), ['reversa', 'reversa', 'reversa', 'reversa', 'reversa'], 'os 5 packs do tema reversa')
     ok(advancedText(byId['x64dbg-mcp'], 'rede').includes('127.0.0.1') && advancedText(byId['x64dbg-mcp'], 'rede', 'en').includes('127.0.0.1'), 'x64dbg-mcp avisa da rede nos dois idiomas')
     ok(advancedText(byId.frida, 'risco', 'en') !== advancedText(byId.frida, 'risco'), 'aviso em inglês')
     eq(advancedText(byId.ollama, 'risco'), '', 'item comum sem aviso')
@@ -95,7 +95,7 @@ describe('core', () => {
     eq(decodeCode('sa-' + payload), ['ollama', 'open-webui'], 'aceita o prefixo em minúsculas')
     const siteCode = 'PLUG-' + btoa('kokoro,buzz').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
     eq(decodeCode(siteCode), ['kokoro', 'buzz'], 'lê códigos gerados pelo site antigo')
-    eq(decodeCode(encodeSetup(cat.pacotes[0].mods)), cat.pacotes[0].mods, 'ida e volta com um combo inteiro')
+    eq(decodeCode(encodeSetup(cat.packs[0].mods)), cat.packs[0].mods, 'ida e volta com um combo inteiro')
     eq(decodeCode('SA-%%%'), [], 'código inválido devolve lista vazia')
     eq(decodeCode('SA-' + Buffer.from('ok,<script>').toString('base64url')), [], 'código com id estranho é recusado')
     ok(isSetupCode(code) && !isSetupCode('ollama'), 'reconhece o que é código')
@@ -326,27 +326,27 @@ describe('core', () => {
       fn(copy)
       return validateCatalog(copy)
     }
-    ok(broken((x) => { x.itens[0].i = { t: 'repo', url: 'https://github.com/a/b', dir: '../fora' } }).length > 0, 'recusa pasta com ".."')
-    ok(broken((x) => { x.itens[0].i = { t: 'repo', url: 'http://github.com/a/b', dir: 'b' } }).length > 0, 'recusa repositório sem https')
-    ok(broken((x) => { x.itens[0].i = { t: 'rodar-tudo' } }).length > 0, 'recusa jeito de instalar desconhecido')
+    ok(broken((x) => { x.items[0].i = { t: 'repo', url: 'https://github.com/a/b', dir: '../fora' } }).length > 0, 'recusa pasta com ".."')
+    ok(broken((x) => { x.items[0].i = { t: 'repo', url: 'http://github.com/a/b', dir: 'b' } }).length > 0, 'recusa repositório sem https')
+    ok(broken((x) => { x.items[0].i = { t: 'rodar-tudo' } }).length > 0, 'recusa jeito de instalar desconhecido')
     ok(broken((x) => { x.site = 'http://exemplo.com' }).length > 0, 'recusa site sem https')
-    ok(validateCatalog({ ...good, atualizadoEm: '2999-01-01' }, { checkFuture: true }).length > 0, 'recusa data no futuro quando pedido')
-    ok(broken((x) => { x.atualizadoEm = 'ontem' }).length > 0, 'recusa data inválida')
-    ok(broken((x) => { x.versao = 99 }).length > 0, 'recusa catálogo de versão mais nova')
-    ok(broken((x) => { x.itens[0].deps = ['nao-existe'] }).length > 0, 'recusa dependência que não existe')
-    ok(broken((x) => { x.pacotes[0].mods.push('nao-existe') }).length > 0, 'recusa combo com item que não existe')
-    ok(broken((x) => { x.itens[1].id = x.itens[0].id }).length > 0, 'recusa id repetido')
-    for (const id of ['sa-x', 'plug-y', 'pac-z']) ok(broken((x) => { x.itens[0].id = id }).some((p) => p.includes('código de setup')), `rejects the item id ${id}, read as a setup code`)
-    ok(broken((x) => { x.pacotes[0].id = 'pac-y' }).some((p) => p.includes('código de setup')), 'rejects a pack id read as a setup code')
+    ok(validateCatalog({ ...good, updatedAt: '2999-01-01' }, { checkFuture: true }).length > 0, 'recusa data no futuro quando pedido')
+    ok(broken((x) => { x.updatedAt = 'ontem' }).length > 0, 'recusa data inválida')
+    ok(broken((x) => { x.version = 99 }).length > 0, 'recusa catálogo de versão mais nova')
+    ok(broken((x) => { x.items[0].deps = ['nao-existe'] }).length > 0, 'recusa dependência que não existe')
+    ok(broken((x) => { x.packs[0].mods.push('nao-existe') }).length > 0, 'recusa combo com item que não existe')
+    ok(broken((x) => { x.items[1].id = x.items[0].id }).length > 0, 'recusa id repetido')
+    for (const id of ['sa-x', 'plug-y', 'pac-z']) ok(broken((x) => { x.items[0].id = id }).some((p) => p.includes('código de setup')), `rejects the item id ${id}, read as a setup code`)
+    ok(broken((x) => { x.packs[0].id = 'pac-y' }).some((p) => p.includes('código de setup')), 'rejects a pack id read as a setup code')
     // The build validation (scripts/validate.mjs): `one` needs both lines as text, at least one with a command,
     // and an empty line only for a system turned off in `os`.
     const source = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'catalog.json'), 'utf8'))
     const oneWith = (win: unknown, mac: unknown, os?: Record<string, number>) => {
       const copy = structuredClone(source)
-      copy.itens[0].i = { t: 'one', win, mac }
-      if (os) copy.itens[0].os = os
-      else delete copy.itens[0].os
-      return validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${copy.itens[0].id}`))
+      copy.items[0].i = { t: 'one', win, mac }
+      if (os) copy.items[0].os = os
+      else delete copy.items[0].os
+      return validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${copy.items[0].id}`))
     }
     eq(oneWith('', 'brew install x', { win: 0 }), [], 'one with only the Mac line passes when Windows is off')
     eq(oneWith('winget install x', '', { mac: 0, linux: 0 }), [], 'one with only the Windows line passes when Mac and Linux are off')
@@ -360,12 +360,12 @@ describe('core', () => {
     const text = JSON.stringify(good)
     const fetchOk: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => text })
     const got = await downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: fetchOk })
-    eq(got.catalog.itens.length, good.itens.length, 'baixa e valida um catálogo')
+    eq(got.catalog.items.length, good.items.length, 'baixa e valida um catálogo')
     const otherSite: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, site: 'https://estranho.example' }) })
     await rejects(downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: otherSite, expectedSite: 'https://exemplo.com.br' }), 'recusa catálogo que aponta para outro site')
-    const future: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, atualizadoEm: '2999-01-01' }) })
+    const future: any = async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/catalog.json', text: async () => JSON.stringify({ ...good, updatedAt: '2999-01-01' }) })
     await rejects(downloadCatalog('https://exemplo.com.br/catalog.json', { fetchImpl: future }), 'recusa catálogo baixado com data no futuro')
-    eq(validateCatalog({ ...good, atualizadoEm: '2999-01-01' }), [], 'o catálogo que vem junto não é recusado pela data')
+    eq(validateCatalog({ ...good, updatedAt: '2999-01-01' }), [], 'o catálogo que vem junto não é recusado pela data')
     await rejects(downloadCatalog('http://exemplo.com.br/catalog.json', { fetchImpl: fetchOk }), 'recusa http')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'https://exemplo.com.br/c.json', text: async () => '<html>' })) as any }), 'recusa o que não é JSON')
     await rejects(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: true, status: 200, url: 'http://exemplo.com.br/c.json', text: async () => text })) as any }), 'recusa redirecionamento para http')
@@ -379,7 +379,7 @@ describe('core', () => {
     const declared: any = async () => ({ ok: true, status: 200, url: '', headers: new Headers({ 'content-length': String(MAX_CATALOG_BYTES + 1) }), text: async () => ((bodyRead = true), text) })
     await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: declared })).rejects.toThrow(/grande demais/)
     ok(!bodyRead, 'a declared size above the limit stops before reading the body')
-    eq((await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(text)) as any })).catalog.itens.length, good.itens.length, 'a streamed body with accents still loads')
+    eq((await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(text)) as any })).catalog.items.length, good.items.length, 'a streamed body with accents still loads')
     // Redirects are followed by hand, and each new address is checked before the request.
     const calls: string[] = []
     const hops = (answers: Record<string, () => any>): any => async (url: string, init: RequestInit) => {
@@ -393,7 +393,7 @@ describe('core', () => {
     eq(calls, ['https://exemplo.com.br/c.json'], 'a redirect to http is refused before any request to it')
     calls.length = 0
     const followed = await downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: hops({ 'https://exemplo.com.br/c.json': moved('/novo/c.json'), 'https://exemplo.com.br/novo/c.json': () => new Response(text) }) })
-    ok(followed.catalog.itens.length === good.itens.length && calls.length === 2, 'a redirect to https on the same site is followed')
+    ok(followed.catalog.items.length === good.items.length && calls.length === 2, 'a redirect to https on the same site is followed')
     await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => ({ ok: false, status: 0, type: 'opaqueredirect' })) as any })).rejects.toThrow(/não dá para conferir/)
     await expect(downloadCatalog('https://exemplo.com.br/c.json', { fetchImpl: (async () => new Response(null, { status: 302 })) as any })).rejects.toThrow(/sem dizer para onde/)
     const loop: any = async (url: string) => new Response(null, { status: 302, headers: { location: url } })
@@ -401,14 +401,14 @@ describe('core', () => {
     const basePath = CATALOG_PATH
     const cacheDir = join(TMP, 'cache')
     mkdirSync(cacheDir)
-    writeFileSync(join(cacheDir, 'newer.json'), JSON.stringify({ ...good, atualizadoEm: new Date().toISOString() }))
-    writeFileSync(join(cacheDir, 'older.json'), JSON.stringify({ ...good, atualizadoEm: '2000-01-01' }))
+    writeFileSync(join(cacheDir, 'newer.json'), JSON.stringify({ ...good, updatedAt: new Date().toISOString() }))
+    writeFileSync(join(cacheDir, 'older.json'), JSON.stringify({ ...good, updatedAt: '2000-01-01' }))
     writeFileSync(join(cacheDir, 'broken.json'), '{')
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'newer.json') }).source, 'cache', 'usa a cópia baixada quando é mais nova')
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'older.json') }).source, 'pacote', 'ignora cópia mais velha')
     ok(!!loadCatalog({ path: basePath, cachePath: join(cacheDir, 'broken.json') }).cacheProblem, 'cópia quebrada é avisada e ignorada')
     // atualizadoEm is compared as a date: an offset or milliseconds do not change the instant.
-    const at = (name: string, atualizadoEm: string) => (writeFileSync(join(cacheDir, name), JSON.stringify({ ...good, atualizadoEm })), join(cacheDir, name))
+    const at = (name: string, updatedAt: string) => (writeFileSync(join(cacheDir, name), JSON.stringify({ ...good, updatedAt })), join(cacheDir, name))
     const bundled = at('bundled.json', '2025-06-01T05:00:00Z')
     eq(loadCatalog({ path: bundled, cachePath: at('offset.json', '2025-06-01T03:00:00-03:00') }).source, 'cache', 'a later instant written with an offset is newer')
     eq(loadCatalog({ path: bundled, cachePath: at('same.json', '2025-06-01T05:00:00.000Z') }).source, 'cache', 'the same instant with milliseconds is a tie, and the tie keeps the cache')

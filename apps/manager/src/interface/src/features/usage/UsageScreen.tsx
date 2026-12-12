@@ -68,7 +68,7 @@ export function UsageBody() {
         <p>{t('u.noneSub')}</p>
       </Empty>
     )
-  const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('tipos', k))
+  const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('kinds', k))
   // Cursor and Codex have no usage history here (manager-across-ais.md R10): they stay out of the lines.
   const rows = entries.filter((e) => ['plugin', 'skill', 'mcp'].includes(e.source) && !isOtherAi(e)).map((e) => ({ e, u: usageOf(e, tt, entries) || { uses: 0, last: null } }))
   const used = rows.filter((r) => r.u.uses).sort((x, y) => y.u.uses - x.u.uses)

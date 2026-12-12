@@ -50,8 +50,8 @@ describe('preview rules', () => {
     expect(validatePreview(preview, 'item x', { tamanho: exists, id: 'x' }).join()).toMatch(/precisa ficar em \/previas\/x\//)
     // The catalog passes the item id itself.
     const cat = read('data/catalog.json')
-    const first = cat.itens[0]
-    const withPreview = (previa: unknown) => ({ ...cat, itens: [{ ...first, previa }, ...cat.itens.slice(1)] })
+    const first = cat.items[0]
+    const withPreview = (previa: unknown) => ({ ...cat, items: [{ ...first, previa }, ...cat.items.slice(1)] })
     const inFolder = { ...preview, antes: image(`/previas/${first.id}/antes.webp`), depois: image(`/previas/${first.id}/depois.webp`) }
     const options = { estatisticas: null, tamanho: exists, conteudo: (s: string) => s }
     expect(validateCatalog({ catalogo: withPreview(inFolder), ...options })).toEqual([])
@@ -84,24 +84,24 @@ describe('video rules', () => {
     expect(packVideos({ videos: many(5) }, [], 'pt')).toHaveLength(MAX_PACK_VIDEOS)
     const cat = read('data/catalog.json')
     const errors = (videosOfItem: unknown, videosOfPack: unknown) => validateCatalog({
-      catalogo: { ...cat, itens: [{ ...cat.itens[0], videos: videosOfItem }, ...cat.itens.slice(1)], pacotes: [{ ...cat.pacotes[0], videos: videosOfPack }, ...cat.pacotes.slice(1)] },
+      catalogo: { ...cat, items: [{ ...cat.items[0], videos: videosOfItem }, ...cat.items.slice(1)], packs: [{ ...cat.packs[0], videos: videosOfPack }, ...cat.packs.slice(1)] },
       estatisticas: null,
     }).filter((e: string) => /"videos"/.test(e))
     expect(errors(many(6), many(4))).toEqual([])
-    expect(errors(many(7), many(4))).toEqual([`item ${cat.itens[0].id}: "videos" precisa ser uma lista de 1 a 6 vídeos`])
-    expect(errors(many(6), many(5))).toEqual([`pack ${cat.pacotes[0].id}: "videos" precisa ser uma lista de 1 a 4 vídeos`])
+    expect(errors(many(7), many(4))).toEqual([`item ${cat.items[0].id}: "videos" precisa ser uma lista de 1 a 6 vídeos`])
+    expect(errors(many(6), many(5))).toEqual([`pack ${cat.packs[0].id}: "videos" precisa ser uma lista de 1 a 4 vídeos`])
   })
   it('the catalog migrated the old field and has 20 or more checked videos', () => {
     const cat = read('data/catalog.json')
-    expect(cat.itens.filter((m: { video?: string }) => m.video)).toEqual([])
-    const all = cat.itens.flatMap((m: { videos?: CreatorVideo[] }) => m.videos || [])
+    expect(cat.items.filter((m: { video?: string }) => m.video)).toEqual([])
+    const all = cat.items.flatMap((m: { videos?: CreatorVideo[] }) => m.videos || [])
     expect(all.length).toBeGreaterThanOrEqual(20)
     expect(all.every((v: CreatorVideo) => /^\d{4}-\d{2}-\d{2}$/.test(v.verificado) && videoPlayer(v.url))).toBe(true)
     // The 12 old links are still there, now with title, creator and channel.
     for (const [id, yt] of [['floorplan', 'NTUUzC7L_NQ'], ['context7', '-ls0D-rtET4'], ['phaser', 'XLhi9IW0rxg']]) {
       expect(itemById(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
     }
-    const old = { ...cat, itens: cat.itens.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, video: 'https://youtu.be/NTUUzC7L_NQ' })) }
+    const old = { ...cat, items: cat.items.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, video: 'https://youtu.be/NTUUzC7L_NQ' })) }
     expect(validateCatalog({ catalogo: old, estatisticas: null }).join()).toMatch(/virou "videos"/)
   })
   it('official player without autoplay, and the ones in the page language first', () => {

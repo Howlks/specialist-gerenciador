@@ -9,8 +9,8 @@ export function PrereqCell({ id, ok }: { id: string; ok: boolean | null }) {
   const { t, tl, lab, preInfo } = useI18n()
   const a = useActions()
   const open = useUi((st) => st.preHelp.has(id))
-  const users = useUi((st) => st.catalog.itens.filter((m) => (m.need || []).includes(id)).length)
-  const name = lab('prerequisitos', id)
+  const users = useUi((st) => st.catalog.items.filter((m) => (m.need || []).includes(id)).length)
+  const name = lab('prerequisites', id)
   const info = preInfo(id)
   const state = ok === true ? 'y' : ok === false ? 'n' : 'u'
   const stateText = tl('pre.' + state)

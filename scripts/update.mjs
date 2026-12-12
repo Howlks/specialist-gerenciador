@@ -225,7 +225,7 @@ export function reviewBody(report) {
 async function main(args) {
   const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8"));
   const previousStats = JSON.parse(readFileSync(FILE, "utf8"));
-  const repos = [...new Set(catalog.itens.map((i) => i.repo))];
+  const repos = [...new Set(catalog.items.map((i) => i.repo))];
   const restOnly = args.includes("--rest");
   const reviewFile = args.includes("--revisar") ? args[args.indexOf("--revisar") + 1] : null;
   const today = new Date().toISOString().slice(0, 10);

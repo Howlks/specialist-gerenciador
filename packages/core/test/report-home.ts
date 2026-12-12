@@ -23,12 +23,12 @@ const SECRETS = Object.values(FAKE_KEYS)
 /** A small catalog: one item analyzed with a finding, one at risk. */
 export function reportCatalog(): Catalog {
   return {
-    atualizadoEm: '2026-12-04T10:00:00Z',
-    itens: [
+    updatedAt: '2026-12-04T10:00:00Z',
+    items: [
       { id: 'frontend-ui', nome: 'Frontend UI', seg: { nivel: 'ok', verificadoEm: '2026-12-01', achados: [{ nivel: 'info' }] } },
       { id: 'sql-helper', nome: 'SQL helper', seg: { nivel: 'risco', verificadoEm: '2026-12-02', achados: [{ nivel: 'risco' }, { nivel: 'atencao' }] } },
     ],
-    pacotes: [],
+    packs: [],
   } as unknown as Catalog
 }
 

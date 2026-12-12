@@ -192,7 +192,7 @@ export interface PlanNotice {
  * The plan warnings, without text: the terminal shows them with `planWarnings` and the manager, in the window language.
  * They only look at the items not skipped.
  */
-export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'limiteEstrelas'>, index: Pick<CatalogIndex, 'byId'>, { pc }: { pc: Partial<PC> | null; torch: string }): PlanNotice[] {
+export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, { pc }: { pc: Partial<PC> | null; torch: string }): PlanNotice[] {
   const out: PlanNotice[] = []
   const add = (k: PlanNoticeKind, list: PlanNotice['items']) => {
     if (list.length) out.push({ k, items: list })
@@ -213,11 +213,11 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
 }
 
 /** Plan warnings in Portuguese, for the terminal. */
-export function planWarnings(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'limiteEstrelas'>, index: Pick<CatalogIndex, 'byId'>, opts: { pc: Partial<PC> | null; torch: string }): string[] {
+export function planWarnings(items: readonly Pick<PlannedItem, 'm' | 'status'>[], cat: Pick<Catalog, 'starThreshold'>, index: Pick<CatalogIndex, 'byId'>, opts: { pc: Partial<PC> | null; torch: string }): string[] {
   return planNotices(items, cat, index, opts).map((n) => noticeText(n, cat, opts.torch))
 }
 
-function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'limiteEstrelas'>, torch: string): string {
+function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'starThreshold'>, torch: string): string {
   const list = names(items.map((x) => x.m))
   const withWhy = items.map((x) => `${x.m.name} (${x.d})`).join(', ')
   switch (k) {
@@ -232,7 +232,7 @@ function noticeText({ k, items }: PlanNotice, cat: Pick<Catalog, 'limiteEstrelas
     case 'models':
       return `Baixam modelos de IA de vários GB na primeira vez: ${list}. Deixe espaço livre no disco.`
     case 'new':
-      return `Projetos novos, com menos de ${cat.limiteEstrelas} estrelas: ${list}. Confira o código antes de instalar.`
+      return `Projetos novos, com menos de ${cat.starThreshold} estrelas: ${list}. Confira o código antes de instalar.`
     case 'torch':
       return `Programas com PyTorch vão usar a versão ${torch === 'cuda' ? 'para placa NVIDIA (cuda)' : 'para processador (cpu)'}.`
   }
@@ -296,7 +296,7 @@ export function buildPlan(requested: readonly string[], cat: Catalog, index: Cat
       why: why[m.id] ? index.byId[why[m.id]!]! : null,
       ...itemSteps(opts.localize ? opts.localize(m) : m, { os, base, home, torch, seen, has, tx: opts.tx, join: opts.join, ai }),
     }))
-  const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisitos }
+  const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   // A skipped item (no version or no command for the system) does not ask for a prerequisite. An item with a Cursor or
   // Codex recipe does not need Claude Code.
   const list = items

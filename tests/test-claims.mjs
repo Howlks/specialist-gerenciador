@@ -78,11 +78,11 @@ test("runPlan: a pull request or an issue without claim is skipped; it records o
 });
 
 test("withClaim records a new claim, keeps the same login and refuses another one (R5)", () => {
-  const catalogo = { itens: [{ id: "a", name: "A" }, { id: "b", name: "B", claim: { login: "first", since: "2026-11-01" } }] };
+  const catalogo = { items: [{ id: "a", name: "A" }, { id: "b", name: "B", claim: { login: "first", since: "2026-11-01" } }] };
   const fresh = withClaim(catalogo, "a", "obra", "2026-12-05");
   assert.equal(fresh.status, "recorded");
-  assert.deepEqual(fresh.catalogo.itens[0], { id: "a", name: "A", claim: { login: "obra", since: "2026-12-05" } });
-  assert.equal(catalogo.itens[0].claim, undefined, "the input is not changed");
+  assert.deepEqual(fresh.catalogo.items[0], { id: "a", name: "A", claim: { login: "obra", since: "2026-12-05" } });
+  assert.equal(catalogo.items[0].claim, undefined, "the input is not changed");
   assert.equal(withClaim(catalogo, "b", "FIRST", "2026-12-05").status, "same");
   const other = withClaim(catalogo, "b", "obra", "2026-12-05");
   assert.equal(other.status, "other");

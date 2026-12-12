@@ -15,7 +15,7 @@ const pub = (id, { name = id, nivel = "ok", revisado, commit, arquivado = false,
   gh: { arquivado },
   seg: { nivel, achados, ...(revisado ? { revisado: { nivel: revisado } } : {}), ...(commit ? { commit } : {}) },
 });
-const catalog = (...itens) => ({ itens });
+const catalog = (...items) => ({ items });
 const snap = (o = {}) => ({ name: "x", seal: "ok", version: null, archived: false, stale: false, ...o });
 const DAY = "2026-12-05";
 
@@ -100,8 +100,8 @@ test("new entries go first and only the newest 200 stay (R4)", () => {
   assert.equal(next.entries.at(-1).id, `old-${MAX_ENTRIES - 2}`);
 });
 
-const inputs = (itens, seguranca = { conteudo: {} }) => ({
-  catalogo: { versao: 1, categorias: {}, tipos: {}, ambientes: {}, prerequisitos: {}, itens, pacotes: [] },
+const inputs = (items, seguranca = { conteudo: {} }) => ({
+  catalogo: { version: 1, categories: {}, kinds: {}, environments: {}, prerequisites: {}, items, packs: [] },
   estatisticas: { atualizadoEm: DAY, repos: { "o/a": { estrelas: 900, push: DAY }, "o/b": { estrelas: 900, push: DAY, arquivado: true } } },
   config: { marca: { nome: "SA" }, curadoria: { limiteEstrelas: 500 } },
   seguranca,

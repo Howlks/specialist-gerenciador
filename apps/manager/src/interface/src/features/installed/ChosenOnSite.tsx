@@ -38,7 +38,7 @@ export function ChosenOnSite() {
               <div className={cell.nm}>
                 <b>{tx(m, 'name')}</b>
                 <small>
-                  <Kind kind={m.kind} label={lab('tipos', m.kind)} /> · {tx(m, 'sub')}
+                  <Kind kind={m.kind} label={lab('kinds', m.kind)} /> · {tx(m, 'sub')}
                 </small>
               </div>
               <div className={cell.acts}>

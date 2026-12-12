@@ -112,7 +112,7 @@ function ToSend() {
           {list.map((r) => {
             const open = guide?.key === r.key && guide.name === r.name
             const changed = r.state === 'changed'
-            const what = r.entry!.source === 'plugin' ? t('web.ofPlugin', itemName(r)) : r.entry!.kind === 'folder' ? t('k.folder') : lab('tipos', r.entry!.kind)
+            const what = r.entry!.source === 'plugin' ? t('web.ofPlugin', itemName(r)) : r.entry!.kind === 'folder' ? t('k.folder') : lab('kinds', r.entry!.kind)
             return [
               <Row key={r.key + '\n' + r.name} variant="web">
                 <div className={cell.nm}>

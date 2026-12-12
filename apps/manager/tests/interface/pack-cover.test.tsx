@@ -12,8 +12,8 @@ import { SITE_ORIGIN } from '../../src/shared/site'
 async function mount(covers: (string | undefined)[]) {
   const api = createDemoApi()
   const initial = initialState(await api.boot())
-  const pacotes = initial.catalog.pacotes.slice(0, covers.length).map((p, i) => ({ ...p, cover: covers[i] }))
-  const store = createStore({ ...initial, catalog: { ...initial.catalog, pacotes } })
+  const packs = initial.catalog.packs.slice(0, covers.length).map((p, i) => ({ ...p, cover: covers[i] }))
+  const store = createStore({ ...initial, catalog: { ...initial.catalog, packs } })
   const view = render(
     <AppProvider store={store} api={api}>
       <PacksBody />

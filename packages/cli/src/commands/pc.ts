@@ -22,7 +22,7 @@ export async function cmdPC(flags: Flags): Promise<number> {
   field('Sistema', OS_NAMES[os])
   field('Placa de vídeo', describeGPU(pc) + (pc.source ? c.dim(` (${pc.source})`) : ''))
   field('Memória (RAM)', pc.ram != null ? `${pc.ram} GB` : 'desconhecida')
-  const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisitos }
+  const labels: Record<string, string> = { ...PRE_LABELS, ...cat.prerequisites }
   field('Ferramentas', PRE_ORDER.map((id) => (hasPrereq(id, os) ? c.green('✓ ') : c.red('✗ ')) + labels[id]).join('  '))
   if (pc.note) say(c.yellow(wrap(pc.note, 2)))
   if (!pcKnown(pc)) {
@@ -33,7 +33,7 @@ export async function cmdPC(flags: Flags): Promise<number> {
   }
   const groups: Record<'ok' | 'slow' | 'no' | 'none', Group> = { ok: [], slow: [], no: [], none: [] }
   const groupOf = (k: VerdictKind) => (k === 'slow' || k === 'no' || k === 'none' ? groups[k] : groups.ok)
-  for (const m of cat.itens.filter((x) => x.env.includes('app')).sort(byStars)) {
+  for (const m of cat.items.filter((x) => x.env.includes('app')).sort(byStars)) {
     const v = verdict(m, pc, index.byId)
     groupOf(v.k).push({ m, v })
   }

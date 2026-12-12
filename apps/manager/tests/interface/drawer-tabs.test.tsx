@@ -124,7 +124,7 @@ describe('drawer tabs', () => {
 
   test('drawerTabs: no video, no security section or nothing to do hides that tab (R23, R26)', async () => {
     const { boot } = await mount()
-    const item = boot.catalog.itens.find((x) => x.id === 'n8n')!
+    const item = boot.catalog.items.find((x) => x.id === 'n8n')!
     const scan = { statuses: {}, previous: {} }
     const ids = (o: Parameters<typeof drawerTabs>[0]) => drawerTabs(o).map((x) => x.id)
     expect(drawerTabs({ entry: null, item, lang: 'pt', scan }).find((x) => x.id === 'videos')?.count).toBe(2)

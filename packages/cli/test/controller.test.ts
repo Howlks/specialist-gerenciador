@@ -147,7 +147,7 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
     expect(short).not.toContain('\n')
     expect(short.length).toBeLessThan(normal.length)
     expect(JSON.parse(short).items[0].id).toBe(JSON.parse(normal).items[0].id)
-    const advanced = catalog.itens.find((m) => m.avancado)!
+    const advanced = catalog.items.find((m) => m.avancado)!
     const plan = JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'install_plan', arguments: { ids: [advanced.id] } } }, tools, 'v1', { compact: true })) as any).result.content[0].text)
     expect(plan.advancedUse.mustShowUser).toMatch(/explicit yes/)
   })

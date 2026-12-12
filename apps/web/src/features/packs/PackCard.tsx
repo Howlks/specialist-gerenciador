@@ -88,7 +88,7 @@ export function PackTags({ pack, items, className }: { pack: Pack; items: PackSt
   const T = useT()
   return (
     <div className={className ?? s.top}>
-      {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{pack.source ? T.t('ref.tag') : T.themeL(pack.tema)}</ThemeTag>}
+      {CATALOG.themes[pack.theme] && <ThemeTag color={themeColor(pack.theme)}>{pack.source ? T.t('ref.tag') : T.themeL(pack.theme)}</ThemeTag>}
       {pack.house ? <Tag kind="house">{T.t('tag.housePack')}</Tag> : null}
       {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="advanced">{T.t('adv.tag')}</Tag> : null}
     </div>

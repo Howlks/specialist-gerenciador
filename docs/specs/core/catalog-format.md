@@ -8,29 +8,29 @@ Defines the file `catalog/catalog.json`, which the site, the manager, the termin
 
 ## Rules
 
-R1. Top of the file: `nome`, `site`, `versao` (1 today), `atualizadoEm`, `limiteEstrelas` (500), `categorias`, `tipos`, `ambientes`, `prerequisitos`, `prerequisitosInfo`, `temas`, `en`, `itens`, `pacotes`.
-R2. Item, fields the core validation requires: `id`, `name`, `repo` (`dono/nome`), `kind` (key of `tipos`), `env` (non-empty list of keys of `ambientes`), `i` (how to install).
+R1. Top of the file: `name`, `site`, `version` (1 today), `updatedAt`, `starThreshold` (500), `categories`, `kinds`, `environments` (each with `name`, `short` and `desc`), `prerequisites`, `prerequisiteInfo`, `themes`, `en` (`categories`, `kinds`, `environments`, `prerequisites`, `prerequisiteInfo`, `themes`, `levels`), `items`, `packs`. These names are English since slice 3 of `planned/english-names.md` (R18), with no old name kept: a catalog with the Portuguese names has no `version` and is refused (R14).
+R2. Item, fields the core validation requires: `id`, `name`, `repo` (`dono/nome`), `kind` (key of `kinds`), `env` (non-empty list of keys of `environments`), `i` (how to install).
 R3. Item, fields only the build validation requires: `cats`, `sub`, `what`, `lvl`, `run` (see `operations/catalog-validation.md`).
 R4. Item, optional fields: `official`, `chat`, `ctx`, `note`, `models`, `powers`, `videos`, `previa`, `detect`, `os`, `deps`, `need`, `req`, `uses`, `targets`, `access`, `offline`, `disk`, `avancado`, `risco`, `rede`, `en`, `claim` (the author claim, `{ login, since, reviewedAt? }`, written on approval and checked by the build, `operations/author-claim.md` R5, R6), and, on an MCP connector, `tools`, `toolsCheckedAt` and `toolsSource` (the tools its author lists, `core/connector-tools.md` R1 to R3). `videoQuery` (text, 3 to 80 characters) exists only in `data/catalog.json`: it is the curation's search term for the weekly video suggestions (`operations/video-suggestions.md` R7), and the build drops it from the public catalog (`scripts/public-catalog.mjs:44`). The format of `previa` (`antes`, `depois`, `tarefa`, `tarefaEn`, `clipe`, `credito`) and of `videos` is in `operations/catalog-validation.md` (R10, R11).
 R5. Fields the build adds: `tok` (R21), `trending` (R22), `toolsTok` (the estimate of the listed tools, `core/connector-tools.md` R4), `gh` (`estrelas`, `contribuidores`, `apoio`, `licenca`, `push`, `criado`, `arquivado`, `linguagem`, `tamanho`) and `seg` (`nivel`, `verificadoEm`, `checks`, `achados`, `commit?`, `arquivos?`, `arquivosSha256?`, `leitura?`, `changes?`, `revisado?`). `seg.commit` is the released commit, in 40 lowercase hex, with its file count and hash (`operations/catalog-security.md` R13, R20); a fresh clone of a `repo` or `skilldir` item installs it (`core/install-plan.md` R25), and the core refuses one in another format (`core/catalog-validate-download.md` R22). `seg.leitura` says what was read and what was left out (`grandes`, `limite`, `binarios`, `fonte`, `lidos`, `cobertura`, `via`, `motivo?`; `operations/catalog-security.md` R26) and `seg.changes` summarizes what changed since the previous released commit (`from`, `at`, `findings`, `rulesChanged?`, `instructions?`, `added?`, `removed?`, `scripts?`, `access?` with `tools` and `hooks`, the tool permissions and hook events the update starts to ask for; R27).
 R6. Item and pack `id` follows `^[a-z0-9][a-z0-9._-]{0,63}$` in both validations, and both reject an id that starts with `sa-`, `pac-` or `plug-`, in any case, because it would be read as a setup code. The two rules live in the core (`ID_RE`, `CODE_PREFIX_RE`, `packages/core/src/catalog.ts:13-15`) and the build imports them.
 R7. `i.t` is one of: `cmd` (`c[]`), `one` (`win`, `mac`), `open` (`win`, `mac`, `msg`), `info` (`msg`), `pip` (`dir`, `pkgs`), `repo` (`url`, `dir`, `all[]`, `venv`, `pipLocal`, `msg`, `msgWin`, `msgMac`), `skilldir` (`url`, `dir`).
 R8. `req`: `v` (minimum VRAM, GB), `r` (ideal VRAM), `ram`, `gpu` (`any`, `nvidia`, `nv+apple`), `cpu`, `cpuFast`, `from` (id of another item).
-R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `tema`, when present, must be a key of `temas` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `tema` when `temas` exists, and rejects `rede` and `videoQuery` (`scripts/validate.mjs:306-310`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`. A reference setup adds `source` (`author`, `url`, `title?`, `checked`), `summary` (with `en.summary`) and `missing`, with the `reference` theme; the core refuses a `source` that is not an object with an `https:` `url` ([reference-setups.md](reference-setups.md) R1 to R5). `cover` is written by the build from the cover files, and one written by hand stops it (`site/pack-cover.md` R3).
+R9. Pack: the core requires a unique `id`, `name` and a non-empty `mods[]` with ids of items that exist; `theme`, when present, must be a key of `themes` (`packages/core/src/catalog.ts:95-99`). The build also requires `goal`, rejects a missing or unknown `theme` when `themes` exists, and rejects `rede` and `videoQuery` (`scripts/validate.mjs:306-310`). Optional: `pitch`, `en`, `videos`, `previa`, `avancado`, `risco`; no validation requires `pitch` or `en`. A reference setup adds `source` (`author`, `url`, `title?`, `checked`), `summary` (with `en.summary`) and `missing`, with the `reference` theme; the core refuses a `source` that is not an object with an `https:` `url` ([reference-setups.md](reference-setups.md) R1 to R5). `cover` is written by the build from the cover files, and one written by hand stops it (`site/pack-cover.md` R3).
 R10. Advanced use: `avancado: 1` turns the warning on; the build requires `risco` and accepts `rede` only on an item. The English texts are in `en.risco` and `en.rede`.
 R11. An item that only appears in advanced-use packs inherits the pack's warning. An item that is also in a regular pack does not inherit it. A regular pack with any advanced-use item also asks for the warning (`packHasAdvanced`, `packages/core/src/catalog.ts:315`).
 R12. Current numbers: 152 items (6 in-house), 39 packs (3 of them reference setups, 6 in-house), 18 categories, 7 kinds, 8 themes, 4 environments.
-R13. `lvl` is one of the keys of `en.niveis` (today `Fácil`, `Médio` and `Avançado`), so the English site always has its translation; the build refuses any other value. In a catalog without `en.niveis`, `lvl` is free text.
+R13. `lvl` is one of the keys of `en.levels` (today `Fácil`, `Médio` and `Avançado`), so the English site always has its translation; the build refuses any other value. In a catalog without `en.levels`, `lvl` is free text.
 
 **The core rejects**
 
-R14. `versao` missing or greater than `SUPPORTED_VERSION` (1) (`packages/core/src/catalog.ts:58-59`).
+R14. `version` missing or greater than `SUPPORTED_VERSION` (1) (`packages/core/src/catalog.ts:58-59`).
 R15. A `dir` of `pip`, `repo` and `skilldir` outside `^[A-Za-z0-9._-]+$` or equal to `.` or `..`; a `url` of `repo` and `skilldir` without https; an `open` page that is not http or https (`packages/core/src/catalog.ts:16-22, 40-48`).
 
 **What the build and the core fill in**
 
 R16. The build fills `os` (`win`, `mac`, `linux` at 1), and empty `deps` and `need` (`scripts/public-catalog.mjs:47-49`).
-R17. The core fills `limiteEstrelas` 500, `os`, `deps`, `need`, `cats`, `req` and a zeroed `gh` (`packages/core/src/catalog.ts:105-119`).
+R17. The core fills `starThreshold` 500, `os`, `deps`, `need`, `cats`, `req` and a zeroed `gh` (`packages/core/src/catalog.ts:105-119`).
 R18. An item whose effective seal is `risco` (`seg.revisado.nivel` overrides `seg.nivel`) and that has no `avancado` gets `avancado: 1`, `risco` and `en.risco` with a fixed text (`scripts/public-catalog.mjs:28-36`).
 R19. The build removes the `risco` items from regular packs. An advanced-use pack stays the same. A regular pack in which every item is `risco` keeps its items and its id and becomes advanced use: `avancado: 1`, with the default pack risk warning in `risco` and `en.risco` (`scripts/public-catalog.mjs:64-72`).
 R20. `ctx` (0 to 4, the context weight of an item) is read only by the site (`apps/web/src/features/setup/resolve.ts:31`); the core, the terminal and the connector ignore it.
@@ -48,6 +48,7 @@ R22. `trending` (an integer, can be 0 or negative) is the number of stars the it
 - `scripts/validate.mjs:205` — build validation
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (defaults, risk gate, `tok`, `trending`)
 - `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok` (R21)
+- `packages/core/src/context-catalog.ts` — `contextCatalog`, the catalog in the names specialist-context 2.5.0 still reads (`planned/english-names.md` R18)
 - `data/catalog.json` — hand-edited source
 - `catalog/catalog.json` — generated public file
 - `docs/CURATION.md` — fill-in guide for curation
@@ -55,7 +56,7 @@ R22. `trending` (an integer, can be 0 or negative) is the number of stars the it
 ## Tests
 
 - `packages/core/test/core.test.ts` — the real catalog loads, advanced use, `packHasAdvanced`, an item or pack id that starts like a setup code rejected (R6)
-- `apps/web/test/data.test.ts` — `lvl` outside `en.niveis` refused (R13)
+- `apps/web/test/data.test.ts` — `lvl` outside `en.levels` refused (R13)
 - `tests/test-video-suggestions.mjs` — `videoQuery` validated and dropped from the public catalog (R4)
 - `packages/core/test/catalog-tokens.test.ts` — the estimate per item kind and none without a reading; `tests/test-security.mjs:630` — the build writes `tok`, none without a reading, a hand-written one dropped (R21)
 - `tests/test-update.mjs` — the build copies `weekGain` to `trending` and drops a hand-written one (R22); `packages/core/test/filters.test.ts` — the `trending` order and a pack's sum (R22)

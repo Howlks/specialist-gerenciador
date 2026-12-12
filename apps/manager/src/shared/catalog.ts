@@ -66,7 +66,7 @@ export interface CatalogItem extends CoreItem {
 
 export interface Pack extends CorePack {
   goal: string
-  tema: string
+  theme: string
   /** The cover's address on the site, chosen by the data build (site/pack-cover.md R3). */
   cover?: string
   pitch?: string
@@ -76,30 +76,30 @@ export interface Pack extends CorePack {
 }
 
 export interface Environment extends CoreEnvironment {
-  nome: string
-  curto: string
+  name: string
+  short: string
 }
 
 export interface CatalogLabels {
-  categorias: Record<string, string>
-  tipos: Record<string, string>
-  ambientes: Record<string, Environment>
-  prerequisitos: Record<string, string>
-  prerequisitosInfo: Record<string, string>
-  temas: Record<string, string>
+  categories: Record<string, string>
+  kinds: Record<string, string>
+  environments: Record<string, Environment>
+  prerequisites: Record<string, string>
+  prerequisiteInfo: Record<string, string>
+  themes: Record<string, string>
 }
 
 export interface Catalog extends CoreCatalog {
-  categorias: Record<string, string>
-  tipos: Record<string, string>
-  ambientes: Record<string, Environment>
-  prerequisitos: Record<string, string>
-  prerequisitosInfo: Record<string, string>
-  temas: Record<string, string>
-  nome: string
+  categories: Record<string, string>
+  kinds: Record<string, string>
+  environments: Record<string, Environment>
+  prerequisites: Record<string, string>
+  prerequisiteInfo: Record<string, string>
+  themes: Record<string, string>
+  name: string
   site: string
-  atualizadoEm: string
-  en: Partial<CatalogLabels> & { niveis?: Record<string, string> }
-  itens: CatalogItem[]
-  pacotes: Pack[]
+  updatedAt: string
+  en: Partial<CatalogLabels> & { levels?: Record<string, string> }
+  items: CatalogItem[]
+  packs: Pack[]
 }

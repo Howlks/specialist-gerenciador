@@ -173,7 +173,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
       const found = exec.which(cmd)
       if (found) push(one(ids), { path: found, command: cmd })
     }
-    for (const m of cat.itens) {
+    for (const m of cat.items) {
       for (const p of m.detect?.paths?.[ctx.os] || []) {
         const full = expand(p, ctx)
         if (existsSync(full)) push(m.id, { path: full })
@@ -194,7 +194,7 @@ export function createScanner(ctx: Ctx, { claude, exec }: { claude: ScanClaude; 
 
   /** Full list. registry = what the app installed or the user marked as "já tenho". */
   async function scan(cat: Catalog, registry: Partial<Registry> = {}): Promise<ScanResult> {
-    const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+    const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
     // One read of Claude Code per scan: plugins and skills share the library's inventory.
     const claudeLists = async () => {
       const p = await plugins(cat, byId)

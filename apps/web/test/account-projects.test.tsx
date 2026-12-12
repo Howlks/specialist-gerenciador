@@ -196,7 +196,7 @@ describe('the public numbers (R19)', () => {
     const item = within(listUnder('Seus projetos')).getByRole('link', { name: PT.name(B!) }).closest('li')!
     expect(item.textContent).not.toMatch(/estrela|contribuidor|push|licença|medição/)
     // "this section": the header's star link on the same page asks api.github.com (github-stars.md R3)
-    expect(screen.getByText(new RegExp(`Números do catálogo de ${PT.data(CATALOG.atualizadoEm)}\\. Esta seção não consulta o GitHub e não mede nada\\.`))).toBeTruthy()
+    expect(screen.getByText(new RegExp(`Números do catálogo de ${PT.data(CATALOG.updatedAt)}\\. Esta seção não consulta o GitHub e não mede nada\\.`))).toBeTruthy()
   })
 
   it('no text says that a star or a visit came from the site', () => {

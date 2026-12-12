@@ -14,7 +14,7 @@ afterEach(cleanup)
 async function setup(ui: (boot: Awaited<ReturnType<ReturnType<typeof createDemoApi>['boot']>>) => React.ReactElement, lang: 'pt' | 'en' = 'pt') {
   const api = createDemoApi()
   const boot = await api.boot()
-  boot.catalog.limiteEstrelas = 300
+  boot.catalog.starThreshold = 300
   const store = createStore({ ...initialState(boot), lang })
   render(
     <AppProvider store={store} api={api}>
@@ -26,7 +26,7 @@ async function setup(ui: (boot: Awaited<ReturnType<ReturnType<typeof createDemoA
 
 test('the plan warnings come from what the agent sent: risk, PyTorch, unknown and new project with the catalog threshold', async () => {
   await setup((boot) => {
-    const [a, b] = boot.catalog.itens
+    const [a, b] = boot.catalog.items
     const plan: Plan = {
       steps: [],
       items: [a!, b!].map((m) => ({ id: m.id, name: m.name, status: 'install' as const, reason: null, why: null })),
@@ -51,7 +51,7 @@ test('the plan warnings come from what the agent sent: risk, PyTorch, unknown an
 
 test('the drawer security uses the catalog star threshold, in both languages', async () => {
   for (const lang of ['pt', 'en'] as const) {
-    await setup((boot) => <SecuritySection item={boot.catalog.itens.find((m) => m.seg)!} />, lang)
+    await setup((boot) => <SecuritySection item={boot.catalog.items.find((m) => m.seg)!} />, lang)
     expect(screen.getByText(lang === 'pt' ? '300 estrelas ou mais no GitHub' : '300+ stars on GitHub')).toBeTruthy()
     cleanup()
   }
@@ -59,7 +59,7 @@ test('the drawer security uses the catalog star threshold, in both languages', a
 
 test('a package finding shows its package and up to 5 advisory ids, as on the site (drawer-and-media.md R12)', async () => {
   await setup((boot) => {
-    const m = boot.catalog.itens.find((x) => x.seg)!
+    const m = boot.catalog.items.find((x) => x.seg)!
     const falhas = ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'CVE-2026-0005']
     const achados = [
       { id: 'pacote-vulneravel', nivel: 'atencao' as const, pacote: 'left-pad', falhas },
@@ -75,7 +75,7 @@ test('a package finding shows its package and up to 5 advisory ids, as on the si
 test('each prerequisite tells the screen reader whether it is there, missing or not checked', async () => {
   for (const lang of ['pt', 'en'] as const) {
     await setup((boot) => {
-      const m = boot.catalog.itens[0]!
+      const m = boot.catalog.items[0]!
       const plan: Plan = {
         steps: [],
         items: [{ id: m.id, name: m.name, status: 'install', reason: null, why: null }],
@@ -99,7 +99,7 @@ test('each prerequisite tells the screen reader whether it is there, missing or 
 test('the plan shows the weight in the conversation of each item and the total, and says when some have no estimate (R23)', async () => {
   for (const lang of ['pt', 'en'] as const) {
     await setup((boot) => {
-      const [a, b, c] = boot.catalog.itens
+      const [a, b, c] = boot.catalog.items
       a!.tok = 1200
       b!.tok = 300
       delete c!.tok
@@ -131,7 +131,7 @@ test('the plan shows the weight in the conversation of each item and the total, 
 
 test('with no estimate at all, the plan shows no weight line (R23)', async () => {
   await setup((boot) => {
-    const [a] = boot.catalog.itens
+    const [a] = boot.catalog.items
     delete a!.tok
     const plan = { steps: [], items: [{ id: a!.id, name: a!.name, status: 'install', reason: null, why: null }], prereqs: [], warnings: [], torch: null, base: '/b' } as unknown as Plan
     return <PlanModal plan={plan} from="app" />

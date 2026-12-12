@@ -55,7 +55,7 @@ export function EntryTable() {
   const tabButtons = useRef<Partial<Record<InstalledTab, HTMLButtonElement | null>>>({})
   const busy = busyKeys(jobs, pending)
   const name = (e: Entry) => nameOf(e, scan.entries, byId, i18n)
-  const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('tipos', k))
+  const kindLabel = (k: string) => (k === 'folder' ? t('k.folder') : lab('kinds', k))
 
   // The hooks and permissions are read when the screen opens and after each scan: a plugin switched off turns its hooks off (hooks-and-permissions.md R9).
   useEffect(() => {

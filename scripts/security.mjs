@@ -201,7 +201,7 @@ export async function addChangeSummaries(conteudo, { today, summarize = summariz
 
 // Packages of each repository: those of the scanned files plus those of the catalog's install commands.
 async function checkCatalogPackages(catalog, data, only, today) {
-  const byRepo = packagesByRepo(catalog.itens, data.conteudo, only);
+  const byRepo = packagesByRepo(catalog.items, data.conteudo, only);
   const seen = new Map();
   let total = 0;
   for (const [repo, list] of byRepo) {
@@ -224,7 +224,7 @@ async function checkCatalogPackages(catalog, data, only, today) {
 export function itemsAtRisk(catalogo, data, { estatisticas, config, revisao } = {}) {
   const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
   const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("stats.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
-  return pub.itens.filter((m) => effectiveLevel(m.seg) === "risco");
+  return pub.items.filter((m) => effectiveLevel(m.seg) === "risco");
 }
 
 function check(catalogo, data) {
@@ -256,7 +256,7 @@ async function main() {
   const catalog = JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8"));
   const data = readJsonOr(FILE, { versao: 1, conteudo: {} });
   data.conteudo = data.conteudo || {};
-  const repos = [...new Set(catalog.itens.filter((m) => shouldScan(m) && (!only || only.has(m.id))).map((m) => m.repo))];
+  const repos = [...new Set(catalog.items.filter((m) => shouldScan(m) && (!only || only.has(m.id))).map((m) => m.repo))];
   const today = new Date().toISOString().slice(0, 10);
   const readData = (name, fallback) => readJsonOr(join(ROOT, "data", name), fallback);
   const sizes = readData("stats.json", { repos: {} }).repos || {};
@@ -289,7 +289,7 @@ async function main() {
         continue;
       }
       // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
-      const cited = catalog.itens.filter((m) => m.repo === repo).flatMap(itemPackages);
+      const cited = catalog.items.filter((m) => m.repo === repo).flatMap(itemPackages);
       data.conteudo[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       doneItems++;
       const n = r.achados ? r.achados.filter((a) => a.nivel !== "info").length : 0;
@@ -300,7 +300,7 @@ async function main() {
   // Every record, read today or not, moves its released commit on its own date and drops the history past 30 days.
   const revisaoFile = join(ROOT, "data", "security-review.json");
   const revisao = readJsonOr(revisaoFile, {});
-  const released = releaseAll(data.conteudo, catalog.itens, { today, revisao });
+  const released = releaseAll(data.conteudo, catalog.items, { today, revisao });
   data.conteudo = released.conteudo;
   for (const line of released.log) console.log(line);
   if (!process.env.SA_NO_NET) await checkCatalogPackages(catalog, data, only, today);

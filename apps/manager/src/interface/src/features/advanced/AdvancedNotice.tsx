@@ -9,7 +9,7 @@ import s from './Advanced.module.css'
 /** The full warning of an item: the risk, the network (when it opens a port), the one of the advanced-use packs and the rule. */
 export function AdvancedItemNotice({ item }: { item: CatalogItem }) {
   const { t, tx, ptx } = useI18n()
-  const packs = advancedPacksOf(item.id, useUi((st) => st.catalog.pacotes))
+  const packs = advancedPacksOf(item.id, useUi((st) => st.catalog.packs))
   if (!isAdvanced(item) && !packs.length) return null
   const net = tx(item, 'rede')
   return (

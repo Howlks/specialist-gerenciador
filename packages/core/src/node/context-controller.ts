@@ -33,6 +33,7 @@ import {
   type Summary,
 } from 'specialist-context'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
+import { contextCatalog } from '../context-catalog.ts'
 import type { Catalog } from '../types.ts'
 
 export { MANAGER_ROUTER_NAME }
@@ -198,7 +199,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
       },
     ]),
   ) as Record<Ai, (env: Environment) => Adapter>
-  const ctl = createController({ ...options, catalog: options.catalog as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
+  const ctl = createController({ ...options, catalog: contextCatalog(options.catalog) as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
 
   /** The manager's connector is on and its command has no --compact (or the Portuguese --compacto of a connector written before the English names). */
   function notCompact(summaries: readonly Summary[]): Recommendation[] {

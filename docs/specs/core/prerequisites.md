@@ -22,7 +22,7 @@ R11. Linux: `uv` and `claude` through the official installers (`curl | sh`). Doc
 R12. The note "Abra o Docker Desktop uma vez" ("Open Docker Desktop once") only comes out on Windows with `winget` and on Mac, after the Docker step.
 R13. The step texts can be replaced with another language (`env.tx`).
 R14. In the plan, only a prerequisite with `found: false` generates a step. With `null`, it generates neither a step nor a warning; the terminal plan shows `?` next to it.
-R15. The step labels come from the catalog's `prerequisitos` field; without it, from `PRE_LABELS`; without both, from the id.
+R15. The step labels come from the catalog's `prerequisites` field; without it, from `PRE_LABELS`; without both, from the id.
 R16. If `claude` is missing, the plan comes out with `installsClaude` on.
 R17. Linux: `git`, `node` (`nodejs npm`), `ffmpeg` and `espeak` go in a single command, with the labels of all of them together.
 R18. An id without a known installer becomes the manual step "Instale o <rótulo> antes de usar", on any system.

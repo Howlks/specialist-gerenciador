@@ -51,13 +51,13 @@ describe('terminal', () => {
     const catalog = structuredClone(loadCliCatalog().catalog)
     const base = { catalog, os: 'win' as const, detect: () => ({ os: 'win' as const, brand: '', vram: null, ram: null }) }
     const seg = (over: object = {}) => ({ nivel: 'ok', verificadoEm: '2026-11-01', checks: [{ id: 'conteudo', ok: true }], achados: [], ...over })
-    const ollama = catalog.itens.find((m) => m.id === 'ollama')!
+    const ollama = catalog.items.find((m) => m.id === 'ollama')!
     const en = createTools({ ...base, lang: 'en' })
     const pt = createTools({ ...base, lang: 'pt' })
     // Every card of a search carries the core's label: null without an analysis.
     const search: any = await en.search_catalog({ query: 'mcp', limit: 30 })
     ok(search.items.length > 5, 'a search with cards')
-    for (const card of search.items) eq(card.securityLabel, securityLabel(catalog.itens.find((m) => m.id === card.id)), `${card.id}: the core label`)
+    for (const card of search.items) eq(card.securityLabel, securityLabel(catalog.items.find((m) => m.id === card.id)), `${card.id}: the core label`)
     delete (ollama as { seg?: unknown }).seg
     const none: any = await en.get_item({ id: 'ollama' })
     eq([none.securityLabel, none.securityLabelNote], [null, null], 'no analysis, no label and no note')
@@ -85,7 +85,7 @@ describe('terminal', () => {
 
   it('mcp: a blocked item is never offered: install_plan skips it and names it, open_in_app does not send it (security-phase-2 R13)', async () => {
     const catalog = structuredClone(loadCliCatalog().catalog)
-    const ollama = catalog.itens.find((m) => m.id === 'ollama')!
+    const ollama = catalog.items.find((m) => m.id === 'ollama')!
     Object.assign(ollama, { seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true, nota: 'motivo', notaEn: 'reason' } } })
     const sent: string[][] = []
     const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async (ids) => (sent.push(ids), true) })
@@ -103,7 +103,7 @@ describe('terminal', () => {
     // Without a blocked item, no blocked field.
     expect(((await tools.install_plan({ ids: ['emil'] })) as any).blocked).toBeNull()
     // A blocked item pulled in as a dependency is named too, while the item asked for stays installable.
-    Object.assign(catalog.itens.find((m) => m.id === 'emil')!, { deps: ['ollama'] })
+    Object.assign(catalog.items.find((m) => m.id === 'emil')!, { deps: ['ollama'] })
     const dep: any = await tools.install_plan({ ids: ['emil'] })
     expect([dep.blocked?.items.map((it: any) => it.id), dep.howToInstall]).toEqual([['ollama'], expect.stringMatching(/install emil$/)])
   })
@@ -299,7 +299,7 @@ describe('terminal', () => {
 
   it('MCP connector: get_item lists a connector author tools, in the connector language, with the estimate (connector-tools R5)', async () => {
     const catalog = structuredClone(loadCliCatalog().catalog)
-    const item = catalog.itens.find((m) => m.id === 'playwright-mcp')!
+    const item = catalog.items.find((m) => m.id === 'playwright-mcp')!
     Object.assign(item, { tools: [{ name: 'browser_click', desc: 'Clica num elemento', descEn: 'Clicks an element' }, { name: 'browser_close', desc: 'Fecha a página' }], toolsCheckedAt: '2026-12-01', toolsSource: 'author', toolsTok: 21 })
     const base = { catalog, os: 'win' as const, detect: () => ({ os: 'win' as const, brand: '', vram: null, ram: null }) }
     const en: any = await createTools({ ...base, lang: 'en' }).get_item({ id: 'playwright-mcp' })
@@ -346,8 +346,8 @@ describe('terminal', () => {
     ok(!notInstalled.sent && notInstalled.reason === 'not-installed' && /not installed/.test(notInstalled.message), 'false still means not installed')
 
     let called = 0
-    const extra = Array.from({ length: MAX_REQUEST_IDS + 1 }, (_, i) => ({ ...catalog.itens[0]!, id: `extra-${i}`, deps: [] }))
-    const big = { ...catalog, itens: [...catalog.itens, ...extra] }
+    const extra = Array.from({ length: MAX_REQUEST_IDS + 1 }, (_, i) => ({ ...catalog.items[0]!, id: `extra-${i}`, deps: [] }))
+    const big = { ...catalog, items: [...catalog.items, ...extra] }
     const tooMany: any = await createTools({ ...base, catalog: big, os: 'win', request: async () => (called++, true) }).open_in_app({ ids: extra.map((m) => m.id) })
     ok(/at most 200/.test(tooMany.error) && called === 0, 'more than 200 ids: an error, without calling the manager')
   })

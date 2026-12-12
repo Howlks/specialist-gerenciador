@@ -67,15 +67,15 @@ export function checkClaim({ item, issue, repoInfo, claimText }) {
  * nothing changes), "other" (another login has it, nothing changes) or "missing" (no such item).
  */
 export function withClaim(catalogo, id, login, date) {
-  const at = catalogo.itens.findIndex((m) => m.id === id);
+  const at = catalogo.items.findIndex((m) => m.id === id);
   if (at < 0) return { catalogo, status: "missing" };
-  const current = catalogo.itens[at].claim;
+  const current = catalogo.items[at].claim;
   if (current && typeof current === "object") {
     return { catalogo, status: String(current.login).toLowerCase() === String(login).toLowerCase() ? "same" : "other", owner: current.login };
   }
-  const itens = catalogo.itens.slice();
-  itens[at] = { ...itens[at], claim: { login, since: date } };
-  return { catalogo: { ...catalogo, itens }, status: "recorded" };
+  const items = catalogo.items.slice();
+  items[at] = { ...items[at], claim: { login, since: date } };
+  return { catalogo: { ...catalogo, items }, status: "recorded" };
 }
 
 const PROBLEMS = {
@@ -199,7 +199,7 @@ async function main() {
   const issue = { author: raw.user?.login || "", url: raw.html_url || `https://github.com/${home}/issues/${opts.issue}` };
   const catalogo = JSON.parse(readFileSync(CATALOG, "utf8"));
   const id = claimedItemId(raw.body);
-  const item = id ? catalogo.itens.find((m) => m.id === id) : null;
+  const item = id ? catalogo.items.find((m) => m.id === id) : null;
   let repoInfo = null;
   let claimText = null;
   if (item) {

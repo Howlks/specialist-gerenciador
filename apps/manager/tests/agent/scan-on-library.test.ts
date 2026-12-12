@@ -3,7 +3,8 @@
 // ~/.claude or ~/.specialist-agent.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { MEASUREMENTS_FILE, claudePaths, createCatalogLinker, createClaudeAdapter, fullMcpCost, listingCost, measurementKey, type Catalog as LibraryCatalog } from 'specialist-context'
+import { contextCatalog } from '@specialist-agent/core/context-catalog'
+import { MEASUREMENTS_FILE, claudePaths, createCatalogLinker, createClaudeAdapter, fullMcpCost, listingCost, measurementKey } from 'specialist-context'
 import { expect, test } from 'vitest'
 import { buildMatchIndex, loadCatalog, one } from '../../src/agent/catalog'
 import { createClaude } from '../../src/agent/claude'
@@ -171,7 +172,7 @@ test('scan parity with CLAUDE_CONFIG_DIR: the scan reads the replaced folder, li
 test('links parity: the manager index and the library linker agree on the fake home\'s plugin and connector (R9)', async () => {
   const { ctx } = fakeHome()
   const by = await scanOf(ctx)
-  const link = createCatalogLinker(cat as unknown as LibraryCatalog)
+  const link = createCatalogLinker(contextCatalog(cat))
   for (const [key, name] of [
     ['plugin:superpowers@claude-plugins-official', 'superpowers@claude-plugins-official'],
     ['mcp:playwright', 'playwright'],
@@ -183,13 +184,13 @@ test('links parity: the manager index and the library linker agree on the fake h
 
 test('links: where the library linker differs, the manager keeps its index (Known failures of scan-installed)', async () => {
   const idx = buildMatchIndex(cat)
-  const link = createCatalogLinker(cat as unknown as LibraryCatalog)
+  const link = createCatalogLinker(contextCatalog(cat))
   // A skill installed by `skills add ... --skill <name>`: only the manager reads that name.
   const { ctx } = fakeHome()
   expect((await scanOf(ctx))['skill:emil-design-eng']!.itemId).toBe('emil')
   expect(link('emil-design-eng')).toBeNull()
   // The library has one name space: a skill folder named like a catalog id links to that item, whatever its kind.
-  const program = cat.itens.find((m) => m.i.t !== 'skilldir' && !idx.skill.get(m.id) && link(m.id)?.id === m.id)!
+  const program = cat.items.find((m) => m.i.t !== 'skilldir' && !idx.skill.get(m.id) && link(m.id)?.id === m.id)!
   expect(program).toBeTruthy()
   expect(one(idx.skill.get(program.id))).toBeNull()
 })

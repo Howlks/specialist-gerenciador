@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { feedHashProblem } from '../scripts/feed-hash.mjs'
 
-const CATALOG = JSON.stringify({ versao: 3, itens: [] }, null, 1) + '\n'
+const CATALOG = JSON.stringify({ version: 3, items: [] }, null, 1) + '\n'
 const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
 
 const made: string[] = []

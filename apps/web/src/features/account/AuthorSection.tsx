@@ -107,7 +107,7 @@ function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item
   return (
     <div className={s.stack}>
       <p className="note" role="status">
-        {T.t('account.au.showing', { x: login })} {T.t('account.au.date', { date: T.data(CATALOG.atualizadoEm) })}
+        {T.t('account.au.showing', { x: login })} {T.t('account.au.date', { date: T.data(CATALOG.updatedAt) })}
       </p>
       <div>
         <h3>{T.t('account.au.projectsH')}</h3>

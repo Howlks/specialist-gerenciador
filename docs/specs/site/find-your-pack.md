@@ -17,7 +17,7 @@ R4. Each stem is cut to its first 5 characters and counts when a word of the com
 R5. There is a synonym table per category (`SYNONYMS`) and another per pack theme (`THEME_SYNONYMS`). They match at the start of a word of the text, with no length limit: `dev`, `bug`, `app` and `3d` count. A term with a trailing space also asks for the end of the word, such as `' dub '` and `'mod '`; a leading space changes nothing. The front-end words (`FRONT_END`: `front`, `react`, `vue`, `angular`, `svelte`, `next`, `html`, `css`, `tailwind`) point to `sites`, `design` and the `design` theme; `web` to `sites` and that theme; the whole words `ui` and `ux` to `design` and that theme. The catalog search reads the same tables ([../core/filters-and-search.md](../core/filters-and-search.md) R21).
 R6. Pack score: stems in the name, goal and tagline (PT and EN) are worth 2 per hit; in the theme name (PT and EN), 1.5; plus the theme points (R16); stems in the item names, 1; the average of the category points of the pack items, times 1.5.
 R7. Only a pack with 1.5 points or more goes in. The highest score wins; on a tie, the one that comes first in the catalog.
-R8. Extra items: outside the chosen pack, with 500 stars or more (`limiteEstrelas` of the catalog) or of type `mod`.
+R8. Extra items: outside the chosen pack, with 500 stars or more (`starThreshold` of the catalog) or of type `mod`.
 R9. An item that does not run on the PC loses 3 points. An item with the `risco` seal loses 5. An item with verdict `ok` or `addon` gains 0.5.
 R10. Only an item with more than 2 points goes in, from highest to lowest; on a tie, the one with more stars. At most 4 items with a pack, 6 without a pack.
 R11. With no pack and no item, the screen says it found nothing.

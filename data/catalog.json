@@ -1,6 +1,6 @@
 {
- "versao": 1,
- "categorias": {
+ "version": 1,
+ "categories": {
   "design": "Design e UI",
   "sites": "Sites e apps",
   "anim": "Animação",
@@ -20,7 +20,7 @@
   "docs": "Documentos",
   "youtube": "Para YouTube"
  },
- "tipos": {
+ "kinds": {
   "plugin": "Plugin",
   "mod": "Mod",
   "skill": "Skill",
@@ -29,29 +29,29 @@
   "lib": "Modelo",
   "cli": "Linha de comando"
  },
- "ambientes": {
+ "environments": {
   "chat": {
-   "nome": "Claude no navegador",
-   "curto": "Navegador",
+   "name": "Claude no navegador",
+   "short": "Navegador",
    "desc": "O chat em claude.ai e no app. Recebe skills enviadas em .zip."
   },
   "ccweb": {
-   "nome": "Claude Code na web",
-   "curto": "Code na web",
+   "name": "Claude Code na web",
+   "short": "Code na web",
    "desc": "O Claude Code na nuvem, em claude.ai/code, ligado aos seus repositórios."
   },
   "ccpc": {
-   "nome": "Claude Code no PC",
-   "curto": "Code no PC",
+   "name": "Claude Code no PC",
+   "short": "Code no PC",
    "desc": "O Claude Code instalado no computador. Aceita skills, plugins e conectores."
   },
   "app": {
-   "nome": "Programa no PC",
-   "curto": "Programa",
+   "name": "Programa no PC",
+   "short": "Programa",
    "desc": "Funciona sozinho, sem o Claude. Muitos usam a placa de vídeo."
   }
  },
- "prerequisitos": {
+ "prerequisites": {
   "git": "Git",
   "uv": "uv (Python)",
   "node": "Node.js",
@@ -60,7 +60,7 @@
   "docker": "Docker Desktop",
   "claude": "Claude Code"
  },
- "prerequisitosInfo": {
+ "prerequisiteInfo": {
   "git": "Baixa e atualiza projetos do GitHub. O instalador usa para trazer skills, mods e programas direto do repositório original.",
   "uv": "Instala programas feitos em Python, cada um no seu canto, sem bagunçar o resto do computador.",
   "node": "Roda programas feitos em JavaScript. Muitos conectores MCP e skills usam, e o comando npx vem junto com ele.",
@@ -69,7 +69,7 @@
   "docker": "Roda programas dentro de um contêiner, uma caixa isolada com tudo o que eles precisam, sem mexer no resto do sistema.",
   "claude": "O assistente de programação da Anthropic que roda no terminal. Plugins, mods, skills e conectores MCP funcionam dentro dele."
  },
- "temas": {
+ "themes": {
   "terminal": "Terminal e mods",
   "jogos": "Jogos",
   "design": "Design, sites e apps",
@@ -80,7 +80,7 @@
   "reference": "Setups de referência"
  },
  "en": {
-  "categorias": {
+  "categories": {
    "design": "Design & UI",
    "sites": "Websites & apps",
    "anim": "Animation",
@@ -100,7 +100,7 @@
    "docs": "Documents",
    "youtube": "For YouTube"
   },
-  "tipos": {
+  "kinds": {
    "plugin": "Plugin",
    "mod": "Mod",
    "skill": "Skill",
@@ -109,29 +109,29 @@
    "lib": "Model",
    "cli": "Command-line tool"
   },
-  "ambientes": {
+  "environments": {
    "chat": {
-    "nome": "Claude in the browser",
-    "curto": "Browser",
+    "name": "Claude in the browser",
+    "short": "Browser",
     "desc": "The chat at claude.ai and in the app. Accepts skills uploaded as a .zip."
    },
    "ccweb": {
-    "nome": "Claude Code on the web",
-    "curto": "Code on the web",
+    "name": "Claude Code on the web",
+    "short": "Code on the web",
     "desc": "Claude Code in the cloud, at claude.ai/code, connected to your repositories."
    },
    "ccpc": {
-    "nome": "Claude Code on your PC",
-    "curto": "Code on PC",
+    "name": "Claude Code on your PC",
+    "short": "Code on PC",
     "desc": "Claude Code installed on your computer. Accepts skills, plugins and connectors."
    },
    "app": {
-    "nome": "App on your PC",
-    "curto": "App",
+    "name": "App on your PC",
+    "short": "App",
     "desc": "Works on its own, without Claude. Many of them use the graphics card."
    }
   },
-  "prerequisitos": {
+  "prerequisites": {
    "git": "Git",
    "uv": "uv (Python)",
    "node": "Node.js",
@@ -140,7 +140,7 @@
    "docker": "Docker Desktop",
    "claude": "Claude Code"
   },
-  "temas": {
+  "themes": {
    "terminal": "Terminal & mods",
    "jogos": "Games",
    "design": "Design, websites & apps",
@@ -150,12 +150,12 @@
    "reversa": "Reverse engineering",
    "reference": "Reference setups"
   },
-  "niveis": {
+  "levels": {
    "Fácil": "Easy",
    "Médio": "Medium",
    "Avançado": "Advanced"
   },
-  "prerequisitosInfo": {
+  "prerequisiteInfo": {
    "git": "Downloads and updates projects from GitHub. The installer uses it to fetch skills, mods and programs straight from the original repository.",
    "uv": "Installs programs written in Python, each in its own space, without messing up the rest of your computer.",
    "node": "Runs programs written in JavaScript. Many MCP connectors and skills use it, and the npx command comes with it.",
@@ -165,7 +165,7 @@
    "claude": "Anthropic's coding assistant that runs in the terminal. Plugins, mods, skills and MCP connectors work inside it."
   }
  },
- "itens": [
+ "items": [
   {
    "id": "frontend-design",
    "name": "Frontend Design",
@@ -9214,12 +9214,12 @@
    }
   }
  ],
- "pacotes": [
+ "packs": [
   {
    "id": "agencia",
    "name": "Sites com cara de agência",
    "goal": "Telas e sites bonitos e animados. Funciona nos três Claude.",
-   "tema": "design",
+   "theme": "design",
    "pitch": "Quer um site que parece feito por agência? Este pack dá ao Claude o olhar de um designer sênior.",
    "mods": [
     "ui-ux-pro-max",
@@ -9237,7 +9237,7 @@
    "id": "agentes-jogo",
    "name": "Agentes como jogo",
    "goal": "Veja seus agentes trabalhando como num jogo: escritório em pixel art, um bichinho que reage na área de trabalho, HUD com contexto e tarefas e temas no terminal.",
-   "tema": "terminal",
+   "theme": "terminal",
    "pitch": "Veja seus agentes trabalhando como personagens de um jogo, direto na tela.",
    "mods": [
     "pixel-agents",
@@ -9255,7 +9255,7 @@
    "id": "mods-essenciais",
    "name": "Kit de mods essenciais",
    "goal": "Um freio para comandos perigosos com replay das edições, um HUD com contexto, limites e agentes, a árvore de arquivos ao vivo, temas, o aviso de custo do cache, a memória das suas correções e o mod da Anthropic que avisa o que passou despercebido.",
-   "tema": "terminal",
+   "theme": "terminal",
    "pitch": "Os mods que todo Claude Code deveria ter: mais seguro, mais bonito e mais esperto, em poucos minutos.",
    "mods": [
     "blast-radius",
@@ -9276,7 +9276,7 @@
    "id": "canal",
    "name": "Fábrica de vídeos do canal",
    "goal": "Vídeo explicativo com narração, imagens e animação a partir de um roteiro.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Tem um canal? Roteiro, narração e animação saindo direto do Claude Code.",
    "mods": [
     "kokoro",
@@ -9294,7 +9294,7 @@
    "id": "metodo",
    "name": "Código com método",
    "goal": "O Claude planeja antes de codar, consulta a documentação atual, lembra das sessões anteriores e testa no navegador.",
-   "tema": "dev",
+   "theme": "dev",
    "pitch": "Chega de código bagunçado: o Claude planeja, testa e confere antes de entregar.",
    "mods": [
     "superpowers",
@@ -9313,7 +9313,7 @@
    "id": "app-banco",
    "name": "App completo com banco de dados",
    "goal": "Do banco à tela: tabelas no Supabase, trabalho com método, visual caprichado e o fluxo testado no navegador.",
-   "tema": "design",
+   "theme": "design",
    "pitch": "Do login ao banco de dados: tire o seu app do papel sem montar servidor.",
    "mods": [
     "supabase-mcp",
@@ -9331,7 +9331,7 @@
    "id": "geo-brand-visibility",
    "name": "GEO: sua marca nas respostas das IAs",
    "goal": "Ver como a sua marca aparece quando alguém pergunta a uma IA sobre o seu ramo, e auditar o site para as buscas com IA. Um retrato do momento, sem promessa de resultado.",
-   "tema": "design",
+   "theme": "design",
    "house": 1,
    "pitch": "Quer saber o que as IAs dizem quando alguém procura o que você vende? Este pack pergunta, anota e mostra o que pode ajudar.",
    "mods": [
@@ -9348,7 +9348,7 @@
    "id": "ia-local",
    "name": "IA grátis no seu PC",
    "goal": "Modelos abertos rodando no computador, com chat no navegador e conversa com os seus documentos, sem mensalidade.",
-   "tema": "local",
+   "theme": "local",
    "pitch": "IA de graça e sem internet, com os seus dados no seu computador.",
    "mods": [
     "ollama",
@@ -9365,7 +9365,7 @@
    "id": "shorts",
    "name": "Shorts no automático",
    "goal": "Vídeo curto a partir de um tema, com narração em português, referências baixadas e legendas.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Shorts e Reels no piloto automático: roteiro, voz, legenda e corte.",
    "mods": [
     "moneyprinterturbo",
@@ -9383,7 +9383,7 @@
    "id": "local-video-cuts",
    "name": "Cortes de vídeo no seu PC",
    "goal": "Transcrever um vídeo no seu PC e receber sugestões de cortes com início, fim e a frase de abertura, para shorts, melhores momentos ou tirar os silêncios. O site e o gerenciador dizem se o seu PC aguenta a transcrição.",
-   "tema": "midia",
+   "theme": "midia",
    "house": 1,
    "pitch": "Tem um vídeo longo e quer cortes? O Claude transcreve no seu PC, sugere os trechos e só corta o que você aprovar.",
    "mods": [
@@ -9401,7 +9401,7 @@
    "id": "ugc-ad-made-with-ai",
    "name": "Anúncio em vídeo estilo UGC, feito com IA",
    "goal": "Fazer no seu PC um anúncio vertical de 15 a 45 segundos para o seu produto, com roteiro, narração e legendas, usando só as suas fotos e vídeos e os fatos que você der. O vídeo sempre diz que foi feito com IA, do começo ao fim. O Remotion é grátis para pessoas e empresas com até 3 funcionários; empresas maiores precisam da licença paga dele.",
-   "tema": "midia",
+   "theme": "midia",
    "house": 1,
    "pitch": "Tem um produto e algumas fotos dele? O Claude escreve, narra e monta um anúncio curto no seu PC, com o selo \"Feito com IA\" na tela.",
    "mods": [
@@ -9419,7 +9419,7 @@
    "id": "marketplace-product-listing",
    "name": "Anúncio pronto para Shopee e Mercado Livre",
    "goal": "Escrever o anúncio do seu produto para a Shopee e o Mercado Livre, com título, atributos, descrição, palavras-chave, lista de fotos e roteiro de vídeo, só com os fatos que você der. A foto principal sai em fundo branco com o rembg no seu PC, e o que for feito com IA leva o selo \"Feito com IA\". Não usa API paga, e nada garante vendas.",
-   "tema": "midia",
+   "theme": "midia",
    "house": 1,
    "pitch": "Vende na Shopee ou no Mercado Livre? O Claude escreve o anúncio dentro das regras de cada um e marca o que falta confirmar.",
    "mods": [
@@ -9437,7 +9437,7 @@
    "id": "customer-service-replies",
    "name": "Atendimento ao cliente com os fatos do seu negócio",
    "goal": "Responder clientes no WhatsApp, no Instagram e no e-mail com rascunhos no tom do seu negócio, só com os fatos que você preenche, sempre oferecendo falar com uma pessoa. Áudio de cliente é transcrito no seu PC com o Whisper. Você confere e envia cada resposta: nada sai sozinho, não usa API paga, e nada garante vendas.",
-   "tema": "local",
+   "theme": "local",
    "house": 1,
    "pitch": "Recebe a mesma pergunta o dia todo no WhatsApp? O Claude rascunha a resposta com os seus fatos, e você confere e envia.",
    "mods": [
@@ -9454,7 +9454,7 @@
    "id": "itemized-quotes",
    "name": "Orçamento detalhado com os seus preços",
    "goal": "Transformar o pedido do cliente num orçamento claro, item por item, com os preços, a validade e as formas de pagamento do seu negócio, em Markdown e PDF. As contas são feitas por um programa, o que falta sai como \"a confirmar\" e todo orçamento diz \"Orçamento, não é nota fiscal\". Não usa API paga, e nada garante a venda.",
-   "tema": "local",
+   "theme": "local",
    "house": 1,
    "pitch": "Perde tempo montando orçamento? O Claude monta item por item com os seus preços, e um programa faz as contas.",
    "mods": [
@@ -9471,7 +9471,7 @@
    "id": "legendas",
    "name": "Legendas e tradução",
    "goal": "Transcreve, legenda e traduz vídeos, e separa a voz da trilha para dublar sem perder a música.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Legende e traduza qualquer vídeo em minutos, sem pagar por minuto.",
    "mods": [
     "buzz",
@@ -9488,7 +9488,7 @@
    "id": "dublagem",
    "name": "Dublagem com a voz original",
    "goal": "O vídeo em outro idioma, com a voz e a boca do apresentador.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Dublagem para outro idioma mantendo a voz original de quem fala.",
    "mods": [
     "voicestudio",
@@ -9504,7 +9504,7 @@
    "id": "apresentador",
    "name": "Apresentador virtual",
    "goal": "Um avatar seu falando o roteiro, sem precisar gravar.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Um apresentador virtual que fala o seu texto com a sua voz.",
    "mods": [
     "voicebox",
@@ -9520,7 +9520,7 @@
    "id": "clipe",
    "name": "Clipe com música própria",
    "goal": "Música original, cenas geradas e letra animada.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Faça a música e o clipe com IA, do refrão à animação.",
    "mods": [
     "ace-step",
@@ -9537,7 +9537,7 @@
    "id": "imagem",
    "name": "Estúdio de imagem completo",
    "goal": "Gera imagens com os melhores apps, aumenta a resolução e tira o fundo em lote.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Gere, amplie e recorte imagens no seu PC, sem assinatura.",
    "mods": [
     "stability-matrix",
@@ -9554,7 +9554,7 @@
    "id": "video-modesto",
    "name": "Vídeo com IA em placa modesta",
    "goal": "Anima imagens e rostos em placas de 6 a 8 GB e melhora a qualidade no final.",
-   "tema": "midia",
+   "theme": "midia",
    "pitch": "Vídeo com IA mesmo com uma placa de vídeo modesta.",
    "mods": [
     "framepack",
@@ -9571,7 +9571,7 @@
    "id": "jogos-roblox",
    "name": "Jogos de Roblox",
    "goal": "O Roblox Studio ligado ao Claude Code: ele escreve os scripts em Luau, monta o mapa, gera modelos 3D e testa no modo Play. Com skills de Roblox e o Rojo para guardar tudo em arquivos.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Quer criar seus jogos de Roblox? Este pack liga o Claude ao Roblox Studio para ele programar, montar e testar com você.",
    "mods": [
     "roblox-studio",
@@ -9589,7 +9589,7 @@
    "id": "jogos-unity",
    "name": "Jogos na Unity",
    "goal": "O plugin oficial da Unity e o MCP for Unity: o Claude cria o projeto, mexe no editor e escreve o C#, com skills de jogos e um time de agentes. Serve para PC e celular.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Quer criar jogos na Unity, para PC ou celular? Este pack traz o plugin oficial da Unity e deixa o Claude mexer no editor por você.",
    "mods": [
     "unity",
@@ -9607,7 +9607,7 @@
    "id": "jogos-unreal",
    "name": "Jogos na Unreal",
    "goal": "O plugin oficial da Epic liga o Claude ao Unreal Editor, com centenas de ferramentas para atores, Blueprints, materiais e efeitos. Com skills de Unreal, um time de agentes e o Blender para os modelos 3D.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Quer criar jogos na Unreal Engine? Este pack traz o plugin oficial da Epic e coloca o Claude dentro do editor.",
    "mods": [
     "unreal",
@@ -9625,7 +9625,7 @@
    "id": "jogos-godot",
    "name": "Jogos na Godot, do PC ao celular",
    "goal": "A Godot, grátis e leve, com o Claude no controle: ele cria as cenas, roda o jogo, lê os erros e mexe na cena aberta. O jogo sai para PC e Android, e o Claude testa no seu celular.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Quer criar jogos grátis para PC e celular? Este pack junta a Godot e o Claude, do primeiro protótipo ao teste no Android.",
    "mods": [
     "godot",
@@ -9644,7 +9644,7 @@
    "id": "jogo",
    "name": "Jogo no navegador",
    "goal": "Jogos 2D com Phaser e 3D com Three.js, com modelos 3D feitos em código e menus bonitos. O Claude abre o jogo no Chrome, lê os erros e testa antes de você publicar.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Quer criar um jogo que roda no navegador? Este pack leva você do zero ao jogável.",
    "mods": [
     "threejs-game",
@@ -9663,7 +9663,7 @@
    "id": "jogos-arte",
    "name": "Arte, 3D e som para jogos",
    "goal": "Modelos 3D no Blender e a partir de uma foto, pixel art no Aseprite, imagens e sprites sem fundo, e música e efeitos sonoros gerados no seu PC.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Quer criar a arte e o som do seu jogo? Este pack faz modelos 3D, sprites, músicas e efeitos sonoros com IA, no seu PC.",
    "mods": [
     "blender-mcp",
@@ -9683,7 +9683,7 @@
    "id": "games-agentes",
    "name": "Estúdio de games com agentes",
    "goal": "Um time de agentes para fazer o seu jogo, skills para cada motor e mods para jogos que você já tem.",
-   "tema": "jogos",
+   "theme": "jogos",
    "pitch": "Monte um estúdio de games com agentes: designer, programador e testador trabalhando juntos.",
    "mods": [
     "game-studios",
@@ -9701,7 +9701,7 @@
    "id": "dev",
    "name": "Dev com superpoderes",
    "goal": "Agentes, comandos, documentos e um mapa do seu código.",
-   "tema": "dev",
+   "theme": "dev",
    "pitch": "Centenas de agentes e skills prontos para o seu dia a dia de programação.",
    "mods": [
     "agents",
@@ -9719,7 +9719,7 @@
    "id": "central",
    "name": "Central de comando dos agentes",
    "goal": "Claude Code pelo celular, HUD de contexto, relatório de uso e painel dos subagentes.",
-   "tema": "terminal",
+   "theme": "terminal",
    "pitch": "Veja o que seus agentes fazem, quanto gastam e onde estão, num painel só.",
    "mods": [
     "cloudcli",
@@ -9737,7 +9737,7 @@
    "id": "economia",
    "name": "Gaste menos tokens",
    "goal": "Veja para onde vai o seu uso, evite regravar o cache à toa e mande tarefas simples para modelos mais baratos.",
-   "tema": "terminal",
+   "theme": "terminal",
    "pitch": "Gaste menos tokens e veja para onde vai cada parte do seu plano.",
    "mods": [
     "ccusage",
@@ -9755,7 +9755,7 @@
    "id": "automacao",
    "name": "Automação sem código",
    "goal": "Fluxos que ligam apps e IA, com modelos locais de graça.",
-   "tema": "local",
+   "theme": "local",
    "pitch": "Automatize tarefas sem programar, com IA rodando no seu PC.",
    "mods": [
     "n8n",
@@ -9771,7 +9771,7 @@
    "id": "reversa-pc",
    "name": "Programas do PC por dentro",
    "goal": "Entender o que um programa, um binário ou um executável de Windows, Mac ou Linux faz: o Claude lê o código decompilado na Ghidra, o capa lista o que ele consegue fazer e o Detect It Easy mostra compilador e proteções.",
-   "tema": "reversa",
+   "theme": "reversa",
    "pitch": "Quer entender como um programa funciona por dentro? Este pack põe o Claude para ler o código dele com você.",
    "mods": [
     "ghidra",
@@ -9793,7 +9793,7 @@
    "id": "reversa-android",
    "name": "Apps Android por dentro",
    "goal": "Abrir um APK, ler o código com o Claude, descobrir as APIs que o app usa e observar o app rodando no celular ou no emulador.",
-   "tema": "reversa",
+   "theme": "reversa",
    "pitch": "Quer entender como um app Android funciona e com quem ele conversa? Este pack abre o APK e o Claude explica o código.",
    "mods": [
     "jadx",
@@ -9815,7 +9815,7 @@
    "id": "reversa-web",
    "name": "Sites e APIs por dentro",
    "goal": "Ver o tráfego de sites e apps, documentar APIs que não têm documentação e testar a segurança do seu próprio site com a Burp Suite e o Claude.",
-   "tema": "reversa",
+   "theme": "reversa",
    "pitch": "Quer descobrir a API que um site ou app usa, mesmo sem documentação? Este pack captura o tráfego e o Claude escreve a API.",
    "mods": [
     "mitmproxy",
@@ -9838,7 +9838,7 @@
    "id": "reversa-firmware",
    "name": "Firmware e aparelhos por dentro",
    "goal": "Extrair o conteúdo do firmware de roteadores, câmeras e placas, ver os bytes no ImHex e deixar o Claude analisar o código na Ghidra e no radare2.",
-   "tema": "reversa",
+   "theme": "reversa",
    "pitch": "Quer ver o que roda dentro do seu roteador ou da sua placa? Este pack abre o firmware e o Claude explica o código.",
    "mods": [
     "binwalk",
@@ -9860,7 +9860,7 @@
    "id": "reversa-ctf",
    "name": "CTF e análise de malware",
    "goal": "Treinar segurança em desafios de CTF e analisar arquivos suspeitos com segurança, num laboratório REMnux isolado, com o Claude como parceiro.",
-   "tema": "reversa",
+   "theme": "reversa",
    "pitch": "Quer aprender segurança na prática? Este pack faz do Claude o seu parceiro de CTF e de laboratório de malware.",
    "mods": [
     "ctf-skills",
@@ -9882,7 +9882,7 @@
    "id": "affaan-mustafa-setup",
    "name": "O setup do Affaan Mustafa",
    "goal": "Programar com documentação atualizada e o banco do Supabase à mão, como no guia público do autor do ECC.",
-   "tema": "reference",
+   "theme": "reference",
    "mods": [
     "claude-code",
     "context7",
@@ -9915,7 +9915,7 @@
    "id": "remotion-video-setup",
    "name": "Vídeo com código, do jeito da Remotion",
    "goal": "Fazer vídeos escritos em React com o Claude Code, seguindo o passo a passo que a equipe da Remotion publica.",
-   "tema": "reference",
+   "theme": "reference",
    "mods": [
     "claude-code",
     "remotion-skills"
@@ -9940,7 +9940,7 @@
    "id": "addy-osmani-setup",
    "name": "Engenharia de produção, segundo Addy Osmani",
    "goal": "Dar ao agente o passo a passo de um engenheiro sênior, do plano à entrega, com testes no navegador de verdade.",
-   "tema": "reference",
+   "theme": "reference",
    "mods": [
     "addy-skills",
     "chrome-devtools"

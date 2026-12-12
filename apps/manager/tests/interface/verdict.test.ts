@@ -8,7 +8,7 @@ import { translator } from '../../src/interface/src/i18n'
 import { VERDICT_TEXTS, verdict } from '../../src/interface/src/lib/verdict'
 
 const catalog = catalogJson as unknown as Catalog
-const byId: Record<string, CatalogItem> = Object.fromEntries(catalog.itens.map((m) => [m.id, m]))
+const byId: Record<string, CatalogItem> = Object.fromEntries(catalog.items.map((m) => [m.id, m]))
 const pt = translator('pt').t
 const en = translator('en').t
 
@@ -48,7 +48,7 @@ const FAKES = [
 describe('the window verdict follows the core (my-pc.md R14, discover-screen.md R11)', () => {
   test('every catalog item and fake item gives the core kind on every PC, with a text in each language', () => {
     const all = { ...byId, ...Object.fromEntries(FAKES.map((m) => [m.id, m])) }
-    const items = [...catalog.itens, ...FAKES]
+    const items = [...catalog.items, ...FAKES]
     const codes = new Set<VerdictCode>()
     for (const p of PCS)
       for (const m of items) {

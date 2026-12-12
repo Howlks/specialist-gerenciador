@@ -11,8 +11,8 @@ const ITEMS: FindPackItem[] = [
   item('risky-game', { name: 'Game Hacker', cats: ['jogos'] }),
 ]
 const PACKS: FindPackPack[] = [
-  { id: 'jogos-roblox', name: 'Jogos no Roblox', goal: 'Criar jogos no Roblox', tema: 'jogos', mods: ['roblox-mcp'], en: { name: 'Roblox games', goal: 'Make Roblox games' } },
-  { id: 'voz', name: 'Sua voz', goal: 'Narrar com a sua voz', tema: 'midia', mods: ['voice-clone'], en: { name: 'Your voice', goal: 'Narrate with your voice' } },
+  { id: 'jogos-roblox', name: 'Jogos no Roblox', goal: 'Criar jogos no Roblox', theme: 'jogos', mods: ['roblox-mcp'], en: { name: 'Roblox games', goal: 'Make Roblox games' } },
+  { id: 'voz', name: 'Sua voz', goal: 'Narrar com a sua voz', theme: 'midia', mods: ['voice-clone'], en: { name: 'Your voice', goal: 'Narrate with your voice' } },
 ]
 const options = (x: Partial<FindPackOptions<FindPackItem, FindPackPack>> = {}): FindPackOptions<FindPackItem, FindPackPack> => ({
   packs: PACKS,
@@ -47,7 +47,7 @@ describe('find your pack', () => {
 
   it('a category the tables do not know matches by its catalog label, in both languages', () => {
     const items = [item('robo-kit', { cats: ['robotica'] })]
-    const packs: FindPackPack[] = [{ id: 'oficina', name: 'Oficina', goal: 'Montar coisas', tema: 'maker', mods: ['robo-kit'] }]
+    const packs: FindPackPack[] = [{ id: 'oficina', name: 'Oficina', goal: 'Montar coisas', theme: 'maker', mods: ['robo-kit'] }]
     const labels = { themes: {}, categories: { robotica: 'Robótica' }, categoriesEn: { robotica: 'Robotics' } }
     expect(findPack('um kit de robótica', options({ items, packs, labels })).pack).toBe('oficina')
     expect(findPack('a robotics kit', options({ items, packs, labels })).pack).toBe('oficina')

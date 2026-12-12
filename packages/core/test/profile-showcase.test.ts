@@ -16,7 +16,7 @@ import {
 
 const item = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: `Name ${id}`, kind: 'skill', i: { t: 'cmd' }, deps: [], ...extra })
 const catalog = {
-  itens: [
+  items: [
     item('web-skill', { tok: 1200, deps: ['base-skill'], seg: { nivel: 'atencao', revisado: { nivel: 'ok' } } }),
     item('base-skill', { tok: 300, seg: { nivel: 'ok' } }),
     item('no-tok', { seg: { nivel: 'atencao' } }),
@@ -25,7 +25,7 @@ const catalog = {
     item('adv-mcp', { kind: 'mcp', avancado: 1, tok: 50 }),
     item('risky', { seg: { nivel: 'ok', revisado: { nivel: 'risco' } } }),
   ],
-  pacotes: [{ id: 'p', mods: ['web-skill'], tema: 'design' }],
+  packs: [{ id: 'p', mods: ['web-skill'], theme: 'design' }],
 }
 
 const profile = (changes: Record<string, unknown> = {}) => ({

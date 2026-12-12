@@ -47,7 +47,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   const advPacks = advancedPacksForPlan(
     plan.items.map((i) => i.id),
     active.map((i) => i.id),
-    catalog.pacotes,
+    catalog.packs,
   )
   const mustAck = advItems.length + advPacks.length > 0
   const prefix = (k: string) => (k === 'note' ? 'i ' : k === 'open' ? '→ ' : k === 'copy' ? '(terminal) $ ' : '$ ')
@@ -72,7 +72,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
               {plan.prereqs.map((x) => (
                 <StaticChip key={x.id} title={preInfo(x.id)}>
                   <Icon name={x.found === true ? 'check' : x.found === false ? 'x' : 'info'} label={t(x.found === true ? 'plan.preHas' : x.found === false ? 'plan.preMissing' : 'plan.preUnknown')} />
-                  {lab('prerequisitos', x.id)}
+                  {lab('prerequisites', x.id)}
                   {x.found === false ? ' · ' + t('plan.willInstall') : ''}
                 </StaticChip>
               ))}

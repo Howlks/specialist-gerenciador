@@ -45,7 +45,7 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
   // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
-  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
+  const items = catalogo.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({
@@ -71,7 +71,7 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
       seg: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
     });
   });
-  const atRisk = new Set(itens.filter((m) => effectiveLevel(m.seg) === "risco").map((m) => m.id));
+  const atRisk = new Set(items.filter((m) => effectiveLevel(m.seg) === "risco").map((m) => m.id));
   const noRisk = (p) => {
     if (p.avancado) return p;
     const mods = p.mods.filter((id) => !atRisk.has(id));
@@ -88,19 +88,19 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
     return { ...p, ...(cover ? { cover } : {}), added: addedDay(added, "packs", p.id, today) };
   };
   return {
-    nome: config.marca.nome,
+    name: config.marca.nome,
     site: config.marca.url || null,
-    versao: catalogo.versao,
-    atualizadoEm: estatisticas.atualizadoEm,
-    limiteEstrelas: config.curadoria?.limiteEstrelas ?? 500,
-    categorias: catalogo.categorias,
-    tipos: catalogo.tipos,
-    ambientes: catalogo.ambientes,
-    prerequisitos: catalogo.prerequisitos,
-    prerequisitosInfo: catalogo.prerequisitosInfo || {},
-    temas: catalogo.temas || {},
+    version: catalogo.version,
+    updatedAt: estatisticas.atualizadoEm,
+    starThreshold: config.curadoria?.limiteEstrelas ?? 500,
+    categories: catalogo.categories,
+    kinds: catalogo.kinds,
+    environments: catalogo.environments,
+    prerequisites: catalogo.prerequisites,
+    prerequisiteInfo: catalogo.prerequisiteInfo || {},
+    themes: catalogo.themes || {},
     en: catalogo.en || {},
-    itens,
-    pacotes: catalogo.pacotes.map((p) => withCover(noRisk(p))),
+    items,
+    packs: catalogo.packs.map((p) => withCover(noRisk(p))),
   };
 }

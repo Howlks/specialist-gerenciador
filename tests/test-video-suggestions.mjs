@@ -21,7 +21,7 @@ const KEY = "fake-youtube-key-for-tests";
 
 const video = (id) => ({ url: `https://www.youtube.com/watch?v=${id}`, titulo: "t", criador: "c", canal: "https://www.youtube.com/@c", verificado: "2026-11-01" });
 const ollama = { id: "ollama", name: "Ollama", repo: "ollama/ollama", en: {}, videos: [video("EXISTING001")] };
-const catalogOf = (itens) => ({ itens, pacotes: [] });
+const catalogOf = (items) => ({ items, packs: [] });
 const many = (n) => Array.from({ length: n }, (_, k) => ({ id: `item-${String(k).padStart(3, "0")}`, name: `Tool ${k}`, repo: `o/tool-${k}` }));
 
 /** A fake fetch: search by relevanceLanguage, videos.list by id, or the answer `route` gives. Records every call. */
@@ -350,23 +350,23 @@ test("videoQuery: optional text of 3 to 80 characters on an item, never on a pac
   assert.deepEqual(validateVideoQuery("a".repeat(80), "item x"), []);
   for (const bad of ["ab", "a".repeat(81), " padded", "two\nlines", 42, ""]) assert.equal(validateVideoQuery(bad, "item x").length, 1, JSON.stringify(bad));
   const catalogo = read("data/catalog.json");
-  catalogo.itens[0] = { ...catalogo.itens[0], videoQuery: "ab" };
-  catalogo.itens[1] = { ...catalogo.itens[1], videoQuery: "termo bom" };
-  catalogo.pacotes[0] = { ...catalogo.pacotes[0], videoQuery: "termo" };
+  catalogo.items[0] = { ...catalogo.items[0], videoQuery: "ab" };
+  catalogo.items[1] = { ...catalogo.items[1], videoQuery: "termo bom" };
+  catalogo.packs[0] = { ...catalogo.packs[0], videoQuery: "termo" };
   const errors = validateCatalog({ catalogo, estatisticas: read("data/stats.json") });
   assert.deepEqual(errors.filter((e) => e.includes("videoQuery")), [
-    `item ${catalogo.itens[0].id}: "videoQuery" é um texto de 3 a 80 caracteres, sem quebra de linha nem espaço nas pontas`,
-    `pack ${catalogo.pacotes[0].id}: "videoQuery" vale só para itens`,
+    `item ${catalogo.items[0].id}: "videoQuery" é um texto de 3 a 80 caracteres, sem quebra de linha nem espaço nas pontas`,
+    `pack ${catalogo.packs[0].id}: "videoQuery" vale só para itens`,
   ]);
 });
 
 test("videoQuery stays out of the public catalog (catalog-format R4; video-suggestions R7)", () => {
   const catalogo = read("data/catalog.json");
-  const target = catalogo.itens[0];
-  catalogo.itens[0] = { ...target, videoQuery: "termo de busca" };
+  const target = catalogo.items[0];
+  catalogo.items[0] = { ...target, videoQuery: "termo de busca" };
   const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} });
-  const item = pub.itens.find((i) => i.id === target.id);
+  const item = pub.items.find((i) => i.id === target.id);
   assert.ok(item);
   assert.ok(!("videoQuery" in item));
-  assert.ok(pub.itens.every((i) => !("videoQuery" in i)));
+  assert.ok(pub.items.every((i) => !("videoQuery" in i)));
 });

@@ -14,7 +14,7 @@ const SETUP: Pack = {
   id: 'ref-test',
   name: 'Setup de teste',
   goal: 'Objetivo do teste.',
-  tema: REFERENCE_THEME,
+  theme: REFERENCE_THEME,
   mods: ['context7', 'chrome-devtools'],
   source: { author: 'Ada Lovelace', url: 'https://example.com/post', title: 'My setup', checked: '2026-12-01' },
   summary: 'Resumo da curadoria, com as palavras dela, de um setup público conferido.',
@@ -25,8 +25,8 @@ const SETUP: Pack = {
 async function mount(extra: Pack[], lang: 'pt' | 'en' = 'pt') {
   const api = createDemoApi()
   const initial = initialState(await api.boot())
-  const temas = { ...initial.catalog.temas, [REFERENCE_THEME]: 'Setups de referência' }
-  const store = createStore({ ...initial, lang, catalog: { ...initial.catalog, temas, pacotes: [...initial.catalog.pacotes.filter((p) => !p.source), ...extra] } })
+  const themes = { ...initial.catalog.themes, [REFERENCE_THEME]: 'Setups de referência' }
+  const store = createStore({ ...initial, lang, catalog: { ...initial.catalog, themes, packs: [...initial.catalog.packs.filter((p) => !p.source), ...extra] } })
   const view = render(
     <AppProvider store={store} api={api}>
       <PacksBody />

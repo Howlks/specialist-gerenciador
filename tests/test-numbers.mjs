@@ -42,7 +42,7 @@ function folder(t, files = {}) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "data"));
   const all = {
-    "data/catalog.json": JSON.stringify({ itens: [{}, {}, {}], pacotes: [{}, {}] }),
+    "data/catalog.json": JSON.stringify({ items: [{}, {}, {}], packs: [{}, {}] }),
     "data/community.json": JSON.stringify({ versao: 1, packs: [{}] }),
     ...files,
   };

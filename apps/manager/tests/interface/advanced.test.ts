@@ -4,7 +4,7 @@ import catalogJson from '@repo/catalog/catalog.json'
 import type { Catalog, CatalogItem, Pack } from '../../src/shared/catalog'
 import { advancedPacksForPlan, isAdvanced, isAdvancedItem } from '../../src/interface/src/lib/catalog'
 
-const pack = (id: string, mods: string[], avancado?: number): Pack => ({ id, name: id, goal: '', tema: 'x', mods, ...(avancado ? { avancado, risco: 'risco' } : {}) }) as Pack
+const pack = (id: string, mods: string[], avancado?: number): Pack => ({ id, name: id, goal: '', theme: 'x', mods, ...(avancado ? { avancado, risco: 'risco' } : {}) }) as Pack
 const packs = [pack('comum', ['a', 'b']), pack('marcado', ['a', 'b'], 1), pack('reversa', ['r1', 'r2'], 1)]
 
 describe('advanced use packs in the plan', () => {
@@ -35,7 +35,7 @@ describe('the pack mark and the item mark agree (install-plan R18)', () => {
   })
   test('on every pack of the real catalog', () => {
     const cat = catalogJson as unknown as Catalog
-    const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
-    for (const p of cat.pacotes) expect(byOwnMark(p, byId), p.id).toBe(byItemMark(p, byId, cat.pacotes))
+    const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
+    for (const p of cat.packs) expect(byOwnMark(p, byId), p.id).toBe(byItemMark(p, byId, cat.packs))
   })
 })

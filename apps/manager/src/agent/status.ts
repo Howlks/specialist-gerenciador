@@ -141,7 +141,7 @@ export function createUpdater({ claude, exec }: { claude: Pick<Claude, 'refreshM
 
   /** entries = scanner list; onProgress receives {done, total, label}. */
   async function check(entries: Entry[], cat: Catalog, { onProgress = () => {}, refresh = true, now = Date.now() }: { onProgress?: (p: CheckProgress) => void; refresh?: boolean; now?: number } = {}) {
-    const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+    const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
     const out: Record<string, StatusInfo> = {}
     const at = new Date(now).toISOString()
     const put = (e: Entry, r: StatusInfo | null) => {

@@ -125,8 +125,8 @@ export function planAdvanced(plan: Plan, cat: Catalog, index: CatalogIndex, requ
   if (!active.length) return false
   const items = advancedItems(active, index.byId)
   const packs = new Set(requested)
-  for (const p of advancedPacksFor(active, cat.pacotes)) packs.add(p.id)
-  const advPacks = cat.pacotes.filter((p) => packs.has(p.id))
+  for (const p of advancedPacksFor(active, cat.packs)) packs.add(p.id)
+  const advPacks = cat.packs.filter((p) => packs.has(p.id))
   printAdvanced(items, advPacks)
   return items.length + advPacks.length > 0
 }

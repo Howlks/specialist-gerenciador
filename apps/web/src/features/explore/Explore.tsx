@@ -53,7 +53,7 @@ export function Explore() {
   return (
     <div className="screen">
       <ExploreTabs current="items" />
-      <SectionHeader title={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.atualizadoEm) })} primary />
+      <SectionHeader title={T.t('ex.h')} sub={T.t('ex.sub', { date: T.data(CATALOG.updatedAt) })} primary />
       <FilterShell
         f={f}
         change={change}

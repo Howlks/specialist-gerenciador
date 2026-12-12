@@ -161,7 +161,7 @@ export interface Pack {
   id: string
   name: string
   goal: string
-  tema: string
+  theme: string
   pitch?: string
   house?: number | boolean
   mods: string[]
@@ -183,34 +183,34 @@ export interface Pack {
 }
 
 interface EnvironmentInfo {
-  nome: string
-  curto: string
+  name: string
+  short: string
   desc: string
 }
 
 interface BlockEn {
-  categorias?: Record<string, string>
-  tipos?: Record<string, string>
-  ambientes?: Record<string, Partial<EnvironmentInfo>>
-  prerequisitos?: Record<string, string>
-  prerequisitosInfo?: Record<string, string>
-  temas?: Record<string, string>
-  niveis?: Record<string, string>
+  categories?: Record<string, string>
+  kinds?: Record<string, string>
+  environments?: Record<string, Partial<EnvironmentInfo>>
+  prerequisites?: Record<string, string>
+  prerequisiteInfo?: Record<string, string>
+  themes?: Record<string, string>
+  levels?: Record<string, string>
 }
 
 export interface PublicCatalog {
-  nome: string
+  name: string
   site: string | null
-  versao: number
-  atualizadoEm: string
-  limiteEstrelas: number
-  categorias: Record<string, string>
-  tipos: Record<string, string>
-  ambientes: Record<Environment, EnvironmentInfo>
-  prerequisitos: Record<string, string>
-  prerequisitosInfo: Record<string, string>
-  temas: Record<string, string>
+  version: number
+  updatedAt: string
+  starThreshold: number
+  categories: Record<string, string>
+  kinds: Record<string, string>
+  environments: Record<Environment, EnvironmentInfo>
+  prerequisites: Record<string, string>
+  prerequisiteInfo: Record<string, string>
+  themes: Record<string, string>
   en: BlockEn
-  itens: Item[]
-  pacotes: Pack[]
+  items: Item[]
+  packs: Pack[]
 }

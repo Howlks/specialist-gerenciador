@@ -43,12 +43,12 @@ const realCatalog = loadCliCatalog().catalog
 function catalogWith(changes: Record<string, Record<string, unknown>> = {}): Catalog {
   const copy = structuredClone(realCatalog)
   for (const [id, change] of Object.entries(changes)) {
-    const m = copy.itens.find((x) => x.id === id)!
+    const m = copy.items.find((x) => x.id === id)!
     Object.assign(m, change)
   }
   return copy
 }
-const withSeg = (id: string, seg: Record<string, unknown>) => ({ [id]: { seg: { ...(realCatalog.itens.find((x) => x.id === id)!.seg as object), ...seg } } })
+const withSeg = (id: string, seg: Record<string, unknown>) => ({ [id]: { seg: { ...(realCatalog.items.find((x) => x.id === id)!.seg as object), ...seg } } })
 
 /**
  * Claude Code with the superpowers plugin at commit C, the roblox skill (a skilldir clone at commit B), the caveman

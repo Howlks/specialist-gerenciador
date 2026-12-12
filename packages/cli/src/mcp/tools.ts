@@ -268,16 +268,16 @@ export function createTools({
     ...legacy,
     search_catalog({ query, kind, limit = 10 }) {
       const words = String(query || '').split(/\s+/).filter(Boolean)
-      const matches = catalog.itens.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
+      const matches = catalog.items.filter((m) => (!kind || m.kind === kind) && (matchesSearch(m, words, catalog) || matchesEnglish(m, words)))
       const list = matches.sort(byStars).slice(0, Math.min(30, Math.max(1, Number(limit) || 10)))
-      return { total: matches.length, items: list.map((m) => itemCard(m, lang, catalog.pacotes)), tip: 'Use get_item for details or install_plan to see the commands.' }
+      return { total: matches.length, items: list.map((m) => itemCard(m, lang, catalog.packs)), tip: 'Use get_item for details or install_plan to see the commands.' }
     },
     get_item({ id }) {
       const m = index.byId[String(id || '').toLowerCase()]
       if (!m) return { error: `Unknown id "${id}". Use search_catalog first.` }
       const v = verdict(m, getPC(), index.byId)
       return {
-        ...itemCard(m, lang, catalog.pacotes),
+        ...itemCard(m, lang, catalog.packs),
         securityLabelNote: (() => {
           const label = securityLabel(m)
           return label ? SECURITY_LABEL_NOTES[label][lang] : null
@@ -287,23 +287,23 @@ export function createTools({
         howToUse: pick(m, 'run', lang),
         note: pick(m, 'note', lang) || null,
         advancedWarning: advancedWarning(m, lang),
-        advancedPacks: advancedPacksOf(m.id, catalog.pacotes).map((p) => ({ id: p.id, ...advancedWarning(p, lang) })),
+        advancedPacks: advancedPacksOf(m.id, catalog.packs).map((p) => ({ id: p.id, ...advancedWarning(p, lang) })),
         level: m.lvl,
         runsOnThisPC: { verdict: v.k, detail: v.t },
         license: m.gh?.licenca || null,
         lastChange: m.gh?.push || null,
         securityCheck: m.seg || null,
-        packs: catalog.pacotes.filter((p) => p.mods.includes(m.id)).map((p) => ({ id: p.id, name: pick(p, 'name', lang) })),
+        packs: catalog.packs.filter((p) => p.mods.includes(m.id)).map((p) => ({ id: p.id, name: pick(p, 'name', lang) })),
         tools: connectorTools(m, lang),
       }
     },
     list_packs({ theme } = {}) {
-      const list = catalog.pacotes.filter((p) => !theme || p.tema === theme)
-      return { themes: catalog.temas || {}, packs: list.map((p) => ({ id: p.id, theme: p.tema || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])) })) }
+      const list = catalog.packs.filter((p) => !theme || p.theme === theme)
+      return { themes: catalog.themes || {}, packs: list.map((p) => ({ id: p.id, theme: p.theme || null, name: pick(p, 'name', lang), pitch: pick(p, 'pitch', lang), goal: pick(p, 'goal', lang), items: p.mods, advancedUse: packHasAdvanced(p, index.byId), advancedWarning: advancedWarning(p, lang), advancedItems: p.mods.filter((id) => isAdvanced(index.byId[id])) })) }
     },
     check_pc() {
       const h = getPC()
-      const apps = catalog.itens.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
+      const apps = catalog.items.filter((m) => m.env.includes('app') && (m.req?.v || m.req?.r))
       const count: Record<VerdictKind, number> = { ok: 0, slow: 0, no: 0, none: 0, addon: 0 }
       for (const m of apps) count[verdict(m, h, index.byId).k]++
       return { system: h.os, graphicsCard: h.name || h.brand || null, graphicsMemoryGB: h.vram, ramGB: h.ram, appsThatUseGPU: apps.length, runsWell: count.ok, atTheLimit: count.slow, wontRun: count.no, unknown: count.none }
@@ -314,8 +314,8 @@ export function createTools({
       const plan = buildPlan(list, catalog, index, { os, pc: getPC(), base: defaultBase(), home: homedir(), join, has, hasPrereq: prereqFound })
       const enabled = plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id)
       const requests = new Set(used.flatMap((u) => (u.kind === 'combo' && isAdvanced(u.pack) ? [u.pack.id] : [])))
-      for (const p of advancedPacksFor(enabled, catalog.pacotes)) requests.add(p.id)
-      const packs = catalog.pacotes.filter((p) => requests.has(p.id))
+      for (const p of advancedPacksFor(enabled, catalog.packs)) requests.add(p.id)
+      const packs = catalog.packs.filter((p) => requests.has(p.id))
       const advanced = advancedItems(enabled, index.byId)
       // Curation blocked them (security-phase-2 R13): the plan skips them and the connector never offers to install them.
       const blocked = plan.items.filter((it) => isBlockedItem(it.m)).map((it) => it.m.id)

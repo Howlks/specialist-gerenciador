@@ -70,7 +70,7 @@ export function FilterPanel({ f, change, r, entries }: Props) {
               count={counts[v] || 0}
               disabled={!counts[v]}
               color={k === 'env' ? ENVIRONMENT_COLOR[v as Environment] : undefined}
-              title={k === 'env' ? `${T.envL(v, 'nome')}. ${T.envL(v, 'desc')}` : undefined}
+              title={k === 'env' ? `${T.envL(v, 'name')}. ${T.envL(v, 'desc')}` : undefined}
               onClick={() => change((x) => toggle(x, k, v))}
             >
               {label(k, v)}

@@ -20,7 +20,7 @@ const FIELDS = ["seal", "version", "name"];
  */
 export function snapshotOf(catalog) {
   const out = {};
-  const itens = [...(catalog.itens || [])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const itens = [...(catalog.items || [])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const item of itens) {
     out[item.id] = {
       name: item.name,

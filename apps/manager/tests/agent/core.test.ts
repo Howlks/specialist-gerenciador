@@ -27,7 +27,7 @@ import { tempFolder } from '../temp-folder'
 const tmp = () => tempFolder('sa-app-')
 const ctxFor = (home: string) => createEnv({ home, os: 'linux', env: {} })
 const { cat } = loadCatalog(ctxFor(tmp()))
-const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
 
 // Fake executor: no program exists (forces the path through the files).
 const noExec: ExecLike = {
@@ -69,7 +69,7 @@ test('catalog: translates the item when the language is English', () => {
   expect(en.sub).not.toBe(m.sub)
   expect(en.i.msgWin && en.i.msgWin !== m.i.msgWin).toBeTruthy()
   expect(localize(m, 'pt')).toBe(m)
-  const named = cat.itens.find((x) => x.en && x.en.name)
+  const named = cat.items.find((x) => x.en && x.en.name)
   if (named) expect(localize(named, 'en').name).toBe(named.en!.name)
 })
 
@@ -77,23 +77,23 @@ test('catalog: the app\'s comes from the repository and the cache only counts wh
   const ctx = ctxFor(tmp())
   expect(loadCatalog(ctx).origin).toBe('bundled')
   mkdirSync(ctx.data, { recursive: true })
-  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString() }))
+  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), updatedAt: new Date().toISOString() }))
   expect(loadCatalog(ctx).origin).toBe('cache')
   // date in the future: cache rejected (otherwise the legitimate catalogs would always be "older")
-  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' }))
+  writeFileSync(ctx.catalogCache, JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), updatedAt: '2999-01-01' }))
   expect(loadCatalog(ctx).origin).toBe('bundled')
   writeFileSync(ctx.catalogCache, '{ estragado')
   expect(loadCatalog(ctx).origin).toBe('bundled')
 })
 
 test('the bundled catalog opens even with the clock behind', () => {
-  const future = JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: '2999-01-01' })
+  const future = JSON.stringify({ ...JSON.parse(JSON.stringify(cat)), updatedAt: '2999-01-01' })
   expect(loadCatalog(ctxFor(tmp()), future).origin).toBe('bundled')
 })
 
 describe('downloaded catalog and feed', () => {
   const resp = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 })
-  const freshCatalog = (extra: object) => ({ ...JSON.parse(JSON.stringify(cat)), atualizadoEm: new Date().toISOString(), ...extra })
+  const freshCatalog = (extra: object) => ({ ...JSON.parse(JSON.stringify(cat)), updatedAt: new Date().toISOString(), ...extra })
   const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
   /** The site: the catalog at catalog.json and, at app.json, `feed` or a feed with the sha256 of that catalog text. */
   const withFeed = (body: unknown, feed?: unknown) => async (url: string) => {
@@ -147,7 +147,7 @@ describe('downloaded catalog and feed', () => {
 
   test('a catalog dated in the future is refused', async () => {
     const ctx = ctxFor(tmp())
-    expect(await refreshCatalog(ctx, cat, withFeed(freshCatalog({ atualizadoEm: '2999-01-01' })))).toBeNull()
+    expect(await refreshCatalog(ctx, cat, withFeed(freshCatalog({ updatedAt: '2999-01-01' })))).toBeNull()
     expect(existsSync(ctx.catalogCache)).toBe(false)
   })
 
@@ -221,12 +221,12 @@ describe('downloaded catalog and feed', () => {
 
 test('a package catalog that is missing or invalid does not stop the agent when the cache is valid (R1)', () => {
   const ctx = ctxFor(tmp())
-  const empty = '{"itens":[],"combos":[]}'
+  const empty = '{"items":[],"packs":[]}'
   expect(() => loadCatalog(ctx, empty)).toThrow()
   mkdirSync(ctx.data, { recursive: true })
   writeFileSync(ctx.catalogCache, JSON.stringify(cat))
   expect(loadCatalog(ctx, empty)).toMatchObject({ origin: 'cache' })
-  expect(loadCatalog(ctx, 'não é json').cat.itens.length).toBe(cat.itens.length)
+  expect(loadCatalog(ctx, 'não é json').cat.items.length).toBe(cat.items.length)
 })
 
 test('usage: reads skills, connectors, agents and commands from the history', () => {
@@ -293,10 +293,10 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
   const pin = (id: string) => ({ ...byId[id]!, seg: { ...byId[id]!.seg!, commit: RELEASED } })
   const roblox = pin('roblox')
   const motion = pin('claude-motion')
-  const pinnedCat = { ...cat, itens: cat.itens.map((m) => (m.id === 'roblox' ? roblox : m)) }
+  const pinnedCat = { ...cat, items: cat.items.map((m) => (m.id === 'roblox' ? roblox : m)) }
   // The same item without the analyzed commit, whatever the daily scan wrote in the catalog.
   const bareRoblox = { ...byId.roblox!, seg: { ...byId.roblox!.seg!, commit: undefined } }
-  const bareCat = { ...cat, itens: cat.itens.map((m) => (m.id === 'roblox' ? bareRoblox : m)) }
+  const bareCat = { ...cat, items: cat.items.map((m) => (m.id === 'roblox' ? bareRoblox : m)) }
   const can = { toggle: true, update: true, remove: true, open: true }
   const skill = (commit: string, remote = 'https://github.com/brockmartin/roblox-game-skill'): Entry => ({ key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit, remote, path: '/casa/.claude/skills/roblox-game', can })
   const calls: string[][] = []

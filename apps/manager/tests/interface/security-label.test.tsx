@@ -17,7 +17,7 @@ async function show(lang: 'pt' | 'en', pick: (items: CatalogItem[]) => CatalogIt
   const api = createDemoApi()
   const boot = await api.boot()
   const store = createStore({ ...initialState(boot), lang })
-  const item = pick(boot.catalog.itens as CatalogItem[])
+  const item = pick(boot.catalog.items as CatalogItem[])
   render(
     <AppProvider store={store} api={api}>
       <SecuritySection item={item} />

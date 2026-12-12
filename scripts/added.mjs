@@ -22,8 +22,8 @@ export function nextAdded(stored, catalogo, date) {
   const pick = (ids, known) => Object.fromEntries([...new Set(ids)].sort().map((id) => [id, isDay(known?.[id]) ? known[id] : date]));
   return {
     version: 1,
-    items: pick((catalogo.itens || []).map((m) => m.id), stored?.items),
-    packs: pick((catalogo.pacotes || []).map((p) => p.id), stored?.packs),
+    items: pick((catalogo.items || []).map((m) => m.id), stored?.items),
+    packs: pick((catalogo.packs || []).map((p) => p.id), stored?.packs),
   };
 }
 
@@ -73,8 +73,8 @@ export function seedFromHistory(root = ROOT) {
     } catch {
       continue;
     }
-    for (const m of c.itens || []) items[m.id] ??= day;
-    for (const p of c.pacotes || []) packs[p.id] ??= day;
+    for (const m of c.items || []) items[m.id] ??= day;
+    for (const p of c.packs || []) packs[p.id] ??= day;
   }
   return { version: 1, items, packs };
 }

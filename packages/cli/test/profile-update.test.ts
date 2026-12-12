@@ -59,14 +59,14 @@ const skillItem = (id: string) => ({
 
 function fakeCatalog(ids: string[]): Catalog {
   const full = {
-    versao: 1,
-    limiteEstrelas: 500,
-    categorias: { video: 'Vídeo' },
-    tipos: { skill: 'Skill' },
-    ambientes: { ccpc: { nome: 'Claude Code no PC', curto: 'Code no PC' } },
-    prerequisitos: { claude: 'Claude Code', node: 'Node.js' },
-    itens: ids.map(skillItem),
-    pacotes: [],
+    version: 1,
+    starThreshold: 500,
+    categories: { video: 'Vídeo' },
+    kinds: { skill: 'Skill' },
+    environments: { ccpc: { name: 'Claude Code no PC', short: 'Code no PC' } },
+    prerequisites: { claude: 'Claude Code', node: 'Node.js' },
+    items: ids.map(skillItem),
+    packs: [],
   }
   return normalizeCatalog(full as unknown as Catalog)
 }

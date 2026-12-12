@@ -4,6 +4,7 @@
 // file from what Claude Code has. The manifest's format, checks and comparison are specialist-context's.
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
+import { contextCatalog } from '@specialist-agent/core/context-catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { pinMatch, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
@@ -37,7 +38,7 @@ import { showChange } from './library.ts'
 const AI = 'claude' as const
 
 const short = (commit: string) => commit.slice(0, 7)
-const asContextCatalog = (catalog: Catalog) => catalog as unknown as ContextCatalog
+const asContextCatalog = (catalog: Catalog): ContextCatalog | null | undefined => contextCatalog(catalog)
 
 export interface ProjectOptions {
   /** The project folder (the current one by default). */

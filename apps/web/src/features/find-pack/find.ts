@@ -12,7 +12,7 @@ export function findPack(goal: string, T: Translator, level: (m: Item) => Verdic
   return findInCatalog(goal, {
     packs: PACKS,
     items: ITEMS,
-    labels: { categories: CATALOG.categorias, categoriesEn: CATALOG.en.categorias, themes: CATALOG.temas, themesEn: CATALOG.en.temas },
+    labels: { categories: CATALOG.categories, categoriesEn: CATALOG.en.categories, themes: CATALOG.themes, themesEn: CATALOG.en.themes },
     nameOf: (m) => T.name(m),
     verdictOf: level,
     risky: (m) => securityLevel(m) === 'risco',

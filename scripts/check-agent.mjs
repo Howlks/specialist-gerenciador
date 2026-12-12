@@ -211,7 +211,7 @@ ok((await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: { ...auth
 ok((await statusWithHost(state.porta, "evil.example")) === 421, "Host de fora (DNS rebinding): recusado");
 const boot = await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: auth, body: "[]" });
 const b = boot && (await boot.json());
-ok(b?.ok && b.value.version === version && b.value.catalog.itens.length > 50, "API com o código: responde (versão e catálogo)");
+ok(b?.ok && b.value.version === version && b.value.catalog.items.length > 50, "API com o código: responde (versão e catálogo)");
 
 const entry = await fetchUrl(`${base}/api/entry`, { method: "POST", headers: auth, body: "{}" });
 const { code } = (entry && (await entry.json())) || {};

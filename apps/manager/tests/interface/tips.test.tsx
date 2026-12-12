@@ -17,7 +17,7 @@ async function mount({ lang = 'pt', tips }: { lang?: 'pt' | 'en'; tips?: (id: st
   const api = createDemoApi()
   const boot = await api.boot()
   const base = initialState(boot)
-  const item = boot.catalog.itens[0]!
+  const item = boot.catalog.items[0]!
   const open = vi.spyOn(api, 'open').mockResolvedValue(undefined as never)
   // Not the demo: the links go through the agent's open call, as in the real app.
   const store = createStore({ ...base, demo: false, lang, ...(tips ? { tips: tips(item.id) } : {}) })

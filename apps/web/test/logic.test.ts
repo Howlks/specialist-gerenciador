@@ -292,7 +292,7 @@ describe('Find your pack', () => {
     expect(findPacks('quero aprender CTF')).toBe('reversa-ctf')
   })
   it('every catalog category and theme has its synonyms in the tables', () => {
-    expect(Object.keys(CATALOG.categorias).filter((c) => !SYNONYMS[c])).toEqual([])
+    expect(Object.keys(CATALOG.categories).filter((c) => !SYNONYMS[c])).toEqual([])
     expect(THEMES.filter((t) => !THEME_SYNONYMS[t])).toEqual([])
   })
   it('suggests other items outside the pack, and nothing when nothing matches', () => {

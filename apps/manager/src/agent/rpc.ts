@@ -189,7 +189,7 @@ export function createRpc(d: RpcDeps) {
       const p = await samePlan(c.ops.installPlan(stringList(ids), c.catalog, c.index, opts()), fingerprint)
       // A plan with an advanced-use item or pack only runs with the read-the-warnings check from the plan box.
       const active = p.items.filter((i) => i.status !== 'skip').map((i) => i.id)
-      if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.pacotes || [])) throw new ArgumentError('warnings')
+      if (!yes(warningsRead) && planHasAdvanced(p.items.map((i) => i.id), active, c.index.byId, c.catalog?.packs || [])) throw new ArgumentError('warnings')
       const source = handled('install', stringList(ids), from)
       const n = p.items.filter((i) => i.status !== 'skip').length
       return c.jobs.add({ kind: 'install', title: T().install(n), steps: p.steps, targets: p.items.map((i) => i.id), meta: { source } })

@@ -185,7 +185,7 @@ export function sizeBand(mb: number | null): string {
 /** Packs of the "reversa" theme (reverse engineering and security) that have the item, when it is in no other one. */
 function onlyInSecurityPacks(id: string, packs: readonly Pack[]): boolean {
   const containing = packs.filter((p) => p.mods.includes(id))
-  return containing.length > 0 && containing.every((p) => p.tema === 'reversa')
+  return containing.length > 0 && containing.every((p) => p.theme === 'reversa')
 }
 
 function gpusOf(m: CatalogItem, byId: Record<string, CatalogItem>, seen = new Set<string>()): string[] {
@@ -198,7 +198,7 @@ function gpusOf(m: CatalogItem, byId: Record<string, CatalogItem>, seen = new Se
 }
 
 /** Attributes of an item, only with what the catalog provides. */
-export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>, byId: Record<string, CatalogItem> = {}): Attributes {
+export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, byId: Record<string, CatalogItem> = {}): Attributes {
   const m = item as FilterableItem
   const gh = m.gh || ({} as CatalogItem['gh'])
   const claude = usesClaude(m)
@@ -216,7 +216,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>,
 
   const uses = m.cats.flatMap((c) => CATEGORY_USES[c] || [])
   if (hasModels) uses.push('local')
-  if (onlyInSecurityPacks(m.id, cat.pacotes)) uses.push('seguranca')
+  if (onlyInSecurityPacks(m.id, cat.packs)) uses.push('seguranca')
   uses.push(...toList(m.uses).filter((u) => (USES as readonly string[]).includes(u)))
 
   const level = m.seg?.revisado?.nivel || m.seg?.nivel
@@ -413,15 +413,15 @@ export function createScorer(q: string): (fields: SearchFields) => number {
 /** Search points: each word needs to match in some field (name counts more). 0 = does not pass. */
 export const scoreSearch = (fields: SearchFields, q: string): number => createScorer(q)(fields)
 
-type Labels = Partial<Record<'categorias' | 'tipos' | 'temas', Record<string, string>>>
+type Labels = Partial<Record<'categories' | 'kinds' | 'themes', Record<string, string>>>
 const labelsOf = (cat: Catalog, en: Labels) => (group: keyof Labels, id: string) => [String((cat[group] as Record<string, string> | undefined)?.[id] || ''), String(en[group]?.[id] || '')]
 
 /** Catalog items ready to filter. */
 export function itemEntries(cat: Catalog): Entry[] {
-  const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+  const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
   const en = ((cat as { en?: Labels }).en || {}) as Labels
   const label = labelsOf(cat, en)
-  return cat.itens.map((item) => {
+  return cat.items.map((item) => {
     const m = item as FilterableItem
     const attrs = itemAttributes(item, cat, byId)
     const e = (m.en || {}) as Record<string, unknown>
@@ -434,7 +434,7 @@ export function itemEntries(cat: Catalog): Entry[] {
       items: [m.id],
       search: {
         name: wordsOf(m.name, e.name, m.id, m.repo.split('/')),
-        tags: wordsOf(m.cats.map((c) => label('categorias', c)), label('tipos', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
+        tags: wordsOf(m.cats.map((c) => label('categories', c)), label('kinds', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
         text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.powers), toList(e.powers)),
         cats: [[...m.cats]],
       },
@@ -447,7 +447,7 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
   const byId = new Map(items.map((x) => [x.id, x]))
   const en = ((cat as { en?: Labels }).en || {}) as Labels
   const label = labelsOf(cat, en)
-  return cat.pacotes.map((p) => {
+  return cat.packs.map((p) => {
     const members = p.mods.flatMap((id) => byId.get(id) ?? [])
     const e = ((p as { en?: Record<string, unknown> }).en || {}) as Record<string, unknown>
     const x = p as Pack & { goal?: string; pitch?: string; videos?: unknown; previa?: unknown }
@@ -462,10 +462,10 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
       items: members.map((d) => d.id),
       search: {
         name: wordsOf(p.name, e.name, p.id, author),
-        tags: wordsOf(label('temas', String(p.tema || '')), members.map((d) => d.search.name), members.flatMap((d) => d.search.tags)),
+        tags: wordsOf(label('themes', String(p.theme || '')), members.map((d) => d.search.name), members.flatMap((d) => d.search.tags)),
         text: wordsOf(x.goal, x.pitch, e.goal, e.pitch, x.summary, e.summary),
         cats: members.flatMap((d) => d.search.cats ?? []),
-        theme: String(p.tema || ''),
+        theme: String(p.theme || ''),
       },
     }
   })
@@ -630,16 +630,16 @@ export function activeFilterCount(f: Filter): number {
 }
 
 /** Values of a group that exist in the catalog, in display order. */
-export function facetValues(k: Facet, entries: readonly Entry[], cat?: { tipos?: object; categorias?: object; ambientes?: object }): string[] {
+export function facetValues(k: Facet, entries: readonly Entry[], cat?: { kinds?: object; categories?: object; environments?: object }): string[] {
   if (k === 'status') return [...STATUSES]
   const fixed = FIXED_VALUES[k]
   if (fixed) return !entries.some((e) => e.attrs[k].includes(UNKNOWN)) ? [...fixed] : [...fixed, UNKNOWN]
   if (k === 'kind') {
-    const kinds = Object.keys(cat?.tipos || {})
+    const kinds = Object.keys(cat?.kinds || {})
     return cat ? [...KIND_ORDER.filter((t) => kinds.includes(t)), ...kinds.filter((t) => !KIND_ORDER.includes(t))] : [...KIND_ORDER]
   }
-  if (k === 'cat') return Object.keys(cat?.categorias || {})
-  if (k === 'env') return Object.keys(cat?.ambientes || {})
+  if (k === 'cat') return Object.keys(cat?.categories || {})
+  if (k === 'env') return Object.keys(cat?.environments || {})
   const tally = new Map<string, number>()
   for (const e of entries) for (const v of e.attrs[k]) tally.set(v, (tally.get(v) || 0) + 1)
   // License and language: the most common first, "não informado" at the end.

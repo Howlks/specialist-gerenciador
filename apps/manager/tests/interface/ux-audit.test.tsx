@@ -77,15 +77,15 @@ describe('Installed (installed-screen.md)', () => {
   test('a pack suggestion is named by the item it opens and by the pack (R33)', async () => {
     // One pack with only its first item missing: the suggestion is "Complete este pack", through that item.
     const { store } = await mount((s) => {
-      const p = s.catalog.pacotes.find((x) => x.mods.length >= 2 && x.mods.every((id) => s.byId[id]))!
+      const p = s.catalog.packs.find((x) => x.mods.length >= 2 && x.mods.every((id) => s.byId[id]))!
       const [first, ...rest] = p.mods
       const extra = rest.map((id, i) => ({ ...s.scan.entries[0]!, key: `test-pack-${i}`, itemId: id, name: id }))
       return {
-        catalog: { ...s.catalog, pacotes: [p] },
+        catalog: { ...s.catalog, packs: [p] },
         scan: { ...s.scan, entries: [...s.scan.entries.filter((e) => e.itemId !== first), ...extra] },
       }
     })
-    const p = store.get().catalog.pacotes[0]!
+    const p = store.get().catalog.packs[0]!
     const item = store.get().byId[p.mods[0]!]!
     const card = screen.getByRole('article', { name: `${item.name}, do pack ${p.name}` })
     expect(within(card).getByRole('button', { name: `Completar: ${p.name}` })).toBeTruthy()
@@ -142,7 +142,7 @@ describe('Discover (discover-screen.md)', () => {
       ['pt', 'Nada no catálogo agora.'],
       ['en', 'Nothing in the catalog right now.'],
     ] as const) {
-      await mount((s) => ({ catalog: { ...s.catalog, itens: [] } }), lang)
+      await mount((s) => ({ catalog: { ...s.catalog, items: [] } }), lang)
       nav(lang === 'pt' ? /Descobrir/ : /Discover/)
       const empty = (await screen.findByRole('heading', { name: text })).parentElement!
       expect(within(empty).queryByRole('button')).toBeNull()
@@ -157,7 +157,7 @@ describe('Packs (packs-screen.md)', () => {
     nav(/Packs/)
     const group = await screen.findByRole('group', { name: 'Filtrar por tema' })
     expect(within(group).getByRole('button', { name: /^Todos/ }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getAllByRole('article').length).toBe(store.get().catalog.pacotes.length)
+    expect(screen.getAllByRole('article').length).toBe(store.get().catalog.packs.length)
   })
 
   test('the install button carries the pack name, and the foot wraps (R5)', async () => {
@@ -182,7 +182,7 @@ describe('Packs (packs-screen.md)', () => {
   })
 
   test('with no pack, the empty state (R17)', async () => {
-    await mount((s) => ({ catalog: { ...s.catalog, pacotes: [] } }))
+    await mount((s) => ({ catalog: { ...s.catalog, packs: [] } }))
     nav(/Packs/)
     expect(await screen.findByRole('heading', { name: 'Nenhum pack para mostrar.' })).toBeTruthy()
   })
@@ -192,7 +192,7 @@ describe('drawer security (drawer-and-media.md R12)', () => {
   test('each check result and a risk finding are named for the screen reader, in both languages', async () => {
     for (const lang of ['pt', 'en'] as const) {
       await mountPart((boot) => {
-        const m = boot.catalog.itens.find((x) => x.seg)!
+        const m = boot.catalog.items.find((x) => x.seg)!
         const checks = [
           { id: 'origem', ok: true },
           { id: 'licenca', ok: false },
@@ -210,7 +210,7 @@ describe('drawer security (drawer-and-media.md R12)', () => {
 
 describe('install plan (install-plan-and-advanced-use.md)', () => {
   const plan = (boot: Boot, status: 'install' | 'skip'): Plan => {
-    const m = boot.catalog.itens[0]!
+    const m = boot.catalog.items[0]!
     return {
       steps: [{ k: 'exec', file: 'git', args: ['clone', 'https://github.com/x/y'] }],
       items: [{ id: m.id, name: m.name, status, reason: status === 'skip' ? 'Já instalado' : null, why: null }],

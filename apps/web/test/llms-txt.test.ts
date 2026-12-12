@@ -71,10 +71,10 @@ describe('llms.txt and llms-full.txt name the category and how to install (site/
   })
 
   it('llms-full.txt: the same opening, every pack with its items and every item with its type, source and license', () => {
-    const text = llmsFullTxt(marca, PACKS, ITEMS, CATALOG.atualizadoEm)
+    const text = llmsFullTxt(marca, PACKS, ITEMS, CATALOG.updatedAt)
     expect(text.split('\n')[0]).toBe('# Specialist Agent')
     expect(text).toContain('package manager for AI coding agents')
-    expect(text).toContain(`updated ${CATALOG.atualizadoEm}`)
+    expect(text).toContain(`updated ${CATALOG.updatedAt}`)
     for (const p of PACKS) expect(text, p.id).toContain(`(https://example.org/packs/${p.id})`)
     for (const m of ITEMS) {
       expect(text, m.id).toContain(`(https://example.org/items/${m.id})`)

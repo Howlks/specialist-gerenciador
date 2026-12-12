@@ -81,6 +81,6 @@ describe('creator courses', () => {
   it('the real file passes against the real catalog (R2)', () => {
     const data = JSON.parse(readFileSync(join(ROOT, 'data', 'creator-courses.json'), 'utf8'))
     const catalog = JSON.parse(readFileSync(join(ROOT, 'data', 'catalog.json'), 'utf8'))
-    expect(creatorCourseProblems(data, catalogChannels(catalog.itens))).toEqual([])
+    expect(creatorCourseProblems(data, catalogChannels(catalog.items))).toEqual([])
   })
 })

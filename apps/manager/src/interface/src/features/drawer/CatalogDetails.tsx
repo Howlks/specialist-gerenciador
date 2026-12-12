@@ -55,7 +55,7 @@ export function CatalogOverview({ item: m, measured }: { item: CatalogItem; meas
         </div>
       )}
       {v?.k === 'no' && <CloudOffer />}
-      <Preview preview={m.previa} summary={t('pv.emptyItem', lab('tipos', m.kind), tx(m, 'what'))} />
+      <Preview preview={m.previa} summary={t('pv.emptyItem', lab('kinds', m.kind), tx(m, 'what'))} />
     </>
   )
 }
@@ -110,7 +110,7 @@ export function CatalogFacts({ item: m }: { item: CatalogItem }) {
   const catalog = useUi((st) => st.catalog)
   const g = m.gh || {}
   const note = tx(m, 'note')
-  const packs = catalog.pacotes.filter((p) => p.mods.includes(m.id))
+  const packs = catalog.packs.filter((p) => p.mods.includes(m.id))
   return (
     <>
       <Facts

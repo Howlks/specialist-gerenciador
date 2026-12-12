@@ -20,8 +20,8 @@ for (const [old, current] of Object.entries(LEGACY_FILES)) {
 // per official pack (site/pack-page.md R1): the folder copy below needs items/<id>/, security/<id>/, pt/security/<id>/ and
 // packs/<id>/ to exist, and the Linux build does not always make them.
 const CATALOG = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/catalog.json", import.meta.url)), "utf8"));
-const itemPages = CATALOG.itens.flatMap((m) => [`items/${m.id}`, `security/${m.id}`, `pt/security/${m.id}`]);
-const packPages = CATALOG.pacotes.map((p) => `packs/${p.id}`);
+const itemPages = CATALOG.items.flatMap((m) => [`items/${m.id}`, `security/${m.id}`, `pt/security/${m.id}`]);
+const packPages = CATALOG.packs.map((p) => `packs/${p.id}`);
 // The newsletter list and one page per published issue (site/newsletter.md R1, R2): the same, and with no issue the
 // list has no page under it to make its folder.
 const NEWSLETTER = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/newsletter.json", import.meta.url)), "utf8"));
@@ -75,7 +75,7 @@ const pngSize = (file) => {
   const png = readFileSync(file);
   return png.subarray(1, 4).toString() === 'PNG' ? png.readUInt32BE(16) + 'x' + png.readUInt32BE(20) : '';
 };
-const badImages = CATALOG.itens.map((m) => `og/items/${m.id}.png`).filter((f) => pngSize(join(OUT, f)) !== '1200x630');
+const badImages = CATALOG.items.map((m) => `og/items/${m.id}.png`).filter((f) => pngSize(join(OUT, f)) !== '1200x630');
 if (badImages.length) {
   console.error('Export com imagem de compartilhar faltando ou errada: ' + badImages.join(', '));
   process.exit(1);

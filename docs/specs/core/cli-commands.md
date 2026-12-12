@@ -37,7 +37,7 @@ R3. Flags with a value: `--type`, `--category`, `--where`, `--gpu`, `--vram`, `-
 R4. `--ai` accepts the ids of the library's `AIS` (today `claude`, or `claude-code`, `cursor` and `codex`) and `all`, case-insensitive. Any other value, a chat AI (`chatgpt`, `claude-web`) or an id without an adapter included, gives `IA desconhecida: <nome>` with the accepted values taken from `AIS` (`more-ais-and-manifest.md` R3, R17). `install` refuses `all` (one AI at a time); `remove` refuses `claude` (Claude Code items leave through the window).
 R5. No command: shows the help and exits with 0; in an interactive terminal, asks whether to open the manager. With `--version` and without `--help`, shows only the version. Without a command, a flag of another command is not checked.
 R6. An unknown command exits with 1. If it is an item id, it suggests `catalog <id>` and `install <id>`; if it is a pack id, it suggests `combos <id>`.
-R7. Without `--all`, `catalog` hides a project with fewer than `limiteEstrelas` stars (except the `mod` ones).
+R7. Without `--all`, `catalog` hides a project with fewer than `starThreshold` stars (except the `mod` ones).
 R8. `pc`, `context`, `project` and `report` do not accept a positional argument.
 R9. `UsageError`, `CatalogError` and errors marked with `userInput` exit with 1. The others go up to `main.ts`, which shows "Algo deu errado" and exits with 1.
 R10. There is no terminal command to update a catalog item or to remove a Claude Code item: `rollback` and `link` only open the confirmation in the manager. `remove` removes only Cursor and Codex skills and connectors, after `[s/N]` or `--yes`. `library store`/`return` and `profile` take installed items out of the AI context and put them back, straight from the terminal.

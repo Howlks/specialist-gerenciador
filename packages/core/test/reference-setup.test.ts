@@ -16,7 +16,7 @@ const pack = (over: Record<string, unknown> = {}) => ({
   id: 'ref-test',
   name: 'Teste',
   goal: 'Objetivo',
-  tema: REFERENCE_THEME,
+  theme: REFERENCE_THEME,
   mods: ['context7', 'chrome-devtools'],
   source: { author: 'Ada Lovelace', url: 'https://example.com/post', title: 'My setup', checked: '2026-10-01' },
   summary: SUMMARY,
@@ -91,17 +91,17 @@ describe('referenceProblems, the build check (R1 to R3)', () => {
     expect(problems({ summary: `${SUMMARY} É o setup oficial.` }).join()).toMatch(/"oficial"/)
     expect(problems({ en: { summary: `${SUMMARY_EN} A safe pick.` } }).join()).toMatch(/"safe"/)
     expect(problems({ mods: ['context7'] }).join()).toMatch(/2 to 15/)
-    expect(problems({ tema: 'dev' }).join()).toMatch(/"tema": "reference"/)
+    expect(problems({ theme: 'dev' }).join()).toMatch(/"theme": "reference"/)
     expect(problems({ house: 1 }).join()).toMatch(/in-house/)
     expect(problems({ missing: Array.from({ length: 9 }, (_, i) => `tool ${i}`) }).join()).toMatch(/"missing"/)
     expect(problems({ missing: ['x'] }).join()).toMatch(/"missing"/)
   })
   it('without a source, summary, missing and the reference theme are refused', () => {
-    const plain = { id: 'p', name: 'P', goal: 'G', tema: 'dev', mods: ['context7'] }
+    const plain = { id: 'p', name: 'P', goal: 'G', theme: 'dev', mods: ['context7'] }
     expect(referenceProblems(plain, 'pack p', TODAY)).toEqual([])
     expect(referenceProblems({ ...plain, summary: SUMMARY }, 'pack p', TODAY).join()).toMatch(/only for a reference setup/)
     expect(referenceProblems({ ...plain, missing: ['x y'] }, 'pack p', TODAY).join()).toMatch(/only for a reference setup/)
-    expect(referenceProblems({ ...plain, tema: REFERENCE_THEME }, 'pack p', TODAY).join()).toMatch(/only for a reference setup/)
+    expect(referenceProblems({ ...plain, theme: REFERENCE_THEME }, 'pack p', TODAY).join()).toMatch(/only for a reference setup/)
   })
   it('the reference theme is the last one, in Portuguese and in English', () => {
     expect(referenceThemeProblems({ dev: 'P', reference: 'R' }, { dev: 'C', reference: 'R' })).toEqual([])
@@ -112,7 +112,7 @@ describe('referenceProblems, the build check (R1 to R3)', () => {
 })
 
 describe('the core refuses a catalog whose source link is not https (R5)', () => {
-  const withSource = (source: unknown) => ({ ...CATALOG, pacotes: [...CATALOG.pacotes, pack({ source })] })
+  const withSource = (source: unknown) => ({ ...CATALOG, packs: [...CATALOG.packs, pack({ source })] })
   it('javascript:, http: or a text as the source rejects the catalog; the real catalog passes', () => {
     expect(validateCatalog(CATALOG)).toEqual([])
     for (const bad of [{ author: 'A', url: 'javascript:alert(1)', checked: '2026-06-01' }, { author: 'A', url: 'http://example.com', checked: '2026-06-01' }, 'https://example.com'])
@@ -122,7 +122,7 @@ describe('the core refuses a catalog whose source link is not https (R5)', () =>
 })
 
 describe('pack search (R7)', () => {
-  const catalog = { ...CATALOG, pacotes: [...CATALOG.pacotes.filter((p) => !p.source), pack()] } as Catalog
+  const catalog = { ...CATALOG, packs: [...CATALOG.packs.filter((p) => !p.source), pack()] } as Catalog
   const packs = packEntries(catalog, itemEntries(catalog))
   it('finds the setup by its author with name weight and by curation summary', () => {
     expect(bestPacks(packs, 'Lovelace')[0]!.id).toBe('ref-test')
@@ -132,11 +132,11 @@ describe('pack search (R7)', () => {
   })
   it('a regular pack searches as before', () => {
     const regular = packs.find((p) => p.id === 'agencia')!
-    const before = packEntries({ ...CATALOG, pacotes: CATALOG.pacotes.filter((p) => p.id === 'agencia') } as Catalog, itemEntries(CATALOG))[0]!
+    const before = packEntries({ ...CATALOG, packs: CATALOG.packs.filter((p) => p.id === 'agencia') } as Catalog, itemEntries(CATALOG))[0]!
     expect(regular.search).toEqual(before.search)
   })
   it('the real catalog finds each reference setup by its author', () => {
     const real = packEntries(CATALOG, itemEntries(CATALOG))
-    for (const p of CATALOG.pacotes.filter((x) => x.source)) expect(bestPacks(real, String(p.source!.author))[0]!.id).toBe(p.id)
+    for (const p of CATALOG.packs.filter((x) => x.source)) expect(bestPacks(real, String(p.source!.author))[0]!.id).toBe(p.id)
   })
 })

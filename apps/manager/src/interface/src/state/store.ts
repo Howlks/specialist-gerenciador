@@ -178,7 +178,7 @@ export function discoverFromUrl(hash = typeof location === 'undefined' ? '' : lo
   return fromParams(new URLSearchParams(hash.slice(DISCOVER_HASH.length).replace(/^[?]/, '')))
 }
 
-export const indexById = (c: Catalog) => Object.fromEntries(c.itens.map((m) => [m.id, m]))
+export const indexById = (c: Catalog) => Object.fromEntries(c.items.map((m) => [m.id, m]))
 
 export function initialState(b: BootData): UiState {
   return {

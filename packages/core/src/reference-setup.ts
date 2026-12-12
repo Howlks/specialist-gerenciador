@@ -120,7 +120,7 @@ export function referenceProblems(pack: Obj, where: string, today: Date | string
   if (src === undefined) {
     if (pack.summary !== undefined || en.summary !== undefined) out.push(`${where}: "summary" is only for a reference setup (a pack with "source")`)
     if (pack.missing !== undefined) out.push(`${where}: "missing" is only for a reference setup (a pack with "source")`)
-    if (pack.tema === REFERENCE_THEME) out.push(`${where}: the theme "${REFERENCE_THEME}" is only for a reference setup (a pack with "source")`)
+    if (pack.theme === REFERENCE_THEME) out.push(`${where}: the theme "${REFERENCE_THEME}" is only for a reference setup (a pack with "source")`)
     return out
   }
   if (!isObj(src)) return [`${where}: "source" must be an object { author, url, title?, checked }`]
@@ -138,7 +138,7 @@ export function referenceProblems(pack: Obj, where: string, today: Date | string
   }
   const mods = Array.isArray(pack.mods) ? pack.mods.length : 0
   if (mods < 2 || mods > 15) out.push(`${where}: a reference setup has 2 to 15 items in "mods"`)
-  if (pack.tema !== REFERENCE_THEME) out.push(`${where}: a reference setup has "tema": "${REFERENCE_THEME}"`)
+  if (pack.theme !== REFERENCE_THEME) out.push(`${where}: a reference setup has "theme": "${REFERENCE_THEME}"`)
   if (pack.house !== undefined) out.push(`${where}: a reference setup is not an in-house pack ("house")`)
   if (pack.missing !== undefined) {
     const list = pack.missing
@@ -147,13 +147,13 @@ export function referenceProblems(pack: Obj, where: string, today: Date | string
   return out
 }
 
-/** The `reference` theme, when the catalog has it, exists in `temas` and in `en.temas`, at the end of both (R3). */
+/** The `reference` theme, when the catalog has it, exists in `themes` and in `en.themes`, at the end of both (R3). */
 export function referenceThemeProblems(themes: unknown, enThemes: unknown): string[] {
   const pt = isObj(themes) ? Object.keys(themes) : []
   const en = isObj(enThemes) ? Object.keys(enThemes) : []
   if (!pt.includes(REFERENCE_THEME) && !en.includes(REFERENCE_THEME)) return []
   const out: string[] = []
-  if (pt.at(-1) !== REFERENCE_THEME) out.push(`temas: "${REFERENCE_THEME}" must be the last theme`)
-  if (isObj(enThemes) && en.at(-1) !== REFERENCE_THEME) out.push(`en.temas: "${REFERENCE_THEME}" must be the last theme`)
+  if (pt.at(-1) !== REFERENCE_THEME) out.push(`themes: "${REFERENCE_THEME}" must be the last theme`)
+  if (isObj(enThemes) && en.at(-1) !== REFERENCE_THEME) out.push(`en.themes: "${REFERENCE_THEME}" must be the last theme`)
   return out
 }

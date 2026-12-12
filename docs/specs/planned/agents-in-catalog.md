@@ -8,7 +8,7 @@ The catalog gets agents as an item type: an agent file that the AI calls for a t
 
 ## Rules
 
-R1. `tipos` gains the key `agent` ("Agente" in Portuguese, "Agent" in English). An item with `kind: 'agent'` uses the new install method `agentfile`: an https `url` of the repository and `arquivos[]`, paths of `.md` files inside it (`^[A-Za-z0-9._/-]+\.md$`, no `..`, from 1 to 20 files). Changes `core/catalog-format.md` R7 and R12.
+R1. `kinds` gains the key `agent` ("Agente" in Portuguese, "Agent" in English). An item with `kind: 'agent'` uses the new install method `agentfile`: an https `url` of the repository and `arquivos[]`, paths of `.md` files inside it (`^[A-Za-z0-9._/-]+\.md$`, no `..`, from 1 to 20 files). Changes `core/catalog-format.md` R7 and R12.
 R2. Installing copies each file to the user's agents folder in Claude Code (`~/.claude/agents/`), with the name of the source file. A file with the same name that did not come from the Specialist is not replaced: the plan stops and says which one it is.
 R3. The plan shows, before the question, the name of each agent and what the file header asks for: `tools` and `model`, when they exist. A header that cannot be read is shown as "não lido" and does not block the install.
 R4. Disabling moves the file to `~/.specialist-agent/disabled/agents/`; enabling moves it back. Removing deletes only the files the Specialist put there, noted in the registry. All with the usual confirmation.
@@ -28,7 +28,7 @@ R11. Curation follows `docs/CURATION.md`: the same star threshold and the same c
 - [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) and [specialist-context claude.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/claude.ts) — agents folder and inventory, which the controller already reads (R4)
 - `apps/manager/src/agent/scanner.ts:83` — new source, after the skills; `apps/manager/src/agent/claude.ts:202` — folder read (R5)
 - `scripts/security.mjs:96` — types read; `scripts/security-rules.mjs` — `ferramenta-ampla` (R6, R7)
-- `data/catalog.json` — key `agent` in `tipos` and the first items (R1, R11)
+- `data/catalog.json` — key `agent` in `kinds` and the first items (R1, R11)
 - `packages/core/src/filters.ts:217` — new type in the filters (R9)
 
 ## Tests

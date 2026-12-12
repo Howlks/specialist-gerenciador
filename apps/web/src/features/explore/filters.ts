@@ -38,7 +38,7 @@ export const toSave = (f: Filter) => ({ v: 2, p: toParams({ ...f, q: '' }).toStr
 
 /** Name of a value on the screen: type, category and environment use the catalog's own names. */
 export const facetValueLabel = (k: Facet, v: string, T: Translator) =>
-  k === 'kind' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'curto') : valueLabel(k, v, T.lang)
+  k === 'kind' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'short') : valueLabel(k, v, T.lang)
 
 /** Values the site never offers: it does not know installed versions, so only the manager reports `atualizar`. */
 export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { status: ['atualizar'] }

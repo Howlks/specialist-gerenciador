@@ -13,14 +13,14 @@ const H = '/casa/ana'
 const BASE = '/casa/ana/SpecialistAgent'
 
 const cat: Catalog = normalizeCatalog({
-  versao: 1,
-  limiteEstrelas: 500,
-  categorias: { codigo: 'Código' },
-  tipos: { skill: 'Skill' },
-  ambientes: { ccpc: { nome: 'Claude Code', curto: 'Claude Code' } },
-  prerequisitos: {},
-  pacotes: [],
-  itens: [
+  version: 1,
+  starThreshold: 500,
+  categories: { codigo: 'Código' },
+  kinds: { skill: 'Skill' },
+  environments: { ccpc: { name: 'Claude Code', short: 'Claude Code' } },
+  prerequisites: {},
+  packs: [],
+  items: [
     { id: 'emil', kind: 'skill', need: ['node'], i: { t: 'cmd', c: ['npx -y skills@latest add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y'] } },
     { id: 'reverse', kind: 'skill', need: ['uv', 'node', 'claude'], i: { t: 'cmd', c: ['uv tool install reverse-api-engineer', 'npx -y skills add kalil0321/reverse-api-engineer -a claude-code -g -y'] } },
     { id: 'via-claude', kind: 'skill', need: ['claude'], i: { t: 'cmd', c: ['claude plugin install x@y', 'npx -y skills add a/b -a claude-code -g -y'] } },
@@ -117,7 +117,7 @@ describe('plan (R10, R14)', () => {
   })
 
   it('with claude (or no ai) the plan is the Claude Code one, step by step', () => {
-    const ids = cat.itens.map((m) => m.id)
+    const ids = cat.items.map((m) => m.id)
     const opts = { os: 'win' as const, base: BASE, home: H, join, hasPrereq: () => false, has: () => true }
     const before = buildPlan(ids, cat, index, opts)
     const claude = buildPlan(ids, cat, index, { ...opts, ai: 'claude' })

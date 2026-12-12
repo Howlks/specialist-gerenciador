@@ -19,7 +19,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
   const { t, tl, en, fmtDay } = useI18n()
   const catalog = useUi((st) => st.catalog)
   // The new project alert and the popular point use the star threshold of the catalog.
-  const limit = catalog?.limiteEstrelas ?? 500
+  const limit = catalog?.starThreshold ?? 500
   const sg = m.seg
   const n = securityLevel(m)
   const label = securityLabel(m)

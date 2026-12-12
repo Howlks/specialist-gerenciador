@@ -19,7 +19,7 @@ export function planWarnings(plan: Plan, byId: Record<string, CatalogItem>, cat:
       case 'models':
         return t('w.models', l)
       case 'new':
-        return t('w.new', l, cat.limiteEstrelas ?? 500)
+        return t('w.new', l, cat.starThreshold ?? 500)
       case 'torch':
         return t('w.torch', plan.torch === 'cuda')
     }

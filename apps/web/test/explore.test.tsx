@@ -314,7 +314,7 @@ describe('Packs', () => {
     render(<Providers><Packs /></Providers>)
     const shown = [...document.querySelectorAll('article[id^="pack-"]')].map((a) => a.id.slice(5))
     expect(shown.length).toBeGreaterThan(0)
-    expect(shown.every((id) => PACKS.find((p) => p.id === id)?.tema === theme)).toBe(true)
+    expect(shown.every((id) => PACKS.find((p) => p.id === id)?.theme === theme)).toBe(true)
     expect(location.search).toBe(`?theme=${theme}`)
   })
 })
