@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react'
 import type { Job, JobState } from '../../../../shared/types'
 import { Pill, type Tone } from '../../components/Badges'
 import { ActionsRow } from '../../components/Blocks'
@@ -25,15 +24,11 @@ export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: 
   const done = real.filter((st) => STEP_DONE.includes(st.state || '')).length
   const pct = FINISHED.includes(j.state) ? 100 : real.length ? Math.round((done / real.length) * 100) : 0
   const toggle = () => a.setJobOpen(j.id, !open)
-  const onKey = (e: KeyboardEvent) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
-      e.preventDefault()
-      toggle()
-    }
-  }
+  // The head opens and closes on a click; for the keyboard the arrow is its own button, so "Cancelar" is never inside
+  // another button, and the arrow is not an "x" that reads as cancel or close (job-queue.md R31).
   return (
     <div className={s.job}>
-      <div className={s.head} role="button" tabIndex={0} aria-expanded={open} onClick={toggle} onKeyDown={onKey}>
+      <div className={s.head} onClick={toggle}>
         <Pill tone={STATE[j.state]} spinning={j.state === 'running'}>
           {tl('j.' + j.state)}
         </Pill>
@@ -41,13 +36,13 @@ export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: 
         <span className={s.when}>{rel(j.startedAt || j.createdAt, now)}</span>
         <span className={s.act}>
           {isActiveJob(j) && (
-            <Button small onClick={(e) => (e.stopPropagation(), a.cancel(j.id))}>
+            <Button small aria-label={t('a.named', t('a.cancel'), j.title)} onClick={(e) => (e.stopPropagation(), a.cancel(j.id))}>
               {t('a.cancel')}
             </Button>
           )}
-          <span className={s.toggle} aria-hidden="true">
-            <Icon name={open ? 'x' : 'dots'} />
-          </span>
+          <button type="button" className={s.toggle} aria-expanded={open} aria-label={t('j.toggle', j.title)} onClick={(e) => (e.stopPropagation(), toggle())}>
+            <Icon name="chevron" />
+          </button>
         </span>
       </div>
       <div className={s.prog}>
@@ -81,7 +76,7 @@ export function JobCard({ job: j, open, now }: { job: Job; open: boolean; now?: 
           <JobSteps steps={j.steps} />
           {j.log.length > 0 && (
             <>
-              <JobLog lines={j.log} />
+              <JobLog lines={j.log} label={t('j.log')} />
               <div>
                 <Button variant="ghost" small icon="copy" onClick={() => void a.copy(j.log.join('\n'))}>
                   {t('a.copyLog')}

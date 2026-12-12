@@ -33,6 +33,9 @@ R22. After a drop, any `ready` reloads the page. The version that `ready` brings
 R23. The `appinstalled` event hides "Instalar como app" (Install as app). After `installAsApp`, the prompt is discarded, even if the user declines.
 R24. In the demo, `open` only opens an `http:` or `https:` URL, with `noopener`.
 R25. When the browser gives up on the event stream for good (`CLOSED`, for example after a 401), the window waits 3 s and calls `/api/session`: a 401 reloads the page (no-session screen, R11); otherwise, or with no answer, it opens the stream again. A common drop, which the browser reconnects on its own, opens no second stream.
+R26. In a narrow window (760 px or less) the side menu becomes a row at the top that scrolls sideways. When the screen changes and its item is out of view in that row, the row scrolls to center it; an item already in view does not move the row.
+R27. In a narrow window a section title keeps its words on one line, and its subtitle and button go below it when they do not fit beside it.
+R28. "Copiar" (Copy), anywhere in the window, says "Copiado" (Copied) only when the copy went. When the browser refuses it, or the call fails, it says "Não deu para copiar: o navegador não deixou. Selecione o texto e copie à mão." (Couldn't copy: the browser didn't allow it. Select the text and copy it yourself.).
 
 ## Files
 
@@ -46,6 +49,9 @@ R25. When the browser gives up on the event stream for good (`CLOSED`, for examp
 - `apps/manager/src/interface/src/components/ExternalLink.tsx:12` — external links; demo in `apps/manager/src/interface/src/api/demo/index.ts:176`
 - `apps/manager/src/interface/src/App.tsx:27` — shortcuts
 - `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — menu; `Layout.tsx` (scroll and banner), `AgentConnection.tsx` (banner), `SideFoot.tsx` (footer)
+- `apps/manager/src/interface/src/features/shell/Sidebar.tsx:50` — the narrow menu row scrolled to the current screen (R26)
+- `apps/manager/src/interface/src/components/Blocks.module.css` — the section title in a narrow window (R27)
+- `apps/manager/src/interface/src/state/actions.ts:276` — `copy`, "Copiado" only when it went (R28)
 
 ## Tests
 
@@ -53,6 +59,8 @@ R25. When the browser gives up on the event stream for good (`CLOSED`, for examp
 - `apps/manager/tests/interface/app.test.tsx` — each menu screen opens; `Esc` closes the drawer.
 - `apps/manager/tests/interface/window.test.tsx` — a link opens only with `http:` or `https:`, with `noopener,noreferrer` (R5).
 - `apps/manager/tests/interface/events.test.ts` — the stream given up with a valid session reopens and reloads on `ready`, with 401 it reloads, with no agent it keeps trying, and a common drop opens no other stream (R13, R22, R25).
+- `apps/manager/tests/interface/ux-audit-2.test.tsx` — the narrow menu row scrolls to the current screen and stays put for one in view (R26); "Copiado" only when the copy went, and the hand-copy message when it was refused or failed, in Portuguese and English (R28).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — the section title rule in a narrow window (R27).
 - PWA, service worker, no-agent screen and `ExternalLink` have no test.
 
 ## Known failures

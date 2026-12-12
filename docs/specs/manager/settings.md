@@ -28,6 +28,8 @@ R17. With "Atualizar sozinho" (Update automatically) on and the new version down
 R18. With the automatic check on, the agent checks on start, if the last one is more than 6 hours old, and then every 6 hours. `lastCheck` is only written on the check of all items, not on the check of chosen items.
 R19. "Outras janelas" (Other windows): "Desconectar as outras" (Disconnect the others) keeps only this window's key (`session-and-window-key.md` R18).
 R20. "Lixeira do app" (App's trash): the size and count of the removed folders the app kept and of the orphan `.zip` files, and "Esvaziar" (Empty), disabled when it is empty, which asks for confirmation before deleting them for good (`files-on-disk.md` R15). The removed folders are the agent's `lixeira`, the base folder's `.sa-lixeira` and the `.sa-lixeira` folders inside `.claude/agents` (down to 3 levels, like `usage.md` R19) of the user's Claude folder and of each project folder, or parent below the home folder, where the usage log saw an agent called (`usage.md` R23): an agent file removed on another disk lands there (`usage.md` R21). A folder is listed once, also when the usage log has it with another case on Windows (`c:\dev\loja` and `C:\dev\loja`). Links and junctions are never followed: a link inside `.claude/agents`, or a `.sa-lixeira` that is a link, is neither counted nor emptied.
+R21. A setting changed on a screen (a switch, the language, the theme, the context window, the GPU in My PC, closing the "sign in" line) that the agent does not save because the call failed or did not answer shows "Não consegui fazer isso agora" (Couldn't do that right now), and the control keeps showing what is saved. Without the window key the key's banner already says how to confirm (R3), and nothing else shows.
+R22. In a narrow window (760 px or less) a settings row keeps its text at a readable width (240 px or more) and its controls go to the next line when they do not fit beside it, here and in My PC's rows (`my-pc.md` R12, R15).
 
 ## Files
 
@@ -41,6 +43,8 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 - `apps/manager/src/agent/controller.ts:275` — automatic check
 - `apps/manager/src/agent/update.ts:141` — version switch without asking
 - `apps/manager/src/interface/src/features/settings/SettingsScreen.tsx:80` — the screen; `:55` — the notifications switch
+- `apps/manager/src/interface/src/state/actions.ts:79` — `saveSettings`, and the screens' copy that warns when the call fails (R21)
+- `apps/manager/src/interface/src/features/settings/Settings.module.css` — the row in a narrow window (R22)
 - `apps/manager/src/interface/src/lib/notify.ts:12` — permission request; `:22` — request on actions, only with the setting on; `:26` — notification; request on click in `apps/manager/src/interface/src/state/actions.ts:18` and `apps/manager/src/interface/src/state/request-actions.ts:127`, notification in `apps/manager/src/interface/src/state/events.ts:26`
 - `apps/manager/src/interface/src/App.tsx:12-22` — `data-theme` and `lang` on `<html>`
 
@@ -56,6 +60,8 @@ R20. "Lixeira do app" (App's trash): the size and count of the removed folders t
 - `apps/manager/tests/agent/texts.test.ts` — same keys in both languages; no "em breve" (Coming soon).
 - `apps/manager/tests/interface/app.test.tsx` — changing the language changes the texts.
 - `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — each action that starts a job asks for the permission before waiting for the agent, and none asks with the setting off; the switch with the browser blocking, with the permission refused, with the permission granted and with the permission allowed after the screen opened (R8).
+- `apps/manager/tests/interface/ux-audit-2.test.tsx` — a switch whose save fails warns and keeps the saved value (R21).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — the row text's width in a narrow window (R22).
 - No test for the notification (R16), the automatic check (R18) and the `lang` of `<html>` (R15).
 
 ## Known failures

@@ -25,4 +25,8 @@
 .log { background: var(--code); border: 1px solid var(--line); border-radius: 10px; font: 11.5px/1.55 var(--mono); padding: 10px 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; color: var(--muted) }
 .approval { border: 1px solid color-mix(in srgb, var(--copper) 40%, var(--line)); background: var(--copper-soft); border-radius: 10px; padding: 12px; display: grid; gap: 8px; margin: 0 14px 12px }
 .approval code { flex: 1; font-family: var(--mono); font-size: 12px; background: var(--code); padding: 6px 8px; border-radius: 7px; word-break: break-all }
-.toggle { color: var(--muted); display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center }
+.toggle { color: var(--muted); display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: 8px; cursor: pointer; padding: 0 }
+.toggle:hover { color: var(--ink); background: var(--panel) }
+/* The arrow points down when closed and up when open (job-queue.md R31). */
+.toggle svg { transition: transform .15s }
+.toggle[aria-expanded="true"] svg { transform: rotate(180deg) }

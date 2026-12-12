@@ -36,7 +36,7 @@ export function WebModal({ files, folder, copied }: { files: WebSendFile[]; fold
                   {t('web.sentOk')}
                 </span>
               ) : (
-                <Button small icon="check" onClick={() => void a.webMarkSent(f.key, [f.name])}>
+                <Button small icon="check" aria-label={t('a.named', t('web.markSent'), fileName(f.file))} onClick={() => void a.webMarkSent(f.key, [f.name])}>
                   {t('web.markSent')}
                 </Button>
               )}

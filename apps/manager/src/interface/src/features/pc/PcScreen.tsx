@@ -90,7 +90,8 @@ export function PcBody() {
         ))}
       </div>
       <SettingsList>
-        <SettingRow title={t('set.base')} sub={t('set.baseSub')}>
+        {/* Here the folder only opens: the text points to Settings, where it changes (R12). */}
+        <SettingRow title={t('set.base')} sub={t('pc.baseSub')}>
           <PathText>{base}</PathText>
           <Button small icon="folder" onClick={() => a.open({ path: base })}>
             {t('a.open')}

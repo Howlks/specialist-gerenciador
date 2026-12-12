@@ -161,3 +161,38 @@ describe('layout rules', () => {
     expect(ui('features/discover/Discover.module.css')).toContain('.grid > .none { grid-column: 1 / -1 }')
   })
 })
+
+describe('usability review 2: the narrow window and the queue arrow', () => {
+  /** The rules inside the narrow window's media block. */
+  const narrow = (css: string) => css.slice(css.indexOf('@media (max-width: 760px)'))
+
+  test('an idle row in Usage keeps the name wide in a narrow window (usage.md R28)', () => {
+    const table = narrow(ui('components/Table.module.css'))
+    expect(table).toContain('.row.idle { grid-template-columns: 46px minmax(0, 1fr) auto }')
+    // The kind and the last use are the columns the narrow window hides.
+    expect(table).toContain('.row > div:nth-child(3), .row > div:nth-child(4), .row > div:nth-child(6) { display: none }')
+  })
+
+  test('a section title keeps its line and the subtitle goes below it in a narrow window (app-window-pwa-no-agent.md R27)', () => {
+    const blocks = narrow(ui('components/Blocks.module.css'))
+    expect(blocks).toContain('.sectionH { flex-wrap: wrap; row-gap: 4px }')
+    expect(blocks).toContain('.sectionH h2 { flex: none; max-width: 100% }')
+  })
+
+  test('a settings row keeps its text readable and sends the controls below it in a narrow window (settings.md R22)', () => {
+    const settings = narrow(ui('features/settings/Settings.module.css'))
+    expect(settings).toContain('.row { flex-wrap: wrap }')
+    expect(settings).toContain('.text { flex: 1 1 240px }')
+  })
+
+  test('the queue arrow is a plain button that turns up when the job is open (job-queue.md R31)', () => {
+    const css = ui('features/activity/Activity.module.css')
+    expect(css).toMatch(/\.toggle \{[^}]*border: 0; background: transparent/)
+    expect(css).toContain('.toggle[aria-expanded="true"] svg { transform: rotate(180deg) }')
+  })
+
+  test('a memory the agent would refuse shows its reason in the no tone, and the field is marked (my-pc.md R17)', () => {
+    expect(ui('features/pc/Pc.module.css')).toContain('.err { display: block; color: var(--no); font-weight: 600 }')
+    expect(ui('components/Field.module.css')).toContain('.num[aria-invalid="true"] { border-color: var(--no) }')
+  })
+})

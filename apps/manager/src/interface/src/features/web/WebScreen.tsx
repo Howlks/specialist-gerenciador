@@ -134,11 +134,11 @@ function ToSend() {
                   </small>
                 </div>
                 <div className={cell.acts}>
-                  <Button small variant={changed ? 'pri' : undefined} icon={changed ? 'refresh' : 'up'} title={changed ? t('web.changedTip') : undefined} onClick={() => void a.webSend(r.key, r.name)}>
+                  <Button small variant={changed ? 'pri' : undefined} icon={changed ? 'refresh' : 'up'} title={changed ? t('web.changedTip') : undefined} aria-label={t('a.named', changed ? t('web.sendAgain') : t('web.send'), label(r))} onClick={() => void a.webSend(r.key, r.name)}>
                     {changed ? t('web.sendAgain') : t('web.send')}
                   </Button>
                   {r.state === 'new' && !open && (
-                    <Button small variant="ghost" icon="check" onClick={() => void a.webMarkSent(r.key, [r.name])}>
+                    <Button small variant="ghost" icon="check" aria-label={t('a.named', t('web.markSent'), label(r))} onClick={() => void a.webMarkSent(r.key, [r.name])}>
                       {t('web.markSent')}
                     </Button>
                   )}
@@ -188,11 +188,11 @@ function InClaude() {
                 </div>
                 <div className={cell.acts}>
                   {r.file && (
-                    <Button small icon="folder" onClick={() => a.open({ reveal: r.file!.file })}>
+                    <Button small icon="folder" aria-label={t('a.named', t('web.show'), label(r))} onClick={() => a.open({ reveal: r.file!.file })}>
                       {t('web.show')}
                     </Button>
                   )}
-                  <Button small variant="ghost" onClick={() => void a.webForget(r.key, r.name)}>
+                  <Button small variant="ghost" aria-label={t('a.named', t('web.forget'), label(r))} onClick={() => void a.webForget(r.key, r.name)}>
                     {t('web.forget')}
                   </Button>
                 </div>
@@ -206,6 +206,7 @@ function InClaude() {
   )
 }
 
+// Every row button carries the skill's or the connector's name for the screen reader (R23).
 /** Installed connectors: one on the internet can be added in Claude.ai by its address; a local one only runs here (R22). */
 function Connectors() {
   const i18n = useI18n()
@@ -231,7 +232,7 @@ function Connectors() {
               <div className={cell.acts}>
                 {url && (
                   <>
-                    <Button small icon="copy" onClick={() => void a.copy(url)}>
+                    <Button small icon="copy" aria-label={t('a.named', t('web.copyUrl'), nameOf(e, entries, byId, i18n))} onClick={() => void a.copy(url)}>
                       {t('web.copyUrl')}
                     </Button>
                     <ExternalLink href={CLAUDE_CONNECTORS_URL} className={linkButtonClass()}>

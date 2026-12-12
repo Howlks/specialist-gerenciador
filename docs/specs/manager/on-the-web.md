@@ -30,6 +30,7 @@ R19. "Já enviei" (`webMarkSent`) records, per skill, the date and the hash of t
 R20. `webList` compares each sent skill with the installed one: `sent` while the hashes match or the item is no longer installed, `changed` when they differ, `new` before "Já enviei". A changed skill shows "Mudou desde o envio" (Changed since sent), whose tip says Claude.ai still has the old version, and "Enviar de novo" (Send again), at the top of "Para enviar". The window reads the list again when it opens the screen and after each scan.
 R21. "Enviar todas (n)" (Send all), shown with two or more skills to send, opens the tab and starts the copy on the click like R10, builds every pending item at once (R10), copies the folder path, loads the Claude.ai skills page in the tab and opens the folder, and shows a checklist: the steps for paste-the-folder-then-pick-the-file, the folder path with "Copiar caminho", one row per `.zip` not yet sent with its size and "Já enviei" (which turns into "Enviada"), "Mostrar a pasta", "Abrir a página de skills" and "Pronto". An item that fails is warned and the rest go on.
 R22. "Conectores" lists the installed MCP connectors. One whose transport is `http` or `sse` with an `https` address on a public host (not `localhost`, `.local`, a name without a dot, a loopback, private or link-local address) shows the address, "Copiar endereço" (Copy address) and "Abrir os conectores do Claude.ai" (`https://claude.ai/customize/connectors`), with the note "+ Add › Add custom connector". Any other says it only runs on this computer, with no action.
+R23. Each row button carries what it acts on for the screen reader, as "`<ação>`: `<nome>`" (`<action>`: `<name>`): "Enviar para o Claude.ai", "Enviar de novo", "Já enviei", "Mostrar arquivo" and "Tirar da lista" with the skill's name, "Copiar endereço" with the connector's, and each "Já enviei" of the R21 checklist with its `.zip` file. The visible text stays the same.
 
 ## Files
 
@@ -41,12 +42,13 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 - `apps/manager/src/agent/zip.ts` — in-house `.zip` builder
 - `apps/manager/src/agent/rpc.ts:272` — the `webList`, `webExport`, `webMarkSent`, `webForget` calls
 - `apps/manager/src/agent/account/account.ts:189` — upload record in the profile
-- `apps/manager/src/interface/src/state/actions.ts:278` — `webSend` (R10); `:308` — `webSendMany` (R21); `:341` — `webMarkSent`
+- `apps/manager/src/interface/src/state/actions.ts:286` — `webSend` (R10); `:316` — `webSendMany` (R21); `:349` — `webMarkSent`
 - `apps/manager/src/interface/src/lib/claude-web.ts:6` — the Claude.ai pages; `:23` — `remoteConnectorUrl` (R22)
 - `apps/manager/src/interface/src/features/web/rows.ts:34` — `webRows`, one row per skill; `:55` — `toSend`, changed first
 - `apps/manager/src/interface/src/features/web/WebScreen.tsx:253` — the screen; `:58` — the guide in place; `:16` — the disabled mark (R14); `:210` — connectors
 - `apps/manager/src/interface/src/features/web/WebGuide.tsx:8` — the steps for each system; `:22` — the path to paste
 - `apps/manager/src/interface/src/features/web/WebModal.tsx:15` — the checklist of "Enviar todas"
+- `apps/manager/src/interface/src/features/web/WebScreen.tsx:137` — the row buttons with the skill's or connector's name (R23)
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:97` — block in the drawer
 
 ## Tests
@@ -61,6 +63,7 @@ R22. "Conectores" lists the installed MCP connectors. One whose transport is `ht
 - `apps/manager/tests/interface/open-on-click.test.ts` — the empty tab opens on the click and gets the page later without `opener`; only a web address goes in; a blocked tab opens the usual way; with `ClipboardItem` the write starts on the click; without it the copy happens when the text arrives (R10).
 - `apps/manager/tests/interface/web-screen.test.tsx:122` — a window without the click tab (the demo) copies and then opens, as before; `:132` — without the key the tab of the click closes; `:143` — a window known to lack the key opens no tab on either button (R10, R12, R21).
 - `apps/manager/tests/interface/window.test.tsx` — the send, send-all and "Já enviei" actions change nothing on an empty (403) call.
+- `apps/manager/tests/interface/web-screen.test.tsx` — the row buttons and the checklist's "Já enviei" named with the skill, the connector or the file, in both languages (R23).
 - `no-item` has no test.
 
 ## Known failures

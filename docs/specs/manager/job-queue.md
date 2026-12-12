@@ -38,6 +38,7 @@ R27. Each `exec` or `shell` step has two limits: 15 minutes without any output a
 R28. The queue does not create a job when a job still in `queued`, `running` or `waiting`, of the same type, already covers all its items (`targets`): it returns that job. The same removal confirmed in two windows, or twice, runs once. A job without items is always a new one; a finished job covers nothing.
 R29. The queue lives only in the agent's memory: restarting the agent drops the jobs and their logs, and a job cut by a restart does not resume (its processes die with the agent). The history of what was installed, updated or removed is the `job` line in `log.md` R8.
 R30. An `fn` step has no queue time limit of its own: each program it opens has its own (the `claude` command from 1 to 5 minutes, `claude update` 5 minutes, the wait for the administrator window 15 minutes, the trash 10 minutes), and the approval wait ends at 30 minutes (R12); the other `fn` steps are file operations.
+R31. A job's head opens and closes it on a click (R16). For the keyboard and the screen reader, the arrow at the end of the head is its own button, named "Passos e log: `<título>`" (Steps and log: `<title>`), with `aria-expanded`; it points down when closed and up when open, so it never looks like an "x" next to "Cancelar". The head itself is not a button, so "Cancelar" (Cancel) is never inside another button, and "Cancelar" carries the job's title for the screen reader ("Cancelar: `<título>`"). The log takes the focus to scroll and is a region named "Log da tarefa" (Task log).
 
 ## Files
 
@@ -46,7 +47,8 @@ R30. An `fn` step has no queue time limit of its own: each program it opens has 
 - `apps/manager/src/agent/controller.ts:245` — what runs after each job
 - `apps/manager/src/agent/exec.ts:125` — child processes; `:276` — the job mark on each process and killing only its own
 - `apps/manager/src/interface/src/features/activity/ActivityScreen.tsx:42` — which jobs open and "Limpar" (Clear)
-- `apps/manager/src/interface/src/features/activity/JobCard.tsx:20` — job card
+- `apps/manager/src/interface/src/features/activity/JobCard.tsx:19` — job card; the head, the arrow and "Cancelar" (R31)
+- `apps/manager/src/interface/src/features/activity/JobLog.tsx:5` — the log, a named region (R31)
 - `apps/manager/src/interface/src/features/activity/ManualSteps.tsx:9` — "Sua vez" (Your turn)
 - `apps/manager/src/interface/src/state/events.ts:13` — job reaching the window and end toast
 - `apps/manager/src/interface/src/lib/notify.ts:12` — permission request (`:12`) and notification (`:26`)
@@ -57,7 +59,9 @@ R30. An `fn` step has no queue time limit of its own: each program it opens has 
 - `apps/manager/tests/agent/install-plan.test.ts` — a folder that already exists and is not a clone of the address fails without changes; a clone of the same address is skipped (R8); the fetch and checkout of the analyzed commit run only after a fresh clone, and a failed fetch removes that clone so the next install clones again (R8).
 - `apps/manager/tests/interface/regressions.test.tsx` — the "há quanto tempo" (how long ago) moves forward with the screen open.
 - `apps/manager/tests/agent/installed-and-discover-screens.test.ts` and `apps/manager/tests/interface/installed-and-discover-screens.test.tsx` — "Limpar" (Clear) sends the `jobs` event and the window replaces the list (R14).
-- Approving and cancelling from the window, opening and closing jobs and the end toasts have no test.
+- `apps/manager/tests/interface/ux-audit-2.test.tsx` — the arrow button with the job's name and `aria-expanded`, opening and closing from it and from the head, "Cancelar" with the title and outside any button, the named log, in Portuguese and English (R31).
+- `apps/manager/tests/agent/ux-audit-styles.test.ts` — the arrow is a plain button that turns up when open (R31).
+- Approving and cancelling from the window and the end toasts have no test.
 
 ## Known failures
 

@@ -84,7 +84,7 @@ export function UsageBody() {
       </Tiles>
       <ContextShare />
       <Card>
-        <Sparkline label={t('u.perDay')} days={lastDays(days)} perDay={tt.perDay || {}} />
+        <Sparkline label={`${t('u.perDay')} · ${t('u.days', days)}`} days={lastDays(days)} perDay={tt.perDay || {}} />
       </Card>
       <SectionHeader title={t('u.top')} sub={t('u.topSub')} />
       {used.length ? (

@@ -61,6 +61,8 @@ async function setup({ lang = 'pt' as 'pt' | 'en', os = 'win' as OS, entries = [
 }
 
 const rowOf = (name: string) => screen.getByText(name).closest('[role="row"]') as HTMLElement
+/** A row button by its visible text: the screen reader name adds the skill's or connector's name after :  (R23). */
+const btn = (text: string) => new RegExp('^' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(: |$)')
 
 test('a disabled skill is still offered with the disabled mark, in both languages (R14)', async () => {
   for (const lang of ['pt', 'en'] as const) {
@@ -73,7 +75,7 @@ test('a disabled skill is still offered with the disabled mark, in both language
     expect(within(name('levada')).getByText(mark)).toBeTruthy()
     expect(within(name('ligada')).queryByText(mark)).toBeNull()
     // The disabled one has the send button like the enabled one; the sent one is in "Já no Claude.ai".
-    expect(screen.getAllByRole('button', { name: T['web.send'] as string }).length).toBe(2)
+    expect(screen.getAllByRole('button', { name: btn(T['web.send'] as string) }).length).toBe(2)
     expect(screen.getByText(T['web.sentH'] as string)).toBeTruthy()
     cleanup()
   }
@@ -82,7 +84,7 @@ test('a disabled skill is still offered with the disabled mark, in both language
 test('"Enviar para o Claude.ai": opens the tab on the click, builds, copies the full path, loads the skills page, shows the file and the guide in place (R10)', async () => {
   for (const [lang, os] of [['pt', 'win'], ['en', 'mac'], ['pt', 'linux']] as const) {
     const { api, store, handoff, openOnClick, T } = await setup({ lang, os, entries: [skill('revisar')] })
-    fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: T['web.send'] as string }))
+    fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: btn(T['web.send'] as string) }))
     await waitFor(() => expect(screen.getByText(T['web.guideH'] as string)).toBeTruthy())
     const path = `${FOLDER}/revisar.zip`
     expect(api.webExport).toHaveBeenCalledWith('skill:revisar')
@@ -100,18 +102,18 @@ test('"Enviar para o Claude.ai": opens the tab on the click, builds, copies the 
     expect(screen.getByText(T['web.copied'] as string)).toBeTruthy()
     expect(screen.getByText(path)).toBeTruthy()
     const guide = screen.getByRole('cell', { name: T['web.guideH'] as string })
-    fireEvent.click(within(guide).getByRole('button', { name: T['web.markSent'] as string }))
+    fireEvent.click(within(guide).getByRole('button', { name: btn(T['web.markSent'] as string) }))
     await waitFor(() => expect(store.get().webGuide).toBeNull())
     expect(api.webMarkSent).toHaveBeenCalledWith('skill:revisar', ['revisar'], true)
     // Sent: the row moves to "Já no Claude.ai".
-    await waitFor(() => expect(within(rowOf('revisar')).getByRole('button', { name: T['web.forget'] as string })).toBeTruthy())
+    await waitFor(() => expect(within(rowOf('revisar')).getByRole('button', { name: btn(T['web.forget'] as string) })).toBeTruthy())
     cleanup()
   }
 })
 
 test('when the browser refuses the copy, the guide says so and offers "Copiar caminho" (R10)', async () => {
   const { api, handoff, T } = await setup({ entries: [skill('revisar')], copyOk: false })
-  fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
+  fireEvent.click(screen.getByRole('button', { name: btn(T['web.send'] as string) }))
   await waitFor(() => expect(screen.getByText(T['web.copyFail'] as string)).toBeTruthy())
   expect(handoff.copy).toHaveBeenCalledWith(`${FOLDER}/revisar.zip`)
   fireEvent.click(screen.getByRole('button', { name: T['web.copyPath'] as string }))
@@ -121,7 +123,7 @@ test('when the browser refuses the copy, the guide says so and offers "Copiar ca
 
 test('a window without the click tab (the demo) copies first and then opens the page, as before (R10)', async () => {
   const { api, T } = await setup({ entries: [skill('revisar')], handoff: false })
-  fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
+  fireEvent.click(screen.getByRole('button', { name: btn(T['web.send'] as string) }))
   await waitFor(() => expect(screen.getByText(T['web.guideH'] as string)).toBeTruthy())
   const path = `${FOLDER}/revisar.zip`
   expect(api.copy).toHaveBeenCalledWith(path)
@@ -132,7 +134,7 @@ test('a window without the click tab (the demo) copies first and then opens the 
 test('without the window key nothing is copied or opened, and the tab of the click closes (R10, R12)', async () => {
   const { api, handoff, T, store } = await setup({ entries: [skill('revisar')] })
   api.webExport.mockResolvedValueOnce(null as never)
-  fireEvent.click(screen.getByRole('button', { name: T['web.send'] as string }))
+  fireEvent.click(screen.getByRole('button', { name: btn(T['web.send'] as string) }))
   await waitFor(() => expect(handoff.load).toHaveBeenCalledWith(null))
   expect(handoff.copy).toHaveBeenCalledWith(null)
   expect(api.copy).not.toHaveBeenCalled()
@@ -145,7 +147,7 @@ test('a window known to lack the key opens no tab at all, not even for a moment,
   const { api, openOnClick, T, store } = await setup({ entries })
   store.set({ needWindow: true })
   api.webExport.mockResolvedValue(null as never)
-  fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: T['web.send'] as string }))
+  fireEvent.click(within(rowOf('revisar')).getByRole('button', { name: btn(T['web.send'] as string) }))
   await waitFor(() => expect(api.webExport).toHaveBeenCalledTimes(1))
   fireEvent.click(screen.getByRole('button', { name: (T['web.sendAll'] as (n: number) => string)(2) }))
   await waitFor(() => expect(api.webExport).toHaveBeenCalledTimes(2))
@@ -171,7 +173,7 @@ test('"Enviar todas (n)": builds every pending item, copies the folder, opens it
     expect(within(dialog).getByText(T['web.g3Many'] as string)).toBeTruthy()
     const items = within(dialog).getAllByRole('listitem').filter((li) => li.textContent?.includes('.zip'))
     expect(items.map((li) => within(li).getByText(/\.zip$/).textContent).sort()).toEqual(['a.zip', 'b.zip'])
-    fireEvent.click(within(items.find((li) => li.textContent?.includes('b.zip'))!).getByRole('button', { name: T['web.markSent'] as string }))
+    fireEvent.click(within(items.find((li) => li.textContent?.includes('b.zip'))!).getByRole('button', { name: btn(T['web.markSent'] as string) }))
     await waitFor(() => expect(api.webMarkSent).toHaveBeenCalledWith('plugin:p@m', ['b'], true))
     await waitFor(() => expect(within(dialog).getByText(T['web.sentOk'] as string)).toBeTruthy())
     cleanup()
@@ -190,7 +192,27 @@ test('a skill that changed since the upload goes to the top with "Mudou desde o 
     expect(names).toEqual(['zeta', 'alfa'])
     const row = rowOf('zeta')
     expect(within(row).getByText(T['web.changed'] as string).closest('[title]')?.getAttribute('title')).toBe(T['web.changedTip'])
-    expect(within(row).getByRole('button', { name: T['web.sendAgain'] as string })).toBeTruthy()
+    expect(within(row).getByRole('button', { name: btn(T['web.sendAgain'] as string) })).toBeTruthy()
+    cleanup()
+  }
+})
+
+test('every row button carries the skill, the file or the connector in its name, in both languages (R23)', async () => {
+  for (const lang of ['pt', 'en'] as const) {
+    const mcp: Entry = { key: 'mcp:supabase', source: 'mcp', id: 'supabase', name: 'supabase', itemId: null, kind: 'mcp', enabled: true, transport: 'http', description: 'https://mcp.supabase.com/mcp', can }
+    const entries = [skill('alfa'), skill('zeta'), skill('beta'), mcp]
+    const web = [{ key: 'skill:zeta', name: 'zeta', itemId: null, at: '2026-11-01', files: [zip('zeta', { sentAt: '2026-11-01', state: 'sent' })] }]
+    const { T } = await setup({ lang, entries, web })
+    const named = (k: keyof typeof T, name: string) => (T['a.named'] as (a: string, b: string) => string)(T[k] as string, name)
+    expect(within(rowOf('alfa')).getByRole('button', { name: named('web.send', 'alfa') })).toBeTruthy()
+    expect(within(rowOf('zeta')).getByRole('button', { name: named('web.show', 'zeta') })).toBeTruthy()
+    expect(within(rowOf('zeta')).getByRole('button', { name: named('web.forget', 'zeta') })).toBeTruthy()
+    expect(within(rowOf('supabase')).getByRole('button', { name: named('web.copyUrl', 'supabase') })).toBeTruthy()
+    // The checklist of "Enviar todas": one "Já enviei" per file, each with its file.
+    fireEvent.click(screen.getByRole('button', { name: (T['web.sendAll'] as (n: number) => string)(2) }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('button', { name: named('web.markSent', 'alfa.zip') })).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: named('web.markSent', 'beta.zip') })).toBeTruthy()
     cleanup()
   }
 })
@@ -200,7 +222,7 @@ test('connectors: an online one copies its address and opens the Claude.ai conne
     const mcp = (id: string, transport: string, description: string): Entry => ({ key: 'mcp:' + id, source: 'mcp', id, name: id, itemId: null, kind: 'mcp', enabled: true, transport, description, can })
     const entries = [mcp('supabase', 'http', 'https://mcp.supabase.com/mcp'), mcp('playwright', 'stdio', 'npx @playwright/mcp@latest')]
     const { api, T } = await setup({ lang, entries })
-    fireEvent.click(within(rowOf('supabase')).getByRole('button', { name: T['web.copyUrl'] as string }))
+    fireEvent.click(within(rowOf('supabase')).getByRole('button', { name: btn(T['web.copyUrl'] as string) }))
     await waitFor(() => expect(api.copy).toHaveBeenCalledWith('https://mcp.supabase.com/mcp'))
     expect(within(rowOf('supabase')).getByRole('link', { name: T['web.openConnectors'] as string }).getAttribute('href')).toBe(CLAUDE_CONNECTORS_URL)
     expect(within(rowOf('playwright')).getByText(T['web.conLocal'] as string)).toBeTruthy()
