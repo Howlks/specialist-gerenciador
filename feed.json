@@ -7,10 +7,10 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.30.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.30.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.30.0 · Manager release: Specialist Agent 3.17.0 to 3.30.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.30.0. Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header\n\nManager release: Specialist Agent 3.17.0 to 3.30.0. Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header",
+   "id": "release:3.31.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.31.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.31.0 · Manager release: Specialist Agent 3.17.0 to 3.31.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.31.0. Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack\n\nManager release: Specialist Agent 3.17.0 to 3.31.0. Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
@@ -122,16 +122,6 @@
    "title": "Versão do gerenciador: Specialist Agent 3.4.0 a 3.6.0 · Manager release: Specialist Agent 3.4.0 to 3.6.0",
    "content_text": "Versão do gerenciador: Specialist Agent 3.4.0 a 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view Share the reading module for items outside the catalog Window drawer in tabs like the site\n\nManager release: Specialist Agent 3.4.0 to 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view Share the reading module for items outside the catalog Window drawer in tabs like the site",
    "date_published": "2026-12-05T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "release:3.3.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.3.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.3.0 · Manager release: Specialist Agent 3.3.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.3.0. Show where each most called agent comes from Send skills to Claude.ai with one click per skill Replace the quick cards and terminal with three steps Add the browse block to the home page Add the demo clips Add the example conversation to the hero\n\nManager release: Specialist Agent 3.3.0. Show where each most called agent comes from Send skills to Claude.ai with one click per skill Replace the quick cards and terminal with three steps Add the browse block to the home page Add the demo clips Add the example conversation to the hero",
-   "date_published": "2026-12-04T12:00:00Z",
    "tags": [
     "app"
    ]
