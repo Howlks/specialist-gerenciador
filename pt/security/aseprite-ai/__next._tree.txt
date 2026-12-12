@@ -1,11 +1,11 @@
 :HL["/_next/static/chunks/3c0bet6u0w4gj.css","style"]
 :HL["/_next/static/chunks/2ofyq_i17pjxo.css","style"]
 :HC["/",""]
-:HL["/_next/static/chunks/3b940g0gw7wd0.css","style"]
-:HL["/_next/static/chunks/43ubz2pp-ofwx.css","style"]
+:HL["/_next/static/chunks/154bl5qc7-n_l.css","style"]
+:HL["/_next/static/chunks/3k-3_1_8ml5l0.css","style"]
 5:[["children",{"s":"__PAGE__","h":160}]]
 4:[["children",{"s":{"n":"id","t":"d","k":"aseprite-ai","s":[]},"h":65632,"c":"$Q5"}]]
 3:[["children",{"s":"security","h":131168,"c":"$Q4"}]]
 2:[["children",{"s":"pt","h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"(legal-pt)","h":131184,"c":"$Q2"}]]
-0:{"b":"LRgCOHur-OFc8BBk0nY53","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"WMqIsf9CsOxi1N4pVdxIn","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
