@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · `/llms.txt` on the site: the brand, the slogan, a paragraph of facts and links to the main pages, the catalog, the feed, the repository, the npm package and every official pack, found missing by the first GEO audit (`specs/site/seo.md` R19) · #323
+- 2026-12-12 · Video cuts pack "Cortes de vídeo no seu PC": the in-house skill `video-cuts` checks ffmpeg and a local Whisper, transcribes on the PC, suggests cuts with the hook copied from the transcript and runs ffmpeg only on approved cuts, with `-n` into new files; plus Whisper and Auto-Editor, and the skill inherits Whisper's PC verdict through `req.from` (`specs/operations/house-skills.md` R10 to R16) · #324
+- 2026-12-12 · `/llms.txt` on the site: the brand, the slogan, a paragraph of facts and links to the main pages, the catalog, the feed, the repository, the npm package and every official pack, found missing by the first GEO audit (`specs/site/seo.md` R19) · #323 · 3.40.0
 - 2026-12-12 · GEO pack "GEO: sua marca nas respostas das IAs": the in-house skill `brand-in-ai-answers`, hosted in `skills/`, asks the running agent 10 buyer questions without and with web search and writes a dated report with a fixed no-promise disclaimer, plus geo-seo-claude; the first report audits Specialist Agent itself (`specs/operations/house-skills.md`) · #322 · 3.39.0
 - 2026-12-12 · Reference setups: packs built by curation from a public source, with the author, the link, the day checked and a summary, on the site's pack card and page and in the manager's Packs screen; first three: Affaan Mustafa, Remotion and Addy Osmani (`specs/core/reference-setups.md`) · #321 · 3.38.0
 - 2026-12-12 · Community tips: a short tip about an item, sent as an issue with `tip` and approved by curation, shows in the item's Details tab on the site and in the manager, which downloads `/tips.json` once a day (`specs/operations/community-tips.md`) · #319 · 3.37.0
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · "Em alta na semana" on Explore with a way to support the project, and the Amazon Associates line when the tag is on (`specs/site/trending-week.md`) · #317 · 3.34.0
 - 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #315 · 3.33.0
 - 2026-12-12 · English as the default language: the site's HTML comes out in English; a Portuguese browser or a Brazil time zone switches to Portuguese (`specs/site/language.md`) · #314 · 3.32.0
-- 2026-12-12 · Pack cover in the manager's Packs screen, the same as the site's (`specs/manager/packs-screen.md` R18) · #313 · 3.31.0

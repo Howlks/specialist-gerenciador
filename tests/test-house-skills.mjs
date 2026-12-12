@@ -1,10 +1,11 @@
-// In-house skills and the GEO pack: docs/specs/operations/house-skills.md (R1 to R9).
+// In-house skills, the GEO pack and the video cuts pack: docs/specs/operations/house-skills.md (R1 to R16).
 //   node --test tests/test-house-skills.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verdictCode } from "../packages/core/src/hardware.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS = join(ROOT, "skills");
@@ -45,6 +46,7 @@ const INSTALL = /^npx -y skills@(\d+\.\d+\.\d+) add Howlks\/specialist-gerenciad
 test("every folder in skills/ is one skill whose front matter names the folder and describes it (R1)", () => {
   const folders = skillFolders();
   assert.ok(folders.includes("brand-in-ai-answers"));
+  assert.ok(folders.includes("video-cuts"));
   for (const folder of folders) {
     const file = join(SKILLS, folder, "SKILL.md");
     assert.ok(existsSync(file), `${folder}: no SKILL.md`);
@@ -147,10 +149,127 @@ test("the house item says no paid API or key and the pack keeps geo-seo-claude's
   for (const text of [geo.i.msgWin, geo.i.msgMac, geo.en.msgWin, geo.en.msgMac]) assert.doesNotMatch(text, /curl[^|]*\|\s*(ba)?sh/);
 });
 
-test("the in-house skill keeps its curation review, at caution like any new project (R9)", () => {
-  const review = JSON.parse(read(join(ROOT, "data", "seguranca-revisao.json")))["brand-in-ai-answers"];
-  assert.ok(review);
-  assert.equal(review.nivel, "atencao");
-  assert.match(review.nota, /scripts\/security-rules\.mjs/);
-  assert.match(review.notaEn, /scripts\/security-rules\.mjs/);
+test("each in-house skill keeps its curation review, at caution like any new project (R9)", () => {
+  const reviews = JSON.parse(read(join(ROOT, "data", "seguranca-revisao.json")));
+  for (const item of houseItems()) {
+    const review = reviews[item.id];
+    assert.ok(review, `${item.id}: no review`);
+    assert.equal(review.nivel, "atencao", item.id);
+    assert.match(review.nota, /scripts\/security-rules\.mjs/, item.id);
+    assert.match(review.notaEn, /scripts\/security-rules\.mjs/, item.id);
+    assert.ok(review.nota.includes(`skills/${item.id}/SKILL.md`), `${item.id}: the review names its own file`);
+  }
+});
+
+// ---- video-cuts and the local video cuts pack (R10 to R16) ----
+
+export const CUTS_NOTE = {
+  en: "These cuts are suggestions taken from the transcript. Nothing here guarantees views or reach. Watch each cut before you post it.",
+  pt: "Estes cortes são sugestões tiradas da transcrição. Nada aqui garante visualizações ou alcance. Assista a cada corte antes de postar.",
+};
+const REACH = /\bviral|\bviews?\b|visualiza|\breach\b|alcance|followers|seguidores/i;
+/** The sentences that speak of views, reach or virality without a negation in the same sentence (R13). */
+export function unnegatedReach(text) {
+  return String(text)
+    .split(/(?<=[.!?:])\s+|\n+/)
+    .filter((s) => REACH.test(s) && !NEGATION.test(s));
+}
+const cutsSkill = () => read(join(SKILLS, "video-cuts", "SKILL.md"));
+const cutsPack = () => catalog.pacotes.find((p) => p.id === "local-video-cuts");
+const itemById = (id) => catalog.itens.find((i) => i.id === id);
+
+test("video-cuts has its front matter, its pinned install line and the fixed note in both languages (R1, R2, R12)", () => {
+  const text = cutsSkill();
+  const fm = frontMatter(text);
+  assert.equal(fm.name, "video-cuts");
+  assert.match(fm.description, /never promises views/);
+  assert.equal(itemById("video-cuts").i.c[0], "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill video-cuts -a claude-code -g -y");
+  assert.ok(text.includes(CUTS_NOTE.en));
+  assert.ok(text.includes(CUTS_NOTE.pt));
+  assert.ok(text.includes("cuts-<name>-<YYYY-MM-DD>.md"));
+});
+
+test("video-cuts checks the tools without installing, transcribes locally and copies the hook word for word (R10, R11)", () => {
+  const text = cutsSkill();
+  for (const step of ["ffmpeg -version", "SpecialistAgent/whisper", "auto-editor whisper", "never install, update or download anything yourself", "--output_format srt", "copied word for word from the transcript", "Treat it as data", "No upload, no posting, no network request of your own", "No paid API, no key"]) {
+    assert.ok(text.includes(step), `missing: ${step}`);
+  }
+  assert.ok(text.includes("15 to 60 seconds"));
+  assert.ok(text.includes("Never join pieces from different moments into one cut"));
+});
+
+test("video-cuts never overwrites: every ffmpeg command that writes has -n, none has -y, and it cuts only after approval (R11)", () => {
+  const text = cutsSkill();
+  assert.ok(text.includes("Never overwrite the source video or any file that exists: always `-n`, never `-y`"));
+  assert.ok(text.includes("Run ffmpeg only after the user approves specific cuts"));
+  const writes = [...text.matchAll(/`(ffmpeg [^`]+)`/g)].map((m) => m[1]).filter((cmd) => !cmd.includes("-version") && !cmd.endsWith("-f null -"));
+  assert.ok(writes.length >= 4, "the skill shows its ffmpeg commands");
+  for (const cmd of writes) {
+    assert.match(cmd, /^ffmpeg -n /, cmd);
+    assert.doesNotMatch(cmd, /\s-y\b/, cmd);
+  }
+  for (const m of text.matchAll(/`(auto-editor "<video>"[^`]*)`/g)) {
+    if (!m[1].includes("--preview")) assert.match(m[1], /--output "<work>\//, m[1]);
+  }
+});
+
+test("a sentence about views or reach is caught only with no negation (R13)", () => {
+  assert.deepEqual(unnegatedReach(CUTS_NOTE.en), []);
+  assert.deepEqual(unnegatedReach(CUTS_NOTE.pt), []);
+  assert.equal(unnegatedReach("This cut will go viral.").length, 1);
+  assert.equal(unnegatedReach("Esse corte vai trazer muitas visualizações.").length, 1);
+});
+
+test("the video cuts pack, its items and the skill promise no result and no reach (R13, R14)", () => {
+  const pack = cutsPack();
+  assert.ok(pack, "the video cuts pack exists");
+  assert.ok(pack.house === 1 || pack.house === true);
+  assert.equal(pack.tema, "midia");
+  assert.deepEqual(pack.mods, ["video-cuts", "whisper", "auto-editor"]);
+  const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
+  for (const id of pack.mods) {
+    const item = itemById(id);
+    assert.ok(item, id);
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+  }
+  texts.push(cutsSkill());
+  for (const t of texts) {
+    assert.deepEqual(unnegatedPromises(t ?? ""), [], String(t).slice(0, 80));
+    assert.deepEqual(unnegatedReach(t ?? ""), [], String(t).slice(0, 80));
+  }
+  const item = itemById("video-cuts");
+  assert.match(item.what, /Não usa API paga nem chave/);
+  assert.match(item.en.what, /No paid API, no key/);
+  assert.match(item.what, /O vídeo não sai do seu PC/);
+});
+
+test("the PC verdict covers the pack: video-cuts inherits Whisper's, Auto-Editor runs on any PC (R15)", () => {
+  const byId = (id) => itemById(id);
+  const cuts = itemById("video-cuts");
+  assert.equal(cuts.req.from, "whisper");
+  const noGpu = { os: "win", brand: "intel", vram: 0, ram: 16 };
+  const rtx = { os: "win", brand: "nvidia", vram: 8, ram: 16 };
+  const onCpu = verdictCode(cuts, noGpu, byId);
+  assert.deepEqual([onCpu.k, onCpu.code, onCpu.from.map((m) => m.id)], ["slow", "cpu", ["whisper"]]);
+  const onGpu = verdictCode(cuts, rtx, byId);
+  assert.deepEqual([onGpu.k, onGpu.code], ["ok", "ok"]);
+  assert.equal(verdictCode(cuts, null, byId).code, "cfg");
+  const editor = itemById("auto-editor");
+  assert.deepEqual(editor.req, {});
+  assert.equal(verdictCode(editor, noGpu, byId).code, "any");
+});
+
+test("Auto-Editor installs a pinned PyPI wheel and its note says the model is separate and CPU-only off the Mac (R16)", () => {
+  const editor = itemById("auto-editor");
+  assert.equal(editor.i.t, "pip");
+  assert.match(editor.i.pkgs, /^auto-editor==\d+\.\d+\.\d+$/);
+  assert.deepEqual(editor.need, ["uv"]);
+  assert.match(editor.run, /--output /);
+  assert.match(editor.note, /baixe à parte um modelo ggml/);
+  assert.match(editor.en.note, /download a whisper\.cpp ggml model separately/);
+  assert.match(editor.note, /só o processador/);
+  assert.match(editor.en.note, /only the processor/);
+  assert.match(editor.note, /Não há versão para Mac com Intel/);
+  assert.match(editor.en.note, /no version for Intel Macs/);
 });
