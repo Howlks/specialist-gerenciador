@@ -121,7 +121,22 @@ export interface Pack {
   added?: string
   avancado?: number | boolean
   risco?: string
+  /** Reference setup (core/reference-setups.md R1): the public source curation built the pack from. */
+  source?: PackSource
+  /** Curation's summary of the source, with the English one in `en.summary`. */
+  summary?: string
+  /** Names the source uses that the catalog does not have. */
+  missing?: string[]
   [field: string]: unknown
+}
+
+export interface PackSource {
+  author: string
+  /** Always `https:`; only shown as a link, never fetched. */
+  url: string
+  title?: string
+  /** The day curation checked the source, `AAAA-MM-DD`. */
+  checked: string
 }
 
 export interface Environment {

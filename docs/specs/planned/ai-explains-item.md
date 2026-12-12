@@ -33,7 +33,7 @@ R11. The explanation does not replace the advanced-use warning: `advancedUse` st
 ## Files
 
 - `packages/core/src/guia.ts` (new, from guides-and-tips) — optional `plano`, `discoDe`, `acessoDe`, `leuDe` exported and `textoDoTipo(catalogo, kind, lang)` (R1, R2, R7)
-- `packages/core/src/types.ts:133` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
+- `packages/core/src/types.ts:148` — `Catalog` gains `tiposInfo?` and `en?`, today read by cast (`packages/core/src/filters.ts:342`)
 - `packages/cli/src/mcp/tools.ts:273` — `get_item` with `guia` (R1 to R4); `:311` — `install_plan` with `guia`, `comoFunciona` and `naoConfere` (R5, R6)
 - `packages/cli/src/mcp/tools.ts:108` — `TOOLS`, descriptions and `short` (R10); `:166` — `prune` (R3, R8)
 - `docs/specs/core/mcp-connector.md`, `docs/specs/planned/guides-and-tips.md`, `docs/specs/planned/hosted-connector.md` — change together

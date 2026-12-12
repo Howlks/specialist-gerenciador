@@ -268,6 +268,14 @@ export const base = {
   'packs.sub': (n) => `${n} combos prontos, separados por tema`,
   'pack.done': 'Pack completo',
   'pack.progress': (g, n) => `${g} de ${n} instalados`,
+  // Reference setup (core/reference-setups.md R9, R11).
+  'ref.tag': 'Setup de referência',
+  'ref.source': 'Fonte:',
+  'ref.newTab': 'abre em outra aba',
+  'ref.checked': (date) => `Conferido em ${date}`,
+  'ref.missing': (names) => `Fora do catálogo: ${names}`,
+  'ref.note': 'Montado pela curadoria a partir de uma fonte pública. Não é um pack do autor nem foi aprovado por ele.',
+  'ref.stale': 'Conferido há mais de 6 meses: o setup pode ter mudado.',
   // Installed: the first check panel and the tabs.
   'inst.checking': 'Procurando atualizações',
   'inst.checkingSub': 'Comparando cada item com a versão mais nova.',

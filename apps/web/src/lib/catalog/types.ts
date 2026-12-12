@@ -2,6 +2,7 @@
 import type { ItemClaim } from '@specialist-agent/core/claim'
 import type { ConnectorTool, ToolsSource } from '@specialist-agent/core/connector-tools'
 import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
+import type { PackSource } from '@specialist-agent/core/types'
 
 
 export type Environment = 'chat' | 'ccweb' | 'ccpc' | 'app'
@@ -46,6 +47,8 @@ export interface TextsEn {
   poderes?: string[]
   goal?: string
   pitch?: string
+  /** Curation's summary of a reference setup (core/reference-setups.md R1). */
+  summary?: string
   /** Advanced use: the risk warning and the network one. */
   risco?: string
   rede?: string
@@ -172,6 +175,10 @@ export interface Pack {
   /** Advanced-use pack: shows the "risco" warning before installing. */
   avancado?: number | boolean
   risco?: string
+  /** Reference setup (core/reference-setups.md R1): the public source, curation's summary and what the catalog lacks. */
+  source?: PackSource
+  summary?: string
+  missing?: string[]
   en?: TextsEn
 }
 

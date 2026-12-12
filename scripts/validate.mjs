@@ -11,6 +11,7 @@ import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts"
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
 import { MAX_PACK_VIDEOS, PREVIEW_CLIP, PREVIEW_IMAGE, videoPlatform } from "../packages/core/src/media.ts";
 import { COMMIT_RE, installLines, shownTexts, unpinnedPackages } from "../packages/core/src/pinning.ts";
+import { referenceProblems, referenceThemeProblems, staleSources } from "../packages/core/src/reference-setup.ts";
 import { coverProblems, readCovers } from "./covers.mjs";
 
 const INSTALL_TYPES = {
@@ -255,7 +256,8 @@ function validateShape(catalogo, estatisticas) {
 }
 
 // `covers` is what readCovers found in apps/web/public/covers (pack-cover R2); without it, no cover file is checked.
-export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash, covers }) {
+// `hoje` is the build's clock (reference-setups R4): a reference setup checked after it is refused. Without it, today.
+export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash, covers, hoje = new Date() }) {
   const shape = validateShape(catalogo, estatisticas);
   if (shape.length) return shape;
   const errors = [];
@@ -312,7 +314,10 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (p.cover !== undefined) errors.push(`pack ${p.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`);
     errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
+    // Reference setup (reference-setups R1 to R3): the source, curation's summary and what the catalog lacks.
+    errors.push(...referenceProblems(p, `pack ${p.id}`, hoje));
   }
+  errors.push(...referenceThemeProblems(catalogo.temas, catalogo.en?.temas));
   if (covers) errors.push(...coverProblems(covers, catalogo));
   return errors;
 }
@@ -327,4 +332,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const c = read("data/catalogo.json");
   console.log(`Catálogo ok: ${c.itens.length} projetos e ${c.pacotes.length} packs.`);
+  // A stale source does not stop the build (reference-setups R4): curation reads it again.
+  const stale = staleSources(c.pacotes, new Date());
+  if (stale.length) console.log(`Reference setups to check again (over 180 days): ${stale.map((s) => `${s.id} (${s.checked})`).join(", ")}`);
 }

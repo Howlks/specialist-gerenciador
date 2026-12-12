@@ -47,11 +47,11 @@ R36. In the default view, "Em alta na semana" ("Trending this week") sits above 
 R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items open side by side on `/compare` ([compare-items.md](compare-items.md)).
 
 ## Files
-- `packages/core/src/filters.ts:535` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:537` — `failedRules`, the rule of each filter
 - `apps/web/src/features/explore/ExploreTabs.tsx:10` — `ExploreTabs`, the two tabs (R35)
 - `packages/core/src/filters.ts:346` and `:385` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:591` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:672` and `:699` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:593` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:674` and `:701` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:47` — `forSite`, the values the site never offers (R25)
 - `apps/web/src/features/explore/Explore.tsx:27` — `useFilterContext`, user context (PC, installed); `:47` — `Explore`, the screen

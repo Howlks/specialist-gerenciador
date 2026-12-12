@@ -44,7 +44,7 @@ R27. Blocked item: `isBlockedItem` is true when `seg.revisado.bloqueado` is exac
 - `packages/core/src/plan.ts:195` — `planNotices`; `:216` — `planWarnings`
 - `packages/core/src/plan.ts:285` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
-- `packages/core/src/catalog.ts:328` — `isNew`; `:331` — `securityLevel`
+- `packages/core/src/catalog.ts:330` — `isNew`; `:333` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
 - `packages/core/src/ai-recipe.ts:124` — `aiRecipe`, the Cursor and Codex recipe (R1)
 - `packages/core/src/pinning.ts:152` — `pinnedCommit`; `:165` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)

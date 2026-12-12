@@ -269,6 +269,14 @@ export const base = {
   'packs.sub': (n) => `${n} ready-made combos, grouped by theme`,
   'pack.done': 'Pack complete',
   'pack.progress': (g, n) => `${g} of ${n} installed`,
+  // Reference setup (core/reference-setups.md R9, R11).
+  'ref.tag': 'Reference setup',
+  'ref.source': 'Source:',
+  'ref.newTab': 'opens in a new tab',
+  'ref.checked': (date) => `Checked on ${date}`,
+  'ref.missing': (names) => `Not in the catalog: ${names}`,
+  'ref.note': 'Put together by curation from a public source. It is not a pack by the author, and the author did not endorse it.',
+  'ref.stale': 'Checked more than 6 months ago: the setup may have changed.',
   // Installed: the first check panel and the tabs.
   'inst.checking': 'Looking for updates',
   'inst.checkingSub': 'Comparing each item with its newest version.',

@@ -10,7 +10,7 @@ Shows the catalog packs by theme, with each one's progress on this computer and 
 
 R1. The top shows the total number of packs.
 R2. Filter by theme: "todos" (All) and one chip per theme in `catalog.temas` that has at least 1 pack, with the count. A pack with a theme outside `catalog.temas` gets no chip and only shows in "todos" (All). The chosen theme lives in the in-memory store: it stays the same when switching screens and goes back to "todos" (All) on reload. A stored theme that no longer has a pack (the catalog changed) counts as "todos" (All), so the screen never shows an empty list with no chip pressed. The chips are a group named "Filtrar por tema" (Filter by theme).
-R3. Card: theme, "Uso avançado" (Advanced use) mark, name, tagline (`pitch`), goal, items (with what is already installed marked), progress bar and "`<instalados>` de `<total>` instalados" (`<installed>` of `<total>` installed).
+R3. Card: theme ("Setup de referência", Reference setup, on a reference setup), "Uso avançado" (Advanced use) mark, name, tagline (`pitch`), goal, the source block of a reference setup ([../core/reference-setups.md](../core/reference-setups.md) R9, R10: a plain link that never calls the agent), items (with what is already installed marked), progress bar and "`<instalados>` de `<total>` instalados" (`<installed>` of `<total>` installed).
 R4. Pack items that do not exist in the catalog are ignored in the count, the list, the plan and the videos.
 R5. With missing items: "Instalar o pack" (Install the pack) (none installed) or "Instalar o que falta (n)" (Install what's missing (n)) (some installed). The button opens the plan with only the missing items. For the screen reader, its name also carries the pack: "Instalar o pack: `<nome>`" (Install the pack: `<name>`). Progress and button wrap to two lines when they do not fit on one, in either language.
 R6. With everything installed, it shows "Pack completo" (Pack complete) in place of the button.
@@ -31,7 +31,7 @@ R19. A missing item curation blocked (`core/install-plan.md` R27) stays out of R
 ## Files
 
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
-- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:74` — `packCoverSrc` (R18)
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:29` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:74` — `packCoverSrc` (R18)
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:68` — the screen and the theme chips
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/manager/src/interface/src/components/Minis.tsx:11` — item pills, with "Instalado" (Installed) for the screen reader (R10)
@@ -39,7 +39,8 @@ R19. A missing item curation blocked (`core/install-plan.md` R27) stays out of R
 - `packages/core/src/media.ts:59` — order and choice of the pack's videos
 - `apps/manager/src/interface/src/state/store.ts:155` — theme filter in memory
 - `apps/manager/src/interface/src/i18n/pt/base.ts:155` — button and progress texts
-- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:35` — `PackCard`, the blocked items left out (R19)
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:66` — `PackCard`, the blocked items left out (R19)
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:41` — `ReferenceSource`, the reference setup block (R3)
 
 ## Tests
 
@@ -50,6 +51,7 @@ R19. A missing item curation blocked (`core/install-plan.md` R27) stays out of R
 - `apps/manager/tests/interface/ux-audit.test.tsx` — the named theme group and a stored theme with no pack falling back to "todos" (R2); the button name with the pack (R5); the installed item named for the screen reader (R10); the empty state (R17).
 - `apps/manager/tests/agent/ux-audit-styles.test.ts` — the foot that wraps (R5).
 - The progress, the button texts and the advanced-use warning have no test of their own.
+- `apps/manager/tests/interface/reference-setup.test.tsx` — the reference setup tag and block, no agent call on its link, and its theme chip (R2, R3)
 - `apps/manager/tests/interface/blocked-item.test.tsx` — R19: the plan asks only for the other missing items and the line names the blocked one; disabled with only blocked items missing, in English
 
 ## Known failures

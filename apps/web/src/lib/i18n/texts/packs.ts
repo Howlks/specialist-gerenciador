@@ -83,4 +83,12 @@ export const packs = {
   "pp.commIntro": ["Variações deste pack enviadas pela comunidade e aprovadas pela curadoria: cada uma traz todos os itens dele.", "Variations of this pack sent by the community and approved by the curators: each one has all of its items."],
   "pp.helpText": ["Ficou com alguma dúvida sobre este pack ou sobre como instalar? A página de ajuda responde às perguntas mais comuns e mostra como falar com a gente.", "Got a question about this pack or about installing it? The help page answers the most common questions and shows how to reach us."],
   "pp.helpLink": ["Abrir a página de ajuda", "Open the help page"],
+  // Reference setup (core/reference-setups.md R9, R11): never "seguro", "safe", "secure", "oficial", "official" nor "aprovado pelo autor".
+  "ref.tag": ["Setup de referência", "Reference setup"],
+  "ref.source": ["Fonte: {x}", "Source: {x}"],
+  "ref.newTab": ["abre em outra aba", "opens in a new tab"],
+  "ref.checked": ["Conferido em {d}", "Checked on {d}"],
+  "ref.missing": ["Fora do catálogo: {x}", "Not in the catalog: {x}"],
+  "ref.note": ["Montado pela curadoria a partir de uma fonte pública. Não é um pack do autor nem foi aprovado por ele.", "Put together by curation from a public source. It is not a pack by the author, and the author did not endorse it."],
+  "ref.stale": ["Conferido há mais de 6 meses: o setup pode ter mudado.", "Checked more than 6 months ago: the setup may have changed."],
 } as const

@@ -76,7 +76,8 @@
   "midia": "Vídeo, voz e imagem",
   "dev": "Programação",
   "local": "IA no PC e automação",
-  "reversa": "Engenharia reversa"
+  "reversa": "Engenharia reversa",
+  "reference": "Setups de referência"
  },
  "en": {
   "categorias": {
@@ -146,7 +147,8 @@
    "midia": "Video, voice & images",
    "dev": "Coding",
    "local": "Local AI & automation",
-   "reversa": "Reverse engineering"
+   "reversa": "Reverse engineering",
+   "reference": "Reference setups"
   },
   "niveis": {
    "Fácil": "Easy",
@@ -9371,6 +9373,91 @@
     "goal": "Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.",
     "pitch": "Want to learn security hands-on? This pack makes Claude your CTF and malware-lab partner.",
     "risco": "Attack practice and malware analysis. Only use it on CTFs, labs and samples you are allowed to study, always isolated in a virtual machine or in the REMnux container."
+   }
+  },
+  {
+   "id": "affaan-mustafa-setup",
+   "name": "O setup do Affaan Mustafa",
+   "goal": "Programar com documentação atualizada e o banco do Supabase à mão, como no guia público do autor do ECC.",
+   "tema": "reference",
+   "mods": [
+    "claude-code",
+    "context7",
+    "supabase-mcp"
+   ],
+   "source": {
+    "author": "Affaan Mustafa",
+    "url": "https://github.com/affaan-m/ECC/blob/main/the-shortform-guide.md",
+    "title": "The Shorthand Guide to ECC",
+    "checked": "2026-12-12"
+   },
+   "summary": "No guia curto do repositório ECC, Affaan Mustafa conta como usa o Claude Code no dia a dia: poucos plugins ligados de cada vez (quatro ou cinco), uns cinco conectores MCP por projeto, subagentes para planejar, revisar e testar, e ganchos que formatam o código depois de cada edição. Do catálogo entram o Context7, que traz a documentação atual das bibliotecas, e o conector do Supabase, para consultar o banco.",
+   "missing": [
+    "commit-commands",
+    "pr-review-toolkit",
+    "hookify",
+    "code-simplifier",
+    "typescript-lsp",
+    "mgrep",
+    "GitHub MCP",
+    "Firecrawl MCP"
+   ],
+   "en": {
+    "name": "Affaan Mustafa's setup",
+    "goal": "Code with current docs and your Supabase database at hand, as in the public guide by the author of ECC.",
+    "summary": "In the short guide of the ECC repository, Affaan Mustafa explains how he uses Claude Code every day: only a few plugins on at a time (four or five), about five MCP connectors per project, subagents to plan, review and test, and hooks that format the code after each edit. From the catalog come Context7, which brings the current docs of each library, and the Supabase connector, to query the database."
+   }
+  },
+  {
+   "id": "remotion-video-setup",
+   "name": "Vídeo com código, do jeito da Remotion",
+   "goal": "Fazer vídeos escritos em React com o Claude Code, seguindo o passo a passo que a equipe da Remotion publica.",
+   "tema": "reference",
+   "mods": [
+    "claude-code",
+    "remotion-skills"
+   ],
+   "source": {
+    "author": "Remotion",
+    "url": "https://www.remotion.dev/docs/ai/claude-code",
+    "title": "Make videos with coding agents",
+    "checked": "2026-12-12"
+   },
+   "summary": "A documentação da Remotion mostra como fazer um vídeo com um agente de código: criar um projeto Remotion em branco, deixar o Remotion Studio aberto para ver o resultado, pôr as Agent Skills da Remotion no projeto e pedir o vídeo ao Claude Code, que escreve as cenas. O pack traz as skills e o Claude Code; o próprio Remotion vem no projeto que você cria.",
+   "missing": [
+    "Remotion"
+   ],
+   "en": {
+    "name": "Video with code, the Remotion way",
+    "goal": "Make videos written in React with Claude Code, following the steps the Remotion team publishes.",
+    "summary": "The Remotion docs show how to make a video with a coding agent: create a blank Remotion project, keep Remotion Studio open to watch the result, add the Remotion Agent Skills to the project and ask Claude Code for the video, which writes the scenes. The pack brings the skills and Claude Code; Remotion itself comes with the project you create."
+   }
+  },
+  {
+   "id": "addy-osmani-setup",
+   "name": "Engenharia de produção, segundo Addy Osmani",
+   "goal": "Dar ao agente o passo a passo de um engenheiro sênior, do plano à entrega, com testes no navegador de verdade.",
+   "tema": "reference",
+   "mods": [
+    "addy-skills",
+    "chrome-devtools"
+   ],
+   "source": {
+    "author": "Addy Osmani",
+    "url": "https://github.com/addyosmani/agent-skills",
+    "title": "agent-skills",
+    "checked": "2026-12-12"
+   },
+   "summary": "Addy Osmani reuniu num repositório público as práticas de engenharia que ele quer ver num agente: especificar, planejar, testar, revisar e entregar, cada uma numa skill. A skill de teste no navegador lê a página ao vivo (DOM, console, rede, desempenho) pelo Chrome DevTools MCP, que entra no pack junto com as skills. Outras skills citam ferramentas que o catálogo não tem.",
+   "missing": [
+    "axe-core",
+    "pa11y",
+    "OpenTelemetry"
+   ],
+   "en": {
+    "name": "Production engineering, according to Addy Osmani",
+    "goal": "Give the agent a senior engineer's steps, from the plan to the release, with tests in a real browser.",
+    "summary": "Addy Osmani gathered in a public repository the engineering practices he wants an agent to follow: specify, plan, test, review and ship, each one as a skill. The browser testing skill reads the live page (DOM, console, network, performance) through Chrome DevTools MCP, which comes in the pack with the skills. Other skills name tools the catalog does not have."
    }
   }
  ]
