@@ -32,12 +32,12 @@ R22. From 720 px wide the panel floats 12 px from the edges, rounded; below that
 R23. "Vem nos packs" ("In these packs") lists, in catalog order, every pack whose `mods` has the item, each a link to `/packs/<id>`. With no such pack, the row does not exist (R10).
 
 ## Files
-- `apps/web/src/features/drawer/ItemDrawer.tsx:53` — `drawerTabs`, the tabs of an item (R8); `:80` — `ItemHeader`, also the item page's (R6); `:299` — `ItemDrawer`, the tab per item (R5)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:50` — `drawerTabs`, the tabs of an item (R8); `:77` — `ItemHeader`, also the item page's (R6); `:296` — `ItemDrawer`, the tab per item (R5)
 - `apps/web/src/components/Tabs.tsx:22` — `Tabs`, keyboard and roles (R7)
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
 - `apps/web/src/features/setup/useSetup.ts:13` — add to the setup
-- `apps/web/src/features/drawer/ItemDrawer.tsx:207` — `packsWith`, the packs that bring an item (R23)
+- `apps/web/src/features/drawer/ItemDrawer.tsx:204` — `packsWith`, the packs that bring an item (R23)
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, a connector's tools (R9)

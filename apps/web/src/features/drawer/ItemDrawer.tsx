@@ -12,7 +12,7 @@ import type { Translator } from '@/lib/i18n/translate'
 import { Button } from '@/components/Button'
 import { CloseButton } from '@/components/CloseButton'
 import { Drawer } from '@/components/Drawer'
-import { Icon, type IconName } from '@/components/Icon'
+import { Icon, KIND_ICON } from '@/components/Icon'
 import { Tag } from '@/components/Tag'
 import { Tabs } from '@/components/Tabs'
 import { reviewedClaim } from '@specialist-agent/core/claim'
@@ -45,9 +45,6 @@ export type DrawerTab = 'overview' | 'install' | 'videos' | 'security' | 'detail
 
 const PANEL = 'dr-panel'
 const TAB_PREFIX = 'dr-tab-'
-
-/** A drawing for each kind of item, for the header tile. */
-const KIND_ICON: Record<string, IconName> = { plugin: 'plug', skill: 'bulb', mcp: 'link', cli: 'terminal', app: 'app', lib: 'chip', mod: 'spark' }
 
 /** The tabs this item has, in order. "Vídeos" only exists with a video that can be shown. */
 export function drawerTabs(item: Item, T: Translator): { id: DrawerTab; label: ReactNode }[] {

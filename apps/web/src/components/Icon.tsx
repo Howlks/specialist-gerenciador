@@ -44,6 +44,14 @@ const IC = {
 
 export type IconName = keyof typeof IC
 
+/** The icon of each item kind: the item header and the item's share image (site/share.md R7). */
+export const KIND_ICON: Record<string, IconName> = { plugin: 'plug', skill: 'bulb', mcp: 'link', cli: 'terminal', app: 'app', lib: 'chip', mod: 'spark' }
+
+/** An icon as a standalone SVG file in one color, for images drawn outside the page (site/share.md R7). */
+export function iconSvg(name: IconName, color: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${IC[name].replaceAll('currentColor', color)}</svg>`
+}
+
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={className} dangerouslySetInnerHTML={{ __html: IC[name] }} />
 }

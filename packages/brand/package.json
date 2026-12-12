@@ -10,6 +10,7 @@
     "./tokens.css": "./tokens.css",
     "./fonts.css": "./fonts/fonts.css",
     "./fonts/*": "./fonts/*",
+    "./og-fonts/*": "./og-fonts/*",
     "./logos/*": "./logos/*"
   }
 }
