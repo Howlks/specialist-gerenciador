@@ -217,7 +217,7 @@ describe('popular suggestions (item 7)', () => {
   test('an archived popular item or one that does not run on the PC is not suggested', () => {
     const itens = [item('superpowers', { arquivado: true }), item('frontend-design'), item('anthropic-skills'), item('claude-hud')]
     const byId = Object.fromEntries(itens.map((m) => [m.id, m]))
-    const r = suggestions({ itens, pacotes: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
+    const r = suggestions({ items: itens, packs: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
     expect(r.map((s) => s.item.id)).toEqual(['anthropic-skills', 'claude-hud'])
     expect(r.every((s) => s.why === 'popular')).toBe(true)
   })

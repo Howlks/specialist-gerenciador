@@ -18,7 +18,7 @@ import s from './Packs.module.css'
 
 export function PacksTop() {
   const { t } = useI18n()
-  const total = useUi((st) => st.catalog.pacotes.length)
+  const total = useUi((st) => st.catalog.packs.length)
   return <TopBar title={t('nav.packs')} sub={t('packs.sub', total)} />
 }
 
@@ -80,7 +80,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
     <article className={s.pack}>
       <PackCover p={p} />
       <div className={s.row}>
-        <Tag>{p.source ? t('ref.tag') : lab('temas', p.tema)}</Tag>
+        <Tag>{p.source ? t('ref.tag') : lab('themes', p.theme)}</Tag>
         {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h2>{ptx(p, 'name')}</h2>
@@ -128,12 +128,12 @@ export function PacksBody() {
   const entries = useUi((st) => st.scan.entries)
   const stored = useUi((st) => st.filters.packs.theme)
   const have = useMemo(() => installedIds(entries), [entries])
-  const all = catalog.pacotes
-  const count = (x: string) => all.filter((p) => p.tema === x).length
-  const themes = Object.keys(catalog.temas || {}).filter(count)
+  const all = catalog.packs
+  const count = (x: string) => all.filter((p) => p.theme === x).length
+  const themes = Object.keys(catalog.themes || {}).filter(count)
   // A stored theme with no pack left (the catalog changed) counts as "todos": never an empty list with no chip pressed (R2).
   const theme = themes.includes(stored) ? stored : 'all'
-  const list = all.filter((p) => theme === 'all' || p.tema === theme)
+  const list = all.filter((p) => theme === 'all' || p.theme === theme)
   if (!all.length) return <Empty title={t('packs.none')} />
   return (
     <>
@@ -143,7 +143,7 @@ export function PacksBody() {
         </Chip>
         {themes.map((x) => (
           <Chip key={x} pressed={theme === x} count={count(x)} onClick={() => a.setFilter('packs', { theme: x })}>
-            {lab('temas', x)}
+            {lab('themes', x)}
           </Chip>
         ))}
       </Chips>

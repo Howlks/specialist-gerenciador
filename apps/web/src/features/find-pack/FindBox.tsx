@@ -28,7 +28,7 @@ function Result({ r, onClose }: { r: FindResult; onClose: () => void }) {
   const { openItem } = useDrawer()
   const { add } = useSetupActions()
   const pack = r.pack ? packById(r.pack) : undefined
-  const task = profileTaskOfTheme(pack?.tema)
+  const task = profileTaskOfTheme(pack?.theme)
   const items = r.ids.flatMap((id) => itemById(id) ?? [])
   return (
     <div className={s.result}>

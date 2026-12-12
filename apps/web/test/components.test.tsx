@@ -311,13 +311,13 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
   const agencia = packById('agencia')!
   it('shows the cover the build chose, or /og.png without one, above the name, with an empty alt (R3, R5)', () => {
     const own = { ...agencia, id: 'com-capa', cover: '/covers/agencia.png' }
-    const fromTheme = { ...agencia, id: 'capa-do-tema', cover: `/covers/theme-${agencia.tema}.png` }
+    const fromTheme = { ...agencia, id: 'capa-do-theme', cover: `/covers/theme-${agencia.theme}.png` }
     const none = { ...agencia, id: 'sem-capa', cover: undefined }
     const { container } = render(<Providers><PackCard pack={own} /><PackCard pack={fromTheme} /><PackCard pack={none} /></Providers>)
     const cards = [...container.querySelectorAll('article')]
     expect(cards.map((c) => c.querySelectorAll('img[data-cover]').length)).toEqual([1, 1, 1])
     const covers = cards.map((c) => c.querySelector('img[data-cover]')!)
-    expect(covers.map((i) => i.getAttribute('src'))).toEqual(['/covers/agencia.png', `/covers/theme-${agencia.tema}.png`, '/og.png'])
+    expect(covers.map((i) => i.getAttribute('src'))).toEqual(['/covers/agencia.png', `/covers/theme-${agencia.theme}.png`, '/og.png'])
     cards.forEach((card, n) => {
       const img = covers[n]!
       // Decorative: the pack name is the card title, so a screen reader skips the picture.

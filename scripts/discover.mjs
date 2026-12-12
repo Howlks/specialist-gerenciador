@@ -107,7 +107,7 @@ export async function runSearches({ token = "", fetchFn = fetch, wait = 2200, no
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8"));
-  const alreadyHas = new Set(catalog.itens.map((i) => i.repo.toLowerCase()));
+  const alreadyHas = new Set(catalog.items.map((i) => i.repo.toLowerCase()));
   let ignored = [];
   try {
     ignored = JSON.parse(readFileSync(join(ROOT, "data/ignored.json"), "utf8")).map((r) => r.toLowerCase());

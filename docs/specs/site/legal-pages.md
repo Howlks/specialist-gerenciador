@@ -23,7 +23,7 @@ R13. The raw config is only read on the server. Only `PublicConfig` reaches the 
 R14. Disclaimer: the same sentences (`terms.1`, `terms.2`…) in the site window and in the README (LEIA-ME) of the `.zip`.
 R15. Top notice: it shows until the user clicks "Entendi" ("Got it") (`notice` in the local state). It also links to transparency and opens the disclaimer window. It is in the generated HTML, so it never pushes the page down after hydration; for someone who already closed it, the script before the first paint marks `html.notice-ok` and the CSS hides it from the first frame ([local-state.md](local-state.md) R16).
 R16. Security lists the 8 checks and the warnings with the same texts as the site seals, promises a reply within 72 hours and links to the code only when `comunidade.repositorio` starts with `https://`.
-R17. The "Atualizado em" date comes from `CATALOG.atualizadoEm`.
+R17. The "Atualizado em" date comes from `CATALOG.updatedAt`.
 R18. Terms, privacy and security in English say the Portuguese version prevails. Transparency in English does not.
 R19. Each language has its own root, with its own `<html lang>` (`pt-BR` or `en`) and the CSP in a `meta` tag.
 R20. Cross-references between sections ("veja o item 8") are written as `{{ref:<id>}}` and computed after renumbering, from the `<h2 id>` of the section (`responsavel`, `hospedagem`, `cursos`, `responsabilidade`, `contato`). A reference with no section stops the build.

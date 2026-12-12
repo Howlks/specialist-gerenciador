@@ -60,7 +60,7 @@ describe('downloadCatalog with feedUrl (R23)', () => {
     const s = site({ [CAT]: catalog(), [FEED]: json({ versao: 1, catalogo: { sha256: hash } }) })
     const got = await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: FEED })
     expect(got.text).toBe(text)
-    expect(got.catalog.itens.length).toBeGreaterThan(0)
+    expect(got.catalog.items.length).toBeGreaterThan(0)
     expect(s.calls).toEqual([CAT, FEED])
   })
 

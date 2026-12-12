@@ -20,14 +20,14 @@ export function PackMatches({ q }: { q: string }) {
       <h2 className={s.title}>{T.t('ex.packsFor', { q: q.trim() })}</h2>
       <div className={s.row}>
         {packs.map((p) => (
-          <Link key={p.id} className={s.pack} href={packRoute(p.id)} prefetch={false} style={{ '--c': themeColor(p.tema) } as CSSProperties}>
+          <Link key={p.id} className={s.pack} href={packRoute(p.id)} prefetch={false} style={{ '--c': themeColor(p.theme) } as CSSProperties}>
             <img className={s.cover} src={packCover(p)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading="lazy" decoding="async" />
             <span className={s.text}>
               <span className={s.name}>{T.tx(p, 'name') || p.name}</span>
-              {CATALOG.temas[p.tema] && (
+              {CATALOG.themes[p.theme] && (
                 <span className={s.theme} aria-hidden="true">
                   <i />
-                  {T.themeL(p.tema)}
+                  {T.themeL(p.theme)}
                 </span>
               )}
             </span>

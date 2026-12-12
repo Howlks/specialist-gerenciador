@@ -221,7 +221,7 @@ export function checkSupportConfig(apoio) {
 }
 
 /** The ids of the catalog's packs, which a course may cite in `packs` (site/pack-page.md R5). */
-const packIdsOf = (catalogo) => (Array.isArray(catalogo?.pacotes) ? catalogo.pacotes.map((p) => p && p.id).filter((id) => typeof id === "string") : []);
+const packIdsOf = (catalogo) => (Array.isArray(catalogo?.packs) ? catalogo.packs.map((p) => p && p.id).filter((id) => typeof id === "string") : []);
 
 const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
 
@@ -240,7 +240,7 @@ export function gonePage(site, catalog) {
     return () => false;
   }
   const root = base.pathname.replace(/\/+$/, "");
-  const ids = { items: new Set(catalog.itens.map((m) => m.id)), packs: new Set(catalog.pacotes.map((p) => p.id)) };
+  const ids = { items: new Set(catalog.items.map((m) => m.id)), packs: new Set(catalog.packs.map((p) => p.id)) };
   return (href) => {
     let url;
     try {
@@ -275,7 +275,7 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   const profileErrors = checkProfiles(profiles, publicCatalog);
   if (profileErrors.length) throw problems(profileErrors);
   // The creators' courses go only with a channel of the public catalog's videos (site/creator-courses.md R2).
-  const courseErrors = creatorCourses === undefined ? [] : creatorCourseProblems(creatorCourses, catalogChannels(publicCatalog.itens)).map((e) => `creator-courses: ${e}`);
+  const courseErrors = creatorCourses === undefined ? [] : creatorCourseProblems(creatorCourses, catalogChannels(publicCatalog.items)).map((e) => `creator-courses: ${e}`);
   if (courseErrors.length) throw problems(courseErrors);
   // The published newsletters, as the blocks the site shows (weekly-newsletter R9 to R11).
   const newsletter = newsletterIssues(newsletters, gonePage(publicCatalog.site, publicCatalog));
@@ -364,7 +364,7 @@ export async function main() {
   // A broken data/community.json stops the data step like the other inputs (the showcase would not build either).
   let community = {};
   let tips;
-  const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
+  const itemIds = new Set(output.catalogo.items.map((m) => m.id));
   try {
     const shown = readJson("data/community.json", ROOT, { optional: true });
     if (shown !== undefined) community = shown;
@@ -393,7 +393,7 @@ export async function main() {
   write("catalog/newsletter.json", output.newsletter);
   write("catalog/tips.json", tips);
   console.log(
-    `Dados gerados em catalog/: ${output.catalogo.itens.length} projetos, ${output.catalogo.pacotes.length} packs, ` +
+    `Dados gerados em catalog/: ${output.catalogo.items.length} projetos, ${output.catalogo.packs.length} packs, ` +
       `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }

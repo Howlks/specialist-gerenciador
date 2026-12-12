@@ -66,7 +66,7 @@ describe('links specialist-agent://', () => {
     expect(requestPath({ action: 'install', ids: ['ollama', 'n8n'] })).toBe('/?instalar=ollama,n8n')
     expect(requestPath({ action: 'remove', ids: ['ollama'] })).toBe('/?remover=ollama')
     expect(requestPath({ action: 'disable', ids: ['context7'] })).toBe('/?desligar=context7')
-    const many = catalog.itens.slice(0, 40).map((m) => m.id)
+    const many = catalog.items.slice(0, 40).map((m) => m.id)
     const route = requestPath({ action: 'install', ids: many })
     expect(route.startsWith('/?codigo=SA-')).toBe(true)
     expect(decodeCode(decodeURIComponent(route.slice('/?codigo='.length)))).toEqual(many)

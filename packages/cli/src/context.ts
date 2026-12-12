@@ -47,7 +47,7 @@ export function readVersion(): string {
 export const loadCliCatalog = (): LoadedCatalog => loadCatalog({ path: CATALOG_PATH, cachePath: CACHE_PATH })
 
 export function catalogNote(res: LoadedCatalog): string {
-  const when = `dados de ${fmtDate(res.catalog.atualizadoEm)}`
+  const when = `dados de ${fmtDate(res.catalog.updatedAt)}`
   return res.source === 'cache' ? `${when}, cópia baixada em ${tilde(res.path)}` : when
 }
 
@@ -69,7 +69,7 @@ export async function getCatalog(flags: Flags, log: (line: string) => void = say
     const { catalog, text } = await downloadCatalog(url, fromEnv ? {} : { expectedSite: res.catalog.site, feedUrl: feedUrl(res.catalog) ?? undefined })
     saveCache(text, CACHE_PATH)
     res = { catalog, source: 'cache', path: CACHE_PATH }
-    log(c.green(`  ✓ Catálogo atualizado: ${catalog.itens.length} projetos, dados de ${fmtDate(catalog.atualizadoEm)}.`))
+    log(c.green(`  ✓ Catálogo atualizado: ${catalog.items.length} projetos, dados de ${fmtDate(catalog.updatedAt)}.`))
   } catch (err) {
     log(c.yellow(`  Não consegui atualizar o catálogo: ${err instanceof Error ? err.message : String(err)}. Vou usar o que já está no computador.`))
     if (err instanceof CatalogError) err.details.slice(0, 5).forEach((d) => log(c.dim('    - ' + d)))

@@ -142,7 +142,7 @@ export async function searchIssues(repo, { token = "", f = globalThis.fetch, lab
 
 async function main() {
   const config = JSON.parse(readFileSync(join(ROOT, "data/config.json"), "utf8"));
-  const ids = new Set(JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8")).itens.map((m) => m.id));
+  const ids = new Set(JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8")).items.map((m) => m.id));
   const repo = repository(config);
   let issues;
   try {

@@ -116,7 +116,7 @@ export interface Pack {
   id: string
   name: string
   mods: string[]
-  tema?: string
+  theme?: string
   /** The day the pack entered the catalog, `AAAA-MM-DD`, written by the build from `data/added.json` (catalog-added-date R6). */
   added?: string
   avancado?: number | boolean
@@ -140,23 +140,23 @@ export interface PackSource {
 }
 
 export interface Environment {
-  curto?: string
-  nome?: string
+  short?: string
+  name?: string
   [field: string]: unknown
 }
 
 export interface Catalog {
-  versao: number
-  atualizadoEm?: string
+  version: number
+  updatedAt?: string
   site?: string
-  limiteEstrelas: number
-  categorias: Record<string, string>
-  tipos: Record<string, string>
-  ambientes: Record<string, Environment>
-  prerequisitos: Record<string, string>
-  temas?: Record<string, unknown>
-  itens: CatalogItem[]
-  pacotes: Pack[]
+  starThreshold: number
+  categories: Record<string, string>
+  kinds: Record<string, string>
+  environments: Record<string, Environment>
+  prerequisites: Record<string, string>
+  themes?: Record<string, unknown>
+  items: CatalogItem[]
+  packs: Pack[]
   [field: string]: unknown
 }
 

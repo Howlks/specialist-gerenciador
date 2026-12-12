@@ -21,9 +21,9 @@ R10. Claude Code hooks and permission rules are read by the library's `readHooks
 
 ## Files
 
-- `packages/core/src/node/context-controller.ts:190` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
-- `packages/core/src/node/context-controller.ts:111` — `ROUTERS`, the library's adapter and the manager's router per AI; `:68` — `managerServerCommand` (R7)
-- `packages/core/src/node/context-controller.ts:131` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
+- `packages/core/src/node/context-controller.ts:191` — `createContextController`: the three adapters with the manager's router and the connector out of `servers()` (R2, R3)
+- `packages/core/src/node/context-controller.ts:112` — `ROUTERS`, the library's adapter and the manager's router per AI; `:69` — `managerServerCommand` (R7)
+- `packages/core/src/node/context-controller.ts:132` — `useManagerLanguage` (R6), called by `run` in `packages/cli/src/run.ts` and by `startAgent` in `apps/manager/src/agent/start.ts`
 - `packages/cli/src/context-controller.ts:25` — `openController`, with the manager's catalog, the home folder and the open folder
 - `apps/manager/src/agent/claude.ts:106` and `apps/manager/src/agent/env.ts:45` — the Installed scan over the library's Claude Code adapter and `claudePaths` (R8)
 - `packages/core/src/node/hooks-and-permissions.ts:96` — `readHooksView`, `:146` — `switchOff` and `:149` — `switchOn`, over the library's hooks and permissions read, stash and restore (R10)

@@ -31,7 +31,7 @@ const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(joi
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   it('one 1200 by 630 PNG share image per catalog item, and the item page points to it (site/share.md R6)', () => {
     const catalog = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8'))
-    const bad = catalog.itens.map((m: { id: string }) => `og/items/${m.id}.png`).filter((f: string) => {
+    const bad = catalog.items.map((m: { id: string }) => `og/items/${m.id}.png`).filter((f: string) => {
       if (!existsSync(join(OUT, f))) return true
       const png = readFileSync(join(OUT, f))
       return png.subarray(1, 4).toString() !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630
@@ -105,7 +105,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toContain(`<meta property="og:title" content="Explore · ${config.marca.nome}"`)
   })
   it('every catalog item has items/<id>.html and items/<id>/index.html, with its own title and canonical (item-page.md R1, R3)', () => {
-    const items: { id: string; name: string; what?: string; en?: { what?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    const items: { id: string; name: string; what?: string; en?: { what?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).items
     expect(items.length).toBeGreaterThan(10)
     const missing = items.flatMap((m) => [`items/${m.id}.html`, `items/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
     expect(missing).toEqual([])
@@ -122,7 +122,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
   })
   it('every catalog item has its report in both languages, with its folders, and none in the sitemap (security-and-seals.md R20)', () => {
-    const items: { id: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    const items: { id: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).items
     const missing = items.flatMap((m) => [`security/${m.id}.html`, `security/${m.id}/index.html`, `pt/security/${m.id}.html`, `pt/security/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
     expect(missing).toEqual([])
     const html = read('pt/security/superpowers.html')
@@ -132,7 +132,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('sitemap.xml')).not.toContain('/security/')
   })
   it('every official pack has packs/<id>.html and packs/<id>/index.html, with its own title and canonical (pack-page.md R1, R11)', () => {
-    const packs: { id: string; name: string; en?: { name?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes
+    const packs: { id: string; name: string; en?: { name?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).packs
     expect(packs.length).toBeGreaterThan(5)
     const missing = packs.flatMap((p) => [`packs/${p.id}.html`, `packs/${p.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
     expect(missing).toEqual([])
@@ -183,7 +183,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html.includes('href="/newsletter.xml"')).toBe(some)
   })
   it('the page of a pack with a cover points to it in the share image, and the cover file is exported (pack-cover.md R1, R4)', () => {
-    const packs: { id: string; cover?: string }[] = JSON.parse(read('catalog.json')).pacotes
+    const packs: { id: string; cover?: string }[] = JSON.parse(read('catalog.json')).packs
     const withCover = packs.filter((p) => p.cover)
     expect(withCover.length).toBeGreaterThan(0)
     for (const p of withCover) {

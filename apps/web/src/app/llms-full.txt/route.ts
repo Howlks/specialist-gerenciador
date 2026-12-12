@@ -6,5 +6,5 @@ export const dynamic = 'force-static'
 
 // Every pack and every item in plain text, for AI assistants (site/seo.md R21).
 export function GET() {
-  return response(llmsFullTxt(publicConfig().marca, PACKS, ITEMS, CATALOG.atualizadoEm), 'text/plain; charset=utf-8')
+  return response(llmsFullTxt(publicConfig().marca, PACKS, ITEMS, CATALOG.updatedAt), 'text/plain; charset=utf-8')
 }

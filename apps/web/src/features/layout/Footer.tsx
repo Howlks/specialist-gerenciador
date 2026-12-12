@@ -55,7 +55,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
           </div>
         </div>
         <div className={s.legal}>
-          <span>{T.t('foot.legal', { date: T.data(CATALOG.atualizadoEm) })}</span>
+          <span>{T.t('foot.legal', { date: T.data(CATALOG.updatedAt) })}</span>
           <span>{T.t('foot.owners')}</span>
           {config.afiliados.amazonTag && <span>{T.t('foot.amazon')}</span>}
         </div>

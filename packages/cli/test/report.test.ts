@@ -69,7 +69,7 @@ describe('report in the terminal (security-report.md R1, R6, R8)', () => {
     const f = { ...createFakeHome(), managed: '' }
     write(join(f.home, '.claude', 'settings.json'), { permissions: { defaultMode: 'bypassPermissions', allow: ['Bash'] } })
     f.managed = join(f.raiz, 'no-managed-policy.json')
-    const catalog = { ...reportCatalog(), itens: reportCatalog().itens.filter((i) => i.id !== 'sql-helper') }
+    const catalog = { ...reportCatalog(), items: reportCatalog().items.filter((i) => i.id !== 'sql-helper') }
     const r = await runReport(f, [], { catalog })
     expect(r.out).toContain('bypassPermissions')
     expect(r.code).toBe(0)

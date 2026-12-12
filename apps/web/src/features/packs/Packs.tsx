@@ -40,13 +40,13 @@ function searchOnly(f: Filter): Filter {
 function List({ packs, grouped }: { packs: readonly Pack[]; grouped: boolean }) {
   const T = useT()
   if (!grouped) return <ItemGrid>{packs.map((p, i) => <PackCard key={p.id} pack={p} first={i === 0} />)}</ItemGrid>
-  const noTheme = packs.filter((p) => !THEMES.includes(p.tema))
+  const noTheme = packs.filter((p) => !THEMES.includes(p.theme))
   // The first card on the screen loads its cover at once (site/pack-cover.md R5): the first theme's first pack.
-  const firstId = (THEMES.flatMap((id) => packs.filter((p) => p.tema === id))[0] ?? noTheme[0])?.id
+  const firstId = (THEMES.flatMap((id) => packs.filter((p) => p.theme === id))[0] ?? noTheme[0])?.id
   return (
     <div className={s.groups}>
       {THEMES.map((id) => {
-        const list = packs.filter((p) => p.tema === id)
+        const list = packs.filter((p) => p.theme === id)
         if (!list.length) return null
         return (
           <div key={id}>
@@ -71,7 +71,7 @@ function Official() {
   useThemeInUrl(theme)
   const r = useMemo(() => filterEntries(PACK_ENTRIES, f, { now: 0 }), [f])
   const passing = r.list.flatMap((x) => packById(x.id) ?? [])
-  const ofTheme = passing.filter((p) => !theme || p.tema === theme)
+  const ofTheme = passing.filter((p) => !theme || p.theme === theme)
   const found = T.tn('pk.found', ofTheme.length)
   // Each search typed here (not the one read from the link on open) is announced once the typing stops.
   const [typed, setTyped] = useState(0)

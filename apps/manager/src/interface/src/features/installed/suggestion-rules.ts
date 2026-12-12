@@ -15,7 +15,7 @@ export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, hav
   // Curation blocked it (security-phase-2 R13): never suggested, and a pack's missing list leaves it out.
   const fits = (m: CatalogItem) => !isBlockedItem(m) && fitsPc(m)
   const out: Suggestion[] = []
-  cat.pacotes
+  cat.packs
     .map((p) => ({ p, miss: p.mods.filter((id) => !have.has(id) && byId[id] && !isBlockedItem(byId[id])) }))
     .filter((x) => x.miss.length && x.miss.length < x.p.mods.length)
     .sort((a, b) => a.miss.length - b.miss.length)
@@ -25,7 +25,7 @@ export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, hav
   for (const id of have) for (const c of byId[id]?.cats || []) cats[c] = (cats[c] || 0) + 1
   const score = (m: CatalogItem) => m.cats.reduce((s, c) => s + (cats[c] || 0), 0)
   const taken = new Set(out.map((o) => o.item.id))
-  cat.itens
+  cat.items
     .filter((m) => !have.has(m.id) && !taken.has(m.id) && !m.gh?.arquivado && fits(m) && m.cats.some((c) => cats[c]))
     .sort((a, b) => score(b) - score(a) || (b.gh?.estrelas || 0) - (a.gh?.estrelas || 0))
     .slice(0, 4 - out.length)

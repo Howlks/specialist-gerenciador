@@ -69,7 +69,7 @@ export interface FindPackPack {
   name: string
   goal?: string
   pitch?: string
-  tema?: string
+  theme?: string
   mods: readonly string[]
   en?: { name?: string; goal?: string; pitch?: string }
 }
@@ -197,7 +197,7 @@ export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: s
     .map((p) => {
       const mods = p.mods.flatMap((id) => byId.get(id) ?? [])
       const c = mods.reduce((a, m) => a + m.cats.reduce((b, k) => b + (score[k] || 0), 0), 0)
-      const theme = p.tema || ''
+      const theme = p.theme || ''
       const s =
         hits([p.name, p.goal, p.pitch, p.en?.name, p.en?.goal, p.en?.pitch].join(' ')) * 2 +
         hits((op.labels.themes[theme] || '') + ' ' + (op.labels.themesEn?.[theme] || '')) * 1.5 +

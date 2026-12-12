@@ -141,7 +141,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(packTabs({ videos: 0, courses: 0, helpUrl: '', community: 0 })).toEqual(['install', 'security'])
     expect(packTabs({ videos: 0, courses: 1, helpUrl: '', community: 1 })).toEqual(['install', 'security', 'learn', 'community'])
     const { unmount } = render(<Providers><PackPage id={WITH_VIDEOS.id} /></Providers>)
-    expect(tabNames()).toEqual(['Instalar', ...(profileOfTheme(WITH_VIDEOS.tema) ? ['Modo'] : []), 'Segurança', 'Aprender'])
+    expect(tabNames()).toEqual(['Instalar', ...(profileOfTheme(WITH_VIDEOS.theme) ? ['Modo'] : []), 'Segurança', 'Aprender'])
     fireEvent.click(screen.getByRole('tab', { name: 'Aprender' }))
     expect(screen.getByRole('heading', { level: 2, name: PT.t('vd.h') })).toBeTruthy()
     unmount()
@@ -183,7 +183,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(within(panel).getByRole('link', { name: 'Ver os perfis de Web' }).getAttribute('href')).toBe('/profiles?task=web')
     expect(location.search).toBe('?tab=mode')
     unmount()
-    const plain = PACKS.find((p) => !profileOfTheme(p.tema))!
+    const plain = PACKS.find((p) => !profileOfTheme(p.theme))!
     render(<Providers><PackPage id={plain.id} /></Providers>)
     expect(screen.queryByRole('tab', { name: 'Modo' })).toBeNull()
   })

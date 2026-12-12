@@ -146,8 +146,8 @@ describe('the edge cases of what the report carries (security-report.md R1, R5, 
 
 describe('report helpers (security-report.md R6, R9)', () => {
   it('the catalog date is the day of atualizadoEm', () => {
-    expect(reportCatalogDate({ atualizadoEm: '2026-12-04T10:00:00Z' })).toBe('2026-12-04')
-    expect(reportCatalogDate({ atualizadoEm: 'ontem' })).toBeNull()
+    expect(reportCatalogDate({ updatedAt: '2026-12-04T10:00:00Z' })).toBe('2026-12-04')
+    expect(reportCatalogDate({ updatedAt: 'ontem' })).toBeNull()
     expect(reportCatalogDate(undefined)).toBeNull()
   })
 

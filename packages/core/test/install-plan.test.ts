@@ -9,8 +9,8 @@ const H = '/casa/ana'
 const BASE = '/casa/ana/SpecialistAgent'
 
 function fakeCatalog(items: Record<string, unknown>[]): Catalog {
-  const base = { versao: 1, limiteEstrelas: 500, categorias: { codigo: 'Código' }, tipos: { app: 'Programa' }, ambientes: { app: { nome: 'Programa no PC', curto: 'Programa' } }, prerequisitos: {} }
-  const full = { ...base, itens: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'app', env: ['app'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), pacotes: [] }
+  const base = { version: 1, starThreshold: 500, categories: { codigo: 'Código' }, kinds: { app: 'Programa' }, environments: { app: { name: 'Programa no PC', short: 'Programa' } }, prerequisites: {} }
+  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'app', env: ['app'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs: [] }
   return normalizeCatalog(full as unknown as Catalog)
 }
 
@@ -35,9 +35,9 @@ it('notices: risk in the security analysis, only items not skipped, PyTorch, ver
     { id: 'pesado', req: { v: 8, r: 8, ram: 16 } },
     { id: 'skill', kind: 'plugin', env: ['ccpc'] },
   ])
-  cat.limiteEstrelas = 200
+  cat.starThreshold = 200
   const index = indexCatalog(cat)
-  const ids = cat.itens.map((m) => m.id)
+  const ids = cat.items.map((m) => m.id)
   const plan = buildPlan(ids, cat, index, { os: 'win', base: BASE, home: H, join, pc: { os: 'win', brand: 'nvidia', vram: 8, ram: 16 } })
   const idsFor = (k: string) => plan.notices.find((n) => n.k === k)?.items.map((x) => x.m.id)
   expect(idsFor('risk')).toEqual(['arriscado'])
@@ -59,7 +59,7 @@ it('the repo and skilldir clone says which address the existing folder must have
     { id: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/skill', dir: 'skill' } },
   ])
   const ctx = { os: 'linux' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join }
-  for (const m of cat.itens) {
+  for (const m of cat.items) {
     const clone = itemSteps(m, ctx).steps[0]!
     expect(clone.type === 'exec' && [clone.unlessExists, clone.cloneOf]).toEqual([m.id === 'repo' ? join(BASE, 'repo') : join(H, '.claude', 'skills', 'skill'), m.i.url])
   }
@@ -72,11 +72,11 @@ it('a blocked item has no steps, before any other check, in any AI (security-pha
     { id: 'skill', kind: 'skill', env: ['ccpc'], seg: blocked, i: { t: 'skilldir', url: 'https://github.com/dono/skill', dir: 'skill' } },
   ])
   const ctx = { os: 'win' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join }
-  for (const m of cat.itens) expect(itemSteps(m, ctx)).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
-  expect(itemSteps(cat.itens[2]!, { ...ctx, ai: 'cursor' })).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
-  expect(itemSteps(cat.itens[0]!, { ...ctx, tx: { blocked: 'blocked by curation' } }).reason).toBe('blocked by curation')
+  for (const m of cat.items) expect(itemSteps(m, ctx)).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
+  expect(itemSteps(cat.items[2]!, { ...ctx, ai: 'cursor' })).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
+  expect(itemSteps(cat.items[0]!, { ...ctx, tx: { blocked: 'blocked by curation' } }).reason).toBe('blocked by curation')
   // Not exactly true does not block.
-  expect(itemSteps({ ...cat.itens[0]!, seg: { revisado: { bloqueado: 'sim' } } } as never, ctx).status).toBe('install')
+  expect(itemSteps({ ...cat.items[0]!, seg: { revisado: { bloqueado: 'sim' } } } as never, ctx).status).toBe('install')
 })
 
 it('a pack plan with a blocked item skips only that item, and it asks for no prerequisite and gives no notice', () => {
@@ -84,8 +84,8 @@ it('a pack plan with a blocked item skips only that item, and it asks for no pre
     { id: 'livre', need: ['git'], i: { t: 'cmd', c: ['git --version'] } },
     { id: 'barrado', need: ['node'], seg: { nivel: 'risco', revisado: { bloqueado: true } }, gh: { estrelas: 10 }, i: { t: 'cmd', c: ['npx -y foo@1.0.0'] } },
   ])
-  cat.pacotes = [{ id: 'combo', name: 'Combo', mods: ['livre', 'barrado'] } as never]
-  const plan = buildPlan(cat.pacotes[0]!.mods, cat, indexCatalog(cat), { os: 'win', base: BASE, home: H, join, hasPrereq: () => false, has: (x) => x === 'winget' })
+  cat.packs = [{ id: 'combo', name: 'Combo', mods: ['livre', 'barrado'] } as never]
+  const plan = buildPlan(cat.packs[0]!.mods, cat, indexCatalog(cat), { os: 'win', base: BASE, home: H, join, hasPrereq: () => false, has: (x) => x === 'winget' })
   expect(plan.items.map((it) => [it.m.id, it.status, it.steps.length])).toEqual([['livre', 'install', 1], ['barrado', 'skip', 0]])
   expect(plan.items[1]!.reason).toBe('bloqueado pela curadoria')
   expect(plan.prereqs.map((p) => p.id)).toEqual(['git'])

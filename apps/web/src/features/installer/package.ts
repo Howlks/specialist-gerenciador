@@ -30,7 +30,7 @@ export function readme(list: readonly Item[], skipped: readonly Item[], c: Scrip
   const fn = fileNames(T)
   const chat = list.filter((m) => m.env.includes('chat'))
   const L = [t('rd.title'), t('rd.made', { d: c.date }), '', t('rd.what', { n: list.length })]
-  for (const m of list) L.push(`- ${T.name(m)} · github.com/${m.repo} · ${m.env.map((e) => T.envL(e, 'nome')).join(', ')}`)
+  for (const m of list) L.push(`- ${T.name(m)} · github.com/${m.repo} · ${m.env.map((e) => T.envL(e, 'name')).join(', ')}`)
   if (skipped.length) {
     L.push('', t('rd.skipped', { n: skipped.length }))
     for (const m of skipped) L.push('- ' + T.name(m))

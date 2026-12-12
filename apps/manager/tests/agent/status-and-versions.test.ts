@@ -21,7 +21,7 @@ const can = { toggle: true, update: true, remove: true, open: true }
 const skill: Entry = { key: 'skill:x', source: 'skill', id: 'x', itemId: null, kind: 'skill', name: 'X', enabled: true, commit: SHA, remote: 'https://github.com/dono/x.git', path: '/casa/x', can }
 const prog: Entry = { key: 'program:ccusage', source: 'program', id: 'ccusage', itemId: null, kind: 'cli', name: 'ccusage', enabled: null, npm: 'ccusage', version: '15.2.0', can }
 const plugin: Entry = { key: 'plugin:p@m', source: 'plugin', id: 'p@m', itemId: null, kind: 'plugin', name: 'P', enabled: true, version: '1.0.0', can }
-const cat = { itens: [] } as unknown as Catalog
+const cat = { items: [] } as unknown as Catalog
 
 type Output = { code: number | null; out: string; err: string; missing?: boolean }
 const execWith = (tool: (cmd: string, args: string[]) => Output): ExecLike => ({

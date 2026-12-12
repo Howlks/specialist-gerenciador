@@ -246,10 +246,10 @@ function validateTools(item, where) {
 function validateShape(catalogo, estatisticas) {
   if (!isMap(catalogo)) return ["o catálogo não é um objeto JSON"];
   const errors = [];
-  for (const k of ["itens", "pacotes"]) if (!Array.isArray(catalogo[k])) errors.push(`falta a lista "${k}"`);
-  for (const k of ["tipos", "categorias", "ambientes", "prerequisitos"]) if (!isMap(catalogo[k])) errors.push(`falta o mapa "${k}"`);
+  for (const k of ["items", "packs"]) if (!Array.isArray(catalogo[k])) errors.push(`falta a lista "${k}"`);
+  for (const k of ["kinds", "categories", "environments", "prerequisites"]) if (!isMap(catalogo[k])) errors.push(`falta o mapa "${k}"`);
   if (estatisticas && !isMap(estatisticas.repos)) errors.push('falta o mapa "repos" em data/stats.json');
-  for (const [what, list] of [["item", catalogo.itens], ["pack", catalogo.pacotes]]) {
+  for (const [what, list] of [["item", catalogo.items], ["pack", catalogo.packs]]) {
     if (Array.isArray(list)) list.forEach((x, n) => isMap(x) || errors.push(`${what} ${n + 1}: não é um objeto`));
   }
   return errors;
@@ -262,25 +262,25 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
   if (shape.length) return shape;
   const errors = [];
   const ids = new Set();
-  const levels = catalogo.en?.niveis && typeof catalogo.en.niveis === "object" ? catalogo.en.niveis : null;
+  const levels = catalogo.en?.levels && typeof catalogo.en.levels === "object" ? catalogo.en.levels : null;
   // Each computer tool needs the explanation that shows in the app's "?" (in Portuguese and English)
-  for (const n of Object.keys(catalogo.prerequisitos || {})) {
-    if (!String(catalogo.prerequisitosInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisitosInfo`);
-    if (catalogo.en?.prerequisitos && !String(catalogo.en?.prerequisitosInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisitosInfo`);
+  for (const n of Object.keys(catalogo.prerequisites || {})) {
+    if (!String(catalogo.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisiteInfo`);
+    if (catalogo.en?.prerequisites && !String(catalogo.en?.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisiteInfo`);
   }
-  for (const item of catalogo.itens) {
+  for (const item of catalogo.items) {
     const where = `item ${item.id || "(sem id)"}`;
     for (const field of REQUIRED) if (item[field] === undefined || item[field] === "") errors.push(`${where}: falta "${field}"`);
     // The level is one of the English names the catalog knows, so the English site never shows it untranslated.
-    if (levels && item.lvl !== undefined && item.lvl !== "" && !Object.hasOwn(levels, item.lvl)) errors.push(`${where}: nível "${item.lvl}" não está em en.niveis (${Object.keys(levels).join(", ")})`);
+    if (levels && item.lvl !== undefined && item.lvl !== "" && !Object.hasOwn(levels, item.lvl)) errors.push(`${where}: nível "${item.lvl}" não está em en.levels (${Object.keys(levels).join(", ")})`);
     if (item.id !== undefined) errors.push(...validateId(item.id, where));
     if (ids.has(item.id)) errors.push(`${where}: id repetido`);
     ids.add(item.id);
     if (!/^[\w.-]+\/[\w.-]+$/.test(item.repo || "")) errors.push(`${where}: repo inválido "${item.repo}"`);
-    if (!catalogo.tipos[item.kind]) errors.push(`${where}: tipo desconhecido "${item.kind}"`);
-    for (const c of item.cats || []) if (!catalogo.categorias[c]) errors.push(`${where}: categoria desconhecida "${c}"`);
-    for (const e of item.env || []) if (!catalogo.ambientes[e]) errors.push(`${where}: ambiente desconhecido "${e}"`);
-    for (const n of item.need || []) if (!catalogo.prerequisitos[n]) errors.push(`${where}: pré-requisito desconhecido "${n}"`);
+    if (!catalogo.kinds[item.kind]) errors.push(`${where}: tipo desconhecido "${item.kind}"`);
+    for (const c of item.cats || []) if (!catalogo.categories[c]) errors.push(`${where}: categoria desconhecida "${c}"`);
+    for (const e of item.env || []) if (!catalogo.environments[e]) errors.push(`${where}: ambiente desconhecido "${e}"`);
+    for (const n of item.need || []) if (!catalogo.prerequisites[n]) errors.push(`${where}: pré-requisito desconhecido "${n}"`);
     // "Mais detalhes" of My setup: powers (2 to 4 short sentences, in Portuguese and English) and a YouTube video
     const sentences = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.powers !== undefined && !sentences(item.powers)) errors.push(`${where}: "powers" precisa ter de 2 a 4 frases curtas`);
@@ -296,18 +296,18 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where), ...validateClaim(item, where));
   }
-  for (const item of catalogo.itens) {
+  for (const item of catalogo.items) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);
     if (item.req?.from && !ids.has(item.req.from)) errors.push(`item ${item.id}: req.from "${item.req.from}" não existe`);
   }
   const packages = new Set();
-  for (const p of catalogo.pacotes) {
+  for (const p of catalogo.packs) {
     errors.push(...validateId(p.id, `pack ${p.id}`));
     if (packages.has(p.id)) errors.push(`pack ${p.id}: id repetido`);
     packages.add(p.id);
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) errors.push(`pack ${p.id}: incompleto`);
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
-    if (catalogo.temas && !catalogo.temas[p.tema]) errors.push(`pack ${p.id}: tema desconhecido "${p.tema}"`);
+    if (catalogo.themes && !catalogo.themes[p.theme]) errors.push(`pack ${p.id}: tema desconhecido "${p.theme}"`);
     if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
     if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
     // The build writes it from the files (pack-cover R3); a hand-written one could point outside the site.
@@ -317,7 +317,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     // Reference setup (reference-setups R1 to R3): the source, curation's summary and what the catalog lacks.
     errors.push(...referenceProblems(p, `pack ${p.id}`, hoje));
   }
-  errors.push(...referenceThemeProblems(catalogo.temas, catalogo.en?.temas));
+  errors.push(...referenceThemeProblems(catalogo.themes, catalogo.en?.themes));
   if (covers) errors.push(...coverProblems(covers, catalogo));
   return errors;
 }
@@ -331,8 +331,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(1);
   }
   const c = read("data/catalog.json");
-  console.log(`Catálogo ok: ${c.itens.length} projetos e ${c.pacotes.length} packs.`);
+  console.log(`Catálogo ok: ${c.items.length} projetos e ${c.packs.length} packs.`);
   // A stale source does not stop the build (reference-setups R4): curation reads it again.
-  const stale = staleSources(c.pacotes, new Date());
+  const stale = staleSources(c.packs, new Date());
   if (stale.length) console.log(`Reference setups to check again (over 180 days): ${stale.map((s) => `${s.id} (${s.checked})`).join(", ")}`);
 }

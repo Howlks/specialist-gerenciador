@@ -26,7 +26,7 @@ import s from './Discover.module.css'
 
 export function DiscoverTop() {
   const { t } = useI18n()
-  const total = useUi((st) => st.catalog.itens.length)
+  const total = useUi((st) => st.catalog.items.length)
   return <TopBar title={t('nav.discover')} sub={t('disc.sub', total)} />
 }
 
@@ -44,12 +44,12 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
         <>
           {m.official ? <Tag tone="official">{t('official')}</Tag> : null}
           {isNewItem(m, catalog) && <Tag>{t('new')}</Tag>}
-          {isAdvancedItem(m, catalog.pacotes) && <Tag tone="risk">{t('adv.tag')}</Tag>}
+          {isAdvancedItem(m, catalog.packs) && <Tag tone="risk">{t('adv.tag')}</Tag>}
         </>
       }
       meta={
         <>
-          <Kind kind={m.kind} label={lab('tipos', m.kind)} />
+          <Kind kind={m.kind} label={lab('kinds', m.kind)} />
           <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />
           <SecurityBadge item={m} />
         </>
@@ -124,7 +124,7 @@ export function DiscoverBody() {
     const have = installedIds(scan.entries)
     const update = new Set(scan.entries.filter((e) => e.itemId && statusOf(scan, e) === 'atualizar').map((e) => e.itemId!))
     return {
-      now: Date.parse(catalog.atualizadoEm) || Date.now(),
+      now: Date.parse(catalog.updatedAt) || Date.now(),
       lang,
       doesNotFit: (id) => {
         const m = byId[id]
@@ -132,7 +132,7 @@ export function DiscoverBody() {
       },
       status: (id) => (update.has(id) ? 'atualizar' : have.has(id) ? 'instalado' : null),
     }
-  }, [entries, scan, catalog.atualizadoEm, lang, byId, judge, disk])
+  }, [entries, scan, catalog.updatedAt, lang, byId, judge, disk])
   const r = useMemo(() => filterEntries(entries, f, ctx), [entries, f, ctx])
   const have = useMemo(() => installedIds(scan.entries), [scan.entries])
   const n = activeFilterCount(f)
@@ -143,7 +143,7 @@ export function DiscoverBody() {
     change({ ...emptyFilter(), order: f.order })
     search.current?.focus()
   }
-  const label = (k: Facet, v: string) => (k === 'kind' ? lab('tipos', v) : k === 'cat' ? lab('categorias', v) : k === 'env' ? envShort(v) : valueLabel(k, v, lang))
+  const label = (k: Facet, v: string) => (k === 'kind' ? lab('kinds', v) : k === 'cat' ? lab('categories', v) : k === 'env' ? envShort(v) : valueLabel(k, v, lang))
   const group = (k: Facet) => {
     const counts = r.counts.f[k]
     const checked = f.f[k] || []

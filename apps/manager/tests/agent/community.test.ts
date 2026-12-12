@@ -165,7 +165,7 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
 
   test('the round hands its log to the catalog download: a catalog that does not match app.json is not used and writes a warn line (catalog-and-feed.md R2)', async () => {
     const warn = vi.fn()
-    const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), atualizadoEm: now() })
+    const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), updatedAt: now() })
     const appFeed = { versao: 1, geradoEm: now(), app: {}, apoio: {}, afiliados: {}, catalogo: { sha256: 'a'.repeat(64) } }
     const { c, ctx, events } = agentWith((url) => {
       if (url.endsWith('/catalog.json')) return new Response(fresh)
@@ -182,7 +182,7 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     try {
       expect(CATALOG_RETRY_MS).toBe(15 * 60_000)
-      const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), atualizadoEm: now() })
+      const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), updatedAt: now() })
       let sha256 = 'a'.repeat(64)
       const site = (url: string) => {
         if (url.endsWith('/catalog.json')) return new Response(fresh)

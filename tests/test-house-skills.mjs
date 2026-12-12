@@ -45,7 +45,7 @@ export function unnegatedPromises(text) {
 }
 
 const skillFolders = () => (existsSync(SKILLS) ? readdirSync(SKILLS, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : []);
-const houseItems = () => catalog.itens.filter((i) => i.repo === HOUSE_REPO);
+const houseItems = () => catalog.items.filter((i) => i.repo === HOUSE_REPO);
 const INSTALL = /^npx -y skills@(\d+\.\d+\.\d+) add Howlks\/specialist-gerenciador --skill ([a-z0-9-]+) -a claude-code -g -y$/;
 
 test("every folder in skills/ is one skill whose front matter names the folder and describes it (R1)", () => {
@@ -127,13 +127,13 @@ test("a promise is caught only without a negation in its sentence (R6)", () => {
 });
 
 test("the GEO pack, its items and the in-house skill promise no result (R6, R7)", () => {
-  const pack = catalog.pacotes.find((p) => p.id === "geo-brand-visibility");
+  const pack = catalog.packs.find((p) => p.id === "geo-brand-visibility");
   assert.ok(pack, "the GEO pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
   assert.deepEqual(pack.mods, ["brand-in-ai-answers", "geo-seo-claude"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {
-    const item = catalog.itens.find((i) => i.id === id);
+    const item = catalog.items.find((i) => i.id === id);
     assert.ok(item, id);
     texts.push(item.sub, item.what, item.run, item.note, ...(item.powers || []));
     texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.powers || []));
@@ -143,10 +143,10 @@ test("the GEO pack, its items and the in-house skill promise no result (R6, R7)"
 });
 
 test("the house item says no paid API or key and the pack keeps geo-seo-claude's warnings (R7, R8)", () => {
-  const item = catalog.itens.find((i) => i.id === "brand-in-ai-answers");
+  const item = catalog.items.find((i) => i.id === "brand-in-ai-answers");
   assert.match(item.what, /Não precisa de API paga nem chave/);
   assert.match(item.en.what, /Needs no paid API and no key/);
-  const geo =catalog.itens.find((i) => i.id === "geo-seo-claude");
+  const geo =catalog.items.find((i) => i.id === "geo-seo-claude");
   assert.equal(geo.i.t, "repo");
   assert.equal(new URL(geo.i.url).hostname, "github.com");
   for (const text of [geo.note, geo.en.note]) {
@@ -211,7 +211,7 @@ test("step 4b sends the user to the pinned CLI in their own terminal and never l
 });
 
 test("the catalog item names the optional own-key step, billed by the AI company (cli-geo-ask R8)", () => {
-  const item = catalog.itens.find((i) => i.id === "brand-in-ai-answers");
+  const item = catalog.items.find((i) => i.id === "brand-in-ai-answers");
   assert.ok(item.powers.some((p) => p.startsWith("Opcional:") && p.includes("sua chave de API") && p.includes("cobrada pela empresa da IA")));
   assert.ok(item.en.powers.some((p) => p.startsWith("Optional:") && p.includes("your own API key") && p.includes("billed by the AI company")));
 });
@@ -230,8 +230,8 @@ export function unnegatedReach(text) {
     .filter((s) => REACH.test(s) && !NEGATION.test(s));
 }
 const cutsSkill = () => read(join(SKILLS, "video-cuts", "SKILL.md"));
-const cutsPack = () => catalog.pacotes.find((p) => p.id === "local-video-cuts");
-const itemById = (id) => catalog.itens.find((i) => i.id === id);
+const cutsPack = () => catalog.packs.find((p) => p.id === "local-video-cuts");
+const itemById = (id) => catalog.items.find((i) => i.id === id);
 
 test("video-cuts has its front matter, its pinned install line and the fixed note in both languages (R1, R2, R12)", () => {
   const text = cutsSkill();
@@ -279,7 +279,7 @@ test("the video cuts pack, its items and the skill promise no result and no reac
   const pack = cutsPack();
   assert.ok(pack, "the video cuts pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
-  assert.equal(pack.tema, "midia");
+  assert.equal(pack.theme, "midia");
   assert.deepEqual(pack.mods, ["video-cuts", "whisper", "auto-editor"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {
@@ -338,7 +338,7 @@ export const UGC_NOTE = {
   pt: "Este anúncio foi feito com IA e diz isso na tela. Nada aqui garante vendas, visualizações ou alcance. Confira cada afirmação antes de postar.",
 };
 const ugcSkill = () => read(join(SKILLS, "ugc-video-ad", "SKILL.md"));
-const ugcPack = () => catalog.pacotes.find((p) => p.id === "ugc-ad-made-with-ai");
+const ugcPack = () => catalog.packs.find((p) => p.id === "ugc-ad-made-with-ai");
 /** The inline code spans of a text, without the backticks. */
 const codeSpans = (text) => [...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
 
@@ -463,7 +463,7 @@ test("the UGC ad pack, its items and the skill promise no result and no reach (R
   const pack = ugcPack();
   assert.ok(pack, "the UGC ad pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
-  assert.equal(pack.tema, "midia");
+  assert.equal(pack.theme, "midia");
   assert.deepEqual(pack.mods, ["ugc-video-ad", "kokoro", "remotion-skills"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {
@@ -515,7 +515,7 @@ export const MKT_NOTE = {
 };
 export const TITLE_LIMIT = { mercadoLivre: 60, shopee: 100 };
 const mktSkill = () => read(join(SKILLS, "marketplace-listing", "SKILL.md"));
-const mktPack = () => catalog.pacotes.find((p) => p.id === "marketplace-product-listing");
+const mktPack = () => catalog.packs.find((p) => p.id === "marketplace-product-listing");
 
 test("marketplace-listing has its front matter, its pinned install line and the fixed note in both languages (R1, R2, MKT R6)", () => {
   const text = mktSkill();
@@ -620,7 +620,7 @@ test("the marketplace listing pack, its items and the skill promise no result an
   const pack = mktPack();
   assert.ok(pack, "the marketplace listing pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
-  assert.equal(pack.tema, "midia");
+  assert.equal(pack.theme, "midia");
   assert.deepEqual(pack.mods, ["marketplace-listing", "rembg", "comfyui"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {
@@ -843,10 +843,10 @@ test("quote-builder states the service rules, the PDF path and that the person s
 
 test("the customer service and quote packs, their items and the skills promise no result and no reach (R6, R13, SVC R8)", () => {
   for (const [id, mods] of Object.entries(SVC_PACKS)) {
-    const pack = catalog.pacotes.find((p) => p.id === id);
+    const pack = catalog.packs.find((p) => p.id === id);
     assert.ok(pack, id);
     assert.ok(pack.house === 1 || pack.house === true, id);
-    assert.equal(pack.tema, "local", id);
+    assert.equal(pack.theme, "local", id);
     assert.deepEqual(pack.mods, mods);
     assert.ok(existsSync(join(ROOT, "apps", "web", "public", "covers", `${id}.png`)), `${id}: cover`);
     const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
@@ -865,8 +865,8 @@ test("the customer service and quote packs, their items and the skills promise n
 });
 
 test("the packs and their items say no cost, the person sends, 'a confirmar' and the invoice notice (SVC R8)", () => {
-  const service = catalog.pacotes.find((p) => p.id === "customer-service-replies");
-  const quotes = catalog.pacotes.find((p) => p.id === "itemized-quotes");
+  const service = catalog.packs.find((p) => p.id === "customer-service-replies");
+  const quotes = catalog.packs.find((p) => p.id === "itemized-quotes");
   assert.ok(service.goal.includes("não usa API paga") && service.en.goal.includes("no paid API"));
   assert.ok(service.goal.includes("Você confere e envia cada resposta"));
   assert.ok(quotes.goal.includes("Não usa API paga") && quotes.en.goal.includes("No paid API"));

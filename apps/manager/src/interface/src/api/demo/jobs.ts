@@ -35,7 +35,7 @@ export function demoPlan(ids: string[], cat: Catalog, byId: Record<string, Catal
   // The warnings come from the same core calculation the agent uses.
   const notices = planNotices(items.map((i) => ({ m: byId[i.id]!, status: i.status })), cat, { byId }, { pc: hw.pc, torch: 'cuda' })
   const warnings = notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) }))
-  return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisitos[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda' }
+  return { items, prereqs: [...need].map((id) => ({ id, label: cat.prerequisites[id] || id, found: hw.prereqs[id] ?? null })), warnings, steps, base, torch: 'cuda' }
 }
 
 export function createDemoJobs(emit: Emit, lang: Lang) {

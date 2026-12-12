@@ -40,7 +40,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
   test('the drawer: Instalar disabled, with the reason it points to, in both languages', async () => {
     for (const [lang, name, reason] of [['pt', 'Instalar', 'Bloqueado pela curadoria: motivo'], ['en', 'Install', 'Blocked by curation: reason']] as const) {
       let item: CatalogItem | null = null
-      await mount(lang, (b) => void (item = block(b.catalog.itens[0] as CatalogItem)), () => <CatalogInstall item={item!} installed={false} manageKey={null} />)
+      await mount(lang, (b) => void (item = block(b.catalog.items[0] as CatalogItem)), () => <CatalogInstall item={item!} installed={false} manageKey={null} />)
       const button = screen.getByRole('button', { name }) as HTMLButtonElement
       expect(button.disabled).toBe(true)
       expect(document.getElementById(button.getAttribute('aria-describedby')!)!.textContent).toBe(reason)
@@ -50,7 +50,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
 
   test('Discover: the card button says it is blocked and is disabled', async () => {
     for (const [lang, label] of [['pt', 'Bloqueado pela curadoria'], ['en', 'Blocked by curation']] as const) {
-      await mount(lang, (b) => b.catalog.itens.forEach((m) => block(m as CatalogItem)), () => <DiscoverBody />)
+      await mount(lang, (b) => b.catalog.items.forEach((m) => block(m as CatalogItem)), () => <DiscoverBody />)
       const buttons = screen.getAllByRole('button', { name: new RegExp(`: ${label}: `) }) as HTMLButtonElement[]
       expect(buttons.length).toBeGreaterThan(0)
       for (const b of buttons) expect([b.disabled, b.textContent]).toEqual([true, label])
@@ -59,7 +59,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
   })
 
   test('Discover community and trending: no install for a blocked item, and the community pack names it', async () => {
-    await mount('pt', (b) => b.catalog.itens.forEach((m) => block(m as CatalogItem)), () => <DiscoverBody />)
+    await mount('pt', (b) => b.catalog.items.forEach((m) => block(m as CatalogItem)), () => <DiscoverBody />)
     const community = screen.getByRole('region', { name: 'Da comunidade' })
     expect(within(community).queryByRole('button', { name: /^Instalar o que falta/ })).toBeNull()
     expect(within(community).getAllByText(/^Bloqueado pela curadoria, fica fora da instalação: /).length).toBeGreaterThan(0)
@@ -69,7 +69,7 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
   })
 
   test('Packs: the install leaves the blocked item out and names it; the plan asks only for the rest', async () => {
-    let pack: Boot['catalog']['pacotes'][number] | null = null
+    let pack: Boot['catalog']['packs'][number] | null = null
     let blocked: CatalogItem | null = null
     let rest: string[] = []
     const { store } = await mount(
@@ -77,9 +77,9 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
       (b) => {
         // A pack with at least two items missing on the demo computer: the first missing one is blocked.
         const have = installedIds(initialState(b).scan.entries)
-        pack = b.catalog.pacotes.find((p) => p.mods.filter((id) => !have.has(id)).length >= 2)!
+        pack = b.catalog.packs.find((p) => p.mods.filter((id) => !have.has(id)).length >= 2)!
         const missing = pack.mods.filter((id) => !have.has(id))
-        blocked = block(b.catalog.itens.find((m) => m.id === missing[0])! as CatalogItem)
+        blocked = block(b.catalog.items.find((m) => m.id === missing[0])! as CatalogItem)
         rest = missing.slice(1)
       },
       () => <PacksBody />,
@@ -92,13 +92,13 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
   })
 
   test('Packs in English, and a pack whose only missing item is blocked has a disabled button', async () => {
-    let pack: Boot['catalog']['pacotes'][number] | null = null
+    let pack: Boot['catalog']['packs'][number] | null = null
     await mount(
       'en',
       (b) => {
         const have = installedIds(initialState(b).scan.entries)
-        pack = b.catalog.pacotes.find((p) => p.mods.some((id) => !have.has(id)))!
-        for (const id of pack.mods) block(b.catalog.itens.find((m) => m.id === id)! as CatalogItem)
+        pack = b.catalog.packs.find((p) => p.mods.some((id) => !have.has(id)))!
+        for (const id of pack.mods) block(b.catalog.items.find((m) => m.id === id)! as CatalogItem)
       },
       () => <PacksBody />,
     )
@@ -111,9 +111,9 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
     for (const [lang, reason] of [['pt', 'Bloqueado pela curadoria: motivo'], ['en', 'Blocked by curation: reason']] as const) {
       await mount(
         lang,
-        (b) => void block(b.catalog.itens[0] as CatalogItem),
+        (b) => void block(b.catalog.items[0] as CatalogItem),
         (b) => {
-          const [a, c] = b.catalog.itens
+          const [a, c] = b.catalog.items
           const plan: Plan = {
             steps: [],
             items: [
@@ -139,8 +139,8 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
       'pt',
       (b) => {
         const have = installedIds(initialState(b).scan.entries)
-        ids = b.catalog.itens.filter((m) => !have.has(m.id)).slice(0, 3).map((m) => m.id)
-        block(b.catalog.itens.find((m) => m.id === ids[0])! as CatalogItem)
+        ids = b.catalog.items.filter((m) => !have.has(m.id)).slice(0, 3).map((m) => m.id)
+        block(b.catalog.items.find((m) => m.id === ids[0])! as CatalogItem)
         Object.assign(b.account, { user: { email: 'voce@exemplo.com', name: 'Você' }, chosen: ids })
       },
       () => <ChosenOnSite />,
@@ -155,8 +155,8 @@ describe('a blocked item in the manager (security-phase-2 R13)', () => {
   test('suggestions never name a blocked item, and a pack suggestion leaves it out of what is missing', async () => {
     const api = createDemoApi()
     const b = await api.boot()
-    const byId = Object.fromEntries(b.catalog.itens.map((m) => [m.id, m as CatalogItem]))
-    const pack = b.catalog.pacotes.find((p) => p.mods.length >= 3)!
+    const byId = Object.fromEntries(b.catalog.items.map((m) => [m.id, m as CatalogItem]))
+    const pack = b.catalog.packs.find((p) => p.mods.length >= 3)!
     const have = new Set([pack.mods[0]!])
     block(byId[pack.mods[1]!]!)
     const list = suggestions(b.catalog as never, byId, have, () => true)

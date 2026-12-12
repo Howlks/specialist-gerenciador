@@ -19,8 +19,8 @@ const item = (id, { name = id, repo = `o/${id}`, nivel = "ok", revisado, achados
 });
 const pack = (id, name) => ({ id, name });
 /** One side of the comparison: a public catalog and the stars of its repositories. */
-const side = (itens, pacotes = [], stars = {}, atualizadoEm = "2026-12-09") => ({
-  catalog: { itens, pacotes },
+const side = (items, packs = [], stars = {}, atualizadoEm = "2026-12-09") => ({
+  catalog: { items, packs },
   stats: { atualizadoEm, repos: Object.fromEntries(Object.entries(stars).map(([repo, estrelas]) => [repo, { estrelas }])) },
 });
 const text = (...lines) => `${lines.join("\n")}\n`;
@@ -249,7 +249,7 @@ test("the draft script and the data build read `published` the same way, and the
 const CONFIG = { marca: { nome: "Made Up", url: "https://site.example/" } };
 /** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
 const dataOf = ({ ids, day, stars, seguranca = { versao: 1, conteudo: {} }, revisao = {}, config = CONFIG }) => ({
-  "catalog.json": { itens: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), pacotes: [] },
+  "catalog.json": { items: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), packs: [] },
   "stats.json": { atualizadoEm: day, repos: Object.fromEntries(Object.entries(stars).map(([id, estrelas]) => [`o/${id}`, { estrelas, licenca: "MIT", push: day }])) },
   "config.json": config,
   "security.json": seguranca,
@@ -431,14 +431,14 @@ test("nothing to compare with, or a data file that cannot be read: exit 1 and no
   broken.commit("2026-12-03T10:00:00Z", OLD);
   broken.write({ ...TODAY, "catalog.json": "{" });
   nothing(broken, "newsletter: data/catalog.json of today cannot be read. Nothing written.");
-  broken.write({ ...TODAY, "catalog.json": { pacotes: [] } });
+  broken.write({ ...TODAY, "catalog.json": { packs: [] } });
   nothing(broken, /^newsletter: the data of today does not build a catalog \(.+\)\. Nothing written\.$/);
   for (const config of [{}, { marca: { nome: "Made Up" } }, { marca: { nome: "Made Up", url: "http://site.example" } }]) {
     broken.write({ ...TODAY, "config.json": config });
     nothing(broken, /^newsletter: (data\/config\.json of today has no https address in `marca\.url`|the data of today does not build a catalog \(.+\))\. Nothing written\.$/);
   }
   const shape = repository(t);
-  shape.commit("2026-12-03T10:00:00Z", { ...OLD, "catalog.json": { pacotes: [] } });
+  shape.commit("2026-12-03T10:00:00Z", { ...OLD, "catalog.json": { packs: [] } });
   shape.write(TODAY);
   nothing(shape, /^newsletter: the data of the commit [0-9a-f]{9} does not build a catalog \(.+\)\. Nothing written\.$/);
 });

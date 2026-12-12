@@ -42,14 +42,14 @@ function fakeCatalog(extraItems: Record<string, unknown>[] = []): Catalog {
     ...extraItems,
   ]
   const full = {
-    versao: 1,
-    limiteEstrelas: 500,
-    categorias: { video: 'Vídeo' },
-    tipos: { skill: 'Skill', app: 'Programa' },
-    ambientes: { ccpc: { nome: 'Claude Code no PC', curto: 'Code no PC' }, app: { nome: 'Programa no PC', curto: 'Programa' } },
-    prerequisitos: { claude: 'Claude Code', node: 'Node.js' },
-    itens,
-    pacotes: [],
+    version: 1,
+    starThreshold: 500,
+    categories: { video: 'Vídeo' },
+    kinds: { skill: 'Skill', app: 'Programa' },
+    environments: { ccpc: { name: 'Claude Code no PC', short: 'Code no PC' }, app: { name: 'Programa no PC', short: 'Programa' } },
+    prerequisites: { claude: 'Claude Code', node: 'Node.js' },
+    items: itens,
+    packs: [],
   }
   return normalizeCatalog(full as unknown as Catalog)
 }

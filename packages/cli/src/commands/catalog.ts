@@ -28,10 +28,10 @@ function choices(value: string | undefined, dict: Record<string, string | Enviro
 
 function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number {
   const cat = res.catalog
-  const types = choices(flagText(flags, 'type'), cat.tipos, 'type')
-  const cats = choices(flagText(flags, 'category'), cat.categorias, 'category')
-  const locations = choices(flagText(flags, 'where'), cat.ambientes, 'where')
-  const match = cat.itens.filter(
+  const types = choices(flagText(flags, 'type'), cat.kinds, 'type')
+  const cats = choices(flagText(flags, 'category'), cat.categories, 'category')
+  const locations = choices(flagText(flags, 'where'), cat.environments, 'where')
+  const match = cat.items.filter(
     (m) =>
       matchesSearch(m, terms, cat) &&
       (!types || types.includes(m.kind)) &&
@@ -41,12 +41,12 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
   const hidden = flags.all ? [] : match.filter((m) => isNew(m, cat) && m.kind !== 'mod')
   const list = match.filter((m) => !hidden.includes(m)).sort(byStars)
   say()
-  say('  ' + c.bold(`Catálogo do ${BRAND}`) + c.dim(` · ${list.length} de ${cat.itens.length} projetos · ${catalogNote(res)}`))
+  say('  ' + c.bold(`Catálogo do ${BRAND}`) + c.dim(` · ${list.length} de ${cat.items.length} projetos · ${catalogNote(res)}`))
   const filters = [
     terms.length && `busca "${terms.join(' ')}"`,
-    types && `tipo ${types.map((t) => cat.tipos[t]).join(' ou ')}`,
-    cats && `categoria ${cats.map((k) => cat.categorias[k]).join(' ou ')}`,
-    locations && `onde ${locations.map((e) => cat.ambientes[e]?.curto).join(' ou ')}`,
+    types && `tipo ${types.map((t) => cat.kinds[t]).join(' ou ')}`,
+    cats && `categoria ${cats.map((k) => cat.categories[k]).join(' ou ')}`,
+    locations && `onde ${locations.map((e) => cat.environments[e]?.short).join(' ou ')}`,
   ].filter(Boolean)
   if (filters.length) say('  ' + c.dim('Filtro: ' + filters.join(' · ')))
   say()
@@ -60,7 +60,7 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
   if (hidden.length) {
     const n = hidden.length
     const what = n === 1 ? '1 projeto novo, com menos de X estrelas, ficou de fora' : `${n} projetos novos, com menos de X estrelas, ficaram de fora`
-    say(c.dim(wrap(what.replace('X', String(cat.limiteEstrelas)) + '. Para ver: --all', 2)))
+    say(c.dim(wrap(what.replace('X', String(cat.starThreshold)) + '. Para ver: --all', 2)))
   }
   say(`  Detalhes  ${CLI} catalog <id>`)
   say(`  Instalar  ${CLI} install <id>`)
@@ -77,7 +77,7 @@ function trustLines(m: CatalogItem, cat: Catalog) {
   field('Confiança', trust.join(' · '))
   field('Licença', `${L.t}. ${L.d}`)
   if (m.house) say(c.yellow(wrap(`Projeto da casa: é do mesmo autor do ${BRAND}. Segue as mesmas regras da vitrine, inclusive o aviso de projeto novo.`, 2)))
-  if (isNew(m, cat)) say(c.yellow(wrap(`Projeto novo: tem menos de ${cat.limiteEstrelas} estrelas. Confira o código antes de instalar.`, 2)))
+  if (isNew(m, cat)) say(c.yellow(wrap(`Projeto novo: tem menos de ${cat.starThreshold} estrelas. Confira o código antes de instalar.`, 2)))
   if (m.gh.push && daysAgo(m.gh.push) > 365) say(c.yellow('  Sem atualização há mais de um ano.'))
   if (m.gh.arquivado) say(c.yellow('  O autor arquivou este repositório.'))
 }
@@ -88,7 +88,7 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   const r = m.req
   const tags = [kindLabel(m, cat), m.official && 'Oficial', m.house && 'Da casa', isNew(m, cat) && 'Projeto novo'].filter(Boolean)
   say()
-  say(`  ${c.bold(m.name)}  ${tags.map((t) => c.cyan(`[${t}]`)).join(' ')}${isAdvancedItem(m, cat.pacotes) ? ' ' + c.red('[Uso avançado]') : ''}`)
+  say(`  ${c.bold(m.name)}  ${tags.map((t) => c.cyan(`[${t}]`)).join(' ')}${isAdvancedItem(m, cat.packs) ? ' ' + c.red('[Uso avançado]') : ''}`)
   say('  ' + c.dim('github.com/' + m.repo))
   if (m.sub) say('  ' + m.sub)
   say(wrap(m.what, 2))
@@ -98,10 +98,10 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
     const network = advancedText(m, 'rede')
     if (network) say(c.yellow(wrap('Rede: ' + network, 2)))
   }
-  for (const p of advancedPacksOf(m.id, cat.pacotes)) say(c.yellow(wrap(`Uso avançado (pack ${p.name}): ${advancedText(p, 'risco')}`, 2)))
+  for (const p of advancedPacksOf(m.id, cat.packs)) say(c.yellow(wrap(`Uso avançado (pack ${p.name}): ${advancedText(p, 'risco')}`, 2)))
   say()
   field('Onde funciona', whereLong(m.env, cat))
-  field('Categorias', m.cats.map((k) => cat.categorias[k] || k).join(', '))
+  field('Categorias', m.cats.map((k) => cat.categories[k] || k).join(', '))
   if (m.lvl) field('Dificuldade', `${String(m.lvl)} de instalar`)
   field('Sistemas', (['win', 'mac', 'linux'] as const).filter((o) => m.os[o]).map((o) => OS_NAMES[o]).join(', '))
   if (r.r) {
@@ -110,9 +110,9 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
     field('RAM ideal', `${r.ram} GB`)
   }
   if (m.models) field('Modelos de IA', 'Baixa alguns GB na primeira vez')
-  if (m.need.length) field('Precisa de', m.need.map((n) => cat.prerequisitos[n] || n).join(', ') + ' (o instalador põe)')
+  if (m.need.length) field('Precisa de', m.need.map((n) => cat.prerequisites[n] || n).join(', ') + ' (o instalador põe)')
   if (m.deps.length) field('Vem junto', m.deps.map((d) => `${index.byId[d]?.name} (${d})`).join(', '))
-  const usedBy = cat.itens.filter((x) => x.deps.includes(m.id))
+  const usedBy = cat.items.filter((x) => x.deps.includes(m.id))
   if (usedBy.length) field('Usado por', usedBy.map((x) => `${x.name} (${x.id})`).join(', '))
   const needsPC = (m.env.includes('app') && (r.r || r.v)) || r.from || (hasTorch(m) && showOS === os)
   const pc = needsPC ? detectHardware({ os }) : null

@@ -95,12 +95,12 @@ test("the public catalog carries the weekly gain as trending, and drops a hand-w
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
   const catalogo = read("data/catalog.json");
   const estatisticas = read("data/stats.json");
-  const [first] = catalogo.itens;
-  const other = catalogo.itens.find((m) => m.repo !== first.repo);
+  const [first] = catalogo.items;
+  const other = catalogo.items.find((m) => m.repo !== first.repo);
   const { weekGain: _known, ...otherStats } = estatisticas.repos[other.repo];
   estatisticas.repos = { ...estatisticas.repos, [first.repo]: { ...estatisticas.repos[first.repo], weekGain: 42 }, [other.repo]: otherStats };
-  catalogo.itens = catalogo.itens.map((m) => (m.id === other.id ? { ...m, trending: 999 } : m));
+  catalogo.items = catalogo.items.map((m) => (m.id === other.id ? { ...m, trending: 999 } : m));
   const pub = buildPublicCatalog({ catalogo, estatisticas, config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} });
-  assert.equal(pub.itens.find((m) => m.id === first.id).trending, 42);
-  assert.equal(Object.hasOwn(pub.itens.find((m) => m.id === other.id), "trending"), false);
+  assert.equal(pub.items.find((m) => m.id === first.id).trending, 42);
+  assert.equal(Object.hasOwn(pub.items.find((m) => m.id === other.id), "trending"), false);
 });

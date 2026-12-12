@@ -47,7 +47,7 @@ const previewUrl = (repo) => `https://github.com/${repo}/blob/v3/docs/PREVIEW.md
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /** The items with fewer than MAX_VIDEOS videos, sorted by id. */
-export const eligibleItems = (catalog) => catalog.itens.filter((i) => (Array.isArray(i.videos) ? i.videos.length : 0) < MAX_VIDEOS).sort(byId);
+export const eligibleItems = (catalog) => catalog.items.filter((i) => (Array.isArray(i.videos) ? i.videos.length : 0) < MAX_VIDEOS).sort(byId);
 
 /** This week's share of the eligible items and the search window: { items, cycle, slot, publishedAfter }. */
 export function rotation(eligible, now) {
@@ -61,7 +61,7 @@ export function rotation(eligible, now) {
 export function parseItemsInput(text, catalog) {
   const ids = [...new Set(String(text ?? "").split(",").map((s) => s.trim()).filter(Boolean))];
   if (ids.length > PER_RUN) throw new Error(`"items" aceita até ${PER_RUN} ids (${ids.length} recebidos).`);
-  const known = new Map(catalog.itens.map((i) => [i.id, i]));
+  const known = new Map(catalog.items.map((i) => [i.id, i]));
   const unknown = ids.filter((id) => !known.has(id));
   if (unknown.length) throw new Error(`"items" com id fora do catálogo: ${unknown.join(", ")}`);
   return ids.map((id) => known.get(id));

@@ -5,10 +5,10 @@ import type { Environment, PublicCatalog, Item, Pack, OperatingSystem } from './
 export type * from './types'
 
 export const CATALOG = catalogData as unknown as PublicCatalog
-export const ITEMS: readonly Item[] = CATALOG.itens
-export const PACKS: readonly Pack[] = CATALOG.pacotes
+export const ITEMS: readonly Item[] = CATALOG.items
+export const PACKS: readonly Pack[] = CATALOG.packs
 /** Projects with fewer stars than this show as "novos" and are hidden by default. */
-export const STAR_THRESHOLD = CATALOG.limiteEstrelas || 500
+export const STAR_THRESHOLD = CATALOG.starThreshold || 500
 
 const byId = new Map(ITEMS.map((m) => [m.id, m]))
 export const itemById = (id: string): Item | undefined => byId.get(id)
@@ -38,7 +38,7 @@ export const themeColor = (theme: string) => THEME_COLOR[theme] || 'var(--faint)
 export const itemColor = (m: Item) => ENVIRONMENT_COLOR[m.env.includes('app') ? 'app' : m.env.includes('ccpc') ? 'ccpc' : m.env[0]]
 
 /** Themes that have at least one pack, in catalog order. */
-export const THEMES: readonly string[] = Object.keys(CATALOG.temas).filter((k) => PACKS.some((p) => p.tema === k))
+export const THEMES: readonly string[] = Object.keys(CATALOG.themes).filter((k) => PACKS.some((p) => p.theme === k))
 
 /** Advanced use (item or pack): the risk warning shows before installing. */
 export const isAdvancedEntry = (x: Pick<Item, 'avancado'> | Pick<Pack, 'avancado'> | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)

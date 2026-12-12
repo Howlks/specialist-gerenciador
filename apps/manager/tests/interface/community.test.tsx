@@ -74,7 +74,7 @@ describe('Da comunidade (R5 to R7)', () => {
   test('an item with the risco seal marks the card; ids outside the catalog are dropped and an empty pack is hidden', async () => {
     const extra: CommunityFeed['packs'][number] = { number: 99, title: 'Só itens que saíram', author: { login: 'x', avatar: '' }, url: 'https://github.com/x/y/issues/99', createdAt: '', items: ['nao-existe'] }
     await mount((boot) => {
-      const frida = boot.catalog.itens.find((m) => m.id === 'frida')!
+      const frida = boot.catalog.items.find((m) => m.id === 'frida')!
       frida.seg = { ...frida.seg!, nivel: 'risco' }
       const c = demoCommunity()
       boot.community = { ...c, packs: [extra, { ...c.packs[1]!, items: [...c.packs[1]!.items, 'nao-existe'] }] }
@@ -119,7 +119,7 @@ describe('Da comunidade (R5 to R7)', () => {
 
 /** Only the sample weekly gains: the catalog's own `trending` changes with every weekly update. */
 const sampleGainsOnly = (boot: Boot) => {
-  for (const m of boot.catalog.itens) if (DEMO_TRENDING[m.id] == null) delete m.trending
+  for (const m of boot.catalog.items) if (DEMO_TRENDING[m.id] == null) delete m.trending
 }
 
 describe('Em alta esta semana (R8, R9)', () => {
@@ -152,7 +152,7 @@ describe('Em alta esta semana (R8, R9)', () => {
 
   test('with no weekly gain in the catalog the section is hidden; the trending order stays in the bar', async () => {
     await mount((boot) => {
-      for (const m of boot.catalog.itens) delete m.trending
+      for (const m of boot.catalog.items) delete m.trending
     })
     await toDiscover()
     expect(screen.queryByRole('region', { name: 'Em alta esta semana' })).toBeNull()

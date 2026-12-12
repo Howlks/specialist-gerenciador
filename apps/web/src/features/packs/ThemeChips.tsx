@@ -51,7 +51,7 @@ export function ThemeChips({ packs }: { packs: readonly Pack[] }) {
         {T.t('pk.all')}
       </Chip>
       {THEMES.map((id) => (
-        <Chip key={id} active={current === id} onClick={() => choose(id)} color={themeColor(id)} count={packs.filter((p) => p.tema === id).length}>
+        <Chip key={id} active={current === id} onClick={() => choose(id)} color={themeColor(id)} count={packs.filter((p) => p.theme === id).length}>
           {T.themeL(id)}
         </Chip>
       ))}

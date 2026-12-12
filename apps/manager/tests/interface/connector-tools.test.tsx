@@ -21,7 +21,7 @@ async function mount({ lang = 'pt', measured, withList = true }: { lang?: 'pt' |
   const api = createDemoApi()
   const boot = await api.boot()
   const base = initialState(boot)
-  const model = boot.catalog.itens.find((m) => m.kind === 'mcp')!
+  const model = boot.catalog.items.find((m) => m.kind === 'mcp')!
   const item: CatalogItem = { ...model, id: 'zz-connector', name: 'Zz Connector', ...(withList ? { tools, toolsCheckedAt: '2026-12-01', toolsSource: 'author' as const, toolsTok: 1234 } : {}) }
   const entry: Entry = { key: 'mcp:zz', source: 'mcp', id: 'zz', itemId: 'zz-connector', kind: 'mcp', name: 'Zz Connector', enabled: true, can: { toggle: false, update: false, remove: false, open: false }, ...(measured ? { measured } : {}) }
   const store = createStore({ ...base, lang, byId: { ...base.byId, [item.id]: item }, scan: { ...base.scan, entries: [...base.scan.entries, entry] } })

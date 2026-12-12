@@ -50,7 +50,7 @@ describe('pending request in the agent', () => {
     let pending: PlanRequest | null = null
     const c = {
       index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
-      catalog: { pacotes: [] },
+      catalog: { packs: [] },
       hw: null,
       get pendingRequest() {
         return pending
@@ -102,7 +102,7 @@ describe('pending request in the agent', () => {
     const added: { kind: string; meta?: { source?: string } }[] = []
     const c = {
       index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
-      catalog: { pacotes: [] },
+      catalog: { packs: [] },
       hw: null,
       pendingRequest: null as PlanRequest | null,
       entryByKey: (k: string) => (k === plugin.key ? plugin : null),
@@ -132,7 +132,7 @@ describe('pending request in the agent', () => {
     const added: { kind: string; meta?: { source?: string } }[] = []
     const c = {
       index: { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' } } },
-      catalog: { pacotes: [] },
+      catalog: { packs: [] },
       hw: null,
       pendingRequest: null as PlanRequest | null,
       entryByKey: (k: string) => (k === plugin.key ? plugin : null),

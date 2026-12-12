@@ -96,9 +96,9 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | Field | What it is |
 |---|---|
 | `kind` | Type: `plugin`, `mod`, `skill`, `mcp`, `app`, `lib` or `cli` |
-| `cats` | Categories (list in `categorias` at the start of the file) |
+| `cats` | Categories (list in `categories` at the start of the file) |
 | `env` | Where it works: `chat` (Claude in the browser), `ccweb` (Claude Code on the web), `ccpc` (Claude Code on the PC), `app` (program on the PC) |
-| `lvl` | Level: `Fácil`, `Médio` or `Avançado`, written exactly like a key of `en.niveis` (the validator refuses any other value, so the English site always translates it) |
+| `lvl` | Level: `Fácil`, `Médio` or `Avançado`, written exactly like a key of `en.levels` (the validator refuses any other value, so the English site always translates it) |
 | `req` | GPU: `v` minimum and `r` ideal in GB, `ram` in GB, `gpu` (`nvidia`, `nv+apple` or `any`), `cpu: 1` if it runs on the processor, `cpuFast: 1` if it runs well on it |
 | `os` | Only when a system is missing, for example `{ "mac": 0 }` |
 | `need` | What the installer puts in first: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |
@@ -132,7 +132,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
  "id": "ia-local",
  "name": "IA grátis no seu PC",
  "goal": "Uma frase sobre o que o pack resolve.",
- "tema": "local",
+ "theme": "local",
  "pitch": "A frase de venda, do jeito que vai no anúncio: Quer usar IA de graça e sem internet?",
  "mods": ["ollama", "open-webui", "anythingllm"],
  "en": { "name": "Free AI on your PC", "goal": "...", "pitch": "..." }
@@ -141,7 +141,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 
 | Field | What it is |
 |---|---|
-| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local`, `reversa` (advanced use only) or `reference` (reference setups only). The site and the manager filter the packs by it. |
+| `theme` | One of the themes in `themes` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local`, `reversa` (advanced use only) or `reference` (reference setups only). The site and the manager filter the packs by it. |
 | `pitch` | A short marketing line, highlighted on the pack card. |
 | `avancado`, `risco` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
 | `en` | The name, the goal, the pitch and the `risco` in English. |
@@ -155,7 +155,7 @@ A reference setup shows how a well-known person or team sets up their AI, as a p
  "id": "remotion-video-setup",
  "name": "Vídeo com código, do jeito da Remotion",
  "goal": "...",
- "tema": "reference",
+ "theme": "reference",
  "mods": ["claude-code", "remotion-skills"],
  "source": { "author": "Remotion", "url": "https://www.remotion.dev/docs/ai/claude-code", "title": "Make videos with coding agents", "checked": "2026-12-12" },
  "summary": "O resumo da curadoria, com as palavras dela.",

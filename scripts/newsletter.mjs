@@ -51,8 +51,8 @@ export function compare(before, now) {
   // The days the two counts of stars are from: a week apart only when "Update catalog" ran in both weeks.
   diff.starsFrom = before.stats.atualizadoEm ?? null;
   diff.starsTo = now.stats.atualizadoEm ?? null;
-  const was = new Map((before.catalog.itens ?? []).map((item) => [item.id, item]));
-  const is = new Map((now.catalog.itens ?? []).map((item) => [item.id, item]));
+  const was = new Map((before.catalog.items ?? []).map((item) => [item.id, item]));
+  const is = new Map((now.catalog.items ?? []).map((item) => [item.id, item]));
   for (const entry of compareCatalogs(before.catalog, now.catalog, "")) {
     const { id, name } = entry;
     if (entry.kind === "added") diff.itemsIn.push({ id, name, seal: effectiveLevel(is.get(id).seg) });
@@ -69,8 +69,8 @@ export function compare(before, now) {
       if (rank > (had.get(finding) ?? 0)) diff.findings.push({ id: item.id, name: item.name, finding, level: rank === RANK.risco ? "risco" : "atencao" });
     }
   }
-  const packsWere = new Map((before.catalog.pacotes ?? []).map((p) => [p.id, p]));
-  const packsAre = new Map((now.catalog.pacotes ?? []).map((p) => [p.id, p]));
+  const packsWere = new Map((before.catalog.packs ?? []).map((p) => [p.id, p]));
+  const packsAre = new Map((now.catalog.packs ?? []).map((p) => [p.id, p]));
   diff.packsIn = [...packsAre.values()].filter((p) => !packsWere.has(p.id)).map(({ id, name }) => ({ id, name })).sort(byId);
   diff.packsOut = [...packsWere.values()].filter((p) => !packsAre.has(p.id)).map(({ id, name }) => ({ id, name })).sort(byId);
   // One line per repository of today's catalog, and only with a count of stars in the stats of both sides.

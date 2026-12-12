@@ -44,7 +44,7 @@ vi.mock('specialist-context', async (original) => {
 })
 
 const { cat } = loadCatalog(createEnv({ home: tempFolder('sa-ias-'), os: 'linux', env: {} }))
-const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m])) as Record<string, CatalogItem>
+const byId = Object.fromEntries(cat.items.map((m) => [m.id, m])) as Record<string, CatalogItem>
 const SHA = 'a'.repeat(40)
 
 // No program exists: nothing runs.

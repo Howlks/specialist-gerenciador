@@ -228,7 +228,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
   const state = usePackState(pack)
   const videos = packVideos(pack, state.items, T.lang)
   const courses = packCourses(pack.id, allCourses)
-  const profile = profileOfTheme(pack.tema)
+  const profile = profileOfTheme(pack.theme)
   const tabs = packTabs({ videos: videos.length, courses: courses.length, helpUrl: help.url, community: communityVariations(pack, COMMUNITY_PACKS).length, mode: !!profile })
   const [picked, setPicked] = useState<PackTab>('install')
   // The tab from the address, after the page opens (the static HTML always shows "Instalar").

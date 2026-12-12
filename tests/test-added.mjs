@@ -10,7 +10,7 @@ import { ADDED_FILE, addedDay, nextAdded, readStored, run, seedFromHistory } fro
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
-const catalog = (items, packs = []) => ({ itens: items.map((id) => ({ id })), pacotes: packs.map((id) => ({ id, mods: [] })) });
+const catalog = (items, packs = []) => ({ items: items.map((id) => ({ id })), packs: packs.map((id) => ({ id, mods: [] })) });
 const DAY = "2026-12-12";
 
 function withTemp(fn) {
@@ -49,13 +49,13 @@ test("the file is written only when it changes, with the count of ids that came 
 test("the public catalog: each item and pack carries its day, today without one, and a hand-written day is dropped (R6)", () => {
   const base = { estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} };
   const real = read("data/catalog.json");
-  const [first, second] = real.itens;
-  const pack = real.pacotes[0];
-  const catalogo = { ...real, itens: real.itens.map((m) => (m.id === second.id ? { ...m, added: "1999-01-01" } : m)), pacotes: real.pacotes.map((p) => (p.id === pack.id ? { ...p, added: "1999-01-01" } : p)) };
+  const [first, second] = real.items;
+  const pack = real.packs[0];
+  const catalogo = { ...real, items: real.items.map((m) => (m.id === second.id ? { ...m, added: "1999-01-01" } : m)), packs: real.packs.map((p) => (p.id === pack.id ? { ...p, added: "1999-01-01" } : p)) };
   const pub = buildPublicCatalog({ ...base, catalogo, added: { items: { [first.id]: "2026-11-01" }, packs: {} }, today: DAY });
-  assert.equal(pub.itens.find((m) => m.id === first.id).added, "2026-11-01");
-  assert.equal(pub.itens.find((m) => m.id === second.id).added, DAY);
-  assert.equal(pub.pacotes.find((p) => p.id === pack.id).added, DAY);
+  assert.equal(pub.items.find((m) => m.id === first.id).added, "2026-11-01");
+  assert.equal(pub.items.find((m) => m.id === second.id).added, DAY);
+  assert.equal(pub.packs.find((p) => p.id === pack.id).added, DAY);
   assert.equal(addedDay({ items: { a: "mal" } }, "items", "a", DAY), DAY);
 });
 
@@ -63,8 +63,8 @@ test("data/added.json has a valid day for every item and pack of data/catalog.js
   const stored = read(ADDED_FILE);
   const real = read("data/catalog.json");
   assert.equal(stored.version, 1);
-  for (const m of real.itens) assert.match(stored.items[m.id] ?? "", /^\d{4}-\d{2}-\d{2}$/, `item ${m.id}: run npm run added`);
-  for (const p of real.pacotes) assert.match(stored.packs[p.id] ?? "", /^\d{4}-\d{2}-\d{2}$/, `pack ${p.id}: run npm run added`);
+  for (const m of real.items) assert.match(stored.items[m.id] ?? "", /^\d{4}-\d{2}-\d{2}$/, `item ${m.id}: run npm run added`);
+  for (const p of real.packs) assert.match(stored.packs[p.id] ?? "", /^\d{4}-\d{2}-\d{2}$/, `pack ${p.id}: run npm run added`);
 });
 
 test("both robots record the days before the catalog build and save the file (R8)", () => {

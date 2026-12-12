@@ -34,7 +34,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
   const { t, tx } = useI18n()
   const a = useActions()
   const byId = useUi((st) => st.byId)
-  const packs = useUi((st) => st.catalog.pacotes)
+  const packs = useUi((st) => st.catalog.packs)
   const items = p.items.map((id) => byId[id]).filter((m): m is CatalogItem => !!m)
   const missing = items.filter((m) => !have.has(m.id))
   // Curation blocked it (security-phase-2 R13): it stays out of the install, and the card says so.
@@ -131,7 +131,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
               title={tx(m, 'name')}
               meta={
                 <>
-                  <Kind kind={m.kind} label={lab('tipos', m.kind)} />
+                  <Kind kind={m.kind} label={lab('kinds', m.kind)} />
                   <SecurityBadge item={m} />
                 </>
               }

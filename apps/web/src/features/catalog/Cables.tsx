@@ -18,9 +18,9 @@ export function Cables({ env }: { env: readonly Environment[] }) {
         </span>
       )}
       {rest.map((e) => (
-        <span key={e} className={s.cable} style={{ '--c': ENVIRONMENT_COLOR[e] } as CSSProperties} title={T.envL(e, 'nome')}>
+        <span key={e} className={s.cable} style={{ '--c': ENVIRONMENT_COLOR[e] } as CSSProperties} title={T.envL(e, 'name')}>
           <i />
-          {T.envL(e, 'curto')}
+          {T.envL(e, 'short')}
         </span>
       ))}
     </div>

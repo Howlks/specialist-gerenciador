@@ -103,9 +103,9 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
       onClose={a.closeDrawer}
       tags={
         <>
-          <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('tipos', kind)} />
+          <Kind kind={kind} label={kind === 'folder' ? t('k.folder') : lab('kinds', kind)} />
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
-          {isAdvancedItem(m, catalog.pacotes) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
+          {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
           {m && <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />}
         </>

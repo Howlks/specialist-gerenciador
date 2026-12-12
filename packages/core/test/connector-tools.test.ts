@@ -63,10 +63,10 @@ describe('the format of a tool list (R1, R2, R3)', () => {
 
   it('the core validation and the build validation both refuse a bad list; the build also wants the English description', () => {
     const copy = structuredClone(source)
-    const n = copy.itens.findIndex((m: { kind: string }) => m.kind === 'mcp')
+    const n = copy.items.findIndex((m: { kind: string }) => m.kind === 'mcp')
     const at = `item ${n + 1} (`
-    const id = copy.itens[n].id
-    Object.assign(copy.itens[n], listed({ tools: [tool('bad name')], toolsCheckedAt: '2999-01-01' }))
+    const id = copy.items[n].id
+    Object.assign(copy.items[n], listed({ tools: [tool('bad name')], toolsCheckedAt: '2999-01-01' }))
     const core = validateCatalog(copy, { checkFuture: true }).filter((e) => e.startsWith(at))
     expect(core.join()).toContain('nome inválido')
     expect(core.join()).toContain('futuro')
@@ -75,16 +75,16 @@ describe('the format of a tool list (R1, R2, R3)', () => {
     const build = validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`))
     expect(build.join()).toContain('nome inválido')
     expect(build.join()).toContain('futuro')
-    Object.assign(copy.itens[n], listed({ tools: [tool('ok', { descEn: undefined })] }))
+    Object.assign(copy.items[n], listed({ tools: [tool('ok', { descEn: undefined })] }))
     expect(validateCatalog(copy).filter((e) => e.startsWith(at))).toEqual([])
     expect(validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('falta "descEn"')
   })
 
   it('both validations refuse a list on an item that is not an MCP connector', () => {
     const copy = structuredClone(source)
-    const n = copy.itens.findIndex((m: { kind: string }) => m.kind !== 'mcp')
-    const id = copy.itens[n].id
-    Object.assign(copy.itens[n], listed())
+    const n = copy.items.findIndex((m: { kind: string }) => m.kind !== 'mcp')
+    const id = copy.items[n].id
+    Object.assign(copy.items[n], listed())
     expect(validateCatalog(copy).filter((e) => e.startsWith(`item ${n + 1} (`)).join()).toContain('só num conector MCP')
     expect(validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('só num conector MCP')
   })
@@ -104,19 +104,19 @@ describe('the estimate and the public catalog (R4)', () => {
 
   it('the public catalog passes the list through, writes toolsTok and drops one written by hand', () => {
     const catalogo = structuredClone(source)
-    const item = catalogo.itens.find((m: { kind: string }) => m.kind === 'mcp')
+    const item = catalogo.items.find((m: { kind: string }) => m.kind === 'mcp')
     Object.assign(item, listed({ toolsTok: 99999 }))
-    const other = catalogo.itens.find((m: { kind: string; tools?: unknown }) => m.kind === 'skill' && !m.tools)
+    const other = catalogo.items.find((m: { kind: string; tools?: unknown }) => m.kind === 'skill' && !m.tools)
     other.toolsTok = 5
     const stats = JSON.parse(readFileSync(join(ROOT, 'data', 'stats.json'), 'utf8'))
     const config = JSON.parse(readFileSync(join(ROOT, 'data', 'config.json'), 'utf8'))
     const pub = buildPublicCatalog({ catalogo, estatisticas: stats, config, seguranca: { conteudo: {} }, revisao: {} })
-    const out = pub.itens.find((m: { id: string }) => m.id === item.id)
+    const out = pub.items.find((m: { id: string }) => m.id === item.id)
     expect(out.tools).toEqual(item.tools)
     expect(out.toolsCheckedAt).toBe('2026-12-01')
     expect(out.toolsSource).toBe('author')
     expect(out.toolsTok).toBe(listedToolsTokens(item.tools))
-    expect(pub.itens.find((m: { id: string }) => m.id === other.id).toolsTok).toBeUndefined()
+    expect(pub.items.find((m: { id: string }) => m.id === other.id).toolsTok).toBeUndefined()
     expect(validateCatalog(pub)).toEqual([])
   })
 })

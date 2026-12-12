@@ -16,6 +16,7 @@ import {
 } from 'specialist-context/browser'
 import { AI_KINDS } from './ai-recipe.ts'
 import { decodeProfile, encodeProfile, type SharedProfile } from './codes.ts'
+import { contextCatalog } from './context-catalog.ts'
 
 export type { PreviewItem, ProfilePreview, Seal }
 
@@ -36,8 +37,8 @@ export interface ShowcaseProfile extends CuratedProfile {
 }
 
 /** The catalog fields the showcase reads; the site's public catalog and the library's `Catalog` both fit. */
-export type ShowcaseCatalog = Catalog | { itens: readonly unknown[]; pacotes: readonly unknown[] } | null | undefined
-const asCatalog = (c: ShowcaseCatalog) => c as Catalog | null | undefined
+export type ShowcaseCatalog = Catalog | { items: readonly unknown[]; packs: readonly unknown[] } | null | undefined
+const asCatalog = (c: ShowcaseCatalog): Catalog | null | undefined => contextCatalog(c)
 
 /** Ids a curated profile can never take: the default profiles, their English aliases and the reserved words (R2). */
 export const TAKEN_PROFILE_IDS: ReadonlySet<string> = new Set([...DEFAULT_PROFILE_IDS, ...Object.keys(PROFILE_ALIASES), ...RESERVED_PROFILE_IDS])

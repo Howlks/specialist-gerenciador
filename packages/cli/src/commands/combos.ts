@@ -10,8 +10,8 @@ import { itemLines } from './item-lines.ts'
 
 function showCombos(cat: Catalog, index: CatalogIndex): number {
   say()
-  say('  ' + c.bold(`Combos prontos (${cat.pacotes.length})`))
-  for (const p of cat.pacotes) {
+  say('  ' + c.bold(`Combos prontos (${cat.packs.length})`))
+  for (const p of cat.packs) {
     say()
     say(`  ${c.bold(p.name)}  ${c.dim(p.id)}${p.house ? '  ' + c.cyan('da casa') : ''}${packHasAdvanced(p, index.byId) ? '  ' + c.red('uso avançado') : ''}`)
     if (p.goal) say(c.dim(wrap(p.goal, 4)))

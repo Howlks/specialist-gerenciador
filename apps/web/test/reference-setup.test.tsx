@@ -16,7 +16,7 @@ const SETUP: Pack = {
   id: 'ref-test',
   name: 'Setup de teste',
   goal: 'Objetivo do teste.',
-  tema: REFERENCE_THEME,
+  theme: REFERENCE_THEME,
   mods: ['context7', 'chrome-devtools'],
   source: { author: 'Ada Lovelace', url: 'https://example.com/post', title: 'My setup', checked: '2026-12-01' },
   summary: 'Resumo da curadoria, com as palavras dela, de um setup público conferido.',
@@ -115,7 +115,7 @@ describe('the real catalog (R8)', () => {
   })
 
   it('a theme with no pack has no chip: the rule the reference theme follows when the catalog has no setup', () => {
-    expect(THEMES.every((t) => PACKS.some((p) => p.tema === t))).toBe(true)
+    expect(THEMES.every((t) => PACKS.some((p) => p.theme === t))).toBe(true)
   })
 })
 

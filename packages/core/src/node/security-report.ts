@@ -27,8 +27,8 @@ export function inLanguage<T>(lang: ReportLanguage, fn: () => T, env: Record<str
 export const reportMarkdown = (r: SecurityReport, lang: ReportLanguage): string => inLanguage(lang, () => securityReportMarkdown(r))
 
 /** The catalog date the header shows (YYYY-MM-DD), or null without a catalog or a date. */
-export function reportCatalogDate(catalog: Pick<Catalog, 'atualizadoEm'> | null | undefined): string | null {
-  const d = catalog?.atualizadoEm
+export function reportCatalogDate(catalog: Pick<Catalog, 'updatedAt'> | null | undefined): string | null {
+  const d = catalog?.updatedAt
   return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null
 }
 

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
+import { contextCatalog } from '@specialist-agent/core/context-catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
@@ -35,9 +36,9 @@ import { printAdvanced, printPlan } from '../install/print.ts'
 import { CLI, ask as askTerminal, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { showChange } from './library.ts'
 
-/** The library reads only the catalog fields its own (looser) type lists. */
+/** The library reads only the catalog fields its own (looser) type lists, under its own names. */
 type LibraryCatalog = ControllerOptions['catalog']
-const forLibrary = (catalog: Catalog) => catalog as unknown as LibraryCatalog
+const forLibrary = (catalog: Catalog): LibraryCatalog => contextCatalog(catalog)
 const seal = (m: CatalogItem | undefined): Seal => itemSeal(m as unknown as Parameters<typeof itemSeal>[0])
 
 /** A profile only enables and stashes what goes into the AI: skills, plugins, mods and MCP connectors. */
@@ -210,7 +211,7 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
   }
   const active = plan ? plan.items.filter((it) => it.status !== 'skip').map((it) => it.m.id) : []
   const advItems = advancedItems(toInstall, index.byId)
-  const advPacks = advancedPacksFor(toInstall, catalog.pacotes)
+  const advPacks = advancedPacksFor(toInstall, catalog.packs)
   const advanced = new Set([...advItems.map((m) => m.id), ...advPacks.flatMap((p) => p.mods)])
   const nameOf = (x: string) => index.byId[x]?.name ?? x
 

@@ -79,7 +79,7 @@ describe('home: packs (R14)', () => {
     expect(within(section).getByRole('link', { name: 'Ver todos os packs' }).getAttribute('href')).toBe('/packs')
   })
   it('a theme chosen on /packs does not filter the home shelf', () => {
-    act(() => changeState((e) => ({ ...e, theme: PACKS.at(-1)!.tema })))
+    act(() => changeState((e) => ({ ...e, theme: PACKS.at(-1)!.theme })))
     render(<Providers><Home /></Providers>)
     const section = screen.getByRole('region', { name: 'Packs prontos' })
     expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))

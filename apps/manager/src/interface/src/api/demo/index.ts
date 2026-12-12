@@ -30,8 +30,8 @@ const nextVersion = (v: string) => {
 export function createDemoApi(): SaApi {
   const cat = normalizeCatalog(structuredClone(catalogJson) as unknown as Catalog) as Catalog
   // Sample weekly gains, so "Em alta esta semana" shows (community.md R13).
-  for (const m of cat.itens) if (DEMO_TRENDING[m.id] != null) m.trending = DEMO_TRENDING[m.id]
-  const byId = Object.fromEntries(cat.itens.map((m) => [m.id, m]))
+  for (const m of cat.items) if (DEMO_TRENDING[m.id] != null) m.trending = DEMO_TRENDING[m.id]
+  const byId = Object.fromEntries(cat.items.map((m) => [m.id, m]))
   // A released commit with its change summary, so the update and "O que mudou" show them (security-phase-2 R3).
   demoRelease(byId)
   const autoLang: Lang = browserLang()
@@ -271,7 +271,7 @@ export function createDemoApi(): SaApi {
     claudeCheck: async () => state(),
     // No agent in the demo: no live counts, so the feed's sample counts stay (community.md R13).
     githubCounts: async () => null,
-    securityReport: async () => demoSecurityReport({ version: desktopPkg.version, catalogDate: cat.atualizadoEm?.slice(0, 10) ?? null }),
+    securityReport: async () => demoSecurityReport({ version: desktopPkg.version, catalogDate: cat.updatedAt?.slice(0, 10) ?? null }),
     // The demo writes nothing: it answers as if the file had been saved in the home folder.
     saveSecurityReport: async () => ({ ok: true, path: `~/specialist-agent-security-report-${new Date().toISOString().slice(0, 10)}.md` }),
     // Hooks and permissions (hooks-and-permissions.md R10): switching off and on is a job that changes only the demo's memory.

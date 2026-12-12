@@ -50,8 +50,8 @@ export function readCovers(dir = COVERS_DIR) {
     });
 }
 
-const themesOf = (catalogo) => (catalogo?.temas && typeof catalogo.temas === "object" ? Object.keys(catalogo.temas) : []);
-const packIdsOf = (catalogo) => (Array.isArray(catalogo?.pacotes) ? catalogo.pacotes.map((p) => p?.id).filter((id) => typeof id === "string") : []);
+const themesOf = (catalogo) => (catalogo?.themes && typeof catalogo.themes === "object" ? Object.keys(catalogo.themes) : []);
+const packIdsOf = (catalogo) => (Array.isArray(catalogo?.packs) ? catalogo.packs.map((p) => p?.id).filter((id) => typeof id === "string") : []);
 
 /**
  * The problems of the covers (pack-cover R2): a name that is not `<pack id>.png` nor `theme-<theme>.png`, an image that is
@@ -92,7 +92,7 @@ export function coverProblems(covers, catalogo) {
  * then show the default image). `names` is the set of file names in the covers folder.
  */
 export function coverOf(pack, names) {
-  for (const name of [`${pack.id}.png`, `${THEME_PREFIX}${pack.tema}.png`]) if (names.has(name)) return `${COVERS_ROUTE}/${name}`;
+  for (const name of [`${pack.id}.png`, `${THEME_PREFIX}${pack.theme}.png`]) if (names.has(name)) return `${COVERS_ROUTE}/${name}`;
   return undefined;
 }
 

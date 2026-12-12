@@ -27,7 +27,7 @@ export interface Translator {
   preL(id: string): string
   themeL(id: string): string
   preInfo(id: string): string
-  envL(id: string, field: 'nome' | 'curto' | 'desc'): string
+  envL(id: string, field: 'name' | 'short' | 'desc'): string
   lvlL(v: string): string
   osN(o: string): string
   num(n: number): string
@@ -73,20 +73,20 @@ export function createTranslator(lang: Language, now = Date.now()): Translator {
       const list = en && Array.isArray(m.en?.powers) && m.en.powers.length ? m.en.powers : m.powers || []
       return list.filter(nonEmpty)
     },
-    catL: (id) => label(CATALOG.categorias, blockEn.categorias, id),
-    kindL: (id) => label(CATALOG.tipos, blockEn.tipos, id),
-    preL: (id) => label(CATALOG.prerequisitos, blockEn.prerequisitos, id),
-    themeL: (id) => label(CATALOG.temas, blockEn.temas, id),
-    preInfo: (id) => (en && blockEn.prerequisitosInfo?.[id]) || CATALOG.prerequisitosInfo[id] || '',
+    catL: (id) => label(CATALOG.categories, blockEn.categories, id),
+    kindL: (id) => label(CATALOG.kinds, blockEn.kinds, id),
+    preL: (id) => label(CATALOG.prerequisites, blockEn.prerequisites, id),
+    themeL: (id) => label(CATALOG.themes, blockEn.themes, id),
+    preInfo: (id) => (en && blockEn.prerequisiteInfo?.[id]) || CATALOG.prerequisiteInfo[id] || '',
     envL: (id, field) => {
-      const e = en ? blockEn.ambientes?.[id]?.[field] : undefined
+      const e = en ? blockEn.environments?.[id]?.[field] : undefined
       if (nonEmpty(e)) return e
-      return CATALOG.ambientes[id as keyof typeof CATALOG.ambientes]?.[field] || id
+      return CATALOG.environments[id as keyof typeof CATALOG.environments]?.[field] || id
     },
     lvlL: (v) => {
       if (!en) return v
       const k = withoutAccents(String(v || '')).toLowerCase()
-      const x = blockEn.niveis?.[v] || blockEn.niveis?.[k]
+      const x = blockEn.levels?.[v] || blockEn.levels?.[k]
       if (nonEmpty(x)) return x
       const key = `lvl.${k}`
       return hasKey(key) ? t(key) : v

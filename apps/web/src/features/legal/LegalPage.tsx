@@ -45,7 +45,7 @@ export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
   return (
     <LegalShell lang={lang} current={page} otherHref={`/${PAGES[page][other]}`} brand={CFG.marca.nome}>
       <h1 className={s.title}>{title}</h1>
-      <p className={s.muted}>{ui.updated(longDate(CATALOG.atualizadoEm, lang))}</p>
+      <p className={s.muted}>{ui.updated(longDate(CATALOG.updatedAt, lang))}</p>
       <div className={s.body} dangerouslySetInnerHTML={{ __html: body }} />
     </LegalShell>
   )

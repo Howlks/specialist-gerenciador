@@ -10,8 +10,8 @@ import { changeState } from '@/lib/state'
 import { PT, Providers, pc } from './support'
 
 const index = {
-  byId: Object.fromEntries(CATALOG.itens.map((m) => [m.id, m])),
-  packById: Object.fromEntries(CATALOG.pacotes.map((p) => [p.id, p])),
+  byId: Object.fromEntries(CATALOG.items.map((m) => [m.id, m])),
+  packById: Object.fromEntries(CATALOG.packs.map((p) => [p.id, p])),
 } as unknown as Parameters<typeof readLink>[1]
 
 /** Fake window: stores the address and lets the test fire blur. */
@@ -35,8 +35,8 @@ describe('site links', () => {
     // Until the owner's cutover (planned/english-names.md, P2) the buttons carry the 3.2.0 action name, which every agent reads.
     expect(oneClickLink('install', ['ollama'], 'ia-local')).toBe(buildLink('install', ['combo:ia-local'], { legacy: true }))
     expect(oneClickLink('install', ['ollama'], 'ia-local')).not.toBe(buildLink('install', ['combo:ia-local']))
-    expect(readLink(oneClickLink('install', ['ollama'], 'ia-local'), index)?.ids).toEqual(CATALOG.pacotes.find((p) => p.id === 'ia-local')!.mods)
-    const many = CATALOG.itens.slice(0, 35).map((m) => m.id)
+    expect(readLink(oneClickLink('install', ['ollama'], 'ia-local'), index)?.ids).toEqual(CATALOG.packs.find((p) => p.id === 'ia-local')!.mods)
+    const many = CATALOG.items.slice(0, 35).map((m) => m.id)
     expect(linkTargets(many)[0]!.startsWith('SA-')).toBe(true)
     expect(readLink(oneClickLink('install', many), index)?.ids).toEqual(many)
     expect(readLink(oneClickLink('remove', ['ollama']), index)).toEqual({ action: 'remove', targets: ['ollama'], ids: ['ollama'] })
@@ -96,7 +96,7 @@ describe('Install and Remove buttons', () => {
 
   it('the pack card has no one-click links, even with the agent: they live on the pack page (R15, R18)', async () => {
     const { PackCard } = await import('@/features/packs/PackCard')
-    const pack = CATALOG.pacotes.find((p) => p.id === 'ia-local')!
+    const pack = CATALOG.packs.find((p) => p.id === 'ia-local')!
     render(
       <Providers config={WITH_AGENT}>
         <PackCard pack={pack} />

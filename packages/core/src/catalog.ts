@@ -69,22 +69,22 @@ function checkInstall(i: unknown): string {
 export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFuture?: boolean } = {}): string[] {
   const e: string[] = []
   if (!isObj(cat)) return ['o arquivo não é um objeto JSON']
-  if (typeof cat.versao !== 'number') e.push('falta o campo "versao"')
-  else if (cat.versao > SUPPORTED_VERSION) e.push(`o catálogo é da versão ${cat.versao} e este programa entende até a ${SUPPORTED_VERSION}. Atualize o specialist-agent.`)
-  for (const k of ['categorias', 'tipos', 'ambientes', 'prerequisitos']) if (!isObj(cat[k])) e.push(`falta o campo "${k}"`)
-  if (cat.limiteEstrelas != null && typeof cat.limiteEstrelas !== 'number') e.push('"limiteEstrelas" precisa ser um número')
+  if (typeof cat.version !== 'number') e.push('falta o campo "version"')
+  else if (cat.version > SUPPORTED_VERSION) e.push(`o catálogo é da versão ${cat.version} e este programa entende até a ${SUPPORTED_VERSION}. Atualize o specialist-agent.`)
+  for (const k of ['categories', 'kinds', 'environments', 'prerequisites']) if (!isObj(cat[k])) e.push(`falta o campo "${k}"`)
+  if (cat.starThreshold != null && typeof cat.starThreshold !== 'number') e.push('"starThreshold" precisa ser um número')
   if (cat.site != null && !isUrl(cat.site, ['https:'])) e.push('"site" precisa ser um endereço https')
-  if (cat.atualizadoEm != null) {
-    const t = typeof cat.atualizadoEm === 'string' ? Date.parse(cat.atualizadoEm) : NaN
-    if (Number.isNaN(t)) e.push('"atualizadoEm" não é uma data válida')
-    else if (checkFuture && t > Date.now() + DAY_MS) e.push('"atualizadoEm" está no futuro')
+  if (cat.updatedAt != null) {
+    const t = typeof cat.updatedAt === 'string' ? Date.parse(cat.updatedAt) : NaN
+    if (Number.isNaN(t)) e.push('"updatedAt" não é uma data válida')
+    else if (checkFuture && t > Date.now() + DAY_MS) e.push('"updatedAt" está no futuro')
   }
-  if (!Array.isArray(cat.itens) || !cat.itens.length) e.push('falta a lista "itens"')
-  if (!Array.isArray(cat.pacotes)) e.push('falta a lista "pacotes"')
+  if (!Array.isArray(cat.items) || !cat.items.length) e.push('falta a lista "items"')
+  if (!Array.isArray(cat.packs)) e.push('falta a lista "packs"')
   if (e.length) return e
-  const kinds = cat.tipos as Obj
-  const environments = cat.ambientes as Obj
-  const items = cat.itens as unknown[]
+  const kinds = cat.kinds as Obj
+  const environments = cat.environments as Obj
+  const items = cat.items as unknown[]
 
   const ids = new Set<string>()
   items.forEach((m, n) => {
@@ -112,7 +112,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     if (isObj(m.req) && m.req.from && !ids.has(String(m.req.from))) e.push(`${String(m.id)}: "req.from" aponta para um item que não existe`)
   }
   const packIds = new Set<string>()
-  ;(cat.pacotes as unknown[]).forEach((p, n) => {
+  ;(cat.packs as unknown[]).forEach((p, n) => {
     const where = `combo ${n + 1}${isObj(p) && typeof p.id === 'string' ? ` (${p.id})` : ''}`
     if (!isObj(p)) return void e.push(`${where}: não é um objeto`)
     if (typeof p.id !== 'string' || !ID_RE.test(p.id) || packIds.has(p.id)) e.push(`${where}: id inválido ou repetido`)
@@ -120,7 +120,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     else packIds.add(p.id)
     if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
     if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)
-    if (p.tema !== undefined && isObj(cat.temas) && !(String(p.tema) in cat.temas)) e.push(`${where}: tema desconhecido`)
+    if (p.theme !== undefined && isObj(cat.themes) && !(String(p.theme) in cat.themes)) e.push(`${where}: tema desconhecido`)
     // A reference setup's link reaches the screen (reference-setups R5): a downloaded catalog never brings another scheme.
     if (p.source !== undefined && !(isObj(p.source) && isUrl(p.source.url, ['https:']))) e.push(`${where}: "source" precisa ser um objeto com "url" https / "source" must be an object with an https "url"`)
   })
@@ -129,8 +129,8 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
 
 /** Fills in optional fields so the rest of the program does not need to check. Mutates the given object. */
 export function normalizeCatalog(cat: Catalog): Catalog {
-  if (typeof cat.limiteEstrelas !== 'number') cat.limiteEstrelas = 500
-  for (const m of cat.itens) {
+  if (typeof cat.starThreshold !== 'number') cat.starThreshold = 500
+  for (const m of cat.items) {
     // Before filling in, the optional fields may be missing from the JSON.
     const raw = m as Partial<CatalogItem>
     m.os = { win: 1, mac: 1, linux: 1, ...((raw.os || {}) as Partial<CatalogItem['os']>) }
@@ -319,41 +319,41 @@ export async function checkCatalogFeed(
   }
 }
 
-export function indexCatalog(cat: Pick<Catalog, 'itens' | 'pacotes'>): CatalogIndex {
+export function indexCatalog(cat: Pick<Catalog, 'items' | 'packs'>): CatalogIndex {
   const byId: CatalogIndex['byId'] = Object.create(null)
   const packById: CatalogIndex['packById'] = Object.create(null)
-  for (const m of cat.itens) byId[m.id] = m
-  for (const p of cat.pacotes) packById[p.id] = p
+  for (const m of cat.items) byId[m.id] = m
+  for (const p of cat.packs) packById[p.id] = p
   return { byId, packById }
 }
 
-export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'limiteEstrelas'>) => (m.gh.estrelas || 0) < cat.limiteEstrelas
+export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => (m.gh.estrelas || 0) < cat.starThreshold
 
 /** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
   const analysis = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
   return analysis ? analysis.revisado?.nivel || analysis.nivel || null : null
 }
-export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'tipos'>) => cat.tipos[m.kind] || m.kind
+export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'kinds'>) => cat.kinds[m.kind] || m.kind
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.estrelas || 0) - (a.gh.estrelas || 0) || a.name.localeCompare(b.name, 'pt-BR')
 
 /** "Todos os Claude, Programa" when it works in the browser, on the web and on the PC. */
-export function whereShort(env: readonly string[], cat: Pick<Catalog, 'ambientes'>): string {
+export function whereShort(env: readonly string[], cat: Pick<Catalog, 'environments'>): string {
   const all3 = CLAUDE_ENVS.every((e) => env.includes(e))
   const out = all3 ? ['Todos os Claude'] : []
   for (const e of ENV_ORDER) {
     if (!env.includes(e) || (all3 && e !== 'app')) continue
-    out.push(cat.ambientes[e]?.curto || e)
+    out.push(cat.environments[e]?.short || e)
   }
   return out.join(', ')
 }
 
-export const whereLong = (env: readonly string[], cat: Pick<Catalog, 'ambientes'>) =>
-  ENV_ORDER.filter((e) => env.includes(e)).map((e) => cat.ambientes[e]?.nome || e).join(', ')
+export const whereLong = (env: readonly string[], cat: Pick<Catalog, 'environments'>) =>
+  ENV_ORDER.filter((e) => env.includes(e)).map((e) => cat.environments[e]?.name || e).join(', ')
 
-export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pick<Catalog, 'tipos' | 'categorias'>): boolean {
+export function matchesSearch(m: CatalogItem, words: readonly string[], cat: Pick<Catalog, 'kinds' | 'categories'>): boolean {
   if (!words.length) return true
-  const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categorias[k] || k)].join(' '))
+  const hay = norm([m.id, m.name, m.repo, m.sub, m.what, kindLabel(m, cat), ...m.cats.map((k) => cat.categories[k] || k)].join(' '))
   if (words.every((w) => hay.includes(norm(w)))) return true
   // Typo ("olama", "blendr"): the same rule as the search on the site and in the manager.
   return createScorer(words.join(' '))({ name: [], tags: [], text: hay.split(/[^a-z0-9+#]+/).filter(Boolean) }) > 0
@@ -373,7 +373,7 @@ export function resolveChoice(value: unknown, dict: Record<string, string | Envi
   const tries = v.length > 3 && v.endsWith('s') ? [v, v.slice(0, -1)] : [v]
   for (const t of tries) {
     for (const [id, label] of Object.entries(dict)) {
-      const labels = typeof label === 'string' ? [label] : [label?.curto, label?.nome]
+      const labels = typeof label === 'string' ? [label] : [label?.short, label?.name]
       if (squash(id) === t || labels.some((l) => l && squash(l) === t)) return id
     }
     const alias = (ALIASES[aliasKey] || {})[t]

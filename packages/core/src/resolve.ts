@@ -91,7 +91,7 @@ function distance(a: string, b: string): number {
 }
 
 /** Suggestions for when the user types an id that does not exist. */
-export function suggest(target: unknown, cat: Pick<Catalog, 'itens' | 'pacotes'>, limit = 3): string[] {
+export function suggest(target: unknown, cat: Pick<Catalog, 'items' | 'packs'>, limit = 3): string[] {
   const q = norm(String(target).replace(/^(?:combo|pacote|pack):/i, ''))
   if (!q) return []
   const scored: { s: number; stars: number; label: string }[] = []
@@ -100,11 +100,11 @@ export function suggest(target: unknown, cat: Pick<Catalog, 'itens' | 'pacotes'>
     if (norm(name).includes(q)) return 2
     return distance(q, id) <= Math.max(1, Math.floor(id.length / 4)) ? 1 : 0
   }
-  for (const m of cat.itens) {
+  for (const m of cat.items) {
     const s = score(m.id, m.name)
     if (s) scored.push({ s, stars: m.gh.estrelas || 0, label: m.id })
   }
-  for (const p of cat.pacotes) {
+  for (const p of cat.packs) {
     const s = score(p.id, p.name)
     if (s) scored.push({ s, stars: 0, label: 'combo:' + p.id })
   }

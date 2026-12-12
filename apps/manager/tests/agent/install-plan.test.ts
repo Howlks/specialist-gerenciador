@@ -37,7 +37,7 @@ function opsFor() {
 
 test('updating a program with {TORCH} uses the wheel of the PC\'s GPU, like the folder one', () => {
   const { ops } = opsFor()
-  const base = cat.itens[0]!
+  const base = cat.items[0]!
   const m = { ...base, id: 'prog-torch', os: { win: true, mac: true, linux: true }, i: { t: 'repo', url: 'https://github.com/x/y', dir: 'y', all: ['uv pip install torch --torch-backend={TORCH}'] } } as CatalogItem
   const e = { key: 'program:prog-torch', source: 'program', id: 'prog-torch', name: 'Prog', itemId: 'prog-torch' } as Entry
   const cmds = (pc: PC | null) => ops.updateSteps(e, m, { lang: 'pt', pc }).map((s) => s.cmd || '').join('\n')
@@ -48,11 +48,11 @@ test('updating a program with {TORCH} uses the wheel of the PC\'s GPU, like the 
 test('updating a pip folder runs the same command as installing it, with the Windows quotes (R6)', () => {
   const ctx = createEnv({ home: tmp(), os: 'win', env: {} })
   const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
-  const base = cat.itens[0]!
+  const base = cat.items[0]!
   const m = { ...base, id: 'voz', os: { win: true, mac: true, linux: true }, i: { t: 'pip', dir: 'voz', pkgs: "'a>=1' b" } } as CatalogItem
   const e = { key: 'folder:voz', source: 'folder', id: 'voz', name: 'Voz', itemId: 'voz', path: join(ctx.base, 'voz') } as Entry
   const update = ops.updateSteps(e, m, { lang: 'pt', pc: null }).find((s) => s.k === 'shell')!
-  const install = buildPlan(['voz'], { ...cat, itens: [m] }, indexCatalog({ ...cat, itens: [m] }), { os: 'win', base: ctx.base, home: ctx.home, pc: null })
+  const install = buildPlan(['voz'], { ...cat, items: [m] }, indexCatalog({ ...cat, items: [m] }), { os: 'win', base: ctx.base, home: ctx.home, pc: null })
   const installCmd = install.items[0]!.steps.find((s) => s.type === 'shell')!
   expect(update.cmd).toBe('uv pip install --upgrade --torch-backend=auto "a>=1" b')
   expect(installCmd.type === 'shell' && installCmd.cmd).toBe('uv pip install --torch-backend=auto "a>=1" b')
@@ -61,7 +61,7 @@ test('updating a pip folder runs the same command as installing it, with the Win
 test('the plan delivered to the window carries the core warnings, with the ids of each', () => {
   const { ctx, ops } = opsFor()
   const index = indexCatalog(cat)
-  const m = cat.itens.find((x) => x.os.linux && hasTorch(x))!
+  const m = cat.items.find((x) => x.os.linux && hasTorch(x))!
   const p = ops.installPlan([m.id], cat, index, { lang: 'en', pc: nvidia })
   const core = buildPlan([m.id], cat, index, { os: ctx.os, base: ctx.base, home: ctx.home, pc: nvidia })
   expect(p.warnings).toEqual(core.notices.map((n) => ({ k: n.k, ids: n.items.map((x) => x.m.id) })))
@@ -71,7 +71,7 @@ test('the plan delivered to the window carries the core warnings, with the ids o
 test('the fingerprint of a real plan is the same on every build, and changes when what runs changes (install-plan R20)', async () => {
   const { ops } = opsFor()
   const index = indexCatalog(cat)
-  const m = cat.itens.find((x) => x.os.linux && hasTorch(x))!
+  const m = cat.items.find((x) => x.os.linux && hasTorch(x))!
   const fingerprint = (pc: PC | null) => planFingerprint(ops.installPlan([m.id], cat, index, { lang: 'pt', pc }))
   expect(await fingerprint(nvidia)).toBe(await fingerprint(nvidia))
   // Another GPU turns {TORCH} into another wheel: another command, another plan.
@@ -167,9 +167,9 @@ test('in the queue, a fetch of the analyzed commit that fails removes the fresh 
 
 test('a blocked item gets no step and comes out skipped with the reason; the rest of the plan installs (security-phase-2 R13)', () => {
   const { ops } = opsFor()
-  const [a, b] = cat.itens.filter((m) => m.os.linux && m.i.t === 'cmd')
+  const [a, b] = cat.items.filter((m) => m.os.linux && m.i.t === 'cmd')
   const blocked = { ...a!, seg: { ...(a!.seg || { nivel: 'ok', checks: [], achados: [] }), revisado: { bloqueado: true, nota: 'motivo' } } } as CatalogItem
-  const fake = { ...cat, itens: cat.itens.map((m) => (m.id === a!.id ? blocked : m)) }
+  const fake = { ...cat, items: cat.items.map((m) => (m.id === a!.id ? blocked : m)) }
   const index = indexCatalog(fake)
   for (const lang of ['pt', 'en'] as const) {
     const p = ops.installPlan([a!.id, b!.id], fake, index, { lang, pc: null })
@@ -182,7 +182,7 @@ test('a blocked item gets no step and comes out skipped with the reason; the res
 
 test('the agent refuses an install of only blocked items, even with the window key, and creates no job', async () => {
   const { createRpc, ArgumentError } = await import('../../src/agent/rpc')
-  const blocked = { ...cat.itens[0]!, seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true } } } as CatalogItem
+  const blocked = { ...cat.items[0]!, seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true } } } as CatalogItem
   const added: unknown[] = []
   const c = { index: { byId: { [blocked.id]: blocked } }, catalog: cat, hw: null, pendingRequest: null, jobs: { add: (j: unknown) => (added.push(j), 'job') }, ops: { installPlan: () => { throw new Error('no plan for a blocked item') } } }
   const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
@@ -199,7 +199,7 @@ test('the agent refuses an install of only blocked items, even with the window k
 
 test('a blocked item gets no update step: curation often blocks a bad new release (security-phase-2 R13)', () => {
   const { ops } = opsFor()
-  const base = cat.itens[0]!
+  const base = cat.items[0]!
   const m = { ...base, id: 'prog-blocked', os: { win: true, mac: true, linux: true }, i: { t: 'repo', url: 'https://github.com/x/y', dir: 'y', all: ['uv pip install -r requirements.txt'] } } as CatalogItem
   const e = { key: 'program:prog-blocked', source: 'program', id: 'prog-blocked', name: 'Prog', itemId: 'prog-blocked' } as Entry
   expect(ops.updateSteps(e, m, { lang: 'pt', pc: null }).length).toBeGreaterThan(0)

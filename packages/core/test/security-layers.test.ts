@@ -76,8 +76,8 @@ describe('the layers of an item (R14)', () => {
     expect(layers.flatMap((l) => l.findings)).toEqual([{ id: 'sudo', nivel: 'atencao' }])
   })
   it('no finding of the real catalog is left out', () => {
-    const catalog = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as { itens: { id: string; i?: unknown; seg?: { achados?: unknown[] } }[] }
-    const withSeg = catalog.itens.filter((m) => m.seg)
+    const catalog = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as { items: { id: string; i?: unknown; seg?: { achados?: unknown[] } }[] }
+    const withSeg = catalog.items.filter((m) => m.seg)
     expect(withSeg.length).toBeGreaterThan(50)
     for (const m of withSeg) expect(securityLayers(m)!.reduce((n, l) => n + l.findings.length, 0), m.id).toBe(m.seg!.achados?.length ?? 0)
   })

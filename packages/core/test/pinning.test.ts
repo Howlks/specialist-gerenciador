@@ -159,9 +159,9 @@ describe('exact versions in the install lines (R4)', () => {
   })
 
   it('every install line of the real catalog is pinned, and the skills installer with a version still counts as downloading the repository', () => {
-    const cat = JSON.parse(readFileSync(join(ROOT, 'data', 'catalog.json'), 'utf8')) as { itens: CatalogItem[] }
-    expect(cat.itens.flatMap((m) => validatePinning(m, `item ${m.id}`))).toEqual([])
-    const skills = cat.itens.filter((m) => (m.i.c || []).some((c) => /skills@\d/.test(c)))
+    const cat = JSON.parse(readFileSync(join(ROOT, 'data', 'catalog.json'), 'utf8')) as { items: CatalogItem[] }
+    expect(cat.items.flatMap((m) => validatePinning(m, `item ${m.id}`))).toEqual([])
+    const skills = cat.items.filter((m) => (m.i.c || []).some((c) => /skills@\d/.test(c)))
     expect(skills.length).toBeGreaterThan(0)
     for (const m of skills) expect(downloadsRepository(m), m.id).toBe(true)
   })
@@ -171,7 +171,7 @@ describe('seg.commit is a full commit (R16)', () => {
   const base = JSON.parse(readFileSync(join(ROOT, 'catalog', 'catalog.json'), 'utf8')) as Catalog
   const withCommit = (commit: unknown) => {
     const cat = structuredClone(base)
-    cat.itens[0]!.seg = { ...((cat.itens[0]!.seg as object) || {}), commit }
+    cat.items[0]!.seg = { ...((cat.items[0]!.seg as object) || {}), commit }
     return cat
   }
 
@@ -180,7 +180,7 @@ describe('seg.commit is a full commit (R16)', () => {
       expect(validateCatalog(withCommit(commit)).join(), String(commit)).toMatch(/"seg\.commit" precisa ser um commit de 40/)
     }
     expect(validateCatalog(withCommit(COMMIT))).toEqual([])
-    expect(normalizeCatalog(withCommit(COMMIT)).itens[0]!.seg).toMatchObject({ commit: COMMIT })
+    expect(normalizeCatalog(withCommit(COMMIT)).items[0]!.seg).toMatchObject({ commit: COMMIT })
   })
 
   it('the build validation refuses it too', () => {

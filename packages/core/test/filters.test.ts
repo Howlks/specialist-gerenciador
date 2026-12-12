@@ -12,8 +12,8 @@ import type { Catalog } from '../src/types.ts'
 const CATALOG = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as Catalog
 const ITEMS = itemEntries(CATALOG)
 const PACKS = packEntries(CATALOG, ITEMS)
-const NOW = Date.parse(CATALOG.atualizadoEm || '2026-11-09')
-const ctx = { now: NOW, starThreshold: CATALOG.limiteEstrelas }
+const NOW = Date.parse(CATALOG.updatedAt || '2026-11-09')
+const ctx = { now: NOW, starThreshold: CATALOG.starThreshold }
 const one = (id: string) => ITEMS.find((e) => e.id === id)!
 const ids = (l: readonly Entry[]) => l.map((e) => e.id)
 const withChange = (change: Partial<Filter>): Filter => ({ ...emptyFilter(), newProjects: true, ...change })
@@ -53,7 +53,7 @@ describe('attributes of each item', () => {
   })
 
   it('what the catalog does not say stays "não informado", never made up', () => {
-    const noLicense = ITEMS.find((e) => !CATALOG.itens.find((m) => m.id === e.id)!.gh.licenca)!
+    const noLicense = ITEMS.find((e) => !CATALOG.items.find((m) => m.id === e.id)!.gh.licenca)!
     expect(noLicense.attrs.license).toEqual([UNKNOWN])
     // Program without models and without Claude: cannot know whether it needs internet or an account.
     expect(one('godot').attrs.network).toEqual([UNKNOWN])
@@ -65,7 +65,7 @@ describe('attributes of each item', () => {
   it('pack: adds up what it has, intersects where it runs, takes the worst security level', () => {
     const rev = PACKS.find((p) => p.id === 'reversa-pc')!.attrs
     expect(rev.use).toContain('seguranca')
-    const items = CATALOG.pacotes.find((p) => p.id === 'reversa-pc')!.mods.map(one)
+    const items = CATALOG.packs.find((p) => p.id === 'reversa-pc')!.mods.map(one)
     expect(rev.os).toEqual(['win', 'mac', 'linux'].filter((o) => items.every((e) => e.attrs.os.includes(o))))
     expect(rev.stars).toBe(items.reduce((n, e) => n + e.attrs.stars, 0))
     const local = PACKS.find((p) => p.id === 'ia-local')!.attrs
@@ -173,7 +173,7 @@ describe('filter and counts', () => {
     const week = filterEntries(ITEMS, withChange({ days: 7 }), ctx).list
     expect(week.every((e) => NOW - e.attrs.push <= 7 * 864e5)).toBe(true)
     const defaults = filterEntries(ITEMS, { ...emptyFilter() }, ctx)
-    expect(defaults.list.every((e) => e.attrs.stars >= CATALOG.limiteEstrelas)).toBe(true)
+    expect(defaults.list.every((e) => e.attrs.stars >= CATALOG.starThreshold)).toBe(true)
     expect(defaults.list.length + defaults.counts.newProjects).toBe(ITEMS.length)
   })
   it('fits on the PC and status on the computer come from the context', () => {
@@ -212,7 +212,7 @@ describe('sort order', () => {
   })
   it('trending: the biggest weekly gain first, unknown at the end, ties by stars; a pack sums its items (R4, R16)', () => {
     const gains: Record<string, number> = { ollama: 40, blender: 300, godot: -2, whisper: 0 }
-    const catalog = { ...CATALOG, itens: CATALOG.itens.map((m) => ({ ...m, trending: gains[m.id] })) } as Catalog
+    const catalog = { ...CATALOG, items: CATALOG.items.map((m) => ({ ...m, trending: gains[m.id] })) } as Catalog
     const items = itemEntries(catalog)
     const sorted = filterEntries(items, withChange({ order: 'trending' }), ctx).list
     expect(ids(sorted).slice(0, 4)).toEqual(['blender', 'ollama', 'whisper', 'godot'])
@@ -257,7 +257,7 @@ describe('values of each group', () => {
     expect(license[0]).toBe('MIT')
     expect(license.at(-1)).toBe(UNKNOWN)
     expect(facetValues('language', ITEMS)).toContain('Python')
-    expect(facetValues('kind', ITEMS, CATALOG)).toEqual(expect.arrayContaining(Object.keys(CATALOG.tipos)))
+    expect(facetValues('kind', ITEMS, CATALOG)).toEqual(expect.arrayContaining(Object.keys(CATALOG.kinds)))
     for (const k of FACETS) expect(Array.isArray(facetValues(k, ITEMS, CATALOG)), k).toBe(true)
   })
   it('fast: the whole catalog, with search and counts, in a few milliseconds', () => {
