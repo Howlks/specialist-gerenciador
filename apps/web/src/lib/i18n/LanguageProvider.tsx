@@ -1,5 +1,5 @@
 'use client'
-// Page language: starts in Portuguese (the generated HTML) and, in the browser, follows the user's choice.
+// Page language: starts in English (the generated HTML) and, in the browser, follows the user's choice (site/language.md).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { readState, changeState } from '../state'
 import { detectLang, browserHints, type Language } from './detect'
@@ -8,15 +8,16 @@ import { createTranslator, type Translator } from './translate'
 interface LanguageValue {
   T: Translator
   setLanguage: (l: Language) => void
-  /** The user's language was already detected (before that, the Portuguese of the generated HTML applies). */
+  /** The user's language was already detected (before that, the English of the generated HTML applies). */
   ready: boolean
 }
 
-const Context = createContext<LanguageValue>({ T: createTranslator('pt', 0), setLanguage: () => undefined, ready: false })
+const Context = createContext<LanguageValue>({ T: createTranslator('en', 0), setLanguage: () => undefined, ready: false })
 
 /** `agoraInicial` is the build time: the HTML and the hydration use the same one, with no difference in relative dates. */
 export function LanguageProvider({ initialNow, children }: { initialNow: number; children: ReactNode }) {
-  const [lang, setLang] = useState<Language>('pt')
+  // The build-time language: the server render and the hydration are in English (site/language.md R4).
+  const [lang, setLang] = useState<Language>('en')
   const [now, setNow] = useState(initialNow)
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -24,11 +25,14 @@ export function LanguageProvider({ initialNow, children }: { initialNow: number;
     setNow(Date.now())
     setReady(true)
   }, [])
+  // Only once the language is detected: before that, <html> keeps what the script before the first paint set, and the
+  // body stays hidden while the page is going to switch to Portuguese (R4, R5).
   useEffect(() => {
+    if (!ready) return
     const root = document.documentElement
     root.lang = lang === 'en' ? 'en' : 'pt-BR'
     root.classList.remove('lang-pending')
-  }, [lang])
+  }, [lang, ready])
   const setLanguage = useCallback((l: Language) => {
     setLang(l)
     changeState((e) => ({ ...e, lang: l }))

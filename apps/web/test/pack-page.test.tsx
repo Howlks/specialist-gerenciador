@@ -430,9 +430,12 @@ describe('routes, metadata and texts (R1, R11, R12)', () => {
 
   it('the metadata: name, tagline, canonical, alternates and the cover as the share image (pack-cover.md R4)', async () => {
     const m = await generateMetadata({ params: Promise.resolve({ id: AGENCIA.id }) })
-    expect(m.title).toBe(AGENCIA.name)
-    expect(m.description).toBe(AGENCIA.pitch)
-    expect(m.openGraph).toMatchObject({ title: `${AGENCIA.name} · Specialist Agent`, description: AGENCIA.pitch, images: [AGENCIA.cover ?? '/og.png'] })
+    // In English like the HTML: the pack's en block, falling back to Portuguese (site/language.md R10).
+    const name = EN.tx(AGENCIA, 'name')
+    const pitch = EN.tx(AGENCIA, 'pitch')
+    expect(m.title).toBe(name)
+    expect(m.description).toBe(pitch)
+    expect(m.openGraph).toMatchObject({ title: `${name} · Specialist Agent`, description: pitch, images: [AGENCIA.cover ?? '/og.png'], locale: 'en_US' })
     if (realConfig.marca.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCIA.id}`)
     expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
   })

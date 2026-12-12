@@ -88,7 +88,10 @@ describe('the route, the title and the sitemap (R1, R4)', () => {
     expect(meta.title).toBe(page.creator.name)
     expect(meta.alternates?.canonical).toBe('/creators/deborahfolloni')
     expect(meta.openGraph?.images).toEqual(['/og.png'])
-    expect(meta.description).toMatch(new RegExp(`^\\d+ vídeos? de ${page.creator.name} sobre \\d+ projetos? do catálogo\\.$`))
+    // In English like the HTML (site/language.md R4).
+    expect(meta.description).toMatch(new RegExp(`^\\d+ videos? by ${page.creator.name} about \\d+ projects? in the catalog\\.$`))
+    expect(creatorMetadata(buildPublicConfig({}).marca, SLUG, { name: 'Ana', videos: 1, items: ['a'] }).description).toBe('1 video by Ana about 1 project in the catalog.')
+    expect(creatorMetadata(buildPublicConfig({}).marca, SLUG, { name: 'Ana', videos: 3, items: ['a', 'b'] }).description).toBe('3 videos by Ana about 2 projects in the catalog.')
     expect(await generateMetadata({ params: Promise.resolve({ slug: 'nao-existe' }) })).toEqual({})
   })
 

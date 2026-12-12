@@ -33,9 +33,9 @@ const section = (name: string) => screen.queryByRole('region', { name })
 
 describe('community page: route, title and header (R1, R2)', () => {
   it('the page has its title, canonical and alternates, and is in SITE_ROUTES and the sitemap', () => {
-    expect(metadata.title).toBe('Comunidade')
+    expect(metadata.title).toBe('Community')
     expect(metadata.alternates?.canonical).toBe('/community')
-    expect(metadata).toEqual(routeMetadata(buildPublicConfig(realConfig).marca, '/community', 'Comunidade'))
+    expect(metadata).toEqual(routeMetadata(buildPublicConfig(realConfig).marca, '/community', 'Community'))
     expect(SITE_ROUTES).toContain('/community')
     const sm = sitemapXml('https://example.org', '2026-12-05')
     expect(sm).toContain('<loc>https://example.org/community</loc>')

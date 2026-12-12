@@ -11,7 +11,7 @@ import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import { languageScript } from '@/lib/i18n/language-script'
 import { NEWSLETTERS } from '@/lib/newsletter.server'
-import { NEWSLETTER_FEED, routeMetadata } from '@/lib/seo'
+import { NEWSLETTER_FEED, routeMetadata, sloganOf } from '@/lib/seo'
 
 const config = publicConfig()
 const url = config.marca.url
@@ -19,7 +19,7 @@ const url = config.marca.url
 export const metadata: Metadata = {
   metadataBase: url ? new URL(url) : undefined,
   title: { default: config.marca.nome, template: `%s · ${config.marca.nome}` },
-  description: config.marca.slogan,
+  description: sloganOf(config.marca),
   // The home page's; each route page replaces them with its own (routeMetadata).
   ...routeMetadata(config.marca, '/'),
   twitter: { card: 'summary_large_image' },
@@ -40,17 +40,19 @@ const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: config.marca.nome,
-  description: config.marca.slogan,
+  description: sloganOf(config.marca),
   url: url || undefined,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Windows, macOS, Linux',
-  inLanguage: ['pt-BR', 'en'],
+  inLanguage: ['en', 'pt-BR'],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
 }).replace(/</g, '\\u003c')
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    // The HTML is in English; the script before the first paint and React switch it to Portuguese when the visitor's
+    // language is Portuguese (site/language.md R4, R5).
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP_SITE} />
         <script dangerouslySetInnerHTML={{ __html: languageScript() }} />

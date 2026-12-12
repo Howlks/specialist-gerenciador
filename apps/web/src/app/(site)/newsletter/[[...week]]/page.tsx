@@ -4,10 +4,9 @@ import type { NewsletterIssue } from '@specialist-agent/core/newsletter'
 import { NewsletterIssuePage } from '@/features/newsletter/NewsletterIssue'
 import { NewsletterList } from '@/features/newsletter/NewsletterList'
 import { publicConfig } from '@/lib/data.server'
-import { TEXTS } from '@/lib/i18n/texts'
 import type { IssueSummary } from '@/lib/newsletter'
 import { NEWSLETTERS } from '@/lib/newsletter.server'
-import { NEWSLETTER_ROUTE, newsletterMetadata, routeMetadata } from '@/lib/seo'
+import { NEWSLETTER_ROUTE, newsletterMetadata, pageTitle, routeMetadata } from '@/lib/seo'
 
 interface Props {
   params: Promise<{ week?: string[] }>
@@ -32,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { week = [] } = await params
   const marca = publicConfig().marca
   if (!week.length) {
-    // The HTML is in Portuguese. With no issue the page has nothing to index yet (R7).
-    const list = routeMetadata(marca, NEWSLETTER_ROUTE, TEXTS['nav.newsletter'][0], TEXTS['nl.sub'][0])
+    // The HTML is in English (site/language.md R4). With no issue the page has nothing to index yet (R7).
+    const list = routeMetadata(marca, NEWSLETTER_ROUTE, pageTitle('nav.newsletter'), pageTitle('nl.sub'))
     return NEWSLETTERS.length ? list : { ...list, robots: { index: false, follow: true } }
   }
   const issue = NEWSLETTERS[placeOf(week)]
