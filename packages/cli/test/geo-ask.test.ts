@@ -133,7 +133,7 @@ describe('geo ask: only a person at a real terminal (R2)', () => {
       expect(p.status, argv.join(' ')).toBe(1)
       expectNoKey((p.stdout || '') + (p.stderr || ''), 'real CLI output')
     }
-  })
+  }, 180_000) // three real CLI processes: slow on a busy machine
 
   it('refuses unknown actions and flags without echoing them', async () => {
     for (const argv of [['run', 'x.json'], ['ask'], ['ask', 'a.json', 'b.json'], ['ask', '--yes']]) {

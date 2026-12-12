@@ -3,7 +3,7 @@
 // prompt of their own terminal, live only in this process's memory, go only to each provider's fixed official host and
 // are taken out of everything the process shows or writes. The AI agent never sees them: it writes the questions file
 // before and reads the answers file after.
-import { lstatSync, readFileSync, writeFileSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { GeoError, PROVIDERS, answerPrompt, requestUrl, validModel, type Provider, type ProviderId } from '../geo/providers.ts'
 import { Aborted, Redactor, argLooksLikeKey, guardProcess, looksLikeKey, readLine, type TtyInput, type TtyOutput } from '../geo/secret.ts'
@@ -74,17 +74,28 @@ export function networkOverrides(env: Readonly<Record<string, string | undefined
 
 /** Reads and checks the questions file the skill wrote. Throws a message for the user on any problem. */
 export function readQuestions(path: string): Questions {
-  let stat
+  // One open file: the checks and the read are on the same descriptor, so the file cannot change in between.
+  let fd: number
   try {
-    stat = lstatSync(path)
+    fd = openSync(path, 'r')
   } catch {
     throw new GeoError('file', 'Não achei o arquivo de perguntas.')
   }
-  if (!stat.isFile()) throw new GeoError('file', 'O arquivo de perguntas precisa ser um arquivo comum (não uma pasta nem um atalho).')
-  if (stat.size > MAX_FILE) throw new GeoError('file', 'O arquivo de perguntas passa de 64 KB.')
+  let raw: string
+  try {
+    const stat = fstatSync(fd)
+    if (!stat.isFile()) throw new GeoError('file', 'O arquivo de perguntas precisa ser um arquivo comum (não uma pasta).')
+    if (stat.size > MAX_FILE) throw new GeoError('file', 'O arquivo de perguntas passa de 64 KB.')
+    raw = readFileSync(fd, 'utf8')
+  } catch (e) {
+    throw e instanceof GeoError ? e : new GeoError('file', 'Não consegui ler o arquivo de perguntas.')
+  } finally {
+    closeSync(fd)
+  }
+  if (raw.length > MAX_FILE) throw new GeoError('file', 'O arquivo de perguntas passa de 64 KB.')
   let data: unknown
   try {
-    data = JSON.parse(readFileSync(path, 'utf8'))
+    data = JSON.parse(raw)
   } catch {
     throw new GeoError('file', 'O arquivo de perguntas não é um JSON válido.')
   }

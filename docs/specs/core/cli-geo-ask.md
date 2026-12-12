@@ -24,7 +24,7 @@ R8. The skill (`skills/brand-in-ai-answers/SKILL.md`, step 4b) writes `<report n
 
 ## Files
 
-- `packages/cli/src/commands/geo.ts:133` — `geo`: arguments, terminal and network checks, prompts, plan, calls and answers file (R1, R2, R4 to R6); `:332` — `cmdGeo`, with the process guard (R3)
+- `packages/cli/src/commands/geo.ts:144` — `geo`: arguments, terminal and network checks, prompts, plan, calls and answers file (R1, R2, R4 to R6); `:343` — `cmdGeo`, with the process guard (R3)
 - `packages/cli/src/geo/secret.ts:39` — `Redactor`; `:66` — `argLooksLikeKey`; `:77` — `readLine`; `:141` — `guardProcess` (R1 to R3)
 - `packages/cli/src/geo/providers.ts:54` — `PROVIDERS`: hosts, requests, answers and model formats; `:126` — `requestUrl` (R4, R7)
 - `packages/cli/src/run.ts:110` — `geo` before the shared parser (R1); `packages/cli/src/help.ts` — its help
@@ -38,7 +38,7 @@ R8. The skill (`skills/brand-in-ai-answers/SKILL.md`, step 4b) writes `<report n
 ## Known failures
 
 - The key is a JavaScript string: it cannot be wiped before the process ends, and anything running as the same system user (a debugger, a memory dump) can read the process's memory. An agent with a shell as that user could also change the shell profile or the npm cache before the user runs the command; the skill forbids it and the command cannot detect it. A compromise of the user's own account is outside what it protects.
-- The skill pins `specialist-agent@3.45.0`, the expected release of this command; if the release gets another number, the pin is changed by hand before release.
+- The skill pins `specialist-agent@3.47.0`, the expected release of this command; if the release gets another number, the pin is changed by hand before release.
 - `npx -y` trusts the npm registry and the package's provenance; it checks no hash of its own.
 - Any proxy variable blocks the run, also for users behind a mandatory company proxy (Node's fetch uses them only with `NODE_USE_ENV_PROXY`, but one rule is easier to trust).
 - The answers are what each API model returned. The apps (ChatGPT, the Gemini app, the Perplexity site) can answer otherwise, with other models, memory and search.
