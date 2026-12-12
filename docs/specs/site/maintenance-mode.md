@@ -5,7 +5,7 @@
 ## What it does
 Replaces the pages of the published site with a maintenance notice in Portuguese and English.
 The legal pages, the redirect pages of the old addresses and the files that the manager and the installers read stay online.
-Since 2026-12-12 it is on with a preview key (`data/maintenance.json:2`, R14 to R19): visitors see the notice, and only a browser that opened the site with the key sees the real site, while the site is not finished. It was off from 2026-12-04, when the site opened, to 2026-12-12 (see `docs/specs/operations/site-publishing-and-maintenance.md`).
+It is off since 2026-12-12, by owner decision, to protect search ranking (`data/maintenance.json:2`). It was on with a preview key (R14 to R19) on 2026-12-12 only, and off from 2026-12-04, when the site opened, to 2026-12-12; the preview hash stays in the file for the next time (see `docs/specs/operations/site-publishing-and-maintenance.md`).
 The publishing that uses this mode is in `docs/specs/operations/site-publishing-and-maintenance.md` and in `docs/specs/operations/versioning-and-release.md`.
 
 ## Rules
