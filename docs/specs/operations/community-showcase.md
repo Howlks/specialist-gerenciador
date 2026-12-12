@@ -4,7 +4,7 @@
 
 ## What it does
 
-Shows on the site the packs that the community sends as GitHub issues and that curation approves. The "Community showcase" Action reads the issues and writes `data/comunidade.json`. Today the showcase is empty. What the site does with the file (a new check, up to 4 packs on the home page, all of them at `/packs`, empty state and a submit button) is in [site/community.md](../site/community.md).
+Shows on the site the packs that the community sends as GitHub issues and that curation approves. The "Community showcase" Action reads the issues and writes `data/comunidade.json`. Today the showcase is empty. What the site does with the file (a new check, all of them at `/packs` and `/community`, empty state and a submit button) is in [site/community.md](../site/community.md).
 
 ## Rules
 

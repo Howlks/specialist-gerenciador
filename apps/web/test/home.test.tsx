@@ -3,17 +3,18 @@ import { join } from 'node:path'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { filterEntries, fromParams } from '@specialist-agent/core/filters'
-import { STAR_THRESHOLD, packById } from '@/lib/catalog'
+import { ITEMS, PACKS, STAR_THRESHOLD, packById, totalStars } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { PAGES } from '@/lib/pages'
 import { ITEM_ENTRIES } from '@/features/explore/filters'
 import { winMcp } from '@/features/installer/common'
 import { AI_TARGETS } from '@/features/home/AiStrip'
 import { AskYourAi, CONNECT_COMMAND } from '@/features/home/AskYourAi'
-import { BROWSE_CATEGORIES, Browse } from '@/features/home/Browse'
 import { Faq, QUESTIONS } from '@/features/home/Faq'
-import { Highlights, TABS } from '@/features/home/Highlights'
+import { HOME_PACKS, Home } from '@/features/home/Home'
+import { Numbers } from '@/features/home/Numbers'
 import { Steps } from '@/features/home/Steps'
+import { HowItWorks } from '@/features/how-it-works/HowItWorks'
 import { CtaBand } from '@/features/home/CtaBand'
 import { HeroDemo } from '@/features/home/demo/HeroDemo'
 import { EXAMPLES, exampleClip } from '@/features/examples/examples'
@@ -33,39 +34,58 @@ describe('home: works with', () => {
   })
 })
 
-describe('home: highlights', () => {
-  it('six per tab: the most starred, the new ones above the star threshold and the mods, each with its Explore link', () => {
-    const tab = Object.fromEntries(TABS.map((t) => [t.id, t]))
-    for (const t of TABS) expect(t.items.length).toBeLessThanOrEqual(6)
-    const stars = tab.top!.items.map((m) => m.gh.estrelas)
-    expect(stars).toEqual([...stars].sort((a, b) => b - a))
-    expect(tab.new!.items.every((m) => m.gh.estrelas >= STAR_THRESHOLD)).toBe(true)
-    expect(tab.mods!.items.every((m) => m.kind === 'mod')).toBe(true)
-    expect(params(tab.new!.href).order).toBe('newest')
-    expect(params(tab.mods!.href)).toMatchObject({ f: { kind: ['mod'] }, newProjects: true })
-  })
-  it('tabs switch with a click and with the arrow keys, and the link follows the tab', () => {
-    render(<Providers><Highlights /></Providers>)
-    const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false'])
-    fireEvent.click(tabs[2]!)
-    expect(screen.getAllByRole('tab')[2]!.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('link', { name: 'Ver todos os mods' }).getAttribute('href')).toBe(TABS[2]!.href)
-    fireEvent.keyDown(screen.getAllByRole('tab')[2]!, { key: 'ArrowRight' })
-    expect(screen.getAllByRole('tab')[0]!.getAttribute('aria-selected')).toBe('true')
-    expect(document.activeElement).toBe(screen.getAllByRole('tab')[0])
+describe('home: the page (R20)', () => {
+  it('the sections in order, and nothing of the catalog browse, the highlights, the one-click table, the requests or the community', () => {
+    render(<Providers config={buildPublicConfig({}, { versao: '3.2.0' })}><Home /></Providers>)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Em números',
+      'Packs prontos',
+      'Como funciona em 3 passos',
+      'Por que confiar',
+      'Perguntas frequentes',
+      'Pronto para o seu primeiro pack?',
+    ])
+    expect(screen.queryByRole('tablist', { name: /Destaques/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Copiar o pedido/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Enviar meu pack' })).toBeNull()
   })
 })
 
-describe('home: ask your AI', () => {
+describe('home: numbers (R13)', () => {
+  it('the projects, the GitHub stars, the 8 checks and the packs, from the catalog, with the heading for screen readers', () => {
+    render(<Providers><Numbers /></Providers>)
+    const band = screen.getByRole('region', { name: 'Em números' })
+    expect(within(band).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      `${ITEMS.length}projetos de IA conhecidos do GitHub`,
+      `${(totalStars() / 1e6).toFixed(1).replace('.', ',')}\u00a0miestrelas somadas no GitHub`,
+      '8verificações de segurança, todo dia',
+      `${PACKS.length}packs prontos, instalados de uma vez`,
+    ])
+  })
+})
+
+describe('home: packs (R14)', () => {
+  it('the find-your-pack field, with the line that says how it works, and the first four packs of the catalog', () => {
+    render(<Providers><Home /></Providers>)
+    const section = screen.getByRole('region', { name: 'Packs prontos' })
+    const how = within(section).getByText('Como funciona: busca por palavras aqui no seu navegador. Não usa IA e o texto não sai do seu computador.')
+    expect(within(section).getByLabelText('O que você quer fazer com IA?').getAttribute('aria-describedby')).toBe(how.id)
+    expect(HOME_PACKS).toBe(4)
+    expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))
+    expect(within(section).getByRole('link', { name: 'Ver todos os packs' }).getAttribute('href')).toBe('/packs')
+  })
+})
+
+describe('how it works: ask your AI (R19)', () => {
   it('only with version 3 of the CLI on npm', () => {
     const { container } = render(<Providers><AskYourAi /></Providers>)
     expect(container.textContent).toBe('')
   })
-  it('six requests to copy; the connector command is in the third step', () => {
-    const { container } = render(<Providers config={buildPublicConfig({}, { versao: '3.2.0' })}><AskYourAi /></Providers>)
-    expect(screen.getAllByRole('button', { name: /^Copiar o pedido/ })).toHaveLength(6)
-    expect(container.textContent).not.toContain('claude mcp add')
+  it('on "Como funciona": six requests to copy; the connector command is in the home page third step', () => {
+    render(<Providers config={buildPublicConfig({}, { versao: '3.2.0' })}><HowItWorks /></Providers>)
+    const section = screen.getByRole('region', { name: 'Peça direto para a sua IA' })
+    expect(within(section).getAllByRole('button', { name: /^Copiar o pedido/ })).toHaveLength(6)
+    expect(section.textContent).not.toContain('claude mcp add')
   })
 })
 
@@ -220,30 +240,6 @@ describe('home: example conversation', () => {
   })
 })
 
-describe('home: browse block', () => {
-  it('each category opens Explore filtered by it, with the count and the top projects Explore shows', () => {
-    expect(BROWSE_CATEGORIES[0]!.id).toBe('all')
-    for (const c of BROWSE_CATEGORIES) {
-      const f = params(c.href)
-      expect(f.f).toEqual(c.id === 'all' ? {} : { use: [c.id] })
-      const list = filterEntries(ITEM_ENTRIES, f, { now: 0, starThreshold: STAR_THRESHOLD }).list
-      expect(c.count).toBe(list.length)
-      expect(c.items.length).toBe(Math.min(6, c.count))
-      for (const m of c.items) expect(list.some((e) => e.id === m.id)).toBe(true)
-      const stars = c.items.map((m) => m.gh.estrelas)
-      expect(stars).toEqual([...stars].sort((a, b) => b - a))
-    }
-  })
-  it('the field says how it works; picking a category changes the list and the "Ver tudo" link', () => {
-    render(<Providers><Browse /></Providers>)
-    const how = screen.getByText('Como funciona: busca por palavras aqui no seu navegador. Não usa IA e o texto não sai do seu computador.')
-    expect(screen.getByLabelText('O que você quer fazer com IA?').getAttribute('aria-describedby')).toBe(how.id)
-    const video = BROWSE_CATEGORIES.find((c) => c.id === 'video')!
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Vídeo ${video.count}$`) }))
-    expect(screen.getByRole('heading', { name: 'Populares em Vídeo' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Ver tudo em Vídeo no Explorar' }).getAttribute('href')).toBe(video.href)
-  })
-})
 
 describe('home: three steps', () => {
   it('install command (at #instalar, the manager update address), the PC and the connector command (cmd /c on Windows, at #connect)', () => {

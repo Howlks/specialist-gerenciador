@@ -47,9 +47,9 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
   )
 }
 
-export function Community({ limit }: { limit?: number }) {
+export function Community() {
   const T = useT()
-  const list = limit ? COMMUNITY_PACKS.slice(0, limit) : COMMUNITY_PACKS
+  const list = COMMUNITY_PACKS
   if (!list.length) {
     return (
       <Empty>

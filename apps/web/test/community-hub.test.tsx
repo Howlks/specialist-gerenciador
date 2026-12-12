@@ -11,7 +11,6 @@ import { CommunityHub } from '@/features/community/CommunityHub'
 import { readContributors } from '@/features/community/hub'
 import { Header, ROUTES } from '@/features/layout/Header'
 import { titleOf } from '@/features/layout/PageTitle'
-import { Home } from '@/features/home/Home'
 import { metadata } from '@/app/(site)/community/page'
 import { EN, PT, Providers } from './support'
 
@@ -180,21 +179,8 @@ describe('community page: sections (R3 to R12)', () => {
   })
 })
 
-describe('the showcase is always there (community.md R8 to R11, R16)', () => {
-  it('the home page shows the empty showcase with the submit button and the link to the community page', () => {
-    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-    const original = window.matchMedia
-    window.matchMedia = (media: string) => ({ ...original(media), matches: media.includes('reduce') })
-    try {
-      render(<Providers><Home /></Providers>)
-      const home = section('Comunidade')!
-      expect(within(home).getByRole('button', { name: 'Enviar meu pack' })).toBeTruthy()
-      expect(within(home).getByRole('link', { name: 'Ver a comunidade' }).getAttribute('href')).toBe('/community')
-    } finally {
-      window.matchMedia = original
-      getContext.mockRestore()
-    }
-  })
+describe('the showcase is always there (community.md R8 to R11)', () => {
+
 
   it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled "Pack: "', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)

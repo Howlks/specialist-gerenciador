@@ -6,7 +6,7 @@ import { Button } from '@/components/Button'
 import { useWindows } from '../windows/WindowsProvider'
 import s from './SupportBanner.module.css'
 
-/** "Gostou do Specialist Agent?" at the end of the home page. Only shows with Pix, GitHub Sponsors or another support option in the config. */
+/** "Gostou do Specialist Agent?" at the end of the "Como funciona" page. Only shows with Pix, GitHub Sponsors or another support option in the config. */
 export function SupportBanner() {
   const T = useT()
   const config = useConfig()

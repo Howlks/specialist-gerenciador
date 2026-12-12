@@ -1,6 +1,7 @@
 'use client'
-// "Peça para a sua IA": requests ready to copy, each one answered by a connector tool. The command that turns on the
-// connector is in the third step (Steps.tsx). Only with version 3 of the CLI on npm, like that command.
+// "Peça para a sua IA" on the "Como funciona" page: requests ready to copy, each one answered by a connector tool. The
+// command that turns on the connector is in the home page's third step (Steps.tsx). Only with version 3 of the CLI on npm,
+// like that command.
 import { useRef, type ReactNode } from 'react'
 import { useConfig } from '@/lib/config-context'
 import { copy } from '@/lib/external-scripts'

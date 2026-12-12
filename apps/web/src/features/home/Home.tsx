@@ -1,57 +1,48 @@
 'use client'
-// The home page: hero with the example conversation, the AIs it works with, the browse block, the 3 steps and the
-// showcases (requests for the AI, one click, packs, trust, highlights, community), questions and the closing band.
+// The home page, short like a commercial: the hero with the example conversation and the AIs it works with, the numbers,
+// the find-your-pack field with four ready packs, the 3 steps, why trust it, the questions and the closing band.
+// The catalog browse, the highlights and the community live on their own pages (docs/specs/site/home-page.md).
 import Link from 'next/link'
 import { PACKS } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Section } from '@/components/Section'
-import { SupportBanner } from '../support/SupportBanner'
-import { ItemGrid } from '../catalog/ItemCard'
-import { Community } from '../community/Community'
+import { FindBox } from '../find-pack/FindBox'
 import { PackCard } from '../packs/PackCard'
-import { ThemeChips, useSelectedTheme } from '../packs/ThemeChips'
 import { WhyTrust } from '../security/WhyTrust'
-import { WhyManager } from '../one-click/WhyManager'
 import { AiStrip } from './AiStrip'
-import { AskYourAi } from './AskYourAi'
-import { Browse } from './Browse'
 import { CtaBand } from './CtaBand'
 import { Faq } from './Faq'
 import { Hero } from './Hero'
-import { Highlights } from './Highlights'
+import { Numbers } from './Numbers'
 import { Steps } from './Steps'
+import s from './Home.module.css'
+
+/** How many packs the home page shows, the first ones of the catalog order. */
+export const HOME_PACKS = 4
 
 function HomePacks() {
   const T = useT()
-  const theme = useSelectedTheme()
-  const list = (theme ? PACKS.filter((p) => p.tema === theme) : PACKS).slice(0, 4)
   return (
     <Section id="homePacks" title={T.t('home.packsH')} sub={T.t('home.packsSub')} action={<Link className="link" href="/packs">{T.t('home.packsAll')}</Link>}>
-      <ThemeChips />
-      <ItemGrid>
-        {list.map((p) => <PackCard key={p.id} pack={p} />)}
-      </ItemGrid>
+      <FindBox />
+      <div className={s.shelf}>
+        {PACKS.slice(0, HOME_PACKS).map((p) => (
+          <PackCard key={p.id} pack={p} />
+        ))}
+      </div>
     </Section>
   )
 }
 
 export function Home() {
-  const T = useT()
   return (
     <div className="screen">
       <Hero />
       <AiStrip />
-      <Browse />
-      <Steps />
-      <WhyManager id="homeOneClick" />
+      <Numbers />
       <HomePacks />
-      <AskYourAi />
+      <Steps />
       <WhyTrust />
-      <Highlights />
-      <Section id="homeCommunity" title={T.t('home.commH')} sub={T.t('home.commSub')} action={<Link className="link" href="/community">{T.t('home.commAll')}</Link>}>
-        <Community limit={4} />
-      </Section>
-      <SupportBanner />
       <Faq />
       <CtaBand />
     </div>

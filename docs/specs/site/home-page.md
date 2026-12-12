@@ -4,8 +4,8 @@
 
 ## What it does
 
-The site's first page. It shows, with an example conversation, what the person gets when they connect Specialist Agent to their AI, lets them browse the catalog and find a pack, explains the three steps to start and answers the common questions.
-The order, from the top: hero with the example conversation, "Funciona com" (Works with), the browse block, "Como funciona em 3 passos" (How it works in 3 steps), one click, ready-made packs, "Peça direto para a sua IA" (Ask your AI directly), why trust us, catalog highlights, the community, the support banner, the questions and the closing band.
+The site's first page, short like a commercial: it shows, with an example conversation, what the person gets when they connect Specialist Agent to their AI, says in four numbers what the product delivers, lets them find a pack, explains the three steps to start and answers the common questions. Each section is one idea; browsing the catalog, the highlights and the community have their own pages.
+The order, from the top: hero with the example conversation, "Funciona com" (Works with), the numbers, ready-made packs with the find-your-pack field, "Como funciona em 3 passos" (How it works in 3 steps), why trust us, the questions and the closing band (R20).
 
 ## Rules
 
@@ -27,10 +27,10 @@ R11. Under the clip: the honest caption (`exampleCaption`, [example-pages.md](ex
 
 R12. "Funciona com" lists each `target` value of the core (`TARGETS`, in that order) that has at least one project, with its label in the page language and its count. The count is the one Explore shows for that value with no other filter, so projects under the star threshold stay out. Each one opens `/explore` filtered by it, with the URL the core writes (`toParams`).
 
-### Browse
+### Numbers and packs
 
-R13. The browse block ("Explore N projetos", Browse N projects) starts with the "O que você quer fazer com IA?" field ([find-your-pack.md](find-your-pack.md) R20) across the whole width, with one line under it that says how it works: word matching in the browser, with no AI, and the text does not leave the computer. The field points to that line (`aria-describedby`). N is the count Explore shows with no filter.
-R14. Under the field: the categories, "Tudo" (All) and each `use` value of the core (`USES`, in that order) with at least one project, each with the count Explore shows for it with no other filter. The chosen category shows its six most starred projects as cards of the same layout (kind icon, name, owner, kind, two lines of what it does, stars and the short line) and the "Ver tudo" (See all) link to `/explore` filtered by it, with the URL the core writes (`toParams`). The card name opens the item drawer. The categories are toggle buttons (`aria-pressed`) in a column on the left; up to 760 px they become one row of chips that scrolls sideways.
+R13. The numbers band ("Em números", By the numbers, a heading for screen readers only) shows four big figures, each with one line under it: the catalog projects (`ITEMS`), the GitHub stars of all of them added up (`totalStars`, in the short form of the page language, like "6,6 mi"), the 8 security checks that run every day ([security-and-seals.md](security-and-seals.md)) and the ready-made packs (`PACKS`). The figures come from the catalog of the build, never from fixed text, except the 8, which the security texts also say. Four in a row, two by two up to 760 px.
+R14. "Packs prontos" (Ready-made packs) starts with the "O que você quer fazer com IA?" field ([find-your-pack.md](find-your-pack.md) R20) across the whole width, with one line under it that says how it works: word matching in the browser, with no AI, and the text does not leave the computer. The field points to that line (`aria-describedby`). Under it, the first four packs of the catalog order as pack cards (`HOME_PACKS`), with no theme filter, and next to the title the "Ver todos os packs" (See all packs) link to `/packs`. The four are in one row past 1100 px and two by two below; up to 640 px they become a shelf that scrolls sideways, each card snapping to the start, so the page stays short on a phone.
 
 ### Three steps
 
@@ -39,42 +39,43 @@ R16. Step 1 carries `id="instalar"`: the installed manager opens `<site>/#instal
 R17. Step 2: the My PC summary and, when the PC is known, how many projects that run on the computer (`app` in `env`, at or above the star threshold) run well, at the limit or do not run, as a bar with its legend. Its buttons are "Ajustar meu PC" (Adjust my PC) and, with a known PC, "Ver só o que roda" (See only what runs), to `/explore?fits=1`.
 R18. Step 3 (`id="connect"`), with version 3 or newer of the CLI on npm, shows the command that turns on the MCP connector in Claude Code, the same one `specialist-agent help mcp` prints: `claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp`, with a copy button. On Windows (the My PC system, otherwise the browser's) `cmd /c` comes before `npx`, as in the installer. A note gives the connector command for Cursor, Codex and other MCP agents. Without the CLI on npm the step only says to pick a pack and click Install. The step always ends with the link to `/packs`.
 
-### Showcases
+### Order, the "Como funciona" page and the questions
 
-R19. "Peça direto para a sua IA" only shows with version 3 or newer of the CLI on npm. It has six requests to copy, each with what the connector does with it: search the catalog and packs, check the PC, show the install plan without running it, read an item's security analysis, find the skills stored in the library and preview a profile. Copying says so in a toast; when the browser blocks the clipboard, the text is selected for the person to copy.
-R20. The highlights have three tabs, six projects each: most starred (one per repository), new and already popular (at or above the star threshold, newest first) and Claude Code mods (most starred). A tab with no project does not show. The link next to the title follows the tab: `/explore`, Explore sorted by newest, and Explore with the `mod` kind and new projects shown.
+R19. "Peça direto para a sua IA" (Ask your AI directly) is on the "Como funciona" page (`/how-it-works`), after the one-click comparison, not on the home page. It only shows with version 3 or newer of the CLI on npm, and its line says the connector command is in step 3 of the home page (R18). It has six requests to copy, each with what the connector does with it: search the catalog and packs, check the PC, show the install plan without running it, read an item's security analysis, find the skills stored in the library and preview a profile. Copying says so in a toast; when the browser blocks the clipboard, the text is selected for the person to copy.
+R20. The home page has, in this order: the hero (R1 to R11), "Funciona com" (R12), the numbers (R13), the packs (R14), the three steps (R15 to R18), "Por que confiar" (Why trust us), the questions (R23, R24) and the closing band (R25). The catalog browse and the highlights are on Explore, the one-click comparison and the requests for the AI on "Como funciona" (R19), and the community showcase on `/packs` and `/community` ([community.md](community.md) R8).
 R21. Tabs follow the WAI-ARIA tabs pattern: only the selected tab is in the tab order, the arrow keys move between tabs (wrapping around) and select them, Home and End go to the first and the last.
-R22. The community section is always there: with no approved pack it shows the empty showcase with the "Enviar meu pack" ("Submit my pack") button, and its link goes to the community page ([community.md](community.md) R8, R9, R16).
+R22. The support banner ("Gostou do Specialist Agent?", Enjoying Specialist Agent?) is at the end of the "Como funciona" page, not on the home page, and shows only when support is on ([support.md](support.md) R2).
 R23. The questions open one by one (`details`). Each answer may end with a link: a site page (`/support`, `/how-it-works`, `/explore`) or a legal page in the page language (`legalLink`).
 R24. The answers never call a seal "seguro" (safe): the seal question says the checks catch common problems and guarantee nothing ([security-and-seals.md](security-and-seals.md)).
 
 ### Closing band and widths
 
 R25. The page ends with a closing band before the footer: the logo cube, a headline, one line, the two hero buttons (R1) and the GitHub stars ([github-stars.md](github-stars.md)). The cube is decoration, hidden from screen readers. The still SVG logo is drawn first; the 3D cube (WebGL, the same colors, turning slowly and leaning a little toward the pointer) loads only after the first paint, when the band comes within 240 px of the screen, at an idle moment, so it never weighs on the first paint (LCP) or moves the page (CLS). It draws only while on the screen and the tab is visible, with the pixel ratio capped at 2. With reduce motion or without WebGL the still logo stays; turning reduce motion on while the page is open stops the cube and shows the still logo, and turning it off lets it turn again. If the GPU drops the WebGL context (a phone often does after the tab was in the background), the cube stops and the still logo comes back. Up to 1180 px the buttons go under the text; up to 700 px everything is one column.
-R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 px, in the dark and the light theme. Grids use `minmax(0, 1fr)` or `min(100%, N)` columns, long words and commands wrap, and the only thing that scrolls sideways is the row of category chips (R14). The one-click comparison table becomes one block per row up to 640 px, with the row name on its own line.
+R26. No section is wider than the screen at 360, 390, 768, 1024, 1440 and 1920 px, in the dark and the light theme. Grids use `minmax(0, 1fr)` or `min(100%, N)` columns, long words and commands wrap, and the only thing that scrolls sideways is the pack shelf on a phone (R14). On "Como funciona", the one-click comparison table becomes one block per row up to 640 px, with the row name on its own line.
 R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbounded, is about a third wider than the system fonts, so until it arrives the headings use "Unbounded Fallback": the system Arial with `size-adjust` and Unbounded's ascent and descent, measured so a heading breaks its lines where Unbounded does. Without Arial (Android) the system font stays, as before.
 
 ## Files
 
-- `apps/web/src/features/home/Home.tsx:42` — order of the sections; `:51` — community, always there
+- `apps/web/src/features/home/Home.tsx:37` — order of the sections (R20); `:21` — `HOME_PACKS`; `:23` — `HomePacks`, the field and the four packs (R14)
+- `apps/web/src/features/home/Home.module.css` — the pack row, two by two and the shelf on a phone (R14, R26)
+- `apps/web/src/features/home/Numbers.tsx:9` — `homeNumbers`, the four figures from the catalog; `:18` — `Numbers` (R13)
+- `apps/web/src/features/how-it-works/HowItWorks.tsx` — the requests for the AI and the support banner on "Como funciona" (R19, R22)
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
 - `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
 - `apps/web/src/features/home/demo/HeroDemo.tsx:32` — `Tabs` (R7, R21); `:70` — `Result`, built then playing, with the caption and the links (R10, R11); `:158` — `Transcript`, the calls and the steps (R4); `:201` — `Chrome`, the look of each AI (R6); `:281` — `running`, when the script plays (R8); `:282` — `at`, the final state with reduce motion (R9)
 - `apps/web/src/features/home/demo/HeroDemo.module.css` — the three looks and the fixed height of the window (R10)
 - `apps/web/src/features/examples/examples.ts` — `EXAMPLES`, the steps, the clips and `MAKING_OF_ANCHOR` (R4, R10, R11)
 - `apps/web/src/features/home/AiStrip.tsx:12` — counts as Explore shows them; `:15` — AIs, counts and links
-- `apps/web/src/features/home/Browse.tsx:27` — `BROWSE_CATEGORIES`, the counts and lists of Explore (R13, R14); `:37` — `BrowseCard`; `:65` — `Browse`
-- `apps/web/src/features/find-pack/FindBox.tsx:110` — `goalHow`, the line that says how the field works (R13)
+- `apps/web/src/features/find-pack/FindBox.tsx:110` — `goalHow`, the line that says how the field works (R14)
 - `apps/web/src/features/home/Steps.tsx:42` — `INSTALL_ANCHOR`, the `#instalar` address (R16); `:45` — `Install` (R16); `:86` — `CheckPc` (R17); `:134` — `Connect` (R18); `:161` — `Steps` (R15)
-- `apps/web/src/features/home/AskYourAi.tsx:15` — `CONNECT_COMMAND`; `:18` — `REQUESTS`, the six requests; `:48` — `AskYourAi` (R19)
-- `apps/web/src/features/home/Highlights.tsx:26` — the three tabs; `:53` — tabs and keys
+- `apps/web/src/features/home/AskYourAi.tsx:16` — `CONNECT_COMMAND`; `:19` — `REQUESTS`, the six requests; `:49` — `AskYourAi` (R19)
 - `apps/web/src/features/home/Faq.tsx:17` — questions and links
 - `apps/web/src/features/home/CtaBand.tsx:10` — `CtaBand`, the cube, the buttons and the stars (R25)
 - `apps/web/src/components/LogoCube.tsx:12` — `LogoCube`, the still logo first and the 3D code after the first paint (R25)
 - `apps/web/src/components/cube-gl.ts:109` — `startCube`, the WebGL cube, null without WebGL (R25)
 - `apps/web/src/features/one-click/WhyManager.module.css` — the comparison table on a phone (R26)
 - `packages/brand/fonts/fonts.css` — "Unbounded Fallback"; `packages/brand/tokens.css:8` — `--display`, with the fallback right after Unbounded (R27)
-- `apps/web/src/lib/i18n/texts/home.ts` — texts (`hero.*`, `demo.*`, `browse.*`, `steps.*`, `cta.*`, `ask.*`, `faq.*`, `home.*`)
+- `apps/web/src/lib/i18n/texts/home.ts` — texts (`hero.*`, `demo.*`, `nums.*`, `steps.*`, `cta.*`, `ask.*`, `faq.*`, `home.*`)
 
 ## Tests
 
@@ -84,16 +85,15 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 - `apps/web/test/home.test.tsx:182` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
 - `apps/web/test/home.test.tsx:194` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
 - `apps/web/test/home.test.tsx:26` — the AI links and counts match Explore (R12)
-- `apps/web/test/home.test.tsx:224` — each category opens Explore filtered by it, with Explore's count and most starred projects (R14); `:237` — the line that says how the field works, and a category click (R13, R14)
+- `apps/web/test/home.test.tsx:36` — the sections in order, with no browse, highlights, requests or community (R20); `:53` — the four figures from the catalog (R13); `:67` — the field with the line that says how it works, the first four packs and the link (R14)
 - `apps/web/test/home.test.tsx:249` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:263` — without npm (R18)
-- `apps/web/test/home.test.tsx:61` — "Peça direto" only with npm; `:65` — the six requests (R19)
-- `apps/web/test/home.test.tsx:37` — tab contents and links (R20); `:47` — click and arrow keys (R21)
+- `apps/web/test/home.test.tsx:80` — "Peça direto" only with npm; `:84` — the six requests on "Como funciona" (R19)
 - `apps/web/test/home.test.tsx:272` — question links (R23)
 - `apps/web/test/components.test.tsx:232` — hero and steps without the agent; `:238` — with the agent; `:244` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
 - `apps/web/test/home.test.tsx:284` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:324` — the heading, the buttons and the stars of the closing band (R25)
 - `apps/web/test/logo-cube.test.tsx` — the cube stops and the still logo shows when reduce motion is turned on, turns again when it is off, starts late when reduce motion was on at first, and the still logo comes back for good when the WebGL context is lost (R25)
 - `apps/web/test/home.test.tsx:333` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)
-- No test of the copy toast, the page order, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6), the widths (R26) or the line breaks of the fallback font (R27), which were checked by hand in the browser.
+- No test of the copy toast, the support banner on "Como funciona" (R22), the visibility and hidden-tab pauses (R8), the looks of the AIs (R6), the widths and the pack shelf (R14, R26) or the line breaks of the fallback font (R27), which were checked by hand in the browser.
 
 ## Known failures
 

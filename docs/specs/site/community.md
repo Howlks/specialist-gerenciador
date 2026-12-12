@@ -5,7 +5,7 @@
 ## What it does
 
 Showcase of packs sent by the community and approved by curation.
-A submission is a GitHub issue with the setup code. Today the showcase is empty (`data/comunidade.json` has no packs). The showcase is on the home page, on `/packs` and on the community page ([community-hub.md](community-hub.md)), always visible.
+A submission is a GitHub issue with the setup code. Today the showcase is empty (`data/comunidade.json` has no packs). The showcase is on `/packs` and on the community page ([community-hub.md](community-hub.md)), always visible.
 
 ## Rules
 
@@ -16,7 +16,7 @@ R4. The avatar only shows if it comes from `https://avatars.githubusercontent.co
 R5. The title is cut at 80 characters.
 R6. "Usar este setup" ("Use this setup") adds the items to My setup. Items already there and items repeated in the pack are ignored.
 R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
-R8. The showcase is always visible, on the home page, on `/packs` and on `/community`. The home page shows up to 4 packs; the packs page and the community page show all of them. The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
+R8. The showcase is always visible on `/packs` and on `/community`, with all of its packs. The home page has no community section ([home-page.md](home-page.md) R20). The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
 R9. An empty showcase, wherever it is (R8), shows the invitation to send the first pack and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style.
 R10. "Enviar meu pack" ("Submit my pack") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
 R11. With an empty setup, the button warns ("Plugue alguns itens antes de enviar.", "Plug in some items before submitting.") and goes to `/explore`.
@@ -24,7 +24,7 @@ R12. The issue repository comes from `comunidade.repositorio` in the config. It 
 R13. Per-item comments use giscus (see [item-drawer.md](item-drawer.md)).
 R14. A pack number that is not a number becomes 0. With number 0, the card key becomes the url.
 R15. With packs in the showcase, the "Enviar meu pack" ("Submit my pack") button and the note appear below the grid.
-R16. On the home page, the section has the "Ver a comunidade" ("See the community") link to `/community`.
+R16. Removed: the home page has no community section, so it has no "Ver a comunidade" link.
 R17. The card shows "por" and the login only when the login is filled in, and the formatted creation date only when the date is filled in.
 R18. The avatar gets `s=44` in the URL (`?s=44`, or `&s=44` if the URL already has `?`) and `referrerPolicy="no-referrer"`.
 R19. The card lists the names of the pack items in the page language.
@@ -40,7 +40,6 @@ R23. An approved pack shows on the site only after the next build: approving it 
 - `apps/web/src/features/community/submit.ts:5` — repository and issue link
 - `apps/web/src/features/community/SubmitButton.tsx:19` — send button
 - `apps/web/src/features/setup/useSetup.ts:26` — adding the items and the toast
-- `apps/web/src/features/home/Home.tsx:51` — home page section, always there
 - `apps/web/src/lib/config.ts:77` — repository from the config
 
 ## Tests
@@ -48,7 +47,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 - `apps/web/test/logic.test.ts` — default repository, issue link, check in the browser
 - `apps/web/test/community.test.ts` — script that generates the showcase
 - `apps/web/test/components.test.tsx` — empty showcase with the button (R9)
-- `apps/web/test/community-hub.test.tsx` — the empty showcase with the button on the home page and on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11, R16)
+- `apps/web/test/community-hub.test.tsx` — the empty showcase with the button on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11)
 
 ## Known failures
 
