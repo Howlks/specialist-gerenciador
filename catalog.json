@@ -19653,12 +19653,12 @@
     "ccpc"
    ],
    "sub": "Como a sua marca aparece nas respostas das IAs",
-   "what": "Skill da casa. O próprio Claude escreve 10 perguntas de quem vai comprar, responde primeiro só com o que sabe e depois com busca na web, e monta um relatório datado: se a marca aparece, como é descrita e quais concorrentes e fontes surgem. Não usa API paga nem chave.",
+   "what": "Skill da casa. O próprio Claude escreve 10 perguntas de quem vai comprar, responde primeiro só com o que sabe e depois com busca na web, e monta um relatório datado: se a marca aparece, como é descrita e quais concorrentes e fontes surgem. Não precisa de API paga nem chave.",
    "poderes": [
     "Escreve 10 perguntas que um comprador faria sobre a categoria da sua marca",
     "Responde sem e com busca na web e anota se a marca aparece e como é descrita",
-    "Lista os concorrentes e as fontes que surgem em cada resposta",
-    "Salva um relatório datado em markdown, para comparar com o da próxima vez"
+    "Lista concorrentes e fontes e salva um relatório datado, para comparar com o da próxima vez",
+    "Opcional: pergunta ao ChatGPT, Gemini e Perplexity com a sua chave de API (cobrada pela empresa da IA)"
    ],
    "lvl": "Fácil",
    "req": {},
@@ -19677,14 +19677,14 @@
    "en": {
     "name": "Brand in AI answers",
     "sub": "How your brand shows up in AI answers",
-    "what": "In-house skill. Claude itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. No paid API, no key.",
+    "what": "In-house skill. Claude itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. Needs no paid API and no key.",
     "run": "Ask Claude to check how your brand shows up in AI answers, giving the brand and the category.",
     "note": "Results vary by model, day and account. It is a snapshot, not a ranking, and nothing guarantees the brand will appear.",
     "poderes": [
      "Writes 10 questions a buyer would ask about your brand's category",
      "Answers without and with web search and notes whether and how the brand appears",
-     "Lists the competitors and sources that come up in each answer",
-     "Saves a dated markdown report to compare with the next run"
+     "Lists competitors and sources and saves a dated report to compare with the next run",
+     "Optional: asks ChatGPT, Gemini and Perplexity with your own API key (billed by the AI company)"
     ]
    },
    "added": "2026-12-12",
