@@ -9,6 +9,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
 import { NEWSLETTER_ROUTE } from '@/lib/seo'
+import { creatorBySlug } from '../community/creator-pages'
 import { ownTitle, subscribeOwnTitle, type OwnTitle } from './page-title'
 
 const TITLES: Record<string, Key> = {
@@ -42,6 +43,10 @@ export function titleOf(route: string, T: Translator, brand: string, own: OwnTit
   const packId = /^\/packs\/([^/]+)$/.exec(path)?.[1]
   const pack = packId ? packById(packId) : undefined
   if (pack) return `${T.tx(pack, 'name')} · ${brand}`
+  // A creator page uses the creator's name (site/creator-page.md R4).
+  const creatorSlug = /^\/creators\/([^/]+)$/.exec(path)?.[1]
+  const creator = creatorSlug ? creatorBySlug(creatorSlug) : undefined
+  if (creator) return `${creator.creator.name} · ${brand}`
   const key = TITLES[path]
   return key ? `${T.t(key)} · ${brand}` : brand
 }

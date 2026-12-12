@@ -1,14 +1,27 @@
 'use client'
-// The creators whose videos the catalog links (site/community-hub.md R15): the channel opens outside, the items open on
-// their own pages. The first CREATORS_SHOWN show; "Ver todos" shows the rest.
+// The creators whose videos the catalog links (site/community-hub.md R15): the name opens the creator's page
+// (site/creator-page.md), the platform opens the channel outside, the items open on their own pages. The first
+// CREATORS_SHOWN show; "Ver todos" shows the rest.
 import { useState } from 'react'
 import Link from 'next/link'
 import { itemById } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
-import { itemRoute } from '@/lib/seo'
+import { creatorRoute, itemRoute } from '@/lib/seo'
 import { Button } from '@/components/Button'
 import { CREATORS_SHOWN, creatorPlatform, creatorsFor, type Creator } from './creator-list'
+import { slugOfChannel } from './creator-pages'
 import s from './CommunityHub.module.css'
+
+/** The name, linked to the creator's page when there is one. */
+function CreatorName({ creator }: { creator: Creator }) {
+  const slug = slugOfChannel(creator.channel)
+  if (!slug) return <span className={s.creatorName}>{creator.name}</span>
+  return (
+    <Link className={s.creatorName} href={creatorRoute(slug)}>
+      {creator.name}
+    </Link>
+  )
+}
 
 export function Creators({ list }: { list: readonly Creator[] }) {
   const T = useT()
@@ -20,12 +33,13 @@ export function Creators({ list }: { list: readonly Creator[] }) {
       <ul className={s.creators}>
         {shown.map((c) => (
           <li key={c.channel} className={s.creator}>
-            <a className={s.creatorName} href={c.channel} target="_blank" rel="noopener noreferrer">
-              {c.name}
-              <span className="sr"> {T.t('hub.newTab')}</span>
-            </a>
+            <CreatorName creator={c} />
             <span className={s.creatorMeta}>
-              {creatorPlatform(c.channel)} · {T.tn('hub.crVideos', c.videos)}
+              <a href={c.channel} target="_blank" rel="noopener noreferrer">
+                {creatorPlatform(c.channel)}
+                <span className="sr"> {T.t('hub.newTab')}</span>
+              </a>{' '}
+              · {T.tn('hub.crVideos', c.videos)}
             </span>
             <span className={s.creatorItems}>
               {T.t('hub.crAbout')}{' '}

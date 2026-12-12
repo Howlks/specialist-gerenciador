@@ -3,21 +3,17 @@
 // the first one; the creators from the catalog videos; the shared packs always; the discussions, Discord and the
 // contributors only when their config or data is there. Outside links only, no widget or script.
 import Link from 'next/link'
-import { ITEMS } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { Section, SectionHeader } from '@/components/Section'
 import { Community } from './Community'
 import { Creators } from './Creators'
-import { creatorsOf } from './creator-list'
+import { CREATORS } from './creator-pages'
 import { COMMUNITY_PACKS, avatarSrc } from './data'
 import { DISCUSSION_LINKS, discussionsUrl, type Contributor } from './hub'
 import { SubmitButton } from './SubmitButton'
 import s from './CommunityHub.module.css'
-
-/** The creators of the catalog videos, read once at build time (R15). */
-const CREATORS = creatorsOf(ITEMS)
 
 /** Every outside link of the page: a new tab, no opener and no referrer (R11). */
 const OUT = { target: '_blank', rel: 'noopener noreferrer' } as const

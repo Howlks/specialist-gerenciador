@@ -30,3 +30,11 @@ export function claimFormUrl(repo: string): string {
   const q = new URLSearchParams({ template: 'claim.yml', title: 'Claim · Autoria: ' })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
+
+/**
+ * A new issue asking to fix or remove a creator page (site/creator-page.md R5), with the page's path in the text.
+ */
+export function creatorFixUrl(repo: string, name: string, path: string): string {
+  const q = new URLSearchParams({ title: `Creator page · Página do criador: ${name}`, body: `${path}\n\n` })
+  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
+}
