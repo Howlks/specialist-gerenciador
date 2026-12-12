@@ -1,0 +1,60 @@
+# Specialist Agent
+
+> Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.
+
+Specialist Agent is a free, open source manager for AI coding tools (Claude Code, Cursor and Codex). It installs ready-made packs of mods, skills, plugins and programs from their authors' GitHub repositories, with a plan to confirm before anything runs. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+
+## Site
+
+- [Explore the catalog](https://specialistagent.com.br/explore): search and filter every item
+- [Packs](https://specialistagent.com.br/packs): ready-made sets of items for one goal
+- [How it works](https://specialistagent.com.br/how-it-works): install, the manager window and what runs on the computer
+- [Security](https://specialistagent.com.br/security): how items are scanned and reviewed
+- [News](https://specialistagent.com.br/news): what changed in the catalog
+
+## Data
+
+- [catalog.json](https://specialistagent.com.br/catalog.json): the full public catalog
+- [Catalog changes feed](https://specialistagent.com.br/feed.xml): RSS
+
+## Source
+
+- [GitHub repository](https://github.com/Howlks/specialist-gerenciador): code, catalog data and the rules of each feature
+- [npm package](https://www.npmjs.com/package/specialist-agent): the manager and the command line, `specialist-agent`
+
+## Packs
+
+- [Agency-quality websites](https://specialistagent.com.br/packs/agencia): Beautiful animated screens and websites. Works in all three versions of Claude.
+- [Agents as a game](https://specialistagent.com.br/packs/agentes-jogo): Watch your agents work as if in a game: a pixel art office, a little pet that reacts on your desktop, a HUD with context and tasks, and terminal themes.
+- [Essential mods kit](https://specialistagent.com.br/packs/mods-essenciais): A brake on dangerous commands with a replay of edits, a HUD with context, limits and agents, a live file tree, themes, a cache cost warning, a memory of your corrections and Anthropic's mod that points out what slipped by.
+- [Video factory for your channel](https://specialistagent.com.br/packs/canal): An explainer video with narration, images and animation, from a script.
+- [Methodical coding](https://specialistagent.com.br/packs/metodo): Claude plans before coding, checks the current documentation, remembers previous sessions and tests in the browser.
+- [Full app with a database](https://specialistagent.com.br/packs/app-banco): From database to screen: tables in Supabase, methodical work, a polished look and the flow tested in the browser.
+- [GEO: your brand in AI answers](https://specialistagent.com.br/packs/geo-brand-visibility): See how your brand shows up when someone asks an AI about your field, and audit your site for AI search. A snapshot of the moment, with no promise of results.
+- [Free AI on your PC](https://specialistagent.com.br/packs/ia-local): Open models running on your computer, with a chat in the browser and conversations with your documents, no monthly fee.
+- [Shorts on autopilot](https://specialistagent.com.br/packs/shorts): A short video from a topic, with narration, downloaded references and subtitles.
+- [Subtitles and translation](https://specialistagent.com.br/packs/legendas): Transcribes, subtitles and translates videos, and splits the voice from the soundtrack to dub without losing the music.
+- [Dubbing with the original voice](https://specialistagent.com.br/packs/dublagem): The video in another language, with the presenter's voice and lip sync.
+- [Virtual presenter](https://specialistagent.com.br/packs/apresentador): An avatar of you speaking the script, no recording needed.
+- [Music video with your own song](https://specialistagent.com.br/packs/clipe): Original music, generated scenes and animated lyrics.
+- [Complete image studio](https://specialistagent.com.br/packs/imagem): Generates images with the best apps, boosts the resolution and removes backgrounds in batches.
+- [AI video on a modest graphics card](https://specialistagent.com.br/packs/video-modesto): Animates images and faces on 6 to 8 GB graphics cards and improves the quality at the end.
+- [Roblox games](https://specialistagent.com.br/packs/jogos-roblox): Roblox Studio connected to Claude Code: it writes Luau scripts, builds the map, generates 3D models and playtests in Play mode. Plus Roblox skills and Rojo to keep everything in files.
+- [Unity games](https://specialistagent.com.br/packs/jogos-unity): Unity's official plugin plus MCP for Unity: Claude sets up the project, works in the editor and writes the C#, with game skills and a team of agents. For PC and mobile.
+- [Unreal games](https://specialistagent.com.br/packs/jogos-unreal): Epic's official plugin connects Claude to Unreal Editor, with hundreds of tools for actors, Blueprints, materials and effects. Plus Unreal skills, a team of agents and Blender for 3D models.
+- [Godot games, from PC to phone](https://specialistagent.com.br/packs/jogos-godot): Godot, free and lightweight, with Claude in charge: it creates scenes, runs the game, reads the errors and edits the open scene. Games export to PC and Android, and Claude tests them on your phone.
+- [Browser game](https://specialistagent.com.br/packs/jogo): 2D games with Phaser and 3D games with Three.js, with code-built 3D models and polished menus. Claude opens the game in Chrome, reads the errors and tests it before you publish.
+- [Art, 3D and sound for games](https://specialistagent.com.br/packs/jogos-arte): 3D models in Blender and from a photo, pixel art in Aseprite, images and sprites with transparent backgrounds, and music and sound effects generated on your PC.
+- [Game studio with agents](https://specialistagent.com.br/packs/games-agentes): A team of agents to make your game, skills for each engine and mods for games you already own.
+- [Dev with superpowers](https://specialistagent.com.br/packs/dev): Agents, commands, documents and a map of your code.
+- [Agent command center](https://specialistagent.com.br/packs/central): Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.
+- [Spend fewer tokens](https://specialistagent.com.br/packs/economia): See where your usage goes, avoid rewriting the cache for nothing and send simple tasks to cheaper models.
+- [No-code automation](https://specialistagent.com.br/packs/automacao): Workflows that connect apps and AI, with free local models.
+- [Inside desktop programs](https://specialistagent.com.br/packs/reversa-pc): Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
+- [Inside Android apps](https://specialistagent.com.br/packs/reversa-android): Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.
+- [Inside websites and APIs](https://specialistagent.com.br/packs/reversa-web): See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.
+- [Inside firmware and devices](https://specialistagent.com.br/packs/reversa-firmware): Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.
+- [CTF and malware analysis](https://specialistagent.com.br/packs/reversa-ctf): Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.
+- [Affaan Mustafa's setup](https://specialistagent.com.br/packs/affaan-mustafa-setup): Code with current docs and your Supabase database at hand, as in the public guide by the author of ECC.
+- [Video with code, the Remotion way](https://specialistagent.com.br/packs/remotion-video-setup): Make videos written in React with Claude Code, following the steps the Remotion team publishes.
+- [Production engineering, according to Addy Osmani](https://specialistagent.com.br/packs/addy-osmani-setup): Give the agent a senior engineer's steps, from the plan to the release, with tests in a real browser.
