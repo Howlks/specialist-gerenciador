@@ -177,6 +177,16 @@
    ]
   },
   {
+   "id": "release:3.51.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.51.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.22.0 a 3.51.0 · Manager release: Specialist Agent 3.22.0 to 3.51.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.22.0 a 3.51.0. Criar screen to create a skill through the agent Skill create --ai, --project and --from, and skill validate Create a skill from a few questions, checked before saving Customer service and itemized quote packs for small businesses Marketplace listing pack for Shopee and Mercado Livre Marketplace-listing checks the cutout name and leaves a margin on white Geo ask asks OpenAI, Gemini and Perplexity with the user's own keys Maintenance mode with a preview key\n\nManager release: Specialist Agent 3.22.0 to 3.51.0. Criar screen to create a skill through the agent Skill create --ai, --project and --from, and skill validate Create a skill from a few questions, checked before saving Customer service and itemized quote packs for small businesses Marketplace listing pack for Shopee and Mercado Livre Marketplace-listing checks the cutout name and leaves a margin on white Geo ask asks OpenAI, Gemini and Perplexity with the user's own keys Maintenance mode with a preview key",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
    "id": "change:2026-12-09:updated:cache-tax:seal",
    "url": "https://specialistagent.com.br/items/cache-tax",
    "title": "Selo mudou: Cache Tax · Seal changed: Cache Tax",
