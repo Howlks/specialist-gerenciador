@@ -33,7 +33,7 @@ R16. Auto-Editor installs with `pip` the exact PyPI version (`auto-editor==31.12
 - `data/seguranca-revisao.json` — the reviews of the in-house items (R9)
 - `apps/web/public/covers/geo-brand-visibility.png`, `apps/web/public/covers/local-video-cuts.png` — the covers (R7, R14)
 - `packages/core/src/hardware.ts:265` — `verdictCode`, with `req.from` (R15); `apps/web/src/features/packs/PackCard.tsx:53` — the pack verdict; `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:54` — "Depende do" in the manager
-- `tests/test-house-skills.mjs:23` — `frontMatter` (R1); `:37` — `unnegatedPromises` (R6); `:214` — `CUTS_NOTE` (R12); `:220` — `unnegatedReach` (R13)
+- `tests/test-house-skills.mjs:24` — `frontMatter` (R1); `:38` — `unnegatedPromises` (R6); `:216` — `CUTS_NOTE` (R12); `:222` — `unnegatedReach` (R13)
 - `docs/CURATION.md` — "In-house skill": how to add the next one
 
 ## Tests

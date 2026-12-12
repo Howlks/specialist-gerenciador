@@ -39,7 +39,7 @@ Read on 2026-12-12, with the page's own date when it shows one:
 - `data/catalogo.json` — the item `marketplace-listing` and the pack `marketplace-product-listing` (R7); `data/added.json` — their entry day
 - `data/seguranca-revisao.json` — the review of the in-house item, at `atencao` (house-skills R9)
 - `apps/web/public/covers/marketplace-product-listing.png` — the cover, with no text (R7)
-- `tests/test-house-skills.mjs:461` — `MKT_NOTE` (R6); `:465` — `TITLE_LIMIT` (R3)
+- `tests/test-house-skills.mjs:507` — `MKT_NOTE` (R6); `:511` — `TITLE_LIMIT` (R3)
 - `docs/CURATION.md` — "In-house skill", rule 7: made with AI
 
 ## Tests
