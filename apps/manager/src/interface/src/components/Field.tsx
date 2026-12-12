@@ -35,9 +35,33 @@ interface SelectProps {
   options: { value: string; label: string }[]
 }
 
+interface NumberProps {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  /** The unit shown in the empty field (for example, "GB"). */
+  placeholder?: string
+  invalid?: boolean
+  /** The id of the text that says why the value is refused. */
+  describedBy?: string
+}
+
 /** Short number field (for example, GB). The value stays as text so the user can clear it. */
-export function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return <input type="number" inputMode="decimal" min={0} className={cx(s.sel, s.num)} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+export function NumberField({ label, value, onChange, placeholder, invalid, describedBy }: NumberProps) {
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={0}
+      className={cx(s.sel, s.num)}
+      aria-label={label}
+      placeholder={placeholder}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  )
 }
 
 export function Select({ label, value, onChange, options }: SelectProps) {

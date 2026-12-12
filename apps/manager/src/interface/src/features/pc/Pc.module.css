@@ -15,3 +15,5 @@
 .aff { border: 1px dashed var(--line2); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; display: grid; gap: 4px }
 .aff small { color: var(--faint) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+/* A memory the agent would refuse: says why Save is off (my-pc.md R17). */
+.err { display: block; color: var(--no); font-weight: 600 }

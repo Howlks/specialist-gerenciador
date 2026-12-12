@@ -75,11 +75,13 @@ export function createActions(store: Store, api: SaApi) {
     }
   }
 
+  /** Saves and says whether it saved; throws when the agent refuses or does not answer (pickBase tells those apart). */
   async function saveSettings(patch: Partial<Settings>) {
     const r = await api.settings(patch)
     // Without the window key the call comes back empty (403): nothing changed.
-    if (!r) return
+    if (!r) return false
     set({ settings: r.settings, lang: r.lang, paths: r.paths || get().paths })
+    return true
   }
 
   /** Opens a folder, file or link. If it did not work (the path does not exist), warns instead of doing nothing. */
@@ -135,7 +137,12 @@ export function createActions(store: Store, api: SaApi) {
     toast,
     applyScan,
     openPlan,
-    saveSettings,
+    /** A switch or a choice on the screens: a call that fails warns instead of leaving the setting as it was in silence (settings.md R21). */
+    saveSettings: (patch: Partial<Settings>) =>
+      saveSettings(patch).catch(() => {
+        toast(tr()('err.action'))
+        return false
+      }),
     open,
     nav(view: View) {
       set({ view, drawer: null })
@@ -265,9 +272,10 @@ export function createActions(store: Store, api: SaApi) {
       const jobs = await orWarning(api.clearJobs())
       if (jobs) set({ jobs })
     },
+    /** "Copiado" only when the copy went; a refused or failed copy says to copy by hand (app-window-pwa-no-agent.md R28). */
     async copy(text: string) {
-      await api.copy(text)
-      toast(tr()('toast.copied'))
+      const ok = await api.copy(text).catch(() => false)
+      toast(tr()(ok === false ? 'toast.copyFail' : 'toast.copied'))
     },
     /**
      * "Enviar para o Claude.ai" of one skill (on-the-web.md R10): builds the item's .zip files if one is missing or out of

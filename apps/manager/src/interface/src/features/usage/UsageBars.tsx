@@ -30,14 +30,19 @@ export function UsageBars({ rows }: { rows: BarRow[] }) {
   )
 }
 
-/** Usage per day, in columns. */
+/** Usage per day, in columns, with its caption in view (usage.md R29). */
 export function Sparkline({ label, days, perDay }: { label: string; days: string[]; perDay: Record<string, number> }) {
   const peak = Math.max(1, ...days.map((d) => perDay[d] || 0))
   return (
-    <div className={s.spark} role="img" aria-label={label}>
-      {days.map((d) => (
-        <i key={d} style={{ height: `${Math.round(((perDay[d] || 0) / peak) * 100)}%` }} title={`${d}: ${perDay[d] || 0}`} />
-      ))}
-    </div>
+    <>
+      <small className={s.sparkH} aria-hidden="true">
+        {label}
+      </small>
+      <div className={s.spark} role="img" aria-label={label}>
+        {days.map((d) => (
+          <i key={d} style={{ height: `${Math.round(((perDay[d] || 0) / peak) * 100)}%` }} title={`${d}: ${perDay[d] || 0}`} />
+        ))}
+      </div>
+    </>
   )
 }

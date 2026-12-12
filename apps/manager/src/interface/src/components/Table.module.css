@@ -36,6 +36,8 @@
   .row { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px }
   .row > div:nth-child(3), .row > div:nth-child(4), .row > div:nth-child(6) { display: none }
   .row .acts { display: none }
+  /* Idle in Usage: switch, name and tokens; the hidden columns leave no empty track that squeezes the name (usage.md R28). */
+  .row.idle { grid-template-columns: 46px minmax(0, 1fr) auto }
   .head { display: none }
   /* Lean: name and status. */
   .lean .row { grid-template-columns: minmax(0, 1fr) auto }

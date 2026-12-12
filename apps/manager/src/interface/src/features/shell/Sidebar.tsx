@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Brand } from '../../components/Logo'
 import { Icon, type IconName } from '../../components/Icon'
 import { Spinner } from '../../components/Badges'
@@ -48,10 +49,19 @@ export function Sidebar() {
   const { t, tl } = useI18n()
   const view = useUi((st) => st.view)
   const { nav } = useActions()
+  const navRef = useRef<HTMLElement>(null)
+  // In a narrow window the menu is a row that scrolls sideways: the current screen comes into view (app-window-pwa-no-agent.md R26).
+  useEffect(() => {
+    const current = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    const row = navRef.current
+    if (!current || !row || row.scrollWidth <= row.clientWidth) return
+    const left = current.offsetLeft - row.offsetLeft
+    if (left < row.scrollLeft || left + current.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left - (row.clientWidth - current.offsetWidth) / 2
+  }, [view])
   return (
     <aside className={s.side}>
       <Brand />
-      <nav className={s.nav} aria-label={t('nav.label')}>
+      <nav ref={navRef} className={s.nav} aria-label={t('nav.label')}>
         {NAV.map(([v, icon]) => (
           <button key={v} type="button" aria-current={view === v ? 'page' : undefined} onClick={() => nav(v)}>
             <Icon name={icon} />

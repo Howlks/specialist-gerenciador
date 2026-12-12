@@ -54,6 +54,9 @@
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 760px) {
+  /* The section title keeps its line; the subtitle and the button go below it (app-window-pwa-no-agent.md R27). */
+  .sectionH { flex-wrap: wrap; row-gap: 4px }
+  .sectionH h2 { flex: none; max-width: 100% }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .loadPanel { padding: 32px 16px 28px }
   .strip { flex-wrap: wrap }
