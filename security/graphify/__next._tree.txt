@@ -2,9 +2,9 @@
 :HL["/_next/static/chunks/2ofyq_i17pjxo.css","style"]
 :HC["/",""]
 :HL["/_next/static/chunks/3jbj-m1-d4ihh.css","style"]
-:HL["/_next/static/chunks/0o5sy1cw5ppv5.css","style"]
+:HL["/_next/static/chunks/1l9go5sqi4i8n.css","style"]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"id","t":"d","k":"graphify","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"security","h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"(legal-en)","h":131184,"c":"$Q2"}]]
-0:{"b":"3VH0SgVygHMb3xDqnZJVy","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"9pQm9wF8z7fJkgwwIJ9cz","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
