@@ -9,7 +9,7 @@ The user points at a folder, pastes the address of a GitHub repository or picks 
 ## Rules
 
 **Target (terminal)**
-R1. `specialist-agent analyze <target>` accepts a folder that exists or `https://github.com/<dono>/<repo>`, with the format and the refusals of `planned/submit-by-url.md` R2 (the same function, `githubAddress`). No target, more than one target, a regular file, a folder that does not exist or a refused address: usage message and exit 1. Flags: `--yes` and `--offline`. A finished analysis exits with 0, whatever the level.
+R1. `specialist-agent analyze <target>` accepts a folder that exists or `https://github.com/<dono>/<repo>`, with the format and the refusals of `submit-by-url.md` R2 (the same function, `githubAddress`). No target, more than one target, a regular file, a folder that does not exist or a refused address: usage message and exit 1. Flags: `--yes` and `--offline`. A finished analysis exits with 0, whatever the level.
 
 **Reading**
 R2. The folder is only read: nothing in it runs, no `git`, `npm` or script of it is called, and symbolic links are not followed. `.git` and `node_modules` are not walked. A file that `isRelevant` (`operations/catalog-security.md` R4) and is over 300 KB is not read; past 1,500 files, the first ones by path are read and the rest are not; the walk stops at 20,000 entries.
@@ -41,14 +41,14 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 ## Files
 
 - `scripts/security-read.mjs` (built) — `scanReadFiles` (`:25`, R4), `queryPackage` (`:54`, taken from the catalog scan, with `fetch` replaceable), `checkPackages` (`:89`, R8 limits: `MAX_PACKAGES`, `PACKAGES_TOTAL_MS`) and `githubAddress` (`:114`, R1); `scripts/security-read.d.mts` (new, with the core part) — types for `packages/`
-- `scripts/security.mjs` (built) — `scanRepo` calls `scanReadFiles` (`:100`) and the catalog package run calls `checkPackages` with one cache for every repository (`:200`); `:304-308` — `main()` only runs when the file is the one called (`planned/security-phase-2.md`; `planned/submit-by-url.md` builds on this spec and that one)
+- `scripts/security.mjs` (built) — `scanRepo` calls `scanReadFiles` (`:103`) and the catalog package run calls `checkPackages` with one cache for every repository (`:209`); `:313-317` — `main()` only runs when the file is the one called (`planned/security-phase-2.md`; `submit-by-url.md` builds on this spec and that one)
 - `scripts/security-rules.mjs` (built) — `:9`, `:198-199` — `FINDING_LEVEL`, `CODE` and `IGNORE` exported; `:150` — `buildSecurity` with `outsideCatalog` (R10); `isBinary` and `isOtherSource` already give the `binarios` and `fonte` counters (R3)
 - `packages/core/src/node/analise.ts` (new) — `analisarPasta`, `analisarEndereco`, `analisarComando`, layers, label, cleanup and limits (R2 to R15)
 - `packages/cli/src/commands/analyze.ts` (new) — question, output and sentence per `id` (R1, R7, R13); `packages/cli/src/args.ts:12`, `:15`, `:49`, `:86` and `packages/cli/src/run.ts:77` — command and `--offline` flag; `packages/cli/src/help.ts:219` — help
 - `apps/manager/src/agent/analysis.ts` (new) — resolves `key` into a target, one at a time (R5, R16); `apps/manager/src/agent/rpc.ts:118` — `analisar` call with `inWindow(null)`; `apps/manager/src/shared/api.ts:59`, `:105` — type and call list; `apps/manager/src/agent/claude.ts:223` — only the connector's `command` and `args`
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:20`, `apps/manager/src/interface/src/features/drawer/AnaliseLocal.tsx` (new), `apps/manager/src/interface/src/features/installed/InstalledScreen.tsx` — button, modal, field and result (R17, R18); `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — keys `ana.*` (R19)
 - `apps/web/src/features/legal/app.ts` — privacy sentence (R19)
-- Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/window-confirmation.md` R1; `manager/drawer-and-media.md` R12 and the failure about an installed thing outside the catalog; `site/legal-pages.md` R7; `operations/catalog-security.md` in Files; `planned/submit-by-url.md` R2 and Files (`scripts/propose.mjs` imports `githubAddress` and `scanReadFiles`)
+- Specs that change together: `core/cli-commands.md` R1, R3, R8 and R14; `manager/window-confirmation.md` R1; `manager/drawer-and-media.md` R12 and the failure about an installed thing outside the catalog; `site/legal-pages.md` R7; `operations/catalog-security.md` in Files; `submit-by-url.md` R2 and Files (`scripts/propose.mjs` imports `githubAddress` and `scanReadFiles`)
 
 ## Tests
 
@@ -72,4 +72,4 @@ R20. `analyze` works in the published package, without the repository: esbuild b
 - Outside this spec: an `analisar` MCP tool. The AI reads third-party text and must not trigger a disk read on its own.
 - Outside this spec: showing the "analisado" seal in the Installed list, keeping the result between sessions and `analyze --installed` in the terminal. No owner spec yet.
 - Outside this spec: linking the result to a private catalog item (`planned/private-catalog.md`, "Outside this spec"); the `~/.specialist-agent/privado` folder can already be analyzed as a folder.
-- Outside this spec: a monorepo folder by address (`/tree/<ref>/<pasta>`), another host and `.zip`, as in `planned/submit-by-url.md`.
+- Outside this spec: a monorepo folder by address (`/tree/<ref>/<pasta>`), another host and `.zip`, as in `submit-by-url.md`.

@@ -19,6 +19,7 @@
     "video-suggestions": "node scripts/video-suggestions.mjs",
     "security": "node scripts/security.mjs",
     "community": "node scripts/community.mjs",
+    "propose": "node scripts/propose.mjs",
     "changes": "node scripts/changes.mjs",
     "added": "node scripts/added.mjs",
     "test": "node scripts/validate.mjs && npm run build && vitest run && npm run test:root",

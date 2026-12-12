@@ -33,7 +33,7 @@ What does not get in:
 
 **Dual-use** projects (reverse engineering, malware analysis, security testing, mods that change installed games) can get in marked as **advanced use**, with the risk warning in Portuguese and in English. The format is in [docs/CURATION.md](docs/CURATION.md#advanced-use).
 
-Support and affiliate links **never** change the order, the stars, the filters or the entry of a project. Curation reviews the suggestions once a week.
+Support and affiliate links **never** change the order, the stars, the filters or the entry of a project. Curation reviews the suggestions once a week. A robot reads the repository you suggest, without running anything, and comments a draft card on the issue with what it found and a security scan; curation decides.
 
 ### Community packs
 
@@ -84,4 +84,4 @@ By contributing, you agree that your code enters under the [MIT](LICENSE) licens
 
 ## Resumo em português
 
-Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade, reivindique um item que você mantém ou relate um erro pelos formulários de issue; falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Só pessoas assinam commits: nada de ferramenta de IA como autora ou coautora. Um `fix` que muda código vem com um teste. Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.
+Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade, reivindique um item que você mantém ou relate um erro pelos formulários de issue (um robô lê o projeto sugerido, sem rodar nada, e comenta um rascunho de ficha; quem decide é a curadoria); falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Só pessoas assinam commits: nada de ferramenta de IA como autora ou coautora. Um `fix` que muda código vem com um teste. Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.

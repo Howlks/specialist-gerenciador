@@ -43,7 +43,7 @@ R19. `profile <nome>` and `profile --restore` in the terminal show what changes 
 - `specialist-context: src/core/node/controller/uso.ts` (new) — usage per item, taken from `apps/manager/src/interface/src/state/derived.ts:57` (R11)
 - [specialist-context profiles.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/profiles.ts) — threshold in `suggestProfile` (R6); [specialist-context types.ts:162](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/types.ts#L162) — `ProfilesConfig` with `orcamento` and `roteador` (R2, R9)
 - `packages/core/src/node/context-controller.ts:38-49` — router description and body with `recomendar` (R2); [specialist-context tokens.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/tokens.ts) — item estimate (R18)
-- `scripts/security.mjs:104` — the clone's `tokens`, which `tok` comes from; `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok`; `scripts/public-catalog.mjs:48` — `tok` in the public catalog (R18)
+- `scripts/security.mjs:107` — the clone's `tokens`, which `tok` comes from; `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok`; `scripts/public-catalog.mjs:48` — `tok` in the public catalog (R18)
 - `packages/cli/src/commands/profile.ts:42` — the question before writing (R19)
 
 ## Tests

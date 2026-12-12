@@ -33,11 +33,11 @@ R17. Rejected: put `dono/projeto` in `data/ignorados.json`.
 
 **Risk, suggestion and new projects**
 R18. An item with effective level `risco` (archived, for example) gets `avancado: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
-R19. Anyone can suggest a project through the "Suggest a project · Sugerir um projeto" issue (`suggest-project.yml`), which already comes with the `curation` label.
+R19. Anyone can suggest a project through the "Suggest a project · Sugerir um projeto" issue (`suggest-project.yml`), which already comes with the `curation` label. The "Project reading · Leitura do projeto" Action reads the address under its "Repository · Repositório" field and comments a draft card (`operations/submit-by-url.md`); an issue without that field, like the weekly list, gets no comment.
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.
 R22. Before opening the issue, the Action closes the open lists of earlier weeks, with a comment, found by their title, new ("Weekly candidates · Candidatos da semana") or old ("Candidatos da semana (dd/mm/aaaa)"), under the label `curation` or `curadoria`; the new list repeats the candidates with no decision. The project suggestions stay open.
-R23. Discovery candidates are not scanned: the security read starts when the item enters `data/catalogo.json` (`operations/catalog-security.md`). The scan of a suggested repository is `planned/submit-by-url.md`; the scan of the weekly list has no owning spec yet.
+R23. The weekly discovery candidates are not scanned: their security read starts when the item enters `data/catalogo.json` (`operations/catalog-security.md`). A suggested repository gets its reading on the issue (`operations/submit-by-url.md` R9), which does not go to `data/seguranca.json`; the scan of the weekly list has no owning spec yet.
 R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.md:5-6`) is a curation guideline: the build does not refuse an item below it. The item gets the `novo` finding (R20) and is hidden by default (R6).
 
 ## Files
@@ -49,7 +49,7 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
 - `.github/workflows/descobrir-projetos.yml` — Action
-- `.github/ISSUE_TEMPLATE/suggest-project.yml` — suggestion by issue
+- `.github/ISSUE_TEMPLATE/suggest-project.yml` — suggestion by issue; `.github/workflows/propor-projeto.yml` and `scripts/propose.mjs` — its reading (R19)
 - `scripts/github.mjs` — the label and the weekly list (R14, R22)
 - `data/ignorados.json` — list of rejected projects (empty today)
 

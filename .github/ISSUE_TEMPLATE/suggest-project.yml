@@ -7,7 +7,7 @@ body:
     id: repositorio
     attributes:
       label: "Repository · Repositório"
-      description: "The address on GitHub. · O endereço no GitHub."
+      description: "The address on GitHub, as https://github.com/owner/project. A robot reads it, without running anything, and comments a draft card; curation decides. · O endereço no GitHub, como https://github.com/dono/projeto. Um robô lê o projeto, sem rodar nada, e comenta um rascunho de ficha; quem decide é a curadoria."
       placeholder: https://github.com/owner/project
     validations:
       required: true

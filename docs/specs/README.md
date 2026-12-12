@@ -46,7 +46,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](planned/reference-setups.md).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](planned/community-tips.md), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
-5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](planned/submit-by-url.md).
+5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
 
 Alongside the stages: [English names](planned/english-names.md), one phase per PR, in its own order (P1 and P2 are done).
 
@@ -159,7 +159,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (22)
+### operations (23)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -167,6 +167,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial
+- [Community submission by repository URL](operations/submit-by-url.md)
 - [Curation and discovery](operations/curation-and-discovery.md)
 - [Data pipeline](operations/data-pipeline.md)
 - [Delivery commands](operations/delivery-commands.md)
@@ -184,13 +185,12 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (31)
+### planned (30)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Agents in the catalog](planned/agents-in-catalog.md): The catalog gets agents as an item type: an agent file that the AI calls for a task, such as reviewing, testing or designing.
 - [Analyze an item from outside the catalog](planned/analyze-outside-item.md) — partial: The user points at a folder, pastes the address of a GitHub repository or picks a skill, plugin or connector they already have installed and that is not in the catalog.
 - [Cache cost warning](planned/cache-cost-warning.md): Switching profiles or enabling and disabling an item changes the start of the prompt of an open Claude Code session.
-- [Community submission by repository URL](planned/submit-by-url.md): The user pastes the address of a GitHub repository in the "Suggest a project · Sugerir um projeto" form.
 - [Community tips](planned/community-tips.md): The user sends a short tip about a catalog item or about a controller profile, through a GitHub issue with the label `tip`.
 - [Configuration backup in a Git repository](planned/git-backup.md): The context controller's library and profiles exist today only on this computer and in the Drive backup (`manager/drive-backup-and-export.md`).
 - [Create a skill](planned/create-skill.md): The user answers a few questions, in the terminal or on a window screen, and Specialist Agent builds the `SKILL.md`.
