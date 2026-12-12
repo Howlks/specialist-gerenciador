@@ -19,12 +19,12 @@ R7. Every new text exists in Portuguese and English and does not use "seguro", "
 ## Files
 
 - `data/creator-courses.json` — the curated list (R1)
-- `packages/core/src/creator-courses.ts:85` — `creatorCourseProblems`; `:116` — `readCreatorCourses`; `:144` — `catalogChannels` (R1 to R3)
-- `scripts/data.mjs:270` — the build check (R2)
+- `packages/core/src/creator-courses.ts:75` — `creatorCourseProblems`; `:102` — `readCreatorCourses`; `:127` — `catalogChannels` (R1 to R3)
+- `scripts/data.mjs:261` — `creatorCourseProblems`, the build check (R2)
 - `apps/web/src/features/community/creator-courses.ts:10` — `CREATOR_COURSES`; `:16` — `coursesOfChannel` (R3)
-- `apps/web/src/features/community/CreatorPage.tsx:22` — `CreatorPage`: the courses section and the request (R4, R6)
-- `apps/web/src/features/community/Creators.tsx:29` — `Creators`: "tem curso" (R5)
-- `apps/web/src/features/community/submit.ts:46` — `creatorCourseUrl` (R6)
+- `apps/web/src/features/community/CreatorPage.tsx:23` — `CreatorPage`: the courses section and the request (R4, R6)
+- `apps/web/src/features/community/Creators.tsx:28` — `Creators`: "tem curso" (R5)
+- `apps/web/src/features/community/submit.ts:45` — `creatorCourseUrl` (R6)
 - `.github/ISSUE_TEMPLATE/creator-course.yml` — the request form (R6)
 - `scripts/github.mjs:32` — the `course` label (R6)
 - `apps/web/src/lib/i18n/texts/community.ts:32` — the `cp.course*` texts and `hub.crCourse` (R7)

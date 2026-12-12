@@ -35,7 +35,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 
 ## Files
 
-- `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:257` — `checkProfiles`, after the public catalog (R1, R2)
+- `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:258` — `checkProfiles`, after the public catalog (R1, R2)
 - `packages/core/src/profile-showcase.ts` (new) — `PROFILE_TASKS`, `curatedProfileProblems`, `readCuratedProfiles`, `profileImportCommand`, `profileTaskOfTheme` and the re-exported `profilePreview` (R1, R2, R11 to R14, R19)
 - `.github/ISSUE_TEMPLATE/profile.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `profile` label (R3, R4)
 - `scripts/community.mjs:56` — `buildCommunity`; `:71` — query with `reactions`; `:120` — `searchIssues` (R4 to R9)

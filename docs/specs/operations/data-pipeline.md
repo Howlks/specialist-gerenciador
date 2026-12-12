@@ -36,7 +36,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 
 ## Files
 
-- `scripts/data.mjs:250` — `generateData`; `:313` — `readInputs`; `:325` — `main`; `:38` — `npmVersion`; `:53` — `repoStats`; `:109` — `mergeContributors`; `:142` — `contributorList` (R23); `:263` — `createHash`, the `catalogo.sha256` of the feed (R7)
+- `scripts/data.mjs:251` — `generateData`; `:317` — `readInputs`; `:330` — `main`; `:39` — `npmVersion`; `:54` — `repoStats`; `:110` — `mergeContributors`; `:143` — `contributorList` (R23); `:267` — `createHash`, the `catalogo.sha256` of the feed (R7)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `packages/core/src/newsletter.ts` — `newsletterIssues` (R25)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`; `:17` — `sealOf`; `:36` — `gateRisk`
