@@ -167,7 +167,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (27)
+### operations (28)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -178,6 +178,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Community submission by repository URL](operations/submit-by-url.md)
 - [Community tips](operations/community-tips.md)
 - [Curation and discovery](operations/curation-and-discovery.md)
+- [Customer service and quote packs](operations/service-and-quote-packs.md)
 - [Data pipeline](operations/data-pipeline.md)
 - [Delivery commands](operations/delivery-commands.md)
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial

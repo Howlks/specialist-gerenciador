@@ -9114,6 +9114,104 @@
      "Writes a 15 to 30 second vertical video script and puts the \"Feito com IA\" label on anything made with AI"
     ]
    }
+  },
+  {
+   "id": "customer-replies",
+   "name": "Respostas para clientes",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Rascunhos para WhatsApp, Instagram e e-mail, só com os fatos do seu negócio",
+   "what": "Skill da casa. O Claude escreve, em português e no tom do seu negócio, rascunhos de resposta para clientes no WhatsApp, no Instagram e no e-mail, usando só o arquivo de fatos que você preenche: perguntas frequentes, preços, horários e regras. O que não está no arquivo vira \"vou confirmar\", nunca um chute. Toda resposta oferece falar com uma pessoa, e reclamação, reembolso, troca e defeito ficam com você. Nunca pede número de cartão nem senha, não guarda dado de cliente em arquivo e não envia nada: você confere e envia. Não usa API paga nem chave.",
+   "poderes": [
+    "Escreve rascunhos de resposta para WhatsApp, Instagram e e-mail, no tom do seu negócio",
+    "Usa só os fatos que você preencheu e marca como \"a confirmar\" o que falta, sem inventar preço ou prazo",
+    "Oferece uma pessoa em toda resposta e deixa com você reclamação, reembolso, troca e defeito",
+    "Transcreve no seu PC os áudios do WhatsApp com o Whisper e monta respostas rápidas"
+   ],
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill customer-replies -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code, cole a mensagem do cliente, diga o canal e peça um rascunho de resposta.",
+   "note": "Você envia cada resposta: a skill não usa robô nem automação do WhatsApp, que os termos do WhatsApp proíbem. O que você cola no chat vai para o modelo de IA que você usa, então cole só o que a resposta precisa. O aviso de privacidade que ela escreve é um resumo simples, não orientação jurídica. Nada garante vendas.",
+   "en": {
+    "name": "Customer replies",
+    "sub": "Drafts for WhatsApp, Instagram and e-mail, only from your business facts",
+    "what": "In-house skill. Claude writes, in Brazilian Portuguese and in your business's tone, draft replies to customers on WhatsApp, Instagram and e-mail, using only the facts file you fill in: FAQ, prices, hours and policies. Whatever is not in the file becomes \"vou confirmar\" (I'll check), never a guess. Every reply offers a person, and complaints, refunds, exchanges and defects stay with you. It never asks for card numbers or passwords, keeps no customer data in files and sends nothing: you check and send. No paid API, no key.",
+    "run": "In Claude Code, paste the customer's message, say the channel and ask for a draft reply.",
+    "note": "You send each reply: the skill uses no bot and no WhatsApp automation, which WhatsApp's terms forbid. What you paste in the chat goes to the AI model you use, so paste only what the reply needs. The privacy notice it writes is a plain summary, not legal advice. Nothing guarantees sales.",
+    "poderes": [
+     "Writes draft replies for WhatsApp, Instagram and e-mail, in your business's tone",
+     "Uses only the facts you filled in and marks what is missing \"a confirmar\", with no invented price or deadline",
+     "Offers a person in every reply and leaves complaints, refunds, exchanges and defects to you",
+     "Transcribes WhatsApp voice messages on your PC with Whisper and builds quick replies"
+    ]
+   }
+  },
+  {
+   "id": "quote-builder",
+   "name": "Orçamento detalhado",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "docs"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Item por item, com os seus preços, validade e forma de pagamento, em Markdown e PDF",
+   "what": "Skill da casa. O Claude transforma o pedido do cliente num orçamento claro, item por item, em português: quantidade, preço unitário, total, validade, forma de pagamento e prazo. Os preços e as condições vêm só do arquivo de fatos do seu negócio, e o que falta sai como \"a confirmar\". As contas são feitas pelo programa da skill, nunca de cabeça. Todo orçamento mostra \"Válido até\" e \"Orçamento, não é nota fiscal\", em Markdown e numa página para salvar em PDF. Não usa API paga nem chave, e não envia nada.",
+   "poderes": [
+    "Monta o orçamento item por item com os preços do seu arquivo de fatos, sem inventar valor",
+    "Faz as contas com um programa, em centavos, e confere cada soma duas vezes",
+    "Mostra a validade, a forma de pagamento e o aviso \"Orçamento, não é nota fiscal\"",
+    "Gera um arquivo Markdown e uma página para salvar em PDF pelo navegador"
+   ],
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill quote-builder -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code, cole o pedido do cliente e peça um orçamento com os preços do seu arquivo de fatos.",
+   "note": "As contas são feitas pelo programa da skill, que só precisa do Node. Sem validade no arquivo de fatos, o orçamento vale 10 dias, o prazo do Código de Defesa do Consumidor para orçamento de serviço. A nota fiscal sai do sistema do seu negócio, não desta skill. Nada garante a venda.",
+   "en": {
+    "name": "Itemized quote",
+    "sub": "Item by item, with your prices, validity and payment terms, as Markdown and PDF",
+    "what": "In-house skill. Claude turns a customer's request into a clear quote, item by item, in Brazilian Portuguese: quantity, unit price, total, validity, payment terms and deadline. Prices and terms come only from your business facts file, and whatever is missing shows as \"a confirmar\" (to confirm). The sums are made by the skill's program, never in the agent's head. Every quote shows \"Válido até\" (valid until) and \"Orçamento, não é nota fiscal\" (a quote, not an invoice), as Markdown and a page to save as PDF. No paid API, no key, and it sends nothing.",
+    "run": "In Claude Code, paste the customer's request and ask for a quote with the prices in your facts file.",
+    "note": "The sums are made by the skill's program, which needs only Node. With no validity in the facts file, the quote is valid for 10 days, the Brazilian Consumer Defence Code's term for a service quote. The invoice comes from your business's own system, not from this skill. Nothing guarantees the sale.",
+    "poderes": [
+     "Builds the quote item by item with the prices in your facts file, with no invented amount",
+     "Does the sums with a program, in cents, and checks each sum twice",
+     "Shows the validity, the payment terms and the notice \"Orçamento, não é nota fiscal\"",
+     "Writes a Markdown file and a page to save as PDF from the browser"
+    ]
+   }
   }
  ],
  "pacotes": [
@@ -9333,6 +9431,40 @@
     "name": "Ready listing for Shopee and Mercado Livre",
     "goal": "Write your product's listing for Shopee and Mercado Livre, with a title, attributes, a description, keywords, a photo shot list and a video script, only from the facts you give. The main photo gets a white background with rembg on your PC, and anything made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, and nothing guarantees sales.",
     "pitch": "Selling on Shopee or Mercado Livre? Claude writes the listing within each one's rules and marks what still needs checking."
+   }
+  },
+  {
+   "id": "customer-service-replies",
+   "name": "Atendimento ao cliente com os fatos do seu negócio",
+   "goal": "Responder clientes no WhatsApp, no Instagram e no e-mail com rascunhos no tom do seu negócio, só com os fatos que você preenche, sempre oferecendo falar com uma pessoa. Áudio de cliente é transcrito no seu PC com o Whisper. Você confere e envia cada resposta: nada sai sozinho, não usa API paga, e nada garante vendas.",
+   "tema": "local",
+   "house": 1,
+   "pitch": "Recebe a mesma pergunta o dia todo no WhatsApp? O Claude rascunha a resposta com os seus fatos, e você confere e envia.",
+   "mods": [
+    "customer-replies",
+    "whisper"
+   ],
+   "en": {
+    "name": "Customer service from your business facts",
+    "goal": "Reply to customers on WhatsApp, Instagram and e-mail with drafts in your business's tone, only from the facts you fill in, always offering a person. Customer voice messages are transcribed on your PC with Whisper. You check and send each reply: nothing goes out on its own, no paid API, and nothing guarantees sales.",
+    "pitch": "Getting the same question all day on WhatsApp? Claude drafts the reply from your facts, and you check and send it."
+   }
+  },
+  {
+   "id": "itemized-quotes",
+   "name": "Orçamento detalhado com os seus preços",
+   "goal": "Transformar o pedido do cliente num orçamento claro, item por item, com os preços, a validade e as formas de pagamento do seu negócio, em Markdown e PDF. As contas são feitas por um programa, o que falta sai como \"a confirmar\" e todo orçamento diz \"Orçamento, não é nota fiscal\". Não usa API paga, e nada garante a venda.",
+   "tema": "local",
+   "house": 1,
+   "pitch": "Perde tempo montando orçamento? O Claude monta item por item com os seus preços, e um programa faz as contas.",
+   "mods": [
+    "quote-builder",
+    "anthropic-skills"
+   ],
+   "en": {
+    "name": "Itemized quotes with your prices",
+    "goal": "Turn a customer's request into a clear quote, item by item, with your business's prices, validity and payment terms, as Markdown and PDF. A program does the sums, whatever is missing shows as \"a confirmar\" (to confirm) and every quote says \"Orçamento, não é nota fiscal\" (a quote, not an invoice). No paid API, and nothing guarantees the sale.",
+    "pitch": "Losing time putting quotes together? Claude builds them item by item with your prices, and a program does the sums."
    }
   },
   {
