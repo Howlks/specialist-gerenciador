@@ -67,6 +67,26 @@
    ]
   },
   {
+   "id": "added:customer-replies",
+   "url": "https://specialistagent.com.br/items/customer-replies",
+   "title": "Novo no catálogo: Respostas para clientes · New in the catalog: Customer replies",
+   "content_text": "Novo no catálogo: Respostas para clientes. Skill\n\nNew in the catalog: Customer replies. Skill",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:quote-builder",
+   "url": "https://specialistagent.com.br/items/quote-builder",
+   "title": "Novo no catálogo: Orçamento detalhado · New in the catalog: Itemized quote",
+   "content_text": "Novo no catálogo: Orçamento detalhado. Skill\n\nNew in the catalog: Itemized quote. Skill",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "pack:geo-brand-visibility",
    "url": "https://specialistagent.com.br/packs/geo-brand-visibility",
    "title": "Pack novo: GEO: sua marca nas respostas das IAs · New pack: GEO: your brand in AI answers",
@@ -101,6 +121,26 @@
    "url": "https://specialistagent.com.br/packs/marketplace-product-listing",
    "title": "Pack novo: Anúncio pronto para Shopee e Mercado Livre · New pack: Ready listing for Shopee and Mercado Livre",
    "content_text": "Pack novo: Anúncio pronto para Shopee e Mercado Livre.\n\nNew pack: Ready listing for Shopee and Mercado Livre.",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:customer-service-replies",
+   "url": "https://specialistagent.com.br/packs/customer-service-replies",
+   "title": "Pack novo: Atendimento ao cliente com os fatos do seu negócio · New pack: Customer service from your business facts",
+   "content_text": "Pack novo: Atendimento ao cliente com os fatos do seu negócio.\n\nNew pack: Customer service from your business facts.",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:itemized-quotes",
+   "url": "https://specialistagent.com.br/packs/itemized-quotes",
+   "title": "Pack novo: Orçamento detalhado com os seus preços · New pack: Itemized quotes with your prices",
+   "content_text": "Pack novo: Orçamento detalhado com os seus preços.\n\nNew pack: Itemized quotes with your prices.",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
