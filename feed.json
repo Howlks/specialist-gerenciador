@@ -7,10 +7,10 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.32.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.32.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.32.0 · Manager release: Specialist Agent 3.17.0 to 3.32.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.32.0. English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos\n\nManager release: Specialist Agent 3.17.0 to 3.32.0. English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos",
+   "id": "release:3.33.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.33.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.33.0 · Manager release: Specialist Agent 3.17.0 to 3.33.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.33.0. Creator courses on the creator page English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page\n\nManager release: Specialist Agent 3.17.0 to 3.33.0. Creator courses on the creator page English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
@@ -119,8 +119,8 @@
   {
    "id": "release:3.6.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.6.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.5.0 a 3.6.0 · Manager release: Specialist Agent 3.5.0 to 3.6.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.5.0 a 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view Share the reading module for items outside the catalog Window drawer in tabs like the site\n\nManager release: Specialist Agent 3.5.0 to 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view Share the reading module for items outside the catalog Window drawer in tabs like the site",
+   "title": "Versão do gerenciador: Specialist Agent 3.6.0 · Manager release: Specialist Agent 3.6.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view\n\nManager release: Specialist Agent 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view",
    "date_published": "2026-12-05T12:00:00Z",
    "tags": [
     "app"
