@@ -1,11 +1,11 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-12T11:30:42.522Z",
+ "geradoEm": "2026-12-12T11:34:48.095Z",
  "app": {
-  "versao": "3.38.0",
+  "versao": "3.39.0",
   "agente": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.38.0/specialist-agent-3.38.0.tgz",
-   "sha256": "130e1211d27ae8b7fd6613449998d373492aa2b8e5b60e661061f56f1aebc305"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.39.0/specialist-agent-3.39.0.tgz",
+   "sha256": "903d591d7b1c9f7c400e391eccb2655f2a191481fad638f5e940af65d2f011bd"
   }
  },
  "afiliados": {
@@ -31,7 +31,7 @@
  },
  "github": {
   "repo": "Howlks/specialist-gerenciador",
-  "stars": null,
-  "forks": null
+  "stars": 1,
+  "forks": 0
  }
 }
