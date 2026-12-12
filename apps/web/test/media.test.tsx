@@ -142,13 +142,12 @@ describe('video card', () => {
 })
 
 describe('preview on screen', () => {
-  it('without a preview, it says what it installs and does', () => {
-    render(<Providers><Preview id="p" summary="Instala 3 itens: Ollama, Open WebUI, AnythingLLM." /></Providers>)
-    expect(screen.getByRole('heading', { name: 'Ainda sem prévia' })).toBeTruthy()
-    expect(screen.getByText(/Instala 3 itens/)).toBeTruthy()
+  it('without a preview, nothing shows: no empty state (R8)', () => {
+    const { container } = render(<Providers><Preview id="p" /></Providers>)
+    expect(container.textContent).toBe('')
   })
   it('with a preview, before and after with alt, and the credit', () => {
-    render(<Providers><Preview id="p" preview={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} summary="" /></Providers>)
+    render(<Providers><Preview id="p" preview={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} /></Providers>)
     expect(Array.from(document.querySelectorAll('img')).map((i) => i.getAttribute('src'))).toEqual(['/previas/agencia/antes.webp', '/previas/agencia/depois.webp'])
     expect(screen.getAllByRole('button', { name: /^Ampliar: (Sem|Com): / })).toHaveLength(2)
     expect(screen.getByText(/feitas pelo Specialist Agent/)).toBeTruthy()
@@ -156,11 +155,35 @@ describe('preview on screen', () => {
     expect(clip.muted).toBe(true)
     expect(clip.autoplay).toBe(false)
   })
-  it('the pack shows the preview (or the empty state) and the items\' videos', () => {
-    render(<Providers><PackCard pack={packById('ia-local')!} /></Providers>)
+  it('a pack with videos and no preview: the card\'s box holds only the videos, with no "Ainda sem prévia" (R8)', () => {
+    // "agencia" also shows its real example: the box no longer puts "Ainda sem prévia" next to it.
+    for (const id of ['ia-local', 'agencia']) {
+      const pack = packById(id)!
+      expect(pack.previa).toBeUndefined()
+      const { container, unmount } = render(<Providers><PackCard pack={pack} /></Providers>)
+      expect(screen.queryByText('Prévia e vídeos')).toBeNull()
+      fireEvent.click(screen.getByText('Vídeos de quem usa', { selector: 'summary' }))
+      expect(screen.getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(1)
+      expect(container.textContent).not.toMatch(/Ainda sem prévia|Instala \d+ itens/)
+      // The summary already names the box: the list inside it has no heading of its own.
+      expect(container.querySelector('details h4, details h5')).toBeNull()
+      unmount()
+    }
+  })
+  it('a pack with no preview and no video has no box at all (R8)', () => {
+    const pack = PACKS.find((p) => !p.previa && packVideos(p, p.mods.flatMap((m) => itemById(m) ?? []), 'pt').length === 0)!
+    const { container } = render(<Providers><PackCard pack={pack} /></Providers>)
+    expect(container.querySelector('details')).toBeNull()
+    expect(screen.queryByText('Prévia e vídeos')).toBeNull()
+    expect(screen.queryByText('Vídeos de quem usa')).toBeNull()
+  })
+  it('a pack with a preview: "Prévia e vídeos" holds the preview and the videos, each with its heading', () => {
+    const pack = { ...packById('ia-local')!, previa: preview }
+    const { container } = render(<Providers><PackCard pack={pack} /></Providers>)
     fireEvent.click(screen.getByText('Prévia e vídeos'))
-    expect(screen.getByText(/Instala 3 itens: Ollama/)).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /^Ampliar: (Sem|Com): / })).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: /Assistir aqui/ }).length).toBeGreaterThanOrEqual(2)
+    expect([...container.querySelectorAll('details h4')].map((h) => h.textContent)).toEqual(['Prévia: o mesmo pedido sem e com ele', 'Vídeos de quem usa'])
   })
 })
 

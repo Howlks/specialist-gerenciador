@@ -1,5 +1,4 @@
 .section{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
-.empty{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px}
 .clip{width:100%;border-radius:var(--r-md);border:1px solid var(--line);background:var(--panel)}
 .credit{font-size:var(--fs-xs);color:var(--faint);margin:0}
 

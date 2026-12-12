@@ -1,7 +1,7 @@
 'use client'
 // Preview of an item or pack: the same request without and with it (a small gallery that opens in a lightbox), a short
-// muted clip (optional) and the credit. With no preview, the pack card shows an empty state that says what it installs
-// and does; the item drawer leaves the section out (no `summary`).
+// muted clip (optional) and the credit. With no preview, nothing shows: no empty state on the card, the pack page or the
+// item drawer (site/preview-and-videos.md R8).
 import type { Preview as PreviewData } from '@specialist-agent/core/media'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Gallery } from './Gallery'
@@ -10,29 +10,17 @@ import s from './Media.module.css'
 interface Props {
   preview?: PreviewData
   id: string
-  /** What it installs and does, for the empty state. Without it, no preview means nothing on screen. */
-  summary?: string
   /** Title level: 3 inside the drawer (h2), 2 on the item page (h1), 4 inside a pack card (h3). */
   level?: 2 | 3 | 4 | 5
   /** Title look: the global small caps by default; the drawer passes its own. */
   headingClass?: string
 }
 
-export function Preview({ preview, id, summary, level = 3, headingClass = 'h4' }: Props) {
+export function Preview({ preview, id, level = 3, headingClass = 'h4' }: Props) {
   const H = `h${level}` as const
   const T = useT()
   const en = T.en
-  if (!preview) {
-    if (!summary) return null
-    return (
-      <section className={s.empty} aria-labelledby={id}>
-        <H id={id} className="h4">
-          {T.t('pv.emptyH')}
-        </H>
-        <p>{summary}</p>
-      </section>
-    )
-  }
+  if (!preview) return null
   const c = preview.credito
   const license = c.licenca === 'proprio' ? T.t('pv.own') : c.licenca
   return (

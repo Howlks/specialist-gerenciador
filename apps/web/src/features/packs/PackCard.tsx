@@ -1,8 +1,9 @@
 'use client'
-// Pack card: theme, items (marking what is already installed or in the setup), whether it runs on the PC and plug in.
-// The pack page (site/pack-page.md) reuses its pieces: usePackState, PackTags, PackRisk and PackActions.
+// Pack card: theme, items (marking what is already installed or in the setup), whether it runs on the PC, "Instalar"
+// (the pack page) and "Adicionar ao setup". The pack page (site/pack-page.md) reuses its pieces: usePackState, PackTags,
+// PackRisk and PackActions.
 import Link from 'next/link'
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import { CATALOG, itemColor, themeColor, isAdvancedEntry, itemById, type Pack } from '@/lib/catalog'
 import { COVER_SIZE, packCover, packRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
@@ -97,31 +98,42 @@ export function PackRisk({ risk }: { risk: PackState['risk'] }) {
   )
 }
 
-/** The progress, the main button and the one-click links (site/packs.md R10 to R12). `children` goes after the button. */
-export function PackActions({ pack, state, children }: { pack: Pack; state: PackState; children?: ReactNode }) {
+/**
+ * The progress and the add button (site/packs.md R10, R11). On the card (`card`), the "Instalar" link to the pack page
+ * goes first and the add button is the second one, with no one-click links (R8). On the pack page the add button is the
+ * main one and the one-click links follow it (R12).
+ */
+export function PackActions({ pack, state, card }: { pack: Pack; state: PackState; card?: boolean }) {
   const T = useT()
   const installed = useInstalled()
   const hasApp = useHasApp()
   const { add } = useSetupActions()
   const { items, missing, nInst } = state
   const pending = (missing.length ? missing : items).map((m) => m.id)
+  const name = T.tx(pack, 'name')
   return (
     <>
       {nInst > 0 && <Progress n={nInst} total={items.length} />}
       <div className={s.actions}>
+        {card && (
+          // The pack's own page, where the install options are (site/pack-page.md R10).
+          <Link className={buttonClasses('pri', 'sm')} href={packRoute(pack.id)} prefetch={false} aria-label={T.t('pk.installAria', { x: name })}>
+            <Icon name="dl" />
+            {T.t('pk.install')}
+          </Link>
+        )}
         {!missing.length ? (
           <span className={buttonClasses('done', 'sm')}>
             <Icon name="check" />
             {T.t('pk.allInst')}
           </span>
         ) : (
-          <Button size="sm" variant="pri" icon="plug" onClick={() => add(missing.map((m) => m.id), T.tx(pack, 'name'))}>
-            {nInst ? T.tn('pk.addMiss', missing.length) : T.t('pk.plug')}
+          <Button size="sm" variant={card ? undefined : 'pri'} icon="plug" onClick={() => add(missing.map((m) => m.id), name)}>
+            {nInst ? T.tn('pk.addMiss', missing.length) : T.t('pk.add')}
           </Button>
         )}
-        {children}
       </div>
-      {hasApp && (
+      {!card && hasApp && (
         <AppLinks
           ids={missing.length ? pending : []}
           combo={missing.length === items.length ? pack.id : undefined}
@@ -130,12 +142,6 @@ export function PackActions({ pack, state, children }: { pack: Pack; state: Pack
       )}
     </>
   )
-}
-
-/** The pack's preview, or the summary of what it brings when it has none (site/preview-and-videos.md). */
-export function PackPreview({ pack, items, id, level }: { pack: Pack; items: PackState['items']; id: string; level: 2 | 3 | 4 | 5 }) {
-  const T = useT()
-  return <Preview preview={pack.previa} id={id} level={level} summary={T.t('pv.emptyPack', { n: items.length, list: items.map((x) => T.name(x)).join(', '), goal: T.tx(pack, 'goal') })} />
 }
 
 /** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). */
@@ -149,6 +155,7 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
   const { items, k } = state
   const phrase = T.tx(pack, 'pitch')
   const name = T.tx(pack, 'name')
+  const videos = packVideos(pack, items, T.lang)
   return (
     <article className={s.pack} id={`pack-${pack.id}`}>
       <PackCover pack={pack} className={s.cover} lazy />
@@ -173,20 +180,17 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
       <PackExample packId={pack.id} />
       <AdvancedPackNotice pack={pack} items={items} />
       <PackRisk risk={state.risk} />
-      <details className={media.more}>
-        <summary>{T.t('pv.more')}</summary>
-        <div className={media.moreBody}>
-          <PackPreview pack={pack} items={items} id={`preview-pack-${pack.id}`} level={child} />
-          <Videos videos={packVideos(pack, items, T.lang)} id={`videos-pack-${pack.id}`} level={child} />
-        </div>
-      </details>
-      <PackActions pack={pack} state={state}>
-        {/* The pack's own page (site/pack-page.md R10). */}
-        <Link className={s.page} href={packRoute(pack.id)} prefetch={false} aria-label={T.t('pp.seeAria', { x: name })}>
-          {T.t('pp.see')}
-          <Icon name="chevron" />
-        </Link>
-      </PackActions>
+      {/* Only with something inside (site/preview-and-videos.md R8): with videos and no preview, it is the videos alone. */}
+      {(pack.previa || videos.length > 0) && (
+        <details className={media.more}>
+          <summary>{T.t(pack.previa ? 'pv.more' : 'vd.h')}</summary>
+          <div className={media.moreBody}>
+            <Preview preview={pack.previa} id={`preview-pack-${pack.id}`} level={child} />
+            <Videos videos={videos} id={`videos-pack-${pack.id}`} level={child} heading={!!pack.previa} />
+          </div>
+        </details>
+      )}
+      <PackActions pack={pack} state={state} card />
     </article>
   )
 }

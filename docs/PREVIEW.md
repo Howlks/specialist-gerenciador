@@ -5,7 +5,7 @@ Each item and each pack in the catalog can show, on the site and in the manager:
 - a **preview**: the same request made without and with the item (or pack), in two images, and an optional short clip;
 - **creator videos** from YouTube or Instagram that show the tool.
 
-Without a preview, the pack card and the manager show an empty state that says what the pack or item installs and does; the site's item drawer leaves the preview out. Nothing breaks without it.
+Without a preview, the manager shows an empty state that says what the pack or item installs and does; the site leaves the preview out (the pack card, the pack page and the item drawer). Nothing breaks without it.
 
 ## Preview
 

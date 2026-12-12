@@ -85,8 +85,30 @@ describe('pack page: header and tabs (R2, R9)', () => {
     const first = itemsOf(AGENCIA)[0]
     fireEvent.click(within(panel).getByRole('button', { name: PT.name(first) }))
     expect(document.querySelector('output')!.textContent).toBe(first.id)
-    fireEvent.click(within(panel).getByRole('button', { name: 'Plugar pack' }))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Adicionar ao setup' }))
     expect(within(panel).getByText(PT.name(first)).closest('li')!.className).toMatch(/sel/)
+  })
+
+  it('"Instalar" without a preview: no "Ainda sem prévia" box, next to the real example or anywhere (preview-and-videos.md R8)', () => {
+    expect(AGENCIA.previa).toBeUndefined()
+    at(`/packs/${AGENCIA.id}`)
+    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    const panel = screen.getByRole('tabpanel')
+    expect(panel.textContent).toContain('Exemplo feito com este pack')
+    expect(panel.textContent).not.toMatch(/Ainda sem prévia|Instala \d+ itens/)
+    expect(panel.querySelector('#pk-preview')).toBeNull()
+  })
+
+  it('"Instalar" keeps the add button as the main one and, with the agent published, the one-click links (R2)', () => {
+    const withAgent = buildPublicConfig({ ...realConfig, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    at(`/packs/${AGENCIA.id}`)
+    render(<Providers config={withAgent}><PackPage id={AGENCIA.id} /></Providers>)
+    const panel = screen.getByRole('tabpanel')
+    expect(within(panel).getByRole('button', { name: 'Adicionar ao setup' }).className).toMatch(/pri/)
+    expect(within(panel).getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
+    expect(within(panel).getByRole('button', { name: /Como instalar/ })).toBeTruthy()
+    // The page is where the card's "Instalar" goes: it has no link to itself.
+    expect(within(panel).queryByRole('link', { name: /^Instalar o pack/ })).toBeNull()
   })
 
   it('in English: the name, the tabs and the texts from the pack en block', () => {
@@ -333,12 +355,44 @@ describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
   })
 })
 
-describe('the link on the card (R10)', () => {
-  it('"Ver o pack" goes to /packs/<id>, with the pack name in its accessible name', () => {
+describe('the card\'s two buttons (R10, packs.md R8, R11)', () => {
+  it('"Instalar" goes to /packs/<id>, with the pack name in its accessible name; "Adicionar ao setup" comes second', () => {
     render(<Providers><PackCard pack={AGENCIA} /></Providers>)
-    const link = screen.getByRole('link', { name: `Ver o pack: ${AGENCIA.name}` })
-    expect(link.getAttribute('href')).toBe(`/packs/${AGENCIA.id}`)
-    expect(link.textContent).toBe('Ver o pack')
+    const card = document.getElementById(`pack-${AGENCIA.id}`)!
+    const install = within(card).getByRole('link', { name: `Instalar o pack ${AGENCIA.name}` })
+    expect(install.getAttribute('href')).toBe(`/packs/${AGENCIA.id}`)
+    expect(install.textContent).toBe('Instalar')
+    expect(install.className).toMatch(/pri/)
+    const add = within(card).getByRole('button', { name: 'Adicionar ao setup' })
+    expect(add.className).not.toMatch(/pri/)
+    // One action row, in this order: the main link, then the add button.
+    expect(install.parentElement).toBe(add.parentElement)
+    expect(install.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(card).queryByRole('link', { name: /Ver o pack/ })).toBeNull()
+    fireEvent.click(add)
+    for (const m of itemsOf(AGENCIA)) expect(within(card).getByText(PT.name(m)).className).toMatch(/sel/)
+  })
+
+  it('in English: "Install" and "Add to setup"', () => {
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><PackCard pack={AGENCIA} /></Providers>)
+    expect(screen.getByRole('link', { name: `Install the ${EN.tx(AGENCIA, 'name')} pack` }).textContent).toBe('Install')
+    expect(screen.getByRole('button', { name: 'Add to setup' })).toBeTruthy()
+    act(() => changeState((e) => ({ ...e, lang: 'pt' })))
+  })
+
+  it('with some installed, "Adicionar os N que faltam"; with all installed, "Tudo instalado" and still "Instalar"', () => {
+    const [first, ...rest] = itemsOf(AGENCIA)
+    act(() => changeState((e) => ({ ...e, have: [first!.id] })))
+    const { unmount } = render(<Providers><PackCard pack={AGENCIA} /></Providers>)
+    expect(screen.getByRole('button', { name: rest.length === 1 ? 'Adicionar o que falta' : `Adicionar os ${rest.length} que faltam` })).toBeTruthy()
+    unmount()
+    act(() => changeState((e) => ({ ...e, have: itemsOf(AGENCIA).map((m) => m.id) })))
+    render(<Providers><PackCard pack={AGENCIA} /></Providers>)
+    expect(screen.getByText('Tudo instalado')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Adicionar/ })).toBeNull()
+    expect(screen.getByRole('link', { name: `Instalar o pack ${AGENCIA.name}` })).toBeTruthy()
+    act(() => changeState((e) => ({ ...e, have: [] })))
   })
 })
 

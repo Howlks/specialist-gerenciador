@@ -27,6 +27,9 @@ function fakeWindow() {
   return { w: w as unknown as Window, sair: () => listeners.get('blur')?.(), href: () => w.location.href }
 }
 
+/** The config with the agent published (R1). */
+const WITH_AGENT = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+
 describe('site links', () => {
   it('the whole pack goes as a combo, a large list as an SA- code, and the agent accepts both', () => {
     // Until the owner's cutover (planned/english-names.md, P2) the buttons carry the 3.2.0 action name, which every agent reads.
@@ -74,21 +77,31 @@ describe('Install and Remove buttons', () => {
     expect(screen.getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
   })
 
-  it('on a phone, the drawer links and the pack card have no Install or Remove, only the notice and "Como instalar" (R11)', async () => {
+  it('on a phone, the drawer links and the pack page have no Install or Remove, only the notice and "Como instalar" (R11)', async () => {
     const { AppLinks } = await import('@/features/app/AppLinks')
-    const { PackCard } = await import('@/features/packs/PackCard')
+    const { PackPage } = await import('@/features/packs/PackPage')
     changeState((e) => ({ ...e, pc: pc({ os: 'mobile' }) }))
-    const withAgent = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
-    const pack = CATALOG.pacotes.find((p) => p.id === 'ia-local')!
     render(
-      <Providers config={withAgent}>
+      <Providers config={WITH_AGENT}>
         <AppLinks ids={['ollama']} ask remove={['ollama']} />
-        <PackCard pack={pack} />
+        <PackPage id="ia-local" />
       </Providers>,
     )
     expect(screen.queryByRole('button', { name: /Instalar com um clique/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Remover/ })).toBeNull()
     expect(screen.getAllByText(PT.t('app.mobile'))).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: /Como instalar/ })).toHaveLength(2)
+  })
+
+  it('the pack card has no one-click links, even with the agent: they live on the pack page (R15, R18)', async () => {
+    const { PackCard } = await import('@/features/packs/PackCard')
+    const pack = CATALOG.pacotes.find((p) => p.id === 'ia-local')!
+    render(
+      <Providers config={WITH_AGENT}>
+        <PackCard pack={pack} />
+      </Providers>,
+    )
+    expect(screen.queryByRole('button', { name: /Instalar com um clique|Como instalar|^Remover/ })).toBeNull()
+    expect(screen.getByRole('link', { name: /^Instalar o pack/ }).getAttribute('href')).toBe('/packs/ia-local')
   })
 })

@@ -26,7 +26,7 @@ R8. Not built: the manager uses the same covers, read from the site at the `marc
 - `scripts/public-catalog.mjs:41` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
 - `scripts/data.mjs:276` — `readInputs`, which reads the folder; `:213` — `generateData` (R2, R3)
 - `apps/web/src/lib/seo.ts:67` — `packCover`; `:73` — `packMetadata` (R3, R4)
-- `apps/web/src/features/packs/PackCard.tsx:60` — `PackCover`, on the card and on the pack page (R3, R5, R7)
+- `apps/web/src/features/packs/PackCard.tsx:61` — `PackCover`, on the card and on the pack page (R3, R5, R7)
 - `apps/web/src/features/packs/PackCard.module.css:3` — `.cover`, the 16 by 9 crop (R5)
 
 ## Tests
