@@ -27,7 +27,8 @@ import { profileOfTheme, type ShowcaseProfile } from '../profiles/data'
 import { ReportProblem } from '../share/ReportProblem'
 import { WithShare } from '../share/ShareMenu'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
-import { PackActions, PackCover, PackRisk, PackTags, usePackState } from './PackCard'
+import { InstallWithAI } from '../app/InstallWithAI'
+import { PackActions, PackCover, PackOneClick, PackRisk, PackTags, usePackState } from './PackCard'
 import { ReferenceSource } from './ReferenceSource'
 import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
 import s from './PackPage.module.css'
@@ -74,6 +75,7 @@ function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof us
       {/* Without a preview, nothing: the items above already say what the pack brings (site/preview-and-videos.md R8). */}
       <Preview preview={pack.previa} id="pk-preview" level={2} />
       <PackActions pack={pack} state={state} />
+      <InstallWithAI items={items} level={2} manager={<PackOneClick pack={pack} state={state} />} />
     </>
   )
 }

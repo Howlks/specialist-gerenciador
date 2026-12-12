@@ -1,0 +1,139 @@
+'use client'
+// "Instalar na sua IA" (site/install-with-ai.md): asks once which AI the user has and shows the path that AI accepts, item
+// by item. The site only shows the path: the user copies and runs it, and nothing changes on the computer through the site.
+// The manager row is the caller's one-click links (`manager`), so the drawer, the pack page and My setup keep their own.
+import { useId, useRef, type ReactNode } from 'react'
+import type { Item } from '@/lib/catalog'
+import { useConfig } from '@/lib/config-context'
+import { changeState, useAppState } from '@/lib/state'
+import { useT } from '@/lib/i18n/LanguageProvider'
+import { copy } from '@/lib/external-scripts'
+import { Button } from '@/components/Button'
+import { useToast } from '@/components/Toast'
+import { aiChoices, effectiveAI, webPlan, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
+import { SecuritySeal } from '../security/SecuritySeal'
+import { isBlocked } from '../security/security'
+import { hasAgent } from './links'
+import s from './InstallWithAI.module.css'
+
+interface Props {
+  /** One item (drawer) or the list of a pack or My setup, in order. */
+  items: readonly Item[]
+  /** The manager row: the "Instalar" one-click links, shown only with `gerenciador`. */
+  manager?: ReactNode
+  /** Level of the section heading. */
+  level?: 2 | 3
+}
+
+const chooseAI = (ia: WebAI | '') => changeState((e) => (e.ia === ia ? e : { ...e, ia }))
+
+/** The whole command text, then the copy button (R6). */
+function Commands({ item, commands }: { item: Item; commands: readonly string[] }) {
+  const T = useT()
+  const notify = useToast()
+  const field = useRef<HTMLPreElement>(null)
+  const text = commands.join('\n')
+  const copyText = async () => {
+    const r = await copy(text, field.current)
+    notify(T.t(r === 'ok' ? 'app.copied' : 'app.copyManual'))
+  }
+  return (
+    <div className={s.line}>
+      <pre ref={field} className={s.cmd} tabIndex={0} aria-label={T.t('iwa.cmdAria', { x: T.name(item) })} data-path="commands">
+        {text}
+      </pre>
+      <Button size="sm" variant="pri" icon="copy" onClick={() => void copyText()}>
+        {T.t('iwa.copy')}
+      </Button>
+    </div>
+  )
+}
+
+function PathRow({ item, path, named }: { item: Item; path: Exclude<WebPath, { kind: 'none' | 'manager' }>; named: boolean }) {
+  const T = useT()
+  return (
+    <li className={s.row} data-item={item.id}>
+      <div className={s.rowHead}>
+        {named && <b>{T.name(item)}</b>}
+        <SecuritySeal item={item} />
+      </div>
+      {path.kind === 'commands' ? <Commands item={item} commands={path.commands} /> : <p className={s.builtin}>{T.t('iwa.builtin')}</p>}
+    </li>
+  )
+}
+
+export function InstallWithAI({ items, manager, level = 3 }: Props) {
+  const T = useT()
+  const { app } = useConfig()
+  const { ia: saved } = useAppState()
+  const headingId = useId()
+  const agent = hasAgent(app)
+  const ia = effectiveAI(saved, agent)
+  const H = `h${level}` as const
+  if (!items.length) return null
+  return (
+    <section className={s.box} aria-labelledby={headingId} data-install-with-ai="">
+      <H id={headingId} className={s.h}>
+        {T.t('iwa.h')}
+      </H>
+      {!ia ? (
+        <>
+          <p className="note">{T.t('iwa.ask')}</p>
+          <div className={s.choices} role="group" aria-label={T.t('iwa.pick')}>
+            {aiChoices(agent).map((a) => (
+              <Button key={a} size="sm" onClick={() => chooseAI(a)} data-ai={a}>
+                {T.t(`iwa.ai.${a}`)}
+              </Button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={s.chosen}>
+            <span>{T.t('iwa.for', { x: T.t(`iwa.ai.${ia}`) })}</span>
+            <button type="button" className="link" onClick={() => chooseAI('')}>
+              {T.t('iwa.change')}
+            </button>
+          </div>
+          {ia === 'gerenciador' ? manager : <Paths ai={ia} items={items} />}
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Item by item, in order; the items with no path together at the end (R5). A blocked item has no path here. */
+function Paths({ ai, items }: { ai: Exclude<WebAI, 'gerenciador'>; items: readonly Item[] }) {
+  const T = useT()
+  const open = items.filter((m) => !isBlocked(m))
+  const plan = webPlan(ai, open)
+  const none = [...plan.none, ...items.filter(isBlocked)]
+  const named = items.length > 1
+  return (
+    <>
+      {plan.paths.length > 0 && (
+        <>
+          <ul className={s.rows}>
+            {plan.paths.map(({ item, path }) => (path.kind === 'manager' ? null : <PathRow key={item.id} item={item} path={path} named={named} />))}
+          </ul>
+          {plan.paths.some((p) => p.path.kind === 'commands') && <p className="note">{T.t('iwa.cmdNote')}</p>}
+        </>
+      )}
+      {none.length > 0 && (
+        <div className={s.none} data-path="none">
+          <b>{T.t('iwa.none')}</b>
+          {named && (
+            <ul className={s.noneList}>
+              {none.map((m) => (
+                <li key={m.id} data-item={m.id}>
+                  {T.name(m)}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="note">{T.t('iwa.today')}</p>
+        </div>
+      )}
+    </>
+  )
+}

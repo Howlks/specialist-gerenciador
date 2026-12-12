@@ -23,6 +23,7 @@ import { share } from './share'
 import { news } from './news'
 import { compare } from './compare'
 import { createSkill } from './create-skill'
+import { installWithAI } from './install-with-ai'
 
 export const TEXTS = {
   ...common,
@@ -48,6 +49,7 @@ export const TEXTS = {
   ...share,
   ...compare,
   ...createSkill,
+  ...installWithAI,
 }
 
 export type Key = keyof typeof TEXTS

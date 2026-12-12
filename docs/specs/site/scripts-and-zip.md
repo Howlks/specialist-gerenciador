@@ -40,7 +40,7 @@ R27. A `repo` or `skilldir` item with an analyzed commit (`pinnedCommit`: `seg.c
 ## Files
 
 - `apps/web/src/features/setup/Scripts.tsx:53` — download, copy, 755 (`:61`), expanded box (`:77`) and the Linux note (`:49`)
-- `apps/web/src/features/setup/InstallPanel.tsx:97` — `incl`, skipped and `primary`
+- `apps/web/src/features/setup/InstallPanel.tsx:99` — `incl`, skipped and `primary`
 - `apps/web/src/features/installer/windows.ts` — PowerShell script (uv at `:11`, update of an existing folder at `:27` (R21), `cmd /c` at `:48`, pip at `:55`)
 - `apps/web/src/features/installer/mac.ts` — bash script (update of an existing folder at `:22` (R21), Homebrew at `:87`)
 - `apps/web/src/features/installer/package.ts:55` — files of the `.zip`, BOM and CRLF

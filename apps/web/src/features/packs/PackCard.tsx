@@ -56,6 +56,25 @@ export function usePackState(pack: Pack) {
 type PackState = ReturnType<typeof usePackState>
 
 /**
+ * The pack page's one-click links (site/one-click.md R15): the manager row of "Instalar na sua IA"
+ * (site/install-with-ai.md R3). A blocked item stays out of the install (security-phase-2 R13).
+ */
+export function PackOneClick({ pack, state }: { pack: Pack; state: PackState }) {
+  const installed = useInstalled()
+  const hasApp = useHasApp()
+  const { items, missing, nInst } = state
+  const addable = missing.filter((m) => !isBlocked(m))
+  if (!hasApp) return null
+  return (
+    <AppLinks
+      ids={addable.map((m) => m.id)}
+      combo={addable.length === items.length ? pack.id : undefined}
+      remove={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
+    />
+  )
+}
+
+/**
  * The pack's cover (site/pack-cover.md R3, R5). It is decoration: the name, the theme and the warnings are in the HTML
  * next to it, so the `alt` is empty. The card loads it only when it comes near the screen; the pack page, at once. `first`:
  * the first card of the packs list, the largest picture of its first screen, loads at once and first (R5).
@@ -103,12 +122,10 @@ export function PackRisk({ risk }: { risk: PackState['risk'] }) {
 /**
  * The progress and the add button (site/packs.md R10, R11). On the card (`card`), the "Instalar" link to the pack page
  * goes first and the add button is the second one, with no one-click links (R8). On the pack page the add button is the
- * main one and the one-click links follow it (R12).
+ * main one and the one-click links follow it in "Instalar na sua IA" (R12, `PackOneClick`).
  */
 export function PackActions({ pack, state, card }: { pack: Pack; state: PackState; card?: boolean }) {
   const T = useT()
-  const installed = useInstalled()
-  const hasApp = useHasApp()
   const { add } = useSetupActions()
   const { items, missing, nInst } = state
   // An item curation blocked stays out of the add and the one-click install (security-phase-2 R13); the rest goes.
@@ -139,13 +156,6 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
         )}
       </div>
       {blocked.length > 0 && <p className="note" data-blocked="">{T.t('seg.packBlocked', { x: blocked.map((m) => T.name(m)).join(', ') })}</p>}
-      {!card && hasApp && (
-        <AppLinks
-          ids={pending}
-          combo={addable.length === items.length ? pack.id : undefined}
-          remove={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
-        />
-      )}
     </>
   )
 }

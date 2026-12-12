@@ -8,7 +8,7 @@ There is no server. Without `localStorage`, the state only lives in the open tab
 
 ## Rules
 
-R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `disclaimerAccepted`, `notice`, `os`, `f`, `lang`, `theme`, `incl`, `compare`.
+R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `disclaimerAccepted`, `notice`, `os`, `f`, `lang`, `theme`, `incl`, `compare`, `ia`.
 R2. On read, each field is checked. What does not fit goes back to the default: empty list, `''`, `false` or `null` (`f`).
 R3. On read, `setup`, `have` and `compare` keep only ids that exist in the catalog, without repeats; `compare` keeps at most the first 3 ([compare-items.md](compare-items.md) R2). On write there is no filter: `toggle` and `add` only accept catalog ids, but `replaceAll` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
 R4. `os` accepts `win` or `mac`. `pc.os` accepts `win`, `mac`, `linux` or `mobile`.
@@ -27,16 +27,17 @@ R16. The script before the first paint reads `lang` straight from the same key, 
 R17. A write from another tab (a `storage` event on the key, or the storage cleared) is read again and shown; the next write starts from it, unknown fields included. The listener is on while some screen reads the state.
 R18. One key lives in `sessionStorage`, not in the state: `specialist-agent-github`, `{ stars, forks, at }`: the last good stars and forks the GitHub API gave in this browser tab and when, plus `waitUntil` after a rate limit and `triedAt` after a failed request ([../core/github-counts.md](../core/github-counts.md) R3 to R5). It shows at once on the next page of the tab and is used again without a request for at most a minute ([github-stars.md](github-stars.md) R3). A failure is never stored as counts. It holds only the two public numbers and these times, and goes away when the tab is closed.
 R19. `localStorage['sa-github-login']` (`STORAGE_KEYS.githubLogin` in `packages/core/src/storage-keys.ts`) keeps the GitHub username typed on the account page ([account-page.md](account-page.md) R15), as a JSON string. It is written only when it passes `GITHUB_LOGIN`, and on read anything else is ignored as no username. "Esquecer" removes the key. It is not part of `specialist-agent-v1` and never goes into the Drive file; it has no older name to move.
+R20. `ia` is the AI of "Instalar na sua IA" ([install-with-ai.md](install-with-ai.md) R1): `gerenciador`, `claude`, `claude-web`, `cursor` or `vscode`. On read, any other value becomes `''`.
 
 ## Files
 
 - `apps/web/src/lib/storage.ts:4` — key and protected read/write
-- `apps/web/src/lib/state.ts:95` — `clearState`, the check of each field
-- `apps/web/src/lib/state.ts:77` — `clearPC`, PC fields and old GPU names
-- `apps/web/src/lib/state.ts:68` — `idList`, filter by catalog ids
-- `apps/web/src/lib/state.ts:114-117` — `load` and `extras`, the old fields kept
-- `apps/web/src/lib/state.ts:129` — `changeState`
-- `apps/web/src/lib/state.ts:139-152` — `onStorage` and `listen`, the read again after another tab writes
+- `apps/web/src/lib/state.ts:99` — `clearState`, the check of each field
+- `apps/web/src/lib/state.ts:81` — `clearPC`, PC fields and old GPU names
+- `apps/web/src/lib/state.ts:72` — `idList`, filter by catalog ids
+- `apps/web/src/lib/state.ts:119-122` — `load` and `extras`, the old fields kept
+- `apps/web/src/lib/state.ts:134` — `changeState`
+- `apps/web/src/lib/state.ts:144-157` — `onStorage` and `listen`, the read again after another tab writes
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
 - `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
 - `apps/web/src/lib/i18n/language-script.ts:8` — reading `lang` before paint
@@ -57,6 +58,7 @@ R19. `localStorage['sa-github-login']` (`STORAGE_KEYS.githubLogin` in `packages/
 - `apps/web/test/github-stars.test.tsx` — the session key: the answer kept with its time, shown at once on the next page, reused within the minute, and a 403 stores no failure (R18)
 - `apps/web/test/components.test.tsx` — `detectOnFirstVisit` on Linux leaves `os` empty and on Windows sets `win` (R15)
 - `apps/web/test/account-projects.test.tsx:51` — the GitHub username stored as JSON only under its key, an invalid one not stored, a stored value that is not a login ignored, "Esquecer" removes the key (R19)
+- `apps/web/test/install-with-ai.test.tsx` — an `ia` outside the five values, or not text, reads as `''`; each of the five reads back (R20)
 - `apps/web/test/logic.test.ts:168` tests `fromSaved` and `toSave`, the Explore filter format, not the saved state.
 - No test of `clearState`, `clearPC`, `extras`, the key, or the protected read and write.
 

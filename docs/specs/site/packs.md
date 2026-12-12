@@ -17,7 +17,7 @@ R8. Pack card: cover ([pack-cover.md](pack-cover.md) R5), theme, name, tagline, 
 R9. Pack verdict: the worst among the items. A Claude add-on counts as ok.
 R10. An item marked "Já tenho" ("I have it") shows as installed. With some installed, the progress bar shows.
 R11. Add button: puts in the setup only the missing items. With nothing installed it says "Adicionar ao setup" ("Add to setup"); with some installed, "Adicionar os N que faltam" ("Add the N missing"); with all installed, it becomes "Tudo instalado" ("All installed"). It is the second button on the card and the main one on the pack page. An item curation blocked (`core/install-plan.md` R27) never goes in: the button adds the rest, counted as missing, a note names it ("Bloqueado pela curadoria, fica fora do setup: X." / "Blocked by curation, left out of the setup: X."), the one-click links leave it out, and with only blocked items missing the button is disabled.
-R12. On the pack page, with the agent published, the one-click links show (see [one-click.md](one-click.md)). The link carries `combo:<id>` only when no item is installed. With some installed, the Remove link also shows, with only the installed ones.
+R12. On the pack page, with the agent published and `gerenciador` chosen in "Instalar na sua IA" ([install-with-ai.md](install-with-ai.md) R3), the one-click links show (see [one-click.md](one-click.md)). The link carries `combo:<id>` only when no item is installed. With some installed, the Remove link also shows, with only the installed ones.
 R13. A pack with an item with the `risco` seal shows a warning with the name of each one.
 R14. A pack or item for advanced use shows the tag and the risk warning.
 R15. `?pack=<id>` of a pack that exists scrolls to the `#pack-<id>` card, 300 ms after opening, on any page.
@@ -34,7 +34,7 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:67` — `Official`, the search field, the theme chips, the list and the announcement (R1, R2, R19, R20); `:35` — `searchOnly`, what the page keeps from the URL (R3)
 - `apps/web/src/features/packs/Packs.module.css:13` — the list hidden while a search or theme from the link applies (R20)
-- `apps/web/src/features/packs/PackCard.tsx:154` — `PackCard`; `:108` — `PackActions`, "Instalar" and the add button on the card, the add button and the one-click links on the pack page (R8, R11, R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
+- `apps/web/src/features/packs/PackCard.tsx:163` — `PackCard`; `:126` — `PackActions`, "Instalar" and the add button on the card, the add button on the pack page (R8, R11); `:62` — `PackOneClick`, the one-click links on the pack page (R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the reference setup block (R21)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
