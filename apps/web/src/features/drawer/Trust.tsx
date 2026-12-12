@@ -1,5 +1,5 @@
 'use client'
-// Public GitHub signals: stars, contributors, dates, support and license.
+// Public GitHub signals: stars, contributors, dates, support and license; then the day the item entered the catalog.
 import { STAR_THRESHOLD, type Item } from '@/lib/catalog'
 import { daysSince } from '@/lib/format'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -38,6 +38,7 @@ export function Trust({ item }: { item: Item }) {
         ))}
       </dl>
       <p className="note">{L.d}</p>
+      {item.added && <p className="note">{T.t('catalog.since', { date: T.data(item.added) })}</p>}
       {item.house ? <Notice kind="house">{T.t('dr.house')}</Notice> : null}
       {!hasSecurity && item.gh.estrelas < STAR_THRESHOLD && <Notice>{T.t('dr.new')}</Notice>}
       {!hasSecurity && daysSince(item.gh.push, T.now) > 365 && <Notice>{T.t('dr.stale')}</Notice>}

@@ -22,7 +22,7 @@ R7. Window, on an installed connector (opened by key, or by id from the catalog,
 - `packages/core/src/node/connector-tools.ts:13` — `listedToolsTokens` (R4); `:22` — `connectorMeasurements` (R7)
 - `packages/core/src/catalog.ts:107` — the core validation calls it with `checkFuture` (R3)
 - `scripts/validate.mjs:238` — `validateTools`, the build validation with `descEn` (R2)
-- `scripts/public-catalog.mjs:52` — `toolsTok` (R4)
+- `scripts/public-catalog.mjs:54` — `toolsTok` (R4)
 - `packages/cli/src/mcp/tools.ts:91` — `connectorTools`, the `tools` of `get_item` (R5)
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, drawer and item page (R6)
 - `apps/manager/src/agent/scanner.ts:116` — the measurement of each installed connector (R7)

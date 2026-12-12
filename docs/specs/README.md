@@ -157,10 +157,11 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (21)
+### operations (22)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
+- [Catalog entry date](operations/catalog-added-date.md)
 - [Catalog security](operations/catalog-security.md)
 - [Catalog validation](operations/catalog-validation.md)
 - [Community showcase](operations/community-showcase.md) — partial

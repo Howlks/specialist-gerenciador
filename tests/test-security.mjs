@@ -187,7 +187,10 @@ test("risk: a regular pack whose items are all at risk becomes advanced use with
   assert.doesNotMatch(out.en.risco, promise);
   assert.deepEqual(validateAdvanced(out, pack.id), [], "the build-made warning passes the advanced use rule");
   const revisao = Object.fromEntries(pack.mods.map((id) => [id, { nivel: "ok", nota: "conferido" }]));
-  assert.deepEqual(buildPublicCatalog({ ...base, revisao }).pacotes.find((p) => p.id === pack.id), pack, "the curation review undoes it");
+  // The build adds the day the pack entered the catalog (catalog-added-date R6); the rest is the pack as written.
+  const { added, ...undone } = buildPublicCatalog({ ...base, revisao }).pacotes.find((p) => p.id === pack.id);
+  assert.deepEqual(undone, pack, "the curation review undoes it");
+  assert.match(added, /^\d{4}-\d{2}-\d{2}$/);
 });
 
 test("seal: 8 checks, level from the worst finding and the curation review on top", () => {

@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { addedDay } from "./added.mjs";
 import { coverNames, coverOf } from "./covers.mjs";
 import { buildSecurity, sealContent, shouldScan } from "./security-rules.mjs";
 import { itemTok } from "../packages/core/src/node/catalog-tokens.ts";
@@ -38,12 +39,13 @@ function gateRisk(item) {
 }
 
 // `covers` is what readCovers found in apps/web/public/covers; without it, no pack gets a cover (pack-cover R3).
-export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}), covers }) {
+// `added` is data/added.json; an id it does not have yet takes `today` (catalog-added-date R6).
+export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("seguranca.json", { conteudo: {} }), revisao = readIfExists("seguranca-revisao.json", {}), covers, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
   const limite = config.curadoria?.limiteEstrelas ?? 500;
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
   // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
-  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, ...item }) => {
+  const itens = catalogo.itens.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
     const s = estatisticas.repos[item.repo] || {};
     const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
     return gateRisk({
@@ -51,6 +53,7 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
       ...(tok !== undefined ? { tok } : {}),
       ...(Array.isArray(item.tools) && item.tools.length ? { toolsTok: listedToolsTokens(item.tools) } : {}),
       ...(Number.isInteger(s.weekGain) ? { trending: s.weekGain } : {}),
+      added: addedDay(added, "items", item.id, today),
       os: { win: 1, mac: 1, linux: 1, ...(item.os || {}) },
       deps: item.deps || [],
       need: item.need || [],
@@ -78,11 +81,11 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
     return { ...p, mods };
   };
   // The cover is chosen here, from the files and with no network: the pack's own, otherwise its theme's, otherwise
-  // none. One written by hand is dropped, like `tok` and `trending`.
+  // none. One written by hand is dropped, like `tok` and `trending`; so is a hand-written `added`.
   const names = coverNames(covers);
-  const withCover = ({ cover: _handWritten, ...p }) => {
+  const withCover = ({ cover: _handWritten, added: _handAdded, ...p }) => {
     const cover = coverOf(p, names);
-    return cover ? { ...p, cover } : p;
+    return { ...p, ...(cover ? { cover } : {}), added: addedDay(added, "packs", p.id, today) };
   };
   return {
     nome: config.marca.nome,

@@ -224,6 +224,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
         <h1>{name}</h1>
         {phrase && <p className={s.tagline}>{phrase}</p>}
         <p className="note">{T.tx(pack, 'goal')}</p>
+        {pack.added && <p className="note">{T.t('catalog.since', { date: T.data(pack.added) })}</p>}
         <Tabs
           label={T.t('pp.tabs')}
           tabs={tabs.map((t) => ({ id: t, label: T.t(`pp.t.${t}`) }))}

@@ -101,4 +101,5 @@ export const common = {
   "nav.language": ["Idioma", "Language"],
   "nav.pc": ["Meu PC", "My PC"],
   "nav.account": ["Conta", "Account"],
+  "catalog.since": ["No catálogo desde {date}.", "In the catalog since {date}."],
 } as const
