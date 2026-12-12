@@ -1,5 +1,6 @@
 {
-  "ligada": false,
+  "ligada": true,
+  "previewHash": "3b15e155dd4c76e82e56a16a84cf1d964df17e304d215158ec29629e9e012ebc",
   "texto": "O site volta em breve. O gerenciador que já está no seu computador continua funcionando.",
   "textoEn": "The site will be back soon. The manager already on your computer keeps working."
 }

@@ -37,7 +37,7 @@ R19. `/llms.txt` ([llmstxt.org](https://llmstxt.org)): `# <marca>`, the English 
 - `apps/web/src/features/legal/LegalRoot.tsx` — legal root, without Open Graph, JSON-LD or stats
 - `apps/web/src/features/analytics/Analytics.tsx:6` — stats
 - `apps/web/src/app/global-not-found.tsx:10` — 404 title
-- `scripts/maintenance.mjs:41` — `noindex` of the maintenance page; `:96` — sitemap in maintenance
+- `scripts/maintenance.mjs:77` — `noindex` of the maintenance page; `:96` — sitemap in maintenance
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME

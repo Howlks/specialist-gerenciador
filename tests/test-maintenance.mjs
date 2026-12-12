@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { applyMaintenance, filterSitemap, livePages, noticePage, run, shouldApply } from "../scripts/maintenance.mjs";
+import { createHash, webcrypto } from "node:crypto";
+import vm from "node:vm";
+import { NOTICE_FILE, applyMaintenance, filterSitemap, gateSnippet, isPreviewHash, livePages, noticePage, run, shouldApply, withGate } from "../scripts/maintenance.mjs";
 
 test("it acts only with ligada as the boolean true and MANUTENCAO=1", () => {
   assert.equal(shouldApply({ ligada: true }, { MANUTENCAO: "1" }), true);
@@ -144,5 +146,111 @@ test("applyMaintenance without kept pages replaces every page", () => {
     assert.equal(repo.read(".well-known/security.txt"), repo.files[".well-known/security.txt"]);
   } finally {
     repo.done();
+  }
+});
+
+const KEY = "test-preview-key-not-real";
+const HASH = createHash("sha256").update(KEY).digest("hex");
+
+/** Runs the gate's script in a fake browser at `url`; resolves to what happened. */
+async function runGate(url, stored = null) {
+  const snippet = gateSnippet(HASH);
+  const open = "<script>";
+  const script = snippet.slice(snippet.indexOf(open) + open.length, snippet.lastIndexOf("</" + "script>"));
+  const store = new Map(stored === null ? [] : [["sa-preview", stored]]);
+  const out = { replacedTo: null, shown: false, address: url };
+  const ctx = {
+    URL,
+    TextEncoder,
+    Uint8Array,
+    crypto: webcrypto,
+    location: { href: url, replace: (to) => (out.replacedTo = to) },
+    history: { state: null, replaceState: (_s, _t, to) => (out.address = to) },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
+    document: { getElementById: (id) => (id === "sa-gate" ? { remove: () => (out.shown = true) } : null) },
+  };
+  vm.runInNewContext(script, ctx);
+  await new Promise((r) => setTimeout(r, 50));
+  out.stored = store.get("sa-preview") ?? null;
+  return out;
+}
+
+test("preview hash: only 64 lowercase hex (R14)", () => {
+  assert.equal(isPreviewHash(HASH), true);
+  for (const bad of [HASH.toUpperCase(), HASH.slice(1), HASH + "0", "", null, 1, "g".repeat(64)]) assert.equal(isPreviewHash(bad), false);
+  assert.throws(() => gateSnippet("x"));
+});
+
+test("the gate goes right after <head>, hides the page, has noindex and a no-script exit, and never carries the key (R15, R16)", () => {
+  const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>X</title></head><body>real</body></html>';
+  const gated = withGate(html, HASH);
+  assert.ok(gated.startsWith('<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex"><style id="sa-gate">html{visibility:hidden}</style>'));
+  assert.ok(gated.includes(`<noscript><meta http-equiv="refresh" content="0;url=/${NOTICE_FILE}"></noscript>`));
+  assert.ok(gated.endsWith("<body>real</body></html>"));
+  assert.equal(gated.includes(KEY), false);
+  assert.ok(withGate("<p>no head</p>", HASH).endsWith("<p>no head</p>"));
+});
+
+test("the gate: no key goes to the notice; the right key shows the page, is remembered and leaves the address; a wrong key and off forget it (R17)", async () => {
+  let r = await runGate("https://example.org/explore");
+  assert.deepEqual([r.replacedTo, r.shown], [`/${NOTICE_FILE}`, false]);
+  r = await runGate(`https://example.org/explore?preview=${encodeURIComponent(KEY)}&q=a#top`);
+  assert.deepEqual([r.replacedTo, r.shown, r.stored, r.address], [null, true, HASH, "/explore?q=a#top"]);
+  r = await runGate("https://example.org/packs", HASH);
+  assert.deepEqual([r.replacedTo, r.shown], [null, true]);
+  r = await runGate("https://example.org/packs?preview=wrong", HASH);
+  assert.deepEqual([r.replacedTo, r.shown, r.stored, r.address], [`/${NOTICE_FILE}`, false, null, "/packs"]);
+  r = await runGate("https://example.org/?preview=off", HASH);
+  assert.deepEqual([r.replacedTo, r.stored], [`/${NOTICE_FILE}`, null]);
+  // An old remembered hash (the key changed) does not open the site.
+  r = await runGate("https://example.org/", "0".repeat(64));
+  assert.equal(r.replacedTo, `/${NOTICE_FILE}`);
+});
+
+test("with previewHash: pages keep their content behind the gate, navigation data stays, the notice is at /maintenance.html, the legal pages and the sitemap as before (R15, R18)", () => {
+  const root = mkdtempSync(join(tmpdir(), "sa-gate-"));
+  try {
+    const out = join(root, "apps", "web", "out");
+    const app = join(root, "apps", "web", "src", "app");
+    mkdirSync(join(app, "(legal-en)", "terms"), { recursive: true });
+    writeFileSync(join(app, "(legal-en)", "terms", "page.tsx"), "");
+    mkdirSync(join(out, "terms"), { recursive: true });
+    mkdirSync(join(root, "data"), { recursive: true });
+    writeFileSync(join(out, "index.html"), "<html><head></head><body>home</body></html>");
+    writeFileSync(join(out, "explore.html"), "<html><head></head><body>explore</body></html>");
+    writeFileSync(join(out, "explore.txt"), "rsc");
+    writeFileSync(join(out, "terms.html"), "<html><head></head><body>terms</body></html>");
+    writeFileSync(join(out, "sitemap.xml"), "<urlset>\n<url><loc>https://example.org/terms</loc></url>\n<url><loc>https://example.org/explore</loc></url>\n</urlset>");
+    writeFileSync(join(root, "data", "manutencao.json"), JSON.stringify({ ligada: true, previewHash: HASH }));
+    const logs = [];
+    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: () => {} }), 0);
+    const explore = readFileSync(join(out, "explore.html"), "utf8");
+    assert.ok(explore.includes('<style id="sa-gate">') && explore.includes("<body>explore</body>"));
+    assert.ok(existsSync(join(out, "explore.txt")));
+    assert.equal(readFileSync(join(out, "terms.html"), "utf8"), "<html><head></head><body>terms</body></html>");
+    assert.ok(readFileSync(join(out, NOTICE_FILE), "utf8").includes("Em manutenção"));
+    assert.equal(readFileSync(join(out, NOTICE_FILE), "utf8").includes("sa-gate"), false);
+    assert.equal(readFileSync(join(out, "sitemap.xml"), "utf8").includes("/explore"), false);
+    assert.match(logs.join("\n"), /behind the gate/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a previewHash that is not 64 lowercase hex warns and falls back to the notice (R19)", () => {
+  const root = mkdtempSync(join(tmpdir(), "sa-gate-"));
+  try {
+    const out = join(root, "apps", "web", "out");
+    mkdirSync(out, { recursive: true });
+    mkdirSync(join(root, "data"), { recursive: true });
+    writeFileSync(join(out, "index.html"), "<html><head></head><body>home</body></html>");
+    writeFileSync(join(root, "data", "manutencao.json"), JSON.stringify({ ligada: true, previewHash: "ABC" }));
+    const warns = [];
+    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: () => {}, warn: (m) => warns.push(m) }), 0);
+    assert.ok(readFileSync(join(out, "index.html"), "utf8").includes("Em manutenção"));
+    assert.equal(existsSync(join(out, NOTICE_FILE)), false);
+    assert.match(warns.join("\n"), /previewHash/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

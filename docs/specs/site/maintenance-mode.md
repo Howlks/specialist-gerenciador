@@ -5,7 +5,7 @@
 ## What it does
 Replaces the pages of the published site with a maintenance notice in Portuguese and English.
 The legal pages, the redirect pages of the old addresses and the files that the manager and the installers read stay online.
-Today it is off: `data/manutencao.json:2` has `"ligada": false` since 2026-12-04, when the site opened (see `docs/specs/operations/site-publishing-and-maintenance.md`). The mode stays available for a later outage.
+Since 2026-12-12 it is on with a preview key (`data/manutencao.json:2`, R14 to R19): visitors see the notice, and only a browser that opened the site with the key sees the real site, while the site is not finished. It was off from 2026-12-04, when the site opened, to 2026-12-12 (see `docs/specs/operations/site-publishing-and-maintenance.md`).
 The publishing that uses this mode is in `docs/specs/operations/site-publishing-and-maintenance.md` and in `docs/specs/operations/versioning-and-release.md`.
 
 ## Rules
@@ -22,11 +22,17 @@ R10. To leave maintenance: set `"ligada": false`, commit and publish again.
 R11. With no `data/manutencao.json`, the config becomes empty and the script exits with 0 without replacing anything and without a warning.
 R12. When it finishes, the script prints how many pages it replaced, how many navigation files it removed and which pages stayed live.
 R13. "Publish site" sets `MANUTENCAO=1` in its build step, so it also publishes in maintenance when "Release" calls it.
+R14. Preview key: the optional `previewHash` in `data/manutencao.json` is the SHA-256, in 64 lowercase hex, of a key only the owner keeps (outside the repository). The key never goes into the repository, the build or the pages.
+R15. With a valid `previewHash`, the pages R4 would replace keep their real content, and each gets, right after its opening `<head>`, a gate: `<meta name="robots" content="noindex">`, a style that hides the page, a `<noscript>` refresh to `/maintenance.html` and a small script. The notice of R6 is written to `/maintenance.html`, without the gate. The navigation data (`*.txt`) stays, so the site works for whoever passes the gate. The legal and redirect pages and the public files are as in R4 and R5, and the sitemap is trimmed as in R5.
+R16. The gate script first takes `preview` out of the address (`history.replaceState`), keeping the rest of the address, so the key does not stay in the address bar or the history entry.
+R17. With `?preview=<key>`, the browser computes the SHA-256 of the key (`crypto.subtle`) and, when it equals `previewHash`, keeps the hash in `localStorage` (`sa-preview`) and shows the page; a wrong key forgets any kept hash and sends to the notice. `?preview=off` forgets it and sends to the notice. Without the parameter, the page shows only when the kept hash equals the current `previewHash`, so changing the key closes every browser that had the old one. Any error sends to the notice.
+R18. This is a curtain for visitors, not protection: the HTML of each page is still downloadable, as the code is public. Nothing secret goes on the site in this mode.
+R19. A `previewHash` that is not 64 lowercase hex prints a warning and the mode works as R4, with no preview.
 
 ## Files
-- `scripts/maintenance.mjs:23` — when it acts
+- `scripts/maintenance.mjs:23` — preview hash and the gate (R14 to R17); `:68` — when it acts
 - `scripts/maintenance.mjs:28` — notice page
-- `scripts/maintenance.mjs:81` — `livePages`, the legal and redirect pages that stay live
+- `scripts/maintenance.mjs:117` — `livePages`, the legal and redirect pages that stay live
 - `scripts/maintenance.mjs:96` — sitemap
 - `scripts/maintenance.mjs:116` — page replacement and navigation data
 - `scripts/maintenance.mjs:161` — config reading and run
@@ -36,7 +42,7 @@ R13. "Publish site" sets `MANUTENCAO=1` in its build step, so it also publishes 
 - `.github/workflows/lancar-versao.yml:239` — calls "Publish site"
 
 ## Tests
-- `tests/test-maintenance.mjs` — when it acts (the boolean, `MANUTENCAO=1`, an Action without the variable), the bilingual notice with the brand and the e-mail of the config, the sitemap, the live pages (`/pt/` legal pages and redirect pages included) and the public files, the removed navigation data, and the exit code without the export.
+- `tests/test-maintenance.mjs` — the preview hash, the gate in the head, the gate script run in a fake browser (no key, right key, kept hash, wrong key, `off`, old hash), the site with the gate and `/maintenance.html`, the bad hash fallback (R14 to R19); when it acts (the boolean, `MANUTENCAO=1`, an Action without the variable), the bilingual notice with the brand and the e-mail of the config, the sitemap, the live pages (`/pt/` legal pages and redirect pages included) and the public files, the removed navigation data, and the exit code without the export.
 
 ## Known failures
 None.
