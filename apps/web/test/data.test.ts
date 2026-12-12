@@ -403,9 +403,9 @@ describe('item level (catalog-format R13)', () => {
 
 describe('filter fields in the catalog', () => {
   it('uses, AIs, access, offline and disk only with known values', () => {
-    expect(validateFilters({ usos: ['dados'], alvos: ['cursor'], acesso: 'chave', offline: 1, disco: 40 }, 'item x')).toEqual([])
-    const errors = validateFilters({ usos: ['dados', 'dados'], alvos: ['vscode'], acesso: 'grátis', offline: 'sim', disco: -1 }, 'item x').join('\n')
-    for (const field of ['usos', 'alvos', 'acesso', 'offline', 'disco']) expect(errors).toContain(`"${field}"`)
+    expect(validateFilters({ uses: ['dados'], targets: ['cursor'], access: 'chave', offline: 1, disk: 40 }, 'item x')).toEqual([])
+    const errors = validateFilters({ uses: ['dados', 'dados'], targets: ['vscode'], access: 'grátis', offline: 'sim', disk: -1 }, 'item x').join('\n')
+    for (const field of ['uses', 'targets', 'access', 'offline', 'disk']) expect(errors).toContain(`"${field}"`)
   })
 })
 

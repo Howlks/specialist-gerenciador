@@ -33,7 +33,7 @@ export interface ItemEnglish {
   what?: string
   run?: string
   note?: string
-  poderes?: string[]
+  powers?: string[]
   msg?: string
   msgWin?: string
   msgMac?: string
@@ -47,7 +47,7 @@ export interface CatalogItem extends CoreItem {
   lvl: string
   official?: number | boolean
   /** 2 to 4 short sentences about what the item does. */
-  poderes?: string[]
+  powers?: string[]
   /** Creator videos (YouTube or Instagram), loaded only after the click. */
   videos?: CreatorVideo[]
   /** The same request without and with the item. */
@@ -56,12 +56,12 @@ export interface CatalogItem extends CoreItem {
   seg?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
   /** Filter fields that the catalog provides beyond what can be deduced. */
-  usos?: string[]
-  alvos?: string[]
-  acesso?: string
+  uses?: string[]
+  targets?: string[]
+  access?: string
   offline?: number | boolean
   /** Free disk space it needs, in GB (with the models). */
-  disco?: number
+  disk?: number
 }
 
 export interface Pack extends CorePack {

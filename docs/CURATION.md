@@ -37,7 +37,7 @@ An issue with the `claim` label is an author claiming an item. The **Author clai
 
 1. Read the claim: the right item, a proof the Action accepted, and a person who really maintains the project. If something is off, comment and do not approve.
 2. Approve with the `approved` label (`aprovado` before the rename still counts). The Action checks the proof again and writes `"claim": { "login": "<login>", "since": "<AAAA-MM-DD>" }` on the item in `data/catalogo.json`. A claim from another login already on the item is not replaced: decide by hand.
-3. The author then proposes changes by pull request. Accept only the description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). Refuse a change to the order of items or packs, the stars, the seal, the install or the advanced use.
+3. The author then proposes changes by pull request. Accept only the description (`sub`, `what`, `powers`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). Refuse a change to the order of items or packs, the stars, the seal, the install or the advanced use.
 4. When you merge a change proposed by the claim's login, add `"reviewedAt": "<AAAA-MM-DD>"` (the merge day) to the item's `claim` in that pull request. Only then the site shows "O autor revisou" (Reviewed by the author) with the login. The build refuses a `reviewedAt` before `since`.
 
 ## Community tips
@@ -105,7 +105,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | `deps` | Other catalog projects that must come along |
 | `official`, `house` | Official seal (made by the company that owns the product: Anthropic, Unity, Epic, Roblox, Supabase...) and in-house project seal |
 | `note` | Something important, such as a non-commercial license |
-| `poderes` | From 2 to 4 short sentences with what you can do with the project. They show in "Mais detalhes" (More details) in My setup. English in `en.poderes`. |
+| `powers` | From 2 to 4 short sentences with what you can do with the project. They show in "Mais detalhes" (More details) in My setup. English in `en.powers`. |
 | `videos` | Optional, also in packs. Creator videos on YouTube or Instagram: `[{ "url", "titulo", "criador", "canal", "idioma", "verificado" }]`. See [PREVIEW.md](PREVIEW.md#creator-videos). |
 | `videoQuery` | Optional, items only, 3 to 80 characters. The search term of the weekly video suggestions in place of the name (for example `"Open WebUI ollama"`). Curation only: the public catalog drops it. |
 | `previa` | Optional, also in packs. The same request without and with the item: `antes` and `depois` images, an optional short clip and a credit with license. See [PREVIEW.md](PREVIEW.md). |

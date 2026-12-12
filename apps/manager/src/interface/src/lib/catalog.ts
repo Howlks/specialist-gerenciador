@@ -43,7 +43,7 @@ export function catalogText(cat: Catalog | null, lang: Lang) {
     level: (l: string) => (en && cat?.en?.niveis?.[l]) || l,
     preInfo: (id: string) => (en && cat?.en?.prerequisitosInfo?.[id]) || cat?.prerequisitosInfo?.[id] || '',
     envShort: (x: string) => (en && cat?.en?.ambientes?.[x]?.curto) || cat?.ambientes?.[x]?.curto || x,
-    powers: (m: CatalogItem): string[] => (en && m.en?.poderes) || m.poderes || [],
+    powers: (m: CatalogItem): string[] => (en && m.en?.powers) || m.powers || [],
   }
 }
 

@@ -44,7 +44,7 @@ export interface TextsEn {
   msg?: string
   msgWin?: string
   msgMac?: string
-  poderes?: string[]
+  powers?: string[]
   goal?: string
   pitch?: string
   /** Curation's summary of a reference setup (core/reference-setups.md R1). */
@@ -114,7 +114,7 @@ export interface Item {
   chat?: string
   sub: string
   what: string
-  poderes?: string[]
+  powers?: string[]
   lvl: string
   req: Requirement
   ctx?: number
@@ -143,12 +143,12 @@ export interface Item {
   /** The day the item entered the catalog (operations/catalog-added-date.md R6). */
   added?: string
   /** Filter fields the catalog provides beyond what can be inferred. */
-  usos?: string[]
-  alvos?: string[]
-  acesso?: string
+  uses?: string[]
+  targets?: string[]
+  access?: string
   offline?: number | boolean
   /** Free disk space it needs, in GB (with the models). */
-  disco?: number
+  disk?: number
   /** A connector's tools as its author lists them, checked on `toolsCheckedAt` (core/connector-tools.md R1). */
   tools?: ConnectorTool[]
   toolsCheckedAt?: string

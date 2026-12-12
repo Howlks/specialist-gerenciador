@@ -135,8 +135,8 @@ test("the GEO pack, its items and the in-house skill promise no result (R6, R7)"
   for (const id of pack.mods) {
     const item = catalog.itens.find((i) => i.id === id);
     assert.ok(item, id);
-    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
-    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.powers || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.powers || []));
   }
   texts.push(read(join(SKILLS, "brand-in-ai-answers", "SKILL.md")));
   for (const t of texts) assert.deepEqual(unnegatedPromises(t ?? ""), [], String(t).slice(0, 80));
@@ -212,8 +212,8 @@ test("step 4b sends the user to the pinned CLI in their own terminal and never l
 
 test("the catalog item names the optional own-key step, billed by the AI company (cli-geo-ask R8)", () => {
   const item = catalog.itens.find((i) => i.id === "brand-in-ai-answers");
-  assert.ok(item.poderes.some((p) => p.startsWith("Opcional:") && p.includes("sua chave de API") && p.includes("cobrada pela empresa da IA")));
-  assert.ok(item.en.poderes.some((p) => p.startsWith("Optional:") && p.includes("your own API key") && p.includes("billed by the AI company")));
+  assert.ok(item.powers.some((p) => p.startsWith("Opcional:") && p.includes("sua chave de API") && p.includes("cobrada pela empresa da IA")));
+  assert.ok(item.en.powers.some((p) => p.startsWith("Optional:") && p.includes("your own API key") && p.includes("billed by the AI company")));
 });
 
 // ---- video-cuts and the local video cuts pack (R10 to R16) ----
@@ -285,8 +285,8 @@ test("the video cuts pack, its items and the skill promise no result and no reac
   for (const id of pack.mods) {
     const item = itemById(id);
     assert.ok(item, id);
-    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
-    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.powers || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.powers || []));
   }
   texts.push(cutsSkill());
   for (const t of texts) {
@@ -469,8 +469,8 @@ test("the UGC ad pack, its items and the skill promise no result and no reach (R
   for (const id of pack.mods) {
     const item = itemById(id);
     assert.ok(item, id);
-    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
-    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.powers || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.powers || []));
   }
   texts.push(ugcSkill());
   for (const t of texts) {
@@ -626,8 +626,8 @@ test("the marketplace listing pack, its items and the skill promise no result an
   for (const id of pack.mods) {
     const item = itemById(id);
     assert.ok(item, id);
-    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
-    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.powers || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.powers || []));
   }
   texts.push(mktSkill());
   for (const t of texts) {
@@ -853,8 +853,8 @@ test("the customer service and quote packs, their items and the skills promise n
     for (const itemId of mods) {
       const item = itemById(itemId);
       assert.ok(item, itemId);
-      texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
-      texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+      texts.push(item.sub, item.what, item.run, item.note, ...(item.powers || []));
+      texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.powers || []));
     }
     texts.push(repliesSkill(), quoteSkill());
     for (const t of texts) {

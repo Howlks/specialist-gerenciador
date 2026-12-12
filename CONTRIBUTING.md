@@ -49,7 +49,7 @@ If you maintain a project that is in the catalog, you can claim its item and the
 1. Open the [issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) with the item page address (`/items/<id>`).
 2. Proof, one of the two: you open the issue with the GitHub account that owns the repository (a personal repository only), or the default branch of the repository has the file `.github/specialist-agent-claim` with the address of the issue. A repository owned by an organization only accepts the file. A robot checks the proof and comments; after you add the file, edit the issue to check again.
 3. Curation reviews the claim and approves it with the `approved` label (`aprovado` before the rename, which still counts). The item then records your login (`claim`).
-4. Propose changes by pull request, only in the item's description (`sub`, `what`, `poderes`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). The order of items and packs, the stars, the seal, the install and the advanced use stay with curation and the automatic analysis.
+4. Propose changes by pull request, only in the item's description (`sub`, `what`, `powers`, `run`, `note` and the same fields in `en`), links and videos (`videos`, `previa`). The order of items and packs, the stars, the seal, the install and the advanced use stay with curation and the automatic analysis.
 5. When curation merges your change, the item gets `claim.reviewedAt` and the site shows "O autor revisou" (Reviewed by the author) with your login.
 
 ## Run on your computer

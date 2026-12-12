@@ -48,7 +48,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
 
-Alongside the stages: [English names](planned/english-names.md), one phase per PR, in its own order (P1 and P2 are done).
+Alongside the stages: [English names](planned/english-names.md), one slice per PR, in its own order, with no compatibility (P1 to P3 and slice 1 are done).
 
 ## Index
 
@@ -211,7 +211,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Cross-project overlap](planned/cross-project-overlap.md): `specialist-agent overlap` reads each AI's global folder and the computer's projects and shows three things: the same skill, agent, command or connector copied into several places, different versions of the same item, and items with different names that do the same thing.
 - [Discord notifications](planned/discord-notifications.md): When a community pack is approved, a version is released or a newsletter is published, a message goes to a Discord channel through a webhook.
 - [Ecosystem report](planned/ecosystem-report.md): Every quarter, a public report sums up what the catalog's security read found: how many items were read, how many have a finding and of which kind.
-- [English names](planned/english-names.md) — partial: Every code name becomes English: routes and sub-routes, API and protocol paths, MCP tool names, JSON and storage keys, identifiers, CI names.
+- [English names](planned/english-names.md) — partial: Every code name becomes English: routes and sub-routes, API and protocol paths, MCP tool names, JSON and storage keys, file names, identifiers, CLI names, CI names.
 - [Guides and tips: how it works, is it safe, how the big ones do it](planned/guides-and-tips.md): Before installing or enabling, the user reads in plain words what the item is, how it works, what changes on their computer and what the security check read and did not read.
 - [Hosted connector](planned/hosted-connector.md): An MCP connector over HTTP lets the AI search the catalog and read skills without installing anything.
 - [Install from the web](planned/install-from-web.md): It lets the user put skills, plugins and connectors into their AI from the site, without the manager.
