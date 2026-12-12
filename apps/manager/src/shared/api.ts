@@ -12,6 +12,7 @@ import type {
   BootData,
   Changelog,
   CommunityFeed,
+  TipsFile,
   Feed,
   Hardware,
   HooksView,
@@ -144,6 +145,8 @@ export interface SaEvents {
   feed: Feed
   /** The community packs, when a newer file came from the site (community.md R2). */
   community: CommunityFeed
+  /** The community tips, when a newer file came from the site (operations/community-tips.md R17). */
+  tips: TipsFile
   update: AppUpdateState
   account: AccountState
 }
@@ -174,5 +177,5 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 
-export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'community', 'update', 'account'] as const satisfies readonly SaEvent[]
+export const EVENTS = ['state', 'job', 'jobs', 'progress', 'hw', 'usage', 'request', 'catalog', 'feed', 'community', 'tips', 'update', 'account'] as const satisfies readonly SaEvent[]
 

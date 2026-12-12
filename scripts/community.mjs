@@ -114,10 +114,11 @@ export function issueFromGraphQL(n) {
 }
 
 /**
- * The open issues with "pack" and the approval label under any of its names (one query per name, each issue once),
- * with the edit history. The GitHub GraphQL API needs a token.
+ * The open issues with one of `labels` ("pack" by default; the tips ask for "tip", community-tips R4) and the approval
+ * label under any of its names (one query per name, each issue once), with the edit history. The GitHub GraphQL API
+ * needs a token.
  */
-export async function searchIssues(repo, { token = "", f = globalThis.fetch } = {}) {
+export async function searchIssues(repo, { token = "", f = globalThis.fetch, labels = ["pack"] } = {}) {
   if (!token) throw new Error("precisa de GITHUB_TOKEN para conferir as edições depois da aprovação");
   const [owner, name] = String(repo).split("/");
   const all = new Map();
@@ -131,7 +132,7 @@ export async function searchIssues(repo, { token = "", f = globalThis.fetch } = 
       if (json?.errors?.length) throw new Error(`o GitHub recusou a consulta: ${json.errors[0]?.message || "erro"}`);
       const list = json?.data?.repository?.issues;
       if (!list) throw new Error("o GitHub não devolveu as issues");
-      for (const i of list.nodes.map(issueFromGraphQL)) if (i.rotulos.includes("pack") && !all.has(i.number)) all.set(i.number, i);
+      for (const i of list.nodes.map(issueFromGraphQL)) if (labels.some((l) => i.rotulos.includes(l)) && !all.has(i.number)) all.set(i.number, i);
       if (!list.pageInfo?.hasNextPage) break;
       cursor = list.pageInfo.endCursor;
     }

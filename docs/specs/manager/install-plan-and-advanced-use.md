@@ -39,7 +39,7 @@ R22. A blocked item (`core/install-plan.md` R27) shows skipped with "Bloqueado p
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:170` — `plan`; `:174` — `install`, with the "li os avisos" check; `:463` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:171` — `plan`; `:175` — `install`, with the "li os avisos" check; `:464` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
 - `apps/manager/src/interface/src/features/plan/PlanModal.tsx:29` — the blocked reason of a skipped item; `apps/manager/src/agent/ops.ts:84` — no step for a blocked item; `apps/manager/src/agent/rpc.ts:177` — the `blocked` refusal; `apps/manager/src/agent/ops.ts:106` — no update step (R22)
 

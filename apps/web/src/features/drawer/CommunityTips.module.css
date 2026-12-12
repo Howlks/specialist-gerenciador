@@ -1,0 +1,6 @@
+/* "Dicas da comunidade" (operations/community-tips.md R15): each tip a quiet card, the text first, then who and when. */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s3)}
+.tip{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);min-width:0}
+.text{margin:0;font-size:var(--fs-md);line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);font-size:var(--fs-sm);color:var(--muted)}
+.link{display:inline-flex;align-items:center;min-height:24px;color:var(--ink);font-weight:600}

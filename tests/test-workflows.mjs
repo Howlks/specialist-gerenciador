@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "tips.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -307,7 +307,7 @@ test("the site is published after the showcase and the catalog only on success, 
   const site = byFile["publicar-site.yml"];
   const wr = children(children(site.on).workflow_run.lines);
   const names = list(wr.workflows.value);
-  assert.deepEqual(names.sort(), [byFile["atualizar-catalogo.yml"].name, byFile["comunidade.yml"].name].sort());
+  assert.deepEqual(names.sort(), [byFile["atualizar-catalogo.yml"].name, byFile["comunidade.yml"].name, byFile["tips.yml"].name].sort());
   for (const n of names) assert.ok(workflows.some((w) => w.name === n), `"${n}" is not the name of a workflow`);
   assert.deepEqual(list(wr.types.value), ["completed"]);
   const job = site.jobs.publicar;
@@ -328,6 +328,22 @@ test("the showcase: triggers, permissions, limit and concurrency (community-show
   assert.deepEqual(wf.concurrency, { group: "comunidade", "cancel-in-progress": "false" });
   assert.match(wf.jobs.vitrine.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
   assert.match(wf.jobs.vitrine.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'pack'/);
+});
+
+test("the tips: triggers, gate, permissions, limit, concurrency and the data file it saves (community-tips R9, R10)", () => {
+  const wf = byFile["tips.yml"];
+  assert.equal(wf.name, "Community tips · Dicas da comunidade");
+  const on = children(wf.on);
+  assert.deepEqual(wf.triggers, ["issues", "schedule", "workflow_dispatch"]);
+  assert.deepEqual(list(children(on.issues.lines).types.value), ["labeled", "unlabeled", "edited", "closed", "reopened"]);
+  assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
+  assert.equal(wf.jobs.tips.timeout, "10");
+  assert.deepEqual(wf.concurrency, { group: "tips", "cancel-in-progress": "false" });
+  assert.match(wf.jobs.tips.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
+  assert.match(wf.jobs.tips.if, /contains\(github\.event\.issue\.labels\.\*\.name, 'tip'\)/);
+  assert.match(wf.jobs.tips.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'tip'/);
+  assert.match(wf.text, /node scripts\/tips\.mjs/);
+  assert.match(wf.text, /git add data\/tips\.json\n\s+git commit -m "chore\(community\): update the tips"/);
 });
 
 test("a workflow that pushes has a concurrency group that does not cancel (gates-and-secrets R26)", () => {
@@ -373,7 +389,7 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
       }
     }
   }
-  assert.equal(found, 7, "the six data robots and the release push");
+  assert.equal(found, 8, "the seven data robots and the release push");
 });
 
 test("no secret, token or event data in a run line (gates-and-secrets R27; community-showcase R14)", () => {
@@ -541,6 +557,8 @@ test("the label sync: gated on push, free on Run workflow, every label through t
   // Every robot that writes a label goes through the script, with the labels it uses.
   const uses = (file) => workflows.find((w) => w.file === file).text.match(/node scripts\/github\.mjs [^\n]+/g) ?? [];
   assert.deepEqual(uses("comunidade.yml"), ["node scripts/github.mjs labels pack approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE"']);
+  assert.deepEqual(uses("tips.yml"), ["node scripts/github.mjs labels tip approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE" tip']);
+  assert.match(byFile["tips.yml"].text, /contains\(github\.event\.issue\.labels\.\*\.name, 'approved'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'aprovado'\)/);
   assert.deepEqual(uses("descobrir-projetos.yml"), ["node scripts/github.mjs weekly-list candidates candidatos.md"]);
   assert.deepEqual(uses("atualizar-catalogo.yml"), ['node scripts/github.mjs weekly-list review "$RUNNER_TEMP/revisar.md"']);
   assert.deepEqual(uses("video-suggestions.yml"), ['node scripts/github.mjs standing-issue videos corpo.md)"']);

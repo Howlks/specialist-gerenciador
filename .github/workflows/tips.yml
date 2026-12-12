@@ -1,0 +1,76 @@
+name: Community tips · Dicas da comunidade
+
+# Builds data/tips.json from the tips sent as issues (label "tip") that you approved (label "approved"; "aprovado", its
+# name before the rename, still counts: docs/specs/operations/github-surfaces.md). docs/specs/operations/community-tips.md
+# Runs when an issue changes label, is edited or closed, every day and when you ask. Free.
+# A tip edited after the last approval, by someone who did not approve it, stays out: scripts/tips.mjs checks the edit
+# history on every run. The step below only warns the user and switches the label to in-review.
+# Disabled until the owner turns it on: issue and schedule runs only happen with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+on:
+  issues:
+    types: [labeled, unlabeled, edited, closed, reopened]
+  schedule:
+    - cron: "43 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: tips
+  cancel-in-progress: false
+
+jobs:
+  tips:
+    name: Update the tips · Atualizar as dicas
+    # Removing the tip label also runs it (the issue no longer has the label), so the tip leaves the site right away.
+    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'tip') || (github.event.action == 'unlabeled' && github.event.label.name == 'tip'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # Renames aprovado to approved when only the old one exists, so the label keeps its issues (github-surfaces R2).
+      - name: Ensure the labels · Garantir os rótulos
+        run: node scripts/github.mjs labels tip approved in-review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The issue data comes in through an environment variable, never pasted into the script.
+      - name: Edited after approval goes back to review · Edição depois de aprovada volta para a análise
+        if: github.event_name == 'issues' && github.event.action == 'edited' && (contains(github.event.issue.labels.*.name, 'approved') || contains(github.event.issue.labels.*.name, 'aprovado'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QUEM: ${{ github.event.sender.login }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          PERM="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$QUEM/permission" --jq .permission 2>/dev/null || echo none)"
+          case "$PERM" in admin|maintain|write) echo "Edited by the team."; exit 0 ;; esac
+          node scripts/github.mjs back-to-review "$ISSUE" tip
+      - name: Read the approved tips · Ler as dicas aprovadas
+        run: node scripts/tips.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save if it changed · Salvar se mudou
+        run: |
+          if git diff --quiet -- data/tips.json; then
+            echo "The tips did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tips.json
+          git commit -m "chore(community): update the tips"
+          # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
+          for tentativa in 1 2; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "The push failed (attempt $tentativa)."
+          done
+          exit 1

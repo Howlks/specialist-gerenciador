@@ -185,6 +185,12 @@ export const screens = {
   'd.pc': 'No seu PC',
   'd.howto': 'Como usar',
   'd.packs': 'Faz parte dos packs',
+  // Community tips (operations/community-tips.md R16): the tip text itself is never translated.
+  'tips.h': 'Dicas da comunidade',
+  'tips.by': (login) => `por ${login}`,
+  'tips.github': 'Ver no GitHub',
+  'tips.empty': 'Ainda sem dicas para este item.',
+  'tips.send': 'Enviar uma dica',
   'ct.h': 'Ferramentas',
   'ct.author': (n, d) => `${n === 1 ? '1 ferramenta' : `${n} ferramentas`} na lista do autor, conferida em ${d}.`,
   'ct.authorList': 'Ferramentas na lista do autor',

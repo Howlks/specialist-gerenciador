@@ -47,20 +47,38 @@ describe('legal pages', () => {
     expect(privacyPage(ctx('en')).title).toBe('Privacy policy')
     expect(termsPage(ctx('pt')).body).not.toMatch(/sem fins lucrativos/)
   })
+  it('community tips: the section only with comunidade.tips on, in both languages, and the agent names tips.json (community-tips R21)', () => {
+    const on = { pt: privacyPage(ctx('pt')).body, en: privacyPage(ctx('en')).body }
+    expect(on.pt).toMatch(/<h2>\d+\. Dicas da comunidade<\/h2>/)
+    expect(on.pt).toContain('feche a issue no GitHub')
+    expect(on.pt).toContain('Dicas da comunidade: você publica a dica numa issue do GitHub')
+    expect(on.en).toMatch(/<h2>\d+\. Community tips<\/h2>/)
+    expect(on.en).toContain('close the issue on GitHub')
+    for (const lang of ['pt', 'en'] as const) {
+      const body = privacyPage(ctx(lang)).body
+      const section = body.slice(body.search(/Dicas da comunidade<\/h2>|Community tips<\/h2>/)).split('</ul>')[0]!
+      expect(section).not.toMatch(/\bsegur[oa]\b|\bsafe\b|\bsecure\b/i)
+      expect(consecutive(numbers(body))).toBe(true)
+      expect(body).toContain('tips.json')
+    }
+    const off = { comunidade: { ...cfg.comunidade, tips: false } }
+    for (const lang of ['pt', 'en'] as const) expect(privacyPage(ctx(lang, off)).body).not.toMatch(/Dicas da comunidade|Community tips/)
+  })
   it('courses section only with a student area; numbering always in order', () => {
     expect(privacyPage(ctx('pt')).body).not.toContain('Cursos</h2>')
     const student = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body
     expect(student).toContain('<h2 id="cursos">8. Cursos</h2>')
     expect(student).toContain('veja o item 8')
-    // giscus is on in data/config.json, so the Comments section comes right after Courses.
+    // giscus and the tips are on in data/config.json, so Comments and then Community tips come right after Courses.
     expect(student).toContain('<h2>9. Comentários</h2>')
-    expect(consecutive(numbers(student)) && numbers(student).length === 14).toBe(true)
+    expect(student).toContain('<h2>10. Dicas da comunidade</h2>')
+    expect(consecutive(numbers(student)) && numbers(student).length === 15).toBe(true)
     expect(privacyPage(ctx('en', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...PIX, ...NO_ACCOUNT })).body).toContain('<h2 id="cursos">8. Courses</h2>')
     // Without donations the section before it goes away, and the reference follows the new number.
     const noSupport = privacyPage(ctx('pt', { cursos: { supabaseUrl: 'https://abc.supabase.co' }, ...NO_ACCOUNT, ...NO_SUPPORT })).body
     expect(noSupport).toContain('<h2 id="cursos">7. Cursos</h2>')
     expect(noSupport).toContain('veja o item 7')
-    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 13).toBe(true)
+    expect(consecutive(numbers(noSupport)) && numbers(noSupport).length === 14).toBe(true)
   })
   it('terms: 7 days to withdraw only when a course is for sale', () => {
     const sale = termsPage(ctx('pt', {}, [{ checkout: 'https://pay.example' }])).body

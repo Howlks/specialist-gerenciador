@@ -1,6 +1,6 @@
 'use client'
 // The drawer with everything about an item. A fixed header (icon, name, owner, kind, seal and "Adicionar ao setup") and tabs:
-// overview, install, videos (only with videos), security and details. A tab, a section or a block with nothing to show
+// overview, install, videos (only with videos), security and details (with the community tips). A tab, a section or a block with nothing to show
 // does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
 import Link from 'next/link'
 import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
@@ -34,6 +34,7 @@ import { Videos } from '../media/VideoCard'
 import { Preview } from '../media/Preview'
 import { Affiliates } from './Affiliates'
 import { Comments } from './Comments'
+import { CommunityTips } from './CommunityTips'
 import { ConnectorTools } from './ConnectorTools'
 import { Trust } from './Trust'
 import { HowToUse, ItemFacts } from './ItemFacts'
@@ -273,6 +274,7 @@ function PanelContent({ item, tab }: { item: Item; tab: DrawerTab }) {
     return (
       <>
         <ItemFacts item={item} />
+        <CommunityTips item={item} />
         <Comments item={item} />
       </>
     )

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
-  BACK_TO_REVIEW, BOT_ISSUES, LABELS, MAX_DESCRIPTION, REPLACED, backToReview, ensureLabel, github, hasLabel, isBotIssue,
+  BACK_TO_REVIEW, BACK_TO_REVIEW_TIP, BOT_ISSUES, LABELS, MAX_DESCRIPTION, REPLACED, backToReview, ensureLabel, github, hasLabel, isBotIssue,
   labelNames, postWeeklyList, standingIssue, weeklyTitle,
 } from "../scripts/github.mjs";
 
@@ -206,6 +206,12 @@ test("back to review: the approval label leaves under either name, in-review com
   await backToReview(both.gh, 9);
   assert.deepEqual(both.issues[0].labels, ["pack", "in-review"]);
   assert.ok(BACK_TO_REVIEW.indexOf("This pack was edited") < BACK_TO_REVIEW.indexOf("O pack foi editado"));
+  // A tip gets its own comment, English first (community-tips R9).
+  const tip = fakeRepo({ labels: ["approved"], issues: [{ number: 12, state: "open", title: "Tip · Dica: x", labels: ["tip", "approved"] }] });
+  await backToReview(tip.gh, 12, "tip");
+  assert.deepEqual(tip.issues[0].labels, ["tip", "in-review"]);
+  assert.deepEqual(tip.calls.find((c) => c[0] === "comment"), ["comment", 12, BACK_TO_REVIEW_TIP]);
+  assert.ok(BACK_TO_REVIEW_TIP.indexOf("This tip was edited") < BACK_TO_REVIEW_TIP.indexOf("A dica foi editada"));
 });
 
 test("the REST client: label lookups by name, 404 as missing, an unknown label as no issue", async () => {
@@ -260,7 +266,7 @@ const quoted = (s) => s.trim().replace(/^"(.*)"$/, "$1");
 test("issue forms: English first, the field ids kept, labels that exist (R5)", () => {
   const dir = new URL(".github/ISSUE_TEMPLATE/", ROOT);
   const forms = readdirSync(dir).filter((f) => f.endsWith(".yml") && f !== "config.yml").sort();
-  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "pack.yml", "report.yml", "suggest-project.yml"]);
+  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "pack.yml", "report.yml", "suggest-project.yml", "tip.yml"]);
   // The site's prefill links and the parsers read these ids.
   const expected = {
     "bug.yml": ["onde", "oque", "passos", "versao", "sistema", "registro", "cuidado"],
@@ -269,6 +275,7 @@ test("issue forms: English first, the field ids kept, labels that exist (R5)", (
     "pack.yml": ["codigo", "itens", "objetivo", "regras"],
     "report.yml": ["pagina", "problema", "detalhes", "cuidado"],
     "suggest-project.yml": ["repositorio", "motivo", "uso", "regras"],
+    "tip.yml": ["about", "tip", "rules"],
   };
   for (const f of forms) {
     const text = read(`.github/ISSUE_TEMPLATE/${f}`);
@@ -280,6 +287,7 @@ test("issue forms: English first, the field ids kept, labels that exist (R5)", (
   assert.equal(quoted(read(".github/ISSUE_TEMPLATE/pack.yml").match(/^title: (.+)$/m)[1]), "Pack: ", "the title prefix the showcase strips");
   assert.deepEqual(yamlList(read(".github/ISSUE_TEMPLATE/suggest-project.yml"), "labels"), ["curation"]);
   assert.deepEqual(yamlList(read(".github/ISSUE_TEMPLATE/bug.yml"), "labels"), ["bug"]);
+  assert.deepEqual(yamlList(read(".github/ISSUE_TEMPLATE/tip.yml"), "labels"), ["tip"]);
   // The contact links do not depend on a category slug, which may change when the owner renames it.
   const config = read(".github/ISSUE_TEMPLATE/config.yml");
   assert.doesNotMatch(config, /discussions\/categories\//);

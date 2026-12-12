@@ -12,7 +12,7 @@ export interface LegalConfig {
   marca: { nome: string; url?: string }
   responsavel?: { nome?: string; cnpj?: string; email?: string }
   analytics?: string
-  comunidade?: { repositorio?: string; giscus?: { repo?: string; repoId?: string; categoria?: string; categoriaId?: string } }
+  comunidade?: { repositorio?: string; tips?: boolean; giscus?: { repo?: string; repoId?: string; categoria?: string; categoriaId?: string } }
   cursos?: { supabaseUrl?: string; login?: string[] }
   conta?: { googleClientIdWeb?: string; googleClientIdDesktop?: string }
   apoio?: { githubSponsors?: string; pix?: { chave?: string }; outros?: unknown[] }
@@ -103,6 +103,8 @@ export const commentsOn = (cfg: LegalConfig) => {
   const g = cfg.comunidade?.giscus || {}
   return !!(String(g.repo || '').trim() && String(g.repoId || '').trim() && String(g.categoria || '').trim() && String(g.categoriaId || '').trim())
 }
+/** Community tips turned on (`comunidade.tips` true): the privacy policy gets the tips section (community-tips R21). */
+export const tipsOn = (cfg: LegalConfig) => cfg.comunidade?.tips === true
 /** Sign in with Google (site or app) configured: the privacy policy gets the account section. */
 export const accountOn = (cfg: LegalConfig) => !!(String(cfg.conta?.googleClientIdWeb || '').trim() || String(cfg.conta?.googleClientIdDesktop || '').trim())
 

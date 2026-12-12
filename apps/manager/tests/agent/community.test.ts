@@ -146,7 +146,9 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
     await c.refreshRemote()
     const site = asked.filter((u) => /\/(catalog|app|community)\.json$/.test(u))
     expect(site.map((u) => u.slice(u.lastIndexOf('/') + 1))).toEqual(['catalog.json', 'app.json', 'community.json'])
-    expect(asked.at(-1)).toBe('https://specialistagent.com.br/community.json')
+    // The community tips come right after, from the same site (community-tips R17).
+    expect(asked.at(-2)).toBe('https://specialistagent.com.br/community.json')
+    expect(asked.at(-1)).toBe('https://specialistagent.com.br/tips.json')
     const order = events.map((e) => e.ev).filter((ev) => ev === 'feed' || ev === 'community')
     expect(order).toEqual(['feed', 'community'])
     expect(events.find((e) => e.ev === 'community')!.data).toEqual(feed(generatedAt, [pack(7)]))

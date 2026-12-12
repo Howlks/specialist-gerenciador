@@ -1,6 +1,6 @@
 // Privacy policy. The courses section only goes in with the student area or a lesson video;
 // the Google account one, only with sign-in configured (on the site or in the app).
-import { studentAreaOn, commentsOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
+import { studentAreaOn, commentsOn, tipsOn, accountOn, contact, esc, language, loginMethods, renumber, responsibleParty, hasVideo, siteHost, supportChannels, type LegalContext, type GeneratedPage } from './common'
 import { appPrivacy } from './app'
 
 const LIMITED_USE_URL = "https://developers.google.com/terms/api-services-user-data-policy";
@@ -66,6 +66,24 @@ const comments = {
 </ul>`,
 }
 
+// Community tips (operations/community-tips.md R21): only with comunidade.tips on. The tip is a public GitHub issue.
+const tips = {
+  pt: `
+<h2>0. Dicas da comunidade</h2>
+<ul>
+<li>Uma dica sobre um item do catálogo é enviada como issue pública no GitHub, no repositório do projeto. Depois que a curadoria aprova, o texto da dica e o seu usuário do GitHub aparecem no site, na página do item, e no gerenciador do computador.</li>
+<li>Não guardamos a dica em outro lugar: o site e o gerenciador leem uma cópia dela, gerada a partir da issue. A foto do seu perfil não é usada.</li>
+<li>Para tirar a dica do ar, feche a issue no GitHub ou peça pelo contato acima. Ela sai do site e do gerenciador na próxima atualização.</li>
+</ul>`,
+  en: `
+<h2>0. Community tips</h2>
+<ul>
+<li>A tip about a catalog item is sent as a public GitHub issue, in the project's repository. Once curation approves it, the tip's text and your GitHub username show on the website, on the item page, and in the manager on the computer.</li>
+<li>We don't keep the tip anywhere else: the website and the manager read a copy of it, made from the issue. Your profile picture is not used.</li>
+<li>To take a tip down, close the issue on GitHub or ask through the contact above. It leaves the website and the manager at the next update.</li>
+</ul>`,
+};
+
 function privacyCourses(lang: "pt" | "en", { student, video, login = ["google", "email"] }: { student: boolean; video: boolean; login?: string[] }) {
   if (!student && !video) return "";
   const pt = lang !== "en";
@@ -122,6 +140,7 @@ function privacyDonations(lang: "pt" | "en", s: { sponsors: boolean; pix: boolea
 interface Features {
   account: boolean;
   comments: boolean;
+  tips: boolean;
   sponsors: boolean;
   pix: boolean;
   student: boolean;
@@ -143,6 +162,10 @@ function legalBases(lang: "pt" | "en", f: Features) {
       (pt
         ? "Comentários: você publica no GitHub, e nós só moderamos. Base legal: legítimo interesse (art. 7º, IX). Ficam lá até serem apagados."
         : "Comments: you publish them on GitHub, and we only moderate them. Legal basis: legitimate interest (art. 7, IX). They stay there until deleted."),
+    f.tips &&
+      (pt
+        ? "Dicas da comunidade: você publica a dica numa issue do GitHub, e nós só aprovamos o que aparece. Base legal: legítimo interesse (art. 7º, IX). Aparecem enquanto a issue estiver aberta e aprovada."
+        : "Community tips: you publish the tip in a GitHub issue, and we only approve what shows. Legal basis: legitimate interest (art. 7, IX). They show while the issue is open and approved."),
     f.sponsors &&
       (pt
         ? "GitHub Sponsors: o GitHub nos mostra o seu usuário do GitHub, o valor e, se você permitir, o seu e-mail. Usamos para agradecer e para as contas do projeto. Base legal: legítimo interesse e cumprimento de obrigação legal (art. 7º, IX e II)."
@@ -167,6 +190,7 @@ function outsideBrazil(lang: "pt" | "en", f: Features) {
     pt ? "o site (GitHub Pages), o código e as versões do app" : "the website (GitHub Pages), the code and the app releases",
     pt ? "a contagem de estrelas do projeto" : "the project's star count",
     f.comments && (pt ? "os comentários" : "the comments"),
+    f.tips && (pt ? "as dicas da comunidade" : "the community tips"),
     f.sponsors && "GitHub Sponsors",
   ].filter(Boolean) as string[];
   const githubList = github.length > 1 ? `${github.slice(0, -1).join(", ")} ${pt ? "e" : "and"} ${github[github.length - 1]}` : github[0];
@@ -192,11 +216,11 @@ export function privacyPage(ctx: LegalContext): GeneratedPage {
   const n = esc(cfg.marca.nome);
   const student = studentAreaOn(cfg);
   const account = accountOn(cfg) ? withDriveShare(googleAccount[lang], ctx.driveShare ? driveShareText[lang] : "") : "";
-  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "");
+  const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "") + (tipsOn(cfg) ? tips[lang] : "");
   const host = esc(siteHost(cfg));
   const support = supportChannels(cfg);
   const donations = privacyDonations(lang, support);
-  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
+  const features: Features = { account: accountOn(cfg), comments: commentsOn(cfg), tips: tipsOn(cfg), sponsors: support.sponsors, pix: support.pix, student: student };
   const usesAndServices = legalBases(lang, features) + outsideBrazil(lang, features);
   if (lang === "en") {
     const analytics = cfg.analytics

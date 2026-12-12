@@ -20,7 +20,7 @@ R7. Every new text exists in Portuguese and English and does not use "seguro", "
 
 - `data/creator-courses.json` — the curated list (R1)
 - `packages/core/src/creator-courses.ts:75` — `creatorCourseProblems`; `:102` — `readCreatorCourses`; `:127` — `catalogChannels` (R1 to R3)
-- `scripts/data.mjs:261` — `creatorCourseProblems`, the build check (R2)
+- `scripts/data.mjs:278` — `creatorCourseProblems`, the build check (R2)
 - `apps/web/src/features/community/creator-courses.ts:10` — `CREATOR_COURSES`; `:16` — `coursesOfChannel` (R3)
 - `apps/web/src/features/community/CreatorPage.tsx:23` — `CreatorPage`: the courses section and the request (R4, R6)
 - `apps/web/src/features/community/Creators.tsx:28` — `Creators`: "tem curso" (R5)

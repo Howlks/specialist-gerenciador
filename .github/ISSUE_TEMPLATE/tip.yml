@@ -1,0 +1,42 @@
+name: Send a tip · Enviar uma dica
+description: "A short tip about a catalog item. Curation approves it, and it shows on the item. · Uma dica curta sobre um item do catálogo. A curadoria aprova, e ela aparece no item."
+title: "Tip · Dica: "
+labels: [tip]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site fills in "About" when you click **Send a tip** on an item. The tip shows on the site and in the manager as plain text, with your GitHub user, after curation approves it.
+        If you edit the tip after it is approved, it leaves the site until curation approves it again. To take it down, close this issue.
+
+        ---
+
+        O site preenche "Sobre" quando você clica em **Enviar uma dica** num item. A dica aparece no site e no gerenciador como texto simples, com o seu usuário do GitHub, depois que a curadoria aprovar.
+        Se você editar a dica depois de aprovada, ela sai do site até a curadoria aprovar de novo. Para tirar a dica do ar, feche esta issue.
+  - type: input
+    id: about
+    attributes:
+      label: "About · Sobre"
+      description: "item:<id> (the site fills it in). · item:<id> (o site preenche sozinho)."
+      placeholder: "item:..."
+    validations:
+      required: true
+  - type: textarea
+    id: tip
+    attributes:
+      label: "The tip · A dica"
+      description: "From 10 to 400 characters, plain text, no link. · De 10 a 400 letras, texto simples, sem link."
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: "Tip rules · Regras da dica"
+      description: "See CONTRIBUTING.md. · Veja o CONTRIBUTING.md."
+      options:
+        - label: "I read the curation rules. · Li as regras da curadoria."
+          required: true
+        - label: "No link, affiliate code, personal data, key or password in the tip. · Sem link, código de afiliado, dado pessoal, chave ou senha na dica."
+          required: true
+        - label: "I accept that the tip shows on the site and in the manager with my GitHub user. · Aceito que a dica apareça no site e no gerenciador com o meu usuário do GitHub."
+          required: true

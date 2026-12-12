@@ -43,11 +43,11 @@ R24. Every week one issue says what was left behind: the robots failing, the for
 ## Files
 
 - `scripts/pr-policy.mjs:51` — `earlierSlice` (R15); `:62` — `untestedFix` (R16); `:108` — `aiSignatures` (R17); `:134` — `judge`, one line per failing rule; `:161` — `main` and the exit code (R18); `scripts/is-main.mjs:9` — `isMain`
-- `scripts/github.mjs:99` — `paged`, the lists the policy reads; `:33` — the `urgent` label; `:35` — the `robot` label
+- `scripts/github.mjs:105` — `paged`, the lists the policy reads; `:33` — the `urgent` label; `:35` — the `robot` label
 - `.github/workflows/validar.yml:35` — the `policy` job
 - `package.json:25` — `test:root`, every `tests/test-*.mjs` by pattern (R14)
 - `scripts/robot-watch.mjs:34` — `verdict`, what a finished run means; `:44` — `ranWhatFailed`, the jobs read before closing; `:68` — `watch`, the issue opened, commented on, closed or kept; `:94` — `main` and the exit code (R23)
-- `.github/workflows/robot-watch.yml:10` — the workflows watched; `:38` — the `watch` job (R23); `scripts/github.mjs:129` — `runJobs`
+- `.github/workflows/robot-watch.yml:10` — the workflows watched; `:38` — the `watch` job (R23); `scripts/github.mjs:135` — `runJobs`
 - `.github/workflows/seguranca.yml:68`, `.github/workflows/atualizar-catalogo.yml:47` — "Test before saving" (R23a)
 - `docs/STATUS.md` — the registry (R13); `docs/FLOWS.md` — the flows; `.claude/commands/` — the `/slice`, `/bug` and `/handoff` shortcuts
 - `scripts/boundaries.mjs:44` — `specifiers`, what a file imports; `:98` — `judge`, the rule one import breaks and its fix (R1 to R6, R8); `:149` — `violations`; `:165` — `compare`, new and gone against the list (R7); `:172` — `bareErrors` (R9); `:196` — `readModules`

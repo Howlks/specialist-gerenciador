@@ -46,7 +46,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - `scripts/propose.mjs` — `repositoryField` (`scripts/propose.mjs:35`, R1), `alreadyKnown` (`:44`, R3), `repoFacts` (`:56`, R5, its own copy of the stats update's query and count), `detectComponents` (`:107`, R6), `shownName`, `shownPath` and `nameList` (R7, R12), `draftCard` (`:149`, R11), `commentBody` (`:190`, R2, R8, R10, R13), `propose` (`:239`, R2 to R11), `upsertComment` (`:264`, R13), `runIssue` (`:278`, R1, R15, R16) and the command (R17). The address is `githubAddress` from `scripts/security-read.mjs`, which already follows R2
 - `scripts/security.mjs:57` — `scanRepo` (exported, with `base` and the clone's commit) also returns `caminhos`, every path of the tree, and `manifestos`, the `.mcp.json` and `plugin.json` read plus the root `.claude-plugin/marketplace.json`, read only for detection (R4, R6, R9); the daily record does not keep them
 - `scripts/security-rules.mjs:211` — `IGNORE`, already exported (R6); `buildSecurity` with `outsideCatalog` (R9)
-- `scripts/github.mjs:124-125` — `comments` and `updateComment`, the robot's one comment (R13)
+- `scripts/github.mjs:130-131` — `comments` and `updateComment`, the robot's one comment (R13)
 - `.github/workflows/propor-projeto.yml` — the Action (R15, R16)
 - `.github/ISSUE_TEMPLATE/suggest-project.yml:9` — the "Repository · Repositório" label is the key of R1; the description states the format of R2 and that a robot comments
 - `package.json:22` — `propose` script; the test is found by the `npm test` pattern
