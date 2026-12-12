@@ -167,6 +167,16 @@ A reference setup shows how a well-known person or team sets up their AI, as a p
 5. **Takedown.** When the author asks to remove or change a setup, do it the same day, with no questions.
 6. **Cover.** Draw `apps/web/public/covers/<id>.png` like the other covers (no text, nothing taken from the source); without one, the theme cover `theme-reference.png` shows. Then run `npm run added`.
 
+## In-house skill
+
+A skill made by Howlks lives in this repository, in `skills/<id>/SKILL.md`, and enters the catalog as an in-house item (`docs/specs/operations/house-skills.md`). Never create another repository for it.
+
+1. **Folder.** `skills/<id>/SKILL.md` with `name: <id>` and a `description` in the front matter, and no `allowed-tools`. Examples go in `skills/<id>/examples/`.
+2. **Item.** `repo: "Howlks/specialist-gerenciador"`, `kind: "skill"`, `house: 1`, `need: ["node"]` and `"i": { "t": "cmd", "c": ["npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill <id> -a claude-code -g -y"] }`, with the texts in Portuguese and English like any item. It follows the same rules as the showcase, including the new-project warning.
+3. **Seal.** The scan reads the whole repository, and its own rules file gives findings. Add a review to `data/seguranca-revisao.json` that names where they come from and keeps `"nivel": "atencao"`; an in-house item is never reviewed to `ok`.
+4. **No promise.** No text of the skill, the item or its pack promises or guarantees a result; a sentence about a guarantee always negates it ("nada garante", "with no promise"). `tests/test-house-skills.mjs` checks it.
+5. **No cost.** No paid API, key or sign-in. Then run `npm run added` and `node --test tests/test-house-skills.mjs`.
+
 ## Advanced use
 
 Projects that can cause harm when used carelessly or without permission stay in the catalog marked as **advanced use**. Today these are the `reversa` theme (the 5 packs) and the items `remnux-mcp`, `ctf-skills`, `apktool`, `frida`, `objection`, `android-re`, `reverse-api`, `mitmproxy2swagger`, `universal-modder` and `x64dbg-mcp`.
