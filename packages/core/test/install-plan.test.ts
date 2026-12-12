@@ -64,3 +64,30 @@ it('the repo and skilldir clone says which address the existing folder must have
     expect(clone.type === 'exec' && [clone.unlessExists, clone.cloneOf]).toEqual([m.id === 'repo' ? join(BASE, 'repo') : join(H, '.claude', 'skills', 'skill'), m.i.url])
   }
 })
+it('a blocked item has no steps, before any other check, in any AI (security-phase-2 R13)', () => {
+  const blocked = { revisado: { bloqueado: true, nota: 'motivo' } }
+  const cat = fakeCatalog([
+    { id: 'repo', seg: blocked, i: { t: 'repo', url: 'https://github.com/dono/repo', dir: 'repo', all: ['npm i'] } },
+    { id: 'so-mac', seg: blocked, os: { win: 0 } },
+    { id: 'skill', kind: 'skill', env: ['ccpc'], seg: blocked, i: { t: 'skilldir', url: 'https://github.com/dono/skill', dir: 'skill' } },
+  ])
+  const ctx = { os: 'win' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join }
+  for (const m of cat.itens) expect(itemSteps(m, ctx)).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
+  expect(itemSteps(cat.itens[2]!, { ...ctx, ai: 'cursor' })).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
+  expect(itemSteps(cat.itens[0]!, { ...ctx, tx: { blocked: 'blocked by curation' } }).reason).toBe('blocked by curation')
+  // Not exactly true does not block.
+  expect(itemSteps({ ...cat.itens[0]!, seg: { revisado: { bloqueado: 'sim' } } } as never, ctx).status).toBe('install')
+})
+
+it('a pack plan with a blocked item skips only that item, and it asks for no prerequisite and gives no notice', () => {
+  const cat = fakeCatalog([
+    { id: 'livre', need: ['git'], i: { t: 'cmd', c: ['git --version'] } },
+    { id: 'barrado', need: ['node'], seg: { nivel: 'risco', revisado: { bloqueado: true } }, gh: { estrelas: 10 }, i: { t: 'cmd', c: ['npx -y foo@1.0.0'] } },
+  ])
+  cat.pacotes = [{ id: 'combo', name: 'Combo', mods: ['livre', 'barrado'] } as never]
+  const plan = buildPlan(cat.pacotes[0]!.mods, cat, indexCatalog(cat), { os: 'win', base: BASE, home: H, join, hasPrereq: () => false, has: (x) => x === 'winget' })
+  expect(plan.items.map((it) => [it.m.id, it.status, it.steps.length])).toEqual([['livre', 'install', 1], ['barrado', 'skip', 0]])
+  expect(plan.items[1]!.reason).toBe('bloqueado pela curadoria')
+  expect(plan.prereqs.map((p) => p.id)).toEqual(['git'])
+  expect(plan.notices.flatMap((n) => n.items.map((x) => x.m.id))).not.toContain('barrado')
+})

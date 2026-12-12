@@ -10,7 +10,7 @@ Builds the list of steps of each item, the prerequisites and the warnings, for o
 
 R1. `buildPlan` resolves the dependencies, computes `torch` (`cuda` or `cpu`) and returns `ai`, `items`, `prereqs`, `prereqSteps`, `notices`, `warnings`, `installsClaude`. It takes `ai` (`claude`, `cursor` or `codex`; default `claude`, which gives the Claude Code plan of R3 to R13). With `cursor` or `codex`, the `skill`, `mcp`, `plugin` and `mod` items follow the recipe of `planned/manage-cursor-and-codex.md` R10 to R14, and the other kinds keep these rules.
 R2. Each item comes out with a `status` (`install`, `manual` or `skip`) and an `ai`: the destination AI for `skill`, `mcp`, `plugin` and `mod`, `null` for the rest.
-R3. `skip`: the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
+R3. `skip`: curation blocked the item (R27), the item has no version for the system (`os[sistema]` false) or `one` has no command for it.
 R4. `manual`: `open`, `info`, or `repo` without `all`, without `pipLocal` and with a message.
 R5. `cmd`: one `shell` step per command, in the base folder.
 R6. `one`: PowerShell with `-ExecutionPolicy Bypass` on Windows; `bash -c` on Mac and Linux. On Windows the line uses `win`; on Mac and Linux, `mac`.
@@ -34,13 +34,15 @@ R23. `{TORCH}` is only replaced in the `all` commands of `repo`. In `pip.pkgs` a
 R24. The plan checks no folder. The executor does (`packages/cli/src/install/execute.ts:77` and `apps/manager/src/agent/jobs.ts:103`), with `checkClone`, which reads `.git/config` without running git (in a worktree or submodule, `.git` is a file that points to the git folder; in a worktree, the config is that of the common folder, given by `commondir`): an `unlessExists` folder that is a clone of the `cloneOf` address (ignoring case, `.git`, a trailing slash or `git@`) is used as it is, without updating, and the step is skipped; a folder that exists and is not a clone of that address, or is not a clone, makes the step fail with the folder and the address in the message, without touching it.
 R25. Analyzed commit (`pinnedCommit`): a `repo` or `skilldir` item whose `seg.commit` is 40 lowercase hex and whose `i.url` is `https://github.com/<repo>` (any case, with or without `.git`) installs that commit. Right after the clone, in the item's folder, come `git fetch --depth 1 origin <seg.commit>` and `git checkout --detach <seg.commit>` (`checkoutSteps`), both with `afterClone` on that folder. Without `seg.commit`, with a commit in another format or with another address (another owner, another host, a `/tree/…` path), there are no such steps and the clone takes HEAD. Only `repo` and `skilldir`: a plugin through a marketplace and a skill through `npx skills add` do not change. The update reuses `checkoutSteps` without `afterClone` (`planned/security-phase-2.md` R3), with `shallow: false` for a full clone: its fetch has no `--depth 1`, so the clone stays full and keeps its history. The plan adds these steps with `PIN_COMMITS` (on since the manager's status and update follow `seg.commit`, `manager/update-check.md` R23 and `manager/install-update-toggle-remove.md` R6) unless `pinCommits` in the context says otherwise.
 R26. An `exec` step with `afterClone` runs only when the `unlessExists` step of that folder ran in the same run; when that step was skipped (the folder already had the clone, R24), it is skipped too, so a folder that already existed does not change. When an `afterClone` step fails (the server no longer has the commit, the network dropped) or is cancelled, the executor removes that folder, which the same run had just cloned: no clone stays at a commit that was not analyzed, and the next install clones again instead of reusing it (R24). The terminal (`core/cli-install.md` R31) and the manager (`manager/job-queue.md` R8) follow it.
+R27. Blocked item: `isBlockedItem` is true when `seg.revisado.bloqueado` is exactly `true` (curation, `operations/catalog-security.md` R2). `itemSteps` returns `{ status: 'skip', reason: TXT.blocked, steps: [] }` before any other check, in any AI and on any system; `TXT.blocked` is "bloqueado pela curadoria" ("blocked by curation" in the manager's `STEP_TX_EN`). In a pack or with dependencies only that item is skipped: it asks for no prerequisite and gives no warning (R15, R19), and the rest installs. `blockedNote` gives curation's reason (`seg.revisado.nota`, `notaEn` in English when present). The site, the manager and the connector use these two helpers, never their own rule.
 
 ## Files
 
-- `packages/core/src/plan.ts:85` — `itemSteps`
+- `packages/core/src/plan.ts:87` — `itemSteps`
+- `packages/core/src/filters.ts:56` — `isBlockedItem`; `:59` — `blockedNote` (R27)
 - `packages/core/src/node/clone.ts:61` — `checkClone`, the folder that already exists in place of the clone
-- `packages/core/src/plan.ts:191` — `planNotices`; `:212` — `planWarnings`
-- `packages/core/src/plan.ts:281` — `buildPlan`
+- `packages/core/src/plan.ts:195` — `planNotices`; `:216` — `planWarnings`
+- `packages/core/src/plan.ts:285` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
 - `packages/core/src/catalog.ts:328` — `isNew`; `:331` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
@@ -57,6 +59,7 @@ R26. An `exec` step with `afterClone` runs only when the `unlessExists` step of 
 - `packages/core/test/ai-recipe.test.ts` — `ai` on each item, the same plan with `ai: claude`, the Cursor and Codex recipe (R1, R2), and the analyzed commit on a Cursor `skilldir` clone (R25)
 - `packages/core/test/pinning.test.ts` — R25: `repo` and `skilldir` with `seg.commit` get the fetch and checkout after the clone; any case and `.git` in the address; without `seg.commit`, with a short or flag-like commit, with another address or another install type, the plan is the HEAD one; with `pinCommits: false` the plan is the HEAD one too, and `PIN_COMMITS` is on; the update form without `afterClone`
 - `packages/cli/test/pinned-clone.test.ts` — R25 and R26 with real git on a local repository (`file://`) with two commits: the fresh clone ends detached at the first one; a folder that already had the clone stays at the second; a commit the server does not have fails the item, removes the fresh clone and a retry clones again. `apps/manager/tests/agent/install-plan.test.ts` — R26 in the queue: fetch and checkout only after a fresh clone, skipped for an existing clone; a failed fetch removes the fresh clone and the next install clones again
+- `packages/core/test/install-plan.test.ts` — R27: a blocked `repo`, a blocked item with no version for the system and a blocked skill for Cursor have no steps, with the reason in `tx`; a pack plan skips only the blocked item, without its prerequisite or warning. `packages/core/test/filters.test.ts` — `isBlockedItem` and `blockedNote`
 - No test for `found: null` (R16).
 
 ## Known failures

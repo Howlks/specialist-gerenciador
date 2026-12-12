@@ -21,7 +21,7 @@ import { useInstalled } from '../installed/useInstalled'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { useVerdict } from '../my-pc/usePC'
 import { packVerdict } from '../my-pc/verdict'
-import { withRisk } from '../security/security'
+import { isBlocked, withRisk } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
 import { packVideos } from '@specialist-agent/core/media'
 import { Videos } from '../media/VideoCard'
@@ -109,7 +109,10 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
   const hasApp = useHasApp()
   const { add } = useSetupActions()
   const { items, missing, nInst } = state
-  const pending = (missing.length ? missing : items).map((m) => m.id)
+  // An item curation blocked stays out of the add and the one-click install (security-phase-2 R13); the rest goes.
+  const blocked = missing.filter(isBlocked)
+  const addable = missing.filter((m) => !isBlocked(m))
+  const pending = addable.map((m) => m.id)
   const name = T.tx(pack, 'name')
   return (
     <>
@@ -128,15 +131,16 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
             {T.t('pk.allInst')}
           </span>
         ) : (
-          <Button size="sm" variant={card ? undefined : 'pri'} icon="plug" onClick={() => add(missing.map((m) => m.id), name)}>
-            {nInst ? T.tn('pk.addMiss', missing.length) : T.t('pk.add')}
+          <Button size="sm" variant={card ? undefined : 'pri'} icon="plug" disabled={!addable.length} onClick={() => add(pending, name)}>
+            {addable.length && (nInst || blocked.length) ? T.tn('pk.addMiss', addable.length) : T.t('pk.add')}
           </Button>
         )}
       </div>
+      {blocked.length > 0 && <p className="note" data-blocked="">{T.t('seg.packBlocked', { x: blocked.map((m) => T.name(m)).join(', ') })}</p>}
       {!card && hasApp && (
         <AppLinks
-          ids={missing.length ? pending : []}
-          combo={missing.length === items.length ? pack.id : undefined}
+          ids={pending}
+          combo={addable.length === items.length ? pack.id : undefined}
           remove={nInst ? items.filter((m) => installed(m.id)).map((m) => m.id) : undefined}
         />
       )}

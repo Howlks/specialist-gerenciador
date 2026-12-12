@@ -13,6 +13,7 @@ import { ItemMarks } from '../installed/ItemMarks'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { useVerdict } from '../my-pc/usePC'
 import { SecuritySeal } from '../security/SecuritySeal'
+import { blockedReason } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
 import { Cables } from './Cables'
 import s from './ItemCard.module.css'
@@ -38,6 +39,9 @@ export function ItemCard({ item }: { item: Item }) {
   const v = useVerdict()(item)
   const on = setup.includes(item.id)
   const name = T.name(item)
+  // Curation blocked it (security-phase-2 R13): the button says so and is disabled; one already in the setup can come out.
+  const reason = blockedReason(item, T)
+  const locked = !!reason && !on
   return (
     <article className={[s.card, on && s.on].filter(Boolean).join(' ')} onClick={() => openItem(item.id)}>
       <div className={s.top}>
@@ -46,14 +50,16 @@ export function ItemCard({ item }: { item: Item }) {
           type="button"
           className={s.plug}
           aria-pressed={on}
-          aria-label={T.t(on ? 'card.unplugAria' : 'card.plugAria', { x: name })}
+          aria-label={locked ? `${name}: ${reason}` : T.t(on ? 'card.unplugAria' : 'card.plugAria', { x: name })}
+          title={locked ? reason : undefined}
+          disabled={locked}
           onClick={(e) => {
             e.stopPropagation()
             toggle(item.id)
           }}
         >
-          <Icon name={on ? 'check' : 'plug'} />
-          {T.t(on ? 'card.plugged' : 'card.plug')}
+          <Icon name={locked ? 'x' : on ? 'check' : 'plug'} />
+          {locked ? T.t('seg.label.bloqueado') : T.t(on ? 'card.plugged' : 'card.plug')}
         </button>
       </div>
       <button type="button" className={s.name} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>

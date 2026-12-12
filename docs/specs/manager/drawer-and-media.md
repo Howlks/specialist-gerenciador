@@ -36,6 +36,7 @@ R25. What goes in each tab. "Visão geral": the installed status with the check 
 R26. A section with nothing to show does not exist, and neither does a tab with nothing: an installed thing outside the catalog has only "Visão geral", "Instalar" and "Detalhes". The one exception is the preview, which keeps its honest empty state (R16).
 R27. Video thumbnails depend on the feed switch `app.videoThumbnails` (`data/config.json`, published in `app.json` only as `true`, `operations/data-pipeline.md` R7). Off (the default, and also when the feed lacks it or brings anything other than `true`): each card is the text card (title, creator and platform), nothing is asked of YouTube before the click and the content policy's `img-src` does not have `https://i.ytimg.com`. On: a YouTube card shows the thumbnail from `THUMBNAIL_ORIGIN` (`videoThumbnail`, `core/media.md` R10), lazy and with no referrer, and the agent adds `THUMBNAIL_ORIGIN` to `img-src` (`local-server.md` R12), read from the feed at each page it serves. A thumbnail that does not load (for example, the feed turned the switch on after the window opened) falls back to the text card. Instagram always has the text card. The packs screen uses the same card (`packs-screen.md` R16).
 R28. An MCP connector's tools (`core/connector-tools.md` R6, R7): the author's list from the catalog, with the day it was checked and the "~N tokens" estimate. On an installed connector that `specialist-agent context --measure` measured (opened by key, or by id from the catalog, which reads the installed entry for it), the measured cost replaces the estimate, and the measured list shows when its tools are not the listed ones; an installed connector outside the catalog shows its measured list alone. Without a list or a measurement, the section does not exist (R26).
+R29. An item curation blocked (`core/install-plan.md` R27): "Instalar" (R11) is disabled, with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note under the buttons, named by `aria-describedby`. "Já tenho" stays.
 
 ## Files
 
@@ -43,7 +44,7 @@ R28. An MCP connector's tools (`core/connector-tools.md` R6, R7): the author's l
 - `apps/manager/src/interface/src/components/Tabs.tsx:25` — `Tabs`, roles and keyboard (R24)
 - `apps/manager/src/interface/src/components/Drawer.tsx:21` — fixed header and the body that scrolls (R22, R24)
 - `apps/manager/src/interface/src/features/drawer/EntryDetails.tsx:24` — installed part: `EntryOverview`; `:59` — `EntryInstall`; `:112` — `EntryFacts`; `:54` — `hasEntryInstallPart`
-- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:19` — catalog part: `CatalogOverview`; `:62` — `CatalogInstall`; `:98` — `CatalogFacts`
+- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:19` — catalog part: `CatalogOverview`; `:63` — `CatalogInstall`; `:106` — `CatalogFacts`
 - `apps/manager/src/interface/src/features/drawer/ConnectorTools.tsx:23` — `ConnectorTools`, a connector's tools (R28)
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — security
 - `apps/manager/src/interface/src/features/media/Media.tsx:18` — preview; `:106` — videos, with the language badge and the thumbnail (R17, R27)
@@ -53,6 +54,7 @@ R28. An MCP connector's tools (`core/connector-tools.md` R6, R7): the author's l
 - `apps/manager/src/interface/src/App.tsx:26` — `Esc` shortcut
 - `apps/manager/src/agent/claude.ts:193` — plugin tokens
 - `packages/core/src/media.ts` — video and player rules
+- `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:63` — `CatalogInstall`, "Instalar" disabled for a blocked item; `apps/manager/src/interface/src/lib/catalog.ts:55` — `isBlocked`; `:57` — `blockedReason` (R29)
 
 ## Tests
 
@@ -70,6 +72,7 @@ R28. An MCP connector's tools (`core/connector-tools.md` R6, R7): the author's l
 - `apps/manager/tests/interface/ux-audit.test.tsx` — each check result and a risk finding named for the screen reader (R12).
 - `apps/manager/tests/interface/texts-and-ci.test.ts` — seal texts, in both languages and in the core filter, without verified, safe or guaranteed (R12).
 - `apps/manager/tests/interface/security-label.test.tsx` — the label next to the seal, none for `risco`, and the date line with and without the commit, in both languages (R12).
+- `apps/manager/tests/interface/blocked-item.test.tsx` — R29: "Instalar" disabled with the reason, in both languages
 
 ## Known failures
 

@@ -24,6 +24,7 @@ export const base = {
   'seg.reviewed': 'Reviewed by our curators.',
   'seg.how': 'How we analyze',
   'seg.packRisk': 'One item in this pack did not pass the security analysis.',
+  'seg.packBlocked': (names) => `Blocked by curation, left out of the install: ${names}.`,
   'seg.installedRisk': (names) => `${names.length === 1 ? names[0] + ' did not pass' : names.length + ' installed items did not pass'} this week's security analysis. See what was found and consider disabling or removing it.`,
   'seg.see': 'See what was found',
   'segc.origem': 'Installs from the original repository or the maker',

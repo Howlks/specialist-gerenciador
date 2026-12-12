@@ -26,11 +26,12 @@ R15. Installing a pack does not apply any context controller profile. The defaul
 R16. The videos in "Prévia e vídeos" use the drawer's card (`drawer-and-media.md` R17 and R27): the PT or EN badge, and the YouTube thumbnail from `i.ytimg.com` only with the feed switch `app.videoThumbnails` on (off, the text card). The section starts closed and the thumbnails are lazy, so the window only asks for them when "Prévia e vídeos" opens.
 R17. With no pack to show (empty catalog), the body shows the "Nenhum pack para mostrar" (No packs to show) empty state.
 R18. The card opens with the pack's cover, the one the site shows ([../site/pack-cover.md](../site/pack-cover.md) R8): the `cover` of the catalog (`/covers/<name>.png`, the pack's own or its theme's, chosen by the data build) at `SITE_ORIGIN`, the only origin the window's content policy lets images come from. Any other shape, or no `cover`, shows no cover. From edge to edge, cropped to 16 by 9, with an empty `alt` (the name is the title), the 1200 by 630 size in `width` and `height`, loaded only near the screen and with no referrer. When the image fails (no network or a broken file), the card stays, without the cover.
+R19. A missing item curation blocked (`core/install-plan.md` R27) stays out of R5: the button opens the plan with the other missing items and counts only them, a line names it ("Bloqueado pela curadoria, fica fora da instalação: X." / "Blocked by curation, left out of the install: X."), and with only blocked items missing the button is disabled.
 
 ## Files
 
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
-- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:65` — `packCoverSrc` (R18)
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:74` — `packCoverSrc` (R18)
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:68` — the screen and the theme chips
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/manager/src/interface/src/components/Minis.tsx:11` — item pills, with "Instalado" (Installed) for the screen reader (R10)
@@ -38,6 +39,7 @@ R18. The card opens with the pack's cover, the one the site shows ([../site/pack
 - `packages/core/src/media.ts:59` — order and choice of the pack's videos
 - `apps/manager/src/interface/src/state/store.ts:155` — theme filter in memory
 - `apps/manager/src/interface/src/i18n/pt/base.ts:155` — button and progress texts
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:35` — `PackCard`, the blocked items left out (R19)
 
 ## Tests
 
@@ -48,6 +50,7 @@ R18. The card opens with the pack's cover, the one the site shows ([../site/pack
 - `apps/manager/tests/interface/ux-audit.test.tsx` — the named theme group and a stored theme with no pack falling back to "todos" (R2); the button name with the pack (R5); the installed item named for the screen reader (R10); the empty state (R17).
 - `apps/manager/tests/agent/ux-audit-styles.test.ts` — the foot that wraps (R5).
 - The progress, the button texts and the advanced-use warning have no test of their own.
+- `apps/manager/tests/interface/blocked-item.test.tsx` — R19: the plan asks only for the other missing items and the line names the blocked one; disabled with only blocked items missing, in English
 
 ## Known failures
 

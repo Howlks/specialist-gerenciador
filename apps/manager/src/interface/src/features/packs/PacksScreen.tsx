@@ -5,7 +5,7 @@ import { Bar, Empty } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { Minis } from '../../components/Minis'
-import { isAdvanced, packCoverSrc, securityLevel } from '../../lib/catalog'
+import { isAdvanced, isBlocked, packCoverSrc, securityLevel } from '../../lib/catalog'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
@@ -38,10 +38,13 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
   const byId = useUi((st) => st.byId)
   const mods = p.mods.filter((id) => byId[id])
   const got = mods.filter((id) => have.has(id))
-  const miss = mods.filter((id) => !have.has(id))
+  const missing = mods.filter((id) => !have.has(id))
+  // An item curation blocked stays out of the pack's install (security-phase-2 R13): the button installs the rest.
+  const blocked = missing.filter((id) => isBlocked(byId[id]))
+  const miss = missing.filter((id) => !isBlocked(byId[id]))
   const pct = Math.round((got.length / Math.max(1, mods.length)) * 100)
   // The visible text, and for the screen reader the same text with the pack's name (R5).
-  const action = got.length ? t('a.completeN', miss.length) : t('a.installPack')
+  const action = got.length || blocked.length ? t('a.completeN', miss.length) : t('a.installPack')
   return (
     <article className={s.pack}>
       <PackCover p={p} />
@@ -69,10 +72,19 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
           <Button variant="pri" small aria-label={t('a.named', action, ptx(p, 'name'))} onClick={() => void a.openPlan(miss, 'app')}>
             {action}
           </Button>
+        ) : blocked.length ? (
+          <Button variant="pri" small disabled>
+            {t('a.installPack')}
+          </Button>
         ) : (
           <Got>{t('pack.done')}</Got>
         )}
       </div>
+      {blocked.length > 0 && (
+        <p className={s.goal} data-blocked="">
+          {t('seg.packBlocked', blocked.map((id) => tx(byId[id], 'name')).join(', '))}
+        </p>
+      )}
     </article>
   )
 }

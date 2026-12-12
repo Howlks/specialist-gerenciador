@@ -42,6 +42,7 @@ R31. The top bar has "Relatório de segurança" (Security report), always: it op
 R32. AI filter, under the type chips: with entries of more than one AI in the open tab, chips "Todas as IAs" (All AIs), "Claude Code", "Cursor" and "Codex", each with its count, only the AIs with at least 1 entry; an entry without an AI (program, folder, marked item) only shows in "Todas as IAs" (`manager-across-ais.md` R9).
 R33. Screen reader and keyboard: the status chips are a group named "Filtrar por situação" (Filter by status), the type chips a group named "Filtrar por tipo" (Filter by type) and the AI chips a group named "Filtrar por IA" (Filter by AI). The column headers of the switch and of the actions have a name only for the screen reader: "Ativado" (Enabled) and "Ações" (Actions). The suggestion cards are named by their title, and their "Instalar" (Install) and "Completar" (Complete) buttons carry the name: "Instalar: `<nome>`" (Install: `<name>`). A pack card opens its first missing item (R19), so it is named by that item and the pack: "`<item>`, do pack `<pack>`" (`<item>`, from the `<pack>` pack). A focused row shows its outline inside the table, so the table's rounded border does not cut it.
 R34. Text contrast, for the whole window, in light and dark: the text colors reach 4.5:1 on the backgrounds they sit on. The window overrides the brand's `--faint` (`apps/manager/src/interface/src/styles/app-tokens.css`) with a darker tone in light and a lighter one in dark, and the text of the soft pills and tags ("Atualização" (Update), "Atualizado" (Up to date), "Parado há 1 ano" (Stale for a year)) and of the open tab's count use `--up-text`, `--ok-text` and `--slow-text`, which are darker than `--copper`, `--ok` and `--slow` in light and the same in dark. Copper text (links, the suggestion eyebrow, "Prévia e vídeos" (Preview and videos), the check strip label, the selected tab's count in the drawer tabs and the copper hovers) uses `--copper-text`, because `--copper` is under 4.5:1 on `--bg`, `--panel` and `--copper-soft` in light; icons keep `--copper` (3:1 is enough for them). No text is faded with `opacity`: only disabled or busy controls and the entrance and pulse animations use it. A disabled item's name turns `--muted` and its source line keeps `--faint`, and a chip's count keeps the chip's color.
+R35. A blocked item (`core/install-plan.md` R27) is not suggested in R19, nor counted as missing in a pack suggestion. In "Escolhidos no site" (Chosen on the website) its button reads "Bloqueado pela curadoria" ("Blocked by curation") and is disabled, its name and tip carry curation's note, and "Instalar os N" (Install the N) leaves it out.
 
 ## Files
 
@@ -53,14 +54,14 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/src/interface/src/styles/app-tokens.css:4` — the window's text tones (R34)
 - `apps/manager/src/interface/src/components/Chip.tsx:6` — `Chips` with a group name (R33)
 - `apps/manager/src/interface/src/styles/global.css:18` — reduced motion with the `data-pulse` exception (R26); the marked elements in `apps/manager/src/interface/src/components/Badges.tsx:81` — `Spinner` and `apps/manager/src/interface/src/components/Logo.tsx:47` — `ScanCube`
-- `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:13` — suggestions
-- `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:8` — chosen on the website
+- `apps/manager/src/interface/src/features/installed/suggestion-rules.ts:14` — suggestions, with no blocked item (R35)
+- `apps/manager/src/interface/src/features/installed/ChosenOnSite.tsx:9` — chosen on the website; `:17` — the blocked reason (R35)
 - `apps/manager/src/interface/src/state/derived.ts:10` — status, counts, name, version and usage; `:191` — `tabOf`; `:194` — `isFirstCheck`
 - `apps/manager/src/interface/src/state/store.ts:82` — `installed` (filters and open tab); `:112` — `checkPanelHidden`
 - `apps/manager/src/interface/src/state/actions.ts:164` — check; `:173` — update; `:178` — update all; `:185` — enable/disable; `:389` — `hideCheckPanel`
 - `apps/manager/src/interface/src/state/events.ts:13` — job event that clears the item's busy state
 - `apps/manager/src/interface/src/api/demo/index.ts:58` — `phase` (the `first-run` demo scenario: the first read and the first check)
-- `apps/manager/src/agent/rpc.ts:183` — `update`; `:197` — `toggle` in the agent
+- `apps/manager/src/agent/rpc.ts:187` — `update`; `:201` — `toggle` in the agent
 
 ## Tests
 
@@ -72,7 +73,8 @@ R34. Text contrast, for the whole window, in light and dark: the text colors rea
 - `apps/manager/tests/agent/ux-audit-styles.test.ts` — every text color against its backgrounds, in light and dark, the pairs as they show on screen (chip count, disabled row, "desativado" mark, copper text), no text faded with `opacity` and no text in plain `--copper`, the dark tones equal from the system and from the setting, and the pills on the text tones (R34); the row outline inside the table and the name cut without the marks (R33, R16).
 - `apps/manager/tests/interface/security-report.test.tsx` — the "Relatório de segurança" button opens the view (R31).
 - `apps/manager/tests/interface/app.test.tsx` — the AI chips with their counts and the filter, in a group named "Filtrar por IA" (Filter by AI) in both languages; `—` in the uses of a Cursor entry (R13, R32, R33).
-- The rest of the suggestions, the status and type filters themselves and "Escolhidos no site" (Chosen on the website) on this screen have no test.
+- `apps/manager/tests/interface/blocked-item.test.tsx` — R35: no suggestion names a blocked item; the blocked row's button disabled with the reason and "Instalar os 2" without it.
+- The rest of the suggestions, the status and type filters themselves and the rest of "Escolhidos no site" (Chosen on the website) on this screen have no test.
 
 ## Known failures
 

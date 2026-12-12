@@ -1,6 +1,7 @@
 // PowerShell script for Windows: prerequisites with winget, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
+import { isBlocked } from '../security/security'
 import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, quoteWithVar, torch, winMcp, type ScriptContext } from './common'
 
 function prerequisite(n: string, c: ScriptContext): string {
@@ -35,6 +36,11 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   const n = psQuote(c.T.name(m))
   const chk = ' ; if ($LASTEXITCODE -ne 0) { $erro = $true }'
   L.push(`Passo "${n}"`)
+  // Curation blocked it (security-phase-2 R13): skipped before any other check, as in the core plan.
+  if (isBlocked(m)) {
+    L.push(`Write-Host "${psQuote(c.T.t('sw.blocked', { x: n }))}" -ForegroundColor DarkYellow`, `$pulados += "${n}"`)
+    return L
+  }
   // No Windows version, or a one-line install with no Windows command: skipped, as in the core plan.
   if (!m.os.win || (i.t === 'one' && !i.win?.trim())) {
     L.push(`Write-Host "${psQuote(c.T.t('sw.noOs', { x: n, os: 'Windows' }))}" -ForegroundColor DarkYellow`, `$pulados += "${n}"`)

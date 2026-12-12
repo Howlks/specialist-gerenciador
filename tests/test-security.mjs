@@ -211,7 +211,31 @@ test("seal: 8 checks, level from the worst finding and the curation review on to
   assert.equal(officialWithoutLicense.nivel, "ok");
   const reviewed = buildSecurity({ item, stats: { ...stats, estrelas: 50 }, revisao: { nivel: "ok", nota: "conferido" }, hoje });
   assert.equal(reviewed.revisado.nivel, "ok");
+  assert.equal(reviewed.revisado.bloqueado, undefined, "a review without bloqueado does not block");
   assert.equal(overallLevel([{ nivel: "info" }]), "ok");
+});
+
+test("seal: a review with bloqueado writes it, with and without nivel (security-phase-2 R13)", async () => {
+  const item = { id: "x", repo: "dono/x", kind: "plugin", i: { t: "cmd", c: ["claude plugin marketplace add dono/x", "claude plugin install x@x"] } };
+  const stats = { estrelas: 50, contribuidores: 5, licenca: "MIT", push: "2026-10-20" };
+  const hoje = Date.parse("2026-11-01");
+  const withLevel = buildSecurity({ item, stats, revisao: { nivel: "risco", bloqueado: true, nota: "motivo", notaEn: "reason" }, hoje });
+  assert.deepEqual(withLevel.revisado, { nivel: "risco", nota: "motivo", notaEn: "reason", bloqueado: true });
+  const onlyBlocked = buildSecurity({ item, stats, revisao: { bloqueado: true, nota: "motivo" }, hoje });
+  assert.deepEqual(onlyBlocked.revisado, { nota: "motivo", notaEn: "", bloqueado: true }, "no nivel: the effective level stays the scan's");
+  assert.equal(onlyBlocked.nivel, "atencao");
+  // Only exactly true blocks; a review with neither a valid nivel nor bloqueado writes nothing.
+  assert.equal(buildSecurity({ item, stats, revisao: { nivel: "ok", bloqueado: "sim" }, hoje }).revisado.bloqueado, undefined);
+  assert.equal(buildSecurity({ item, stats, revisao: { nota: "x" }, hoje }).revisado, undefined);
+  // The public catalog carries it, every validator accepts it and the effective level is the scan's.
+  const { validateCatalog } = await import("../packages/core/src/catalog.ts");
+  const catalogo = read("data/catalogo.json");
+  const target = catalogo.itens[0];
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: { [target.id]: { bloqueado: true, nota: "motivo" } } });
+  const out = pub.itens.find((m) => m.id === target.id);
+  assert.equal(out.seg.revisado.bloqueado, true);
+  assert.equal(out.seg.revisado.nivel, undefined);
+  assert.deepEqual(validateCatalog(pub), []);
 });
 
 test("public catalog: every item has a seal, without a code snippet", () => {

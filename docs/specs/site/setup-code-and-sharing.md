@@ -41,7 +41,7 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 - `apps/web/src/features/layout/UrlEffects.tsx:46` — `?setup=`
 - `apps/web/src/features/layout/Frame.tsx:38` — where `UrlEffects` is mounted
 - `apps/web/src/features/packs/ImportCode.tsx:19` — paste the code
-- `apps/web/src/features/setup/useSetup.ts:26` — `add` and the toasts
+- `apps/web/src/features/setup/useSetup.ts:29` — `add` and the toasts
 
 ## Tests
 

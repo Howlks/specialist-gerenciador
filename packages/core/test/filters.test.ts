@@ -332,4 +332,20 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(securityLabel(item({ t: 'cmd', c: ['uvx serena@0.1.4 start'] }, {}), { commitPinned: false })).toBe('fixado')
     expect(securityLabel(item(skilldir, { commit: COMMIT, revisado: { bloqueado: true } }), { commitPinned: false })).toBe('bloqueado')
   })
+
+  it('isBlockedItem and blockedNote: only bloqueado exactly true, with the curation note in each language', async () => {
+    const { isBlockedItem, blockedNote } = await import('../src/filters.ts')
+    const blocked = item(skilldir, { revisado: { bloqueado: true, nota: ' motivo ', notaEn: 'reason' } })
+    expect(isBlockedItem(blocked)).toBe(true)
+    expect(blockedNote(blocked)).toBe('motivo')
+    expect(blockedNote(blocked, 'en')).toBe('reason')
+    // Without an English note, the Portuguese one; without a note, empty.
+    expect(blockedNote(item(skilldir, { revisado: { bloqueado: true, nota: 'motivo' } }), 'en')).toBe('motivo')
+    expect(blockedNote(item(skilldir, { revisado: { bloqueado: true } }))).toBe('')
+    for (const seg of [{ revisado: { bloqueado: 'sim', nota: 'x' } }, { revisado: { nivel: 'risco', nota: 'x' } }, { revisado: null }, {}, null]) {
+      expect(isBlockedItem(item(skilldir, seg))).toBe(false)
+      expect(blockedNote(item(skilldir, seg))).toBe('')
+    }
+    expect(isBlockedItem(null)).toBe(false)
+  })
 })

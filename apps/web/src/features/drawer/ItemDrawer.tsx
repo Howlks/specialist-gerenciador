@@ -3,7 +3,7 @@
 // overview, install, videos (only with videos), security and details. A tab, a section or a block with nothing to show
 // does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
 import Link from 'next/link'
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { advancedItem, itemById, PACKS, type Item } from '@/lib/catalog'
 import { itemRoute, packRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
@@ -27,6 +27,8 @@ import { VERDICT_COLOR } from '../my-pc/verdict'
 import { useVerdict } from '../my-pc/usePC'
 import { SecuritySection } from '../security/SecuritySection'
 import { SecuritySeal } from '../security/SecuritySeal'
+import { BlockedReason } from '../security/BlockedReason'
+import { blockedReason, isBlocked } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
 import { Videos } from '../media/VideoCard'
 import { Preview } from '../media/Preview'
@@ -79,6 +81,9 @@ export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void
   const { setup } = useAppState()
   const { toggle } = useSetupActions()
   const on = setup.includes(item.id)
+  // Curation blocked it (security-phase-2 R13): it cannot go in; one already in the setup can still come out.
+  const blocked = isBlocked(item)
+  const reasonId = useId()
   const [owner, ...rest] = item.repo.split('/')
   const Title = onClose ? 'h2' : 'h1'
   return (
@@ -114,10 +119,19 @@ export function ItemHeader({ item, onClose }: { item: Item; onClose?: () => void
           {/* A risk marker, not decoration: the full warning opens the overview. */}
           {advancedItem(item) && <Tag kind="advanced">{T.t('adv.tag')}</Tag>}
         </div>
-        <Button className={s.plug} variant={on ? undefined : 'pri'} icon={on ? 'check' : 'plug'} aria-pressed={on} onClick={() => toggle(item.id)}>
+        <Button
+          className={s.plug}
+          variant={on ? undefined : 'pri'}
+          icon={on ? 'check' : 'plug'}
+          aria-pressed={on}
+          disabled={blocked && !on}
+          aria-describedby={blocked ? reasonId : undefined}
+          onClick={() => toggle(item.id)}
+        >
           {T.t(on ? 'dr.plugged' : 'dr.plug')}
         </Button>
       </div>
+      {blocked && <BlockedReason item={item} id={reasonId} />}
     </>
   )
 }
@@ -226,13 +240,14 @@ function InPacks({ item }: { item: Item }) {
 }
 
 function Install({ item }: { item: Item }) {
+  const T = useT()
   const hasApp = useHasApp()
   return (
     <>
       <ItemMarks id={item.id} semSetup />
       {hasApp && (
         <div className={s.oneClick}>
-          <AppLinks ids={[item.id]} ask remove={[item.id]} />
+          <AppLinks ids={[item.id]} ask remove={[item.id]} blocked={blockedReason(item, T)} />
         </div>
       )}
       <ScriptItem item={item} />

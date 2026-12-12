@@ -11,7 +11,7 @@ import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { ItemCard } from '../../components/ItemCard'
 import { SecurityBadge } from '../../components/SecurityBadge'
-import { isAdvanced, isAdvancedItem, securityLevel } from '../../lib/catalog'
+import { blockedReason, isAdvanced, isAdvancedItem, isBlocked, securityLevel } from '../../lib/catalog'
 import { useActions, useI18n, useUi } from '../../state/context'
 import s from './Community.module.css'
 
@@ -36,8 +36,11 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
   const byId = useUi((st) => st.byId)
   const packs = useUi((st) => st.catalog.pacotes)
   const items = p.items.map((id) => byId[id]).filter((m): m is CatalogItem => !!m)
-  const miss = items.filter((m) => !have.has(m.id)).map((m) => m.id)
-  const got = items.length - miss.length
+  const missing = items.filter((m) => !have.has(m.id))
+  // Curation blocked it (security-phase-2 R13): it stays out of the install, and the card says so.
+  const blocked = missing.filter((m) => isBlocked(m))
+  const miss = missing.filter((m) => !isBlocked(m)).map((m) => m.id)
+  const got = items.length - missing.length
   return (
     <article className={s.pack} aria-label={p.title}>
       <div className={s.row}>
@@ -57,6 +60,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
           </li>
         ))}
       </ul>
+      {blocked.length ? <p className={s.sub}>{t('seg.packBlocked', blocked.map((m) => tx(m, 'name')).join(', '))}</p> : null}
       <Bar percent={Math.round((got / Math.max(1, items.length)) * 100)} />
       <div className={s.foot}>
         <span className={s.progress}>{t('pack.progress', got, items.length)}</span>
@@ -68,7 +72,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
           <Button variant="pri" small onClick={() => void a.openPlan(miss, 'app')}>
             {t('a.completeN', miss.length)}
           </Button>
-        ) : (
+        ) : blocked.length ? null : (
           <Got>{t('pack.done')}</Got>
         )}
       </div>
@@ -106,7 +110,7 @@ export function trendingTop(entries: readonly Entry[], ctx: FilterContext, max =
 }
 
 export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ctx: FilterContext; have: Set<string> }) {
-  const { t, tx, lab, fmtNum } = useI18n()
+  const { t, tx, lab, fmtNum, lang } = useI18n()
   const a = useActions()
   const byId = useUi((st) => st.byId)
   const top = useMemo(() => trendingTop(entries, ctx), [entries, ctx])
@@ -118,6 +122,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
           const m = byId[e.id]
           if (!m) return []
           const gain = e.attrs.trending ?? 0
+          const blocked = blockedReason(m, t('seg.label.bloqueado'), lang)
           return [
             <ItemCard
               key={m.id}
@@ -140,8 +145,14 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
                 have.has(m.id) ? (
                   <Got>{t('got')}</Got>
                 ) : (
-                  <Button small onClick={(ev) => (ev.stopPropagation(), void a.openPlan([m.id], 'app'))}>
-                    {t('a.install')}
+                  <Button
+                    small
+                    aria-label={blocked ? `: ${blocked}` : undefined}
+                    title={blocked || undefined}
+                    disabled={!!blocked}
+                    onClick={(ev) => (ev.stopPropagation(), void a.openPlan([m.id], 'app'))}
+                  >
+                    {blocked ? t('seg.label.bloqueado') : t('a.install')}
                   </Button>
                 )
               }

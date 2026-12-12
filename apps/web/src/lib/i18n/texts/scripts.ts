@@ -16,6 +16,7 @@ export const scripts = {
   "sw.docker": ["Abra o Docker Desktop uma vez antes de usar. Ele pode pedir para reiniciar o PC.", "Open Docker Desktop once before using it. It may ask you to restart the PC."],
   "sw.claude": ["Instalando o Claude Code...", "Installing Claude Code..."],
   "sw.noOs": ["{x} nao tem versao para {os}. Pulado.", "{x} has no {os} version. Skipped."],
+  "sw.blocked": ["{x} foi bloqueado pela curadoria. Pulado.", "{x} is blocked by curation. Skipped."],
   "sw.getLink": ["{x} se instala pela pagina oficial. O link esta no resumo, no final.", "{x} installs from its official page. The link is in the summary at the end."],
   "sw.links": ["Links para terminar, abra quando quiser:", "Links to finish, open them whenever you like:"],
   "sw.quiet": ["Sem abrir o navegador e sem aviso de versao nova: o app do Specialist Agent avisa as atualizacoes.", "No browser tabs and no new-version popups: the Specialist Agent app shows updates."],

@@ -10,6 +10,7 @@ import { ExternalLink } from '../../components/ExternalLink'
 import { Icon } from '../../components/Icon'
 import { Minis } from '../../components/Minis'
 import { useVerdict } from '../../hooks/useVerdict'
+import { blockedReason } from '../../lib/catalog'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedItemNotice } from '../advanced/AdvancedNotice'
 import { CloudOffer } from '../pc/CloudOffer'
@@ -60,11 +61,13 @@ export function CatalogOverview({ item: m, measured }: { item: CatalogItem; meas
 
 /** "Instalar": how to use (R20) and the catalog actions (R11). */
 export function CatalogInstall({ item: m, installed, manageKey }: { item: CatalogItem; installed: boolean; manageKey: string | null }) {
-  const { t, tx } = useI18n()
+  const { t, tx, lang } = useI18n()
   const a = useActions()
   const brand = useUi((st) => st.hw?.pc?.brand)
   const os = useUi((st) => st.os)
   const run = tx(m, 'run')
+  // Curation blocked it (security-phase-2 R13): Instalar is disabled, with the reason under the buttons.
+  const blocked = blockedReason(m, t('seg.label.bloqueado'), lang)
   return (
     <>
       {run && (
@@ -76,7 +79,7 @@ export function CatalogInstall({ item: m, installed, manageKey }: { item: Catalo
       <ActionsRow>
         {!installed && (
           <>
-            <Button variant="pri" onClick={() => void a.openPlan([m.id], 'app')}>
+            <Button variant="pri" disabled={!!blocked} aria-describedby={blocked ? `blocked-${m.id}` : undefined} onClick={() => void a.openPlan([m.id], 'app')}>
               {t('a.install')}
             </Button>
             <Button icon="check" onClick={() => void a.mark(m.id)}>
@@ -90,6 +93,11 @@ export function CatalogInstall({ item: m, installed, manageKey }: { item: Catalo
           GitHub
         </ExternalLink>
       </ActionsRow>
+      {!installed && blocked && (
+        <p id={`blocked-${m.id}`} className={s.small} data-blocked="">
+          {blocked}
+        </p>
+      )}
     </>
   )
 }

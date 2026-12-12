@@ -192,7 +192,14 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   const leitura = readingCoverage(item, conteudo);
   if (leitura) seg.leitura = leitura;
   if (conteudo && conteudo.changes) seg.changes = conteudo.changes;
-  if (revisao && ["ok", "atencao", "risco"].includes(revisao.nivel)) seg.revisado = { nivel: revisao.nivel, nota: revisao.nota || "", notaEn: revisao.notaEn || "" };
+  // Curation's review (catalog-security R2). `bloqueado: true` blocks the item (security-phase-2 R13); a review with only
+  // `bloqueado` and no valid `nivel` still writes `revisado`, without `nivel`, so the effective level stays the scan's.
+  const reviewed = revisao && ["ok", "atencao", "risco"].includes(revisao.nivel);
+  const blocked = !!revisao && revisao.bloqueado === true;
+  if (reviewed || blocked) {
+    seg.revisado = { ...(reviewed ? { nivel: revisao.nivel } : {}), nota: revisao.nota || "", notaEn: revisao.notaEn || "" };
+    if (blocked) seg.revisado.bloqueado = true;
+  }
   return seg;
 }
 

@@ -29,6 +29,7 @@ R18. The "uso avançado" (Advanced use) mark shows on the item (Discover and dra
 R19. Confirming asks for the notification permission (if turned on) and sends to the agent the requested ids and the "li os avisos" check. With the job created, it closes the modal and the drawer and goes to the Fila (Activity) screen. With no job (403 `confirm`), the window does not go to the Fila (Activity) screen (see `window-confirmation.md`, R10 and R17).
 R20. On `install`, the agent requires the window key and builds the plan again with the ids it received. With an advanced-use item or pack in that plan (the R11 to R13 computation, the same as the window's) and without the "li os avisos" check, the call fails with 400 `warnings`, with no job. A plan without advanced use does not ask for the check. Once accepted, the call removes those ids from the pending install request (with no id left, it leaves) and puts the job in the queue. `plan` only reads and does not require the key. `plan` also returns `fingerprint`, the SHA-256 of what the plan runs (the steps without `run` and each item with its status), and the window sends it back on `install`: when it differs from the plan built now (the catalog, the PC or the `placa` setting changed in between), the call fails with 400 and creates no job, and the window shows the new plan in the same modal with "O plano mudou desde que abriu (catálogo ou PC)" (The plan changed since it opened (catalog or PC)), asking for "li os avisos" again. An `install` without `fingerprint` (a window from before this rule) runs as before.
 R21. Closing the plan opened by the agent's pending request discards that request, from any source (website, link, terminal or connector). The plan from the URL or from a click in the window discards nothing. The pending request whose plan fails or does not open (all ids outside) also leaves the agent, after the warning.
+R22. A blocked item (`core/install-plan.md` R27) shows skipped with "Bloqueado pela curadoria" ("Blocked by curation") and curation's note, in the window language. On `install` the agent gives a blocked item no step even if its plan had one (`isBlockedItem`, again in `installPlan`) and refuses (`blocked`, 400) a call whose ids are all blocked, with or without the window key, before it stores a request or opens the window; no job is created. `update` gives a blocked item no step (`updateSteps`), so nothing enters the queue: curation often blocks a bad new release.
 
 ## Files
 
@@ -38,8 +39,9 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/src/interface/src/lib/catalog.ts:14` — advanced-use rules; `packages/core/src/catalog.ts:359` — the plan computation, a single one for the window and the agent
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:36` — mark and warning on the pack card
 - `apps/manager/src/interface/src/state/actions.ts:45` — open the plan; `:138` — close; `:221` — confirm
-- `apps/manager/src/agent/rpc.ts:169` — `plan`; `:173` — `install`, with the "li os avisos" check; `:459` — `planFingerprint`, the `fingerprint` of R20
+- `apps/manager/src/agent/rpc.ts:170` — `plan`; `:174` — `install`, with the "li os avisos" check; `:463` — `planFingerprint`, the `fingerprint` of R20
 - `apps/manager/src/agent/ops.ts:57` — plan in the agent
+- `apps/manager/src/interface/src/features/plan/PlanModal.tsx:29` — the blocked reason of a skipped item; `apps/manager/src/agent/ops.ts:84` — no step for a blocked item; `apps/manager/src/agent/rpc.ts:177` — the `blocked` refusal; `apps/manager/src/agent/ops.ts:106` — no update step (R22)
 
 ## Tests
 
@@ -53,6 +55,7 @@ R21. Closing the plan opened by the agent's pending request discards that reques
 - `apps/manager/tests/interface/requests-and-modals.test.tsx` — closing the plan of the pending request with source `app` discards it; the URL one does not; the one from a pending request that fails discards and the one from a click in the window does not (R21); the answer that arrives after closing does not reopen or replace another modal, and the error does not close someone else's modal; Esc or a click outside closes the loading plan (R3).
 - `apps/manager/tests/interface/ux-audit.test.tsx` — the commands region in the Tab order with its name (R7); the plan with every item skipped says "Nada para instalar" (Nothing to install), with the note and a plain "Instalar" (Install) button disabled, in both languages (R10).
 - No test: drawer and pack card warnings (R16, R17).
+- `apps/manager/tests/interface/blocked-item.test.tsx` — R22: skipped with the reason in both languages; `apps/manager/tests/agent/install-plan.test.ts` — no step for a blocked item and the rest installs, the refusal of only blocked ids with and without the window key, with no job and no stored request, and no update step for a blocked item
 
 ## Known failures
 

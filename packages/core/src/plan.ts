@@ -2,6 +2,7 @@
 // Does not run anything: the terminal and the app receive the plan and run it their own way.
 import { AI_KINDS, aiRecipe, RECIPE_TXT, type InstallAi } from './ai-recipe.ts'
 import { isNew, securityLevel } from './catalog.ts'
+import { isBlockedItem } from './filters.ts'
 import { OS_NAMES, torchFor, verdict } from './hardware.ts'
 import { checkoutSteps, PIN_COMMITS, pinnedCommit } from './pinning.ts'
 import { neededPrereqs, prereqSteps, PRE_LABELS, type PrereqTexts } from './prereqs.ts'
@@ -47,6 +48,7 @@ export const winMcp = (cmd: string) => cmd.replace(/^(claude mcp add\b.*?\s--\s+
 
 /** Step texts. The app swaps them for another language (ctx.tx). */
 export const TXT = {
+  blocked: 'bloqueado pela curadoria',
   noOs: (os: OS) => 'sem versão para ' + OS_NAMES[os],
   noCmd: (os: OS) => 'sem comando de instalação para ' + OS_NAMES[os],
   linuxBrew: (name: string, line: string) => `No Linux, instale o ${name} pelo gerenciador de pacotes da sua distribuição. No Mac o comando é: ${line}`,
@@ -90,6 +92,8 @@ export function itemSteps(m: CatalogItem, ctx: StepContext): ItemPlan {
   const i = m.i
   const steps: Step[] = []
   const ai = AI_KINDS.includes(m.kind) ? ctx.ai || 'claude' : null
+  // Curation blocked it (security-phase-2 R13): no steps, before any other check, in any AI and on any system.
+  if (isBlockedItem(m)) return { status: 'skip', reason: T.blocked, steps, ai }
   if (!m.os[os]) return { status: 'skip', reason: T.noOs(os), steps, ai }
   const toShell = (cmd: string, cwd: string): Step | null => {
     const k = marketplaceState(cmd, seen)

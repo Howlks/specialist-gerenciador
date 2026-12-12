@@ -40,11 +40,27 @@ export function securityLabel(
 ): SecurityLabel | null {
   const seg = m?.seg as Analysis | null | undefined
   if (!m || !seg) return null
-  if (seg.revisado?.bloqueado === true) return 'bloqueado'
+  if (isBlockedItem(m)) return 'bloqueado'
   if ((seg.revisado?.nivel || seg.nivel) === 'risco') return 'risco'
   if (seg.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'nao-analisado'
   if ((commitPinned && pinnedCommit(m)) || pinnedCommands(m)) return 'fixado'
   return 'analisado'
+}
+
+type Reviewed = { seg?: { revisado?: { bloqueado?: unknown; nota?: unknown; notaEn?: unknown } | null } | null }
+
+/**
+ * Curation blocked the item (`seg.revisado.bloqueado: true`, security-phase-2 R13): it stays in the catalog, its plan has no
+ * steps and nothing installs it. The one rule the plan, the site, the manager and the connector use.
+ */
+export const isBlockedItem = (m: object | null | undefined): boolean => (m as Reviewed | null | undefined)?.seg?.revisado?.bloqueado === true
+
+/** Curation's reason for a blocked item: `seg.revisado.nota` (`notaEn` in English, when present). Empty when not blocked or without a note. */
+export function blockedNote(m: object | null | undefined, lang: 'pt' | 'en' = 'pt'): string {
+  if (!isBlockedItem(m)) return ''
+  const r = (m as Reviewed).seg!.revisado!
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+  return (lang === 'en' && text(r.notaEn)) || text(r.nota)
 }
 export const MEDIA_TYPES = ['video', 'video-pt', 'video-en', 'previa'] as const
 /** Needs internet or works without it. */

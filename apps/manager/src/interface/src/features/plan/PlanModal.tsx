@@ -7,7 +7,7 @@ import { Chips, StaticChip } from '../../components/Chip'
 import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n, useUi } from '../../state/context'
-import { advancedPacksForPlan, isAdvanced } from '../../lib/catalog'
+import { advancedPacksForPlan, blockedReason, isAdvanced } from '../../lib/catalog'
 import { useStepText } from '../activity/JobSteps'
 import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { PlanItems, type PlanLine } from './PlanItems'
@@ -17,7 +17,7 @@ import s from './Plan.module.css'
 const RUNS = ['exec', 'shell', 'copy']
 
 function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
-  const { t, tx, lab, preInfo } = useI18n()
+  const { t, tx, lab, preInfo, lang } = useI18n()
   const a = useActions()
   const byId = useUi((st) => st.byId)
   const catalog = useUi((st) => st.catalog)
@@ -25,7 +25,9 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   const active = plan.items.filter((i) => i.status !== 'skip')
   const lines: PlanLine[] = plan.items.map((i) => {
     const name = tx(byId[i.id], 'name') || i.name
-    if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: i.reason || t('plan.skip') }
+    // A blocked item (security-phase-2 R13) is skipped with curation's reason, in the window language.
+    const blocked = blockedReason(byId[i.id], t('seg.label.bloqueado'), lang)
+    if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: blocked || i.reason || t('plan.skip') }
     if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, note: t('plan.manual') }
     return { key: i.id, icon: 'check', tone: 'ok', name, note: i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined }
   })

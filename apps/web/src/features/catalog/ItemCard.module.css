@@ -5,6 +5,7 @@
 .plug{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--raise);border-radius:999px;padding:4px 10px 4px 7px;font:700 12.5px/1.55 var(--body);cursor:pointer;color:var(--ink)}
 .plug svg{width:15px;height:15px}
 .plug:hover{border-color:var(--copper)}
+.plug:disabled{cursor:not-allowed;color:var(--muted);border-color:var(--line)}
 .plug[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:var(--on-copper)}
 .name{border:0;background:none;padding:0;margin:0;min-height:24px;text-align:left;font:700 17px/1.2 var(--body);cursor:pointer;color:var(--ink)}
 .name:hover{color:var(--copper)}

@@ -33,6 +33,7 @@ export const security = {
   "seg.nv.info": ["Bom saber", "Good to know"],
   "seg.revH": ["Nota da curadoria", "Curator's note"],
   "seg.link": ["Como analisamos a segurança", "How we analyze security"],
+  "seg.packBlocked": ["Bloqueado pela curadoria, fica fora do setup: {x}.", "Blocked by curation, left out of the setup: {x}."],
   "seg.packRisk": ["Risco de segurança em {x}. Veja os detalhes antes de instalar.", "Security risk in {x}. See the details before installing."],
   "seg.setRisk": ["Risco de segurança: {x}. Leia os detalhes de cada um antes de instalar.", "Security risk: {x}. Read the details of each one before installing."],
   "seg.c.origem": ["Instala do repositório original", "Installs from the original repository"],

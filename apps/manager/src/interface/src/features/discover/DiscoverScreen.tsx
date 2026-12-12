@@ -16,7 +16,7 @@ import { ItemCard } from '../../components/ItemCard'
 import { SecurityBadge } from '../../components/SecurityBadge'
 import { VerdictBadge } from '../../components/VerdictBadge'
 import { useJudge } from '../../hooks/useVerdict'
-import { isAdvancedItem, isNewItem } from '../../lib/catalog'
+import { blockedReason, isAdvancedItem, isNewItem } from '../../lib/catalog'
 import { installedIds, statusOf } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { DISCOVER_HASH } from '../../state/store'
@@ -31,9 +31,11 @@ export function DiscoverTop() {
 }
 
 function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
-  const { t, tx, lab, fmtNum } = useI18n()
+  const { t, tx, lab, fmtNum, lang } = useI18n()
   const catalog = useUi((st) => st.catalog)
   const { openPlan } = useActions()
+  // Curation blocked it (security-phase-2 R13): the button says so and is disabled.
+  const blocked = blockedReason(m, t('seg.label.bloqueado'), lang)
   return (
     <ItemCard
       id={m.id}
@@ -63,8 +65,14 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
           {have ? (
             <Got>{t('got')}</Got>
           ) : (
-            <Button small aria-label={t('a.named', t('a.install'), tx(m, 'name'))} onClick={(e) => (e.stopPropagation(), void openPlan([m.id], 'app'))}>
-              {t('a.install')}
+            <Button
+              small
+              aria-label={blocked ? `${tx(m, 'name')}: ${blocked}` : t('a.named', t('a.install'), tx(m, 'name'))}
+              title={blocked || undefined}
+              disabled={!!blocked}
+              onClick={(e) => (e.stopPropagation(), void openPlan([m.id], 'app'))}
+            >
+              {blocked ? t('seg.label.bloqueado') : t('a.install')}
             </Button>
           )}
         </>

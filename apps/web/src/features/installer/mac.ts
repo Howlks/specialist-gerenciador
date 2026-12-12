@@ -1,6 +1,7 @@
 // Mac script (bash): Homebrew, prerequisites, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
+import { isBlocked } from '../security/security'
 import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, quoteWithVar, shq, torch, type ScriptContext } from './common'
 
 const PRE_MAC: Record<string, string> = {
@@ -30,6 +31,11 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
   const n = shq(c.T.name(m))
   const f = ' || ERRO=1'
   L.push(`passo "${n}"`)
+  // Curation blocked it (security-phase-2 R13): skipped before any other check, as in the core plan.
+  if (isBlocked(m)) {
+    L.push(`echo "${shq(c.T.t('sw.blocked', { x: n }))}"`, `PULADOS="$PULADOS ${n};"`)
+    return L
+  }
   // No Mac version, or a one-line install with no Mac command: skipped, as in the core plan.
   if (!m.os.mac || (i.t === 'one' && !i.mac?.trim())) {
     L.push(`echo "${shq(c.T.t('sw.noOs', { x: n, os: 'Mac' }))}"`, `PULADOS="$PULADOS ${n};"`)

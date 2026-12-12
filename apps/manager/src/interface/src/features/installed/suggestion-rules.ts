@@ -1,4 +1,5 @@
 // Suggestions of the installed screen: complete a pack, similar items and the most popular.
+import { isBlockedItem } from '@specialist-agent/core/filters'
 import type { Catalog, CatalogItem, Pack } from '../../../../shared/catalog'
 
 export interface Suggestion {
@@ -10,10 +11,12 @@ export interface Suggestion {
 
 const POPULAR = ['superpowers', 'frontend-design', 'anthropic-skills', 'claude-hud', 'ui-ux-pro-max', 'context7']
 
-export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, have: Set<string>, fits: (m: CatalogItem) => boolean): Suggestion[] {
+export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, have: Set<string>, fitsPc: (m: CatalogItem) => boolean): Suggestion[] {
+  // Curation blocked it (security-phase-2 R13): never suggested, and a pack's missing list leaves it out.
+  const fits = (m: CatalogItem) => !isBlockedItem(m) && fitsPc(m)
   const out: Suggestion[] = []
   cat.pacotes
-    .map((p) => ({ p, miss: p.mods.filter((id) => !have.has(id) && byId[id]) }))
+    .map((p) => ({ p, miss: p.mods.filter((id) => !have.has(id) && byId[id] && !isBlockedItem(byId[id])) }))
     .filter((x) => x.miss.length && x.miss.length < x.p.mods.length)
     .sort((a, b) => a.miss.length - b.miss.length)
     .slice(0, 2)
