@@ -34,7 +34,7 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:67` — `Official`, the search field, the theme chips, the list and the announcement (R1, R2, R19, R20); `:35` — `searchOnly`, what the page keeps from the URL (R3)
 - `apps/web/src/features/packs/Packs.module.css:13` — the list hidden while a search or theme from the link applies (R20)
-- `apps/web/src/features/packs/PackCard.tsx:163` — `PackCard`; `:126` — `PackActions`, "Instalar" and the add button on the card, the add button on the pack page (R8, R11); `:62` — `PackOneClick`, the one-click links on the pack page (R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
+- `apps/web/src/features/packs/PackCard.tsx:164` — `PackCard`; `:127` — `PackActions`, "Instalar" and the add button on the card, the add button on the pack page (R8, R11); `:62` — `PackOneClick`, the one-click links on the pack page (R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the reference setup block (R21)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
