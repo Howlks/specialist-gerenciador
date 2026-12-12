@@ -15,7 +15,7 @@ R4. `WebApplication` structured data in JSON-LD: brand name and the English slog
 R5. The JSON-LD escapes `<` so it does not close the script tag.
 R6. Each page of the `(site)` group has its own canonical (its route) and alternate languages: `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>` as `x-default` (on the home page, `/?lang=pt`, `/?lang=en` and `/`), the same as its sitemap entry (R9). The `x-default` route serves the English HTML.
 R7. Without `marca.url` in the config, `metadataBase`, canonical and alternates do not come out.
-R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/news`, `/community`, `/profiles`, `/setup`, `/how-it-works`, `/support`, `/badge`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`), the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)) one `/items/<id>` per catalog item ([item-page.md](item-page.md)) and one `/packs/<id>` per official pack ([pack-page.md](pack-page.md)). With a published newsletter, also `/newsletter` and one `/newsletter/<week>` per issue ([newsletter.md](newsletter.md) R8). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
+R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs`, `/news`, `/community`, `/profiles`, `/setup`, `/how-it-works`, `/support`, `/badge`, `/create-skill`, the eight legal pages (four in each language, the Portuguese ones under `/pt/`), the example pages `/examples/<slug>/` of `EXAMPLES` ([example-pages.md](example-pages.md)) one `/items/<id>` per catalog item ([item-page.md](item-page.md)) and one `/packs/<id>` per official pack ([pack-page.md](pack-page.md)). With a published newsletter, also `/newsletter` and one `/newsletter/<week>` per issue ([newsletter.md](newsletter.md) R8). The old Portuguese addresses are not in it (`site/routes-and-static-export.md` R20).
 R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route, each example page, each item page, each pack page and each newsletter page they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
 R10. With `marca.url`, `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <url>/sitemap.xml`. Without `marca.url`, it comes out without the `Sitemap` line.
 R11. The legal pages have their own canonical and alternates (see [legal-pages.md](legal-pages.md)). The title is `<título da página> · <marca>` and the description comes from the page generator, not from the slogan.
@@ -30,7 +30,7 @@ R19. `/llms.txt` ([llmstxt.org](https://llmstxt.org)): `# <marca>`, the English 
 
 ## Files
 - `apps/web/src/app/(site)/layout.tsx:19` — site metadata; JSON-LD on line 39; the feed link in the head (R18)
-- `apps/web/src/lib/seo.ts:69` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:11`, `SITE_ROUTES`
+- `apps/web/src/lib/seo.ts:72` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:11`, `SITE_ROUTES`
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
 - `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`; `apps/web/src/app/llms.txt/route.ts` serves `/llms.txt` (R19) from `llmsTxt` in `public-files.ts`
 - `apps/web/src/features/legal/LegalPage.tsx:29` — legal page metadata
@@ -44,7 +44,7 @@ R19. `/llms.txt` ([llmstxt.org](https://llmstxt.org)): `# <marca>`, the English 
 - `apps/web/test/llms-txt.test.ts` — R19: title, summary and its fallback, absolute and relative links, one line per pack, no promise in the fixed text
 - `apps/web/test/seo.test.ts` — R3, R6 and R7: canonical, alternates and Open Graph of each route, the same alternates as the sitemap; the example pages, the item pages and the pack pages in the sitemap with their alternates (R8, R9); the item and pack descriptions and a page's own image (R2, R3); the English locale, slogan and `en` blocks with the Portuguese fallback (R1 to R3)
 - `apps/web/test/export.test.ts` — `lang="en"`, alternates and JSON-LD on the home page; canonical, alternates, English title and Open Graph of `/explore`; the English title and description of an item page; the 404 title (R16); `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 16): without a build, R6 and R11 have no proof.
-- `apps/web/test/seal.test.tsx` — `/badge` in the sitemap
+- `apps/web/test/seal.test.tsx` — `/badge` in the sitemap; `apps/web/test/create-skill.test.tsx` — `/create-skill` in the sitemap
 - `tests/test-maintenance.mjs` — `noindex` of the notice and the sitemap in maintenance (R12)
 - `apps/web/test/changes-feed.test.ts` — the feed link in the `(site)` head (R18)
 - No test for R5, R13, R14 and R15. R4 is only checked on the built home page (`export.test.ts`).

@@ -8,7 +8,10 @@ import { TEXTS, type Key } from '@/lib/i18n/texts'
 import { issueTitle, weekParts, type IssueSummary } from '@/lib/newsletter'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
-export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/badge'] as const
+export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/badge', '/create-skill'] as const
+
+/** The page that writes a SKILL.md in the browser (site/create-skill-page.md). */
+export const CREATE_SKILL_ROUTE = '/create-skill'
 
 /** Alternate languages of a route: `<route>?lang=pt`, `<route>?lang=en` and the route itself as `x-default` (the sitemap uses the same). */
 export const routeAlternates = (route: string) => ({ 'pt-BR': `${route}?lang=pt`, en: `${route}?lang=en`, 'x-default': route })

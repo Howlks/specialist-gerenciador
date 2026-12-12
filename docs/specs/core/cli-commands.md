@@ -29,7 +29,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write` | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
-| `skill [create] [folder]`, `skill validate <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one (`create-skill.md`) |
+| `skill [create] [folder]`, `skill validate <path>`, `skill publish <path>` | `--yes`, `--dry-run`, `--ai`, `--project`, `--from` | asks a few questions (or reads them from `--from`) and writes a new `SKILL.md` in a folder or in each AI's skills folder, after the format and security checks; `validate` runs those checks on an existing one; `publish` runs them and prints the steps to the catalog and the "Suggest a project" address, sending nothing (`create-skill.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.

@@ -1,8 +1,9 @@
-// specialist-agent skill create [folder] and skill validate <path> (spec core/create-skill.md R8 to R14): asks a few
-// questions in the user's own terminal (or reads them from --from), shows the SKILL.md with the format check and the
-// catalog's security read, and only after a yes writes <folder>/<name>/SKILL.md, or the same in each AI's skills folder
-// with --ai, never over anything that exists. validate runs the same checks on a skill that exists and writes nothing.
-// The rules live in @specialist-agent/core/node/skill-draft, skill-targets and skill-validate.
+// specialist-agent skill create [folder], skill validate <path> and skill publish <path> (spec core/create-skill.md R8
+// to R17): asks a few questions in the user's own terminal (or reads them from --from), shows the SKILL.md with the
+// format check and the catalog's security read, and only after a yes writes <folder>/<name>/SKILL.md, or the same in
+// each AI's skills folder with --ai, never over anything that exists. validate runs the same checks on a skill that
+// exists and writes nothing; publish adds the steps to the catalog and the form's address, and sends nothing.
+// The rules live in @specialist-agent/core/node/skill-draft, skill-targets and skill-validate, and core/skill-text.
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
@@ -31,7 +32,9 @@ import {
   type SkillTarget,
 } from '@specialist-agent/core/node/skill-draft'
 import { skillTargets } from '@specialist-agent/core/node/skill-targets'
-import { validateSkill, type FolderRead, type ValidateErrorId } from '@specialist-agent/core/node/skill-validate'
+import { validateSkill, type FolderRead, type SkillValidation, type ValidateErrorId } from '@specialist-agent/core/node/skill-validate'
+import { PRODUCT_REPO } from '@specialist-agent/core/github-repo'
+import { PUBLISH_STEPS, shownText, suggestProjectUrl } from '@specialist-agent/core/skill-text'
 import type { OS } from '@specialist-agent/core/types'
 import { AI_NAME, type Env } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
@@ -39,7 +42,7 @@ import { aiNames, readAi } from '../context-controller.ts'
 import { Aborted, readLine, type TtyInput, type TtyOutput } from '../geo/secret.ts'
 import { CLI, isYes, tilde } from '../ui.ts'
 
-export const SKILL_ACTIONS: Readonly<Record<string, 'create' | 'validate'>> = { create: 'create', validate: 'validate' }
+export const SKILL_ACTIONS: Readonly<Record<string, 'create' | 'validate' | 'publish'>> = { create: 'create', validate: 'validate', publish: 'publish' }
 /** Refused answers to one question before the run gives up. */
 export const MAX_TRIES = 3
 
@@ -109,7 +112,7 @@ export const FINDING_TEXT: Record<string, string> = {
 const OTHER_FINDING = 'Achado da leitura de segurança.'
 
 /** Control and text direction characters become `?`: what is shown never moves the cursor or flips the line. */
-const shown = (s: string) => s.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '?')
+const shown = shownText
 
 class TooManyTries extends Error {
   constructor() {
@@ -335,38 +338,71 @@ async function create(rest: readonly string[], flags: Flags, deps: SkillDeps): P
   }
 }
 
-/** `skill validate <path>` (R14): the checks of an existing SKILL.md or skill folder; exit 0 when it passes. Reads only. */
-function validate(rest: readonly string[], flags: Flags, deps: SkillDeps): number {
-  if (rest.length !== 1) throw new UsageError(`Diga qual skill conferir: ${CLI} skill validate <pasta ou SKILL.md>`)
-  if (flags.ai || flags.project || flags.from || flags.yes || flags.dryRun) throw new UsageError('O skill validate só lê: não recebe --ai, --project, --from, --yes nem --dry-run.')
+/** The checks of an existing SKILL.md or skill folder (R14), printed; null when it could not be read. Reads only. */
+function checked(rest: readonly string[], flags: Flags, deps: SkillDeps, action: 'validate' | 'publish'): SkillValidation | null {
+  if (rest.length !== 1) throw new UsageError(`Diga qual skill ${action === 'validate' ? 'conferir' : 'publicar'}: ${CLI} skill ${action} <pasta ou SKILL.md>`)
+  if (flags.ai || flags.project || flags.from || flags.yes || flags.dryRun) throw new UsageError(`O skill ${action} só lê: não recebe --ai, --project, --from, --yes nem --dry-run.`)
   const t = terminal(deps)
   const path = resolve(deps.cwd, rest[0]!)
   const r = validateSkill(path)
   if ('error' in r) {
     t.err(`  ${tilde(path)} ${VALIDATE_TEXT[r.error]}. Nada foi conferido.`)
-    return 1
+    return null
   }
   t.out()
   t.out(`  Conferi ${tilde(r.file)}`)
   showChecks(t, r.format, r.security, r.folder)
   t.out()
   t.out(r.ok ? '  Passou no formato e na leitura de segurança.' : '  Não passou: veja o que está acima.')
-  return r.ok ? 0 : 1
+  return r
 }
 
-/** `skill [create|validate]`: with no action, lists the actions and exits with 0. */
+/** `skill validate <path>` (R14): exit 0 when it passes. */
+const validate = (rest: readonly string[], flags: Flags, deps: SkillDeps): number => (checked(rest, flags, deps, 'validate')?.ok ? 0 : 1)
+
+/** Each fixed step of R17, in the terminal's words. */
+const PUBLISH_TEXT: Record<(typeof PUBLISH_STEPS)[number], string> = {
+  repository: 'Ponha a pasta da skill num repositório público do GitHub (skills/<nome>/SKILL.md, ou o SKILL.md na raiz).',
+  license: 'Deixe uma licença clara no repositório (um arquivo LICENSE): sem ela, o projeto só entra com aviso.',
+  suggest: 'Abra o formulário "Sugerir um projeto" abaixo, cole o endereço do repositório e envie você mesmo. Um robô lê o projeto, sem rodar nada, e comenta um rascunho de ficha.',
+  curation: 'Quem decide é a curadoria. A vitrine pede 500 estrelas ou mais; mods novos do Claude Code podem entrar antes.',
+}
+
+/**
+ * `skill publish <path>` (R17): runs `skill validate` and, only when it passes, prints the fixed steps and the "Suggest a
+ * project" form with the skill's name and description filled in. It sends nothing and needs no account or token.
+ */
+function publish(rest: readonly string[], flags: Flags, deps: SkillDeps): number {
+  const r = checked(rest, flags, deps, 'publish')
+  const t = terminal(deps)
+  if (!r?.ok) {
+    if (r) t.err('  Não preparei a proposta: a skill precisa passar na conferência acima.')
+    return 1
+  }
+  t.out()
+  t.out('  Para entrar no catálogo:')
+  PUBLISH_STEPS.forEach((step, i) => t.out(`    ${i + 1}. ${PUBLISH_TEXT[step]}`))
+  t.out()
+  t.out(`  ${suggestProjectUrl(PRODUCT_REPO, r.header)}`)
+  t.out('  Nada foi enviado: o endereço só abre o formulário no GitHub, e quem envia é você.')
+  return 0
+}
+
+/** `skill [create|validate|publish]`: with no action, lists the actions and exits with 0. */
 export async function skill(rest: readonly string[], flags: Flags, deps: SkillDeps): Promise<number> {
   const [first, ...more] = rest
   if (first === undefined) {
     deps.output.write(
       `\n  ${CLI} skill create [pasta]     cria uma skill nova respondendo algumas perguntas` +
         `\n  ${CLI} skill validate <pasta>   confere o formato e a segurança de uma skill que já existe` +
+        `\n  ${CLI} skill publish <pasta>    confere e mostra como pôr a skill no catálogo, sem enviar nada` +
         `\n  Veja a ajuda: ${CLI} help skill\n\n`,
     )
     return 0
   }
   const action = lookUp(SKILL_ACTIONS, first)
-  if (!action) throw new UsageError(`Ação desconhecida: skill ${first}. Use: ${CLI} skill create [pasta] ou ${CLI} skill validate <pasta>`)
+  if (!action) throw new UsageError(`Ação desconhecida: skill ${first}. Use: ${CLI} skill create [pasta], ${CLI} skill validate <pasta> ou ${CLI} skill publish <pasta>`)
+  if (action === 'publish') return publish(more, flags, deps)
   return action === 'validate' ? validate(more, flags, deps) : create(more, flags, deps)
 }
 
