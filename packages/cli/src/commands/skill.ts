@@ -31,7 +31,7 @@ import {
   type SkillTarget,
 } from '@specialist-agent/core/node/skill-draft'
 import { skillTargets } from '@specialist-agent/core/node/skill-targets'
-import { validateSkill, type ValidateErrorId } from '@specialist-agent/core/node/skill-validate'
+import { validateSkill, type FolderRead, type ValidateErrorId } from '@specialist-agent/core/node/skill-validate'
 import type { OS } from '@specialist-agent/core/types'
 import { AI_NAME, type Env } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
@@ -171,22 +171,52 @@ async function askAnswers(t: Terminal): Promise<SkillAnswers> {
   return { name, description, steps, examples, manual }
 }
 
+const levelText = (level: SecurityRead['level'], any: boolean) => (level === 'ok' ? (any ? 'só informação' : 'nada achado') : level === 'risco' ? 'risco' : 'atenção')
+
+function showFindings(t: Terminal, findings: readonly (SecurityRead['findings'][number] & { file?: string | null })[]): void {
+  for (const f of findings) {
+    const where = [f.file ? shown(f.file.slice(0, 160)) : '', f.line ? `linha ${f.line}` : ''].filter(Boolean).join(', ')
+    t.out(`    - ${f.id} (${f.level === 'atencao' ? 'atenção' : f.level}${where ? `, ${where}` : ''}): ${FINDING_TEXT[f.id] ?? OTHER_FINDING}`)
+    if (f.excerpt) t.out(`      ${shown(f.excerpt.slice(0, 160))}`)
+  }
+}
+
+/** Each counter above zero of what the folder read left out (R16), with what it means. */
+const LEFT_OUT: [keyof Omit<FolderRead['read'], 'lidos' | 'maisLidos' | 'parcial'>, (n: number) => string][] = [
+  ['grandes', (n) => `${n} passam de 300 KB e não foram lidos`],
+  ['limite', (n) => `${n} além dos 1.500 primeiros não foram lidos`],
+  ['binarios', (n) => `${n} são programas compilados, que não dá para ler`],
+  ['fonte', (n) => `${n} são código numa linguagem que a leitura não cobre`],
+  ['ignorados', (n) => `${n} são código em pasta de teste, exemplo ou build, que a leitura pula`],
+  ['links', (n) => `${n} atalhos (links) não foram seguidos`],
+]
+
+/** The rest of the skill's folder (R16): what was read, what was left out, the packages not checked and the findings. */
+function showFolder(t: Terminal, folder: FolderRead): void {
+  const { read, level, findings, packages } = folder
+  const total = read.lidos.length + read.maisLidos
+  t.out(`  Resto da pasta: li ${total} ${total === 1 ? 'arquivo' : 'arquivos'} (o SKILL.md incluído), sem internet.`)
+  for (const p of read.lidos) t.out(`    - ${shown(p.slice(0, 160))}`)
+  if (read.maisLidos) t.out(`    e mais ${read.maisLidos}`)
+  for (const [key, text] of LEFT_OUT) if (read[key]) t.out(`    Ficou de fora: ${text(read[key])}.`)
+  if (read.parcial) t.out('    A pasta passa de 20.000 itens: a leitura parou no meio.')
+  if (packages.length) t.out(`    Pacotes citados, não conferidos (sem internet): ${packages.map((p) => shown(`${p.eco} ${p.nome}`.slice(0, 80))).join(', ')}.`)
+  t.out(`  Leitura de segurança do resto da pasta: ${levelText(level, findings.length > 0)}.`)
+  showFindings(t, findings)
+}
+
 /** The R4 result and the security read with each finding (R10); `security` null: the file was not read. */
-function showChecks(t: Terminal, format: FormatCheck, security: SecurityRead | null): void {
+function showChecks(t: Terminal, format: FormatCheck, security: SecurityRead | null, folder?: FolderRead): void {
   const { errors, warnings } = format
   t.out(errors.length ? `  Formato: ${errors.map((e) => FORMAT_TEXT[e.id] ?? e.id).join('; ')}.` : '  Formato: ok.')
   for (const w of warnings) t.out(`  Aviso: ${FORMAT_TEXT[w.id] ?? w.id}.`)
-  if (!security) {
-    t.out('  Leitura de segurança: não feita, o arquivo passa do limite de leitura.')
-    return
+  if (!security) t.out('  Leitura de segurança: não feita, o arquivo passa do limite de leitura.')
+  else {
+    t.out(`  Leitura de segurança: ${levelText(security.level, security.findings.length > 0)}.`)
+    showFindings(t, security.findings)
   }
-  const { level, findings } = security
-  t.out(`  Leitura de segurança: ${level === 'ok' ? (findings.length ? 'só informação' : 'nada achado') : level === 'risco' ? 'risco' : 'atenção'}.`)
-  for (const f of findings) {
-    t.out(`    - ${f.id} (${f.level === 'atencao' ? 'atenção' : f.level}${f.line ? `, linha ${f.line}` : ''}): ${FINDING_TEXT[f.id] ?? OTHER_FINDING}`)
-    if (f.excerpt) t.out(`      ${shown(f.excerpt.slice(0, 160))}`)
-  }
-  t.out('  Lido por padrões neste computador; não é veredito.')
+  if (folder) showFolder(t, folder)
+  if (security || folder) t.out('  Lido por padrões neste computador; não é veredito.')
 }
 
 function showDraft(t: Terminal, draft: SkillDraft, files: readonly string[], manual: boolean): void {
@@ -318,7 +348,7 @@ function validate(rest: readonly string[], flags: Flags, deps: SkillDeps): numbe
   }
   t.out()
   t.out(`  Conferi ${tilde(r.file)}`)
-  showChecks(t, r.format, r.security)
+  showChecks(t, r.format, r.security, r.folder)
   t.out()
   t.out(r.ok ? '  Passou no formato e na leitura de segurança.' : '  Não passou: veja o que está acima.')
   return r.ok ? 0 : 1

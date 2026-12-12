@@ -449,6 +449,12 @@ export function createRpc(d: RpcDeps) {
       inWindow(null)
       return skills.create(a, dest)
     },
+    // "Num projeto" (R6): the folder comes from the agent's own dialog and stays in the agent; the window gets only its id.
+    // Opening a dialog on this computer is the window's, so only with the key, as pickFolder.
+    skillProject: async () => {
+      inWindow(null)
+      return skills.keepProject(await d.system.pickFolder(ctx.home, T().pickSkillProject))
+    },
   }
 
   const methods = new Set(Object.keys(handlers))

@@ -1,8 +1,10 @@
 // "Criar" in the demo (manager/create-skill-screen.md R5): a sample of the SKILL.md for the preview and screenshots. No check
-// runs here (the agent runs the core's), and "Criar skill" writes nothing: it says where the files would go.
+// runs here (the agent runs the core's), and "Criar skill" writes nothing: it says where the files would go. "Escolher
+// pasta" gives a sample project, with no dialog.
 import type { SkillAnswers, SkillPreview, SkillTo } from '../../../../shared/types'
 
 const FOLDER: Record<string, string> = { claude: '.claude', cursor: '.cursor', codex: '.agents' }
+const PROJECT = { id: '0123456789abcdef', shown: '~/projetos/meu-app' }
 
 function preview(a: SkillAnswers, to: SkillTo): SkillPreview {
   const name = a.name.trim()
@@ -14,8 +16,10 @@ function preview(a: SkillAnswers, to: SkillTo): SkillPreview {
   const body = [`# ${name.charAt(0).toUpperCase()}${name.slice(1).replace(/-/g, ' ')}`, '', '## Quando usar', '', description, '', '## Passos', '', ...steps, ...(examples.length ? ['', '## Exemplos', '', ...examples] : []), '']
   const text = missing.length ? null : [...head, ...body].join('\n')
   const answerErrors = missing.map((field) => ({ field, id: field === 'name' ? 'name-invalid' : field === 'description' ? 'description-short' : 'steps-missing' }))
-  const files = text ? to.ais.map((ai) => `~/${FOLDER[ai]}/skills/${name}/SKILL.md`) : []
-  return { text, answerErrors, format: { errors: [], warnings: [] }, security: { level: 'ok', findings: [] }, tokens: a.manual ? 0 : 20 + Math.ceil(description.length / 4), blocked: !text, present: ['claude', 'cursor'], files }
+  const project = to.project === PROJECT.id ? PROJECT.shown : null
+  const base = to.project === undefined ? '~' : project
+  const files = text && base ? to.ais.map((ai) => `${base}/${FOLDER[ai]}/skills/${name}/SKILL.md`) : []
+  return { text, answerErrors, format: { errors: [], warnings: [] }, security: { level: 'ok', findings: [] }, tokens: a.manual ? 0 : 20 + Math.ceil(description.length / 4), blocked: !text, present: ['claude', 'cursor'], files, project }
 }
 
 export const demoSkill = {
@@ -23,6 +27,8 @@ export const demoSkill = {
   skillCreate: async (a: SkillAnswers, to: SkillTo) => {
     const p = preview(a, to)
     if (p.blocked) return { ok: false as const, error: 'answers' as const, paths: [] }
+    if (to.project !== undefined && !p.project) return { ok: false as const, error: 'no-project' as const, paths: [] }
     return p.files.length ? { ok: true as const, files: p.files } : { ok: false as const, error: 'no-target' as const, paths: [] }
   },
+  skillProject: async () => PROJECT,
 }

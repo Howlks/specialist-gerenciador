@@ -11,7 +11,7 @@ import { createEvents } from '../../src/agent/events'
 import { createLog } from '../../src/agent/log'
 import { createRpc } from '../../src/agent/rpc'
 import { WINDOW_HEADER, cookieName, cookieValue, createLocalServer } from '../../src/agent/server'
-import type { SkillCreateResult, SkillPreview } from '../../src/shared/types'
+import type { SkillCreateResult, SkillPreview, SkillProject } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
 /** Every file under the root with its text, to prove a refused save changed nothing. */
@@ -32,15 +32,18 @@ const GOOD = {
 }
 
 /** A temporary home with the configuration folders of the AIs asked (an AI is present when its folder exists). */
-function agent(ais: readonly string[] = ['.claude', '.cursor']) {
+function agent(ais: readonly string[] = ['.claude', '.cursor'], picked: () => string | null = () => null) {
   const root = tempFolder('sa-criar-')
   const home = join(root, 'home')
   mkdirSync(home, { recursive: true })
   for (const a of ais) mkdirSync(join(home, a))
   const ctx = createEnv({ home, os: 'linux', env: {} })
-  const rpc = createRpc({ c: {}, ctx, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
+  // The agent's own folder dialog, replaced: it records each opening and gives what the test says.
+  const dialogs: string[] = []
+  const system = { pickFolder: async (_initial: string, title: string) => (dialogs.push(title), picked()) }
+  const rpc = createRpc({ c: {}, ctx, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system, autoLang: () => 'pt' } as never)
   const call = <T,>(method: string, args: unknown[] = [], confirmed = true) => rpc.call(method, args, { languages: [], confirmed }) as Promise<T>
-  return { root, home, call, rpc }
+  return { root, home, call, rpc, dialogs }
 }
 
 describe('skillPreview (R2)', () => {
@@ -120,6 +123,64 @@ describe('skillCreate (R4)', () => {
     expect(await a.call('skillCreate', [GOOD, { ais: [] }])).toEqual({ ok: false, error: 'no-target', paths: [] })
     expect(await a.call('skillCreate', [GOOD, { ais: ['codex'] }])).toEqual({ ok: false, error: 'absent', paths: [] })
     expect(snapshot(a.root)).toEqual(before)
+  })
+})
+
+describe('Num projeto (R6)', () => {
+  /** An agent whose dialog gives `<root>/home/projetos/app` (created), or what `pick` returns. */
+  function withProject(pick?: (project: string) => string | null) {
+    let project = ''
+    const a = agent(['.claude', '.cursor'], () => (pick ? pick(project) : project))
+    project = join(a.home, 'projetos', 'app')
+    mkdirSync(project, { recursive: true })
+    return { ...a, project }
+  }
+
+  test('without the key the dialog does not open; with it, the agent keeps the folder and gives an id, never asked a path', async () => {
+    const a = withProject()
+    await expect(a.call('skillProject', [], false)).rejects.toMatchObject({ message: 'confirm', stored: false })
+    expect(a.dialogs).toEqual([])
+    const p = await a.call<SkillProject>('skillProject', ['/etc'])
+    expect(p.id).toMatch(/^[0-9a-f]{16}$/)
+    expect(p.shown).toBe('~/projetos/app')
+    expect(a.dialogs).toEqual(['Escolha a pasta do projeto onde criar a skill'])
+  })
+
+  test('the preview and the save go into the project folders, created inside it; the home folders stay as they were', async () => {
+    const a = withProject()
+    const { id } = await a.call<SkillProject>('skillProject')
+    const to = { ais: ['claude', 'cursor'], project: id }
+    const p = await a.call<SkillPreview>('skillPreview', [GOOD, to], false)
+    expect([p.project, p.files]).toEqual(['~/projetos/app', ['~/projetos/app/.claude/skills/pdf-tools/SKILL.md', '~/projetos/app/.cursor/skills/pdf-tools/SKILL.md']])
+    const before = snapshot(join(a.home, '.claude'))
+    expect(await a.call('skillCreate', [GOOD, to])).toEqual({ ok: true, files: p.files })
+    expect(readFileSync(join(a.project, '.cursor', 'skills', 'pdf-tools', 'SKILL.md'), 'utf8')).toMatch(/^---\nname: pdf-tools\n/)
+    expect(existsSync(join(a.home, '.claude', 'skills'))).toBe(false)
+    expect(snapshot(join(a.home, '.claude'))).toEqual(before)
+  })
+
+  test('a name taken in the project: nothing written (all or none); an id the agent does not know: no-project', async () => {
+    const a = withProject()
+    const { id } = await a.call<SkillProject>('skillProject')
+    const taken = join(a.project, '.claude', 'skills', 'pdf-tools')
+    mkdirSync(taken, { recursive: true })
+    writeFileSync(join(taken, 'SKILL.md'), 'mine')
+    expect(await a.call('skillCreate', [GOOD, { ais: ['claude', 'cursor'], project: id }])).toEqual({ ok: false, error: 'exists', paths: ['~/projetos/app/.claude/skills/pdf-tools'] })
+    expect(readFileSync(join(taken, 'SKILL.md'), 'utf8')).toBe('mine')
+    expect(existsSync(join(a.project, '.cursor'))).toBe(false)
+    const unknown = { ais: ['claude'], project: '0123456789abcdef' }
+    expect(await a.call<SkillPreview>('skillPreview', [GOOD, unknown], false)).toMatchObject({ project: null, files: [] })
+    expect(await a.call('skillCreate', [GOOD, unknown])).toEqual({ ok: false, error: 'no-project', paths: [] })
+  })
+
+  test('a closed dialog, a relative path or a file give no project; a path or a bad id in `to` is a 400', async () => {
+    for (const pick of [() => null, () => 'projetos/app', (p: string) => (writeFileSync(join(p, 'f.txt'), ''), join(p, 'f.txt'))]) {
+      const a = withProject(pick)
+      expect(await a.call('skillProject')).toBeNull()
+    }
+    const a = withProject()
+    for (const project of [a.project, '../x', 'ABCDEF0123456789', '0123', 1, null])
+      await expect(a.call('skillPreview', [GOOD, { ais: ['claude'], project }], false)).rejects.toMatchObject({ name: 'ArgumentError' })
   })
 })
 

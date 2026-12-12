@@ -32,3 +32,13 @@ export declare function scanReadFiles(
 ): { achados: ReadFinding[]; pacotes: FoundPackage[] };
 
 export declare function overallLevel(findings: readonly { nivel?: string }[]): "ok" | "atencao" | "risco";
+
+// The folder reading (packages/core/src/node/analise.ts, analyze-outside-item R2 and R3): which paths are read, in which order.
+export declare const CODE: RegExp;
+export declare const IGNORE: RegExp;
+export declare function citedFiles(filePath: string, text: string): string[];
+export declare function isBinary(filePath: string): boolean;
+export declare function isOtherSource(filePath: string): boolean;
+export declare function isPackageJson(filePath: string): boolean;
+export declare function isRelevant(filePath: string): boolean;
+export declare function readOrder(cited?: ReadonlySet<string>): (a: { caminho: string }, b: { caminho: string }) => number;

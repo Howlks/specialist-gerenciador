@@ -396,9 +396,19 @@ export interface SkillAnswers {
   manual?: boolean
 }
 
-/** Where the skill goes: AI names only, never a path (R3). */
+/**
+ * Where the skill goes: AI names only, never a path (R3). `project`: the id the agent gave to the folder picked in its own
+ * dialog (`skillProject`, R6); without it, each AI's user skills folder.
+ */
 export interface SkillTo {
   ais: Ai[]
+  project?: string
+}
+
+/** `skillProject` (R6): the id of the folder picked in the agent's dialog and the folder as shown, with `~`. */
+export interface SkillProject {
+  id: string
+  shown: string
 }
 
 /** `skillPreview` (R2): the draft of `prepareSkill`, the AIs present and the files the save would write, with `~`. */
@@ -411,9 +421,11 @@ export interface SkillPreview {
   blocked: boolean
   present: Ai[]
   files: string[]
+  /** With `to.project`: the folder as shown, or null when the agent no longer knows that id (pick it again). */
+  project: string | null
 }
 
-export type SkillCreateError = 'answers' | 'blocked' | 'exists' | 'no-folder' | 'write-failed' | 'no-target' | 'absent'
+export type SkillCreateError = 'answers' | 'blocked' | 'exists' | 'no-folder' | 'write-failed' | 'no-target' | 'absent' | 'no-project'
 /** `skillCreate` (R4): the new files, or why nothing was written, with the paths in question. */
 export type SkillCreateResult = { ok: true; files: string[] } | { ok: false; error: SkillCreateError; paths: string[] }
 
