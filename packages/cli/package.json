@@ -1,6 +1,6 @@
 {
   "name": "specialist-agent",
-  "version": "3.53.2",
+  "version": "3.54.0",
   "description": "Package manager for AI coding agents (Claude Code, Cursor, Codex): installs packs of skills, plugins, MCP servers, mods and AI apps, with a PC check. Gerenciador de pacotes para agentes de IA.",
   "type": "module",
   "bin": {
