@@ -13,6 +13,7 @@ export const explore = {
   "ex.hidden.1": ["1 projeto novo escondido", "1 new project hidden"],
   "ex.show": ["mostrar", "show"],
   "ex.none": ["Nada com esses filtros.", "Nothing matches these filters."],
+  "ex.packsFor": ["Packs para \"{q}\"", "Packs for \"{q}\""],
   "ex.found": ["{n} projetos encontrados", "{n} projects found"],
   "ex.found.1": ["1 projeto encontrado", "1 project found"],
   "ex.active": ["Filtros ativos", "Active filters"],

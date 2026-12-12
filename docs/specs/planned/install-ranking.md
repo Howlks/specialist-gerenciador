@@ -53,7 +53,7 @@ R23. Nothing turns on by itself: `CONTAGEM_URL` and `contagem.leitura` stay empt
 - `scripts/instalacoes.mjs` (new), `data/config.json` and `.github/workflows/atualizar-catalogo.yml:35` — weekly read (R11)
 - `scripts/public-catalog.mjs` and `scripts/data.mjs` — `inst` in the public catalog (R12)
 - `packages/core/src/types.ts:59`, `packages/core/src/catalog.ts:116`, `packages/core/src/filters.ts:25`, `:247`, `:477` and `filter-texts.ts:73` — `inst` field and order (R13 to R15)
-- `apps/web/src/features/explore/FilterShell.tsx:189`, `apps/web/src/features/packs/Packs.tsx:21`, `apps/web/src/features/drawer/Trust.tsx:18`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
+- `apps/web/src/features/explore/FilterShell.tsx:187`, `apps/web/src/features/packs/Packs.tsx:21`, `apps/web/src/features/drawer/Trust.tsx:18`, `apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151` and `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:53` — selectors and number (R16, R17)
 - `apps/web/src/features/legal/app.ts:13`, `transparency.ts:56`, `apps/web/src/features/legal/security.ts:119`, `privacy.ts` and `apps/web/src/lib/i18n/texts/support.ts:38`, `apps/web/src/lib/i18n/texts/home.ts:102,128` — texts (R18)
 - `apps/conector/src/contagem.ts` (new) — routes, limit and counter per id, behind a `Contador` interface with an in-memory version (R19 to R23)
 

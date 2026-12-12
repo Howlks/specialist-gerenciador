@@ -12,7 +12,7 @@ R1. Groups: `kind`, `target`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `secu
 R2. Outside the groups: "cabe no meu PC", minimum and maximum stars, contributors, days since the last push, accepts support and "projetos novos".
 R3. Sort orders: `relevance`, `stars`, `trending` ("Em alta na semana", the stars gained in the last weekly stats run, [core/filters-and-search.md](../core/filters-and-search.md) R4), `updated`, `size`, `name`, `contrib`, `newest`.
 R4. An item with fewer stars than `limiteEstrelas` (500) is hidden. The screen shows how many and a button to show them.
-R5. Search: accent-insensitive, in both languages. It matches the exact word, the start of the word and, with 3 letters or more, a fragment of it. Typos only in terms with 4 letters or more (1 typo; 2 typos with 8 letters or more), on the whole word or its start.
+R5. Search: accent-insensitive, in both languages. It matches the exact word, the start of the word and, with 3 letters or more, a fragment of it. Typos only in terms with 4 letters or more (1 typo; 2 typos with 8 letters or more), on the whole word or its start. A word also lets in the items of the categories it means, below every real match ([core/filters-and-search.md](../core/filters-and-search.md) R21): `react` finds Frontend Design.
 R6. URL parameters: `q`, `order`, `min-stars`, `max-stars`, `contrib`, `days`, `fits`, `new`, `funding`, and per group `kind`, `ai`, `use`, `cat`, `env`, `os`, `gpu`, `license`, `security`, `media`, `language`, `size`, `network`, `access`, `status`. The project had no users when they became English (`planned/english-names.md` R13), so the Portuguese names they replaced (`ordem`, `tipo`, `ia`…) are not read.
 R7. Limits on reading: `q` up to 120 characters; 40 values per group; each value in the format `^[\w.+#?-]{1,40}$`. An unknown value of a fixed group is dropped; `?` (not informed) is accepted.
 R8. On open: the URL wins when it has any filter key, even with all values invalid; then the saved filter is ignored. With no filter key in the URL, the saved filter applies, and it is also written to the URL.
@@ -25,13 +25,13 @@ R14. Long groups (`cat`, `license`, `language`) only show values with results or
 R15. Above 880 px the panel is a column beside the results ("Filtros" ("Filters") and the badge of R27 on top). It sticks under the bar (R26), scrolls on its own with `overscroll-behavior: contain`, and ends above the setup ruler (`--ruler-h`). The column is in the HTML, so the panel works without JavaScript on any screen. With JavaScript on a screen up to 880 px, `html.js` (set by the script before the first paint) hides it, and after hydration it is not rendered: the sheet takes its place.
 R16. Status `instalado`: an item marked "Já tenho" ("I have it") or installed on some computer of the account.
 R17. Tie-break: `relevance`, `trending`, `updated`, `size`, `contrib` and `newest` break ties by stars. Unknown size and unknown weekly gain go to the end. `name` compares in the page language.
-R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field removes the item.
+R18. Search score: each term is worth the best score among the fields, with weight 3 on the name, 2 on the tags and 1 on the text. A term that matches no field and no synonym (R5) removes the item.
 R19. URL numbers: rounded; zero, negative or invalid becomes 0. Ceiling: `min-stars` and `max-stars` 10,000,000, `contrib` 100,000, `days` 3650. A value outside the panel steps is valid (`days=45`).
 R20. Count of each value: the entries that pass everything or only fail in their own group. The star ranges respect the chosen maximum.
 R21. Groups open from the start: `kind`, `target`, `use` and `os`. The others open when they gain a checked value, also when it comes from the link or the saved filter after the first render.
 R22. A fixed group shows `?` when some item does not inform the data.
 R23. With the PC unknown, the panel shows the link to set it up.
-R24. Packs use the same panel, bar, chips and sheet (R26 to R32), without saving in the browser, without hiding new projects and without the "projetos novos" check (see [packs.md](packs.md)).
+R24. The panel, the bar, the chips and the sheet (R26 to R32) are Explore's only: Packs has the search field and the theme chips ([packs.md](packs.md) R20).
 R25. The site never reports `atualizar` (it does not know installed versions): the `status` group shows only `instalado` and `nao`, and `atualizar` from the link or the saved filter is dropped on open, with the URL rewritten without it. Only the manager reports updates.
 R26. The bar (a `search` landmark) holds the search, the sort order (above 880 px) and "Filtros (n)" (up to 880 px). Under them, on one line: the count, the active filters (R28) and "Copiar link do filtro" (R11). It sticks under the header (`top: var(--header-h)` plus the top safe area). At rest it sits on the page; stuck, a full-width band fades in behind it: the header surface, a hairline and a soft shadow. It writes its height to `--bar-h`. The column (R15) and the focus and anchors in the results (`scroll-margin-top`) stop below it, so it never covers the first result. The line of chips never wraps: it scrolls sideways with faded edges, and the bar keeps its height.
 R27. Up to 880 px, "Filtros (n)" ("Filters (n)") opens the filters in a modal sheet on the native `<dialog>`. It rises from the bottom on a phone and is a side panel from 600 px. n is the number of filters on; the badge is hidden at 0. Tab stays inside; Esc, the backdrop and the close button close it; the focus goes back to the button; the page behind does not scroll and does not shift sideways. Inside: the sort order and the panel. The footer has "Limpar" ("Clear", disabled with no filter) and "Ver N resultados" ("Show N results"; "Nenhum resultado" ("No results") at 0), which closes it. Growing past 880 px closes it. A browser without the modal `<dialog>` (no `showModal`) gets the `open` attribute instead, so the sheet still opens and closes.
@@ -40,26 +40,28 @@ R29. The count is always visible in the bar. A polite live region says "N projet
 R30. After a change made on the screen, a list scrolled past its start goes back to it at once: the bar stuck, the first results right below it.
 R31. "/" moves the focus to the search, except while typing in a field or with a window open. Esc in the search clears it, and so does its x button ("Limpar busca" ("Clear search")).
 R32. Nothing jumps on open (CLS about 0). A filter from the link or the saved one applies after hydration. The script before the first paint marks `html.filter-wait` when one will apply (Explore and Packs only). The CSS then hides the list, the line of chips and "Filtros (n)" until the filtered list is on the screen, in the same frame, or 2 s at most. A later mount of the page starts with the filter already on: the router mounts it again right after opening, and a click can come from another page.
-R33. The note about hidden new projects (R4) is the first line of the results.
+R33. The note about hidden new projects (R4) is the first line of the item results, under the packs row (R34).
+R34. With a search, the packs it finds (`bestPacks`: 3 at most, best first, [core/filters-and-search.md](../core/filters-and-search.md) R22) show in a compact row above the items, under the heading "Packs para "{q}"" ("Packs for "{q}""). Each is a link to its page (`/packs/<id>`) with its cover, name and theme. The screen reader hears only the heading and the links: the cover has an empty `alt` and the theme is hidden from it. Three columns on a wide screen; one line that scrolls sideways up to 600 px. No search or no pack found: no row. The row is part of the list `html.filter-wait` hides (R32), so a search from the link does not make it jump.
 
 ## Files
-- `packages/core/src/filters.ts:472` — `failedRules`, the rule of each filter
-- `packages/core/src/filters.ts:325` and `:343` — `matchScore` and `createScorer`, the search
-- `packages/core/src/filters.ts:528` — `filterEntries`, counts and sort order
-- `packages/core/src/filters.ts:609` and `:636` — `fromParams` and `hasFilterInUrl`, URL reading
+- `packages/core/src/filters.ts:519` — `failedRules`, the rule of each filter
+- `packages/core/src/filters.ts:330` and `:369` — `matchScore` and `createScorer`, the search
+- `packages/core/src/filters.ts:575` — `filterEntries`, counts and sort order
+- `packages/core/src/filters.ts:656` and `:683` — `fromParams` and `hasFilterInUrl`, URL reading
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, URL and saved filter; `:46` — `hydrated`, a later mount starts with the filter (R32)
 - `apps/web/src/features/explore/filters.ts:17` — `fromSaved`, conversion of the old filter; `:47` — `forSite`, the values the site never offers (R25)
-- `apps/web/src/features/explore/Explore.tsx:23` — `useFilterContext`, user context (PC, installed); `:43` — `Explore`, the screen
+- `apps/web/src/features/explore/Explore.tsx:25` — `useFilterContext`, user context (PC, installed); `:45` — `Explore`, the screen
 - `apps/web/src/features/explore/FilterPanel.tsx` — panel
-- `apps/web/src/features/explore/FilterShell.tsx:91` — `FilterShell`, bar, column and sheet (R15, R26, R27, R29 to R32); `:31` — `useNarrow`
+- `apps/web/src/features/explore/FilterShell.tsx:89` — `FilterShell`, bar, column and sheet (R15, R26, R27, R29 to R32); `:31` — `useNarrow`
 - `apps/web/src/features/explore/FilterShell.module.css:6` — sticky bar and its band; `:68` — sticky column; `:76` — list hidden by `html.filter-wait`
 - `apps/web/src/features/explore/ActiveFilters.tsx:28` — `activeFilters`, the chips in the panel order; `:75` — `ActiveFilters` (R11, R28)
 - `apps/web/src/components/Sheet.tsx:26` — `Sheet`, the modal sheet (R27)
-- `apps/web/src/features/explore/filter-script.ts:8` — `filterWaitScript`, run before the first paint (R32)
+- `apps/web/src/features/explore/filter-script.ts:9` — `filterWaitScript`, run before the first paint (R32)
+- `apps/web/src/features/explore/PackMatches.tsx:14` — `PackMatches`, the packs row (R34)
 
 ## Tests
 - `packages/core/test/filters.test.ts` — groups, search, counts, sort orders, URL, fits, status and disk
-- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `atualizar` (R25), the column in the HTML and the bar with the search, the count and the chips (R15, R26), the sheet with "Filtros (n)", Esc and the focus back (R27), chips and "Limpar tudo" (R11, R28), the polite count (R29), `html.js` and `html.filter-wait` from the scripts (R15, R32)
+- `apps/web/test/explore.test.tsx` — list, URL, counts, filter from the link, saved filter, a closed group that opens with a value from the link or the saved filter (R21), no `atualizar` (R25), the column in the HTML and the bar with the search, the count and the chips (R15, R26), the sheet with "Filtros (n)", Esc and the focus back (R27), chips and "Limpar tudo" (R11, R28), the polite count (R29), `html.js` and `html.filter-wait` from the scripts (R15, R32), the packs row for `q=react` with the agencia link first and none without a search (R34)
 - `apps/web/test/sheet.test.tsx` — the sheet without `showModal` opens and closes with the `open` attribute (R27)
 - `apps/web/test/logic.test.ts` — search, saved filter, count of hidden items
 - `apps/web/test/components.test.tsx` — count of hidden items with an empty search

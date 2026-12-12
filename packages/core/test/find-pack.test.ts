@@ -1,6 +1,6 @@
 // "Ache o seu pack" with a small catalog: the pack that matches the words, the other items and nothing at all.
 import { describe, expect, it } from 'vitest'
-import { findPack, wordStart, type FindPackItem, type FindPackOptions, type FindPackPack } from '../src/find-pack.ts'
+import { findPack, searchSynonyms, wordStart, type FindPackItem, type FindPackOptions, type FindPackPack } from '../src/find-pack.ts'
 
 const item = (id: string, x: Partial<FindPackItem>): FindPackItem => ({ id, name: id, kind: 'mcp', cats: [], gh: { estrelas: 1000 }, ...x })
 const ITEMS: FindPackItem[] = [
@@ -72,5 +72,34 @@ describe('find your pack', () => {
     const items = [item('art-tool', { cats: ['img'] }), item('theme-tool', { cats: ['mods'] })]
     expect(findPack('quero ver uma parte do sistema', options({ items, packs: [] })).ids).toEqual([])
     expect(findPack('quero uma arte com tema escuro', options({ items, packs: [] })).ids).toEqual(['art-tool', 'theme-tool'])
+  })
+})
+
+describe('synonyms of the catalog search (filters-and-search.md R21)', () => {
+  const cats = (q: string) => Object.fromEntries([...searchSynonyms(q)].map(([w, x]) => [w, [...x.cats].sort()]))
+
+  it('every front-end word points to sites or design, and to the design theme', () => {
+    for (const w of ['react', 'vue', 'angular', 'svelte', 'next', 'nextjs', 'tailwind', 'css', 'html', 'frontend', 'front-end', 'front', 'web', 'ui', 'ux', 'landing']) {
+      const found = [...searchSynonyms(w).values()]
+      expect(found.length, w).toBeGreaterThan(0)
+      for (const x of found) {
+        expect([...x.cats].some((c) => c === 'sites' || c === 'design'), w).toBe(true)
+        expect(x.themes.has('design'), w).toBe(true)
+      }
+    }
+  })
+
+  it('parts joined by "-" or "." are also read together, and each part gets what the whole points to', () => {
+    expect(cats('front-end')).toEqual({ front: ['design', 'sites'], end: ['design', 'sites'] })
+    expect(cats('Next.js')).toEqual({ next: ['design', 'sites'], js: ['design', 'sites'] })
+    // Apart, "end" and "js" point to nothing.
+    expect(cats('front end')).toEqual({ front: ['design', 'sites'] })
+  })
+
+  it('a stop word, a one-letter word and a word inside another one point to nothing', () => {
+    expect(cats('quero um site para o meu canal')).toEqual({ site: ['sites'], canal: ['video', 'youtube'] })
+    expect(searchSynonyms('a e o').size).toBe(0)
+    expect(searchSynonyms('uivo parte').size).toBe(0)
+    expect(cats('Vídeo')).toEqual({ video: ['video'] })
   })
 })

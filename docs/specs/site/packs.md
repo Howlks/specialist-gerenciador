@@ -22,7 +22,7 @@ R13. A pack with an item with the `risco` seal shows a warning with the name of 
 R14. A pack or item for advanced use shows the tag and the risk warning.
 R15. `?pack=<id>` of a pack that exists scrolls to the `#pack-<id>` card, 300 ms after opening, on any page.
 R16. Pack videos: the pack's own or, with none, the first of each item. At most 4.
-R17. The search finds by pack name and id (weight 3), by theme and by item names and tags (weight 2), and by goal and tagline (weight 1).
+R17. The search finds by pack name and id (weight 3), by theme and by item names and tags (weight 2), and by goal and tagline (weight 1), and through the synonyms of its items' categories and its theme ([core/filters-and-search.md](../core/filters-and-search.md) R21).
 R19. The screen reader hears "N packs encontrados" ("N packs found") once the typing stops. It counts the packs of the chosen theme. An empty list shows "Nada com esses filtros." with "Limpar tudo" ("Clear all"), which clears the search and the theme.
 R20. No filter column, filter sheet, sort order or "Copiar link do filtro" ("Copy filter link"): only the search field and the theme chips, which do not stick. A search or theme from the link keeps the list hidden until it applies (`filter-wait`, 2 s at most), so the cards do not jump.
 R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").

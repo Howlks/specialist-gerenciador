@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   UNKNOWN, FACETS, toggle, fromParams, distance, itemEntries, packEntries, notEnoughDisk, filterEntries, emptyFilter, activeFilterCount,
-  toParams, scoreSearch, hasFilterInUrl, facetValues, type Entry, type Filter,
+  toParams, scoreSearch, hasFilterInUrl, facetValues, bestPacks, SYNONYM_SCORE, PACK_SYNONYM_SCORE, type Entry, type Filter, type SearchFields,
 } from '../src/filters.ts'
 import type { Catalog } from '../src/types.ts'
 
@@ -90,6 +90,62 @@ describe('search', () => {
     expect(ids(filterEntries(ITEMS, withChange({ q: 'Python' }), ctx).list).length).toBeGreaterThan(10)
     expect(distance('blendr', 'blender')).toBe(1)
     expect(distance('ab', 'ba')).toBe(1)
+  })
+})
+
+describe('synonyms in the search (R21)', () => {
+  const search = (q: string) => ids(filterEntries(ITEMS, withChange({ q }), ctx).list)
+  const fields = (x: Partial<SearchFields>): SearchFields => ({ name: [], tags: [], text: [], ...x })
+
+  it('a word that points to a category lets its items in: "react" finds frontend-design', () => {
+    expect(scoreSearch(one('frontend-design').search, 'react')).toBe(SYNONYM_SCORE)
+    expect(search('react')).toContain('frontend-design')
+    expect(search('front-end')).toContain('frontend-design')
+    expect(search('next.js')).toContain('frontend-design')
+    // Every word must still match: a synonym does not make an unrelated second word pass.
+    expect(search('react zzqxj')).toEqual([])
+  })
+
+  it('a real match, even a weak one in the text, ranks above a match only through a synonym', () => {
+    expect(scoreSearch(fields({ name: ['react'], cats: [['jogos']] }), 'react')).toBe(3)
+    expect(scoreSearch(fields({ text: ['reacts'], cats: [['jogos']] }), 'react')).toBeGreaterThan(scoreSearch(fields({ cats: [['sites']] }), 'react'))
+    const list = search('react')
+    const literal = list.find((id) => scoreSearch(one(id).search, 'react') > SYNONYM_SCORE)!
+    expect(literal).toBeTruthy()
+    expect(list.indexOf(literal)).toBeLessThan(list.indexOf('frontend-design'))
+  })
+
+  it('a stop word, a one-letter word and a word that is in no table point to nothing', () => {
+    for (const q of ['para', 'como', 'a', 'zzqxj']) expect(scoreSearch(fields({ cats: [['sites', 'design', 'codigo']] }), q), q).toBe(0)
+    // "ui" is a whole word in the table: it does not pull "uivo".
+    expect(scoreSearch(fields({ cats: [['design']] }), 'ui')).toBe(SYNONYM_SCORE)
+    expect(scoreSearch(fields({ cats: [['design']] }), 'uivo')).toBe(0)
+  })
+
+  it('a pack takes the share of its items and its theme, weighed like a tag', () => {
+    expect(scoreSearch(fields({ cats: [['sites'], ['design']], theme: 'design' }), 'react')).toBe(PACK_SYNONYM_SCORE)
+    expect(scoreSearch(fields({ cats: [['sites'], ['jogos']], theme: 'reversa' }), 'react')).toBe(PACK_SYNONYM_SCORE / 4)
+    // Under half of the items and another theme: the word does not pass.
+    expect(scoreSearch(fields({ cats: [['sites'], ['jogos'], ['jogos']], theme: 'jogos' }), 'react')).toBe(0)
+  })
+})
+
+describe('best packs for a search (R22)', () => {
+  it('"react" puts "Sites com cara de agência" first; at most 3, best first', () => {
+    const best = bestPacks(PACKS, 'react')
+    expect(best[0]?.id).toBe('agencia')
+    expect(best.length).toBeLessThanOrEqual(3)
+    const points = best.map((e) => scoreSearch(e.search, 'react'))
+    expect(points).toEqual([...points].sort((a, b) => b - a))
+    expect(bestPacks(PACKS, 'react', 1).map((e) => e.id)).toEqual(['agencia'])
+  })
+
+  it('a pack name or an item in it is found too; no search or no match, no pack', () => {
+    expect(bestPacks(PACKS, 'roblox')[0]?.id).toBe('jogos-roblox')
+    expect(ids(bestPacks(PACKS, 'supabase'))).toContain('app-banco')
+    expect(bestPacks(PACKS, '')).toEqual([])
+    expect(bestPacks(PACKS, '   ')).toEqual([])
+    expect(bestPacks(PACKS, 'zzqxj')).toEqual([])
   })
 })
 
