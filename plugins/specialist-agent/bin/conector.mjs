@@ -7,7 +7,7 @@ import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** The released CLI this plugin starts. `node scripts/version.mjs --aplicar` writes it with the version of packages/cli/package.json. */
-export const CLI_VERSION = '3.27.0'
+export const CLI_VERSION = '3.28.0'
 /** The last released CLI without `mcp --compact`: it refuses the flag ("Opção desconhecida") and the connector would not start. */
 export const LAST_WITHOUT_COMPACT = '3.2.0'
 
