@@ -39,8 +39,10 @@ function searchOnly(f: Filter): Filter {
 /** No search and no theme: packs grouped by theme. With a search or a chosen theme: one grid, by relevance (R1, R2). */
 function List({ packs, grouped }: { packs: readonly Pack[]; grouped: boolean }) {
   const T = useT()
-  if (!grouped) return <ItemGrid>{packs.map((p) => <PackCard key={p.id} pack={p} />)}</ItemGrid>
+  if (!grouped) return <ItemGrid>{packs.map((p, i) => <PackCard key={p.id} pack={p} first={i === 0} />)}</ItemGrid>
   const noTheme = packs.filter((p) => !THEMES.includes(p.tema))
+  // The first card on the screen loads its cover at once (site/pack-cover.md R5): the first theme's first pack.
+  const firstId = (THEMES.flatMap((id) => packs.filter((p) => p.tema === id))[0] ?? noTheme[0])?.id
   return (
     <div className={s.groups}>
       {THEMES.map((id) => {
@@ -53,11 +55,11 @@ function List({ packs, grouped }: { packs: readonly Pack[]; grouped: boolean }) 
               {T.themeL(id)}
               <span>{list.length}</span>
             </h3>
-            <ItemGrid>{list.map((p) => <PackCard key={p.id} pack={p} level={4} />)}</ItemGrid>
+            <ItemGrid>{list.map((p) => <PackCard key={p.id} pack={p} level={4} first={p.id === firstId} />)}</ItemGrid>
           </div>
         )
       })}
-      {noTheme.length > 0 && <ItemGrid>{noTheme.map((p) => <PackCard key={p.id} pack={p} />)}</ItemGrid>}
+      {noTheme.length > 0 && <ItemGrid>{noTheme.map((p) => <PackCard key={p.id} pack={p} first={p.id === firstId} />)}</ItemGrid>}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 // Home page: hero with the example conversation, the AIs it works with, the numbers, the packs, the 3 steps, "por que
 // confiar", questions and the closing band; also the requests for the AI and the support banner of "Como funciona".
 export const home = {
-  "hero.eyebrow": ["Packs de IA prontos · Claude Code, Cursor e Codex", "Ready-made AI packs · Claude Code, Cursor and Codex"],
+  "hero.eyebrow": ["Gerenciador de pacotes para agentes de IA · Claude Code, Cursor e Codex", "Package manager for AI coding agents · Claude Code, Cursor and Codex"],
   "hero.h1": ["Diga o que quer criar. A sua IA acha o <em>pack certo</em>.", "Say what you want to make. Your AI finds the <em>right pack</em>."],
   "hero.lede": ["Ligue o Specialist Agent na sua IA: ele busca entre {n} projetos, confere o seu PC e instala com o seu ok.", "Connect Specialist Agent to your AI: it searches {n} projects, checks your PC and installs with your OK."],
   "hero.ctaApp": ["Instalar o Specialist Agent", "Install Specialist Agent"],

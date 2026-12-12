@@ -63,14 +63,134 @@ const english = (o: Item | Pack, field: 'name' | 'what' | 'sub' | 'pitch' | 'goa
   return typeof pt === 'string' ? pt : ''
 }
 
+/** What the product is, in the words people search with: the home page title and the structured data (site/seo.md R1, R4). */
+export const CATEGORY = { en: 'Package manager for AI coding agents', pt: 'Gerenciador de pacotes para agentes de IA' } as const
+
+/** The home page title: the brand and its category, so a search result says what the product is (site/seo.md R1). */
+export const homeTitle = (marca: PublicConfig['marca']) => `${marca.nome} · ${CATEGORY.en}`
+
+/**
+ * The description of each route of the (site) group that does not pass its own: one per page, in English, facts only,
+ * so no two pages share the slogan (site/seo.md R2). `/news` and `/profiles` pass theirs.
+ */
+export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  '/explore': 'Search skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor and Codex. Each item shows its source, license and security scan result.',
+  '/packs': 'Ready-made packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, one per goal, installed in one go after you confirm the plan.',
+  '/community': 'Contributors, discussions, creator videos and community packs around Specialist Agent, the open source package manager for AI coding agents.',
+  '/setup': 'Your setup: the skills, plugins and MCP servers you picked, checked against your PC, with the plan Specialist Agent runs to install them.',
+  '/how-it-works': 'How Specialist Agent installs packs for Claude Code, Cursor and Codex: pick, check your PC, confirm the plan, then update, turn off or remove.',
+  '/support': 'Specialist Agent is free, open source and has no ads. How to support it with a donation, and where the money goes.',
+  '/badge': 'Add an "Install with Specialist Agent" badge to your project README, so readers can add your project with Specialist Agent.',
+  '/create-skill': 'Write a Claude Code skill (SKILL.md) in your browser: answer a few questions, check the preview and follow the steps to add it to the catalog.',
+}
+
+/** JSON-LD inside a `<script>`: `<` escaped so the text never closes the tag (site/seo.md R5). */
+export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
+
+const absolute = (marca: PublicConfig['marca'], route: string) => marca.url.replace(/\/$/, '') + (route === '/' ? '/' : route)
+
+/**
+ * The site's structured data (site/seo.md R4): the product as a `SoftwareApplication` and, with `marca.url`, the
+ * `WebSite` with its catalog search. Facts only: free, the license of the repository, its source and npm package.
+ */
+export function siteJsonLd(marca: PublicConfig['marca'], repo: string, npmVersion: string): Record<string, unknown> {
+  const url = marca.url ? absolute(marca, '/') : ''
+  const npm = 'https://www.npmjs.com/package/specialist-agent'
+  const app: Record<string, unknown> = {
+    '@type': 'SoftwareApplication',
+    ...(url ? { '@id': `${url}#app`, url } : {}),
+    name: marca.nome,
+    alternateName: 'specialist-agent',
+    description: sloganOf(marca),
+    applicationCategory: 'DeveloperApplication',
+    applicationSubCategory: CATEGORY.en,
+    operatingSystem: 'Windows, macOS, Linux',
+    inLanguage: ['en', 'pt-BR'],
+    isAccessibleForFree: true,
+    license: 'https://opensource.org/licenses/MIT',
+    ...(npmVersion ? { softwareVersion: npmVersion } : {}),
+    downloadUrl: npm,
+    sameAs: [...(repo ? [`https://github.com/${repo}`] : []), npm],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  }
+  if (!url) return { '@context': 'https://schema.org', ...app }
+  const site = {
+    '@type': 'WebSite',
+    '@id': `${url}#website`,
+    url,
+    name: marca.nome,
+    description: sloganOf(marca),
+    inLanguage: ['en', 'pt-BR'],
+    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${absolute(marca, '/explore')}?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+  }
+  return { '@context': 'https://schema.org', '@graph': [site, app] }
+}
+
+/** A trail of `[name, route]` pairs as a `BreadcrumbList`, with absolute addresses (site/seo.md R20). */
+const breadcrumbs = (marca: PublicConfig['marca'], trail: readonly (readonly [string, string])[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map(([name, route], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(marca, route) })),
+})
+
+/** A list of `[name, route]` pairs as an `ItemList` (site/seo.md R20). */
+const itemList = (marca: PublicConfig['marca'], name: string, entries: readonly (readonly [string, string])[]) => ({
+  '@type': 'ItemList',
+  name,
+  numberOfItems: entries.length,
+  itemListElement: entries.map(([n, route], i) => ({ '@type': 'ListItem', position: i + 1, name: n, url: absolute(marca, route) })),
+})
+
+/** The GitHub address of an item's `repo`, `owner/name` in the catalog; empty for anything else. */
+function repoUrl(repo: string): string {
+  const r = String(repo || '').trim()
+  return /^[\w.-]+\/[\w.-]+$/.test(r) ? `https://github.com/${r}` : ''
+}
+
+/**
+ * An item page's structured data (site/seo.md R20): the trail Home, Explore, item, and the project as
+ * `SoftwareSourceCode` with its repository and, when GitHub reports one, its license. Nothing without `marca.url`.
+ */
+export function itemJsonLd(marca: PublicConfig['marca'], item: Item): Record<string, unknown> | null {
+  if (!marca.url) return null
+  const name = english(item, 'name')
+  const code = repoUrl(item.repo)
+  const license = item.gh?.licenca
+  const source = {
+    '@type': 'SoftwareSourceCode',
+    name,
+    description: english(item, 'what') || english(item, 'sub') || undefined,
+    url: absolute(marca, itemRoute(item.id)),
+    ...(code ? { codeRepository: code } : {}),
+    ...(license && license !== 'NOASSERTION' ? { license } : {}),
+  }
+  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(marca, [['Home', '/'], [pageTitle('nav.explore'), '/explore'], [name, itemRoute(item.id)]]), source] }
+}
+
+/** A pack page's structured data (site/seo.md R20): the trail Home, Packs, pack, and its items as an `ItemList`. */
+export function packJsonLd(marca: PublicConfig['marca'], pack: Pack, items: readonly Item[]): Record<string, unknown> | null {
+  if (!marca.url) return null
+  const name = english(pack, 'name')
+  const list = itemList(marca, name, items.map((m) => [english(m, 'name'), itemRoute(m.id)] as const))
+  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(marca, [['Home', '/'], [pageTitle('nav.packs'), '/packs'], [name, packRoute(pack.id)]]), list] }
+}
+
+/** The packs page's structured data (site/seo.md R20): every official pack as an `ItemList`. */
+export function packsJsonLd(marca: PublicConfig['marca'], packs: readonly Pack[]): Record<string, unknown> | null {
+  if (!marca.url) return null
+  return { '@context': 'https://schema.org', ...itemList(marca, pageTitle('nav.packs'), packs.map((p) => [english(p, 'name'), packRoute(p.id)] as const)) }
+}
+
 /**
  * Canonical, alternates and Open Graph of a route. With a title, the page is `<title> · <brand>`; without one (the home
- * page), the brand name. The description is the English slogan unless the page has its own; the image is `/og.png`
+ * page), the brand and its category. The description is the page's own, otherwise the one ROUTE_DESCRIPTIONS has for
+ * the route, otherwise the English slogan (the home page); the image is `/og.png`
  * unless the page has its own. The locale is English, with Portuguese as the alternate, like the HTML (site/language.md
  * R4). Without `marca.url`, no canonical, alternates or `og:url` (R7).
  */
-export function routeMetadata(marca: PublicConfig['marca'], route: string, title?: string, description?: string, image: string = DEFAULT_IMAGE): Metadata {
+export function routeMetadata(marca: PublicConfig['marca'], route: string, title?: string, ownDescription?: string, image: string = DEFAULT_IMAGE): Metadata {
   const url = !!marca.url
+  // A route without a description of its own takes the one written for it, never the slogan of every page (R2).
+  const description = ownDescription || ROUTE_DESCRIPTIONS[route]
   return {
     ...(title ? { title } : {}),
     ...(description ? { description } : {}),
@@ -78,7 +198,7 @@ export function routeMetadata(marca: PublicConfig['marca'], route: string, title
     openGraph: {
       type: 'website',
       siteName: marca.nome,
-      title: title ? `${title} · ${marca.nome}` : marca.nome,
+      title: title ? `${title} · ${marca.nome}` : homeTitle(marca),
       description: description || sloganOf(marca),
       url: url ? route : undefined,
       images: [image || DEFAULT_IMAGE],

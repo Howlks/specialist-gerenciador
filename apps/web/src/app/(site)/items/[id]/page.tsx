@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { ItemPage } from '@/features/items/ItemPage'
 import { ITEMS, itemById } from '@/lib/catalog'
 import { publicConfig } from '@/lib/data.server'
-import { itemMetadata } from '@/lib/seo'
+import { itemJsonLd, itemMetadata, jsonLd } from '@/lib/seo'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -24,5 +24,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const item = itemById((await params).id)
   if (!item) notFound()
-  return <ItemPage id={item.id} />
+  // The trail Home, Explore, item and the project with its repository and license (site/seo.md R20).
+  const data = itemJsonLd(publicConfig().marca, item)
+  return (
+    <>
+      {data && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />}
+      <ItemPage id={item.id} />
+    </>
+  )
 }

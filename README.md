@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="packages/brand/logos/logo-full-dark-animated.svg"><img src="packages/brand/logos/logo-full-animated.svg" alt="Specialist Agent" width="360"></picture></p>
 
-<p align="center"><b>Turn your Claude Code into a specialist.</b><br>
-Your AI's package manager: install, update, enable and disable mods, skills, plugins and programs in one place.</p>
+<p align="center"><b>The package manager for AI coding agents.</b><br>
+Install, update, enable and disable skills, plugins, MCP servers, mods and AI apps for Claude Code, Cursor and Codex in one place.</p>
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="npm version"></a>
@@ -12,7 +12,7 @@ Your AI's package manager: install, update, enable and disable mods, skills, plu
 
 ---
 
-Specialist Agent is an AI package manager for Windows, Mac and Linux. It installs and manages well-known GitHub projects for Claude Code and for AI on your computer: you pick a ready-made pack (or build your own on the site), see what runs on your machine, and the manager installs, updates, enables, disables and removes. Site and manager in Portuguese and English, with automatic switching.
+Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex), for Windows, Mac and Linux. It installs and manages well-known GitHub projects for Claude Code and for AI on your computer: you pick a ready-made pack (or build your own on the site), see what runs on your machine, and the manager installs, updates, enables, disables and removes. Site and manager in Portuguese and English, with automatic switching.
 
 *Resumo em português no fim.*
 

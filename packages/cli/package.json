@@ -1,7 +1,7 @@
 {
   "name": "specialist-agent",
   "version": "3.53.2",
-  "description": "Gerenciador de pacotes de IA para o Claude Code: instala o agente local e abre o gerenciador no navegador, ou instala pelo terminal mods, skills, plugins, conectores MCP e programas de IA, com checagem do PC.",
+  "description": "Package manager for AI coding agents (Claude Code, Cursor, Codex): installs packs of skills, plugins, MCP servers, mods and AI apps, with a PC check. Gerenciador de pacotes para agentes de IA.",
   "type": "module",
   "bin": {
     "specialist-agent": "dist/specialist-agent.mjs"
@@ -30,6 +30,11 @@
   },
   "keywords": [
     "claude-code",
+    "cursor",
+    "codex",
+    "package-manager",
+    "agent-skills",
+    "mcp-servers",
     "plugins",
     "skills",
     "mcp",

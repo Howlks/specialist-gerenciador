@@ -262,6 +262,13 @@ describe('Packs', () => {
     await waitFor(() => expect(screen.getAllByRole('status').map((s) => s.textContent)).toContainEqual(n === 1 ? '1 pack encontrado' : `${n} packs encontrados`))
   })
 
+  it('only the first card of the list, grouped or not, loads its cover at once (pack-cover.md R5)', () => {
+    render(<Providers><Packs /></Providers>)
+    const eager = () => [...document.querySelectorAll('img[data-cover][fetchpriority="high"]')].map((i) => i.closest('article')!.id)
+    expect(eager()).toEqual([document.querySelector('article[id^="pack-"]')!.id])
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar packs' }), { target: { value: 'andriod' } })
+    expect(eager()).toEqual([document.querySelector('article[id^="pack-"]')!.id])
+  })
   it('no filter column, sort order, "Filtros" button or copy link: the search field and the theme chips only (R20)', () => {
     render(<Providers><Packs /></Providers>)
     expect(screen.getAllByRole('searchbox')).toHaveLength(1)

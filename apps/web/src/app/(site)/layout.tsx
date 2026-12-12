@@ -11,14 +11,15 @@ import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 import { languageScript } from '@/lib/i18n/language-script'
 import { NEWSLETTERS } from '@/lib/newsletter.server'
-import { NEWSLETTER_FEED, routeMetadata, sloganOf } from '@/lib/seo'
+import { homeTitle, jsonLd, NEWSLETTER_FEED, routeMetadata, siteJsonLd, sloganOf } from '@/lib/seo'
 
 const config = publicConfig()
 const url = config.marca.url
 
 export const metadata: Metadata = {
   metadataBase: url ? new URL(url) : undefined,
-  title: { default: config.marca.nome, template: `%s · ${config.marca.nome}` },
+  // The home page says what the product is; every other page is `<page> · <brand>` (site/seo.md R1).
+  title: { default: homeTitle(config.marca), template: `%s · ${config.marca.nome}` },
   description: sloganOf(config.marca),
   // The home page's; each route page replaces them with its own (routeMetadata).
   ...routeMetadata(config.marca, '/'),
@@ -36,17 +37,8 @@ export const viewport: Viewport = {
   ],
 }
 
-const jsonLd = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: config.marca.nome,
-  description: sloganOf(config.marca),
-  url: url || undefined,
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Windows, macOS, Linux',
-  inLanguage: ['en', 'pt-BR'],
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-}).replace(/</g, '\\u003c')
+// The product and the site, with its catalog search (site/seo.md R4, R5).
+const structuredData = jsonLd(siteJsonLd(config.marca, config.github.repo, config.npm.versao))
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -58,7 +50,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: languageScript() }} />
         <script dangerouslySetInnerHTML={{ __html: filterWaitScript() }} />
         <script dangerouslySetInnerHTML={{ __html: noticeScript() }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+        {/* The plain-text map for AI assistants, with the full catalog in llms-full.txt (site/seo.md R19, R21). */}
+        <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
         {/* The catalog changes feed (operations/catalog-changes-feed.md R12). */}
         <link rel="alternate" type="application/rss+xml" title={`${config.marca.nome} · Mudanças no catálogo`} href="/feed.xml" />
         {/* The newsletter feed, once there is an issue to read (site/newsletter.md R12). */}
