@@ -57,10 +57,11 @@ type PackState = ReturnType<typeof usePackState>
 
 /**
  * The pack's cover (site/pack-cover.md R3, R5). It is decoration: the name, the theme and the warnings are in the HTML
- * next to it, so the `alt` is empty. The card loads it only when it comes near the screen; the pack page, at once.
+ * next to it, so the `alt` is empty. The card loads it only when it comes near the screen; the pack page, at once. `first`:
+ * the first card of the packs list, the largest picture of its first screen, loads at once and first (R5).
  */
-export function PackCover({ pack, className, lazy }: { pack: Pack; className?: string; lazy?: boolean }) {
-  return <img data-cover="" className={className} src={packCover(pack)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading={lazy ? 'lazy' : undefined} decoding="async" />
+export function PackCover({ pack, className, lazy, first }: { pack: Pack; className?: string; lazy?: boolean; first?: boolean }) {
+  return <img data-cover="" className={className} src={packCover(pack)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading={lazy && !first ? 'lazy' : undefined} fetchPriority={first ? 'high' : undefined} decoding="async" />
 }
 
 /** The theme ("Setup de referência" on a reference setup), "Pack da casa" and advanced-use tags (site/packs.md R14, R21). */
@@ -149,8 +150,8 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
   )
 }
 
-/** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). */
-export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
+/** nivel: the pack title is h3 below an h2, or h4 inside a group by theme (h3). `first`: the first card of the packs list. */
+export function PackCard({ pack, level = 3, first }: { pack: Pack; level?: 3 | 4; first?: boolean }) {
   const H = `h${level}` as const
   const child = (level + 1) as 4 | 5
   const T = useT()
@@ -163,7 +164,7 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
   const videos = packVideos(pack, items, T.lang)
   return (
     <article className={s.pack} id={`pack-${pack.id}`}>
-      <PackCover pack={pack} className={s.cover} lazy />
+      <PackCover pack={pack} className={s.cover} lazy first={first} />
       <PackTags pack={pack} items={items} />
       <H className={s.name}>{name}</H>
       {phrase && <p className={s.tagline}>{phrase}</p>}

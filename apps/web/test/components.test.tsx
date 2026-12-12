@@ -330,6 +330,14 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
       expect(img.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
   })
+  it('the first card of the packs list loads its cover at once and first; the others stay lazy (R5)', () => {
+    const { container } = render(<Providers><PackCard pack={agencia} first /><PackCard pack={{ ...agencia, id: 'outro' }} /></Providers>)
+    const [first, other] = [...container.querySelectorAll('img[data-cover]')]
+    expect(first!.hasAttribute('loading')).toBe(false)
+    expect(first!.getAttribute('fetchpriority')).toBe('high')
+    expect(other!.getAttribute('loading')).toBe('lazy')
+    expect(other!.hasAttribute('fetchpriority')).toBe(false)
+  })
   it('the card cuts the cover to 16 by 9 from edge to edge, and the pack page shows it whole (R5)', () => {
     const rule = (...file: string[]) => /(^|\n)\.cover\{([^}]*)\}/.exec(readFileSync(join(__dirname, '..', 'src', 'features', 'packs', ...file), 'utf8'))?.[2] ?? ''
     const card = rule('PackCard.module.css')

@@ -11,6 +11,21 @@ const ROOT = join(__dirname, '..', '..', '..')
 const OUT = join(__dirname, '..', 'out')
 const read = (p: string) => readFileSync(join(OUT, p), 'utf8')
 const config = JSON.parse(readFileSync(join(ROOT, 'data/config.json'), 'utf8'))
+/** The first JSON-LD block of a page, found with indexOf (no pattern over script tags). */
+function ldOf(html: string) {
+  const open = '<script type="application/ld+json">'
+  const start = html.indexOf(open)
+  if (start < 0) return {}
+  const end = html.indexOf('</script>', start)
+  return JSON.parse(html.slice(start + open.length, end))
+}
+/** Every JSON-LD block of a page, in order. */
+function ldAll(html: string) {
+  const open = '<script type="application/ld+json">'
+  const out: Record<string, unknown>[] = []
+  for (let i = html.indexOf(open); i >= 0; i = html.indexOf(open, i + open.length)) out.push(JSON.parse(html.slice(i + open.length, html.indexOf('</script>', i))))
+  return out
+}
 const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? all(join(d, n)) : [join(d, n)]))
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
@@ -71,9 +86,13 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toContain('<meta property="og:locale" content="en_US"')
     expect(html).toContain('<meta property="og:locale:alternate" content="pt_BR"')
     expect(html).toContain('Specialist <b>Agent</b>')
-    const ld = JSON.parse(/<script type="application\/ld\+json">([^<]*)<\/script>/.exec(html)?.[1] ?? '{}')
-    expect(ld.inLanguage).toEqual(['en', 'pt-BR'])
-    expect(ld.description).toBe(config.en?.slogan || config.marca.slogan)
+    const graph: Record<string, unknown>[] = ldOf(html)['@graph'] ?? []
+    const app = graph.find((x) => x['@type'] === 'SoftwareApplication')!
+    expect(app.inLanguage).toEqual(['en', 'pt-BR'])
+    expect(app.description).toBe(config.en?.slogan || config.marca.slogan)
+    expect(graph.find((x) => x['@type'] === 'WebSite')).toMatchObject({ url: `${config.marca.url}/` })
+    // The title says what the product is (seo.md R1).
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${config.marca.nome} · Package manager for AI coding agents`)
     expect(html).not.toMatch(/Plugaí|Pacotaí|sem fins lucrativos/i)
   })
   it('each route page has its own canonical, alternates and og:url (not the home page\'s), and an English title', () => {
@@ -195,6 +214,18 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
       expect(readFileSync(join(OUT, old)), old).toEqual(readFileSync(join(__dirname, '..', 'public', current)))
       expect(read(old), old).toBe(read(current))
     }
+  })
+  it('structured data, own descriptions and the files for AI assistants (seo.md R2, R19 to R21)', () => {
+    const types = (html: string) => ldAll(html).flatMap((x) => ((x['@graph'] as Record<string, unknown>[]) ?? [x]).map((y) => y['@type']))
+    expect(types(read('packs/agencia.html'))).toEqual(['WebSite', 'SoftwareApplication', 'BreadcrumbList', 'ItemList'])
+    expect(types(read('items/superpowers.html'))).toEqual(['WebSite', 'SoftwareApplication', 'BreadcrumbList', 'SoftwareSourceCode'])
+    expect(types(read('packs.html'))).toEqual(['WebSite', 'SoftwareApplication', 'ItemList'])
+    // No two of these pages share a description.
+    const desc = (p: string) => /<meta name="description" content="([^"]*)"/.exec(read(p))?.[1]
+    const pages = ['index.html', 'explore.html', 'packs.html', 'how-it-works.html', 'create-skill.html', 'community.html', 'setup.html', 'support.html', 'badge.html']
+    expect(new Set(pages.map(desc)).size).toBe(pages.length)
+    expect(read('llms.txt')).toContain('package manager for AI coding agents')
+    expect(read('llms-full.txt')).toContain(`(${config.marca.url}/items/superpowers)`)
   })
   it('the 404 has the content policy and the brand name from the config in its title', () => {
     const html = read('404.html')

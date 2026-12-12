@@ -3,7 +3,8 @@ import { EXAMPLES, exampleHref } from '@/features/examples/examples'
 import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
-import { creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
+import { installCommand } from '@/features/app/links'
+import { CREATE_SKILL_ROUTE, creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -67,30 +68,54 @@ interface LlmsPack {
 const field = (o: unknown, k: string) => (o && typeof o === 'object' && typeof (o as Record<string, unknown>)[k] === 'string' ? ((o as Record<string, string>)[k] || '').trim() : '')
 const oneLine = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim()
 
-/**
- * `/llms.txt` (llmstxt.org): a short, plain map of the site for AI assistants. Facts and links only, in English;
- * absolute links with `marca.url`, root-relative without it.
- */
-export function llmsTxt(marca: { nome: string; slogan: string; sloganEn: string; url: string }, packs: readonly LlmsPack[]): string {
-  const u = clean(marca.url)
-  const link = (path: string) => u + path
+type LlmsBrand = { nome: string; slogan: string; sloganEn: string; url: string }
+
+/** The connector command of the home page's third step (home-page.md R19); a test keeps the two the same. */
+export const LLMS_CONNECT_COMMAND = 'claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp'
+
+/** The opening of llms.txt and llms-full.txt: the title, the slogan, what the product is in English and in Portuguese. */
+function llmsIntro(marca: LlmsBrand): string[] {
+  const name = oneLine(marca.nome)
   const summary = oneLine(marca.sloganEn || marca.slogan)
-  const lines = [
-    `# ${oneLine(marca.nome)}`,
+  return [
+    `# ${name}`,
     '',
     ...(summary ? [`> ${summary}`, ''] : []),
-    `${oneLine(marca.nome)} is a free, open source manager for AI coding tools (Claude Code, Cursor and Codex). It installs ready-made packs of mods, skills, plugins and programs from their authors' GitHub repositories, with a plan to confirm before anything runs. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
+    `${name} is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
+    '',
+    `Em português: o ${name} é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.`,
+    '',
+  ]
+}
+
+/**
+ * `/llms.txt` (llmstxt.org): a short, plain map of the site for AI assistants. Facts and links only, in English with
+ * one paragraph in Portuguese; absolute links with `marca.url`, root-relative without it. `manager`: the manager's
+ * install commands, only once its package is published (site/seo.md R19).
+ */
+export function llmsTxt(marca: LlmsBrand, packs: readonly LlmsPack[], { manager = false }: { manager?: boolean } = {}): string {
+  const u = clean(marca.url)
+  const link = (path: string) => u + path
+  const lines = [
+    ...llmsIntro(marca),
+    '## Install',
+    '',
+    `- Claude Code: \`${LLMS_CONNECT_COMMAND}\` turns on the connector, then ask in the chat`,
+    '- Cursor, Codex or any agent that takes MCP: the connector command is `npx -y specialist-agent mcp`',
+    ...(manager ? [`- The manager on Windows (PowerShell): \`${installCommand('win', u)}\``, `- The manager on macOS or Linux: \`${installCommand('mac', u)}\``] : []),
     '',
     '## Site',
     '',
     `- [Explore the catalog](${link('/explore')}): search and filter every item`,
     `- [Packs](${link('/packs')}): ready-made sets of items for one goal`,
     `- [How it works](${link('/how-it-works')}): install, the manager window and what runs on the computer`,
+    `- [Create a skill](${link(CREATE_SKILL_ROUTE)}): write a SKILL.md in the browser`,
     `- [Security](${link('/security')}): how items are scanned and reviewed`,
     `- [News](${link('/news')}): what changed in the catalog`,
     '',
     '## Data',
     '',
+    `- [llms-full.txt](${link('/llms-full.txt')}): every pack and every item in plain text`,
     `- [catalog.json](${link('/catalog.json')}): the full public catalog`,
     `- [Catalog changes feed](${link('/feed.xml')}): RSS`,
     '',
@@ -107,6 +132,60 @@ export function llmsTxt(marca: { nome: string; slogan: string; sloganEn: string;
       return `- [${name}](${link(packRoute(p.id))})${goal ? `: ${goal}` : ''}`
     }),
     '',
+  ]
+  return lines.join('\n')
+}
+
+interface LlmsItem {
+  id: string
+  name: string
+  repo: string
+  kind: string
+  what?: unknown
+  sub?: unknown
+  en?: unknown
+  gh?: { licenca?: string | null } | null
+}
+
+/**
+ * `/llms-full.txt`: the same opening as llms.txt, then every official pack with its goal and items, then every catalog
+ * item with its type, what it does, source and license, in English with the Portuguese fallback (site/seo.md R21).
+ * `date` is the catalog's `atualizadoEm`.
+ */
+export function llmsFullTxt(marca: LlmsBrand, packs: readonly (LlmsPack & { mods?: readonly string[] })[], items: readonly LlmsItem[], date: string): string {
+  const u = clean(marca.url)
+  const link = (path: string) => u + path
+  const byId = new Map(items.map((m) => [m.id, m]))
+  const itemName = (m: LlmsItem) => oneLine(field(m.en, 'name') || m.name)
+  const lines = [
+    ...llmsIntro(marca),
+    `Every official pack with its items, then every catalog item. The same data as [catalog.json](${link('/catalog.json')})${date ? `, updated ${oneLine(date)}` : ''}.`,
+    '',
+    '## Packs',
+    '',
+    ...packs.flatMap((p) => {
+      const goal = oneLine(field(p.en, 'goal') || field(p, 'goal'))
+      const members = (p.mods || []).flatMap((id) => {
+        const m = byId.get(id)
+        return m ? [`[${itemName(m)}](${link(itemRoute(m.id))})`] : []
+      })
+      return [`### [${oneLine(field(p.en, 'name') || p.name)}](${link(packRoute(p.id))})`, '', ...(goal ? [goal, ''] : []), ...(members.length ? [`Items: ${members.join(', ')}`, ''] : [])]
+    }),
+    '## Items',
+    '',
+    ...items.flatMap((m) => {
+      const what = oneLine(field(m.en, 'what') || field(m, 'what') || field(m.en, 'sub') || field(m, 'sub'))
+      const license = m.gh?.licenca && m.gh.licenca !== 'NOASSERTION' ? oneLine(m.gh.licenca) : 'not stated'
+      return [
+        `### [${itemName(m)}](${link(itemRoute(m.id))})`,
+        '',
+        ...(what ? [what, ''] : []),
+        `- Type: ${oneLine(m.kind)}`,
+        `- Source: https://github.com/${oneLine(m.repo)}`,
+        `- License: ${license}`,
+        '',
+      ]
+    }),
   ]
   return lines.join('\n')
 }

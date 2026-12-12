@@ -3,5 +3,5 @@
 .ok{color:var(--ok)}
 .slow{color:var(--slow)}
 .no{color:var(--no)}
-.none{color:var(--faint)}
+.none{color:var(--muted)}
 .addon{color:var(--muted)}

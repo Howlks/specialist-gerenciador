@@ -1,7 +1,7 @@
 {
  "marca": {
   "nome": "Specialist Agent",
-  "slogan": "Transforme o seu Claude Code num especialista. Packs prontos de mods, skills, plugins e programas, instalados de uma vez.",
+  "slogan": "Gerenciador de pacotes para agentes de IA, grátis e de código aberto: packs de skills, plugins, MCP e mods para Claude Code, Cursor e Codex, instalados de uma vez.",
   "url": "https://specialistagent.com.br"
  },
  "responsavel": {
@@ -78,7 +78,7 @@
   "url": ""
  },
  "en": {
-  "slogan": "Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.",
+  "slogan": "Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, installed in one go.",
   "avisoAfiliado": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."
  }
 }
