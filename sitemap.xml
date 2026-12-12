@@ -860,6 +860,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/auto-editor?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/auto-editor"/>
   </url>
+  <url><loc>https://specialistagent.com.br/items/ugc-video-ad</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/ugc-video-ad?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/ugc-video-ad?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/ugc-video-ad"/>
+  </url>
   <url><loc>https://specialistagent.com.br/packs/agencia</loc><lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/agencia?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/agencia?lang=en"/>
@@ -909,6 +914,11 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/local-video-cuts?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/local-video-cuts?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/local-video-cuts"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/ugc-ad-made-with-ai</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/ugc-ad-made-with-ai?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/ugc-ad-made-with-ai?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/ugc-ad-made-with-ai"/>
   </url>
   <url><loc>https://specialistagent.com.br/packs/legendas</loc><lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/legendas?lang=pt"/>

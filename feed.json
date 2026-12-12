@@ -47,6 +47,16 @@
    ]
   },
   {
+   "id": "added:ugc-video-ad",
+   "url": "https://specialistagent.com.br/items/ugc-video-ad",
+   "title": "Novo no catálogo: Anúncio UGC feito com IA · New in the catalog: UGC ad made with AI",
+   "content_text": "Novo no catálogo: Anúncio UGC feito com IA. Skill\n\nNew in the catalog: UGC ad made with AI. Skill",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "pack:geo-brand-visibility",
    "url": "https://specialistagent.com.br/packs/geo-brand-visibility",
    "title": "Pack novo: GEO: sua marca nas respostas das IAs · New pack: GEO: your brand in AI answers",
@@ -61,6 +71,16 @@
    "url": "https://specialistagent.com.br/packs/local-video-cuts",
    "title": "Pack novo: Cortes de vídeo no seu PC · New pack: Video cuts on your PC",
    "content_text": "Pack novo: Cortes de vídeo no seu PC.\n\nNew pack: Video cuts on your PC.",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:ugc-ad-made-with-ai",
+   "url": "https://specialistagent.com.br/packs/ugc-ad-made-with-ai",
+   "title": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA · New pack: UGC-style video ad, made with AI",
+   "content_text": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA.\n\nNew pack: UGC-style video ad, made with AI.",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
