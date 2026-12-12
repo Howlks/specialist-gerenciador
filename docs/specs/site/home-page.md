@@ -4,8 +4,7 @@
 
 ## What it does
 
-The site's first page, short like a commercial: it shows, with an example conversation, what the person gets when they connect Specialist Agent to their AI, says in four numbers what the product delivers, lets them find a pack, explains the three steps to start and answers the common questions. Each section is one idea; browsing the catalog, the highlights and the community have their own pages.
-The order, from the top: hero with the example conversation, "Funciona com" (Works with), the numbers, ready-made packs with the find-your-pack field, "Como funciona em 3 passos" (How it works in 3 steps), why trust us, the questions and the closing band (R20).
+The site's first page, short like a commercial, one idea per section (R20): an example conversation shows what the person gets when they connect Specialist Agent to their AI, four numbers say what it delivers, then a pack finder, the three steps, why trust us, the questions and the closing band.
 
 ## Rules
 
@@ -29,8 +28,8 @@ R12. "Funciona com" lists each `target` value of the core (`TARGETS`, in that or
 
 ### Numbers and packs
 
-R13. The numbers band ("Em números", By the numbers, a heading for screen readers only) shows four big figures, each with one line under it: the catalog projects (`ITEMS`), the GitHub stars of all of them added up (`totalStars`, in the short form of the page language, like "6,6 mi"), the 8 security checks that run every day ([security-and-seals.md](security-and-seals.md)) and the ready-made packs (`PACKS`). The figures come from the catalog of the build, never from fixed text, except the 8, which the security texts also say. Four in a row, two by two up to 760 px.
-R14. "Packs prontos" (Ready-made packs) starts with the "O que você quer fazer com IA?" field ([find-your-pack.md](find-your-pack.md) R20) across the whole width, with one line under it that says how it works: word matching in the browser, with no AI, and the text does not leave the computer. The field points to that line (`aria-describedby`). Under it, the first four packs of the catalog order as pack cards (`HOME_PACKS`), with no theme filter, and next to the title the "Ver todos os packs" (See all packs) link to `/packs`. The four are in one row past 1100 px and two by two below; up to 640 px they become a shelf that scrolls sideways, each card snapping to the start, so the page stays short on a phone.
+R13. The numbers band ("Em números", a heading for screen readers only) shows four big figures with one line each, from the catalog of the build: the projects (`ITEMS`), their GitHub stars added up (`totalStars`, short form, "6,6 mi"), the 8 daily checks (as the security texts say) and the packs (`PACKS`). Two by two up to 760 px.
+R14. "Packs prontos" starts with the "O que você quer fazer com IA?" field ([find-your-pack.md](find-your-pack.md) R20) at full width and one line under it, which the field points to (`aria-describedby`): word matching in the browser, no AI, the text never leaves the computer. Then the first four packs of the catalog (`HOME_PACKS`), no theme filter, and "Ver todos os packs" to `/packs`. One row past 1100 px, two by two below, and up to 640 px a sideways shelf whose cards snap to the start.
 
 ### Three steps
 
@@ -41,10 +40,10 @@ R18. Step 3 (`id="connect"`), with version 3 or newer of the CLI on npm, shows t
 
 ### Order, the "Como funciona" page and the questions
 
-R19. "Peça direto para a sua IA" (Ask your AI directly) is on the "Como funciona" page (`/how-it-works`), after the one-click comparison, not on the home page. It only shows with version 3 or newer of the CLI on npm, and its line says the connector command is in step 3 of the home page (R18). It has six requests to copy, each with what the connector does with it: search the catalog and packs, check the PC, show the install plan without running it, read an item's security analysis, find the skills stored in the library and preview a profile. Copying says so in a toast; when the browser blocks the clipboard, the text is selected for the person to copy.
-R20. The home page has, in this order: the hero (R1 to R11), "Funciona com" (R12), the numbers (R13), the packs (R14), the three steps (R15 to R18), "Por que confiar" (Why trust us), the questions (R23, R24) and the closing band (R25). The catalog browse and the highlights are on Explore, the one-click comparison and the requests for the AI on "Como funciona" (R19), and the community showcase on `/packs` and `/community` ([community.md](community.md) R8).
+R19. "Peça direto para a sua IA" is on "Como funciona" (`/how-it-works`), after the one-click comparison. It only shows with version 3 or newer of the CLI on npm; its line points to step 3 of the home page (R18). It has six requests to copy, each with what the connector does with it: search the catalog and packs, check the PC, show the install plan without running it, read an item's security analysis, find the skills stored in the library and preview a profile. Copying says so in a toast; when the browser blocks the clipboard, the text is selected for the person to copy.
+R20. Order: the hero (R1 to R11), "Funciona com" (R12), the numbers (R13), the packs (R14), the three steps (R15 to R18), "Por que confiar", the questions (R23, R24) and the closing band (R25). No catalog browse or highlights (Explore has them), no requests for the AI (R19) and no community showcase ([community.md](community.md) R8).
 R21. Tabs follow the WAI-ARIA tabs pattern: only the selected tab is in the tab order, the arrow keys move between tabs (wrapping around) and select them, Home and End go to the first and the last.
-R22. The support banner ("Gostou do Specialist Agent?", Enjoying Specialist Agent?) is at the end of the "Como funciona" page, not on the home page, and shows only when support is on ([support.md](support.md) R2).
+R22. The support banner ("Gostou do Specialist Agent?") ends "Como funciona", only with support on ([support.md](support.md) R2).
 R23. The questions open one by one (`details`). Each answer may end with a link: a site page (`/support`, `/how-it-works`, `/explore`) or a legal page in the page language (`legalLink`).
 R24. The answers never call a seal "seguro" (safe): the seal question says the checks catch common problems and guarantee nothing ([security-and-seals.md](security-and-seals.md)).
 
@@ -85,7 +84,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 - `apps/web/test/home.test.tsx:182` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
 - `apps/web/test/home.test.tsx:194` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
 - `apps/web/test/home.test.tsx:26` — the AI links and counts match Explore (R12)
-- `apps/web/test/home.test.tsx:36` — the sections in order, with no browse, highlights, requests or community (R20); `:53` — the four figures from the catalog (R13); `:67` — the field with the line that says how it works, the first four packs and the link (R14)
+- `apps/web/test/home.test.tsx:36` — the order, with no browse, highlights, requests or community (R20); `:53` — the four figures (R13); `:67` — the field, its line, the four packs and the link (R14)
 - `apps/web/test/home.test.tsx:249` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:263` — without npm (R18)
 - `apps/web/test/home.test.tsx:80` — "Peça direto" only with npm; `:84` — the six requests on "Como funciona" (R19)
 - `apps/web/test/home.test.tsx:272` — question links (R23)
