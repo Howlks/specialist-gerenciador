@@ -3,8 +3,9 @@
 // found. Nothing here clones, writes or runs anything: it gets the texts already read and asks the registries.
 import { scanFile, hookFindings, binaryFindings, packagesInFile, packageFindings, bySeverity } from "./security-rules.mjs";
 
-// The level of a list of findings, for the TypeScript modules that read through this file (core/create-skill.md R6).
-export { overallLevel } from "./security-rules.mjs";
+// The level of a list of findings, for the TypeScript modules that read through this file (core/create-skill.md R6), and
+// what the folder reading of analyze-outside-item R2 and R3 picks with, the same rules as the catalog's.
+export { overallLevel, CODE, IGNORE, citedFiles, isBinary, isOtherSource, isPackageJson, isRelevant, readOrder } from "./security-rules.mjs";
 
 // Today's limits (catalog-security R4, R11, R12).
 export const MAX_FINDINGS = 12;

@@ -292,6 +292,7 @@ describe('window confirmation', () => {
       ['emptyTrash', []],
       ['removeAgent', ['mine']],
       ['saveSecurityReport', []],
+      ['skillProject', []],
       ['backupNow', []],
       ['backupPlan', ['f1']],
       ['backupRestore', ['f1']],

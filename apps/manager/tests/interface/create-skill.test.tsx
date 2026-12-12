@@ -15,7 +15,7 @@ import { createStore, initialState } from '../../src/interface/src/state/store'
 const TEXT = '---\nname: pdf-tools\ndescription: >-\n  Extracts text from PDF files when asked.\n---\n\n# Pdf tools\n'
 
 function preview(over: Partial<SkillPreview> = {}): SkillPreview {
-  return { text: TEXT, answerErrors: [], format: { errors: [], warnings: [] }, security: { level: 'ok', findings: [] }, tokens: 31, blocked: false, present: ['claude', 'cursor'], files: ['~/.claude/skills/pdf-tools/SKILL.md'], ...over }
+  return { text: TEXT, answerErrors: [], format: { errors: [], warnings: [] }, security: { level: 'ok', findings: [] }, tokens: 31, blocked: false, present: ['claude', 'cursor'], files: ['~/.claude/skills/pdf-tools/SKILL.md'], project: null, ...over }
 }
 
 async function setup(lang: Lang = 'pt', over: Partial<SaApi> = {}) {
@@ -150,6 +150,46 @@ describe('Criar screen', () => {
     expect((screen.getByRole('button', { name: 'Criar skill' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
+  test('Num projeto: Criar skill waits for the folder from the agent dialog, then sends only its id (R6)', async () => {
+    const PROJECT = { id: 'a1b2c3d4e5f60718', shown: '~/projetos/app' }
+    let picks = 0
+    const asked: [SkillAnswers, SkillTo][] = []
+    const { saved } = await setup('pt', {
+      skillProject: async () => (picks++, picks === 1 ? null : PROJECT),
+      skillPreview: async (a: SkillAnswers, to: SkillTo) => (asked.push([a, to]), preview(to.project ? { project: PROJECT.shown, files: ['~/projetos/app/.claude/skills/pdf-tools/SKILL.md'] } : {})),
+    })
+    fill()
+    fireEvent.click(screen.getByLabelText('Num projeto'))
+    const save = screen.getByRole('button', { name: 'Criar skill' }) as HTMLButtonElement
+    expect(await screen.findByText('Escolha a pasta do projeto.')).toBeTruthy()
+    expect(save.disabled).toBe(true)
+    expect(screen.queryByText('~/.claude/skills/pdf-tools/SKILL.md')).toBeNull()
+    // A closed dialog keeps the screen as it was.
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher a pasta do projeto' }))
+    await waitFor(() => expect(picks).toBe(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher a pasta do projeto' }))
+    expect(await screen.findByText('~/projetos/app')).toBeTruthy()
+    await waitFor(() => expect(asked.at(-1)?.[1]).toEqual({ ais: ['claude'], project: PROJECT.id }))
+    expect(await screen.findByText('~/projetos/app/.claude/skills/pdf-tools/SKILL.md')).toBeTruthy()
+    await waitFor(() => expect(save.disabled).toBe(false))
+    fireEvent.click(save)
+    await waitFor(() => expect(saved).toHaveLength(1))
+    expect(saved[0]![1]).toEqual({ ais: ['claude'], project: PROJECT.id })
+  })
+
+  test('Num projeto: an id the agent forgot asks to choose again; no-project is an alert (R6)', async () => {
+    await setup('pt', {
+      skillProject: async () => ({ id: 'a1b2c3d4e5f60718', shown: '~/projetos/app' }),
+      skillPreview: async () => preview({ project: null }),
+    })
+    fill()
+    fireEvent.click(screen.getByLabelText('Num projeto'))
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher a pasta do projeto' }))
+    expect(await screen.findByText(/não lembra mais a pasta do projeto: escolha de novo\.$/)).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Criar skill' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Trocar a pasta' })).toBeTruthy()
+  })
+
   test('the demo builds a sample, marks a missing answer and writes nothing (R5)', async () => {
     const demo = createDemoApi()
     const empty = await demo.skillPreview({ name: '', description: '', steps: [] }, { ais: ['claude'] })
@@ -160,6 +200,9 @@ describe('Criar screen', () => {
     expect(p.text).toContain('name: pdf-tools')
     expect([p.security.level, p.security.findings]).toEqual(['ok', []])
     expect(await demo.skillCreate(answers, { ais: ['claude'] })).toEqual({ ok: true, files: ['~/.claude/skills/pdf-tools/SKILL.md'] })
+    const project = await demo.skillProject()
+    expect(await demo.skillCreate(answers, { ais: ['cursor'], project: project!.id })).toEqual({ ok: true, files: ['~/projetos/meu-app/.cursor/skills/pdf-tools/SKILL.md'] })
+    expect(await demo.skillCreate(answers, { ais: ['cursor'], project: 'ffffffffffffffff' })).toEqual({ ok: false, error: 'no-project', paths: [] })
   })
 
   test('in English, and every criar text is in both languages without "seguro" or "safe"', async () => {

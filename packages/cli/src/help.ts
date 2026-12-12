@@ -317,6 +317,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say(`  ${c.bold(`${CLI} skill validate <pasta ou SKILL.md>`)}`)
     say('  Confere o formato e passa a leitura de segurança numa skill que já existe, e avisa se a pasta não tem licença.')
+    say('  Lê também o resto da pasta (scripts, referências, configuração), sem internet: os pacotes citados ficam "não conferidos".')
     say('  Só lê. Sai com 0 se passou e com 1 se não passou.')
     say()
     say('  ' + c.bold('Opções'))

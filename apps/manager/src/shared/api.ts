@@ -31,6 +31,7 @@ import type {
   SkillAnswers,
   SkillCreateResult,
   SkillPreview,
+  SkillProject,
   SkillTo,
   SettingsResult,
   UsageByDays,
@@ -125,6 +126,8 @@ export interface SaCalls {
   skillPreview(answers: SkillAnswers, to: SkillTo): Promise<SkillPreview>
   /** Saves the skill in every chosen folder or in none, never replacing; only with the window key (R4). */
   skillCreate(answers: SkillAnswers, to: SkillTo): Promise<SkillCreateResult>
+  /** "Num projeto": the agent opens its own folder dialog and keeps the folder; the window gets an id, never sends a path. Only with the window key (R6). */
+  skillProject(): Promise<SkillProject | null>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -182,7 +185,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   backupList: true, backupNow: true, backupPlan: true, backupRestore: true,
   hooksAndPermissions: true, settingOff: true, settingOn: true,
   githubCounts: true,
-  skillPreview: true, skillCreate: true,
+  skillPreview: true, skillCreate: true, skillProject: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

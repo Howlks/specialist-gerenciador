@@ -2,7 +2,7 @@
 // format check and the security read, the AIs' folders and "Criar skill". Every check and every write is the agent's,
 // through the same core functions as the terminal: this screen only asks and shows what the agent answers.
 import { useEffect, useId, useRef, useState } from 'react'
-import type { Ai, SkillAnswers, SkillCreateResult, SkillPreview, SkillTo } from '../../../../shared/types'
+import type { Ai, SkillAnswers, SkillCreateResult, SkillPreview, SkillProject, SkillTo } from '../../../../shared/types'
 import { Spinner, Tag } from '../../components/Badges'
 import { Banner, Note, PathText } from '../../components/Blocks'
 import { Button } from '../../components/Button'
@@ -95,6 +95,10 @@ export function CreateBody() {
   const [manual, setManual] = useState(false)
   const [touched, setTouched] = useState<ReadonlySet<Field>>(new Set())
   const [ais, setAis] = useState<Ai[] | null>(null)
+  // "Num projeto" (R6): the folder is picked in the agent's own dialog; the window keeps only the id and how it shows.
+  const [inProject, setInProject] = useState(false)
+  const [project, setProject] = useState<SkillProject | null>(null)
+  const [picking, setPicking] = useState(false)
   const [preview, setPreview] = useState<SkillPreview | null>(null)
   const [failed, setFailed] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -106,8 +110,11 @@ export function CreateBody() {
   const seq = useRef(0)
   const why = useId()
   const answers: SkillAnswers = { name, description, steps: lines(steps), examples: lines(examples), manual }
-  const to: SkillTo = { ais: ais ?? [] }
+  const to: SkillTo = inProject && project ? { ais: ais ?? [], project: project.id } : { ais: ais ?? [] }
   const key = JSON.stringify([answers, to])
+  // The preview is of the user folders while "Num projeto" has no folder yet: its files are not shown then.
+  const noProject = inProject && !project
+  const projectGone = !!project && inProject && !!preview && previewOf === key && preview.project === null
 
   // The agent's preview 300 ms after the last change; only the newest answer counts (R2).
   useEffect(() => {
@@ -158,12 +165,31 @@ export function CreateBody() {
               ? t('criar.why.blocked')
               : !to.ais.length
                 ? t('criar.why.noTarget')
-                : null
+                : noProject
+                  ? t('criar.why.noProject')
+                  : projectGone
+                    ? t('criar.why.projectGone')
+                    : null
   // Off unless the preview is of these very answers and the core said it is not blocked (core/create-skill.md R6, R4 here).
-  const ready = !!preview && previewOf === key && !failed && !preview.blocked && to.ais.length > 0
+  const ready = !!preview && previewOf === key && !failed && !preview.blocked && to.ais.length > 0 && !noProject && !projectGone
   const toggleAi = (ai: Ai) => {
     setResult(null)
     setAis((cur) => ((cur ?? []).includes(ai) ? (cur ?? []).filter((x) => x !== ai) : [...(cur ?? []), ai]))
+  }
+  async function pickProject() {
+    setPicking(true)
+    try {
+      // null: the dialog was closed, or this window has no key (its banner says how to confirm); the folder chosen stays.
+      const p = await api.skillProject()
+      if (p) {
+        setProject(p)
+        setResult(null)
+      }
+    } catch {
+      // The agent did not answer: the folder chosen stays.
+    } finally {
+      setPicking(false)
+    }
   }
 
   async function save() {
@@ -199,6 +225,26 @@ export function CreateBody() {
               {AI_NAME[ai]}
             </label>
           ))}
+        </fieldset>
+        <fieldset className={s.where}>
+          <legend>{t('criar.place')}</legend>
+          <label className={s.check}>
+            <input type="radio" name="criar-place" checked={!inProject} onChange={() => (setResult(null), setInProject(false))} />
+            {t('criar.placeUser')}
+          </label>
+          <label className={s.check}>
+            <input type="radio" name="criar-place" checked={inProject} onChange={() => (setResult(null), setInProject(true))} />
+            {t('criar.placeProject')}
+          </label>
+          {inProject && (
+            <div className={s.project}>
+              <Button small icon="folder" disabled={picking} aria-busy={picking || undefined} onClick={() => void pickProject()}>
+                {project ? t('criar.projectChange') : t('criar.projectPick')}
+              </Button>
+              {project && <PathText>{shown(project.shown)}</PathText>}
+              <small>{t('criar.projectHint')}</small>
+            </div>
+          )}
         </fieldset>
         <div className={s.save}>
           <Button variant="pri" icon="spark" disabled={!ready || saving} aria-busy={saving || undefined} aria-describedby={why} onClick={() => void save()}>
@@ -236,7 +282,7 @@ export function CreateBody() {
           <p className={s.muted}>{t('criar.previewEmpty')}</p>
         ) : (
           <>
-            {preview.files.length > 0 && (
+            {preview.files.length > 0 && !noProject && (
               <div className={s.files}>
                 <small>{t('criar.files', preview.files.length)}</small>
                 {preview.files.map((f) => (

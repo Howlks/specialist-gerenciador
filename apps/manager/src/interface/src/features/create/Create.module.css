@@ -11,6 +11,8 @@
 .check { display: flex; gap: 8px; align-items: center }
 .where { border: 0; padding: 0; margin: 0; display: grid; gap: 8px }
 .where legend { padding: 0; margin-bottom: 8px }
+.project { display: grid; gap: 6px; justify-items: start; padding-left: 24px }
+.project small { color: var(--muted); font-size: 12.5px }
 .save { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
 .why { color: var(--muted); font-size: 12.5px; flex: 1; min-width: 160px }
 .result { display: grid; gap: 6px; outline: 0 }
