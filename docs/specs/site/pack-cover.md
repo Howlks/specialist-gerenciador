@@ -10,7 +10,7 @@ Each official pack has a cover, like the box of a game expansion. The cover show
 
 R1. The cover is a versioned file at `apps/web/public/covers/<id>.png`, 1200 by 630 pixels and up to 200 KB (204,800 bytes). The theme cover is at `apps/web/public/covers/theme-<theme>.png`, with the same size. A file whose name starts with a dot is not a cover.
 R2. The build stops, with the list of errors, when: the file name is not `<pack id>.png` nor `theme-<key in temas>.png`, with the extension in lowercase; the image is not 1200 by 630; the file is over 200 KB; it is not a PNG; or the entry is a folder. A pack whose id is `theme-<key in temas>` is refused too: its cover and the theme's would be the same file.
-R3. Order of choice: the pack cover; otherwise the theme's; otherwise `/og.png`. The data build chooses, from the files and with no network request, and writes the site address in the pack's `cover` field of the public catalog (`/covers/<file>`); without a cover the field is absent, and the card and the pack page show `/og.png`. A `cover` written by hand in `data/catalogo.json` stops the build; called without that check, the public catalog drops it and writes only what the files give.
+R3. Order of choice: the pack cover; otherwise the theme's; otherwise `/og.png`. The data build chooses, from the files and with no network request, and writes the site address in the pack's `cover` field of the public catalog (`/covers/<file>`); without a cover the field is absent, and the card and the pack page show `/og.png`. A `cover` written by hand in `data/catalog.json` stops the build; called without that check, the public catalog drops it and writes only what the files give.
 R4. The share image of `/packs/<id>` (`og:image` and `twitter:image`) is the cover chosen in R3 (`site/pack-page.md` R11).
 R5. On the card, the cover goes above the name, from edge to edge, cropped to 16 by 9 (40 pixels go on each side), with an empty `alt`: the pack name is already in the card title. The card loads it only near the screen. On the pack page it is whole, at the top of the header, also with an empty `alt`, and loads at once. Both carry the 1200 by 630 size in `width` and `height`, so the page does not jump while the picture loads; `/og.png` has that size too.
 R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML. The 47 covers of today have no text.
@@ -24,7 +24,7 @@ R8. The manager's Packs screen uses the same covers, read from the site at its f
 - `scripts/covers.mjs:61` — `coverProblems` (R2); `:94` — `coverOf`: the pack's file, otherwise its theme's (R3)
 - `scripts/validate.mjs:260` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
-- `scripts/data.mjs:334` — `readInputs`, which reads the folder; `:268` — `generateData` (R2, R3)
+- `scripts/data.mjs:343` — `readInputs`, which reads the folder; `:268` — `generateData` (R2, R3)
 - `apps/web/src/lib/seo.ts:108` — `packCover`; `:115` — `packMetadata` (R3, R4)
 - `apps/web/src/features/packs/PackCard.tsx:62` — `PackCover`, on the card and on the pack page (R3, R5, R7)
 - `apps/web/src/features/packs/PackCard.module.css:3` — `.cover`, the 16 by 9 crop (R5)

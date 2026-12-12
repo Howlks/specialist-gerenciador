@@ -93,8 +93,8 @@ test("a gain far above the usual pace goes to the review issue (R23)", () => {
 
 test("the public catalog carries the weekly gain as trending, and drops a hand-written one (catalog-format R22)", () => {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-  const catalogo = read("data/catalogo.json");
-  const estatisticas = read("data/estatisticas.json");
+  const catalogo = read("data/catalog.json");
+  const estatisticas = read("data/stats.json");
   const [first] = catalogo.itens;
   const other = catalogo.itens.find((m) => m.repo !== first.repo);
   const { weekGain: _known, ...otherStats } = estatisticas.repos[other.repo];

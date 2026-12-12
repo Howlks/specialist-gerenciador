@@ -38,7 +38,7 @@ R14. The first batch, checked on 2026-12-12, each from a page curation read: `af
 - `packages/core/src/catalog.ts:125` — `source` in `validateCatalog` (R5); `packages/core/src/filters.ts:455` — pack search (R7)
 - `packages/core/src/types.ts:133` — `PackSource`; `apps/web/src/lib/catalog/types.ts:179`, `apps/manager/src/shared/catalog.ts:75` — the new `Pack` fields
 - `scripts/validate.mjs:318` — the build check (R1 to R3); `:260` — `hoje`; `:336` — the list of stale sources (R4); `scripts/data.mjs:252` — passes `agora`
-- `data/catalogo.json` — `temas.reference`, `en.temas.reference` and the first batch (R3, R14); `apps/web/public/covers/theme-reference.png` and one cover per setup (R13)
+- `data/catalog.json` — `temas.reference`, `en.temas.reference` and the first batch (R3, R14); `apps/web/public/covers/theme-reference.png` and one cover per setup (R13)
 - `apps/web/src/features/packs/ReferenceSource.tsx:20` — the block (R9, R10); `apps/web/src/features/packs/PackCard.tsx:71` — the tag; `:171` — the block on the card; `apps/web/src/features/packs/PackPage.tsx:259` — in the page header; `apps/web/src/lib/i18n/texts/packs.ts:87` — texts
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:41` — `ReferenceSource`; `:83` — the tag; `apps/manager/src/interface/src/i18n/pt/base.ts:272` and `apps/manager/src/interface/src/i18n/en/base.ts:273` — texts
 - `docs/CURATION.md` — "Reference setup": public source with no sign-in, summary in curation's own words, no copied text or file, check again every 180 days, a takedown request handled the same day, no person's name without a public source

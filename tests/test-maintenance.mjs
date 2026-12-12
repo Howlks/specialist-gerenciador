@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash, webcrypto } from "node:crypto";
 import vm from "node:vm";
 import { NOTICE_FILE, applyMaintenance, filterSitemap, gateSnippet, isPreviewHash, livePages, noticePage, run, shouldApply, withGate } from "../scripts/maintenance.mjs";
@@ -68,7 +69,7 @@ function fakeRepository({ ligada = true, config = { marca: { nome: "Specialist A
     mkdirSync(dirname(join(root, p)), { recursive: true });
     writeFileSync(join(root, p), text);
   };
-  write("data/manutencao.json", JSON.stringify({ ligada, texto: "Volta logo." }));
+  write("data/maintenance.json", JSON.stringify({ ligada, texto: "Volta logo." }));
   if (config) write("data/config.json", JSON.stringify(config));
   for (const p of ["(legal-pt)/pt/terms/page.tsx", "(legal-en)/terms/page.tsx", "(legal-en)/security/page.tsx", "(redirects)/termos/page.tsx", "(site)/explore/page.tsx"]) write(`apps/web/src/app/${p}`, "");
   const files = {
@@ -226,7 +227,7 @@ test("with previewHash: pages keep their content behind the gate, navigation dat
     writeFileSync(join(out, "explore.txt"), "rsc");
     writeFileSync(join(out, "terms.html"), "<html><head></head><body>terms</body></html>");
     writeFileSync(join(out, "sitemap.xml"), "<urlset>\n<url><loc>https://example.org/terms</loc></url>\n<url><loc>https://example.org/explore</loc></url>\n</urlset>");
-    writeFileSync(join(root, "data", "manutencao.json"), JSON.stringify({ ligada: true, previewHash: HASH }));
+    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ligada: true, previewHash: HASH }));
     const logs = [];
     assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: () => {} }), 0);
     const explore = readFileSync(join(out, "explore.html"), "utf8");
@@ -249,12 +250,40 @@ test("a previewHash that is not 64 lowercase hex warns and falls back to the not
     mkdirSync(out, { recursive: true });
     mkdirSync(join(root, "data"), { recursive: true });
     writeFileSync(join(out, "index.html"), "<html><head></head><body>home</body></html>");
-    writeFileSync(join(root, "data", "manutencao.json"), JSON.stringify({ ligada: true, previewHash: "ABC" }));
+    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ligada: true, previewHash: "ABC" }));
     const warns = [];
     assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: () => {}, warn: (m) => warns.push(m) }), 0);
     assert.ok(readFileSync(join(out, "index.html"), "utf8").includes("Em manutenção"));
     assert.equal(existsSync(join(out, NOTICE_FILE)), false);
     assert.match(warns.join("\n"), /previewHash/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("run reads data/maintenance.json, the repository's file: its preview hash is the gate's, and with no file nothing changes (english-names R17)", () => {
+  // The repository's own config is at data/maintenance.json and reads as the mode expects.
+  const real = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "maintenance.json"), "utf8"));
+  assert.equal(typeof real, "object");
+  if ("ligada" in real) assert.equal(typeof real.ligada, "boolean");
+  if (real.previewHash !== undefined) assert.ok(isPreviewHash(real.previewHash), "previewHash is 64 lowercase hex");
+  const root = mkdtempSync(join(tmpdir(), "sa-gate-"));
+  try {
+    const out = join(root, "apps", "web", "out");
+    mkdirSync(out, { recursive: true });
+    mkdirSync(join(root, "data"), { recursive: true });
+    const page = "<html><head></head><body>home</body></html>";
+    writeFileSync(join(out, "index.html"), page);
+    // No data/maintenance.json: maintenance stays off, even with MANUTENCAO=1.
+    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: () => {}, warn: () => {} }), 0);
+    assert.equal(readFileSync(join(out, "index.html"), "utf8"), page);
+    // The repository's file, turned on: the gate carries its preview hash (or the test's when it has none).
+    const hash = isPreviewHash(real.previewHash) ? real.previewHash : HASH;
+    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ...real, ligada: true, previewHash: hash }));
+    const logs = [];
+    assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: (m) => logs.push(m) }), 0);
+    assert.ok(readFileSync(join(out, "index.html"), "utf8").includes(`var H="${hash}"`));
+    assert.match(logs.join("\n"), /behind the gate/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

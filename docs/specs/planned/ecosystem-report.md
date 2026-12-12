@@ -8,7 +8,7 @@ Every quarter, a public report sums up what the catalog's security read found: h
 
 ## Rules
 
-R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` reads `data/catalogo.json`, `data/seguranca.json` and `data/seguranca-revisao.json` and writes `data/relatorios/AAAA-Tn.json`.
+R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` reads `data/catalog.json`, `data/security.json` and `data/security-review.json` and writes `data/relatorios/AAAA-Tn.json`.
 R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`atualizadoEm`) and `RULES_VERSION`.
 R3. From the second report on, it also carries how many items changed seal since the previous one, by direction (improved, worsened).
 R4. The report counts, it does not accuse. A finding of level `atencao` only goes into the total, with no item name. An item with effective seal `risco` is cited by id, with the link to its details. Never `trecho` or `linha`.
@@ -37,7 +37,7 @@ R10. No Action of its own: it runs by hand, or in the newsletter Action of the f
 
 ## Known failures
 
-- `data/seguranca.json` keeps only today's state: there is no history per quarter. The first report has nothing to compare with (R3).
+- `data/security.json` keeps only today's state: there is no history per quarter. The first report has nothing to compare with (R3).
 - The daily read covers `plugin`, `mod`, `skill` and `mcp` (`operations/catalog-security.md` R4): program, library and terminal tool only get in through package findings, until `planned/full-catalog-scan.md`.
 - Changing a rule bumps `RULES_VERSION` and changes the numbers without the items having changed: two reports with different versions are not directly comparable.
 - Outside this spec: a report of the user's machine (`core/security-report.md`); charts.

@@ -9,7 +9,7 @@ apps/manager/dist-previa/
 packages/cli/dist/
 packages/cli/LICENSE
 catalog/app.json
-catalog/cursos.json
+catalog/courses.json
 catalog/npm.json
 catalog/repo.json
 catalog/community.json

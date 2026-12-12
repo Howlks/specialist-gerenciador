@@ -159,7 +159,7 @@ describe('exact versions in the install lines (R4)', () => {
   })
 
   it('every install line of the real catalog is pinned, and the skills installer with a version still counts as downloading the repository', () => {
-    const cat = JSON.parse(readFileSync(join(ROOT, 'data', 'catalogo.json'), 'utf8')) as { itens: CatalogItem[] }
+    const cat = JSON.parse(readFileSync(join(ROOT, 'data', 'catalog.json'), 'utf8')) as { itens: CatalogItem[] }
     expect(cat.itens.flatMap((m) => validatePinning(m, `item ${m.id}`))).toEqual([])
     const skills = cat.itens.filter((m) => (m.i.c || []).some((c) => /skills@\d/.test(c)))
     expect(skills.length).toBeGreaterThan(0)

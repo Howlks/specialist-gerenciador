@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Updates data/estatisticas.json with GitHub data: stars, contributors,
+// Updates data/stats.json with GitHub data: stars, contributors,
 // support (FUNDING.yml), license, last push, creation, whether the repository was archived, the main language
 // and the repository size (KB, what a clone downloads), plus the stars gained since the previous run (weekGain), which
 // the build publishes as the catalog item's `trending`.
@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const FILE = join(ROOT, "data/estatisticas.json");
+const FILE = join(ROOT, "data/stats.json");
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
 const API = "https://api.github.com";
 
@@ -219,11 +219,11 @@ export function reviewBody(report) {
     (report.offPace || []).map(([repo, gain, pace]) => `${repo}: +${gain} this week, usual pace ~${pace} a week · +${gain} na semana, ritmo de ~${pace} por semana`),
   );
   if (!parts.length) return "";
-  return `Catalog repositories that need a review (\`data/catalogo.json\`). · Repositórios do catálogo que precisam de revisão.\n\n${parts.join("\n")}`;
+  return `Catalog repositories that need a review (\`data/catalog.json\`). · Repositórios do catálogo que precisam de revisão.\n\n${parts.join("\n")}`;
 }
 
 async function main(args) {
-  const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8"));
+  const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8"));
   const previousStats = JSON.parse(readFileSync(FILE, "utf8"));
   const repos = [...new Set(catalog.itens.map((i) => i.repo))];
   const restOnly = args.includes("--rest");

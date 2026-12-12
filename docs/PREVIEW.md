@@ -25,7 +25,7 @@ The difference must be honest: no editing the result, no picking the best of ten
 - Optional clip in **MP4 or WebM**, up to **3 MB** and up to **20 seconds**, **without sound** (the site plays it muted; remove the audio track with `ffmpeg -i entrada.mp4 -an -c:v copy saida.mp4`).
 - Never use an outside address (`https://...`) or point to the image on someone else's site. The validator refuses it.
 
-### Format in `data/catalogo.json`
+### Format in `data/catalog.json`
 
 ```json
 "previa": {

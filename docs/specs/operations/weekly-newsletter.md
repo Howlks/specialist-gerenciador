@@ -8,7 +8,7 @@ A script builds the newsletter draft of the week from what changed in the catalo
 
 ## Rules
 
-R1. `node scripts/newsletter.mjs` builds two public catalogs. Today's comes from the files in `data/` as they are in the folder, committed or not. The older one comes from the commit the draft before names (R14) or, without one, from the last commit made at least 7 days ago in the branch's own line (first parent: a commit of a branch merged later does not count), whose `data/catalogo.json`, `data/estatisticas.json`, `data/config.json`, `data/seguranca.json` and `data/seguranca-revisao.json` it reads with `git show`. It writes `data/newsletter/<week>.md`, where `week` is the ISO week of the run in UTC (`2026-W50`).
+R1. `node scripts/newsletter.mjs` builds two public catalogs. Today's comes from the files in `data/` as they are in the folder, committed or not. The older one comes from the commit the draft before names (R14) or, without one, from the last commit made at least 7 days ago in the branch's own line (first parent: a commit of a branch merged later does not count), whose five data files (`catalog`, `stats`, `config`, `security`, `security-review`) it reads with `git show`, each under its name in that commit (`namesAt`, `planned/english-names.md` R17). It writes `data/newsletter/<week>.md`, where `week` is the ISO week of the run in UTC (`2026-W50`).
 R2. The file starts with a header (`week`, `title`, `titleEn`, `published: false` and the `commit` of R14) and has three fixed sections, in this order: "Segurança", "O que mudou", "Em alta". The text of the sections is in Portuguese; the header keys are in English. A name taken from the data goes in as one line of plain text, with a backslash before each character Markdown would read; an id goes into an address encoded.
 R3. "Segurança": the items whose effective seal changed, with the old seal and the new one in the words the site shows ("Analisado", "Revise antes", "Risco"), by the comparison of `operations/catalog-changes-feed.md` R7. Then, for an item that is in both catalogs, each finding it did not have as `atencao` or `risco`, or had as `atencao` and has as `risco` now: the finding id and its level, once per item and id. Never `trecho` or `linha`. Each item is a link to its page on the site (`marca.url` of today's `data/config.json`, then `/items/<id>`). With no change, the section says there was none.
 R4. "O que mudou": the items that entered, each with a link and its effective seal, and the names of the ones that left; the packs that entered, each with a link (`/packs/<id>`), and the names of the ones that left; the items newly archived, each with a link. With no change, the section says there was none.
@@ -25,9 +25,9 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 
 ## Files
 
-- `scripts/newsletter.mjs:49` — `compare`, what changed between the two sides (R3 to R5); `:98` — `sections`, the template (R2 to R5); `:127` — `draft`, the header and the rewrite of the sections (R2, R7); `:154` — `load`, one side from its five data files (R1, R6); `:220` — `main`, the two commits and the exit code (R1, R6, R14)
+- `scripts/newsletter.mjs:49` — `compare`, what changed between the two sides (R3 to R5); `:98` — `sections`, the template (R2 to R5); `:127` — `draft`, the header and the rewrite of the sections (R2, R7); `:154` — `load`, one side from its five data files (R1, R6); `:238` — `main`, the two commits and the exit code (R1, R6, R14)
 - `packages/core/src/newsletter.ts:91` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:79` — `newsletterWithCommit`, the `commit` line (R14); `:226` — `newsletterBlocks`, the blocks of the body (R10); `:280` — `newsletterIssues`, the published files and what stops the build (R9, R11)
-- `scripts/data.mjs:309` — `readNewsletterFiles`, the `.md` files of the folder; `:235` — `gonePage`, the pages the catalog no longer has (R11)
+- `scripts/data.mjs:318` — `readNewsletterFiles`, the `.md` files of the folder; `:235` — `gonePage`, the pages the catalog no longer has (R11)
 - `scripts/changes.mjs:59` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
@@ -51,7 +51,7 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 
 ## Known failures
 
-- Repositories renamed or not found are not in the draft (`data/estatisticas.json` does not record them): they go to the log of "Update catalog" and to its review issue (`operations/stats-update.md` R11).
+- Repositories renamed or not found are not in the draft (`data/stats.json` does not record them): they go to the log of "Update catalog" and to its review issue (`operations/stats-update.md` R11).
 - The sections are written in Portuguese only.
 - A finding counts by its id: the same finding in one more file, or in one more package, is not news (R3).
 - No section shows a loss of stars, and an item whose repository changed gets no line for it.

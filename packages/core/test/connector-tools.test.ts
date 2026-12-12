@@ -13,7 +13,7 @@ import { buildPublicCatalog } from '../../../scripts/public-catalog.mjs'
 import { tempFolder } from './temp-folder.ts'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-const source = JSON.parse(readFileSync(join(ROOT, 'data', 'catalogo.json'), 'utf8'))
+const source = JSON.parse(readFileSync(join(ROOT, 'data', 'catalog.json'), 'utf8'))
 const NOW = Date.parse('2026-12-05T12:00:00Z')
 const tool = (name: string, extra: Record<string, unknown> = {}) => ({ name, desc: `Faz ${name}`, descEn: `Does ${name}`, ...extra })
 const listed = (extra: Record<string, unknown> = {}) => ({ tools: [tool('browser_click'), tool('browser_type')], toolsCheckedAt: '2026-12-01', toolsSource: 'author', ...extra })
@@ -108,7 +108,7 @@ describe('the estimate and the public catalog (R4)', () => {
     Object.assign(item, listed({ toolsTok: 99999 }))
     const other = catalogo.itens.find((m: { kind: string; tools?: unknown }) => m.kind === 'skill' && !m.tools)
     other.toolsTok = 5
-    const stats = JSON.parse(readFileSync(join(ROOT, 'data', 'estatisticas.json'), 'utf8'))
+    const stats = JSON.parse(readFileSync(join(ROOT, 'data', 'stats.json'), 'utf8'))
     const config = JSON.parse(readFileSync(join(ROOT, 'data', 'config.json'), 'utf8'))
     const pub = buildPublicCatalog({ catalogo, estatisticas: stats, config, seguranca: { conteudo: {} }, revisao: {} })
     const out = pub.itens.find((m: { id: string }) => m.id === item.id)

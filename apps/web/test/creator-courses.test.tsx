@@ -27,7 +27,7 @@ const SLUG = 'deborahfolloni'
 const page = creatorBySlug(SLUG)!
 const channel = page.creator.channel
 const course = (over: Partial<CreatorCourse> = {}): CreatorCourse => ({ channel, title: 'Claude Code do zero', url: 'https://go.hotmart.com/A1', host: 'go.hotmart.com', lang: 'pt', affiliate: false, ...over })
-const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config: read('data/config.json'), cursos: read('data/cursos.json') }
+const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config: read('data/config.json'), cursos: read('data/courses.json') }
 
 describe('the data build (R2)', () => {
   it('reads data/creator-courses.json and stops on a course of a channel the catalog does not link', () => {

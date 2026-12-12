@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Looks on YouTube (YouTube Data API) for new videos about a share of the catalog items and writes a comment for
-// the curation. It only suggests: nothing gets into data/catalogo.json on its own, and the comment holds the only copy
+// the curation. It only suggests: nothing gets into data/catalog.json on its own, and the comment holds the only copy
 // of the API data, which the cleanup deletes after 28 days. docs/specs/operations/video-suggestions.md
 //
 // Usage (the Action runs each mode in its own step):
@@ -433,7 +433,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } else if (mode === "search") {
     const at = rest.indexOf("--live");
     const liveIds = at >= 0 && rest[at + 1] ? new Set(JSON.parse(readFileSync(rest[at + 1], "utf8"))) : new Set();
-    const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8"));
+    const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8"));
     const { code, text } = await runSuggestions({
       key: process.env.SA_YOUTUBE_API_KEY || "",
       catalog,

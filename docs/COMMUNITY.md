@@ -77,7 +77,7 @@ Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve"
 | Stage | Label | Who |
 |---|---|---|
 | Arrived | `pack` (automatic) | "Send a pack · Enviar um pack" form |
-| Approved | `approved` (`aprovado` before the rename; both count) | Curation. The **Community showcase** Action builds `data/comunidade.json` and the site publishes |
+| Approved | `approved` (`aprovado` before the rename; both count) | Curation. The **Community showcase** Action builds `data/community.json` and the site publishes |
 | Back in review | `in-review` (was `em-analise`) | The Action, when someone without write access edits an approved pack |
 | Rejected | close the issue, with a reply explaining why | Curation |
 

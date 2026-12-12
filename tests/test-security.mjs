@@ -140,20 +140,20 @@ test("packages: the record keeps the code findings and the clone error, with the
   const cloneError = withPackageFindings({ verificadoEm: "2026-11-14", erro: "clone" }, [old], [], pkgs).record;
   assert.deepEqual(cloneError, { verificadoEm: "2026-11-14", erro: "clone", achados: [old], pacotes: pkgs });
   // The seal of a scanned kind with a clone error still uses the package findings.
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const target = catalogo.itens.find((m) => m.kind === "plugin" && !m.avancado);
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: cloneError } }, revisao: {} });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: cloneError } }, revisao: {} });
   const seg = pub.itens.find((m) => m.id === target.id).seg;
   assert.equal(seg.nivel, "risco");
   assert.equal(seg.checks.find((c) => c.id === "conteudo").ok, null, "the code was not read");
 });
 
 test("risk: the item only installs with the advanced-use warning and leaves the regular packs", () => {
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const pack = catalogo.pacotes.find((p) => !p.avancado && p.mods.length > 1);
   const target = catalogo.itens.find((m) => m.id === pack.mods[0]);
   const seguranca = { conteudo: { [target.repo]: { verificadoEm: "2026-11-14", achados: [{ id: "pacote-malicioso", nivel: "risco", pacote: "npm:x" }] } } };
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: {} });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca, revisao: {} });
   const item = pub.itens.find((m) => m.id === target.id);
   assert.equal(item.seg.nivel, "risco");
   assert.equal(item.avancado, 1);
@@ -165,18 +165,18 @@ test("risk: the item only installs with the advanced-use warning and leaves the 
   assert.match(item.risco, /análise de segurança/);
   assert.match(item.en.risco, /security analysis/);
   assert.ok(!pub.pacotes.find((p) => p.id === pack.id).mods.includes(target.id));
-  const reviewed = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: { [target.id]: { nivel: "ok", nota: "conferido" } } });
+  const reviewed = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca, revisao: { [target.id]: { nivel: "ok", nota: "conferido" } } });
   assert.equal(reviewed.itens.find((m) => m.id === target.id).avancado, target.avancado, "a revisão da curadoria vale por cima");
   assert.ok(reviewed.pacotes.find((p) => p.id === pack.id).mods.includes(target.id));
 });
 
 test("risk: a regular pack whose items are all at risk becomes advanced use with the risk warning", () => {
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const pack = catalogo.pacotes.find((p) => !p.avancado && p.mods.length > 1);
   const repos = new Set(pack.mods.map((id) => catalogo.itens.find((m) => m.id === id).repo));
   const finding = { verificadoEm: "2026-11-14", achados: [{ id: "pacote-malicioso", nivel: "risco", pacote: "npm:x" }] };
   const seguranca = { conteudo: Object.fromEntries([...repos].map((r) => [r, finding])) };
-  const base = { catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca };
+  const base = { catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca };
   const out = buildPublicCatalog({ ...base, revisao: {} }).pacotes.find((p) => p.id === pack.id);
   assert.deepEqual(out.mods, pack.mods, "the pack keeps its items, so its links and code keep working");
   assert.equal(out.avancado, 1);
@@ -229,9 +229,9 @@ test("seal: a review with bloqueado writes it, with and without nivel (security-
   assert.equal(buildSecurity({ item, stats, revisao: { nota: "x" }, hoje }).revisado, undefined);
   // The public catalog carries it, every validator accepts it and the effective level is the scan's.
   const { validateCatalog } = await import("../packages/core/src/catalog.ts");
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const target = catalogo.itens[0];
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: { [target.id]: { bloqueado: true, nota: "motivo" } } });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: { [target.id]: { bloqueado: true, nota: "motivo" } } });
   const out = pub.itens.find((m) => m.id === target.id);
   assert.equal(out.seg.revisado.bloqueado, true);
   assert.equal(out.seg.revisado.nivel, undefined);
@@ -239,7 +239,7 @@ test("seal: a review with bloqueado writes it, with and without nivel (security-
 });
 
 test("public catalog: every item has a seal, without a code snippet", () => {
-  const pub = buildPublicCatalog({ catalogo: read("data/catalogo.json"), estatisticas: read("data/estatisticas.json"), config: read("data/config.json") });
+  const pub = buildPublicCatalog({ catalogo: read("data/catalog.json"), estatisticas: read("data/stats.json"), config: read("data/config.json") });
   for (const m of pub.itens) {
     assert.ok(m.seg && ["ok", "atencao", "risco"].includes(m.seg.nivel), m.id);
     assert.equal(m.seg.checks.length, 8, m.id);
@@ -414,9 +414,9 @@ test("seal: seg.commit, arquivos and arquivosSha256 are the released commit's, w
   // While the install still follows HEAD, the newest reading's new code finding stays in the seal next to the released one's.
   assert.deepEqual(seal.achados, [alert, pkg], "the released commit's code findings, the held HEAD's new ones and today's package findings");
   // In the public catalog.
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const target = catalogo.itens.find((m) => m.kind === "plugin" && !m.avancado);
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: record } }, revisao: {} });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: record } }, revisao: {} });
   const seg = pub.itens.find((m) => m.id === target.id).seg;
   assert.deepEqual([seg.commit, seg.arquivos, seg.arquivosSha256], [C1, 4, "a".repeat(64)]);
   assert.ok(seg.achados.some((a) => a.id === "injecao"), "the held HEAD's finding is in the seal of what HEAD installs");
@@ -424,7 +424,7 @@ test("seal: seg.commit, arquivos and arquivosSha256 are the released commit's, w
 
 test("seal and gate: a held HEAD with a risk finding puts the item at risk and fails --falhar-em-risco (catalog-security R15, R20)", () => {
   const risk = { id: "envia-dados", nivel: "risco", arquivo: "src/run.js" };
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const target = catalogo.itens.find((m) => m.kind === "plugin" && !m.avancado && !m.official);
   const scan = { commit: C1, arquivos: 4, arquivosSha256: "a".repeat(64), achados: [], pacotes: [] };
   // An existing repository with a released commit gets a newer reading with a risk finding: that commit is held.
@@ -433,7 +433,7 @@ test("seal and gate: a held HEAD with a risk finding puts the item at risk and f
   record = releaseRecord(record, { today: "2026-11-30" });
   assert.equal(record.released.commit, C1, "the risk holds the release");
   const data = { conteudo: { [target.repo]: record } };
-  const base = { estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), revisao: {} };
+  const base = { estatisticas: read("data/stats.json"), config: read("data/config.json"), revisao: {} };
   const pub = buildPublicCatalog({ catalogo, ...base, seguranca: data });
   const item = pub.itens.find((m) => m.id === target.id);
   assert.deepEqual([item.seg.nivel, item.avancado], ["risco", 1], "the seal and the R14 gate see it");
@@ -641,12 +641,12 @@ test("scan: install scripts, cited files, binaries and the not-read counters on 
 });
 
 test("every item: an app, cli or lib repository is read and its code findings reach the seal (catalog-security R4, R13)", () => {
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   assert.ok(catalogo.itens.every(shouldScan), "every catalog item has its repository scanned");
   const target = catalogo.itens.find((m) => ["app", "cli", "lib"].includes(m.kind) && !m.avancado);
   const risk = { id: "envia-dados", nivel: "risco", arquivo: "src/a.js" };
   const record = rescanRecord(null, { commit: C1, arquivos: 3, arquivosSha256: "a".repeat(64), leitura: { grandes: 0, limite: 0, binarios: 0, fonte: 0 }, achados: [risk], pacotes: [] }, { today: "2026-11-01", rules: RULES_VERSION });
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: record } }, revisao: {} });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: record } }, revisao: {} });
   const seg = pub.itens.find((m) => m.id === target.id).seg;
   assert.equal(seg.nivel, "risco");
   assert.ok(seg.achados.some((a) => a.id === "envia-dados"));
@@ -655,7 +655,7 @@ test("every item: an app, cli or lib repository is read and its code findings re
 });
 
 test("tok: the build writes each item's token estimate from its repository's record; none without a reading (catalog-security R28, advisor R18)", () => {
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const lines = (m) => [...(m.i.c || []), ...(m.i.all || [])].join("\n");
   const alone = (kind, fits = () => true) => catalogo.itens.find((m) => m.kind === kind && fits(m) && catalogo.itens.filter((o) => o.repo === m.repo).length === 1);
   const skill = alone("skill", (m) => /skills@\S+ add /.test(lines(m)) && !/--skill (?!'\*')/.test(lines(m)));
@@ -673,7 +673,7 @@ test("tok: the build writes each item's token estimate from its repository's rec
   // A tok written by hand is dropped: only the scan gives it.
   const withHand = { ...catalogo, itens: catalogo.itens.map((m) => (m.id === mcp.id ? { ...m, tok: 999 } : m)) };
   const seguranca = { conteudo: { [skill.repo]: record, [plugin.repo]: record, [mcp.repo]: record, [marketplaceOnly.repo]: record } };
-  const pub = buildPublicCatalog({ catalogo: withHand, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca, revisao: {} });
+  const pub = buildPublicCatalog({ catalogo: withHand, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca, revisao: {} });
   const byId = (id) => pub.itens.find((m) => m.id === id);
   assert.equal(byId(skill.id).tok, 200, "a skill installed without --skill counts every skill of the clone");
   assert.equal(byId(plugin.id).tok, 300, "a plugin counts the plugin its install names");

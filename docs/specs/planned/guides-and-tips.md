@@ -9,7 +9,7 @@ Before installing or enabling, the user reads in plain words what the item is, h
 ## Rules
 
 **How it works**
-R1. `data/catalogo.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validate.mjs:213-214`). The build refuses a `tipos` key without text in both languages and `scripts/public-catalog.mjs:83` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
+R1. `data/catalog.json` gains `tiposInfo`, one text per `tipos` key, and `en.tiposInfo` with the same in English, like `prerequisitosInfo` (`scripts/validate.mjs:213-214`). The build refuses a `tipos` key without text in both languages and `scripts/public-catalog.mjs:83` takes the field to the public catalog. Each text says what the type is and when the AI uses it, with no number. Changes `core/catalog-format.md` R1 and `operations/catalog-validation.md` R5.
 R2. The drawer shows the "Como funciona" ("How it works") block with `tiposInfo[kind]` in the screen's language. A catalog without `tiposInfo`, or without the `kind` key, has no block and no error.
 
 **What changes on the computer**
@@ -41,7 +41,7 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 - [specialist-context catalog-link.ts:14](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts#L14) — `mcpName`, which becomes exported (R4)
 - `specialist-context: src/core/controller/explicar.ts` (new) — files that change and security count (R15, R16); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan`, base of the new `explicarPerfil`
 - `packages/cli/src/commands/profile.ts:42` and `packages/cli/src/args.ts:100` — `--explain` (R14)
-- `data/catalogo.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
+- `data/catalog.json`, `scripts/validate.mjs`, `scripts/public-catalog.mjs` — `tiposInfo` (R1)
 - `apps/web/src/lib/catalog/types.ts` — `tiposInfo` in the type; `apps/web/src/features/drawer/ItemDrawer.tsx:182` — blocks (R10); `apps/web/src/features/security/SecuritySection.tsx:15` — "O que leu" (R9); `apps/web/src/lib/i18n/texts/drawer.ts` and `security.ts` — texts
 - `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:18` and `features/security/SecuritySection.tsx:14` — blocks (R11, R9); `apps/manager/src/shared/catalog.ts` — type; `apps/manager/src/interface/src/i18n/pt/base.ts` and `en/base.ts` — texts
 
@@ -57,9 +57,9 @@ R17. Without a loaded catalog (`packages/cli/src/context-controller.ts:15`), eve
 
 - A null `conteudo` shows as "não se aplica", the same as a check that does not apply to the item: the user does not know the code was not read. 82 of the 144 items are like this. `apps/web/src/features/security/security.ts:56`
 - `seg.arquivos` only comes with a released commit (`operations/catalog-security.md` R20): until the first one, 7 days after the first run that reads the repository again, `arquivos` stays `null`. `scripts/security-rules.mjs:146-150`
-- No text explains the types: `tipos` only carries the label. `data/catalogo.json:23`
+- No text explains the types: `tipos` only carries the label. `data/catalog.json:23`
 - The plan shows the raw command, without saying what it changes. `apps/manager/src/interface/src/features/plan/PlanModal.tsx:18`
-- Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalogo.json:597`, `data/catalogo.json:2734`, `data/catalogo.json:3080`
+- Connectors run the newest version of the package on every start: `comfyui-mcp`, `playwright-mcp` and `task-master` use `npx ...@latest`. The guide only shows the line. `data/catalog.json:597`, `data/catalog.json:2734`, `data/catalog.json:3080`
 - The effective level (the review wins) already exists in five copies, and R8 adds a sixth. `apps/web/src/features/security/security.ts:19`, `packages/core/src/catalog.ts:263`, `packages/core/src/filters.ts:168`, `packages/cli/src/mcp/tools.ts:67`, `scripts/public-catalog.mjs:32`
 - `mcpName` returns `null` when the `--` comes before the name and is not exported today. [specialist-context catalog-link.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/catalog-link.ts)
 - Outside this spec: system tips (based on `manager/usage.md`; today only the tip about 3 unused items exists, `manager/installed-screen.md` R18) and "two items that do the same thing" (an `equivale` field curated and validated in the build, plus the exact duplicate of `manager/installed-screen.md` R17). Owner spec: `system-tips`.

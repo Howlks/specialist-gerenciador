@@ -1,7 +1,7 @@
-// Community packs approved by curation (data/comunidade.json, written by scripts/community.mjs): the one check the site
+// Community packs approved by curation (data/community.json, written by scripts/community.mjs): the one check the site
 // showcase, the public /community.json feed and the window apply (operations/community-showcase.md R21, R22).
 
-/** A pack as data/comunidade.json stores it and the site showcase reads it (community-showcase R11). */
+/** A pack as data/community.json stores it and the site showcase reads it (community-showcase R11). */
 export interface CommunityPack {
   numero: number
   titulo: string

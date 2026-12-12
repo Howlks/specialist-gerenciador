@@ -249,11 +249,11 @@ test("the draft script and the data build read `published` the same way, and the
 const CONFIG = { marca: { nome: "Made Up", url: "https://site.example/" } };
 /** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
 const dataOf = ({ ids, day, stars, seguranca = { versao: 1, conteudo: {} }, revisao = {}, config = CONFIG }) => ({
-  "catalogo.json": { itens: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), pacotes: [] },
-  "estatisticas.json": { atualizadoEm: day, repos: Object.fromEntries(Object.entries(stars).map(([id, estrelas]) => [`o/${id}`, { estrelas, licenca: "MIT", push: day }])) },
+  "catalog.json": { itens: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), pacotes: [] },
+  "stats.json": { atualizadoEm: day, repos: Object.fromEntries(Object.entries(stars).map(([id, estrelas]) => [`o/${id}`, { estrelas, licenca: "MIT", push: day }])) },
   "config.json": config,
-  "seguranca.json": seguranca,
-  "seguranca-revisao.json": revisao,
+  "security.json": seguranca,
+  "security-review.json": revisao,
 });
 const OLD = dataOf({ ids: ["a", "b", "c"], day: "2026-11-30", stars: { a: 1500, b: 2000, c: 3000 } });
 const TODAY = dataOf({
@@ -373,6 +373,23 @@ test("exactly 7 days is old enough; one second less is not (R1, R6)", (t) => {
   assert.deepEqual(run(root, "2026-12-11T11:59:59Z"), { code: 1, lines: ["newsletter: no commit made at least 7 days ago. Nothing written."] });
 });
 
+test("a data file renamed since the older commit is read under its name of then (english-names R17)", (t) => {
+  const { root, git, write, commit } = repository(t);
+  commit("2026-12-03T10:00:00Z", Object.fromEntries(Object.entries(OLD).map(([name, value]) => [`old-${name}`, value])));
+  for (const name of Object.keys(OLD)) git(["mv", `data/old-${name}`, `data/${name}`]);
+  git(["commit", "-q", "-m", "rename the data files"], "2026-12-06T10:00:00Z");
+  // After the rename the files change so much that a diff from the older commit no longer pairs them; a rename back
+  // and forth, the security file twice, is followed too.
+  commit("2026-12-07T10:00:00Z", TODAY);
+  git(["mv", "data/security.json", "data/scan.json"]);
+  git(["commit", "-q", "-m", "rename again"], "2026-12-08T10:00:00Z");
+  git(["mv", "data/scan.json", "data/security.json"]);
+  git(["commit", "-q", "-m", "and back"], "2026-12-09T10:00:00Z");
+  write(TODAY);
+  const { code, lines } = run(root);
+  assert.equal(code, 0, lines.join("\n"));
+  assert.match(lines[0], /\(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
+});
 test("nothing to compare with, or a data file that cannot be read: exit 1 and nothing written (R6)", (t) => {
   const nothing = (repo, expected, now) => {
     const result = run(repo.root, now);
@@ -399,7 +416,7 @@ test("nothing to compare with, or a data file that cannot be read: exit 1 and no
   assert.deepEqual(lines, ["newsletter: git could not read the history. Nothing written."]);
   // Each of the five files, missing in the commit of 7 days ago or today. A security file counts like the others:
   // without it every seal would show as changed.
-  for (const name of ["estatisticas.json", "seguranca.json", "seguranca-revisao.json"]) {
+  for (const name of ["stats.json", "security.json", "security-review.json"]) {
     const old = repository(t);
     old.commit("2026-12-03T10:00:00Z", { ...OLD, [name]: null });
     old.write(TODAY);
@@ -412,16 +429,16 @@ test("nothing to compare with, or a data file that cannot be read: exit 1 and no
   // A file that is not JSON, data of another shape, and a site address that is not https.
   const broken = repository(t);
   broken.commit("2026-12-03T10:00:00Z", OLD);
-  broken.write({ ...TODAY, "catalogo.json": "{" });
-  nothing(broken, "newsletter: data/catalogo.json of today cannot be read. Nothing written.");
-  broken.write({ ...TODAY, "catalogo.json": { pacotes: [] } });
+  broken.write({ ...TODAY, "catalog.json": "{" });
+  nothing(broken, "newsletter: data/catalog.json of today cannot be read. Nothing written.");
+  broken.write({ ...TODAY, "catalog.json": { pacotes: [] } });
   nothing(broken, /^newsletter: the data of today does not build a catalog \(.+\)\. Nothing written\.$/);
   for (const config of [{}, { marca: { nome: "Made Up" } }, { marca: { nome: "Made Up", url: "http://site.example" } }]) {
     broken.write({ ...TODAY, "config.json": config });
     nothing(broken, /^newsletter: (data\/config\.json of today has no https address in `marca\.url`|the data of today does not build a catalog \(.+\))\. Nothing written\.$/);
   }
   const shape = repository(t);
-  shape.commit("2026-12-03T10:00:00Z", { ...OLD, "catalogo.json": { pacotes: [] } });
+  shape.commit("2026-12-03T10:00:00Z", { ...OLD, "catalog.json": { pacotes: [] } });
   shape.write(TODAY);
   nothing(shape, /^newsletter: the data of the commit [0-9a-f]{9} does not build a catalog \(.+\)\. Nothing written\.$/);
 });
@@ -492,7 +509,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
   assert.match(again.lines[0], /, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
   assert.equal(readFileSync(file, "utf8"), first);
   // A data file changed in the folder and not committed: today's side is no commit, and the line goes away.
-  write({ "estatisticas.json": { ...TODAY["estatisticas.json"], atualizadoEm: "2026-12-12" } });
+  write({ "stats.json": { ...TODAY["stats.json"], atualizadoEm: "2026-12-12" } });
   assert.equal(run(root, "2026-12-12T10:00:00Z").code, 0);
   assert.ok(readFileSync(file, "utf8").startsWith(start("")));
   // Committed: the line is back, with that commit.
@@ -529,7 +546,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
 
 test("the next draft compares from the commit the draft before names (R14)", (t) => {
   const { root, git, commit } = repository(t);
-  const security = { seguranca: TODAY["seguranca.json"], revisao: TODAY["seguranca-revisao.json"] };
+  const security = { seguranca: TODAY["security.json"], revisao: TODAY["security-review.json"] };
   commit("2026-12-03T10:00:00Z", OLD);
   commit("2026-12-10T10:00:00Z", TODAY);
   const first = head(git);
