@@ -6,8 +6,72 @@
   <atom:link href="https://specialistagent.com.br/feed.xml" rel="self" type="application/rss+xml"/>
   <description>O que entrou, saiu, mudou de selo, de versão ou de nome, ou parou no catálogo. What was added, removed, changed seal, version or name, or stopped in the catalog.</description>
   <language>pt-BR</language>
-  <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-  <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+  <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+   <title>Auto-Editor: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/auto-editor</link>
+   <guid isPermaLink="false">2026-12-12:added:auto-editor</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Auto-Editor entrou no catálogo. Auto-Editor was added to the catalog.</description>
+  </item>
+  <item>
+   <title>Marca nas respostas das IAs: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/brand-in-ai-answers</link>
+   <guid isPermaLink="false">2026-12-12:added:brand-in-ai-answers</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Marca nas respostas das IAs entrou no catálogo. Marca nas respostas das IAs was added to the catalog.</description>
+  </item>
+  <item>
+   <title>Respostas para clientes: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/customer-replies</link>
+   <guid isPermaLink="false">2026-12-12:added:customer-replies</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Respostas para clientes entrou no catálogo. Respostas para clientes was added to the catalog.</description>
+  </item>
+  <item>
+   <title>GEO-SEO Claude: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/geo-seo-claude</link>
+   <guid isPermaLink="false">2026-12-12:added:geo-seo-claude</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>GEO-SEO Claude entrou no catálogo. GEO-SEO Claude was added to the catalog.</description>
+  </item>
+  <item>
+   <title>Anúncio para Shopee e Mercado Livre: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/marketplace-listing</link>
+   <guid isPermaLink="false">2026-12-12:added:marketplace-listing</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Anúncio para Shopee e Mercado Livre entrou no catálogo. Anúncio para Shopee e Mercado Livre was added to the catalog.</description>
+  </item>
+  <item>
+   <title>Orçamento detalhado: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/quote-builder</link>
+   <guid isPermaLink="false">2026-12-12:added:quote-builder</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Orçamento detalhado entrou no catálogo. Orçamento detalhado was added to the catalog.</description>
+  </item>
+  <item>
+   <title>Anúncio UGC feito com IA: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/ugc-video-ad</link>
+   <guid isPermaLink="false">2026-12-12:added:ugc-video-ad</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Anúncio UGC feito com IA entrou no catálogo. Anúncio UGC feito com IA was added to the catalog.</description>
+  </item>
+  <item>
+   <title>Cortes de vídeo: entrou no catálogo · added to the catalog</title>
+   <link>https://specialistagent.com.br/items/video-cuts</link>
+   <guid isPermaLink="false">2026-12-12:added:video-cuts</guid>
+   <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+   <category>added</category>
+   <description>Cortes de vídeo entrou no catálogo. Cortes de vídeo was added to the catalog.</description>
+  </item>
   <item>
    <title>Cache Tax: mudou · changed</title>
    <link>https://specialistagent.com.br/items/cache-tax</link>
