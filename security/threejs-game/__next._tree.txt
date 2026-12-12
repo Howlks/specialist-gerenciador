@@ -2,9 +2,9 @@
 :HL["/_next/static/chunks/2ofyq_i17pjxo.css","style"]
 :HC["/",""]
 :HL["/_next/static/chunks/3b940g0gw7wd0.css","style"]
-:HL["/_next/static/chunks/10dp7jp0c7ru8.css","style"]
+:HL["/_next/static/chunks/0nyil011k03d3.css","style"]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"id","t":"d","k":"threejs-game","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"security","h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"(legal-en)","h":131184,"c":"$Q2"}]]
-0:{"b":"yDCZ72D3mHkMZvcnofq6r","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"8vb8cemtsco6syjbIm59a","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
