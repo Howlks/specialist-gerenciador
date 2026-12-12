@@ -17,6 +17,7 @@ import { ITEM_ENTRIES } from './filters'
 import { FilterShell } from './FilterShell'
 import { ExploreTabs } from './ExploreTabs'
 import { PackMatches } from './PackMatches'
+import { TrendingWeek } from './TrendingWeek'
 import { useFilters } from './useFilters'
 import s from './Explore.module.css'
 
@@ -77,6 +78,9 @@ export function Explore() {
               {T.t('ex.show')}
             </button>
           </p>
+        )}
+        {activeFilterCount(f) === 0 && !f.q && f.order !== 'trending' && (
+          <TrendingWeek items={r.list.flatMap((e) => itemById(e.id) ?? [])} onSeeAll={() => change((x) => ({ ...x, order: 'trending' }))} />
         )}
         {total ? (
           <ItemGrid>{r.list.flatMap((e) => itemById(e.id) ?? []).map((m) => <ItemCard key={m.id} item={m} />)}</ItemGrid>

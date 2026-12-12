@@ -12,10 +12,9 @@ Top first, ten at most. A feature is cut into slices when it reaches the top. Th
 
 1. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
 2. Security, phase 2, what is left: `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
-3. "Em alta na semana" more visible, with the affiliate notice and the support page (`specs/site/support.md`).
-4. Compare 2 or 3 items side by side: what each does, seal, weight and systems.
-5. Community tips: short tips on an item, sent as an issue, approved by curation (`specs/planned/community-tips.md`).
-6. Reference setups (`specs/planned/reference-setups.md`).
+3. Compare 2 or 3 items side by side: what each does, seal, weight and systems.
+4. Community tips: short tips on an item, sent as an issue, approved by curation (`specs/planned/community-tips.md`).
+5. Reference setups (`specs/planned/reference-setups.md`).
 
 ## Parked
 
@@ -32,7 +31,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #315
+- 2026-12-12 · "Em alta na semana" on Explore with a way to support the project, and the Amazon Associates line when the tag is on (`specs/site/trending-week.md`) · #317
+- 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #315 · 3.33.0
 - 2026-12-12 · English as the default language: the site's HTML comes out in English; a Portuguese browser or a Brazil time zone switches to Portuguese (`specs/site/language.md`) · #314 · 3.32.0
 - 2026-12-12 · Pack cover in the manager's Packs screen, the same as the site's (`specs/manager/packs-screen.md` R18) · #313 · 3.31.0
 - 2026-12-12 · Report a pack or an item: "Reportar problema" at the end of item and pack pages opens a ready issue (`specs/site/report-problem.md`) · #312 · 3.30.0
@@ -41,4 +41,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Discover, phase 2: profiles as a mode of the pack, the "Modo" tab (`specs/site/pack-page.md` R13) · #309 · 3.28.0
 - 2026-12-12 · Discover, phase 2: a share image for each item page, drawn at build time (`specs/site/share.md` R6) · #307 · 3.27.0
 - 2026-12-12 · Community with real content: the creators of the catalog videos on `/community`; no empty showcase anywhere (`specs/site/community-hub.md` R15) · #306 · 3.26.0
-- 2026-12-12 · Discover, phase 2: "Compartilhar" on item and pack pages, six networks and copy link (`specs/site/share.md`) · #305 · 3.25.0

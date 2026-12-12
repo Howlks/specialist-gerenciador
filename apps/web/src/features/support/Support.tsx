@@ -52,6 +52,7 @@ function Affiliates() {
         <p className={s.soonNote}>{T.t('supportPage.affiliatesNone')}</p>
       )}
       <p className={s.notice}>{(T.en && a.avisoEn) || a.aviso || T.t('affiliate.default')}</p>
+      {a.amazonTag && <p className={s.notice}>{T.t('foot.amazon')}</p>}
     </section>
   )
 }
