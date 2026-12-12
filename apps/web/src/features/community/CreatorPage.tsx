@@ -1,7 +1,8 @@
 'use client'
 // The page of one creator of the catalog videos, /creators/<slug> (site/creator-page.md): the channel, the videos, the
-// projects they show and the official packs with those projects, all from the catalog. Nothing is fetched and nothing
-// plays here: the videos open on the platform and each project opens on its own page.
+// projects they show, the official packs with those projects, all from the catalog, and the creator's courses
+// (site/creator-courses.md). Nothing is fetched and nothing plays here: the videos open on the platform, each project
+// opens on its own page and each course on its sales page.
 import Link from 'next/link'
 import { itemById } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
@@ -9,20 +10,24 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { creatorRoute, itemRoute, packRoute } from '@/lib/seo'
 import { Button } from '@/components/Button'
 import { WithShare } from '../share/ShareMenu'
+import { coursesOfChannel, CREATOR_COURSES, type CreatorCourse } from './creator-courses'
 import { creatorPlatform } from './creator-list'
 import { creatorBySlug, packsOf, videosOf } from './creator-pages'
-import { creatorFixUrl } from './submit'
+import { creatorCourseUrl, creatorFixUrl } from './submit'
 import s from './CreatorPage.module.css'
 
 /** Every outside link of the page: a new tab, no opener and no referrer (R2). */
 const OUT = { target: '_blank', rel: 'noopener noreferrer' } as const
 
-export function CreatorPage({ slug }: { slug: string }) {
+/** `courses` defaults to the curated `data/creator-courses.json`; the tests pass their own list. */
+export function CreatorPage({ slug, courses: allCourses = CREATOR_COURSES }: { slug: string; courses?: readonly CreatorCourse[] }) {
   const T = useT()
   const config = useConfig()
   const page = creatorBySlug(slug)
   if (!page) return null
   const { creator } = page
+  const courses = coursesOfChannel(creator.channel, allCourses)
+  const notice = (T.en && config.afiliados.avisoEn) || config.afiliados.aviso || T.t('affiliate.default')
   const platform = creatorPlatform(creator.channel)
   const videos = videosOf(page)
   const packs = packsOf(page)
@@ -49,6 +54,32 @@ export function CreatorPage({ slug }: { slug: string }) {
           </Button>
         </div>
       </header>
+
+      {courses.length > 0 && (
+        <section className={s.block} aria-labelledby="cp-courses">
+          <h2 id="cp-courses">{T.t(courses.length === 1 ? 'cp.courseH' : 'cp.coursesH', { x: creator.name })}</h2>
+          <p className={s.sub}>{T.t('cp.coursesSub')}</p>
+          <ul className={s.courses}>
+            {courses.map((c) => {
+              const title = (T.en && c.en?.title) || c.title
+              return (
+                <li key={c.url} className={s.course}>
+                  <b className={s.courseTitle}>{title}</b>
+                  <span className={s.courseMeta}>
+                    {c.host} · {T.t(c.lang === 'pt' ? 'cp.courseLangPt' : 'cp.courseLangEn')}
+                  </span>
+                  <div className="row-btns">
+                    <Button href={c.url} external rel={c.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'} size="sm" icon="ext" aria-label={`${T.t('cp.courseOpen')}: ${title} ${T.t('hub.newTab')}`}>
+                      {T.t('cp.courseOpen')}
+                    </Button>
+                  </div>
+                  {c.affiliate && <span className={s.courseNotice}>{notice}</span>}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className={s.block} aria-labelledby="cp-videos">
         <h2 id="cp-videos">{T.t('cp.videosH')}</h2>
@@ -109,6 +140,11 @@ export function CreatorPage({ slug }: { slug: string }) {
         {T.t('cp.note')}{' '}
         <a className="link" href={creatorFixUrl(config.comunidade.repositorio, creator.name, creatorRoute(slug))} {...OUT}>
           {T.t('cp.fix')}
+          <span className="sr"> {T.t('hub.newTab')}</span>
+        </a>
+        {' · '}
+        <a className="link" href={creatorCourseUrl(config.comunidade.repositorio, creator.name, creator.channel)} {...OUT}>
+          {T.t('cp.courseAsk')}
           <span className="sr"> {T.t('hub.newTab')}</span>
         </a>
       </p>

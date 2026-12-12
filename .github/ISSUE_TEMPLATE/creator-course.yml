@@ -1,0 +1,59 @@
+name: Show a creator course · Mostrar o curso de um criador
+description: "You make the videos the catalog links and want your course on your creator page. · Você faz os vídeos que o catálogo indica e quer o seu curso na sua página de criador."
+title: "Creator course · Curso do criador: "
+labels: [course]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Curation checks that the channel is yours and that the sales page works, then adds the course to `data/creator-courses.json`. The course shows on your page at `/creators/<name>` and the community page marks you with "has a course". Up to three courses per channel. Nothing is charged. If you offer an affiliate program, say so below: the link then carries the affiliate notice.
+
+        ---
+
+        A curadoria confere se o canal é seu e se a página de venda funciona, e então põe o curso em `data/creator-courses.json`. O curso aparece na sua página em `/creators/<nome>` e a página da comunidade marca você com "tem curso". Até três cursos por canal. Nada é cobrado. Se você oferece programa de afiliados, diga abaixo: o link passa a levar o aviso de afiliado.
+  - type: input
+    id: canal
+    attributes:
+      label: "Your channel · Seu canal"
+      description: "The site fills this in when you click Show my course here. · O site preenche ao clicar em Mostrar o meu curso aqui."
+      placeholder: "https://www.youtube.com/@..."
+    validations:
+      required: true
+  - type: input
+    id: curso
+    attributes:
+      label: "Course sales page · Página de venda do curso"
+      description: "An https address: Hotmart, Kiwify, Udemy, your own site or similar. · Um endereço https: Hotmart, Kiwify, Udemy, o seu site ou parecido."
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: input
+    id: titulo
+    attributes:
+      label: "Course title · Título do curso"
+      description: "Up to 120 characters. Add the English title too if the course has one. · Até 120 caracteres. Ponha também o título em inglês, se o curso tiver."
+    validations:
+      required: true
+  - type: dropdown
+    id: idioma
+    attributes:
+      label: "Language of the lessons · Idioma das aulas"
+      options:
+        - "Portuguese · Português"
+        - "English · Inglês"
+    validations:
+      required: true
+  - type: textarea
+    id: afiliado
+    attributes:
+      label: "Affiliate program (optional) · Programa de afiliados (opcional)"
+      description: "If the course has one, how to join it. · Se o curso tiver, como entrar nele."
+  - type: checkboxes
+    id: regras
+    attributes:
+      label: "Before sending · Antes de enviar"
+      options:
+        - label: "The channel is mine, or I speak for its owner. · O canal é meu, ou falo por quem é dono dele."
+          required: true
+        - label: "I did not paste a key, password, token or personal data. · Não colei chave, senha, token nem dado pessoal."
+          required: true
