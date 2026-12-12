@@ -5,9 +5,11 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { itemById } from '@/lib/catalog'
+import { itemRoute } from '@/lib/seo'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { ItemHeader, ItemPanel, ItemTabs, drawerTabs, shownTab, type DrawerTab } from '../drawer/ItemDrawer'
 import { PAGE_SCOPE } from '../drawer/panel-scope'
+import { WithShare } from '../share/ShareMenu'
 import s from './ItemPage.module.css'
 
 const TAB_PREFIX = 'item-tab-'
@@ -21,11 +23,13 @@ export function ItemPage({ id }: { id: string }) {
   const tab = shownTab(drawerTabs(item, T), picked)
   return (
     <article className={`screen ${s.page}`}>
-      <nav className={s.trail} aria-label={T.t('ip.trail')}>
-        <Link href="/explore">{T.t('nav.explore')}</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{T.name(item)}</span>
-      </nav>
+      <WithShare path={itemRoute(item.id)} name={T.name(item)}>
+        <nav className={s.trail} aria-label={T.t('ip.trail')}>
+          <Link href="/explore">{T.t('nav.explore')}</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{T.name(item)}</span>
+        </nav>
+      </WithShare>
       <header className={s.head}>
         <ItemHeader item={item} />
         <ItemTabs item={item} tab={tab} onPick={setPicked} idPrefix={TAB_PREFIX} panelId={PANEL} />

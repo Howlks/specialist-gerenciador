@@ -43,7 +43,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 - `apps/web/src/features/community/submit.ts:11` — `submitProfileUrl` next to `submitPackUrl` (R10, with R3)
 - `apps/web/src/features/layout/PageTitle.tsx:21` — `title.profiles`; `apps/web/src/lib/seo.ts:10` — `SITE_ROUTES` (R10); `apps/web/src/features/community/CommunityHub.tsx:66` — `hubProfiles`; `apps/web/src/features/packs/Packs.tsx:144` — `pf.packsLink` (R10)
 - `apps/web/src/features/packs/ImportCode.tsx:33` — `loadProfile`, reading `SAP-`, and `apps/web/src/features/profiles/ReceivedProfile.tsx` (R17); `apps/web/src/features/find-pack/FindBox.tsx:31` — `profileTaskOfTheme`, the link (R19)
-- `apps/web/src/lib/i18n/texts/index.ts:33` — `...profiles` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission (with R3)
+- `apps/web/src/lib/i18n/texts/index.ts:34` — `...profiles` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission (with R3)
 
 ## Tests
 

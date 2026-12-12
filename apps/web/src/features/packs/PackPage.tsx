@@ -5,6 +5,7 @@
 import Link from 'next/link'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { itemColor, packById, type Item, type Pack } from '@/lib/catalog'
+import { packRoute } from '@/lib/seo'
 import { useConfig } from '@/lib/config-context'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -21,6 +22,7 @@ import { useInstalled } from '../installed/useInstalled'
 import { Preview } from '../media/Preview'
 import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
+import { WithShare } from '../share/ShareMenu'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
 import { PackActions, PackCover, PackRisk, PackTags, usePackState } from './PackCard'
 import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
@@ -215,11 +217,13 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
   const name = T.tx(pack, 'name')
   return (
     <article className={`screen ${s.page}`}>
-      <nav className={s.trail} aria-label={T.t('ip.trail')}>
-        <Link href="/packs">{T.t('nav.packs')}</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{name}</span>
-      </nav>
+      <WithShare path={packRoute(pack.id)} name={name}>
+        <nav className={s.trail} aria-label={T.t('ip.trail')}>
+          <Link href="/packs">{T.t('nav.packs')}</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{name}</span>
+        </nav>
+      </WithShare>
       <header className={s.head}>
         <PackCover pack={pack} className={s.cover} />
         <PackTags pack={pack} items={state.items} className={s.tags} />

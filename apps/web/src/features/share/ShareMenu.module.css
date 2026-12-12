@@ -1,0 +1,16 @@
+/* "Compartilhar": a small button at the right of the trail; the menu drops under it, aligned to its right edge. */
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-width:0}
+.share{position:relative;flex:none}
+.button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--raise);font:600 var(--fs-sm)/1 var(--body);color:var(--ink);cursor:pointer;list-style:none;user-select:none}
+.button::-webkit-details-marker{display:none}
+.button svg{width:15px;height:15px}
+.button:hover{border-color:var(--copper)}
+.button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.share[open] .button{border-color:var(--copper)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--raise);box-shadow:0 12px 32px rgb(0 0 0 / .14)}
+.title{margin:0;padding:var(--s1) var(--s2) var(--s2);font-size:12px;font-weight:600;color:var(--muted)}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu a,.copy{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;min-height:40px;padding:0 var(--s2);border-radius:var(--r-sm);font:600 var(--fs-sm)/1 var(--body);color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer;text-align:left}
+.menu a svg,.copy svg{width:14px;height:14px;color:var(--muted)}
+.menu a:hover,.copy:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.copy{justify-content:flex-start;margin-top:var(--s1);border-top:1px solid var(--line);border-radius:0 0 var(--r-sm) var(--r-sm);padding-top:2px}
