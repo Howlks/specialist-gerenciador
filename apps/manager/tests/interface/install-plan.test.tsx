@@ -95,3 +95,47 @@ test('each prerequisite tells the screen reader whether it is there, missing or 
     cleanup()
   }
 })
+
+test('the plan shows the weight in the conversation of each item and the total, and says when some have no estimate (R23)', async () => {
+  for (const lang of ['pt', 'en'] as const) {
+    await setup((boot) => {
+      const [a, b, c] = boot.catalog.itens
+      a!.tok = 1200
+      b!.tok = 300
+      delete c!.tok
+      const plan: Plan = {
+        steps: [],
+        items: [
+          ...[a!, b!, c!].map((m) => ({ id: m.id, name: m.name, status: 'install' as const, reason: null, why: null })),
+          { id: 'skipped-x', name: 'Skipped', status: 'skip' as const, reason: 'x', why: null },
+        ],
+        prereqs: [],
+        warnings: [],
+        torch: null,
+        base: '/casa/SpecialistAgent',
+      } as unknown as Plan
+      return <PlanModal plan={plan} from="app" />
+    }, lang)
+    if (lang === 'pt') {
+      expect(screen.getByText(/~1,2 mil tokens na conversa/)).toBeTruthy()
+      expect(screen.getByText(/Peso na conversa: cerca de 1,5 mil tokens a mais/)).toBeTruthy()
+      expect(screen.getByText(/\(1 item não tem estimativa\.\)/)).toBeTruthy()
+    } else {
+      expect(screen.getByText(/~1\.2K tokens in the conversation/)).toBeTruthy()
+      expect(screen.getByText(/Weight in the conversation: about 1\.5K more tokens/)).toBeTruthy()
+      expect(screen.getByText(/\(1 item has no estimate\.\)/)).toBeTruthy()
+    }
+    cleanup()
+  }
+})
+
+test('with no estimate at all, the plan shows no weight line (R23)', async () => {
+  await setup((boot) => {
+    const [a] = boot.catalog.itens
+    delete a!.tok
+    const plan = { steps: [], items: [{ id: a!.id, name: a!.name, status: 'install', reason: null, why: null }], prereqs: [], warnings: [], torch: null, base: '/b' } as unknown as Plan
+    return <PlanModal plan={plan} from="app" />
+  })
+  expect(screen.queryByText(/Peso na conversa/)).toBeNull()
+  expect(screen.queryByText(/tokens na conversa/)).toBeNull()
+})
