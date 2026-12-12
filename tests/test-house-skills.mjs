@@ -202,7 +202,7 @@ test("video-cuts never overwrites: every ffmpeg command that writes has -n, none
   const text = cutsSkill();
   assert.ok(text.includes("Never overwrite the source video or any file that exists: always `-n`, never `-y`"));
   assert.ok(text.includes("Run ffmpeg only after the user approves specific cuts"));
-  const writes = [...text.matchAll(/`(ffmpeg [^`]+)`/g)].map((m) => m[1]).filter((cmd) => !/-version|-f null -$/.test(cmd));
+  const writes = [...text.matchAll(/`(ffmpeg [^`]+)`/g)].map((m) => m[1]).filter((cmd) => !cmd.includes("-version") && !cmd.endsWith("-f null -"));
   assert.ok(writes.length >= 4, "the skill shows its ffmpeg commands");
   for (const cmd of writes) {
     assert.match(cmd, /^ffmpeg -n /, cmd);
