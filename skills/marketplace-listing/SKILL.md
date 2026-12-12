@@ -98,7 +98,7 @@ A table, one row per photo, for the user to take with their own camera or phone:
 
 Limits to tell the user: Shopee takes up to 9 images per listing, cover included, each file up to 2 MB; on Mercado Livre the number depends on the category (`max_pictures_per_item`). Mercado Livre also asks for no logos, purchase or delivery instructions, QR codes, texts, borders or contact data on any photo, and Shopee refuses images with miraculous claims or manipulated to hide information about the product.
 
-**White background with rembg (in the pack, on this computer).** In the folder `SpecialistAgent/rembg`, `uv run rembg i -m u2net "<photo>" "<work>/main-cutout.png"` cuts the product out. Use `-m u2net` (its source model is Apache-2.0): rembg's default model, `bria-rmbg`, needs a paid agreement for commercial use, and a listing is commercial. The first run downloads the model; say so before it. Then put the cutout on white with Pillow, which rembg already brings, writing a new file only:
+**White background with rembg (in the pack, on this computer).** In the folder `SpecialistAgent/rembg`, `uv run rembg i -m u2net "<photo>" "<work>/main-cutout.png"` cuts the product out, where `<work>` is the folder of the listing file; check first that the output does not exist, and pick a new name if it does. Use `-m u2net` (its source model is Apache-2.0): rembg's default model, `bria-rmbg`, needs a paid agreement for commercial use, and a listing is commercial. The first run downloads the model; say so before it. Then put the cutout on white with Pillow, which rembg already brings, writing a new file only:
 
 ```python
 import pathlib, sys
@@ -108,7 +108,7 @@ src, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 if out.exists():
     sys.exit(f"{out} exists: nothing was replaced")
 cut = Image.open(src).convert("RGBA")
-side = max(cut.size)
+side = round(max(cut.size) * 1.05)  # the product fills about 95% of the square
 canvas = Image.new("RGB", (side, side), (255, 255, 255))
 canvas.paste(cut, ((side - cut.width) // 2, (side - cut.height) // 2), cut)
 canvas.save(out, quality=95)
