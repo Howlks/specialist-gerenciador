@@ -840,6 +840,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/ctf-skills?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/ctf-skills"/>
   </url>
+  <url><loc>https://specialistagent.com.br/items/brand-in-ai-answers</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/brand-in-ai-answers?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/brand-in-ai-answers?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/brand-in-ai-answers"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/geo-seo-claude</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/geo-seo-claude?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/geo-seo-claude?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/geo-seo-claude"/>
+  </url>
   <url><loc>https://specialistagent.com.br/packs/agencia</loc><lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/agencia?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/agencia?lang=en"/>
@@ -869,6 +879,11 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/app-banco?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/app-banco?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/app-banco"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/geo-brand-visibility</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/geo-brand-visibility?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/geo-brand-visibility?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/geo-brand-visibility"/>
   </url>
   <url><loc>https://specialistagent.com.br/packs/ia-local</loc><lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/ia-local?lang=pt"/>

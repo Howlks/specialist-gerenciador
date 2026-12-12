@@ -7,6 +7,36 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "added:brand-in-ai-answers",
+   "url": "https://specialistagent.com.br/items/brand-in-ai-answers",
+   "title": "Novo no catálogo: Marca nas respostas das IAs · New in the catalog: Brand in AI answers",
+   "content_text": "Novo no catálogo: Marca nas respostas das IAs. Skill\n\nNew in the catalog: Brand in AI answers. Skill",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "added:geo-seo-claude",
+   "url": "https://specialistagent.com.br/items/geo-seo-claude",
+   "title": "Novo no catálogo: GEO-SEO Claude · New in the catalog: GEO-SEO Claude",
+   "content_text": "Novo no catálogo: GEO-SEO Claude. Skill\n\nNew in the catalog: GEO-SEO Claude. Skill",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
+   "id": "pack:geo-brand-visibility",
+   "url": "https://specialistagent.com.br/packs/geo-brand-visibility",
+   "title": "Pack novo: GEO: sua marca nas respostas das IAs · New pack: GEO: your brand in AI answers",
+   "content_text": "Pack novo: GEO: sua marca nas respostas das IAs.\n\nNew pack: GEO: your brand in AI answers.",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
    "id": "pack:affaan-mustafa-setup",
    "url": "https://specialistagent.com.br/packs/affaan-mustafa-setup",
    "title": "Pack novo: O setup do Affaan Mustafa · New pack: Affaan Mustafa's setup",
@@ -34,36 +64,6 @@
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
-   ]
-  },
-  {
-   "id": "release:3.38.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.38.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.38.0 · Manager release: Specialist Agent 3.17.0 to 3.38.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.38.0. Reference setups as packs Community tips on items Package without the data build ships tips turned off Compare 2 or 3 items side by side Curation can block an item Trending this week on Explore Creator courses on the creator page English as the default language of the site\n\nManager release: Specialist Agent 3.17.0 to 3.38.0. Reference setups as packs Community tips on items Package without the data build ships tips turned off Compare 2 or 3 items side by side Curation can block an item Trending this week on Explore Creator courses on the creator page English as the default language of the site",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "release:3.16.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.16.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.14.0 a 3.16.0 · Manager release: Specialist Agent 3.14.0 to 3.16.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.14.0 a 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out The catalog is kept only when it matches the sha256 in the site feed The catalog hash, the CodeQL findings\n\nManager release: Specialist Agent 3.14.0 to 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out The catalog is kept only when it matches the sha256 in the site feed The catalog hash, the CodeQL findings",
-   "date_published": "2026-12-11T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "release:3.13.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.13.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.11.0 a 3.13.0 · Manager release: Specialist Agent 3.11.0 to 3.13.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.11.0 a 3.13.0. Weekly newsletter, the feed Newsletter feed, the review findings Weekly newsletter, the pages on the site Newsletter pages, the review findings A cover of its own for each of the 30 packs Pack cover on the card, the pack page and the link preview\n\nManager release: Specialist Agent 3.11.0 to 3.13.0. Weekly newsletter, the feed Newsletter feed, the review findings Weekly newsletter, the pages on the site Newsletter pages, the review findings A cover of its own for each of the 30 packs Pack cover on the card, the pack page and the link preview",
-   "date_published": "2026-12-10T12:00:00Z",
-   "tags": [
-    "app"
    ]
   },
   {
@@ -124,16 +124,6 @@
    "date_published": "2026-12-09T12:00:00Z",
    "tags": [
     "item"
-   ]
-  },
-  {
-   "id": "release:3.10.1",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.10.1",
-   "title": "Versão do gerenciador: Specialist Agent 3.10.1 · Manager release: Specialist Agent 3.10.1",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.10.1. Answer a thread's read only after the thread exits\n\nManager release: Specialist Agent 3.10.1. Answer a thread's read only after the thread exits",
-   "date_published": "2026-12-09T12:00:00Z",
-   "tags": [
-    "app"
    ]
   },
   {
