@@ -32,7 +32,7 @@ const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
  * The label next to the seal (security-phase-2 R13), without changing `seg.nivel` or the seal filter: `bloqueado` (curation's
  * review), `risco` (the effective level), `nao-analisado` (the `conteudo` check with no result), `fixado` (the plan takes
  * `seg.commit`, or every command runs a package with an exact version) or `analisado`. Without `seg`, null. With
- * `commitPinned: false`, `seg.commit` does not count: for an install that still takes HEAD (the site scripts until R18).
+ * `commitPinned: false`, `seg.commit` does not count: for an install that takes HEAD.
  */
 export function securityLabel(
   m: (Pick<CatalogItem, 'i' | 'repo'> & { seg?: unknown }) | null | undefined,

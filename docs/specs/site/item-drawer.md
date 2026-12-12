@@ -38,7 +38,7 @@ R24. An item curation blocked (`core/install-plan.md` R27): "Adicionar ao setup"
 - `apps/web/src/components/Drawer.tsx:38` — `Drawer`: focus, Tab, Esc, fixed header and body scroll (R4, R5)
 - `apps/web/src/features/drawer/DrawerProvider.tsx:29` — open and close; `:15` — `writeItemUrl`, the URL follows the drawer (R3)
 - `apps/web/src/features/setup/useSetup.ts:14` — add to the setup; `apps/web/src/features/setup/resolve.ts:45` — `forInstall` (R24)
-- `apps/web/src/features/security/security.ts:54` — `isBlocked`; `:57` — `blockedReason`; `apps/web/src/features/security/BlockedReason.tsx:7` — `BlockedReason` (R24)
+- `apps/web/src/features/security/security.ts:55` — `isBlocked`; `:58` — `blockedReason`; `apps/web/src/features/security/BlockedReason.tsx:7` — `BlockedReason` (R24)
 - `apps/web/src/features/drawer/ItemDrawer.tsx:219` — `packsWith`, the packs that bring an item (R23)
 - `apps/web/src/features/drawer/AlreadyHave.tsx:15` — "Já tenho"
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — affiliates

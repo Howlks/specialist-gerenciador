@@ -1,7 +1,7 @@
 // PowerShell script for Windows: prerequisites with winget, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
-import { isBlocked } from '../security/security'
+import { commitOf, isBlocked } from '../security/security'
 import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, psQuote, quoteWithVar, torch, winMcp, type ScriptContext } from './common'
 
 function prerequisite(n: string, c: ScriptContext): string {
@@ -29,6 +29,15 @@ export const winGitUpdate = (dir: string) =>
   `git -C ${dir} symbolic-ref -q HEAD | Out-Null; if ($LASTEXITCODE -eq 0) { git -C ${dir} pull --ff-only --quiet origin HEAD } ` +
   `elseif ((git -C ${dir} rev-parse --is-shallow-repository) -eq "true") { git -C ${dir} fetch --quiet --depth 1 origin HEAD; if ($LASTEXITCODE -eq 0) { git -C ${dir} checkout --quiet --detach FETCH_HEAD } } ` +
   `else { git -C ${dir} fetch --quiet origin HEAD; if ($LASTEXITCODE -eq 0) { git -C ${dir} checkout --quiet --detach FETCH_HEAD } }`
+
+/**
+ * Clones a `repo` or `skilldir` item at the analyzed commit (security-phase-2 R18, `site/scripts-and-zip.md` R27): a fresh
+ * clone downloads that commit and checks it out, detached; a folder that already exists is left as it is, so the script never
+ * takes it to an unanalyzed HEAD. `dir` comes already quoted (or is a variable); `commit` is 40 hex (`COMMIT_RE`).
+ */
+export const winPinnedClone = (url: string, dir: string, commit: string) =>
+  `if (-not (Test-Path ${dir})) { git clone --depth 1 ${url} ${dir}; if ($LASTEXITCODE -eq 0) { git -C ${dir} fetch --quiet --depth 1 origin ${commit} }; ` +
+  `if ($LASTEXITCODE -eq 0) { git -C ${dir} checkout --quiet --detach ${commit} }; if ($LASTEXITCODE -ne 0) { $erro = $true } }`
 
 export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
@@ -59,9 +68,12 @@ export function winLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     L.push(`Write-Host "${psQuote(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}" -ForegroundColor Yellow`, `$links += "${n}: ${psQuote(i.win || '')}"`)
   } else if (i.t === 'info') L.push(`Write-Host "${psQuote(message(m, '', c.T))}" -ForegroundColor Yellow`)
   else if (i.t === 'pip') L.push(`New-Item -ItemType Directory -Force -Path "${i.dir}" | Out-Null`, `Set-Location "${i.dir}"`, `uv venv --python 3.11 --allow-existing${chk}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${chk}`)
-  else if (i.t === 'skilldir') L.push(`$destino = Join-Path $HOME ".claude\\skills\\${i.dir}"`, `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { ${winGitUpdate('$destino')} }`)
-  else if (i.t === 'repo') {
-    L.push(`if (-not (Test-Path "${i.dir}")) { git clone --depth 1 ${i.url} "${i.dir}"${chk} } else { ${winGitUpdate(`"${i.dir}"`)} }`, `Set-Location "${i.dir}"`)
+  else if (i.t === 'skilldir') {
+    const commit = commitOf(m)
+    L.push(`$destino = Join-Path $HOME ".claude\\skills\\${i.dir}"`, commit ? winPinnedClone(i.url ?? '', '$destino', commit) : `if (-not (Test-Path $destino)) { git clone --depth 1 ${i.url} $destino${chk} } else { ${winGitUpdate('$destino')} }`)
+  } else if (i.t === 'repo') {
+    const commit = commitOf(m)
+    L.push(commit ? winPinnedClone(i.url ?? '', `"${i.dir}"`, commit) : `if (-not (Test-Path "${i.dir}")) { git clone --depth 1 ${i.url} "${i.dir}"${chk} } else { ${winGitUpdate(`"${i.dir}"`)} }`, `Set-Location "${i.dir}"`)
     if (i.venv) L.push(`uv venv --python 3.11 --allow-existing${chk}`)
     if (i.pipLocal) L.push(`uv pip install --upgrade --torch-backend=auto .${chk}`)
     for (const cmd of i.all || []) {
