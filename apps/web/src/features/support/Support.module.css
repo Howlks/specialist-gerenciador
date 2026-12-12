@@ -16,3 +16,7 @@
 .affiliates svg{width:14px;height:14px}
 .affiliateTag{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--slow);border:1px solid color-mix(in srgb,var(--slow) 45%,var(--line));border-radius:5px;padding:3px 6px}
 .notice{font-size:12.5px;color:var(--muted)}
+.people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.people li{display:inline-flex;align-items:baseline;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600}
+.people a{color:var(--copper)}
+.since{font-size:12px;font-weight:400;color:var(--muted)}
