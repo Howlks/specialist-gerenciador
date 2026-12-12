@@ -1,6 +1,6 @@
 # Pack cover
 
-> Status: partial · Area: site and operations
+> Status: ready · Area: site and operations
 
 ## What it does
 
@@ -15,7 +15,7 @@ R4. The share image of `/packs/<id>` (`og:image` and `twitter:image`) is the cov
 R5. On the card, the cover goes above the name, from edge to edge, cropped to 16 by 9 (40 pixels go on each side), with an empty `alt`: the pack name is already in the card title. The card loads it only near the screen. On the pack page it is whole, at the top of the header, also with an empty `alt`, and loads at once. Both carry the 1200 by 630 size in `width` and `height`, so the page does not jump while the picture loads; `/og.png` has that size too.
 R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML. The 37 covers of today have no text.
 R7. The cover of an advanced-use pack does not replace or hide the tag and the risk warning (`site/packs.md` R14).
-R8. Not built: the manager uses the same covers, read from the site at the `marca.url` address plus the pack's `cover`, with the order of R3. Without network, it shows the card without a cover.
+R8. The manager's Packs screen uses the same covers, read from the site at its fixed origin (`SITE_ORIGIN`, tied to `marca.url` by a test) plus the pack's `cover` chosen in R3. A pack without `cover` shows no cover there; without network, the card stays without it ([../manager/packs-screen.md](../manager/packs-screen.md) R18).
 
 ## Files
 
@@ -39,7 +39,6 @@ R8. Not built: the manager uses the same covers, read from the site at the `marc
 
 ## Known failures
 
-- R8 is not built: the manager's Packs screen shows no cover.
 - The covers were drawn by a script that is not in the repository; only the PNG files are versioned. A new pack shows the cover of its theme until someone draws its own.
 - Only the first 24 bytes of a cover are read: a file cut short after its header passes the check and shows as a broken image.
 - A pack id that is a theme cover name (R2) is refused only where the covers are given. The data build and `scripts/validate.mjs` always give them; another caller of `validateCatalog` does not get that error.

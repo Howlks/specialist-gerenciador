@@ -25,10 +25,12 @@ R14. Only the catalog packs show here. Community packs (`data/comunidade.json`) 
 R15. Installing a pack does not apply any context controller profile. The default profile of a theme already lists the items of that theme's packs (`perfisPadrao`); applying it is done on the Perfis screen (`planned/profiles-screen.md`).
 R16. The videos in "Prévia e vídeos" use the drawer's card (`drawer-and-media.md` R17 and R27): the PT or EN badge, and the YouTube thumbnail from `i.ytimg.com` only with the feed switch `app.videoThumbnails` on (off, the text card). The section starts closed and the thumbnails are lazy, so the window only asks for them when "Prévia e vídeos" opens.
 R17. With no pack to show (empty catalog), the body shows the "Nenhum pack para mostrar" (No packs to show) empty state.
+R18. The card opens with the pack's cover, the one the site shows ([../site/pack-cover.md](../site/pack-cover.md) R8): the `cover` of the catalog (`/covers/<name>.png`, the pack's own or its theme's, chosen by the data build) at `SITE_ORIGIN`, the only origin the window's content policy lets images come from. Any other shape, or no `cover`, shows no cover. From edge to edge, cropped to 16 by 9, with an empty `alt` (the name is the title), the 1200 by 630 size in `width` and `height`, loaded only near the screen and with no referrer. When the image fails (no network or a broken file), the card stays, without the cover.
 
 ## Files
 
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:24` — the card, the progress and the button
+- `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:28` — `PackCover`; `apps/manager/src/interface/src/lib/catalog.ts:65` — `packCoverSrc` (R18)
 - `apps/manager/src/interface/src/features/packs/PacksScreen.tsx:68` — the screen and the theme chips
 - `apps/manager/src/interface/src/features/advanced/AdvancedNotice.tsx:38` — advanced-use warning on the pack
 - `apps/manager/src/interface/src/components/Minis.tsx:11` — item pills, with "Instalado" (Installed) for the screen reader (R10)
@@ -42,6 +44,7 @@ R17. With no pack to show (empty catalog), the body shows the "Nenhum pack para 
 - `apps/manager/tests/interface/media.test.tsx` — preview and item videos inside "Prévia e vídeos" (Preview and videos).
 - `apps/manager/tests/interface/drawer-tabs.test.tsx` — the YouTube thumbnails in "Prévia e vídeos" only with the switch on, with no referrer (R16).
 - `apps/manager/tests/interface/app.test.tsx` — the screen opens with the title.
+- `apps/manager/tests/interface/pack-cover.test.tsx` — the accepted cover addresses, the cover first on the card with its attributes, none without `cover`, and the card without it when the image fails (R18).
 - `apps/manager/tests/interface/ux-audit.test.tsx` — the named theme group and a stored theme with no pack falling back to "todos" (R2); the button name with the pack (R5); the installed item named for the screen reader (R10); the empty state (R17).
 - `apps/manager/tests/agent/ux-audit-styles.test.ts` — the foot that wraps (R5).
 - The progress, the button texts and the advanced-use warning have no test of their own.

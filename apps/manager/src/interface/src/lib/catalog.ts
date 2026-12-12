@@ -56,3 +56,10 @@ export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as co
 export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.estrelas || 0) < (cat?.limiteEstrelas ?? 500)
 
 export const siteUrl = (cat: Catalog | null) => cat?.site || SITE_ORIGIN
+
+/**
+ * The pack's cover on the site (site/pack-cover.md R8, packs-screen.md R18): the `cover` the data build chose (the pack's
+ * own, otherwise its theme's), at SITE_ORIGIN, the only origin the window's content policy lets images come from. Any other
+ * shape, or no `cover`, gives null: the card shows no cover.
+ */
+export const packCoverSrc = (p: Pick<Pack, 'cover'>): string | null => (typeof p.cover === 'string' && /^\/covers\/[a-z0-9-]+\.png$/.test(p.cover) ? SITE_ORIGIN + p.cover : null)

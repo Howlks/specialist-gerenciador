@@ -12,8 +12,7 @@ Top first, ten at most. A feature is cut into slices when it reaches the top. Th
 
 1. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
 2. English as the default language of the site (`specs/site/language.md`).
-3. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
-4. Security, phase 2, what is left: `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
+3. Security, phase 2, what is left: `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
 
 ## Parked
 
@@ -30,7 +29,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Report a pack or an item: "Reportar problema" at the end of item and pack pages opens a ready issue (`specs/site/report-problem.md`) · #312
+- 2026-12-12 · Pack cover in the manager's Packs screen, the same as the site's (`specs/manager/packs-screen.md` R18) · #313
+- 2026-12-12 · Report a pack or an item: "Reportar problema" at the end of item and pack pages opens a ready issue (`specs/site/report-problem.md`) · #312 · 3.30.0
 - 2026-12-12 · Public creator profile: `/creators/<name>` for each creator of the catalog videos, with the videos, the projects and the packs (`specs/site/creator-page.md`) · #311 · 3.29.0
 - 2026-12-12 · Submit a project by its URL: a robot reads the suggested repository without running it and comments a draft card (`specs/operations/submit-by-url.md`) · #310
 - 2026-12-12 · Discover, phase 2: profiles as a mode of the pack, the "Modo" tab (`specs/site/pack-page.md` R13) · #309 · 3.28.0
@@ -39,4 +39,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Discover, phase 2: "Compartilhar" on item and pack pages, six networks and copy link (`specs/site/share.md`) · #305 · 3.25.0
 - 2026-12-12 · Discover, phase 2: Explore tabs Projects and Packs, News in the header (`specs/site/explore-and-filters.md` R35) · #304 · 3.24.0
 - 2026-12-12 · Discover, phase 2: `/news`, week by week, with a filter by kind, and `/feed.json` (`specs/site/news.md`) · #303 · 3.23.0
-- 2026-12-12 · Discover, phase 1: search with synonyms and the packs it finds on Explore · #302 · 3.22.0
