@@ -13,6 +13,7 @@ import { Empty } from '@/components/Empty'
 import { Icon } from '@/components/Icon'
 import { ItemGrid } from '../catalog/ItemCard'
 import { Community } from '../community/Community'
+import { ExploreTabs } from '../explore/ExploreTabs'
 import { PACK_ENTRIES } from '../explore/filters'
 import { useFilters } from '../explore/useFilters'
 import { OpenFromDrive } from '../drive/DriveButtons'
@@ -131,6 +132,7 @@ export function Packs() {
   const T = useT()
   return (
     <div className="screen">
+      <ExploreTabs current="packs" />
       <SectionHeader title={T.t('pk.h')} sub={T.t('pk.sub')} primary />
       <Section id="oficiais" title={T.t('pk.offH')} sub={T.t('pk.offSub')}>
         <Official />

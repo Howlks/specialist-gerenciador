@@ -4,11 +4,11 @@
 
 ## What it does
 
-`/news` ("Novidades", "What's new") shows what entered and changed in the catalog and in the manager, week by week, newest first, with one filter, by kind. A card never installs anything: it leads to the page where the item or pack is installed, or to the notes of a release. `/feed.json` carries the same entries as a JSON Feed. It is phase 2 of "Descobrir num lugar só"; the header link and the Explore tabs come in the next slice.
+`/news` ("Novidades", "What's new") shows what entered and changed in the catalog and in the manager, week by week, newest first, with one filter, by kind. A card never installs anything: it leads to the page where the item or pack is installed, or to the notes of a release. `/feed.json` carries the same entries as a JSON Feed. It is phase 2 of "Descobrir num lugar só".
 
 ## Rules
 
-R1. The route is `/news`, in the `(site)` group and in `SITE_ROUTES` (so in the sitemap), with the title "Novidades" and its own description. The footer links to it, in the product column, after "Packs".
+R1. The route is `/news`, in the `(site)` group and in `SITE_ROUTES` (so in the sitemap), with the title "Novidades" and its own description. The header has it as a section, after "Explorar" (`site/site-header.md` R3), and the footer links to it, in the product column, after "Packs".
 R2. Entries from the catalog, built at site build time (`newsEntries`): the day the catalog opened is the earliest `added` of the items and packs (`operations/catalog-added-date.md`), and it is one card with how many items and packs entered that day. An item or pack whose `added` is later gets a card of its own. The other entries of `data/changes.json` (`operations/catalog-changes-feed.md`): a seal or name change, an archived or stale item and an item that left. An `added` entry of that file is left out, since the item's own `added` already gives it. With no `added` at all, there is no opening card and no item or pack card.
 R3. Entries of the manager: the product releases the data step writes to `catalog/repo.json` (`operations/data-pipeline.md` R23), up to 30, version 3 or newer, with no draft or pre-release, each with its version, day, address on GitHub and up to 6 notes: the bullets of the release body under every heading but "How to install" / "Como instalar". A release that is not well formed is left out. The releases of one day are one card: "Specialist Agent <oldest> a <newest>" ("… to …") when there is more than one, with up to 8 of their notes, newest first, leading to the newest one. The published newsletters are entries too, dated on the Friday of their week (`site/newsletter.md` R11).
 R4. Each card leads to: the item page for an item that entered or changed; Explore for an item that left or is no longer in the catalog, and for the opening card; the pack page for a pack; the issue page for a newsletter; the notes of the newest release of the day on GitHub, in a new tab with `rel="noopener"`, for a release.
@@ -37,6 +37,5 @@ R9. With no entry, the page says so and has no chips.
 
 ## Known failures
 
-- No header link yet: the header row has no room for another section until Packs moves into Explore (next slice).
 - The catalog robots only run with `SA_AUTOMACAO=ligada` (`operations/gates-and-secrets.md` R1): until then, new items and seal changes only show after a manual run, and the releases only after a site build.
 - The release notes come in the language each release wrote them, with no `lang` mark: mostly English, on the Portuguese page too.

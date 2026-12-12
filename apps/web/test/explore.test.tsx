@@ -40,6 +40,19 @@ function smallScreen(): () => void {
 
 afterEach(() => history.replaceState(null, '', '/'))
 
+describe('Explore tabs (explore-and-filters.md R35)', () => {
+  it('Projetos and Packs, each with its count, link to their pages; the tab of the page is marked', () => {
+    for (const [Screen, on] of [[Explore, 'Projetos'], [Packs, 'Packs']] as const) {
+      const { unmount } = render(<Providers><Screen /></Providers>)
+      const tabs = screen.getByRole('navigation', { name: 'Explorar' })
+      const links = within(tabs).getAllByRole('link')
+      expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Projetos' + ITEM_ENTRIES.length, '/explore'], ['Packs' + PACKS.length, '/packs']])
+      expect(links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent?.replace(/\d+$/, ''))).toEqual([on])
+      unmount()
+    }
+  })
+})
+
 describe('Explore', () => {
   it('checking values changes the list, the URL and the counts; clearing everything goes back to the start', async () => {
     render(<Providers><Explore /></Providers>)
