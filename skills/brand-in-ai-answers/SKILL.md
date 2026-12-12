@@ -68,8 +68,8 @@ Offer this once, after pass B: "I can also ask ChatGPT (OpenAI), Gemini and Perp
 
 1. Write the questions file next to the report: `brand-in-ai-answers-<brand-slug>-<YYYY-MM-DD>.questions.json`, with the same 10 questions of step 2, word for word: `{ "brand": "<brand>", "questions": ["<question 1>", "..."] }`.
 2. Tell the user to do this themselves, in a terminal window they open (not in this chat, and not in a terminal you control), in the folder of that file:
-   - Windows (PowerShell): open a new PowerShell window, then `cd "<folder>"` and `npx -y specialist-agent@3.47.0 geo ask "<file>.questions.json"`.
-   - Mac or Linux: open a new Terminal window, then `cd "<folder>"` and `npx -y specialist-agent@3.47.0 geo ask "<file>.questions.json"`.
+   - Windows (PowerShell): open a new PowerShell window, then `cd "<folder>"` and `npx -y specialist-agent@3.46.0 geo ask "<file>.questions.json"`.
+   - Mac or Linux: open a new Terminal window, then `cd "<folder>"` and `npx -y specialist-agent@3.46.0 geo ask "<file>.questions.json"`.
    It asks for each key on a screen that shows nothing typed (Enter on an empty line skips that AI), shows the plan (AIs, models, number of billed requests) and sends nothing until they answer `s`. It refuses to run outside a real terminal, with a proxy set, or with a key on the command line. Keys come from the company's own site (OpenAI, Google AI Studio, Perplexity); the user pays them directly.
 3. Wait until the user says it finished. Then read `<file>.answers.json` (or `.answers-2.json`, and so on, if they ran it again). It has, per answer, the provider, the model id, the time, the answer and, for Perplexity, the sources as returned. A provider marked "not asked (no key)" stays that way in the report.
 4. Record each answer with the fields of step 5. OpenAI and Gemini answer from the model's own knowledge, with no web search (like pass A); Perplexity always searches the web, so its sources are the URLs in the file, exactly as written there.
