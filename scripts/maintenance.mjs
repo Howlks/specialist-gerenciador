@@ -191,7 +191,16 @@ export function applyMaintenance(site, page, keepPages = [], previewHash = null)
   if (gate) writeFileSync(join(site, NOTICE_FILE), page);
   const sitemap = join(site, "sitemap.xml");
   // Gate mode keeps every page in the sitemap: the pages are whole and stay indexed (R18).
-  if (!gate && existsSync(sitemap)) writeFileSync(sitemap, filterSitemap(readFileSync(sitemap, "utf8"), keep));
+  if (!gate) {
+    // One read, then the write; a missing sitemap is skipped (no exists-then-read race).
+    let xml = null;
+    try {
+      xml = readFileSync(sitemap, "utf8");
+    } catch {
+      xml = null;
+    }
+    if (xml !== null) writeFileSync(sitemap, filterSitemap(xml, keep));
+  }
   return { replaced, removed };
 }
 
