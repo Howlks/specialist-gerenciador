@@ -36,7 +36,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Discover, phase 0: `added`, the day each item and pack entered the catalog, shown on the site (`specs/operations/catalog-added-date.md`) · #PR · 3.19.0
+- 2026-12-12 · Discover, phase 0: `added`, the day each item and pack entered the catalog, shown on the site (`specs/operations/catalog-added-date.md`) · #299 · 3.19.0
 - 2026-12-12 · The daily security scan saves again: tests no longer assume items without `seg.commit` · #298 · 3.18.1
 - 2026-12-12 · Lean home: 7 blocks instead of 13 (`specs/site/home-page.md`) · #296 · 3.18.0
 - 2026-12-11 · Header: only the sign-in and the menu at the right · #295 · 3.17.0
