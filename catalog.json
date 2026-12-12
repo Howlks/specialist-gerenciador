@@ -20247,6 +20247,132 @@
      "notaEn": "The skill is a single instruction file (skills/ugc-video-ad/SKILL.md), with no script: the small voiceover program it shows is written by Claude in the ad's folder, where the user sees it. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
    }
+  },
+  {
+   "id": "marketplace-listing",
+   "name": "Anúncio para Shopee e Mercado Livre",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "docs",
+    "img"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Título, descrição, fotos e roteiro de vídeo, só com os fatos que você der",
+   "what": "Skill da casa. O Claude pega os fatos do seu produto e escreve, em português, o anúncio para a Shopee e o Mercado Livre: um título para cada um dentro do limite documentado, a ficha de atributos, a descrição, as palavras-chave, a lista de fotos (a principal em fundo branco) e um roteiro de vídeo vertical de 15 a 30 segundos. O que você não informou sai marcado como \"a confirmar\": nada de medida, selo, preço, avaliação ou \"mais vendido\" inventado, nem marca de concorrente ou alegação de saúde. Imagem ou vídeo feito com IA leva o selo \"Feito com IA\". Não usa API paga nem chave, e não publica nada.",
+   "poderes": [
+    "Escreve título, atributos e descrição para a Shopee e o Mercado Livre, dentro das regras de cada um",
+    "Marca como \"a confirmar\" tudo o que você não informou, sem inventar medida, selo ou preço",
+    "Monta a lista de fotos, com a principal em fundo branco feita com o rembg no seu PC",
+    "Escreve um roteiro de vídeo vertical de 15 a 30 segundos e põe o selo \"Feito com IA\" no que for de IA"
+   ],
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill marketplace-listing -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code, peça um anúncio para a Shopee e o Mercado Livre e diga o produto, a marca e os fatos dele.",
+   "note": "As regras da Shopee e do Mercado Livre foram lidas nas páginas oficiais em 12/12/2026 e mudam com o tempo: confira o painel do vendedor antes de publicar. A foto principal é sempre uma foto real do produto. O modelo padrão do rembg pede contrato pago para uso comercial, por isso a skill usa o u2net. Nada garante vendas.",
+   "en": {
+    "name": "Listing for Shopee and Mercado Livre",
+    "sub": "Title, description, photos and a video script, only from the facts you give",
+    "what": "In-house skill. Claude takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked \"a confirmar\" (to confirm): no invented size, seal, price, review or \"best seller\", no competitor brand and no health claim. An image or video made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, no key, and it publishes nothing.",
+    "run": "In Claude Code, ask for a Shopee and Mercado Livre listing and give the product, the brand and its facts.",
+    "note": "The Shopee and Mercado Livre rules were read on their official pages on 2026-12-12 and change over time: check the seller panel before you publish. The main photo is always a real photo of the product. rembg's default model needs a paid agreement for commercial use, so the skill uses u2net. Nothing guarantees sales.",
+    "poderes": [
+     "Writes the title, attributes and description for Shopee and Mercado Livre, within each one's rules",
+     "Marks everything you did not give as \"a confirmar\" (to confirm), with no invented size, seal or price",
+     "Builds the photo shot list, with the main photo on a white background made with rembg on your PC",
+     "Writes a 15 to 30 second vertical video script and puts the \"Feito com IA\" label on anything made with AI"
+    ]
+   },
+   "added": "2026-12-12",
+   "os": {
+    "win": 1,
+    "mac": 1,
+    "linux": 1
+   },
+   "deps": [],
+   "gh": {
+    "estrelas": 1,
+    "contribuidores": 3,
+    "apoio": true,
+    "licenca": "MIT",
+    "push": "2026-12-12",
+    "criado": "2026-02-22",
+    "arquivado": false,
+    "linguagem": "TypeScript",
+    "tamanho": 160266
+   },
+   "seg": {
+    "nivel": "atencao",
+    "verificadoEm": "2026-12-09",
+    "checks": [
+     {
+      "id": "origem",
+      "ok": true
+     },
+     {
+      "id": "licenca",
+      "ok": true
+     },
+     {
+      "id": "manutencao",
+      "ok": true
+     },
+     {
+      "id": "popular",
+      "ok": false
+     },
+     {
+      "id": "comunidade",
+      "ok": true
+     },
+     {
+      "id": "oficial",
+      "ok": null
+     },
+     {
+      "id": "comandos",
+      "ok": true
+     },
+     {
+      "id": "conteudo",
+      "ok": null
+     }
+    ],
+    "achados": [
+     {
+      "id": "novo",
+      "nivel": "atencao"
+     }
+    ],
+    "leitura": {
+     "grandes": 0,
+     "limite": 0,
+     "binarios": 0,
+     "fonte": 0,
+     "lidos": 0,
+     "cobertura": "nenhuma",
+     "via": "fora"
+    },
+    "revisado": {
+     "nivel": "atencao",
+     "nota": "A skill é um único arquivo de instruções (skills/marketplace-listing/SKILL.md), sem script: o pequeno programa que põe a foto em fundo branco é escrito pelo Claude na pasta do anúncio, à vista do usuário. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
+     "notaEn": "The skill is a single instruction file (skills/marketplace-listing/SKILL.md), with no script: the small program that puts the photo on a white background is written by Claude in the listing's folder, where the user sees it. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
+    }
+   }
   }
  ],
  "pacotes": [
@@ -20470,6 +20596,26 @@
     "pitch": "Got a product and a few photos of it? Claude writes, voices and builds a short ad on your PC, with the \"Made with AI\" label on screen."
    },
    "cover": "/covers/ugc-ad-made-with-ai.png",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "marketplace-product-listing",
+   "name": "Anúncio pronto para Shopee e Mercado Livre",
+   "goal": "Escrever o anúncio do seu produto para a Shopee e o Mercado Livre, com título, atributos, descrição, palavras-chave, lista de fotos e roteiro de vídeo, só com os fatos que você der. A foto principal sai em fundo branco com o rembg no seu PC, e o que for feito com IA leva o selo \"Feito com IA\". Não usa API paga, e nada garante vendas.",
+   "tema": "midia",
+   "house": 1,
+   "pitch": "Vende na Shopee ou no Mercado Livre? O Claude escreve o anúncio dentro das regras de cada um e marca o que falta confirmar.",
+   "mods": [
+    "marketplace-listing",
+    "rembg",
+    "comfyui"
+   ],
+   "en": {
+    "name": "Ready listing for Shopee and Mercado Livre",
+    "goal": "Write your product's listing for Shopee and Mercado Livre, with a title, attributes, a description, keywords, a photo shot list and a video script, only from the facts you give. The main photo gets a white background with rembg on your PC, and anything made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, and nothing guarantees sales.",
+    "pitch": "Selling on Shopee or Mercado Livre? Claude writes the listing within each one's rules and marks what still needs checking."
+   },
+   "cover": "/covers/marketplace-product-listing.png",
    "added": "2026-12-12"
   },
   {

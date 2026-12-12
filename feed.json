@@ -57,6 +57,16 @@
    ]
   },
   {
+   "id": "added:marketplace-listing",
+   "url": "https://specialistagent.com.br/items/marketplace-listing",
+   "title": "Novo no catálogo: Anúncio para Shopee e Mercado Livre · New in the catalog: Listing for Shopee and Mercado Livre",
+   "content_text": "Novo no catálogo: Anúncio para Shopee e Mercado Livre. Skill\n\nNew in the catalog: Listing for Shopee and Mercado Livre. Skill",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "item"
+   ]
+  },
+  {
    "id": "pack:geo-brand-visibility",
    "url": "https://specialistagent.com.br/packs/geo-brand-visibility",
    "title": "Pack novo: GEO: sua marca nas respostas das IAs · New pack: GEO: your brand in AI answers",
@@ -81,6 +91,16 @@
    "url": "https://specialistagent.com.br/packs/ugc-ad-made-with-ai",
    "title": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA · New pack: UGC-style video ad, made with AI",
    "content_text": "Pack novo: Anúncio em vídeo estilo UGC, feito com IA.\n\nNew pack: UGC-style video ad, made with AI.",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "pack"
+   ]
+  },
+  {
+   "id": "pack:marketplace-product-listing",
+   "url": "https://specialistagent.com.br/packs/marketplace-product-listing",
+   "title": "Pack novo: Anúncio pronto para Shopee e Mercado Livre · New pack: Ready listing for Shopee and Mercado Livre",
+   "content_text": "Pack novo: Anúncio pronto para Shopee e Mercado Livre.\n\nNew pack: Ready listing for Shopee and Mercado Livre.",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
