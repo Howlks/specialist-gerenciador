@@ -1,19 +1,30 @@
 # Specialist Agent
 
-> Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go.
+> Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, installed in one go.
 
-Specialist Agent is a free, open source manager for AI coding tools (Claude Code, Cursor and Codex). It installs ready-made packs of mods, skills, plugins and programs from their authors' GitHub repositories, with a plan to confirm before anything runs. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+
+Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.
+
+## Install
+
+- Claude Code: `claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp` turns on the connector, then ask in the chat
+- Cursor, Codex or any agent that takes MCP: the connector command is `npx -y specialist-agent mcp`
+- The manager on Windows (PowerShell): `irm https://specialistagent.com.br/install.ps1 | iex`
+- The manager on macOS or Linux: `curl -fsSL https://specialistagent.com.br/install.sh | sh`
 
 ## Site
 
 - [Explore the catalog](https://specialistagent.com.br/explore): search and filter every item
 - [Packs](https://specialistagent.com.br/packs): ready-made sets of items for one goal
 - [How it works](https://specialistagent.com.br/how-it-works): install, the manager window and what runs on the computer
+- [Create a skill](https://specialistagent.com.br/create-skill): write a SKILL.md in the browser
 - [Security](https://specialistagent.com.br/security): how items are scanned and reviewed
 - [News](https://specialistagent.com.br/news): what changed in the catalog
 
 ## Data
 
+- [llms-full.txt](https://specialistagent.com.br/llms-full.txt): every pack and every item in plain text
 - [catalog.json](https://specialistagent.com.br/catalog.json): the full public catalog
 - [Catalog changes feed](https://specialistagent.com.br/feed.xml): RSS
 

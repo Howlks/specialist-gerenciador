@@ -1,0 +1,1463 @@
+# Specialist Agent
+
+> Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, installed in one go.
+
+Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex). It installs ready-made packs of skills, plugins, MCP servers, mods and local AI apps from their authors' GitHub repositories, with a plan to confirm before anything runs, and later updates, turns off or removes them. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.
+
+Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.
+
+Every official pack with its items, then every catalog item. The same data as [catalog.json](https://specialistagent.com.br/catalog.json), updated 2026-12-09.
+
+## Packs
+
+### [Agency-quality websites](https://specialistagent.com.br/packs/agencia)
+
+Beautiful animated screens and websites. Works in all three versions of Claude.
+
+Items: [UI UX Pro Max](https://specialistagent.com.br/items/ui-ux-pro-max), [Frontend Design](https://specialistagent.com.br/items/frontend-design), [Emil Kowalski's skills](https://specialistagent.com.br/items/emil), [Impeccable](https://specialistagent.com.br/items/impeccable)
+
+### [Agents as a game](https://specialistagent.com.br/packs/agentes-jogo)
+
+Watch your agents work as if in a game: a pixel art office, a little pet that reacts on your desktop, a HUD with context and tasks, and terminal themes.
+
+Items: [Pixel Agents](https://specialistagent.com.br/items/pixel-agents), [Clawd on Desk](https://specialistagent.com.br/items/clawd-on-desk), [Claude HUD](https://specialistagent.com.br/items/claude-hud), [Claude Skins](https://specialistagent.com.br/items/claude-skins)
+
+### [Essential mods kit](https://specialistagent.com.br/packs/mods-essenciais)
+
+A brake on dangerous commands with a replay of edits, a HUD with context, limits and agents, a live file tree, themes, a cache cost warning, a memory of your corrections and Anthropic's mod that points out what slipped by.
+
+Items: [Blast Radius & Replay Theater](https://specialistagent.com.br/items/blast-radius), [Claude HUD](https://specialistagent.com.br/items/claude-hud), [Reflect](https://specialistagent.com.br/items/reflect), [File Tree](https://specialistagent.com.br/items/filetree), [Claude Skins](https://specialistagent.com.br/items/claude-skins), [Cache Tax](https://specialistagent.com.br/items/cache-tax), [You Should Know](https://specialistagent.com.br/items/you-should-know)
+
+### [Video factory for your channel](https://specialistagent.com.br/packs/canal)
+
+An explainer video with narration, images and animation, from a script.
+
+Items: [Kokoro](https://specialistagent.com.br/items/kokoro), [Remotion](https://specialistagent.com.br/items/remotion-skills), [claude-motion](https://specialistagent.com.br/items/claude-motion), [ComfyUI MCP](https://specialistagent.com.br/items/comfyui-mcp)
+
+### [Methodical coding](https://specialistagent.com.br/packs/metodo)
+
+Claude plans before coding, checks the current documentation, remembers previous sessions and tests in the browser.
+
+Items: [Superpowers](https://specialistagent.com.br/items/superpowers), [Context7](https://specialistagent.com.br/items/context7), [claude-mem](https://specialistagent.com.br/items/claude-mem), [Playwright MCP](https://specialistagent.com.br/items/playwright-mcp), [Addy Osmani's Agent Skills](https://specialistagent.com.br/items/addy-skills)
+
+### [Full app with a database](https://specialistagent.com.br/packs/app-banco)
+
+From database to screen: tables in Supabase, methodical work, a polished look and the flow tested in the browser.
+
+Items: [Supabase MCP](https://specialistagent.com.br/items/supabase-mcp), [Superpowers](https://specialistagent.com.br/items/superpowers), [Frontend Design](https://specialistagent.com.br/items/frontend-design), [Playwright MCP](https://specialistagent.com.br/items/playwright-mcp)
+
+### [GEO: your brand in AI answers](https://specialistagent.com.br/packs/geo-brand-visibility)
+
+See how your brand shows up when someone asks an AI about your field, and audit your site for AI search. A snapshot of the moment, with no promise of results.
+
+Items: [Brand in AI answers](https://specialistagent.com.br/items/brand-in-ai-answers), [GEO-SEO Claude](https://specialistagent.com.br/items/geo-seo-claude)
+
+### [Free AI on your PC](https://specialistagent.com.br/packs/ia-local)
+
+Open models running on your computer, with a chat in the browser and conversations with your documents, no monthly fee.
+
+Items: [Ollama](https://specialistagent.com.br/items/ollama), [Open WebUI](https://specialistagent.com.br/items/open-webui), [AnythingLLM](https://specialistagent.com.br/items/anythingllm)
+
+### [Shorts on autopilot](https://specialistagent.com.br/packs/shorts)
+
+A short video from a topic, with narration, downloaded references and subtitles.
+
+Items: [MoneyPrinterTurbo](https://specialistagent.com.br/items/moneyprinterturbo), [VoiceStudio](https://specialistagent.com.br/items/voicestudio), [yt-dlp](https://specialistagent.com.br/items/yt-dlp), [Buzz](https://specialistagent.com.br/items/buzz)
+
+### [Video cuts on your PC](https://specialistagent.com.br/packs/local-video-cuts)
+
+Transcribe a video on your PC and get suggested cuts with start, end and the opening line, for shorts, highlights or removing the silences. The site and the manager tell you whether your PC can handle the transcription.
+
+Items: [Video cuts](https://specialistagent.com.br/items/video-cuts), [Whisper](https://specialistagent.com.br/items/whisper), [Auto-Editor](https://specialistagent.com.br/items/auto-editor)
+
+### [UGC-style video ad, made with AI](https://specialistagent.com.br/packs/ugc-ad-made-with-ai)
+
+Make a 15 to 45 second vertical ad for your product on your PC, with a script, a voiceover and captions, using only your own photos and clips and the facts you give. The video always says it was made with AI, from start to end. Remotion is free for individuals and companies with up to 3 employees; larger companies need its paid license.
+
+Items: [UGC ad made with AI](https://specialistagent.com.br/items/ugc-video-ad), [Kokoro](https://specialistagent.com.br/items/kokoro), [Remotion](https://specialistagent.com.br/items/remotion-skills)
+
+### [Ready listing for Shopee and Mercado Livre](https://specialistagent.com.br/packs/marketplace-product-listing)
+
+Write your product's listing for Shopee and Mercado Livre, with a title, attributes, a description, keywords, a photo shot list and a video script, only from the facts you give. The main photo gets a white background with rembg on your PC, and anything made with AI carries the "Feito com IA" (Made with AI) label. No paid API, and nothing guarantees sales.
+
+Items: [Listing for Shopee and Mercado Livre](https://specialistagent.com.br/items/marketplace-listing), [rembg](https://specialistagent.com.br/items/rembg), [ComfyUI](https://specialistagent.com.br/items/comfyui)
+
+### [Customer service from your business facts](https://specialistagent.com.br/packs/customer-service-replies)
+
+Reply to customers on WhatsApp, Instagram and e-mail with drafts in your business's tone, only from the facts you fill in, always offering a person. Customer voice messages are transcribed on your PC with Whisper. You check and send each reply: nothing goes out on its own, no paid API, and nothing guarantees sales.
+
+Items: [Customer replies](https://specialistagent.com.br/items/customer-replies), [Whisper](https://specialistagent.com.br/items/whisper)
+
+### [Itemized quotes with your prices](https://specialistagent.com.br/packs/itemized-quotes)
+
+Turn a customer's request into a clear quote, item by item, with your business's prices, validity and payment terms, as Markdown and PDF. A program does the sums, whatever is missing shows as "a confirmar" (to confirm) and every quote says "Orçamento, não é nota fiscal" (a quote, not an invoice). No paid API, and nothing guarantees the sale.
+
+Items: [Itemized quote](https://specialistagent.com.br/items/quote-builder), [Anthropic's official skills](https://specialistagent.com.br/items/anthropic-skills)
+
+### [Subtitles and translation](https://specialistagent.com.br/packs/legendas)
+
+Transcribes, subtitles and translates videos, and splits the voice from the soundtrack to dub without losing the music.
+
+Items: [Buzz](https://specialistagent.com.br/items/buzz), [VideoLingo](https://specialistagent.com.br/items/videolingo), [Ultimate Vocal Remover](https://specialistagent.com.br/items/uvr)
+
+### [Dubbing with the original voice](https://specialistagent.com.br/packs/dublagem)
+
+The video in another language, with the presenter's voice and lip sync.
+
+Items: [VoiceStudio](https://specialistagent.com.br/items/voicestudio), [MuseTalk](https://specialistagent.com.br/items/musetalk)
+
+### [Virtual presenter](https://specialistagent.com.br/packs/apresentador)
+
+An avatar of you speaking the script, no recording needed.
+
+Items: [Voicebox](https://specialistagent.com.br/items/voicebox), [Duix Avatar](https://specialistagent.com.br/items/duix-avatar)
+
+### [Music video with your own song](https://specialistagent.com.br/packs/clipe)
+
+Original music, generated scenes and animated lyrics.
+
+Items: [ACE-Step 1.5](https://specialistagent.com.br/items/ace-step), [ComfyUI](https://specialistagent.com.br/items/comfyui), [Remotion](https://specialistagent.com.br/items/remotion-skills)
+
+### [Complete image studio](https://specialistagent.com.br/packs/imagem)
+
+Generates images with the best apps, boosts the resolution and removes backgrounds in batches.
+
+Items: [Stability Matrix](https://specialistagent.com.br/items/stability-matrix), [Upscayl](https://specialistagent.com.br/items/upscayl), [rembg](https://specialistagent.com.br/items/rembg)
+
+### [AI video on a modest graphics card](https://specialistagent.com.br/packs/video-modesto)
+
+Animates images and faces on 6 to 8 GB graphics cards and improves the quality at the end.
+
+Items: [FramePack](https://specialistagent.com.br/items/framepack), [LivePortrait](https://specialistagent.com.br/items/liveportrait), [Upscayl](https://specialistagent.com.br/items/upscayl)
+
+### [Roblox games](https://specialistagent.com.br/packs/jogos-roblox)
+
+Roblox Studio connected to Claude Code: it writes Luau scripts, builds the map, generates 3D models and playtests in Play mode. Plus Roblox skills and Rojo to keep everything in files.
+
+Items: [Roblox Studio](https://specialistagent.com.br/items/roblox-studio), [Roblox Game Skill](https://specialistagent.com.br/items/roblox), [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills), [Rojo](https://specialistagent.com.br/items/rojo)
+
+### [Unity games](https://specialistagent.com.br/packs/jogos-unity)
+
+Unity's official plugin plus MCP for Unity: Claude sets up the project, works in the editor and writes the C#, with game skills and a team of agents. For PC and mobile.
+
+Items: [Unity Agent Plugin](https://specialistagent.com.br/items/unity), [MCP for Unity](https://specialistagent.com.br/items/unity-mcp), [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills), [Claude Code Game Studios](https://specialistagent.com.br/items/game-studios)
+
+### [Unreal games](https://specialistagent.com.br/packs/jogos-unreal)
+
+Epic's official plugin connects Claude to Unreal Editor, with hundreds of tools for actors, Blueprints, materials and effects. Plus Unreal skills, a team of agents and Blender for 3D models.
+
+Items: [Unreal Engine Skills](https://specialistagent.com.br/items/unreal), [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills), [Claude Code Game Studios](https://specialistagent.com.br/items/game-studios), [MCP for Blender](https://specialistagent.com.br/items/blender-mcp)
+
+### [Godot games, from PC to phone](https://specialistagent.com.br/packs/jogos-godot)
+
+Godot, free and lightweight, with Claude in charge: it creates scenes, runs the game, reads the errors and edits the open scene. Games export to PC and Android, and Claude tests them on your phone.
+
+Items: [Godot Engine](https://specialistagent.com.br/items/godot), [Godot MCP](https://specialistagent.com.br/items/godot-mcp), [Godot AI](https://specialistagent.com.br/items/godot-ai), [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills), [Mobile MCP](https://specialistagent.com.br/items/mobile-mcp)
+
+### [Browser game](https://specialistagent.com.br/packs/jogo)
+
+2D games with Phaser and 3D games with Three.js, with code-built 3D models and polished menus. Claude opens the game in Chrome, reads the errors and tests it before you publish.
+
+Items: [Three.js Game Skills](https://specialistagent.com.br/items/threejs-game), [Phaser Skills](https://specialistagent.com.br/items/phaser), [img2threejs](https://specialistagent.com.br/items/img2threejs), [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools), [UI UX Pro Max](https://specialistagent.com.br/items/ui-ux-pro-max)
+
+### [Art, 3D and sound for games](https://specialistagent.com.br/packs/jogos-arte)
+
+3D models in Blender and from a photo, pixel art in Aseprite, images and sprites with transparent backgrounds, and music and sound effects generated on your PC.
+
+Items: [MCP for Blender](https://specialistagent.com.br/items/blender-mcp), [Modly](https://specialistagent.com.br/items/modly), [Aseprite AI Artist](https://specialistagent.com.br/items/aseprite-ai), [ComfyUI](https://specialistagent.com.br/items/comfyui), [rembg](https://specialistagent.com.br/items/rembg), [Audio Studio MCP](https://specialistagent.com.br/items/audio-studio)
+
+### [Game studio with agents](https://specialistagent.com.br/packs/games-agentes)
+
+A team of agents to make your game, skills for each engine and mods for games you already own.
+
+Items: [Claude Code Game Studios](https://specialistagent.com.br/items/game-studios), [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills), [Three.js Game Skills](https://specialistagent.com.br/items/threejs-game), [Universal Modder](https://specialistagent.com.br/items/universal-modder)
+
+### [Dev with superpowers](https://specialistagent.com.br/packs/dev)
+
+Agents, commands, documents and a map of your code.
+
+Items: [Agents](https://specialistagent.com.br/items/agents), [Claude Code Templates](https://specialistagent.com.br/items/cc-templates), [Floorplan](https://specialistagent.com.br/items/floorplan), [Anthropic's official skills](https://specialistagent.com.br/items/anthropic-skills)
+
+### [Agent command center](https://specialistagent.com.br/packs/central)
+
+Claude Code from your phone, a context HUD, a usage report and a subagent dashboard.
+
+Items: [CloudCLI](https://specialistagent.com.br/items/cloudcli), [Claude HUD](https://specialistagent.com.br/items/claude-hud), [ccusage](https://specialistagent.com.br/items/ccusage), [Savvy Progress](https://specialistagent.com.br/items/savvy-progress)
+
+### [Spend fewer tokens](https://specialistagent.com.br/packs/economia)
+
+See where your usage goes, avoid rewriting the cache for nothing and send simple tasks to cheaper models.
+
+Items: [ccusage](https://specialistagent.com.br/items/ccusage), [Cache Tax](https://specialistagent.com.br/items/cache-tax), [Claude Code Router](https://specialistagent.com.br/items/ccr), [Caveman](https://specialistagent.com.br/items/caveman)
+
+### [No-code automation](https://specialistagent.com.br/packs/automacao)
+
+Workflows that connect apps and AI, with free local models.
+
+Items: [n8n](https://specialistagent.com.br/items/n8n), [Ollama](https://specialistagent.com.br/items/ollama)
+
+### [Inside desktop programs](https://specialistagent.com.br/packs/reversa-pc)
+
+Understand what a Windows, Mac or Linux program, binary or executable does: Claude reads the decompiled code in Ghidra, capa lists what it can do and Detect It Easy shows the compiler and protections.
+
+Items: [Ghidra](https://specialistagent.com.br/items/ghidra), [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp), [capa](https://specialistagent.com.br/items/capa), [Detect It Easy](https://specialistagent.com.br/items/detect-it-easy), [ImHex](https://specialistagent.com.br/items/imhex)
+
+### [Inside Android apps](https://specialistagent.com.br/packs/reversa-android)
+
+Open an APK, read the code with Claude, find the APIs the app uses and watch the app running on a phone or emulator.
+
+Items: [jadx](https://specialistagent.com.br/items/jadx), [JADX-AI-MCP](https://specialistagent.com.br/items/jadx-ai-mcp), [Android Reverse Engineering](https://specialistagent.com.br/items/android-re), [Apktool](https://specialistagent.com.br/items/apktool), [Frida](https://specialistagent.com.br/items/frida)
+
+### [Inside websites and APIs](https://specialistagent.com.br/packs/reversa-web)
+
+See the traffic of websites and apps, document APIs that have no documentation and test your own site's security with Burp Suite and Claude.
+
+Items: [mitmproxy](https://specialistagent.com.br/items/mitmproxy), [mitmproxy2swagger](https://specialistagent.com.br/items/mitmproxy2swagger), [Reverse API Engineer](https://specialistagent.com.br/items/reverse-api), [Burp Suite Community](https://specialistagent.com.br/items/burp-suite), [Burp Suite MCP Server](https://specialistagent.com.br/items/burp-mcp), [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools)
+
+### [Inside firmware and devices](https://specialistagent.com.br/packs/reversa-firmware)
+
+Extract the contents of router, camera and board firmware, inspect the bytes in ImHex and let Claude analyze the code in Ghidra and radare2.
+
+Items: [Binwalk](https://specialistagent.com.br/items/binwalk), [ImHex](https://specialistagent.com.br/items/imhex), [Ghidra](https://specialistagent.com.br/items/ghidra), [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp), [Radare2 MCP](https://specialistagent.com.br/items/radare2-mcp)
+
+### [CTF and malware analysis](https://specialistagent.com.br/packs/reversa-ctf)
+
+Practice security on CTF challenges and safely analyze suspicious files in an isolated REMnux lab, with Claude as your partner.
+
+Items: [CTF Skills](https://specialistagent.com.br/items/ctf-skills), [REMnux MCP](https://specialistagent.com.br/items/remnux-mcp), [Ghidra](https://specialistagent.com.br/items/ghidra), [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp), [Radare2 MCP](https://specialistagent.com.br/items/radare2-mcp)
+
+### [Affaan Mustafa's setup](https://specialistagent.com.br/packs/affaan-mustafa-setup)
+
+Code with current docs and your Supabase database at hand, as in the public guide by the author of ECC.
+
+Items: [Claude Code](https://specialistagent.com.br/items/claude-code), [Context7](https://specialistagent.com.br/items/context7), [Supabase MCP](https://specialistagent.com.br/items/supabase-mcp)
+
+### [Video with code, the Remotion way](https://specialistagent.com.br/packs/remotion-video-setup)
+
+Make videos written in React with Claude Code, following the steps the Remotion team publishes.
+
+Items: [Claude Code](https://specialistagent.com.br/items/claude-code), [Remotion](https://specialistagent.com.br/items/remotion-skills)
+
+### [Production engineering, according to Addy Osmani](https://specialistagent.com.br/packs/addy-osmani-setup)
+
+Give the agent a senior engineer's steps, from the plan to the release, with tests in a real browser.
+
+Items: [Addy Osmani's Agent Skills](https://specialistagent.com.br/items/addy-skills), [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools)
+
+## Items
+
+### [Frontend Design](https://specialistagent.com.br/items/frontend-design)
+
+Makes Claude build screens with a designer's touch, avoiding the generic AI look. It's already active in Claude in the browser.
+
+- Type: plugin
+- Source: https://github.com/anthropics/claude-plugins-official
+- License: Apache-2.0
+
+### [Anthropic's official skills](https://specialistagent.com.br/items/anthropic-skills)
+
+The official bundle that creates real Word, Excel, PowerPoint and PDF files, plus examples like the skill creator.
+
+- Type: plugin
+- Source: https://github.com/anthropics/skills
+- License: not stated
+
+### [UI UX Pro Max](https://specialistagent.com.br/items/ui-ux-pro-max)
+
+Generates a design system based on the product type (style, palette and fonts) and checks contrast, button size and responsiveness.
+
+- Type: plugin
+- Source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+- License: MIT
+
+### [Emil Kowalski's skills](https://specialistagent.com.br/items/emil)
+
+From the creator of Sonner. They make Claude justify every animation and get the easing and speed right, and they review existing animations.
+
+- Type: skill
+- Source: https://github.com/emilkowalski/skills
+- License: MIT
+
+### [Floorplan](https://specialistagent.com.br/items/floorplan)
+
+Claude reads your project and draws an interactive map of what each part does, in plain language. It flags exposed passwords and unused files.
+
+- Type: plugin
+- Source: https://github.com/haydenschmitty/floorplan
+- License: MIT
+
+### [Remotion](https://specialistagent.com.br/items/remotion-skills)
+
+Official Remotion skills. Claude writes the video in React and renders the MP4. Great for explainer videos.
+
+- Type: skill
+- Source: https://github.com/remotion-dev/skills
+- License: not stated
+
+### [claude-motion](https://specialistagent.com.br/items/claude-motion)
+
+A kit that teaches Claude to make beautiful motion graphics, check its own frames and create sound. Built on top of Remotion.
+
+- Type: skill
+- Source: https://github.com/whaleyxbt/claude-motion
+- License: MIT
+
+### [ComfyUI MCP](https://specialistagent.com.br/items/comfyui-mcp)
+
+You ask for the image in plain language and Claude builds the workflow in ComfyUI, downloads the model if needed, generates it and returns it.
+
+- Type: mcp
+- Source: https://github.com/artokun/comfyui-mcp
+- License: MIT
+
+### [AntislopUI](https://specialistagent.com.br/items/antislop)
+
+Animated websites in React and Next with GSAP and smooth scrolling, with a design-studio look.
+
+- Type: plugin
+- Source: https://github.com/Adefebrian/AntislopUI
+- License: MIT
+
+### [Agents](https://specialistagent.com.br/items/agents)
+
+A store with dozens of agent plugins for Claude Code: development, testing, security, data and more. You choose which ones to turn on.
+
+- Type: plugin
+- Source: https://github.com/wshobson/agents
+- License: MIT
+
+### [Claude Code Templates](https://specialistagent.com.br/items/cc-templates)
+
+Pick ready-made agents, commands, MCPs, hooks and settings for Claude Code from a list. Includes a usage dashboard.
+
+- Type: cli
+- Source: https://github.com/davila7/claude-code-templates
+- License: MIT
+
+### [Dyad](https://specialistagent.com.br/items/dyad)
+
+Builds apps from a description of what you want, running on your PC, with your own AI key and no credit limits.
+
+- Type: app
+- Source: https://github.com/dyad-sh/dyad
+- License: not stated
+
+### [Open Design](https://specialistagent.com.br/items/open-design)
+
+An AI design workspace for creating screens, prototypes and design systems, connected to the agent you already use. Has an app for Windows and Mac.
+
+- Type: app
+- Source: https://github.com/nexu-io/open-design
+- License: Apache-2.0
+
+### [VoiceStudio](https://specialistagent.com.br/items/voicestudio)
+
+A voice studio on your PC: clones and creates voices, dubs, transcribes and narrates in 646 languages. Works even without a graphics card, just slower.
+
+- Type: app
+- Source: https://github.com/debpalash/VoiceStudio
+- License: AGPL-3.0
+
+### [Voicebox](https://specialistagent.com.br/items/voicebox)
+
+An open-source voice studio: clones any voice, generates speech and lets you dictate into any app. Runs on Mac and on NVIDIA, AMD or Intel GPUs.
+
+- Type: app
+- Source: https://github.com/jamiepine/voicebox
+- License: MIT
+
+### [Chatterbox](https://specialistagent.com.br/items/chatterbox)
+
+A voice model with cloning and emotion control, MIT license. In Resemble's own tests, it was preferred over ElevenLabs.
+
+- Type: lib
+- Source: https://github.com/resemble-ai/chatterbox
+- License: MIT
+
+### [GPT-SoVITS](https://specialistagent.com.br/items/gpt-sovits)
+
+Trains a very close voice match from little audio. Has a browser interface and a ready-made package for Windows.
+
+- Type: app
+- Source: https://github.com/RVC-Boss/GPT-SoVITS
+- License: MIT
+
+### [Kokoro](https://specialistagent.com.br/items/kokoro)
+
+A small, fast text-to-speech model that runs even on a low-end PC. Has a Brazilian Portuguese voice.
+
+- Type: lib
+- Source: https://github.com/hexgrad/kokoro
+- License: Apache-2.0
+
+### [VoxCPM](https://specialistagent.com.br/items/voxcpm)
+
+Realistic voice with cloning and voice creation in several languages. Uses 5 to 8 GB of graphics card memory.
+
+- Type: lib
+- Source: https://github.com/OpenBMB/VoxCPM
+- License: Apache-2.0
+
+### [OmniVoice](https://specialistagent.com.br/items/omnivoice)
+
+Clones voices in over 600 languages. Runs on NVIDIA, Intel Arc, Macs with Apple chips and even on the CPU.
+
+- Type: lib
+- Source: https://github.com/k2-fsa/OmniVoice
+- License: Apache-2.0
+
+### [Real-Time Voice Cloning](https://specialistagent.com.br/items/rtvc)
+
+The project that popularized cloning a voice from 5 seconds of audio. Newer ones sound better, but it's great for learning.
+
+- Type: app
+- Source: https://github.com/CorentinJ/Real-Time-Voice-Cloning
+- License: not stated
+
+### [Voice-Pro](https://specialistagent.com.br/items/voice-pro)
+
+An all-in-one dubbing studio: downloads from YouTube, separates voice and music, transcribes, translates and dubs with a cloned voice.
+
+- Type: app
+- Source: https://github.com/abus-aikorea/voice-pro
+- License: GPL-3.0
+
+### [open-dubbing](https://specialistagent.com.br/items/open-dubbing)
+
+Dubs a video from one language into another and detects whether the voice is male or female.
+
+- Type: cli
+- Source: https://github.com/Softcatala/open-dubbing
+- License: Apache-2.0
+
+### [youtube-auto-dub](https://specialistagent.com.br/items/yt-auto-dub)
+
+Paste the link and get the video dubbed or subtitled in whatever language you want.
+
+- Type: cli
+- Source: https://github.com/heyncth/youtube-auto-dub
+- License: MIT
+
+### [Duix Avatar](https://specialistagent.com.br/items/duix-avatar)
+
+Clones your face and creates an avatar that speaks the text or audio you give it. Heavy: needs 32 GB of RAM and 100 GB of free space.
+
+- Type: app
+- Source: https://github.com/duixcom/Duix-Avatar
+- License: not stated
+
+### [MuseTalk](https://specialistagent.com.br/items/musetalk)
+
+Syncs the mouth in a video to new audio, in real time. Makes dubbing look natural.
+
+- Type: lib
+- Source: https://github.com/TMElyralab/MuseTalk
+- License: MIT
+
+### [Wan 2.2](https://specialistagent.com.br/items/wan22)
+
+One of the best open video models: turns text or images into video. The easiest way to use it is inside ComfyUI.
+
+- Type: lib
+- Source: https://github.com/Wan-Video/Wan2.2
+- License: Apache-2.0
+
+### [LTX-2](https://specialistagent.com.br/items/ltx2)
+
+Generates video with audio from text or an image, with a fast mode and a production-quality mode.
+
+- Type: lib
+- Source: https://github.com/Lightricks/LTX-2
+- License: Apache-2.0
+
+### [ComfyUI](https://specialistagent.com.br/items/comfyui)
+
+The foundation of almost everything in AI image and video. You build workflows from blocks, and it has an app for Windows and Mac.
+
+- Type: app
+- Source: https://github.com/Comfy-Org/ComfyUI
+- License: GPL-3.0
+
+### [Fooocus](https://specialistagent.com.br/items/fooocus)
+
+The closest thing to Midjourney: one text box and you're done. It's in maintenance mode and only gets fixes.
+
+- Type: app
+- Source: https://github.com/lllyasviel/Fooocus
+- License: GPL-3.0
+
+### [ACE-Step 1.5](https://specialistagent.com.br/items/ace-step)
+
+Generates full songs in seconds. Works even with a 4 to 6 GB graphics card and runs on NVIDIA, AMD, Intel or Mac.
+
+- Type: app
+- Source: https://github.com/ace-step/ACE-Step-1.5
+- License: MIT
+
+### [YuE 2](https://specialistagent.com.br/items/yue)
+
+Turns lyrics into songs with vocals. In the project's own tests, it tied with Suno v5.5. Requires Linux and a 24 GB graphics card.
+
+- Type: lib
+- Source: https://github.com/multimodal-art-projection/YuE
+- License: Apache-2.0
+
+### [Three.js Game Skills](https://specialistagent.com.br/items/threejs-game)
+
+Teaches Claude to build a complete 3D game in Three.js, from scratch to playable.
+
+- Type: skill
+- Source: https://github.com/majidmanzarpour/threejs-game-skills
+- License: MIT
+
+### [Roblox Game Skill](https://specialistagent.com.br/items/roblox)
+
+Claude creates Roblox games in Luau and builds them right in Roblox Studio.
+
+- Type: skill
+- Source: https://github.com/brockmartin/roblox-game-skill
+- License: not stated
+
+### [Savvy Progress](https://specialistagent.com.br/items/savvy-progress)
+
+Shows a progress bar above the prompt and a panel with subagents, models, tasks, context, time and estimated cost.
+
+- Type: mod
+- Source: https://github.com/JohnnyVizz/claude-kit
+- License: MIT
+
+### [Claude Skins](https://specialistagent.com.br/items/claude-skins)
+
+Changes the look of Claude Code with color themes, tool icons and nice cards for tables, code and edits.
+
+- Type: mod
+- Source: https://github.com/hellosverre/claude-skins
+- License: MIT
+
+### [You Should Know](https://specialistagent.com.br/items/you-should-know)
+
+A helper agent follows long tasks and shows notes above the prompt about details you or Claude missed.
+
+- Type: mod
+- Source: https://github.com/anthropics/claude-code
+- License: not stated
+
+### [File Tree](https://specialistagent.com.br/items/filetree)
+
+A file tree panel that highlights what Claude reads, writes and commits, with each file's Git status.
+
+- Type: mod
+- Source: https://github.com/data-goblin/claude-code-filetree
+- License: MIT
+
+### [Cache Tax](https://specialistagent.com.br/items/cache-tax)
+
+Tells you how much it will cost to rewrite the context when the cache expires, and keeps the cache warm during breaks.
+
+- Type: mod
+- Source: https://github.com/karanb192/cache-tax
+- License: MIT
+
+### [Blast Radius & Replay Theater](https://specialistagent.com.br/items/blast-radius)
+
+Blast Radius holds back risky commands like rm -rf, git reset --hard and force push, and shows what would be affected before you confirm. Replay Theater lets you review the last turn's edits one by one.
+
+- Type: mod
+- Source: https://github.com/anthropics/claude-code-playground
+- License: Apache-2.0
+
+### [Reflect](https://specialistagent.com.br/items/reflect)
+
+Notices when you correct Claude or repeat a preference and suggests saving it as a rule in CLAUDE.md, for the project or for you.
+
+- Type: mod
+- Source: https://github.com/BayramAnnakov/claude-reflect
+- License: MIT
+
+### [Terminal Browser](https://specialistagent.com.br/items/terminal-browser)
+
+Opens a real browser in a terminal panel, next to the conversation, so you can see web pages and the app Claude is building.
+
+- Type: mod
+- Source: https://github.com/zenbu-labs/terminal-browser
+- License: MIT
+
+### [Claude Code](https://specialistagent.com.br/items/claude-code)
+
+The foundation of almost everything here: Claude working on your computer, reading and editing files and running commands. Requires a Claude subscription or an API key.
+
+- Type: cli
+- Source: https://github.com/anthropics/claude-code
+- License: not stated
+
+### [Superpowers](https://specialistagent.com.br/items/superpowers)
+
+Teaches Claude Code to work methodically: brainstorm, plan, tests before code and step-by-step execution with subagents. One of the most widely used plugins in the world.
+
+- Type: plugin
+- Source: https://github.com/obra/superpowers
+- License: MIT
+
+### [claude-mem](https://specialistagent.com.br/items/claude-mem)
+
+Records what Claude did in each session, summarizes it and brings back the right context in the next chat, so you don't repeat yourself.
+
+- Type: plugin
+- Source: https://github.com/thedotmack/claude-mem
+- License: Apache-2.0
+
+### [Spec Kit](https://specialistagent.com.br/items/spec-kit)
+
+Spec-driven development: you describe what you want, it generates the spec, plan and tasks, and Claude implements them step by step.
+
+- Type: cli
+- Source: https://github.com/github/spec-kit
+- License: MIT
+
+### [Context7](https://specialistagent.com.br/items/context7)
+
+Gives Claude up-to-date documentation for thousands of libraries, so it doesn't use functions that have already changed.
+
+- Type: mcp
+- Source: https://github.com/upstash/context7
+- License: MIT
+
+### [Chrome DevTools MCP](https://specialistagent.com.br/items/chrome-devtools)
+
+Claude opens and inspects a real Chrome: it browses, reads the console and network, measures performance and checks what it built.
+
+- Type: mcp
+- Source: https://github.com/ChromeDevTools/chrome-devtools-mcp
+- License: Apache-2.0
+
+### [Playwright MCP](https://specialistagent.com.br/items/playwright-mcp)
+
+Claude browses, clicks and fills out forms to test your site the way a user would.
+
+- Type: mcp
+- Source: https://github.com/microsoft/playwright-mcp
+- License: Apache-2.0
+
+### [Claude HUD](https://specialistagent.com.br/items/claude-hud)
+
+Shows the context used, usage limits, running tools, active agents and task progress below the prompt, like a game HUD.
+
+- Type: plugin
+- Source: https://github.com/jarrodwatts/claude-hud
+- License: MIT
+
+### [ccstatusline](https://specialistagent.com.br/items/ccstatusline)
+
+Customize the Claude Code status line with the model, branch, tokens, cost and more, with colors and themes.
+
+- Type: cli
+- Source: https://github.com/sirmalloc/ccstatusline
+- License: MIT
+
+### [ccusage](https://specialistagent.com.br/items/ccusage)
+
+Reports on your Claude Code usage by day, month and session, with the estimated cost in dollars.
+
+- Type: cli
+- Source: https://github.com/ccusage/ccusage
+- License: MIT
+
+### [BMAD Method](https://specialistagent.com.br/items/bmad)
+
+Agents with agile team roles, like analyst, product manager, architect, dev and QA, taking the idea from brief to code.
+
+- Type: plugin
+- Source: https://github.com/bmad-code-org/BMAD-METHOD
+- License: not stated
+
+### [oh-my-claudecode](https://specialistagent.com.br/items/omc)
+
+Orchestrates multiple agents in Claude Code, with ready-made modes like autopilot, which takes a big task from start to finish.
+
+- Type: plugin
+- Source: https://github.com/Yeachan-Heo/oh-my-claudecode
+- License: MIT
+
+### [Claude Code Router](https://specialistagent.com.br/items/ccr)
+
+Runs Claude Code with other providers and models, like DeepSeek, Gemini, OpenRouter and local models, and picks the model by task type.
+
+- Type: cli
+- Source: https://github.com/musistudio/claude-code-router
+- License: MIT
+
+### [Task Master](https://specialistagent.com.br/items/task-master)
+
+Turns the product document into a task list with dependencies and guides Claude one task at a time.
+
+- Type: mcp
+- Source: https://github.com/eyaltoledano/claude-task-master
+- License: not stated
+
+### [SuperClaude](https://specialistagent.com.br/items/superclaude)
+
+A bundle of commands, modes and personas that makes Claude Code more structured for planning, reviewing, researching and documenting.
+
+- Type: cli
+- Source: https://github.com/SuperClaude-Org/SuperClaude_Framework
+- License: MIT
+
+### [CloudCLI](https://specialistagent.com.br/items/cloudcli)
+
+A web interface for using Claude Code from your browser or phone, with chat, files, Git and a terminal.
+
+- Type: app
+- Source: https://github.com/siteboon/claudecodeui
+- License: AGPL-3.0
+
+### [Claude Squad](https://specialistagent.com.br/items/claude-squad)
+
+Manages several Claude Code sessions at once, each in its own copy of the project, on a single terminal screen.
+
+- Type: cli
+- Source: https://github.com/smtg-ai/claude-squad
+- License: AGPL-3.0
+
+### [Agent of Empires](https://specialistagent.com.br/items/aoe)
+
+Manages multiple agents, like Claude Code, in persistent sessions, with a terminal dashboard, a web dashboard and access from your phone.
+
+- Type: cli
+- Source: https://github.com/agent-of-empires/agent-of-empires
+- License: MIT
+
+### [VoltAgent Subagents](https://specialistagent.com.br/items/voltagent)
+
+A huge collection of specialist subagents, from front-end to security and data, organized into packages so you install only what you need.
+
+- Type: plugin
+- Source: https://github.com/VoltAgent/awesome-claude-code-subagents
+- License: MIT
+
+### [21st Magic](https://specialistagent.com.br/items/magic-21st)
+
+Generates modern UI components from a description, based on the 21st.dev library.
+
+- Type: mcp
+- Source: https://github.com/21st-dev/magic-mcp
+- License: ISC
+
+### [Supabase MCP](https://specialistagent.com.br/items/supabase-mcp)
+
+Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.
+
+- Type: mcp
+- Source: https://github.com/supabase/mcp
+- License: Apache-2.0
+
+### [Ruflo](https://specialistagent.com.br/items/ruflo)
+
+Swarms of agents that coordinate with each other, with shared memory, a control panel and dozens of plugins for Claude Code.
+
+- Type: plugin
+- Source: https://github.com/ruvnet/ruflo
+- License: MIT
+
+### [skills (Vercel)](https://specialistagent.com.br/items/skills-cli)
+
+Vercel's skill installer, with the skills.sh directory. Installs skills from any repository into Claude Code and other agents.
+
+- Type: cli
+- Source: https://github.com/vercel-labs/skills
+- License: MIT
+
+### [Claude Code Game Studios](https://specialistagent.com.br/items/game-studios)
+
+Turns Claude Code into a game studio with 49 agents, like director, designer, programmer and QA, plus 72 workflow skills.
+
+- Type: skill
+- Source: https://github.com/Donchitos/Claude-Code-Game-Studios
+- License: MIT
+
+### [Universal Modder](https://specialistagent.com.br/items/universal-modder)
+
+Point Claude at a game and it creates mods, with skills, tools and an image generation connector for textures and items.
+
+- Type: plugin
+- Source: https://github.com/rehan-remade/universal-modder
+- License: MIT
+
+### [Gamedev Agent Skills](https://specialistagent.com.br/items/gamedev-skills)
+
+77 game development skills for Godot, Unity, Unreal, Phaser, PixiJS, three.js and other engines.
+
+- Type: skill
+- Source: https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+- License: Apache-2.0
+
+### [Pixel Agents](https://specialistagent.com.br/items/pixel-agents)
+
+Each Claude Code terminal becomes a character in a pixel art office: it walks to its desk, types when editing, reads when researching and shows a speech bubble when it needs you.
+
+- Type: app
+- Source: https://github.com/pixel-agents-hq/pixel-agents
+- License: MIT
+
+### [Clawd on Desk](https://specialistagent.com.br/items/clawd-on-desk)
+
+A pixel art pet on your desktop that reacts to Claude Code in real time: it thinks, types, sleeps and asks for permission in a speech bubble, with a dashboard of all sessions.
+
+- Type: app
+- Source: https://github.com/rullerzhou-afk/clawd-on-desk
+- License: AGPL-3.0
+
+### [Claude Office](https://specialistagent.com.br/items/claude-office)
+
+A pixel art office simulation: the boss is the main agent, who hands out the work, and the subagents become employees at their desks, in real time.
+
+- Type: app
+- Source: https://github.com/paulrobello/claude-office
+- License: MIT
+
+### [Agent Office](https://specialistagent.com.br/items/agent-office)
+
+An isometric pixel art office that shows every agent, tool and permission request in real time, with a desktop app and a mini widget.
+
+- Type: app
+- Source: https://github.com/W17ant/Claude-Office
+- License: MIT
+
+### [AI Town](https://specialistagent.com.br/items/ai-town)
+
+A small virtual town where AI characters live, chat and remember each other. It's a kit for building your own version.
+
+- Type: app
+- Source: https://github.com/a16z-infra/ai-town
+- License: MIT
+
+### [Ollama](https://specialistagent.com.br/items/ollama)
+
+Runs open models like Llama, Qwen, Gemma and DeepSeek on your computer, for free and without sending data anywhere.
+
+- Type: app
+- Source: https://github.com/ollama/ollama
+- License: MIT
+
+### [Open WebUI](https://specialistagent.com.br/items/open-webui)
+
+A full chat interface in the browser for local Ollama models or APIs, with documents, web search and multiple accounts.
+
+- Type: app
+- Source: https://github.com/open-webui/open-webui
+- License: not stated
+
+### [AnythingLLM](https://specialistagent.com.br/items/anythingllm)
+
+A desktop app for chatting with PDFs, websites and spreadsheets using local or cloud AI, with no server to set up.
+
+- Type: app
+- Source: https://github.com/Mintplex-Labs/anything-llm
+- License: MIT
+
+### [llama.cpp](https://specialistagent.com.br/items/llama-cpp)
+
+The engine behind many local AI apps. Runs GGUF models directly, fast even on the CPU, with its own web server.
+
+- Type: cli
+- Source: https://github.com/ggml-org/llama.cpp
+- License: MIT
+
+### [n8n](https://specialistagent.com.br/items/n8n)
+
+Connects apps, APIs and AI in drag-and-drop workflows, like a Zapier that runs on your PC, with hundreds of integrations.
+
+- Type: app
+- Source: https://github.com/n8n-io/n8n
+- License: not stated
+
+### [Dify](https://specialistagent.com.br/items/dify)
+
+A visual platform for building chatbots, agents and AI workflows with your documents, without coding from scratch.
+
+- Type: app
+- Source: https://github.com/langgenius/dify
+- License: not stated
+
+### [OpenHands](https://specialistagent.com.br/items/openhands)
+
+An open-source coding agent that writes code, runs commands and browses the web, with its own interface and a choice of models.
+
+- Type: app
+- Source: https://github.com/OpenHands/OpenHands
+- License: MIT
+
+### [yt-dlp](https://specialistagent.com.br/items/yt-dlp)
+
+Downloads video and audio from YouTube and thousands of other sites. It's the backbone of many dubbing, clipping and subtitle apps.
+
+- Type: cli
+- Source: https://github.com/yt-dlp/yt-dlp
+- License: Unlicense
+
+### [Whisper](https://specialistagent.com.br/items/whisper)
+
+Transcribes audio and video to text, Portuguese included, and generates ready-to-use subtitles. Runs on your PC.
+
+- Type: lib
+- Source: https://github.com/openai/whisper
+- License: MIT
+
+### [Buzz](https://specialistagent.com.br/items/buzz)
+
+A simple app for transcribing and translating audio and video on your PC, powered by Whisper, with subtitle export.
+
+- Type: app
+- Source: https://github.com/chidiwilliams/buzz
+- License: MIT
+
+### [rembg](https://specialistagent.com.br/items/rembg)
+
+Removes the background from images with one command, one at a time or in batches, with no website and no watermark.
+
+- Type: lib
+- Source: https://github.com/danielgatis/rembg
+- License: MIT
+
+### [Upscayl](https://specialistagent.com.br/items/upscayl)
+
+Boosts the resolution of photos and images with AI, in a nice, easy-to-use app for Windows, Mac and Linux.
+
+- Type: app
+- Source: https://github.com/upscayl/upscayl
+- License: AGPL-3.0
+
+### [Stability Matrix](https://specialistagent.com.br/items/stability-matrix)
+
+Installs and manages ComfyUI, Automatic1111, Forge, Fooocus, InvokeAI and others with one click, sharing the same models between them.
+
+- Type: app
+- Source: https://github.com/LykosAI/StabilityMatrix
+- License: AGPL-3.0
+
+### [InvokeAI](https://specialistagent.com.br/items/invokeai)
+
+An AI image studio with an infinite canvas, layers, inpainting and node workflows, plus its own installer.
+
+- Type: app
+- Source: https://github.com/invoke-ai/InvokeAI
+- License: Apache-2.0
+
+### [FramePack](https://specialistagent.com.br/items/framepack)
+
+Generates videos several seconds long from an image, even on a graphics card with 6 GB.
+
+- Type: app
+- Source: https://github.com/lllyasviel/FramePack
+- License: Apache-2.0
+
+### [LTX Desktop](https://specialistagent.com.br/items/ltx-desktop)
+
+Lightricks' desktop app for generating videos with LTX models on your PC, without sending your files anywhere.
+
+- Type: app
+- Source: https://github.com/Lightricks/LTX-Desktop
+- License: Apache-2.0
+
+### [LivePortrait](https://specialistagent.com.br/items/liveportrait)
+
+Animates a face photo with the movements from a reference video: blinks, speech and expressions.
+
+- Type: lib
+- Source: https://github.com/KlingAIResearch/LivePortrait
+- License: not stated
+
+### [MoneyPrinterTurbo](https://specialistagent.com.br/items/moneyprinterturbo)
+
+Generates a whole short video from a topic: AI script, stock footage scenes, narration, subtitles and music.
+
+- Type: app
+- Source: https://github.com/harry0703/MoneyPrinterTurbo
+- License: MIT
+
+### [VideoLingo](https://specialistagent.com.br/items/videolingo)
+
+Subtitles, translates and dubs videos, splitting sentences at the right spot and aligning subtitles in the style of streaming services.
+
+- Type: app
+- Source: https://github.com/Huanshere/VideoLingo
+- License: Apache-2.0
+
+### [pyVideoTrans](https://specialistagent.com.br/items/pyvideotrans)
+
+Transcribes, translates, creates the new voice and merges it all into the video, in an app with a ready-made Windows package.
+
+- Type: app
+- Source: https://github.com/jianchang512/pyvideotrans
+- License: GPL-3.0
+
+### [Ultimate Vocal Remover](https://specialistagent.com.br/items/uvr)
+
+Separates the vocals from the instruments in any song or video. Essential for dubbing while keeping the background track.
+
+- Type: app
+- Source: https://github.com/Anjok07/ultimatevocalremovergui
+- License: MIT
+
+### [Applio](https://specialistagent.com.br/items/applio)
+
+Trains a voice and converts speech and songs to it, in a simple interface based on RVC.
+
+- Type: app
+- Source: https://github.com/IAHispano/Applio
+- License: MIT
+
+### [Fish Speech](https://specialistagent.com.br/items/fish-speech)
+
+Generates very natural speech and clones a voice from just a few seconds of audio, in several languages.
+
+- Type: lib
+- Source: https://github.com/fishaudio/fish-speech
+- License: not stated
+
+### [F5-TTS](https://specialistagent.com.br/items/f5-tts)
+
+Clones a voice from a few seconds of reference audio and has a web interface for testing.
+
+- Type: lib
+- Source: https://github.com/SWivid/F5-TTS
+- License: MIT
+
+### [Impeccable](https://specialistagent.com.br/items/impeccable)
+
+Gives Claude a design vocabulary to refine screens, make the look bolder, critique and audit, and catches the generic AI look before you publish.
+
+- Type: plugin
+- Source: https://github.com/pbakaus/impeccable
+- License: Apache-2.0
+
+### [Caveman](https://specialistagent.com.br/items/caveman)
+
+Makes the agent reply in super-short, caveman-style sentences and cuts up to 65% of tokens, according to the author.
+
+- Type: plugin
+- Source: https://github.com/JuliusBrussee/caveman
+- License: Apache-2.0
+
+### [CC Switch](https://specialistagent.com.br/items/cc-switch)
+
+A desktop app that brings together the settings of Claude Code and other terminal agents, like providers, models and connectors, in one place.
+
+- Type: app
+- Source: https://github.com/farion1231/cc-switch
+- License: MIT
+
+### [Graphify](https://specialistagent.com.br/items/graphify)
+
+Turns your project's code, docs, database and even PDFs into a knowledge graph the agent queries to understand everything faster.
+
+- Type: cli
+- Source: https://github.com/Graphify-Labs/graphify
+- License: Apache-2.0
+
+### [ECC](https://specialistagent.com.br/items/ecc)
+
+A huge collection of skills, memory, security and research workflows to supercharge Claude Code and other agents. One of the most-starred projects in this space.
+
+- Type: plugin
+- Source: https://github.com/affaan-m/ECC
+- License: MIT
+
+### [Addy Osmani's Agent Skills](https://specialistagent.com.br/items/addy-skills)
+
+25 engineering skills, like five-axis code review, TDD and requirements interviews, made by Addy Osmani.
+
+- Type: skill
+- Source: https://github.com/addyosmani/agent-skills
+- License: MIT
+
+### [Unity Agent Plugin](https://specialistagent.com.br/items/unity)
+
+Unity's official plugin, with 30+ skills to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.
+
+- Type: plugin
+- Source: https://github.com/Unity-Technologies/unity-agent-plugin
+- License: not stated
+
+### [Unreal Engine Skills](https://specialistagent.com.br/items/unreal)
+
+Epic Games' official plugin. It connects Claude Code to Unreal Editor over MCP, with hundreds of tools: actors, Blueprints, materials, Niagara, animation, UI and tests.
+
+- Type: plugin
+- Source: https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin
+- License: MIT
+
+### [Expo Skills](https://specialistagent.com.br/items/expo)
+
+Expo's official skills for building phone apps in React Native, including 3D games with Three.js, and for testing and publishing them on Google Play and the App Store.
+
+- Type: plugin
+- Source: https://github.com/expo/skills
+- License: MIT
+
+### [Roblox Studio](https://specialistagent.com.br/items/roblox-studio)
+
+Roblox's free app for making games. It ships with an MCP connector: Claude Code reads your game, writes Luau scripts, generates 3D models and playtests in Play mode.
+
+- Type: app
+- Source: https://github.com/Roblox/creator-docs
+- License: CC-BY-4.0
+
+### [Rojo](https://specialistagent.com.br/items/rojo)
+
+Syncs a folder on your PC with Roblox Studio in real time. Claude Code edits scripts as regular files and you keep everything in Git.
+
+- Type: cli
+- Source: https://github.com/rojo-rbx/rojo
+- License: MPL-2.0
+
+### [MCP for Unity](https://specialistagent.com.br/items/unity-mcp)
+
+Connects Claude Code to the Unity editor: it creates scenes and objects, edits C# scripts, manages assets and runs tests. Free and open source.
+
+- Type: mcp
+- Source: https://github.com/CoplayDev/unity-mcp
+- License: MIT
+
+### [Godot Engine](https://specialistagent.com.br/items/godot)
+
+Free, open source 2D and 3D game engine. Projects are text files that Claude reads and edits, and games export to PC, Android, iPhone and the web.
+
+- Type: app
+- Source: https://github.com/godotengine/godot
+- License: MIT
+
+### [Godot MCP](https://specialistagent.com.br/items/godot-mcp)
+
+Connects Claude Code to Godot: it opens the editor, runs the game, reads console errors and creates scenes and nodes, so it sees what works and fixes the rest.
+
+- Type: mcp
+- Source: https://github.com/Coding-Solo/godot-mcp
+- License: MIT
+
+### [Godot AI](https://specialistagent.com.br/items/godot-ai)
+
+Add-on that connects Claude Code to the open Godot editor, with 46 tools: it builds scenes, edits nodes and scripts, wires signals and sets up UI, materials and animation.
+
+- Type: mcp
+- Source: https://github.com/hi-godot/godot-ai
+- License: MIT
+
+### [Blender](https://specialistagent.com.br/items/blender)
+
+The free, open source app for 3D modeling, texturing and animation. With MCP for Blender, Claude builds your game's models inside it.
+
+- Type: app
+- Source: https://github.com/blender/blender
+- License: not stated
+
+### [MCP for Blender](https://specialistagent.com.br/items/blender-mcp)
+
+Connects Claude Code to Blender: it creates and edits objects, materials and scenes, checks the result through the camera and pulls free textures and models from Poly Haven.
+
+- Type: mcp
+- Source: https://github.com/ahujasid/mcp-for-blender
+- License: GPL-3.0
+
+### [Modly](https://specialistagent.com.br/items/modly)
+
+App that turns an image into a 3D model with AI running on your GPU, no cloud. It uses open models like Hunyuan3D, TripoSG and TRELLIS.2.
+
+- Type: app
+- Source: https://github.com/lightningpixel/modly
+- License: MIT
+
+### [Audio Studio MCP](https://specialistagent.com.br/items/audio-studio)
+
+Claude Code generates background music and sound effects with Stable Audio 3, running on your PC. It makes seamless loops, sets loudness and exports OGG or WAV for your game.
+
+- Type: mcp
+- Source: https://github.com/kanaworksai-hue/audio-studio-mcp
+- License: MIT
+
+### [Aseprite AI Artist](https://specialistagent.com.br/items/aseprite-ai)
+
+Plugin that lets Claude Code draw pixel art in the Aseprite window, pixel by pixel, with layers and animation. Every step can be undone with Ctrl+Z.
+
+- Type: plugin
+- Source: https://github.com/with-pebbly/aseprite-ai-artist
+- License: MIT
+
+### [Phaser Skills](https://specialistagent.com.br/items/phaser)
+
+28 official Phaser 4 skills that teach Claude scenes, physics, animation, tilemaps, particles and cameras, for 2D games that run in desktop and mobile browsers.
+
+- Type: skill
+- Source: https://github.com/phaserjs/phaser
+- License: MIT
+
+### [img2threejs](https://specialistagent.com.br/items/img2threejs)
+
+Skill that rebuilds the object or character in an image as a code-only Three.js model, ready to animate in your browser game, with no 3D files to download.
+
+- Type: skill
+- Source: https://github.com/img2threejs/img2threejs
+- License: Apache-2.0
+
+### [Mobile MCP](https://specialistagent.com.br/items/mobile-mcp)
+
+Connects Claude Code to an Android phone or iPhone, real or emulated: it opens the app, taps the screen, takes screenshots and reads errors to test your game.
+
+- Type: mcp
+- Source: https://github.com/mobile-next/mobile-mcp
+- License: Apache-2.0
+
+### [Ghidra](https://specialistagent.com.br/items/ghidra)
+
+Turns programs, apps and firmware into readable code so you can see how they work. Free and open source. With GhidraMCP, Claude reads and comments on that code.
+
+- Type: app
+- Source: https://github.com/NationalSecurityAgency/ghidra
+- License: Apache-2.0
+
+### [GhidraMCP](https://specialistagent.com.br/items/ghidra-mcp)
+
+Connects Claude Code to Ghidra: it reads the decompiled code, lists functions, strings and imports, renames unnamed items and leaves comments explaining the program.
+
+- Type: mcp
+- Source: https://github.com/LaurieWired/GhidraMCP
+- License: Apache-2.0
+
+### [Hex-Rays IDA MCP](https://specialistagent.com.br/items/ida-mcp)
+
+The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.
+
+- Type: mcp
+- Source: https://github.com/HexRaysSA/ida-mcp
+- License: MIT
+
+### [ImHex](https://specialistagent.com.br/items/imhex)
+
+Shows the bytes of any file and decodes formats with ready-made patterns, to understand game files, firmware and undocumented data. Free and open source.
+
+- Type: app
+- Source: https://github.com/WerWolv/ImHex
+- License: GPL-2.0
+
+### [Detect It Easy](https://specialistagent.com.br/items/detect-it-easy)
+
+Identifies the file type, the compiler and whether the program is packed or protected, the first step to know how to analyze an .exe or app. Includes a terminal version, diec.
+
+- Type: app
+- Source: https://github.com/horsicq/Detect-It-Easy
+- License: MIT
+
+### [capa](https://specialistagent.com.br/items/capa)
+
+Reads an .exe, .dll or ELF file and lists, in short phrases, what it can do, like installing services, talking over HTTP or encrypting data. Great before opening Ghidra.
+
+- Type: cli
+- Source: https://github.com/mandiant/capa
+- License: Apache-2.0
+
+### [x64dbg](https://specialistagent.com.br/items/x64dbg)
+
+Runs a Windows program step by step, showing memory and registers, to study how it works and analyze malware. Free and open source.
+
+- Type: app
+- Source: https://github.com/x64dbg/x64dbg
+- License: not stated
+
+### [x64dbg-MCP Server](https://specialistagent.com.br/items/x64dbg-mcp)
+
+A plugin that lets Claude Code drive x64dbg: it sets breakpoints, steps through code, reads memory and registers and explains what the program does as it runs.
+
+- Type: mcp
+- Source: https://github.com/duty1g/x64dbg-mcp-server
+- License: MIT
+
+### [radare2](https://specialistagent.com.br/items/radare2)
+
+Free terminal tool to open, disassemble, debug and edit binaries of any kind, from desktop programs to firmware. It is the foundation of Radare2 MCP.
+
+- Type: cli
+- Source: https://github.com/radareorg/radare2
+- License: not stated
+
+### [Radare2 MCP](https://specialistagent.com.br/items/radare2-mcp)
+
+radare2's official connector: Claude Code opens the binary, analyzes it, reads the disassembly and decompiled code, renames functions and leaves comments, all through radare2.
+
+- Type: mcp
+- Source: https://github.com/radareorg/radare2-mcp
+- License: MIT
+
+### [jadx](https://specialistagent.com.br/items/jadx)
+
+Free decompiler that opens APK files and shows the app's Java code and resources, with search and navigation. Comes with a window (jadx-gui) and a terminal version.
+
+- Type: app
+- Source: https://github.com/skylot/jadx
+- License: Apache-2.0
+
+### [JADX-AI-MCP](https://specialistagent.com.br/items/jadx-ai-mcp)
+
+A jadx plugin with an MCP connector: Claude Code reads the open APK's classes, manifest and resources, explains the code, renames obfuscated names and points out possible security flaws.
+
+- Type: mcp
+- Source: https://github.com/zinja-coder/jadx-ai-mcp
+- License: Apache-2.0
+
+### [Android Reverse Engineering](https://specialistagent.com.br/items/android-re)
+
+A skill that decompiles APK, XAPK, JAR and AAR files with jadx, follows the path from screens to network calls and documents the app's API endpoints and authentication.
+
+- Type: plugin
+- Source: https://github.com/SimoneAvogadro/android-reverse-engineering-skill
+- License: Apache-2.0
+
+### [Apktool](https://specialistagent.com.br/items/apktool)
+
+Decodes an APK into near-original files, like the manifest, layouts and smali code, and rebuilds the app afterwards, to translate or adapt it.
+
+- Type: cli
+- Source: https://github.com/iBotPeaches/Apktool
+- License: Apache-2.0
+
+### [Frida](https://specialistagent.com.br/items/frida)
+
+A dynamic instrumentation toolkit: it injects scripts into running apps on Android, iPhone, Windows, Mac or Linux to see the functions called and the data exchanged, without the source code.
+
+- Type: cli
+- Source: https://github.com/frida/frida
+- License: not stated
+
+### [objection](https://specialistagent.com.br/items/objection)
+
+A Frida-based kit to assess the security of running Android and iPhone apps: it explores the app's files and memory and tests protections like certificate pinning.
+
+- Type: cli
+- Source: https://github.com/sensepost/objection
+- License: GPL-3.0
+
+### [mitmproxy](https://specialistagent.com.br/items/mitmproxy)
+
+A proxy that shows every HTTP and HTTPS request and response from an app, phone or website, with a web interface, mitmweb. You can save the capture and analyze it later.
+
+- Type: cli
+- Source: https://github.com/mitmproxy/mitmproxy
+- License: MIT
+
+### [mitmproxy2swagger](https://specialistagent.com.br/items/mitmproxy2swagger)
+
+Reads a mitmproxy capture or a browser HAR file and generates OpenAPI docs for the API the app uses, so you can integrate with a service that has no documentation.
+
+- Type: cli
+- Source: https://github.com/alufers/mitmproxy2swagger
+- License: not stated
+
+### [Reverse API Engineer](https://specialistagent.com.br/items/reverse-api)
+
+You browse the site, or let an agent do it, and it records the traffic and writes an API client in Python, TypeScript and other languages, using the endpoints the site calls.
+
+- Type: skill
+- Source: https://github.com/kalil0321/reverse-api-engineer
+- License: MIT
+
+### [Burp Suite Community](https://specialistagent.com.br/items/burp-suite)
+
+The free edition of Burp Suite, the classic tool for web security testing: it intercepts, replays and edits requests so you can see how a site talks to its server.
+
+- Type: app
+- Source: https://github.com/PortSwigger/mcp-server
+- License: GPL-3.0
+
+### [Burp Suite MCP Server](https://specialistagent.com.br/items/burp-mcp)
+
+The official extension that connects Claude Code to Burp Suite: it reads the proxy history, sends requests, opens Repeater tabs and helps find flaws in your site. Works with the free edition.
+
+- Type: mcp
+- Source: https://github.com/PortSwigger/mcp-server
+- License: GPL-3.0
+
+### [Binwalk](https://specialistagent.com.br/items/binwalk)
+
+Finds files and data embedded inside other files, like the file system inside a router's firmware, and extracts them. It also helps spot compressed or encrypted parts.
+
+- Type: cli
+- Source: https://github.com/ReFirmLabs/binwalk
+- License: MIT
+
+### [REMnux MCP](https://specialistagent.com.br/items/remnux-mcp)
+
+REMnux's official connector: Claude Code uses dozens of malware analysis tools inside an isolated Docker container, suggests the right tool for each file and drafts the report.
+
+- Type: mcp
+- Source: https://github.com/REMnux/remnux-mcp-server
+- License: GPL-3.0
+
+### [CTF Skills](https://specialistagent.com.br/items/ctf-skills)
+
+Teaches Claude to solve CTF challenges in reverse engineering, cryptography, forensics, web and other categories, with an orchestrator and a write-up generator.
+
+- Type: skill
+- Source: https://github.com/ljagiello/ctf-skills
+- License: MIT
+
+### [Brand in AI answers](https://specialistagent.com.br/items/brand-in-ai-answers)
+
+In-house skill. Claude itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. Needs no paid API and no key.
+
+- Type: skill
+- Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
+
+### [GEO-SEO Claude](https://specialistagent.com.br/items/geo-seo-claude)
+
+/geo commands for Claude Code to audit a site for AI search: whether AI crawlers can read it, whether its text is easy to cite, the llms.txt, the structured data and the brand mentions, with a report at the end.
+
+- Type: skill
+- Source: https://github.com/zubair-trabzada/geo-seo-claude
+- License: MIT
+
+### [Video cuts](https://specialistagent.com.br/items/video-cuts)
+
+In-house skill. Claude checks that ffmpeg and a Whisper are on your PC, transcribes the video right there and suggests cuts with start, end, length, the reason and the opening line copied from the speech. It cuts only what you approve, always into new files. The video does not leave your PC: Claude reads only the transcript. No paid API, no key.
+
+- Type: skill
+- Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
+
+### [Auto-Editor](https://specialistagent.com.br/items/auto-editor)
+
+A terminal program that cuts the silent or still parts out of a video and writes the result to a new file, or exports the edit to your editor. It also transcribes speech with the whisper.cpp built into it.
+
+- Type: cli
+- Source: https://github.com/WyattBlue/auto-editor
+- License: Unlicense
+
+### [UGC ad made with AI](https://specialistagent.com.br/items/ugc-video-ad)
+
+In-house skill. Claude interviews you about the product, writes a 15 to 45 second script in a creator-video style (hook, problem, product in use and call to action) and the shot list, records the voiceover with Kokoro on your PC and builds the 9:16 video with Remotion, using only your own photos and clips and the facts you gave. The video always says it was made with AI: the "Made with AI" label stays on screen the whole time and shows again at the end, and the skill does not render without it. Faceless by default, no fake testimonials. No paid API, no key.
+
+- Type: skill
+- Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
+
+### [Listing for Shopee and Mercado Livre](https://specialistagent.com.br/items/marketplace-listing)
+
+In-house skill. Claude takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked "a confirmar" (to confirm): no invented size, seal, price, review or "best seller", no competitor brand and no health claim. An image or video made with AI carries the "Feito com IA" (Made with AI) label. No paid API, no key, and it publishes nothing.
+
+- Type: skill
+- Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
+
+### [Customer replies](https://specialistagent.com.br/items/customer-replies)
+
+In-house skill. Claude writes, in Brazilian Portuguese and in your business's tone, draft replies to customers on WhatsApp, Instagram and e-mail, using only the facts file you fill in: FAQ, prices, hours and policies. Whatever is not in the file becomes "vou confirmar" (I'll check), never a guess. Every reply offers a person, and complaints, refunds, exchanges and defects stay with you. It never asks for card numbers or passwords, keeps no customer data in files and sends nothing: you check and send. No paid API, no key.
+
+- Type: skill
+- Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
+
+### [Itemized quote](https://specialistagent.com.br/items/quote-builder)
+
+In-house skill. Claude turns a customer's request into a clear quote, item by item, in Brazilian Portuguese: quantity, unit price, total, validity, payment terms and deadline. Prices and terms come only from your business facts file, and whatever is missing shows as "a confirmar" (to confirm). The sums are made by the skill's program, never in the agent's head. Every quote shows "Válido até" (valid until) and "Orçamento, não é nota fiscal" (a quote, not an invoice), as Markdown and a page to save as PDF. No paid API, no key, and it sends nothing.
+
+- Type: skill
+- Source: https://github.com/Howlks/specialist-gerenciador
+- License: MIT
