@@ -4,7 +4,8 @@
 import type { Metadata } from 'next'
 import type { Item, Pack } from '@/lib/catalog'
 import type { PublicConfig } from '@/lib/config'
-import { weekParts, type IssueSummary } from '@/lib/newsletter'
+import { TEXTS, type Key } from '@/lib/i18n/texts'
+import { issueTitle, weekParts, type IssueSummary } from '@/lib/newsletter'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
 export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/badge'] as const
@@ -39,10 +40,25 @@ export const NEWS_FEED = '/feed.json'
 /** The default share image; a page with an image of its own passes it to routeMetadata (site/pack-page.md R11). */
 export const DEFAULT_IMAGE = '/og.png'
 
+/** The slogan in English, the Portuguese one when the config has no English slogan (site/language.md R10). */
+export const sloganOf = (marca: PublicConfig['marca']) => marca.sloganEn || marca.slogan
+
+/** The English text of a page title from the dictionary: the generated HTML is in English (site/language.md R4). */
+export const pageTitle = (key: Key) => TEXTS[key][1] || TEXTS[key][0]
+
+/** A catalog text in English, from the item's or pack's `en` block, falling back to Portuguese (site/language.md R10). */
+const english = (o: Item | Pack, field: 'name' | 'what' | 'sub' | 'pitch' | 'goal'): string => {
+  const en = o.en?.[field]
+  if (typeof en === 'string' && en.trim()) return en
+  const pt = (o as unknown as Record<string, unknown>)[field]
+  return typeof pt === 'string' ? pt : ''
+}
+
 /**
  * Canonical, alternates and Open Graph of a route. With a title, the page is `<title> · <brand>`; without one (the home
- * page), the brand name. The description is the slogan unless the page has its own; the image is `/og.png` unless the
- * page has its own. Without `marca.url`, no canonical, alternates or `og:url` (R7).
+ * page), the brand name. The description is the English slogan unless the page has its own; the image is `/og.png`
+ * unless the page has its own. The locale is English, with Portuguese as the alternate, like the HTML (site/language.md
+ * R4). Without `marca.url`, no canonical, alternates or `og:url` (R7).
  */
 export function routeMetadata(marca: PublicConfig['marca'], route: string, title?: string, description?: string, image: string = DEFAULT_IMAGE): Metadata {
   const url = !!marca.url
@@ -54,11 +70,11 @@ export function routeMetadata(marca: PublicConfig['marca'], route: string, title
       type: 'website',
       siteName: marca.nome,
       title: title ? `${title} · ${marca.nome}` : marca.nome,
-      description: description || marca.slogan,
+      description: description || sloganOf(marca),
       url: url ? route : undefined,
       images: [image || DEFAULT_IMAGE],
-      locale: 'pt_BR',
-      alternateLocale: ['en_US'],
+      locale: 'en_US',
+      alternateLocale: ['pt_BR'],
     },
   }
 }
@@ -67,10 +83,11 @@ export function routeMetadata(marca: PublicConfig['marca'], route: string, title
 export const itemImage = (id: string) => `/og/items/${id}.png`
 
 /**
- * An item page: its name as the title, what it does as the description, in Portuguese like the HTML, and its own share
- * image (site/item-page.md R3, site/share.md R6).
+ * An item page: its name as the title, what it does as the description, in English like the HTML (each text from the
+ * item's `en` block, falling back to Portuguese), and its own share image (site/item-page.md R3, site/share.md R6).
  */
-export const itemMetadata = (marca: PublicConfig['marca'], item: Item): Metadata => routeMetadata(marca, itemRoute(item.id), item.name, item.what || item.sub || undefined, itemImage(item.id))
+export const itemMetadata = (marca: PublicConfig['marca'], item: Item): Metadata =>
+  routeMetadata(marca, itemRoute(item.id), english(item, 'name'), english(item, 'what') || english(item, 'sub') || undefined, itemImage(item.id))
 
 /** The size every cover has (site/pack-cover.md R1); `/og.png` has the same, so the screens reserve the space before it loads. */
 export const COVER_SIZE = { width: 1200, height: 630 } as const
@@ -82,23 +99,28 @@ export const COVER_SIZE = { width: 1200, height: 630 } as const
 export const packCover = (pack: Pick<Pack, 'cover'>): string => pack.cover || DEFAULT_IMAGE
 
 /**
- * A pack page: its name as the title and its tagline (the goal when there is none) as the description, in Portuguese like
- * the HTML; the image is the pack's cover (site/pack-page.md R11, site/pack-cover.md R4).
+ * A pack page: its name as the title and its tagline (the goal when there is none) as the description, in English like
+ * the HTML (each text from the pack's `en` block, falling back to Portuguese); the image is the pack's cover
+ * (site/pack-page.md R11, site/pack-cover.md R4).
  */
-export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata => routeMetadata(marca, packRoute(pack.id), pack.name, pack.pitch || pack.goal || undefined, packCover(pack))
+export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata =>
+  routeMetadata(marca, packRoute(pack.id), english(pack, 'name'), english(pack, 'pitch') || english(pack, 'goal') || undefined, packCover(pack))
 
-/** An issue page: its title, and its week as the description, in Portuguese like the HTML (site/newsletter.md R7). */
+/**
+ * An issue page: its English title (the Portuguese one without it), and its week as the description, in English like
+ * the HTML (site/newsletter.md R7).
+ */
 export function newsletterMetadata(marca: PublicConfig['marca'], issue: IssueSummary): Metadata {
   const week = weekParts(issue.week)
-  return routeMetadata(marca, newsletterRoute(issue.week), issue.title, week ? `Newsletter da semana ${week.number} de ${week.year}.` : undefined)
+  return routeMetadata(marca, newsletterRoute(issue.week), issueTitle(issue, true), week ? `Newsletter for week ${week.number} of ${week.year}.` : undefined)
 }
 
 /**
- * A creator page: the creator's name as the title and how many videos and projects as the description, in Portuguese
- * like the HTML; the default image (site/creator-page.md R4).
+ * A creator page: the creator's name as the title and how many videos and projects as the description, in English like
+ * the HTML; the default image (site/creator-page.md R4).
  */
 export function creatorMetadata(marca: PublicConfig['marca'], slug: string, creator: { name: string; videos: number; items: readonly string[] }): Metadata {
-  const videos = creator.videos === 1 ? '1 vídeo' : `${creator.videos} vídeos`
-  const items = creator.items.length === 1 ? '1 projeto' : `${creator.items.length} projetos`
-  return routeMetadata(marca, creatorRoute(slug), creator.name, `${videos} de ${creator.name} sobre ${items} do catálogo.`)
+  const videos = creator.videos === 1 ? '1 video' : `${creator.videos} videos`
+  const items = creator.items.length === 1 ? '1 project' : `${creator.items.length} projects`
+  return routeMetadata(marca, creatorRoute(slug), creator.name, `${videos} by ${creator.name} about ${items} in the catalog.`)
 }

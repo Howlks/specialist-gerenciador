@@ -95,7 +95,7 @@ afterEach(() => {
 
 describe('account page: route (R1)', () => {
   it('fixed title, noindex, canonical /account, out of SITE_ROUTES and the sitemap, its own tab title', () => {
-    expect(metadata.title).toBe('Minha conta')
+    expect(metadata.title).toBe('My account')
     expect(metadata.robots).toMatchObject({ index: false, follow: true })
     expect(metadata.alternates?.canonical).toBe('/account')
     expect(SITE_ROUTES).not.toContain('/account')

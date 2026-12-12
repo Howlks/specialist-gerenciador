@@ -60,29 +60,41 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
       expect(existsSync(join(OUT, ...rel.slice(0, i), rel.slice(i).join('.'))), f).toBe(true)
     }
   })
-  it('home page with the language, alternates, brand and no old name', () => {
+  it('home page in English, with the alternates, brand, English JSON-LD and no old name (language.md R4, seo.md R4)', () => {
     const html = read('index.html')
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true)
-    expect(html).toContain('<html lang="pt-BR"')
+    expect(html).toContain('<html lang="en"')
     expect(html).toContain(`hrefLang="en" href="${config.marca.url}/?lang=en"`)
-    expect(html).toContain('hrefLang="x-default"')
+    expect(html).toContain(`hrefLang="pt-BR" href="${config.marca.url}/?lang=pt"`)
+    expect(html).toContain(`hrefLang="x-default" href="${config.marca.url}"`)
+    expect(html).toContain('<meta property="og:locale" content="en_US"')
+    expect(html).toContain('<meta property="og:locale:alternate" content="pt_BR"')
     expect(html).toContain('Specialist <b>Agent</b>')
-    expect(html).toContain('application/ld+json')
+    const ld = JSON.parse(/<script type="application\/ld\+json">([^<]*)<\/script>/.exec(html)?.[1] ?? '{}')
+    expect(ld.inLanguage).toEqual(['en', 'pt-BR'])
+    expect(ld.description).toBe(config.en?.slogan || config.marca.slogan)
     expect(html).not.toMatch(/Plugaí|Pacotaí|sem fins lucrativos/i)
   })
-  it('each route page has its own canonical, alternates and og:url (not the home page\'s)', () => {
+  it('each route page has its own canonical, alternates and og:url (not the home page\'s), and an English title', () => {
     const html = read('explore.html')
+    expect(html).toContain('<html lang="en"')
     expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/explore"`)
     expect(html).toContain(`hrefLang="en" href="${config.marca.url}/explore?lang=en"`)
     expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explore"`)
-    expect(html).toContain(`<meta property="og:title" content="Explorar · ${config.marca.nome}"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Explore · ${config.marca.nome}`)
+    expect(html).toContain(`<meta property="og:title" content="Explore · ${config.marca.nome}"`)
   })
   it('every catalog item has items/<id>.html and items/<id>/index.html, with its own title and canonical (item-page.md R1, R3)', () => {
-    const items: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
+    const items: { id: string; name: string; what?: string; en?: { what?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).itens
     expect(items.length).toBeGreaterThan(10)
     const missing = items.flatMap((m) => [`items/${m.id}.html`, `items/${m.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
     expect(missing).toEqual([])
     const html = read('items/superpowers.html')
+    // In English like the rest of the HTML: the description from the item's en block (language.md R4, R10).
+    const item = items.find((m) => m.id === 'superpowers')!
+    const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+    expect(html).toContain('<html lang="en"')
+    expect(decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '')).toBe(item.en?.what || item.what)
     expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/items/superpowers"`)
     expect(html).toContain(`hrefLang="en" href="${config.marca.url}/items/superpowers?lang=en"`)
     expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Superpowers · ${config.marca.nome}`)
@@ -100,14 +112,15 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('sitemap.xml')).not.toContain('/security/')
   })
   it('every official pack has packs/<id>.html and packs/<id>/index.html, with its own title and canonical (pack-page.md R1, R11)', () => {
-    const packs: { id: string; name: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes
+    const packs: { id: string; name: string; en?: { name?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).pacotes
     expect(packs.length).toBeGreaterThan(5)
     const missing = packs.flatMap((p) => [`packs/${p.id}.html`, `packs/${p.id}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
     expect(missing).toEqual([])
     const pack = packs.find((p) => p.id === 'agencia')!
     const html = read('packs/agencia.html')
     expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/packs/agencia"`)
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${pack.name} · ${config.marca.nome}`)
+    // The English name of the pack, the Portuguese one without it (language.md R4, R10).
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${pack.en?.name || pack.name} · ${config.marca.nome}`)
     expect(html).toMatch(/<h1[^>]*>[^<]+<\/h1>/)
     expect(read('packs/index.html')).toBe(read('packs.html'))
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
@@ -123,7 +136,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/creators/${page.slug}</loc>`)
   })
   it('the newsletter list is exported, with one page per published issue; the footer link, the sitemap, the feed and the noindex follow the data (newsletter.md R1, R7 to R10, R12)', () => {
-    const issues: { week: string; title: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/newsletter.json'), 'utf8')).issues
+    const issues: { week: string; title: string; titleEn?: string }[] =JSON.parse(readFileSync(join(ROOT, 'catalog/newsletter.json'), 'utf8')).issues
     const html = read('newsletter.html')
     expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/newsletter"`)
     expect(html).toContain(`<meta property="og:title" content="Newsletter · ${config.marca.nome}"`)
@@ -133,10 +146,10 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     // A title is what a person typed: the HTML writes its quotes, `&`, `<` and `>` as entities.
     const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'" }
     const typed = (html: string) => html.replace(/&(?:amp|lt|gt|quot|#x27);/g, (entity) => ENTITIES[entity])
-    for (const i of issues) expect(typed(/<title>([^<]*)<\/title>/.exec(read(`newsletter/${i.week}.html`))?.[1] ?? ''), i.week).toBe(`${i.title} · ${config.marca.nome}`)
+    for (const i of issues) expect(typed(/<title>([^<]*)<\/title>/.exec(read(`newsletter/${i.week}.html`))?.[1] ?? ''), i.week).toBe(`${i.titleEn || i.title} · ${config.marca.nome}`)
     // With no issue published: the page says so, search engines are asked not to keep it, and nothing points to it.
     const some = issues.length > 0
-    expect(html.includes('Nenhuma edição publicada ainda.')).toBe(!some)
+    expect(html.includes('No issue published yet.')).toBe(!some)
     expect(/<meta name="robots" content="noindex/.test(html)).toBe(!some)
     expect(read('index.html').includes('href="/newsletter"')).toBe(some)
     expect(read('sitemap.xml').includes('/newsletter')).toBe(some)

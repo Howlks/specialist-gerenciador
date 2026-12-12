@@ -143,9 +143,9 @@ describe('site header', () => {
 })
 
 describe('top notice', () => {
-  it('is in the generated HTML, so it never pushes the page down after hydration', () => {
+  it('is in the generated HTML, in English like the rest of it, so it never pushes the page down after hydration', () => {
     const html = renderToString(<Providers><TopNotice /></Providers>)
-    expect(html).toContain('Gratuito e de código aberto.')
+    expect(html).toContain('Free and open source.')
   })
 
   it('for whoever closed it, the script before the first paint marks the page so the CSS hides it', () => {

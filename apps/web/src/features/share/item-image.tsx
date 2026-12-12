@@ -1,5 +1,5 @@
 // The share image of an item page (site/share.md R6 to R8): 1200 by 630, drawn by next/og at build time from the catalog,
-// in Portuguese like the page's HTML, with the brand fonts and the dark colors of the default image (/og.png).
+// in Portuguese (the page's HTML is in English; the image keeps its Portuguese, R7), with the brand fonts and the dark colors of the default image (/og.png).
 // The layout is plain flex boxes: next/og (satori) reads only inline styles and needs `display: flex` on every box with
 // more than one child.
 import type { Item } from '@/lib/catalog'

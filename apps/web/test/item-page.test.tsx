@@ -277,11 +277,13 @@ describe('route, metadata and comments (R1, R3, R6)', () => {
     expect(generateStaticParams()).toEqual(ITEMS.map((m) => ({ id: m.id })))
   })
 
-  it('title, description and canonical of the item, in Portuguese like the HTML', async () => {
+  it('title, description and canonical of the item, in English like the HTML, from its en block', async () => {
     const item = itemById('superpowers')!
     const m = await generateMetadata({ params: Promise.resolve({ id: 'superpowers' }) })
-    expect(m.title).toBe(item.name)
-    expect(m.description).toBe(item.what)
+    expect(m.title).toBe(EN.name(item))
+    expect(m.description).toBe(EN.tx(item, 'what'))
+    expect(item.en?.what).toBeTruthy()
+    expect(m.description).toBe(item.en!.what)
     expect(m.alternates?.canonical).toBe(buildPublicConfig(realConfig).marca.url ? '/items/superpowers' : undefined)
     expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
   })

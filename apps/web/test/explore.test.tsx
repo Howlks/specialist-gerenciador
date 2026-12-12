@@ -120,7 +120,8 @@ describe('Explore', () => {
 
   it('the search, the count and the active filters share the stuck bar; the filter column is in the HTML (R15, R26)', () => {
     const html = renderToString(<Providers><Explore /></Providers>)
-    expect(html).toMatch(/<aside[^>]*aria-label="Filtros"/)
+    // The generated HTML is in English (site/language.md R4).
+    expect(html).toMatch(/<aside[^>]*aria-label="Filters"/)
     expect(html).not.toContain('<dialog')
     history.replaceState(null, '', '/explore?os=mac')
     render(<Providers><Explore /></Providers>)

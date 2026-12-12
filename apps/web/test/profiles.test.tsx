@@ -55,9 +55,10 @@ const profile: SharedProfile = {
 
 describe('route, title and links (R10)', () => {
   it('the page has its title, canonical and alternates, and is in SITE_ROUTES and the sitemap', () => {
-    expect(metadata.title).toBe('Perfis')
+    expect(metadata.title).toBe('Profiles')
+    expect(metadata.description).toMatch(/^Profiles by task for Claude Code/)
     expect(metadata.alternates?.canonical).toBe('/profiles')
-    expect(metadata.title).toEqual(routeMetadata(buildPublicConfig({}).marca, '/profiles', 'Perfis').title)
+    expect(metadata.title).toEqual(routeMetadata(buildPublicConfig({}).marca, '/profiles', 'Profiles').title)
     expect(SITE_ROUTES).toContain('/profiles')
     const sm = sitemapXml('https://example.org', '2026-12-05')
     expect(sm).toContain('<loc>https://example.org/profiles</loc>')

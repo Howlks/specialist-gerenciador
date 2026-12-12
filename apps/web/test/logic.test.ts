@@ -79,20 +79,54 @@ describe('language', () => {
     expect(detectLang({ languages: ['es-AR'], timeZone: 'America/Argentina/Buenos_Aires' })).toBe('en')
     expect(detectLang({})).toBe('en')
   })
-  it('the script before the first paint trims the browser languages, like detectLang', () => {
+  it('the script before the first paint trims the browser languages, like detectLang, and hides the body only for Portuguese (R4)', () => {
     const d = document.documentElement
     const languages = vi.spyOn(navigator, 'languages', 'get').mockReturnValue([' pt-BR'])
     const zone = vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({ resolvedOptions: () => ({ timeZone: 'Europe/London' }) } as never)
     try {
-      d.lang = 'pt-BR'
+      // The generated HTML is in English: a Portuguese browser marks <html> and hides the body until React swaps the texts.
+      d.lang = 'en'
       new Function(languageScript())()
       expect(d.lang).toBe('pt-BR')
-      expect(d.classList.contains('lang-pending')).toBe(false)
+      expect(d.classList.contains('lang-pending')).toBe(true)
       expect(detectLang({ languages: [' pt-BR'], timeZone: 'Europe/London' })).toBe('pt')
+      // An English browser outside Brazil: the English HTML shows as it is.
+      d.lang = 'en'
+      d.classList.remove('lang-pending')
+      languages.mockReturnValue(['en-GB'])
+      new Function(languageScript())()
+      expect(d.lang).toBe('en')
+      expect(d.classList.contains('lang-pending')).toBe(false)
+      expect(d.classList.contains('js')).toBe(true)
+      // An English browser in a Brazil time zone opens in Portuguese, so the body is hidden (R3).
+      zone.mockReturnValue({ resolvedOptions: () => ({ timeZone: 'America/Manaus' }) } as never)
+      new Function(languageScript())()
+      expect(d.lang).toBe('pt-BR')
+      expect(d.classList.contains('lang-pending')).toBe(true)
     } finally {
       languages.mockRestore()
       zone.mockRestore()
-      d.lang = 'pt-BR'
+      d.lang = 'en'
+      d.classList.remove('lang-pending')
+    }
+  })
+  it('?lang=en wins over a Portuguese browser in the script too: nothing is hidden (R1, R4)', () => {
+    const d = document.documentElement
+    const languages = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pt-BR'])
+    try {
+      history.replaceState(null, '', '/?lang=en')
+      d.lang = 'en'
+      new Function(languageScript())()
+      expect(d.lang).toBe('en')
+      expect(d.classList.contains('lang-pending')).toBe(false)
+      history.replaceState(null, '', '/?lang=pt')
+      new Function(languageScript())()
+      expect(d.lang).toBe('pt-BR')
+      expect(d.classList.contains('lang-pending')).toBe(true)
+    } finally {
+      languages.mockRestore()
+      history.replaceState(null, '', '/')
+      d.lang = 'en'
       d.classList.remove('lang-pending')
     }
   })

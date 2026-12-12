@@ -1,6 +1,6 @@
 'use client'
-// Tab title in the user's language. The generated HTML comes out in Portuguese (metadata of each page); in the browser,
-// the title follows the chosen language, including with ?lang=en and after each page change.
+// Tab title in the user's language. The generated HTML comes out in English (metadata of each page); in the browser,
+// the title follows the chosen language, including with ?lang=pt and after each page change.
 import { useEffect, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { itemById, packById } from '@/lib/catalog'

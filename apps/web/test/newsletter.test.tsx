@@ -320,17 +320,20 @@ describe('the route that serves both (R1 to R3, R7)', () => {
     const { generateMetadata } = await route()
     const list = await generateMetadata(params())
     expect(list.title).toBe('Newsletter')
-    expect(list.description).toMatch(/^O que mudou no catálogo a cada semana/)
+    // In English like the HTML (site/language.md R4).
+    expect(list.description).toMatch(/^What changed in the catalog each week/)
     expect(list.alternates).toEqual({ canonical: '/newsletter', languages: { 'pt-BR': '/newsletter?lang=pt', en: '/newsletter?lang=en', 'x-default': '/newsletter' } })
     expect(list.openGraph).toMatchObject({ title: 'Newsletter · SA', url: '/newsletter', description: list.description })
     expect(list.robots).toBeUndefined()
     const issue = await generateMetadata(params('2026-W50'))
     expect(issue).toEqual(newsletterMetadata(config.marca, W50))
     expect(newsletterRoute('2026-W50')).toBe('/newsletter/2026-W50')
-    expect(issue.title).toBe('Selos da semana')
-    expect(issue.description).toBe('Newsletter da semana 50 de 2026.')
+    expect(issue.title).toBe('Seals of the week')
+    expect(issue.description).toBe('Newsletter for week 50 of 2026.')
+    // An issue with no English title keeps its Portuguese one (site/language.md R10).
+    expect((await generateMetadata(params('2026-W49'))).title).toBe('Só em português')
     expect(issue.alternates).toEqual({ canonical: '/newsletter/2026-W50', languages: { 'pt-BR': '/newsletter/2026-W50?lang=pt', en: '/newsletter/2026-W50?lang=en', 'x-default': '/newsletter/2026-W50' } })
-    expect(issue.openGraph).toMatchObject({ title: 'Selos da semana · SA', url: '/newsletter/2026-W50', description: 'Newsletter da semana 50 de 2026.' })
+    expect(issue.openGraph).toMatchObject({ title: 'Seals of the week · SA', url: '/newsletter/2026-W50', description: 'Newsletter for week 50 of 2026.' })
   })
 
   it('with no issue the list asks the search engines not to keep it', async () => {
