@@ -77,10 +77,10 @@ describe('item page: the drawer content (R2)', () => {
     expect(screen.getByRole('tabpanel').textContent).toMatch(/Tipo/)
   })
 
-  it('"Plugar" works the same as in the drawer', () => {
+  it('"Adicionar ao setup" works the same as in the drawer', () => {
     render(<Providers><ItemPage id="superpowers" /></Providers>)
-    fireEvent.click(screen.getByRole('button', { name: 'Plugar no setup' }))
-    expect(screen.getByRole('button', { name: 'Plugado no setup' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar ao setup' }))
+    expect(screen.getByRole('button', { name: 'No seu setup' }).getAttribute('aria-pressed')).toBe('true')
   })
 
   it('in English: the name, the tabs and the texts from the catalog en block', () => {

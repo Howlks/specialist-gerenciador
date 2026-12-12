@@ -113,7 +113,7 @@ describe('paste field on the packs page (R8, R9, R17)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Carregar' }))
     expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])
     expect(field.value).toBe('')
-    expect(toast()).toBe('Setup plugado: 2 mods novos')
+    expect(toast()).toBe('Setup adicionado: 2 itens novos')
     fireEvent.change(field, { target: { value: code } })
     fireEvent.click(screen.getByRole('button', { name: 'Carregar' }))
     expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])

@@ -16,7 +16,7 @@ export const findPacks = {
   "assist.alsoH": ["Também combinam", "Also a good fit"],
   "assist.itemsH": ["O que combina com você", "What fits what you want"],
   "assist.short": ["Conte em uma frase o que você quer fazer.", "Tell us in one sentence what you want to do."],
-  "assist.plugN": ["Plugar os {n} no setup", "Plug all {n} into my setup"],
-  "assist.plugN.1": ["Plugar este no setup", "Plug this into my setup"],
+  "assist.plugN": ["Adicionar os {n} ao setup", "Add all {n} to setup"],
+  "assist.plugN.1": ["Adicionar este ao setup", "Add this to setup"],
   "assist.none": ["Não achei nada com essas palavras. Tente algo como \"dublar vídeos\", \"sites bonitos\" ou \"IA grátis no PC\".", "I couldn't find anything for those words. Try something like \"dub videos\", \"beautiful websites\" or \"free AI on my PC\"."],
 } as const

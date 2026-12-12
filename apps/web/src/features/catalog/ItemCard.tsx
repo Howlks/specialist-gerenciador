@@ -1,5 +1,5 @@
 'use client'
-// Card for a catalog item: clicking opens the details drawer; "Plugar" puts it in My setup; the link at the bottom goes to the item page.
+// Card for a catalog item: clicking opens the details drawer; "Adicionar" puts it in My setup; the link at the bottom goes to the item page.
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { STAR_THRESHOLD, advancedItem, type Item } from '@/lib/catalog'

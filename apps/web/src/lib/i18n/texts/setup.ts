@@ -1,8 +1,8 @@
 // My setup, script steps, download and terms.
 export const setup = {
   "set.h": ["Meu setup", "My setup"],
-  "set.count": ["{n} mods plugados.", "{n} items plugged in."],
-  "set.count.1": ["1 mod plugado.", "1 item plugged in."],
+  "set.count": ["{n} itens no setup.", "{n} items in your setup."],
+  "set.count.1": ["1 item no setup.", "1 item in your setup."],
   "set.depsNote": ["Os que dependem de outro entram sozinhos.", "Dependencies come along automatically."],
   "set.instCount": ["{n} já instalados.", "{n} already installed."],
   "set.instCount.1": ["1 já instalado.", "1 already installed."],
@@ -58,7 +58,7 @@ export const setup = {
   "set.preview": ["Ver tudo o que vai rodar ({n} linhas)", "See everything that will run ({n} lines)"],
   "set.allInst": ["Tudo deste setup já está instalado. Marque a opção acima para incluir mesmo assim.", "Everything in this setup is already installed. Check the option above to include it anyway."],
   "set.emptyH": ["Seu setup está vazio", "Your setup is empty"],
-  "set.emptySub": ["Plugue mods na vitrine ou carregue um pack pronto.", "Plug in items from the catalog or load a ready-made pack."],
+  "set.emptySub": ["Adicione itens pelo catálogo ou carregue um pack pronto.", "Add items from the catalog or load a ready-made pack."],
   "set.emptyExplore": ["Explorar mods", "Explore items"],
   "set.emptyPacks": ["Ver packs", "See packs"],
   "steps.w1": ["Baixe o .zip e extraia.", "Download the .zip and extract it."],

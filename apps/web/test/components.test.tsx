@@ -38,10 +38,10 @@ describe('Rich', () => {
 describe('item card', () => {
   it('plugging adds to the setup and notifies', () => {
     render(<Providers><ItemCard item={itemById('superpowers')!} /></Providers>)
-    fireEvent.click(screen.getByRole('button', { name: /Plugar Superpowers/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar Superpowers ao setup/ }))
     expect(readState().setup).toEqual(['superpowers'])
     expect(screen.getByRole('status').textContent).toMatch(/Superpowers/)
-    expect(screen.getByRole('button', { pressed: true }).textContent).toMatch(/Plugado/)
+    expect(screen.getByRole('button', { pressed: true }).textContent).toMatch(/No setup/)
   })
 })
 

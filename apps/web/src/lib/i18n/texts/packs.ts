@@ -1,7 +1,7 @@
 // Packs, setup code and sharing.
 export const packs = {
   "pk.h": ["Packs", "Packs"],
-  "pk.sub": ["Combinações prontas, como os modpacks dos jogos. Plugue um pack e instale tudo junto.", "Ready-made combos, like game modpacks. Plug in a pack and install it all together."],
+  "pk.sub": ["Combinações prontas, como os modpacks dos jogos. Adicione um pack e instale tudo junto.", "Ready-made combos, like game modpacks. Add a pack and install it all together."],
   "pk.offH": ["Oficiais", "Official"],
   "pk.offSub": ["Montados para os usos mais comuns. Filtre por tema para achar o seu.", "Built for the most common uses. Filter by theme to find yours."],
   "pk.themesAria": ["Filtrar packs por tema", "Filter packs by theme"],
@@ -27,7 +27,7 @@ export const packs = {
   "pk.codeBtn": ["Carregar", "Load"],
   "pk.commH": ["Da comunidade", "From the community"],
   "pk.commSub": ["Enviados por quem usa o Specialist Agent. A curadoria escolhe os melhores para a lista oficial.", "Submitted by people who use Specialist Agent. Our curators pick the best ones for the official list."],
-  "comm.needItemsSend": ["Plugue alguns itens antes de enviar.", "Plug in some items before submitting."],
+  "comm.needItemsSend": ["Adicione alguns itens antes de enviar.", "Add some items before submitting."],
   "share.link": ["Link do setup", "Setup link"],
   "share.copyLink": ["Copiar link", "Copy link"],
   "share.linkNote": ["Quem abrir este link vê os itens e escolhe se põe no próprio setup.", "Anyone who opens this link sees the items and chooses whether to add them to their own setup."],

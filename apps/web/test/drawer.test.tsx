@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { videosToShow } from '@specialist-agent/core/media'
-import { ITEMS, itemById } from '@/lib/catalog'
+import { ITEMS, PACKS, itemById } from '@/lib/catalog'
 import { changeState, readState } from '@/lib/state'
 import { useLanguage } from '@/lib/i18n/LanguageProvider'
 import { Drawer } from '@/components/Drawer'
@@ -49,11 +49,27 @@ describe('item drawer: header', () => {
     expect(dialog.textContent).toMatch(/Plugin/)
     expect(dialog.textContent).toMatch(/Analisado/)
     expect(dialog.textContent).not.toMatch(/seguro/i)
-    const plug = within(dialog).getByRole('button', { name: 'Plugar no setup' })
+    const plug = within(dialog).getByRole('button', { name: 'Adicionar ao setup' })
     expect(plug.getAttribute('aria-pressed')).toBe('false')
     fireEvent.click(plug)
     expect(readState().setup).toEqual(['superpowers'])
-    expect(within(dialog).getByRole('button', { name: 'Plugado no setup' }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(dialog).getByRole('button', { name: 'No seu setup' }).getAttribute('aria-pressed')).toBe('true')
+  })
+})
+
+describe('item drawer: the packs that bring the item', () => {
+  it('the overview lists every pack with the item, each linking to its page', () => {
+    const id = PACKS.find((p) => p.mods.length)!.mods[0]
+    openDrawer(id)
+    const row = screen.getByText('Vem nos packs').closest('div')!
+    const hrefs = within(row).getAllByRole('link').map((a) => a.getAttribute('href'))
+    expect(hrefs).toEqual(PACKS.filter((p) => p.mods.includes(id)).map((p) => `/packs/${p.id}`))
+  })
+  it('no row for an item no pack brings', () => {
+    const lone = ITEMS.find((i) => !PACKS.some((p) => p.mods.includes(i.id)))!
+    expect(lone).toBeTruthy()
+    openDrawer(lone.id)
+    expect(screen.getByRole('tabpanel').textContent).not.toMatch(/Vem nos packs/)
   })
 })
 
@@ -148,7 +164,7 @@ describe('item drawer: language', () => {
     expect(screen.getByText('Método de engenheiro sênior')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'to-en' }))
     expect(tabNames()).toEqual(['Overview', 'Install', 'Videos2', 'Security', 'Details'])
-    expect(screen.getByRole('button', { name: 'Plug into my setup' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add to setup' })).toBeTruthy()
     expect(screen.getByText("A senior engineer's method")).toBeTruthy()
     expect(screen.getByRole('dialog').textContent).toMatch(/Works with/)
     fireEvent.click(screen.getByRole('tab', { name: 'Details' }))
