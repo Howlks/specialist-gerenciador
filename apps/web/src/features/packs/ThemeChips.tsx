@@ -1,7 +1,7 @@
 'use client'
 // Pack theme chips ("Todos", "Jogos", "Design"...), with the count for each.
 import { useEffect, useRef } from 'react'
-import { PACKS, THEMES, themeColor, type Pack } from '@/lib/catalog'
+import { THEMES, themeColor, type Pack } from '@/lib/catalog'
 import { changeState, useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { Chip, Chips } from '@/components/Chip'
@@ -41,7 +41,7 @@ export function useThemeInUrl(theme: string) {
 }
 
 /** packs: the ones that pass the filters (the counts follow the search and the filters). */
-export function ThemeChips({ packs = PACKS }: { packs?: readonly Pack[] }) {
+export function ThemeChips({ packs }: { packs: readonly Pack[] }) {
   const T = useT()
   const current = useSelectedTheme()
   const choose = (v: string) => changeState((e) => ({ ...e, theme: v }))

@@ -1,8 +1,10 @@
 'use client'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
+import { AskYourAi } from '../home/AskYourAi'
 import { LiabilityTerms } from '../terms/LiabilityTerms'
 import { WhyManager } from '../one-click/WhyManager'
+import { SupportBanner } from '../support/SupportBanner'
 import s from './HowItWorks.module.css'
 
 const STEPS = [
@@ -29,6 +31,7 @@ export function HowItWorks() {
         ))}
       </ol>
       <WhyManager id="comoUmClique" />
+      <AskYourAi />
       <div className={s.trust}>
         <h2>{T.t('how.trustH')}</h2>
         <p>{T.t('how.trustD')}</p>
@@ -40,6 +43,7 @@ export function HowItWorks() {
         <summary>{T.t('terms.h')}</summary>
         <LiabilityTerms />
       </details>
+      <SupportBanner />
     </div>
   )
 }

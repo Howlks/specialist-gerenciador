@@ -8,7 +8,7 @@ Today Pix and GitHub Sponsors are turned on in `data/config.json`; `outros` is e
 
 ## Rules
 R1. Everything comes from `apoio` in the config: `githubSponsors`, `pix` (`chave`, `nome`, `cidade`) and `outros` (only `https://` links; the others disappear).
-R2. With no support turned on (`hasSupport` false), the top button and the home banner do not show.
+R2. With no support turned on (`hasSupport` false), the header's "Apoiar" button and the banner at the end of "Como funciona" do not show.
 R3. The `/support` page always exists. What is not turned on shows as "em breve" ("Coming soon"), with no broken link.
 R4. `/support` is the only page where the text "em breve" can appear.
 R5. Pix: the site builds the "copia e cola" (BR Code) with a CRC16 at the end. There is no server.
@@ -33,7 +33,7 @@ R21. The legal pages (transparency, terms and privacy) name only the support cha
 - `apps/web/src/features/support/pix.ts:32` — BR Code and CRC
 - `apps/web/src/features/support/SupportDialog.tsx:40` — support window and the `Pix` block
 - `apps/web/src/features/support/Support.tsx:59` — the `/support` page and its affiliates
-- `apps/web/src/features/support/SupportBanner.tsx` — home banner
+- `apps/web/src/features/support/SupportBanner.tsx` — the banner at the end of "Como funciona"
 - `apps/web/src/features/layout/Footer.tsx:41` — fixed link to `/support`
 - `apps/web/src/features/drawer/Affiliates.tsx:17` — drawer affiliates
 - `apps/web/src/lib/config.ts:137` — `hasSupport`

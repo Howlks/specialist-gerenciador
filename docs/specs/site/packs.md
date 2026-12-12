@@ -12,7 +12,7 @@ R2. With a filter, search, sort order or theme: a single grid, in the requested 
 R3. The packs filter stays only in the URL. It is not saved in the browser.
 R4. Pack attributes come from the items. Type, AI, use, category, environment, license, media and language join the values. System and GPU keep what every item accepts. Security and access keep the worst item. Stars, contributors and size add up. Updated and created keep the largest. The pack's own videos and preview count in media. A pack has no star threshold.
 R5. The packs screen does not offer the `newest` sort order or the "projetos novos" box; `order=newest` and `new=1` from the URL are dropped on open, and the URL is rewritten without them.
-R6. The chosen theme stays in `theme` in the local state. The home page uses the same theme.
+R6. The chosen theme stays in `theme` in the local state.
 R7. The theme chips show the count of packs that pass the filters.
 R8. Pack card: cover ([pack-cover.md](pack-cover.md) R5), theme, name, tagline, goal, items, PC verdict, warnings, preview, videos and actions, and the "Ver o pack" ("See the pack") link to the pack's own page ([pack-page.md](pack-page.md) R10).
 R9. Pack verdict: the worst among the items. A Claude add-on counts as ok.
@@ -30,7 +30,7 @@ R20. The bar, the column and the sheet are Explore's (Explore R15, R26, R27, R30
 R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
 R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.
-R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?theme=` on open wins over the saved theme and becomes the chosen one. The home page keeps the theme only in the local state.
+R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?theme=` on open wins over the saved theme and becomes the chosen one.
 R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows it at the end of its card: the poster, "Exemplo feito com este pack" (Example made with this pack), or "Exemplo relacionado" (Related example) when none of the pack's items made it, the example's title and its honest caption ([example-pages.md](example-pages.md) R5). The title is the link to the example page in the page language, and it covers the whole card, so the card is one click and the link's name is the title on screen; the focus ring goes around the card.
 
 ## Files

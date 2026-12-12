@@ -47,10 +47,9 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
   )
 }
 
-export function Community({ limit }: { limit?: number }) {
+export function Community() {
   const T = useT()
-  const list = limit ? COMMUNITY_PACKS.slice(0, limit) : COMMUNITY_PACKS
-  if (!list.length) {
+  if (!COMMUNITY_PACKS.length) {
     return (
       <Empty>
         <span>{T.t('comm.empty')}</span>
@@ -63,7 +62,7 @@ export function Community({ limit }: { limit?: number }) {
   }
   return (
     <>
-      <CommunityGrid packs={list} />
+      <CommunityGrid packs={COMMUNITY_PACKS} />
       <div className="row-btns">
         <SubmitButton />
         <span className="note">{T.t('comm.sendNote')}</span>
