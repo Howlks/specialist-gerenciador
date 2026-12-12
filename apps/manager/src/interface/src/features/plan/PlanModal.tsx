@@ -8,6 +8,7 @@ import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { advancedPacksForPlan, blockedReason, isAdvanced } from '../../lib/catalog'
+import { fmtNum } from '../../lib/format'
 import { useStepText } from '../activity/JobSteps'
 import { AdvancedPlanNotice } from '../advanced/AdvancedNotice'
 import { PlanItems, type PlanLine } from './PlanItems'
@@ -23,13 +24,20 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   const catalog = useUi((st) => st.catalog)
   const stepText = useStepText()
   const active = plan.items.filter((i) => i.status !== 'skip')
+  // Weight in the conversation (R23): the catalog's always-on estimate `tok` of each item that goes in.
+  const tokOf = (id: string) => (typeof byId[id]?.tok === 'number' ? (byId[id]!.tok as number) : null)
+  const weighed = active.map((i) => tokOf(i.id)).filter((n): n is number => n !== null)
+  const weight = weighed.reduce((sum, n) => sum + n, 0)
+  const unweighed = active.length - weighed.length
+  const tokNote = (id: string) => (tokOf(id) ? t('plan.itemTok', fmtNum(tokOf(id), lang)) : '')
+  const withTok = (id: string, note?: string) => [note, tokNote(id)].filter(Boolean).join(' · ') || undefined
   const lines: PlanLine[] = plan.items.map((i) => {
     const name = tx(byId[i.id], 'name') || i.name
     // A blocked item (security-phase-2 R13) is skipped with curation's reason, in the window language.
     const blocked = blockedReason(byId[i.id], t('seg.label.bloqueado'), lang)
     if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: blocked || i.reason || t('plan.skip') }
-    if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, note: t('plan.manual') }
-    return { key: i.id, icon: 'check', tone: 'ok', name, note: i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined }
+    if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, note: withTok(i.id, t('plan.manual')) }
+    return { key: i.id, icon: 'check', tone: 'ok', name, note: withTok(i.id, i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined) }
   })
   const warns = planWarnings(plan, byId, catalog, (m) => tx(m, 'name'), t)
   // Advanced use: the marked items that will be installed and the advanced-use packs that apply to them
@@ -56,6 +64,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
         <PlanItems items={lines} />
         {/* Every item skipped: say so, instead of "Instalar 0 itens" (R10). */}
         {!active.length && <Note icon="alert">{t('plan.nothingSub')}</Note>}
+        {weight > 0 && <Note icon="info">{t('plan.weight', fmtNum(weight, lang)) + (unweighed ? ' ' + t('plan.weightSome', unweighed) : '')}</Note>}
         {plan.prereqs.length > 0 && (
           <div className={s.pre}>
             <h3>{t('plan.prereqs')}</h3>
