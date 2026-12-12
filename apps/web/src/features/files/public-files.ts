@@ -2,7 +2,8 @@
 import { EXAMPLES, exampleHref } from '@/features/examples/examples'
 import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
-import { itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
+import { CREATOR_PAGES } from '@/features/community/creator-pages'
+import { creatorRoute, itemRoute, NEWSLETTER_ROUTE, newsletterRoute, packRoute, routeAlternates, SITE_ROUTES } from '@/lib/seo'
 
 const clean = (url: string) => String(url || '').replace(/\/$/, '')
 
@@ -37,6 +38,8 @@ export function sitemapXml(url: string, data: string, weeks: readonly string[] =
     ...ITEMS.map((m) => group(itemRoute(m.id), [itemRoute(m.id)])),
     // One page per official pack (pack-page.md R12).
     ...PACKS.map((p) => group(packRoute(p.id), [packRoute(p.id)])),
+    // One page per creator of the catalog videos (creator-page.md R4).
+    ...CREATOR_PAGES.map((c) => group(creatorRoute(c.slug), [creatorRoute(c.slug)])),
     // The newsletter list and one page per issue, only once there is an issue (newsletter.md R8).
     ...(weeks.length ? [NEWSLETTER_ROUTE, ...weeks.map(newsletterRoute)] : []).map((r) => group(r, [r])),
   ]

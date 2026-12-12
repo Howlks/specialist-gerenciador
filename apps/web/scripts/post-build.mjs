@@ -26,7 +26,11 @@ const packPages = CATALOG.pacotes.map((p) => `packs/${p.id}`);
 // list has no page under it to make its folder.
 const NEWSLETTER = JSON.parse(readFileSync(fileURLToPath(new URL("../../../catalog/newsletter.json", import.meta.url)), "utf8"));
 const newsletterPages = ["newsletter", ...NEWSLETTER.issues.map((issue) => `newsletter/${issue.week}`)];
-const foldered = [...itemPages, ...packPages, ...newsletterPages];
+// One page per creator of the catalog videos (site/creator-page.md R1): the names come from the export itself, and
+// export.test.ts checks there is one for each creator.
+const CREATORS_DIR = join(OUT, "creators");
+const creatorPages = existsSync(CREATORS_DIR) ? readdirSync(CREATORS_DIR).filter((n) => n.endsWith(".html")).map((n) => `creators/${n.slice(0, -5)}`) : [];
+const foldered = [...itemPages, ...packPages, ...newsletterPages, ...creatorPages];
 for (const page of foldered) if (existsSync(join(OUT, page + ".html"))) mkdirSync(join(OUT, page), { recursive: true });
 
 const pageFolders = (d) => {

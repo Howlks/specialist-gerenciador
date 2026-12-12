@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { CREATOR_PAGES } from '@/features/community/creator-pages'
 import { redirectScript } from '@/features/redirect/RedirectPage'
 import { LEGACY_FILES, REDIRECTS } from '@/lib/redirects'
 
@@ -110,6 +111,16 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(html).toMatch(/<h1[^>]*>[^<]+<\/h1>/)
     expect(read('packs/index.html')).toBe(read('packs.html'))
     expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
+  })
+  it('every creator of the catalog videos has creators/<name>.html and creators/<name>/index.html, with its own title and canonical (creator-page.md R1, R4)', () => {
+    expect(CREATOR_PAGES.length).toBeGreaterThan(5)
+    const missing = CREATOR_PAGES.flatMap((p) => [`creators/${p.slug}.html`, `creators/${p.slug}/index.html`]).filter((f) => !existsSync(join(OUT, f)))
+    expect(missing).toEqual([])
+    const page = CREATOR_PAGES[0]!
+    const html = read(`creators/${page.slug}.html`)
+    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/creators/${page.slug}"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${page.creator.name} · ${config.marca.nome}`)
+    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/creators/${page.slug}</loc>`)
   })
   it('the newsletter list is exported, with one page per published issue; the footer link, the sitemap, the feed and the noindex follow the data (newsletter.md R1, R7 to R10, R12)', () => {
     const issues: { week: string; title: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/newsletter.json'), 'utf8')).issues

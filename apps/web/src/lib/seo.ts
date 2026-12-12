@@ -18,6 +18,9 @@ export const itemRoute = (id: string) => `/items/${id}`
 /** The address of a pack's own page (site/pack-page.md R1). */
 export const packRoute = (id: string) => `/packs/${id}`
 
+/** The address of a creator's own page (site/creator-page.md R1). */
+export const creatorRoute = (slug: string) => `/creators/${slug}`
+
 /** The list of published newsletters (site/newsletter.md R1). Out of SITE_ROUTES: it is in the sitemap only with an issue (R8). */
 export const NEWSLETTER_ROUTE = '/newsletter'
 
@@ -88,4 +91,14 @@ export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata
 export function newsletterMetadata(marca: PublicConfig['marca'], issue: IssueSummary): Metadata {
   const week = weekParts(issue.week)
   return routeMetadata(marca, newsletterRoute(issue.week), issue.title, week ? `Newsletter da semana ${week.number} de ${week.year}.` : undefined)
+}
+
+/**
+ * A creator page: the creator's name as the title and how many videos and projects as the description, in Portuguese
+ * like the HTML; the default image (site/creator-page.md R4).
+ */
+export function creatorMetadata(marca: PublicConfig['marca'], slug: string, creator: { name: string; videos: number; items: readonly string[] }): Metadata {
+  const videos = creator.videos === 1 ? '1 vídeo' : `${creator.videos} vídeos`
+  const items = creator.items.length === 1 ? '1 projeto' : `${creator.items.length} projetos`
+  return routeMetadata(marca, creatorRoute(slug), creator.name, `${videos} de ${creator.name} sobre ${items} do catálogo.`)
 }

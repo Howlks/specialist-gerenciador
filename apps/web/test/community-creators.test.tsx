@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { CreatorVideo } from '@specialist-agent/core/media'
 import { ITEMS } from '@/lib/catalog'
 import { changeState } from '@/lib/state'
-import { CREATORS_SHOWN, creatorPlatform, creatorsFor, creatorsOf } from '@/features/community/creator-list'
+import { CREATORS_SHOWN, creatorPlatform, creatorSlug, creatorsFor, creatorsOf } from '@/features/community/creator-list'
 import { CommunityHub } from '@/features/community/CommunityHub'
 import { Providers } from './support'
 
@@ -61,18 +61,21 @@ describe('creatorsOf (R15)', () => {
 describe('the creators section (R15, R11, R12)', () => {
   const region = () => screen.getByRole('region', { name: 'Criadores que mostram os itens' })
 
-  it('shows the first 12: the channel in a new tab without referrer, the platform and videos, and links to the item pages', () => {
+  it('shows the first 12: the name opens the creator page, the platform opens the channel in a new tab without referrer, and links to the item pages', () => {
     render(<Providers><CommunityHub /></Providers>)
     const cards = within(region()).getAllByRole('listitem')
     expect(cards.length).toBe(CREATORS_SHOWN)
     const first = creatorsFor(creatorsOf(ITEMS), 'pt')[0]!
-    const channel = within(cards[0]!).getAllByRole('link')[0]!
-    expect(channel.textContent).toContain(first.name)
-    expect(channel.getAttribute('href')).toBe(first.channel)
-    expect(channel.getAttribute('target')).toBe('_blank')
-    expect(channel.getAttribute('rel')).toBe('noopener noreferrer')
-    expect(cards[0]!.textContent).toMatch(/YouTube · \d+ vídeos?/)
-    const itemLinks = within(cards[0]!).getAllByRole('link').slice(1)
+    const [page, channel] = within(cards[0]!).getAllByRole('link')
+    expect(page!.textContent).toBe(first.name)
+    expect(page!.getAttribute('href')).toBe(`/creators/${creatorSlug(first.channel)}`)
+    expect(page!.getAttribute('target')).toBeNull()
+    expect(channel!.textContent).toContain('YouTube')
+    expect(channel!.getAttribute('href')).toBe(first.channel)
+    expect(channel!.getAttribute('target')).toBe('_blank')
+    expect(channel!.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(cards[0]!.textContent).toMatch(/YouTube \(abre numa nova aba\) · \d+ vídeos?/)
+    const itemLinks = within(cards[0]!).getAllByRole('link').slice(2)
     expect(itemLinks.map((a) => a.getAttribute('href'))).toEqual(first.items.map((id) => `/items/${id}`))
   })
 
