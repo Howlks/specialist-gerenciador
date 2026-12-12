@@ -9,4 +9,4 @@
 3:[["children",{"s":{"n":"slug","t":"d","k":"rocketseat","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"creators","h":131136,"c":"$Q3"}]]
 1:[["children",{"s":"(site)","h":131120,"c":"$Q2"}]]
-0:{"b":"xIFnC_lCBxy8QL9VtZJWt","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"FMLcSNhZvliJ2aZ68DkbA","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

@@ -850,6 +850,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/geo-seo-claude?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/geo-seo-claude"/>
   </url>
+  <url><loc>https://specialistagent.com.br/items/video-cuts</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/video-cuts?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/video-cuts?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/video-cuts"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/items/auto-editor</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/items/auto-editor?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/items/auto-editor?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/items/auto-editor"/>
+  </url>
   <url><loc>https://specialistagent.com.br/packs/agencia</loc><lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/agencia?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/agencia?lang=en"/>
@@ -894,6 +904,11 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/shorts?lang=pt"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/shorts?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/shorts"/>
+  </url>
+  <url><loc>https://specialistagent.com.br/packs/local-video-cuts</loc><lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/local-video-cuts?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://specialistagent.com.br/packs/local-video-cuts?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://specialistagent.com.br/packs/local-video-cuts"/>
   </url>
   <url><loc>https://specialistagent.com.br/packs/legendas</loc><lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://specialistagent.com.br/packs/legendas?lang=pt"/>

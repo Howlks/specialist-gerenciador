@@ -33,6 +33,7 @@ Specialist Agent is a free, open source manager for AI coding tools (Claude Code
 - [GEO: your brand in AI answers](https://specialistagent.com.br/packs/geo-brand-visibility): See how your brand shows up when someone asks an AI about your field, and audit your site for AI search. A snapshot of the moment, with no promise of results.
 - [Free AI on your PC](https://specialistagent.com.br/packs/ia-local): Open models running on your computer, with a chat in the browser and conversations with your documents, no monthly fee.
 - [Shorts on autopilot](https://specialistagent.com.br/packs/shorts): A short video from a topic, with narration, downloaded references and subtitles.
+- [Video cuts on your PC](https://specialistagent.com.br/packs/local-video-cuts): Transcribe a video on your PC and get suggested cuts with start, end and the opening line, for shorts, highlights or removing the silences. The site and the manager tell you whether your PC can handle the transcription.
 - [Subtitles and translation](https://specialistagent.com.br/packs/legendas): Transcribes, subtitles and translates videos, and splits the voice from the soundtrack to dub without losing the music.
 - [Dubbing with the original voice](https://specialistagent.com.br/packs/dublagem): The video in another language, with the presenter's voice and lip sync.
 - [Virtual presenter](https://specialistagent.com.br/packs/apresentador): An avatar of you speaking the script, no recording needed.
