@@ -2,7 +2,7 @@
 // again against this site's catalog (R11), and the preview of any profile with the core's rule (R13, R14).
 import profilesData from '../../../../../data/profiles.json'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
-import { PROFILE_TASKS, isProfileTask, profilePreview, readCuratedProfiles, type PreviewItem, type ProfileTask, type ShowcaseProfile } from '@specialist-agent/core/profile-showcase'
+import { PROFILE_TASKS, isProfileTask, profilePreview, profileTaskOfTheme, readCuratedProfiles, type PreviewItem, type ProfileTask, type ShowcaseProfile } from '@specialist-agent/core/profile-showcase'
 import type { SharedProfile } from '@specialist-agent/core/codes'
 import { CATALOG, itemById } from '@/lib/catalog'
 
@@ -10,6 +10,12 @@ export { PROFILE_TASKS, type ProfileTask, type ShowcaseProfile }
 
 /** The curated profiles that pass the check against the loaded catalog, in the file's order. */
 export const CURATED_PROFILES: readonly ShowcaseProfile[] = readCuratedProfiles(profilesData, CATALOG)
+
+/** The curated profile of a pack's theme, the pack page's "Modo" (site/pack-page.md R13): the first of its task, if any. */
+export const profileOfTheme = (theme: string | undefined, list: readonly ShowcaseProfile[] = CURATED_PROFILES): ShowcaseProfile | null => {
+  const task = profileTaskOfTheme(theme)
+  return (task && list.find((p) => p.task === task)) || null
+}
 
 /** The chip a `?task=` value picks: a known task, otherwise "Todas" (''). */
 export const taskFromParam = (v: string | null | undefined): ProfileTask | '' => (isProfileTask(v) ? v : '')

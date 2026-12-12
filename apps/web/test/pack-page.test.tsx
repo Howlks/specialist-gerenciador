@@ -17,6 +17,7 @@ import { PackPage, SecurityLine } from '@/features/packs/PackPage'
 import { communityVariations, packCourses, packTabs, readCourses, tabFromUrl, MAX_VARIATIONS } from '@/features/packs/pack-tabs'
 import { findingCounts, notRead } from '@/features/security/security'
 import type { CommunityPack } from '@/features/community/data'
+import { CURATED_PROFILES, profileOfTheme } from '@/features/profiles/data'
 import { generateMetadata, generateStaticParams, dynamicParams } from '@/app/(site)/packs/[id]/page'
 import { EN, PT, Providers } from './support'
 
@@ -138,7 +139,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(packTabs({ videos: 0, courses: 0, helpUrl: '', community: 0 })).toEqual(['install', 'security'])
     expect(packTabs({ videos: 0, courses: 1, helpUrl: '', community: 1 })).toEqual(['install', 'security', 'learn', 'community'])
     const { unmount } = render(<Providers><PackPage id={WITH_VIDEOS.id} /></Providers>)
-    expect(tabNames()).toEqual(['Instalar', 'Segurança', 'Aprender'])
+    expect(tabNames()).toEqual(['Instalar', ...(profileOfTheme(WITH_VIDEOS.tema) ? ['Modo'] : []), 'Segurança', 'Aprender'])
     fireEvent.click(screen.getByRole('tab', { name: 'Aprender' }))
     expect(screen.getByRole('heading', { level: 2, name: PT.t('vd.h') })).toBeTruthy()
     unmount()
@@ -162,6 +163,27 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(link.getAttribute('href')).toBe(HELP)
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('"Modo": the curated profile for the theme of the pack, with its card, command and link; no profile, no tab (R13)', () => {
+    expect(packTabs({ videos: 0, courses: 0, helpUrl: '', community: 0, mode: true })).toEqual(['install', 'mode', 'security'])
+    expect(profileOfTheme('design')?.id).toBe('web-curated')
+    expect(profileOfTheme('midia')?.task).toBe('video')
+    expect(profileOfTheme('jogos')?.task).toBe('games')
+    expect(profileOfTheme('terminal')).toBeNull()
+    expect(profileOfTheme('design', CURATED_PROFILES.filter((p) => p.task !== 'web'))).toBeNull()
+    const { unmount } = render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    fireEvent.click(screen.getByRole('tab', { name: 'Modo' }))
+    const panel = screen.getByRole('tabpanel', { name: 'Modo' })
+    expect(within(panel).getByRole('heading', { level: 2, name: 'O que fica ligado' })).toBeTruthy()
+    expect(within(panel).getByRole('heading', { level: 3, name: 'Sites e apps web' })).toBeTruthy()
+    expect((within(panel).getAllByRole('textbox')[0] as HTMLTextAreaElement).value).toMatch(/^npx specialist-agent profile import SAP-/)
+    expect(within(panel).getByRole('link', { name: 'Ver os perfis de Web' }).getAttribute('href')).toBe('/profiles?task=web')
+    expect(location.search).toBe('?tab=mode')
+    unmount()
+    const plain = PACKS.find((p) => !profileOfTheme(p.tema))!
+    render(<Providers><PackPage id={plain.id} /></Providers>)
+    expect(screen.queryByRole('tab', { name: 'Modo' })).toBeNull()
   })
 
   it('"Comunidade" shows only with a variation: with none (the data today) the tab is not there', () => {
@@ -339,9 +361,9 @@ describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
   })
 
   it('the arrows, Home and End switch tabs and move the focus; the panel takes its name from the tab', () => {
-    render(<Providers config={withHelp(HELP)}><PackPage id={WITH_VIDEOS.id} /></Providers>)
+    render(<Providers config={withHelp(HELP)}><PackPage id={NO_VIDEOS.id} /></Providers>)
     const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
+    expect(tabs.map((t) => t.getAttribute('tabindex'))).toEqual(['0', '-1', '-1'])
     fireEvent.keyDown(selected(), { key: 'ArrowRight' })
     expect(selected().textContent).toBe('Segurança')
     expect(document.activeElement).toBe(selected())

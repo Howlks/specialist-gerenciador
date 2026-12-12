@@ -4,7 +4,7 @@ import publicCourses from '../../../../../catalog/cursos.json'
 import type { Pack } from '@/lib/catalog'
 import type { CommunityPack } from '../community/data'
 
-export const PACK_TABS = ['install', 'security', 'learn', 'community', 'help'] as const
+export const PACK_TABS = ['install', 'mode', 'security', 'learn', 'community', 'help'] as const
 export type PackTab = (typeof PACK_TABS)[number]
 
 interface CourseTexts {
@@ -56,9 +56,9 @@ export function communityVariations(pack: Pick<Pack, 'mods'>, list: readonly Com
     .map((x) => x.p)
 }
 
-/** The tabs with content, in order: "Instalar" and "Segurança" always; "Aprender" with a video or a course; "Comunidade" with a community variation; "Ajuda" with `help.url` (R2 to R7). */
-export function packTabs({ videos, courses, helpUrl, community }: { videos: number; courses: number; helpUrl: string; community: number }): PackTab[] {
-  return PACK_TABS.filter((t) => (t === 'learn' ? videos + courses > 0 : t === 'help' ? !!helpUrl : t === 'community' ? community > 0 : true))
+/** The tabs with content, in order: "Instalar" and "Segurança" always; "Modo" with a profile for the theme; "Aprender" with a video or a course; "Comunidade" with a community variation; "Ajuda" with `help.url` (R2 to R7, R13). */
+export function packTabs({ videos, courses, helpUrl, community, mode = false }: { videos: number; courses: number; helpUrl: string; community: number; mode?: boolean }): PackTab[] {
+  return PACK_TABS.filter((t) => (t === 'mode' ? mode : t === 'learn' ? videos + courses > 0 : t === 'help' ? !!helpUrl : t === 'community' ? community > 0 : true))
 }
 
 /** The tab in `?tab=` when the pack has it; otherwise "Instalar" (R8). */
