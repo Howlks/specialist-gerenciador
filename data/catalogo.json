@@ -8914,6 +8914,104 @@
      "Builds a markdown report with what to fix first"
     ]
    }
+  },
+  {
+   "id": "video-cuts",
+   "name": "Cortes de vídeo",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "video",
+    "youtube"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Transcreve o vídeo no seu PC e sugere os cortes",
+   "what": "Skill da casa. O Claude confere se o ffmpeg e um Whisper estão no seu PC, transcreve o vídeo ali mesmo e sugere cortes com início, fim, duração, o motivo e a frase de abertura copiada da fala. Só corta o que você aprovar, sempre em arquivos novos. O vídeo não sai do seu PC: o Claude lê só a transcrição. Não usa API paga nem chave.",
+   "poderes": [
+    "Transcreve o vídeo no seu PC, com o Whisper ou com o Auto-Editor",
+    "Sugere cortes para shorts de 15 a 60 segundos, melhores momentos ou tirar os silêncios",
+    "Mostra cada corte com início, fim, duração, motivo e a frase de abertura dita no vídeo",
+    "Corta com o ffmpeg só os cortes que você aprovar, em arquivos novos, sem mexer no original"
+   ],
+   "lvl": "Médio",
+   "req": {
+    "from": "whisper"
+   },
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill video-cuts -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code, peça cortes de um vídeo do seu PC, com o caminho do arquivo e o formato: shorts, melhores momentos ou tirar os silêncios.",
+   "note": "Precisa do ffmpeg e de um Whisper no PC; o Whisper e o Auto-Editor do pack servem. Sem placa NVIDIA, a transcrição usa o processador e demora bem mais: a skill mede um minuto antes e avisa o tempo. Nada garante visualizações. Corte só vídeos que você tem direito de usar.",
+   "en": {
+    "name": "Video cuts",
+    "sub": "Transcribes the video on your PC and suggests the cuts",
+    "what": "In-house skill. Claude checks that ffmpeg and a Whisper are on your PC, transcribes the video right there and suggests cuts with start, end, length, the reason and the opening line copied from the speech. It cuts only what you approve, always into new files. The video does not leave your PC: Claude reads only the transcript. No paid API, no key.",
+    "run": "In Claude Code, ask for cuts from a video on your PC, with the file path and the format: shorts, highlights or removing the silences.",
+    "note": "Needs ffmpeg and a Whisper on the PC; the pack's Whisper and Auto-Editor work. Without an NVIDIA card, transcription runs on the processor and takes much longer: the skill times one minute first and tells you how long it will take. Nothing guarantees views. Only cut videos you have the right to use.",
+    "poderes": [
+     "Transcribes the video on your PC, with Whisper or with Auto-Editor",
+     "Suggests cuts for 15 to 60 second shorts, highlights or removing the silences",
+     "Shows each cut with start, end, length, reason and the opening line spoken in the video",
+     "Cuts with ffmpeg only the cuts you approve, into new files, without touching the original"
+    ]
+   }
+  },
+  {
+   "id": "auto-editor",
+   "name": "Auto-Editor",
+   "repo": "WyattBlue/auto-editor",
+   "kind": "cli",
+   "cats": [
+    "video",
+    "legenda"
+   ],
+   "env": [
+    "app"
+   ],
+   "sub": "Corta os silêncios do vídeo sozinho",
+   "what": "Programa de terminal que corta as partes em silêncio ou paradas de um vídeo e grava o resultado num arquivo novo, ou exporta a edição para o seu editor. Também transcreve a fala com o whisper.cpp que vem dentro dele.",
+   "poderes": [
+    "Corta os silêncios de um vídeo e grava o resultado num arquivo novo",
+    "Corta também os trechos em que a imagem fica parada",
+    "Exporta a edição para Premiere, DaVinci Resolve, Final Cut, Shotcut e Kdenlive",
+    "Transcreve a fala em SRT com um modelo do whisper.cpp baixado à parte"
+   ],
+   "lvl": "Médio",
+   "req": {},
+   "models": 1,
+   "offline": 1,
+   "need": [
+    "uv"
+   ],
+   "i": {
+    "t": "pip",
+    "dir": "auto-editor",
+    "pkgs": "auto-editor==31.12.0"
+   },
+   "run": "Na pasta SpecialistAgent/auto-editor: uv run auto-editor video.mp4 --output video-sem-silencio.mp4",
+   "note": "Cortar silêncios roda em qualquer PC. Para transcrever, baixe à parte um modelo ggml do whisper.cpp (de 75 MB a 2,9 GB) em huggingface.co/ggerganov/whisper.cpp; no Windows e no Linux a transcrição usa só o processador, e no Mac com chip Apple usa a placa. Não há versão para Mac com Intel.",
+   "en": {
+    "sub": "Cuts the silences out of a video on its own",
+    "what": "A terminal program that cuts the silent or still parts out of a video and writes the result to a new file, or exports the edit to your editor. It also transcribes speech with the whisper.cpp built into it.",
+    "run": "In the SpecialistAgent/auto-editor folder: uv run auto-editor video.mp4 --output video-no-silence.mp4",
+    "note": "Cutting silences runs on any PC. To transcribe, download a whisper.cpp ggml model separately (75 MB to 2.9 GB) from huggingface.co/ggerganov/whisper.cpp; on Windows and Linux transcription uses only the processor, and on a Mac with an Apple chip it uses the GPU. There is no version for Intel Macs.",
+    "poderes": [
+     "Cuts the silences out of a video and writes the result to a new file",
+     "Also cuts the stretches where the picture stays still",
+     "Exports the edit to Premiere, DaVinci Resolve, Final Cut, Shotcut and Kdenlive",
+     "Transcribes speech to SRT with a whisper.cpp model downloaded separately"
+    ]
+   }
   }
  ],
  "pacotes": [
@@ -9079,6 +9177,24 @@
     "name": "Shorts on autopilot",
     "goal": "A short video from a topic, with narration, downloaded references and subtitles.",
     "pitch": "Shorts and Reels on autopilot: script, voice, subtitles and editing."
+   }
+  },
+  {
+   "id": "local-video-cuts",
+   "name": "Cortes de vídeo no seu PC",
+   "goal": "Transcrever um vídeo no seu PC e receber sugestões de cortes com início, fim e a frase de abertura, para shorts, melhores momentos ou tirar os silêncios. O site e o gerenciador dizem se o seu PC aguenta a transcrição.",
+   "tema": "midia",
+   "house": 1,
+   "pitch": "Tem um vídeo longo e quer cortes? O Claude transcreve no seu PC, sugere os trechos e só corta o que você aprovar.",
+   "mods": [
+    "video-cuts",
+    "whisper",
+    "auto-editor"
+   ],
+   "en": {
+    "name": "Video cuts on your PC",
+    "goal": "Transcribe a video on your PC and get suggested cuts with start, end and the opening line, for shorts, highlights or removing the silences. The site and the manager tell you whether your PC can handle the transcription.",
+    "pitch": "Got a long video and want cuts? Claude transcribes it on your PC, suggests the pieces and cuts only what you approve."
    }
   },
   {

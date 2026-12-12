@@ -181,7 +181,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Gates, variables and secrets](operations/gates-and-secrets.md) — partial
 - [GitHub surfaces](operations/github-surfaces.md)
 - [Health report](operations/health-report.md)
-- [In-house skills and the GEO pack](operations/house-skills.md)
+- [In-house skills, the GEO pack and the video cuts pack](operations/house-skills.md)
 - [Install test](operations/install-test.md)
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md) — partial
