@@ -28,7 +28,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 
 ## Files
 
-- `packages/cli/scripts/package.mjs:35` — esbuild build; `:81` — `TERCEIROS.txt`
+- `packages/cli/scripts/package.mjs:35` — esbuild build; `:85` — `TERCEIROS.txt`
 - `packages/cli/scripts/licenses.mjs` — `bundledPackages`, `thirdPartyText` and `fontLicenses` (R7, R8)
 - `packages/cli/package.json` — `bin`, `files`, `publishConfig`, `engines`
 - `packages/cli/src/context.ts:13` — where the terminal finds the catalog
