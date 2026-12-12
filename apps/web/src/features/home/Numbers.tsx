@@ -1,17 +1,18 @@
 'use client'
 // The numbers band under the hero: four big figures that say what the product delivers, all from the catalog of this
-// build (projects, GitHub stars, packs) except the checks, which the security texts also count as 8.
+// build (projects, as the hero counts them; GitHub stars, in the short form; packs) except the checks, which the security
+// texts also count as 8.
 import { ITEMS, PACKS, totalStars } from '@/lib/catalog'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
 import s from './Numbers.module.css'
 
-export function homeNumbers(num: (n: number) => string): readonly (readonly [string, Key])[] {
+function homeNumbers(num: (n: number) => string): readonly (readonly [string, Key])[] {
   return [
-    [num(ITEMS.length), 'nums.items'],
+    [String(ITEMS.length), 'nums.items'],
     [num(totalStars()), 'nums.stars'],
     ['8', 'nums.checks'],
-    [num(PACKS.length), 'nums.packs'],
+    [String(PACKS.length), 'nums.packs'],
   ]
 }
 
@@ -25,8 +26,8 @@ export function Numbers() {
       <ul className={s.list}>
         {homeNumbers(T.num).map(([n, label]) => (
           <li key={label}>
-            <b>{n}</b>
-            <span>{T.t(label)}</span>
+            {/* The space keeps the figure and its line apart for screen readers that read the item as one line. */}
+            <b>{n}</b> <span>{T.t(label)}</span>
           </li>
         ))}
       </ul>

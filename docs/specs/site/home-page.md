@@ -28,7 +28,7 @@ R12. "Funciona com" lists each `target` value of the core (`TARGETS`, in that or
 
 ### Numbers and packs
 
-R13. The numbers band ("Em números", a heading for screen readers only) shows four big figures with one line each, from the catalog of the build: the projects (`ITEMS`), their GitHub stars added up (`totalStars`, short form, "6,6 mi"), the 8 daily checks (as the security texts say) and the packs (`PACKS`). Two by two up to 760 px.
+R13. The numbers band ("Em números", a heading for screen readers only) shows four big figures with one line each, from the catalog of the build: the projects (`ITEMS`, in full, as in the hero), their GitHub stars added up (`totalStars`, short form, "6,6 mi"), the 8 daily checks (as the security texts say) and the packs (`PACKS`, in full). Two by two up to 760 px.
 R14. "Packs prontos" starts with the "O que você quer fazer com IA?" field ([find-your-pack.md](find-your-pack.md) R20) at full width and one line under it, which the field points to (`aria-describedby`): word matching in the browser, no AI, the text never leaves the computer. Then the first four packs of the catalog (`HOME_PACKS`), no theme filter, and "Ver todos os packs" to `/packs`. One row past 1100 px, two by two below, and up to 640 px a sideways shelf whose cards snap to the start.
 
 ### Three steps
@@ -57,7 +57,7 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 
 - `apps/web/src/features/home/Home.tsx:37` — order of the sections (R20); `:21` — `HOME_PACKS`; `:23` — `HomePacks`, the field and the four packs (R14)
 - `apps/web/src/features/home/Home.module.css` — the pack row, two by two and the shelf on a phone (R14, R26)
-- `apps/web/src/features/home/Numbers.tsx:9` — `homeNumbers`, the four figures from the catalog; `:18` — `Numbers` (R13)
+- `apps/web/src/features/home/Numbers.tsx:10` — `homeNumbers`, the four figures from the catalog; `:19` — `Numbers` (R13)
 - `apps/web/src/features/how-it-works/HowItWorks.tsx` — the requests for the AI and the support banner on "Como funciona" (R19, R22)
 - `apps/web/src/features/home/Hero.tsx:15` — `StartButtons`, the buttons of the hero and the closing band (R1); `:45` — `Hero`
 - `apps/web/src/features/home/demo/scenarios.ts:28` — `SCENARIOS`, each one an example and its pack (R3); `:34` — `AIS` (R6); `:43` — `EXAMPLE_PC` (R5); `:85` — `buildScript`, the lines from the catalog and the steps of the example (R4); `:117` — `timeline`
@@ -78,21 +78,21 @@ R27. Nothing moves when the fonts arrive (CLS about 0). The headings' font, Unbo
 
 ## Tests
 
-- `apps/web/test/home.test.tsx:75` — each scenario's example and pack exist, its lines (pack name, item names, counts, example PC) come from the catalog and its steps are the example's (R3 to R5)
-- `apps/web/test/home.test.tsx:108` — scenario and AI tabs: click, arrow keys, Home and End, one panel labelled by both (R2, R7, R21)
-- `apps/web/test/home.test.tsx:134` — the script types the request, each call, the second message and each step; the pointer on the demo stops the turn; the result exists only from its step and is never an empty box (R4, R8, R10)
-- `apps/web/test/home.test.tsx:182` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
-- `apps/web/test/home.test.tsx:194` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
-- `apps/web/test/home.test.tsx:26` — the AI links and counts match Explore (R12)
-- `apps/web/test/home.test.tsx:36` — the order, with no browse, highlights, requests or community (R20); `:53` — the four figures (R13); `:67` — the field, its line, the four packs and the link (R14)
-- `apps/web/test/home.test.tsx:249` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:263` — without npm (R18)
-- `apps/web/test/home.test.tsx:80` — "Peça direto" only with npm; `:84` — the six requests on "Como funciona" (R19)
-- `apps/web/test/home.test.tsx:272` — question links (R23)
+- `apps/web/test/home.test.tsx:119` — each scenario's example and pack exist, its lines (pack name, item names, counts, example PC) come from the catalog and its steps are the example's (R3 to R5)
+- `apps/web/test/home.test.tsx:152` — scenario and AI tabs: click, arrow keys, Home and End, one panel labelled by both (R2, R7, R21)
+- `apps/web/test/home.test.tsx:178` — the script types the request, each call, the second message and each step; the pointer on the demo stops the turn; the result exists only from its step and is never an empty box (R4, R8, R10)
+- `apps/web/test/home.test.tsx:226` — the fixed height of the window and the scroll back to the top on a new scenario (R10)
+- `apps/web/test/home.test.tsx:238` — reduce motion: the final state at once, no caret, the clip paused on its poster with a play button, the caption and both links (R9, R11)
+- `apps/web/test/home.test.tsx:28` — the AI links and counts match Explore (R12)
+- `apps/web/test/home.test.tsx:39` — the order, with no browse, highlights, requests or community (R20); `:56` — the four figures and the hidden heading (R13); `:71` — the field, its line, the four packs and the link; `:81` — a chosen theme does not filter them (R14)
+- `apps/web/test/home.test.tsx:268` — the three steps, the install command at `#instalar`, the PC and the connector command with `cmd /c` on Windows (R15 to R18); `:282` — without npm (R18)
+- `apps/web/test/home.test.tsx:90` — "Peça direto" only with npm; `:94` — after the one-click table on "Como funciona", the six requests and step 3 (R19); `:106` — the banner there and not on the home page (R22)
+- `apps/web/test/home.test.tsx:291` — question links (R23)
 - `apps/web/test/components.test.tsx:232` — hero and steps without the agent; `:238` — with the agent; `:244` — `npx` only with npm and no Pro in the steps and the closing band (R1, R16, R25)
-- `apps/web/test/home.test.tsx:284` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:324` — the heading, the buttons and the stars of the closing band (R25)
+- `apps/web/test/home.test.tsx:303` — the logo cube: the still logo first, the 3D code only near the screen, never with reduce motion, the still logo without WebGL; `:343` — the heading, the buttons and the stars of the closing band (R25)
 - `apps/web/test/logo-cube.test.tsx` — the cube stops and the still logo shows when reduce motion is turned on, turns again when it is off, starts late when reduce motion was on at first, and the still logo comes back for good when the WebGL context is lost (R25)
-- `apps/web/test/home.test.tsx:333` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)
-- No test of the copy toast, the support banner on "Como funciona" (R22), the visibility and hidden-tab pauses (R8), the looks of the AIs (R6), the widths and the pack shelf (R14, R26) or the line breaks of the fallback font (R27), which were checked by hand in the browser.
+- `apps/web/test/home.test.tsx:352` — the headings' fallback font: in `--display` right after Unbounded, Arial with the size and metric overrides (R27)
+- No test of the copy toast, the visibility and hidden-tab pauses (R8), the looks of the AIs (R6), the widths, the numbers two by two (R13) and the pack shelf (R14, R26) or the line breaks of the fallback font (R27), which were checked by hand in the browser.
 
 ## Known failures
 

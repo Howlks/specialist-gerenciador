@@ -48,6 +48,7 @@ R23. An approved pack shows on the site only after the next build: approving it 
 - `apps/web/test/community.test.ts` — script that generates the showcase
 - `apps/web/test/components.test.tsx` — empty showcase with the button (R9)
 - `apps/web/test/community-hub.test.tsx` — the empty showcase with the button on `/community`, the button name in both languages and an empty setup going to `/explore` (R8 to R11)
+- `apps/web/test/home.test.tsx` — the home page without the showcase and its "Enviar meu pack" button (R8)
 
 ## Known failures
 

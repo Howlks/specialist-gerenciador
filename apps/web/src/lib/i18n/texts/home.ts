@@ -3,7 +3,7 @@
 export const home = {
   "hero.eyebrow": ["Packs de IA prontos · Claude Code, Cursor e Codex", "Ready-made AI packs · Claude Code, Cursor and Codex"],
   "hero.h1": ["Diga o que quer criar. A sua IA acha o <em>pack certo</em>.", "Say what you want to make. Your AI finds the <em>right pack</em>."],
-  "hero.lede": ["Ligue na sua IA: ela busca entre {n} projetos, confere o seu PC e instala com o seu ok.", "Connect it to your AI: it searches {n} projects, checks your PC and installs with your OK."],
+  "hero.lede": ["Ligue o Specialist Agent na sua IA: ele busca entre {n} projetos, confere o seu PC e instala com o seu ok.", "Connect Specialist Agent to your AI: it searches {n} projects, checks your PC and installs with your OK."],
   "hero.ctaApp": ["Instalar o Specialist Agent", "Install Specialist Agent"],
   "hero.ctaConnect": ["Conectar à sua IA", "Connect to your AI"],
   "hero.ctaPacks": ["Ver packs prontos", "See ready-made packs"],

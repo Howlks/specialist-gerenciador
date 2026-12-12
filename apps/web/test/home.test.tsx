@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { filterEntries, fromParams } from '@specialist-agent/core/filters'
 import { ITEMS, PACKS, STAR_THRESHOLD, packById, totalStars } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
+import { shortNumber } from '@/lib/format'
 import { PAGES } from '@/lib/pages'
+import { changeState } from '@/lib/state'
 import { ITEM_ENTRIES } from '@/features/explore/filters'
 import { winMcp } from '@/features/installer/common'
 import { AI_TARGETS } from '@/features/home/AiStrip'
@@ -55,11 +57,13 @@ describe('home: numbers (R13)', () => {
   it('the projects, the GitHub stars, the 8 checks and the packs, from the catalog, with the heading for screen readers', () => {
     render(<Providers><Numbers /></Providers>)
     const band = screen.getByRole('region', { name: 'Em números' })
+    expect(screen.getByRole('heading', { level: 2, name: 'Em números' }).className).toBe('sr')
+    // The projects and the packs in full, as the hero counts them; the stars in the short form of the page language.
     expect(within(band).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      `${ITEMS.length}projetos de IA conhecidos do GitHub`,
-      `${(totalStars() / 1e6).toFixed(1).replace('.', ',')}\u00a0miestrelas somadas no GitHub`,
-      '8verificações de segurança, todo dia',
-      `${PACKS.length}packs prontos, instalados de uma vez`,
+      `${ITEMS.length} projetos de IA conhecidos do GitHub`,
+      `${shortNumber(totalStars(), 'pt')} estrelas somadas no GitHub`,
+      '8 verificações de segurança, todo dia',
+      `${PACKS.length} packs prontos, instalados de uma vez`,
     ])
   })
 })
@@ -74,6 +78,12 @@ describe('home: packs (R14)', () => {
     expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))
     expect(within(section).getByRole('link', { name: 'Ver todos os packs' }).getAttribute('href')).toBe('/packs')
   })
+  it('a theme chosen on /packs does not filter the home shelf', () => {
+    act(() => changeState((e) => ({ ...e, theme: PACKS.at(-1)!.tema })))
+    render(<Providers><Home /></Providers>)
+    const section = screen.getByRole('region', { name: 'Packs prontos' })
+    expect([...section.querySelectorAll('article[id^="pack-"]')].map((a) => a.id)).toEqual(PACKS.slice(0, HOME_PACKS).map((p) => `pack-${p.id}`))
+  })
 })
 
 describe('how it works: ask your AI (R19)', () => {
@@ -81,11 +91,25 @@ describe('how it works: ask your AI (R19)', () => {
     const { container } = render(<Providers><AskYourAi /></Providers>)
     expect(container.textContent).toBe('')
   })
-  it('on "Como funciona": six requests to copy; the connector command is in the home page third step', () => {
+  it('on "Como funciona", after the one-click table: six requests to copy; the connector command is in the home page third step', () => {
     render(<Providers config={buildPublicConfig({}, { versao: '3.2.0' })}><HowItWorks /></Providers>)
     const section = screen.getByRole('region', { name: 'Peça direto para a sua IA' })
+    const table = document.getElementById('comoUmClique')!
+    expect(table.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(section).getAllByRole('button', { name: /^Copiar o pedido/ })).toHaveLength(6)
+    expect(section.textContent).toContain('passo 3 da página inicial')
     expect(section.textContent).not.toContain('claude mcp add')
+  })
+})
+
+describe('how it works: support banner (home-page.md R22)', () => {
+  it('with a way to support set, the banner is on "Como funciona" and not on the home page', () => {
+    const config = buildPublicConfig({ apoio: { githubSponsors: 'x' } }, { versao: '3.2.0' })
+    const how = render(<Providers config={config}><HowItWorks /></Providers>)
+    expect(screen.getByText('Gostou do Specialist Agent?')).toBeTruthy()
+    how.unmount()
+    render(<Providers config={config}><Home /></Providers>)
+    expect(screen.queryByText('Gostou do Specialist Agent?')).toBeNull()
   })
 })
 
@@ -239,7 +263,6 @@ describe('home: example conversation', () => {
     }
   })
 })
-
 
 describe('home: three steps', () => {
   it('install command (at #instalar, the manager update address), the PC and the connector command (cmd /c on Windows, at #connect)', () => {

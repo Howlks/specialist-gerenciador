@@ -49,8 +49,7 @@ function CommunityCard({ pack }: { pack: CommunityPack }) {
 
 export function Community() {
   const T = useT()
-  const list = COMMUNITY_PACKS
-  if (!list.length) {
+  if (!COMMUNITY_PACKS.length) {
     return (
       <Empty>
         <span>{T.t('comm.empty')}</span>
@@ -63,7 +62,7 @@ export function Community() {
   }
   return (
     <>
-      <CommunityGrid packs={list} />
+      <CommunityGrid packs={COMMUNITY_PACKS} />
       <div className="row-btns">
         <SubmitButton />
         <span className="note">{T.t('comm.sendNote')}</span>

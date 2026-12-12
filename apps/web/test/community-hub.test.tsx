@@ -180,8 +180,6 @@ describe('community page: sections (R3 to R12)', () => {
 })
 
 describe('the showcase is always there (community.md R8 to R11)', () => {
-
-
   it('with an empty setup the button warns and goes to /explore; with items it opens the issue titled "Pack: "', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     router.push.mockClear()
