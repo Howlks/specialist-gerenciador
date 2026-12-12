@@ -4,7 +4,7 @@
 
 ## What it does
 
-Computes the attributes of each item and pack, filters, counts, sorts and reads the filter from the address. The site's Explore and Packs pages and the manager's Discover use the whole module. The terminal search and the MCP connector search use only the scorer.
+Computes the attributes of each item and pack, filters, counts, sorts and reads the filter from the address. The site's Explore and Packs pages and the manager's Discover use the whole module. The terminal search and the MCP connector search use only the scorer. The search also understands what a word means through the category and theme synonyms (R21), and picks the packs a search finds (R22).
 
 ## Rules
 
@@ -21,7 +21,7 @@ R9. `toParams` and `fromParams` take the filter to the address and back. `hasFil
 R10. The terminal and the MCP connector use only the scorer (`createScorer`), as a second attempt after the exact search.
 R11. Deduction: the use comes from `cats` through the `CATEGORY_USES` table; `local` when the item has `models`; `seguranca` when the item only appears in packs of the `reversa` theme. The GPU inherits that of the `req.from` item. The repository size only counts when the item has no `models` and the install downloads the repository itself. The reviewed `seg` level applies before the automatic level.
 R12. Pack: the network is `online` if any item is. Stars and contributors add up; the weekly gain is the sum of the items' known gains, and unknown when no item has one; last push and creation take the highest value. The size only adds up when every size is known. Support applies if any item accepts it. The pack's own videos and preview go into `media`.
-R13. Every search word must match in some field. Weights: name 3, tags 2, text 1. Word score: equal 1; prefix 0.9 (0.5 with a 1-letter term); contains, with 3 letters or more, 0.7; typo 0.6; typo at the start 0.5. The fields include the catalog's English texts.
+R13. Every search word must match in some field or through a synonym (R21). Weights: name 3, tags 2, text 1. Word score: equal 1; prefix 0.9 (0.5 with a 1-letter term); contains, with 3 letters or more, 0.7; typo 0.6; typo at the start 0.5. The fields include the catalog's English texts.
 R14. Status: without the `status` function in the context, any status filter empties the list. An item with an update counts as `atualizar` and `instalado`. A pack is only `instalado` if every item is.
 R15. Without "mostrar novos" ("Show new projects"), an item with fewer stars than the context's `starThreshold` (the catalog's `limiteEstrelas`) stays hidden; a pack never does. "Cabe no meu PC" ("Runs on my PC") does not filter when the context does not bring `doesNotFit`. The days filter removes an entry without a push date.
 R16. Order: unknown size and unknown weekly gain go to the end; ties are broken by stars (so, with no `trending` in the catalog, the `trending` order is the `stars` order); the order by name follows the language (`pt-BR` or `en`).
@@ -29,22 +29,27 @@ R17. `fromParams` cuts `q` at 120 characters, each value at 40 characters and ea
 R18. `facetValues` gives the fixed values in list order, with `?` at the end if some entry has it; license and language go from most to least common. `activeFilterCount` does not count search or order. `notEnoughDisk` is only true with known size and free space.
 R19. `scripts/validate.mjs` rejects in the catalog `usos`, `alvos` and `acesso` outside `USES`, `TARGETS` and `ACCESS_TYPES`.
 R20. The site does not offer the `status` value `atualizar`, because it does not know the installed versions; it drops the value from the link and the saved filter (site [explore-and-filters.md](../site/explore-and-filters.md) R25). Only the manager reports updates.
+R21. Synonyms (`searchSynonyms`, with the tables of [find-your-pack.md](../site/find-your-pack.md) R5): a word points to each category of `SYNONYMS` and each theme of `THEME_SYNONYMS` with a table word that starts it (a trailing space asks for the whole word). A `STOP_WORDS` word or a one-letter word points to nothing. Parts joined by `-` or `.` ("front-end", "next.js") are also read together, and each part gets what the whole points to. The front-end words (`react`, `vue`, `angular`, `svelte`, `next`, `nextjs`, `tailwind`, `css`, `html`, `front`, `frontend`, `front-end`, `web`, `ui`, `ux`, `landing`) point to `sites` or `design`. A word takes its synonym value when it beats its field value. An item in a category the word points to gets 0.4 (`SYNONYM_SCORE`), under the least real match (0.5), so real matches come first. A pack gets 2 (`PACK_SYNONYM_SCORE`, a tag's weight) times its level: the share of its items in such a category, plus 1 when the word points to its theme, halved; under 0.25 it gets nothing. The precomputing is per search, like the scorer's. The terminal and the connector pass no categories, so their search stays literal.
+R22. `bestPacks` gives the packs a search finds, best first (points, then summed stars), 3 at most by default, none without a search: "react" puts `agencia` first. Explore shows them above the items ([explore-and-filters.md](../site/explore-and-filters.md) R34).
 
 ## Files
 
-- `packages/core/src/filters.ts:65` — `FACETS` and fixed values
-- `packages/core/src/filters.ts:180` — `itemAttributes`; `:251` — `packAttributes`
-- `packages/core/src/filters.ts:325` — `matchScore` and `createScorer` (`:343`)
-- `packages/core/src/filters.ts:462` and `:472` — `statusOf` and `failedRules`; `:528` — `filterEntries`
-- `packages/core/src/filters.ts:592` — `toParams`; `:609` — `fromParams`
-- `packages/core/src/filters.ts:568` — `facetValues`
+- `packages/core/src/filters.ts:66` — `FACETS` and fixed values
+- `packages/core/src/filters.ts:185` — `itemAttributes`; `:256` — `packAttributes`
+- `packages/core/src/filters.ts:330` — `matchScore` and `createScorer` (`:369`)
+- `packages/core/src/filters.ts:355` — `synonymScore`, a word's synonym value (R21); `:460` — `bestPacks` (R22)
+- `packages/core/src/find-pack.ts:134` — `searchSynonyms`, what each search word points to (R21)
+- `packages/core/src/filters.ts:509` and `:519` — `statusOf` and `failedRules`; `:575` — `filterEntries`
+- `packages/core/src/filters.ts:639` — `toParams`; `:656` — `fromParams`
+- `packages/core/src/filters.ts:615` — `facetValues`
 - `packages/core/src/catalog.ts:352` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 
 ## Tests
 
-- `packages/core/test/filters.test.ts` — attributes (`:22`), search (`:77`), counts and status (`:97`), order (`:144`), the `trending` order with unknown gains last and a pack's sum (`:157`), address (`:175`), values (`:198`), names (`:220`). No test proves the 4- and 8-letter boundary of R7.
+- `packages/core/test/filters.test.ts` — attributes (`:22`), search (`:77`), synonyms: "react" finds frontend-design, a real match ranks first, a stop word matches nothing, a pack's level (`:96`, R21), best packs (`:133`, R22), counts and status (`:153`), order (`:200`), the `trending` order with unknown gains last and a pack's sum (`:213`), address (`:231`), values (`:254`), names (`:276`). No test proves the 4- and 8-letter boundary of R7.
+- `packages/core/test/find-pack.test.ts:78` — what a word points to: the front-end words, parts joined by `-` or `.`, stop words and one-letter words (R21)
 - `packages/core/test/core.test.ts:72` — terminal search with a typo (R10)
 
 ## Known failures

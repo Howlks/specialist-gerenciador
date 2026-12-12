@@ -9,7 +9,8 @@ import { changeState } from '@/lib/state'
 import { ITEM_ENTRIES, toSave } from '@/features/explore/filters'
 import { Explore } from '@/features/explore/Explore'
 import { Packs } from '@/features/packs/Packs'
-import { PACKS } from '@/lib/catalog'
+import { PACKS, itemById } from '@/lib/catalog'
+import { packRoute } from '@/lib/seo'
 import { Providers } from './support'
 
 const group = (name: RegExp) => screen.getByRole('group', { name: name })
@@ -198,6 +199,25 @@ describe('Explore', () => {
     expect(wait('/explore?os=mac')).toBe(true)
     render(<Providers><Explore /></Providers>)
     expect(root.classList.contains('filter-wait')).toBe(false)
+  })
+
+  it('a search shows the packs it finds in a row above the items, each a link to its page; no search, no row (R34)', () => {
+    history.replaceState(null, '', '/explore?q=react&lang=pt')
+    const { unmount } = render(<Providers><Explore /></Providers>)
+    const row = screen.getByRole('heading', { level: 2, name: 'Packs para "react"' }).parentElement!
+    const links = within(row).getAllByRole('link')
+    expect(links.length).toBeGreaterThan(0)
+    expect(links.length).toBeLessThanOrEqual(3)
+    expect(links[0]).toBe(within(row).getByRole('link', { name: PACKS.find((p) => p.id === 'agencia')!.name }))
+    expect(links[0]!.getAttribute('href')).toBe(packRoute('agencia'))
+    // The synonyms bring the front-end items: React is not written in Frontend Design, but it is a site and design item.
+    expect(screen.getAllByRole('button', { name: new RegExp(itemById('frontend-design')!.name) }).length).toBeGreaterThan(0)
+    unmount()
+    history.replaceState(null, '', '/explore?lang=pt')
+    render(<Providers><Explore /></Providers>)
+    expect(screen.queryByRole('heading', { name: /^Packs para/ })).toBeNull()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzqxj' } })
+    expect(screen.queryByRole('heading', { name: /^Packs para/ })).toBeNull()
   })
 
   it('each requested group appears in the panel', () => {

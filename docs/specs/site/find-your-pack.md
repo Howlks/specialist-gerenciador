@@ -14,7 +14,7 @@ R1. Text with fewer than 3 characters, after trimming the spaces at the ends, sh
 R2. The text is read without accents and in lowercase. It works in Portuguese and in English.
 R3. Stems: the text is split on everything that is not `a-z` or `0-9` (a digit counts as a letter). A word with 4 characters or more goes in, except the `STOP_WORDS` list. 3-character exceptions: `apk`, `api`, `ctf`. This limit only applies to stems, not to synonyms (R5).
 R4. Each stem is cut to its first 5 characters and counts when a word of the compared text starts with it (`narr` counts in "narrar", `arte` does not count in "parte").
-R5. There is a synonym table per category (`SYNONYMS`) and another per pack theme (`THEME_SYNONYMS`). They match at the start of a word of the text, with no length limit: `dev`, `bug`, `app` and `3d` count. A term with a trailing space also asks for the end of the word, such as `' dub '` and `'mod '`; a leading space changes nothing.
+R5. There is a synonym table per category (`SYNONYMS`) and another per pack theme (`THEME_SYNONYMS`). They match at the start of a word of the text, with no length limit: `dev`, `bug`, `app` and `3d` count. A term with a trailing space also asks for the end of the word, such as `' dub '` and `'mod '`; a leading space changes nothing. The front-end words (`FRONT_END`: `front`, `react`, `vue`, `angular`, `svelte`, `next`, `html`, `css`, `tailwind`) point to `sites`, `design` and the `design` theme; `web` to `sites` and that theme; the whole words `ui` and `ux` to `design` and that theme. The catalog search reads the same tables ([../core/filters-and-search.md](../core/filters-and-search.md) R21).
 R6. Pack score: stems in the name, goal and tagline (PT and EN) are worth 2 per hit; in the theme name (PT and EN), 1.5; plus the theme points (R16); stems in the item names, 1; the average of the category points of the pack items, times 1.5.
 R7. Only a pack with 1.5 points or more goes in. The highest score wins; on a tie, the one that comes first in the catalog.
 R8. Extra items: outside the chosen pack, with 500 stars or more (`limiteEstrelas` of the catalog) or of type `mod`.
@@ -33,11 +33,11 @@ R20. The field opens the packs section of the home page ([home-page.md](home-pag
 
 ## Files
 
-- `packages/core/src/find-pack.ts:8-47` — tables `SYNONYMS`, `CATEGORY_WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
-- `packages/core/src/find-pack.ts:101` — `wordStart`, a table word at the start of a word of the text
-- `packages/core/src/find-pack.ts:114` — `categoryTests`, the table's synonyms plus the category labels not yet covered
-- `packages/core/src/find-pack.ts:127` — `categoryPoints`, category and theme points
-- `packages/core/src/find-pack.ts:135` — `findPack`, stems and scoring of packs and items
+- `packages/core/src/find-pack.ts:11-53` — tables `FRONT_END`, `SYNONYMS`, `CATEGORY_WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
+- `packages/core/src/find-pack.ts:107` — `wordStart`, a table word at the start of a word of the text
+- `packages/core/src/find-pack.ts:163` — `categoryTests`, the table's synonyms plus the category labels not yet covered
+- `packages/core/src/find-pack.ts:176` — `categoryPoints`, category and theme points
+- `packages/core/src/find-pack.ts:184` — `findPack`, stems and scoring of packs and items
 - `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
 - `apps/web/src/features/find-pack/FindBox.tsx:23` — result: pack, items and "Adicionar"
 - `apps/web/src/features/find-pack/FindBox.tsx:69` — field, ideas, warning and window; `:110` — `goalHow`, the line that says how it works (R20)
@@ -49,6 +49,7 @@ R20. The field opens the packs section of the home page ([home-page.md](home-pag
 - `apps/web/test/logic.test.ts:255` — every catalog category and theme has its synonyms in the tables (R19)
 - `packages/core/test/find-pack.test.ts:48` — a category the tables do not know matches by its label in both languages; `:57` — a label already covered does not count twice (R19)
 - `packages/core/test/find-pack.test.ts:64` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"
+- `packages/core/test/find-pack.test.ts:81` — every front-end word points to `sites` or `design` and to the `design` theme (R5)
 - `apps/web/test/home.test.tsx:67` — the line that says how it works, pointed to by the field (R20)
 - No test of the weights, the tie-breaks or the result window.
 

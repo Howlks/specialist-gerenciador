@@ -4,6 +4,12 @@
 import { noAccents } from './text.ts'
 import type { VerdictKind } from './types.ts'
 
+/**
+ * Front-end words: they point to sites and to design. `front` also covers "frontend" and "front-end", `next` covers
+ * "nextjs", and `web` (sites only) covers "website" and "web page".
+ */
+const FRONT_END = ['front', 'react', 'vue', 'angular', 'svelte', 'next', 'html', 'css', 'tailwind']
+
 /** Words that point to each item category. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   voz: ['voz', 'narr', 'locu', 'falar', 'clonar', 'audio', 'podcast', 'elevenlabs', 'voice', 'speech', 'clone'],
@@ -11,8 +17,8 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   legenda: ['legenda', 'transcre', 'whisper', 'subtitl', 'caption', 'transcri'],
   video: ['video', 'youtube', 'shorts', 'reels', 'tiktok', 'canal', 'filme', 'channel', 'movie', 'film'],
   img: ['imagem', 'foto', 'arte', 'thumbnail', 'capa', 'desenho', 'ilustra', 'fundo', 'image', 'photo', 'picture', 'drawing', 'illustrat', 'album cover', 'cover art'],
-  sites: ['site', 'landing', 'pagina', 'app', 'tela', 'loja', 'sistema', 'saas', 'website', 'web page', 'online store', 'screen'],
-  design: ['bonit', 'design', 'visual', 'animad', 'interface', 'elegante', 'beautiful', 'pretty', 'stunning', 'polished'],
+  sites: ['site', 'landing', 'pagina', 'app', 'tela', 'loja', 'sistema', 'saas', 'web', 'online store', 'screen', ...FRONT_END],
+  design: ['bonit', 'design', 'visual', 'animad', 'interface', 'elegante', 'beautiful', 'pretty', 'stunning', 'polished', ...FRONT_END, 'ui ', 'ux '],
   anim: ['anima', 'motion'],
   jogos: ['jogo', 'game', 'roblox', 'godot', 'unity', '3d'],
   musica: ['musica', 'beat', 'cantar', 'instrument', 'clipe', 'music', 'song', 'singing'],
@@ -32,7 +38,7 @@ export const CATEGORY_WEIGHT: Readonly<Record<string, number>> = { dub: 2.5, leg
 /** Words that pull in a pack's theme; a theme also matches by its own name. */
 export const THEME_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   jogos: ['jogo', 'game', 'roblox', 'unity', 'unreal', 'godot', 'phaser', 'sprite', ' 3d', 'personagem', ' rpg', 'character'],
-  design: ['site', 'landing', 'pagina', 'design', 'bonit', 'animad', 'interface', 'loja', 'website', 'web page', ' app ', 'tela', 'screen', 'beautiful'],
+  design: ['site', 'landing', 'pagina', 'design', 'bonit', 'animad', 'interface', 'loja', 'web', ' app ', 'tela', 'screen', 'beautiful', ...FRONT_END, ' ui ', ' ux '],
   midia: ['video', 'voz', 'dubl', 'legenda', 'podcast', 'shorts', 'reels', 'musica', 'clipe', 'imagem', 'foto', 'avatar', 'narr', 'voice', ' dub', 'subtitl', 'music', 'image', 'photo', 'youtube', 'canal', 'channel'],
   dev: ['codigo', 'programa', ' dev', ' bug', 'teste', 'refator', ' code', 'coding', 'debug', ' test'],
   terminal: ['terminal', ' mod ', ' mods', 'skin', 'barra', 'statusline', 'status bar', 'token', 'painel', 'dashboard'],
@@ -106,6 +112,49 @@ export function wordStart(w: string): RegExp {
 const tests = (table: Readonly<Record<string, readonly string[]>>) => Object.entries(table).map(([k, ws]) => [k, ws.map(wordStart)] as const)
 const SYNONYM_TESTS = tests(SYNONYMS)
 const THEME_TESTS = tests(THEME_SYNONYMS)
+
+/** What a search word points to through the tables: item categories and pack themes. */
+export interface WordSynonyms {
+  cats: Set<string>
+  themes: Set<string>
+}
+
+/** A word with fewer letters never points to a category: the shortest table words are `ui`, `ux` and `3d`. */
+const MIN_SYNONYM_WORD = 2
+
+/**
+ * For the catalog search (core/filters-and-search.md R21): the categories (`SYNONYMS`) and pack themes
+ * (`THEME_SYNONYMS`) each word of the search points to, with the same rule as above (`wordStart`: a table word at the
+ * start of the word, a trailing space asks for the whole word). A word of `STOP_WORDS` or shorter than
+ * `MIN_SYNONYM_WORD` points to nothing on its own. Parts joined by "-" or "." ("front-end", "next.js") are also read
+ * together ("frontend", "nextjs"), and what the whole points to goes to every part. Keys: the words as the search
+ * splits them (without accents, in lowercase, on everything but `a-z`, `0-9`, `+` and `#`); a word that points to
+ * nothing has no key.
+ */
+export function searchSynonyms(q: string): Map<string, WordSynonyms> {
+  const out = new Map<string, WordSynonyms>()
+  const add = (word: string, cats: readonly string[], themes: readonly string[]) => {
+    if (!cats.length && !themes.length) return
+    const x = out.get(word) ?? { cats: new Set<string>(), themes: new Set<string>() }
+    for (const c of cats) x.cats.add(c)
+    for (const t of themes) x.themes.add(t)
+    out.set(word, x)
+  }
+  const pointsTo = (word: string) => {
+    const s = ' ' + word + ' '
+    const hit = (table: typeof SYNONYM_TESTS) => table.filter(([, ts]) => ts.some((t) => t.test(s))).map(([k]) => k)
+    return [hit(SYNONYM_TESTS), hit(THEME_TESTS)] as const
+  }
+  for (const chunk of lower(q).split(/[^a-z0-9+#.-]+/)) {
+    const parts = chunk.split(/[^a-z0-9+#]+/).filter(Boolean)
+    for (const p of parts) if (p.length >= MIN_SYNONYM_WORD && !STOP_WORDS.has(p)) add(p, ...pointsTo(p))
+    if (parts.length > 1) {
+      const [cats, themes] = pointsTo(parts.join(''))
+      for (const p of parts) add(p, cats, themes)
+    }
+  }
+  return out
+}
 
 /**
  * The table's synonyms plus each category label of the catalog (Portuguese and English) that none of them already

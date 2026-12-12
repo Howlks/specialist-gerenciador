@@ -57,12 +57,6 @@ export function forSite(f: Filter): Filter {
   return groups ? { ...f, f: groups } : f
 }
 
-/** Packs: on top of the site rule, no `novos` sort order and no "projetos novos" box (a pack has no star threshold). */
-export function forPacks(f: Filter): Filter {
-  const g = forSite(f)
-  return g.newProjects || g.order === 'newest' ? { ...g, newProjects: false, order: g.order === 'newest' ? 'relevance' : g.order } : g
-}
-
 export type License = { t: string; k: 'perm' | 'copy' | 'none'; d: string }
 
 export function license(l: string | null, T: Translator): License {

@@ -1,5 +1,5 @@
 'use client'
-// Filter panel for Explore and Packs: value groups with the count for each, ranges and marks.
+// Explore's filter panel: value groups with the count for each, ranges and marks.
 // The most used groups stay open; the others open with a click (or on their own, when they have a checked value).
 // The title, the clearing and the active filters live around it (FilterShell): the sidebar on a wide screen, the sheet on a small one.
 import { useEffect, useState, type ReactNode } from 'react'
@@ -45,11 +45,9 @@ interface Props {
   change: (update: Filter | ((f: Filter) => Filter)) => void
   r: FilterResult
   entries: readonly Entry[]
-  /** Packs: no "projetos novos" (it only applies to items). */
-  packs?: boolean
 }
 
-export function FilterPanel({ f, change, r, entries, packs }: Props) {
+export function FilterPanel({ f, change, r, entries }: Props) {
   const T = useT()
   const { pc } = useAppState()
   const { open } = useWindows()
@@ -163,12 +161,10 @@ export function FilterPanel({ f, change, r, entries, packs }: Props) {
             {filterText('funding', lang)} <span className={s.n}>{r.counts.funding}</span>
           </span>
         </label>
-        {!packs && (
-          <label className="check">
-            <input type="checkbox" checked={f.newProjects} onChange={(e) => change((x) => ({ ...x, newProjects: e.target.checked }))} />
-            <span>{T.t('ex.f.new')}</span>
-          </label>
-        )}
+        <label className="check">
+          <input type="checkbox" checked={f.newProjects} onChange={(e) => change((x) => ({ ...x, newProjects: e.target.checked }))} />
+          <span>{T.t('ex.f.new')}</span>
+        </label>
       </Group>
     </div>
   )

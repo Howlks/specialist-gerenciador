@@ -1,7 +1,8 @@
 // Short script that runs before the first paint on Explore and Packs. The generated HTML has the list with no filter;
 // the filter from the link (or the one saved in this browser: Explore's filter, the Packs theme) only applies after
 // hydration. When one will apply, it marks `html.filter-wait` so the CSS hides the list until then, and the cards do
-// not jump (CLS). FilterShell takes the mark off as soon as the filter is on the screen; the CSS shows the list anyway after 2 s.
+// not jump (CLS). The page takes the mark off as soon as the filter is on the screen (FilterShell on Explore, the
+// official packs list on Packs); the CSS shows the list anyway after 2 s.
 import { scriptValue } from '@/lib/inline-script'
 import { STATE_KEY } from '@/lib/storage'
 

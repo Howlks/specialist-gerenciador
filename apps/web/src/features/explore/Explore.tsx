@@ -1,6 +1,7 @@
 'use client'
 // Explore: typo-tolerant search, combinable filters (saved in the URL), counts and order.
-// The search, the count and the active filters stay stuck under the header (FilterShell).
+// The search, the count and the active filters stay stuck under the header (FilterShell). With a search, the packs it
+// finds come first, in a row above the items (PackMatches).
 import { useMemo } from 'react'
 import { SORT_ORDERS, notEnoughDisk, filterEntries, activeFilterCount, type FilterContext } from '@specialist-agent/core/filters'
 import { filterText } from '@specialist-agent/core/filter-texts'
@@ -14,6 +15,7 @@ import { useAccount } from '../account/AccountProvider'
 import { useVerdict } from '../my-pc/usePC'
 import { ITEM_ENTRIES } from './filters'
 import { FilterShell } from './FilterShell'
+import { PackMatches } from './PackMatches'
 import { useFilters } from './useFilters'
 import s from './Explore.module.css'
 
@@ -64,6 +66,7 @@ export function Explore() {
         total={total}
         copy={activeFilterCount(f) > 0 || !!f.q}
       >
+        <PackMatches q={f.q} />
         {r.counts.newProjects > 0 && (
           <p className={s.hidden}>
             {T.tn('ex.hidden', r.counts.newProjects)}

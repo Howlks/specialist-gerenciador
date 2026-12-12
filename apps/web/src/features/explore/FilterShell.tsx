@@ -1,5 +1,5 @@
 'use client'
-// What wraps a filtered list (Explore and Packs): the search bar stuck under the header with the count and the active
+// What wraps Explore's filtered list: the search bar stuck under the header with the count and the active
 // filters, the filter column that stays in view on a wide screen, and the filter sheet on a small one.
 // The bar measures itself (--bar-h) so the column, the anchors and the focus land below it, not under it.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -72,8 +72,6 @@ interface Props {
   ready: boolean
   r: FilterResult
   entries: readonly Entry[]
-  /** Packs: the panel without "projetos novos". */
-  packs?: boolean
   orders: readonly SortOrder[]
   placeholder: string
   searchLabel: string
@@ -88,7 +86,7 @@ interface Props {
   children: ReactNode
 }
 
-export function FilterShell({ f, change, clear, ready, r, entries, packs, orders, placeholder, searchLabel, count, found, total, copy, children }: Props) {
+export function FilterShell({ f, change, clear, ready, r, entries, orders, placeholder, searchLabel, count, found, total, copy, children }: Props) {
   const T = useT()
   const lang = T.lang
   const n = activeFilterCount(f)
@@ -191,7 +189,7 @@ export function FilterShell({ f, change, clear, ready, r, entries, packs, orders
       {orders.map((o) => <option key={o} value={o}>{orderLabel(o, lang)}</option>)}
     </select>
   )
-  const panel = <FilterPanel f={f} change={userChange} r={r} entries={entries} packs={packs} />
+  const panel = <FilterPanel f={f} change={userChange} r={r} entries={entries} />
   return (
     <div ref={shell} className={s.shell}>
       <div ref={bar} className={s.bar} role="search">

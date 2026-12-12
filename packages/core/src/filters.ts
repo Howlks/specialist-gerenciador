@@ -1,6 +1,7 @@
 // Catalog filters, search and sort: the same rule on the site (Explore and Packs) and in the manager (Discover).
 // Each attribute comes from the catalog data. What cannot be known stays "?" (not stated), never made up.
 import type { Catalog, CatalogItem, OS, Pack } from './types.ts'
+import { searchSynonyms, type WordSynonyms } from './find-pack.ts'
 import { installLines, PIN_COMMITS, pinnedCommit, unpinnedPackages } from './pinning.ts'
 import { noAccents } from './text.ts'
 
@@ -124,6 +125,10 @@ export interface SearchFields {
   name: string[]
   tags: string[]
   text: string[]
+  /** For the synonyms (R21): the category ids of each item, one list for an item and one per item for a pack. */
+  cats?: readonly (readonly string[])[]
+  /** For the synonyms (R21): a pack's theme id ('' without one); an item has none. */
+  theme?: string
 }
 
 /** Catalog fields beyond the base type: the ones the filters read (all optional). */
@@ -334,15 +339,38 @@ function matchScore(term: string, word: string): number {
   return 0
 }
 
-const WEIGHTS: [keyof SearchFields, number][] = [['name', 3], ['tags', 2], ['text', 1]]
+const WEIGHTS: ['name' | 'tags' | 'text', number][] = [['name', 3], ['tags', 2], ['text', 1]]
+
+/** What an item gets for a word only through a synonym (R21): below the least real match, a typo at the start in the text (0.5). */
+export const SYNONYM_SCORE = 0.4
+/** A pack's items and theme are what it is about: a word that points to them weighs like a tag (R21). */
+export const PACK_SYNONYM_SCORE = 2
+/** Least synonym level that counts: a whole item, half of a pack's items, or a pack's theme alone. */
+const SYNONYM_MIN = 0.25
+
+/**
+ * What a word gets through its synonyms (R21). Level: the share of the entry's items in a category the word points to
+ * (an item: 0 or 1); for a pack, that share plus 1 when the word points to its theme, halved. Below `SYNONYM_MIN`, 0.
+ */
+function synonymScore(to: WordSynonyms | undefined, fields: SearchFields): number {
+  if (!to) return 0
+  const lists = fields.cats ?? []
+  const share = lists.length ? lists.filter((cs) => cs.some((c) => to.cats.has(c))).length / lists.length : 0
+  if (fields.theme === undefined) return share >= SYNONYM_MIN ? SYNONYM_SCORE * share : 0
+  const level = (share + (to.themes.has(fields.theme) ? 1 : 0)) / 2
+  return level >= SYNONYM_MIN ? PACK_SYNONYM_SCORE * level : 0
+}
 
 /**
  * Scorer for a search: compares each typed word only once with each known word (the vocabulary of
  * all entries) and then only looks up the table. So the search with typos stays fast on every key press.
+ * The synonyms of each word (`searchSynonyms`) are also worked out once, here.
  */
 export function createScorer(q: string): (fields: SearchFields) => number {
   const terms = wordsOf(q)
   if (!terms.length) return () => 1
+  const synonyms = searchSynonyms(q)
+  const pointsTo = terms.map((t) => synonyms.get(t))
   const tables = terms.map(() => new Map<string, number>())
   const score = (i: number, p: string) => {
     const t = tables[i]!
@@ -358,6 +386,7 @@ export function createScorer(q: string): (fields: SearchFields) => number {
         const v = score(i, p) * weight
         if (v > best) best = v
       }
+      best = Math.max(best, synonymScore(pointsTo[i], fields))
       if (!best) return 0
       total += best
     }
@@ -391,6 +420,7 @@ export function itemEntries(cat: Catalog): Entry[] {
         name: wordsOf(m.name, e.name, m.id, m.repo.split('/')),
         tags: wordsOf(m.cats.map((c) => label('categorias', c)), label('tipos', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
         text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.poderes), toList(e.poderes)),
+        cats: [[...m.cats]],
       },
     }
   })
@@ -416,9 +446,26 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
         name: wordsOf(p.name, e.name, p.id),
         tags: wordsOf(label('temas', String(p.tema || '')), members.map((d) => d.search.name), members.flatMap((d) => d.search.tags)),
         text: wordsOf(x.goal, x.pitch, e.goal, e.pitch),
+        cats: members.flatMap((d) => d.search.cats ?? []),
+        theme: String(p.tema || ''),
       },
     }
   })
+}
+
+/**
+ * The packs a search finds, best first (search points, then summed stars), at most `max` (R22). Without a search,
+ * none: Explore shows them in a row above the items only while something is typed.
+ */
+export function bestPacks(packs: readonly Entry[], q: string, max = 3): Entry[] {
+  if (!wordsOf(q).length) return []
+  const score = createScorer(q)
+  return packs
+    .map((e) => ({ e, p: score(e.search) }))
+    .filter((x) => x.p > 0)
+    .sort((a, b) => b.p - a.p || b.e.attrs.stars - a.e.attrs.stars)
+    .slice(0, max)
+    .map((x) => x.e)
 }
 
 // ---------- filter ----------
