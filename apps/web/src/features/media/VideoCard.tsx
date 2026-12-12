@@ -20,14 +20,14 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
   const thumb = videoThumbnail(video.url)
   const name = PLATFORM_NAME[platform]
   // The title is in the video's own language: it is never translated, only marked.
-  const lang = video.idioma === 'en' ? 'en' : video.idioma === 'pt' ? 'pt-BR' : undefined
+  const lang = video.language === 'en' ? 'en' : video.language === 'pt' ? 'pt-BR' : undefined
   return (
     <figure className={s.video} data-platform={platform}>
       <div className={s.screen}>
         {playing ? (
-          <iframe src={player} title={video.titulo} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          <iframe src={player} title={video.title} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
         ) : (
-          <button type="button" className={s.cover} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.titulo })}>
+          <button type="button" className={s.cover} onClick={() => setPlaying(true)} aria-label={T.t('vd.play', { t: video.title })}>
             {thumb ? (
               <img src={thumb} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" width={480} height={360} />
             ) : (
@@ -43,16 +43,16 @@ export function VideoCard({ video }: { video: CreatorVideo }) {
       </div>
       <figcaption className={s.caption}>
         <b className={s.title} lang={lang}>
-          {video.titulo}
+          {video.title}
         </b>
         <span className={s.meta}>
-          <a className={s.channel} href={video.canal} target="_blank" rel="noopener" aria-label={`${T.t('vd.channel')}: ${video.criador}`} title={video.criador}>
-            {video.criador}
+          <a className={s.channel} href={video.channel} target="_blank" rel="noopener" aria-label={`${T.t('vd.channel')}: ${video.creator}`} title={video.creator}>
+            {video.creator}
           </a>
-          {video.idioma && (
+          {video.language && (
             <span className={s.lang}>
-              <span aria-hidden="true">{video.idioma.toUpperCase()}</span>
-              <span className="sr">{T.t(video.idioma === 'en' ? 'vd.inEn' : 'vd.inPt')}</span>
+              <span aria-hidden="true">{video.language.toUpperCase()}</span>
+              <span className="sr">{T.t(video.language === 'en' ? 'vd.inEn' : 'vd.inPt')}</span>
             </span>
           )}
           <a className={s.original} href={video.url} target="_blank" rel="noopener">

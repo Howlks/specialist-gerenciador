@@ -73,7 +73,7 @@ function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof us
       <AdvancedPackNotice pack={pack} items={items} />
       <PackRisk risk={state.risk} />
       {/* Without a preview, nothing: the items above already say what the pack brings (site/preview-and-videos.md R8). */}
-      <Preview preview={pack.previa} id="pk-preview" level={2} />
+      <Preview preview={pack.preview} id="pk-preview" level={2} />
       <PackActions pack={pack} state={state} />
       <InstallWithAI items={items} level={2} manager={<PackOneClick pack={pack} state={state} />} />
     </>

@@ -19,7 +19,7 @@ const WEEK = 7 * DAY;
 const NOW = Date.parse("2026-12-08T11:29:00Z");
 const KEY = "fake-youtube-key-for-tests";
 
-const video = (id) => ({ url: `https://www.youtube.com/watch?v=${id}`, titulo: "t", criador: "c", canal: "https://www.youtube.com/@c", verificado: "2026-11-01" });
+const video = (id) => ({ url: `https://www.youtube.com/watch?v=${id}`, title: "t", creator: "c", channel: "https://www.youtube.com/@c", checked: "2026-11-01" });
 const ollama = { id: "ollama", name: "Ollama", repo: "ollama/ollama", en: {}, videos: [video("EXISTING001")] };
 const catalogOf = (items) => ({ items, packs: [] });
 const many = (n) => Array.from({ length: n }, (_, k) => ({ id: `item-${String(k).padStart(3, "0")}`, name: `Tool ${k}`, repo: `o/tool-${k}` }));
@@ -266,8 +266,8 @@ test("the comment escapes HTML and Markdown and mentions nobody (R15)", () => {
   for (const x of fixture("videos-list").items) assert.ok(!issue.includes(x.id) && !issue.includes(x.snippet.title));
   assert.match(issue, /YouTube Data API/);
   // Both languages carry the oEmbed instruction.
-  assert.match(issue, /faça a checagem oEmbed e copie `titulo`, `criador` e `canal`/);
-  assert.match(issue, /run the oEmbed check and copy `titulo`, `criador` and `canal`/);
+  assert.match(issue, /faça a checagem oEmbed e copie `title`, `creator` e `channel`/);
+  assert.match(issue, /run the oEmbed check and copy `title`, `creator` and `channel`/);
   // English first, then the Portuguese translation (github-surfaces R1).
   assert.ok(issue.indexOf("Once a week") < issue.indexOf("Uma vez por semana"));
 });

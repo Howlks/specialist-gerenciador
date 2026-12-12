@@ -100,7 +100,7 @@ describe('item drawer: tabs', () => {
   })
 
   it('"Vídeos" only exists for an item with videos; another item opens on the overview', () => {
-    const plain = ITEMS.find((m) => !videosToShow(m.videos, 'pt').length && !m.previa)!
+    const plain = ITEMS.find((m) => !videosToShow(m.videos, 'pt').length && !m.preview)!
     function Switch() {
       const { openItem } = useDrawer()
       return (
@@ -182,11 +182,11 @@ describe('item drawer: language', () => {
 describe('preview gallery', () => {
   const image = (src: string) => ({ src, alt: 'Texto alternativo da imagem', altEn: 'Alternative text of the image' })
   const preview = {
-    antes: image('/previas/x/antes.webp'),
-    depois: image('/previas/x/depois.webp'),
-    tarefa: 'Pedido de exemplo para a prévia do item',
-    tarefaEn: 'Example request for the item preview',
-    credito: { autor: 'Specialist Agent', licenca: 'proprio' },
+    before: image('/previas/x/antes.webp'),
+    after: image('/previas/x/depois.webp'),
+    task: 'Pedido de exemplo para a prévia do item',
+    taskEn: 'Example request for the item preview',
+    credit: { autor: 'Specialist Agent', licenca: 'proprio' },
   }
   it('thumbnails open a lightbox; arrows move, Esc closes and the focus goes back to the thumbnail', () => {
     render(<Providers><Preview id="p" preview={preview} /></Providers>)

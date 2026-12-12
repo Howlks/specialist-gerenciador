@@ -93,7 +93,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       <details className={m.more}>
         <summary>{t('pv.more')}</summary>
         <div className={m.moreBody}>
-          <Preview preview={p.previa} summary={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
+          <Preview preview={p.preview} summary={t('pv.emptyPack', mods.length, mods.map((id) => tx(byId[id], 'name')).join(', '), ptx(p, 'goal'))} />
           <Videos videos={packVideos(p, mods.map((id) => byId[id]!), lang)} />
         </div>
       </details>

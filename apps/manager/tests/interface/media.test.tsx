@@ -47,13 +47,13 @@ describe('preview and videos in the manager', () => {
     // A catalog whose `site` points elsewhere does not move the preview: the content policy only accepts SITE_ORIGIN.
     const store = createStore({ ...initialState(boot), lang: 'pt', catalog: { ...boot.catalog, site: 'https://outro.example' } })
     const img = (src: string) => ({ src, alt: 'Imagem de teste da prévia', altEn: 'Preview test image' })
-    const preview = (antes: string, depois: string, clipe?: string): PreviewData => ({
-      antes: img(antes),
-      depois: img(depois),
-      tarefa: 'Uma tarefa',
-      tarefaEn: 'A task',
-      ...(clipe ? { clipe: { ...img(clipe), segundos: 10 } } : {}),
-      credito: { autor: 'Equipe', licenca: 'proprio' },
+    const preview = (before: string, after: string, clip?: string): PreviewData => ({
+      before: img(before),
+      after: img(after),
+      task: 'Uma tarefa',
+      taskEn: 'A task',
+      ...(clip ? { clip: { ...img(clip), segundos: 10 } } : {}),
+      credit: { autor: 'Equipe', licenca: 'proprio' },
     })
     const show = (p: PreviewData) =>
       render(

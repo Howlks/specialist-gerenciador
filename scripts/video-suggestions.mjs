@@ -328,7 +328,7 @@ export function commentBody({ now, plan, stats, sections, repo = REPO }) {
   if (stats.quota) parts.push("", `> YouTube quota exhausted: the search stopped at \`${stats.stoppedAt ?? "videos.list"}\`; the next items wait for the next run. · Cota do YouTube esgotada: a busca parou em \`${stats.stoppedAt ?? "videos.list"}\`; os itens seguintes ficam para a próxima rodada.`);
   else if (stats.stoppedAt) parts.push("", `> YouTube refused the key: the search stopped at \`${stats.stoppedAt}\`. · O YouTube recusou a chave: a busca parou em \`${stats.stoppedAt}\`.`);
   else if (stats.failed) parts.push("", `> ${stats.failed} search(es) failed · ${stats.failed} busca(s) falharam.`);
-  const footer = `\n\nBefore adding one, follow [docs/PREVIEW.md](${previewUrl(repo)}): the oEmbed check is mandatory and the only source of \`titulo\`, \`criador\` and \`canal\`. This list is deleted after 28 days. · Antes de adicionar, siga o docs/PREVIEW.md: a checagem oEmbed é obrigatória e é a única fonte de \`titulo\`, \`criador\` e \`canal\`. Esta lista some em 28 dias.\n`;
+  const footer = `\n\nBefore adding one, follow [docs/PREVIEW.md](${previewUrl(repo)}): the oEmbed check is mandatory and the only source of \`title\`, \`creator\` and \`channel\`. This list is deleted after 28 days. · Antes de adicionar, siga o docs/PREVIEW.md: a checagem oEmbed é obrigatória e é a única fonte de \`title\`, \`creator\` e \`channel\`. Esta lista some em 28 dias.\n`;
   // Whole items only, in order, while the comment stays under MAX_COMMENT: a title is never cut (Developer Policies
   // III.C.5). The room kept for the note fits 24 ids.
   const noteRoom = 3000;
@@ -355,13 +355,13 @@ export function commentBody({ now, plan, stats, sections, repo = REPO }) {
 export function issueBody(repo = REPO) {
   return `Once a week, the **Suggest videos** robot looks on YouTube (YouTube Data API) for new videos about part of the catalog items and comments here. They are only suggestions: nothing gets into the catalog on its own.
 
-For each checked video: make sure it shows the tool, run the oEmbed check and copy \`titulo\`, \`criador\` and \`canal\` from its answer, as [docs/PREVIEW.md](${previewUrl(repo)}) says. Each comment is deleted after 28 days.
+For each checked video: make sure it shows the tool, run the oEmbed check and copy \`title\`, \`creator\` and \`channel\` from its answer, as [docs/PREVIEW.md](${previewUrl(repo)}) says. Each comment is deleted after 28 days.
 
 ---
 
 Uma vez por semana, o robô **Sugerir vídeos** procura no YouTube (YouTube Data API) vídeos novos sobre parte dos itens do catálogo e comenta aqui. São só sugestões: nada entra no catálogo sozinho.
 
-Para cada vídeo marcado: confira se ele mostra a ferramenta, faça a checagem oEmbed e copie \`titulo\`, \`criador\` e \`canal\` da resposta, como manda o [docs/PREVIEW.md](${previewUrl(repo)}). Cada comentário é apagado depois de 28 dias.
+Para cada vídeo marcado: confira se ele mostra a ferramenta, faça a checagem oEmbed e copie \`title\`, \`creator\` e \`channel\` da resposta, como manda o [docs/PREVIEW.md](${previewUrl(repo)}). Cada comentário é apagado depois de 28 dias.
 `;
 }
 

@@ -4,13 +4,13 @@
 
 export interface CreatorVideo {
   url: string
-  titulo: string
-  criador: string
+  title: string
+  creator: string
   /** Link to the channel or the profile. */
-  canal: string
-  idioma?: 'pt' | 'en'
+  channel: string
+  language?: 'pt' | 'en'
   /** When the link was checked (YYYY-MM-DD). */
-  verificado: string
+  checked: string
 }
 
 export interface PreviewImage {
@@ -21,14 +21,14 @@ export interface PreviewImage {
 }
 
 export interface Preview {
-  antes: PreviewImage
-  depois: PreviewImage
+  before: PreviewImage
+  after: PreviewImage
   /** The request made in both images. */
-  tarefa: string
-  tarefaEn: string
+  task: string
+  taskEn: string
   /** Short clip without sound (up to 20 seconds). */
-  clipe?: PreviewImage & { segundos: number }
-  credito: { autor: string; licenca: string; fonte?: string }
+  clip?: PreviewImage & { segundos: number }
+  credit: { autor: string; licenca: string; fonte?: string }
 }
 
 /** The only origins that may appear in a frame (they go in the frame-src of the content policy). */
@@ -58,7 +58,7 @@ export function videoPlayer(url: unknown): string | null {
 /** Videos that can be shown, the ones in the page language first. */
 export function videosToShow(videos: readonly CreatorVideo[] | undefined, lang: 'pt' | 'en'): CreatorVideo[] {
   const valid = (videos || []).filter((v) => videoPlayer(v.url))
-  const weight = (v: CreatorVideo) => (v.idioma === lang ? 0 : v.idioma ? 2 : 1)
+  const weight = (v: CreatorVideo) => (v.language === lang ? 0 : v.language ? 2 : 1)
   return valid.map((v, i) => ({ v, i })).sort((a, b) => weight(a.v) - weight(b.v) || a.i - b.i).map((x) => x.v)
 }
 

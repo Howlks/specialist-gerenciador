@@ -21,32 +21,32 @@ export function Preview({ preview, id, level = 3, headingClass = 'h4' }: Props) 
   const T = useT()
   const en = T.en
   if (!preview) return null
-  const c = preview.credito
+  const c = preview.credit
   const license = c.licenca === 'proprio' ? T.t('pv.own') : c.licenca
   return (
     <section className={s.section} aria-labelledby={id}>
       <H id={id} className={headingClass}>
         {T.t('pv.h')}
       </H>
-      <p className="note">{en ? preview.tarefaEn : preview.tarefa}</p>
+      <p className="note">{en ? preview.taskEn : preview.task}</p>
       <Gallery
         label={T.t('pv.h')}
         images={[
-          { src: preview.antes.src, alt: en ? preview.antes.altEn : preview.antes.alt, caption: T.t('pv.before') },
-          { src: preview.depois.src, alt: en ? preview.depois.altEn : preview.depois.alt, caption: T.t('pv.after') },
+          { src: preview.before.src, alt: en ? preview.before.altEn : preview.before.alt, caption: T.t('pv.before') },
+          { src: preview.after.src, alt: en ? preview.after.altEn : preview.after.alt, caption: T.t('pv.after') },
         ]}
       />
-      {preview.clipe && (
+      {preview.clip && (
         <video
           className={s.clip}
-          src={preview.clipe.src}
-          poster={preview.depois.src}
+          src={preview.clip.src}
+          poster={preview.after.src}
           muted
           playsInline
           loop
           controls
           preload="none"
-          aria-label={en ? preview.clipe.altEn : preview.clipe.alt}
+          aria-label={en ? preview.clip.altEn : preview.clip.alt}
         />
       )}
       <p className={s.credit}>

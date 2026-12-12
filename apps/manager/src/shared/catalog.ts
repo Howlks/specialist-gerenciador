@@ -51,7 +51,7 @@ export interface CatalogItem extends CoreItem {
   /** Creator videos (YouTube or Instagram), loaded only after the click. */
   videos?: CreatorVideo[]
   /** The same request without and with the item. */
-  previa?: Preview
+  preview?: Preview
   en?: ItemEnglish
   seg?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
@@ -71,7 +71,7 @@ export interface Pack extends CorePack {
   cover?: string
   pitch?: string
   videos?: CreatorVideo[]
-  previa?: Preview
+  preview?: Preview
   en?: { name?: string; goal?: string; pitch?: string; risco?: string; summary?: string }
 }
 

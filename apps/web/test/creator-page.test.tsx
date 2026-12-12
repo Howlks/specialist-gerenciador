@@ -26,7 +26,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 const creator = (name: string, channel: string): Creator => ({ name, channel, items: ['a'], videos: 1 })
-const video = (canal: string, url = 'https://www.youtube.com/watch?v=abcdefghijk', titulo = 'Um vídeo'): CreatorVideo => ({ url, titulo, criador: 'Ana', canal, verificado: '2026-11-09' })
+const video = (channel: string, url = 'https://www.youtube.com/watch?v=abcdefghijk', title = 'Um vídeo'): CreatorVideo => ({ url, title, creator: 'Ana', channel, checked: '2026-11-09' })
 const SLUG = 'deborahfolloni'
 const realConfig = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'data/config.json'), 'utf8'))
 

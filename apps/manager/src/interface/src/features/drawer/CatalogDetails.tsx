@@ -55,7 +55,7 @@ export function CatalogOverview({ item: m, measured }: { item: CatalogItem; meas
         </div>
       )}
       {v?.k === 'no' && <CloudOffer />}
-      <Preview preview={m.previa} summary={t('pv.emptyItem', lab('kinds', m.kind), tx(m, 'what'))} />
+      <Preview preview={m.preview} summary={t('pv.emptyItem', lab('kinds', m.kind), tx(m, 'what'))} />
     </>
   )
 }

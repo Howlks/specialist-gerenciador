@@ -68,7 +68,7 @@ describe('page headings', () => {
     expect(pack.querySelector('h3')).toBeNull()
     // Without a preview, the videos box is named by its summary and has no heading (preview-and-videos.md R8).
     for (const card of container.querySelectorAll('article[id^="pack-"]')) {
-      expect(card.querySelectorAll('h5').length > 0, card.id).toBe(!!packById(card.id.slice(5))?.previa)
+      expect(card.querySelectorAll('h5').length > 0, card.id).toBe(!!packById(card.id.slice(5))?.preview)
     }
   })
 })

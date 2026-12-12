@@ -23,14 +23,14 @@ export function creatorsOf(items: readonly { id: string; videos?: readonly Creat
   const byChannel = new Map<string, Creator>()
   for (const item of items) {
     for (const v of item.videos ?? []) {
-      const name = typeof v.criador === 'string' ? v.criador.trim() : ''
-      const channel = typeof v.canal === 'string' ? v.canal.trim().replace(/\/+$/, '') : ''
+      const name = typeof v.creator === 'string' ? v.creator.trim() : ''
+      const channel = typeof v.channel === 'string' ? v.channel.trim().replace(/\/+$/, '') : ''
       if (!name || !CHANNEL.test(channel) || !videoPlayer(v.url)) continue
       const key = channel.toLowerCase()
       let c = byChannel.get(key)
       if (!c) {
         c = { name, channel, items: [], videos: 0 }
-        if (v.idioma === 'pt' || v.idioma === 'en') c.lang = v.idioma
+        if (v.language === 'pt' || v.language === 'en') c.lang = v.language
         byChannel.set(key, c)
       }
       c.videos++
@@ -107,10 +107,10 @@ export function creatorVideos(items: readonly { id: string; videos?: readonly Cr
   const out: CreatorVideoLink[] = []
   for (const item of items) {
     for (const v of item.videos ?? []) {
-      const own = typeof v.canal === 'string' ? v.canal.trim().replace(/\/+$/, '').toLowerCase() : ''
-      const name = typeof v.criador === 'string' ? v.criador.trim() : ''
+      const own = typeof v.channel === 'string' ? v.channel.trim().replace(/\/+$/, '').toLowerCase() : ''
+      const name = typeof v.creator === 'string' ? v.creator.trim() : ''
       if (own !== key || !name || !videoPlayer(v.url)) continue
-      out.push({ item: item.id, title: (typeof v.titulo === 'string' && v.titulo.trim()) || v.url, url: v.url })
+      out.push({ item: item.id, title: (typeof v.title === 'string' && v.title.trim()) || v.url, url: v.url })
     }
   }
   return out
