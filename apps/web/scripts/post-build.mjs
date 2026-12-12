@@ -65,6 +65,17 @@ if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));
   process.exit(1);
 }
+// One share image per catalog item (site/share.md R6): a 1200 by 630 PNG at og/items/<id>.png.
+const pngSize = (file) => {
+  if (!existsSync(file)) return '';
+  const png = readFileSync(file);
+  return png.subarray(1, 4).toString() === 'PNG' ? png.readUInt32BE(16) + 'x' + png.readUInt32BE(20) : '';
+};
+const badImages = CATALOG.itens.map((m) => `og/items/${m.id}.png`).filter((f) => pngSize(join(OUT, f)) !== '1200x630');
+if (badImages.length) {
+  console.error('Export com imagem de compartilhar faltando ou errada: ' + badImages.join(', '));
+  process.exit(1);
+}
 const feedProblem = feedHashProblem(OUT);
 if (feedProblem) {
   console.error("Export com problema: " + feedProblem + ". Rode npm run data antes do build.");

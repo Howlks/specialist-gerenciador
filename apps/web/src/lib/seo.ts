@@ -60,8 +60,14 @@ export function routeMetadata(marca: PublicConfig['marca'], route: string, title
   }
 }
 
-/** An item page: its name as the title and what it does as the description, in Portuguese like the HTML (site/item-page.md R3). */
-export const itemMetadata = (marca: PublicConfig['marca'], item: Item): Metadata => routeMetadata(marca, itemRoute(item.id), item.name, item.what || item.sub || undefined)
+/** The share image of an item page, drawn at build time (site/share.md R6). */
+export const itemImage = (id: string) => `/og/items/${id}.png`
+
+/**
+ * An item page: its name as the title, what it does as the description, in Portuguese like the HTML, and its own share
+ * image (site/item-page.md R3, site/share.md R6).
+ */
+export const itemMetadata = (marca: PublicConfig['marca'], item: Item): Metadata => routeMetadata(marca, itemRoute(item.id), item.name, item.what || item.sub || undefined, itemImage(item.id))
 
 /** The size every cover has (site/pack-cover.md R1); `/og.png` has the same, so the screens reserve the space before it loads. */
 export const COVER_SIZE = { width: 1200, height: 630 } as const

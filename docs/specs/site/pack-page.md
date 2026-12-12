@@ -34,7 +34,7 @@ R12. The sitemap gets one entry per pack, `/packs/<id>`, with the page's alterna
 - `packages/core/src/media.ts:69` — `packVideos` (R4)
 - `scripts/courses.mjs:33` — `validateCourses`; `:73` — `buildPublicCourses`: `packs[]` (R5)
 - `apps/web/src/lib/config.ts:103` — `help` in the public config (R7)
-- `apps/web/src/lib/seo.ts:19` — `packRoute`; `:79` — `packMetadata`; `:44` — `routeMetadata`, with the image (R11)
+- `apps/web/src/lib/seo.ts:19` — `packRoute`; `:85` — `packMetadata`; `:44` — `routeMetadata`, with the image (R11)
 - `apps/web/src/features/files/public-files.ts:22` — `sitemapXml` (R12)
 - `apps/web/src/features/layout/PageTitle.tsx:34` — `titleOf`, the tab title in the page language (R11)
 - `apps/web/scripts/post-build.mjs:24` — `packPages`: the `packs/<id>/` folders and the export check (R1)

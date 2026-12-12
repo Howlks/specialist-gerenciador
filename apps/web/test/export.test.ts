@@ -13,6 +13,17 @@ const config = JSON.parse(readFileSync(join(ROOT, 'data/config.json'), 'utf8'))
 const all = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? all(join(d, n)) : [join(d, n)]))
 
 describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
+  it('one 1200 by 630 PNG share image per catalog item, and the item page points to it (site/share.md R6)', () => {
+    const catalog = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8'))
+    const bad = catalog.itens.map((m: { id: string }) => `og/items/${m.id}.png`).filter((f: string) => {
+      if (!existsSync(join(OUT, f))) return true
+      const png = readFileSync(join(OUT, f))
+      return png.subarray(1, 4).toString() !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630
+    })
+    expect(bad).toEqual([])
+    expect(read('items/superpowers.html')).toMatch(/<meta property="og:image" content="[^"]*\/og\/items\/superpowers\.png"/)
+  })
+
   it('has everything GitHub Pages, the CLI and the app need', () => {
     const files = ['.nojekyll', 'CNAME', '404.html', 'index.html', 'explore.html', 'packs.html', 'newsletter.html', 'setup.html', 'how-it-works.html', 'support.html', 'badge.html', 'pt/terms.html', 'terms.html', 'pt/privacy.html', 'privacy.html', 'pt/transparency.html', 'transparency.html', 'pt/security.html', 'security.html', 'pt/security/index.html', 'security/index.html', 'catalog.json', 'app.json', 'courses.json', 'community.json', 'feed.xml', 'feed.json', 'news.html', 'newsletter.xml', 'install.ps1', 'install.sh', 'badge/install.svg', 'badge/install-pt.svg', '.well-known/security.txt', 'robots.txt', 'sitemap.xml', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'logo.svg', 'logo-full-animated.svg', 'logo-full-dark-animated.svg', 'vendor/jszip.min.js', 'vendor/qrcode.js']
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
