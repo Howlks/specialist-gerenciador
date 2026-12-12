@@ -5,7 +5,7 @@
     "email": "hello@howlks.com"
   },
   "metadata": {
-    "description": "Specialist Agent no Claude Code: o conector que busca no catálogo, confere o PC e pede instalações ao gerenciador, sempre com confirmação."
+    "description": "Specialist Agent no Claude Code: o conector que busca no catálogo, confere o PC e pede instalações ao gerenciador, sempre com confirmação. Também oferece os plugins do catálogo, cada um preso ao commit analisado."
   },
   "plugins": [
     {
@@ -15,8 +15,52 @@
       "license": "MIT",
       "homepage": "https://specialistagent.com.br",
       "repository": "https://github.com/Howlks/specialist-gerenciador",
-      "keywords": ["catalog", "mcp", "package-manager", "skills", "plugins"],
+      "keywords": [
+        "catalog",
+        "mcp",
+        "package-manager",
+        "skills",
+        "plugins"
+      ],
       "category": "productivity"
+    },
+    {
+      "name": "chrome-devtools-mcp",
+      "description": "Do time do Chrome",
+      "source": {
+        "source": "github",
+        "repo": "ChromeDevTools/chrome-devtools-mcp",
+        "sha": "fa590dc689738fe3f19148be4c3de1e0664e951e"
+      }
+    },
+    {
+      "name": "expo",
+      "description": "Oficial da Expo: apps e jogos para celular",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/expo/skills.git",
+        "path": "plugins/expo",
+        "sha": "612db15b0997d15eb5632e768a85fd5c10d6e25f"
+      }
+    },
+    {
+      "name": "frontend-design",
+      "description": "Oficial da Anthropic",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/frontend-design",
+        "sha": "2129cb698e2d84db817eeb381d24d0c770a4d7fd"
+      }
+    },
+    {
+      "name": "unity",
+      "description": "Oficial da Unity: crie jogos com o Claude",
+      "source": {
+        "source": "github",
+        "repo": "Unity-Technologies/unity-agent-plugin",
+        "sha": "fa46de8591a2e9be4be75de54fb1fe7ca0e8f802"
+      }
     }
   ]
 }

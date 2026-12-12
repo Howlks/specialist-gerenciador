@@ -94,11 +94,19 @@ export interface CatalogItem {
   toolsSource?: ToolsSource
   /** Token estimate of the listed names and descriptions, written by the build (connector-tools.md R4). */
   toolsTok?: number
+  /** The item's Claude Code plugin, for the generated marketplace (site/install-with-ai.md R7). */
+  plugin?: PluginRef
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   avancado?: number | boolean
   risco?: string
   rede?: string
   [field: string]: unknown
+}
+
+/** `name` of the plugin's `.claude-plugin/plugin.json`; `folder`, its root relative to the repository root (`''` is the root). */
+export interface PluginRef {
+  name: string
+  folder: string
 }
 
 /**

@@ -24,6 +24,22 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # Claude Code's own check of the generated marketplace (docs/specs/site/install-with-ai.md R10), at a version
+      # published at least 7 days before. It needs no sign-in; its HOME is a temporary folder. A sample with a 12-hex
+      # sha must fail: the pinned version knows the full-commit sha.
+      - name: Validate the marketplace · Validar o marketplace
+        env:
+          HOME: ${{ runner.temp }}/claude-home
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-home/.claude
+          CLAUDE_CODE: '@anthropic-ai/claude-code@2.1.337'
+        run: |
+          npx -y "$CLAUDE_CODE" plugin validate .claude-plugin/marketplace.json
+          mkdir -p "$RUNNER_TEMP/short-sha/.claude-plugin"
+          node -e 'const m = require("./.claude-plugin/marketplace.json"); const p = m.plugins.find((x) => x.source && x.source.sha); p.source.sha = p.source.sha.slice(0, 12); console.log(JSON.stringify(m))' > "$RUNNER_TEMP/short-sha/.claude-plugin/marketplace.json"
+          if npx -y "$CLAUDE_CODE" plugin validate "$RUNNER_TEMP/short-sha/.claude-plugin/marketplace.json"; then
+            echo "A 12-hex sha passed: this Claude Code version does not check sha." >&2
+            exit 1
+          fi
 
   instalacao:
     name: Install test · Testar a instalação

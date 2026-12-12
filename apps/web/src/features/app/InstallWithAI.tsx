@@ -3,7 +3,7 @@
 // by item. The site only shows the path: the user copies and runs it, and nothing changes on the computer through the site.
 // The manager row is the caller's one-click links (`manager`), so the drawer, the pack page and My setup keep their own.
 import { useId, useRef, type ReactNode } from 'react'
-import type { Item } from '@/lib/catalog'
+import { PACKS, type Item } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { changeState, useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
@@ -28,7 +28,7 @@ interface Props {
 const chooseAI = (ia: WebAI | '') => changeState((e) => (e.ia === ia ? e : { ...e, ia }))
 
 /** The whole command text, then the copy button (R6). */
-function Commands({ item, commands }: { item: Item; commands: readonly string[] }) {
+function Commands({ label, commands, path }: { label: string; commands: readonly string[]; path: 'commands' | 'marketplace' | 'marketplace-add' }) {
   const T = useT()
   const notify = useToast()
   const field = useRef<HTMLPreElement>(null)
@@ -39,7 +39,7 @@ function Commands({ item, commands }: { item: Item; commands: readonly string[] 
   }
   return (
     <div className={s.line}>
-      <pre ref={field} className={s.cmd} tabIndex={0} aria-label={T.t('iwa.cmdAria', { x: T.name(item) })} data-path="commands">
+      <pre ref={field} className={s.cmd} tabIndex={0} aria-label={label} data-path={path}>
         {text}
       </pre>
       <Button size="sm" variant="pri" icon="copy" onClick={() => void copyText()}>
@@ -57,7 +57,13 @@ function PathRow({ item, path, named }: { item: Item; path: Exclude<WebPath, { k
         {named && <b>{T.name(item)}</b>}
         <SecuritySeal item={item} />
       </div>
-      {path.kind === 'commands' ? <Commands item={item} commands={path.commands} /> : <p className={s.builtin}>{T.t('iwa.builtin')}</p>}
+      {path.kind === 'commands' ? (
+        <Commands label={T.t('iwa.cmdAria', { x: T.name(item) })} commands={path.commands} path="commands" />
+      ) : path.kind === 'marketplace' ? (
+        <Commands label={T.t('iwa.cmdAria', { x: T.name(item) })} commands={[path.command]} path="marketplace" />
+      ) : (
+        <p className={s.builtin}>{T.t('iwa.builtin')}</p>
+      )}
     </li>
   )
 }
@@ -95,28 +101,37 @@ export function InstallWithAI({ items, manager, level = 3 }: Props) {
               {T.t('iwa.change')}
             </button>
           </div>
-          {ia === 'gerenciador' ? manager : <Paths ai={ia} items={items} />}
+          {ia === 'gerenciador' ? manager : <Paths ai={ia} items={items} marketplaceOpen={app.marketplaceOpen} />}
         </>
       )}
     </section>
   )
 }
 
-/** Item by item, in order; the items with no path together at the end (R5). A blocked item has no path here. */
-function Paths({ ai, items }: { ai: Exclude<WebAI, 'gerenciador'>; items: readonly Item[] }) {
+/**
+ * Item by item, in order; the items with no path together at the end (R5). A blocked item has no path here. The
+ * `marketplace add` comes once, at the top, when some item takes the marketplace row (R4).
+ */
+function Paths({ ai, items, marketplaceOpen }: { ai: Exclude<WebAI, 'gerenciador'>; items: readonly Item[]; marketplaceOpen: boolean }) {
   const T = useT()
   const open = items.filter((m) => !isBlocked(m))
-  const plan = webPlan(ai, open)
+  const plan = webPlan(ai, open, { marketplaceOpen, packs: PACKS })
   const none = [...plan.none, ...items.filter(isBlocked)]
   const named = items.length > 1
   return (
     <>
+      {plan.add && (
+        <div className={s.add}>
+          <p className="note">{T.t('iwa.addNote')}</p>
+          <Commands label={T.t('iwa.addAria')} commands={[plan.add]} path="marketplace-add" />
+        </div>
+      )}
       {plan.paths.length > 0 && (
         <>
           <ul className={s.rows}>
             {plan.paths.map(({ item, path }) => (path.kind === 'manager' ? null : <PathRow key={item.id} item={item} path={path} named={named} />))}
           </ul>
-          {plan.paths.some((p) => p.path.kind === 'commands') && <p className="note">{T.t('iwa.cmdNote')}</p>}
+          {plan.paths.some((p) => p.path.kind === 'commands' || p.path.kind === 'marketplace') && <p className="note">{T.t('iwa.cmdNote')}</p>}
         </>
       )}
       {none.length > 0 && (

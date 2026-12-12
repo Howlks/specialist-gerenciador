@@ -24,8 +24,11 @@ export interface PublicConfig {
   /** discord: the server invite, only https://discord.gg/<code> or https://discord.com/invite/<code>; empty hides it. */
   comunidade: { repositorio: string; giscus: Giscus; discord: string }
   analytics: { nome: string; token: string }
-  /** The local agent: version and the Release package (empty before the first published version). */
-  app: { versao: string; agente: { url: string; sha256: string }; porta: number }
+  /**
+   * The local agent: version and the Release package (empty before the first published version). marketplaceOpen: only
+   * `true` turns on the marketplace row of "Instalar na sua IA" (site/install-with-ai.md R11).
+   */
+  app: { versao: string; agente: { url: string; sha256: string }; porta: number; marketplaceOpen: boolean }
   /**
    * googlePickerAppId: the Google Cloud project number for the Picker; googlePickerKey: the browser key, only from the
    * build variable SA_GOOGLE_PICKER_KEY (never from the repository). Either one empty hides the Drive share (site/drive-share.md R1).
@@ -90,7 +93,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
     afiliados: { aviso: txt(aff.aviso), avisoEn: txt(obj(c.en).avisoAfiliado), nuvem: link(aff.nuvem), amazonTag: txt(aff.amazonTag), lojaPecas: link(aff.lojaPecas) },
     comunidade: { repositorio: normalizeRepo(obj(c.comunidade).repositorio), giscus: giscus(obj(c.comunidade).giscus, obj(obj(repo).discussions).giscusCategory), discord: discordInvite(obj(c.comunidade).discord) },
     analytics: { nome: txt(c.analytics), token: txt(c.analyticsToken) },
-    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta) },
+    app: { versao: /^\d+\.\d+\.\d+$/.test(txt(app.versao)) ? txt(app.versao) : '', agente: agentPackage(app.agente), porta: port(app.porta), marketplaceOpen: app.marketplaceOpen === true },
     conta: {
       googleClientIdWeb: txt(obj(c.conta).googleClientIdWeb),
       googlePickerAppId: /^\d{4,24}$/.test(txt(obj(c.conta).googlePickerAppId)) ? txt(obj(c.conta).googlePickerAppId) : '',

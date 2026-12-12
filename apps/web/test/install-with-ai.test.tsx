@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { ITEMS, type Item } from '@/lib/catalog'
+import { ITEMS, PACKS, type Item } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { STATE_KEY } from '@/lib/storage'
 import { _reloadState, changeState, readState } from '@/lib/state'
@@ -141,6 +141,43 @@ describe('the path (R4, R6)', () => {
     const none = box.querySelector('[data-path="none"]')!
     expect(within(none as HTMLElement).getByText(PT.name(NO_PATH))).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Copiar' })).toHaveLength(2)
+  })
+})
+
+describe('the marketplace row (R4, R11)', () => {
+  const OPEN = buildPublicConfig({ app: { marketplaceOpen: true } })
+  const FROM_MARKETPLACE = ITEMS.filter((m) => webPath('claude', m, { marketplaceOpen: true, packs: PACKS }).kind === 'marketplace' && securityLevel(m) && !isBlocked(m))
+  const [M1, M2] = FROM_MARKETPLACE as [Item, Item]
+
+  it('only true turns it on', () => {
+    expect(OPEN.app.marketplaceOpen).toBe(true)
+    for (const v of [undefined, 'true', 1, null]) expect(buildPublicConfig({ app: { marketplaceOpen: v } }).app.marketplaceOpen).toBe(false)
+  })
+
+  it('on: the marketplace add, whole, then the install line with the seal next to it', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    renderBox([M1], OPEN)
+    const add = screen.getByLabelText('Comando para adicionar o marketplace do Specialist Agent')
+    expect(add.textContent).toBe('claude plugin marketplace add Howlks/specialist-gerenciador')
+    const pre = screen.getByLabelText(`Comandos para instalar ${PT.name(M1)}`)
+    expect(pre.textContent).toBe(`claude plugin install ${M1.plugin!.name}@specialist-agent`)
+    expect(add.compareDocumentPosition(pre) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(pre.closest('li')!).getByText(PT.t(`seg.b.${securityLevel(M1)!}`))).toBeTruthy()
+  })
+
+  it('in a list the marketplace add shows once, at the top', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    renderBox([M1, NO_PATH, M2], OPEN)
+    expect(document.querySelectorAll('[data-path="marketplace-add"]')).toHaveLength(1)
+    expect(document.querySelectorAll('[data-path="marketplace"]')).toHaveLength(2)
+  })
+
+  it('off: the item falls to its own commands, with no marketplace add', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    renderBox([M1])
+    expect(document.querySelector('[data-path="marketplace-add"]')).toBeNull()
+    expect(document.querySelector('[data-path="marketplace"]')).toBeNull()
+    expect(screen.getByLabelText(`Comandos para instalar ${PT.name(M1)}`).textContent).toBe(M1.i.c!.join('\n'))
   })
 })
 

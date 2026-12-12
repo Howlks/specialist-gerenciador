@@ -205,6 +205,10 @@
      "claude plugin install frontend-design@claude-plugins-official"
     ]
    },
+   "plugin": {
+    "name": "frontend-design",
+    "folder": "plugins/frontend-design"
+   },
    "run": "No Claude Code, ela entra sozinha quando você pede uma tela ou um site.",
    "videos": [
     {
@@ -6441,6 +6445,10 @@
      "claude plugin marketplace add ChromeDevTools/chrome-devtools-mcp",
      "claude plugin install chrome-devtools-mcp@chrome-devtools-plugins"
     ]
+   },
+   "plugin": {
+    "name": "chrome-devtools-mcp",
+    "folder": ""
    },
    "run": "Peça para abrir o seu site e procurar erros ou lentidão.",
    "note": "Precisa do Google Chrome instalado.",
@@ -13894,6 +13902,10 @@
      "claude plugin install unity@claude-plugins-official"
     ]
    },
+   "plugin": {
+    "name": "unity",
+    "folder": ""
+   },
    "run": "Peça ao Claude Code: crie um jogo novo na Unity. Ele instala o Unity CLI e o Editor quando precisar.",
    "note": "Precisa de uma conta Unity. A licença é a Unity Companion License, feita para projetos na Unity.",
    "access": "conta",
@@ -14145,6 +14157,10 @@
     "c": [
      "claude plugin install expo@claude-plugins-official"
     ]
+   },
+   "plugin": {
+    "name": "expo",
+    "folder": "plugins/expo"
    },
    "run": "Peça ao Claude Code um app ou um jogo simples com Expo. Ele também ajuda a publicar nas lojas.",
    "note": "Gerar e publicar pelos serviços EAS da Expo pode ser pago; o build no seu PC é grátis.",

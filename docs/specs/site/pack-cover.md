@@ -24,7 +24,7 @@ R8. The manager's Packs screen uses the same covers, read from the site at its f
 - `scripts/covers.mjs:61` — `coverProblems` (R2); `:94` — `coverOf`: the pack's file, otherwise its theme's (R3)
 - `scripts/validate.mjs:260` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
-- `scripts/data.mjs:343` — `readInputs`, which reads the folder; `:268` — `generateData` (R2, R3)
+- `scripts/data.mjs:347` — `readInputs`, which reads the folder; `:271` — `generateData` (R2, R3)
 - `apps/web/src/lib/seo.ts:228` — `packCover`; `:235` — `packMetadata` (R3, R4)
 - `apps/web/src/features/packs/PackCard.tsx:82` — `PackCover`, on the card and on the pack page (R3, R5, R7)
 - `apps/web/src/features/packs/Packs.tsx:40` — `List`, which marks the first card of the list (R5)

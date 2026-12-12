@@ -57,7 +57,8 @@
    "sha256": "f8075df21066f41af9c16d0d32e63c1c6a415ab98d390129d406026d50f9c1ff"
   },
   "porta": 47821,
-  "videoThumbnails": false
+  "videoThumbnails": false,
+  "marketplaceOpen": true
  },
  "conta": {
   "googleClientIdWeb": "906855993915-eigr5hadevv8fovidh7uest791b9v3es.apps.googleusercontent.com",

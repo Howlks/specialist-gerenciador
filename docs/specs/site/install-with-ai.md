@@ -1,50 +1,65 @@
 # Install with your AI
 
-> Status: ready · Area: site and core
+> Status: ready · Area: site, core and operations
 
 ## What it does
 
 The item drawer, the item page, the pack page and My setup have an "Instalar na sua IA" ("Install in your AI") box.
-It asks once which AI the user has and then shows the path that AI accepts, item by item: the manager's "Instalar" button, the item's own commands, "Já vem no Claude" ("Already in Claude"), or "Sem caminho nesta IA" ("No path in this AI") with today's path.
+It asks once which AI the user has and then shows the path that AI accepts, item by item: the manager's "Instalar" button, the generated marketplace, the item's own commands, "Já vem no Claude" ("Already in Claude"), or "Sem caminho nesta IA" ("No path in this AI") with today's path.
 The site only shows the path. The user copies and runs it; nothing changes on the computer through the site.
-This is slice 1 of `planned/install-from-web.md`: the marketplace, the `.zip` and the Cursor and VS Code links are still there.
+The repository is also a Claude Code marketplace generated from the public catalog: the house plugin and the offerable catalog plugins, each pinned to the analyzed commit.
+Slices 1 and 2 of `planned/install-from-web.md`: the `.zip` and the Cursor and VS Code links are still there.
 
 ## Rules
 
 R1. The AI lives in the `ia` field of `specialist-agent-v1` ([local-state.md](local-state.md) R1): `gerenciador`, `claude` (Claude Code, the same id as the controller's), `claude-web` (the Claude chat), `cursor` or `vscode`. On read, any other value, or a value that is not text, becomes `''`. The choice stays after reloading the page.
-R2. The AI list, the table of R4 and the list rule of R5 live in `packages/core/src/web-install.ts`, with no `node:*` and no `core/node/*` import, so the site and later the hosted connector use the same functions.
+R2. The AI list, the table of R4, the list rule of R5, the offer of R8 and the generator of R9 live in `packages/core/src/web-install.ts`, with no `node:*` and no `core/node/*` import, so the site, `scripts/data.mjs` and later the hosted connector use the same functions.
 R3. `gerenciador` is in the list only with a published agent (a valid `app.agente.url`, [one-click.md](one-click.md) R1), and then it is the first one. A saved `gerenciador` without a published agent counts as `''`, so the box asks again. With `gerenciador`, the box shows the screen's own one-click links: in the drawer and on the item page the "Instalar com um clique" ("Install in one click") and "Remover" ("Remove") links ([one-click.md](one-click.md) R12), on the pack page the pack's links (R15) and in My setup the manager card (R16). With any other AI there is no `specialist-agent://` button in the box.
 R4. With `ia` empty the box asks "Qual IA você usa?" ("Which AI do you use?") with one button per AI of R3 and shows no path. With `ia` set it shows the AI's name after "Caminho para:" ("Path for:"), the path, and "Trocar IA" ("Change AI"), which empties `ia` and asks again. The first row of the table that matches the AI and the item applies:
 
 | `ia` | Item | Path |
 | --- | --- | --- |
 | `gerenciador` | any item | the one-click links of R3 |
+| `claude` | offerable (R8) with `plugin` (R7), with `app.marketplaceOpen` (R11) | `claude plugin marketplace add Howlks/specialist-gerenciador`, then `claude plugin install <plugin.name>@specialist-agent` |
 | `claude` | `kind` `plugin`, `mod`, `skill` or `mcp`, with `ccpc` in `env`, `i.t` `cmd` and at least one command in `i.c` | the commands of `i.c`, in order |
 | `claude-web` | `chat` equal to `builtin` | "Já vem no Claude" |
 | any | the rest, including every `cursor` and `vscode` item | "Sem caminho nesta IA" and today's path (the manager or the install script) |
 
 An item curation blocked (`seg.revisado.bloqueado`) has no path in the box, whatever the AI.
-R5. In a pack and in My setup the box applies the table item by item, in the list order (the pack's items; the My setup items still to install). The items with a path come first, each with its name; the items with no path go together at the end, under one "Sem caminho nesta IA". My setup with nothing to install shows the manager card with no box.
-R6. A command path shows the whole text before the copy button: every command of `i.c`, one per line, with no `…` and no CSS truncation (the box wraps the text). The item's `SecuritySeal` sits next to the path, for commands and for "Já vem no Claude".
+R5. In a pack and in My setup the box applies the table item by item, in the list order (the pack's items; the My setup items still to install). The `marketplace add` shows once, at the top, when some item takes that row. The items with a path come first, each with its name; the items with no path go together at the end, under one "Sem caminho nesta IA". My setup with nothing to install shows the manager card with no box.
+R6. A command path (the `marketplace add`, the install line and `i.c`) shows the whole text before the copy button: every command, one per line, with no `…` and no CSS truncation (the box wraps the text). The item's `SecuritySeal` sits next to the path, for commands and for "Já vem no Claude".
+R7. Optional item field `plugin`, `{ name, folder }`: `name` from the plugin's `.claude-plugin/plugin.json`, `folder` the plugin root relative to the `repo` root (`''` is the root). `scripts/validate.mjs` and `validateCatalog` use the core rule (`pluginProblems`): no other key, `name` in `^[a-z0-9][a-z0-9-]*$`, not `specialist-agent` and not repeated in the catalog, `folder` empty or segments joined by `/`, with no `.`, `..`, `\` or leading `/`. Curation fills it only when the item's own `i.c` and the repository at `seg.commit` confirm both.
+R8. Offerable is the item with a 40-hex `seg.commit`, an effective level other than `risco` (`seg.revisado.nivel` over `seg.nivel`), not blocked by curation and with `isAdvancedItem(item, packs)` false: an advanced-use item asks for the acceptance of `operations/catalog-security.md` R14 and stays in the manager. Level `atencao` stays offerable, with the seal in the R9 `description` and next to the path (R6).
+R9. `scripts/data.mjs` writes `.claude-plugin/marketplace.json` from the public catalog (the same as `catalog/catalog.json`), with no network: the top and the house plugin of `core/plugin-and-marketplace.md` R1 and R11; then, in `id` order, one entry per offerable item with `plugin`: `name` `plugin.name`, `description` `sub` (plus ` [Selo: atenção]` at `atencao`), `source` `{ source: "github", repo, sha: seg.commit }` when `folder` is `''`, else `{ source: "git-subdir", url: "https://github.com/<repo>.git", path: folder, sha: seg.commit }`. The same catalog gives the same file, byte for byte.
+R10. The `validar` job of `.github/workflows/validar.yml` runs `claude plugin validate .claude-plugin/marketplace.json` through `npx`, with `@anthropic-ai/claude-code` at an exact version published at least 7 days before (`2.1.337`), and a temporary `HOME`: it needs no sign-in. An error fails the job; a sample with a 12-hex `sha` that passes fails it too.
+R11. `app.marketplaceOpen` in `data/config.json` (only `true` counts) turns on the marketplace row of R4. Off, the item falls to the next row; `marketplace.json` is generated and validated the same way. It is on: the repository is public, which `marketplace add` needs.
 
 ## Files
 
-- `packages/core/src/web-install.ts:5` — `WEB_AIS`; `:9` — `readAI` (R1); `:14` — `aiChoices`; `:19` — `effectiveAI` (R3); `:44` — `webPath`, the table (R4); `:55` — `webPlan`, item by item (R5)
+- `packages/core/src/web-install.ts:10` — `WEB_AIS`; `:14` — `readAI` (R1); `:19` — `aiChoices`; `:24` — `effectiveAI` (R3); `:54` — `isOfferable` (R8); `:93` — `webPath`, the table (R4); `:112` — `webPlan`, item by item, with the single `marketplace add` (R5); `:159` — `buildMarketplace` (R9)
+- `packages/core/src/catalog.ts:77` — `pluginProblem`, `:88` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
+- `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
+- `data/config.json` and `apps/web/src/lib/config.ts:96` — `app.marketplaceOpen` (R11)
 - `apps/web/src/lib/state.ts:113` — `ia` in `clearState` (R1)
-- `apps/web/src/features/app/InstallWithAI.tsx:65` — `InstallWithAI`, the choice and the path; `:31` — `Commands`, the whole text and the copy (R6); `:106` — `Paths`, the list (R5)
+- `apps/web/src/features/app/InstallWithAI.tsx:71` — `InstallWithAI`, the choice and the path; `:31` — `Commands`, the whole text and the copy (R6); `:115` — `Paths`, the list and the `marketplace add` (R5)
 - `apps/web/src/features/app/InstallWithAI.module.css` — the command box that wraps (R6)
 - `apps/web/src/lib/i18n/texts/install-with-ai.ts` — the texts, in Portuguese and English
 - `apps/web/src/features/drawer/ItemDrawer.tsx:251` — the box in the "Instalar" tab, with the item's one-click links as the manager row
 - `apps/web/src/features/packs/PackPage.tsx:78` — the box on the pack page; `apps/web/src/features/packs/PackCard.tsx:62` — `PackOneClick`, the pack's one-click links
 - `apps/web/src/features/setup/InstallPanel.tsx:90` — the box in My setup, with the manager card
+- `.github/workflows/validar.yml:27` — the `claude plugin validate` step (R10)
 
 ## Tests
 
-- `packages/core/test/web-install.test.ts` — R1: only the five values; R3: `gerenciador` only with an agent and first; R4: one sample item per row, `cursor` and `vscode` with no path; R5: the list order with the items with no path apart; R2: no `node:` and no `core/node` import
-- `apps/web/test/install-with-ai.test.tsx` — R1: an invalid saved value becomes `''`; R3, R4: asks with `ia` empty, `gerenciador` only with a published agent and first, a saved `gerenciador` without an agent asks again, the choice saved and read again after reloading, "Trocar IA"; R4, R6: the whole command text before the copy button with the seal, no truncation in the CSS, "Já vem no Claude", "Sem caminho nesta IA"; R5: the list order; pack page: the one-click links only with `gerenciador`
+- `packages/core/test/web-install.test.ts` — R1: only the five values; R3: `gerenciador` only with an agent and first; R4: one sample item per row, the marketplace row before `i.c`, off or out of the offer falls through, `cursor` and `vscode` with no path; R5: the list order, a single `marketplace add`; R7: the field rule; R8: the offer, a `risco` review over an `ok` seal, a block and an item only in advanced packs; R9: house first, `id` order, both sources, the seal, the same text twice; R2: no `node:` and no `core/node` import
+- `packages/cli/test/marketplace.test.ts` — R9: the file equals the one generated from `catalog/catalog.json`, the house plugin first, every other entry `github` or `git-subdir` with the item's 40-hex commit, every offerable item with `plugin` in it and no other
+- `apps/web/test/install-with-ai.test.tsx` — R1: an invalid saved value becomes `''`; R3, R4: asks with `ia` empty, `gerenciador` only with a published agent and first, a saved `gerenciador` without an agent asks again, the choice saved and read again after reloading, "Trocar IA"; R4, R6: the whole command text before the copy button with the seal, no truncation in the CSS, "Já vem no Claude", "Sem caminho nesta IA"; R5: the list order; R11: only `true`, the `marketplace add` once on top and the install line with the seal, off falls to `i.c`; pack page: the one-click links only with `gerenciador`
 - `apps/web/test/pack-page.test.tsx` and `apps/web/test/one-click.test.tsx` — the pack's one-click links with `ia` `gerenciador`
-- No test: the box in the drawer and in My setup (only on the pack page and on its own).
+- R10 is proven in the CI step, with the short-`sha` sample.
+- No test: the box in the drawer and in My setup (only on the pack page and on its own); a real `marketplace add` and install in Claude Code.
 
 ## Known failures
 
 - With `ia` empty, the drawer, the pack page and My setup no longer show the one-click links until the user picks `gerenciador`: one more click than before for whoever already uses the manager.
+- Only items with a released commit are offerable: `frontend-design`, `chrome-devtools`, `unity` and `expo` have `plugin`. `unreal` is out: `claude plugin validate` warns that its name reads as Anthropic's own (suspected: a third-party marketplace may refuse it).
+- Suspected: whoever already has the same plugin from its own marketplace (`frontend-design@claude-plugins-official`, `chrome-devtools-mcp@chrome-devtools-plugins`) and installs it here ends up with two.

@@ -4,7 +4,7 @@
 
 ## What it does
 
-Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing. A `repo` or `skilldir` item with a released commit installs and updates to that commit (`seg.commit`, `core/install-plan.md` R25 and R6 here); the others take the HEAD of the third-party repository. The security seal blocks nothing here: blocking comes with `planned/security-phase-2.md` R13 and, for marketplace plugins, the pinned commit with `planned/install-from-web.md` R1.
+Builds the steps of each action and puts them in the queue. The install plan comes from the core (`packages/core/src/plan.ts`). The other actions depend on the type of the installed thing. A `repo` or `skilldir` item with a released commit installs and updates to that commit (`seg.commit`, `core/install-plan.md` R25 and R6 here); the others take the HEAD of the third-party repository. The security seal blocks nothing here: blocking comes with `planned/security-phase-2.md` R13 and, for marketplace plugins, the pinned commit with `site/install-with-ai.md` R9.
 
 ## Rules
 

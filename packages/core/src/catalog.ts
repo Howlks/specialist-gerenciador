@@ -64,6 +64,41 @@ function checkInstall(i: unknown): string {
   }
 }
 
+/** The name the house plugin and the generated marketplace use (site/install-with-ai.md R7): no catalog plugin takes it. */
+export const HOUSE_PLUGIN = 'specialist-agent'
+const PLUGIN_NAME_RE = /^[a-z0-9][a-z0-9-]*$/
+const PLUGIN_FOLDER_RE = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/
+
+/**
+ * The optional item field `plugin`, `{ name, folder }` (site/install-with-ai.md R7): the `name` of the plugin's
+ * `.claude-plugin/plugin.json` and the plugin root relative to the repository root (`''` is the root). '' when it is
+ * fine; the repeated name is checked across the catalog by `pluginProblems`.
+ */
+export function pluginProblem(p: unknown): string {
+  if (!isObj(p) || Object.keys(p).some((k) => k !== 'name' && k !== 'folder')) return '"plugin" must be { name, folder }'
+  if (typeof p.name !== 'string' || !PLUGIN_NAME_RE.test(p.name) || p.name === HOUSE_PLUGIN) return `"plugin.name" must match ${PLUGIN_NAME_RE.source} and not be "${HOUSE_PLUGIN}"`
+  const folder = p.folder
+  if (typeof folder !== 'string' || (folder !== '' && (!PLUGIN_FOLDER_RE.test(folder) || folder.split('/').some((s) => s === '.' || s === '..')))) {
+    return '"plugin.folder" must be "" or a relative folder, with "/", without "..", "\\" or a leading "/"'
+  }
+  return ''
+}
+
+/** Every `plugin` problem of a list of items, the repeated `plugin.name` included; `where` names the item. */
+export function pluginProblems(items: readonly unknown[], where: (m: Obj, n: number) => string): string[] {
+  const e: string[] = []
+  const names = new Set<string>()
+  items.forEach((m, n) => {
+    if (!isObj(m) || m.plugin === undefined) return
+    const problem = pluginProblem(m.plugin)
+    if (problem) return void e.push(`${where(m, n)}: ${problem}`)
+    const name = String((m.plugin as Obj).name)
+    if (names.has(name)) e.push(`${where(m, n)}: "plugin.name" "${name}" is repeated in the catalog`)
+    names.add(name)
+  })
+  return e
+}
+
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
 /** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
 export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFuture?: boolean } = {}): string[] {
@@ -106,6 +141,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     if (isObj(m.seg) && m.seg.commit !== undefined && !(typeof m.seg.commit === 'string' && COMMIT_RE.test(m.seg.commit))) e.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
     e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null))
   })
+  e.push(...pluginProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   for (const m of items) {
     if (!isObj(m)) continue
     for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(`${String(m.id)}: depende de "${d}", que não está no catálogo`)
@@ -410,7 +446,7 @@ export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | unde
  * regular pack. So Ghidra (only in the reverse engineering packs) carries the pack warning even when installed alone,
  * through an SA- code or through "completar pack", and Chrome DevTools (also in a games pack) does not.
  */
-export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {
+export function advancedPacksOf<P extends Pick<Pack, 'avancado'> & { mods: readonly string[] }>(id: string, packs: readonly P[]): P[] {
   const containing = packs.filter((p) => p.mods.includes(id))
   return containing.length && containing.every((p) => isAdvanced(p)) ? containing : []
 }
@@ -437,7 +473,8 @@ export const planHasAdvanced = (planned: readonly string[], active: readonly str
   advancedItems(active, byId).length > 0 || advancedPacksForPlan(planned, active, packs).length > 0
 
 /** Advanced use item, by its own mark or by only existing in advanced use packs. */
-export const isAdvancedItem = (m: CatalogItem | undefined, packs: readonly Pack[]): boolean => !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
+export const isAdvancedItem = (m: (Pick<CatalogItem, 'id' | 'avancado'>) | undefined, packs: readonly (Pick<Pack, 'avancado'> & { mods: readonly string[] })[]): boolean =>
+  !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
 /** The packs whose items are all in the list (My setup, or what one computer has installed), in catalog order. A pack with no item is never complete. */
 export function completePacks<P extends { mods: readonly string[] }>(ids: Iterable<string>, packs: readonly P[]): P[] {

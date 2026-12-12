@@ -127,6 +127,8 @@ export interface Item {
   /** The same request without and with the item. */
   previa?: Preview
   en?: TextsEn
+  /** The item's Claude Code plugin in the generated marketplace (site/install-with-ai.md R7). */
+  plugin?: { name: string; folder: string }
   /** Advanced use: shows the "risco" warning (and "rede", when the item opens a network port) before installing. */
   avancado?: number | boolean
   risco?: string

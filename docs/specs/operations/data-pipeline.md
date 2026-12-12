@@ -9,7 +9,7 @@
 ## Rules
 
 R1. Input, edited by hand or by a robot: `data/catalog.json`, `data/stats.json`, `data/config.json`, `data/courses.json`, `data/security.json`, `data/security-review.json`. The cover files of `apps/web/public/covers/` are an input too: the build reads their names (`site/pack-cover.md` R3). So are the `.md` files of `data/newsletter/` (R25). `data/changes.json` is not an input of the data build: the site reads it directly for `/feed.xml` (`operations/catalog-changes-feed.md`).
-R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/courses.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`, `catalog/tips.json` (the approved community tips, `community-tips.md` R11; a `data/tips.json` without `version: 1` and a `tips` list stops the build). Do not edit by hand.
+R2. Output, always generated: `catalog/catalog.json`, `catalog/app.json`, `catalog/courses.json`, `catalog/npm.json`, `catalog/repo.json`, `catalog/community.json`, `catalog/newsletter.json`, `catalog/tips.json` (the approved community tips, `community-tips.md` R11; a `data/tips.json` without `version: 1` and a `tips` list stops the build), and outside `catalog/` the Claude Code marketplace `.claude-plugin/marketplace.json` (`site/install-with-ai.md` R9). Do not edit by hand.
 R3. Any validation problem stops everything with exit code 1, the message `Dados parados` and the list of problems. Nothing is written halfway. The data build also runs the core validation (`packages/core/src/catalog.ts`) on the public catalog, the one a downloaded catalog goes through in the terminal, the manager and the connector, so the build never publishes a catalog they would refuse. A file in `data/` with invalid JSON (`data/courses.json` included) is reported by name under `Dados parados`.
 R4. `catalog.json`: each item gets complete `os`, `deps` and `need`, `gh` (from the stats), `seg` (security seal), when the security scan read its repository, `tok` (token estimate, `operations/catalog-security.md` R28) and, when the stats know the weekly gain, `trending` (`core/catalog-format.md` R22).
 R5. `updatedAt` of the public catalog is the stats' `atualizadoEm`. `site` comes from `config.marca.url`.
@@ -36,7 +36,7 @@ R25. `newsletter.json` holds the published newsletters, with English keys: `{ is
 
 ## Files
 
-- `scripts/data.mjs:268` — `generateData`; `:343` — `readInputs`; `:356` — `main`; `:42` — `npmVersion`; `:57` — `repoStats`; `:113` — `mergeContributors`; `:160` — `contributorList` (R23); `:284` — `createHash`, the `catalogo.sha256` of the feed (R7)
+- `scripts/data.mjs:271` — `generateData`; `:347` — `readInputs`; `:360` — `main`; `:45` — `npmVersion`; `:60` — `repoStats`; `:116` — `mergeContributors`; `:163` — `contributorList` (R23); `:287` — `createHash`, the `catalogo.sha256` of the feed (R7)
 - `packages/core/src/community.ts` — `readCommunityPacks` and `buildCommunityFeed` (R24)
 - `packages/core/src/newsletter.ts` — `newsletterIssues` (R25)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`; `:17` — `sealOf`; `:36` — `gateRisk`
