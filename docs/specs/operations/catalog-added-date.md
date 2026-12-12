@@ -20,7 +20,7 @@ R9. The item's security tab (drawer and page) and the pack page show "No catálo
 
 ## Files
 
-- `scripts/added.mjs:21` — `nextAdded`; `:31` — `addedDay`; `:37` — `readStored`; `:43` — `seedFromHistory`; `:64` — `run` (R2 to R5, R7)
+- `scripts/added.mjs:21` — `nextAdded`; `:31` — `addedDay`; `:47` — `readStored`; `:53` — `seedFromHistory`; `:74` — `run` (R2 to R5, R7)
 - `data/added.json` — the days
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R6)
 - `packages/core/src/types.ts` and `apps/web/src/lib/catalog/types.ts` — `added` on items and packs

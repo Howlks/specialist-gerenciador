@@ -4,7 +4,7 @@
 // git history (the Actions checkout is shallow), except `--seed`, run once by hand on a full clone.
 // Usage: node scripts/added.mjs [--seed]  (or npm run added)
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,10 +33,20 @@ export function addedDay(added, kind, id, today) {
   return isDay(day) ? day : today;
 }
 
+/** The text of a file, or null when it does not exist (read once, with no check before it). */
+function readText(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+
 /** The stored file, or null when it does not exist. Invalid JSON throws (R5). */
 export function readStored(file = ADDED_FILE) {
-  if (!existsSync(file)) return null;
-  return JSON.parse(readFileSync(file, "utf8"));
+  const raw = readText(file);
+  return raw === null ? null : JSON.parse(raw);
 }
 
 /** The first day of each id in the git history of data/catalogo.json, oldest commit first (R7). Needs a full clone. */
@@ -62,12 +72,13 @@ const text = (value) => JSON.stringify(value, null, 1) + "\n";
 
 /** Runs on data/ and writes the file when it changes (R5). Returns how many ids came in and left. */
 export function run({ file = ADDED_FILE, date = new Date().toISOString().slice(0, 10), catalogo, seed = false } = {}) {
-  const stored = seed ? seedFromHistory() : readStored(file);
+  const current = readText(file);
+  const stored = seed ? seedFromHistory() : current === null ? null : JSON.parse(current);
   const next = nextAdded(stored, catalogo || JSON.parse(readFileSync(join(ROOT, "data", "catalogo.json"), "utf8")), date);
   const count = (kind, a, b) => Object.keys(a?.[kind] || {}).filter((id) => !(id in (b?.[kind] || {}))).length;
   const came = count("items", next, stored) + count("packs", next, stored);
   const left = count("items", stored, next) + count("packs", stored, next);
-  if (existsSync(file) && readFileSync(file, "utf8") === text(next)) return { written: false, came, left };
+  if (current === text(next)) return { written: false, came, left };
   writeFileSync(file, text(next));
   return { written: true, came, left };
 }
