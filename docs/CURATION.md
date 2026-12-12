@@ -53,6 +53,10 @@ An issue with the `tip` label is a short tip about a catalog item, sent from the
 
 An issue with the `course` label is a creator asking to show a course on their page (`docs/specs/site/creator-courses.md`). Check that the channel is the one the catalog links and that the person speaks for it (a link to the issue from the channel's description or a pinned comment is enough), open the sales page, then add `{ "channel", "title", "url", "lang" }` to `data/creator-courses.json`, with `"en": { "title" }` when the course has an English title. Set `"affiliate": true` only when the link is an affiliate link of the person who keeps the project; the page then shows the affiliate notice. The data build stops on a channel the catalog does not link and on a fourth course for one channel.
 
+## Supporters
+
+A request comes as an issue from the supporter form (`supporter.yml`, label `curation`). Add an entry to `data/supporters.json` only after checking the support (Pix received, or the GitHub Sponsors list) and only with the consent box ticked: `name` as asked, `since` as `AAAA-MM`, `via` (`pix`, `sponsors` or `other`) and `url` only if they gave an https link. Never write an amount, e-mail, Pix key or any payment detail; the file refuses any other field. If the issue carries personal data, edit it out before closing. Remove the entry the same day the person closes the issue or asks to leave. Rules: [specs/site/supporters.md](specs/site/supporters.md).
+
 ## Catalog changes feed
 
 `data/changes.json` keeps what changed in the catalog: items added, removed, with a new seal, version or name, and items that stopped (archived or with no push for a year). The catalog and security robots update it on each run (`node scripts/changes.mjs`, or `npm run changes`), comparing with the snapshot in the same file, and the site publishes it as `/feed.xml`. Do not edit the file by hand; an item added by a merge shows in the feed on the next robot run (`docs/specs/operations/catalog-changes-feed.md`).

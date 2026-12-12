@@ -1,0 +1,45 @@
+name: Show me as a supporter · Aparecer como apoiador
+description: "Ask to show your name on the supporters list of the site. Amounts never show. · Peça para o seu nome aparecer na lista de quem apoia, no site. Valores nunca aparecem."
+title: "Supporter · Apoiador: "
+labels: [curation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only the name (and the link, if you give one) shows on the site, with the month you started. Never the amount. Curation checks the support before adding you. To leave the list, close this issue or open another one.
+        Do not write your Pix key, e-mail, phone or any payment detail here: this page is public.
+
+        ---
+
+        Só o nome (e o link, se você der) aparece no site, com o mês em que começou. Nunca o valor. A curadoria confere o apoio antes de incluir. Para sair da lista, feche esta issue ou abra outra.
+        Não escreva aqui a sua chave Pix, e-mail, telefone nem dado de pagamento: esta página é pública.
+  - type: input
+    id: name
+    attributes:
+      label: "Name to show · Nome que vai aparecer"
+      description: "Up to 60 characters; a nickname is fine. · Até 60 letras; pode ser apelido."
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: "Your page (optional) · Sua página (opcional)"
+      description: "An https link: site, GitHub or social profile. · Um link https: site, GitHub ou perfil."
+      placeholder: "https://"
+  - type: dropdown
+    id: via
+    attributes:
+      label: "How you support · Como você apoia"
+      options:
+        - "GitHub Sponsors"
+        - "Pix"
+        - "Other · Outro"
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: "Consent · Consentimento"
+      options:
+        - label: "I want my name on the public list, without the amount. · Quero o meu nome na lista pública, sem o valor."
+          required: true

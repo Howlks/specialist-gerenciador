@@ -266,7 +266,7 @@ const quoted = (s) => s.trim().replace(/^"(.*)"$/, "$1");
 test("issue forms: English first, the field ids kept, labels that exist (R5)", () => {
   const dir = new URL(".github/ISSUE_TEMPLATE/", ROOT);
   const forms = readdirSync(dir).filter((f) => f.endsWith(".yml") && f !== "config.yml").sort();
-  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "pack.yml", "report.yml", "suggest-project.yml", "tip.yml"]);
+  assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "pack.yml", "report.yml", "suggest-project.yml", "supporter.yml", "tip.yml"]);
   // The site's prefill links and the parsers read these ids.
   const expected = {
     "bug.yml": ["onde", "oque", "passos", "versao", "sistema", "registro", "cuidado"],
@@ -275,6 +275,7 @@ test("issue forms: English first, the field ids kept, labels that exist (R5)", (
     "pack.yml": ["codigo", "itens", "objetivo", "regras"],
     "report.yml": ["pagina", "problema", "detalhes", "cuidado"],
     "suggest-project.yml": ["repositorio", "motivo", "uso", "regras"],
+    "supporter.yml": ["name", "link", "via", "consent"],
     "tip.yml": ["about", "tip", "rules"],
   };
   for (const f of forms) {

@@ -9,6 +9,7 @@ import { legalLink } from '@/lib/pages'
 import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
 import { Pix } from './SupportDialog'
+import { SUPPORTERS, supporterFormUrl, type Supporter } from './supporters'
 import s from './Support.module.css'
 
 function Card({ title, sub, brief, children }: { title: string; sub: string; brief?: boolean; children?: ReactNode }) {
@@ -23,6 +24,47 @@ function Card({ title, sub, brief, children }: { title: string; sub: string; bri
       {brief ? <p className={s.soonNote}>{T.t('supportPage.soonNote')}</p> : children}
     </article>
   )
+}
+
+/** "Quem apoia": names only, in the file's order, never amounts (site/supporters.md R4 to R6). */
+export function Supporters({ list = SUPPORTERS }: { list?: readonly Supporter[] }) {
+  const T = useT()
+  const { comunidade } = useConfig()
+  return (
+    <section className={s.section} aria-labelledby="support-people">
+      <h2 id="support-people">{T.t('supportPage.peopleH')}</h2>
+      <p className="note">{T.t('supportPage.peopleSub')}</p>
+      {list.length ? (
+        <ul className={s.people}>
+          {list.map((p) => (
+            <li key={p.name}>
+              {p.url ? (
+                <a href={p.url} target="_blank" rel="nofollow ugc noopener noreferrer">
+                  {p.name}
+                </a>
+              ) : (
+                <span>{p.name}</span>
+              )}
+              <span className={s.since}>{T.t('supportPage.peopleSince', { d: monthLabel(p.since, T.lang) })}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={s.soonNote}>{T.t('supportPage.peopleNone')}</p>
+      )}
+      <p className="note">
+        <a className="link" href={supporterFormUrl(comunidade.repositorio)} target="_blank" rel="noopener noreferrer">
+          {T.t('supportPage.peopleAsk')}
+        </a>
+      </p>
+    </section>
+  )
+}
+
+/** "dez. de 2026" / "Dec 2026" from `AAAA-MM`, in UTC so the month never shifts. */
+function monthLabel(since: string, lang: string): string {
+  const [y, m] = since.split('-').map(Number)
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en' : 'pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)))
 }
 
 function Affiliates() {
@@ -94,6 +136,7 @@ export function Support() {
           </div>
         )}
       </section>
+      <Supporters />
       <Affiliates />
       <section className={s.section} aria-labelledby="support-ads">
         <h2 id="support-ads">{T.t('supportPage.noAdsH')}</h2>

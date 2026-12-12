@@ -3,7 +3,7 @@
 > Status: ready · Area: site
 
 ## What it does
-Shows how to support the project: Pix with a QR code generated in the browser, GitHub Sponsors, other links and marked affiliates.
+Shows how to support the project: Pix with a QR code generated in the browser, GitHub Sponsors, other links and marked affiliates. The public list of supporters, without amounts, is in [supporters.md](supporters.md).
 Today Pix and GitHub Sponsors are turned on in `data/config.json`; `outros` is empty.
 
 ## Rules
