@@ -1,0 +1,53 @@
+name: Project reading · Leitura do projeto
+
+# Reads the repository a "Suggest a project" issue (label "curation"; "curadoria", its name before the rename) points to,
+# without running anything from it, and comments a draft card: components, security scan and GitHub facts. One comment
+# per issue, edited on every reading. It writes nothing to the repository: only curation puts an item in the catalog.
+# See docs/specs/operations/submit-by-url.md.
+# Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
+# (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
+# "labeled" too: if the form's label is not in the "opened" event yet, adding it starts the reading; when both come, the
+# second run cancels the first and the comment is still one.
+on:
+  issues:
+    types: [opened, edited, labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Suggestion issue number · Número da issue da sugestão"
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: propor-projeto-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    name: Read the project · Ler o projeto
+    if: github.event_name == 'workflow_dispatch' || (vars.SA_AUTOMACAO == 'ligada' && (contains(github.event.issue.labels.*.name, 'curation') || contains(github.event.issue.labels.*.name, 'curadoria')) && (github.event.action != 'labeled' || github.event.label.name == 'curation' || github.event.label.name == 'curadoria'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The default branch's script, never code from the issue or from the repository it points to.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install dependencies · Instalar as dependências
+        run: npm ci --ignore-scripts
+      # The issue body comes in through an environment variable, never pasted into the script. "Run workflow" reads the
+      # issue by its number, and the script requires the curation label.
+      - name: Read and comment · Ler e comentar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node scripts/propose.mjs --issue "$ISSUE"

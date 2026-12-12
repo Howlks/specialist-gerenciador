@@ -17,7 +17,7 @@ const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'publ
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
 const NO_RETRY = new Set(["lancar-versao.yml"]);
 // R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
+const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.

@@ -118,6 +118,9 @@ export function github({ token = "", repo = DEFAULT_REPO, fetchFn = globalThis.f
     updateIssue: (n, body) => call("PATCH", `issues/${n}`, body),
     createIssue: (body) => call("POST", "issues", body),
     comment: (n, body) => call("POST", `issues/${n}/comments`, { body }),
+    // The robot's one comment on an issue, found by its hidden mark and edited in place (submit-by-url R13).
+    comments: (n) => paged(`issues/${n}/comments`),
+    updateComment: (id, body) => call("PATCH", `issues/comments/${id}`, { body }),
     removeLabel: (n, name) => call("DELETE", `issues/${n}/labels/${encodeURIComponent(name)}`, null, { allow404: true }),
     addLabels: (n, labels) => call("POST", `issues/${n}/labels`, { labels }),
     // What the robot watch reads (scripts/robot-watch.mjs): the jobs of a run, 100 at most, with their conclusion.

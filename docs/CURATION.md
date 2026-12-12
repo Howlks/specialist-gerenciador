@@ -27,6 +27,10 @@ On Tuesday, the **Suggest videos** Action looks on YouTube (YouTube Data API) fo
 
 Each comment is deleted after 28 days by a cleanup that runs every day, so it is gone by day 29 (the YouTube API rules keep that data at most 30 days); decide within four weeks. A video not taken does not come back while its comment is up, but it can come back in a later run once the comment is gone. A very long comment leaves the last items out and says which; run them again with `items`. For a backfill, **Actions > Suggest videos > Run workflow** takes up to 24 ids in `items` and a window in days in `since_days` (1 to 365). When an item's name alone finds unrelated videos (a common word), give it a `videoQuery` (see the table below).
 
+## Project suggestions
+
+Each "Suggest a project · Sugerir um projeto" issue gets one comment from the **Project reading** Action, edited when the issue changes: the GitHub facts, the skills, agents, commands, connectors and plugins it found, the security scan of that commit and a draft card in JSON. It only reads the repository, without running anything, and changes nothing: no label, no file, no pull request. Use it as a starting point. Fill in `name`, `cats`, `sub`, `what`, `lvl` and `run`, check the install line, then follow steps 2 to 4 above. A suggestion that is already in the catalog or in `data/ignorados.json` gets only that note. To read it again, or to read an older issue, use **Actions > Project reading > Run workflow** with the issue number. To try an address locally: `npm run propose -- https://github.com/owner/project` (it prints the comment; `GITHUB_TOKEN` is optional and only adds the facts). The rules are in `docs/specs/operations/submit-by-url.md`.
+
 ## Author claims
 
 An issue with the `claim` label is an author claiming an item. The **Author claim · Pedido de autoria** Action checks the proof and comments the result: the issue author owns the repository (a personal repository only, never an organization's), or the default branch of the repository has `.github/specialist-agent-claim` with the issue address. It never approves on its own (`docs/specs/operations/author-claim.md`).

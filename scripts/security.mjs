@@ -23,6 +23,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(ROOT, "data", "seguranca.json");
 const MAX_BLOB = 300 * 1024;
 const MAX_FILES = 1500;
+const MANIFEST = /(^|\/)(\.mcp|\.claude-plugin\/plugin)\.json$/;
+const MARKETPLACE = ".claude-plugin/marketplace.json";
 
 function run(cmd, args, { cwd, timeout = 180000, encoding = "utf8" } = {}) {
   return new Promise((resolve) => {
@@ -103,7 +105,14 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
     // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
     const tokens = cloneTokens(readItems, { name: repo.slice(repo.lastIndexOf("/") + 1), ignore: (dir) => IGNORE.test(dir) });
-    return { commit, achados, arquivos: readItems.length, arquivosSha256, leitura, pacotes, tokens };
+    // For the component detection of a suggested repository (submit-by-url R6): every path of the tree, the `.mcp.json`
+    // and `plugin.json` files read, and the root marketplace, which the scan itself does not read. The daily record
+    // (rescanRecord) does not keep them.
+    const manifestos = readItems.filter((a) => MANIFEST.test(a.caminho)).map(({ caminho, texto }) => ({ caminho, texto }));
+    const market = tree.find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
+    const marketText = market ? await readBlob(market) : null;
+    if (marketText != null) manifestos.push({ caminho: MARKETPLACE, texto: marketText });
+    return { commit, achados, arquivos: readItems.length, arquivosSha256, leitura, pacotes, tokens, caminhos: tree.map((a) => a.caminho), manifestos };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
