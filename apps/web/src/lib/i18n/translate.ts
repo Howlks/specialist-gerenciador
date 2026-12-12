@@ -70,7 +70,7 @@ export function createTranslator(lang: Language, now = Date.now()): Translator {
     tx,
     name: (m) => tx(m, 'name') || m.name,
     powers: (m) => {
-      const list = en && Array.isArray(m.en?.poderes) && m.en.poderes.length ? m.en.poderes : m.poderes || []
+      const list = en && Array.isArray(m.en?.powers) && m.en.powers.length ? m.en.powers : m.powers || []
       return list.filter(nonEmpty)
     },
     catL: (id) => label(CATALOG.categorias, blockEn.categorias, id),

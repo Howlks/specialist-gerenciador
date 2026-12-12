@@ -210,11 +210,11 @@ export function validateFilters(item, where) {
     if (v === undefined) return;
     if (!Array.isArray(v) || !v.length || new Set(v).size !== v.length || !v.every((x) => values.includes(x))) errors.push(`${where}: "${field}" precisa ser uma lista sem repetição com: ${values.join(", ")}`);
   };
-  fromSet("usos", USES);
-  fromSet("alvos", TARGETS);
-  if (item.acesso !== undefined && !ACCESS_TYPES.includes(item.acesso)) errors.push(`${where}: "acesso" é um destes: ${ACCESS_TYPES.join(", ")}`);
+  fromSet("uses", USES);
+  fromSet("targets", TARGETS);
+  if (item.access !== undefined && !ACCESS_TYPES.includes(item.access)) errors.push(`${where}: "access" é um destes: ${ACCESS_TYPES.join(", ")}`);
   if (item.offline !== undefined && ![0, 1, true, false].includes(item.offline)) errors.push(`${where}: "offline" é 1 (funciona sem internet) ou 0 (precisa de internet)`);
-  if (item.disco !== undefined && !(typeof item.disco === "number" && item.disco > 0 && item.disco <= 2000)) errors.push(`${where}: "disco" é o espaço livre que ele pede, em GB (de 0,1 a 2000)`);
+  if (item.disk !== undefined && !(typeof item.disk === "number" && item.disk > 0 && item.disk <= 2000)) errors.push(`${where}: "disk" é o espaço livre que ele pede, em GB (de 0,1 a 2000)`);
   return errors;
 }
 
@@ -283,8 +283,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     for (const n of item.need || []) if (!catalogo.prerequisitos[n]) errors.push(`${where}: pré-requisito desconhecido "${n}"`);
     // "Mais detalhes" of My setup: powers (2 to 4 short sentences, in Portuguese and English) and a YouTube video
     const sentences = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
-    if (item.poderes !== undefined && !sentences(item.poderes)) errors.push(`${where}: "poderes" precisa ter de 2 a 4 frases curtas`);
-    if (item.en?.poderes !== undefined && !sentences(item.en.poderes)) errors.push(`${where}: "en.poderes" precisa ter de 2 a 4 frases curtas`);
+    if (item.powers !== undefined && !sentences(item.powers)) errors.push(`${where}: "powers" precisa ter de 2 a 4 frases curtas`);
+    if (item.en?.powers !== undefined && !sentences(item.en.powers)) errors.push(`${where}: "en.powers" precisa ter de 2 a 4 frases curtas`);
     if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, titulo, criador, canal e verificado)`);
     errors.push(...validateVideos(item.videos, where), ...validateVideoQuery(item.videoQuery, where), ...validatePreview(item.previa, where, { tamanho, conteudo, id: item.id }));
     const check = INSTALL_TYPES[item.i?.t];

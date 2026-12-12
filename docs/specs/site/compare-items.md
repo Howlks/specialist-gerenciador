@@ -41,5 +41,5 @@ R9. Every new text exists in Portuguese and English (`cmp.*`) and does not use "
 
 ## Known failures
 
-- The size is unknown ("Não informado") for most items that are not a plain repository download: the catalog gives `disco` only for some programs.
+- The size is unknown ("Não informado") for most items that are not a plain repository download: the catalog gives `disk` only for some programs.
 - The seal, the verdict and the GitHub numbers are those of the last catalog build, like everywhere on the site.

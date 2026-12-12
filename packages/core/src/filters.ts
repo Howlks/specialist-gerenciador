@@ -149,16 +149,16 @@ export interface SearchFields {
 
 /** Catalog fields beyond the base type: the ones the filters read (all optional). */
 type FilterableItem = CatalogItem & {
-  usos?: unknown
-  alvos?: unknown
-  acesso?: unknown
+  uses?: unknown
+  targets?: unknown
+  access?: unknown
   offline?: unknown
-  disco?: unknown
+  disk?: unknown
   videos?: { idioma?: string }[]
   previa?: unknown
   seg?: { nivel?: string; revisado?: { nivel?: string } }
   en?: Record<string, unknown>
-  poderes?: unknown
+  powers?: unknown
   models?: unknown
   official?: unknown
 }
@@ -212,12 +212,12 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>,
   if (m.kind === 'mcp') target.push('cursor', 'codex')
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
   if (m.env.includes('app')) target.push('outra')
-  target.push(...toList(m.alvos).filter((a) => (TARGETS as readonly string[]).includes(a)))
+  target.push(...toList(m.targets).filter((a) => (TARGETS as readonly string[]).includes(a)))
 
   const uses = m.cats.flatMap((c) => CATEGORY_USES[c] || [])
   if (hasModels) uses.push('local')
   if (onlyInSecurityPacks(m.id, cat.pacotes)) uses.push('seguranca')
-  uses.push(...toList(m.usos).filter((u) => (USES as readonly string[]).includes(u)))
+  uses.push(...toList(m.uses).filter((u) => (USES as readonly string[]).includes(u)))
 
   const level = m.seg?.revisado?.nivel || m.seg?.nivel
   const media: string[] = []
@@ -227,14 +227,14 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'pacotes'>,
   if (m.previa) media.push('previa')
 
   // Size: the free space the item asks for (with models), or the repository when it is the only thing downloaded.
-  const disk = typeof m.disco === 'number' && m.disco > 0 ? m.disco * 1024 : null
+  const disk = typeof m.disk === 'number' && m.disk > 0 ? m.disk * 1024 : null
   const repoKb = typeof gh.tamanho === 'number' && gh.tamanho >= 0 ? gh.tamanho : null
   const sizeMb = disk ?? (!hasModels && repoKb != null && downloadsRepository(m) ? Math.max(0.01, repoKb / 1024) : null)
 
   const offline = m.offline === 1 || m.offline === true ? true : m.offline === 0 || m.offline === false ? false : null
   const network = offline === true ? 'offline' : offline === false || claude ? 'online' : runsLocally ? 'offline' : UNKNOWN
 
-  const explicitAccess = typeof m.acesso === 'string' && (ACCESS_TYPES as readonly string[]).includes(m.acesso) ? m.acesso : null
+  const explicitAccess = typeof m.access === 'string' && (ACCESS_TYPES as readonly string[]).includes(m.access) ? m.access : null
   const access = explicitAccess ?? (claude ? 'claude' : runsLocally ? 'livre' : UNKNOWN)
 
   return {
@@ -435,7 +435,7 @@ export function itemEntries(cat: Catalog): Entry[] {
       search: {
         name: wordsOf(m.name, e.name, m.id, m.repo.split('/')),
         tags: wordsOf(m.cats.map((c) => label('categorias', c)), label('tipos', m.kind), m.kind, attrs.use, attrs.language.filter((l) => l !== UNKNOWN)),
-        text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.poderes), toList(e.poderes)),
+        text: wordsOf(m.sub, m.what, e.sub, e.what, toList(m.powers), toList(e.powers)),
         cats: [[...m.cats]],
       },
     }
