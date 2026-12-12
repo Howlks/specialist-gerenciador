@@ -132,13 +132,14 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (31)
+### core (32)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
 - [Catalog: validate, normalize, load and download](core/catalog-validate-download.md)
 - [Claude Code plugin and marketplace](core/plugin-and-marketplace.md) — partial
 - [CLI: commands and flags](core/cli-commands.md)
+- [CLI: geo ask, other AIs with the user's own key](core/cli-geo-ask.md)
 - [CLI: install](core/cli-install.md)
 - [CLI: open and agent](core/cli-open-and-agent.md)
 - [CLI: pro](core/cli-pro.md)
