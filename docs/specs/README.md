@@ -83,6 +83,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Pack page](site/pack-page.md)
 - [Packs](site/packs.md)
 - [Preview and creator videos](site/preview-and-videos.md)
+- [Report a problem](site/report-problem.md)
 - [Routes and static export](site/routes-and-static-export.md)
 - [Scripts and .zip in the browser](site/scripts-and-zip.md)
 - [Security seal and README seal](site/security-and-seals.md)

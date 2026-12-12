@@ -43,7 +43,7 @@ R24. Every week one issue says what was left behind: the robots failing, the for
 ## Files
 
 - `scripts/pr-policy.mjs:51` — `earlierSlice` (R15); `:62` — `untestedFix` (R16); `:108` — `aiSignatures` (R17); `:134` — `judge`, one line per failing rule; `:161` — `main` and the exit code (R18); `scripts/is-main.mjs:9` — `isMain`
-- `scripts/github.mjs:97` — `paged`, the lists the policy reads; `:33` — the `urgent` label; `:35` — the `robot` label
+- `scripts/github.mjs:98` — `paged`, the lists the policy reads; `:33` — the `urgent` label; `:35` — the `robot` label
 - `.github/workflows/validar.yml:35` — the `policy` job
 - `package.json:25` — `test:root`, every `tests/test-*.mjs` by pattern (R14)
 - `scripts/robot-watch.mjs:34` — `verdict`, what a finished run means; `:44` — `ranWhatFailed`, the jobs read before closing; `:68` — `watch`, the issue opened, commented on, closed or kept; `:94` — `main` and the exit code (R23)

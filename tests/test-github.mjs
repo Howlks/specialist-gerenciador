@@ -260,12 +260,13 @@ const quoted = (s) => s.trim().replace(/^"(.*)"$/, "$1");
 test("issue forms: English first, the field ids kept, labels that exist (R5)", () => {
   const dir = new URL(".github/ISSUE_TEMPLATE/", ROOT);
   const forms = readdirSync(dir).filter((f) => f.endsWith(".yml") && f !== "config.yml").sort();
-  assert.deepEqual(forms, ["bug.yml", "claim.yml", "pack.yml", "suggest-project.yml"]);
+  assert.deepEqual(forms, ["bug.yml", "claim.yml", "pack.yml", "report.yml", "suggest-project.yml"]);
   // The site's prefill links and the parsers read these ids.
   const expected = {
     "bug.yml": ["onde", "oque", "passos", "versao", "sistema", "registro", "cuidado"],
     "claim.yml": ["item", "prova", "regras"],
     "pack.yml": ["codigo", "itens", "objetivo", "regras"],
+    "report.yml": ["pagina", "problema", "detalhes", "cuidado"],
     "suggest-project.yml": ["repositorio", "motivo", "uso", "regras"],
   };
   for (const f of forms) {
@@ -285,7 +286,7 @@ test("issue forms: English first, the field ids kept, labels that exist (R5)", (
 });
 
 test("every link to an issue form names a form that exists (R5)", () => {
-  const files = ["README.md", "CONTRIBUTING.md", "docs/COMMUNITY.md", "docs/CURATION.md", "apps/web/src/features/community/submit.ts"];
+  const files = ["README.md", "CONTRIBUTING.md", "docs/COMMUNITY.md", "docs/CURATION.md", "apps/web/src/features/community/submit.ts", "apps/web/src/features/share/ReportProblem.tsx"];
   let found = 0;
   for (const f of files) {
     for (const m of read(f).matchAll(/template[=:]\s*'?([\w-]+\.yml)/g)) {
