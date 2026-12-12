@@ -1,6 +1,6 @@
 {
   "name": "specialist-agent",
-  "version": "3.43.0",
+  "version": "3.44.0",
   "description": "Gerenciador de pacotes de IA para o Claude Code: instala o agente local e abre o gerenciador no navegador, ou instala pelo terminal mods, skills, plugins, conectores MCP e programas de IA, com checagem do PC.",
   "type": "module",
   "bin": {
