@@ -237,7 +237,8 @@ describe('project: the analyzed commit (R21)', () => {
     const h = fakeHome()
     manifest(h, { versao: 1, itens: [`claude-motion@${E}`] })
     const text = output()
-    expect(await run(h, { yes: true })).toBe(0)
+    // Without the analyzed commit, whatever the daily scan wrote in the catalog.
+    expect(await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: undefined })))).toBe(0)
     expect(text()).toMatch(/claude-motion: sem commit analisado/)
     expect(execute).toHaveBeenCalledTimes(1)
   })
