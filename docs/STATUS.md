@@ -29,7 +29,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Compare 2 or 3 items side by side: "Comparar" on the Explore cards, a bar with the marked items and `/compare` with what each does, kind, seal, weight, size, where it runs, GitHub, the PC verdict and "Adicionar" (`specs/site/compare-items.md`) · #PRNUM
+- 2026-12-12 · Compare 2 or 3 items side by side: "Comparar" on the Explore cards, a bar with the marked items and `/compare` with what each does, kind, seal, weight, size, where it runs, GitHub, the PC verdict and "Adicionar" (`specs/site/compare-items.md`) · #318
 - 2026-12-12 · Security, phase 2: curation can block an item (`bloqueado`); it stays in the catalog, its plan has no step and the site, the manager, the agent and the connector refuse to install it (`specs/planned/security-phase-2.md` R13) · #316 · 3.35.0
 - 2026-12-12 · "Em alta na semana" on Explore with a way to support the project, and the Amazon Associates line when the tag is on (`specs/site/trending-week.md`) · #317 · 3.34.0
 - 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #315 · 3.33.0
