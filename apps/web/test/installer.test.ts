@@ -120,6 +120,39 @@ describe('installer scripts', () => {
       if (hasBash) expect(bashOk(mac)).toBe(true)
     }
   })
+  it('an item with seg.commit from its own repository is cloned at that commit; an existing folder is left as it is (R27)', () => {
+    const base = itemById('ollama')!
+    const os = { win: 1, mac: 1, linux: 1 }
+    const commit = 'a'.repeat(40)
+    const url = 'https://github.com/Acme/Tool.git'
+    const seg = { ...(base.seg || {}), commit }
+    const skill = { ...base, repo: 'acme/tool', seg, os, i: { t: 'skilldir' as const, url, dir: 'tool' } }
+    const repo = { ...base, repo: 'acme/tool', seg, os, i: { t: 'repo' as const, url, dir: 'tool' } }
+    const cases = [
+      { m: skill, mac: '"$HOME/.claude/skills/tool"', win: '$destino' },
+      { m: repo, mac: '"tool"', win: '"tool"' },
+    ]
+    for (const { m, mac: md, win: wd } of cases) {
+      const mac = macLines(m, ctxPT).find((l) => l.includes('git clone'))!
+      expect(mac).toBe(`if [ ! -d ${md} ]; then { git clone --depth 1 ${url} ${md} && git -C ${md} fetch --quiet --depth 1 origin ${commit} && git -C ${md} checkout --quiet --detach ${commit}; } || ERRO=1; fi`)
+      const win = winLines(m, ctxPT).find((l) => l.includes('git clone'))!
+      expect(win).toBe(
+        `if (-not (Test-Path ${wd})) { git clone --depth 1 ${url} ${wd}; if ($LASTEXITCODE -eq 0) { git -C ${wd} fetch --quiet --depth 1 origin ${commit} }; ` +
+          `if ($LASTEXITCODE -eq 0) { git -C ${wd} checkout --quiet --detach ${commit} }; if ($LASTEXITCODE -ne 0) { $erro = $true } }`,
+      )
+      // Never the remote HEAD: no pull and no FETCH_HEAD for a pinned item.
+      for (const line of [mac, win]) {
+        expect(line.includes('pull')).toBe(false)
+        expect(line.includes('FETCH_HEAD')).toBe(false)
+        expect(asciiOnly(line)).toBe(true)
+      }
+      if (hasBash) expect(bashOk(mac)).toBe(true)
+    }
+    // Another install address than the scanned repository: HEAD, as before.
+    const other = { ...repo, i: { ...repo.i, url: 'https://github.com/someone/fork.git' } }
+    expect(macLines(other, ctxPT).find((l) => l.includes('git clone'))!.includes(commit)).toBe(false)
+    expect(winLines(other, ctxPT).find((l) => l.includes('git clone'))!.includes(commit)).toBe(false)
+  })
   it('.bat, LEIA-ME and the .zip in the page language', () => {
     expect(batText(EN)).toContain('install-windows.ps1')
     expect(readme([itemById('ollama')!], [], ctxEN).startsWith('SPECIALIST AGENT - INSTALLER')).toBe(true)

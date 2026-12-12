@@ -1,7 +1,7 @@
 // Mac script (bash): Homebrew, prerequisites, each item in a step, summary at the end and log.
 import type { Item } from '@/lib/catalog'
 import { ascii } from '@/lib/format'
-import { isBlocked } from '../security/security'
+import { commitOf, isBlocked } from '../security/security'
 import { howToUse, isManualInstall, marketplace, message, fileNames, prerequisites, quoteWithVar, shq, torch, type ScriptContext } from './common'
 
 const PRE_MAC: Record<string, string> = {
@@ -24,6 +24,14 @@ export const macGitUpdate = (dir: string) =>
   `if git -C ${dir} symbolic-ref -q HEAD >/dev/null; then git -C ${dir} pull --ff-only --quiet origin HEAD; ` +
   `elif [ "$(git -C ${dir} rev-parse --is-shallow-repository)" = true ]; then git -C ${dir} fetch --quiet --depth 1 origin HEAD && git -C ${dir} checkout --quiet --detach FETCH_HEAD; ` +
   `else git -C ${dir} fetch --quiet origin HEAD && git -C ${dir} checkout --quiet --detach FETCH_HEAD; fi`
+
+/**
+ * Clones a `repo` or `skilldir` item at the analyzed commit (security-phase-2 R18, `site/scripts-and-zip.md` R27): a fresh
+ * clone downloads that commit and checks it out, detached; a folder that already exists is left as it is, so the script never
+ * takes it to an unanalyzed HEAD. `dir` comes already quoted; `commit` is 40 hex (`COMMIT_RE`).
+ */
+export const macPinnedClone = (url: string, dir: string, commit: string) =>
+  `if [ ! -d ${dir} ]; then { git clone --depth 1 ${url} ${dir} && git -C ${dir} fetch --quiet --depth 1 origin ${commit} && git -C ${dir} checkout --quiet --detach ${commit}; } || ERRO=1; fi`
 
 export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): string[] {
   const L: string[] = []
@@ -52,9 +60,13 @@ export function macLines(m: Item, c: ScriptContext, seen = new Set<string>()): s
     L.push(`echo "${shq(c.T.t('sw.getLink', { x: n }) + (msg ? ' ' + msg : ''))}"`, `LINKS+=("${n}: ${shq(i.mac || '')}")`)
   } else if (i.t === 'info') L.push(`echo "${shq(message(m, '', c.T))}"`)
   else if (i.t === 'pip') L.push(`mkdir -p "${i.dir}" && cd "${i.dir}"${f}`, `uv venv --python 3.11 --allow-existing${f}`, `uv pip install --upgrade --torch-backend=auto ${i.pkgs}${f}`)
-  else if (i.t === 'skilldir') L.push(`if [ -d "$HOME/.claude/skills/${i.dir}" ]; then ${macGitUpdate(`"$HOME/.claude/skills/${i.dir}"`)}; else git clone --depth 1 ${i.url} "$HOME/.claude/skills/${i.dir}"${f}; fi`)
-  else if (i.t === 'repo') {
-    L.push(`if [ -d "${i.dir}" ]; then ${macGitUpdate(`"${i.dir}"`)}; else git clone --depth 1 ${i.url} "${i.dir}"${f}; fi`, `cd "${i.dir}"${f}`)
+  else if (i.t === 'skilldir') {
+    const commit = commitOf(m)
+    const dir = `"$HOME/.claude/skills/${i.dir}"`
+    L.push(commit ? macPinnedClone(i.url ?? '', dir, commit) : `if [ -d ${dir} ]; then ${macGitUpdate(dir)}; else git clone --depth 1 ${i.url} ${dir}${f}; fi`)
+  } else if (i.t === 'repo') {
+    const commit = commitOf(m)
+    L.push(commit ? macPinnedClone(i.url ?? '', `"${i.dir}"`, commit) : `if [ -d "${i.dir}" ]; then ${macGitUpdate(`"${i.dir}"`)}; else git clone --depth 1 ${i.url} "${i.dir}"${f}; fi`, `cd "${i.dir}"${f}`)
     if (i.venv) L.push(`uv venv --python 3.11 --allow-existing${f}`)
     if (i.pipLocal) L.push(`uv pip install --upgrade --torch-backend=auto .${f}`)
     for (const cmd of i.all || []) {

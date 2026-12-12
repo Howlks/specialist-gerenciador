@@ -60,10 +60,8 @@ describe('security section of the drawer', () => {
     // The tooltip is also read by a screen reader, right after the label.
     expect(shown(plugin).sr).toBe(shown(plugin).tip)
     expect(shown(pinned!)).toMatchObject({ label: 'fixado', text: 'Instala uma versão fixa' })
-    // The site scripts clone HEAD (security-phase-2 R18): seg.commit alone, fixado in the core, stays analisado here.
-    const byCommit = ITEMS.find((m) => securityLabel({ ...m, seg: seg() } as never) === 'fixado' && labelOf({ ...m, seg: seg() }) === 'analisado')
-    expect(byCommit).toBeTruthy()
-    expect(shown(byCommit!).label).toBe('analisado')
+    // The site scripts clone the analyzed commit (security-phase-2 R18): the site's label is the core's, seg.commit included.
+    for (const m of ITEMS) expect(labelOf({ ...m, seg: seg() })).toBe(securityLabel({ ...m, seg: seg() } as never))
     expect(shown(plugin, { revisado: { nivel: 'ok', bloqueado: true } })).toMatchObject({ label: 'bloqueado', text: 'Bloqueado pela curadoria' })
     expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'nao-analisado', text: 'Código não lido' })
     // The seal already says Risco: no second label.
