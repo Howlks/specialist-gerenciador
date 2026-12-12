@@ -11,10 +11,9 @@ The slices in progress are the open pull requests that are not Dependabot's: [op
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
 1. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
-2. Security, phase 2, what is left: `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
-3. Compare 2 or 3 items side by side: what each does, seal, weight and systems.
-4. Community tips: short tips on an item, sent as an issue, approved by curation (`specs/planned/community-tips.md`).
-5. Reference setups (`specs/planned/reference-setups.md`).
+2. Compare 2 or 3 items side by side: what each does, seal, weight and systems.
+3. Community tips: short tips on an item, sent as an issue, approved by curation (`specs/planned/community-tips.md`).
+4. Reference setups (`specs/planned/reference-setups.md`).
 
 ## Parked
 
@@ -31,7 +30,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · "Em alta na semana" on Explore with a way to support the project, and the Amazon Associates line when the tag is on (`specs/site/trending-week.md`) · #317
+- 2026-12-12 · Security, phase 2: curation can block an item (`bloqueado`); it stays in the catalog, its plan has no step and the site, the manager, the agent and the connector refuse to install it (`specs/planned/security-phase-2.md` R13) · #316
+- 2026-12-12 · "Em alta na semana" on Explore with a way to support the project, and the Amazon Associates line when the tag is on (`specs/site/trending-week.md`) · #317 · 3.34.0
 - 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #315 · 3.33.0
 - 2026-12-12 · English as the default language: the site's HTML comes out in English; a Portuguese browser or a Brazil time zone switches to Portuguese (`specs/site/language.md`) · #314 · 3.32.0
 - 2026-12-12 · Pack cover in the manager's Packs screen, the same as the site's (`specs/manager/packs-screen.md` R18) · #313 · 3.31.0
@@ -40,4 +40,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Submit a project by its URL: a robot reads the suggested repository without running it and comments a draft card (`specs/operations/submit-by-url.md`) · #310
 - 2026-12-12 · Discover, phase 2: profiles as a mode of the pack, the "Modo" tab (`specs/site/pack-page.md` R13) · #309 · 3.28.0
 - 2026-12-12 · Discover, phase 2: a share image for each item page, drawn at build time (`specs/site/share.md` R6) · #307 · 3.27.0
-- 2026-12-12 · Community with real content: the creators of the catalog videos on `/community`; no empty showcase anywhere (`specs/site/community-hub.md` R15) · #306 · 3.26.0
