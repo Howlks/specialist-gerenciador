@@ -349,11 +349,11 @@ test("videoQuery: optional text of 3 to 80 characters on an item, never on a pac
   assert.deepEqual(validateVideoQuery("abc", "item x"), []);
   assert.deepEqual(validateVideoQuery("a".repeat(80), "item x"), []);
   for (const bad of ["ab", "a".repeat(81), " padded", "two\nlines", 42, ""]) assert.equal(validateVideoQuery(bad, "item x").length, 1, JSON.stringify(bad));
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   catalogo.itens[0] = { ...catalogo.itens[0], videoQuery: "ab" };
   catalogo.itens[1] = { ...catalogo.itens[1], videoQuery: "termo bom" };
   catalogo.pacotes[0] = { ...catalogo.pacotes[0], videoQuery: "termo" };
-  const errors = validateCatalog({ catalogo, estatisticas: read("data/estatisticas.json") });
+  const errors = validateCatalog({ catalogo, estatisticas: read("data/stats.json") });
   assert.deepEqual(errors.filter((e) => e.includes("videoQuery")), [
     `item ${catalogo.itens[0].id}: "videoQuery" é um texto de 3 a 80 caracteres, sem quebra de linha nem espaço nas pontas`,
     `pack ${catalogo.pacotes[0].id}: "videoQuery" vale só para itens`,
@@ -361,10 +361,10 @@ test("videoQuery: optional text of 3 to 80 characters on an item, never on a pac
 });
 
 test("videoQuery stays out of the public catalog (catalog-format R4; video-suggestions R7)", () => {
-  const catalogo = read("data/catalogo.json");
+  const catalogo = read("data/catalog.json");
   const target = catalogo.itens[0];
   catalogo.itens[0] = { ...target, videoQuery: "termo de busca" };
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} });
   const item = pub.itens.find((i) => i.id === target.id);
   assert.ok(item);
   assert.ok(!("videoQuery" in item));

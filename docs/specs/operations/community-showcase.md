@@ -4,7 +4,7 @@
 
 ## What it does
 
-Shows on the site the packs that the community sends as GitHub issues and that curation approves. The "Community showcase" Action reads the issues and writes `data/comunidade.json`. Today the showcase is empty. What the site does with the file (a new check, all of them at `/packs` and `/community`, empty state and a submit button) is in [site/community.md](../site/community.md).
+Shows on the site the packs that the community sends as GitHub issues and that curation approves. The "Community showcase" Action reads the issues and writes `data/community.json`. Today the showcase is empty. What the site does with the file (a new check, all of them at `/packs` and `/community`, empty state and a submit button) is in [site/community.md](../site/community.md).
 
 ## Rules
 
@@ -16,14 +16,14 @@ R5. Title: no control characters, without the `pack:` prefix, up to 80 character
 R6. Author: a valid GitHub login and an avatar only from `avatars.githubusercontent.com`. Otherwise the field is empty.
 R7. A pack edited (text or title) after the last approval (a label event of `approved` or `aprovado`), by someone who did not approve it, is left out until a new approval.
 R8. When it is not known when the pack was approved, it is also left out. An approval older than the last 100 label and title events is not seen, so the pack is left out until it is approved again (it fails safe).
-R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. With no token, with an HTTP error, with `errors` in the response or without the issue list, the script exits with 1 and does not write `data/comunidade.json`.
+R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. With no token, with an HTTP error, with `errors` in the response or without the issue list, the script exits with 1 and does not write `data/community.json`.
 R10. Reads up to 5 pages of 50 issues. From each one: all its labels (the first 100, the most GitHub allows on an issue), the last 50 edits of the text and the last 100 label and title change events.
 R11. Output: `{ versao: 1, packs: [{ numero, titulo, autor, url, criadoEm, itens }] }`, from the highest number to the lowest. `criadoEm` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `numero` becomes 0.
 **Action**
 R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
 R13. An edit to an approved issue by someone without write permission: `scripts/github.mjs back-to-review` removes the approval label under either name, adds `in-review` (was `em-analise`) and comments in English, then in Portuguese.
 R14. The issue data reaches the script through an environment variable, never pasted into the command.
-R15. If `data/comunidade.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
+R15. If `data/community.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
 R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
 R17. The repository it reads comes from `comunidade.repositorio` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
 R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
@@ -32,7 +32,7 @@ R20. A community pack has no seal of its own: each item keeps its catalog seal a
 
 **Public feed**
 R21. One check, in the core (`readCommunityPacks`), decides which packs can be shown: a title that is not blank (cut at 80 characters), a `https://github.com/` address and at least one item still in the catalog; ids that left the catalog are dropped, an author login that is not a valid GitHub login (`GITHUB_LOGIN`, the same rule the contributors list of `catalog/repo.json` uses) and an avatar outside `avatars.githubusercontent.com` become empty, and an invalid `numero` becomes 0. The site showcase, the contributors list of `catalog/repo.json` and the public feed all use it.
-R22. The data build writes `catalog/community.json` and the site serves it as `/community.json`, so the window and anyone else read the approved packs without the site's code. It is a new public contract, so its keys are in English: `{ version: 1, generatedAt, packs: [{ number, title, author: { login, avatar }, url, createdAt, items }] }` (`operations/data-pipeline.md` R24), mapped by `buildCommunityFeed` from the packs R21 keeps; `data/comunidade.json` and the site showcase keep their own keys (R11). The packs change only with `data/comunidade.json` or the catalog; `generatedAt`, the time of the data build, changes on every build. The window reads the feed back through `readCommunityFeed`, which applies the same check to the English keys ([../manager/community.md](../manager/community.md) R2, R5).
+R22. The data build writes `catalog/community.json` and the site serves it as `/community.json`, so the window and anyone else read the approved packs without the site's code. It is a new public contract, so its keys are in English: `{ version: 1, generatedAt, packs: [{ number, title, author: { login, avatar }, url, createdAt, items }] }` (`operations/data-pipeline.md` R24), mapped by `buildCommunityFeed` from the packs R21 keeps; `data/community.json` and the site showcase keep their own keys (R11). The packs change only with `data/community.json` or the catalog; `generatedAt`, the time of the data build, changes on every build. The window reads the feed back through `readCommunityFeed`, which applies the same check to the English keys ([../manager/community.md](../manager/community.md) R2, R5).
 
 ## Files
 
@@ -45,7 +45,7 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 - `.github/workflows/comunidade.yml` — Action; `:69` — rebase and single retry before the push (R15)
 - `.github/workflows/publicar-site.yml:13` — publishing after the showcase
 - `.github/ISSUE_TEMPLATE/pack.yml` — form
-- `data/comunidade.json` — showcase (0 packs today)
+- `data/community.json` — showcase (0 packs today)
 - `docs/COMMUNITY.md` — how to turn on Discussions, giscus and support
 
 ## Tests
@@ -57,4 +57,4 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 
 ## Known failures
 
-- The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/comunidade.json` through "Run workflow".
+- The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/community.json` through "Run workflow".

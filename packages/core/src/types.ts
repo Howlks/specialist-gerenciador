@@ -80,7 +80,7 @@ export interface CatalogItem {
   /** Always-on token estimate, written by the build from the security scan (catalog-format R21); absent without a reading. */
   tok?: number
   /**
-   * Stars the repository gained in the last weekly stats run, written by the build from `data/estatisticas.json`
+   * Stars the repository gained in the last weekly stats run, written by the build from `data/stats.json`
    * (catalog-format R22). Can be 0 or negative; absent when unknown (a repository seen for the first time or not found).
    */
   trending?: number

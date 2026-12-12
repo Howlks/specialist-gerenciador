@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Author claims (operations/author-claim.md): reads a "claim" issue, checks the proof on the item's repository and
-// writes the comment; with --record, on approval, writes `claim` on the item in data/catalogo.json.
+// writes the comment; with --record, on approval, writes `claim` on the item in data/catalog.json.
 // Usage: node scripts/claims.mjs --issue <n> --comment <file> [--record]
 // Needs GITHUB_TOKEN and GITHUB_REPOSITORY (the repository of the issue, owner/name).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { ID_RE } from "../packages/core/src/catalog.ts";
 import { hasLabel } from "./github.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const CATALOG = join(ROOT, "data", "catalogo.json");
+const CATALOG = join(ROOT, "data", "catalog.json");
 /** The file a repository's default branch carries for the file proof (R3). */
 export const CLAIM_FILE = ".github/specialist-agent-claim";
 

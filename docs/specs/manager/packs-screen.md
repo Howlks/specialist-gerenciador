@@ -21,7 +21,7 @@ R10. Clicking a pack item opens its drawer. An installed item says "Instalado" (
 R11. There is no "Pro" pack and no paid pack on this screen.
 R12. Videos, up to 4: if the pack has `videos`, only its valid ones; otherwise, the first valid video of each item, without repeating an address. Those in the window's language come first (see `drawer-and-media.md`).
 R13. (Defensive: the catalog validation refuses a pack with no item or with an id outside the catalog, `packages/core/src/catalog.ts:117`.) A pack with all items outside the catalog shows "0 de 0 instalados" (0 of 0 installed), bar at 0% and "Pack completo" (Pack complete).
-R14. Only the catalog packs show here. Community packs (`data/comunidade.json`) show only on the site (`site/community.md`).
+R14. Only the catalog packs show here. Community packs (`data/community.json`) show only on the site (`site/community.md`).
 R15. Installing a pack does not apply any context controller profile. The default profile of a theme already lists the items of that theme's packs (`perfisPadrao`); applying it is done on the Perfis screen (`planned/profiles-screen.md`).
 R16. The videos in "Prévia e vídeos" use the drawer's card (`drawer-and-media.md` R17 and R27): the PT or EN badge, and the YouTube thumbnail from `i.ytimg.com` only with the feed switch `app.videoThumbnails` on (off, the text card). The section starts closed and the thumbnails are lazy, so the window only asks for them when "Prévia e vídeos" opens.
 R17. With no pack to show (empty catalog), the body shows the "Nenhum pack para mostrar" (No packs to show) empty state.

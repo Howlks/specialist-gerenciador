@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Site maintenance mode. With "ligada": true in data/manutencao.json and MANUTENCAO=1 in the environment, replaces
+// Site maintenance mode. With "ligada": true in data/maintenance.json and MANUTENCAO=1 in the environment, replaces
 // the pages of the exported site (apps/web/out) with a maintenance notice in Portuguese and English. The legal pages
 // (terms, privacy, transparency, security, in both languages) stay live, and so do the redirect pages of the old
 // addresses, which carry no content. What the manager and the installers read stays the same: app.json,
@@ -214,9 +214,14 @@ const readJson = (file) => {
 
 /** Runs the mode on a repository folder; returns the exit code. */
 export function run({ root = ROOT, env = process.env, log = console.log, warn = console.error } = {}) {
-  const configFile = join(root, "data", "manutencao.json");
-  const config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
-  if ("ligada" in config && typeof config.ligada !== "boolean") warn(`data/manutencao.json: "ligada" must be true or false, got ${JSON.stringify(config.ligada)}; maintenance stays off.`);
+  // Read once, with no check before it: a missing file means maintenance off.
+  let config = {};
+  try {
+    config = JSON.parse(readFileSync(join(root, "data", "maintenance.json"), "utf8"));
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
+  if ("ligada" in config && typeof config.ligada !== "boolean") warn(`data/maintenance.json: "ligada" must be true or false, got ${JSON.stringify(config.ligada)}; maintenance stays off.`);
   if (!shouldApply(config, env)) return 0;
   const site = join(root, "apps", "web", "out");
   if (!existsSync(site)) {
@@ -227,7 +232,7 @@ export function run({ root = ROOT, env = process.env, log = console.log, warn = 
   const siteConfig = readJson(join(root, "data", "config.json"));
   const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.marca?.nome, email: siteConfig.responsavel?.email });
   const kept = livePages(join(root, "apps", "web", "src", "app"));
-  if (config.previewHash !== undefined && !isPreviewHash(config.previewHash)) warn(`data/manutencao.json: "previewHash" must be 64 lowercase hex; the pages are replaced by the notice, with no preview.`);
+  if (config.previewHash !== undefined && !isPreviewHash(config.previewHash)) warn(`data/maintenance.json: "previewHash" must be 64 lowercase hex; the pages are replaced by the notice, with no preview.`);
   const gate = isPreviewHash(config.previewHash);
   const { replaced, removed } = applyMaintenance(site, page, kept, gate ? config.previewHash : null);
   if (gate) log(`Maintenance mode with preview: ${replaced} pages behind the gate, notice at /${NOTICE_FILE}; live: ${kept.join(", ") || "none"}.`);

@@ -1,6 +1,6 @@
 // Common pieces of the legal pages (terms, privacy, transparency and security), generated at build
 // from data/config.json. Changing the responsible party, the e-mail or the CNPJ there updates every page.
-import publicCourses from '../../../../../catalog/cursos.json'
+import publicCourses from '../../../../../catalog/courses.json'
 import { normalizeRepo } from '@/features/community/submit'
 import { buildPublicConfig } from '@/lib/config'
 import { TEXTS, hasKey } from '@/lib/i18n/texts'

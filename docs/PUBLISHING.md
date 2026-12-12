@@ -27,7 +27,7 @@ So that nothing goes out by accident before the launch, the Actions that publish
 | **Numbers dashboard** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `data/numbers.json` to `v3`); it reads only public numbers |
 | **Weekly newsletter** | every Friday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents in the job that writes the draft in `data/newsletter/` to `v3` (no secret and no network in the script), and to issues only in the job that tells the curator (opens "Newsletter draft · Rascunho da newsletter") |
 | **Repository health** | every Monday | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` reading the code, the branches and the pull requests and writing one issue ("Repository health · Saúde do repositório"); nothing installed |
-| **Author claim · Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalogo.json` on approval) and issues (comments the proof) |
+| **Author claim · Pedido de autoria** | a claim issue is opened, edited or labeled | `SA_AUTOMACAO=ligada` | `GITHUB_TOKEN` with write access to contents (writes `claim` in `data/catalog.json` on approval) and issues (comments the proof) |
 | **Suggest videos** | every Tuesday (suggestions) and every day (cleanup) | the `suggest` job: `SA_AUTOMACAO=ligada` and `SA_VIDEOS=ligado` (set on 2026-12-05); the `cleanup` job: none, on purpose (it only deletes its own comments older than 28 days) | `SA_YOUTUBE_API_KEY` (set on 2026-12-05; YouTube Data API v3 key restricted to that API, only in the search step) and `GITHUB_TOKEN` (comments on "Sugestões de vídeos", deletes its old comments) |
 | **Validate** and **Install test** | push and pull request | none: they only test | none |
 
@@ -140,7 +140,7 @@ npm run build      # builds the data and the site in apps/web/out (with CNAME an
 npm run publish-site   # sends apps/web/out to the gh-pages branch
 ```
 
-With maintenance mode on (`"ligada": true` in `data/manutencao.json`), build with `MANUTENCAO=1 npm run build` so the notice goes out, as the **Publish site** Action does. `npm run publish-site` refuses an empty `CNAME`: the site is only published to its own domain.
+With maintenance mode on (`"ligada": true` in `data/maintenance.json`), build with `MANUTENCAO=1 npm run build` so the notice goes out, as the **Publish site** Action does. `npm run publish-site` refuses an empty `CNAME`: the site is only published to its own domain.
 
 GitHub Pages updates the domain in a minute or two. Each publication becomes a new commit on `gh-pages`, so the old site stays in the history and you can go back.
 

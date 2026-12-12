@@ -57,13 +57,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Save if it changed · Salvar se mudou
         run: |
-          if git diff --quiet -- data/comunidade.json; then
+          if git diff --quiet -- data/community.json; then
             echo "The showcase did not change."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/comunidade.json
+          git add data/community.json
           git commit -m "chore(community): update the showcase"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do

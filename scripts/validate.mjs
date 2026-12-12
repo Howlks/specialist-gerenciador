@@ -248,7 +248,7 @@ function validateShape(catalogo, estatisticas) {
   const errors = [];
   for (const k of ["itens", "pacotes"]) if (!Array.isArray(catalogo[k])) errors.push(`falta a lista "${k}"`);
   for (const k of ["tipos", "categorias", "ambientes", "prerequisitos"]) if (!isMap(catalogo[k])) errors.push(`falta o mapa "${k}"`);
-  if (estatisticas && !isMap(estatisticas.repos)) errors.push('falta o mapa "repos" em data/estatisticas.json');
+  if (estatisticas && !isMap(estatisticas.repos)) errors.push('falta o mapa "repos" em data/stats.json');
   for (const [what, list] of [["item", catalogo.itens], ["pack", catalogo.pacotes]]) {
     if (Array.isArray(list)) list.forEach((x, n) => isMap(x) || errors.push(`${what} ${n + 1}: não é um objeto`));
   }
@@ -325,12 +325,12 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-  const errors = validateCatalog({ catalogo: read("data/catalogo.json"), estatisticas: read("data/estatisticas.json"), covers: readCovers() });
+  const errors = validateCatalog({ catalogo: read("data/catalog.json"), estatisticas: read("data/stats.json"), covers: readCovers() });
   if (errors.length) {
     console.error(`Catálogo com ${errors.length} problema(s):\n- ` + errors.join("\n- "));
     process.exit(1);
   }
-  const c = read("data/catalogo.json");
+  const c = read("data/catalog.json");
   console.log(`Catálogo ok: ${c.itens.length} projetos e ${c.pacotes.length} packs.`);
   // A stale source does not stop the build (reference-setups R4): curation reads it again.
   const stale = staleSources(c.pacotes, new Date());

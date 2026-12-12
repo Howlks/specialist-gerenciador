@@ -27,7 +27,7 @@ Describe what happens, the steps to reproduce, the version (`specialist-agent --
 | Local agent and manager (`apps/manager`, `packages/cli`) | listening outside `127.0.0.1`, accepting a request without the secret code, installing something outside the catalog or without confirmation, opening a file outside the folder |
 | Installers (`install.ps1`, `install.sh`) and agent self-update | downloading from somewhere else, not checking the sha256 |
 | Site (`specialistagent.com.br`) | XSS, a link that runs something on the computer, leaking config data |
-| Catalog (`data/catalogo.json`) | an install command that does something different from what it says |
+| Catalog (`data/catalog.json`) | an install command that does something different from what it says |
 | Repository Actions | exposed secret, a workflow that runs code from an outside pull request with write permission |
 
 Out of scope: flaws in the **third-party projects** listed in the catalog. Report them to the original project and let us know by email so we can flag the item or remove it from the catalog.

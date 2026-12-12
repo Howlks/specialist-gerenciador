@@ -155,7 +155,7 @@ function localCounts(root) {
     if (!Array.isArray(data?.[key])) throw new Error(`${path} cannot be read (no list in \`${key}\`)`);
     return data[key].length;
   };
-  return { packsApproved: size("data/comunidade.json", "packs"), items: size("data/catalogo.json", "itens"), packs: size("data/catalogo.json", "pacotes") };
+  return { packsApproved: size("data/community.json", "packs"), items: size("data/catalog.json", "itens"), packs: size("data/catalog.json", "pacotes") };
 }
 
 /** The stored file, checked line by line. Throws with what is wrong (R5). */

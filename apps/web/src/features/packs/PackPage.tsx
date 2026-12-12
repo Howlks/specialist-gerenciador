@@ -214,7 +214,7 @@ function HelpPanel({ url }: { url: string }) {
   )
 }
 
-/** `courses` defaults to the public `catalog/cursos.json`; the tests pass their own list. */
+/** `courses` defaults to the public `catalog/courses.json`; the tests pass their own list. */
 export function PackPage({ id, courses = COURSES }: { id: string; courses?: readonly PackCourse[] }) {
   const pack = packById(id)
   return pack ? <PackView pack={pack} allCourses={courses} /> : null

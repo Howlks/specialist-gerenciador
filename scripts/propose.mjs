@@ -239,8 +239,8 @@ const readData = (name, fallback) => {
 export async function propose(address, { token = "", fetch = globalThis.fetch, query, base, data, scan = scanRepo, today = new Date().toISOString().slice(0, 10), noNet = !!process.env.SA_NO_NET } = {}) {
   const a = githubAddress(String(address ?? "").trim());
   if (!a) return { today, refused: true };
-  const catalogo = data?.catalogo ?? readData("catalogo.json", { itens: [], pacotes: [] });
-  const ignorados = data?.ignorados ?? readData("ignorados.json", []);
+  const catalogo = data?.catalogo ?? readData("catalog.json", { itens: [], pacotes: [] });
+  const ignorados = data?.ignorados ?? readData("ignored.json", []);
   const known = alreadyKnown(a.repo, { catalogo, ignorados });
   if (known) return { today, known };
   const r = await scan(a.repo, { ...(base ? { base } : {}) });

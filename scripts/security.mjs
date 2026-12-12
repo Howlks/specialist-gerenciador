@@ -4,13 +4,13 @@
 //      node scripts/security.mjs --forcar     (scans everything again)
 //      node scripts/security.mjs --so a,b     (only these ids)
 //      node scripts/security.mjs --falhar-em-risco   (does not write; exits with an error if any item ends up at risk)
-// Downloads only the small text files (shallow clone), looks for dangerous patterns and saves to data/seguranca.json (with the clone's commit, 30 days of history and the released commit).
+// Downloads only the small text files (shallow clone), looks for dangerous patterns and saves to data/security.json (with the clone's commit, 30 days of history and the released commit).
 // The packages each item runs through npx or uvx are checked every time in the registry (npm, PyPI) and in the OSV vulnerability database:
 // a package can become dangerous without the repository changing. SA_NO_NET=1 skips this part.
 // The checks that do not depend on the code (source, license, maintenance...) are done in the build.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync, realpathSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +20,7 @@ import { scanReadFiles, checkPackages, MAX_FINDINGS } from "./security-read.mjs"
 import { cloneTokens } from "../packages/core/src/node/catalog-tokens.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const FILE = join(ROOT, "data", "seguranca.json");
+const FILE = join(ROOT, "data", "security.json");
 const MAX_BLOB = 300 * 1024;
 const MAX_FILES = 1500;
 const MANIFEST = /(^|\/)(\.mcp|\.claude-plugin\/plugin)\.json$/;
@@ -219,11 +219,11 @@ async function checkCatalogPackages(catalog, data, only, today) {
 }
 
 // For the pull request: builds the seal with the result of this run, without writing, and rejects an item at risk.
-// The curation review (data/seguranca-revisao.json) overrides it: it is the way to accept a false alarm.
+// The curation review (data/security-review.json) overrides it: it is the way to accept a false alarm.
 // The items the seal puts at risk with this run's data, the same way the build does (the tests call it directly).
 export function itemsAtRisk(catalogo, data, { estatisticas, config, revisao } = {}) {
   const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
-  const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("estatisticas.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
+  const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("stats.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
   return pub.itens.filter((m) => effectiveLevel(m.seg) === "risco");
 }
 
@@ -231,23 +231,35 @@ function check(catalogo, data) {
   const atRisk = itemsAtRisk(catalogo, data);
   for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.seg.achados.filter((a) => a.nivel === "risco").map((a) => a.id + (a.pacote ? " " + a.pacote : a.arquivo ? " " + a.arquivo : "")).join(", ")}`);
   if (atRisk.length) {
-    console.error(`\n${atRisk.length} item(ns) em risco. Tire do catálogo ou registre a revisão em data/seguranca-revisao.json.`);
+    console.error(`\n${atRisk.length} item(ns) em risco. Tire do catálogo ou registre a revisão em data/security-review.json.`);
     process.exit(1);
   }
   console.log("Nenhum item em risco.");
+}
+
+/** The JSON of a file, or `fallback` when it does not exist (read once, with no check before it). */
+function readJsonOr(file, fallback) {
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return fallback;
+    throw e;
+  }
+  return JSON.parse(text);
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const force = args.includes("--forcar");
   const only = args.includes("--so") ? new Set(args[args.indexOf("--so") + 1].split(",")) : null;
-  const catalog = JSON.parse(readFileSync(join(ROOT, "data", "catalogo.json"), "utf8"));
-  const data = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { versao: 1, conteudo: {} };
+  const catalog = JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8"));
+  const data = readJsonOr(FILE, { versao: 1, conteudo: {} });
   data.conteudo = data.conteudo || {};
   const repos = [...new Set(catalog.itens.filter((m) => shouldScan(m) && (!only || only.has(m.id))).map((m) => m.repo))];
   const today = new Date().toISOString().slice(0, 10);
-  const readData = (name, fallback) => (existsSync(join(ROOT, "data", name)) ? JSON.parse(readFileSync(join(ROOT, "data", name), "utf8")) : fallback);
-  const sizes = readData("estatisticas.json", { repos: {} }).repos || {};
+  const readData = (name, fallback) => readJsonOr(join(ROOT, "data", name), fallback);
+  const sizes = readData("stats.json", { repos: {} }).repos || {};
   const limitKb = readData("config.json", {}).curadoria?.limiteTamanhoKb;
   let doneItems = 0;
   let unchanged = 0;
@@ -286,8 +298,8 @@ async function main() {
   };
   await Promise.all([work(), work(), work()]);
   // Every record, read today or not, moves its released commit on its own date and drops the history past 30 days.
-  const revisaoFile = join(ROOT, "data", "seguranca-revisao.json");
-  const revisao = existsSync(revisaoFile) ? JSON.parse(readFileSync(revisaoFile, "utf8")) : {};
+  const revisaoFile = join(ROOT, "data", "security-review.json");
+  const revisao = readJsonOr(revisaoFile, {});
   const released = releaseAll(data.conteudo, catalog.itens, { today, revisao });
   data.conteudo = released.conteudo;
   for (const line of released.log) console.log(line);
@@ -298,7 +310,7 @@ async function main() {
   data.atualizadoEm = today;
   const sorted = Object.fromEntries(Object.keys(data.conteudo).sort().map((k) => [k, data.conteudo[k]]));
   writeFileSync(FILE, JSON.stringify({ versao: 1, atualizadoEm: today, conteudo: sorted }, null, 1) + "\n");
-  console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Pulados pelo tamanho: ${skippedBySize}. Resultado em data/seguranca.json.`);
+  console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Pulados pelo tamanho: ${skippedBySize}. Resultado em data/security.json.`);
 }
 
 // Runs only when called (node scripts/security.mjs); importing it, as the tests do, runs nothing. Both sides go through

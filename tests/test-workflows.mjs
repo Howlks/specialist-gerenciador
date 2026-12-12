@@ -436,10 +436,10 @@ test("the author claim: triggers, gate, write only on approval, permissions, lim
   assert.match(wf.text, /if \[ "\$APROVADO" = "true" \]; then\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md" --record\n\s*else\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md"\n/);
   assert.equal(job.runs.filter((r) => /--record/.test(r)).length, 1);
   assert.ok(job.runs.some((r) => /^node scripts\/github\.mjs labels claim approved$/.test(r)));
-  // It commits only data/catalogo.json, after the build validation.
+  // It commits only data/catalog.json, after the build validation.
   const save = job.runs.find((r) => /git push/.test(r));
   assert.ok(save.indexOf("node scripts/validate.mjs") < save.indexOf("git commit"));
-  assert.match(save, /git add data\/catalogo\.json\n/);
+  assert.match(save, /git add data\/catalog\.json\n/);
   // It saves before it comments, and updates the robot's one comment found by the hidden mark.
   const comment = job.runs.findIndex((r) => /gh issue comment/.test(r));
   assert.ok(job.runs.indexOf(save) < comment, "the record runs before the comment");

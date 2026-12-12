@@ -610,7 +610,7 @@ export function mergePackageFindings(previous = [], fresh = [], unanswered = [])
   return merged;
 }
 
-// The record of a repository in data/seguranca.json with the package findings of this run. The code findings and an
+// The record of a repository in data/security.json with the package findings of this run. The code findings and an
 // error ("erro": "clone") stay: a repository that could not be downloaded still carries its package findings.
 export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12) {
   const previous = before.achados || [];
@@ -728,7 +728,7 @@ export function releaseChanges(previous, next, today) {
 }
 
 // The code findings that no longer hold a release: those of the released commit and those of a commit curation reviewed
-// (`liberar` in data/seguranca-revisao.json).
+// (`liberar` in data/security-review.json).
 function knownAlerts(record, reviewed = []) {
   const known = new Set(codeAlerts(record.released?.achados).map(alertKey));
   for (const h of record.history || []) if (reviewed.includes(h.commit)) for (const a of codeAlerts(h.achados)) known.add(alertKey(a));

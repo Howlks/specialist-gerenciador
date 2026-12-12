@@ -1,7 +1,7 @@
-// Site courses: checks data/cursos.json and builds the public version.
-// The public version goes to catalog/cursos.json (the site publishes it at /courses.json) and carries only what anyone
+// Site courses: checks data/courses.json and builds the public version.
+// The public version goes to catalog/courses.json (the site publishes it at /courses.json) and carries only what anyone
 // can see: titles, level, price, purchase link and the video of the preview lessons.
-// Paid lesson videos and PDFs stay only in the student area (Supabase). If someone puts them in data/cursos.json,
+// Paid lesson videos and PDFs stay only in the student area (Supabase). If someone puts them in data/courses.json,
 // the build drops them, field by field.
 
 const STATUS = ["em-breve", "aberto"];
@@ -32,7 +32,7 @@ function englishTexts(origin, fields) {
  */
 export function validateCourses(data, packIds = []) {
   const list = data && Array.isArray(data.cursos) ? data.cursos : null;
-  if (!list) return ['data/cursos.json: falta a lista "cursos"'];
+  if (!list) return ['data/courses.json: falta a lista "cursos"'];
   const errors = [];
   const ids = new Set();
   const known = new Set(packIds);

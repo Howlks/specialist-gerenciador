@@ -30,8 +30,8 @@ Read on 2026-12-12:
 
 - `skills/customer-replies/SKILL.md` — the facts file, the hard rules, Whisper, the drafts, the quick replies, the privacy notice and the fixed note (R1 to R4)
 - `skills/quote-builder/SKILL.md` — the facts file, the request, the script, the service rules, the PDF and the fixed note (R1, R5 to R7); `skills/quote-builder/scripts/quote.mjs:15` — `FOOTER`; `:18` — `DEFAULT_VALID_DAYS`; `:23` — `parseMoney`; `:57` — `parseFacts`; `:113` — `buildQuote`; `:214` — `toHtml`; `:256` — `writeNew` (R6); `skills/quote-builder/examples/` — a fictitious facts file and request
-- `data/catalogo.json` — the items `customer-replies` and `quote-builder` and the packs `customer-service-replies` and `itemized-quotes` (R8); `data/added.json` — their entry day
-- `data/seguranca-revisao.json` — the reviews of the in-house items, at `atencao` (house-skills R9)
+- `data/catalog.json` — the items `customer-replies` and `quote-builder` and the packs `customer-service-replies` and `itemized-quotes` (R8); `data/added.json` — their entry day
+- `data/security-review.json` — the reviews of the in-house items, at `atencao` (house-skills R9)
 - `apps/web/public/covers/customer-service-replies.png`, `apps/web/public/covers/itemized-quotes.png` — the covers, with no text (R8)
 - `tests/test-house-skills.mjs:656` — `REPLIES_NOTE` (R4); `:660` — `QUOTE_NOTE` (R7)
 - `docs/CURATION.md` — "In-house skill", rule 9: speaking for a business

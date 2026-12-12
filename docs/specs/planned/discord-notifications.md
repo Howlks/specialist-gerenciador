@@ -9,7 +9,7 @@ When a community pack is approved, a version is released or a newsletter is publ
 ## Rules
 
 R1. The webhook address lives in the secret `SA_DISCORD_WEBHOOK`. Without the secret, the step is skipped with no error. The address never shows in the log or in an error message.
-R2. Pack approved: after "Community showcase" writes a new pack to `data/comunidade.json`, the message carries the author's login and the issue link.
+R2. Pack approved: after "Community showcase" writes a new pack to `data/community.json`, the message carries the author's login and the issue link.
 R3. New version: at the end of "Release", the message carries the number and the Release link.
 R4. Newsletter published: on the push that changes `published` to `true` in a file of `data/newsletter/`, the message carries the title and the page link (`operations/weekly-newsletter.md` R9).
 R5. The message is built only from the project's fixed text, numbers, logins and https links to the site or GitHub. Issue title, issue body and a name given by the submitter do not go in.

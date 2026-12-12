@@ -16,7 +16,7 @@ create table if not exists public.matriculas (
 comment on table public.matriculas is 'Quem está matriculado em qual curso. Use o mesmo e-mail que a pessoa usa para entrar. Maiúsculas não importam.';
 
 -- 2. Aulas: o vídeo (id do YouTube) e o PDF (caminho dentro do bucket) de cada aula.
--- modulo e ordem começam em 1 e seguem a ordem do data/cursos.json.
+-- modulo e ordem começam em 1 e seguem a ordem do data/courses.json.
 create table if not exists public.aulas (
   curso text not null,
   modulo int not null check (modulo > 0),

@@ -16,7 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS = join(ROOT, "skills");
 const HOUSE_REPO = "Howlks/specialist-gerenciador";
 const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
-const catalog = JSON.parse(read(join(ROOT, "data", "catalogo.json")));
+const catalog = JSON.parse(read(join(ROOT, "data", "catalog.json")));
 
 export const DISCLAIMER = {
   en: "Results vary by model, day and account. This is a snapshot, not a ranking, and nothing here guarantees the brand will appear in AI answers.",
@@ -159,7 +159,7 @@ test("the house item says no paid API or key and the pack keeps geo-seo-claude's
 });
 
 test("each in-house skill keeps its curation review, at caution like any new project (R9)", () => {
-  const reviews = JSON.parse(read(join(ROOT, "data", "seguranca-revisao.json")));
+  const reviews = JSON.parse(read(join(ROOT, "data", "security-review.json")));
   for (const item of houseItems()) {
     const review = reviews[item.id];
     assert.ok(review, `${item.id}: no review`);

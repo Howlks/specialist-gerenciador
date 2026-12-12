@@ -4,7 +4,7 @@
 // Usage: node scripts/data.mjs   (without internet, the CLI counts as "ainda não publicado no npm")
 //   catalog/catalog.json  catalog with stats and security seal
 //   catalog/app.json      app feed for the computer (only public data), with the sha256 of catalog/catalog.json
-//   catalog/cursos.json   public courses (titles and preview videos)
+//   catalog/courses.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
 //   catalog/repo.json     the product repository on GitHub with its stars, forks, contributors and releases (null or empty without internet),
 //                         and its Discussions categories (null without GITHUB_TOKEN)
@@ -12,7 +12,7 @@
 //   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
 //   catalog/tips.json     the approved community tips of data/tips.json, with generatedAt (published as /tips.json)
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateCatalog as validateCoreCatalog } from "../packages/core/src/catalog.ts";
@@ -290,9 +290,18 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   };
 }
 
-/** Reads a JSON file under root; a file with invalid JSON is named in the error. */
-function readJson(p, root) {
-  const text = readFileSync(join(root, p), "utf8");
+/**
+ * Reads a JSON file under root; a file with invalid JSON is named in the error. With `optional`, a file that does not
+ * exist gives undefined (read once, with no check before it).
+ */
+function readJson(p, root, { optional = false } = {}) {
+  let text;
+  try {
+    text = readFileSync(join(root, p), "utf8");
+  } catch (e) {
+    if (optional && e.code === "ENOENT") return undefined;
+    throw e;
+  }
   try {
     return JSON.parse(text);
   } catch (e) {
@@ -328,17 +337,17 @@ function readNewsletterFiles(folder) {
 }
 
 /**
- * The inputs of the data build in root/data (data/cursos.json, data/profiles.json and data/creator-courses.json are optional), the cover files of
+ * The inputs of the data build in root/data (data/courses.json, data/profiles.json and data/creator-courses.json are optional), the cover files of
  * root/apps/web/public/covers and the newsletter files of root/data/newsletter. Throws naming the file it cannot read.
  */
 export function readInputs(root = ROOT) {
   return {
-    catalogo: readJson("data/catalogo.json", root),
-    estatisticas: readJson("data/estatisticas.json", root),
+    catalogo: readJson("data/catalog.json", root),
+    estatisticas: readJson("data/stats.json", root),
     config: readJson("data/config.json", root),
-    cursos: existsSync(join(root, "data/cursos.json")) ? readJson("data/cursos.json", root) : undefined,
-    profiles: existsSync(join(root, "data/profiles.json")) ? readJson("data/profiles.json", root) : undefined,
-    creatorCourses: existsSync(join(root, "data/creator-courses.json")) ? readJson("data/creator-courses.json", root) : undefined,
+    cursos: readJson("data/courses.json", root, { optional: true }),
+    profiles: readJson("data/profiles.json", root, { optional: true }),
+    creatorCourses: readJson("data/creator-courses.json", root, { optional: true }),
     covers: readCovers(join(root, "apps", "web", "public", "covers")),
     newsletters: readNewsletterFiles(join(root, "data", "newsletter")),
   };
@@ -352,14 +361,15 @@ export async function main() {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
   }
-  // A broken data/comunidade.json stops the data step like the other inputs (the showcase would not build either).
+  // A broken data/community.json stops the data step like the other inputs (the showcase would not build either).
   let community = {};
   let tips;
   const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
   try {
-    if (existsSync(join(ROOT, "data/comunidade.json"))) community = readJson("data/comunidade.json", ROOT);
+    const shown = readJson("data/community.json", ROOT, { optional: true });
+    if (shown !== undefined) community = shown;
     // The tips: a broken data/tips.json stops the build too (community-tips R11).
-    tips = publicTips(existsSync(join(ROOT, "data/tips.json")) ? readJson("data/tips.json", ROOT) : null, readJson("data/config.json", ROOT), itemIds);
+    tips = publicTips(readJson("data/tips.json", ROOT, { optional: true }) ?? null, readJson("data/config.json", ROOT), itemIds);
   } catch (e) {
     console.error(`Dados parados: ${e.message}`);
     process.exit(1);
@@ -375,7 +385,7 @@ export async function main() {
   ]);
   write("catalog/catalog.json", output.catalogo);
   write("catalog/app.json", { ...output.app, ...githubOf(repo) });
-  write("catalog/cursos.json", output.cursos);
+  write("catalog/courses.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
   write("catalog/repo.json", { ...repo, contributors, discussions, releases });
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));

@@ -71,13 +71,13 @@ export function issueBody({ sections, failed }) {
   const parts = [
     `Popular projects that are not in the catalog yet. Check the ones worth testing.
 
-For each one: check the README, the license and the way to install on Windows and Mac. If it gets in, add it to \`data/catalogo.json\` and run \`npm run update-stats\`. If it does not fit, put it in \`data/ignorados.json\` so it does not show again.
+For each one: check the README, the license and the way to install on Windows and Mac. If it gets in, add it to \`data/catalog.json\` and run \`npm run update-stats\`. If it does not fit, put it in \`data/ignored.json\` so it does not show again.
 
 ---
 
 Projetos populares que ainda não estão no catálogo. Marque o que vale testar.
 
-Para cada um: conferir o README, a licença e o jeito de instalar no Windows e no Mac. Se entrar, adicione em \`data/catalogo.json\` e rode \`npm run update-stats\`. Se não servir, coloque em \`data/ignorados.json\` para não aparecer de novo.
+Para cada um: conferir o README, a licença e o jeito de instalar no Windows e no Mac. Se entrar, adicione em \`data/catalog.json\` e rode \`npm run update-stats\`. Se não servir, coloque em \`data/ignored.json\` para não aparecer de novo.
 `,
   ];
   if (failed.length) parts.push(`${failed.length} search(es) failed · ${failed.length} busca(s) falharam: ${failed.join(", ")}\n`);
@@ -106,11 +106,11 @@ export async function runSearches({ token = "", fetchFn = fetch, wait = 2200, no
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8"));
+  const catalog = JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8"));
   const alreadyHas = new Set(catalog.itens.map((i) => i.repo.toLowerCase()));
   let ignored = [];
   try {
-    ignored = JSON.parse(readFileSync(join(ROOT, "data/ignorados.json"), "utf8")).map((r) => r.toLowerCase());
+    ignored = JSON.parse(readFileSync(join(ROOT, "data/ignored.json"), "utf8")).map((r) => r.toLowerCase());
   } catch {
     ignored = [];
   }

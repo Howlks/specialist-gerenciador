@@ -12,7 +12,7 @@ import { checkProfiles } from '../../../scripts/profiles.mjs'
 const ROOT = join(__dirname, '..', '..', '..')
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
 const real = read('data/profiles.json')
-const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config: read('data/config.json'), cursos: read('data/cursos.json') }
+const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config: read('data/config.json'), cursos: read('data/courses.json') }
 const publicCatalog = generateData(inputs).catalogo
 const withFirst = (changes: Record<string, unknown>) => ({ ...real, profiles: [{ ...real.profiles[0], ...changes }, ...real.profiles.slice(1)] })
 

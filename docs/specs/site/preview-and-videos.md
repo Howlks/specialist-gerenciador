@@ -10,7 +10,7 @@ The manager uses the same rules, without thumbnails (see [drawer-and-media.md](.
 
 ## Rules
 
-### Preview (`previa` field in `data/catalogo.json`, on an item or pack)
+### Preview (`previa` field in `data/catalog.json`, on an item or pack)
 
 R1. `antes` and `depois` are required, with different `src` and different content (the build compares the SHA-256 of the two files, so the same image under another name is refused). `src` in `/previas/<id of the item or pack>/<arquivo>`, lowercase names (`a-z0-9._-`, up to 64 letters), extension webp, avif, png, jpg or jpeg. The clip lives in the same folder.
 R2. Each image up to 400 KB. The file must exist in `apps/web/public/previas/`.

@@ -340,7 +340,7 @@ describe('core', () => {
     ok(broken((x) => { x.pacotes[0].id = 'pac-y' }).some((p) => p.includes('código de setup')), 'rejects a pack id read as a setup code')
     // The build validation (scripts/validate.mjs): `one` needs both lines as text, at least one with a command,
     // and an empty line only for a system turned off in `os`.
-    const source = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'catalogo.json'), 'utf8'))
+    const source = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'data', 'catalog.json'), 'utf8'))
     const oneWith = (win: unknown, mac: unknown, os?: Record<string, number>) => {
       const copy = structuredClone(source)
       copy.itens[0].i = { t: 'one', win, mac }

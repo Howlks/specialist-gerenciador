@@ -20,7 +20,7 @@ import { buildPublicCatalog, effectiveLevel } from "./public-catalog.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const FOLDER = "data/newsletter";
 /** The five data files each side is built from. */
-const FILES = ["catalogo.json", "estatisticas.json", "config.json", "seguranca.json", "seguranca-revisao.json"];
+const FILES = ["catalog.json", "stats.json", "config.json", "security.json", "security-review.json"];
 /** The same five, as git names them from the root. */
 const PATHS = FILES.map((file) => `data/${file}`);
 const DAY = 86_400_000;
@@ -216,6 +216,24 @@ function dataCommit(git) {
   return git(["rev-list", "-1", "--first-parent", "HEAD", "--", ...PATHS]).trim();
 }
 
+/**
+ * The path each data file had at `commit`, for the files renamed since then: the renames of each commit after it, as
+ * git's rename detection finds them commit by commit, chained oldest first. A `git mv` commit is an exact rename, so a
+ * data file moved that way keeps its history however much it changed later (english-names R17). Maps the path of today
+ * to the path of then.
+ */
+function namesAt(git, commit) {
+  const names = new Map();
+  for (const line of git(["log", "--reverse", "--format=", "--name-status", "-M", "--diff-filter=R", `${commit}..HEAD`, "--", "data/"]).split("\n")) {
+    const [status, from, to] = line.trim().split("\t");
+    if (!status?.startsWith("R") || !from || !to) continue;
+    const then = names.get(from) ?? from;
+    names.delete(from);
+    names.set(to, then);
+  }
+  return names;
+}
+
 /** Exit code: 0 the draft is written, or it is published and was left alone; 1 nothing was written, with the reason. */
 export function main({ root = ROOT, now = new Date(), out = console.log, git = gitIn(root) } = {}) {
   const week = isoWeek(now);
@@ -231,16 +249,18 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
     let commit;
     let named = false;
     let mine;
+    let at = new Map();
     try {
       named = Boolean(last?.commit) && git(["rev-list", "--first-parent", "HEAD"]).split("\n").includes(last.commit);
       commit = named ? last.commit : git(["rev-list", "-1", "--first-parent", `--before=${new Date(now.getTime() - 7 * DAY).toISOString().slice(0, 19)}Z`, "HEAD"]).trim();
       mine = dataCommit(git);
+      if (commit) at = namesAt(git, commit);
     } catch {
       throw new Error("git could not read the history");
     }
     if (!commit) throw new Error("no commit made at least 7 days ago");
     const short = commit.slice(0, 9);
-    const diff = compare(load((file) => git(["show", `${commit}:./data/${file}`]), `the commit ${short}`), today);
+    const diff = compare(load((file) => git(["show", `${commit}:./${at.get(`data/${file}`) ?? `data/${file}`}`]), `the commit ${short}`), today);
     const path = join(root, name);
     let text;
     try {

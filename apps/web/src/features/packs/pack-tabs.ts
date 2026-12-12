@@ -1,6 +1,6 @@
 // The pack page's tabs (site/pack-page.md): which tabs a pack has, the open tab in ?tab=, the courses that cite the
 // pack and the community variations of it.
-import publicCourses from '../../../../../catalog/cursos.json'
+import publicCourses from '../../../../../catalog/courses.json'
 import type { Pack } from '@/lib/catalog'
 import type { CommunityPack } from '../community/data'
 
@@ -13,7 +13,7 @@ interface CourseTexts {
   nivel?: string
 }
 
-/** A course from the public `catalog/cursos.json`, with what the "Aprender" tab shows. */
+/** A course from the public `catalog/courses.json`, with what the "Aprender" tab shows. */
 export interface PackCourse extends Required<CourseTexts> {
   id: string
   status: string

@@ -36,8 +36,8 @@ Read on 2026-12-12, with the page's own date when it shows one:
 ## Files
 
 - `skills/marketplace-listing/SKILL.md` — the facts rule, the hard rules, the titles, the photo list with the rembg and Pillow steps, the scene prompts, the video script, the checks and the fixed note (R1 to R6)
-- `data/catalogo.json` — the item `marketplace-listing` and the pack `marketplace-product-listing` (R7); `data/added.json` — their entry day
-- `data/seguranca-revisao.json` — the review of the in-house item, at `atencao` (house-skills R9)
+- `data/catalog.json` — the item `marketplace-listing` and the pack `marketplace-product-listing` (R7); `data/added.json` — their entry day
+- `data/security-review.json` — the review of the in-house item, at `atencao` (house-skills R9)
 - `apps/web/public/covers/marketplace-product-listing.png` — the cover, with no text (R7)
 - `tests/test-house-skills.mjs:512` — `MKT_NOTE` (R6); `:516` — `TITLE_LIMIT` (R3)
 - `docs/CURATION.md` — "In-house skill", rule 7: made with AI

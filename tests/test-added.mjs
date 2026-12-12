@@ -2,10 +2,11 @@
 // public field and the robots (docs/specs/operations/catalog-added-date.md R1 to R8). Each test uses its own temp folder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ADDED_FILE, addedDay, nextAdded, readStored, run } from "../scripts/added.mjs";
+import { ADDED_FILE, addedDay, nextAdded, readStored, run, seedFromHistory } from "../scripts/added.mjs";
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -46,8 +47,8 @@ test("the file is written only when it changes, with the count of ids that came 
 });
 
 test("the public catalog: each item and pack carries its day, today without one, and a hand-written day is dropped (R6)", () => {
-  const base = { estatisticas: read("data/estatisticas.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} };
-  const real = read("data/catalogo.json");
+  const base = { estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} };
+  const real = read("data/catalog.json");
   const [first, second] = real.itens;
   const pack = real.pacotes[0];
   const catalogo = { ...real, itens: real.itens.map((m) => (m.id === second.id ? { ...m, added: "1999-01-01" } : m)), pacotes: real.pacotes.map((p) => (p.id === pack.id ? { ...p, added: "1999-01-01" } : p)) };
@@ -58,9 +59,9 @@ test("the public catalog: each item and pack carries its day, today without one,
   assert.equal(addedDay({ items: { a: "mal" } }, "items", "a", DAY), DAY);
 });
 
-test("data/added.json has a valid day for every item and pack of data/catalogo.json (R1, R7)", () => {
+test("data/added.json has a valid day for every item and pack of data/catalog.json (R1, R7)", () => {
   const stored = read(ADDED_FILE);
-  const real = read("data/catalogo.json");
+  const real = read("data/catalog.json");
   assert.equal(stored.version, 1);
   for (const m of real.itens) assert.match(stored.items[m.id] ?? "", /^\d{4}-\d{2}-\d{2}$/, `item ${m.id}: run npm run added`);
   for (const p of real.pacotes) assert.match(stored.packs[p.id] ?? "", /^\d{4}-\d{2}-\d{2}$/, `pack ${p.id}: run npm run added`);
@@ -74,4 +75,26 @@ test("both robots record the days before the catalog build and save the file (R8
     assert.ok(at < yml.indexOf("run: node scripts/build.mjs"), `${name}: before the build`);
     assert.match(yml, /git add [^\n]*data\/added\.json/, name);
   }
+});
+
+test("--seed follows data/catalog.json across a rename: a commit from before it is read under its name of then (R7, english-names R17)", () => {
+  withTemp((dir) => {
+    const git = (args, date) =>
+      execFileSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", ...args], {
+        cwd: dir,
+        encoding: "utf8",
+        env: { ...process.env, ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}) },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    git(["init", "-q", "-b", "main"]);
+    mkdirSync(join(dir, "data"));
+    writeFileSync(join(dir, "data", "old-catalog.json"), JSON.stringify(catalog(["a"], ["p"]), null, 1));
+    git(["add", "-A"]);
+    git(["commit", "-q", "-m", "first"], "2026-01-05T10:00:00Z");
+    git(["mv", "data/old-catalog.json", "data/catalog.json"]);
+    git(["commit", "-q", "-m", "rename"], "2026-02-05T10:00:00Z");
+    writeFileSync(join(dir, "data", "catalog.json"), JSON.stringify(catalog(["a", "b"], ["p"]), null, 1));
+    git(["commit", "-q", "-am", "b"], "2026-03-05T10:00:00Z");
+    assert.deepEqual(seedFromHistory(dir), { version: 1, items: { a: "2026-01-05", b: "2026-03-05" }, packs: { p: "2026-01-05" } });
+  });
 });

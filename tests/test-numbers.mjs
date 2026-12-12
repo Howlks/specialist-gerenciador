@@ -42,8 +42,8 @@ function folder(t, files = {}) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "data"));
   const all = {
-    "data/catalogo.json": JSON.stringify({ itens: [{}, {}, {}], pacotes: [{}, {}] }),
-    "data/comunidade.json": JSON.stringify({ versao: 1, packs: [{}] }),
+    "data/catalog.json": JSON.stringify({ itens: [{}, {}, {}], pacotes: [{}, {}] }),
+    "data/community.json": JSON.stringify({ versao: 1, packs: [{}] }),
     ...files,
   };
   for (const [path, text] of Object.entries(all)) if (text !== null) writeFileSync(join(root, path), text);
@@ -208,15 +208,15 @@ test("no network source answers: exit 1 and nothing written (R4)", async (t) => 
 });
 
 test("a local file that cannot be read stops the script (R4)", async (t) => {
-  const missing = folder(t, { "data/catalogo.json": null });
+  const missing = folder(t, { "data/catalog.json": null });
   const first = await run(missing, network());
   assert.equal(first.code, 1);
-  assert.match(first.lines[0], /^numbers: data\/catalogo\.json cannot be read \(.+\)\. Nothing written\.$/);
+  assert.match(first.lines[0], /^numbers: data\/catalog\.json cannot be read \(.+\)\. Nothing written\.$/);
   assert.equal(existsSync(join(missing, "data/numbers.json")), false);
-  const broken = folder(t, { "data/comunidade.json": '{"packs": 3}' });
+  const broken = folder(t, { "data/community.json": '{"packs": 3}' });
   const second = await run(broken, network());
   assert.equal(second.code, 1);
-  assert.equal(second.lines[0], "numbers: data/comunidade.json cannot be read (no list in `packs`). Nothing written.");
+  assert.equal(second.lines[0], "numbers: data/community.json cannot be read (no list in `packs`). Nothing written.");
   // The stored file too: only a file that is not there yet is taken as a first run.
   const blocked = folder(t);
   mkdirSync(join(blocked, "data/numbers.json"));

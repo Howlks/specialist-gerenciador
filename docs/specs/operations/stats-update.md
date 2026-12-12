@@ -4,11 +4,11 @@
 
 ## What it does
 
-`node scripts/update.mjs` fetches from GitHub the numbers of each catalog repository and writes `data/estatisticas.json`, with the stars each one gained since the previous run. The "Update catalog" Action runs it every Monday, together with the security scan, and opens an issue with the repositories curation must review. The weekly gain is what the site and the window sort by in "Em alta na semana" (Trending this week), through the catalog item's `trending` (`core/catalog-format.md` R22).
+`node scripts/update.mjs` fetches from GitHub the numbers of each catalog repository and writes `data/stats.json`, with the stars each one gained since the previous run. The "Update catalog" Action runs it every Monday, together with the security scan, and opens an issue with the repositories curation must review. The weekly gain is what the site and the window sort by in "Em alta na semana" (Trending this week), through the catalog item's `trending` (`core/catalog-format.md` R22).
 
 ## Rules
 
-R1. Reads the repositories from `data/catalogo.json`, without repeats.
+R1. Reads the repositories from `data/catalog.json`, without repeats.
 R2. Uses `GITHUB_TOKEN` or `GH_TOKEN`. Without a token, the calls go out unauthenticated.
 R3. Normal path: GraphQL, 25 repositories per query. Fields: stars, archived, last push, creation, SPDX license, support links, disk size and main language.
 R4. If GraphQL fails in any batch, every repository is redone through the REST search (6 per query, 2.2 s between queries). The REST search does not bring support: it keeps the old value.
@@ -23,18 +23,18 @@ R12. `atualizadoEm` is the date of the day (YYYY-MM-DD).
 
 **"Update catalog" Action**
 R13. Trigger: cron `17 9 * * 1` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
-R14. Steps: `npm ci`, `update.mjs --revisar`, `security.mjs`, `build.mjs`, `npm test`. Only when the tests pass and `git diff` sees a change in a tracked file, it commits `data/estatisticas.json`, `data/seguranca.json` and `catalog/` and pushes straight to the branch, with no pull request (`operations/supply-chain.md` R17).
+R14. Steps: `npm ci`, `update.mjs --revisar`, `security.mjs`, `build.mjs`, `npm test`. Only when the tests pass and `git diff` sees a change in a tracked file, it commits `data/stats.json`, `data/security.json` and `catalog/` and pushes straight to the branch, with no pull request (`operations/supply-chain.md` R17).
 R15. Permissions: `contents: write`, `issues: write`. 45-minute limit. "Publish site" runs after it only if it ended with success and `SA_AUTOMACAO=ligada`. When the review file is not empty, it closes the open lists of earlier weeks, found by their title, new ("Catalog review · Revisar no catálogo") or old ("Revisar no catálogo (dd/mm/aaaa)"), with a comment, and opens "Catalog review · Revisar no catálogo (YYYY-MM-DD)" with the `curation` label (`scripts/github.mjs weekly-list review`, `github-surfaces.md` R4). The section headings are English first.
 R16. Concurrency group `catalogo`, without canceling the run in progress. Runs with Node 24.
 
 **When the fetch fails**
-R17. If the REST search also fails (error status after the retries), the script stops with an error and does not write `data/estatisticas.json`.
+R17. If the REST search also fails (error status after the retries), the script stops with an error and does not write `data/stats.json`.
 R18. In the REST search, the data stays under the catalog name. A catalog name the search does not find is asked to `/repos/<name>`, which follows a rename: a renamed repository stays under the catalog name, with the new name, and goes into "Renomeados".
 R19. A failure to count a repository's contributors (HTTP error or exception) keeps the old value, with no warning in the log.
 R20. The commit step only sees changes to tracked files (`git diff --quiet`): a new generated output must be committed once or listed in `.gitignore` when it is introduced. Today every output the Action commits is tracked, and the others are ignored.
 
 **Weekly gain**
-R21. Each repository gets `weekGain`: its stars now minus its stars in the previous `data/estatisticas.json`, an integer that can be 0 or negative. A repository with no previous star count (seen for the first time) gets no `weekGain`: the gain is unknown, never the whole count. A repository not found keeps its old data without `weekGain` (R8), so a stale gain is never published. A second run on the same day (`atualizadoEm` equal to today, a manual rerun) adds its difference to the first run's `weekGain`, so the rerun does not wipe the week.
+R21. Each repository gets `weekGain`: its stars now minus its stars in the previous `data/stats.json`, an integer that can be 0 or negative. A repository with no previous star count (seen for the first time) gets no `weekGain`: the gain is unknown, never the whole count. A repository not found keeps its old data without `weekGain` (R8), so a stale gain is never published. A second run on the same day (`atualizadoEm` equal to today, a manual rerun) adds its difference to the first run's `weekGain`, so the rerun does not wipe the week.
 R22. The build publishes `weekGain` as the catalog item's `trending` (`core/catalog-format.md` R22), and the shared sort order `trending` uses it (`core/filters-and-search.md` R4).
 R23. A gain far above the usual pace goes to curation: `weekGain` of at least `SPIKE_MIN` (50) and at least `SPIKE_FACTOR` (5) times the usual weekly pace, which is the previous star count divided by the weeks from `criado` to the previous run's `atualizadoEm` (at least 1 week). Without `criado` or the previous date the pace is unknown and nothing is listed. The review file gets the section "Subida fora do ritmo" (Gain far above the usual pace), one line per repository with the gain and the pace, from the biggest gain, so curation checks a sudden jump (a launch, a viral post or bought stars) before it shows as trending. Nothing is hidden automatically.
 
@@ -57,4 +57,4 @@ R23. A gain far above the usual pace goes to curation: `weekGain` of at least `S
 
 - `weekGain` is the gain since the previous run, not over exactly 7 days. The Action only runs on its own with `SA_AUTOMACAO=ligada` (R13): while the runs are manual, a gain can cover several weeks, and the pace check of R23 sees it as one week's jump.
 - The build publishes `trending` whatever the age of `atualizadoEm`. If the Action stops (`SA_AUTOMACAO` off, a failing run), "Em alta na semana" keeps sorting by the last gain it knows, from weeks or months before, still labeled as this week. The build does not drop an old gain by date on purpose: `catalog/catalog.json` is versioned and the test requires it to equal the generated output (`operations/data-pipeline.md` R21), so a rule that reads the build date would make the same commit pass one day and fail eleven days later. A fix would hide an old gain where it is read, from the catalog's `atualizadoEm`, in the shared sort order.
-- Until the first run after this rule, `data/estatisticas.json` has no `weekGain`, so no item has `trending` and the "Em alta na semana" order falls back to stars for every item (`core/filters-and-search.md` R16).
+- Until the first run after this rule, `data/stats.json` has no `weekGain`, so no item has `trending` and the "Em alta na semana" order falls back to stars for every item (`core/filters-and-search.md` R16).

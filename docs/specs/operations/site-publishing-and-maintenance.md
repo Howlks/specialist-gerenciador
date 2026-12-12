@@ -4,7 +4,7 @@
 
 ## What it does
 
-The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br` (this repository's custom domain since 2026-12-03, HTTPS enforced; `docs/PUBLISHING.md`, "Move the domain"). The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Maintenance has been off since 2026-12-04 (`data/manutencao.json:2` has `ligada: false`), so every publish goes out as the full site.
+The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br` (this repository's custom domain since 2026-12-03, HTTPS enforced; `docs/PUBLISHING.md`, "Move the domain"). The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Maintenance has been off since 2026-12-04 (`data/maintenance.json:2` has `ligada: false`), so every publish goes out as the full site.
 
 ## Rules
 
@@ -33,7 +33,7 @@ R15. GitHub Pages serves the notice pages with status 200, and the replaced `404
 - `.github/workflows/lancar-versao.yml:249` — calls publishing with the tag
 - `scripts/publish-site.mjs:20` — `checkExport`; `:28` — manual publishing
 - `scripts/maintenance.mjs:23` — when the mode acts
-- `data/manutencao.json` — switch and text of the notice
+- `data/maintenance.json` — switch and text of the notice
 - `apps/web/scripts/post-build.mjs:48` — checks the export; it also makes the old file names and copies the navigation files
 - `package.json:12` — build order
 

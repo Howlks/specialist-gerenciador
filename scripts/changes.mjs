@@ -92,11 +92,11 @@ const readOptional = (name, fallback) => (existsSync(join(ROOT, "data", name)) ?
 export function run({ file = CHANGES_FILE, date = new Date().toISOString().slice(0, 10), inputs } = {}) {
   const stored = readStored(file);
   const data = inputs || {
-    catalogo: read("catalogo.json"),
-    estatisticas: read("estatisticas.json"),
+    catalogo: read("catalog.json"),
+    estatisticas: read("stats.json"),
     config: read("config.json"),
-    seguranca: readOptional("seguranca.json", { conteudo: {} }),
-    revisao: readOptional("seguranca-revisao.json", {}),
+    seguranca: readOptional("security.json", { conteudo: {} }),
+    revisao: readOptional("security-review.json", {}),
   };
   const snapshot = snapshotOf(buildPublicCatalog(data));
   const next = nextChanges(stored, snapshot, date);

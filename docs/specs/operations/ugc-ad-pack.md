@@ -19,8 +19,8 @@ R7. The pack `ugc-ad-made-with-ai` has `house: 1`, theme `midia`, mods `ugc-vide
 ## Files
 
 - `skills/ugc-video-ad/SKILL.md` — the method, the AI label and its check, the platform settings, the consent and no-testimonial rules, the voice program and the fixed note (R1 to R6)
-- `data/catalogo.json` — the item `ugc-video-ad` and the pack `ugc-ad-made-with-ai` (R7); `data/added.json` — their entry day
-- `data/seguranca-revisao.json` — the review of the in-house item, at `atencao` (house-skills R9)
+- `data/catalog.json` — the item `ugc-video-ad` and the pack `ugc-ad-made-with-ai` (R7); `data/added.json` — their entry day
+- `data/security-review.json` — the review of the in-house item, at `atencao` (house-skills R9)
 - `apps/web/public/covers/ugc-ad-made-with-ai.png` — the cover, with no text (R7)
 - `tests/test-house-skills.mjs:334` — `AI_LABEL` (R2); `:336` — `UGC_NOTE` (R6); `:343` — `codeSpans` (R6)
 - `docs/CURATION.md` — "In-house skill", rule 7: made with AI

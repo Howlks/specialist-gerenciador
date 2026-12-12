@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // When each item and pack entered the catalog (operations/catalog-added-date.md): data/added.json keeps the day each id
-// first showed up in data/catalogo.json. A run gives a new id the run day and drops an id that left. It never reads the
+// first showed up in data/catalog.json. A run gives a new id the run day and drops an id that left. It never reads the
 // git history (the Actions checkout is shallow), except `--seed`, run once by hand on a full clone.
 // Usage: node scripts/added.mjs [--seed]  (or npm run added)
 import { execFileSync } from "node:child_process";
@@ -49,16 +49,27 @@ export function readStored(file = ADDED_FILE) {
   return raw === null ? null : JSON.parse(raw);
 }
 
-/** The first day of each id in the git history of data/catalogo.json, oldest commit first (R7). Needs a full clone. */
+/**
+ * The first day of each id in the git history of data/catalog.json, oldest commit first (R7), following the file across
+ * renames (english-names R17): each commit is read under the name the file had then. Needs a full clone.
+ */
 export function seedFromHistory(root = ROOT) {
   const git = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   const items = {};
   const packs = {};
-  for (const line of git(["log", "--reverse", "--format=%H %cs", "--", "data/catalogo.json"]).trim().split("\n").filter(Boolean)) {
-    const [sha, day] = line.split(" ");
+  const commits = git(["log", "--follow", "--name-only", "--format=%x00%H %cs", "--", "data/catalog.json"])
+    .split("\0")
+    .slice(1)
+    .map((chunk) => {
+      const [head, ...names] = chunk.trim().split("\n");
+      const [sha, day] = head.split(" ");
+      return { sha, day, path: names.map((name) => name.trim()).filter(Boolean).pop() };
+    })
+    .reverse();
+  for (const { sha, day, path } of commits) {
     let c;
     try {
-      c = JSON.parse(git(["show", `${sha}:data/catalogo.json`]));
+      c = JSON.parse(git(["show", `${sha}:${path}`]));
     } catch {
       continue;
     }
@@ -74,7 +85,7 @@ const text = (value) => JSON.stringify(value, null, 1) + "\n";
 export function run({ file = ADDED_FILE, date = new Date().toISOString().slice(0, 10), catalogo, seed = false } = {}) {
   const current = readText(file);
   const stored = seed ? seedFromHistory() : current === null ? null : JSON.parse(current);
-  const next = nextAdded(stored, catalogo || JSON.parse(readFileSync(join(ROOT, "data", "catalogo.json"), "utf8")), date);
+  const next = nextAdded(stored, catalogo || JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8")), date);
   const count = (kind, a, b) => Object.keys(a?.[kind] || {}).filter((id) => !(id in (b?.[kind] || {}))).length;
   const came = count("items", next, stored) + count("packs", next, stored);
   const left = count("items", stored, next) + count("packs", stored, next);

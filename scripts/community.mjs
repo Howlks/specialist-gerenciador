@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Community showcase: reads the open issues with the labels "pack" and "approved" (or its earlier name "aprovado",
-// scripts/github.mjs) and writes data/comunidade.json with only what the site needs (title, author, link, date and
+// scripts/github.mjs) and writes data/community.json with only what the site needs (title, author, link, date and
 // items), checked against the catalog. A pack edited (text or title) after the last approval, by someone other than the approver, stays out until
 // the curation approves it again. The check is done here, on every run, and does not depend on the edit event.
 // Usage: GITHUB_TOKEN=... node scripts/community.mjs   (the edit history only comes through the GraphQL API, which needs a token)
@@ -142,7 +142,7 @@ export async function searchIssues(repo, { token = "", f = globalThis.fetch, lab
 
 async function main() {
   const config = JSON.parse(readFileSync(join(ROOT, "data/config.json"), "utf8"));
-  const ids = new Set(JSON.parse(readFileSync(join(ROOT, "data/catalogo.json"), "utf8")).itens.map((m) => m.id));
+  const ids = new Set(JSON.parse(readFileSync(join(ROOT, "data/catalog.json"), "utf8")).itens.map((m) => m.id));
   const repo = repository(config);
   let issues;
   try {
@@ -152,7 +152,7 @@ async function main() {
     process.exit(1);
   }
   const showcase = buildCommunity(issues, (id) => ids.has(id));
-  writeFileSync(join(ROOT, "data/comunidade.json"), JSON.stringify(showcase, null, 1) + "\n");
+  writeFileSync(join(ROOT, "data/community.json"), JSON.stringify(showcase, null, 1) + "\n");
   console.log(`Community showcase: ${showcase.packs.length} approved pack(s) in ${repo}.`);
 }
 

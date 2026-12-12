@@ -17,7 +17,7 @@ R6. The threshold is `curadoria.limiteEstrelas` in `data/config.json` (500 if mi
 **Discovery** (`scripts/discover.mjs`, or `npm run discover`)
 R7. Runs 8 searches on the GitHub API, each with a star floor: Claude Code (500), plugins (300), skills (300), agent skills (500), MCP connectors (1000), new projects with "claude" in the name or description (1000), voice (2000) and video (2000).
 R8. Each search asks for repositories with a push in the last 60 days (or created in the last 120, in the new-projects search), sorted by stars, only the first 30.
-R9. Discards forks, archived ones, what is already in `data/catalogo.json`, what is in `data/ignorados.json`, and repeats across searches (only the ones already shown count: a project past the cut of one theme can show in a later one).
+R9. Discards forks, archived ones, what is already in `data/catalog.json`, what is in `data/ignored.json`, and repeats across searches (only the ones already shown count: a project past the cut of one theme can show in a later one).
 R10. Shows up to 8 per theme, with stars, license, date and description (up to 140 characters), as a checkbox list.
 R11. With no new candidate, the script exits with 0 and no text: the Action does not open an issue. If every search fails (API limit or token), it exits with 1 and the Action fails.
 R12. Waits 2.2 s between searches. A search with an error is recorded in the log and skipped; when there are candidates, the issue also says how many searches failed and their themes. The token (`GITHUB_TOKEN` or `GH_TOKEN`) is optional: without it, the search goes unauthenticated.
@@ -28,8 +28,8 @@ R14. Ensures the `curation` label (renaming the old `curadoria` in place) and op
 R15. Permissions: `contents: read`, `issues: write`. 10-minute limit.
 
 **After deciding**
-R16. Accepted: add it to `data/catalogo.json`, run `npm run update-stats` (with a token) and `npm test`.
-R17. Rejected: put `dono/projeto` in `data/ignorados.json`.
+R16. Accepted: add it to `data/catalog.json`, run `npm run update-stats` (with a token) and `npm test`.
+R17. Rejected: put `dono/projeto` in `data/ignored.json`.
 
 **Risk, suggestion and new projects**
 R18. An item with effective level `risco` (archived, for example) gets `avancado: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
@@ -37,7 +37,7 @@ R19. Anyone can suggest a project through the "Suggest a project · Sugerir um p
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.
 R22. Before opening the issue, the Action closes the open lists of earlier weeks, with a comment, found by their title, new ("Weekly candidates · Candidatos da semana") or old ("Candidatos da semana (dd/mm/aaaa)"), under the label `curation` or `curadoria`; the new list repeats the candidates with no decision. The project suggestions stay open.
-R23. The weekly discovery candidates are not scanned: their security read starts when the item enters `data/catalogo.json` (`operations/catalog-security.md`). A suggested repository gets its reading on the issue (`operations/submit-by-url.md` R9), which does not go to `data/seguranca.json`; the scan of the weekly list has no owning spec yet.
+R23. The weekly discovery candidates are not scanned: their security read starts when the item enters `data/catalog.json` (`operations/catalog-security.md`). A suggested repository gets its reading on the issue (`operations/submit-by-url.md` R9), which does not go to `data/security.json`; the scan of the weekly list has no owning spec yet.
 R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.md:5-6`) is a curation guideline: the build does not refuse an item below it. The item gets the `novo` finding (R20) and is hidden by default (R6).
 
 ## Files
@@ -51,7 +51,7 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 - `.github/workflows/descobrir-projetos.yml` — Action
 - `.github/ISSUE_TEMPLATE/suggest-project.yml` — suggestion by issue; `.github/workflows/propor-projeto.yml` and `scripts/propose.mjs` — its reading (R19)
 - `scripts/github.mjs` — the label and the weekly list (R14, R22)
-- `data/ignorados.json` — list of rejected projects (empty today)
+- `data/ignored.json` — list of rejected projects (empty today)
 
 ## Tests
 

@@ -2,7 +2,7 @@ name: Author claim · Pedido de autoria
 
 # Checks an author claim (issue with the "claim" label): the issue author owns the repository, or the repository's default
 # branch has .github/specialist-agent-claim with the issue address. Comments the result. When curation adds "approved" ("aprovado" before the rename),
-# it checks again and writes claim { login, since } on the item in data/catalogo.json. See docs/specs/operations/author-claim.md.
+# it checks again and writes claim { login, since } on the item in data/catalog.json. See docs/specs/operations/author-claim.md.
 # Disabled until the owner turns it on: issue events only run with the repository variable SA_AUTOMACAO=ligada
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
@@ -61,14 +61,14 @@ jobs:
         env:
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
         run: |
-          if git diff --quiet -- data/catalogo.json; then
+          if git diff --quiet -- data/catalog.json; then
             echo "The catalog did not change."
             exit 0
           fi
           node scripts/validate.mjs || exit 1
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalogo.json
+          git add data/catalog.json
           git commit -m "chore(catalog): record the author claim #$ISSUE"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do

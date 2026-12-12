@@ -27,7 +27,7 @@ R7. Window, on an installed connector (opened by key, or by id from the catalog,
 - `apps/web/src/features/drawer/ConnectorTools.tsx:10` — `ConnectorTools`, drawer and item page (R6)
 - `apps/manager/src/agent/scanner.ts:116` — the measurement of each installed connector (R7)
 - `apps/manager/src/interface/src/features/drawer/ConnectorTools.tsx:23` — `ConnectorTools`, the window's section (R6, R7)
-- `data/catalogo.json` — the lists, drafted from each README
+- `data/catalog.json` — the lists, drafted from each README
 
 ## Tests
 
