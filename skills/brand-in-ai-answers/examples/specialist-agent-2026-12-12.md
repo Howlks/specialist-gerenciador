@@ -168,7 +168,7 @@ Specialist Agent did not appear in any of the 8 unbranded questions, in pass A o
 
 Done after both passes, with one fetch of each page.
 
-- **Home page** (https://specialistagent.com.br): a free, open source manager of ready-made AI packs of mods, skills, plugins and apps for Claude Code, Cursor and Codex, with no ads, supported by donations. Headline: "Say what you want to make. Your AI finds the right pack." The fetch tool saw no title or meta description in the page text; check them in a browser before acting on this.
+- **Home page** (https://specialistagent.com.br): a free, open source manager of ready-made AI packs of mods, skills, plugins and apps for Claude Code, Cursor and Codex, with no ads, supported by donations. Headline: "Say what you want to make. Your AI finds the right pack." The raw HTML has `<title>Specialist Agent</title>` and the meta description "Turn your Claude Code into a specialist. Ready-made packs of mods, skills, plugins and apps, installed in one go." Neither names the category in Portuguese, and the title is the bare brand name.
 - **npm** (`npm view specialist-agent`): version 3.38.0, homepage https://specialistagent.com.br, repository Howlks/specialist-gerenciador. The description is in Portuguese only.
 - **Mismatch:** the Socket page (question 10) shows version 2.13.0 and the old "36 agents, 32 skills" description.
 - **robots.txt:** `User-agent: *` / `Allow: /` with a sitemap; no AI crawler is blocked.
