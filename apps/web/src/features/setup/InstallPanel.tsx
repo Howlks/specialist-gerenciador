@@ -7,6 +7,7 @@ import { Rich } from '@/lib/i18n/Rich'
 import { Notice } from '@/components/Notice'
 import { AdvancedSetupNotice } from '../advanced/AdvancedNotice'
 import { AppCard } from '../app/AppCard'
+import { InstallWithAI } from '../app/InstallWithAI'
 import { useHasApp, useOnPhone } from '../app/useHasApp'
 import { useScriptSystem } from '../drawer/ScriptItem'
 import { useVerdict } from '../my-pc/usePC'
@@ -85,7 +86,8 @@ export function InstallPanel({ todos, toInstall, installed }: Props) {
   return (
     <aside className={s.panel}>
       <h2>{T.t('set.appH')}</h2>
-      <AppCard ids={toInstall.map((m) => m.id)} />
+      {/* The path per AI, item by item; the manager card is the manager row (site/install-with-ai.md R3, R5). */}
+      {toInstall.length > 0 ? <InstallWithAI items={toInstall} manager={<AppCard ids={toInstall.map((m) => m.id)} />} /> : <AppCard ids={[]} />}
       {forClaude.length > 0 && <ClaudeWeight list={todos} />}
       <Notices todos={todos} toInstall={toInstall} />
       {installed.length > 0 && (

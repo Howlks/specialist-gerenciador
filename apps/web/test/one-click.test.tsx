@@ -80,7 +80,8 @@ describe('Install and Remove buttons', () => {
   it('on a phone, the drawer links and the pack page have no Install or Remove, only the notice and "Como instalar" (R11)', async () => {
     const { AppLinks } = await import('@/features/app/AppLinks')
     const { PackPage } = await import('@/features/packs/PackPage')
-    changeState((e) => ({ ...e, pc: pc({ os: 'mobile' }) }))
+    // The pack page shows the one-click links in the manager row of "Instalar na sua IA" (site/install-with-ai.md R3).
+    changeState((e) => ({ ...e, pc: pc({ os: 'mobile' }), ia: 'gerenciador' }))
     render(
       <Providers config={WITH_AGENT}>
         <AppLinks ids={['ollama']} ask remove={['ollama']} />

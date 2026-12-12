@@ -109,6 +109,8 @@ describe('pack page: header and tabs (R2, R9)', () => {
 
   it('"Instalar" keeps the add button as the main one and, with the agent published, the one-click links (R2)', () => {
     const withAgent = buildPublicConfig({ ...realConfig, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    // The one-click links are the manager row of "Instalar na sua IA" (site/install-with-ai.md R3).
+    act(() => changeState((e) => ({ ...e, ia: 'gerenciador' })))
     at(`/packs/${AGENCIA.id}`)
     render(<Providers config={withAgent}><PackPage id={AGENCIA.id} /></Providers>)
     const panel = screen.getByRole('tabpanel')

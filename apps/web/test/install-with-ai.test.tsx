@@ -1,0 +1,159 @@
+// "Instalar na sua IA" (docs/specs/site/install-with-ai.md): the ia field in the saved state, the AI choice, the path per
+// AI with the whole text and the seal, and the manager row only with a published agent.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { ITEMS, type Item } from '@/lib/catalog'
+import { buildPublicConfig } from '@/lib/config'
+import { STATE_KEY } from '@/lib/storage'
+import { _reloadState, changeState, readState } from '@/lib/state'
+import { InstallWithAI } from '@/features/app/InstallWithAI'
+import { PackPage } from '@/features/packs/PackPage'
+import { isBlocked, securityLevel } from '@/features/security/security'
+import { webPath } from '@specialist-agent/core/web-install'
+import { PT, Providers } from './support'
+
+/** The config with the agent published (site/one-click.md R1). */
+const WITH_AGENT = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+
+// Items picked from the catalog by what the test needs, so a catalog change does not break the test by itself.
+const WITH_COMMANDS = ITEMS.filter((m) => webPath('claude', m).kind === 'commands' && securityLevel(m) && !isBlocked(m))
+const CMD = WITH_COMMANDS.find((m) => (m.i.c?.length ?? 0) > 1) ?? WITH_COMMANDS[0]!
+const CMD2 = WITH_COMMANDS.find((m) => m.id !== CMD.id)!
+const NO_PATH = ITEMS.find((m) => m.kind === 'app' && webPath('claude', m).kind === 'none')!
+const BUILTIN = ITEMS.find((m) => m.chat === 'builtin')!
+
+const saved = () => JSON.parse(localStorage.getItem(STATE_KEY) || '{}')
+const choices = () => within(screen.getByRole('group', { name: 'Escolha a sua IA' })).getAllByRole('button').map((b) => b.textContent)
+const manager = <p>manager-row</p>
+
+function renderBox(items: readonly Item[], config = buildPublicConfig({})) {
+  return render(
+    <Providers config={config}>
+      <InstallWithAI items={items} manager={manager} />
+    </Providers>,
+  )
+}
+
+describe('the ia field (R1)', () => {
+  it('an invalid saved value reads as empty, and clearState keeps a valid one', () => {
+    localStorage.setItem(STATE_KEY, JSON.stringify({ ia: 'codex' }))
+    _reloadState()
+    expect(readState().ia).toBe('')
+    for (const ia of ['gerenciador', 'claude', 'claude-web', 'cursor', 'vscode']) {
+      localStorage.setItem(STATE_KEY, JSON.stringify({ ia }))
+      _reloadState()
+      expect(readState().ia).toBe(ia)
+    }
+    localStorage.setItem(STATE_KEY, JSON.stringify({ ia: 7 }))
+    _reloadState()
+    expect(readState().ia).toBe('')
+  })
+})
+
+describe('the AI choice (R3, R4)', () => {
+  it('with ia empty, it asks for the AI before any path; without an agent there is no gerenciador', () => {
+    renderBox([CMD])
+    expect(screen.getByRole('heading', { name: 'Instalar na sua IA' })).toBeTruthy()
+    expect(choices()).toEqual(['Claude Code', 'Claude (chat)', 'Cursor', 'VS Code'])
+    expect(document.querySelector('[data-path]')).toBeNull()
+    expect(screen.queryByText('manager-row')).toBeNull()
+  })
+
+  it('with a published agent, gerenciador is first, and choosing it shows the manager row', () => {
+    renderBox([CMD], WITH_AGENT)
+    expect(choices()[0]).toBe('Gerenciador Specialist Agent')
+    expect(choices()).toHaveLength(5)
+    fireEvent.click(screen.getByRole('button', { name: 'Gerenciador Specialist Agent' }))
+    expect(screen.getByText('manager-row')).toBeTruthy()
+    expect(screen.getByText('Caminho para: Gerenciador Specialist Agent')).toBeTruthy()
+  })
+
+  it('a saved gerenciador without a published agent asks again', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'gerenciador' })))
+    renderBox([CMD])
+    expect(screen.getByRole('group', { name: 'Escolha a sua IA' })).toBeTruthy()
+    expect(screen.queryByText('manager-row')).toBeNull()
+  })
+
+  it('the choice is saved and read again after a reload; "Trocar IA" asks again', () => {
+    const first = renderBox([CMD])
+    fireEvent.click(screen.getByRole('button', { name: 'Claude Code' }))
+    expect(saved().ia).toBe('claude')
+    first.unmount()
+    _reloadState()
+    renderBox([CMD])
+    expect(screen.queryByRole('group', { name: 'Escolha a sua IA' })).toBeNull()
+    expect(screen.getByText('Caminho para: Claude Code')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar IA' }))
+    expect(saved().ia).toBe('')
+    expect(screen.getByRole('group', { name: 'Escolha a sua IA' })).toBeTruthy()
+  })
+})
+
+describe('the path (R4, R6)', () => {
+  it('claude: the whole command text, every line in order, before the copy button, with the seal next to it', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    renderBox([CMD])
+    const pre = screen.getByLabelText(`Comandos para instalar ${PT.name(CMD)}`)
+    expect(pre.textContent).toBe(CMD.i.c!.join('\n'))
+    expect(pre.textContent).not.toContain('…')
+    const row = pre.closest('li')!
+    const copyButton = within(row).getByRole('button', { name: 'Copiar' })
+    expect(pre.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(row).getByText(PT.t(`seg.b.${securityLevel(CMD)!}`))).toBeTruthy()
+  })
+
+  it('no CSS truncation on the command box', () => {
+    const css = readFileSync(join(__dirname, '..', 'src', 'features', 'app', 'InstallWithAI.module.css'), 'utf8')
+    const cmd = css.match(/^\.cmd\{([^}]*)\}/m)![1]!
+    expect(cmd).toContain('white-space:pre-wrap')
+    expect(cmd).toContain('overflow-wrap:anywhere')
+    expect(css).not.toMatch(/ellipsis|line-clamp|overflow:hidden|nowrap/)
+  })
+
+  it('claude-web: an item with chat builtin is already in Claude, with its seal', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'claude-web' })))
+    renderBox([BUILTIN])
+    const row = screen.getByText('Já vem no Claude').closest('li')!
+    expect(row.getAttribute('data-item')).toBe(BUILTIN.id)
+    if (securityLevel(BUILTIN)) expect(within(row).getByText(PT.t(`seg.b.${securityLevel(BUILTIN)!}`))).toBeTruthy()
+  })
+
+  it('cursor and vscode fall to "Sem caminho nesta IA" with today\'s path', () => {
+    for (const ia of ['cursor', 'vscode'] as const) {
+      act(() => changeState((e) => ({ ...e, ia })))
+      const r = renderBox([CMD])
+      expect(screen.getByText('Sem caminho nesta IA')).toBeTruthy()
+      expect(screen.getByText(PT.t('iwa.today'))).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
+      r.unmount()
+    }
+  })
+
+  it('a list goes item by item, with the items with no path together at the end (R5)', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    renderBox([CMD, NO_PATH, CMD2])
+    const box = document.querySelector('[data-install-with-ai]')!
+    const order = [...box.querySelectorAll('[data-item]')].map((e) => e.getAttribute('data-item'))
+    expect(order).toEqual([CMD.id, CMD2.id, NO_PATH.id])
+    const none = box.querySelector('[data-path="none"]')!
+    expect(within(none as HTMLElement).getByText(PT.name(NO_PATH))).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Copiar' })).toHaveLength(2)
+  })
+})
+
+describe('the pack page', () => {
+  it('with the agent and gerenciador, the one-click links live in "Instalar na sua IA"; with claude, no specialist-agent:// button', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'gerenciador' })))
+    const r = render(<Providers config={WITH_AGENT}><PackPage id="agencia" /></Providers>)
+    const box = () => screen.getByRole('region', { name: 'Instalar na sua IA' })
+    expect(within(box()).getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
+    r.unmount()
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    render(<Providers config={WITH_AGENT}><PackPage id="agencia" /></Providers>)
+    expect(screen.queryByRole('button', { name: /Instalar com um clique/ })).toBeNull()
+    expect(within(box()).getByText('Caminho para: Claude Code')).toBeTruthy()
+  })
+})

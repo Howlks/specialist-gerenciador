@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { STATE_KEY, readJSON, writeJSON } from './storage'
 import { itemExists } from './catalog'
 import { normLang, type Language } from './i18n/detect'
+import { readAI, type WebAI } from '@specialist-agent/core/web-install'
 
 export type PCSystem = '' | 'win' | 'mac' | 'linux' | 'mobile'
 export type GpuBrand = '' | 'nvidia' | 'amd' | 'intel' | 'apple' | 'none'
@@ -43,6 +44,8 @@ export interface State {
   incl: boolean
   /** The items marked to compare side by side, at most 3 (site/compare-items.md R2). */
   compare: string[]
+  /** The AI the install path is for (site/install-with-ai.md R1); '' until the user picks one. */
+  ia: WebAI | ''
 }
 
 const EMPTY_PC: PC = { os: '', brand: '', vram: '', ram: '', gpu: '', lap: 0, note: '', src: '' }
@@ -59,6 +62,7 @@ const INITIAL_STATE: State = {
   theme: '',
   incl: false,
   compare: [],
+  ia: '',
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -106,6 +110,7 @@ function clearState(raw: unknown): State {
     theme: text(o.theme),
     incl: !!o.incl,
     compare: idList(o.compare).slice(0, COMPARE_MAX),
+    ia: readAI(o.ia),
   }
 }
 

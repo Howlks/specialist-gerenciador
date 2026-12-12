@@ -19,6 +19,7 @@ import { reviewedClaim } from '@specialist-agent/core/claim'
 import { videosToShow } from '@specialist-agent/core/media'
 import { useHasApp } from '../app/useHasApp'
 import { AppLinks } from '../app/AppLinks'
+import { InstallWithAI } from '../app/InstallWithAI'
 import { AdvancedNotice } from '../advanced/AdvancedNotice'
 import { Cables } from '../catalog/Cables'
 import { ItemMarks } from '../installed/ItemMarks'
@@ -243,14 +244,21 @@ function InPacks({ item }: { item: Item }) {
 function Install({ item }: { item: Item }) {
   const T = useT()
   const hasApp = useHasApp()
+  const { level } = usePanelScope()
   return (
     <>
       <ItemMarks id={item.id} semSetup />
-      {hasApp && (
-        <div className={s.oneClick}>
-          <AppLinks ids={[item.id]} ask remove={[item.id]} blocked={blockedReason(item, T)} />
-        </div>
-      )}
+      <InstallWithAI
+        items={[item]}
+        level={level}
+        manager={
+          hasApp && (
+            <div className={s.oneClick}>
+              <AppLinks ids={[item.id]} ask remove={[item.id]} blocked={blockedReason(item, T)} />
+            </div>
+          )
+        }
+      />
       <ScriptItem item={item} />
       <HowToUse item={item} className={s.block} />
       <AlreadyHave item={item} />
