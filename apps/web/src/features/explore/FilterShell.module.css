@@ -65,7 +65,7 @@
 
 /* column (wide screen) and results */
 .body{display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:var(--s6);align-items:start}
-.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h) + var(--bar-h,98px) + var(--s2));max-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--header-h) - var(--bar-h,98px) - var(--s2) - var(--ruler-h,0px) - var(--s4));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:var(--s2) var(--s4) var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h) + var(--bar-h,98px) + var(--s2));max-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--header-h) - var(--bar-h,98px) - var(--s2) - var(--ruler-h,0px) - var(--compare-h,0px) - var(--s4));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:var(--s2) var(--s4) var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
 .sideHead{display:flex;align-items:center;gap:var(--s2);min-height:40px;margin:0;font:600 var(--fs-md)/1.2 var(--body);color:var(--ink)}
 .results{min-width:0;display:flex;flex-direction:column;gap:var(--s3)}
 /* Focus and anchors (a pack from ?pack=, Tab through the cards) stop below the stuck bar; the page already leaves the header's height. */

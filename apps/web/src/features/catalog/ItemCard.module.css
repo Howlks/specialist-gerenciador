@@ -16,7 +16,8 @@
 .numbers span{display:inline-flex;align-items:center;gap:4px}
 .numbers svg{width:13px;height:13px}
 .pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
-.page{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:2px;min-height:24px;font-size:12.5px;font-weight:600;color:var(--copper);text-decoration:none}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.page{display:inline-flex;align-items:center;gap:2px;min-height:24px;font-size:12.5px;font-weight:600;color:var(--copper);text-decoration:none}
 .page svg{width:14px;height:14px;flex:none}
 .page:hover{text-decoration:underline;text-underline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:12px}

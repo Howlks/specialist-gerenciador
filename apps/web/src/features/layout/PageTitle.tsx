@@ -8,7 +8,7 @@ import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Key } from '@/lib/i18n/texts'
 import type { Translator } from '@/lib/i18n/translate'
-import { NEWSLETTER_ROUTE } from '@/lib/seo'
+import { COMPARE_ROUTE, NEWSLETTER_ROUTE } from '@/lib/seo'
 import { creatorBySlug } from '../community/creator-pages'
 import { ownTitle, subscribeOwnTitle, type OwnTitle } from './page-title'
 
@@ -17,6 +17,7 @@ const TITLES: Record<string, Key> = {
   '/packs': 'nav.packs',
   '/news': 'nav.news',
   '/pack': 'rp.title',
+  [COMPARE_ROUTE]: 'cmp.title',
   '/account': 'account.page',
   '/community': 'nav.community',
   '/profiles': 'title.profiles',

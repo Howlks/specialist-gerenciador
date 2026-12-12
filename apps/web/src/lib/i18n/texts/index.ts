@@ -21,6 +21,7 @@ import { oneClick } from './one-click'
 import { newsletter } from './newsletter'
 import { share } from './share'
 import { news } from './news'
+import { compare } from './compare'
 
 export const TEXTS = {
   ...common,
@@ -44,6 +45,7 @@ export const TEXTS = {
   ...newsletter,
   ...news,
   ...share,
+  ...compare,
 }
 
 export type Key = keyof typeof TEXTS

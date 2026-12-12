@@ -1,5 +1,5 @@
 'use client'
-// Everything that wraps the site pages: shared state, top, footer, ruler, drawer and windows.
+// Everything that wraps the site pages: shared state, top, footer, compare bar, ruler, drawer and windows.
 import type { ReactNode } from 'react'
 import type { PublicConfig } from '@/lib/config'
 import { ConfigProvider } from '@/lib/config-context'
@@ -20,6 +20,7 @@ import { Ruler } from './Ruler'
 import { Footer } from './Footer'
 import { PageTitle } from './PageTitle'
 import { BackToTop } from './BackToTop'
+import { CompareBar } from '../compare/CompareBar'
 
 interface Props {
   config: PublicConfig
@@ -44,6 +45,7 @@ export function Frame({ config, initialNow, newsletter, children }: Props) {
                 <main className="gutter page-main">
                   <div className="wrap">{children}</div>
                 </main>
+                <CompareBar />
                 <Footer newsletter={newsletter} />
                 <Ruler />
                 <BackToTop />

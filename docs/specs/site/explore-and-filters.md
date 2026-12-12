@@ -44,6 +44,7 @@ R33. The note about hidden new projects (R4) is the first line of the item resul
 R34. With a search, the packs it finds (`bestPacks`: 3 at most, best first, [core/filters-and-search.md](../core/filters-and-search.md) R22) show in a compact row above the items, under the heading "Packs para "{q}"" ("Packs for "{q}""). Each is a link to its page (`/packs/<id>`) with its cover, name and theme. The screen reader hears only the heading and the links: the cover has an empty `alt` and the theme is hidden from it. Three columns on a wide screen; one line that scrolls sideways up to 600 px. No search or no pack found: no row. The row is part of the list `html.filter-wait` hides (R32), so a search from the link does not make it jump.
 R35. Above the title, `/explore` and `/packs` share two tabs, "Projetos" ("Projects") and "Packs", each with how many the catalog has (`ExploreTabs`). They are links to the two pages, in a `nav` named "Explorar"; the tab of the page has `aria-current="page"`. The header has no Packs section: the packs are reached from this tab, the home page and the footer.
 R36. In the default view, "Em alta na semana" ("Trending this week") sits above the item grid ([trending-week.md](trending-week.md)).
+R37. Each item card has a "Comparar" ("Compare") toggle: 2 or 3 marked items open side by side on `/compare` ([compare-items.md](compare-items.md)).
 
 ## Files
 - `packages/core/src/filters.ts:535` — `failedRules`, the rule of each filter

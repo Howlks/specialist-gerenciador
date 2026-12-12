@@ -31,6 +31,12 @@ export const newsletterRoute = (week: string) => `${NEWSLETTER_ROUTE}/${week}`
 /** The RSS feed of the published newsletters, a file and not a page (site/newsletter.md R10). */
 export const NEWSLETTER_FEED = '/newsletter.xml'
 
+/** The comparison page (site/compare-items.md R4). Out of SITE_ROUTES and noindex: its items come from the query, read in the browser. */
+export const COMPARE_ROUTE = '/compare'
+
+/** `/compare?items=a,b,c`: catalog ids need no escaping in a URL (site/compare-items.md R3). */
+export const compareRoute = (ids: readonly string[]) => `${COMPARE_ROUTE}?items=${ids.map(encodeURIComponent).join(',')}`
+
 /** The news page (site/news.md R1). */
 export const NEWS_ROUTE = '/news'
 

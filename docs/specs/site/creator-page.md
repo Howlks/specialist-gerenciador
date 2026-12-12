@@ -24,8 +24,8 @@ R7. Every new text exists in Portuguese and English and does not use "seguro", "
 - `apps/web/src/features/community/CreatorPage.tsx:23` — `CreatorPage` (R2, R3, R5)
 - `apps/web/src/features/community/Creators.tsx:17` — `CreatorName`, the link from the community page (R6)
 - `apps/web/src/features/community/submit.ts:37` — `creatorFixUrl` (R5)
-- `apps/web/src/lib/seo.ts:23` — `creatorRoute`; `:122` — `creatorMetadata` (R4)
-- `apps/web/src/features/layout/PageTitle.tsx:35` — `titleOf`; `apps/web/src/features/files/public-files.ts:23` — `sitemapXml` (R4)
+- `apps/web/src/lib/seo.ts:23` — `creatorRoute`; `:128` — `creatorMetadata` (R4)
+- `apps/web/src/features/layout/PageTitle.tsx:36` — `titleOf`; `apps/web/src/features/files/public-files.ts:23` — `sitemapXml` (R4)
 - `apps/web/scripts/post-build.mjs:32` — the creator page folders (R1)
 - `apps/web/src/lib/i18n/texts/community.ts:18` — the `cp.*` texts (R7)
 
