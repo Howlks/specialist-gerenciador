@@ -165,7 +165,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (25)
+### operations (26)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -189,6 +189,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Spec index](operations/spec-index.md)
 - [Stats update](operations/stats-update.md)
 - [Supply chain of the project itself](operations/supply-chain.md) — partial
+- [UGC ad pack, made with AI](operations/ugc-ad-pack.md)
 - [Versioning and release](operations/versioning-and-release.md)
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial

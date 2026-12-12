@@ -9012,6 +9012,58 @@
      "Transcribes speech to SRT with a whisper.cpp model downloaded separately"
     ]
    }
+  },
+  {
+   "id": "ugc-video-ad",
+   "name": "Anúncio UGC feito com IA",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "video",
+    "voz",
+    "youtube"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Anúncio vertical curto, com o selo \"Feito com IA\" do começo ao fim",
+   "what": "Skill da casa. O Claude entrevista você sobre o produto, escreve um roteiro de 15 a 45 segundos no estilo de vídeo de criador (gancho, problema, produto em uso e chamada) e a lista de cenas, grava a narração com o Kokoro no seu PC e monta o vídeo 9:16 com o Remotion, usando só as suas fotos e vídeos e os fatos que você deu. O vídeo sempre diz que foi feito com IA: o selo \"Feito com IA\" fica na tela o tempo todo e aparece de novo no final, e a skill não renderiza sem ele. Sem rosto por padrão, sem depoimento falso. Não usa API paga nem chave.",
+   "poderes": [
+    "Escreve o roteiro e a lista de cenas só com os fatos que você der",
+    "Grava a narração no seu PC com uma voz pronta do Kokoro, em português ou inglês",
+    "Monta e renderiza o vídeo vertical com o Remotion, com legendas tiradas do roteiro",
+    "Põe o selo \"Feito com IA\" na tela do começo ao fim e confere os quadros antes de renderizar"
+   ],
+   "lvl": "Médio",
+   "req": {
+    "from": "kokoro"
+   },
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill ugc-video-ad -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code, peça um anúncio em vídeo do seu produto e tenha à mão as fotos ou vídeos dele no seu PC.",
+   "note": "Precisa do Kokoro do pack e do Node.js; o projeto do Remotion e o modelo do Kokoro são baixados na primeira vez. O Remotion é grátis para pessoas, empresas com até 3 funcionários e organizações sem fins lucrativos; empresas maiores precisam da licença paga do Remotion. Rosto ou voz de uma pessoa real só com autorização por escrito dela. Nada garante vendas ou visualizações.",
+   "en": {
+    "name": "UGC ad made with AI",
+    "sub": "A short vertical ad, with the \"Made with AI\" label from start to end",
+    "what": "In-house skill. Claude interviews you about the product, writes a 15 to 45 second script in a creator-video style (hook, problem, product in use and call to action) and the shot list, records the voiceover with Kokoro on your PC and builds the 9:16 video with Remotion, using only your own photos and clips and the facts you gave. The video always says it was made with AI: the \"Made with AI\" label stays on screen the whole time and shows again at the end, and the skill does not render without it. Faceless by default, no fake testimonials. No paid API, no key.",
+    "run": "In Claude Code, ask for a video ad for your product and have its photos or clips on your PC.",
+    "note": "Needs the pack's Kokoro and Node.js; the Remotion project and the Kokoro model are downloaded the first time. Remotion is free for individuals, companies with up to 3 employees and non-profits; larger companies need Remotion's paid license. A real person's face or voice only with their written consent. Nothing guarantees sales or views.",
+    "poderes": [
+     "Writes the script and the shot list only with the facts you give",
+     "Records the voiceover on your PC with a stock Kokoro voice, in Portuguese or English",
+     "Builds and renders the vertical video with Remotion, with captions taken from the script",
+     "Puts the \"Made with AI\" label on screen from start to end and checks the frames before rendering"
+    ]
+   }
   }
  ],
  "pacotes": [
@@ -9195,6 +9247,24 @@
     "name": "Video cuts on your PC",
     "goal": "Transcribe a video on your PC and get suggested cuts with start, end and the opening line, for shorts, highlights or removing the silences. The site and the manager tell you whether your PC can handle the transcription.",
     "pitch": "Got a long video and want cuts? Claude transcribes it on your PC, suggests the pieces and cuts only what you approve."
+   }
+  },
+  {
+   "id": "ugc-ad-made-with-ai",
+   "name": "Anúncio em vídeo estilo UGC, feito com IA",
+   "goal": "Fazer no seu PC um anúncio vertical de 15 a 45 segundos para o seu produto, com roteiro, narração e legendas, usando só as suas fotos e vídeos e os fatos que você der. O vídeo sempre diz que foi feito com IA, do começo ao fim. O Remotion é grátis para pessoas e empresas com até 3 funcionários; empresas maiores precisam da licença paga dele.",
+   "tema": "midia",
+   "house": 1,
+   "pitch": "Tem um produto e algumas fotos dele? O Claude escreve, narra e monta um anúncio curto no seu PC, com o selo \"Feito com IA\" na tela.",
+   "mods": [
+    "ugc-video-ad",
+    "kokoro",
+    "remotion-skills"
+   ],
+   "en": {
+    "name": "UGC-style video ad, made with AI",
+    "goal": "Make a 15 to 45 second vertical ad for your product on your PC, with a script, a voiceover and captions, using only your own photos and clips and the facts you give. The video always says it was made with AI, from start to end. Remotion is free for individuals and companies with up to 3 employees; larger companies need its paid license.",
+    "pitch": "Got a product and a few photos of it? Claude writes, voices and builds a short ad on your PC, with the \"Made with AI\" label on screen."
    }
   },
   {

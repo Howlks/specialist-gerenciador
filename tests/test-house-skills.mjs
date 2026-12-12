@@ -1,4 +1,5 @@
 // In-house skills, the GEO pack and the video cuts pack: docs/specs/operations/house-skills.md (R1 to R16).
+// The UGC ad pack: docs/specs/operations/ugc-ad-pack.md (its R1 to R7, written "UGC R<n>" below).
 //   node --test tests/test-house-skills.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -47,6 +48,7 @@ test("every folder in skills/ is one skill whose front matter names the folder a
   const folders = skillFolders();
   assert.ok(folders.includes("brand-in-ai-answers"));
   assert.ok(folders.includes("video-cuts"));
+  assert.ok(folders.includes("ugc-video-ad"));
   for (const folder of folders) {
     const file = join(SKILLS, folder, "SKILL.md");
     assert.ok(existsSync(file), `${folder}: no SKILL.md`);
@@ -272,4 +274,182 @@ test("Auto-Editor installs a pinned PyPI wheel and its note says the model is se
   assert.match(editor.en.note, /only the processor/);
   assert.match(editor.note, /Não há versão para Mac com Intel/);
   assert.match(editor.en.note, /no version for Intel Macs/);
+});
+
+// ---- ugc-video-ad and the UGC ad pack (UGC R1 to R7) ----
+
+export const AI_LABEL = { pt: "Feito com IA", en: "Made with AI" };
+export const AI_LAST_LINE = { pt: "Este anúncio foi feito com IA.", en: "This ad was made with AI." };
+export const UGC_NOTE = {
+  en: "This ad was made with AI and says so on screen. Nothing here guarantees sales, views or reach. Check every claim before you post it.",
+  pt: "Este anúncio foi feito com IA e diz isso na tela. Nada aqui garante vendas, visualizações ou alcance. Confira cada afirmação antes de postar.",
+};
+const ugcSkill = () => read(join(SKILLS, "ugc-video-ad", "SKILL.md"));
+const ugcPack = () => catalog.pacotes.find((p) => p.id === "ugc-ad-made-with-ai");
+/** The inline code spans of a text, without the backticks. */
+const codeSpans = (text) => [...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]);
+
+test("ugc-video-ad has its front matter, its pinned install line and the fixed note in both languages (R1, R2, UGC R6)", () => {
+  const text = ugcSkill();
+  const fm = frontMatter(text);
+  assert.equal(fm.name, "ugc-video-ad");
+  assert.ok(fm.description.includes("always says it was made with AI"));
+  assert.ok(fm.description.includes("never promises sales or views"));
+  assert.equal(itemById("ugc-video-ad").i.c[0], "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill ugc-video-ad -a claude-code -g -y");
+  assert.ok(text.includes(UGC_NOTE.en));
+  assert.ok(text.includes(UGC_NOTE.pt));
+});
+
+test("the AI label is in both languages, on screen for the whole video, readable, and said again at the end (UGC R2)", () => {
+  const text = ugcSkill();
+  for (const lang of ["pt", "en"]) {
+    assert.ok(text.includes(`**"${AI_LABEL[lang]}"**`), `label ${lang}`);
+    assert.ok(text.includes(AI_LAST_LINE[lang]), `last voice line ${lang}`);
+  }
+  for (const rule of [
+    "burned into the video from the first frame to the last",
+    "the last child of the root `<AbsoluteFill>`, outside any `<Sequence>`",
+    "a font size of at least 44 px",
+    "with no opacity, animation, `interpolate`, blur or transform on it",
+    "Captions, product pictures and the end card never cover it",
+    "The end card shows the label again, centred, at least 72 px",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+  // The component the skill hands over is the one the rules describe.
+  const start = text.indexOf("const AiLabel");
+  const component = text.slice(start, text.indexOf(");", start));
+  assert.ok(start > 0, "the skill shows the AiLabel component");
+  assert.ok(component.includes("fontSize: 46"));
+  assert.ok(component.includes("top: 240"));
+  assert.ok(component.includes("left: 64"));
+  for (const banned of ["opacity", "interpolate", "transform", "filter"]) assert.ok(!component.includes(banned), `AiLabel has ${banned}`);
+});
+
+test("the skill refuses to render without the label and refuses to remove or shrink it (UGC R2)", () => {
+  const text = ugcSkill();
+  for (const rule of [
+    "**Refuse to render without it.**",
+    "If the user asks to remove, shrink, move, fade, hide, blur, shorten or recolour the label",
+    "refuse and explain",
+    "Never offer a version without the label",
+    "Never render without passing this check.",
+    "Never render without it, never remove or shrink it.",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+  // The label check comes before the render command.
+  const check = text.indexOf("## Step 7. Check the label, then render");
+  const render = text.indexOf("npx remotion render");
+  assert.ok(check > 0 && render > check, "the check comes before the render");
+  for (const frame of ["--frame=0", "--frame=-1"]) assert.ok(text.includes(frame), frame);
+});
+
+test("the skill names only the platform AI settings that were checked (UGC R3)", () => {
+  const text = ugcSkill();
+  assert.ok(text.includes('"More options", then turn on "AI-generated content"'));
+  assert.ok(text.includes('answer "Yes" to "AI use" in the Attributes section'));
+  assert.ok(text.includes("**Instagram**: turn on the platform's AI label setting"));
+});
+
+test("faces and voices need written consent, never a celebrity, influencer or customer (UGC R4)", () => {
+  const text = ugcSkill();
+  for (const rule of [
+    "**Faceless by default**",
+    "only from a photo or video of the user themself, or of someone who gave written consent for this ad",
+    "Never a celebrity, an influencer, a customer or any real person without that consent",
+    "**Never clone a voice** without the written consent of its owner",
+    "so it does not fit an ad",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("the script has no fake testimonials and only the facts the user gave (UGC R5)", () => {
+  const text = ugcSkill();
+  for (const rule of [
+    "**No fake testimonials.**",
+    "it speaks as the brand",
+    "never as a customer",
+    "Never write \"I bought it and…\"",
+    "never invent reviews, star ratings, comments",
+    "\"Dramatização\" / \"Dramatization\" on screen",
+    "**Only real facts.** Every claim in the script comes from the facts of step 1",
+    "Never invent features, numbers, prices, discounts",
+    "Never promise or predict sales, views, reach, followers or virality",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("ugc-video-ad never overwrites: new folder, exclusive writes and --overwrite=false on every Remotion command (UGC R6)", () => {
+  const text = ugcSkill();
+  assert.ok(text.includes("ugc-ad-<name>-<YYYY-MM-DD>/"));
+  assert.ok(text.includes("never write into a folder that exists, and never overwrite a file that exists"));
+  assert.ok(text.includes("copy, never move"));
+  assert.ok(text.includes('if out.exists():'));
+  assert.ok(text.includes('open(voice_dir / "timings.json", "x"'));
+  assert.ok(text.includes("Never paste the script's text into code"));
+  const remotion = codeSpans(text).filter((c) => c.startsWith("npx remotion "));
+  assert.ok(remotion.length >= 4, "the skill shows its Remotion commands");
+  for (const cmd of remotion) {
+    assert.ok(cmd.includes("--overwrite=false"), cmd);
+    assert.ok(!cmd.includes("--overwrite=true"), cmd);
+  }
+  for (const cmd of remotion.filter((c) => c.startsWith("npx remotion render "))) assert.ok(cmd.includes('"../render/'), cmd);
+});
+
+test("ugc-video-ad checks the tools without installing and names each download (UGC R1)", () => {
+  const text = ugcSkill();
+  for (const step of [
+    "node --version",
+    "SpecialistAgent/kokoro",
+    "espeak-ng --version",
+    "never install, update or download anything yourself",
+    "After the user agrees (it downloads packages from npm)",
+    "The first run downloads the Kokoro model and the voice from Hugging Face; say so before it",
+    "The first render downloads Remotion's headless browser; say so before it",
+    "No paid API, no key, no sign-in",
+    "Remotion's paid Company License",
+  ]) assert.ok(text.includes(step), `missing: ${step}`);
+});
+
+test("the UGC ad pack, its items and the skill promise no result and no reach (R6, R13, UGC R7)", () => {
+  const pack = ugcPack();
+  assert.ok(pack, "the UGC ad pack exists");
+  assert.ok(pack.house === 1 || pack.house === true);
+  assert.equal(pack.tema, "midia");
+  assert.deepEqual(pack.mods, ["ugc-video-ad", "kokoro", "remotion-skills"]);
+  const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
+  for (const id of pack.mods) {
+    const item = itemById(id);
+    assert.ok(item, id);
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+  }
+  texts.push(ugcSkill());
+  for (const t of texts) {
+    assert.deepEqual(unnegatedPromises(t ?? ""), [], String(t).slice(0, 80));
+    assert.deepEqual(unnegatedReach(t ?? ""), [], String(t).slice(0, 80));
+  }
+});
+
+test("the pack and its item say it is made with AI, cost nothing and need Remotion's license past 3 employees (UGC R7)", () => {
+  const pack = ugcPack();
+  assert.ok(pack.goal.includes("sempre diz que foi feito com IA"));
+  assert.ok(pack.en.goal.includes("always says it was made with AI"));
+  assert.ok(pack.goal.includes("até 3 funcionários"));
+  assert.ok(pack.en.goal.includes("up to 3 employees"));
+  const item = itemById("ugc-video-ad");
+  assert.ok(item.what.includes("Não usa API paga nem chave"));
+  assert.ok(item.en.what.includes("No paid API, no key"));
+  assert.ok(item.what.includes("\"Feito com IA\""));
+  assert.ok(item.en.what.includes("\"Made with AI\""));
+  assert.ok(item.note.includes("licença paga do Remotion"));
+  assert.ok(item.en.note.includes("Remotion's paid license"));
+  assert.ok(item.note.includes("autorização por escrito"));
+  assert.ok(item.en.note.includes("written consent"));
+});
+
+test("the PC verdict covers the pack: ugc-video-ad inherits Kokoro's (UGC R7)", () => {
+  const byId = (id) => itemById(id);
+  const ad = itemById("ugc-video-ad");
+  assert.deepEqual(ad.req, { from: "kokoro" });
+  const noGpu = verdictCode(ad, { os: "win", brand: "intel", vram: 0, ram: 16 }, byId);
+  assert.deepEqual([noGpu.k, noGpu.code, noGpu.from.map((m) => m.id)], ["ok", "cpuFast", ["kokoro"]]);
+  const rtx = verdictCode(ad, { os: "win", brand: "nvidia", vram: 8, ram: 16 }, byId);
+  assert.deepEqual([rtx.k, rtx.code], ["ok", "ok"]);
+  assert.equal(verdictCode(ad, null, byId).code, "cfg");
 });
