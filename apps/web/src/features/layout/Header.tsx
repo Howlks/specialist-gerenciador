@@ -1,8 +1,8 @@
 'use client'
 // The sticky header. It writes its real height to --header-h (it changes with the width), so the bars that stick under it
-// (Explore's search bar, the filter column) sit right below it. On a wide screen everything is in one row; narrower, the
-// tools (support, language, PC, account, GitHub) move into the menu, and narrower still the sections go there too, so the
-// header stays one slim row (docs/specs/site/site-header.md).
+// (Explore's search bar, the filter column) sit right below it. One slim row: the logo, the sections in the middle, and
+// at the right only the sign-in and the menu, which holds the tools (language, PC, account, GitHub, support) at every
+// width and, on a phone, the sections too (docs/specs/site/site-header.md).
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -55,15 +55,7 @@ export function Header() {
   }, [])
   // A new page closes the menu.
   useEffect(() => setMenu(false), [current])
-  // Growing past the menu's width closes it: everything is back in the row.
-  useEffect(() => {
-    if (!menu) return
-    const q = window.matchMedia('(min-width: 1280px)')
-    const fit = () => q.matches && setMenu(false)
-    q.addEventListener?.('change', fit)
-    return () => q.removeEventListener?.('change', fit)
-  }, [menu])
-  // The row leaves out "Início": the logo next to it is the link to the home page, and the space goes to the tools (R4).
+  // The row leaves out "Início": the logo next to it is the link to the home page (R3).
   const links = (cls: string, onPick?: () => void, row = false) =>
     ROUTES.filter((r) => !row || r.href !== '/').map((r) => (
       <Link key={r.href} href={r.href} className={cls} aria-current={current === r.href ? 'page' : undefined} onClick={onPick}>
@@ -86,40 +78,34 @@ export function Header() {
         <nav className={s.nav} aria-label={T.t('nav.aria')}>
           {links(s.link, undefined, true)}
         </nav>
+        {/* At the right only the sign-in and the menu: the other tools live in the menu at every width (R4). */}
         <div className={s.tools}>
-          {support && (
-            // In the row only the heart shows; the word stays the name (for screen readers and voice commands) and the tooltip.
-            <Button size="sm" icon="heartFull" className={`${s.support} ${s.supportIcon}`} title={T.t('support.btn')} onClick={() => open('support')}>
-              <span className="sr">{T.t('support.btn')}</span>
-            </Button>
-          )}
-          <LanguageSelector />
-          <PCPill className={s.pc} />
-          <AccountButton short />
-          <GitHubStars variant="compact" className={s.gh} />
+          <span className={s.account}>
+            <AccountButton short />
+          </span>
+          <button
+            ref={menuBtn}
+            type="button"
+            className={s.menuBtn}
+            aria-haspopup="dialog"
+            aria-expanded={menu}
+            aria-controls={MENU_ID}
+            onClick={() => setMenu((m) => !m)}
+          >
+            {/* The name is the word on the button ("Menu"), so a voice command that says it reaches it; aria-expanded tells
+                whether it is open. */}
+            <Icon name="menu" />
+            <span className={s.menuWord}>{T.t('nav.menu')}</span>
+            {setup.length > 0 && (
+              <>
+                <span className={`${s.count} ${s.menuCount}`} aria-hidden="true">
+                  {setup.length}
+                </span>
+                <span className="sr">{T.t('nav.menuSetup', { n: setup.length })}</span>
+              </>
+            )}
+          </button>
         </div>
-        <button
-          ref={menuBtn}
-          type="button"
-          className={s.menuBtn}
-          aria-haspopup="dialog"
-          aria-expanded={menu}
-          aria-controls={MENU_ID}
-          onClick={() => setMenu((m) => !m)}
-        >
-          {/* The name is the word on the button ("Menu"), so a voice command that says it reaches it; aria-expanded tells
-              whether it is open. */}
-          <Icon name="menu" />
-          <span className={s.menuWord}>{T.t('nav.menu')}</span>
-          {setup.length > 0 && (
-            <>
-              <span className={`${s.count} ${s.menuCount}`} aria-hidden="true">
-                {setup.length}
-              </span>
-              <span className="sr">{T.t('nav.menuSetup', { n: setup.length })}</span>
-            </>
-          )}
-        </button>
       </div>
       <Sheet
         open={menu}

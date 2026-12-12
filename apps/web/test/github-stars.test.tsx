@@ -228,7 +228,7 @@ describe('GitHub counter', () => {
         <Providers config={built}>
           <GitHubStars />
           <GitHubStars variant="band" />
-          <GitHubStars variant="compact" />
+          <GitHubStars variant="menu" />
         </Providers>,
       )
       await waitFor(() => expect(screen.getAllByRole('link', { name: /2\.000 estrelas e 60 forks/ })).toHaveLength(3))
@@ -302,17 +302,6 @@ describe('GitHub counter', () => {
     }
   })
 
-  it('compact, for the header row: the star and the star count only (the whole name in the tooltip), or "GitHub" without a count', () => {
-    keep({ stars: null, forks: null, at: Date.now() })
-    const { unmount } = render(<Providers config={built}><GitHubStars variant="compact" /></Providers>)
-    const name = nameWith('1.234 estrelas e 56 forks')
-    const link = screen.getByRole('link', { name })
-    expect(seen(link)).toMatch(/^1,2\smil$/)
-    expect(link.getAttribute('title')).toBe(name)
-    unmount()
-    render(<Providers><GitHubStars variant="compact" /></Providers>)
-    expect(seen(screen.getByRole('link', { name: 'GitHub: Specialist Agent. Abre numa nova aba.' }))).toBe('GitHub')
-  })
 
   it('in English: singular, English digits and words, and a live 0', async () => {
     keep({ stars: null, forks: null, at: Date.now() })

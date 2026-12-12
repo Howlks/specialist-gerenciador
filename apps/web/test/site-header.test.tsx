@@ -43,7 +43,7 @@ function seen(el: Element): string {
 }
 
 describe('site header', () => {
-  it('the row has the sections, the compact tools (short sign-in, the star count) and a menu button that controls the menu sheet', () => {
+  it('the row has the logo, the sections, the short sign-in and a menu button that controls the menu sheet; the other tools are in the menu', () => {
     render(<Providers config={withSupport}><Header /></Providers>)
     const row = screen.getByRole('navigation', { name: 'Seções' })
     // No "Início" in the row: the logo is the link to the home page, marked as the current page there (R3, R4).
@@ -51,13 +51,11 @@ describe('site header', () => {
     const logo = screen.getByRole('link', { name: 'Specialist Agent, início' })
     expect(logo.getAttribute('href')).toBe('/')
     expect(logo.getAttribute('aria-current')).toBe('page')
-    // Apoiar is the heart only in the row; the word is its name and its tooltip.
-    const support = screen.getAllByRole('button', { name: 'Apoiar' })[0]!
-    expect(seen(support)).toBe('')
-    expect(support.getAttribute('title')).toBe('Apoiar')
-    const gh = screen.getByRole('link', { name: 'GitHub: Specialist Agent, 1.284 estrelas e 97 forks. Abre numa nova aba.' })
-    expect(gh.getAttribute('target')).toBe('_blank')
-    expect(seen(gh)).toMatch(/^1,3\smil$/)
+    // Support, language, PC and GitHub are not in the row: they live in the menu at every width (R4).
+    expect(screen.queryByRole('button', { name: 'Apoiar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'PT (Português)' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /meu PC/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^GitHub:/ })).toBeNull()
     const signIn = screen.getByRole('button', { name: 'Entrar com Google' })
     expect(signIn.textContent).toBe('Entrar')
     expect(signIn.getAttribute('title')).toBe('Entrar com Google')
@@ -85,7 +83,9 @@ describe('site header', () => {
       expect(within(sheet).getByText('Meu PC')).toBeTruthy()
       expect(within(sheet).getByText('Conta')).toBeTruthy()
       expect(within(sheet).getByRole('button', { name: 'Entrar com Google' })).toBeTruthy()
-      expect(seen(within(sheet).getByRole('link', { name: /^GitHub: Specialist Agent, 1\.284 estrelas e 97 forks\./ }))).toMatch(/^GitHub1,3\smil97$/)
+      const gh = within(sheet).getByRole('link', { name: /^GitHub: Specialist Agent, 1\.284 estrelas e 97 forks\./ })
+      expect(gh.getAttribute('target')).toBe('_blank')
+      expect(seen(gh)).toMatch(/^GitHub1,3\smil97$/)
       expect(within(sheet).getByRole('button', { name: 'Apoiar' })).toBeTruthy()
       const explore = within(nav).getByRole('link', { name: 'Explorar' })
       explore.addEventListener('click', (e) => e.preventDefault())
@@ -120,17 +120,25 @@ describe('site header', () => {
     expect(seen(btn)).toBe('Menu1')
   })
 
-  it('the PC pill and the language buttons are named from their text (my-pc-and-verdict.md R24, language.md R6)', () => {
-    changeState((e) => ({ ...e, pc: { os: 'win', brand: 'nvidia', vram: '12', ram: '32', disk: '200', gpu: 'RTX 3060', lap: 0, note: '', src: 'manual' } }))
-    const { unmount } = render(<Providers><Header /></Providers>)
-    const pill = screen.getByRole('button', { name: /^RTX 3060 · 12 GB, meu PC: configurar$/ })
-    expect(seen(pill)).toBe('RTX 3060 · 12 GB')
-    expect(screen.getByRole('button', { name: 'PT (Português)' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('button', { name: 'EN (English)' }).getAttribute('aria-pressed')).toBe('false')
-    unmount()
-    changeState((e) => ({ ...e, pc: { ...e.pc, brand: '', vram: '', gpu: '', src: '' } }))
-    render(<Providers><Header /></Providers>)
-    expect(seen(screen.getByRole('button', { name: 'Configurar meu PC' }))).toBe('Configurar meu PC')
+  it('in the menu, the PC pill and the language buttons are named from their text (my-pc-and-verdict.md R24, language.md R6)', () => {
+    const restore = dialogs()
+    try {
+      changeState((e) => ({ ...e, pc: { os: 'win', brand: 'nvidia', vram: '12', ram: '32', disk: '200', gpu: 'RTX 3060', lap: 0, note: '', src: 'manual' } }))
+      const { unmount } = render(<Providers><Header /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+      const sheet = screen.getByRole('dialog', { name: 'Menu' })
+      const pill = within(sheet).getByRole('button', { name: /^RTX 3060 · 12 GB, meu PC: configurar$/ })
+      expect(seen(pill)).toBe('RTX 3060 · 12 GB')
+      expect(within(sheet).getByRole('button', { name: 'PT (Português)' }).getAttribute('aria-pressed')).toBe('true')
+      expect(within(sheet).getByRole('button', { name: 'EN (English)' }).getAttribute('aria-pressed')).toBe('false')
+      unmount()
+      changeState((e) => ({ ...e, pc: { ...e.pc, brand: '', vram: '', gpu: '', src: '' } }))
+      render(<Providers><Header /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+      expect(seen(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('button', { name: 'Configurar meu PC' }))).toBe('Configurar meu PC')
+    } finally {
+      restore()
+    }
   })
 })
 

@@ -253,11 +253,25 @@ describe('no "em breve": what appears depends on the config', () => {
     expect(container.textContent).not.toMatch(/Anuncie|Advertise/)
     expect(screen.getByRole('link', { name: 'Apoie o projeto' }).getAttribute('href')).toBe('/support')
   })
-  it('support hidden without Pix or GitHub Sponsors', () => {
-    const { rerender } = render(<Providers><Header /></Providers>)
-    expect(screen.queryByRole('button', { name: /Apoiar/ })).toBeNull()
-    rerender(<Providers config={buildPublicConfig({ apoio: { githubSponsors: 'fulano' } })}><Header /></Providers>)
-    expect(screen.getByRole('button', { name: /Apoiar|Apoie/ })).toBeTruthy()
+  it('support hidden without Pix or GitHub Sponsors (in the header menu)', () => {
+    // jsdom has no showModal: an open attribute is enough
+    const dialog = HTMLDialogElement.prototype as { showModal?: () => void }
+    const showModal = dialog.showModal
+    dialog.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    try {
+      const { unmount } = render(<Providers><Header /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+      expect(screen.queryByRole('button', { name: /Apoiar/ })).toBeNull()
+      unmount()
+      render(<Providers config={buildPublicConfig({ apoio: { githubSponsors: 'fulano' } })}><Header /></Providers>)
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+      expect(screen.getByRole('button', { name: /Apoiar|Apoie/ })).toBeTruthy()
+    } finally {
+      if (showModal) dialog.showModal = showModal
+      else delete dialog.showModal
+    }
   })
   it('an empty community showcase invites people to submit the first pack', () => {
     render(<Providers><Community /></Providers>)
