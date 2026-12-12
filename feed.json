@@ -117,10 +117,10 @@
    ]
   },
   {
-   "id": "release:3.42.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.42.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.42.0 · Manager release: Specialist Agent 3.17.0 to 3.42.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.42.0. Site scripts clone the analyzed commit Video cuts pack with an in-house skill that transcribes locally and suggests cuts Serve /llms.txt with the site map, data, source and packs GEO pack with an in-house skill for brand visibility in AI answers Reference setups as packs Community tips on items Package without the data build ships tips turned off Compare 2 or 3 items side by side\n\nManager release: Specialist Agent 3.17.0 to 3.42.0. Site scripts clone the analyzed commit Video cuts pack with an in-house skill that transcribes locally and suggests cuts Serve /llms.txt with the site map, data, source and packs GEO pack with an in-house skill for brand visibility in AI answers Reference setups as packs Community tips on items Package without the data build ships tips turned off Compare 2 or 3 items side by side",
+   "id": "release:3.43.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.43.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.43.0 · Manager release: Specialist Agent 3.17.0 to 3.43.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.43.0. UGC-style video ad pack with an in-house skill that always labels the video as made with AI Site scripts clone the analyzed commit Video cuts pack with an in-house skill that transcribes locally and suggests cuts Serve /llms.txt with the site map, data, source and packs GEO pack with an in-house skill for brand visibility in AI answers Reference setups as packs Community tips on items Package without the data build ships tips turned off\n\nManager release: Specialist Agent 3.17.0 to 3.43.0. UGC-style video ad pack with an in-house skill that always labels the video as made with AI Site scripts clone the analyzed commit Video cuts pack with an in-house skill that transcribes locally and suggests cuts Serve /llms.txt with the site map, data, source and packs GEO pack with an in-house skill for brand visibility in AI answers Reference setups as packs Community tips on items Package without the data build ships tips turned off",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
@@ -129,8 +129,8 @@
   {
    "id": "release:3.16.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.16.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.14.0 a 3.16.0 · Manager release: Specialist Agent 3.14.0 to 3.16.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.14.0 a 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out The catalog is kept only when it matches the sha256 in the site feed The catalog hash, the CodeQL findings\n\nManager release: Specialist Agent 3.14.0 to 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out The catalog is kept only when it matches the sha256 in the site feed The catalog hash, the CodeQL findings",
+   "title": "Versão do gerenciador: Specialist Agent 3.15.0 a 3.16.0 · Manager release: Specialist Agent 3.15.0 to 3.16.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.15.0 a 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out\n\nManager release: Specialist Agent 3.15.0 to 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out",
    "date_published": "2026-12-11T12:00:00Z",
    "tags": [
     "app"

@@ -1,11 +1,11 @@
 {
  "versao": 1,
- "geradoEm": "2026-12-12T12:57:00.914Z",
+ "geradoEm": "2026-12-12T13:00:44.258Z",
  "app": {
-  "versao": "3.42.0",
+  "versao": "3.43.0",
   "agente": {
-   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.42.0/specialist-agent-3.42.0.tgz",
-   "sha256": "4f012c3eea72b26c74e653b0747af0797ef13ca0690027ea37e98085f9ee36cc"
+   "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.43.0/specialist-agent-3.43.0.tgz",
+   "sha256": "6c47890b9e20eb70cfd36f48732e594834aa579b9754d1c7827736dc4492c01a"
   }
  },
  "afiliados": {
