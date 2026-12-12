@@ -7,6 +7,36 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "release:3.26.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.26.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.26.0 · Manager release: Specialist Agent 3.17.0 to 3.26.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.26.0. Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed Name the news stylesheet after its component Understand what a search word means and show the packs it finds on Explore Item shows the packs that bring it; one verb to add to the setup Calmer pack cards and a simpler /packs\n\nManager release: Specialist Agent 3.17.0 to 3.26.0. Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed Name the news stylesheet after its component Understand what a search word means and show the packs it finds on Explore Item shows the packs that bring it; one verb to add to the setup Calmer pack cards and a simpler /packs",
+   "date_published": "2026-12-12T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.16.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.16.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.14.0 a 3.16.0 · Manager release: Specialist Agent 3.14.0 to 3.16.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.14.0 a 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out The catalog is kept only when it matches the sha256 in the site feed The catalog hash, the CodeQL findings\n\nManager release: Specialist Agent 3.14.0 to 3.16.0. Per-item analysis report on the site Report review findings The security label next to the seal on the site drawer and in the connector A weekly issue says what was left behind in the repository The site label without the commit, on the pack page and read by a screen reader The health report reads each branch without its diff and leaves its own failure out The catalog is kept only when it matches the sha256 in the site feed The catalog hash, the CodeQL findings",
+   "date_published": "2026-12-11T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.13.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.13.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.11.0 a 3.13.0 · Manager release: Specialist Agent 3.11.0 to 3.13.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.11.0 a 3.13.0. Weekly newsletter, the feed Newsletter feed, the review findings Weekly newsletter, the pages on the site Newsletter pages, the review findings A cover of its own for each of the 30 packs Pack cover on the card, the pack page and the link preview\n\nManager release: Specialist Agent 3.11.0 to 3.13.0. Weekly newsletter, the feed Newsletter feed, the review findings Weekly newsletter, the pages on the site Newsletter pages, the review findings A cover of its own for each of the 30 packs Pack cover on the card, the pack page and the link preview",
+   "date_published": "2026-12-10T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
    "id": "change:2026-12-09:updated:cache-tax:seal",
    "url": "https://specialistagent.com.br/items/cache-tax",
    "title": "Selo mudou: Cache Tax · Seal changed: Cache Tax",
@@ -64,6 +94,56 @@
    "date_published": "2026-12-09T12:00:00Z",
    "tags": [
     "item"
+   ]
+  },
+  {
+   "id": "release:3.10.1",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.10.1",
+   "title": "Versão do gerenciador: Specialist Agent 3.9.0 a 3.10.1 · Manager release: Specialist Agent 3.9.0 to 3.10.1",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.9.0 a 3.10.1. Answer a thread's read only after the thread exits Show the label next to the seal and the analyzed commit Give the demo skill a released commit and its change summary Show what a released commit changes before updating Check and update repo and skilldir items by the released commit Pin released commits, label the seal and read what a release starts to ask for Show authors their projects, packs and public numbers on the account page 'Hooks e permissões' tab in Installed with sources, flags and a confirmed switch-off\n\nManager release: Specialist Agent 3.9.0 to 3.10.1. Answer a thread's read only after the thread exits Show the label next to the seal and the analyzed commit Give the demo skill a released commit and its change summary Show what a released commit changes before updating Check and update repo and skilldir items by the released commit Pin released commits, label the seal and read what a release starts to ask for Show authors their projects, packs and public numbers on the account page 'Hooks e permissões' tab in Installed with sources, flags and a confirmed switch-off",
+   "date_published": "2026-12-09T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.8.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.8.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.7.0 a 3.8.0 · Manager release: Specialist Agent 3.7.0 to 3.8.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.7.0 a 3.8.0. Refresh the GitHub star and fork counts by themselves through the agent Keep the Google account in step by itself and never sign the manager out Wait a minute after a failed request too Keep choices made during a sync, wait for it before erasing and quiet repeated background errors Load the Google account at start, explain an ended session and offer sign-in on Installed Write the author claim texts in English first, then Portuguese Refresh the GitHub counter by itself with real counts Shared rules for live GitHub star and fork counts\n\nManager release: Specialist Agent 3.7.0 to 3.8.0. Refresh the GitHub star and fork counts by themselves through the agent Keep the Google account in step by itself and never sign the manager out Wait a minute after a failed request too Keep choices made during a sync, wait for it before erasing and quiet repeated background errors Load the Google account at start, explain an ended session and offer sign-in on Installed Write the author claim texts in English first, then Portuguese Refresh the GitHub counter by itself with real counts Shared rules for live GitHub star and fork counts",
+   "date_published": "2026-12-06T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.6.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.6.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.4.0 a 3.6.0 · Manager release: Specialist Agent 3.4.0 to 3.6.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.4.0 a 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view Share the reading module for items outside the catalog Window drawer in tabs like the site\n\nManager release: Specialist Agent 3.4.0 to 3.6.0. Adapt plugin commands to the Claude Code version and offer Update Claude Context share, job source from the window URL and usage fixes Per-model context window table and context share Weekly star gain as trending and a public community feed Static pack pages at /packs/<id> with tabs Security report command and window view Share the reading module for items outside the catalog Window drawer in tabs like the site",
+   "date_published": "2026-12-05T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.3.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.3.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.3.0 · Manager release: Specialist Agent 3.3.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.3.0. Show where each most called agent comes from Send skills to Claude.ai with one click per skill Replace the quick cards and terminal with three steps Add the browse block to the home page Add the demo clips Add the example conversation to the hero\n\nManager release: Specialist Agent 3.3.0. Show where each most called agent comes from Send skills to Claude.ai with one click per skill Replace the quick cards and terminal with three steps Add the browse block to the home page Add the demo clips Add the example conversation to the hero",
+   "date_published": "2026-12-04T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
+   "id": "release:3.2.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.2.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.0.0 a 3.2.0 · Manager release: Specialist Agent 3.0.0 to 3.2.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.0.0 a 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro Atualização do app baixa só o que mudou, não o instalador inteiro Pacote da Microsoft Store e instaladores menores Vitrine da comunidade com os packs aprovados nas issues do GitHub Entrar com Google e sincronizar o Meu setup pelo Drive do próprio usuário Site em Next.js com telas, gaveta, janelas e dados gerados em catalog/ Login com Google e perfil no Drive do próprio usuário\n\nManager release: Specialist Agent 3.0.0 to 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro Atualização do app baixa só o que mudou, não o instalador inteiro Pacote da Microsoft Store e instaladores menores Vitrine da comunidade com os packs aprovados nas issues do GitHub Entrar com Google e sincronizar o Meu setup pelo Drive do próprio usuário Site em Next.js com telas, gaveta, janelas e dados gerados em catalog/ Login com Google e perfil no Drive do próprio usuário",
+   "date_published": "2026-11-02T12:00:00Z",
+   "tags": [
+    "app"
    ]
   },
   {
