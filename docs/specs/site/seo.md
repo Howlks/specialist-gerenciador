@@ -3,7 +3,7 @@
 > Status: ready · Area: site
 
 ## What it does
-Metadata for search engines and social networks: title, description, canonical, alternate languages, Open Graph, structured data, sitemap and robots.
+Metadata for search engines, AI assistants and social networks: title, description, canonical, alternate languages, Open Graph, structured data, sitemap, robots and `llms.txt`.
 Each item has its own page, `/items/<id>` ([item-page.md](item-page.md)), and so does each official pack, `/packs/<id>` ([pack-page.md](pack-page.md)).
 The HTML comes out only in English ([language.md](language.md) R4) and the Portuguese version depends on JavaScript: search engines that run it index `?lang=pt` in Portuguese. Portuguese HTML at its own routes is left out, because it doubles every static route and changes the sitemap and the alternates.
 
@@ -26,12 +26,13 @@ R15. The legal pages have no Open Graph, Twitter, JSON-LD or visit stats.
 R16. The 404 page only has a title: `Página não encontrada · Page not found · <marca>`, with the brand from `marca.nome`. It has no description, canonical, alternates or Open Graph.
 R17. The shared pack page `/pack` ([shared-pack.md](shared-pack.md) R9) comes out with `noindex` and is not in the sitemap; its canonical is `/pack`, without the code, and its image the default `/og.png`.
 R18. Every page of the `(site)` group links the catalog changes feed in its head: `<link rel="alternate" type="application/rss+xml" href="/feed.xml">` ([catalog-changes-feed.md](../operations/catalog-changes-feed.md) R12). With a published newsletter, the head names the newsletter feed too, `/newsletter.xml` ([newsletter.md](newsletter.md) R12). Neither feed is in the sitemap.
+R19. `/llms.txt` ([llmstxt.org](https://llmstxt.org)): `# <marca>`, the English slogan as the `> ` summary (R2's fallback; no summary line without either), one fixed English paragraph with facts only (free, open source, which tools, installs from the authors' repositories after a plan to confirm, source, license and security scan on every item, two languages), then the sections Site (`/explore`, `/packs`, `/how-it-works`, `/security`, `/news`), Data (`/catalog.json`, `/feed.xml`), Source (the GitHub repository and the npm package) and Packs (one line per official pack: English name, Portuguese fallback, link to `/packs/<id>` and the English goal, control characters as spaces). Links are absolute with `marca.url` (without the trailing slash) and root-relative without it. It is not in the sitemap. The text makes no claim about rankings, citations or results.
 
 ## Files
 - `apps/web/src/app/(site)/layout.tsx:19` — site metadata; JSON-LD on line 39; the feed link in the head (R18)
 - `apps/web/src/lib/seo.ts:69` — `routeMetadata`, canonical, alternates and Open Graph of each route; `:11`, `SITE_ROUTES`
 - `apps/web/src/features/files/public-files.ts:20` — sitemap; robots on line 7
-- `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`
+- `apps/web/src/app/sitemap.xml/route.ts` and `apps/web/src/app/robots.txt/route.ts` — serve the two files with `marca.url` and `atualizadoEm`; `apps/web/src/app/llms.txt/route.ts` serves `/llms.txt` (R19) from `llmsTxt` in `public-files.ts`
 - `apps/web/src/features/legal/LegalPage.tsx:29` — legal page metadata
 - `apps/web/src/features/legal/LegalRoot.tsx` — legal root, without Open Graph, JSON-LD or stats
 - `apps/web/src/features/analytics/Analytics.tsx:6` — stats
@@ -40,6 +41,7 @@ R18. Every page of the `(site)` group links the catalog changes feed in its head
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
+- `apps/web/test/llms-txt.test.ts` — R19: title, summary and its fallback, absolute and relative links, one line per pack, no promise in the fixed text
 - `apps/web/test/seo.test.ts` — R3, R6 and R7: canonical, alternates and Open Graph of each route, the same alternates as the sitemap; the example pages, the item pages and the pack pages in the sitemap with their alternates (R8, R9); the item and pack descriptions and a page's own image (R2, R3); the English locale, slogan and `en` blocks with the Portuguese fallback (R1 to R3)
 - `apps/web/test/export.test.ts` — `lang="en"`, alternates and JSON-LD on the home page; canonical, alternates, English title and Open Graph of `/explore`; the English title and description of an item page; the 404 title (R16); `hreflang` of the legal pages. Only runs with `apps/web/out` built (`skipIf`, line 16): without a build, R6 and R11 have no proof.
 - `apps/web/test/seal.test.tsx` — `/badge` in the sitemap

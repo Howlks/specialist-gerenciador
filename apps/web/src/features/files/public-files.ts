@@ -1,4 +1,4 @@
-// Public files generated at build: robots.txt, sitemap.xml, security.txt and CNAME.
+// Public files generated at build: robots.txt, sitemap.xml, llms.txt, security.txt and CNAME.
 import { EXAMPLES, exampleHref } from '@/features/examples/examples'
 import { ITEMS, PACKS } from '@/lib/catalog'
 import { PAGE_ORDER, PAGES } from '@/lib/pages'
@@ -55,6 +55,60 @@ export function sitemapXml(url: string, data: string, weeks: readonly string[] =
     ),
   )
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`
+}
+
+interface LlmsPack {
+  id: string
+  name: string
+  goal?: unknown
+  en?: unknown
+}
+
+const field = (o: unknown, k: string) => (o && typeof o === 'object' && typeof (o as Record<string, unknown>)[k] === 'string' ? ((o as Record<string, string>)[k] || '').trim() : '')
+const oneLine = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+/**
+ * `/llms.txt` (llmstxt.org): a short, plain map of the site for AI assistants. Facts and links only, in English;
+ * absolute links with `marca.url`, root-relative without it.
+ */
+export function llmsTxt(marca: { nome: string; slogan: string; sloganEn: string; url: string }, packs: readonly LlmsPack[]): string {
+  const u = clean(marca.url)
+  const link = (path: string) => u + path
+  const summary = oneLine(marca.sloganEn || marca.slogan)
+  const lines = [
+    `# ${oneLine(marca.nome)}`,
+    '',
+    ...(summary ? [`> ${summary}`, ''] : []),
+    `${oneLine(marca.nome)} is a free, open source manager for AI coding tools (Claude Code, Cursor and Codex). It installs ready-made packs of mods, skills, plugins and programs from their authors' GitHub repositories, with a plan to confirm before anything runs. Every catalog item shows its source, license and the result of a security scan. The site is in English and Portuguese.`,
+    '',
+    '## Site',
+    '',
+    `- [Explore the catalog](${link('/explore')}): search and filter every item`,
+    `- [Packs](${link('/packs')}): ready-made sets of items for one goal`,
+    `- [How it works](${link('/how-it-works')}): install, the manager window and what runs on the computer`,
+    `- [Security](${link('/security')}): how items are scanned and reviewed`,
+    `- [News](${link('/news')}): what changed in the catalog`,
+    '',
+    '## Data',
+    '',
+    `- [catalog.json](${link('/catalog.json')}): the full public catalog`,
+    `- [Catalog changes feed](${link('/feed.xml')}): RSS`,
+    '',
+    '## Source',
+    '',
+    '- [GitHub repository](https://github.com/Howlks/specialist-gerenciador): code, catalog data and the rules of each feature',
+    '- [npm package](https://www.npmjs.com/package/specialist-agent): the manager and the command line, `specialist-agent`',
+    '',
+    '## Packs',
+    '',
+    ...packs.map((p) => {
+      const name = oneLine(field(p.en, 'name') || p.name)
+      const goal = oneLine(field(p.en, 'goal') || field(p, 'goal'))
+      return `- [${name}](${link(packRoute(p.id))})${goal ? `: ${goal}` : ''}`
+    }),
+    '',
+  ]
+  return lines.join('\n')
 }
 
 /** Custom domain for GitHub Pages; empty on *.github.io and on the computer. */
