@@ -7,10 +7,10 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.34.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.34.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.34.0 · Manager release: Specialist Agent 3.17.0 to 3.34.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.34.0. Trending this week on Explore Creator courses on the creator page English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode\n\nManager release: Specialist Agent 3.17.0 to 3.34.0. Trending this week on Explore Creator courses on the creator page English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode",
+   "id": "release:3.35.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.35.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.35.0 · Manager release: Specialist Agent 3.17.0 to 3.35.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.35.0. Curation can block an item Trending this week on Explore Creator courses on the creator page English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card\n\nManager release: Specialist Agent 3.17.0 to 3.35.0. Curation can block an item Trending this week on Explore Creator courses on the creator page English as the default language of the site Pack covers on the Packs screen Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
@@ -109,8 +109,8 @@
   {
    "id": "release:3.8.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.8.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.7.0 a 3.8.0 · Manager release: Specialist Agent 3.7.0 to 3.8.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.7.0 a 3.8.0. Refresh the GitHub star and fork counts by themselves through the agent Keep the Google account in step by itself and never sign the manager out Wait a minute after a failed request too Keep choices made during a sync, wait for it before erasing and quiet repeated background errors Load the Google account at start, explain an ended session and offer sign-in on Installed Write the author claim texts in English first, then Portuguese Refresh the GitHub counter by itself with real counts Shared rules for live GitHub star and fork counts\n\nManager release: Specialist Agent 3.7.0 to 3.8.0. Refresh the GitHub star and fork counts by themselves through the agent Keep the Google account in step by itself and never sign the manager out Wait a minute after a failed request too Keep choices made during a sync, wait for it before erasing and quiet repeated background errors Load the Google account at start, explain an ended session and offer sign-in on Installed Write the author claim texts in English first, then Portuguese Refresh the GitHub counter by itself with real counts Shared rules for live GitHub star and fork counts",
+   "title": "Versão do gerenciador: Specialist Agent 3.8.0 · Manager release: Specialist Agent 3.8.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.8.0. Refresh the GitHub star and fork counts by themselves through the agent Keep the Google account in step by itself and never sign the manager out Wait a minute after a failed request too Keep choices made during a sync, wait for it before erasing and quiet repeated background errors\n\nManager release: Specialist Agent 3.8.0. Refresh the GitHub star and fork counts by themselves through the agent Keep the Google account in step by itself and never sign the manager out Wait a minute after a failed request too Keep choices made during a sync, wait for it before erasing and quiet repeated background errors",
    "date_published": "2026-12-06T12:00:00Z",
    "tags": [
     "app"
