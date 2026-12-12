@@ -1,0 +1,5 @@
+/* "Reportar problema": one quiet line at the end of the page, under a rule (site/report-problem.md R1). */
+.report{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:0;padding-top:var(--s4);border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--muted)}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--raise);font-weight:600;color:var(--ink);text-decoration:none;transition:border-color var(--dur-2)}
+.link:hover{border-color:var(--copper)}
+.link svg{width:15px;height:15px}

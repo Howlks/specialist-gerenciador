@@ -24,6 +24,7 @@ import { Videos } from '../media/VideoCard'
 import { VerdictRow } from '../my-pc/VerdictRow'
 import { ProfileCard } from '../profiles/ProfileCard'
 import { profileOfTheme, type ShowcaseProfile } from '../profiles/data'
+import { ReportProblem } from '../share/ReportProblem'
 import { WithShare } from '../share/ShareMenu'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
 import { PackActions, PackCover, PackRisk, PackTags, usePackState } from './PackCard'
@@ -279,6 +280,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
           <InstallPanel pack={pack} state={state} />
         )}
       </div>
+      <ReportProblem kind="pack" path={packRoute(pack.id)} name={pack.name} />
     </article>
   )
 }

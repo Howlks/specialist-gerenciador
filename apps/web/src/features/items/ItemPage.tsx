@@ -9,6 +9,7 @@ import { itemRoute } from '@/lib/seo'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { ItemHeader, ItemPanel, ItemTabs, drawerTabs, shownTab, type DrawerTab } from '../drawer/ItemDrawer'
 import { PAGE_SCOPE } from '../drawer/panel-scope'
+import { ReportProblem } from '../share/ReportProblem'
 import { WithShare } from '../share/ShareMenu'
 import s from './ItemPage.module.css'
 
@@ -35,6 +36,7 @@ export function ItemPage({ id }: { id: string }) {
         <ItemTabs item={item} tab={tab} onPick={setPicked} idPrefix={TAB_PREFIX} panelId={PANEL} />
       </header>
       <ItemPanel item={item} tab={tab} idPrefix={TAB_PREFIX} panelId={PANEL} scope={PAGE_SCOPE} />
+      <ReportProblem kind="item" path={itemRoute(item.id)} name={item.name} />
     </article>
   )
 }

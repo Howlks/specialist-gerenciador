@@ -28,6 +28,7 @@ export const LABELS = {
   "in-review": { color: "FBCA04", description: "Pack under curation review · Pack em análise pela curadoria", old: ["em-analise"] },
   curation: { color: "FFB25E", description: "Projects to evaluate · Projetos para avaliar", old: ["curadoria"] },
   claim: { color: "8250DF", description: "Author claim on a catalog item · Pedido de autoria de um item do catálogo", old: [] },
+  report: { color: "D93F0B", description: "Problem report on a catalog item or pack · Aviso de problema num item ou pack do catálogo", old: [] },
   videos: { color: "C5DEF5", description: "Video suggestions for curation · Sugestões de vídeos para a curadoria", old: [] },
   // Read by the pull request policy (scripts/pr-policy.mjs): it lets a second open pull request of the same person through.
   urgent: { color: "D93F0B", description: "Cannot wait for the open pull request · Não pode esperar o pull request aberto", old: [] },

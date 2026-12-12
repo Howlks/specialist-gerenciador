@@ -1,0 +1,47 @@
+name: Report a pack or an item · Reportar um pack ou item
+description: "A catalog item or pack does not install, does not work or looks dangerous. · Um item ou pack do catálogo não instala, não funciona ou parece perigoso."
+title: "Report · Problema: "
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Curation reads every report. It may fix the page, hide the item or pack, or block its install. A flaw in Specialist Agent itself does **not** go here: see [SECURITY.md](https://github.com/Howlks/specialist-gerenciador/blob/v3/SECURITY.md). A bug in the project's own program goes to that project's repository.
+
+        ---
+
+        A curadoria lê todo aviso. Ela pode corrigir a página, esconder o item ou o pack, ou bloquear a instalação. Falha do próprio Specialist Agent **não** vai aqui: veja o [SECURITY.md](https://github.com/Howlks/specialist-gerenciador/blob/v3/SECURITY.md). Erro do programa do projeto vai para o repositório dele.
+  - type: input
+    id: pagina
+    attributes:
+      label: "Item or pack page · Página do item ou do pack"
+      description: "The site fills this in when you click Report a problem. · O site preenche ao clicar em Reportar problema."
+      placeholder: "https://specialistagent.com.br/items/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: problema
+    attributes:
+      label: "Problem · Problema"
+      options:
+        - "It does not install · Não instala"
+        - "It does not work after installing · Não funciona depois de instalado"
+        - "It looks dangerous · Parece perigoso"
+        - "Wrong information on the page · Informação errada na página"
+        - "Other · Outro"
+    validations:
+      required: true
+  - type: textarea
+    id: detalhes
+    attributes:
+      label: "What happened · O que aconteceu"
+      description: "What you did, what you expected and what showed up. For a danger, say what you saw and where (file, command or link). · O que você fez, o que esperava e o que apareceu. Para um perigo, diga o que viu e onde (arquivo, comando ou link)."
+    validations:
+      required: true
+  - type: checkboxes
+    id: cuidado
+    attributes:
+      label: "Before sending · Antes de enviar"
+      options:
+        - label: "I did not paste a key, password, token or personal data. · Não colei chave, senha, token nem dado pessoal."
+          required: true
