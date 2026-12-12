@@ -294,6 +294,9 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
   const roblox = pin('roblox')
   const motion = pin('claude-motion')
   const pinnedCat = { ...cat, itens: cat.itens.map((m) => (m.id === 'roblox' ? roblox : m)) }
+  // The same item without the analyzed commit, whatever the daily scan wrote in the catalog.
+  const bareRoblox = { ...byId.roblox!, seg: { ...byId.roblox!.seg!, commit: undefined } }
+  const bareCat = { ...cat, itens: cat.itens.map((m) => (m.id === 'roblox' ? bareRoblox : m)) }
   const can = { toggle: true, update: true, remove: true, open: true }
   const skill = (commit: string, remote = 'https://github.com/brockmartin/roblox-game-skill'): Entry => ({ key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit, remote, path: '/casa/.claude/skills/roblox-game', can })
   const calls: string[][] = []
@@ -313,11 +316,11 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
   test('status: another remote or an item without seg.commit goes back to the remote HEAD', async () => {
     calls.length = 0
     expect((await updater.check([skill(OLD, 'https://github.com/outro/fork')], pinnedCat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
-    expect((await updater.check([skill(OLD)], cat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
+    expect((await updater.check([skill(OLD)], bareCat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
     expect(lsRemote()).toHaveLength(2)
     expect(releasedCommit(skill(OLD), roblox)).toBe(RELEASED)
     expect(releasedCommit({ source: 'plugin', remote: 'https://github.com/brockmartin/roblox-game-skill' }, roblox)).toBeNull()
-    expect(releasedCommit(skill(OLD), byId.roblox)).toBeNull()
+    expect(releasedCommit(skill(OLD), bareRoblox)).toBeNull()
   })
 
   test('update: fetch and check out the released commit, never pull; without seg.commit, pull the remote HEAD', () => {
@@ -327,7 +330,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
     // A folder that is not a shallow clone fetches without --depth (the real-git cases are in update-git.test.ts).
     expect(run(ops.updateSteps(skill(NEWER), roblox, { lang: 'pt', pc: null }))).toEqual([`git fetch origin ${RELEASED} @${dir}`, `git checkout --detach ${RELEASED} @${dir}`])
     expect(ops.updateSteps(skill(NEWER), roblox, { lang: 'en', pc: null })[1]!.label).toBe('Downloading the analyzed version (a1b2c3d) from GitHub')
-    expect(run(ops.updateSteps(skill(NEWER), byId.roblox, { lang: 'pt', pc: null }))).toEqual([`git -C ${dir} pull --ff-only origin HEAD`])
+    expect(run(ops.updateSteps(skill(NEWER), bareRoblox, { lang: 'pt', pc: null }))).toEqual([`git -C ${dir} pull --ff-only origin HEAD`])
     const folder: Entry = { key: 'folder:claude-motion', source: 'folder', id: 'claude-motion', itemId: 'claude-motion', kind: 'app', name: 'Claude Motion', enabled: null, commit: OLD, remote: 'https://github.com/whaleyxbt/claude-motion', path: '/base/claude-motion', can }
     const steps = ops.updateSteps(folder, motion, { lang: 'pt', pc: null })
     expect(run(steps).slice(0, 2)).toEqual([`git fetch origin ${RELEASED} @/base/claude-motion`, `git checkout --detach ${RELEASED} @/base/claude-motion`])
