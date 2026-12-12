@@ -1,5 +1,6 @@
 'use client'
-// Card for a catalog item: clicking opens the details drawer; "Adicionar" puts it in My setup; the link at the bottom goes to the item page.
+// Card for a catalog item: clicking opens the details drawer; "Adicionar" puts it in My setup; the link at the bottom goes to the item page,
+// and "Comparar" beside it marks the item to compare (site/compare-items.md R1).
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { STAR_THRESHOLD, advancedItem, type Item } from '@/lib/catalog'
@@ -15,6 +16,7 @@ import { useVerdict } from '../my-pc/usePC'
 import { SecuritySeal } from '../security/SecuritySeal'
 import { blockedReason } from '../security/security'
 import { useSetupActions } from '../setup/useSetup'
+import { CompareToggle } from '../compare/CompareToggle'
 import { Cables } from './Cables'
 import s from './ItemCard.module.css'
 
@@ -31,36 +33,49 @@ export function ItemTags({ item }: { item: Item }) {
   )
 }
 
+/**
+ * "Adicionar" / "No setup": puts the item in My setup or takes it out. Curation blocked it (security-phase-2 R13): the
+ * button says so and is disabled; one already in the setup can come out. The card and the compare page use it.
+ */
+export function PlugButton({ item }: { item: Item }) {
+  const T = useT()
+  const { setup } = useAppState()
+  const { toggle } = useSetupActions()
+  const on = setup.includes(item.id)
+  const name = T.name(item)
+  const reason = blockedReason(item, T)
+  const locked = !!reason && !on
+  return (
+    <button
+      type="button"
+      className={s.plug}
+      aria-pressed={on}
+      aria-label={locked ? `${name}: ${reason}` : T.t(on ? 'card.unplugAria' : 'card.plugAria', { x: name })}
+      title={locked ? reason : undefined}
+      disabled={locked}
+      onClick={(e) => {
+        e.stopPropagation()
+        toggle(item.id)
+      }}
+    >
+      <Icon name={locked ? 'x' : on ? 'check' : 'plug'} />
+      {locked ? T.t('seg.label.bloqueado') : T.t(on ? 'card.plugged' : 'card.plug')}
+    </button>
+  )
+}
+
 export function ItemCard({ item }: { item: Item }) {
   const T = useT()
   const { setup } = useAppState()
   const { openItem } = useDrawer()
-  const { toggle } = useSetupActions()
   const v = useVerdict()(item)
   const on = setup.includes(item.id)
   const name = T.name(item)
-  // Curation blocked it (security-phase-2 R13): the button says so and is disabled; one already in the setup can come out.
-  const reason = blockedReason(item, T)
-  const locked = !!reason && !on
   return (
     <article className={[s.card, on && s.on].filter(Boolean).join(' ')} onClick={() => openItem(item.id)}>
       <div className={s.top}>
         <ItemTags item={item} />
-        <button
-          type="button"
-          className={s.plug}
-          aria-pressed={on}
-          aria-label={locked ? `${name}: ${reason}` : T.t(on ? 'card.unplugAria' : 'card.plugAria', { x: name })}
-          title={locked ? reason : undefined}
-          disabled={locked}
-          onClick={(e) => {
-            e.stopPropagation()
-            toggle(item.id)
-          }}
-        >
-          <Icon name={locked ? 'x' : on ? 'check' : 'plug'} />
-          {locked ? T.t('seg.label.bloqueado') : T.t(on ? 'card.plugged' : 'card.plug')}
-        </button>
+        <PlugButton item={item} />
       </div>
       <button type="button" className={s.name} onClick={(e) => (e.stopPropagation(), openItem(item.id))}>
         {name}
@@ -88,11 +103,14 @@ export function ItemCard({ item }: { item: Item }) {
         <SecuritySeal item={item} />
       </div>
       <ItemMarks id={item.id} />
-      {/* The item's own page; the rest of the card opens the drawer. No prefetch: a grid shows dozens of cards. */}
-      <Link className={s.page} href={itemRoute(item.id)} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={T.t('dr.pageAria', { x: name })}>
-        {T.t('dr.page')}
-        <Icon name="chevron" />
-      </Link>
+      <div className={s.foot}>
+        {/* The item's own page; the rest of the card opens the drawer. No prefetch: a grid shows dozens of cards. */}
+        <Link className={s.page} href={itemRoute(item.id)} prefetch={false} onClick={(e) => e.stopPropagation()} aria-label={T.t('dr.pageAria', { x: name })}>
+          {T.t('dr.page')}
+          <Icon name="chevron" />
+        </Link>
+        <CompareToggle item={item} />
+      </div>
     </article>
   )
 }

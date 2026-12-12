@@ -36,6 +36,8 @@ pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:1
 .gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .page-main{padding-block:26px 40px}
+/* The compare bar writes its height (site/compare-items.md R3): the end of the page scrolls clear of it. */
+body{padding-bottom:var(--compare-h,0px)}
 .screen{display:flex;flex-direction:column;gap:30px}
 .note{color:var(--muted);font-size:13.5px}
 .lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:6px}

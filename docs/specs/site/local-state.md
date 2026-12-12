@@ -8,9 +8,9 @@ There is no server. Without `localStorage`, the state only lives in the open tab
 
 ## Rules
 
-R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `disclaimerAccepted`, `notice`, `os`, `f`, `lang`, `theme`, `incl`.
+R1. A single key: `localStorage['specialist-agent-v1']`. Fields: `setup`, `have`, `pc`, `disclaimerAccepted`, `notice`, `os`, `f`, `lang`, `theme`, `incl`, `compare`.
 R2. On read, each field is checked. What does not fit goes back to the default: empty list, `''`, `false` or `null` (`f`).
-R3. On read, `setup` and `have` keep only ids that exist in the catalog, without repeats. On write there is no filter: `toggle` and `add` only accept catalog ids, but `replaceAll` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
+R3. On read, `setup`, `have` and `compare` keep only ids that exist in the catalog, without repeats; `compare` keeps at most the first 3 ([compare-items.md](compare-items.md) R2). On write there is no filter: `toggle` and `add` only accept catalog ids, but `replaceAll` writes the list as it comes (`useSetup.ts:33`). Every caller passes values that already pass the read check: "Desfazer" restores the setup just read, "Limpar" writes `[]` and the account writes the profile list filtered by the catalog.
 R4. `os` accepts `win` or `mac`. `pc.os` accepts `win`, `mac`, `linux` or `mobile`.
 R5. On read, `pc.disco` only goes in with 1 to 5 digits; otherwise the field leaves `pc`. On write, `changeField` writes the chosen value without checking (`PCDialog.tsx:22`); the window only offers the fixed sizes or `''`, which the read drops as unknown.
 R6. Unknown fields (from old versions) are kept on write. They are read again whenever another tab writes the key.
@@ -31,12 +31,12 @@ R19. `localStorage['sa-github-login']` (`STORAGE_KEYS.githubLogin` in `packages/
 ## Files
 
 - `apps/web/src/lib/storage.ts:4` — key and protected read/write
-- `apps/web/src/lib/state.ts:89` — `clearState`, the check of each field
-- `apps/web/src/lib/state.ts:71` — `clearPC`, PC fields and old GPU names
-- `apps/web/src/lib/state.ts:65` — `idList`, filter by catalog ids
-- `apps/web/src/lib/state.ts:107-110` — `load` and `extras`, the old fields kept
-- `apps/web/src/lib/state.ts:122` — `changeState`
-- `apps/web/src/lib/state.ts:132-145` — `onStorage` and `listen`, the read again after another tab writes
+- `apps/web/src/lib/state.ts:95` — `clearState`, the check of each field
+- `apps/web/src/lib/state.ts:77` — `clearPC`, PC fields and old GPU names
+- `apps/web/src/lib/state.ts:68` — `idList`, filter by catalog ids
+- `apps/web/src/lib/state.ts:114-117` — `load` and `extras`, the old fields kept
+- `apps/web/src/lib/state.ts:129` — `changeState`
+- `apps/web/src/lib/state.ts:139-152` — `onStorage` and `listen`, the read again after another tab writes
 - `apps/web/src/lib/i18n/detect.ts:12` — `normLang`
 - `apps/web/src/features/my-pc/usePC.ts:18-26` — `savePC` and `detectOnFirstVisit`
 - `apps/web/src/lib/i18n/language-script.ts:8` — reading `lang` before paint

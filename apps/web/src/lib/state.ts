@@ -41,6 +41,8 @@ export interface State {
   lang: Language | ''
   theme: string
   incl: boolean
+  /** The items marked to compare side by side, at most 3 (site/compare-items.md R2). */
+  compare: string[]
 }
 
 const EMPTY_PC: PC = { os: '', brand: '', vram: '', ram: '', gpu: '', lap: 0, note: '', src: '' }
@@ -56,6 +58,7 @@ const INITIAL_STATE: State = {
   lang: '',
   theme: '',
   incl: false,
+  compare: [],
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -64,6 +67,9 @@ const text = (x: unknown) => (typeof x === 'string' ? x : '')
 /** List of catalog ids, without repeats. */
 const idList = (a: unknown): string[] =>
   Array.isArray(a) ? a.filter((id, ix) => itemExists(id) && a.indexOf(id) === ix) : []
+
+/** How many items can be compared side by side (site/compare-items.md R2). */
+export const COMPARE_MAX = 3
 
 const PC_SYSTEMS: readonly PCSystem[] = ['', 'win', 'mac', 'linux', 'mobile']
 const BRANDS: readonly GpuBrand[] = ['', 'nvidia', 'amd', 'intel', 'apple', 'none']
@@ -99,6 +105,7 @@ function clearState(raw: unknown): State {
     lang: normLang(o.lang),
     theme: text(o.theme),
     incl: !!o.incl,
+    compare: idList(o.compare).slice(0, COMPARE_MAX),
   }
 }
 
