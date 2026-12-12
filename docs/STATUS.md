@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Customer service and quote packs for small businesses: the in-house skills `customer-replies` (drafts replies from the business facts, always offers a person, never sends) and `quote-builder` (itemized quote computed in cents by a script, with validity and "não é nota fiscal") (`specs/operations/service-and-quote-packs.md`) · #332
+- 2026-12-12 · Create a skill, slice 1: `specialist-agent skill create` asks a few questions in the terminal and saves a SKILL.md only when the format and the security read pass, never overwriting (`specs/core/create-skill.md`) · #333
+- 2026-12-12 · Customer service and quote packs for small businesses: the in-house skills `customer-replies` (drafts replies from the business facts, always offers a person, never sends) and `quote-builder` (itemized quote computed in cents by a script, with validity and "não é nota fiscal") (`specs/operations/service-and-quote-packs.md`) · #332 · 3.48.0
 - 2026-12-12 · Marketplace listing pack: the in-house skill `marketplace-listing` writes a Shopee and Mercado Livre listing from the user's facts only, within each one's official rules (`specs/operations/marketplace-listing-pack.md`) · #331 · 3.47.0
 - 2026-12-12 · `geo ask`: the GEO skill can ask OpenAI, Gemini and Perplexity with the user's own keys, typed only in a hidden prompt of their terminal, never saved or shown (`specs/core/cli-geo-ask.md`) · #330 · 3.46.0
 - 2026-12-12 · Site in maintenance with a preview key: visitors see the notice, `?preview=<key>` unlocks the site in that browser (`specs/site/maintenance-mode.md` R14 to R19) · #329
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Site scripts clone the analyzed commit of a `repo` or `skilldir` item, and the site label counts it (`specs/site/scripts-and-zip.md` R27) · #326 · 3.42.0
 - 2026-12-12 · UGC ad pack "Anúncio em vídeo estilo UGC, feito com IA": the in-house skill `ugc-video-ad` makes a 9:16 ad with Kokoro and Remotion, always labeled "Feito com IA" (`specs/operations/ugc-ad-pack.md`) · #325 · 3.43.0
 - 2026-12-12 · Video cuts pack "Cortes de vídeo no seu PC": the in-house skill `video-cuts` transcribes with a local Whisper and cuts with ffmpeg only what the user approves, into new files (`specs/operations/house-skills.md` R10 to R16) · #324 · 3.41.0
-- 2026-12-12 · `/llms.txt` on the site: the brand, the slogan, a paragraph of facts and links to the main pages, the catalog, the feed, the repository, the npm package and every official pack, found missing by the first GEO audit (`specs/site/seo.md` R19) · #323 · 3.40.0

@@ -27,7 +27,7 @@ R8. The skill (`skills/brand-in-ai-answers/SKILL.md`, step 4b) writes `<report n
 - `packages/cli/src/commands/geo.ts:144` — `geo`: arguments, terminal and network checks, prompts, plan, calls and answers file (R1, R2, R4 to R6); `:343` — `cmdGeo`, with the process guard (R3)
 - `packages/cli/src/geo/secret.ts:39` — `Redactor`; `:66` — `argLooksLikeKey`; `:77` — `readLine`; `:141` — `guardProcess` (R1 to R3)
 - `packages/cli/src/geo/providers.ts:54` — `PROVIDERS`: hosts, requests, answers and model formats; `:126` — `requestUrl` (R4, R7)
-- `packages/cli/src/run.ts:110` — `geo` before the shared parser (R1); `packages/cli/src/help.ts` — its help
+- `packages/cli/src/run.ts:113` — `geo` before the shared parser (R1); `packages/cli/src/help.ts` — its help
 - `skills/brand-in-ai-answers/SKILL.md` — step 4b and the rules for the agent (R8)
 
 ## Tests

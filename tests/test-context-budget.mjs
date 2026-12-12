@@ -25,7 +25,6 @@ const LISTED = {
   "docs/specs/operations/catalog-security.md": 36649,
   "docs/specs/planned/advisor.md": 18380,
   "docs/specs/planned/analyze-outside-item.md": 19192,
-  "docs/specs/planned/create-skill.md": 19865,
   "docs/specs/planned/english-names.md": 19902,
   "docs/specs/planned/manage-cursor-and-codex.md": 16745,
   "docs/specs/planned/rules-and-instructions.md": 16731,
@@ -110,7 +109,7 @@ test("this repository keeps to R10 to R13", () => {
 });
 
 test("the list of R11 only shrinks: eleven specs above the limit when it was made, ten now, none at or under it", () => {
-  assert.ok(Object.keys(LISTED).length <= 10, "the list of R11 takes no new spec: cut the new one under the limit instead");
+  assert.ok(Object.keys(LISTED).length <= 9, "the list of R11 takes no new spec: cut the new one under the limit instead");
   assert.ok(Object.values(LISTED).every((n) => n > LIMITS.spec));
 });
 

@@ -35,6 +35,7 @@ function general(version: string) {
   row('project', 'Confere o specialist.json do projeto e instala o que falta')
   row('report', 'Relatório de segurança do que está instalado nas IAs')
   row('geo ask <arquivo>', 'Pergunta a outras IAs com a sua chave, digitada só aqui')
+  row('skill create [pasta]', 'Cria uma skill nova respondendo algumas perguntas')
   row('help [comando]', 'Mostra esta ajuda')
   row('version', 'Mostra a versão', '--version')
   say()
@@ -299,6 +300,22 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say()
     say('  ' + c.bold('Exemplo'))
     say(`    npx -y ${CLI}@<versão> geo ask brand-in-ai-answers-minha-marca-2026-12-12.questions.json`)
+  },
+  skill() {
+    say(`  ${c.bold(`${CLI} skill create [pasta] [--dry-run] [--yes]`)}`)
+    say('  Pergunta o nome, o que a skill faz e quando usar, os passos, exemplos e se só você a chama, e monta o')
+    say('  SKILL.md por um modelo fixo, sem IA e sem internet. Mostra a prévia, confere o formato e passa a mesma')
+    say('  leitura de segurança do catálogo. Com erro de formato ou achado de atenção ou risco, não grava e diz o')
+    say('  porquê. Depois do seu sim, cria <pasta>/<nome>/SKILL.md (sem pasta: pergunta; Enter é a pasta atual) e')
+    say('  nunca troca uma pasta ou arquivo que já existe. Só roda numa janela de terminal aberta por você.')
+    say()
+    say('  ' + c.bold('Opções'))
+    row('--dry-run', 'só mostra a prévia e as conferências, não grava')
+    row('--yes', 'grava sem a última pergunta', '-y')
+    say()
+    say('  ' + c.bold('Exemplos'))
+    say(`    ${CLI} skill create`)
+    say(`    ${CLI} skill create ~/.claude/skills`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)

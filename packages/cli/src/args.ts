@@ -9,7 +9,7 @@ export class UsageError extends Error {
   }
 }
 
-export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'help' | 'version'
+export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'help' | 'version'
 
 /** The English names: each command and the English aliases the help shows. */
 const ENGLISH_COMMANDS: Record<string, Command> = {
@@ -30,6 +30,7 @@ const ENGLISH_COMMANDS: Record<string, Command> = {
   project: 'project',
   report: 'report',
   geo: 'geo',
+  skill: 'skill',
   help: 'help',
   version: 'version',
 }
@@ -115,6 +116,7 @@ const ALLOWED: Record<Command, Flag[]> = {
   report: ['ai', 'file', 'overwrite', 'json', 'noFail', 'update'],
   // geo reads its own arguments (commands/geo.ts): run.ts sends it there before this parser, so nothing typed is shown back.
   geo: [],
+  skill: ['yes', 'dryRun'],
   help: [],
   version: [],
 }

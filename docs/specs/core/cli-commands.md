@@ -4,7 +4,7 @@
 
 ## What it does
 
-The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`planned/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile`, `project` (`more-ais-and-manifest.md`), `report` (`security-report.md`) and `geo` (`cli-geo-ask.md`) are in the specs of those commands, in this folder.
+The npm package `specialist-agent` has a single executable. Commands, subcommands and flags are in English (R21). Each command accepts only its own flags. The details of `open`, `agent`, `install`, `remove` (`planned/manage-cursor-and-codex.md` R9), `link`, `rollback`, `pro`, `mcp`, `context`, `library`, `profile`, `project` (`more-ais-and-manifest.md`), `report` (`security-report.md`), `geo` (`cli-geo-ask.md`) and `skill` (`create-skill.md`) are in the specs of those commands, in this folder.
 
 ## Rules
 
@@ -29,6 +29,7 @@ R1. Commands, aliases and flags (`-y` is `--yes`):
 | `project` | `--yes`, `--dry-run`, `--advanced`, `--update`, `--check`, `--write` | the project's `specialist.json` against Claude Code (`more-ais-and-manifest.md`) |
 | `report` | `--ai`, `--file`, `--overwrite`, `--json`, `--no-fail`, `--update` | security report of what the AIs have installed (`security-report.md`) |
 | `geo ask <file>` | none; reads its own arguments before the parser and never echoes them | asks other AIs with the user's own keys, typed in a hidden prompt (`cli-geo-ask.md`) |
+| `skill [create] [folder]` | `--yes`, `--dry-run` | asks a few questions and writes a new `SKILL.md`, after the format and security checks (`create-skill.md`) |
 | `help [command]`, `version` | none | |
 
 R2. Unknown flag, flag of another command, missing value or `=valor` on a flag without a value: usage message and exit 1. Exceptions: R5 and R11.
@@ -71,6 +72,7 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
 - `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--project` outside the router (R19)
 - `packages/cli/test/geo-ask.test.ts` — `geo` reads its own arguments and never echoes them, also through `main.ts` (R1, `cli-geo-ask.md`)
+- `packages/cli/test/skill.test.ts` — `skill` and its flags; an unknown action, two folders and a flag of another command exit with 1 (R1, `create-skill.md`)
 - `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
 - `packages/cli/test/legacy-names.test.ts` — every Portuguese name reaches its English command, subcommand or flag; none shows in the help of any command or in the errors, also when typed (R14, R21)
 - No test: exit 1 for a flag of another command, `--`.
