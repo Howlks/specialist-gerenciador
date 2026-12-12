@@ -7,10 +7,10 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.29.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.29.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.29.0 · Manager release: Specialist Agent 3.17.0 to 3.29.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.29.0. A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed\n\nManager release: Specialist Agent 3.17.0 to 3.29.0. A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header News page with a filter by kind and a JSON Feed",
+   "id": "release:3.30.0",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.30.0",
+   "title": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.30.0 · Manager release: Specialist Agent 3.17.0 to 3.30.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.17.0 a 3.30.0. Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header\n\nManager release: Specialist Agent 3.17.0 to 3.30.0. Report a problem on item and pack pages A page for each creator of the catalog videos Read a suggested repository and comment a draft card The pack page shows its profile as a mode A share image for each item page Community page with the creators of the catalog videos Share an item or a pack Explore tabs for projects and packs; News in the header",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
@@ -132,16 +132,6 @@
    "title": "Versão do gerenciador: Specialist Agent 3.3.0 · Manager release: Specialist Agent 3.3.0",
    "content_text": "Versão do gerenciador: Specialist Agent 3.3.0. Show where each most called agent comes from Send skills to Claude.ai with one click per skill Replace the quick cards and terminal with three steps Add the browse block to the home page Add the demo clips Add the example conversation to the hero\n\nManager release: Specialist Agent 3.3.0. Show where each most called agent comes from Send skills to Claude.ai with one click per skill Replace the quick cards and terminal with three steps Add the browse block to the home page Add the demo clips Add the example conversation to the hero",
    "date_published": "2026-12-04T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "release:3.2.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.2.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.2.0 · Manager release: Specialist Agent 3.2.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro\n\nManager release: Specialist Agent 3.2.0. Gerenciador no navegador com agente local, instalado por um comando Desinstalar pelo terminal no Windows termina sem erro",
-   "date_published": "2026-11-02T12:00:00Z",
    "tags": [
     "app"
    ]
