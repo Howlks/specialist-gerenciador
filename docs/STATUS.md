@@ -11,12 +11,11 @@ The slices in progress are the open pull requests that are not Dependabot's: [op
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
 1. Submit a project by its URL (`specs/planned/submit-by-url.md`).
-2. Public creator profile (`specs/planned/profile-showcase.md`).
-3. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
-4. English as the default language of the site (`specs/site/language.md`).
-5. Report a pack or an item: a "Report a problem" button that opens a ready issue, with no server.
-6. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
-7. Security, phase 2, what is left: `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
+2. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
+3. English as the default language of the site (`specs/site/language.md`).
+4. Report a pack or an item: a "Report a problem" button that opens a ready issue, with no server.
+5. Pack cover in the manager's Packs screen (`specs/site/pack-cover.md` R8).
+6. Security, phase 2, what is left: `bloqueado` in curation, in the plan and on the install button (R13) (`specs/planned/security-phase-2.md`).
 
 ## Parked
 
@@ -33,7 +32,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Discover, phase 2: profiles as a mode of the pack, the "Modo" tab (`specs/site/pack-page.md` R13) · #309
+- 2026-12-12 · Public creator profile: `/creators/<name>` for each creator of the catalog videos, with the videos, the projects and the packs (`specs/site/creator-page.md`) · #PRNUM
+- 2026-12-12 · Discover, phase 2: profiles as a mode of the pack, the "Modo" tab (`specs/site/pack-page.md` R13) · #309 · 3.28.0
 - 2026-12-12 · Discover, phase 2: a share image for each item page, drawn at build time (`specs/site/share.md` R6) · #307 · 3.27.0
 - 2026-12-12 · Community with real content: the creators of the catalog videos on `/community`; no empty showcase anywhere (`specs/site/community-hub.md` R15) · #306 · 3.26.0
 - 2026-12-12 · Discover, phase 2: "Compartilhar" on item and pack pages, six networks and copy link (`specs/site/share.md`) · #305 · 3.25.0
@@ -42,4 +42,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Discover, phase 1: search with synonyms and the packs it finds on Explore · #302 · 3.22.0
 - 2026-12-12 · Discover, phase 1: each item shows its packs; one verb, "Adicionar ao setup" · #301 · 3.21.0
 - 2026-12-12 · Discover, phase 1: calmer pack cards, "Prévia e vídeos" only with content, /packs with search and themes only · #300 · 3.20.0
-- 2026-12-12 · Discover, phase 0: `added`, the day each item and pack entered the catalog, shown on the site (`specs/operations/catalog-added-date.md`) · #299 · 3.19.0
