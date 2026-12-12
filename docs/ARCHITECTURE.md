@@ -16,6 +16,7 @@ specialist-agent/
 ├── catalog/          the generated public catalog (the terminal and the manager read from here)
 ├── plugins/          the Claude Code plugin that turns on the MCP connector
 ├── scripts/          data build, security, curation and publishing
+├── skills/           the in-house skills of the catalog, one folder each (`npx skills add ... --skill <id>`)
 ├── tests/            the tests of the scripts and of the workflows (`npm run test:root`)
 └── docs/
 ```

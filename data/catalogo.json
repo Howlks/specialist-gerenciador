@@ -8814,6 +8814,106 @@
     ],
     "risco": "Teaches Claude to attack systems to solve challenges. Using it against someone else's site, app or network without written permission is a crime in Brazil and many other countries. Only use it on CTFs, training labs or your own systems."
    }
+  },
+  {
+   "id": "brand-in-ai-answers",
+   "name": "Marca nas respostas das IAs",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "sites"
+   ],
+   "env": [
+    "chat",
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Como a sua marca aparece nas respostas das IAs",
+   "what": "Skill da casa. O próprio Claude escreve 10 perguntas de quem vai comprar, responde primeiro só com o que sabe e depois com busca na web, e monta um relatório datado: se a marca aparece, como é descrita e quais concorrentes e fontes surgem. Não usa API paga nem chave.",
+   "poderes": [
+    "Escreve 10 perguntas que um comprador faria sobre a categoria da sua marca",
+    "Responde sem e com busca na web e anota se a marca aparece e como é descrita",
+    "Lista os concorrentes e as fontes que surgem em cada resposta",
+    "Salva um relatório datado em markdown, para comparar com o da próxima vez"
+   ],
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill brand-in-ai-answers -a claude-code -g -y"
+    ]
+   },
+   "run": "Peça ao Claude para ver como a sua marca aparece nas respostas das IAs, dizendo a marca e a categoria.",
+   "note": "Os resultados mudam conforme o modelo, o dia e a conta. É um retrato do momento, não um ranking, e nada garante que a marca vai aparecer.",
+   "en": {
+    "name": "Brand in AI answers",
+    "sub": "How your brand shows up in AI answers",
+    "what": "In-house skill. Claude itself writes 10 buyer questions, answers them first from what it knows and then with web search, and builds a dated report: whether the brand appears, how it is described and which competitors and sources come up. No paid API, no key.",
+    "run": "Ask Claude to check how your brand shows up in AI answers, giving the brand and the category.",
+    "note": "Results vary by model, day and account. It is a snapshot, not a ranking, and nothing guarantees the brand will appear.",
+    "poderes": [
+     "Writes 10 questions a buyer would ask about your brand's category",
+     "Answers without and with web search and notes whether and how the brand appears",
+     "Lists the competitors and sources that come up in each answer",
+     "Saves a dated markdown report to compare with the next run"
+    ]
+   }
+  },
+  {
+   "id": "geo-seo-claude",
+   "name": "GEO-SEO Claude",
+   "repo": "zubair-trabzada/geo-seo-claude",
+   "kind": "skill",
+   "cats": [
+    "sites"
+   ],
+   "env": [
+    "ccpc"
+   ],
+   "sub": "Auditoria do site para as buscas com IA",
+   "what": "Comandos /geo para o Claude Code auditar um site para as buscas com IA: se os robôs de IA podem ler, se os textos são fáceis de citar, o llms.txt, os dados estruturados e as menções à marca, com relatório no fim.",
+   "poderes": [
+    "Audita o site para ChatGPT, Claude, Perplexity e Google AI Overviews com /geo audit",
+    "Confere se o robots.txt deixa os robôs de IA lerem o site",
+    "Gera ou revisa o llms.txt e os dados estruturados (schema) do site",
+    "Monta um relatório em markdown com o que corrigir primeiro"
+   ],
+   "lvl": "Médio",
+   "req": {},
+   "ctx": 2,
+   "need": [
+    "git",
+    "claude"
+   ],
+   "i": {
+    "t": "repo",
+    "url": "https://github.com/zubair-trabzada/geo-seo-claude",
+    "dir": "geo-seo-claude",
+    "msgWin": "Precisa do Python 3.10 ou mais novo. Na pasta geo-seo-claude, abra o Git Bash (não o PowerShell) e rode ./install-win.sh. Ele copia 16 skills e 5 agentes para a pasta .claude e instala as bibliotecas Python no seu usuário, sem ambiente separado.",
+    "msgMac": "Precisa do Python 3.10 ou mais novo. Na pasta geo-seo-claude, rode ./install.sh. Ele copia 16 skills e 5 agentes para a pasta .claude e cria um ambiente Python só dele em ~/.claude/skills/geo/.venv."
+   },
+   "run": "No Claude Code: /geo quick https://seusite.com para um retrato rápido, ou /geo audit https://seusite.com para a auditoria completa.",
+   "note": "Não pergunta nada às IAs: lê o site e a web. O /geo update baixa a versão mais nova direto do GitHub, sem a conferência do catálogo, e o /geo prospect guarda dados de clientes em ~/.geo-prospects, que a desinstalação não apaga.",
+   "en": {
+    "sub": "Site audit for AI search",
+    "what": "/geo commands for Claude Code to audit a site for AI search: whether AI crawlers can read it, whether its text is easy to cite, the llms.txt, the structured data and the brand mentions, with a report at the end.",
+    "run": "In Claude Code: /geo quick https://yoursite.com for a quick snapshot, or /geo audit https://yoursite.com for the full audit.",
+    "note": "It does not ask the AIs anything: it reads the site and the web. /geo update downloads the newest version straight from GitHub, without the catalog's check, and /geo prospect keeps client data in ~/.geo-prospects, which uninstalling does not delete.",
+    "msgWin": "Needs Python 3.10 or newer. In the geo-seo-claude folder, open Git Bash (not PowerShell) and run ./install-win.sh. It copies 16 skills and 5 agents into the .claude folder and installs the Python libraries for your user, with no separate environment.",
+    "msgMac": "Needs Python 3.10 or newer. In the geo-seo-claude folder, run ./install.sh. It copies 16 skills and 5 agents into the .claude folder and creates a Python environment of its own in ~/.claude/skills/geo/.venv.",
+    "poderes": [
+     "Audits the site for ChatGPT, Claude, Perplexity and Google AI Overviews with /geo audit",
+     "Checks whether robots.txt lets AI crawlers read the site",
+     "Generates or reviews the site's llms.txt and structured data (schema)",
+     "Builds a markdown report with what to fix first"
+    ]
+   }
   }
  ],
  "pacotes": [
@@ -8927,6 +9027,23 @@
     "name": "Full app with a database",
     "goal": "From database to screen: tables in Supabase, methodical work, a polished look and the flow tested in the browser.",
     "pitch": "From login to database: get your app off the ground without setting up a server."
+   }
+  },
+  {
+   "id": "geo-brand-visibility",
+   "name": "GEO: sua marca nas respostas das IAs",
+   "goal": "Ver como a sua marca aparece quando alguém pergunta a uma IA sobre o seu ramo, e auditar o site para as buscas com IA. Um retrato do momento, sem promessa de resultado.",
+   "tema": "design",
+   "house": 1,
+   "pitch": "Quer saber o que as IAs dizem quando alguém procura o que você vende? Este pack pergunta, anota e mostra o que pode ajudar.",
+   "mods": [
+    "brand-in-ai-answers",
+    "geo-seo-claude"
+   ],
+   "en": {
+    "name": "GEO: your brand in AI answers",
+    "goal": "See how your brand shows up when someone asks an AI about your field, and audit your site for AI search. A snapshot of the moment, with no promise of results.",
+    "pitch": "Want to know what AIs say when someone looks for what you sell? This pack asks, takes notes and shows what may help."
    }
   },
   {

@@ -1562,6 +1562,26 @@
    "linguagem": "Python",
    "tamanho": 2824,
    "weekGain": 192
+  },
+  "zubair-trabzada/geo-seo-claude": {
+   "estrelas": 12269,
+   "contribuidores": 25,
+   "apoio": false,
+   "licenca": "MIT",
+   "push": "2026-12-12",
+   "criado": "2026-02-18",
+   "linguagem": "Python",
+   "tamanho": 677
+  },
+  "Howlks/specialist-gerenciador": {
+   "estrelas": 1,
+   "contribuidores": 3,
+   "apoio": true,
+   "licenca": "MIT",
+   "push": "2026-12-12",
+   "criado": "2026-02-22",
+   "linguagem": "TypeScript",
+   "tamanho": 160266
   }
  }
 }
