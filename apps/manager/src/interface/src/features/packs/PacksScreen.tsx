@@ -10,6 +10,7 @@ import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
 import { packVideos } from '@specialist-agent/core/media'
+import { referenceOfPack } from '@specialist-agent/core/reference-setup'
 import { Preview, Videos } from '../media/Media'
 import m from '../media/Media.module.css'
 import { TopBar } from '../shell/TopBar'
@@ -32,6 +33,36 @@ function PackCover({ p }: { p: Pack }) {
   return <img className={s.cover} src={src} alt="" width={1200} height={630} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
 }
 
+/**
+ * The reference setup block (core/reference-setups.md R9, R10): curation's summary, the source as a plain link that the
+ * browser opens in a new tab only on the click (no request to the agent, nothing fetched from the source), the day it was
+ * checked, what the catalog lacks, the fixed note and, after 180 days, the stale warning. `today` is for the tests.
+ */
+export function ReferenceSource({ p, today = new Date() }: { p: Pack; today?: Date }) {
+  const { t, lang, fmtDay } = useI18n()
+  const ref = referenceOfPack(p, lang, today)
+  if (!ref) return null
+  return (
+    <section className={s.reference} data-reference="" aria-label={t('ref.tag')}>
+      {ref.summary && <p className={s.summary}>{ref.summary}</p>}
+      <p>
+        {t('ref.source')}{' '}
+        <a href={ref.url} target="_blank" rel="noopener noreferrer" title={t('ref.newTab')}>
+          {ref.author}, {ref.title ?? ref.host}
+        </a>
+      </p>
+      <p>{t('ref.checked', fmtDay(ref.checked))}</p>
+      {ref.missing.length > 0 && <p>{t('ref.missing', ref.missing.join(', '))}</p>}
+      {ref.stale && (
+        <p className={s.stale} data-stale="">
+          {t('ref.stale')}
+        </p>
+      )}
+      <p className={s.note}>{t('ref.note')}</p>
+    </section>
+  )
+}
+
 function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
   const { t, tx, ptx, lab, lang } = useI18n()
   const a = useActions()
@@ -49,12 +80,13 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
     <article className={s.pack}>
       <PackCover p={p} />
       <div className={s.row}>
-        <Tag>{lab('temas', p.tema)}</Tag>
+        <Tag>{p.source ? t('ref.tag') : lab('temas', p.tema)}</Tag>
         {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h2>{ptx(p, 'name')}</h2>
       {p.pitch && <p className={s.pitch}>{ptx(p, 'pitch')}</p>}
       <p className={s.goal}>{ptx(p, 'goal')}</p>
+      <ReferenceSource p={p} />
       {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
       <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
       <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} doneLabel={t('got')} onPick={a.openItem} />

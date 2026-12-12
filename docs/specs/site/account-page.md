@@ -43,7 +43,7 @@ R21. Every link of this section to github.com opens in a new tab with `rel="noop
 - `apps/web/src/features/account/AccountButton.tsx:11` — `AccountButton`, the avatar link and the expired pill (R3)
 - `apps/web/src/features/account/AccountProvider.tsx:290` — `signIn`, which asks for the toast of R13
 - `apps/web/src/components/Toast.tsx:7` — the toast with an optional link (R13)
-- `packages/core/src/catalog.ts:441` — `completePacks` (R11)
+- `packages/core/src/catalog.ts:443` — `completePacks` (R11)
 - `apps/web/src/features/account/AuthorSection.tsx:34` — `AuthorSection`, the username field, the lists, the numbers, the Traffic guide and the github.com links (R15 to R21)
 - `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R15)
 - `packages/core/src/author-projects.ts:8` — `readGitHubLogin` (R15); `:41` — `authorProjects` (R16 to R18); `:70` — `projectNumbers` (R19)

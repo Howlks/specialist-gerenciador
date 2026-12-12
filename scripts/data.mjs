@@ -266,7 +266,7 @@ export function gonePage(site, catalog) {
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, creatorCourses, covers, newsletters = [], agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas, covers }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
+  const errors = [...validateCatalog({ catalogo, estatisticas, covers, hoje: agora }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config, covers });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);

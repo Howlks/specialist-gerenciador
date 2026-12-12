@@ -147,6 +147,8 @@
   "yue": "2026-11-01"
  },
  "packs": {
+  "addy-osmani-setup": "2026-12-12",
+  "affaan-mustafa-setup": "2026-12-12",
   "agencia": "2026-11-01",
   "agentes-jogo": "2026-11-01",
   "app-banco": "2026-11-01",
@@ -170,6 +172,7 @@
   "legendas": "2026-11-01",
   "metodo": "2026-11-01",
   "mods-essenciais": "2026-11-01",
+  "remotion-video-setup": "2026-12-12",
   "reversa-android": "2026-11-01",
   "reversa-ctf": "2026-11-01",
   "reversa-firmware": "2026-11-01",

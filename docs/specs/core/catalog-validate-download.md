@@ -36,9 +36,9 @@ R23. With `feedUrl`, `downloadCatalog`, after R12 and R13, downloads the site fe
 
 - `packages/core/src/catalog.ts:44` — `checkInstall` (ways to install)
 - `packages/core/src/catalog.ts:69` — `validateCatalog`
-- `packages/core/src/catalog.ts:129` — `normalizeCatalog`
-- `packages/core/src/catalog.ts:169` — `catalogUrl`
-- `packages/core/src/catalog.ts:278` — `downloadCatalog`; `:200` — `readLimited` (bytes); `:294` — `checkCatalogFeed`, `:177` — `feedUrl` and `:183` — `sha256Hex` (R23)
+- `packages/core/src/catalog.ts:131` — `normalizeCatalog`
+- `packages/core/src/catalog.ts:171` — `catalogUrl`
+- `packages/core/src/catalog.ts:280` — `downloadCatalog`; `:202` — `readLimited` (bytes); `:296` — `checkCatalogFeed`, `:179` — `feedUrl` and `:185` — `sha256Hex` (R23)
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--update`; the feed and the warning of R11)

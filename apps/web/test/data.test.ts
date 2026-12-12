@@ -29,7 +29,7 @@ const secretConfig = {
 }
 
 describe('data build', () => {
-  const data = generateData({ catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, cursos: read('data/cursos.json'), covers: readCovers(), agora: new Date('2026-11-01T12:00:00Z') })
+  const data = generateData({ catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, cursos: read('data/cursos.json'), covers: readCovers(), agora: new Date('2026-12-12T12:00:00Z') })
   it('catalog with every item and pack, equal to catalog/catalog.json', () => {
     expect(data.catalogo.itens).toHaveLength(read('data/catalogo.json').itens.length)
     expect(data.catalogo.pacotes).toHaveLength(read('data/catalogo.json').pacotes.length)
@@ -124,7 +124,7 @@ describe('data build', () => {
     expect(buildPublicCourses(course(['agencia'])).cursos[0].packs).toEqual(['agencia'])
     expect(buildPublicCourses(course([])).cursos[0]).not.toHaveProperty('packs')
     // The build stops on a course that cites a pack outside the catalog.
-    const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, agora: new Date('2026-11-01T12:00:00Z') }
+    const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, agora: new Date('2026-12-12T12:00:00Z') }
     expect(() => generateData({ ...inputs, cursos: course(['nao-existe']) })).toThrow(/o pack "nao-existe" não existe no catálogo/)
     expect(generateData({ ...inputs, cursos: course([read('data/catalogo.json').pacotes[0].id]) }).cursos.cursos[0].packs).toEqual([read('data/catalogo.json').pacotes[0].id])
     expect(youTubeId('javascript:alert(1)')).toBe('')
@@ -727,5 +727,52 @@ describe('pack covers (site/pack-cover.md)', () => {
   it('the size the site writes on the picture is the size of a cover, and /og.png has it too (R1, R5)', () => {
     expect(COVER_SIZE).toEqual({ width: COVER_WIDTH, height: COVER_HEIGHT })
     expect(pngSize(readFileSync(join(ROOT, 'apps', 'web', 'public', 'og.png')).subarray(0, 24))).toEqual(COVER_SIZE)
+  })
+})
+
+describe('reference setups in the build (core/reference-setups.md R1 to R4)', () => {
+  const catalog = read('data/catalogo.json')
+  const real = catalog.pacotes.filter((p: { source?: unknown }) => p.source)
+  const one = real[0]
+  const withPack = (over: object, cat = catalog) => ({ ...cat, pacotes: [...cat.pacotes.filter((p: { id: string }) => p.id !== one.id), { ...one, ...over }] })
+  const errors = (over: object, hoje = new Date('2026-12-12T12:00:00Z')) => validateCatalog({ catalogo: withPack(over), estatisticas: null, hoje }).filter((e: string) => e.startsWith(`pack ${one.id}:`))
+  it('the real catalog has reference setups and passes, with the theme at the end in both languages', () => {
+    expect(real.length).toBeGreaterThanOrEqual(1)
+    expect(validateCatalog({ catalogo: catalog, estatisticas: null, hoje: new Date('2026-12-12T12:00:00Z') })).toEqual([])
+    expect(Object.keys(catalog.temas).at(-1)).toBe('reference')
+    expect(Object.keys(catalog.en.temas).at(-1)).toBe('reference')
+    for (const p of real) {
+      expect(p.source.url.startsWith('https://')).toBe(true)
+      expect(p.tema).toBe('reference')
+      expect(p.mods.length).toBeGreaterThanOrEqual(2)
+    }
+  })
+  it('each wrong source, summary or list stops the build', () => {
+    const src = one.source
+    expect(errors({ source: { ...src, url: 'http://example.com' } }).join()).toMatch(/source\.url/)
+    expect(errors({ source: { ...src, url: 'https://me:pw@example.com' } }).join()).toMatch(/source\.url/)
+    expect(errors({ source: { ...src, url: 'https://192.168.0.1/x' } }).join()).toMatch(/source\.url/)
+    expect(errors({ source: { ...src, url: 'https://intranet/x' } }).join()).toMatch(/source\.url/)
+    expect(errors({ source: { ...src, extra: 'x' } }).join()).toMatch(/source\.extra/)
+    expect(errors({ source: { ...src, checked: '2026-13-01' } }).join()).toMatch(/real date/)
+    expect(errors({ source: { ...src, checked: '2026-12-13' } }).join()).toMatch(/after today/)
+    expect(errors({ summary: 'curto' }).join()).toMatch(/"summary"/)
+    expect(errors({ en: { ...one.en, summary: undefined } }).join()).toMatch(/en\.summary/)
+    expect(errors({ house: 1 }).join()).toMatch(/in-house/)
+    expect(errors({ missing: Array.from({ length: 9 }, (_, i) => `tool ${i}`) }).join()).toMatch(/"missing"/)
+    expect(errors({ source: undefined }).join()).toMatch(/only for a reference setup/)
+    expect(errors({}).length).toBe(0)
+  })
+  it('a pack without a source with the reference theme, or a theme out of place, is refused', () => {
+    const plain = { ...catalog.pacotes.find((p: { source?: unknown }) => !p.source), tema: 'reference' }
+    const cat = { ...catalog, pacotes: [...catalog.pacotes.filter((p: { id: string }) => p.id !== plain.id), plain] }
+    expect(validateCatalog({ catalogo: cat, estatisticas: null }).join()).toMatch(/theme "reference" is only for a reference setup/)
+    const { reference, ...rest } = catalog.temas
+    expect(validateCatalog({ catalogo: { ...catalog, temas: { reference, ...rest } }, estatisticas: null }).join()).toMatch(/"reference" must be the last theme/)
+  })
+  it('the build clock decides: a source checked after it stops the build, a stale one (181 days) does not', () => {
+    const inputs = { catalogo: read('data/catalogo.json'), estatisticas: read('data/estatisticas.json'), config, covers: readCovers() }
+    expect(() => generateData({ ...inputs, agora: new Date('2026-12-01T12:00:00Z') })).toThrow(/after today/)
+    expect(() => generateData({ ...inputs, agora: new Date('2027-06-11T12:00:00Z') })).not.toThrow()
   })
 })

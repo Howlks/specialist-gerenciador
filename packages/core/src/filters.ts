@@ -451,6 +451,8 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
     const members = p.mods.flatMap((id) => byId.get(id) ?? [])
     const e = ((p as { en?: Record<string, unknown> }).en || {}) as Record<string, unknown>
     const x = p as Pack & { goal?: string; pitch?: string; videos?: unknown; previa?: unknown }
+    // A reference setup is also found by its author (name weight) and by curation's summary (text weight).
+    const author = x.source && typeof x.source === 'object' && typeof x.source.author === 'string' ? x.source.author : undefined
     return {
       id: p.id,
       pack: true,
@@ -459,9 +461,9 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
       attrs: packAttributes(members.map((d) => d.attrs), x),
       items: members.map((d) => d.id),
       search: {
-        name: wordsOf(p.name, e.name, p.id),
+        name: wordsOf(p.name, e.name, p.id, author),
         tags: wordsOf(label('temas', String(p.tema || '')), members.map((d) => d.search.name), members.flatMap((d) => d.search.tags)),
-        text: wordsOf(x.goal, x.pitch, e.goal, e.pitch),
+        text: wordsOf(x.goal, x.pitch, e.goal, e.pitch, x.summary, e.summary),
         cats: members.flatMap((d) => d.search.cats ?? []),
         theme: String(p.tema || ''),
       },

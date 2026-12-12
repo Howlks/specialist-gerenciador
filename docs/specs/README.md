@@ -43,7 +43,7 @@ The `planned/` specs, by stage. Each stage delivers a bit of each front (program
 
 0. **Open without danger:** no planned spec. The data loss and confirmation fixes are already in the code and in each feature's spec; the remaining defects are in the issues with the `bug` label, and each fix changes the feature's spec. The publishing roadmap is in [PUBLISHING.md](../PUBLISHING.md) and [COMMUNITY.md](../COMMUNITY.md).
 1. **Create and share:** [pack page](site/pack-page.md) (done), [item page](site/item-page.md) (done), [pack cover](site/pack-cover.md) (first slice done), [numbers dashboard](operations/numbers-dashboard.md) (first slice done), [weekly newsletter](operations/weekly-newsletter.md) (first slice done) and [Discord notifications](planned/discord-notifications.md).
-2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](planned/reference-setups.md).
+2. **Trust:** [security, phase 2](planned/security-phase-2.md), [security scan of every item](planned/full-catalog-scan.md), [security report](core/security-report.md) (done), [ecosystem report](planned/ecosystem-report.md), [agents in the catalog](planned/agents-in-catalog.md), [hosted connector](planned/hosted-connector.md), [install ranking](planned/install-ranking.md) and [reference setups](core/reference-setups.md) (done).
 3. **Profiles and community:** [advisor](planned/advisor.md), [per-tool profile](planned/per-tool-profile.md), [guides and tips](planned/guides-and-tips.md), [the AI explains the item](planned/ai-explains-item.md), [profiles screen](planned/profiles-screen.md), [profile showcase](planned/profile-showcase.md), [community tips](operations/community-tips.md) (first slice done), [system tips](planned/system-tips.md), [create a skill](planned/create-skill.md), [analyze an item from outside](planned/analyze-outside-item.md), [Git backup](planned/git-backup.md) and [cache cost warning](planned/cache-cost-warning.md).
 4. **Each AI and teams:** [manager across all AIs](manager/manager-across-ais.md) (done), [manage Cursor and Codex](planned/manage-cursor-and-codex.md), [more AIs and manifest](core/more-ais-and-manifest.md), [install from the web](planned/install-from-web.md), [private catalog](planned/private-catalog.md), [team policy](planned/team-policy.md), [rules and instructions](planned/rules-and-instructions.md), [cross-project overlap](planned/cross-project-overlap.md) and [eval score](planned/eval-score.md).
 5. **Later:** [signing and SBOM](planned/signing-and-sbom.md), [sandboxed connector](planned/sandboxed-connector.md) and [submit by URL](operations/submit-by-url.md) (done).
@@ -131,7 +131,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Usage](manager/usage.md)
 - [Window demo and preview](manager/demo-and-preview.md)
 
-### core (30)
+### core (31)
 
 - [Catalog filters and search](core/filters-and-search.md)
 - [Catalog format](core/catalog-format.md)
@@ -157,6 +157,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [More AIs and project manifest](core/more-ais-and-manifest.md) — partial
 - [Packaging of the npm package](core/packaging.md)
 - [Prerequisites](core/prerequisites.md)
+- [Reference setups](core/reference-setups.md)
 - [Security report](core/security-report.md)
 - [Setup codes](core/setup-codes.md)
 - [Shared profiles](core/shared-profiles.md)
@@ -191,7 +192,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Video suggestions](operations/video-suggestions.md)
 - [Weekly newsletter](operations/weekly-newsletter.md) — partial
 
-### planned (29)
+### planned (28)
 
 - [Advisor](planned/advisor.md): It is the Specialist inside the user's AI.
 - [Agents in the catalog](planned/agents-in-catalog.md): The catalog gets agents as an item type: an agent file that the AI calls for a task, such as reviewing, testing or designing.
@@ -213,7 +214,6 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Profiles and context screen](planned/profiles-screen.md): A new screen in the window, "Perfis", shows how much each AI (Claude Code, Cursor and Codex) loads in every conversation, lets the user build and edit profiles (which items stay enabled, which stay stashed) and apply a profile or go back to the previous state, always after the user confirms in the window.
 - [Quality score by evaluation](planned/eval-score.md): Each catalog skill gets a measured score: the same task runs without and with the skill, and the score shows the success rate and the tokens spent in both.
 - [Ranking by real installs](planned/install-ranking.md): Whoever wants to turns on, in the manager, an anonymous count: for each catalog item installed, the agent sends the item id and nothing else.
-- [Reference setups](planned/reference-setups.md): Shows how well-known people and teams set up their AI for web, video, data and other uses.
 - [Rules and instruction files](planned/rules-and-instructions.md): The user sees, measures and controls what the AIs read as instructions: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, the `.claude/rules` and `.cursor/rules` rules.
 - [Sandboxed MCP connector](planned/sandboxed-connector.md): The user installs an MCP connector from the catalog with limits they choose: no network or only the addresses on the list, only the folders they name and without the session's environment variables.
 - [Security scan of every item](planned/full-catalog-scan.md): The daily code read starts covering every catalog item, not only `plugin`, `mod`, `skill` and `mcp`.

@@ -34,10 +34,10 @@ R20. The field opens the packs section of the home page ([home-page.md](home-pag
 ## Files
 
 - `packages/core/src/find-pack.ts:11-53` — tables `FRONT_END`, `SYNONYMS`, `CATEGORY_WEIGHT`, `THEME_SYNONYMS`, `STOP_WORDS` and `SHORT_WORDS`
-- `packages/core/src/find-pack.ts:107` — `wordStart`, a table word at the start of a word of the text
-- `packages/core/src/find-pack.ts:163` — `categoryTests`, the table's synonyms plus the category labels not yet covered
-- `packages/core/src/find-pack.ts:176` — `categoryPoints`, category and theme points
-- `packages/core/src/find-pack.ts:184` — `findPack`, stems and scoring of packs and items
+- `packages/core/src/find-pack.ts:108` — `wordStart`, a table word at the start of a word of the text
+- `packages/core/src/find-pack.ts:164` — `categoryTests`, the table's synonyms plus the category labels not yet covered
+- `packages/core/src/find-pack.ts:177` — `categoryPoints`, category and theme points
+- `packages/core/src/find-pack.ts:185` — `findPack`, stems and scoring of packs and items
 - `apps/web/src/features/find-pack/find.ts:11` — `findPack`, the site's catalog, names, verdict and seal passed to the core
 - `apps/web/src/features/find-pack/FindBox.tsx:23` — result: pack, items and "Adicionar"
 - `apps/web/src/features/find-pack/FindBox.tsx:69` — field, ideas, warning and window; `:110` — `goalHow`, the line that says how it works (R20)

@@ -121,6 +121,8 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     if (typeof p.name !== 'string' || !p.name.trim()) e.push(`${where}: falta o nome`)
     if (!isStrArr(p.mods) || !p.mods.length || p.mods.some((id) => !ids.has(id))) e.push(`${where}: lista de itens inválida`)
     if (p.tema !== undefined && isObj(cat.temas) && !(String(p.tema) in cat.temas)) e.push(`${where}: tema desconhecido`)
+    // A reference setup's link reaches the screen (reference-setups R5): a downloaded catalog never brings another scheme.
+    if (p.source !== undefined && !(isObj(p.source) && isUrl(p.source.url, ['https:']))) e.push(`${where}: "source" precisa ser um objeto com "url" https / "source" must be an object with an https "url"`)
   })
   return e
 }

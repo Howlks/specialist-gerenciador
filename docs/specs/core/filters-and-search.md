@@ -21,7 +21,7 @@ R9. `toParams` and `fromParams` take the filter to the address and back. `hasFil
 R10. The terminal and the MCP connector use only the scorer (`createScorer`), as a second attempt after the exact search.
 R11. Deduction: the use comes from `cats` through the `CATEGORY_USES` table; `local` when the item has `models`; `seguranca` when the item only appears in packs of the `reversa` theme. The GPU inherits that of the `req.from` item. The repository size only counts when the item has no `models` and the install downloads the repository itself. The reviewed `seg` level applies before the automatic level.
 R12. Pack: the network is `online` if any item is. Stars and contributors add up; the weekly gain is the sum of the items' known gains, and unknown when no item has one; last push and creation take the highest value. The size only adds up when every size is known. Support applies if any item accepts it. The pack's own videos and preview go into `media`.
-R13. Every search word must match in some field or through a synonym (R21). Weights: name 3, tags 2, text 1. Word score: equal 1; prefix 0.9 (0.5 with a 1-letter term); contains, with 3 letters or more, 0.7; typo 0.6; typo at the start 0.5. The fields include the catalog's English texts.
+R13. Every search word must match in some field or through a synonym (R21). Weights: name 3, tags 2, text 1. A reference setup is also found by its author (name) and by its `summary` and `en.summary` (text) ([reference-setups.md](reference-setups.md) R7). Word score: equal 1; prefix 0.9 (0.5 with a 1-letter term); contains, with 3 letters or more, 0.7; typo 0.6; typo at the start 0.5. The fields include the catalog's English texts.
 R14. Status: without the `status` function in the context, any status filter empties the list. An item with an update counts as `atualizar` and `instalado`. A pack is only `instalado` if every item is.
 R15. Without "mostrar novos" ("Show new projects"), an item with fewer stars than the context's `starThreshold` (the catalog's `limiteEstrelas`) stays hidden; a pack never does. "Cabe no meu PC" ("Runs on my PC") does not filter when the context does not bring `doesNotFit`. The days filter removes an entry without a push date.
 R16. Order: unknown size and unknown weekly gain go to the end; ties are broken by stars (so, with no `trending` in the catalog, the `trending` order is the `stars` order); the order by name follows the language (`pt-BR` or `en`).
@@ -37,12 +37,12 @@ R22. `bestPacks` gives the packs a search finds, best first (points, then summed
 - `packages/core/src/filters.ts:82` — `FACETS` and fixed values
 - `packages/core/src/filters.ts:201` — `itemAttributes`; `:272` — `packAttributes`
 - `packages/core/src/filters.ts:346` — `matchScore` and `createScorer` (`:385`)
-- `packages/core/src/filters.ts:371` — `synonymScore`, a word's synonym value (R21); `:476` — `bestPacks` (R22)
-- `packages/core/src/find-pack.ts:134` — `searchSynonyms`, what each search word points to (R21)
-- `packages/core/src/filters.ts:525` and `:535` — `statusOf` and `failedRules`; `:591` — `filterEntries`
-- `packages/core/src/filters.ts:655` — `toParams`; `:672` — `fromParams`
-- `packages/core/src/filters.ts:631` — `facetValues`
-- `packages/core/src/catalog.ts:352` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/filters.ts:371` — `synonymScore`, a word's synonym value (R21); `:478` — `bestPacks` (R22)
+- `packages/core/src/find-pack.ts:135` — `searchSynonyms`, what each search word points to (R21)
+- `packages/core/src/filters.ts:527` and `:537` — `statusOf` and `failedRules`; `:593` — `filterEntries`
+- `packages/core/src/filters.ts:657` — `toParams`; `:674` — `fromParams`
+- `packages/core/src/filters.ts:633` — `facetValues`
+- `packages/core/src/catalog.ts:354` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 

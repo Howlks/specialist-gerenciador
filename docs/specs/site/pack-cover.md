@@ -13,7 +13,7 @@ R2. The build stops, with the list of errors, when: the file name is not `<pack 
 R3. Order of choice: the pack cover; otherwise the theme's; otherwise `/og.png`. The data build chooses, from the files and with no network request, and writes the site address in the pack's `cover` field of the public catalog (`/covers/<file>`); without a cover the field is absent, and the card and the pack page show `/og.png`. A `cover` written by hand in `data/catalogo.json` stops the build; called without that check, the public catalog drops it and writes only what the files give.
 R4. The share image of `/packs/<id>` (`og:image` and `twitter:image`) is the cover chosen in R3 (`site/pack-page.md` R11).
 R5. On the card, the cover goes above the name, from edge to edge, cropped to 16 by 9 (40 pixels go on each side), with an empty `alt`: the pack name is already in the card title. The card loads it only near the screen. On the pack page it is whole, at the top of the header, also with an empty `alt`, and loads at once. Both carry the 1200 by 630 size in `width` and `height`, so the page does not jump while the picture loads; `/og.png` has that size too.
-R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML. The 37 covers of today have no text.
+R6. The cover carries no text that exists only in it: name, theme and warnings stay in HTML. The 41 covers of today have no text.
 R7. The cover of an advanced-use pack does not replace or hide the tag and the risk warning (`site/packs.md` R14).
 R8. The manager's Packs screen uses the same covers, read from the site at its fixed origin (`SITE_ORIGIN`, tied to `marca.url` by a test) plus the pack's `cover` chosen in R3. A pack without `cover` shows no cover there; without network, the card stays without it ([../manager/packs-screen.md](../manager/packs-screen.md) R18).
 
@@ -22,11 +22,11 @@ R8. The manager's Packs screen uses the same covers, read from the site at its f
 - `apps/web/public/covers/` — the cover files: one per pack and one per theme (R1)
 - `scripts/covers.mjs:41` — `readCovers`; `:21` — `pngSize`, from the first 24 bytes of the file (R1, R2)
 - `scripts/covers.mjs:61` — `coverProblems` (R2); `:94` — `coverOf`: the pack's file, otherwise its theme's (R3)
-- `scripts/validate.mjs:258` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
+- `scripts/validate.mjs:260` — `validateCatalog`, which takes `covers` and refuses a hand-written `cover` (R2, R3)
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, which writes `cover` on each pack (R3)
 - `scripts/data.mjs:334` — `readInputs`, which reads the folder; `:268` — `generateData` (R2, R3)
 - `apps/web/src/lib/seo.ts:105` — `packCover`; `:112` — `packMetadata` (R3, R4)
-- `apps/web/src/features/packs/PackCard.tsx:61` — `PackCover`, on the card and on the pack page (R3, R5, R7)
+- `apps/web/src/features/packs/PackCard.tsx:62` — `PackCover`, on the card and on the pack page (R3, R5, R7)
 - `apps/web/src/features/packs/PackCard.module.css:3` — `.cover`, the 16 by 9 crop (R5)
 
 ## Tests

@@ -11,7 +11,6 @@ The slices in progress are the open pull requests that are not Dependabot's: [op
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
 1. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
-2. Reference setups (`specs/planned/reference-setups.md`).
 
 ## Parked
 
@@ -28,6 +27,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-12 · Reference setups: packs built by curation from a public source, with the author, the link, the day checked and a summary, on the site's pack card and page and in the manager's Packs screen; first three: Affaan Mustafa, Remotion and Addy Osmani (`specs/core/reference-setups.md`) · #PRNUM
 - 2026-12-12 · Community tips: a short tip about an item, sent as an issue with `tip` and approved by curation, shows in the item's Details tab on the site and in the manager, which downloads `/tips.json` once a day (`specs/operations/community-tips.md`) · #319
 - 2026-12-12 · Compare 2 or 3 items side by side: "Comparar" on the Explore cards, a bar with the marked items and `/compare` with what each does, kind, seal, weight, size, where it runs, GitHub, the PC verdict and "Adicionar" (`specs/site/compare-items.md`) · #318 · 3.36.0
 - 2026-12-12 · Security, phase 2: curation can block an item (`bloqueado`); it stays in the catalog, its plan has no step and the site, the manager, the agent and the connector refuse to install it (`specs/planned/security-phase-2.md` R13) · #316 · 3.35.0
@@ -37,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Pack cover in the manager's Packs screen, the same as the site's (`specs/manager/packs-screen.md` R18) · #313 · 3.31.0
 - 2026-12-12 · Report a pack or an item: "Reportar problema" at the end of item and pack pages opens a ready issue (`specs/site/report-problem.md`) · #312 · 3.30.0
 - 2026-12-12 · Public creator profile: `/creators/<name>` for each creator of the catalog videos, with the videos, the projects and the packs (`specs/site/creator-page.md`) · #311 · 3.29.0
-- 2026-12-12 · Submit a project by its URL: a robot reads the suggested repository without running it and comments a draft card (`specs/operations/submit-by-url.md`) · #310

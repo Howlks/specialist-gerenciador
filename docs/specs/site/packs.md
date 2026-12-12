@@ -22,10 +22,10 @@ R13. A pack with an item with the `risco` seal shows a warning with the name of 
 R14. A pack or item for advanced use shows the tag and the risk warning.
 R15. `?pack=<id>` of a pack that exists scrolls to the `#pack-<id>` card, 300 ms after opening, on any page.
 R16. Pack videos: the pack's own or, with none, the first of each item. At most 4.
-R17. The search finds by pack name and id (weight 3), by theme and by item names and tags (weight 2), and by goal and tagline (weight 1), and through the synonyms of its items' categories and its theme ([core/filters-and-search.md](../core/filters-and-search.md) R21).
+R17. The search finds by pack name, id and a reference setup's author (weight 3), by theme and by item names and tags (weight 2), and by goal, tagline and a reference setup's summary (weight 1), and through the synonyms of its items' categories and its theme ([core/filters-and-search.md](../core/filters-and-search.md) R21).
 R19. The screen reader hears "N packs encontrados" ("N packs found") once the typing stops. It counts the packs of the chosen theme. An empty list shows "Nada com esses filtros." with "Limpar tudo" ("Clear all"), which clears the search and the theme.
 R20. No filter column, filter sheet, sort order or "Copiar link do filtro" ("Copy filter link"): only the search field and the theme chips, which do not stick. A search or theme from the link keeps the list hidden until it applies (`filter-wait`, 2 s at most), so the cards do not jump.
-R21. A known theme gets the theme tag. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
+R21. A known theme gets the theme tag; on a reference setup it reads "Setup de referência" ("Reference setup"), and the card shows the source block of [core/reference-setups.md](../core/reference-setups.md) R9 and R10 after the goal. A pack with `house` gets the "Pack da casa" ("In-house pack") tag. An item already in the setup gets another color and the hidden text "No seu setup" ("In your setup").
 R22. At build time, an item with level `risco` (the curation review overrides it) and without `avancado` becomes advanced, with a risk warning in pt and en.
 R23. At build time, a pack without `avancado` loses its at-risk items. A pack whose items are all at risk keeps them and becomes advanced use, with the default risk warning in pt and en. An advanced pack stays the same.
 R24. On the packs page the chosen theme also goes to the URL as `theme=<id>`, with `replaceState` and keeping the other parameters, so the copied link opens with it. A valid `?theme=` on open wins over the saved theme and becomes the chosen one.
@@ -34,8 +34,9 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 ## Files
 - `apps/web/src/features/packs/Packs.tsx:65` — `Official`, the search field, the theme chips, the list and the announcement (R1, R2, R19, R20); `:35` — `searchOnly`, what the page keeps from the URL (R3)
 - `apps/web/src/features/packs/Packs.module.css:13` — the list hidden while a search or theme from the link applies (R20)
-- `apps/web/src/features/packs/PackCard.tsx:152` — `PackCard`; `:106` — `PackActions`, "Instalar" and the add button on the card, the add button and the one-click links on the pack page (R8, R11, R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
+- `apps/web/src/features/packs/PackCard.tsx:153` — `PackCard`; `:107` — `PackActions`, "Instalar" and the add button on the card, the add button and the one-click links on the pack page (R8, R11, R12); its pieces (`usePackState`, `PackTags`, `PackRisk`, `PackActions`) also make the pack page ([pack-page.md](pack-page.md) R2)
 - `apps/web/src/features/examples/PackExample.tsx:9` — `PackExample`, the example on the card (R25)
+- `apps/web/src/features/packs/ReferenceSource.tsx:20` — the reference setup block (R21)
 - `apps/web/src/features/packs/ThemeChips.tsx:28` — theme in the URL (`useThemeInUrl`, R24); `:47` — theme in the local state
 - `apps/web/src/features/explore/useFilters.ts:48` — `useFilters`, the search in the URL
 - `packages/core/src/filters.ts:217` — pack attributes; `:476` sort order
@@ -53,6 +54,7 @@ R25. A pack with a real example ([example-pages.md](example-pages.md) R1) shows 
 - `tests/test-security.mjs:150` — an at-risk item becomes advanced and leaves the regular pack; `:172` — a pack with all items at risk becomes advanced (R23)
 - `apps/web/test/components.test.tsx` — advanced use warnings; the example on the card, made with the pack or only related (R25)
 - `apps/web/test/regressions.test.tsx` — heading levels of the cards
+- `apps/web/test/reference-setup.test.tsx` — the reference setup tag and block on the card, its theme chip (R17, R21)
 - `apps/web/test/media.test.tsx` — the preview and videos box on the card
 
 ## Known failures

@@ -8,6 +8,12 @@
 .foot > button, .foot > a { margin-left: auto }
 .progress { color: var(--muted); font-size: 12.5px }
 .row { display: flex; gap: 8px; align-items: center }
+/* Reference setup (core/reference-setups.md R9): summary, source, date and the fixed note, set apart by a rule on the left. */
+.reference { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; min-width: 0 }
+.reference p { margin: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere }
+.reference .summary { font-size: 13px; color: inherit }
+.reference .stale { color: var(--slow-text); font-weight: 600 }
+.reference .note { font-style: italic; font-size: 12px }
 @media (max-width: 760px) {
   .packs { grid-template-columns: 1fr }
 }

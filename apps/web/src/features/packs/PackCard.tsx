@@ -26,6 +26,7 @@ import { useSetupActions } from '../setup/useSetup'
 import { packVideos } from '@specialist-agent/core/media'
 import { Videos } from '../media/VideoCard'
 import { PackExample } from '../examples/PackExample'
+import { ReferenceSource } from './ReferenceSource'
 import { Preview } from '../media/Preview'
 import media from '../media/Media.module.css'
 import s from './PackCard.module.css'
@@ -62,12 +63,12 @@ export function PackCover({ pack, className, lazy }: { pack: Pack; className?: s
   return <img data-cover="" className={className} src={packCover(pack)} alt="" width={COVER_SIZE.width} height={COVER_SIZE.height} loading={lazy ? 'lazy' : undefined} decoding="async" />
 }
 
-/** The theme, "Pack da casa" and advanced-use tags (site/packs.md R14, R21). */
+/** The theme ("Setup de referência" on a reference setup), "Pack da casa" and advanced-use tags (site/packs.md R14, R21). */
 export function PackTags({ pack, items, className }: { pack: Pack; items: PackState['items']; className?: string }) {
   const T = useT()
   return (
     <div className={className ?? s.top}>
-      {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{T.themeL(pack.tema)}</ThemeTag>}
+      {CATALOG.temas[pack.tema] && <ThemeTag color={themeColor(pack.tema)}>{pack.source ? T.t('ref.tag') : T.themeL(pack.tema)}</ThemeTag>}
       {pack.house ? <Tag kind="house">{T.t('tag.housePack')}</Tag> : null}
       {isAdvancedEntry(pack) || items.some(isAdvancedEntry) ? <Tag kind="advanced">{T.t('adv.tag')}</Tag> : null}
     </div>
@@ -167,6 +168,7 @@ export function PackCard({ pack, level = 3 }: { pack: Pack; level?: 3 | 4 }) {
       <H className={s.name}>{name}</H>
       {phrase && <p className={s.tagline}>{phrase}</p>}
       <p className={`note ${s.goal}`}>{T.tx(pack, 'goal')}</p>
+      <ReferenceSource pack={pack} />
       <div className={s.mini}>
         {items.map((m) => {
           const inst = !!installed(m.id)

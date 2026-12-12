@@ -48,7 +48,7 @@ R25. In My setup's "Mais detalhes" ("More details"), the tutorial link is the it
 
 - `packages/core/src/media.ts:37` — accepted links, player, order and pack videos; `:91` — `videoThumbnail` (R12)
 - `apps/web/src/features/media/Preview.tsx:19` — `Preview`: preview and credit, nothing without one (R8)
-- `apps/web/src/features/packs/PackCard.tsx:152` — `PackCard`: the box only with a preview or a video (R8)
+- `apps/web/src/features/packs/PackCard.tsx:153` — `PackCard`: the box only with a preview or a video (R8)
 - `apps/web/src/features/media/Gallery.tsx:16` — `Gallery`, thumbnails and lightbox (R9)
 - `apps/web/src/features/media/VideoCard.tsx:14` — card, thumbnail, player and list
 - `scripts/validate.mjs:92` — preview rules

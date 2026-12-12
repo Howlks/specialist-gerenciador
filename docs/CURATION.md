@@ -137,10 +137,35 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 
 | Field | What it is |
 |---|---|
-| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local` or `reversa` (advanced use only). The site and the manager filter the packs by it. |
+| `tema` | One of the themes in `temas` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local`, `reversa` (advanced use only) or `reference` (reference setups only). The site and the manager filter the packs by it. |
 | `pitch` | A short marketing line, highlighted on the pack card. |
 | `avancado`, `risco` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
 | `en` | The name, the goal, the pitch and the `risco` in English. |
+
+## Reference setup
+
+A reference setup shows how a well-known person or team sets up their AI, as a pack built by curation from a public source (`docs/specs/core/reference-setups.md`). It installs like any pack.
+
+```json
+{
+ "id": "remotion-video-setup",
+ "name": "Vídeo com código, do jeito da Remotion",
+ "goal": "...",
+ "tema": "reference",
+ "mods": ["claude-code", "remotion-skills"],
+ "source": { "author": "Remotion", "url": "https://www.remotion.dev/docs/ai/claude-code", "title": "Make videos with coding agents", "checked": "2026-12-12" },
+ "summary": "O resumo da curadoria, com as palavras dela.",
+ "missing": ["Remotion"],
+ "en": { "name": "...", "goal": "...", "summary": "Curation's summary, in its own words." }
+}
+```
+
+1. **Source.** Only a public page anyone can open with no sign-in: the person's or team's own post, repository or docs. Read it whole before writing; never cite a page you did not read, and never name a person without a public source that says it. No private data of anyone.
+2. **Items.** `mods` has 2 to 15 catalog items the source really uses or tells you to install. What the source uses and the catalog does not have goes in `missing` (1 to 8 names, as the source writes them). Never add an item the source does not name.
+3. **Summary.** `summary` and `en.summary`, 40 to 600 characters, in curation's own words: no copied sentence, file or picture. Say what the source does, not what you think of it. Never "seguro", "segura", "safe", "secure", "oficial", "official" or "aprovado pelo autor": the screens already say the setup is curation's, not the author's.
+4. **Link and date.** `source.url` is `https://`, with no user or password and a real host. `checked` is the day you read it. The build lists a source older than 180 days after "Catálogo ok": read it again, update `mods`, `missing`, `summary` and `checked`, or remove the pack.
+5. **Takedown.** When the author asks to remove or change a setup, do it the same day, with no questions.
+6. **Cover.** Draw `apps/web/public/covers/<id>.png` like the other covers (no text, nothing taken from the source); without one, the theme cover `theme-reference.png` shows. Then run `npm run added`.
 
 ## Advanced use
 

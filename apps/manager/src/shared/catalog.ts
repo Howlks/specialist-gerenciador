@@ -72,7 +72,7 @@ export interface Pack extends CorePack {
   pitch?: string
   videos?: CreatorVideo[]
   previa?: Preview
-  en?: { name?: string; goal?: string; pitch?: string; risco?: string }
+  en?: { name?: string; goal?: string; pitch?: string; risco?: string; summary?: string }
 }
 
 export interface Environment extends CoreEnvironment {

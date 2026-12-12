@@ -28,6 +28,7 @@ import { ReportProblem } from '../share/ReportProblem'
 import { WithShare } from '../share/ShareMenu'
 import { findingCounts, labelOf, notRead, securityDate, securityLevel, shortCommit, type FindingLevel } from '../security/security'
 import { PackActions, PackCover, PackRisk, PackTags, usePackState } from './PackCard'
+import { ReferenceSource } from './ReferenceSource'
 import { COURSES, PACK_TABS, communityVariations, packCourses, packTabs, tabFromUrl, writeTabUrl, type PackCourse, type PackTab } from './pack-tabs'
 import s from './PackPage.module.css'
 
@@ -255,6 +256,7 @@ function PackView({ pack, allCourses }: { pack: Pack; allCourses: readonly PackC
         {phrase && <p className={s.tagline}>{phrase}</p>}
         <p className="note">{T.tx(pack, 'goal')}</p>
         {pack.added && <p className="note">{T.t('catalog.since', { date: T.data(pack.added) })}</p>}
+        <ReferenceSource pack={pack} />
         <Tabs
           label={T.t('pp.tabs')}
           tabs={tabs.map((t) => ({ id: t, label: T.t(`pp.t.${t}`) }))}

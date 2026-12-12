@@ -44,6 +44,7 @@ export const THEME_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   terminal: ['terminal', ' mod ', ' mods', 'skin', 'barra', 'statusline', 'status bar', 'token', 'painel', 'dashboard'],
   local: ['gratis', 'local', 'offline', 'privacidade', 'sem internet', 'ollama', 'automa', 'n8n', ' free', 'private', 'privacy', 'no internet', 'sem pagar'],
   reversa: ['engenharia reversa', 'reverse engineer', 'reversa', 'descompil', 'decompil', 'disassembl', 'desmont', 'binario', 'binary', 'ghidra', 'radare', 'frida', ' apk', 'firmware', 'malware'],
+  reference: ['referencia', 'reference', 'famos', 'famous', 'inspira', 'inspired', 'setup do ', 'setup da ', 'setup of '],
 }
 
 /** Words of the goal that say nothing about it. */
