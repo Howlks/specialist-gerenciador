@@ -4,8 +4,8 @@ AI package manager: catalog, local manager, terminal and context controller. The
 
 ## Every session
 
-1. Read `docs/STATUS.md` and run `gh pr list`. An open pull request that is not Dependabot's is the slice in progress: check out its branch and continue from the handoff at the top of its description. None open: take the top of "Queue".
-2. One slice at a time. A slice is one change a user or a robot can see, small enough for one session. A new request becomes a line in "Queue"; it does not interrupt the slice.
+1. Read `docs/STATUS.md` and run `gh pr list`. Each open pull request that is not Dependabot's is a slice in progress: check out its branch (in its worktree) and continue from the handoff at the top of its description. None open: take the top of "Queue".
+2. At most three slices at a time, in files that do not overlap, each in its own worktree. A slice is one change a user or a robot can see, small enough for one session. A new request becomes a line in "Queue"; it does not interrupt a slice.
 3. Say the task type and the track in one line, then follow that flow in `docs/FLOWS.md`. Ask only when the type is unclear.
 4. Push early: open the draft pull request at the first commit, with the slice brief and the handoff from `docs/FLOWS.md`.
 5. Done means live, not merged: `npm run ship -- <PR>` exits 0. If the session ends earlier, push what is done and rewrite the handoff.

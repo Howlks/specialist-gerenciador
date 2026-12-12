@@ -23,37 +23,43 @@ const commit = ({ author = ANA, committer = ANA, message = "feat(web): a thing\n
   commit: { author, committer, message },
 });
 
-// ---------- R15: one slice at a time
+// ---------- R15: at most three slices at a time
 
-test("one slice at a time: the pull request opened later waits for the earlier one of the same person (R15)", () => {
-  const earlier = pull({ number: 9, title: "feat(cli): the first slice" });
+test("at most three slices at a time: the fourth pull request of the same person waits, and the oldest is named (R15)", () => {
   const later = pull({ number: 12 });
-  assert.equal(earlierSlice(later, [earlier, later]).number, 9);
-  // The earlier one is not held by the later one: it is the slice in progress.
-  assert.equal(earlierSlice(earlier, [earlier, later]), null);
+  const three = [pull({ number: 9, title: "feat(cli): the first slice" }), pull({ number: 10 }), pull({ number: 11 })];
+  assert.equal(earlierSlice(later, [...three, later]).number, 9);
+  // The second and the third pass: three slices run side by side.
+  assert.equal(earlierSlice(later, [three[0], later]), null);
+  assert.equal(earlierSlice(later, [three[0], three[1], later]), null);
+  // The earlier ones are not held by the later one.
+  assert.equal(earlierSlice(three[0], [...three, later]), null);
+  assert.equal(earlierSlice(three[2], [...three, later]), null);
   assert.equal(earlierSlice(later, [later]), null);
   // Of several, the oldest is named.
-  assert.equal(earlierSlice(later, [pull({ number: 11 }), pull({ number: 7 }), later]).number, 7);
+  assert.equal(earlierSlice(later, [pull({ number: 11 }), pull({ number: 7 }), pull({ number: 8 }), later]).number, 7);
   // The login is compared as GitHub does, case ignored.
-  assert.equal(earlierSlice(later, [pull({ number: 9, user: { login: "Ana", type: "User" } })]).number, 9);
+  assert.equal(earlierSlice(later, [7, 8, 9].map((number) => pull({ number, user: { login: "Ana", type: "User" } }))).number, 7);
 });
 
-test("one slice at a time: whoever can write counts; an outside contributor, a bot and someone else's pull request do not (R15)", () => {
-  const earlier = pull({ number: 9 });
-  for (const association of ["OWNER", "MEMBER", "COLLABORATOR"]) assert.equal(earlierSlice(pull({ author_association: association }), [earlier]).number, 9, association);
-  for (const association of ["CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"]) assert.equal(earlierSlice(pull({ author_association: association }), [earlier]), null, association);
+test("at most three slices at a time: whoever can write counts; an outside contributor, a bot and someone else's pull request do not (R15)", () => {
+  const earlier = [pull({ number: 9 }), pull({ number: 10 }), pull({ number: 11 })];
+  for (const association of ["OWNER", "MEMBER", "COLLABORATOR"]) assert.equal(earlierSlice(pull({ author_association: association }), earlier).number, 9, association);
+  for (const association of ["CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"]) assert.equal(earlierSlice(pull({ author_association: association }), earlier), null, association);
   const dependabot = { login: "dependabot[bot]", type: "Bot" };
   assert.equal(earlierSlice(pull({ user: dependabot, author_association: "CONTRIBUTOR" }), [pull({ number: 3, user: dependabot })]), null);
   assert.equal(earlierSlice(pull({ user: dependabot, author_association: "MEMBER" }), [pull({ number: 3, user: dependabot })]), null, "a bot is never held");
-  // Dependabot's open pull requests are not the owner's slice.
-  assert.equal(earlierSlice(pull(), [pull({ number: 3, user: dependabot }), pull({ number: 4, user: { login: "bia", type: "User" } })]), null);
+  // Dependabot's and someone else's open pull requests are not the owner's slices.
+  const others = [pull({ number: 3, user: dependabot }), pull({ number: 4, user: { login: "bia", type: "User" } }), pull({ number: 5, user: dependabot })];
+  assert.equal(earlierSlice(pull(), others), null);
+  assert.equal(earlierSlice(pull(), [...others, pull({ number: 9 }), pull({ number: 10 })]), null, "two of mine and three of others: still room");
 });
 
-test("one slice at a time: the urgent label lets the second pull request through (R15)", () => {
-  const earlier = pull({ number: 9 });
-  assert.equal(earlierSlice(pull({ labels: [{ name: "urgent" }] }), [earlier]), null);
-  assert.equal(earlierSlice(pull({ labels: [{ name: "Urgent" }, { name: "manager" }] }), [earlier]), null);
-  assert.equal(earlierSlice(pull({ labels: [{ name: "priority-high" }] }), [earlier]).number, 9);
+test("at most three slices at a time: the urgent label lets the fourth pull request through (R15)", () => {
+  const earlier = [pull({ number: 9 }), pull({ number: 10 }), pull({ number: 11 })];
+  assert.equal(earlierSlice(pull({ labels: [{ name: "urgent" }] }), earlier), null);
+  assert.equal(earlierSlice(pull({ labels: [{ name: "Urgent" }, { name: "manager" }] }), earlier), null);
+  assert.equal(earlierSlice(pull({ labels: [{ name: "priority-high" }] }), earlier).number, 9);
 });
 
 // ---------- R16: a fix comes with a test
@@ -234,13 +240,13 @@ test("only people sign commits: a tool's 'Generated with' line fails; the same w
 test("the verdict: one line per failing rule, each saying what to do (R15 to R17)", () => {
   const facts = {
     pr: pull({ title: "fix(cli): the backup" }),
-    open: [pull({ number: 9, title: "feat(web): the first slice" })],
+    open: [pull({ number: 9, title: "feat(web): the first slice" }), pull({ number: 10 }), pull({ number: 11 })],
     files: [file("packages/cli/src/backup.ts")],
     commits: [commit({ message: "fix(cli): the backup\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" })],
   };
   const lines = judge(facts);
   assert.equal(lines.length, 3);
-  assert.match(lines[0], /^One slice at a time \(R15\): #9 "feat\(web\): the first slice" is still open\..*npm run ship -- 9\), then run this again\..*"urgent" label to #12/);
+  assert.match(lines[0], /^At most 3 slices at a time \(R15\): #9 "feat\(web\): the first slice" is the oldest of the 3 still open\..*npm run ship -- 9\), then run this again\..*"urgent" label to #12/);
   assert.match(lines[1], /^A fix comes with a test \(R16\): .*packages\/cli\/src\/backup\.ts.*tests\/test-\*\.mjs/);
   // The way out names the order: close this one first, or the new pull request would wait for it (R15).
   assert.match(lines[2], /^Only people sign commits \(R17\): a1b2c3d4e has an AI tool as co-author \(Claude Fable 5\.2 <noreply@anthropic\.com>\)\. Close this pull request, .* on a new branch, and open a new pull request\.$/);
@@ -278,7 +284,7 @@ test("the command: a pull request that follows the rules exits with 0, after one
 });
 
 test("the command: a failing rule exits with 1 and prints each line under a fixed start", async () => {
-  const w = world({ pr: pull({ title: "fix: a thing" }), open: [pull({ number: 9 })], files: [file("scripts/live.mjs")] });
+  const w = world({ pr: pull({ title: "fix: a thing" }), open: [pull({ number: 9 }), pull({ number: 10 }), pull({ number: 11 })], files: [file("scripts/live.mjs")] });
   assert.equal(await main(["12"], w), 1);
   assert.equal(w.lines.length, 2);
   for (const line of w.lines) assert.match(line, /^policy: /);
@@ -287,7 +293,7 @@ test("the command: a failing rule exits with 1 and prints each line under a fixe
 test("the command: what comes from outside stays on one line, so it never starts a line of the log (R18)", async () => {
   const w = world({
     pr: pull({ title: "fix: a thing" }),
-    open: [pull({ number: 9, title: "feat: a\n::error::made up\r\n::add-mask::x" })],
+    open: [pull({ number: 9, title: "feat: a\n::error::made up\r\n::add-mask::x" }), pull({ number: 10 }), pull({ number: 11 })],
     files: [file("scripts/a\n::error::b.mjs")],
     commits: [commit({ author: { name: "Cursor\nAgent", email: "cursoragent@cursor.com" } })],
   });

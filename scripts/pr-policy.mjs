@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The pull request policy, the `policy` job of "Validate" (docs/specs/operations/method-gates.md R15 to R18):
-// one slice at a time, a fix comes with a test, and only people sign commits.
+// at most three slices at a time, a fix comes with a test, and only people sign commits.
 // It only reads: the pull request, its files, its commits and the other open pull requests. It reads them anew on
 // every run, so after a new label or a new title it is enough to run the job again. `ship` judges once more, with
 // what GitHub has at that moment, before it merges.
@@ -11,8 +11,10 @@ import { DEFAULT_REPO, github, hasLabel } from "./github.mjs";
 import { isMain } from "./is-main.mjs";
 
 const USAGE = "Usage: node scripts/pr-policy.mjs <PR>";
-/** The label that lets a second pull request through (R15). */
+/** The label that lets one more pull request through (R15). */
 export const URGENT = "urgent";
+/** How many slices one person keeps open at once, each in files the others do not touch (R15). */
+export const PARALLEL = 3;
 /** Who the one-slice rule is for: the people who can write to the repository. */
 const WRITERS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
 /** The robots that sign commits in this repository (R17). */
@@ -45,12 +47,12 @@ const clean = (s) => String(s ?? "").replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").tri
 const tidy = (s) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, CUT);
 const listed = (items, joiner = ", ") => items.slice(0, LISTED).join(joiner) + (items.length > LISTED ? ` and ${items.length - LISTED} more` : "");
 
-/** R15: the earlier open pull request of the same person, when this one has to wait for it; otherwise null. */
+/** R15: the oldest earlier open pull request of the same person, when PARALLEL are open before this one; otherwise null. */
 export function earlierSlice(pr, open) {
   if (pr.user?.type === "Bot" || !WRITERS.has(pr.author_association) || hasLabel(pr.labels, URGENT)) return null;
   const me = tidy(pr.user?.login).toLowerCase();
   const mine = (open || []).filter((o) => o.number < pr.number && tidy(o.user?.login).toLowerCase() === me);
-  return mine.sort((a, b) => a.number - b.number)[0] ?? null;
+  return mine.length >= PARALLEL ? mine.sort((a, b) => a.number - b.number)[0] : null;
 }
 
 const isTest = (f) => /\.test\.tsx?$/.test(f) || /^tests\/test-[^/]+\.mjs$/.test(f);
@@ -134,7 +136,7 @@ export function judge({ pr, open, files, commits }) {
   const earlier = earlierSlice(pr, open);
   if (earlier) {
     failures.push(
-      `One slice at a time (R15): #${earlier.number} "${clean(earlier.title)}" is still open. Ship it or close it first (npm run ship -- ${earlier.number}), then run this again. ` +
+      `At most ${PARALLEL} slices at a time (R15): #${earlier.number} "${clean(earlier.title)}" is the oldest of the ${PARALLEL} still open. Ship it or close it first (npm run ship -- ${earlier.number}), then run this again. ` +
         `For something that cannot wait, add the "${URGENT}" label to #${pr.number} and run this again.`,
     );
   }
@@ -176,7 +178,7 @@ export async function main(argv, { env = process.env, gh, out = console.log } = 
   for (const line of failures) out(`policy: ${line}`);
   // Who was judged, and as what: the one-slice rule is only for who can write.
   const who = `${clean(facts.pr.user?.login) || "someone"} (${clean(facts.pr.author_association) || "no association"})`;
-  if (!failures.length) out(`#${n} by ${who} follows the pull request policy: one slice at a time, a fix with its test, only people sign the commits.`);
+  if (!failures.length) out(`#${n} by ${who} follows the pull request policy: at most ${PARALLEL} slices at a time, a fix with its test, only people sign the commits.`);
   return failures.length ? 1 : 0;
 }
 

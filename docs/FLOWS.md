@@ -9,7 +9,7 @@ How a slice goes from the queue to live. The queue is in [STATUS.md](STATUS.md);
 - Start: branch from `v3`, make the first commit (the failing test or the spec), open a draft pull request with the brief below.
 - End: `npm run ship -- <PR>` exits 0. Its last step is the live check.
 - A session that ends before that pushes what is done and rewrites the handoff in the description. Nothing stays only on the machine.
-- One at a time is checked: a second open pull request of yours fails "Pull request policy" while the first is open. After the first is shipped or closed, or the second got the `urgent` label because it cannot wait, run the job again ("Re-run jobs").
+- At most three at a time is checked: a fourth open pull request of yours fails "Pull request policy" while three are open. Run them side by side only in files that do not overlap, each in its own worktree; `docs/STATUS.md` is updated by one of them at a time. After one is shipped or closed, or the fourth got the `urgent` label because it cannot wait, run the job again ("Re-run jobs").
 
 ```markdown
 ## Slice · Fatia
