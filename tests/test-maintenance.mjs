@@ -158,7 +158,7 @@ async function runGate(url, stored = null) {
   const open = "<script>";
   const script = snippet.slice(snippet.indexOf(open) + open.length, snippet.lastIndexOf("</" + "script>"));
   const store = new Map(stored === null ? [] : [["sa-preview", stored]]);
-  const out = { replacedTo: null, shown: false, address: url };
+  const out = { covered: null, shown: false, address: url, replacedTo: null };
   const ctx = {
     URL,
     TextEncoder,
@@ -167,7 +167,11 @@ async function runGate(url, stored = null) {
     location: { href: url, replace: (to) => (out.replacedTo = to) },
     history: { state: null, replaceState: (_s, _t, to) => (out.address = to) },
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
-    document: { getElementById: (id) => (id === "sa-gate" ? { remove: () => (out.shown = true) } : null) },
+    document: {
+      getElementById: (id) => (id === "sa-gate" ? { remove: () => (out.shown = true) } : null),
+      createElement: () => ({ setAttribute() {} }),
+      documentElement: { style: {}, appendChild: (f) => (out.covered = f.src) },
+    },
   };
   vm.runInNewContext(script, ctx);
   await new Promise((r) => setTimeout(r, 50));
@@ -181,33 +185,34 @@ test("preview hash: only 64 lowercase hex (R14)", () => {
   assert.throws(() => gateSnippet("x"));
 });
 
-test("the gate goes right after <head>, hides the page, has noindex and a no-script exit, and never carries the key (R15, R16)", () => {
+test("the gate goes right after <head>, keeps the page indexable (no noindex, no redirect, no no-script exit) and never carries the key (R15, R16)", () => {
   const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>X</title></head><body>real</body></html>';
   const gated = withGate(html, HASH);
-  assert.ok(gated.startsWith('<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex"><style id="sa-gate">html{visibility:hidden}</style>'));
-  assert.ok(gated.includes(`<noscript><meta http-equiv="refresh" content="0;url=/${NOTICE_FILE}"></noscript>`));
+  assert.ok(gated.startsWith('<!DOCTYPE html><html lang="en"><head><style id="sa-gate">html{visibility:hidden}</style><script>'));
+  for (const gone of ["noindex", "<noscript", "http-equiv", "location.replace"]) assert.equal(gated.includes(gone), false, gone);
   assert.ok(gated.endsWith("<body>real</body></html>"));
   assert.equal(gated.includes(KEY), false);
   assert.ok(withGate("<p>no head</p>", HASH).endsWith("<p>no head</p>"));
 });
 
-test("the gate: no key goes to the notice; the right key shows the page, is remembered and leaves the address; a wrong key and off forget it (R17)", async () => {
+test("the gate: no key covers the page with the notice; the right key leaves it uncovered, is remembered and leaves the address; a wrong key and off forget it (R17)", async () => {
+  const notice = `/${NOTICE_FILE}`;
   let r = await runGate("https://example.org/explore");
-  assert.deepEqual([r.replacedTo, r.shown], [`/${NOTICE_FILE}`, false]);
+  assert.deepEqual([r.covered, r.shown, r.replacedTo], [notice, true, null]);
   r = await runGate(`https://example.org/explore?preview=${encodeURIComponent(KEY)}&q=a#top`);
-  assert.deepEqual([r.replacedTo, r.shown, r.stored, r.address], [null, true, HASH, "/explore?q=a#top"]);
+  assert.deepEqual([r.covered, r.shown, r.stored, r.address], [null, true, HASH, "/explore?q=a#top"]);
   r = await runGate("https://example.org/packs", HASH);
-  assert.deepEqual([r.replacedTo, r.shown], [null, true]);
+  assert.deepEqual([r.covered, r.shown], [null, true]);
   r = await runGate("https://example.org/packs?preview=wrong", HASH);
-  assert.deepEqual([r.replacedTo, r.shown, r.stored, r.address], [`/${NOTICE_FILE}`, false, null, "/packs"]);
+  assert.deepEqual([r.covered, r.stored, r.address], [notice, null, "/packs"]);
   r = await runGate("https://example.org/?preview=off", HASH);
-  assert.deepEqual([r.replacedTo, r.stored], [`/${NOTICE_FILE}`, null]);
+  assert.deepEqual([r.covered, r.stored], [notice, null]);
   // An old remembered hash (the key changed) does not open the site.
   r = await runGate("https://example.org/", "0".repeat(64));
-  assert.equal(r.replacedTo, `/${NOTICE_FILE}`);
+  assert.equal(r.covered, notice);
 });
 
-test("with previewHash: pages keep their content behind the gate, navigation data stays, the notice is at /maintenance.html, the legal pages and the sitemap as before (R15, R18)", () => {
+test("with previewHash: pages keep their content behind the gate, navigation data stays, the notice is at /maintenance.html, the legal pages as before and the sitemap whole (R15, R18)", () => {
   const root = mkdtempSync(join(tmpdir(), "sa-gate-"));
   try {
     const out = join(root, "apps", "web", "out");
@@ -230,7 +235,7 @@ test("with previewHash: pages keep their content behind the gate, navigation dat
     assert.equal(readFileSync(join(out, "terms.html"), "utf8"), "<html><head></head><body>terms</body></html>");
     assert.ok(readFileSync(join(out, NOTICE_FILE), "utf8").includes("Em manutenção"));
     assert.equal(readFileSync(join(out, NOTICE_FILE), "utf8").includes("sa-gate"), false);
-    assert.equal(readFileSync(join(out, "sitemap.xml"), "utf8").includes("/explore"), false);
+    assert.equal(readFileSync(join(out, "sitemap.xml"), "utf8").includes("/explore"), true);
     assert.match(logs.join("\n"), /behind the gate/);
   } finally {
     rmSync(root, { recursive: true, force: true });

@@ -19,7 +19,7 @@ R8. `sitemap.xml`: `/`, `/?lang=pt`, `/?lang=en`, the routes `/explore`, `/packs
 R9. Each sitemap entry carries `lastmod` equal to the catalog's `atualizadoEm` and the alternates `pt-BR`, `en` and `x-default`. On the home page they are `/?lang=pt`, `/?lang=en` and `/`. On each route, each example page, each item page, each pack page and each newsletter page they are `<rota>?lang=pt`, `<rota>?lang=en` and `<rota>`. On the legal pages they are the Portuguese page, the English page and, as `x-default`, the Portuguese page.
 R10. With `marca.url`, `robots.txt` is `User-agent: *`, `Allow: /` and `Sitemap: <url>/sitemap.xml`. Without `marca.url`, it comes out without the `Sitemap` line.
 R11. The legal pages have their own canonical and alternates (see [legal-pages.md](legal-pages.md)). The title is `<título da página> · <marca>` and the description comes from the page generator, not from the slogan.
-R12. The maintenance page comes out with `noindex`. In maintenance, `sitemap.xml` keeps only the legal pages, which stay live, and `robots.txt` does not change, so crawlers can still read the `noindex` (see [maintenance-mode.md](maintenance-mode.md) R4 and R5).
+R12. The maintenance page comes out with `noindex`. With the preview key (the mode in use), the pages keep their content, with no `noindex`, and `sitemap.xml` keeps every page, so maintenance does not take the site out of search ([maintenance-mode.md](maintenance-mode.md) R15). Without the key, `sitemap.xml` keeps only the legal pages, which stay live, and `robots.txt` does not change, so crawlers can still read the `noindex` (R4 and R5 there).
 R13. Visit stats: only Cloudflare Web Analytics, with no cookie, only in the `(site)` group. The script only comes out with the token filled in and with the service name containing `cloudflare`, case-insensitive.
 R14. Without `marca.url`, `sitemap.xml` comes out empty.
 R15. The legal pages have no Open Graph, Twitter, JSON-LD or visit stats.
@@ -37,7 +37,7 @@ R19. `/llms.txt` ([llmstxt.org](https://llmstxt.org)): `# <marca>`, the English 
 - `apps/web/src/features/legal/LegalRoot.tsx` — legal root, without Open Graph, JSON-LD or stats
 - `apps/web/src/features/analytics/Analytics.tsx:6` — stats
 - `apps/web/src/app/global-not-found.tsx:10` — 404 title
-- `scripts/maintenance.mjs:77` — `noindex` of the maintenance page; `:96` — sitemap in maintenance
+- `scripts/maintenance.mjs:80` — `noindex` of the maintenance page; `:96` — sitemap in maintenance
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME
