@@ -84,6 +84,8 @@ export interface CatalogItem {
    * (catalog-format R22). Can be 0 or negative; absent when unknown (a repository seen for the first time or not found).
    */
   trending?: number
+  /** The day the item entered the catalog, `AAAA-MM-DD`, written by the build from `data/added.json` (catalog-added-date R6). */
+  added?: string
   /** The author claim, `{ login, since, reviewedAt? }` (operations/author-claim.md R6); the site shows the mark with `reviewedAt`. */
   claim?: { login: string; since: string; reviewedAt?: string }
   /** The connector's tools as its author lists them, checked on `toolsCheckedAt` (connector-tools.md R1). */
@@ -115,6 +117,8 @@ export interface Pack {
   name: string
   mods: string[]
   tema?: string
+  /** The day the pack entered the catalog, `AAAA-MM-DD`, written by the build from `data/added.json` (catalog-added-date R6). */
+  added?: string
   avancado?: number | boolean
   risco?: string
   [field: string]: unknown

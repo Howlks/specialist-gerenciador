@@ -134,6 +134,8 @@ export interface Item {
   claim?: ItemClaim
   /** Stars gained in the last weekly stats run (catalog-format R22); absent when unknown, can be 0 or negative. */
   trending?: number
+  /** The day the item entered the catalog (operations/catalog-added-date.md R6). */
+  added?: string
   /** Filter fields the catalog provides beyond what can be inferred. */
   usos?: string[]
   alvos?: string[]
@@ -162,6 +164,8 @@ export interface Pack {
   previa?: Preview
   /** The cover the build chose, as a site address: the pack's own file or its theme's (site/pack-cover.md R3). */
   cover?: string
+  /** The day the pack entered the catalog (operations/catalog-added-date.md R6). */
+  added?: string
   /** Advanced-use pack: shows the "risco" warning before installing. */
   avancado?: number | boolean
   risco?: string

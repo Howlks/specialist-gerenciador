@@ -60,6 +60,9 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Check the security of the catalog repositories · Verificar a segurança dos repositórios do catálogo
         run: node scripts/security.mjs
+      # The day each new item or pack entered the catalog goes to data/added.json (operations/catalog-added-date.md).
+      - name: Record when items entered the catalog · Registrar quando os itens entraram no catálogo
+        run: node scripts/added.mjs
       # What changed since the stored snapshot goes to data/changes.json, published as /feed.xml.
       - name: Record the catalog changes · Registrar as mudanças do catálogo
         run: node scripts/changes.mjs
@@ -75,7 +78,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/seguranca.json data/changes.json catalog
+          git add data/seguranca.json data/changes.json data/added.json catalog
           git commit -m "chore(catalog): update the security check"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
           for tentativa in 1 2; do

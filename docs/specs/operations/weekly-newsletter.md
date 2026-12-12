@@ -29,7 +29,7 @@ R14. A draft names the commit of today's side in `commit`, the last line of its 
 - `packages/core/src/newsletter.ts:91` — `readNewsletter`, the header and the body of a file (R2, R7, R11); `:79` — `newsletterWithCommit`, the `commit` line (R14); `:226` — `newsletterBlocks`, the blocks of the body (R10); `:280` — `newsletterIssues`, the published files and what stops the build (R9, R11)
 - `scripts/data.mjs:251` — `readNewsletterFiles`, the `.md` files of the folder; `:180` — `gonePage`, the pages the catalog no longer has (R11)
 - `scripts/changes.mjs:59` — `compareCatalogs`, the seals, the items in and out and the archived (R3, R4)
-- `scripts/public-catalog.mjs:41` — `buildPublicCatalog`, the catalog with its seals (R1)
+- `scripts/public-catalog.mjs:43` — `buildPublicCatalog`, the catalog with its seals (R1)
 - `scripts/numbers.mjs:36` — `isoWeek` (R1)
 - `apps/web/src/lib/i18n/texts/security.ts:4` — the words of the seals on the site (R3)
 - `.github/workflows/newsletter.yml` — the Action (R8, R13); `.github/workflows/robot-watch.yml` — its name in the list of the watch

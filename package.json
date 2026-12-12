@@ -20,6 +20,7 @@
     "security": "node scripts/security.mjs",
     "community": "node scripts/community.mjs",
     "changes": "node scripts/changes.mjs",
+    "added": "node scripts/added.mjs",
     "test": "node scripts/validate.mjs && npm run build && vitest run && npm run test:root",
     "test:root": "node --test \"tests/test-*.mjs\"",
     "app": "node scripts/app.mjs",

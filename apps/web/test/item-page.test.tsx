@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ITEMS, itemById } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
+import { longDate } from '@/lib/format'
 import { changeState } from '@/lib/state'
 import { TEXTS } from '@/lib/i18n/texts'
 import { ItemCard } from '@/features/catalog/ItemCard'
@@ -50,6 +51,15 @@ describe('item page: the drawer content (R2)', () => {
     expect(within(trail).getByText('Superpowers').getAttribute('aria-current')).toBe('page')
     expect(document.body.textContent).toMatch(/Analisado/)
     expect(document.body.textContent).not.toMatch(/seguro/i)
+  })
+
+  it('the security tab ends with the day the item entered the catalog (catalog-added-date.md R6, R9)', () => {
+    const item = itemById('superpowers')!
+    expect(item.added).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><ItemPage id="superpowers" /></Providers>)
+    fireEvent.click(screen.getByRole('tab', { name: 'Security' }))
+    expect(within(screen.getByRole('tabpanel')).getByText(`In the catalog since ${longDate(item.added!, 'en')}.`)).toBeTruthy()
   })
 
   it('the same tabs, keys and panels as the drawer, with tab ids of its own', () => {

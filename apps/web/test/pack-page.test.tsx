@@ -6,6 +6,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PACKS, itemById, packById, type Item, type Pack } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
+import { longDate } from '@/lib/format'
 import { changeState } from '@/lib/state'
 import { TEXTS } from '@/lib/i18n/texts'
 import { packVideos } from '@specialist-agent/core/media'
@@ -55,6 +56,12 @@ describe('pack page: header and tabs (R2, R9)', () => {
     expect(panel.id).toBe('pk-panel')
     expect(panel.getAttribute('tabindex')).toBe('0')
     expect(selected().getAttribute('aria-controls')).toBe('pk-panel')
+  })
+
+  it('the day the pack entered the catalog, under the goal (catalog-added-date.md R6, R9)', () => {
+    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    expect(AGENCIA.added).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(screen.getByText(`No catálogo desde ${longDate(AGENCIA.added!, 'pt')}.`)).toBeTruthy()
   })
 
   it('the cover the build chose, or /og.png without one, in the header above the name, with an empty alt (pack-cover.md R3)', () => {
