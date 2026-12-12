@@ -9064,6 +9064,56 @@
      "Puts the \"Made with AI\" label on screen from start to end and checks the frames before rendering"
     ]
    }
+  },
+  {
+   "id": "marketplace-listing",
+   "name": "Anúncio para Shopee e Mercado Livre",
+   "repo": "Howlks/specialist-gerenciador",
+   "kind": "skill",
+   "house": 1,
+   "cats": [
+    "docs",
+    "img"
+   ],
+   "env": [
+    "ccweb",
+    "ccpc"
+   ],
+   "sub": "Título, descrição, fotos e roteiro de vídeo, só com os fatos que você der",
+   "what": "Skill da casa. O Claude pega os fatos do seu produto e escreve, em português, o anúncio para a Shopee e o Mercado Livre: um título para cada um dentro do limite documentado, a ficha de atributos, a descrição, as palavras-chave, a lista de fotos (a principal em fundo branco) e um roteiro de vídeo vertical de 15 a 30 segundos. O que você não informou sai marcado como \"a confirmar\": nada de medida, selo, preço, avaliação ou \"mais vendido\" inventado, nem marca de concorrente ou alegação de saúde. Imagem ou vídeo feito com IA leva o selo \"Feito com IA\". Não usa API paga nem chave, e não publica nada.",
+   "poderes": [
+    "Escreve título, atributos e descrição para a Shopee e o Mercado Livre, dentro das regras de cada um",
+    "Marca como \"a confirmar\" tudo o que você não informou, sem inventar medida, selo ou preço",
+    "Monta a lista de fotos, com a principal em fundo branco feita com o rembg no seu PC",
+    "Escreve um roteiro de vídeo vertical de 15 a 30 segundos e põe o selo \"Feito com IA\" no que for de IA"
+   ],
+   "lvl": "Fácil",
+   "req": {},
+   "ctx": 1,
+   "need": [
+    "node"
+   ],
+   "i": {
+    "t": "cmd",
+    "c": [
+     "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill marketplace-listing -a claude-code -g -y"
+    ]
+   },
+   "run": "No Claude Code, peça um anúncio para a Shopee e o Mercado Livre e diga o produto, a marca e os fatos dele.",
+   "note": "As regras da Shopee e do Mercado Livre foram lidas nas páginas oficiais em 12/12/2026 e mudam com o tempo: confira o painel do vendedor antes de publicar. A foto principal é sempre uma foto real do produto. O modelo padrão do rembg pede contrato pago para uso comercial, por isso a skill usa o u2net. Nada garante vendas.",
+   "en": {
+    "name": "Listing for Shopee and Mercado Livre",
+    "sub": "Title, description, photos and a video script, only from the facts you give",
+    "what": "In-house skill. Claude takes your product's facts and writes, in Brazilian Portuguese, the listing for Shopee and Mercado Livre: a title for each within its documented limit, the attribute list, the description, the keywords, the photo shot list (the main photo on a white background) and a 15 to 30 second vertical video script. Whatever you did not give is marked \"a confirmar\" (to confirm): no invented size, seal, price, review or \"best seller\", no competitor brand and no health claim. An image or video made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, no key, and it publishes nothing.",
+    "run": "In Claude Code, ask for a Shopee and Mercado Livre listing and give the product, the brand and its facts.",
+    "note": "The Shopee and Mercado Livre rules were read on their official pages on 2026-12-12 and change over time: check the seller panel before you publish. The main photo is always a real photo of the product. rembg's default model needs a paid agreement for commercial use, so the skill uses u2net. Nothing guarantees sales.",
+    "poderes": [
+     "Writes the title, attributes and description for Shopee and Mercado Livre, within each one's rules",
+     "Marks everything you did not give as \"a confirmar\" (to confirm), with no invented size, seal or price",
+     "Builds the photo shot list, with the main photo on a white background made with rembg on your PC",
+     "Writes a 15 to 30 second vertical video script and puts the \"Feito com IA\" label on anything made with AI"
+    ]
+   }
   }
  ],
  "pacotes": [
@@ -9265,6 +9315,24 @@
     "name": "UGC-style video ad, made with AI",
     "goal": "Make a 15 to 45 second vertical ad for your product on your PC, with a script, a voiceover and captions, using only your own photos and clips and the facts you give. The video always says it was made with AI, from start to end. Remotion is free for individuals and companies with up to 3 employees; larger companies need its paid license.",
     "pitch": "Got a product and a few photos of it? Claude writes, voices and builds a short ad on your PC, with the \"Made with AI\" label on screen."
+   }
+  },
+  {
+   "id": "marketplace-product-listing",
+   "name": "Anúncio pronto para Shopee e Mercado Livre",
+   "goal": "Escrever o anúncio do seu produto para a Shopee e o Mercado Livre, com título, atributos, descrição, palavras-chave, lista de fotos e roteiro de vídeo, só com os fatos que você der. A foto principal sai em fundo branco com o rembg no seu PC, e o que for feito com IA leva o selo \"Feito com IA\". Não usa API paga, e nada garante vendas.",
+   "tema": "midia",
+   "house": 1,
+   "pitch": "Vende na Shopee ou no Mercado Livre? O Claude escreve o anúncio dentro das regras de cada um e marca o que falta confirmar.",
+   "mods": [
+    "marketplace-listing",
+    "rembg",
+    "comfyui"
+   ],
+   "en": {
+    "name": "Ready listing for Shopee and Mercado Livre",
+    "goal": "Write your product's listing for Shopee and Mercado Livre, with a title, attributes, a description, keywords, a photo shot list and a video script, only from the facts you give. The main photo gets a white background with rembg on your PC, and anything made with AI carries the \"Feito com IA\" (Made with AI) label. No paid API, and nothing guarantees sales.",
+    "pitch": "Selling on Shopee or Mercado Livre? Claude writes the listing within each one's rules and marks what still needs checking."
    }
   },
   {

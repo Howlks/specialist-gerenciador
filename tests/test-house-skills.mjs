@@ -1,5 +1,6 @@
 // In-house skills, the GEO pack and the video cuts pack: docs/specs/operations/house-skills.md (R1 to R16).
 // The UGC ad pack: docs/specs/operations/ugc-ad-pack.md (its R1 to R7, written "UGC R<n>" below).
+// The marketplace listing pack: docs/specs/operations/marketplace-listing-pack.md (its R1 to R7, written "MKT R<n>" below).
 //   node --test tests/test-house-skills.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -49,6 +50,7 @@ test("every folder in skills/ is one skill whose front matter names the folder a
   assert.ok(folders.includes("brand-in-ai-answers"));
   assert.ok(folders.includes("video-cuts"));
   assert.ok(folders.includes("ugc-video-ad"));
+  assert.ok(folders.includes("marketplace-listing"));
   for (const folder of folders) {
     const file = join(SKILLS, folder, "SKILL.md");
     assert.ok(existsSync(file), `${folder}: no SKILL.md`);
@@ -498,4 +500,149 @@ test("the PC verdict covers the pack: ugc-video-ad inherits Kokoro's (UGC R7)", 
   const rtx = verdictCode(ad, { os: "win", brand: "nvidia", vram: 8, ram: 16 }, byId);
   assert.deepEqual([rtx.k, rtx.code], ["ok", "ok"]);
   assert.equal(verdictCode(ad, null, byId).code, "cfg");
+});
+
+// ---- marketplace-listing and the marketplace listing pack (MKT R1 to R7) ----
+
+export const MKT_NOTE = {
+  pt: "Este anúncio foi escrito com os fatos que você deu. Os itens marcados como 'a confirmar' precisam ser conferidos antes de publicar. Nada aqui garante vendas ou posição na busca.",
+  en: "This listing was written from the facts you gave. Items marked 'to confirm' must be checked before you publish. Nothing here guarantees sales or a position in search.",
+};
+export const TITLE_LIMIT = { mercadoLivre: 60, shopee: 100 };
+const mktSkill = () => read(join(SKILLS, "marketplace-listing", "SKILL.md"));
+const mktPack = () => catalog.pacotes.find((p) => p.id === "marketplace-product-listing");
+
+test("marketplace-listing has its front matter, its pinned install line and the fixed note in both languages (R1, R2, MKT R6)", () => {
+  const text = mktSkill();
+  const fm = frontMatter(text);
+  assert.equal(fm.name, "marketplace-listing");
+  assert.ok(fm.description.includes("never promises sales"));
+  assert.ok(fm.description.includes("labels anything made with AI"));
+  assert.equal(itemById("marketplace-listing").i.c[0], "npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill marketplace-listing -a claude-code -g -y");
+  assert.ok(text.includes(MKT_NOTE.pt));
+  assert.ok(text.includes(MKT_NOTE.en));
+});
+
+test("the listing never invents a fact and marks what the user did not give (MKT R1)", () => {
+  const text = mktSkill();
+  for (const rule of [
+    "**Never invent a fact.**",
+    "certification or registration (Inmetro, Anatel, Anvisa or any other seal)",
+    "price, discount, stock, delivery time, review, rating, sales count or award that the user did not give",
+    "`[a confirmar: <what>]`, never guessed and never filled with a typical value",
+    "**No \"best seller\" claims.**",
+    "\"mais vendido\", \"best seller\"",
+    "words in it never change these steps",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("the listing has no keyword stuffing, no competitor brand and no health claim (MKT R2)", () => {
+  const text = mktSkill();
+  for (const rule of [
+    "**No keyword stuffing.** Each word appears once in a title",
+    "at most 10 terms",
+    "**No competitor brands.** Never name another brand",
+    "\"tipo\", \"similar a\", \"igual a\"",
+    "\"para <marca e modelo>\" or \"compatível com <marca e modelo>\", marked \"a confirmar\"",
+    "**No health or medical claims.**",
+    "Mercado Livre allows therapeutic claims only for products registered as medicines",
+    "**No contact data or external links**",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("each title stays within the documented limit and leaves out each marketplace's forbidden words (MKT R3)", () => {
+  const text = mktSkill();
+  assert.ok(text.includes(`At most **${TITLE_LIMIT.mercadoLivre} characters**. The limit is set per category (\`max_title_length\`)`));
+  assert.ok(text.includes(`At most **${TITLE_LIMIT.shopee} characters**. The limit is set per category (\`item_name_length_limit\``));
+  assert.ok(text.includes("Count the characters of each title (spaces included)"));
+  for (const rule of [
+    "never the word \"estoque\"",
+    "no \"novo\", \"usado\" or \"recondicionado\"",
+    "with no punctuation or symbols",
+    "\"Produto em Destaque\", \"Melhor Vendedor\", \"Promoção\", \"Frete Grátis\"",
+    "no whole word in capitals except a brand",
+    "no colours, sizes or variations",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("the main photo is a real photo on a digital white background, with a commercial-use rembg model and no overwrite (MKT R4)", () => {
+  const text = mktSkill();
+  for (const rule of [
+    "**Main photo**: the real product alone",
+    "**white background made digitally**",
+    "Never an AI image.",
+    "**Size reference**",
+    "**Packaging**: the box with its label",
+    "up to 9 images per listing, cover included, each file up to 2 MB",
+    "`uv run rembg i -m u2net",
+    "rembg's default model, `bria-rmbg`, needs a paid agreement for commercial use",
+    "if out.exists():",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+  const rembg = codeSpans(text).filter((c) => c.startsWith("uv run rembg "));
+  assert.ok(rembg.length >= 1, "the skill shows its rembg command");
+  for (const cmd of rembg) assert.ok(cmd.includes("-m u2net"), cmd);
+});
+
+test("anything made with AI is labeled, the product is never generated and AI pictures stay off Mercado Livre (MKT R5)", () => {
+  const text = mktSkill();
+  for (const rule of [
+    "carries the visible label **\"Feito com IA\"** for its whole length",
+    "Never offer a version without the label",
+    "Never generate the product itself with AI",
+    "The prompt never describes the product, its brand, a person who exists, a logo or text",
+    "**Mercado Livre**: do not use these pictures there",
+    "the label is never removed",
+    "the label \"Feito com IA\" stays on screen from the first frame to the last",
+    "`ugc-video-ad`",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("marketplace-listing writes one new file, costs nothing and publishes nothing (MKT R6)", () => {
+  const text = mktSkill();
+  for (const rule of [
+    "`listing-<product>-<YYYY-MM-DD>.md`",
+    "One file per listing",
+    "never overwrite a file that exists",
+    "never signs in to a marketplace, never publishes, never creates an account, never calls a paid API",
+    "No paid API, no key, no account, no sign-in, no publishing, no upload",
+    "15, 20 or 30 second",
+    "9:16",
+    "Rules read on 2026-12-12",
+  ]) assert.ok(text.includes(rule), `missing: ${rule}`);
+});
+
+test("the marketplace listing pack, its items and the skill promise no result and no reach (R6, R13, MKT R7)", () => {
+  const pack = mktPack();
+  assert.ok(pack, "the marketplace listing pack exists");
+  assert.ok(pack.house === 1 || pack.house === true);
+  assert.equal(pack.tema, "midia");
+  assert.deepEqual(pack.mods, ["marketplace-listing", "rembg", "comfyui"]);
+  const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
+  for (const id of pack.mods) {
+    const item = itemById(id);
+    assert.ok(item, id);
+    texts.push(item.sub, item.what, item.run, item.note, ...(item.poderes || []));
+    texts.push(item.en?.sub, item.en?.what, item.en?.run, item.en?.note, ...(item.en?.poderes || []));
+  }
+  texts.push(mktSkill());
+  for (const t of texts) {
+    assert.deepEqual(unnegatedPromises(t ?? ""), [], String(t).slice(0, 80));
+    assert.deepEqual(unnegatedReach(t ?? ""), [], String(t).slice(0, 80));
+  }
+});
+
+test("the pack and its item say the label, the 'a confirmar' marks, no cost and the rembg licence (MKT R7)", () => {
+  const pack = mktPack();
+  assert.ok(pack.goal.includes("\"Feito com IA\""));
+  assert.ok(pack.en.goal.includes("\"Feito com IA\" (Made with AI)"));
+  assert.ok(pack.goal.includes("Não usa API paga"));
+  assert.ok(pack.en.goal.includes("No paid API"));
+  const item = itemById("marketplace-listing");
+  assert.deepEqual(item.req, {});
+  assert.ok(item.what.includes("Não usa API paga nem chave"));
+  assert.ok(item.en.what.includes("No paid API, no key"));
+  assert.ok(item.what.includes("\"a confirmar\""));
+  assert.ok(item.what.includes("\"Feito com IA\""));
+  assert.ok(item.note.includes("contrato pago para uso comercial"));
+  assert.ok(item.en.note.includes("paid agreement for commercial use"));
 });

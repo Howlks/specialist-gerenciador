@@ -167,7 +167,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Synced profile and Drive](core/synced-profile-and-drive.md)
 - [Targets and dependencies](core/targets-and-dependencies.md)
 
-### operations (26)
+### operations (27)
 
 - [Author claim](operations/author-claim.md)
 - [Catalog changes feed](operations/catalog-changes-feed.md)
@@ -185,6 +185,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Health report](operations/health-report.md)
 - [In-house skills, the GEO pack and the video cuts pack](operations/house-skills.md)
 - [Install test](operations/install-test.md)
+- [Marketplace listing pack](operations/marketplace-listing-pack.md)
 - [Method gates](operations/method-gates.md) — partial
 - [Numbers dashboard](operations/numbers-dashboard.md) — partial
 - [Site publishing and maintenance mode](operations/site-publishing-and-maintenance.md)

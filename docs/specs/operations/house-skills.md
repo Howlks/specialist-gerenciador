@@ -4,7 +4,7 @@
 
 ## What it does
 
-Howlks's own skills live in this public repository, one per folder under `skills/`, and enter the catalog as in-house items (`house`), installed by name with the pinned `skills` CLI. The first is `brand-in-ai-answers` ("Marca nas respostas das IAs"): the running agent writes about 10 buyer questions for a brand's category, answers them without and then with web search, and saves a dated report of where the brand shows up. It goes in the in-house pack "GEO: sua marca nas respostas das IAs" with geo-seo-claude. The second is `video-cuts` ("Cortes de vídeo"): it transcribes a video on the user's computer with a local Whisper, suggests cuts with the opening line copied from the transcript, and cuts with ffmpeg only what the user approves, into new files. It goes in the in-house pack "Cortes de vídeo no seu PC" with Whisper and Auto-Editor, and the PC verdict of the site and the manager says whether the computer can handle the transcription. The third, `ugc-video-ad`, makes a short video ad that always says it was made with AI; it follows these rules and has its own spec, [ugc-ad-pack.md](ugc-ad-pack.md). None of them needs a paid API or key, and nothing in them promises a result.
+Howlks's own skills live in this public repository, one per folder under `skills/`, and enter the catalog as in-house items (`house`), installed by name with the pinned `skills` CLI. The first is `brand-in-ai-answers` ("Marca nas respostas das IAs"): the running agent writes about 10 buyer questions for a brand's category, answers them without and then with web search, and saves a dated report of where the brand shows up. It goes in the in-house pack "GEO: sua marca nas respostas das IAs" with geo-seo-claude. The second is `video-cuts` ("Cortes de vídeo"): it transcribes a video on the user's computer with a local Whisper, suggests cuts with the opening line copied from the transcript, and cuts with ffmpeg only what the user approves, into new files. It goes in the in-house pack "Cortes de vídeo no seu PC" with Whisper and Auto-Editor, and the PC verdict of the site and the manager says whether the computer can handle the transcription. The third, `ugc-video-ad`, makes a short video ad that always says it was made with AI; it follows these rules and has its own spec, [ugc-ad-pack.md](ugc-ad-pack.md). The fourth, `marketplace-listing`, writes a product listing for Shopee and Mercado Livre with no invented fact; it also follows these rules and has its own spec, [marketplace-listing-pack.md](marketplace-listing-pack.md). None of them needs a paid API or key (the optional step 4b of `brand-in-ai-answers` uses the user's own keys), and nothing in them promises a result.
 
 ## Rules
 
@@ -33,7 +33,7 @@ R16. Auto-Editor installs with `pip` the exact PyPI version (`auto-editor==31.12
 - `data/seguranca-revisao.json` — the reviews of the in-house items (R9)
 - `apps/web/public/covers/geo-brand-visibility.png`, `apps/web/public/covers/local-video-cuts.png` — the covers (R7, R14)
 - `packages/core/src/hardware.ts:265` — `verdictCode`, with `req.from` (R15); `apps/web/src/features/packs/PackCard.tsx:53` — the pack verdict; `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:54` — "Depende do" in the manager
-- `tests/test-house-skills.mjs:23` — `frontMatter` (R1); `:37` — `unnegatedPromises` (R6); `:214` — `CUTS_NOTE` (R12); `:220` — `unnegatedReach` (R13)
+- `tests/test-house-skills.mjs:24` — `frontMatter` (R1); `:38` — `unnegatedPromises` (R6); `:216` — `CUTS_NOTE` (R12); `:222` — `unnegatedReach` (R13)
 - `docs/CURATION.md` — "In-house skill": how to add the next one
 
 ## Tests
@@ -46,7 +46,7 @@ R16. Auto-Editor installs with `pip` the exact PyPI version (`auto-editor==31.12
 
 - The scan of an in-house item reads the whole repository (up to 1,500 files), not only `skills/<id>/`: a finding anywhere in the repository reaches its seal, and only the R9 review explains it. No per-folder scan (`scripts/security.mjs:57`).
 - `skills add` installs the default branch's HEAD, not a released commit (R25 of `core/install-plan.md` covers only `repo` and `skilldir`), and clones the whole repository, shallow, to copy one folder. The same holds for every `skills add` item.
-- R6 and R13 are checked by the root test, not by the build: a new in-house pack is covered only once the test names it (the UGC ad pack is, in `ugc-ad-pack.md`).
+- R6 and R13 are checked by the root test, not by the build: a new in-house pack is covered only once the test names it (the UGC ad pack is, in `ugc-ad-pack.md`, and the marketplace listing pack, in `marketplace-listing-pack.md`).
 - On its own the skill measures only the running model. Asking OpenAI, Gemini or Perplexity is its optional step 4b, with the user's own keys typed in `geo ask` (`core/cli-geo-ask.md`), never in the chat. geo-seo-claude asks no AI; it reads the site and the web.
 - On Windows, `install-win.sh` installs the Python libraries with `pip install --user`, not in a separate environment as `install.sh` does; `msgWin` says so.
 - Left out: `nowork-studio/notfair-plugin` (its `geo-optimizer`): the plugin brings 46 skills and registers a hosted MCP connection to notfair.co with sign-in, and the skill loads files outside its folder, so it cannot install alone. `cc-templates` is already in the catalog; its GEO template is one pick in its list.
