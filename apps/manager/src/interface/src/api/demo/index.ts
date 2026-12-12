@@ -13,6 +13,7 @@ import { DEMO_TRENDING, browserLang, browserOS, demoAgentFiles, demoCommunity, d
 import { createDemoJobs, demoPlan } from './jobs'
 import { createDemoHooks } from './hooks'
 import { demoSecurityReport } from './security-report'
+import { demoSkill } from './skill'
 import { demoChangelog, demoPrevious, demoRelease, demoReleasedCommit } from './versions'
 
 const MANAGED = ['plugin', 'mod', 'skill', 'mcp']
@@ -284,6 +285,7 @@ export function createDemoApi(): SaApi {
       return label === null ? null : jobs.run('enable', (lang() === 'en' ? `Switch ${label} back on` : `Ligar ${label} de novo`), [{ k: 'header', key: `setting:${id}`, label }], [`setting:${id}`])
     },
     ...account.calls,
+    ...demoSkill,
     on(ev, fn) {
       const list = (listeners[ev] ||= []) as ((d: SaEvents[typeof ev]) => void)[]
       list.push(fn)

@@ -36,7 +36,7 @@ import type {
   WebRecord,
 } from '../../../shared/types'
 
-export type View = 'installed' | 'web' | 'discover' | 'packs' | 'usage' | 'activity' | 'pc' | 'settings'
+export type View = 'installed' | 'web' | 'discover' | 'packs' | 'create' | 'usage' | 'activity' | 'pc' | 'settings'
 
 // request: the modal shows the pending request of the agent (came at boot or in the event); closing the modal discards that request.
 // request false: the modal came from a request that another one replaced (closing discards nothing); without the mark, it came from the URL or from a click.

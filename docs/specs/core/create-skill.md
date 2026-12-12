@@ -4,7 +4,7 @@
 
 ## What it does
 
-The user answers a few questions and Specialist Agent writes the `SKILL.md` from a fixed template: no AI model, network or account. Before saving, it checks the format and runs the catalog's own security read on the text; a failing check refuses to save and says why. The feature comes in slices, terminal first (see "Slices"); slices 1 and 2 are built: `specialist-agent skill create [folder]` writes `<folder>/<name>/SKILL.md`, or with `--ai` into each AI's skills folder (all or none), never replacing anything; `--from` runs it without a terminal; `skill validate <path>` checks an existing skill.
+The user answers a few questions and Specialist Agent writes the `SKILL.md` from a fixed template: no AI model, network or account. Before saving, it checks the format and runs the catalog's own security read on the text; a failing check refuses to save and says why. The feature comes in slices, terminal first (see "Slices"); slices 1 and 2 are built: `specialist-agent skill create [folder]` writes `<folder>/<name>/SKILL.md`, or with `--ai` into each AI's skills folder (all or none), never replacing anything; `--from` runs it without a terminal; `skill validate <path>` checks an existing skill. Slice 3, the manager's "Criar" screen, is `manager/create-skill-screen.md`.
 
 ## Rules
 
@@ -39,8 +39,9 @@ R15. A skill written with `--ai` is where the library reads: `items(<AI>)` lists
 
 1. **Core and terminal (built):** R1 to R11.
 2. **Into the AI and checking a skill (built):** R12 to R15.
-3. **Window (manager) and the folder read (next):** a "Criar" screen with the R1 form, the preview through an agent call that needs no key, and "Criar skill" through a call that needs the window key; texts `criar.*` in pt and en; the demo answers without writing. Moved from slice 2: `skill validate` reading the whole folder through `analisarPasta(pasta, { rede: false })` (`planned/analyze-outside-item.md` R8, not built yet).
-4. **Site and publishing:** a `/create-skill` page with the steps to publish (public repository, license, the "Suggest a project" issue of `operations/submit-by-url.md`, curation decides, the star rule of `CONTRIBUTING.md`), `skill publish [path]` with the same fixed steps, footer, title and sitemap entries.
+3. **Window (manager) (built):** `manager/create-skill-screen.md`.
+4. **Project target and the folder read (next):** "Num projeto" on the Criar screen (the folder picked in the agent's own dialog, never sent by the window; R12's `--project` folders), moved from slice 3; and, moved from slice 2, `skill validate` reading the whole folder through `analisarPasta(pasta, { rede: false })` (`planned/analyze-outside-item.md` R8, not built yet).
+5. **Site and publishing:** a `/create-skill` page with the steps to publish (public repository, license, the "Suggest a project" issue of `operations/submit-by-url.md`, curation decides, the star rule of `CONTRIBUTING.md`), `skill publish [path]` with the same fixed steps, footer, title and sitemap entries.
 
 ## Files
 
@@ -62,7 +63,7 @@ R15. A skill written with `--ai` is where the library reads: `items(<AI>)` lists
 - The scan is by patterns: a malicious instruction in natural language gets through, and only the first occurrence of each pattern per file is recorded (`operations/catalog-security.md` R4). A skill made from the user's own text has no outside review: the only barriers are R6 and the confirmation.
 - The front matter reader does not unescape `\\` or `\uXXXX` in quoted text and skips nested maps; the generator avoids quotes (R2), but a hand-made skill read by R4 goes through the same reader.
 - The folder check and the write are not one step: a `<name>` folder created by something else between the preview and the yes makes the save fail with `exists` after the yes (R7), never replacing it.
-- `skill validate` reads only the `SKILL.md`: another file in the folder is not read (slice 3), so a clean `SKILL.md` passes whatever is next to it.
+- `skill validate` reads only the `SKILL.md`: another file in the folder is not read (slice 4), so a clean `SKILL.md` passes whatever is next to it.
 - `wx` without temporary file and rename: a power cut mid-write can leave a partial `SKILL.md` (R12).
 - `--from` opens the path as is: a named pipe waits for data, as `cat` would. `--project` does not check that the current folder is a project.
 - Outside this spec: questions guided by an AI model, a skill with `scripts/`, `references/` or `assets/`, and header fields other than `name`, `description` and `disable-model-invocation`; editing or deleting a created skill; the AIs `vscode`, `gemini-cli`, `opencode` and `windsurf` as destinations (`core/more-ais-and-manifest.md`).
