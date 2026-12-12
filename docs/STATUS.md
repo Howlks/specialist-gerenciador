@@ -10,7 +10,7 @@ The slices in progress are the open pull requests that are not Dependabot's: [op
 
 Top first, ten at most. A feature is cut into slices when it reaches the top. The order of the features behind these is the build order in [specs/README.md](specs/README.md). The pull request that delivers a slice deletes its line here and adds one under "Delivered". The R numbers are rules of [method gates](specs/operations/method-gates.md).
 
-1. Discover, phase 2, what is left: a preview image per item and pack for the networks; profiles as a mode of the pack.
+1. Discover, phase 2, what is left: profiles as a mode of the pack.
 2. Submit a project by its URL (`specs/planned/submit-by-url.md`).
 3. Public creator profile (`specs/planned/profile-showcase.md`).
 4. Weekly newsletter, the first edition: the week 51 draft published on 2026-12-18 (`specs/operations/weekly-newsletter.md`).
@@ -34,7 +34,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Community with real content: the creators of the catalog videos on `/community`; no empty showcase anywhere (`specs/site/community-hub.md` R15) · #306
+- 2026-12-12 · Discover, phase 2: a share image for each item page, drawn at build time (`specs/site/share.md` R6) · #307
+- 2026-12-12 · Community with real content: the creators of the catalog videos on `/community`; no empty showcase anywhere (`specs/site/community-hub.md` R15) · #306 · 3.26.0
 - 2026-12-12 · Discover, phase 2: "Compartilhar" on item and pack pages, six networks and copy link (`specs/site/share.md`) · #305 · 3.25.0
 - 2026-12-12 · Discover, phase 2: Explore tabs Projects and Packs, News in the header (`specs/site/explore-and-filters.md` R35) · #304 · 3.24.0
 - 2026-12-12 · Discover, phase 2: `/news`, week by week, with a filter by kind, and `/feed.json` (`specs/site/news.md`) · #303 · 3.23.0
@@ -43,4 +44,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Discover, phase 1: calmer pack cards, "Prévia e vídeos" only with content, /packs with search and themes only · #300 · 3.20.0
 - 2026-12-12 · Discover, phase 0: `added`, the day each item and pack entered the catalog, shown on the site (`specs/operations/catalog-added-date.md`) · #299 · 3.19.0
 - 2026-12-12 · The daily security scan saves again: tests no longer assume items without `seg.commit` · #298 · 3.18.1
-- 2026-12-12 · Lean home: 7 blocks instead of 13 (`specs/site/home-page.md`) · #296 · 3.18.0
