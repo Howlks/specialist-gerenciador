@@ -8,6 +8,9 @@
 // (*.txt) of the replaced pages is deleted, so their real content does not leak.
 // The build step of "Publish site" sets MANUTENCAO=1; "Validate", the tests of "Release" and a local build do not.
 // To publish in maintenance from your computer: MANUTENCAO=1 npm run build && npm run publish-site.
+// With "previewHash" (the SHA-256 of a preview key, 64 hex) the pages are not replaced: each one gets a gate that sends
+// visitors to /maintenance.html and shows the real page only to a browser that opened the site once with
+// ?preview=<key> (docs/specs/site/maintenance-mode.md R14 to R19). The key itself is never in the repository.
 import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +21,39 @@ const DEFAULT_TEXT_EN = "The site will be back soon.";
 const DEFAULT_BRAND = "Specialist Agent";
 // Route groups of apps/web whose pages stay live in maintenance: the legal pages and the redirects of old addresses.
 const LIVE_GROUPS = ["(legal-pt)", "(legal-en)", "(redirects)"];
+
+/** A preview hash: the SHA-256 of the preview key, 64 lowercase hex (R14). Anything else is not a hash. */
+export const isPreviewHash = (h) => typeof h === "string" && h.length === 64 && [...h].every((c) => "0123456789abcdef".includes(c));
+
+/** The notice page's address in gate mode (R15). */
+export const NOTICE_FILE = "maintenance.html";
+
+/**
+ * The gate put right after <head> of every page that would be replaced (R15 to R17): the page stays hidden; with
+ * ?preview=<key> the browser hashes the key and, when it matches, remembers the hash in localStorage and shows the page;
+ * ?preview=off forgets it. Without a match, the visitor goes to the notice. Without JavaScript too (noscript refresh).
+ * The parameter leaves the address bar before anything else, so the key is not kept in the history entry.
+ */
+export function gateSnippet(hash) {
+  if (!isPreviewHash(hash)) throw new Error("gateSnippet: the hash must be 64 lowercase hex");
+  const go = `location.replace("/${NOTICE_FILE}")`;
+  const js =
+    `(function(){var H="${hash}",K="sa-preview";function show(){var s=document.getElementById("sa-gate");if(s)s.remove()}function lock(){${go}}` +
+    `try{var u=new URL(location.href),k=u.searchParams.get("preview");` +
+    `if(k!==null){u.searchParams.delete("preview");history.replaceState(history.state,"",u.pathname+u.search+u.hash);` +
+    `if(k==="off"){localStorage.removeItem(K);lock();return}` +
+    `crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return(x<16?"0":"")+x.toString(16)}).join("");` +
+    `if(h===H){localStorage.setItem(K,H);show()}else{localStorage.removeItem(K);lock()}},lock);return}` +
+    `if(localStorage.getItem(K)===H)show();else lock()}catch(e){lock()}})();`
+  return `<meta name="robots" content="noindex"><style id="sa-gate">html{visibility:hidden}</style><noscript><meta http-equiv="refresh" content="0;url=/${NOTICE_FILE}"></noscript><script>${js}</script>`;
+}
+
+/** Puts the gate right after the opening <head> tag; a page without one gets it at the very start. */
+export function withGate(html, hash) {
+  const snippet = gateSnippet(hash);
+  const m = /<head(\s[^>]*)?>/i.exec(html);
+  return m ? html.slice(0, m.index + m[0].length) + snippet + html.slice(m.index + m[0].length) : snippet + html;
+}
 
 /** The mode acts only when ligada is the boolean true and the publish step asked for it (MANUTENCAO=1). */
 export const shouldApply = (config, env) => config?.ligada === true && env?.MANUTENCAO === "1";
@@ -113,27 +149,32 @@ const isNavigationData = (name) => name.startsWith("__next.");
  * the navigation data (*.txt) of those pages is deleted and sitemap.xml keeps only the kept pages. Other files
  * (robots.txt, .well-known/security.txt, the JSON and the installers) do not change.
  */
-export function applyMaintenance(site, page, keepPages = []) {
+export function applyMaintenance(site, page, keepPages = [], previewHash = null) {
+  const gate = isPreviewHash(previewHash);
   const keep = new Set(keepPages);
   let replaced = 0;
   let removed = 0;
   // route: the path of the folder inside the site, without slashes at the ends ("" at the top, "pt" in out/pt).
   const walk = (folder, route, insideNavigation) => {
-    const names = readdirSync(folder);
-    for (const name of names) {
+    // Dirents, not statSync: no check-then-use race between the stat and the read or write (CodeQL js/file-system-race).
+    const entries = readdirSync(folder, { withFileTypes: true });
+    const names = entries.map((entry) => entry.name);
+    for (const entry of entries) {
+      const name = entry.name;
       const filePath = join(folder, name);
       const path = route ? `${route}/${name}` : name;
       if (keep.has(path)) continue; // the folder of a kept page (terms/index.html and its navigation data)
-      if (statSync(filePath).isDirectory()) {
+      if (entry.isDirectory()) {
         if (!route && name === "_next") continue; // scripts and styles, still used by the kept pages
         walk(filePath, path, insideNavigation || isNavigationData(name));
         continue;
       }
       if (name.endsWith(".html")) {
         if (keep.has(path.slice(0, -5))) continue;
-        writeFileSync(filePath, page);
+        // Gate mode (R15): the real page stays, behind the gate; otherwise the notice replaces it.
+        writeFileSync(filePath, gate ? withGate(readFileSync(filePath, "utf8"), previewHash) : page);
         replaced++;
-      } else if (name.endsWith(".txt")) {
+      } else if (name.endsWith(".txt") && !gate) {
         const base = name.slice(0, -4);
         const pageData = names.includes(base + ".html") && !keep.has(path.slice(0, -4));
         if (insideNavigation || isNavigationData(name) || pageData) {
@@ -144,6 +185,7 @@ export function applyMaintenance(site, page, keepPages = []) {
     }
   };
   walk(site, "", false);
+  if (gate) writeFileSync(join(site, NOTICE_FILE), page);
   const sitemap = join(site, "sitemap.xml");
   if (existsSync(sitemap)) writeFileSync(sitemap, filterSitemap(readFileSync(sitemap, "utf8"), keep));
   return { replaced, removed };
@@ -172,8 +214,11 @@ export function run({ root = ROOT, env = process.env, log = console.log, warn = 
   const siteConfig = readJson(join(root, "data", "config.json"));
   const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.marca?.nome, email: siteConfig.responsavel?.email });
   const kept = livePages(join(root, "apps", "web", "src", "app"));
-  const { replaced, removed } = applyMaintenance(site, page, kept);
-  log(`Maintenance mode: ${replaced} pages replaced by the notice, ${removed} navigation files removed; live: ${kept.join(", ") || "none"}.`);
+  if (config.previewHash !== undefined && !isPreviewHash(config.previewHash)) warn(`data/manutencao.json: "previewHash" must be 64 lowercase hex; the pages are replaced by the notice, with no preview.`);
+  const gate = isPreviewHash(config.previewHash);
+  const { replaced, removed } = applyMaintenance(site, page, kept, gate ? config.previewHash : null);
+  if (gate) log(`Maintenance mode with preview: ${replaced} pages behind the gate, notice at /${NOTICE_FILE}; live: ${kept.join(", ") || "none"}.`);
+  else log(`Maintenance mode: ${replaced} pages replaced by the notice, ${removed} navigation files removed; live: ${kept.join(", ") || "none"}.`);
   return 0;
 }
 
