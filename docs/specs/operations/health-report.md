@@ -27,7 +27,7 @@ R10. "Repository health · Saúde do repositório" runs every Monday and with "R
 ## Files
 
 - `scripts/health.mjs:45` — `partialSpecs` (R5); `:67` — `gather`, with `gh-pages` left out at `:32` (R2 to R5, R7); `:100` — `SECTIONS` and `:117` — `reportBody` (R1, R6); `:173` — `keep` (R8); `:200` — `main` and the exit codes (R9)
-- `scripts/github.mjs:37` — the `health` label; `:130` — `repository`, `:131` — `branches` and `:132` — `branch` in the client (R3, R8)
+- `scripts/github.mjs:37` — the `health` label; `:131` — `repository`, `:132` — `branches` and `:133` — `branch` in the client (R3, R8)
 - `.github/workflows/health.yml:22` — the robot (R10); `.github/workflows/robot-watch.yml:21` — its place in the list of the watch
 - `package.json:34` — the `health` script (R1)
 
