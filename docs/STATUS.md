@@ -32,7 +32,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #PRNUM
+- 2026-12-12 · Creator courses: a creator of the catalog videos shows a course on their page, with the sales link (marked when it is an affiliate link), and asks for it with a form (`specs/site/creator-courses.md`) · #315
 - 2026-12-12 · English as the default language: the site's HTML comes out in English; a Portuguese browser or a Brazil time zone switches to Portuguese (`specs/site/language.md`) · #314 · 3.32.0
 - 2026-12-12 · Pack cover in the manager's Packs screen, the same as the site's (`specs/manager/packs-screen.md` R18) · #313 · 3.31.0
 - 2026-12-12 · Report a pack or an item: "Reportar problema" at the end of item and pack pages opens a ready issue (`specs/site/report-problem.md`) · #312 · 3.30.0
