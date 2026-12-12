@@ -53,7 +53,7 @@ export const home = {
   "qa.appSee": ["Ver como instalar", "See how to install"],
   "qa.appOpen": ["Abrir o gerenciador", "Open the manager"],
   "home.packsH": ["Packs prontos", "Ready-made packs"],
-  "home.packsSub": ["Diga o que quer fazer ou plugue um pack pronto: tudo instala junto.", "Say what you want to do, or plug in a ready-made pack: everything installs together."],
+  "home.packsSub": ["Diga o que quer fazer ou adicione um pack pronto: tudo instala junto.", "Say what you want to do, or add a ready-made pack: everything installs together."],
   "nums.h": ["Em números", "By the numbers"],
   "nums.items": ["projetos de IA conhecidos do GitHub", "well-known GitHub projects for AI"],
   "nums.stars": ["estrelas somadas no GitHub", "GitHub stars combined"],

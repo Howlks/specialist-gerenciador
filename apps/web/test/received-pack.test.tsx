@@ -214,7 +214,7 @@ describe('shared pack: accept and decline (R5, R8)', () => {
     const before = location.href
     fireEvent.click(screen.getByRole('button', { name: 'Pôr no meu setup' }))
     expect(readState().setup).toEqual(['ollama', 'comfyui-mcp'])
-    expect(toast()).toBe('Setup do link plugado: 1 mod novo')
+    expect(toast()).toBe('Setup do link adicionado: 1 item novo')
     expect(screen.getByText(/Pronto: os itens estão no seu setup\./)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Ver meu setup' }).getAttribute('href')).toBe('/setup')
     expect(location.href).toBe(before)

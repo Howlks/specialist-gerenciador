@@ -19,7 +19,7 @@ R7. "Ver no GitHub" ("See on GitHub") opens the issue link in another tab.
 R8. The showcase is always visible on `/packs` and on `/community`, with all of its packs. The home page has no community section ([home-page.md](home-page.md) R20). The "Comunidade" tab of a pack page shows only the variations of that pack ([pack-page.md](pack-page.md) R6).
 R9. An empty showcase, wherever it is (R8), shows the invitation to send the first pack and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style.
 R10. "Enviar meu pack" ("Submit my pack") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
-R11. With an empty setup, the button warns ("Plugue alguns itens antes de enviar.", "Plug in some items before submitting.") and goes to `/explore`.
+R11. With an empty setup, the button warns ("Adicione alguns itens antes de enviar.", "Add some items before submitting.") and goes to `/explore`.
 R12. The issue repository comes from `comunidade.repositorio` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
 R13. Per-item comments use giscus (see [item-drawer.md](item-drawer.md)).
 R14. A pack number that is not a number becomes 0. With number 0, the card key becomes the url.

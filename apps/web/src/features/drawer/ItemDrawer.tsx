@@ -1,11 +1,11 @@
 'use client'
-// The drawer with everything about an item. A fixed header (icon, name, owner, kind, seal and "Plugar") and tabs:
+// The drawer with everything about an item. A fixed header (icon, name, owner, kind, seal and "Adicionar ao setup") and tabs:
 // overview, install, videos (only with videos), security and details. A tab, a section or a block with nothing to show
 // does not exist: no empty placeholder. The item page (/items/<id>) shows the same header, tabs and panel.
 import Link from 'next/link'
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
-import { advancedItem, itemById, type Item } from '@/lib/catalog'
-import { itemRoute } from '@/lib/seo'
+import { advancedItem, itemById, PACKS, type Item } from '@/lib/catalog'
+import { itemRoute, packRoute } from '@/lib/seo'
 import { useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import type { Translator } from '@/lib/i18n/translate'
@@ -195,10 +195,36 @@ function Overview({ item }: { item: Item }) {
             {T.t('dr.ghLine', { s: T.num(item.gh.estrelas), u: T.rel(item.gh.push) })}
           </dd>
         </div>
+        <InPacks item={item} />
       </dl>
       <Affiliates item={item} v={v} />
       <Preview preview={item.previa} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
     </>
+  )
+}
+
+/** The packs that bring this item, each a link to its page. No row when no pack has it. */
+export function packsWith(id: string) {
+  return PACKS.filter((p) => p.mods.includes(id))
+}
+
+function InPacks({ item }: { item: Item }) {
+  const T = useT()
+  const packs = packsWith(item.id)
+  if (!packs.length) return null
+  return (
+    <div>
+      <dt>{T.t('dr.inPacks')}</dt>
+      <dd>
+        <ul className={s.inPacks}>
+          {packs.map((p) => (
+            <li key={p.id}>
+              <Link href={packRoute(p.id)}>{T.tx(p, 'name') || p.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </dd>
+    </div>
   )
 }
 

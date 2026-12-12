@@ -187,7 +187,7 @@ describe('the showcase is always there (community.md R8 to R11)', () => {
       render(<Providers><CommunityHub /></Providers>)
       const button = screen.getByRole('button', { name: 'Enviar meu pack' })
       fireEvent.click(button)
-      expect(screen.getByRole('status').textContent).toMatch(/Plugue alguns itens antes de enviar\./)
+      expect(screen.getByRole('status').textContent).toMatch(/Adicione alguns itens antes de enviar\./)
       expect(open).not.toHaveBeenCalled()
       expect(router.push).toHaveBeenCalledWith('/explore')
       router.push.mockClear()
