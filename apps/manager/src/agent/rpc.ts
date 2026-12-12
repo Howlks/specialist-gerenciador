@@ -18,6 +18,7 @@ import { type GitHubCountsSource, createGitHubCounts } from './github-counts.ts'
 import { PRODUCT_REPO, readGithubCounts } from '@specialist-agent/core/github-repo'
 import { type ReleaseReader, createReleaseReader } from './release-diff.ts'
 import { type SecurityReports, createSecurityReports } from './security-report.ts'
+import { createSkillMaker, readSkillAnswers, readSkillTo } from './skill-create.ts'
 import { texts } from './lang.ts'
 import type { CallContext } from './server.ts'
 import type { System } from './system.ts'
@@ -88,6 +89,13 @@ const settingId = (v: unknown): string => {
   return id
 }
 
+/** The answers and the targets of "Criar", by their strict shape (manager/create-skill-screen.md R4): anything else is a 400. */
+const skillAnswers = (v: unknown) => readSkillAnswers(v) ?? fail('answers')
+const skillTo = (v: unknown) => readSkillTo(v) ?? fail('to')
+function fail(what: string): never {
+  throw new ArgumentError(what)
+}
+
 /** Where a job came from, in its `job` line of the log. */
 type JobSource = 'window' | 'site' | 'connector' | 'link' | 'terminal'
 /** A pending request in the agent comes from the MCP connector (`/api/request`, source `app`) or from a call without the window key (`link`). */
@@ -134,6 +142,7 @@ export function createRpc(d: RpcDeps) {
     createDriveBackup({ ctx, catalog: () => c.catalog, store: () => account.backupStore(), computer: () => account.computer(), driveError: (e) => account.driveError(e), jobsBusy: () => c.jobs.busy() })
   const github = d.github ?? createGitHubCounts({ fetch: d.fetch })
   const releases = d.releases ?? createReleaseReader({ exec: () => c.exec, net: () => !process.env.SA_NO_NET })
+  const skills = createSkillMaker(ctx)
 
   /** Runs only with the window key. Without it, stores the request for the window to show and refuses the call. */
   function inWindow(action: RequestAction | null, ids: string[] = []) {
@@ -431,6 +440,15 @@ export function createRpc(d: RpcDeps) {
     // The live star and fork counts of the product repository (community.md R14, R15): reads only, no key, no argument.
     // The repository is the feed's, never one the window names, so the call cannot point the agent at another address.
     githubCounts: async () => github.get(readGithubCounts(c.feed?.github)?.repo ?? PRODUCT_REPO),
+    // "Criar" (manager/create-skill-screen.md R2 to R4): the preview reads only and needs no key; the save needs it. The window
+    // sends answers and AI names, never a path.
+    skillPreview: async (answers, to) => skills.preview(skillAnswers(answers), skillTo(to)),
+    skillCreate: async (answers, to) => {
+      // A wrong shape is a 400 with or without the key (R19); then the key.
+      const [a, dest] = [skillAnswers(answers), skillTo(to)]
+      inWindow(null)
+      return skills.create(a, dest)
+    },
   }
 
   const methods = new Set(Object.keys(handlers))

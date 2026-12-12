@@ -13,6 +13,7 @@ const NAV: [View, IconName][] = [
   ['web', 'globe'],
   ['discover', 'compass'],
   ['packs', 'layers'],
+  ['create', 'spark'],
   ['usage', 'chart'],
   ['activity', 'queue'],
   ['pc', 'cpu'],

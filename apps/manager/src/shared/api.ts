@@ -28,6 +28,10 @@ import type {
   SecurityReport,
   SecurityReportSave,
   Settings,
+  SkillAnswers,
+  SkillCreateResult,
+  SkillPreview,
+  SkillTo,
   SettingsResult,
   UsageByDays,
   WebExportResult,
@@ -117,6 +121,10 @@ export interface SaCalls {
   settingOn(id: string): Promise<Job | null>
   /** The live star and fork counts of the product repository, asked by the agent (community.md R14, R15); null when none is known. */
   githubCounts(): Promise<GitHubCounts | null>
+  /** The "Criar" screen's draft, checks and target files; reads only, no key (manager/create-skill-screen.md R2). */
+  skillPreview(answers: SkillAnswers, to: SkillTo): Promise<SkillPreview>
+  /** Saves the skill in every chosen folder or in none, never replacing; only with the window key (R4). */
+  skillCreate(answers: SkillAnswers, to: SkillTo): Promise<SkillCreateResult>
 }
 
 /** Where a request that came in the window's address came from, for the `job` line of the log (log.md R11). */
@@ -174,6 +182,7 @@ const CALL_NAMES: Record<keyof SaCalls, true> = {
   backupList: true, backupNow: true, backupPlan: true, backupRestore: true,
   hooksAndPermissions: true, settingOff: true, settingOn: true,
   githubCounts: true,
+  skillPreview: true, skillCreate: true,
 }
 export const CALLS = Object.keys(CALL_NAMES) as (keyof SaCalls)[]
 

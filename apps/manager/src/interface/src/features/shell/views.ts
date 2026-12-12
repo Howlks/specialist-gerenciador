@@ -2,6 +2,7 @@
 import type { FC } from 'react'
 import type { View } from '../../state/store'
 import { ActivityBody, ActivityTop } from '../activity/ActivityScreen'
+import { CreateBody, CreateTop } from '../create/CreateScreen'
 import { DiscoverBody, DiscoverTop } from '../discover/DiscoverScreen'
 import { InstalledBody, InstalledTop } from '../installed/InstalledScreen'
 import { PacksBody, PacksTop } from '../packs/PacksScreen'
@@ -15,6 +16,7 @@ export const VIEWS: Record<View, { Top: FC; Body: FC }> = {
   web: { Top: WebTop, Body: WebBody },
   discover: { Top: DiscoverTop, Body: DiscoverBody },
   packs: { Top: PacksTop, Body: PacksBody },
+  create: { Top: CreateTop, Body: CreateBody },
   usage: { Top: UsageTop, Body: UsageBody },
   activity: { Top: ActivityTop, Body: ActivityBody },
   pc: { Top: PcTop, Body: PcBody },

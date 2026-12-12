@@ -41,6 +41,7 @@ describe('window in demo mode', () => {
       [/Na web/, 'Na web'],
       [/Descobrir/, 'Descobrir'],
       [/Packs/, 'Packs'],
+      [/Criar/, 'Criar uma skill'],
       [/Uso/, 'Uso'],
       [/Fila/, 'Fila'],
       [/Meu PC/, 'Meu PC'],

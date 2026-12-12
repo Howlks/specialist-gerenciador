@@ -387,6 +387,36 @@ export type { HooksView, HookView, HookRun, PermissionView, ModeView, StashedVie
 /** `saveSecurityReport`: the file written, or `ok: false` when the person closed the folder dialog. */
 export type SecurityReportSave = { ok: true; path: string } | { ok: false }
 
+/** The answers of the "Criar" screen, the same as `skill create`'s (core/create-skill.md R1, manager/create-skill-screen.md R1). */
+export interface SkillAnswers {
+  name: string
+  description: string
+  steps: string[]
+  examples?: string[]
+  manual?: boolean
+}
+
+/** Where the skill goes: AI names only, never a path (R3). */
+export interface SkillTo {
+  ais: Ai[]
+}
+
+/** `skillPreview` (R2): the draft of `prepareSkill`, the AIs present and the files the save would write, with `~`. */
+export interface SkillPreview {
+  text: string | null
+  answerErrors: { field: 'name' | 'description' | 'steps' | 'examples'; id: string }[]
+  format: { errors: { id: string }[]; warnings: { id: string }[] }
+  security: { level: 'ok' | 'atencao' | 'risco'; findings: { id: string; level: 'info' | 'atencao' | 'risco'; line: number | null; excerpt: string }[] }
+  tokens: number
+  blocked: boolean
+  present: Ai[]
+  files: string[]
+}
+
+export type SkillCreateError = 'answers' | 'blocked' | 'exists' | 'no-folder' | 'write-failed' | 'no-target' | 'absent'
+/** `skillCreate` (R4): the new files, or why nothing was written, with the paths in question. */
+export type SkillCreateResult = { ok: true; files: string[] } | { ok: false; error: SkillCreateError; paths: string[] }
+
 export interface Feed {
   versao?: number
   geradoEm?: string

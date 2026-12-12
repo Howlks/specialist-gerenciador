@@ -99,7 +99,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Supporters list](site/supporters.md)
 - [Trending this week](site/trending-week.md)
 
-### manager (30)
+### manager (31)
 
 - [Agent self-update](manager/agent-self-update.md)
 - [App window, PWA and no-agent screen](manager/app-window-pwa-no-agent.md)
@@ -108,6 +108,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [Claude Code version and the Update Claude button](manager/claude-code-version.md)
 - [Community in the window](manager/community.md)
 - [Confirmation in the window](manager/window-confirmation.md)
+- [Create a skill: the manager screen](manager/create-skill-screen.md)
 - [Details drawer, security and media](manager/drawer-and-media.md)
 - [Discover screen](manager/discover-screen.md)
 - [Drive backup and export](manager/drive-backup-and-export.md) — partial

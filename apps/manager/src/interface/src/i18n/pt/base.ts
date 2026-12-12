@@ -62,6 +62,7 @@ export const base = {
   'nav.installed': 'Instalados',
   'nav.discover': 'Descobrir',
   'nav.packs': 'Packs',
+  'nav.create': 'Criar',
   'nav.usage': 'Uso',
   'nav.activity': 'Fila',
   'nav.pc': 'Meu PC',

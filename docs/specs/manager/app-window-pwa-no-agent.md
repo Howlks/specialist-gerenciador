@@ -22,7 +22,7 @@ R11. Without the agent (network failure in `boot`), the window shows "O agente e
 R12. This screen does not use React and picks the language from the browser: Portuguese if any language starts with `pt`, otherwise English.
 R13. The window receives events through SSE. If the connection drops, the banner "Sem conexão com o agente. Tentando de novo..." (Lost connection to the agent. Retrying...) shows. When the agent comes back (`ready` event), the page reloads.
 R14. Shortcuts: `Esc` closes the modal or, with no modal, the drawer. `Ctrl/Cmd+F` focuses the screen's search (`main input[data-search]`); without that field, the browser search opens.
-R15. Side menu: "Instalados" (Installed), "Na web" (On the web), "Descobrir" (Discover), "Packs", "Uso" (Usage), "Fila" (Activity), "Meu PC" (My PC), "Ajustes" (Settings). Installed shows the number of updates (or the total); Fila (Activity) shows the active jobs.
+R15. Side menu: "Instalados" (Installed), "Na web" (On the web), "Descobrir" (Discover), "Packs", "Criar" (Create, `create-skill-screen.md` R1), "Uso" (Usage), "Fila" (Activity), "Meu PC" (My PC), "Ajustes" (Settings). Installed shows the number of updates (or the total); Fila (Activity) shows the active jobs.
 R16. Side footer: "Apoiar" (Support) (`<site>/support`), "Cursos" (Courses) (`<site>/#cursos`, only if the feed brings `cursos`) and "Site" (Website). No ads.
 R17. Switching screens scrolls back to the top.
 R18. The no-agent screen sets the title `Specialist Agent` and says to open it from the computer shortcut (Start menu, Applications or Launchpad).
