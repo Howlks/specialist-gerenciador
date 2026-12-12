@@ -67,6 +67,8 @@ export interface CatalogItem extends CoreItem {
 export interface Pack extends CorePack {
   goal: string
   tema: string
+  /** The cover's address on the site, chosen by the data build (site/pack-cover.md R3). */
+  cover?: string
   pitch?: string
   videos?: CreatorVideo[]
   previa?: Preview

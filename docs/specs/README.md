@@ -79,7 +79,7 @@ Alongside the stages: [English names](planned/english-names.md), one phase per P
 - [News page](site/news.md)
 - [Newsletter pages](site/newsletter.md)
 - [One click (`specialist-agent://` links)](site/one-click.md)
-- [Pack cover](site/pack-cover.md) — partial
+- [Pack cover](site/pack-cover.md)
 - [Pack page](site/pack-page.md)
 - [Packs](site/packs.md)
 - [Preview and creator videos](site/preview-and-videos.md)

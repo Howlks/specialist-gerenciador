@@ -1,11 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Pack } from '../../../../shared/catalog'
 import { Got, Tag, VerdictTag } from '../../components/Badges'
 import { Bar, Empty } from '../../components/Blocks'
 import { Button } from '../../components/Button'
 import { Chip, Chips } from '../../components/Chip'
 import { Minis } from '../../components/Minis'
-import { isAdvanced, securityLevel } from '../../lib/catalog'
+import { isAdvanced, packCoverSrc, securityLevel } from '../../lib/catalog'
 import { installedIds } from '../../state/derived'
 import { useActions, useI18n, useUi } from '../../state/context'
 import { AdvancedPackNotice } from '../advanced/AdvancedNotice'
@@ -21,6 +21,17 @@ export function PacksTop() {
   return <TopBar title={t('nav.packs')} sub={t('packs.sub', total)} />
 }
 
+/**
+ * The cover, from the site, above the theme (R18): empty `alt` (the name is in the title), the 1200 by 630 size so the card
+ * does not jump, loaded only near the screen, no referrer. Without network or with a broken file it leaves the card.
+ */
+function PackCover({ p }: { p: Pack }) {
+  const [failed, setFailed] = useState(false)
+  const src = packCoverSrc(p)
+  if (!src || failed) return null
+  return <img className={s.cover} src={src} alt="" width={1200} height={630} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+}
+
 function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
   const { t, tx, ptx, lab, lang } = useI18n()
   const a = useActions()
@@ -33,6 +44,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
   const action = got.length ? t('a.completeN', miss.length) : t('a.installPack')
   return (
     <article className={s.pack}>
+      <PackCover p={p} />
       <div className={s.row}>
         <Tag>{lab('temas', p.tema)}</Tag>
         {isAdvanced(p) || mods.some((id) => isAdvanced(byId[id])) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
