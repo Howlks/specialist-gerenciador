@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, gonePage, main, mergeContributors, npmVersion, readInputs, repoStats, shownPacks } from '../../../scripts/data.mjs'
+import { PRODUCT_REPO, checkPixFields, checkSupportConfig, contributorList, discussionInfo, generateData, gonePage, main, mergeContributors, npmVersion, readInputs, releaseList, releaseNotes, repoStats, shownPacks } from '../../../scripts/data.mjs'
 import { validateCatalog, validateFilters } from '../../../scripts/validate.mjs'
 import { COVER_HEIGHT, COVER_MAX_BYTES, COVER_WIDTH, coverProblems, pngSize, readCovers } from '../../../scripts/covers.mjs'
 import { buildPublicCatalog } from '../../../scripts/public-catalog.mjs'
@@ -186,6 +186,34 @@ describe('data build', () => {
     expect(await repoStats(reply(403, { message: 'API rate limit exceeded' }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
     expect(await repoStats(reply(200, { stargazers_count: -1, forks_count: 1.5 }))).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
     expect(await repoStats((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toEqual({ repo: PRODUCT_REPO, stars: null, forks: null })
+  })
+  it('releases: version 3 or newer, no draft or pre-release, with the notes but the install ones; empty on any error, no token (news.md R3)', async () => {
+    const asked: [string, RequestInit][] = []
+    const reply = (status: number, body: unknown) =>
+      (async (url: string, init: RequestInit) => {
+        asked.push([url, init])
+        return new Response(JSON.stringify(body), { status })
+      }) as unknown as typeof fetch
+    const body = '### New features · Novidades\n\n- **Bold** item\n- Other\n\n### How to install · Como instalar\n\n- irm x | iex\n'
+    expect(releaseNotes(body)).toEqual(['Bold item', 'Other'])
+    expect(releaseNotes('### Fixes\n- a\n- b\n- c\n- d\n- e\n- f\n- g')).toHaveLength(6)
+    expect(releaseNotes(undefined)).toEqual([])
+    const url = (v: string) => `https://github.com/Howlks/specialist-gerenciador/releases/tag/v${v}`
+    const list = [
+      { tag_name: 'v3.21.0', published_at: '2026-12-12T04:20:35Z', html_url: url('3.21.0'), body },
+      { tag_name: 'v3.22.0-beta', published_at: '2026-12-12T05:00:00Z', html_url: url('3.22.0-beta'), body },
+      { tag_name: 'v3.20.1', published_at: '2026-12-12T04:00:00Z', html_url: url('3.20.1'), draft: true },
+      { tag_name: 'v3.20.0', published_at: '2026-12-12T04:00:00Z', html_url: url('3.20.0'), prerelease: true },
+      { tag_name: 'v2.9.0', published_at: '2026-10-01T00:00:00Z', html_url: url('2.9.0') },
+      { tag_name: 'v3.19.0', published_at: 'ontem', html_url: url('3.19.0') },
+      { tag_name: 'v3.18.0', published_at: '2026-12-11T00:00:00Z', html_url: 'https://evil.example/x' },
+    ]
+    expect(await releaseList(reply(200, list))).toEqual([{ version: '3.21.0', date: '2026-12-12', url: url('3.21.0'), notes: ['Bold item', 'Other'] }])
+    expect(asked[0]![0]).toBe('https://api.github.com/repos/Howlks/specialist-gerenciador/releases?per_page=30')
+    expect(JSON.stringify(asked[0]![1].headers)).not.toMatch(/authorization/i)
+    expect(await releaseList(reply(403, { message: 'API rate limit exceeded' }))).toEqual([])
+    expect(await releaseList(reply(200, { message: 'not a list' }))).toEqual([])
+    expect(await releaseList((async () => { throw new Error('offline') }) as unknown as typeof fetch)).toEqual([])
   })
   it('contributors: code authors without bots, then the approved pack authors; null on any error, no token (community-hub.md R8)', async () => {
     const A = 'https://avatars.githubusercontent.com/u/'

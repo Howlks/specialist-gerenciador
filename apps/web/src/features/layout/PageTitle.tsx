@@ -14,6 +14,7 @@ import { ownTitle, subscribeOwnTitle, type OwnTitle } from './page-title'
 const TITLES: Record<string, Key> = {
   '/explore': 'nav.explore',
   '/packs': 'nav.packs',
+  '/news': 'nav.news',
   '/pack': 'rp.title',
   '/account': 'account.page',
   '/community': 'nav.community',

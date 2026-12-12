@@ -35,15 +35,15 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 
 ## Files
 
-- `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:220` — `checkProfiles`, after the public catalog (R1, R2)
+- `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:257` — `checkProfiles`, after the public catalog (R1, R2)
 - `packages/core/src/profile-showcase.ts` (new) — `PROFILE_TASKS`, `curatedProfileProblems`, `readCuratedProfiles`, `profileImportCommand`, `profileTaskOfTheme` and the re-exported `profilePreview` (R1, R2, R11 to R14, R19)
 - `.github/ISSUE_TEMPLATE/profile.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `profile` label (R3, R4)
 - `scripts/community.mjs:56` — `buildCommunity`; `:71` — query with `reactions`; `:120` — `searchIssues` (R4 to R9)
 - `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card, preview and chips (R10 to R15); `packages/core/src/community.ts:46` — `readCommunityPacks`, model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `submitProfileUrl` next to `submitPackUrl` (R10, with R3)
-- `apps/web/src/features/layout/PageTitle.tsx:20` — `title.profiles`; `apps/web/src/lib/seo.ts:10` — `SITE_ROUTES` (R10); `apps/web/src/features/community/CommunityHub.tsx:66` — `hubProfiles`; `apps/web/src/features/packs/Packs.tsx:142` — `pf.packsLink` (R10)
+- `apps/web/src/features/layout/PageTitle.tsx:21` — `title.profiles`; `apps/web/src/lib/seo.ts:10` — `SITE_ROUTES` (R10); `apps/web/src/features/community/CommunityHub.tsx:66` — `hubProfiles`; `apps/web/src/features/packs/Packs.tsx:142` — `pf.packsLink` (R10)
 - `apps/web/src/features/packs/ImportCode.tsx:33` — `loadProfile`, reading `SAP-`, and `apps/web/src/features/profiles/ReceivedProfile.tsx` (R17); `apps/web/src/features/find-pack/FindBox.tsx:31` — `profileTaskOfTheme`, the link (R19)
-- `apps/web/src/lib/i18n/texts/index.ts:32` — `...profiles` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission (with R3)
+- `apps/web/src/lib/i18n/texts/index.ts:33` — `...profiles` (R16); `CONTRIBUTING.md` and `docs/COMMUNITY.md` — profile submission (with R3)
 
 ## Tests
 
