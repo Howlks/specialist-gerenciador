@@ -6,7 +6,7 @@
 //   catalog/app.json      app feed for the computer (only public data), with the sha256 of catalog/catalog.json
 //   catalog/cursos.json   public courses (titles and preview videos)
 //   catalog/npm.json      version 3 or newer of specialist-agent published on npm, or empty
-//   catalog/repo.json     the product repository on GitHub with its stars, forks and contributors (null without internet),
+//   catalog/repo.json     the product repository on GitHub with its stars, forks, contributors and releases (null or empty without internet),
 //                         and its Discussions categories (null without GITHUB_TOKEN)
 //   catalog/community.json  the approved community packs the site shows, with generatedAt (published as /community.json)
 //   catalog/newsletter.json  the published newsletters of data/newsletter/, newest first, the body as blocks
@@ -60,6 +60,43 @@ export async function repoStats(f = globalThis.fetch, ms = 5000, repo = PRODUCT_
     return { repo, stars: n(j?.stargazers_count), forks: n(j?.forks_count) };
   } catch {
     return none;
+  }
+}
+
+/** How many releases of the product the news page gets (site/news.md R3). */
+export const RELEASES = 30;
+
+/**
+ * The bullets of a release body, apart from the install ones: the lines starting with "- " under every heading but
+ * "How to install" / "Como instalar", without bold marks, at most 6 (site/news.md R3).
+ */
+export function releaseNotes(body) {
+  const notes = [];
+  let install = false;
+  for (const line of String(body || "").split(/\r?\n/)) {
+    if (/^#{1,6}\s/.test(line)) install = /install|instalar/i.test(line);
+    else if (!install && line.startsWith("- ")) notes.push(line.slice(2).replace(/\*\*/g, "").trim());
+  }
+  return notes.filter(Boolean).slice(0, 6);
+}
+
+/**
+ * The newest releases of the product (version 3 or newer, no draft or pre-release), from the public GitHub API without a
+ * token: `{ version, date, url, notes }`, newest first. Offline or error: an empty list (site/news.md R3).
+ */
+export async function releaseList(f = globalThis.fetch, ms = 5000, repo = PRODUCT_REPO) {
+  try {
+    const r = await f(`https://api.github.com/repos/${repo}/releases?per_page=${RELEASES}`, { signal: AbortSignal.timeout(ms), headers: { accept: "application/vnd.github+json" } });
+    if (!r.ok) return [];
+    const list = await r.json();
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((x) => x && !x.draft && !x.prerelease && /^v?\d+\.\d+\.\d+$/.test(String(x.tag_name)) && Number(String(x.tag_name).replace(/^v/, "").split(".")[0]) >= 3)
+      .filter((x) => /^\d{4}-\d{2}-\d{2}T/.test(String(x.published_at)) && /^https:\/\/github\.com\//.test(String(x.html_url)))
+      .map((x) => ({ version: String(x.tag_name).replace(/^v/, ""), date: String(x.published_at).slice(0, 10), url: String(x.html_url), notes: releaseNotes(x.body) }))
+      .slice(0, RELEASES);
+  } catch {
+    return [];
   }
 }
 
@@ -304,17 +341,18 @@ export async function main() {
   const itemIds = new Set(output.catalogo.itens.map((m) => m.id));
   // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
   const giscusId = String(readJson("data/config.json", ROOT)?.comunidade?.giscus?.categoriaId ?? "");
-  const [versao, repo, contributors, discussions] = await Promise.all([
+  const [versao, repo, contributors, discussions, releases] = await Promise.all([
     npmVersion(),
     repoStats(),
     contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds),
     discussionInfo(globalThis.fetch, 5000, PRODUCT_REPO, process.env.GITHUB_TOKEN || "", giscusId),
+    releaseList(),
   ]);
   write("catalog/catalog.json", output.catalogo);
   write("catalog/app.json", { ...output.app, ...githubOf(repo) });
   write("catalog/cursos.json", output.cursos);
   write("catalog/npm.json", { pacote: "specialist-agent", versao });
-  write("catalog/repo.json", { ...repo, contributors, discussions });
+  write("catalog/repo.json", { ...repo, contributors, discussions, releases });
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
   write("catalog/community.json", communityFeed);
   write("catalog/newsletter.json", output.newsletter);

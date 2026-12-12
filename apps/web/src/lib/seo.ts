@@ -7,7 +7,7 @@ import type { PublicConfig } from '@/lib/config'
 import { weekParts, type IssueSummary } from '@/lib/newsletter'
 
 /** The routes of the (site) group besides the home page, in sitemap order. */
-export const SITE_ROUTES = ['/explore', '/packs', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/badge'] as const
+export const SITE_ROUTES = ['/explore', '/packs', '/news', '/community', '/profiles', '/setup', '/how-it-works', '/support', '/badge'] as const
 
 /** Alternate languages of a route: `<route>?lang=pt`, `<route>?lang=en` and the route itself as `x-default` (the sitemap uses the same). */
 export const routeAlternates = (route: string) => ({ 'pt-BR': `${route}?lang=pt`, en: `${route}?lang=en`, 'x-default': route })
@@ -26,6 +26,12 @@ export const newsletterRoute = (week: string) => `${NEWSLETTER_ROUTE}/${week}`
 
 /** The RSS feed of the published newsletters, a file and not a page (site/newsletter.md R10). */
 export const NEWSLETTER_FEED = '/newsletter.xml'
+
+/** The news page (site/news.md R1). */
+export const NEWS_ROUTE = '/news'
+
+/** The JSON Feed of the news page, a file and not a page (site/news.md R8). */
+export const NEWS_FEED = '/feed.json'
 
 /** The default share image; a page with an image of its own passes it to routeMetadata (site/pack-page.md R11). */
 export const DEFAULT_IMAGE = '/og.png'

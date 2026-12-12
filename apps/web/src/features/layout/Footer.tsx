@@ -4,7 +4,7 @@ import { CATALOG } from '@/lib/catalog'
 import { useConfig } from '@/lib/config-context'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { legalLink } from '@/lib/pages'
-import { NEWSLETTER_ROUTE } from '@/lib/seo'
+import { NEWS_ROUTE, NEWSLETTER_ROUTE } from '@/lib/seo'
 import { Logo } from '@/components/Logo'
 import { useHasApp } from '../app/useHasApp'
 import { useWindows } from '../windows/WindowsProvider'
@@ -33,6 +33,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
             <b>{T.t('foot.product')}</b>
             <Link href="/explore">{T.t('nav.explore')}</Link>
             <Link href="/packs">{T.t('nav.packs')}</Link>
+            <Link href={NEWS_ROUTE}>{T.t('nav.news')}</Link>
             <Link href="/setup">{T.t('nav.setup')}</Link>
             {hasApp && (
               <button type="button" onClick={() => open('app')}>
