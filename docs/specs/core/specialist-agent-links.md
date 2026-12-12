@@ -35,7 +35,7 @@ R20. Every agent from this version on reads both names of each action. A link wi
 - `packages/core/src/link.ts:47` — `readLink`
 - `packages/core/src/link.ts:96` — `buildLink` and `requestPath` (`:102`)
 - `packages/cli/src/commands/link.ts:11` — the `link` command
-- `packages/cli/src/args.ts:158` — `checkFlags`, which always accepts `--help` and `--version`
+- `packages/cli/src/args.ts:161` — `checkFlags`, which always accepts `--help` and `--version`
 - `packages/cli/src/agent/systems.ts:14` — protocol key and command on Windows (lines 218 and 220)
 - `packages/cli/src/agent/systems.ts:344` — Mac applet and Linux `.desktop` (line 403)
 - `packages/cli/src/agent/installation.ts:203` — `registerProtocol` and `removeProtocol` (`:227`)

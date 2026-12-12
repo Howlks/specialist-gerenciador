@@ -34,6 +34,7 @@ function general(version: string) {
   row('profile [nome]', 'Liga só o que a tarefa usa (video, web, dados, jogos...)')
   row('project', 'Confere o specialist.json do projeto e instala o que falta')
   row('report', 'Relatório de segurança do que está instalado nas IAs')
+  row('geo ask <arquivo>', 'Pergunta a outras IAs com a sua chave, digitada só aqui')
   row('help [comando]', 'Mostra esta ajuda')
   row('version', 'Mostra a versão', '--version')
   say()
@@ -281,6 +282,23 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
     say(`    ${CLI} report`)
     say(`    ${CLI} report --file security-report.md`)
     say(`    ${CLI} report --ai claude --json --no-fail`)
+  },
+  geo() {
+    say(`  ${c.bold(`${CLI} geo ask <arquivo de perguntas .json>`)}`)
+    say('  Faz as perguntas da skill "Marca nas respostas das IAs" à OpenAI, ao Gemini e à Perplexity com a SUA chave')
+    say('  de API de cada empresa, que cobra direto na sua conta. Rode você mesmo, numa janela de terminal sua: a IA do chat')
+    say('  não roda este comando. Cada chave é pedida numa tela que não mostra o que você digita (Enter vazio pula a IA),')
+    say('  fica só na memória deste programa e vai só para o endereço oficial daquela empresa. Antes de enviar, mostra o')
+    say('  plano (IAs, modelos, número de pedidos cobrados) e pergunta [s/N]. As respostas vão para <nome>.answers.json,')
+    say('  ao lado das perguntas, sem as chaves. Não aceita chave por argumento, variável de ambiente nem arquivo, e não')
+    say('  roda fora de um terminal de verdade nem com proxy ligado.')
+    say()
+    say('  ' + c.bold('Formato das perguntas'))
+    say('    { "brand": "Minha Marca", "questions": ["pergunta 1", "pergunta 2"], "models": { "openai": "<id>" } }')
+    say('  De 1 a 10 perguntas. "brand" e "models" são opcionais.')
+    say()
+    say('  ' + c.bold('Exemplo'))
+    say(`    npx -y ${CLI}@<versão> geo ask brand-in-ai-answers-minha-marca-2026-12-12.questions.json`)
   },
   version() {
     say(`  ${c.bold(`${CLI} version`)}  ${c.dim('--version')}`)

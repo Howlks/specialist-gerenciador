@@ -33,7 +33,7 @@ R16. Auto-Editor installs with `pip` the exact PyPI version (`auto-editor==31.12
 - `data/seguranca-revisao.json` — the reviews of the in-house items (R9)
 - `apps/web/public/covers/geo-brand-visibility.png`, `apps/web/public/covers/local-video-cuts.png` — the covers (R7, R14)
 - `packages/core/src/hardware.ts:265` — `verdictCode`, with `req.from` (R15); `apps/web/src/features/packs/PackCard.tsx:53` — the pack verdict; `apps/manager/src/interface/src/features/drawer/CatalogDetails.tsx:54` — "Depende do" in the manager
-- `tests/test-house-skills.mjs:23` — `frontMatter` (R1); `:37` — `unnegatedPromises` (R6); `:168` — `CUTS_NOTE` (R12); `:174` — `unnegatedReach` (R13)
+- `tests/test-house-skills.mjs:23` — `frontMatter` (R1); `:37` — `unnegatedPromises` (R6); `:214` — `CUTS_NOTE` (R12); `:220` — `unnegatedReach` (R13)
 - `docs/CURATION.md` — "In-house skill": how to add the next one
 
 ## Tests
@@ -47,7 +47,7 @@ R16. Auto-Editor installs with `pip` the exact PyPI version (`auto-editor==31.12
 - The scan of an in-house item reads the whole repository (up to 1,500 files), not only `skills/<id>/`: a finding anywhere in the repository reaches its seal, and only the R9 review explains it. No per-folder scan (`scripts/security.mjs:57`).
 - `skills add` installs the default branch's HEAD, not a released commit (R25 of `core/install-plan.md` covers only `repo` and `skilldir`), and clones the whole repository, shallow, to copy one folder. The same holds for every `skills add` item.
 - R6 and R13 are checked by the root test, not by the build: a new in-house pack is covered only once the test names it (the UGC ad pack is, in `ugc-ad-pack.md`).
-- The skill measures only the running model: asking ChatGPT, Gemini or Perplexity needs paid APIs or a sign-in. geo-seo-claude asks no AI either; it reads the site and the web.
+- On its own the skill measures only the running model. Asking OpenAI, Gemini or Perplexity is its optional step 4b, with the user's own keys typed in `geo ask` (`core/cli-geo-ask.md`), never in the chat. geo-seo-claude asks no AI; it reads the site and the web.
 - On Windows, `install-win.sh` installs the Python libraries with `pip install --user`, not in a separate environment as `install.sh` does; `msgWin` says so.
 - Left out: `nowork-studio/notfair-plugin` (its `geo-optimizer`): the plugin brings 46 skills and registers a hosted MCP connection to notfair.co with sign-in, and the skill loads files outside its folder, so it cannot install alone. `cc-templates` is already in the catalog; its GEO template is one pick in its list.
 - The verdict cannot say how long a transcription takes: it judges the card and the memory, not the video's length or the model size. `video-cuts` inherits Whisper's verdict even when the user transcribes with Auto-Editor, whose whisper.cpp runs on the processor (R16), and Auto-Editor's own verdict (`any`) says nothing about its transcription, because `req` cannot ask for RAM without a video memory value. The skill's 60-second timing (R11) and the item notes carry what the verdict cannot.

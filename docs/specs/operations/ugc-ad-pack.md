@@ -22,7 +22,7 @@ R7. The pack `ugc-ad-made-with-ai` has `house: 1`, theme `midia`, mods `ugc-vide
 - `data/catalogo.json` — the item `ugc-video-ad` and the pack `ugc-ad-made-with-ai` (R7); `data/added.json` — their entry day
 - `data/seguranca-revisao.json` — the review of the in-house item, at `atencao` (house-skills R9)
 - `apps/web/public/covers/ugc-ad-made-with-ai.png` — the cover, with no text (R7)
-- `tests/test-house-skills.mjs:281` — `AI_LABEL` (R2); `:283` — `UGC_NOTE` (R6); `:290` — `codeSpans` (R6)
+- `tests/test-house-skills.mjs:327` — `AI_LABEL` (R2); `:329` — `UGC_NOTE` (R6); `:336` — `codeSpans` (R6)
 - `docs/CURATION.md` — "In-house skill", rule 7: made with AI
 
 ## Tests

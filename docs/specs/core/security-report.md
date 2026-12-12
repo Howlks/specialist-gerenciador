@@ -26,7 +26,7 @@ R11. Every text exists in Portuguese and English and does not use "seguro", "seg
 - `packages/core/src/node/context-controller.ts:168` — `withoutManagerItems`; `:161` `unreadableReason`, the fixed reason of an unreadable file; `:217` `managerSignals`, the manager connector's signals, which the library skips as its own old name; `:250` the controller's `securityReport` (R1, R2, R5, R8, R10)
 - `packages/core/src/node/security-report.ts:15` — `inLanguage`; `:27` `reportMarkdown`; `:36` `homeTilde`; `:52` `writeReportFile`; `:63` `saveReportIn` (R5, R6, R9)
 - `packages/cli/src/commands/report.ts:38` — `report`: flags, output, file and exit code (R1, R6, R8)
-- `packages/cli/src/args.ts:114` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
+- `packages/cli/src/args.ts:115` — `report` and its flags; `packages/cli/src/help.ts` — `report` topic
 - `apps/manager/src/agent/security-report.ts:21` — `createSecurityReports`, the window's read and save (R9)
 - `apps/manager/src/agent/rpc.ts:373-374` — `securityReport` and `saveSecurityReport`, the save with the key (R9)
 - `apps/manager/src/interface/src/features/installed/SecurityReport.tsx:118` — `SecurityReportModal`, the view (R9)

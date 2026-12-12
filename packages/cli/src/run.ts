@@ -17,6 +17,7 @@ import { cmdProfile } from './commands/profile.ts'
 import { cmdProject } from './commands/project.ts'
 import { cmdRemove } from './commands/remove.ts'
 import { cmdReport } from './commands/report.ts'
+import { cmdGeo } from './commands/geo.ts'
 import { runPro } from './commands/pro.ts'
 import { loadCliCatalog, readVersion } from './context.ts'
 import { printHelp } from './help.ts'
@@ -96,6 +97,8 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
     case 'report':
       if (rest.length) throw new UsageError(`O comando report não recebe "${rest[0]}". Use --ai, --file, --json, --no-fail e --update.`)
       return cmdReport(flags)
+    case 'geo':
+      return cmdGeo(rest)
     default:
       return 1
   }
@@ -103,6 +106,8 @@ async function execute(command: Command, rest: string[], flags: Flags, version: 
 
 export async function run(argv: readonly string[]): Promise<number> {
   useManagerLanguage()
+  // geo reads its own arguments and never shows them back: a key typed there by mistake reaches no error message.
+  if (String(argv[0] ?? '').toLowerCase() === 'geo') return cmdGeo(argv.slice(1))
   let parsed
   try {
     parsed = parseArgs(argv)

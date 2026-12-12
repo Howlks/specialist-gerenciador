@@ -42,7 +42,7 @@ R23. With `feedUrl`, `downloadCatalog`, after R12 and R13, downloads the site fe
 - `packages/core/src/node/catalog.ts:23` — `loadCatalog`
 - `packages/core/src/node/catalog.ts:41` — `saveCache`
 - `packages/cli/src/context.ts:55` — `getCatalog` (`--update`; the feed and the warning of R11)
-- `packages/cli/src/args.ts:55` — `--update`
+- `packages/cli/src/args.ts:56` — `--update`
 
 ## Tests
 
