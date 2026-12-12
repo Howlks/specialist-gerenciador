@@ -13,7 +13,7 @@ R1. The key comes from the repository secret `SA_YOUTUBE_API_KEY` (env of the sa
 R2. The `suggest` job runs on "Run workflow", or on the schedule with `SA_AUTOMACAO=ligada` and `SA_VIDEOS=ligado` (`operations/gates-and-secrets.md` R1, R3a). The `cleanup` job has no gate (R17).
 
 **Which items**
-R3. Rotation without a state file: the eligible items are the `data/catalogo.json` items with fewer than `MAX_VIDEOS` (6) videos, sorted by `id`. `cycle = ceil(eligible / 24)` weeks (7 for the 149 items of 2026-12-12). A run takes the eligible items whose index mod `cycle` equals `floor(now / 7 days) mod cycle`, at most 24.
+R3. Rotation without a state file: the eligible items are the `data/catalogo.json` items with fewer than `MAX_VIDEOS` (6) videos, sorted by `id`. `cycle = ceil(eligible / 24)` weeks (7 for the 150 items of 2026-12-12). A run takes the eligible items whose index mod `cycle` equals `floor(now / 7 days) mod cycle`, at most 24.
 R4. The search window is `publishedAfter = now − (cycle + 1) × 7 days`: one week of overlap, so an item that shifts slot when the eligible list changes is not missed. The repeats this brings are dropped by R8 only while the earlier comment is live: the window (7 weeks for a 6-week cycle) reaches past a comment the cleanup already deleted (R17), so a video not taken then can be suggested again.
 R5. "Run workflow" has two inputs, for a backfill: `items` (up to 24 comma-separated catalog ids, any item, in place of the rotation) and `since_days` (an integer from 1 to 365, in place of the window). An unknown id, more than 24 ids or a `since_days` out of range stops the run with exit 1 before any request.
 
