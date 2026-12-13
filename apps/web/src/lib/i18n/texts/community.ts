@@ -35,6 +35,12 @@ export const community = {
   "cp.courseOpen": ["Ver o curso", "See the course"],
   "cp.courseAsk": ["Mostrar o meu curso aqui", "Show my course here"],
   "hub.crCourse": ["tem curso", "has a course"],
+  // The creator courses on the community page (docs/specs/site/creator-courses.md R8).
+  "hub.coursesH": ["Cursos dos criadores", "Creator courses"],
+  "hub.coursesSub": ["Cursos de quem faz os vídeos do catálogo. O curso é do criador: a compra e as aulas acontecem na página de venda dele, não aqui.", "Courses by the people who make the catalog's videos. Each course belongs to its creator: buying it and the lessons happen on the creator's sales page, not here."],
+  "hub.coursesEmpty": ["Você faz vídeos sobre projetos do catálogo e tem um curso de IA? Ele pode aparecer aqui e na sua página de criador, com o botão para a sua própria página de venda. A curadoria confere o pedido; nada é cobrado.", "Do you make videos about catalog projects and have an AI course? It can show here and on your creator page, with a button to your own sales page. Our curators check the request; nothing is charged."],
+  "hub.coursesAsk": ["Mostrar o meu curso", "Show my course"],
+  "hub.courseBy": ["por", "by"],
   "hub.submitH": ["Mostre o seu setup", "Show your setup"],
   "hub.submitSub": ["A vitrine da comunidade abre com o primeiro pack aprovado. Monte o seu setup e envie: ele aparece aqui, com o seu nome.", "The community showcase opens with the first approved pack. Build your setup and send it: it shows here, with your name."],
   "hub.discH": ["Discussões no GitHub", "Discussions on GitHub"],

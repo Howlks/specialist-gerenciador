@@ -1,6 +1,6 @@
 'use client'
 // The community page (docs/specs/site/community-hub.md): the showcase only with packs, otherwise the invitation to send
-// the first one; the creators from the catalog videos; the shared packs always; the discussions, Discord and the
+// the first one; the creators from the catalog videos and their courses; the shared packs always; the discussions, Discord and the
 // contributors only when their config or data is there. Outside links only, no widget or script.
 import Link from 'next/link'
 import { useConfig } from '@/lib/config-context'
@@ -8,10 +8,13 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { Button } from '@/components/Button'
 import { Section, SectionHeader } from '@/components/Section'
 import { Community } from './Community'
+import { CourseList } from './CourseList'
 import { Creators } from './Creators'
+import { CREATOR_COURSES, type CreatorCourse } from './creator-courses'
 import { CREATORS } from './creator-pages'
 import { COMMUNITY_PACKS, avatarSrc } from './data'
 import { DISCUSSION_LINKS, discussionsUrl, type Contributor } from './hub'
+import { creatorCourseFormUrl } from './submit'
 import { SubmitButton } from './SubmitButton'
 import s from './CommunityHub.module.css'
 
@@ -43,7 +46,8 @@ function Contributors({ list }: { list: Contributor[] }) {
   )
 }
 
-export function CommunityHub() {
+/** `courses` defaults to the curated `data/creator-courses.json`; the tests pass their own list. */
+export function CommunityHub({ courses = CREATOR_COURSES }: { courses?: readonly CreatorCourse[] } = {}) {
   const T = useT()
   const packs = COMMUNITY_PACKS.length
   const creators = CREATORS
@@ -61,7 +65,20 @@ export function CommunityHub() {
       )}
       {creators.length > 0 && (
         <Section id="hubCreators" title={T.t('hub.crH')} sub={T.t('hub.crSub')}>
-          <Creators list={creators} />
+          <Creators list={creators} courses={courses} />
+        </Section>
+      )}
+      {/* The creator courses (site/creator-courses.md R8): every course with its button to the creator's sales page, or
+          the invitation to show one while the list is empty. Only with creators, because a course needs one. */}
+      {creators.length > 0 && (
+        <Section id="hubCourses" title={T.t('hub.coursesH')} sub={T.t(courses.length > 0 ? 'hub.coursesSub' : 'hub.coursesEmpty')}>
+          {courses.length > 0 && <CourseList courses={courses} withCreator />}
+          <div className="row-btns">
+            <a className="link" href={creatorCourseFormUrl(config.comunidade.repositorio)} {...OUT}>
+              {T.t('hub.coursesAsk')}
+              <span className="sr"> {T.t('hub.newTab')}</span>
+            </a>
+          </div>
         </Section>
       )}
       {packs === 0 && (

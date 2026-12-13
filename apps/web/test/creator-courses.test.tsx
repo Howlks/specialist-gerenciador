@@ -9,10 +9,11 @@ import { buildPublicConfig } from '@/lib/config'
 import { community } from '@/lib/i18n/texts/community'
 import { changeState } from '@/lib/state'
 import { CREATOR_COURSES, coursesOfChannel } from '@/features/community/creator-courses'
-import { CREATORS, creatorBySlug } from '@/features/community/creator-pages'
+import { CREATORS, creatorBySlug, slugOfChannel } from '@/features/community/creator-pages'
+import { CommunityHub } from '@/features/community/CommunityHub'
 import { CreatorPage } from '@/features/community/CreatorPage'
 import { Creators } from '@/features/community/Creators'
-import { creatorCourseUrl } from '@/features/community/submit'
+import { creatorCourseFormUrl, creatorCourseUrl } from '@/features/community/submit'
 import { generateData, readInputs } from '../../../scripts/data.mjs'
 import { Providers } from './support'
 
@@ -110,9 +111,63 @@ describe('the community list (R5)', () => {
   })
 })
 
-it('the new texts exist in both languages and do not promise safety (R7)', () => {
-  const texts = Object.entries(community).filter(([k]) => k.startsWith('cp.course') || k === 'hub.crCourse')
-  expect(texts.length).toBe(8)
+describe('"Cursos dos criadores" on the community page (R8)', () => {
+  const other = CREATORS.find((c) => c.channel !== channel)!
+  const otherName = creatorBySlug(slugOfChannel(other.channel)!)!.creator.name
+
+  it('with no course: the invitation and the empty form, no list', () => {
+    render(<Providers><CommunityHub courses={[]} /></Providers>)
+    const region = screen.getByRole('region', { name: 'Cursos dos criadores' })
+    expect(region.textContent).toContain('tem um curso de IA?')
+    expect(within(region).queryByRole('list')).toBeNull()
+    const ask = within(region).getByRole('link', { name: /^Mostrar o meu curso/ })
+    const url = new URL(ask.getAttribute('href')!)
+    expect(url.pathname).toMatch(/\/issues\/new$/)
+    expect(url.searchParams.get('template')).toBe('creator-course.yml')
+    expect(url.searchParams.get('title')).toBe('Creator course · Curso do criador: ')
+    expect(url.searchParams.has('canal')).toBe(false)
+    expect(ask.getAttribute('target')).toBe('_blank')
+    expect(ask.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(creatorCourseFormUrl('Howlks/x')).toBe('https://github.com/Howlks/x/issues/new?template=creator-course.yml&title=Creator+course+%C2%B7+Curso+do+criador%3A+')
+  })
+
+  it('every course in the file order, with the creator, the button to the sales page and the affiliate notice', () => {
+    const config = buildPublicConfig({ afiliados: { aviso: 'Link de afiliado: o projeto recebe uma parte.' } })
+    const list = [course(), course({ channel: other.channel, url: 'https://pay.kiwify.com.br/B2', host: 'pay.kiwify.com.br', title: 'Agentes na prática', affiliate: true })]
+    render(<Providers config={config}><CommunityHub courses={list} /></Providers>)
+    const region = screen.getByRole('region', { name: 'Cursos dos criadores' })
+    expect(region.textContent).toContain('a compra e as aulas acontecem na página de venda dele')
+    const [first, second] = within(region.querySelector('ul')!).getAllByRole('listitem')
+    expect(first!.textContent).toContain('Claude Code do zero')
+    expect(within(first!).getByRole('link', { name: page.creator.name }).getAttribute('href')).toBe(`/creators/${SLUG}`)
+    const open = within(first!).getByRole('link', { name: 'Ver o curso: Claude Code do zero (abre numa nova aba)' })
+    expect(open.getAttribute('href')).toBe('https://go.hotmart.com/A1')
+    expect(open.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(first!.textContent).not.toContain('Link de afiliado')
+    expect(within(second!).getByRole('link', { name: otherName })).toBeTruthy()
+    const sponsored = within(second!).getByRole('link', { name: /^Ver o curso: Agentes na prática/ })
+    expect(sponsored.getAttribute('href')).toBe('https://pay.kiwify.com.br/B2')
+    expect(sponsored.getAttribute('rel')).toBe('sponsored noopener noreferrer')
+    expect(second!.textContent).toContain('pay.kiwify.com.br · aulas em português')
+    expect(second!.textContent).toContain('Link de afiliado: o projeto recebe uma parte.')
+    expect(within(region).getByRole('link', { name: /^Mostrar o meu curso/ })).toBeTruthy()
+  })
+
+  it('in English, the English title, "by" and the default notice', () => {
+    act(() => changeState((e) => ({ ...e, lang: 'en' })))
+    render(<Providers><CommunityHub courses={[course({ affiliate: true, en: { title: 'Claude Code from zero' } })]} /></Providers>)
+    const region = screen.getByRole('region', { name: 'Creator courses' })
+    expect(within(region).getByRole('link', { name: 'See the course: Claude Code from zero (opens in a new tab)' })).toBeTruthy()
+    expect(region.textContent).toContain(`by ${page.creator.name}`)
+    expect(region.textContent).toContain('Affiliate link.')
+    expect(within(region).getByRole('link', { name: /^Show my course/ })).toBeTruthy()
+    act(() => changeState((e) => ({ ...e, lang: 'pt' })))
+  })
+})
+
+it('the new texts exist in both languages and do not promise safety (R7, R8)', () => {
+  const texts = Object.entries(community).filter(([k]) => k.startsWith('cp.course') || k === 'hub.crCourse' || k.startsWith('hub.course'))
+  expect(texts.length).toBe(13)
   for (const [, [pt, en]] of texts) {
     expect(pt && en).toBeTruthy()
     expect(`${pt} ${en}`).not.toMatch(/segur[oa]|\bsafe\b|\bsecure\b/i)

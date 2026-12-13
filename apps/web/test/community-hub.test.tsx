@@ -73,7 +73,7 @@ describe('header: the packs are a tab of Explore (site-header.md R4)', () => {
 })
 
 describe('community page: sections (R3 to R12)', () => {
-  it('with an empty config and no community pack: no showcase, the creators, the invitation with the submit button and the shared packs; no discussions, Discord or contributors', () => {
+  it('with an empty config and no community pack: no showcase, the creators, the creator courses, the invitation with the submit button and the shared packs; no discussions, Discord or contributors', () => {
     render(<Providers><CommunityHub /></Providers>)
     expect(screen.getByRole('heading', { level: 1, name: 'Comunidade' })).toBeTruthy()
     expect(section('Vitrine da comunidade')).toBeNull()
@@ -87,7 +87,7 @@ describe('community page: sections (R3 to R12)', () => {
     expect(section('Discord')).toBeNull()
     expect(section('Quem contribui')).toBeNull()
     const order = [...document.querySelectorAll('section h2')].map((h) => h.textContent)
-    expect(order).toEqual(['Criadores que mostram os itens', 'Mostre o seu setup', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
+    expect(order).toEqual(['Criadores que mostram os itens', 'Cursos dos criadores', 'Mostre o seu setup', 'Recebeu um pack de alguém?', 'Perfis por tarefa'])
     // The profile showcase links from here, not from the header (planned/profile-showcase.md R10).
     expect(within(section('Perfis por tarefa')!).getByRole('link', { name: /Ver os perfis/ }).getAttribute('href')).toBe('/profiles')
   })
