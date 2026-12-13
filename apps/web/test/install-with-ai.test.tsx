@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ITEMS, PACKS, type Item } from '@/lib/catalog'
 import { buildPublicConfig } from '@/lib/config'
 import { STATE_KEY } from '@/lib/storage'
@@ -11,7 +11,8 @@ import { _reloadState, changeState, readState } from '@/lib/state'
 import { InstallWithAI } from '@/features/app/InstallWithAI'
 import { PackPage } from '@/features/packs/PackPage'
 import { isBlocked, securityLevel } from '@/features/security/security'
-import { webPath } from '@specialist-agent/core/web-install'
+import { _resetSkillIndex } from '@/features/app/skill-index'
+import { isOfferable, skillZipFile, webPath } from '@specialist-agent/core/web-install'
 import { PT, Providers } from './support'
 
 /** The config with the agent published (site/one-click.md R1). */
@@ -219,6 +220,64 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
     renderBox([remote])
     expect(screen.getByLabelText(`Endereço do conector ${PT.name(remote)}`).textContent).toBe('https://mcp.example.com/mcp')
     expect(screen.getByRole('link', { name: 'Abrir no VS Code' }).getAttribute('href')).toBe(linkOf('vscode', remote))
+  })
+})
+
+describe('the skill .zip files in the Claude chat (R4, R6, R16)', () => {
+  const ZIP_ITEM = ITEMS.find((m) => m.env.includes('chat') && m.chat !== 'builtin' && isOfferable(m, PACKS) && securityLevel(m) && !isBlocked(m))!
+  const commit = ZIP_ITEM.seg!.commit!
+  const entry = (skill: string) => ({ id: ZIP_ITEM.id, skill, file: skillZipFile(ZIP_ITEM.id, skill, commit), bytes: 1234, license: 'MIT' })
+  const INDEX = { version: 1, skills: [entry('a-skill-with-a-rather-long-folder-name'), entry('b')] }
+  const serve = (body: unknown, ok = true) => vi.fn(async () => ({ ok, json: async () => body }))
+
+  beforeEach(() => _resetSkillIndex())
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('without /skills/index.json there is no .zip', async () => {
+    for (const fetcher of [serve(null, false), vi.fn(async () => Promise.reject(new TypeError('offline')))]) {
+      _resetSkillIndex()
+      vi.stubGlobal('fetch', fetcher)
+      act(() => changeState((e) => ({ ...e, ia: 'claude-web' })))
+      const r = renderBox([ZIP_ITEM])
+      await act(async () => {})
+      expect(fetcher).toHaveBeenCalledWith('/skills/index.json')
+      expect(document.querySelector('[data-path="zip"]')).toBeNull()
+      expect(screen.getByText('Sem caminho nesta IA')).toBeTruthy()
+      r.unmount()
+    }
+  })
+
+  it('each whole file name before its download button, the seal next to it, and the upload steps once', async () => {
+    vi.stubGlobal('fetch', serve(INDEX))
+    act(() => changeState((e) => ({ ...e, ia: 'claude-web' })))
+    renderBox([ZIP_ITEM])
+    await screen.findAllByText(/\.zip$/)
+    const names = [...document.querySelectorAll('[data-path="zip"]')]
+    expect(names.map((n) => n.textContent)).toEqual(INDEX.skills.map((s) => s.file.slice(s.file.lastIndexOf('/') + 1)))
+    for (const [n, s] of INDEX.skills.entries()) {
+      const name = names[n]!.textContent!
+      expect(name).not.toContain('…')
+      const link = screen.getByRole('link', { name: `Baixar ${name}` })
+      expect(link.getAttribute('href')).toBe(`/${s.file}`)
+      expect(link.getAttribute('download')).toBe(name)
+      expect(names[n]!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+    const row = names[0]!.closest('li[data-item]')!
+    expect(row.getAttribute('data-item')).toBe(ZIP_ITEM.id)
+    expect(within(row as HTMLElement).getByText(PT.t(`seg.b.${securityLevel(ZIP_ITEM)!}`))).toBeTruthy()
+    expect(document.querySelectorAll('[data-steps="zip"]')).toHaveLength(1)
+    expect(screen.getByText(PT.t('iwa.zipStep2'))).toBeTruthy()
+    expect(PT.t('iwa.zipStep2')).toContain('Personalizar > Skills')
+  })
+
+  it('another AI does not read the index', async () => {
+    const fetcher = serve(INDEX)
+    vi.stubGlobal('fetch', fetcher)
+    act(() => changeState((e) => ({ ...e, ia: 'claude' })))
+    renderBox([ZIP_ITEM])
+    await act(async () => {})
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-path="zip"]')).toBeNull()
   })
 })
 

@@ -80,6 +80,31 @@ if (badImages.length) {
   console.error('Export com imagem de compartilhar faltando ou errada: ' + badImages.join(', '));
   process.exit(1);
 }
+// The skill .zip files and skills/index.json (site/install-with-ai.md R15) are not in the list above: the "Publish
+// site" step writes them after this script, so skills/ is the one folder the export leaves to that step. A skills/
+// already here (a build run again after the step) is allowed and checked: every .zip its index lists is there, with
+// the size it says.
+let skillIndex = null;
+try {
+  skillIndex = JSON.parse(readFileSync(join(OUT, "skills", "index.json"), "utf8"));
+} catch (e) {
+  if (e.code !== "ENOENT") skillIndex = { skills: null };
+}
+if (skillIndex) {
+  const list = Array.isArray(skillIndex.skills) ? skillIndex.skills : null;
+  const sizeOf = (f) => {
+    try {
+      return statSync(join(OUT, f)).size;
+    } catch {
+      return -1;
+    }
+  };
+  const bad = list ? list.filter((s) => typeof s?.file !== "string" || !s.file.startsWith("skills/") || sizeOf(s.file) !== s.bytes).map((s) => String(s?.file)) : ["skills/index.json"];
+  if (bad.length) {
+    console.error("Export com .zip de skill faltando ou diferente do índice: " + bad.join(", "));
+    process.exit(1);
+  }
+}
 const feedProblem = feedHashProblem(OUT);
 if (feedProblem) {
   console.error("Export com problema: " + feedProblem + ". Rode npm run data antes do build.");

@@ -4,7 +4,7 @@
 
 ## What it does
 
-Claude.ai does not let another app install skills in the user's account: there is no API for it. So the manager does every step it can: it builds one `.zip` per installed Claude Code skill (a Cursor or Codex skill or connector is not offered, `manager/manager-across-ais.md` R11), copies the file's path, shows the file in its folder and opens the Claude.ai skills page (Customize › Skills, `https://claude.ai/customize/skills`). The user's part is short: + › Create skill › Upload a skill, paste the path in the file window, and "Já enviei" (I've sent it). The uploaded skill works in Claude.ai and in Claude Code on the web. Each `.zip` records a content hash of the skill, so a skill that changed after its upload (an update) asks to be sent again. The synced profile records each build (R8), but nothing reads `perfil.web` yet. The paths without a file (plugin marketplace in Claude.ai, hosted connector) are `planned/install-from-web.md`.
+Claude.ai does not let another app install skills in the user's account: there is no API for it. So the manager does every step it can: it builds one `.zip` per installed Claude Code skill (a Cursor or Codex skill or connector is not offered, `manager/manager-across-ais.md` R11), copies the file's path, shows the file in its folder and opens the Claude.ai skills page (Customize › Skills, `https://claude.ai/customize/skills`). The user's part is short: + › Create skill › Upload a skill, paste the path in the file window, and "Já enviei" (I've sent it). The uploaded skill works in Claude.ai and in Claude Code on the web. Each `.zip` records a content hash of the skill, so a skill that changed after its upload (an update) asks to be sent again. The synced profile records each build (R8), but nothing reads `perfil.web` yet. The site's own `.zip` of each skill is `site/install-with-ai.md` R15; the hosted connector is `planned/hosted-connector.md`.
 
 ## Rules
 
@@ -22,7 +22,7 @@ R11. The drawer of an item with skills shows "Enviar para o Claude.ai" (or "Envi
 R12. `webExport`, `webMarkSent` and `webForget` ask for the window key; `webList` does not. The clipboard and the browser only change on the user's click.
 R13. The manager removes nothing from Claude.ai: the user removes it there and clicks "Tirar da lista".
 R14. A skill or plugin disabled on this PC (its folder in `disabled/skills`, or the plugin turned off) is still offered and builds normally: disabling is about the local context, and the web is a separate account. Its row carries the "desativado" (disabled) mark, whose tip says so.
-R15. Only a plugin's skills go to the web: Claude.ai Skills takes only skills, so the plugin's commands, agents and hooks stay out (`planned/install-from-web.md`).
+R15. Only a plugin's skills go to the web: Claude.ai Skills takes only skills, so the plugin's commands, agents and hooks stay out (the same for the site's `.zip`, `site/install-with-ai.md` R14).
 R16. The `.zip` is the installed copy as it is on disk: no new security read and no version check (the pinned version is `planned/security-phase-2.md`, R2 and R3).
 R17. Changing the base folder moves nothing: the `.zip` files already built stay where they were and the list points there; the next send writes to the new folder and deletes the old ones (R5, R10).
 R18. The content hash of a skill is the SHA-256 over, in path order, each file's path inside the folder and the SHA-256 of its bytes, with the files of R3. The agent keeps each file's hash while its size and date stay the same, so listing does not read every skill again.

@@ -25,4 +25,11 @@ export const installWithAI = {
   "iwa.linkAria": ["Link para instalar {x}", "Link to install {x}"],
   "iwa.open": ["Abrir no {x}", "Open in {x}"],
   "iwa.linkNote": ["O botão abre o {x}, que mostra o conector antes de adicionar. O site só mostra o link: nada muda no seu computador por aqui.", "The button opens {x}, which shows the connector before adding it. The site only shows the link: nothing changes on your computer from here."],
+  "iwa.download": ["Baixar", "Download"],
+  "iwa.downloadAria": ["Baixar {x}", "Download {x}"],
+  "iwa.zipSteps": ["No Claude (o chat em claude.ai ou o app), para cada .zip:", "In Claude (the chat at claude.ai or the app), for each .zip:"],
+  "iwa.zipStep1": ["Baixe o .zip aqui.", "Download the .zip here."],
+  "iwa.zipStep2": ["Abra Personalizar > Skills (Customize > Skills).", "Open Customize > Skills."],
+  "iwa.zipStep3": ["Envie o .zip e deixe a skill ligada.", "Upload the .zip and keep the skill on."],
+  "iwa.zipNote": ["Cada .zip vem do commit que a análise de segurança leu, com a licença e a autoria do projeto dentro. O site só oferece o arquivo: nada muda no seu computador por aqui.", "Each .zip comes from the commit the security analysis read, with the project's license and authorship inside. The site only offers the file: nothing changes on your computer from here."],
   "iwa.today": ["Hoje o caminho é o gerenciador ou o script de instalação deste site.", "Today the path is the manager or this site's install script."],} as const

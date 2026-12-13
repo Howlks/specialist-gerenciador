@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CODE_PREFIX_RE, ID_RE, mcpProblems, pluginProblems } from "../packages/core/src/catalog.ts";
+import { CODE_PREFIX_RE, ID_RE, mcpProblems, pluginProblems, skillsProblems } from "../packages/core/src/catalog.ts";
 import { claimProblems } from "../packages/core/src/claim.ts";
 import { connectorToolsProblems } from "../packages/core/src/connector-tools.ts";
 import { ACCESS_TYPES, TARGETS, USES } from "../packages/core/src/filters.ts";
@@ -300,6 +300,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
   errors.push(...pluginProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
   // The MCP server of the Cursor and VS Code links (site/install-with-ai.md R12): the core rule.
   errors.push(...mcpProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
+  // The skill folders of the .zip files (site/install-with-ai.md R14): the core rule.
+  errors.push(...skillsProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
   for (const item of catalogo.items) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);
     if (item.req?.from && !ids.has(item.req.from)) errors.push(`item ${item.id}: req.from "${item.req.from}" não existe`);

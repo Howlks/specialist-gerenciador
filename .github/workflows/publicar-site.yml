@@ -59,6 +59,11 @@ jobs:
         run: npm run build
       - name: Check the site has the domain and the home page · Conferir que o site tem o domínio e a página inicial
         run: test -s apps/web/out/index.html && test -s apps/web/out/CNAME && test -f apps/web/out/.nojekyll && test -s apps/web/out/catalog.json
+      # The skill .zip files for the Claude chat, each from the analyzed commit, and skills/index.json
+      # (docs/specs/site/install-with-ai.md R15). A repository that does not download only loses its .zip (a warning);
+      # the step fails only when it cannot write its own files. Public repositories: it needs no token.
+      - name: Build the skill .zip files · Gerar os .zip de skill
+        run: node scripts/zip-skills.mjs
       - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: apps/web/out

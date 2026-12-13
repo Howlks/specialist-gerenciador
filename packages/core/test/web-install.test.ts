@@ -1,14 +1,16 @@
 // Install from the site without the manager (site/install-with-ai.md): the AI values, the list order, the R4 table rows,
-// the plugin field, the offer and the generated marketplace, and the module stays pure (no node: imports).
+// the plugin, mcp and skills fields, the offer, the generated marketplace and the skill .zip index, and the module stays
+// pure (no node: imports).
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { mcpProblem, mcpProblems, pluginProblem, pluginProblems, readMcpField } from '../src/catalog.ts'
+import { mcpProblem, mcpProblems, pluginProblem, pluginProblems, readMcpField, skillsProblem, skillsProblems } from '../src/catalog.ts'
 import {
   HOUSE_MARKETPLACE,
   MARKETPLACE_ADD,
   WEB_AIS,
+  ZIP_LICENSES,
   aiChoices,
   buildMarketplace,
   cursorLink,
@@ -16,6 +18,8 @@ import {
   isOfferable,
   marketplaceText,
   readAI,
+  readSkillIndex,
+  skillZipFile,
   vscodeLink,
   webPath,
   webPlan,
@@ -231,6 +235,60 @@ describe('the plugin field (R7)', () => {
     for (const folder of ['/a', 'a\\b', '../a', 'a/../b', 'a/', 'a//b', '.', 'a/./b', 1]) expect(pluginProblem({ name: 'a', folder }), String(folder)).not.toBe('')
     const where = (m: { id?: unknown }) => String(m.id)
     expect(pluginProblems([{ id: 'x', plugin: { name: 'a', folder: '' } }, { id: 'y' }, { id: 'z', plugin: { name: 'a', folder: 'b' } }], where)).toEqual(['z: "plugin.name" "a" is repeated in the catalog'])
+  })
+})
+
+describe('the skills field (R14)', () => {
+  it('a list of relative folders, only on skill or plugin, no path or last segment repeated', () => {
+    expect(skillsProblem('skill', ['skills/a', 'skills/b'])).toBe('')
+    expect(skillsProblem('plugin', ['.claude/skills/brand', 'plugins/x/skills/y'])).toBe('')
+    for (const f of [undefined, null, 'skills/a', [], [''], ['/a'], ['a\\b'], ['../a'], ['a/../b'], ['a/'], ['a//b'], ['.'], ['a/./b'], [1]]) {
+      expect(skillsProblem('skill', f), JSON.stringify(f)).not.toBe('')
+    }
+    expect(skillsProblem('skill', ['skills/a', 'skills/a'])).toMatch(/repeats the folder name "a"/)
+    expect(skillsProblem('skill', ['skills/a', 'other/a'])).toMatch(/repeats the folder name "a"/)
+    for (const kind of ['mcp', 'app', 'mod']) expect(skillsProblem(kind, ['skills/a'])).toMatch(/only for kind/)
+    const where = (m: { id?: unknown }) => String(m.id)
+    expect(skillsProblems([{ id: 'x', kind: 'skill', skills: ['a'] }, { id: 'y', kind: 'skill' }, { id: 'z', kind: 'mcp', skills: ['a'] }], where)).toEqual(['z: "skills" is only for kind "skill" or "plugin"'])
+  })
+})
+
+describe('the skill .zip row and the index (R4, R15, R16)', () => {
+  const zip = (id: string, skill: string, over: Record<string, unknown> = {}) => ({ id, skill, file: skillZipFile(id, skill, SHA), bytes: 10, license: 'MIT', ...over })
+  const zips = readSkillIndex({ version: 1, skills: [zip('p', 'a'), zip('p', 'b'), zip('q', 'c')] })
+  const chat = (over: Partial<WebInstallItem> = {}) => offer({ kind: 'skill', env: ['chat', 'ccpc'], ...over })
+
+  it('the file name: the last segment and the first 12 hex of the commit, under skills/<id>/', () => {
+    expect(skillZipFile('p', 'a', SHA)).toBe(`skills/p/a-${'a'.repeat(12)}.zip`)
+    expect([...zips.get('p')!].map((z) => z.skill)).toEqual(['a', 'b'])
+  })
+
+  it('claude-web: an offerable item with chat and a .zip in the index gets its .zip files', () => {
+    expect(webPath('claude-web', chat(), { packs: PACKS, zips })).toEqual({ kind: 'zip', zips: [zip('p', 'a'), zip('p', 'b')] })
+    // Without the index, without chat, out of the offer or with chat builtin (first row), no .zip.
+    expect(webPath('claude-web', chat(), { packs: PACKS }).kind).toBe('none')
+    expect(webPath('claude-web', chat({ env: ['ccpc'] }), { packs: PACKS, zips }).kind).toBe('none')
+    expect(webPath('claude-web', chat({ seg: { commit: SHA, nivel: 'risco' } }), { packs: PACKS, zips }).kind).toBe('none')
+    expect(webPath('claude-web', chat({ chat: 'builtin' }), { packs: PACKS, zips }).kind).toBe('builtin')
+    for (const ai of ['claude', 'cursor', 'vscode'] as const) expect(webPath(ai, chat(), { packs: PACKS, zips }).kind).not.toBe('zip')
+  })
+
+  it('the index keeps only what the step writes; anything else is an empty one', () => {
+    for (const x of [null, 'x', [], {}, { version: 2, skills: [zip('p', 'a')] }, { version: 1, skills: {} }]) expect(readSkillIndex(x).size, JSON.stringify(x)).toBe(0)
+    const bad = [
+      zip('p', 'a', { file: 'https://example.com/a.zip' }),
+      zip('p', 'a', { file: `skills/q/a-${'a'.repeat(12)}.zip` }),
+      zip('p', 'a', { file: `skills/p/a-${'a'.repeat(11)}.zip` }),
+      zip('p', 'a', { file: `skills/p/../a-${'a'.repeat(12)}.zip` }),
+      zip('p', '..'),
+      zip('P', 'a'),
+      zip('p', 'a', { bytes: 0 }),
+      zip('p', 'a', { bytes: '10' }),
+      zip('p', 'a', { license: 'GPL-3.0' }),
+      null,
+    ]
+    expect(readSkillIndex({ version: 1, skills: [...bad, zip('p', 'ok')] }).get('p')).toEqual([zip('p', 'ok')])
+    expect(ZIP_LICENSES).toEqual(['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC-BY-4.0'])
   })
 })
 

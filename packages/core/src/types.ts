@@ -98,6 +98,8 @@ export interface CatalogItem {
   plugin?: PluginRef
   /** The MCP server the Cursor and VS Code links install (site/install-with-ai.md R12). */
   mcp?: McpServerConfig
+  /** The repository folders that hold a `SKILL.md`, relative to the root: the skill `.zip` files (site/install-with-ai.md R14). */
+  skills?: string[]
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   advanced?: number | boolean
   risk?: string
