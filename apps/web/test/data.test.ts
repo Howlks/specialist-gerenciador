@@ -51,19 +51,19 @@ describe('data build', () => {
   it('advanced use: the notice must come in both languages', () => {
     const catalogo = read('data/catalog.json')
     const frida = catalogo.items.find((m: { id: string }) => m.id === 'frida')
-    delete frida.en.risco
+    delete frida.en.risk
     const ollama = catalogo.items.find((m: { id: string }) => m.id === 'ollama')
-    ollama.risco = 'Um aviso sem a marca de uso avançado.'
-    catalogo.packs[0].avancado = 1
+    ollama.risk = 'Um aviso sem a marca de uso avançado.'
+    catalogo.packs[0].advanced = 1
     let error = ''
     try {
       generateData({ catalogo, estatisticas: read('data/stats.json'), config })
     } catch (e) {
       error = String((e as Error).message)
     }
-    expect(error).toContain('item frida: falta "en.risco"')
-    expect(error).toContain('item ollama: "risco" só vale com "avancado": 1')
-    expect(error).toContain(`pack ${catalogo.packs[0].id}: uso avançado sem o aviso "risco"`)
+    expect(error).toContain('item frida: falta "en.risk"')
+    expect(error).toContain('item ollama: "risk" só vale com "advanced": 1')
+    expect(error).toContain(`pack ${catalogo.packs[0].id}: uso avançado sem o aviso "risk"`)
   })
   it('app feed: the sha256 of the catalog text, the one written to catalog/catalog.json and served at /catalog.json (R7)', () => {
     const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')

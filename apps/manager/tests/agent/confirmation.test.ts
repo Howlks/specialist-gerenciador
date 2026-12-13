@@ -41,10 +41,10 @@ function controller() {
   const efeitos: string[] = []
   const fila: { kind: string; targets: string[] }[] = []
   const pendentes: unknown[][] = []
-  const index = { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' }, perigo: { id: 'perigo', avancado: 1 }, a1: { id: 'a1' }, a2: { id: 'a2' } } }
+  const index = { byId: { superpowers: { id: 'superpowers' }, ollama: { id: 'ollama' }, perigo: { id: 'perigo', advanced: 1 }, a1: { id: 'a1' }, a2: { id: 'a2' } } }
   const c = {
     index,
-    catalog: { packs: [{ id: 'marcado', avancado: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
+    catalog: { packs: [{ id: 'marcado', advanced: 1, mods: ['a1', 'a2'] }, { id: 'comum', mods: ['ollama'] }] },
     web: { exportSkills: () => (efeitos.push('webExport'), { ok: true, files: [] }), markSent: () => (efeitos.push('webMarkSent'), []), forget: () => (efeitos.push('webForget'), []), get: () => null },
     hw: null,
     detectHw: async () => null,

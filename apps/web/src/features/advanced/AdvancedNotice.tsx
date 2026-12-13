@@ -1,5 +1,5 @@
 'use client'
-// Advanced use: the risk warning for items and packs marked "avancado" in the catalog.
+// Advanced use: the risk warning for items and packs marked "advanced" in the catalog.
 // Shows in the item drawer, on the pack card and in the My setup install panel, always before installing.
 import { Fragment } from 'react'
 import { isAdvancedEntry, advancedItem, advancedPacksOf, type Item, type Pack } from '@/lib/catalog'
@@ -14,15 +14,15 @@ export function AdvancedNotice({ item }: { item: Item }) {
   const T = useT()
   const packs = advancedPacksOf(item.id)
   if (!isAdvancedEntry(item) && !packs.length) return null
-  const network = T.tx(item, 'rede')
+  const network = T.tx(item, 'network')
   return (
     <Notice kind="no">
       <div className={s.body} role="note" aria-label={T.t('adv.h')}>
         <b>{T.t('adv.h')}</b>
-        {isAdvancedEntry(item) && <p>{T.tx(item, 'risco')}</p>}
+        {isAdvancedEntry(item) && <p>{T.tx(item, 'risk')}</p>}
         {packs.map((p) => (
           <p key={p.id}>
-            <b>{T.tx(p, 'name')}:</b> {T.tx(p, 'risco')}
+            <b>{T.tx(p, 'name')}:</b> {T.tx(p, 'risk')}
           </p>
         ))}
         {network && (
@@ -58,7 +58,7 @@ export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Item[] 
     <Notice kind="no">
       <div className={s.body}>
         <b>{T.t('adv.h')}</b>
-        {isAdvancedEntry(pack) && <p>{T.tx(pack, 'risco')}</p>}
+        {isAdvancedEntry(pack) && <p>{T.tx(pack, 'risk')}</p>}
         {checked.length > 0 && (
           <p>
             <Rich text={T.t('adv.items')} parts={{ x: <Links items={checked} /> }} />

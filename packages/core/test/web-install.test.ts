@@ -79,7 +79,7 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
   const SHA40 = 'b'.repeat(40)
   const server = (over: Partial<WebInstallItem> = {}): WebInstallItem =>
     item({ id: 'pw', kind: 'mcp', mcp: { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] }, seg: { commit: SHA40, nivel: 'ok' }, ...over })
-  const packs: WebInstallPack[] = [{ id: 'adv', mods: ['only-adv'], avancado: 1 }]
+  const packs: WebInstallPack[] = [{ id: 'adv', mods: ['only-adv'], advanced: 1 }]
 
   it('cursor: name and the base64 JSON of the field', () => {
     const path = webPath('cursor', server(), { packs })
@@ -173,7 +173,7 @@ describe('a pack or My setup (R5)', () => {
 const SHA = 'a'.repeat(40)
 const offer = (over: Partial<WebInstallItem> = {}): WebInstallItem =>
   item({ id: 'p', plugin: { name: 'p', folder: '' }, seg: { commit: SHA, nivel: 'ok' }, ...over })
-const PACKS: WebInstallPack[] = [{ id: 'regular', mods: ['p', 'both'] }, { id: 'adv', mods: ['only-adv', 'both'], avancado: 1 }]
+const PACKS: WebInstallPack[] = [{ id: 'regular', mods: ['p', 'both'] }, { id: 'adv', mods: ['only-adv', 'both'], advanced: 1 }]
 
 describe('the offer (R8)', () => {
   it('a full commit, no risco, not blocked and not of advanced use', () => {
@@ -186,7 +186,7 @@ describe('the offer (R8)', () => {
     expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'ok', revisado: { nivel: 'risco' } } }), PACKS)).toBe(false)
     expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'risco', revisado: { nivel: 'ok' } } }), PACKS)).toBe(true)
     expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'ok', revisado: { bloqueado: true } } }), PACKS)).toBe(false)
-    expect(isOfferable(offer({ avancado: 1 }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ advanced: 1 }), PACKS)).toBe(false)
     // Only in advanced use packs: advanced use with an ok seal; also in a regular pack: offerable.
     expect(isOfferable(offer({ id: 'only-adv' }), PACKS)).toBe(false)
     expect(isOfferable(offer({ id: 'both' }), PACKS)).toBe(true)

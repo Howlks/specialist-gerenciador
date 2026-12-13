@@ -1,4 +1,4 @@
-// Advanced use: the risk warning of items and packs marked with "avancado" in the catalog.
+// Advanced use: the risk warning of items and packs marked with "advanced" in the catalog.
 // Appears in the item drawer, on the pack card and in the install plan, where the reading must be confirmed.
 import type { CatalogItem, Pack } from '../../../../shared/catalog'
 import { Icon } from '../../components/Icon'
@@ -11,16 +11,16 @@ export function AdvancedItemNotice({ item }: { item: CatalogItem }) {
   const { t, tx, ptx } = useI18n()
   const packs = advancedPacksOf(item.id, useUi((st) => st.catalog.packs))
   if (!isAdvanced(item) && !packs.length) return null
-  const net = tx(item, 'rede')
+  const net = tx(item, 'network')
   return (
     <div className={s.box} role="note" aria-label={t('adv.h')}>
       <Icon name="alert" />
       <div>
         <b>{t('adv.h')}</b>
-        {isAdvanced(item) && <p>{tx(item, 'risco')}</p>}
+        {isAdvanced(item) && <p>{tx(item, 'risk')}</p>}
         {packs.map((p) => (
           <p key={p.id}>
-            <b>{ptx(p, 'name')}:</b> {ptx(p, 'risco')}
+            <b>{ptx(p, 'name')}:</b> {ptx(p, 'risk')}
           </p>
         ))}
         {net && (
@@ -44,7 +44,7 @@ export function AdvancedPackNotice({ pack, items }: { pack: Pack; items: Catalog
       <Icon name="alert" />
       <div>
         <b>{t('adv.h')}</b>
-        {isAdvanced(pack) && <p>{ptx(pack, 'risco')}</p>}
+        {isAdvanced(pack) && <p>{ptx(pack, 'risk')}</p>}
         {marked.length > 0 && <p>{t('adv.items', marked.map((m) => tx(m, 'name')).join(', '))}</p>}
       </div>
     </div>
@@ -63,16 +63,16 @@ export function AdvancedPlanNotice({ items, packs, acked, onAck }: { items: Cata
         <ul>
           {packs.map((p) => (
             <li key={'p:' + p.id}>
-              <b>{ptx(p, 'name')}:</b> {ptx(p, 'risco')}
+              <b>{ptx(p, 'name')}:</b> {ptx(p, 'risk')}
             </li>
           ))}
           {items.map((m) => (
             <li key={m.id}>
-              <b>{tx(m, 'name')}:</b> {tx(m, 'risco')}
-              {tx(m, 'rede') && (
+              <b>{tx(m, 'name')}:</b> {tx(m, 'risk')}
+              {tx(m, 'network') && (
                 <>
                   {' '}
-                  <b>{t('adv.net')}</b> {tx(m, 'rede')}
+                  <b>{t('adv.net')}</b> {tx(m, 'network')}
                 </>
               )}
             </li>

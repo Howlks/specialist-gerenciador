@@ -5,15 +5,15 @@ import { blockedNote, isBlockedItem } from '@specialist-agent/core/filters'
 import { SITE_ORIGIN } from '../../../shared/site'
 import type { Lang } from '../../../shared/types'
 
-type TextField = 'name' | 'sub' | 'what' | 'run' | 'note' | 'risco' | 'rede'
-type PackField = 'name' | 'goal' | 'pitch' | 'risco'
+type TextField = 'name' | 'sub' | 'what' | 'run' | 'note' | 'risk' | 'network'
+type PackField = 'name' | 'goal' | 'pitch' | 'risk'
 type LabelGroup = Exclude<keyof CatalogLabels, 'prerequisiteInfo'>
 
 const KIND_COLOR: Record<string, string> = { plugin: '#2a5ec0', mod: '#c7570f', skill: '#2b7a4b', mcp: '#7344bd', app: '#86670e', cli: '#0e8281', lib: '#6d747c' }
 export const kindColor = (k: string) => KIND_COLOR[k] || '#878d94'
 
 /** Advanced use (item or pack): the risk warning appears before installing. */
-export const isAdvanced = (x: { avancado?: unknown } | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
+export const isAdvanced = (x: { advanced?: unknown } | null | undefined): boolean => !!x && (x.advanced === 1 || x.advanced === true)
 
 /** Advanced-use packs that apply to the item: the marked ones that contain it, when it is in no regular pack. */
 export function advancedPacksOf(id: string, packs: readonly Pack[]): Pack[] {

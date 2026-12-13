@@ -10,7 +10,7 @@ Defines what the code does with the curation items and how curation finds candid
 
 **Showcase** (what the code applies)
 R3. An archived project gets the `arquivado` finding (risk). If it is not archived, a project with no push for more than a year gets `parado` (caution). The two never come together.
-R4. An item or pack with `avancado: 1` needs the `risco` text, 20 to 500 letters, in Portuguese and in English. `risco` or `rede` without `avancado` is an error. Curation is who marks advanced use.
+R4. An item or pack with `advanced: 1` needs the `risk` text, 20 to 500 letters, in Portuguese and in English. `risk` or `network` without `advanced` is an error. Curation is who marks advanced use.
 R5. Support does not count in the order or in the seal. Only the optional filter "Só projetos que aceitam apoio" uses it, and only when the user turns it on.
 R6. The threshold is `curadoria.limiteEstrelas` in `data/config.json` (500 if missing). Below it, the item is hidden by default on the site (until "novos" (new) is turned on) and in the terminal (until `--all`; `mod` is never hidden). Official items are hidden too.
 
@@ -32,7 +32,7 @@ R16. Accepted: add it to `data/catalog.json`, run `npm run update-stats` (with a
 R17. Rejected: put `dono/projeto` in `data/ignored.json`.
 
 **Risk, suggestion and new projects**
-R18. An item with effective level `risco` (archived, for example) gets `avancado: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
+R18. An item with effective level `risco` (archived, for example) gets `advanced: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
 R19. Anyone can suggest a project through the "Suggest a project · Sugerir um projeto" issue (`suggest-project.yml`), which already comes with the `curation` label. The "Project reading · Leitura do projeto" Action reads the address under its "Repository · Repositório" field and comments a draft card (`operations/submit-by-url.md`); an issue without that field, like the weekly list, gets no comment.
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.

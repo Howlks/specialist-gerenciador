@@ -99,9 +99,9 @@ export interface CatalogItem {
   /** The MCP server the Cursor and VS Code links install (site/install-with-ai.md R12). */
   mcp?: McpServerConfig
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
-  avancado?: number | boolean
-  risco?: string
-  rede?: string
+  advanced?: number | boolean
+  risk?: string
+  network?: string
   [field: string]: unknown
 }
 
@@ -115,14 +115,14 @@ export interface PluginRef {
 export type McpServerConfig = { command: string; args: string[] } | { url: string }
 
 /**
- * Advanced use, for items and packs: "avancado" turns on the warning, "risco" says the danger and how to protect yourself,
- * "rede" (items only) warns that the program opens a port on the network and how to close it. The English texts go in "en".
+ * Advanced use, for items and packs: "advanced" turns on the warning, "risk" says the danger and how to protect yourself,
+ * "network" (items only) warns that the program opens a port on the network and how to close it. The English texts go in "en".
  */
 export interface AdvancedFields {
-  avancado?: number | boolean
-  risco?: string
-  rede?: string
-  en?: { risco?: string; rede?: string; [field: string]: unknown }
+  advanced?: number | boolean
+  risk?: string
+  network?: string
+  en?: { risk?: string; network?: string; [field: string]: unknown }
 }
 
 export interface Pack {
@@ -132,8 +132,8 @@ export interface Pack {
   theme?: string
   /** The day the pack entered the catalog, `AAAA-MM-DD`, written by the build from `data/added.json` (catalog-added-date R6). */
   added?: string
-  avancado?: number | boolean
-  risco?: string
+  advanced?: number | boolean
+  risk?: string
   /** Reference setup (core/reference-setups.md R1): the public source curation built the pack from. */
   source?: PackSource
   /** Curation's summary of the source, with the English one in `en.summary`. */

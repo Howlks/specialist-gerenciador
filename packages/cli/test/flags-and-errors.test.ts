@@ -159,7 +159,7 @@ describe('MCP connector: targets with the core rule', () => {
     // With the items in a regular pack, the warning does not come through the items (advancedPacksFor): only through the requested pack.
     const base = loadCliCatalog().catalog
     const ctf = base.packs.find((p) => p.id === 'reversa-ctf')!
-    const regular = { ...ctf, id: 'comum-ctf', avancado: 0 } as typeof ctf
+    const regular = { ...ctf, id: 'comum-ctf', advanced: 0 } as typeof ctf
     const catalog = { ...base, packs: [...base.packs, regular] }
     expect(advancedPacksFor(ctf.mods, catalog.packs).map((p) => p.id)).not.toContain('reversa-ctf')
     const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async () => true, ...noLookups })

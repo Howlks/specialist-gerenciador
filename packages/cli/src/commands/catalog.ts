@@ -94,11 +94,11 @@ function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: O
   say(wrap(m.what, 2))
   if (isAdvanced(m)) {
     say()
-    say(c.yellow(wrap('Uso avançado: ' + advancedText(m, 'risco'), 2)))
-    const network = advancedText(m, 'rede')
+    say(c.yellow(wrap('Uso avançado: ' + advancedText(m, 'risk'), 2)))
+    const network = advancedText(m, 'network')
     if (network) say(c.yellow(wrap('Rede: ' + network, 2)))
   }
-  for (const p of advancedPacksOf(m.id, cat.packs)) say(c.yellow(wrap(`Uso avançado (pack ${p.name}): ${advancedText(p, 'risco')}`, 2)))
+  for (const p of advancedPacksOf(m.id, cat.packs)) say(c.yellow(wrap(`Uso avançado (pack ${p.name}): ${advancedText(p, 'risk')}`, 2)))
   say()
   field('Onde funciona', whereLong(m.env, cat))
   field('Categorias', m.cats.map((k) => cat.categories[k] || k).join(', '))

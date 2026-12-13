@@ -50,8 +50,8 @@ export interface TextsEn {
   /** Curation's summary of a reference setup (core/reference-setups.md R1). */
   summary?: string
   /** Advanced use: the risk warning and the network one. */
-  risco?: string
-  rede?: string
+  risk?: string
+  network?: string
 }
 
 interface Github {
@@ -131,10 +131,10 @@ export interface Item {
   plugin?: { name: string; folder: string }
   /** The MCP server of the Cursor and VS Code install links (site/install-with-ai.md R12). */
   mcp?: { command: string; args: string[] } | { url: string }
-  /** Advanced use: shows the "risco" warning (and "rede", when the item opens a network port) before installing. */
-  avancado?: number | boolean
-  risco?: string
-  rede?: string
+  /** Advanced use: shows the "risk" warning (and "network", when the item opens a network port) before installing. */
+  advanced?: number | boolean
+  risk?: string
+  network?: string
   deps: string[]
   models?: number
   os: Record<OperatingSystem, number>
@@ -176,9 +176,9 @@ export interface Pack {
   cover?: string
   /** The day the pack entered the catalog (operations/catalog-added-date.md R6). */
   added?: string
-  /** Advanced-use pack: shows the "risco" warning before installing. */
-  avancado?: number | boolean
-  risco?: string
+  /** Advanced-use pack: shows the "risk" warning before installing. */
+  advanced?: number | boolean
+  risk?: string
   /** Reference setup (core/reference-setups.md R1): the public source, curation's summary and what the catalog lacks. */
   source?: PackSource
   summary?: string

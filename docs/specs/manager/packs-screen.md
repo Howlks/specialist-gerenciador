@@ -15,7 +15,7 @@ R4. Pack items that do not exist in the catalog are ignored in the count, the li
 R5. With missing items: "Instalar o pack" (Install the pack) (none installed) or "Instalar o que falta (n)" (Install what's missing (n)) (some installed). The button opens the plan with only the missing items. For the screen reader, its name also carries the pack: "Instalar o pack: `<nome>`" (Install the pack: `<name>`). Progress and button wrap to two lines when they do not fit on one, in either language.
 R6. With everything installed, it shows "Pack completo" (Pack complete) in place of the button.
 R7. A pack with some item with the `risco` seal shows the security warning.
-R8. The "Uso avançado" (Advanced use) mark and the warning show when the pack has `avancado` or some item has its own `avancado`. The warning shows the pack's risk (if it is marked) and the names of the marked items. An item that only counts as advanced for being only in advanced packs (`isAdvancedItem`) does not go into this count.
+R8. The "Uso avançado" (Advanced use) mark and the warning show when the pack has `advanced` or some item has its own `advanced`. The warning shows the pack's risk (if it is marked) and the names of the marked items. An item that only counts as advanced for being only in advanced packs (`isAdvancedItem`) does not go into this count.
 R9. "Prévia e vídeos" (Preview and videos) stays closed. When open, it shows the pack's preview; with no preview, it shows "Ainda sem prévia" (No preview yet) and the summary: how many items, the names and the goal.
 R10. Clicking a pack item opens its drawer. An installed item says "Instalado" (Installed) to the screen reader, not only with the green color and the check.
 R11. There is no "Pro" pack and no paid pack on this screen.

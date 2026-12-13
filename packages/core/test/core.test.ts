@@ -77,9 +77,9 @@ describe('core', () => {
     const reverse = ['remnux-mcp', 'ctf-skills', 'apktool', 'frida', 'objection', 'android-re', 'reverse-api', 'mitmproxy2swagger', 'universal-modder', 'x64dbg-mcp']
     eq(cat.items.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reverse].sort(), 'os itens de uso avançado do catálogo')
     eq(cat.packs.filter((p) => isAdvanced(p)).map((p) => p.theme), ['reversa', 'reversa', 'reversa', 'reversa', 'reversa'], 'os 5 packs do tema reversa')
-    ok(advancedText(byId['x64dbg-mcp'], 'rede').includes('127.0.0.1') && advancedText(byId['x64dbg-mcp'], 'rede', 'en').includes('127.0.0.1'), 'x64dbg-mcp avisa da rede nos dois idiomas')
-    ok(advancedText(byId.frida, 'risco', 'en') !== advancedText(byId.frida, 'risco'), 'aviso em inglês')
-    eq(advancedText(byId.ollama, 'risco'), '', 'item comum sem aviso')
+    ok(advancedText(byId['x64dbg-mcp'], 'network').includes('127.0.0.1') && advancedText(byId['x64dbg-mcp'], 'network', 'en').includes('127.0.0.1'), 'x64dbg-mcp avisa da rede nos dois idiomas')
+    ok(advancedText(byId.frida, 'risk', 'en') !== advancedText(byId.frida, 'risk'), 'aviso em inglês')
+    eq(advancedText(byId.ollama, 'risk'), '', 'item comum sem aviso')
     eq(advancedItems(['ollama', 'frida', 'nao-existe'], byId).map((m) => m.id), ['frida'], 'só os de uso avançado, na ordem')
     ok(packHasAdvanced(index.packById['games-agentes']!, byId) && !isAdvanced(index.packById['games-agentes']), 'pack comum com item de uso avançado pede o aviso')
     ok(!packHasAdvanced(index.packById['canal']!, byId), 'pack comum sem aviso')

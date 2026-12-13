@@ -34,8 +34,8 @@ const PACK_RISK_WARNING = "A análise de segurança marcou como risco todos os p
 const PACK_RISK_WARNING_EN = "The security analysis flagged every project in this pack as a risk. Read the findings in the Security section of each one before installing.";
 export const effectiveLevel = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
 function gateRisk(item) {
-  if (effectiveLevel(item.seg) !== "risco" || item.avancado) return item;
-  return { ...item, avancado: 1, risco: RISK_WARNING, en: { ...(item.en || {}), risco: RISK_WARNING_EN } };
+  if (effectiveLevel(item.seg) !== "risco" || item.advanced) return item;
+  return { ...item, advanced: 1, risk: RISK_WARNING, en: { ...(item.en || {}), risk: RISK_WARNING_EN } };
 }
 
 // `covers` is what readCovers found in apps/web/public/covers; without it, no pack gets a cover (pack-cover R3).
@@ -73,11 +73,11 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
   });
   const atRisk = new Set(items.filter((m) => effectiveLevel(m.seg) === "risco").map((m) => m.id));
   const noRisk = (p) => {
-    if (p.avancado) return p;
+    if (p.advanced) return p;
     const mods = p.mods.filter((id) => !atRisk.has(id));
     if (mods.length === p.mods.length) return p;
     // Emptying the list would leave a pack with nothing to install: it keeps its items and its id, as advanced use.
-    if (!mods.length) return { ...p, avancado: 1, risco: PACK_RISK_WARNING, en: { ...(p.en || {}), risco: PACK_RISK_WARNING_EN } };
+    if (!mods.length) return { ...p, advanced: 1, risk: PACK_RISK_WARNING, en: { ...(p.en || {}), risk: PACK_RISK_WARNING_EN } };
     return { ...p, mods };
   };
   // The cover is chosen here, from the files and with no network: the pack's own, otherwise its theme's, otherwise
