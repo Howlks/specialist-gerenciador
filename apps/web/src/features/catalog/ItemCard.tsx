@@ -59,7 +59,7 @@ export function PlugButton({ item }: { item: Item }) {
       }}
     >
       <Icon name={locked ? 'x' : on ? 'check' : 'plug'} />
-      {locked ? T.t('security.label.bloqueado') : T.t(on ? 'card.plugged' : 'card.plug')}
+      {locked ? T.t('security.label.blocked') : T.t(on ? 'card.plugged' : 'card.plug')}
     </button>
   )
 }

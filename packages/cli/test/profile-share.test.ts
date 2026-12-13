@@ -33,11 +33,11 @@ function fakeCatalog(extraItems: Record<string, unknown>[] = []): Catalog {
   const itens = [
     skillItem('remotion-video', { security: { level: 'ok' } }),
     skillItem('frontend-ui', { security: { level: 'ok' } }),
-    skillItem('caveman', { security: { level: 'risco' } }),
-    skillItem('new-skill', { security: { level: 'atencao', reviewed: { level: 'ok' } }, tok: 1200, deps: ['base-skill'] }),
+    skillItem('caveman', { security: { level: 'risk' } }),
+    skillItem('new-skill', { security: { level: 'warning', reviewed: { level: 'ok' } }, tok: 1200, deps: ['base-skill'] }),
     skillItem('base-skill'),
-    skillItem('stash-skill', { security: { level: 'atencao' } }),
-    skillItem('risky-skill', { security: { level: 'risco' } }),
+    skillItem('stash-skill', { security: { level: 'warning' } }),
+    skillItem('risky-skill', { security: { level: 'risk' } }),
     { ...skillItem('video-app'), kind: 'app', env: ['app'], i: { t: 'open', url: 'https://example.com' } },
     ...extraItems,
   ]
@@ -278,7 +278,7 @@ describe('profile import: preview', { timeout: 30000 }, () => {
     expect(s.photo()).toEqual(before)
   })
 
-  it('an item to install at risco: preview, exit 1, no question, home unchanged, with and without --dry-run (R18)', async () => {
+  it('an item to install at risk: preview, exit 1, no question, home unchanged, with and without --dry-run (R18)', async () => {
     const s = setup()
     const before = s.photo()
     s.answer('s')
@@ -294,7 +294,7 @@ describe('profile import: preview', { timeout: 30000 }, () => {
     expect(s.photo()).toEqual(before)
   })
 
-  it('a risco item already installed does not block (R18)', async () => {
+  it('a risk item already installed does not block (R18)', async () => {
     const s = setup()
     expect(await s.run(['import', encodeProfile(shared({ ligados: ['caveman', 'new-skill'] }))], { dryRun: true })).toBe(0)
     expect(text()).not.toMatch(/Com selo risco/)

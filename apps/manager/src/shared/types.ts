@@ -416,7 +416,7 @@ export interface SkillPreview {
   text: string | null
   answerErrors: { field: 'name' | 'description' | 'steps' | 'examples'; id: string }[]
   format: { errors: { id: string }[]; warnings: { id: string }[] }
-  security: { level: 'ok' | 'atencao' | 'risco'; findings: { id: string; level: 'info' | 'atencao' | 'risco'; line: number | null; excerpt: string }[] }
+  security: { level: 'ok' | 'warning' | 'risk'; findings: { id: string; level: 'info' | 'warning' | 'risk'; line: number | null; excerpt: string }[] }
   tokens: number
   blocked: boolean
   present: Ai[]

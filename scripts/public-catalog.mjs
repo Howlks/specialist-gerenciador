@@ -34,7 +34,7 @@ const PACK_RISK_WARNING = "A análise de segurança marcou como risco todos os p
 const PACK_RISK_WARNING_EN = "The security analysis flagged every project in this pack as a risk. Read the findings in the Security section of each one before installing.";
 export const effectiveLevel = (security) => (security && ((security.reviewed && security.reviewed.level) || security.level)) || "ok";
 function gateRisk(item) {
-  if (effectiveLevel(item.security) !== "risco" || item.advanced) return item;
+  if (effectiveLevel(item.security) !== "risk" || item.advanced) return item;
   return { ...item, advanced: 1, risk: RISK_WARNING, en: { ...(item.en || {}), risk: RISK_WARNING_EN } };
 }
 
@@ -71,7 +71,7 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
       security: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
     });
   });
-  const atRisk = new Set(items.filter((m) => effectiveLevel(m.security) === "risco").map((m) => m.id));
+  const atRisk = new Set(items.filter((m) => effectiveLevel(m.security) === "risk").map((m) => m.id));
   const noRisk = (p) => {
     if (p.advanced) return p;
     const mods = p.mods.filter((id) => !atRisk.has(id));
@@ -99,6 +99,7 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
     prerequisites: catalogo.prerequisites,
     prerequisiteInfo: catalogo.prerequisiteInfo || {},
     themes: catalogo.themes || {},
+    levels: catalogo.levels || {},
     en: catalogo.en || {},
     items,
     packs: catalogo.packs.map((p) => withCover(noRisk(p))),

@@ -39,7 +39,7 @@ export function useFilterContext(): FilterContext {
         const m = itemById(id)
         return !!m && (verdictOf(m).k === 'no' || notEnoughDisk(ATR.get(id)!, free))
       },
-      status: (id: string) => (have.includes(id) || account.computersWith(id).length ? 'instalado' : null),
+      status: (id: string) => (have.includes(id) || account.computersWith(id).length ? 'installed' : null),
     }
   }, [T, verdictOf, have, pc.disk, account])
 }

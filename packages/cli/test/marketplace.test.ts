@@ -42,7 +42,7 @@ describe('Claude Code marketplace', () => {
       expect(item, p.name).toBeTruthy()
       expect(isOfferable(item!, catalog.packs)).toBe(true)
       expect(p.source.sha).toBe(item!.security.commit)
-      expect(p.description.endsWith('[Selo: atenção]')).toBe(effectiveLevel(item!) === 'atencao')
+      expect(p.description.endsWith('[Selo: atenção]')).toBe(effectiveLevel(item!) === 'warning')
     }
     for (const item of catalog.items.filter((x: { plugin?: unknown }) => x.plugin)) {
       expect(m.plugins.some((p: { name: string }) => p.name === item.plugin.name), item.id).toBe(isOfferable(item, catalog.packs))

@@ -11,7 +11,7 @@ Every quarter, a public report sums up what the catalog's security read found: h
 R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` reads `data/catalog.json`, `data/security.json` and `data/security-review.json` and writes `data/relatorios/AAAA-Tn.json`.
 R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`atualizadoEm`) and `RULES_VERSION`.
 R3. From the second report on, it also carries how many items changed seal since the previous one, by direction (improved, worsened).
-R4. The report counts, it does not accuse. A finding of level `atencao` only goes into the total, with no item name. An item with effective seal `risco` is cited by id, with the link to its details. Never `trecho` or `linha`.
+R4. The report counts, it does not accuse. A finding of level `warning` only goes into the total, with no item name. An item with effective seal `risk` is cited by id, with the link to its details. Never `trecho` or `linha`.
 R5. The file is born with `publicado: false` and the fields `resumo` and `resumoEn` empty, which a person writes. The site only shows it with `publicado: true`; the build stops with `publicado: true` and an empty `resumo`.
 R6. Generating the same quarter again redoes the numbers and keeps `publicado`, `resumo` and `resumoEn`.
 R7. `/report` lists the published ones, from newest to oldest. `/report/<trimestre>` shows one, with the numbers, the date of the data and the fixed notice that a pattern read does not catch a well-written attack (`operations/catalog-security.md`).
@@ -31,7 +31,7 @@ R10. No Action of its own: it runs by hand, or in the newsletter Action of the f
 
 ## Tests
 
-- `tests/test-relatorio.mjs` (new), with fake data — totals per type, per seal and per finding; a manual review that overrides the robot; `atencao` without an item name; `risco` with id; seal change between two quarters; a rewrite that keeps `resumo` (R1 to R6).
+- `tests/test-relatorio.mjs` (new), with fake data — totals per type, per seal and per finding; a manual review that overrides the robot; `warning` without an item name; `risk` with id; seal change between two quarters; a rewrite that keeps `resumo` (R1 to R6).
 - `apps/web/test/report.test.tsx` (new) — only published shows; fixed notice; covered and left-out types; texts without the R9 words (R7 to R9).
 - `apps/web/test/data.test.ts` — `publicado: true` with an empty `resumo` stops the build (R5).
 

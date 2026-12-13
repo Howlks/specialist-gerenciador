@@ -17,13 +17,13 @@ import {
 const item = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: `Name ${id}`, kind: 'skill', i: { t: 'cmd' }, deps: [], ...extra })
 const catalog = {
   items: [
-    item('web-skill', { tok: 1200, deps: ['base-skill'], security: { level: 'atencao', reviewed: { level: 'ok' } } }),
+    item('web-skill', { tok: 1200, deps: ['base-skill'], security: { level: 'warning', reviewed: { level: 'ok' } } }),
     item('base-skill', { tok: 300, security: { level: 'ok' } }),
-    item('no-tok', { security: { level: 'atencao' } }),
+    item('no-tok', { security: { level: 'warning' } }),
     item('stashed-skill', { tok: 5000, deps: ['tool-app'], security: { level: 'ok' } }),
     item('tool-app', { kind: 'app', security: { level: 'ok' } }),
     item('adv-mcp', { kind: 'mcp', advanced: 1, tok: 50 }),
-    item('risky', { security: { level: 'ok', reviewed: { level: 'risco' } } }),
+    item('risky', { security: { level: 'ok', reviewed: { level: 'risk' } } }),
   ],
   packs: [{ id: 'p', mods: ['web-skill'], theme: 'design' }],
 }
@@ -71,11 +71,11 @@ describe('curated profiles: the build check (R1, R2)', () => {
       expect(problems({ id }), id).toEqual([`${id}: the id is a default profile's, an alias or a reserved word`])
     }
   })
-  it('an item outside the catalog (case counts), a program and a risco item; an advanced-use item may go in', () => {
+  it('an item outside the catalog (case counts), a program and a risk item; an advanced-use item may go in', () => {
     expect(problems({ guardados: ['gone'] })).toEqual(['web-curated: item "gone" is not in the catalog'])
     expect(problems({ guardados: ['Web-Skill'] })).toContain('web-curated: item "Web-Skill" is not in the catalog')
     expect(problems({ guardados: ['tool-app'] })).toEqual(['web-curated: item "tool-app" is a program (app), which a profile cannot enable or stash'])
-    expect(problems({ ligados: ['risky'] })).toEqual(['web-curated: item "risky" has the seal risco'])
+    expect(problems({ ligados: ['risky'] })).toEqual(['web-curated: item "risky" has the seal risk'])
     expect(problems({ ligados: ['adv-mcp'] })).toEqual([])
   })
 })
@@ -104,13 +104,13 @@ describe('preview and cost through the library (R13, R14)', () => {
     expect(p.enabled.map((i) => [i.id, i.seal, i.advanced])).toEqual([
       ['web-skill', 'ok', false],
       ['adv-mcp', 'none', true],
-      ['no-tok', 'atencao', false],
+      ['no-tok', 'warning', false],
     ])
     expect(p.enabled[0]!.name).toBe('Name web-skill')
     expect(p.dependencies.map((i) => i.id)).toEqual(['base-skill'])
     // A dependency of a stashed item stays on the stashed side.
     expect(p.stashed.map((i) => i.id)).toEqual(['tool-app', 'stashed-skill'])
-    expect(p.seals).toEqual({ ok: 4, atencao: 1, risco: 0, none: 1 })
+    expect(p.seals).toEqual({ ok: 4, warning: 1, risk: 0, none: 1 })
   })
   it('the cost adds tok of what stays enabled, each id once; a stashed item weighs nothing; an item without tok is counted', () => {
     const p = profilePreview({ ligados: ['web-skill', 'base-skill', 'adv-mcp', 'no-tok'], guardados: ['stashed-skill'] }, catalog)
@@ -124,7 +124,7 @@ describe('preview and cost through the library (R13, R14)', () => {
 
 describe('"Ache o seu pack" link (R19)', () => {
   it('design, midia and jogos point to web, video and games; the other themes to none', () => {
-    expect([profileTaskOfTheme('design'), profileTaskOfTheme('midia'), profileTaskOfTheme('jogos')]).toEqual(['web', 'video', 'games'])
+    expect([profileTaskOfTheme('design'), profileTaskOfTheme('media'), profileTaskOfTheme('games')]).toEqual(['web', 'video', 'games'])
     expect([profileTaskOfTheme('dev'), profileTaskOfTheme(undefined), profileTaskOfTheme('constructor')]).toEqual([null, null, null])
   })
 })

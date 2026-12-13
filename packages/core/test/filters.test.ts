@@ -24,20 +24,20 @@ describe('attributes of each item', () => {
     expect(fd.target).toEqual(['claude-code', 'claude-app'])
     expect(fd.network).toEqual(['online'])
     expect(fd.access).toEqual(['claude'])
-    expect(fd.gpu).toEqual(['nenhuma'])
+    expect(fd.gpu).toEqual(['none'])
     expect(fd.use).toContain('web')
     expect(fd.sizeMb).toBeGreaterThan(0)
 
     const supa = one('supabase-mcp').attrs
     expect(supa.target).toEqual(expect.arrayContaining(['claude-code', 'cursor', 'codex', 'chatgpt']))
-    expect(supa.use).toContain('dados')
-    expect(supa.access).toEqual(['conta'])
+    expect(supa.use).toContain('data')
+    expect(supa.access).toEqual(['account'])
 
     const ollama = one('ollama').attrs
-    expect(ollama.target).toEqual(['outra'])
+    expect(ollama.target).toEqual(['other'])
     expect(ollama.use).toContain('local')
     expect(ollama.network).toEqual(['offline'])
-    expect(ollama.access).toEqual(['livre'])
+    expect(ollama.access).toEqual(['free'])
     // Program that downloads models: the real size is not the repository's, so it stays without a value.
     expect(ollama.size).toEqual([UNKNOWN])
 
@@ -45,10 +45,10 @@ describe('attributes of each item', () => {
     expect(one('fooocus').attrs.size).toEqual(['over1g'])
     expect(one('wan22').attrs.gpu).toEqual(expect.arrayContaining(['nvidia']))
     expect(one('wan22').attrs.gpu).not.toContain('amd')
-    expect(one('ghidra').attrs.use).toContain('seguranca')
-    expect(one('x64dbg').attrs.use).toContain('seguranca')
-    expect(one('chrome-devtools').attrs.use).not.toContain('seguranca')
-    expect(one('ida-mcp').attrs.access).toEqual(['pago'])
+    expect(one('ghidra').attrs.use).toContain('security')
+    expect(one('x64dbg').attrs.use).toContain('security')
+    expect(one('chrome-devtools').attrs.use).not.toContain('security')
+    expect(one('ida-mcp').attrs.access).toEqual(['paid'])
     expect(one('frontend-design').attrs.media).toEqual(expect.arrayContaining(['video', 'video-pt', 'video-en']))
   })
 
@@ -64,7 +64,7 @@ describe('attributes of each item', () => {
 
   it('pack: adds up what it has, intersects where it runs, takes the worst security level', () => {
     const rev = PACKS.find((p) => p.id === 'reversa-pc')!.attrs
-    expect(rev.use).toContain('seguranca')
+    expect(rev.use).toContain('security')
     const items = CATALOG.packs.find((p) => p.id === 'reversa-pc')!.mods.map(one)
     expect(rev.os).toEqual(['win', 'mac', 'linux'].filter((o) => items.every((e) => e.attrs.os.includes(o))))
     expect(rev.stars).toBe(items.reduce((n, e) => n + e.attrs.stars, 0))
@@ -107,8 +107,8 @@ describe('synonyms in the search (R21)', () => {
   })
 
   it('a real match, even a weak one in the text, ranks above a match only through a synonym', () => {
-    expect(scoreSearch(fields({ name: ['react'], cats: [['jogos']] }), 'react')).toBe(3)
-    expect(scoreSearch(fields({ text: ['reacts'], cats: [['jogos']] }), 'react')).toBeGreaterThan(scoreSearch(fields({ cats: [['sites']] }), 'react'))
+    expect(scoreSearch(fields({ name: ['react'], cats: [['games']] }), 'react')).toBe(3)
+    expect(scoreSearch(fields({ text: ['reacts'], cats: [['games']] }), 'react')).toBeGreaterThan(scoreSearch(fields({ cats: [['sites']] }), 'react'))
     const list = search('react')
     const literal = list.find((id) => scoreSearch(one(id).search, 'react') > SYNONYM_SCORE)!
     expect(literal).toBeTruthy()
@@ -116,7 +116,7 @@ describe('synonyms in the search (R21)', () => {
   })
 
   it('a stop word, a one-letter word and a word that is in no table point to nothing', () => {
-    for (const q of ['para', 'como', 'a', 'zzqxj']) expect(scoreSearch(fields({ cats: [['sites', 'design', 'codigo']] }), q), q).toBe(0)
+    for (const q of ['para', 'como', 'a', 'zzqxj']) expect(scoreSearch(fields({ cats: [['sites', 'design', 'code']] }), q), q).toBe(0)
     // "ui" is a whole word in the table: it does not pull "uivo".
     expect(scoreSearch(fields({ cats: [['design']] }), 'ui')).toBe(SYNONYM_SCORE)
     expect(scoreSearch(fields({ cats: [['design']] }), 'uivo')).toBe(0)
@@ -124,9 +124,9 @@ describe('synonyms in the search (R21)', () => {
 
   it('a pack takes the share of its items and its theme, weighed like a tag', () => {
     expect(scoreSearch(fields({ cats: [['sites'], ['design']], theme: 'design' }), 'react')).toBe(PACK_SYNONYM_SCORE)
-    expect(scoreSearch(fields({ cats: [['sites'], ['jogos']], theme: 'reversa' }), 'react')).toBe(PACK_SYNONYM_SCORE / 4)
+    expect(scoreSearch(fields({ cats: [['sites'], ['games']], theme: 'reverse' }), 'react')).toBe(PACK_SYNONYM_SCORE / 4)
     // Under half of the items and another theme: the word does not pass.
-    expect(scoreSearch(fields({ cats: [['sites'], ['jogos'], ['jogos']], theme: 'jogos' }), 'react')).toBe(0)
+    expect(scoreSearch(fields({ cats: [['sites'], ['games'], ['games']], theme: 'games' }), 'react')).toBe(0)
   })
 })
 
@@ -154,8 +154,8 @@ describe('filter and counts', () => {
     const skills = filterEntries(ITEMS, withChange({ f: { kind: ['skill'] } }), ctx).list
     const skillsAndPlugins = filterEntries(ITEMS, withChange({ f: { kind: ['skill', 'plugin'] } }), ctx).list
     expect(skillsAndPlugins.length).toBeGreaterThan(skills.length)
-    const games = filterEntries(ITEMS, withChange({ f: { kind: ['skill'], use: ['jogos'] } }), ctx).list
-    expect(games.every((e) => e.attrs.kind.includes('skill') && e.attrs.use.includes('jogos'))).toBe(true)
+    const games = filterEntries(ITEMS, withChange({ f: { kind: ['skill'], use: ['games'] } }), ctx).list
+    expect(games.every((e) => e.attrs.kind.includes('skill') && e.attrs.use.includes('games'))).toBe(true)
   })
   it('the count of each value is what shows up when only it is checked, keeping the other groups', () => {
     const f = withChange({ f: { kind: ['skill'], os: ['win'] } })
@@ -181,10 +181,10 @@ describe('filter and counts', () => {
     const r = filterEntries(ITEMS, withChange({ fits: true }), { ...ctx, doesNotFit })
     expect(ids(r.list)).not.toContain('wan22')
     expect(r.counts.fits).toBe(ITEMS.length - 1)
-    const status = (id: string) => (id === 'ollama' ? 'atualizar' : id === 'superpowers' ? 'instalado' : null)
-    expect(ids(filterEntries(ITEMS, withChange({ f: { status: ['atualizar'] } }), { ...ctx, status }).list)).toEqual(['ollama'])
-    expect(ids(filterEntries(ITEMS, withChange({ f: { status: ['instalado'] } }), { ...ctx, status }).list).sort()).toEqual(['ollama', 'superpowers'])
-    expect(filterEntries(ITEMS, withChange({ f: { status: ['nao'] } }), { ...ctx, status }).list).toHaveLength(ITEMS.length - 2)
+    const status = (id: string) => (id === 'ollama' ? 'update' : id === 'superpowers' ? 'installed' : null)
+    expect(ids(filterEntries(ITEMS, withChange({ f: { status: ['update'] } }), { ...ctx, status }).list)).toEqual(['ollama'])
+    expect(ids(filterEntries(ITEMS, withChange({ f: { status: ['installed'] } }), { ...ctx, status }).list).sort()).toEqual(['ollama', 'superpowers'])
+    expect(filterEntries(ITEMS, withChange({ f: { status: ['not-installed'] } }), { ...ctx, status }).list).toHaveLength(ITEMS.length - 2)
     const packs = filterEntries(PACKS, withChange({ fits: true }), { ...ctx, doesNotFit })
     expect(packs.list.every((p) => !p.items.includes('wan22'))).toBe(true)
   })
@@ -296,41 +296,41 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     ({ id: 'x', repo: 'Dono/Projeto', i, ...(security ? { security: { level: 'ok', checks: checks(true), findings: [], ...security } } : {}) }) as never
   const skilldir = { t: 'skilldir', url: 'https://github.com/Dono/Projeto', dir: 'projeto' }
 
-  it('the first that fits applies: bloqueado, risco, nao-analisado, fixado, analisado', async () => {
+  it('the first that fits applies: blocked, risk, not-analyzed, pinned, analyzed', async () => {
     const { securityLabel, SECURITY_LABELS } = await import('../src/filters.ts')
-    expect(SECURITY_LABELS).toEqual(['bloqueado', 'risco', 'nao-analisado', 'fixado', 'analisado'])
-    expect(securityLabel(item(skilldir, { level: 'risco', commit: COMMIT, reviewed: { blocked: true } }))).toBe('bloqueado')
-    expect(securityLabel(item(skilldir, { level: 'risco', commit: COMMIT }))).toBe('risco')
+    expect(SECURITY_LABELS).toEqual(['blocked', 'risk', 'not-analyzed', 'pinned', 'analyzed'])
+    expect(securityLabel(item(skilldir, { level: 'risk', commit: COMMIT, reviewed: { blocked: true } }))).toBe('blocked')
+    expect(securityLabel(item(skilldir, { level: 'risk', commit: COMMIT }))).toBe('risk')
     // The curation level wins, as in the seal.
-    expect(securityLabel(item(skilldir, { level: 'ok', commit: COMMIT, reviewed: { level: 'risco' } }))).toBe('risco')
-    expect(securityLabel(item(skilldir, { level: 'risco', reviewed: { level: 'atencao' }, commit: COMMIT }))).toBe('fixado')
-    expect(securityLabel(item(skilldir, { checks: checks(null), commit: COMMIT }))).toBe('nao-analisado')
-    expect(securityLabel(item(skilldir, { commit: COMMIT }))).toBe('fixado')
-    expect(securityLabel(item(skilldir, {}))).toBe('analisado')
+    expect(securityLabel(item(skilldir, { level: 'ok', commit: COMMIT, reviewed: { level: 'risk' } }))).toBe('risk')
+    expect(securityLabel(item(skilldir, { level: 'risk', reviewed: { level: 'warning' }, commit: COMMIT }))).toBe('pinned')
+    expect(securityLabel(item(skilldir, { checks: checks(null), commit: COMMIT }))).toBe('not-analyzed')
+    expect(securityLabel(item(skilldir, { commit: COMMIT }))).toBe('pinned')
+    expect(securityLabel(item(skilldir, {}))).toBe('analyzed')
     expect(securityLabel(item(skilldir, null))).toBeNull()
-    // A `bloqueado` that is not exactly true does not count.
-    expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: 'sim' } }))).toBe('fixado')
+    // A `blocked` that is not exactly true does not count.
+    expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: 'sim' } }))).toBe('pinned')
   })
 
   it('fixado by exact versions: every line runs npx or uvx with a version, directly or through claude mcp add, never skills add', async () => {
     const { securityLabel } = await import('../src/filters.ts')
     const cmd = (...c: string[]) => item({ t: 'cmd', c }, {})
-    expect(securityLabel(cmd('claude mcp add --scope user pw -- npx -y @playwright/mcp@0.0.41'))).toBe('fixado')
-    expect(securityLabel(cmd('uvx serena@0.1.4 start'))).toBe('fixado')
-    expect(securityLabel(cmd('npx -y skills@1.2.0 add dono/projeto -g'))).toBe('analisado')
-    expect(securityLabel(cmd('npx -y foo@1.0.0', 'claude plugin install bar@mkt'))).toBe('analisado')
-    expect(securityLabel(cmd('npx -y foo@latest'))).toBe('analisado')
-    expect(securityLabel(item({ t: 'pip', dir: 'x', pkgs: 'kokoro' }, {}))).toBe('analisado')
+    expect(securityLabel(cmd('claude mcp add --scope user pw -- npx -y @playwright/mcp@0.0.41'))).toBe('pinned')
+    expect(securityLabel(cmd('uvx serena@0.1.4 start'))).toBe('pinned')
+    expect(securityLabel(cmd('npx -y skills@1.2.0 add dono/projeto -g'))).toBe('analyzed')
+    expect(securityLabel(cmd('npx -y foo@1.0.0', 'claude plugin install bar@mkt'))).toBe('analyzed')
+    expect(securityLabel(cmd('npx -y foo@latest'))).toBe('analyzed')
+    expect(securityLabel(item({ t: 'pip', dir: 'x', pkgs: 'kokoro' }, {}))).toBe('analyzed')
     // Another address than the scanned repository: the plan takes HEAD, so not fixado.
-    expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analisado')
+    expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analyzed')
   })
 
   it('commitPinned false: security.commit does not count, exact versions still do (the site scripts take HEAD until R18)', async () => {
     const { securityLabel } = await import('../src/filters.ts')
-    expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: false })).toBe('analisado')
-    expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: true })).toBe('fixado')
-    expect(securityLabel(item({ t: 'cmd', c: ['uvx serena@0.1.4 start'] }, {}), { commitPinned: false })).toBe('fixado')
-    expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: true } }), { commitPinned: false })).toBe('bloqueado')
+    expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: false })).toBe('analyzed')
+    expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: true })).toBe('pinned')
+    expect(securityLabel(item({ t: 'cmd', c: ['uvx serena@0.1.4 start'] }, {}), { commitPinned: false })).toBe('pinned')
+    expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: true } }), { commitPinned: false })).toBe('blocked')
   })
 
   it('isBlockedItem and blockedNote: only bloqueado exactly true, with the curation note in each language', async () => {
@@ -342,7 +342,7 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     // Without an English note, the Portuguese one; without a note, empty.
     expect(blockedNote(item(skilldir, { reviewed: { blocked: true, note: 'motivo' } }), 'en')).toBe('motivo')
     expect(blockedNote(item(skilldir, { reviewed: { blocked: true } }))).toBe('')
-    for (const security of [{ reviewed: { blocked: 'sim', note: 'x' } }, { reviewed: { level: 'risco', note: 'x' } }, { reviewed: null }, {}, null]) {
+    for (const security of [{ reviewed: { blocked: 'sim', note: 'x' } }, { reviewed: { level: 'risk', note: 'x' } }, { reviewed: null }, {}, null]) {
       expect(isBlockedItem(item(skilldir, security))).toBe(false)
       expect(blockedNote(item(skilldir, security))).toBe('')
     }

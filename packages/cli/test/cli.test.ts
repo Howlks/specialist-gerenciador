@@ -64,14 +64,14 @@ describe('terminal', () => {
     eq([none.securityLabel, none.securityLabelNote], [null, null], 'no analysis, no label and no note')
     Object.assign(ollama, { security: security({ reviewed: { level: 'ok', blocked: true } }) })
     const blocked: any = await en.get_item({ id: 'ollama' })
-    eq(blocked.securityLabel, 'bloqueado', 'curation blocked it')
-    eq(blocked.securityLabelNote, SECURITY_LABEL_NOTES.bloqueado.en, 'the note in English')
-    eq(((await pt.get_item({ id: 'ollama' })) as any).securityLabelNote, SECURITY_LABEL_NOTES.bloqueado.pt, 'the note in Portuguese')
-    Object.assign(ollama, { security: security({ level: 'risco' }) })
-    eq(((await en.get_item({ id: 'ollama' })) as any).securityLabel, 'risco', 'risco is the effective level')
+    eq(blocked.securityLabel, 'blocked', 'curation blocked it')
+    eq(blocked.securityLabelNote, SECURITY_LABEL_NOTES.blocked.en, 'the note in English')
+    eq(((await pt.get_item({ id: 'ollama' })) as any).securityLabelNote, SECURITY_LABEL_NOTES.blocked.pt, 'the note in Portuguese')
+    Object.assign(ollama, { security: security({ level: 'risk' }) })
+    eq(((await en.get_item({ id: 'ollama' })) as any).securityLabel, 'risk', 'risk is the effective level')
     // The compact answer keeps the label and its note.
     const short: any = prune(await en.get_item({ id: 'ollama' }))
-    eq([short.securityLabel, typeof short.securityLabelNote], ['risco', 'string'], 'compact keeps the label')
+    eq([short.securityLabel, typeof short.securityLabelNote], ['risk', 'string'], 'compact keeps the label')
     // A note for each label, in both languages, never promising safety.
     for (const label of SECURITY_LABELS) {
       for (const lang of ['pt', 'en'] as const) {

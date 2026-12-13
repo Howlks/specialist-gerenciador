@@ -351,9 +351,9 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
     expect(page).not.toMatch(/object-fit/)
   })
   it('an advanced-use pack with a cover keeps its tag and its warning (R7)', () => {
-    const advanced = { ...packById('reversa-pc')!, cover: '/covers/theme-reversa.png' }
+    const advanced = { ...packById('reversa-pc')!, cover: '/covers/theme-reverse.png' }
     const { container } = render(<Providers><PackCard pack={advanced} /></Providers>)
-    expect(container.querySelector('img[data-cover]')!.getAttribute('src')).toBe('/covers/theme-reversa.png')
+    expect(container.querySelector('img[data-cover]')!.getAttribute('src')).toBe('/covers/theme-reverse.png')
     expect(screen.getByText('Uso avançado')).toBeTruthy()
     expect(screen.getByText('Uso avançado: leia antes de instalar')).toBeTruthy()
     expect(container.textContent).toMatch(/Engenharia reversa de programas/)

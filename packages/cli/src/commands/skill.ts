@@ -174,12 +174,12 @@ async function askAnswers(t: Terminal): Promise<SkillAnswers> {
   return { name, description, steps, examples, manual }
 }
 
-const levelText = (level: SecurityRead['level'], any: boolean) => (level === 'ok' ? (any ? 'só informação' : 'nada achado') : level === 'risco' ? 'risco' : 'atenção')
+const levelText = (level: SecurityRead['level'], any: boolean) => (level === 'ok' ? (any ? 'só informação' : 'nada achado') : level === 'risk' ? 'risco' : 'atenção')
 
 function showFindings(t: Terminal, findings: readonly (SecurityRead['findings'][number] & { file?: string | null })[]): void {
   for (const f of findings) {
     const where = [f.file ? shown(f.file.slice(0, 160)) : '', f.line ? `linha ${f.line}` : ''].filter(Boolean).join(', ')
-    t.out(`    - ${f.id} (${f.level === 'atencao' ? 'atenção' : f.level}${where ? `, ${where}` : ''}): ${FINDING_TEXT[f.id] ?? OTHER_FINDING}`)
+    t.out(`    - ${f.id} (${f.level === 'warning' ? 'atenção' : f.level === 'risk' ? 'risco' : f.level}${where ? `, ${where}` : ''}): ${FINDING_TEXT[f.id] ?? OTHER_FINDING}`)
     if (f.excerpt) t.out(`      ${shown(f.excerpt.slice(0, 160))}`)
   }
 }

@@ -57,7 +57,7 @@ export interface AnaliseLocal {
   pacotes: FoundPackage[]
   /** Without network every package found is "não conferido" (R7, R8). */
   pacotesNaoConferidos: FoundPackage[]
-  nivel: 'ok' | 'atencao' | 'risco'
+  nivel: 'ok' | 'warning' | 'risk'
 }
 
 /** Every regular file under `root`, without following links or walking `.git` and `node_modules` (R2). */

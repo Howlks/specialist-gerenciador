@@ -49,14 +49,14 @@ export interface WebInstallPack {
 export const effectiveLevel = (item: Pick<WebInstallItem, 'security'>): string => item.security?.reviewed?.level || item.security?.level || 'ok'
 
 /**
- * Offerable through the web (R8): a released full commit, a level other than `risco`, not blocked by curation and not of
+ * Offerable through the web (R8): a released full commit, a level other than `risk`, not blocked by curation and not of
  * advanced use (that one asks for the acceptance of operations/catalog-security.md R14 and stays in the manager).
  */
 export function isOfferable(item: WebInstallItem, packs: readonly WebInstallPack[]): boolean {
   return (
     typeof item.security?.commit === 'string' &&
     COMMIT_RE.test(item.security.commit) &&
-    effectiveLevel(item) !== 'risco' &&
+    effectiveLevel(item) !== 'risk' &&
     item.security?.reviewed?.blocked !== true &&
     !isAdvancedItem(item, packs)
   )
@@ -222,7 +222,7 @@ function pluginSource(item: MarketplaceItem & { plugin: PluginRef; security: { c
 
 /**
  * `.claude-plugin/marketplace.json` from the public catalog (R9), with no network: the house plugin first, then, in `id`
- * order, each offerable item (R8) with `plugin`. The description is `sub`, with ` [Selo: atenção]` at the `atencao` level.
+ * order, each offerable item (R8) with `plugin`. The description is `sub`, with ` [Selo: atenção]` at the `warning` level.
  */
 export function buildMarketplace(catalog: { items: readonly MarketplaceItem[]; packs: readonly WebInstallPack[] }) {
   const offered = catalog.items
@@ -235,7 +235,7 @@ export function buildMarketplace(catalog: { items: readonly MarketplaceItem[]; p
       house,
       ...offered.map((m) => ({
         name: m.plugin.name,
-        description: `${String(m.sub ?? '').trim()}${effectiveLevel(m) === 'atencao' ? ' [Selo: atenção]' : ''}`,
+        description: `${String(m.sub ?? '').trim()}${effectiveLevel(m) === 'warning' ? ' [Selo: atenção]' : ''}`,
         source: pluginSource(m),
       })),
     ],

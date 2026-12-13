@@ -40,9 +40,9 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
           <span className={cell.nmText} title={name}>
             {name}
           </span>
-          {securityLevel(item) === 'risco' && (
-            <Tag tone="risk" title={t('security.tip.risco')}>
-              {t('security.risco')}
+          {securityLevel(item) === 'risk' && (
+            <Tag tone="risk" title={t('security.tip.risk')}>
+              {t('security.risk')}
             </Tag>
           )}
           {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}

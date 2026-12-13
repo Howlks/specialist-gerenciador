@@ -1,7 +1,7 @@
 // Types of scripts/security-read.mjs for the TypeScript modules that import it (packages/core/src/node/skill-draft.ts,
 // spec core/create-skill.md R6). Only the parts those modules use are declared; add the others when a module needs them.
 
-export type FindingLevel = "info" | "atencao" | "risco";
+export type FindingLevel = "info" | "warning" | "risk";
 
 export interface ReadFinding {
   id: string;
@@ -31,7 +31,7 @@ export declare function scanReadFiles(
   options?: { cited?: Iterable<string>; paths?: readonly string[]; max?: number },
 ): { findings: ReadFinding[]; pacotes: FoundPackage[] };
 
-export declare function overallLevel(findings: readonly { level?: string }[]): "ok" | "atencao" | "risco";
+export declare function overallLevel(findings: readonly { level?: string }[]): "ok" | "warning" | "risk";
 
 // The folder reading (packages/core/src/node/analise.ts, analyze-outside-item R2 and R3): which paths are read, in which order.
 export declare const CODE: RegExp;

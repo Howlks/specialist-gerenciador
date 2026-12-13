@@ -27,12 +27,12 @@ export const ENVIRONMENT_COLOR: Record<Environment, string> = {
 }
 const THEME_COLOR: Record<string, string> = {
   terminal: 'var(--e-ccpc)',
-  jogos: 'var(--e-chat)',
+  games: 'var(--e-chat)',
   design: 'var(--copper)',
-  midia: 'var(--e-app)',
+  media: 'var(--e-app)',
   dev: 'var(--e-ccweb)',
   local: 'var(--ok)',
-  reversa: 'var(--t-rev)',
+  reverse: 'var(--t-rev)',
 }
 export const themeColor = (theme: string) => THEME_COLOR[theme] || 'var(--faint)'
 export const itemColor = (m: Item) => ENVIRONMENT_COLOR[m.env.includes('app') ? 'app' : m.env.includes('ccpc') ? 'ccpc' : m.env[0]]

@@ -21,10 +21,10 @@ describe('security seal', () => {
     expect(texts.filter(([, v]) => /segur[oa]s?\b|safe|secure/i.test(v.join(' '))).map(([k]) => k)).toEqual([])
   })
 
-  it('every label next to the seal has its text and its tooltip in both languages, risco none (security-phase-2 R13, R15)', () => {
+  it('every label next to the seal has its text and its tooltip in both languages, risk none (security-phase-2 R13, R15)', () => {
     for (const label of SECURITY_LABELS) {
       for (const key of [`security.label.${label}`, `security.labelTip.${label}`]) {
-        if (label === 'risco') expect(TEXTS[key], key).toBeUndefined()
+        if (label === 'risk') expect(TEXTS[key], key).toBeUndefined()
         else expect(TEXTS[key]?.every((v) => v.trim().length > 0), key).toBe(true)
       }
     }

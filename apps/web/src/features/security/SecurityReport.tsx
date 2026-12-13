@@ -44,9 +44,9 @@ function Summary({ item, T }: { item: Item; T: Translator }) {
           <b>{T.t(`security.b.${level}`)}.</b> {securityTip(item, T)}
         </p>
       )}
-      {label && label !== 'risco' && (
+      {label && label !== 'risk' && (
         <p data-label={label}>
-          <b>{T.t(`security.label.${label}` as 'security.label.fixado')}.</b> {T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}
+          <b>{T.t(`security.label.${label}` as 'security.label.pinned')}.</b> {T.t(`security.labelTip.${label}` as 'security.labelTip.pinned')}
         </p>
       )}
       {note && (

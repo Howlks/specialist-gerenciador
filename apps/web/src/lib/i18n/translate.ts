@@ -1,7 +1,6 @@
 // Translation: fixed dictionary texts and catalog texts (the "en" field of each item, pack and block).
 import { CATALOG, type Item, type Pack, type TextsEn } from '../catalog'
 import { longDate, shortNumber, relativeTime } from '../format'
-import { withoutAccents } from '../format'
 import type { Language } from './detect'
 import { TEXTS, hasKey, type Key } from './texts'
 
@@ -84,11 +83,9 @@ export function createTranslator(lang: Language, now = Date.now()): Translator {
       return CATALOG.environments[id as keyof typeof CATALOG.environments]?.[field] || id
     },
     lvlL: (v) => {
-      if (!en) return v
-      const k = withoutAccents(String(v || '')).toLowerCase()
-      const x = blockEn.levels?.[v] || blockEn.levels?.[k]
+      const x = en ? blockEn.levels?.[v] : CATALOG.levels?.[v]
       if (nonEmpty(x)) return x
-      const key = `lvl.${k}`
+      const key = `lvl.${v}`
       return hasKey(key) ? t(key) : v
     },
     osN: (o) => {

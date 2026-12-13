@@ -35,7 +35,7 @@ import s from './PackPage.module.css'
 
 const TAB_PREFIX = 'pk-tab-'
 const PANEL = 'pk-panel'
-const FINDING_LEVELS: readonly FindingLevel[] = ['risco', 'atencao', 'info']
+const FINDING_LEVELS: readonly FindingLevel[] = ['risk', 'warning', 'info']
 
 function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof usePackState> }) {
   const T = useT()
@@ -90,7 +90,7 @@ export function SecurityLine({ item }: { item: Item }) {
   const v = shortCommit(item)
   const counts = findingCounts(item)
   const shown = FINDING_LEVELS.filter((l) => counts[l] > 0)
-  // The label of the drawer (security-phase-2 R13): none for risco, which the seal says, nor for "Não lido".
+  // The label of the drawer (security-phase-2 R13): none for risk, which the seal says, nor for "Não lido".
   const label = unread ? null : labelOf(item)
   return (
     <li>
@@ -105,9 +105,9 @@ export function SecurityLine({ item }: { item: Item }) {
           </span>
         )}
         <span className={s.lineMeta}>
-          {label && label !== 'risco' && (
-            <span className={s.lineLabel} data-label={label} title={T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}>
-              {T.t(`security.label.${label}` as 'security.label.fixado')}
+          {label && label !== 'risk' && (
+            <span className={s.lineLabel} data-label={label} title={T.t(`security.labelTip.${label}` as 'security.labelTip.pinned')}>
+              {T.t(`security.label.${label}` as 'security.label.pinned')}
             </span>
           )}
           {unread ? T.t('pp.notReadNote') : d ? (v ? T.t('security.whenV', { d, v }) : T.t('security.when', { d })) : null}

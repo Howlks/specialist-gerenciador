@@ -47,7 +47,7 @@ const cmds = (steps: Step[]) => steps.flatMap((s) => (s.type === 'shell' ? [s.cm
 // Small made-up catalog, for cases the real catalog does not have.
 function fakeCatalog(items: Record<string, unknown>[], packs: unknown[] = []): Catalog {
   const base = { version: 1, starThreshold: 500, categories: { codigo: 'Código' }, kinds: { plugin: 'Plugin', app: 'Programa' }, environments: { ccpc: { name: 'Claude Code no PC', short: 'Code no PC' }, app: { name: 'Programa no PC', short: 'Programa' } }, prerequisites: { claude: 'Claude Code', git: 'Git' } }
-  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { stars: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs }
+  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['code'], gh: { stars: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs }
   return normalizeCatalog(full as unknown as Catalog)
 }
 
@@ -76,7 +76,7 @@ describe('core', () => {
   it('advanced use', () => {
     const reverse = ['remnux-mcp', 'ctf-skills', 'apktool', 'frida', 'objection', 'android-re', 'reverse-api', 'mitmproxy2swagger', 'universal-modder', 'x64dbg-mcp']
     eq(cat.items.filter((m) => isAdvanced(m)).map((m) => m.id).sort(), [...reverse].sort(), 'os itens de uso avançado do catálogo')
-    eq(cat.packs.filter((p) => isAdvanced(p)).map((p) => p.theme), ['reversa', 'reversa', 'reversa', 'reversa', 'reversa'], 'os 5 packs do tema reversa')
+    eq(cat.packs.filter((p) => isAdvanced(p)).map((p) => p.theme), ['reverse', 'reverse', 'reverse', 'reverse', 'reverse'], 'os 5 packs do tema reverse')
     ok(advancedText(byId['x64dbg-mcp'], 'network').includes('127.0.0.1') && advancedText(byId['x64dbg-mcp'], 'network', 'en').includes('127.0.0.1'), 'x64dbg-mcp avisa da rede nos dois idiomas')
     ok(advancedText(byId.frida, 'risk', 'en') !== advancedText(byId.frida, 'risk'), 'aviso em inglês')
     eq(advancedText(byId.ollama, 'risk'), '', 'item comum sem aviso')

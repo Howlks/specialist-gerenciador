@@ -87,7 +87,7 @@ const FLAGS: Record<Flag, readonly string[]> = {
   noFail: ['no-fail'],
   from: ['from'],
 }
-const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voz', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'respostas.json' }
+const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'respostas.json' }
 const LOOKUP: Readonly<Record<string, Flag>> = {
   ...LEGACY_FLAGS,
   ...Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key]))),

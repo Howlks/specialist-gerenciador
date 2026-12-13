@@ -1231,14 +1231,14 @@
    "findings": [
     {
      "id": "ofuscado",
-     "level": "risco",
+     "level": "risk",
      "file": "scripts/security-rules.mjs",
      "linha": 231,
      "trecho": "{ id: \"ofuscado\", onde: \"codigo\", re: /base64\\s+(-d|--decode)[^\\n]*\\|\\s*(ba|z)?sh\\b|eval\\s*\\(\\s*atob\\s*\\(|eval\\s*\\(\\s*Buffer\\.from\\([^)]*base64|exec\\s*\\(\\s*base"
     },
     {
      "id": "credenciais",
-     "level": "atencao",
+     "level": "warning",
      "file": "scripts/security-rules.mjs",
      "linha": 238,
      "trecho": "const READS_FILE = /(readFile|readFileSync|createReadStream|\\bopen\\(|\\bcat\\s|Get-Content|\\bcp\\s|\\bscp\\s|-d\\s*@|--data-binary\\s*@|\\s-T\\s|security find-generic-pa"
@@ -1289,14 +1289,14 @@
      "findings": [
       {
        "id": "ofuscado",
-       "level": "risco",
+       "level": "risk",
        "file": "scripts/security-rules.mjs",
        "linha": 231,
        "trecho": "{ id: \"ofuscado\", onde: \"codigo\", re: /base64\\s+(-d|--decode)[^\\n]*\\|\\s*(ba|z)?sh\\b|eval\\s*\\(\\s*atob\\s*\\(|eval\\s*\\(\\s*Buffer\\.from\\([^)]*base64|exec\\s*\\(\\s*base"
       },
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "scripts/security-rules.mjs",
        "linha": 238,
        "trecho": "const READS_FILE = /(readFile|readFileSync|createReadStream|\\bopen\\(|\\bcat\\s|Get-Content|\\bcp\\s|\\bscp\\s|-d\\s*@|--data-binary\\s*@|\\s-T\\s|security find-generic-pa"
@@ -3498,7 +3498,7 @@
    "findings": [
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "commands/office.md",
      "linha": 12,
      "trecho": "!`curl -s -m 2 http://127.0.0.1:3334/health`"
@@ -3533,7 +3533,7 @@
      "findings": [
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "commands/office.md",
        "linha": 12,
        "trecho": "!`curl -s -m 2 http://127.0.0.1:3334/health`"
@@ -3561,7 +3561,7 @@
      "findings": [
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "commands/office.md",
        "linha": 12,
        "trecho": "!`curl -s -m 2 http://127.0.0.1:3334/health`"
@@ -3590,7 +3590,7 @@
     "findings": [
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "commands/office.md",
       "linha": 12,
       "trecho": "!`curl -s -m 2 http://127.0.0.1:3334/health`"
@@ -4978,7 +4978,7 @@
    "findings": [
     {
      "id": "credenciais",
-     "level": "atencao",
+     "level": "warning",
      "file": "plugins/claude-security/skills/threat-model/SKILL.md",
      "linha": 125,
      "trecho": "- Read(//**/.aws/credentials)"
@@ -5156,7 +5156,7 @@
      "findings": [
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "plugins/claude-security/skills/threat-model/SKILL.md",
        "linha": 125,
        "trecho": "- Read(//**/.aws/credentials)"
@@ -5191,7 +5191,7 @@
      "findings": [
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "plugins/claude-security/skills/threat-model/SKILL.md",
        "linha": 125,
        "trecho": "- Read(//**/.aws/credentials)"
@@ -5226,7 +5226,7 @@
      "findings": [
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "plugins/claude-security/skills/threat-model/SKILL.md",
        "linha": 125,
        "trecho": "- Read(//**/.aws/credentials)"
@@ -5261,7 +5261,7 @@
      "findings": [
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "plugins/claude-security/skills/threat-model/SKILL.md",
        "linha": 125,
        "trecho": "- Read(//**/.aws/credentials)"
@@ -5296,7 +5296,7 @@
      "findings": [
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "plugins/claude-security/skills/threat-model/SKILL.md",
        "linha": 125,
        "trecho": "- Read(//**/.aws/credentials)"
@@ -5332,7 +5332,7 @@
     "findings": [
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "plugins/claude-security/skills/threat-model/SKILL.md",
       "linha": 125,
       "trecho": "- Read(//**/.aws/credentials)"
@@ -5684,7 +5684,7 @@
   },
   "blender/blender": {
    "regras": 4,
-   "skipped": "tamanho",
+   "skipped": "size",
    "skippedAt": "2026-12-12"
   },
   "bmad-code-org/BMAD-METHOD": {
@@ -6416,84 +6416,84 @@
    "findings": [
     {
      "id": "baixa-e-executa",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/agents/expert-advisors/droid.md",
      "linha": 22,
      "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/automation/ci-pipeline.md",
      "linha": 16,
      "trecho": "- Environment files: !`find . -name \".env*\" | head -3`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/database/supabase-schema-sync.md",
      "linha": 15,
      "trecho": "- Project config: !`find . -name \"supabase\" -type d -o -name \".env*\" | grep -v node_modules | head -3` configuration files"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/deployment/blue-green-deployment.md",
      "linha": 14,
      "trecho": "- Current deployment: !`curl -s https://api.example.com/version 2>/dev/null || echo \"Version endpoint needed\"`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/deployment/deployment-monitoring.md",
      "linha": 14,
      "trecho": "- Health endpoints: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.status // \"Unknown\"' || echo \"Health endpoint needed\"`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/deployment/hotfix-deploy.md",
      "linha": 16,
      "trecho": "- Deployment status: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.version // \"Unknown\"' || echo \"Health check failed\"`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/deployment/rollback-deploy.md",
      "linha": 13,
      "trecho": "- Current version: !`curl -s https://api.example.com/version 2>/dev/null || kubectl get deployments -o wide 2>/dev/null | head -3 || echo \"Version detection nee"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md",
      "linha": 15,
      "trecho": "- Development tools: !`find . -name \".env*\" -o -name \"docker-compose.yml\" -o -name \"Makefile\" | head -3`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/documentation/load-llms-txt.md",
      "linha": 13,
      "trecho": "- Network access: !`curl -s --connect-timeout 5 https://httpbin.org/status/200 >/dev/null && echo \"✅ Available\" || echo \"❌ Limited\"`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md",
      "linha": 15,
      "trecho": "- Application running: !`curl -s http://localhost:3000 > /dev/null && echo \"App is running\" || echo \"App not running - start with 'npm run dev'\"`"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/security/secrets-scanner.md",
      "linha": 14,
      "trecho": "- File types: !`find . -name \"*.js\" -o -name \"*.py\" -o -name \"*.env*\" -o -name \"*.yml\" | wc -l` scannables"
     },
     {
      "id": "comando-ao-carregar",
-     "level": "atencao",
+     "level": "warning",
      "file": "cli-tool/components/commands/security/security-hardening.md",
      "linha": 14,
      "trecho": "- Security headers: !`curl -I http://localhost:3000 2>/dev/null | grep -i 'x-\\|content-security\\|strict-transport' || echo \"No server running\"`"
@@ -6803,84 +6803,84 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/agents/expert-advisors/droid.md",
        "linha": 22,
        "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/automation/ci-pipeline.md",
        "linha": 16,
        "trecho": "- Environment files: !`find . -name \".env*\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/database/supabase-schema-sync.md",
        "linha": 15,
        "trecho": "- Project config: !`find . -name \"supabase\" -type d -o -name \".env*\" | grep -v node_modules | head -3` configuration files"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/blue-green-deployment.md",
        "linha": 14,
        "trecho": "- Current deployment: !`curl -s https://api.example.com/version 2>/dev/null || echo \"Version endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/deployment-monitoring.md",
        "linha": 14,
        "trecho": "- Health endpoints: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.status // \"Unknown\"' || echo \"Health endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/hotfix-deploy.md",
        "linha": 16,
        "trecho": "- Deployment status: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.version // \"Unknown\"' || echo \"Health check failed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/rollback-deploy.md",
        "linha": 13,
        "trecho": "- Current version: !`curl -s https://api.example.com/version 2>/dev/null || kubectl get deployments -o wide 2>/dev/null | head -3 || echo \"Version detection nee"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md",
        "linha": 15,
        "trecho": "- Development tools: !`find . -name \".env*\" -o -name \"docker-compose.yml\" -o -name \"Makefile\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/load-llms-txt.md",
        "linha": 13,
        "trecho": "- Network access: !`curl -s --connect-timeout 5 https://httpbin.org/status/200 >/dev/null && echo \"✅ Available\" || echo \"❌ Limited\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md",
        "linha": 15,
        "trecho": "- Application running: !`curl -s http://localhost:3000 > /dev/null && echo \"App is running\" || echo \"App not running - start with 'npm run dev'\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/secrets-scanner.md",
        "linha": 14,
        "trecho": "- File types: !`find . -name \"*.js\" -o -name \"*.py\" -o -name \"*.env*\" -o -name \"*.yml\" | wc -l` scannables"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/security-hardening.md",
        "linha": 14,
        "trecho": "- Security headers: !`curl -I http://localhost:3000 2>/dev/null | grep -i 'x-\\|content-security\\|strict-transport' || echo \"No server running\"`"
@@ -6903,84 +6903,84 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/agents/expert-advisors/droid.md",
        "linha": 22,
        "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/automation/ci-pipeline.md",
        "linha": 16,
        "trecho": "- Environment files: !`find . -name \".env*\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/database/supabase-schema-sync.md",
        "linha": 15,
        "trecho": "- Project config: !`find . -name \"supabase\" -type d -o -name \".env*\" | grep -v node_modules | head -3` configuration files"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/blue-green-deployment.md",
        "linha": 14,
        "trecho": "- Current deployment: !`curl -s https://api.example.com/version 2>/dev/null || echo \"Version endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/deployment-monitoring.md",
        "linha": 14,
        "trecho": "- Health endpoints: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.status // \"Unknown\"' || echo \"Health endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/hotfix-deploy.md",
        "linha": 16,
        "trecho": "- Deployment status: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.version // \"Unknown\"' || echo \"Health check failed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/rollback-deploy.md",
        "linha": 13,
        "trecho": "- Current version: !`curl -s https://api.example.com/version 2>/dev/null || kubectl get deployments -o wide 2>/dev/null | head -3 || echo \"Version detection nee"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md",
        "linha": 15,
        "trecho": "- Development tools: !`find . -name \".env*\" -o -name \"docker-compose.yml\" -o -name \"Makefile\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/load-llms-txt.md",
        "linha": 13,
        "trecho": "- Network access: !`curl -s --connect-timeout 5 https://httpbin.org/status/200 >/dev/null && echo \"✅ Available\" || echo \"❌ Limited\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md",
        "linha": 15,
        "trecho": "- Application running: !`curl -s http://localhost:3000 > /dev/null && echo \"App is running\" || echo \"App not running - start with 'npm run dev'\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/secrets-scanner.md",
        "linha": 14,
        "trecho": "- File types: !`find . -name \"*.js\" -o -name \"*.py\" -o -name \"*.env*\" -o -name \"*.yml\" | wc -l` scannables"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/security-hardening.md",
        "linha": 14,
        "trecho": "- Security headers: !`curl -I http://localhost:3000 2>/dev/null | grep -i 'x-\\|content-security\\|strict-transport' || echo \"No server running\"`"
@@ -7003,84 +7003,84 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/agents/expert-advisors/droid.md",
        "linha": 22,
        "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/automation/ci-pipeline.md",
        "linha": 16,
        "trecho": "- Environment files: !`find . -name \".env*\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/database/supabase-schema-sync.md",
        "linha": 15,
        "trecho": "- Project config: !`find . -name \"supabase\" -type d -o -name \".env*\" | grep -v node_modules | head -3` configuration files"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/blue-green-deployment.md",
        "linha": 14,
        "trecho": "- Current deployment: !`curl -s https://api.example.com/version 2>/dev/null || echo \"Version endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/deployment-monitoring.md",
        "linha": 14,
        "trecho": "- Health endpoints: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.status // \"Unknown\"' || echo \"Health endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/hotfix-deploy.md",
        "linha": 16,
        "trecho": "- Deployment status: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.version // \"Unknown\"' || echo \"Health check failed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/rollback-deploy.md",
        "linha": 13,
        "trecho": "- Current version: !`curl -s https://api.example.com/version 2>/dev/null || kubectl get deployments -o wide 2>/dev/null | head -3 || echo \"Version detection nee"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md",
        "linha": 15,
        "trecho": "- Development tools: !`find . -name \".env*\" -o -name \"docker-compose.yml\" -o -name \"Makefile\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/load-llms-txt.md",
        "linha": 13,
        "trecho": "- Network access: !`curl -s --connect-timeout 5 https://httpbin.org/status/200 >/dev/null && echo \"✅ Available\" || echo \"❌ Limited\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md",
        "linha": 15,
        "trecho": "- Application running: !`curl -s http://localhost:3000 > /dev/null && echo \"App is running\" || echo \"App not running - start with 'npm run dev'\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/secrets-scanner.md",
        "linha": 14,
        "trecho": "- File types: !`find . -name \"*.js\" -o -name \"*.py\" -o -name \"*.env*\" -o -name \"*.yml\" | wc -l` scannables"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/security-hardening.md",
        "linha": 14,
        "trecho": "- Security headers: !`curl -I http://localhost:3000 2>/dev/null | grep -i 'x-\\|content-security\\|strict-transport' || echo \"No server running\"`"
@@ -7103,84 +7103,84 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/agents/expert-advisors/droid.md",
        "linha": 22,
        "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/automation/ci-pipeline.md",
        "linha": 16,
        "trecho": "- Environment files: !`find . -name \".env*\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/database/supabase-schema-sync.md",
        "linha": 15,
        "trecho": "- Project config: !`find . -name \"supabase\" -type d -o -name \".env*\" | grep -v node_modules | head -3` configuration files"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/blue-green-deployment.md",
        "linha": 14,
        "trecho": "- Current deployment: !`curl -s https://api.example.com/version 2>/dev/null || echo \"Version endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/deployment-monitoring.md",
        "linha": 14,
        "trecho": "- Health endpoints: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.status // \"Unknown\"' || echo \"Health endpoint needed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/hotfix-deploy.md",
        "linha": 16,
        "trecho": "- Deployment status: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.version // \"Unknown\"' || echo \"Health check failed\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/deployment/rollback-deploy.md",
        "linha": 13,
        "trecho": "- Current version: !`curl -s https://api.example.com/version 2>/dev/null || kubectl get deployments -o wide 2>/dev/null | head -3 || echo \"Version detection nee"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md",
        "linha": 15,
        "trecho": "- Development tools: !`find . -name \".env*\" -o -name \"docker-compose.yml\" -o -name \"Makefile\" | head -3`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/documentation/load-llms-txt.md",
        "linha": 13,
        "trecho": "- Network access: !`curl -s --connect-timeout 5 https://httpbin.org/status/200 >/dev/null && echo \"✅ Available\" || echo \"❌ Limited\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md",
        "linha": 15,
        "trecho": "- Application running: !`curl -s http://localhost:3000 > /dev/null && echo \"App is running\" || echo \"App not running - start with 'npm run dev'\"`"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/secrets-scanner.md",
        "linha": 14,
        "trecho": "- File types: !`find . -name \"*.js\" -o -name \"*.py\" -o -name \"*.env*\" -o -name \"*.yml\" | wc -l` scannables"
       },
       {
        "id": "comando-ao-carregar",
-       "level": "atencao",
+       "level": "warning",
        "file": "cli-tool/components/commands/security/security-hardening.md",
        "linha": 14,
        "trecho": "- Security headers: !`curl -I http://localhost:3000 2>/dev/null | grep -i 'x-\\|content-security\\|strict-transport' || echo \"No server running\"`"
@@ -7204,84 +7204,84 @@
     "findings": [
      {
       "id": "baixa-e-executa",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/agents/expert-advisors/droid.md",
       "linha": 22,
       "trecho": "curl -fsSL https://app.factory.ai/cli | sh"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/automation/ci-pipeline.md",
       "linha": 16,
       "trecho": "- Environment files: !`find . -name \".env*\" | head -3`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/database/supabase-schema-sync.md",
       "linha": 15,
       "trecho": "- Project config: !`find . -name \"supabase\" -type d -o -name \".env*\" | grep -v node_modules | head -3` configuration files"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/blue-green-deployment.md",
       "linha": 14,
       "trecho": "- Current deployment: !`curl -s https://api.example.com/version 2>/dev/null || echo \"Version endpoint needed\"`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/deployment-monitoring.md",
       "linha": 14,
       "trecho": "- Health endpoints: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.status // \"Unknown\"' || echo \"Health endpoint needed\"`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/hotfix-deploy.md",
       "linha": 16,
       "trecho": "- Deployment status: !`curl -s https://api.example.com/health 2>/dev/null | jq -r '.version // \"Unknown\"' || echo \"Health check failed\"`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/rollback-deploy.md",
       "linha": 13,
       "trecho": "- Current version: !`curl -s https://api.example.com/version 2>/dev/null || kubectl get deployments -o wide 2>/dev/null | head -3 || echo \"Version detection nee"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md",
       "linha": 15,
       "trecho": "- Development tools: !`find . -name \".env*\" -o -name \"docker-compose.yml\" -o -name \"Makefile\" | head -3`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/documentation/load-llms-txt.md",
       "linha": 13,
       "trecho": "- Network access: !`curl -s --connect-timeout 5 https://httpbin.org/status/200 >/dev/null && echo \"✅ Available\" || echo \"❌ Limited\"`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md",
       "linha": 15,
       "trecho": "- Application running: !`curl -s http://localhost:3000 > /dev/null && echo \"App is running\" || echo \"App not running - start with 'npm run dev'\"`"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/security/secrets-scanner.md",
       "linha": 14,
       "trecho": "- File types: !`find . -name \"*.js\" -o -name \"*.py\" -o -name \"*.env*\" -o -name \"*.yml\" | wc -l` scannables"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/security/security-hardening.md",
       "linha": 14,
       "trecho": "- Security headers: !`curl -I http://localhost:3000 2>/dev/null | grep -i 'x-\\|content-security\\|strict-transport' || echo \"No server running\"`"
@@ -8390,7 +8390,7 @@
    "findings": [
     {
      "id": "baixa-e-executa",
-     "level": "atencao",
+     "level": "warning",
      "file": "skills/unity/unity-csharp-scripting/references/agent-checks.md",
      "linha": 54,
      "trecho": "- Installing the CLI (`curl -fsSL https://unity.com/install.sh | bash`) or the package"
@@ -8499,7 +8499,7 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "skills/unity/unity-csharp-scripting/references/agent-checks.md",
        "linha": 54,
        "trecho": "- Installing the CLI (`curl -fsSL https://unity.com/install.sh | bash`) or the package"
@@ -8522,7 +8522,7 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "skills/unity/unity-csharp-scripting/references/agent-checks.md",
        "linha": 54,
        "trecho": "- Installing the CLI (`curl -fsSL https://unity.com/install.sh | bash`) or the package"
@@ -8546,7 +8546,7 @@
     "findings": [
      {
       "id": "baixa-e-executa",
-      "level": "atencao",
+      "level": "warning",
       "file": "skills/unity/unity-csharp-scripting/references/agent-checks.md",
       "linha": 54,
       "trecho": "- Installing the CLI (`curl -fsSL https://unity.com/install.sh | bash`) or the package"
@@ -8878,7 +8878,7 @@
   },
   "godotengine/godot": {
    "regras": 4,
-   "skipped": "tamanho",
+   "skipped": "size",
    "skippedAt": "2026-12-12"
   },
   "harry0703/MoneyPrinterTurbo": {
@@ -11876,7 +11876,7 @@
   },
   "nexu-io/open-design": {
    "regras": 4,
-   "skipped": "tamanho",
+   "skipped": "size",
    "skippedAt": "2026-12-12"
   },
   "obra/superpowers": {
@@ -13180,7 +13180,7 @@
    "findings": [
     {
      "id": "ofuscado",
-     "level": "risco",
+     "level": "risk",
      "file": "src/remote-ssh-runtime.js",
      "linha": 527,
      "trecho": "const loader = `eval(Buffer.from('${encoded}','base64').toString('utf8'))`;"
@@ -13215,7 +13215,7 @@
      "findings": [
       {
        "id": "ofuscado",
-       "level": "risco",
+       "level": "risk",
        "file": "src/remote-ssh-runtime.js",
        "linha": 527,
        "trecho": "const loader = `eval(Buffer.from('${encoded}','base64').toString('utf8'))`;"
@@ -13245,7 +13245,7 @@
      "findings": [
       {
        "id": "ofuscado",
-       "level": "risco",
+       "level": "risk",
        "file": "src/remote-ssh-runtime.js",
        "linha": 527,
        "trecho": "const loader = `eval(Buffer.from('${encoded}','base64').toString('utf8'))`;"
@@ -13276,7 +13276,7 @@
     "findings": [
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "src/remote-ssh-runtime.js",
       "linha": 527,
       "trecho": "const loader = `eval(Buffer.from('${encoded}','base64').toString('utf8'))`;"
@@ -14435,14 +14435,14 @@
    "findings": [
     {
      "id": "baixa-e-executa",
-     "level": "atencao",
+     "level": "warning",
      "file": "openclaw/SKILL.md",
      "linha": 10,
      "trecho": "curl -fsSL https://install.cmem.ai/openclaw.sh | bash"
     },
     {
      "id": "credenciais",
-     "level": "atencao",
+     "level": "warning",
      "file": "docker/claude-mem/run.sh",
      "linha": 20,
      "trecho": "if security find-generic-password -s 'Claude Code-credentials' -w > \"$CREDS_FILE\" 2>/dev/null \\"
@@ -14523,14 +14523,14 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "openclaw/SKILL.md",
        "linha": 10,
        "trecho": "curl -fsSL https://install.cmem.ai/openclaw.sh | bash"
       },
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "docker/claude-mem/run.sh",
        "linha": 20,
        "trecho": "if security find-generic-password -s 'Claude Code-credentials' -w > \"$CREDS_FILE\" 2>/dev/null \\"
@@ -14565,14 +14565,14 @@
      "findings": [
       {
        "id": "baixa-e-executa",
-       "level": "atencao",
+       "level": "warning",
        "file": "openclaw/SKILL.md",
        "linha": 10,
        "trecho": "curl -fsSL https://install.cmem.ai/openclaw.sh | bash"
       },
       {
        "id": "credenciais",
-       "level": "atencao",
+       "level": "warning",
        "file": "docker/claude-mem/run.sh",
        "linha": 20,
        "trecho": "if security find-generic-password -s 'Claude Code-credentials' -w > \"$CREDS_FILE\" 2>/dev/null \\"
@@ -14593,7 +14593,7 @@
     }
    ],
    "regras": 4,
-   "skipped": "tamanho",
+   "skipped": "size",
    "skippedAt": "2026-12-12",
    "released": {
     "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
@@ -14611,14 +14611,14 @@
     "findings": [
      {
       "id": "baixa-e-executa",
-      "level": "atencao",
+      "level": "warning",
       "file": "openclaw/SKILL.md",
       "linha": 10,
       "trecho": "curl -fsSL https://install.cmem.ai/openclaw.sh | bash"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "docker/claude-mem/run.sh",
       "linha": 20,
       "trecho": "if security find-generic-password -s 'Claude Code-credentials' -w > \"$CREDS_FILE\" 2>/dev/null \\"

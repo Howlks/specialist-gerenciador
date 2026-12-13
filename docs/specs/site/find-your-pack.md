@@ -18,13 +18,13 @@ R5. There is a synonym table per category (`SYNONYMS`) and another per pack them
 R6. Pack score: stems in the name, goal and tagline (PT and EN) are worth 2 per hit; in the theme name (PT and EN), 1.5; plus the theme points (R16); stems in the item names, 1; the average of the category points of the pack items, times 1.5.
 R7. Only a pack with 1.5 points or more goes in. The highest score wins; on a tie, the one that comes first in the catalog.
 R8. Extra items: outside the chosen pack, with 500 stars or more (`starThreshold` of the catalog) or of type `mod`.
-R9. An item that does not run on the PC loses 3 points. An item with the `risco` seal loses 5. An item with verdict `ok` or `addon` gains 0.5.
+R9. An item that does not run on the PC loses 3 points. An item with the `risk` seal loses 5. An item with verdict `ok` or `addon` gains 0.5.
 R10. Only an item with more than 2 points goes in, from highest to lowest; on a tie, the one with more stars. At most 4 items with a pack, 6 without a pack.
 R11. With no pack and no item, the screen says it found nothing.
-R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal. A pack of theme `design`, `midia` or `jogos` also gets the link "Ver perfis de <tarefa>" to `/profiles?task=web`, `video` or `games` ([../planned/profile-showcase.md](../planned/profile-showcase.md) R19).
+R12. The result opens in a window with the user's request, the pack card and the item list with verdict and seal. A pack of theme `design`, `media` or `games` also gets the link "Ver perfis de <tarefa>" to `/profiles?task=web`, `video` or `games` ([../planned/profile-showcase.md](../planned/profile-showcase.md) R19).
 R13. "Adicionar os {n} ao setup" ("Add all {n} to setup") puts the suggested items in the setup. It is the main button only when there is no pack. The pack is added from its own card.
 R14. Four ready-made ideas fill the field and search right away.
-R15. Each category synonym found adds the category weight: `pixel` 3; `dub` 2.5; `legenda`, `avatar`, `musica`, `jogos`, `local`, `auto` and `docs` 2; `voz`, `img`, `anim` and `mods` 1.5; the others 1. Several words of the same category add up.
+R15. Each category synonym found adds the category weight: `pixel` 3; `dub` 2.5; `captions`, `avatar`, `music`, `games`, `local`, `auto` and `docs` 2; `voice`, `img`, `anim` and `mods` 1.5; the others 1. Several words of the same category add up.
 R16. Each theme synonym found adds 0.75 to the theme, up to 3.
 R17. Item score: stems in the name, translated name, `sub` and `what` (PT and EN) are worth 1.5 per hit; each category of the item adds 1.5 times its points (R15).
 R18. The item name closes the window and opens its drawer. With the window closed, the `assist.again` link reopens the last result.
@@ -45,7 +45,7 @@ R20. The field opens the packs section of the home page ([home-page.md](home-pag
 ## Tests
 
 - `apps/web/test/logic.test.ts:239` — with the real catalog: right pack in both languages, extra items outside the pack and nothing when nothing matches
-- `packages/core/test/find-pack.test.ts:29` — with a small catalog: the pack in both languages, items outside the pack, the star limit, the `risco` penalty and nothing found
+- `packages/core/test/find-pack.test.ts:29` — with a small catalog: the pack in both languages, items outside the pack, the star limit, the `risk` penalty and nothing found
 - `apps/web/test/logic.test.ts:255` — every catalog category and theme has its synonyms in the tables (R19)
 - `packages/core/test/find-pack.test.ts:48` — a category the tables do not know matches by its label in both languages; `:57` — a label already covered does not count twice (R19)
 - `packages/core/test/find-pack.test.ts:64` — a word matches only at the start of a word: `arte` not in "parte", `tema` not in "sistema", `'mod '` not in "mods"

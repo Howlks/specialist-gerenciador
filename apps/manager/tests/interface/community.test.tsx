@@ -75,7 +75,7 @@ describe('Da comunidade (R5 to R7)', () => {
     const extra: CommunityFeed['packs'][number] = { number: 99, title: 'Só itens que saíram', author: { login: 'x', avatar: '' }, url: 'https://github.com/x/y/issues/99', createdAt: '', items: ['nao-existe'] }
     await mount((boot) => {
       const frida = boot.catalog.items.find((m) => m.id === 'frida')!
-      frida.security = { ...frida.security!, level: 'risco' }
+      frida.security = { ...frida.security!, level: 'risk' }
       const c = demoCommunity()
       boot.community = { ...c, packs: [extra, { ...c.packs[1]!, items: [...c.packs[1]!.items, 'nao-existe'] }] }
     })

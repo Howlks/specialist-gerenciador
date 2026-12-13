@@ -15,7 +15,7 @@ export function FindingList({ list, T }: { list: SecurityFinding[]; T: Translato
         const pkg = typeof a.package === 'string' ? a.package.trim() : ''
         const advisories = Array.isArray(a.advisories) ? a.advisories.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 5) : []
         return (
-          <li key={`${a.id}-${i}`} className={[s.finding, nv !== 'atencao' && s[nv]].filter(Boolean).join(' ')}>
+          <li key={`${a.id}-${i}`} className={[s.finding, nv !== 'warning' && s[nv]].filter(Boolean).join(' ')}>
             <span>
               <span className="sr">{T.t(`security.nv.${nv}`)}: </span>
               {findingText(a, T)}

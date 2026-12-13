@@ -163,7 +163,7 @@ test("each in-house skill keeps its curation review, at caution like any new pro
   for (const item of houseItems()) {
     const review = reviews[item.id];
     assert.ok(review, `${item.id}: no review`);
-    assert.equal(review.level, "atencao", item.id);
+    assert.equal(review.level, "warning", item.id);
     assert.match(review.note, /scripts\/security-rules\.mjs/, item.id);
     assert.match(review.noteEn, /scripts\/security-rules\.mjs/, item.id);
     assert.ok(review.note.includes(`skills/${item.id}/SKILL.md`), `${item.id}: the review names its own file`);
@@ -279,7 +279,7 @@ test("the video cuts pack, its items and the skill promise no result and no reac
   const pack = cutsPack();
   assert.ok(pack, "the video cuts pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
-  assert.equal(pack.theme, "midia");
+  assert.equal(pack.theme, "media");
   assert.deepEqual(pack.mods, ["video-cuts", "whisper", "auto-editor"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {
@@ -463,7 +463,7 @@ test("the UGC ad pack, its items and the skill promise no result and no reach (R
   const pack = ugcPack();
   assert.ok(pack, "the UGC ad pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
-  assert.equal(pack.theme, "midia");
+  assert.equal(pack.theme, "media");
   assert.deepEqual(pack.mods, ["ugc-video-ad", "kokoro", "remotion-skills"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {
@@ -620,7 +620,7 @@ test("the marketplace listing pack, its items and the skill promise no result an
   const pack = mktPack();
   assert.ok(pack, "the marketplace listing pack exists");
   assert.ok(pack.house === 1 || pack.house === true);
-  assert.equal(pack.theme, "midia");
+  assert.equal(pack.theme, "media");
   assert.deepEqual(pack.mods, ["marketplace-listing", "rembg", "comfyui"]);
   const texts = [pack.name, pack.goal, pack.pitch, pack.en?.name, pack.en?.goal, pack.en?.pitch];
   for (const id of pack.mods) {

@@ -19,11 +19,11 @@ export interface FormatCheck {
   warnings: { id: FormatWarningId }[]
 }
 
-export type SecurityLevel = 'ok' | 'atencao' | 'risco'
+export type SecurityLevel = 'ok' | 'warning' | 'risk'
 export interface SkillFinding {
   /** The catalog's finding id (`scripts/security-rules.mjs`, `FINDING_LEVEL`). */
   id: string
-  level: 'info' | 'atencao' | 'risco'
+  level: 'info' | 'warning' | 'risk'
   line: number | null
   excerpt: string
 }

@@ -203,7 +203,7 @@ test("end to end: plugin, skills, connectors, injection and a package that does 
     const ids = r.security.findings.map((a) => a.id);
     assert.ok(ids.includes("injecao"), ids.join());
     assert.ok(ids.includes("pacote-inexistente"), ids.join());
-    assert.equal(r.security.level, "risco");
+    assert.equal(r.security.level, "risk");
     assert.equal(r.security.checks.length, 8);
     // SA_NO_NET: the same reading asks no package.
     const offline = await s.withEnv(() => propose("https://github.com/dono/plug", { base: s.base, data: noData, today: TODAY, query: () => assert.fail("no package asked"), noNet: true }));
@@ -213,8 +213,8 @@ test("end to end: plugin, skills, connectors, injection and a package that does 
     assert.match(body, /Rascunho: quem decide é a curadoria\./);
     assert.match(body, new RegExp(`lido por padrões no commit ${r.commit.slice(0, 7)}; não é veredito`, "i"));
     assert.match(body, /uso avançado/);
-    assert.match(body, /`injecao` \(atencao\) · `skills\/a\/SKILL\.md:2`/);
-    assert.match(body, /`pacote-inexistente` \(risco\) · `npm:pacote-falso`/);
+    assert.match(body, /`injecao` \(warning\) · `skills\/a\/SKILL\.md:2`/);
+    assert.match(body, /`pacote-inexistente` \(risk\) · `npm:pacote-falso`/);
     assert.match(body, /Skills \(1\): `a`/, "docs/ is ignored");
     assert.match(body, /Connectors · Conectores \(2\): `um`, `dois`/);
     assert.match(body, /`name`, `cats`, `sub`, `what`, `lvl`, `run`/);
@@ -241,7 +241,7 @@ test("comment: past 1,500 files of interest it says how many were read and how m
   assert.match(body, /Read 1500 of 1620 files of interest\. · Lidos 1500 de 1620 arquivos de interesse\./);
   assert.doesNotMatch(commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 3, reading: { overLimit: 0 }, card: { repo: "d/r" }, security }), /files of interest/);
   // Up to 12 findings (R10).
-  const many = { ...security, level: "atencao", findings: Array.from({ length: 20 }, (_, i) => ({ id: "injecao", level: "atencao", file: `skills/s${i}/SKILL.md`, linha: 1, trecho: "x" })) };
+  const many = { ...security, level: "warning", findings: Array.from({ length: 20 }, (_, i) => ({ id: "injecao", level: "warning", file: `skills/s${i}/SKILL.md`, linha: 1, trecho: "x" })) };
   assert.equal((commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 20, reading: { overLimit: 0 }, card: { repo: "d/r" }, security: many }).match(/^- `injecao`/gm) || []).length, 12);
 });
 

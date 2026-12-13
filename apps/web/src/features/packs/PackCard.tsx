@@ -95,7 +95,7 @@ export function PackTags({ pack, items, className }: { pack: Pack; items: PackSt
   )
 }
 
-/** The warning naming each item with the `risco` seal, each one opening its drawer (site/packs.md R13). */
+/** The warning naming each item with the `risk` seal, each one opening its drawer (site/packs.md R13). */
 export function PackRisk({ risk }: { risk: PackState['risk'] }) {
   const T = useT()
   const { openItem } = useDrawer()

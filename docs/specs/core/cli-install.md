@@ -4,7 +4,7 @@
 
 ## What it does
 
-`specialist-agent install <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager. An item whose seal is `risco` goes through the advanced-use warning and question (R8, `core/catalog-format.md` R18); a fresh clone can go to the analyzed commit (`core/install-plan.md` R25 and R31 here; switched off until `planned/security-phase-2.md` R3) and the catalog's package lines carry exact versions (`operations/catalog-validation.md` R16); blocking an item by its seal and checking the integrity of the downloaded catalog are planned (`planned/security-phase-2.md` R5 and R13).
+`specialist-agent install <alvos>` shows the plan with every command, asks for confirmation and runs it step by step in the terminal. It is the only path that installs without the manager. An item whose seal is `risk` goes through the advanced-use warning and question (R8, `core/catalog-format.md` R18); a fresh clone can go to the analyzed commit (`core/install-plan.md` R25 and R31 here; switched off until `planned/security-phase-2.md` R3) and the catalog's package lines carry exact versions (`operations/catalog-validation.md` R16); blocking an item by its seal and checking the integrity of the downloaded catalog are planned (`planned/security-phase-2.md` R5 and R13).
 
 ## Rules
 

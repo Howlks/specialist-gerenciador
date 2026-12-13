@@ -18,18 +18,18 @@ const COMMIT = '2129cb698e2d84db817eeb381d24d0c770a4d7fd'
 const SHA = '15696f6d99ab2b1b534595fa4ea8734936f7f5d2c56715ee86a565c6e22743a4'
 const CHECKS = ['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo']
 const security = (over: object = {}, ok: Record<string, boolean | null> = {}) => ({
-  level: 'atencao',
+  level: 'warning',
   checkedAt: '2026-11-01',
   commit: COMMIT,
   files: 1632,
   filesSha256: SHA,
   checks: CHECKS.map((id) => ({ id, ok: id in ok ? ok[id]! : true })),
   findings: [
-    { id: 'sudo', level: 'atencao' },
+    { id: 'sudo', level: 'warning' },
     // The catalog never carries a snippet or a line (R23), but the page must not show one if it did.
-    { id: 'credenciais', level: 'atencao', file: 'skills/a/SKILL.md', linha: 42, trecho: 'SNIPPET-NEVER-SHOWN' },
+    { id: 'credenciais', level: 'warning', file: 'skills/a/SKILL.md', linha: 42, trecho: 'SNIPPET-NEVER-SHOWN' },
     { id: 'hooks', level: 'info', file: 'hooks/hooks.json' },
-    { id: 'novo', level: 'atencao' },
+    { id: 'novo', level: 'warning' },
   ],
   ...over,
 })
@@ -99,10 +99,10 @@ describe('what was analyzed (R21)', () => {
     expect(container.textContent).toContain('A curadoria revisou a análise e não achou problemas.')
     expect(container.textContent).toContain('O aviso vem de outro plugin.')
     // Curation kept the level: the summary still says it reviewed (R4).
-    expect(show(withSeg(PLUGIN, security({ reviewed: { level: 'atencao', note: '' } }))).container.textContent).toContain('Revisado pela curadoria.')
+    expect(show(withSeg(PLUGIN, security({ reviewed: { level: 'warning', note: '' } }))).container.textContent).toContain('Revisado pela curadoria.')
   })
   // 122 of the 144 items have their code read with no released commit yet (security-phase-2 R17).
-  const unreleased = { commit: undefined, files: undefined, filesSha256: undefined, reading: { read: 232, coverage: 'completa' } }
+  const unreleased = { commit: undefined, files: undefined, filesSha256: undefined, reading: { read: 232, coverage: 'full' } }
   it('the code read with no released commit: says the commit is not released, with the files read, and no link or hash', () => {
     const { container } = show(withSeg(PLUGIN, security(unreleased)))
     expect(container.textContent).toContain('O commit lido ainda não foi liberado')
@@ -164,7 +164,7 @@ describe('findings by layer (R22, R23)', () => {
     const ran = show(withSeg(npx, security({ findings: [] })))
     expect(layers(ran.container).map((l) => l.id)).toEqual(['instalacao', 'instrucoes', 'codigo', 'pacotes', 'reputacao'])
     ran.unmount()
-    const cited = show(withSeg(PLUGIN, security({ findings: [{ id: 'pacote-vulneravel', level: 'atencao', package: 'npm:x@1.0.0', advisories: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] })))
+    const cited = show(withSeg(PLUGIN, security({ findings: [{ id: 'pacote-vulneravel', level: 'warning', package: 'npm:x@1.0.0', advisories: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] })))
     const pkgs = within(cited.container.querySelector('[data-layer="pacotes"]') as HTMLElement)
     expect(pkgs.getByText('npm:x@1.0.0').tagName).toBe('CODE')
     expect(pkgs.getByText('CVE-2026-1').tagName).toBe('CODE')

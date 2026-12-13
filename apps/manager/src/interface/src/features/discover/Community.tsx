@@ -48,7 +48,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
         {items.some((m) => isAdvanced(m) || isAdvancedItem(m, packs)) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h3 className={s.packTitle}>{p.title}</h3>
-      {items.some((m) => securityLevel(m) === 'risco') && <VerdictTag as="p" kind="no" label={t('security.packRisk')} />}
+      {items.some((m) => securityLevel(m) === 'risk') && <VerdictTag as="p" kind="no" label={t('security.packRisk')} />}
       <ul className={s.items}>
         {items.map((m) => (
           <li key={m.id}>
@@ -122,7 +122,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
           const m = byId[e.id]
           if (!m) return []
           const gain = e.attrs.trending ?? 0
-          const blocked = blockedReason(m, t('security.label.bloqueado'), lang)
+          const blocked = blockedReason(m, t('security.label.blocked'), lang)
           return [
             <ItemCard
               key={m.id}
@@ -152,7 +152,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
                     disabled={!!blocked}
                     onClick={(ev) => (ev.stopPropagation(), void a.openPlan([m.id], 'app'))}
                   >
-                    {blocked ? t('security.label.bloqueado') : t('a.install')}
+                    {blocked ? t('security.label.blocked') : t('a.install')}
                   </Button>
                 )
               }

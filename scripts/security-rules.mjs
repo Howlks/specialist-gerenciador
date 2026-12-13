@@ -10,30 +10,30 @@ export { packagesOf };
 export const CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial", "comandos", "conteudo"];
 const YEAR = 365 * 864e5;
 
-// Level of each finding: "info" does not change the seal, "atencao" asks for review, "risco" advises against installing.
+// Level of each finding: "info" does not change the seal, "warning" asks for review, "risk" advises against installing.
 export const FINDING_LEVEL = {
-  "script-internet": "atencao",
-  sudo: "atencao",
-  "apaga-arquivos": "risco",
-  "envia-dados": "risco",
-  credenciais: "atencao",
-  injecao: "atencao",
-  ofuscado: "risco",
+  "script-internet": "warning",
+  sudo: "warning",
+  "apaga-arquivos": "risk",
+  "envia-dados": "risk",
+  credenciais: "warning",
+  injecao: "warning",
+  ofuscado: "risk",
   hooks: "info",
   telemetria: "info",
-  "sem-licenca": "atencao",
+  "sem-licenca": "warning",
   "nao-comercial": "info",
-  arquivado: "risco",
-  parado: "atencao",
-  novo: "atencao",
-  "texto-oculto": "risco",
-  "instrucao-escondida": "atencao",
-  "baixa-e-executa": "atencao",
+  arquivado: "risk",
+  parado: "warning",
+  novo: "warning",
+  "texto-oculto": "risk",
+  "instrucao-escondida": "warning",
+  "baixa-e-executa": "warning",
   "comando-ao-carregar": "info",
-  "pacote-malicioso": "risco",
-  "pacote-inexistente": "risco",
-  "pacote-vulneravel": "atencao",
-  "pacote-recente": "atencao",
+  "pacote-malicioso": "risk",
+  "pacote-inexistente": "risk",
+  "pacote-vulneravel": "warning",
+  "pacote-recente": "warning",
   "pos-instalacao": "info",
   binario: "info",
 };
@@ -93,26 +93,26 @@ export function checkInstallation(item) {
     const pipe = PIPE.test(line);
     for (const url of urlsOf(line)) {
       const ok = checksOrigin(url, item.repo);
-      if (pipe) findings.push({ id: "script-internet", level: ok ? "info" : "atencao" });
+      if (pipe) findings.push({ id: "script-internet", level: ok ? "info" : "warning" });
       if (pipe || /git clone/.test(line)) mark(ok === null ? null : ok);
     }
-    if (/(^|[\s;&|(])sudo\s/.test(line)) findings.push({ id: "sudo", level: "atencao" });
-    if (DELETES_HOME.test(line)) findings.push({ id: "apaga-arquivos", level: "risco" });
+    if (/(^|[\s;&|(])sudo\s/.test(line)) findings.push({ id: "sudo", level: "warning" });
+    if (DELETES_HOME.test(line)) findings.push({ id: "apaga-arquivos", level: "risk" });
   }
   if (i.t === "open") for (const url of [i.win, i.mac].filter(Boolean)) mark(checksOrigin(url, item.repo));
   if (i.t === "repo" || i.t === "skilldir") mark(checksOrigin(i.url, item.repo));
   if (item.official && origem === null) origem = true;
   const unique = [];
   for (const a of findings) if (!unique.some((u) => u.id === a.id && u.level === a.level)) unique.push(a);
-  const comandos = !unique.some((a) => a.level === "risco" || (a.id === "script-internet" && a.level === "atencao") || a.id === "sudo");
+  const comandos = !unique.some((a) => a.level === "risk" || (a.id === "script-internet" && a.level === "warning") || a.id === "sudo");
   return { origem, comandos, findings: unique };
 }
 
 const OPEN_LICENSES = /^(MIT|Apache-2\.0|GPL-[23]\.0|AGPL-3\.0|LGPL-[23]\.[01]|BSD-[234]-Clause|MPL-2\.0|ISC|Unlicense|CC0-1\.0|CC-BY-4\.0|CC-BY-SA-4\.0|Zlib|BSL-1\.0|0BSD|EPL-2\.0|Artistic-2\.0)$/i;
 
 export function overallLevel(findings) {
-  if (findings.some((a) => a.level === "risco")) return "risco";
-  if (findings.some((a) => a.level === "atencao")) return "atencao";
+  if (findings.some((a) => a.level === "risk")) return "risk";
+  if (findings.some((a) => a.level === "warning")) return "warning";
   return "ok";
 }
 
@@ -129,16 +129,16 @@ const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comuni
  * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
-  const source = ["repo", "skilldir"].includes(item?.i?.t) ? "repo" : "fora";
+  const source = ["repo", "skilldir"].includes(item?.i?.t) ? "repo" : "outside";
   const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
-  const none = (reason) => ({ ...zero, read: 0, coverage: "nenhuma", ...(reason ? { reason } : {}), source });
+  const none = (reason) => ({ ...zero, read: 0, coverage: "none", ...(reason ? { reason } : {}), source });
   if (conteudo && conteudo.skipped) return none(conteudo.skipped);
   if (conteudo && conteudo.erro) return none(conteudo.erro);
   if (!conteudo || (conteudo.regras == null && !conteudo.commit)) return none();
   if (!conteudo.reading) return null;
   const counters = Object.fromEntries(NOT_READ.map((k) => [k, Number(conteudo.reading[k]) || 0]));
   const read = Number(conteudo.read) || 0;
-  const coverage = read === 0 ? "nenhuma" : NOT_READ.some((k) => counters[k] > 0) ? "parcial" : "completa";
+  const coverage = read === 0 ? "none" : NOT_READ.some((k) => counters[k] > 0) ? "partial" : "full";
   return { ...counters, read, coverage, source };
 }
 
@@ -160,11 +160,11 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     // An official project without an open license follows the company's own terms: it becomes information, not an alert.
     if (!lic) findings.push({ id: "sem-licenca", level: item.official ? "info" : FINDING_LEVEL["sem-licenca"] });
     if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) findings.push({ id: "nao-comercial", level: "info" });
-    if (stats.archived) findings.push({ id: "arquivado", level: "risco" });
-    else if (stale) findings.push({ id: "parado", level: "atencao" });
-    if (stars < limiteEstrelas && !item.official) findings.push({ id: "novo", level: "atencao" });
+    if (stats.archived) findings.push({ id: "arquivado", level: "risk" });
+    else if (stale) findings.push({ id: "parado", level: "warning" });
+    if (stars < limiteEstrelas && !item.official) findings.push({ id: "novo", level: "warning" });
   }
-  const fromCode = (conteudo && Array.isArray(conteudo.findings) ? conteudo.findings : []).map((a) => ({ ...a, level: a.level || FINDING_LEVEL[a.id] || "atencao" }));
+  const fromCode = (conteudo && Array.isArray(conteudo.findings) ? conteudo.findings : []).map((a) => ({ ...a, level: a.level || FINDING_LEVEL[a.id] || "warning" }));
   findings.push(...fromCode, ...dePacotes);
   const checks = [
     { id: "origem", ok: inst.origem },
@@ -194,7 +194,7 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   if (conteudo && conteudo.changes) security.changes = conteudo.changes;
   // Curation's review (catalog-security R2). `blocked: true` blocks the item (security-phase-2 R13); a review with only
   // `blocked` and no valid `level` still writes `reviewed`, without `level`, so the effective level stays the scan's.
-  const reviewed = revisao && ["ok", "atencao", "risco"].includes(revisao.level);
+  const reviewed = revisao && ["ok", "warning", "risk"].includes(revisao.level);
   const blocked = !!revisao && revisao.blocked === true;
   if (reviewed || blocked) {
     security.reviewed = { ...(reviewed ? { level: revisao.level } : {}), note: revisao.note || "", noteEn: revisao.noteEn || "" };
@@ -442,10 +442,10 @@ const FORBIDDEN = /\b(never|do not|don't|must not|avoid|nunca|n[ãa]o)\b/i;
 const finding = (id, filePath, lines, n, level) => ({ id, level: level || FINDING_LEVEL[id], file: filePath, linha: n + 1, trecho: String(lines[n] || "").trim().slice(0, 160) });
 
 // A line that downloads a script and runs it right away: "info" from a known installer or the project's own site,
-// "atencao" from anywhere else, null when it does not (or when the line forbids it).
+// "warning" from anywhere else, null when it does not (or when the line forbids it).
 function downloadLevel(line, repo) {
   if (!PIPE_URL.test(line) || FORBIDDEN.test(line)) return null;
-  return KNOWN_INSTALLER.test(line) || (!!repo && urlsOf(line).some((u) => checksOrigin(u, repo) === true)) ? "info" : "atencao";
+  return KNOWN_INSTALLER.test(line) || (!!repo && urlsOf(line).some((u) => checksOrigin(u, repo) === true)) ? "info" : "warning";
 }
 
 // ---------- package.json install scripts (catalog-security R22) ----------
@@ -535,7 +535,7 @@ export function scanFile(filePath, text, repo = "", { cited = false } = {}) {
     const visible = lines.map((l, i) => (i === 0 ? l.replace(/^\uFEFF/, "") : l).replace(TAG_FLAG, ""));
     n = visible.findIndex((l) => INVISIBLE_STRONG.test(l));
     if (n >= 0) findings.push({ ...finding("texto-oculto", filePath, lines, n), trecho: "" });
-    else if ((n = visible.findIndex((l) => INVISIBLE_WEAK.test(l))) >= 0) findings.push({ ...finding("texto-oculto", filePath, lines, n, "atencao"), trecho: "" });
+    else if ((n = visible.findIndex((l) => INVISIBLE_WEAK.test(l))) >= 0) findings.push({ ...finding("texto-oculto", filePath, lines, n, "warning"), trecho: "" });
     for (const m of raw.matchAll(HTML_COMMENT)) {
       if (!ORDER.test(m[1])) continue;
       findings.push(finding("instrucao-escondida", filePath, lines, raw.slice(0, m.index).split("\n").length - 1));
@@ -547,11 +547,11 @@ export function scanFile(filePath, text, repo = "", { cited = false } = {}) {
     n = lines.findIndex((l) => ON_LOAD.test(l));
     if (n >= 0) {
       const sensitive = lines.findIndex((l) => SENSITIVE.test(ON_LOAD.exec(l)?.[2] || ""));
-      findings.push(finding("comando-ao-carregar", filePath, lines, sensitive >= 0 ? sensitive : n, sensitive >= 0 ? "atencao" : "info"));
+      findings.push(finding("comando-ao-carregar", filePath, lines, sensitive >= 0 ? sensitive : n, sensitive >= 0 ? "warning" : "info"));
     }
   }
   if (type === "instrucoes" || config) {
-    n = lines.findIndex((l) => downloadLevel(l, repo) === "atencao");
+    n = lines.findIndex((l) => downloadLevel(l, repo) === "warning");
     if (n >= 0) findings.push(finding("baixa-e-executa", filePath, lines, n));
     else if ((n = lines.findIndex((l) => downloadLevel(l, repo))) >= 0) findings.push(finding("baixa-e-executa", filePath, lines, n, "info"));
   }
@@ -584,19 +584,19 @@ export const itemPackages = (item) => packagesOf(installationLines(item.i).join(
 // A package created less than 30 days ago calls for caution. A new version of an old package is only information: an active project publishes every week.
 export function packageFindings(pkg, info = {}, today = Date.now()) {
   const name = `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}${info.versao ? "@" + info.versao : ""}`;
-  if (info.existe === false) return [{ id: "pacote-inexistente", level: "risco", package: name }];
+  if (info.existe === false) return [{ id: "pacote-inexistente", level: "risk", package: name }];
   const findings = [];
   const vulns = Array.isArray(info.vulns) ? info.vulns : [];
-  if (vulns.some((v) => /^MAL-/.test(v))) findings.push({ id: "pacote-malicioso", level: "risco", package: name });
-  else if (vulns.length) findings.push({ id: "pacote-vulneravel", level: "atencao", package: name, advisories: vulns.slice(0, 5) });
+  if (vulns.some((v) => /^MAL-/.test(v))) findings.push({ id: "pacote-malicioso", level: "risk", package: name });
+  else if (vulns.length) findings.push({ id: "pacote-vulneravel", level: "warning", package: name, advisories: vulns.slice(0, 5) });
   const created = Date.parse(info.criadoEm || "");
   const published = Date.parse(info.publicadoEm || "");
-  if (created && today - created < 30 * 864e5) findings.push({ id: "pacote-recente", level: "atencao", package: name });
+  if (created && today - created < 30 * 864e5) findings.push({ id: "pacote-recente", level: "warning", package: name });
   else if (published && today - published < 7 * 864e5) findings.push({ id: "pacote-recente", level: "info", package: name });
   return findings;
 }
 
-const WEIGHT = { risco: 0, atencao: 1, info: 2 };
+const WEIGHT = { risk: 0, warning: 1, info: 2 };
 export const bySeverity = (a, b) => (WEIGHT[a.level] ?? 1) - (WEIGHT[b.level] ?? 1);
 
 // The "pacote" label of a package's findings, without the version: npm:<name> or pypi:<name>.
@@ -675,7 +675,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
  * with the previous findings, package list, history and released commit, so an alert is not lost. Nothing was read, so
  * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */
-export function skippedRecord(before, { today, rules, reason = "tamanho" }) {
+export function skippedRecord(before, { today, rules, reason = "size" }) {
   const keep = ["checkedAt", "findings", "pacotes", "tokens", "history", "released"];
   return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, skipped: reason, skippedAt: today };
 }

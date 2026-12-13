@@ -9,15 +9,15 @@ import { noAccents } from './text.ts'
 export const UNKNOWN = '?'
 
 /** Which AI it works with. */
-export const TARGETS = ['claude-code', 'claude-app', 'cursor', 'codex', 'chatgpt', 'outra'] as const
+export const TARGETS = ['claude-code', 'claude-app', 'cursor', 'codex', 'chatgpt', 'other'] as const
 /** What it is for. */
-export const USES = ['codigo', 'web', 'video', 'imagem', 'audio', 'dados', 'jogos', 'local', 'seguranca', 'automacao'] as const
-/** GPU that accelerates the item; "cpu" runs without a GPU (slower), "nenhuma" does not need a GPU. */
-export const GPUS = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'nenhuma'] as const
+export const USES = ['code', 'web', 'video', 'image', 'audio', 'data', 'games', 'local', 'security', 'automation'] as const
+/** GPU that accelerates the item; "cpu" runs without a GPU (slower), "none" does not need a GPU. */
+export const GPUS = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'none'] as const
 export const SYSTEMS = ['win', 'mac', 'linux'] as const
-export const SECURITY_LEVELS = ['ok', 'atencao', 'risco'] as const
+export const SECURITY_LEVELS = ['ok', 'warning', 'risk'] as const
 /** The label next to the seal (security-phase-2 R13), in the order the first that fits applies. */
-export const SECURITY_LABELS = ['bloqueado', 'risco', 'nao-analisado', 'fixado', 'analisado'] as const
+export const SECURITY_LABELS = ['blocked', 'risk', 'not-analyzed', 'pinned', 'analyzed'] as const
 export type SecurityLabel = (typeof SECURITY_LABELS)[number]
 
 type Analysis = { level?: string; checks?: { id?: string; ok?: boolean | null }[]; reviewed?: { level?: string; blocked?: unknown } }
@@ -29,9 +29,9 @@ const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
 }
 
 /**
- * The label next to the seal (security-phase-2 R13), without changing `security.level` or the seal filter: `bloqueado` (curation's
- * review), `risco` (the effective level), `nao-analisado` (the `conteudo` check with no result), `fixado` (the plan takes
- * `security.commit`, or every command runs a package with an exact version) or `analisado`. Without `security`, null. With
+ * The label next to the seal (security-phase-2 R13), without changing `security.level` or the seal filter: `blocked` (curation's
+ * review), `risk` (the effective level), `not-analyzed` (the `conteudo` check with no result), `pinned` (the plan takes
+ * `security.commit`, or every command runs a package with an exact version) or `analyzed`. Without `security`, null. With
  * `commitPinned: false`, `security.commit` does not count: for an install that takes HEAD.
  */
 export function securityLabel(
@@ -40,11 +40,11 @@ export function securityLabel(
 ): SecurityLabel | null {
   const security = m?.security as Analysis | null | undefined
   if (!m || !security) return null
-  if (isBlockedItem(m)) return 'bloqueado'
-  if ((security.reviewed?.level || security.level) === 'risco') return 'risco'
-  if (security.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'nao-analisado'
-  if ((commitPinned && pinnedCommit(m)) || pinnedCommands(m)) return 'fixado'
-  return 'analisado'
+  if (isBlockedItem(m)) return 'blocked'
+  if ((security.reviewed?.level || security.level) === 'risk') return 'risk'
+  if (security.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'not-analyzed'
+  if ((commitPinned && pinnedCommit(m)) || pinnedCommands(m)) return 'pinned'
+  return 'analyzed'
 }
 
 type Reviewed = { security?: { reviewed?: { blocked?: unknown; note?: unknown; noteEn?: unknown } | null } | null }
@@ -62,14 +62,14 @@ export function blockedNote(m: object | null | undefined, lang: 'pt' | 'en' = 'p
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
   return (lang === 'en' && text(r.noteEn)) || text(r.note)
 }
-export const MEDIA_TYPES = ['video', 'video-pt', 'video-en', 'previa'] as const
+export const MEDIA_TYPES = ['video', 'video-pt', 'video-en', 'preview'] as const
 /** Needs internet or works without it. */
 export const NETWORKS = ['online', 'offline'] as const
-/** livre: no account at all; claude: only the Claude account; conta: another account; chave: an API key; pago: a paid program. */
-export const ACCESS_TYPES = ['livre', 'claude', 'conta', 'chave', 'pago'] as const
+/** free: no account at all; claude: only the Claude account; account: another account; key: an API key; paid: a paid program. */
+export const ACCESS_TYPES = ['free', 'claude', 'account', 'key', 'paid'] as const
 /** Download size: up to 10 MB, up to 100 MB, up to 1 GB and over 1 GB. */
 export const SIZES = ['upto10', 'upto100', 'upto1g', 'over1g'] as const
-export const STATUSES = ['instalado', 'nao', 'atualizar'] as const
+export const STATUSES = ['installed', 'not-installed', 'update'] as const
 export const SORT_ORDERS = ['relevance', 'stars', 'trending', 'updated', 'size', 'name', 'contrib', 'newest'] as const
 /** Updated in the last N days. */
 export const DAY_STEPS = [0, 7, 30, 90, 180, 365] as const
@@ -88,8 +88,8 @@ export const FIXED_VALUES: Partial<Record<Facet, readonly string[]>> = {
 }
 
 const CATEGORY_USES: Record<string, readonly string[]> = {
-  codigo: ['codigo'], mods: ['codigo'], sites: ['web'], design: ['web'], video: ['video'], avatar: ['video'], youtube: ['video'], legenda: ['video'],
-  dub: ['video', 'audio'], img: ['imagem'], voz: ['audio'], musica: ['audio'], jogos: ['jogos'], local: ['local'], docs: ['dados'], auto: ['automacao'],
+  code: ['code'], mods: ['code'], sites: ['web'], design: ['web'], video: ['video'], avatar: ['video'], youtube: ['video'], captions: ['video'],
+  dub: ['video', 'audio'], img: ['image'], voice: ['audio'], music: ['audio'], games: ['games'], local: ['local'], docs: ['data'], auto: ['automation'],
 }
 
 const KIND_ORDER = ['plugin', 'mod', 'skill', 'mcp', 'app', 'cli', 'lib']
@@ -182,16 +182,16 @@ export function sizeBand(mb: number | null): string {
   return mb <= 10 ? 'upto10' : mb <= 100 ? 'upto100' : mb <= 1024 ? 'upto1g' : 'over1g'
 }
 
-/** Packs of the "reversa" theme (reverse engineering and security) that have the item, when it is in no other one. */
+/** Packs of the "reverse" theme (reverse engineering and security) that have the item, when it is in no other one. */
 function onlyInSecurityPacks(id: string, packs: readonly Pack[]): boolean {
   const containing = packs.filter((p) => p.mods.includes(id))
-  return containing.length > 0 && containing.every((p) => p.theme === 'reversa')
+  return containing.length > 0 && containing.every((p) => p.theme === 'reverse')
 }
 
 function gpusOf(m: CatalogItem, byId: Record<string, CatalogItem>, seen = new Set<string>()): string[] {
   const r = m.req || {}
   if (r.from && byId[r.from] && !seen.has(r.from)) return gpusOf(byId[r.from]!, byId, seen.add(m.id))
-  if (!m.env.includes('app') || (!r.v && !r.r)) return ['nenhuma']
+  if (!m.env.includes('app') || (!r.v && !r.r)) return ['none']
   const vendors = r.gpu === 'nvidia' ? ['nvidia'] : r.gpu === 'nv+apple' ? ['nvidia', 'apple'] : r.gpu === 'any' ? ['nvidia', 'amd', 'intel', 'apple'] : []
   const out = r.cpu ? [...vendors, 'cpu'] : vendors
   return out.length ? out : [UNKNOWN]
@@ -211,12 +211,12 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   // MCP connector is an open protocol: it works in any agent that accepts MCP. A remote server (https) also in ChatGPT.
   if (m.kind === 'mcp') target.push('cursor', 'codex')
   if (m.kind === 'mcp' && /--transport (http|sse) \S+ https:\/\//.test(commandsOf(m))) target.push('chatgpt')
-  if (m.env.includes('app')) target.push('outra')
+  if (m.env.includes('app')) target.push('other')
   target.push(...toList(m.targets).filter((a) => (TARGETS as readonly string[]).includes(a)))
 
   const uses = m.cats.flatMap((c) => CATEGORY_USES[c] || [])
   if (hasModels) uses.push('local')
-  if (onlyInSecurityPacks(m.id, cat.packs)) uses.push('seguranca')
+  if (onlyInSecurityPacks(m.id, cat.packs)) uses.push('security')
   uses.push(...toList(m.uses).filter((u) => (USES as readonly string[]).includes(u)))
 
   const level = m.security?.reviewed?.level || m.security?.level
@@ -224,7 +224,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   const videos = Array.isArray(m.videos) ? m.videos : []
   if (videos.length) media.push('video')
   for (const v of videos) if (v.language === 'pt' || v.language === 'en') media.push(`video-${v.language}`)
-  if (m.preview) media.push('previa')
+  if (m.preview) media.push('preview')
 
   // Size: the free space the item asks for (with models), or the repository when it is the only thing downloaded.
   const disk = typeof m.disk === 'number' && m.disk > 0 ? m.disk * 1024 : null
@@ -235,7 +235,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   const network = offline === true ? 'offline' : offline === false || claude ? 'online' : runsLocally ? 'offline' : UNKNOWN
 
   const explicitAccess = typeof m.access === 'string' && (ACCESS_TYPES as readonly string[]).includes(m.access) ? m.access : null
-  const access = explicitAccess ?? (claude ? 'claude' : runsLocally ? 'livre' : UNKNOWN)
+  const access = explicitAccess ?? (claude ? 'claude' : runsLocally ? 'free' : UNKNOWN)
 
   return {
     kind: [m.kind],
@@ -262,8 +262,8 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   }
 }
 
-const SECURITY_WORST_FIRST = ['risco', 'atencao', UNKNOWN, 'ok']
-const ACCESS_WORST_FIRST = ['pago', 'chave', 'conta', UNKNOWN, 'claude', 'livre']
+const SECURITY_WORST_FIRST = ['risk', 'warning', UNKNOWN, 'ok']
+const ACCESS_WORST_FIRST = ['paid', 'key', 'account', UNKNOWN, 'claude', 'free']
 
 /**
  * Attributes of a pack from its items: what it has (types, uses, licenses...) adds up; where it runs (system,
@@ -272,8 +272,8 @@ const ACCESS_WORST_FIRST = ['pago', 'chave', 'conta', UNKNOWN, 'claude', 'livre'
 export function packAttributes(items: readonly Attributes[], pack?: { videos?: unknown; preview?: unknown }): Attributes {
   const union = (k: keyof Attributes) => uniq(items.flatMap((a) => a[k] as string[]))
   const inAll = (k: 'os') => SYSTEMS.filter((o) => items.every((a) => a[k].includes(o)))
-  const ANY_GPU = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'nenhuma']
-  const gpu = items.length ? ANY_GPU.filter((g) => items.every((a) => a.gpu.includes('nenhuma') || a.gpu.includes(g))) : []
+  const ANY_GPU = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'none']
+  const gpu = items.length ? ANY_GPU.filter((g) => items.every((a) => a.gpu.includes('none') || a.gpu.includes(g))) : []
   const worst = (k: 'security' | 'access', order: string[]) => {
     const vs = union(k)
     return [order.find((v) => vs.includes(v)) || UNKNOWN]
@@ -281,7 +281,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
   const networks = union('network')
   const media = union('media')
   if (Array.isArray(pack?.videos) && pack.videos.length && !media.includes('video')) media.push('video')
-  if (pack?.preview && !media.includes('previa')) media.push('previa')
+  if (pack?.preview && !media.includes('preview')) media.push('preview')
   const sizes = items.map((a) => a.sizeMb)
   const sizeMb = sizes.length && sizes.every((t) => t != null) ? sizes.reduce((n: number, t) => n + (t as number), 0) : null
   return {
@@ -291,7 +291,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
     cat: union('cat'),
     env: union('env'),
     os: inAll('os'),
-    gpu: gpu.includes('nenhuma') ? gpu : gpu.length ? gpu : [UNKNOWN],
+    gpu: gpu.includes('none') ? gpu : gpu.length ? gpu : [UNKNOWN],
     license: union('license'),
     security: worst('security', SECURITY_WORST_FIRST),
     media,
@@ -516,19 +516,19 @@ export interface FilterContext {
   /** The item does not run on this PC (memory, GPU or disk). Without PC info, nothing is left out. */
   doesNotFit?: (id: string) => boolean
   /** Status on the computer: installed, with an update, or null (not installed). */
-  status?: (id: string) => 'instalado' | 'atualizar' | null
+  status?: (id: string) => 'installed' | 'update' | null
   /** Sort by name in the page language. */
   lang?: 'pt' | 'en'
 }
 
 type Rule = Facet | 'q' | 'stars' | 'contrib' | 'days' | 'fits' | 'newProjects' | 'funding'
 
-/** Status of an entry: instalado (all items), atualizar (some has an update) or nao. */
+/** Status of an entry: installed (all items), update (some has an update) or not-installed. */
 function statusOf(e: Entry, c: FilterContext): string[] {
   if (!c.status) return []
   const st = e.items.map((id) => c.status!(id))
-  if (st.some((s) => s === 'atualizar')) return ['atualizar', 'instalado']
-  return st.length && st.every((s) => s) ? ['instalado'] : ['nao']
+  if (st.some((s) => s === 'update')) return ['update', 'installed']
+  return st.length && st.every((s) => s) ? ['installed'] : ['not-installed']
 }
 
 const valuesOf = (e: Entry, k: Facet, c: FilterContext): string[] => (k === 'status' ? statusOf(e, c) : e.attrs[k])

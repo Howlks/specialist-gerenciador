@@ -268,6 +268,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (!String(catalogo.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisiteInfo`);
     if (catalogo.en?.prerequisites && !String(catalogo.en?.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisiteInfo`);
   }
+  // Each level id has its Portuguese name in `levels`, which the Portuguese screens show (catalog-format R13).
+  for (const k of Object.keys(levels || {})) if (!String(catalogo.levels?.[k] || "").trim()) errors.push(`nível ${k}: falta o nome em português em levels`);
   for (const item of catalogo.items) {
     const where = `item ${item.id || "(sem id)"}`;
     for (const field of REQUIRED) if (item[field] === undefined || item[field] === "") errors.push(`${where}: falta "${field}"`);

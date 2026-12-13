@@ -22,7 +22,7 @@ export function SecuritySection({ item }: { item: Item }) {
   const note = reviewNote(item, T)
   const { strong, info } = findings(item)
   const checks = orderedChecks(item)
-  // The label next to the summary (security-phase-2 R13). Risco has none: the seal already says it.
+  // The label next to the summary (security-phase-2 R13). Risk has none: the seal already says it.
   const label = labelOf(item)
   return (
     <div className={s.section}>
@@ -32,13 +32,13 @@ export function SecuritySection({ item }: { item: Item }) {
         </i>
         <div>
           <b>{T.t(summaryKey(item) || `security.sum.${k}`)}</b>
-          {label && label !== 'risco' && (
+          {label && label !== 'risk' && (
             <>
-              <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}>
-                {T.t(`security.label.${label}` as 'security.label.fixado')}
+              <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`security.labelTip.${label}` as 'security.labelTip.pinned')}>
+                {T.t(`security.label.${label}` as 'security.label.pinned')}
               </span>
               {/* The tooltip only shows to a mouse: a screen reader reads it here. */}
-              <span className="sr">{T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}</span>
+              <span className="sr">{T.t(`security.labelTip.${label}` as 'security.labelTip.pinned')}</span>
             </>
           )}
           {d && <span>{v ? T.t('security.whenV', { d, v }) : T.t('security.when', { d })}</span>}

@@ -30,32 +30,32 @@ function withTemp(fn) {
 
 test("the snapshot of an item: name, effective seal, released commit, archived and stale (R2)", () => {
   const s = snapshotOf(catalog(
-    pub("a", { name: "A", level: "atencao", reviewed: "ok", commit: COMMIT_A }),
-    pub("b", { level: "risco", archived: true, findings: [{ id: "arquivado", level: "risco" }] }),
-    pub("c", { level: "atencao", findings: [{ id: "parado", level: "atencao" }] }),
+    pub("a", { name: "A", level: "warning", reviewed: "ok", commit: COMMIT_A }),
+    pub("b", { level: "risk", archived: true, findings: [{ id: "arquivado", level: "risk" }] }),
+    pub("c", { level: "warning", findings: [{ id: "parado", level: "warning" }] }),
   ));
   assert.deepEqual(s.a, { name: "A", seal: "ok", version: COMMIT_A, archived: false, stale: false });
-  assert.deepEqual(s.b, { name: "b", seal: "risco", version: null, archived: true, stale: false });
-  assert.deepEqual(s.c, { name: "c", seal: "atencao", version: null, archived: false, stale: true });
+  assert.deepEqual(s.b, { name: "b", seal: "risk", version: null, archived: true, stale: false });
+  assert.deepEqual(s.c, { name: "c", seal: "warning", version: null, archived: false, stale: true });
 });
 
 test("each kind of entry, with only the fields that changed (R3)", () => {
   const before = { kept: snap({ name: "Kept" }), gone: snap({ name: "Gone" }), seal: snap({ name: "Seal", version: COMMIT_A }), renamed: snap({ name: "Old" }) };
-  const after = { kept: snap({ name: "Kept" }), fresh: snap({ name: "Fresh" }), seal: snap({ name: "Seal", seal: "atencao", version: COMMIT_B }), renamed: snap({ name: "New" }) };
+  const after = { kept: snap({ name: "Kept" }), fresh: snap({ name: "Fresh" }), seal: snap({ name: "Seal", seal: "warning", version: COMMIT_B }), renamed: snap({ name: "New" }) };
   assert.deepEqual(compareSnapshots(before, after, DAY), [
     { date: DAY, kind: "added", id: "fresh", name: "Fresh" },
     { date: DAY, kind: "removed", id: "gone", name: "Gone" },
     { date: DAY, kind: "updated", id: "renamed", name: "New", changes: { name: { from: "Old", to: "New" } } },
-    { date: DAY, kind: "updated", id: "seal", name: "Seal", changes: { seal: { from: "ok", to: "atencao" }, version: { from: COMMIT_A, to: COMMIT_B } } },
+    { date: DAY, kind: "updated", id: "seal", name: "Seal", changes: { seal: { from: "ok", to: "warning" }, version: { from: COMMIT_A, to: COMMIT_B } } },
   ]);
 });
 
 test("the version alone writes no entry: neither the first release nor a new commit (R3)", () => {
   const before = { first: snap({ name: "First" }), moved: snap({ name: "Moved", version: COMMIT_A }), sealed: snap({ name: "Sealed" }) };
-  const after = { first: snap({ name: "First", version: COMMIT_A }), moved: snap({ name: "Moved", version: COMMIT_B }), sealed: snap({ name: "Sealed", seal: "risco", version: COMMIT_B }) };
+  const after = { first: snap({ name: "First", version: COMMIT_A }), moved: snap({ name: "Moved", version: COMMIT_B }), sealed: snap({ name: "Sealed", seal: "risk", version: COMMIT_B }) };
   // The seal change keeps its entry; the first release (from null) is never listed as a version change.
   assert.deepEqual(compareSnapshots(before, after, DAY), [
-    { date: DAY, kind: "updated", id: "sealed", name: "Sealed", changes: { seal: { from: "ok", to: "risco" } } },
+    { date: DAY, kind: "updated", id: "sealed", name: "Sealed", changes: { seal: { from: "ok", to: "risk" } } },
   ]);
   // The snapshot still moves, so the file is rewritten without a new entry.
   const versionsOnly = { first: after.first, moved: after.moved };
@@ -72,7 +72,7 @@ test("items in another order are no change: the snapshot is sorted by id and the
 
 test("stalled: archived turned true, or parado appeared on an item that is not archived (R3)", () => {
   const before = { arch: snap({ stale: true }), stale: snap(), both: snap(), still: snap({ stale: true }), back: snap({ archived: true }) };
-  const after = { arch: snap({ archived: true, seal: "risco" }), stale: snap({ stale: true, seal: "atencao" }), both: snap({ archived: true, stale: true }), still: snap({ stale: true }), back: snap({ archived: true, stale: true }) };
+  const after = { arch: snap({ archived: true, seal: "risk" }), stale: snap({ stale: true, seal: "warning" }), both: snap({ archived: true, stale: true }), still: snap({ stale: true }), back: snap({ archived: true, stale: true }) };
   const entries = compareSnapshots(before, after, DAY);
   assert.deepEqual(entries.filter((e) => e.kind === "stalled").map((e) => [e.id, e.reason]), [["arch", "archived"], ["both", "archived"], ["stale", "stale"]]);
   // The archived item that also changed seal gets both entries.
@@ -80,9 +80,9 @@ test("stalled: archived turned true, or parado appeared on an item that is not a
 });
 
 test("compareCatalogs compares two public catalogs with their seals (R7)", () => {
-  const entries = compareCatalogs(catalog(pub("a", { commit: COMMIT_A })), catalog(pub("a", { level: "risco", commit: COMMIT_A }), pub("b")), DAY);
+  const entries = compareCatalogs(catalog(pub("a", { commit: COMMIT_A })), catalog(pub("a", { level: "risk", commit: COMMIT_A }), pub("b")), DAY);
   assert.deepEqual(entries.map((e) => [e.kind, e.id]), [["added", "b"], ["updated", "a"]]);
-  assert.deepEqual(entries[1].changes, { seal: { from: "ok", to: "risco" } });
+  assert.deepEqual(entries[1].changes, { seal: { from: "ok", to: "risk" } });
 });
 
 test("the first run only stores the snapshot; a run with nothing new rewrites nothing (R5)", () => {
@@ -117,7 +117,7 @@ test("run: builds the public catalog, stores the snapshot, then writes the entri
     assert.deepEqual(Object.keys(first), ["version", "snapshot", "entries"]);
     assert.deepEqual(first.entries, []);
     // The seal is the build's own: the fake repository lacks some of the stats the checks read.
-    assert.ok(["ok", "atencao"].includes(first.snapshot.a.seal), first.snapshot.a.seal);
+    assert.ok(["ok", "warning"].includes(first.snapshot.a.seal), first.snapshot.a.seal);
     assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")]) }), { written: false, added: 0, first: false });
     // An item that comes in already archived is only "added"; the one that left keeps its stored name.
     assert.deepEqual(run({ file, date: "2026-12-06", inputs: inputs([item("b", "o/b", "Bee")]) }), { written: true, added: 2, first: false });
@@ -126,7 +126,7 @@ test("run: builds the public catalog, stores the snapshot, then writes the entri
       { date: "2026-12-06", kind: "added", id: "b", name: "Bee" },
       { date: "2026-12-06", kind: "removed", id: "a", name: "a" },
     ]);
-    assert.deepEqual(stored.snapshot.b, { name: "Bee", seal: "risco", version: null, archived: true, stale: false });
+    assert.deepEqual(stored.snapshot.b, { name: "Bee", seal: "risk", version: null, archived: true, stale: false });
   });
 });
 
@@ -134,13 +134,13 @@ test("a snapshot stored before the English seal keys reads the same seal and ver
   withTemp((dir) => {
     const file = join(dir, "changes.json");
     // What the build stored when the record still said `achados`, `nivel` and `verificadoEm`.
-    writeFileSync(file, JSON.stringify({ version: 1, snapshot: { a: { name: "a", seal: "risco", version: COMMIT_A, archived: false, stale: false } }, entries: [] }));
+    writeFileSync(file, JSON.stringify({ version: 1, snapshot: { a: { name: "a", seal: "risk", version: COMMIT_A, archived: false, stale: false } }, entries: [] }));
     const reading = { commit: COMMIT_A, checkedAt: DAY, regras: 4, files: 2, filesSha256: "f".repeat(64), reading: { large: 0, overLimit: 0, binaries: 0, otherSource: 0 } };
-    const finding = { id: "ofuscado", level: "risco", file: "x.js" };
+    const finding = { id: "ofuscado", level: "risk", file: "x.js" };
     const english = { conteudo: { "o/a": { ...reading, findings: [finding], released: { ...reading, findings: [finding] } } } };
     assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], english) }), { written: false, added: 0, first: false });
     // The same record in the old keys is no seal at all to the build: the feed would list a change for every item.
-    const before = { commit: COMMIT_A, verificadoEm: DAY, regras: 4, arquivos: 2, achados: [{ id: "ofuscado", nivel: "risco", arquivo: "x.js" }] };
+    const before = { commit: COMMIT_A, verificadoEm: DAY, regras: 4, arquivos: 2, achados: [{ id: "ofuscado", nivel: "risk", arquivo: "x.js" }] };
     const old = { conteudo: { "o/a": before } };
     assert.equal(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], old) }).added, 1);
   });

@@ -13,14 +13,14 @@ import type { Preview, CreatorVideo } from '@specialist-agent/core/media'
 
 export type { InstallSpec, OS, Preview, Requirements, CreatorVideo }
 
-export type SecurityLevel = 'ok' | 'atencao' | 'risco'
+export type SecurityLevel = 'ok' | 'warning' | 'risk'
 
 export interface Security {
   level: SecurityLevel
   checkedAt?: string
   checks: { id: string; ok: boolean | null }[]
   /** A package finding (`pacote-*`) carries the package and, when vulnerable, up to 5 advisory ids. */
-  findings: { id: string; level: 'info' | 'atencao' | 'risco'; file?: string; package?: string; advisories?: string[] }[]
+  findings: { id: string; level: 'info' | 'warning' | 'risk'; file?: string; package?: string; advisories?: string[] }[]
   reviewed?: { level?: SecurityLevel; note?: string; noteEn?: string; blocked?: boolean }
   commit?: string
   /** The last release move (catalog-security R27), read with readReleaseChanges from @specialist-agent/core/release-changes. */
@@ -96,6 +96,8 @@ export interface Catalog extends CoreCatalog {
   prerequisites: Record<string, string>
   prerequisiteInfo: Record<string, string>
   themes: Record<string, string>
+  /** The Portuguese name of each `lvl` id (`easy`, `medium`, `advanced`); `en.levels` has the English one. */
+  levels?: Record<string, string>
   name: string
   site: string
   updatedAt: string

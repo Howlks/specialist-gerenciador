@@ -12,18 +12,18 @@ const FRONT_END = ['front', 'react', 'vue', 'angular', 'svelte', 'next', 'html',
 
 /** Words that point to each item category. */
 export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
-  voz: ['voz', 'narr', 'locu', 'falar', 'clonar', 'audio', 'podcast', 'elevenlabs', 'voice', 'speech', 'clone'],
+  voice: ['voz', 'narr', 'locu', 'falar', 'clonar', 'audio', 'podcast', 'elevenlabs', 'voice', 'speech', 'clone'],
   dub: ['dubl', 'traduz', 'idioma', 'outra lingua', 'dubb', ' dub ', 'translat', 'another language', 'other language'],
-  legenda: ['legenda', 'transcre', 'whisper', 'subtitl', 'caption', 'transcri'],
+  captions: ['legenda', 'transcre', 'whisper', 'subtitl', 'caption', 'transcri'],
   video: ['video', 'youtube', 'shorts', 'reels', 'tiktok', 'canal', 'filme', 'channel', 'movie', 'film'],
   img: ['imagem', 'foto', 'arte', 'thumbnail', 'capa', 'desenho', 'ilustra', 'fundo', 'image', 'photo', 'picture', 'drawing', 'illustrat', 'album cover', 'cover art'],
   sites: ['site', 'landing', 'pagina', 'app', 'tela', 'loja', 'sistema', 'saas', 'web', 'online store', 'screen', ...FRONT_END],
   design: ['bonit', 'design', 'visual', 'animad', 'interface', 'elegante', 'beautiful', 'pretty', 'stunning', 'polished', ...FRONT_END, 'ui ', 'ux '],
   anim: ['anima', 'motion'],
-  jogos: ['jogo', 'game', 'roblox', 'godot', 'unity', '3d'],
-  musica: ['musica', 'beat', 'cantar', 'instrument', 'clipe', 'music', 'song', 'singing'],
+  games: ['jogo', 'game', 'roblox', 'godot', 'unity', '3d'],
+  music: ['musica', 'beat', 'cantar', 'instrument', 'clipe', 'music', 'song', 'singing'],
   avatar: ['avatar', 'rosto', 'apresentador', ' face ', 'my face', 'presenter'],
-  codigo: ['codigo', 'programar', 'dev', 'bug', 'teste', 'agente', 'refator', 'revis', 'code', 'coding', 'program', ' test', 'agent', 'refactor', 'review'],
+  code: ['codigo', 'programar', 'dev', 'bug', 'teste', 'agente', 'refator', 'revis', 'code', 'coding', 'program', ' test', 'agent', 'refactor', 'review'],
   mods: ['mod ', 'tema', 'barra de status', 'visual do claude', 'theme', 'status bar', 'statusline', 'terminal'],
   pixel: ['pixel', 'escritorio', 'bichinho', 'como jogo', 'como num jogo', 'como um jogo', 'agentes como', 'agentes trabalhando', 'ver meus agentes', 'desktop pet', 'like a game', 'agents working', 'watch my agents'],
   local: ['gratis', 'local', 'offline', 'sem pagar', 'ollama', 'privacidade', 'sem internet', 'free', 'private', 'privacy', 'no internet'],
@@ -33,17 +33,17 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
 }
 
 /** Points per synonym found, by category (the others are worth 1). */
-export const CATEGORY_WEIGHT: Readonly<Record<string, number>> = { dub: 2.5, legenda: 2, avatar: 2, musica: 2, jogos: 2, pixel: 3, local: 2, auto: 2, docs: 2, voz: 1.5, img: 1.5, anim: 1.5, mods: 1.5 }
+export const CATEGORY_WEIGHT: Readonly<Record<string, number>> = { dub: 2.5, captions: 2, avatar: 2, music: 2, games: 2, pixel: 3, local: 2, auto: 2, docs: 2, voice: 1.5, img: 1.5, anim: 1.5, mods: 1.5 }
 
 /** Words that pull in a pack's theme; a theme also matches by its own name. */
 export const THEME_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
-  jogos: ['jogo', 'game', 'roblox', 'unity', 'unreal', 'godot', 'phaser', 'sprite', ' 3d', 'personagem', ' rpg', 'character'],
+  games: ['jogo', 'game', 'roblox', 'unity', 'unreal', 'godot', 'phaser', 'sprite', ' 3d', 'personagem', ' rpg', 'character'],
   design: ['site', 'landing', 'pagina', 'design', 'bonit', 'animad', 'interface', 'loja', 'web', ' app ', 'tela', 'screen', 'beautiful', ...FRONT_END, ' ui ', ' ux '],
-  midia: ['video', 'voz', 'dubl', 'legenda', 'podcast', 'shorts', 'reels', 'musica', 'clipe', 'imagem', 'foto', 'avatar', 'narr', 'voice', ' dub', 'subtitl', 'music', 'image', 'photo', 'youtube', 'canal', 'channel'],
+  media: ['video', 'voz', 'dubl', 'legenda', 'podcast', 'shorts', 'reels', 'musica', 'clipe', 'imagem', 'foto', 'avatar', 'narr', 'voice', ' dub', 'subtitl', 'music', 'image', 'photo', 'youtube', 'canal', 'channel'],
   dev: ['codigo', 'programa', ' dev', ' bug', 'teste', 'refator', ' code', 'coding', 'debug', ' test'],
   terminal: ['terminal', ' mod ', ' mods', 'skin', 'barra', 'statusline', 'status bar', 'token', 'painel', 'dashboard'],
   local: ['gratis', 'local', 'offline', 'privacidade', 'sem internet', 'ollama', 'automa', 'n8n', ' free', 'private', 'privacy', 'no internet', 'sem pagar'],
-  reversa: ['engenharia reversa', 'reverse engineer', 'reversa', 'descompil', 'decompil', 'disassembl', 'desmont', 'binario', 'binary', 'ghidra', 'radare', 'frida', ' apk', 'firmware', 'malware'],
+  reverse: ['engenharia reversa', 'reverse engineer', 'reversa', 'descompil', 'decompil', 'disassembl', 'desmont', 'binario', 'binary', 'ghidra', 'radare', 'frida', ' apk', 'firmware', 'malware'],
   reference: ['referencia', 'reference', 'famos', 'famous', 'inspira', 'inspired', 'setup do ', 'setup da ', 'setup of '],
 }
 
@@ -87,7 +87,7 @@ export interface FindPackOptions<I extends FindPackItem, P extends FindPackPack>
   /** Item name in the user's language. */
   nameOf: (m: I) => string
   verdictOf: (m: I) => VerdictKind
-  /** True for an item with the `risco` security seal. */
+  /** True for an item with the `risk` security seal. */
   risky: (m: I) => boolean
   /** Stars an item needs to be suggested outside a pack (types `mod` always can). */
   starThreshold: number
