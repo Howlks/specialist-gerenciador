@@ -145,6 +145,41 @@ export function mcpProblems(items: readonly unknown[], where: (m: Obj, n: number
   return e
 }
 
+/** The kinds whose repository holds skill folders. */
+const SKILL_FOLDER_KINDS: readonly string[] = ['skill', 'plugin']
+const SKILLS_PATH = '"skills" must be a list of relative folders, with "/", without "." or "..", "\\" or a leading "/"'
+
+/** The last segment of a folder path: the name of the skill and of its `.zip` (site/install-with-ai.md R15). */
+export const lastSegment = (folder: string) => folder.slice(folder.lastIndexOf('/') + 1)
+
+/**
+ * The optional `skills` item field (site/install-with-ai.md R14): the repository folders that hold a `SKILL.md`,
+ * relative to the root. Only on `skill` and `plugin` items; a non-empty list with no path repeated and no two paths
+ * with the same last segment, since that segment names the `.zip`. '' when it is fine.
+ */
+export function skillsProblem(kind: unknown, f: unknown): string {
+  if (!SKILL_FOLDER_KINDS.includes(String(kind))) return '"skills" is only for kind "skill" or "plugin"'
+  if (!Array.isArray(f) || !f.length) return SKILLS_PATH
+  const names = new Set<string>()
+  for (const p of f) {
+    if (typeof p !== 'string' || !PLUGIN_FOLDER_RE.test(p) || p.split('/').some((s) => s === '.' || s === '..')) return SKILLS_PATH
+    if (names.has(lastSegment(p))) return `"skills" repeats the folder name "${lastSegment(p)}"`
+    names.add(lastSegment(p))
+  }
+  return ''
+}
+
+/** Every `skills` problem of a list of items. `where` names the item. */
+export function skillsProblems(items: readonly unknown[], where: (m: Obj, n: number) => string): string[] {
+  const e: string[] = []
+  items.forEach((m, n) => {
+    if (!isObj(m) || m.skills === undefined) return
+    const problem = skillsProblem(m.kind, m.skills)
+    if (problem) e.push(`${where(m, n)}: ${problem}`)
+  })
+  return e
+}
+
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
 /** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
 export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFuture?: boolean } = {}): string[] {
@@ -189,6 +224,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
   })
   e.push(...pluginProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   e.push(...mcpProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
+  e.push(...skillsProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   for (const m of items) {
     if (!isObj(m)) continue
     for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(`${String(m.id)}: depende de "${d}", que não está no catálogo`)

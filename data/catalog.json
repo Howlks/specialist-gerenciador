@@ -337,6 +337,15 @@
      "claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill"
     ]
    },
+   "skills": [
+    ".claude/skills/banner-design",
+    ".claude/skills/brand",
+    ".claude/skills/design",
+    ".claude/skills/design-system",
+    ".claude/skills/slides",
+    ".claude/skills/ui-styling",
+    ".claude/skills/ui-ux-pro-max"
+   ],
    "run": "Peça ao Claude um design system ou uma tela; ela escolhe o estilo.",
    "videos": [
     {
@@ -400,6 +409,9 @@
      "npx -y skills@1.9.1 add emilkowalski/skills --skill emil-design-eng -a claude-code -g -y"
     ]
    },
+   "skills": [
+    "skills/emil-design-eng"
+   ],
    "run": "Peça para animar uma tela ou revisar as animações dela.",
    "en": {
     "name": "Emil Kowalski's skills",
@@ -658,6 +670,9 @@
      "claude plugin install antislopui@antislopui"
     ]
    },
+   "skills": [
+    "plugins/antislopui/skills/antislopui"
+   ],
    "run": "Peça um site animado ou imersivo.",
    "en": {
     "sub": "Awwwards-level websites",
@@ -1883,6 +1898,18 @@
      "npx -y skills@1.9.1 add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y"
     ]
    },
+   "skills": [
+    "skills/threejs-3d-generator",
+    "skills/threejs-aaa-graphics-builder",
+    "skills/threejs-aaa-vfx-builder",
+    "skills/threejs-audio-generator",
+    "skills/threejs-debug-profiler",
+    "skills/threejs-game-director",
+    "skills/threejs-game-ui-designer",
+    "skills/threejs-gameplay-systems",
+    "skills/threejs-image-generator",
+    "skills/threejs-qa-release"
+   ],
    "run": "Peça ao Claude um jogo 3D.",
    "en": {
     "sub": "3D games in the browser",
@@ -6697,6 +6724,41 @@
      "npx -y skills@1.9.1 add phaserjs/phaser --skill '*' -a claude-code -g -y"
     ]
    },
+   "skills": [
+    "skills/actions-and-utilities",
+    "skills/animations",
+    "skills/audio-and-sound",
+    "skills/cameras",
+    "skills/curves-and-paths",
+    "skills/custom-rendering",
+    "skills/data-manager",
+    "skills/events-system",
+    "skills/filters-and-postfx",
+    "skills/game-object-components",
+    "skills/game-setup-and-config",
+    "skills/geometry-and-math",
+    "skills/graphics-and-shapes",
+    "skills/groups-and-containers",
+    "skills/input-keyboard-mouse-touch",
+    "skills/lighting",
+    "skills/loading-assets",
+    "skills/masks-and-stencils",
+    "skills/particles",
+    "skills/phaser4-core",
+    "skills/physics-arcade",
+    "skills/physics-matter",
+    "skills/render-textures",
+    "skills/scale-and-responsive",
+    "skills/scenes",
+    "skills/sprites-and-images",
+    "skills/text-and-bitmaptext",
+    "skills/tilemaps",
+    "skills/time-and-timers",
+    "skills/tweens",
+    "skills/v3-to-v4-migration",
+    "skills/v4-new-features",
+    "skills/world3d"
+   ],
    "run": "Peça ao Claude um jogo 2D em Phaser.",
    "videos": [
     {

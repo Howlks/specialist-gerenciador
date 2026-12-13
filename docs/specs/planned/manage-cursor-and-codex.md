@@ -44,7 +44,7 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 ## Files
 
 - `packages/core/src/ai-recipe.ts:115` — `aiRecipe`, the skill and connector recipe per AI; `:68` — `readMcpAdd` (R11, R12)
-- `packages/core/src/plan.ts:87`, `:285` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:182` — `Step` with `mcp` (R10, R12, R14)
+- `packages/core/src/plan.ts:87`, `:285` — `itemSteps` and `buildPlan` with `ai`; `packages/core/src/types.ts:184` — `Step` with `mcp` (R10, R12, R14)
 - `packages/core/src/node/remove-from-ai.ts:72` — `planRemoval`; `:131` — `runRemoval` (R9)
 - `packages/core/src/node/context-controller.ts:242-247` — `folder`, `register` and `removeConnector` over the library's (R8, R13, R16)
 - `packages/cli/src/commands/install.ts:46` — `cmdInstall` with `--ai`; `packages/cli/src/install/execute.ts:69` — `registerServer`; `packages/cli/src/install/print.ts:46` — `printPlan` with "Destino" (R13, R16)
@@ -65,4 +65,4 @@ R21. `core/controller-adapters.md` R9 has the AI vocabulary: `claude` is Claude 
 - A skill installed with `--ai cursor` lands in `~/.agents/skills` (R11): when Codex is on the computer it shows there too, and the library counts it as Codex's. The skills CLI has no global Cursor-only folder: `--copy` writes to the same place. Its `docs/agents.md` says `~/.cursor/skills`; R11 follows its source (read on 2026-12-05), not a real run, because the tests do not install skills.
 - Outside this spec: counting uses in Cursor and Codex. Cursor keeps its history in a database, with no text file to read. In the Codex sessions on this computer (`~/.codex/sessions/<ano>/<mês>/<dia>/rollout-*.jsonl`) I only saw `shell`, `update_plan` and `apply_patch` calls: the format of a connector call and of a skill read is not confirmed. That is why R19 measures weight and not usage. Owner: a spec to write after confirming the format; the controller's usage source (`advisor.md`, "Usage source") is the same question.
 - Outside this spec: plugin and `mod` in Cursor and Codex; an item disabled by hand; project scope; restoring the removed connector from the copy in `removidos/`; installing through the `specialist-agent://` link and through `open` with another AI; removing, updating and rolling back Claude Code items from the terminal.
-- Outside this spec: `codex` as an `ai` value on the site (`install-from-web.md` R4): the Codex install command still needs confirming. And the other AIs (`vscode`, `gemini-cli`, `opencode`, `windsurf`): `more-ais-and-manifest.md`.
+- Outside this spec: `codex` as an `ai` value on the site (`site/install-with-ai.md` R4): its install command needs confirming. And the other AIs (`vscode`, `gemini-cli`, `opencode`, `windsurf`): `more-ais-and-manifest.md`.

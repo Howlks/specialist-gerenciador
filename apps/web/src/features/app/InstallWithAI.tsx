@@ -10,10 +10,11 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { copy } from '@/lib/external-scripts'
 import { Button, buttonClasses } from '@/components/Button'
 import { useToast } from '@/components/Toast'
-import { aiChoices, effectiveAI, webPlan, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
+import { aiChoices, effectiveAI, webPlan, type SkillIndex, type SkillZip, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
 import { SecuritySeal } from '../security/SecuritySeal'
 import { isBlocked } from '../security/security'
 import { hasAgent } from './links'
+import { useSkillIndex } from './skill-index'
 import s from './InstallWithAI.module.css'
 
 interface Props {
@@ -76,6 +77,31 @@ function LinkPath({ ai, name, path }: { ai: 'cursor' | 'vscode'; name: string; p
   )
 }
 
+/**
+ * The skill `.zip` files of an item (R6, R15): each whole file name, then its download button. The seal is in the row
+ * head, next to it; the upload steps come once, under the list.
+ */
+function ZipPath({ zips }: { zips: readonly SkillZip[] }) {
+  const T = useT()
+  return (
+    <ul className={s.zips}>
+      {zips.map((z) => {
+        const name = z.file.slice(z.file.lastIndexOf('/') + 1)
+        return (
+          <li key={z.file} className={s.line}>
+            <code className={s.cmd} data-path="zip">
+              {name}
+            </code>
+            <a className={buttonClasses('pri', 'sm')} href={`/${z.file}`} download={name} aria-label={T.t('iwa.downloadAria', { x: name })}>
+              {T.t('iwa.download')}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 function PathRow({ ai, item, path, named }: { ai: Exclude<WebAI, 'gerenciador'>; item: Item; path: Exclude<WebPath, { kind: 'none' | 'manager' }>; named: boolean }) {
   const T = useT()
   return (
@@ -90,6 +116,8 @@ function PathRow({ ai, item, path, named }: { ai: Exclude<WebAI, 'gerenciador'>;
         <Commands label={T.t('iwa.cmdAria', { x: T.name(item) })} commands={[path.command]} path="marketplace" />
       ) : path.kind === 'link' ? (
         (ai === 'cursor' || ai === 'vscode') && <LinkPath ai={ai} name={T.name(item)} path={path} />
+      ) : path.kind === 'zip' ? (
+        <ZipPath zips={path.zips} />
       ) : (
         <p className={s.builtin}>{T.t('iwa.builtin')}</p>
       )}
@@ -104,6 +132,7 @@ export function InstallWithAI({ items, manager, level = 3 }: Props) {
   const headingId = useId()
   const agent = hasAgent(app)
   const ia = effectiveAI(saved, agent)
+  const zips = useSkillIndex(ia === 'claude-web')
   const H = `h${level}` as const
   if (!items.length) return null
   return (
@@ -130,7 +159,7 @@ export function InstallWithAI({ items, manager, level = 3 }: Props) {
               {T.t('iwa.change')}
             </button>
           </div>
-          {ia === 'gerenciador' ? manager : <Paths ai={ia} items={items} marketplaceOpen={app.marketplaceOpen} />}
+          {ia === 'gerenciador' ? manager : <Paths ai={ia} items={items} marketplaceOpen={app.marketplaceOpen} zips={zips} />}
         </>
       )}
     </section>
@@ -141,10 +170,10 @@ export function InstallWithAI({ items, manager, level = 3 }: Props) {
  * Item by item, in order; the items with no path together at the end (R5). A blocked item has no path here. The
  * `marketplace add` comes once, at the top, when some item takes the marketplace row (R4).
  */
-function Paths({ ai, items, marketplaceOpen }: { ai: Exclude<WebAI, 'gerenciador'>; items: readonly Item[]; marketplaceOpen: boolean }) {
+function Paths({ ai, items, marketplaceOpen, zips }: { ai: Exclude<WebAI, 'gerenciador'>; items: readonly Item[]; marketplaceOpen: boolean; zips: SkillIndex }) {
   const T = useT()
   const open = items.filter((m) => !isBlocked(m))
-  const plan = webPlan(ai, open, { marketplaceOpen, packs: PACKS })
+  const plan = webPlan(ai, open, { marketplaceOpen, packs: PACKS, zips })
   const none = [...plan.none, ...items.filter(isBlocked)]
   const named = items.length > 1
   return (
@@ -162,6 +191,17 @@ function Paths({ ai, items, marketplaceOpen }: { ai: Exclude<WebAI, 'gerenciador
           </ul>
           {plan.paths.some((p) => p.path.kind === 'commands' || p.path.kind === 'marketplace') && <p className="note">{T.t('iwa.cmdNote')}</p>}
           {plan.paths.some((p) => p.path.kind === 'link') && <p className="note">{T.t('iwa.linkNote', { x: T.t(`iwa.ai.${ai}`) })}</p>}
+          {plan.paths.some((p) => p.path.kind === 'zip') && (
+            <div className={s.steps} data-steps="zip">
+              <p className="note">{T.t('iwa.zipSteps')}</p>
+              <ol>
+                <li>{T.t('iwa.zipStep1')}</li>
+                <li>{T.t('iwa.zipStep2')}</li>
+                <li>{T.t('iwa.zipStep3')}</li>
+              </ol>
+              <p className="note">{T.t('iwa.zipNote')}</p>
+            </div>
+          )}
         </>
       )}
       {none.length > 0 && (

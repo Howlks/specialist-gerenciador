@@ -42,7 +42,7 @@ R22. `bestPacks` gives the packs a search finds, best first (points, then summed
 - `packages/core/src/filters.ts:527` and `:537` — `statusOf` and `failedRules`; `:593` — `filterEntries`
 - `packages/core/src/filters.ts:657` — `toParams`; `:674` — `fromParams`
 - `packages/core/src/filters.ts:633` — `facetValues`
-- `packages/core/src/catalog.ts:437` — `matchesSearch`, the terminal and MCP search
+- `packages/core/src/catalog.ts:473` — `matchesSearch`, the terminal and MCP search
 - `packages/core/src/filter-texts.ts` — filter names in pt and en
 - `scripts/validate.mjs:182` — validation of the filter fields
 

@@ -503,6 +503,11 @@ export function citedFiles(filePath, text) {
   return out;
 }
 
+// Whether scanFile reads the file at all: instructions, code, the plugin and connector configuration and package.json.
+// Anything else (images, data, other languages, code in tests/ or examples/) comes back with no finding, unread.
+// `cited`: a file an install script runs (R22), read as code wherever it is.
+export const scanReads = (filePath, { cited = false } = {}) => isPackageJson(filePath) || CONFIG.test(filePath) || INSTRUCTIONS.test(filePath) || cited || isCode(filePath);
+
 // Scans a file. Returns the list of findings (without repeating the same type in the same file).
 // repo ("owner/name") is optional: with it, a script downloaded from the project's own site becomes information.
 // `cited`: a file an install script runs (R22), read as code wherever it is.

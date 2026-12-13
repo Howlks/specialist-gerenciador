@@ -1,7 +1,7 @@
 // Install from the site, without the manager (site/install-with-ai.md): the AIs the site offers, the path each one
-// accepts for an item, the offer rule and the generated Claude Code marketplace. Pure code, the same in the browser and
+// accepts for an item, the offer rule, the generated Claude Code marketplace and the skill `.zip` index. Pure code, the same in the browser and
 // in Node: no `node:*` and no `core/node/*` imports.
-import { HOUSE_PLUGIN, isAdvancedItem, readMcpField } from './catalog.ts'
+import { HOUSE_PLUGIN, ID_RE, isAdvancedItem, readMcpField } from './catalog.ts'
 import { PRODUCT_REPO } from './github-repo.ts'
 import { COMMIT_RE } from './pinning.ts'
 import type { McpServerConfig, PluginRef } from './types.ts'
@@ -74,6 +74,7 @@ export const marketplaceInstall = (plugin: PluginRef) => `claude plugin install 
  * - `commands`: the item's own commands, in order;
  * - `builtin`: it already comes in the Claude chat;
  * - `link`: the Cursor or VS Code install link of the item's `mcp` field, with the field itself to show (R13);
+ * - `zip`: the skill `.zip` files of `/skills/index.json`, to upload in the Claude chat (R15, R16);
  * - `none`: no path in this AI; the site shows today's path (manager or scripts).
  */
 export type WebPath =
@@ -82,7 +83,51 @@ export type WebPath =
   | { kind: 'commands'; commands: string[] }
   | { kind: 'builtin' }
   | { kind: 'link'; link: string; config: McpServerConfig }
+  | { kind: 'zip'; zips: SkillZip[] }
   | { kind: 'none' }
+
+/** The licenses a skill `.zip` may carry (R15): the site hands out the authors' own files, with their license inside. */
+export const ZIP_LICENSES: readonly string[] = ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC-BY-4.0']
+
+/** The `.zip` of one skill folder, as `/skills/index.json` lists it (R16). `file` is relative to the site root. */
+export interface SkillZip {
+  id: string
+  skill: string
+  file: string
+  bytes: number
+  license: string
+}
+
+/** The `.zip` files of the site, by item id, in the order of the index. */
+export type SkillIndex = ReadonlyMap<string, readonly SkillZip[]>
+
+const ZIP_SKILL_RE = /^[A-Za-z0-9._-]+$/
+const ZIP_TAIL_RE = /^[0-9a-f]{12}\.zip$/
+
+/** Where the `.zip` of one skill folder goes in the site: the last segment of the folder and the commit's first 12 hex (R15). */
+export const skillZipFile = (id: string, skill: string, commit: string) => `skills/${id}/${skill}-${commit.slice(0, 12)}.zip`
+
+/**
+ * `/skills/index.json` as the site reads it (R16): `{ version: 1, skills: [{ id, skill, file, bytes, license }] }`.
+ * An entry that is not exactly what the step writes (its `file` under `skills/<id>/`, named by R15, a license of the
+ * list) is left out, so the index never points the download button anywhere else. Anything that is not an index is
+ * an empty one.
+ */
+export function readSkillIndex(x: unknown): SkillIndex {
+  const out = new Map<string, SkillZip[]>()
+  const list = x && typeof x === 'object' && (x as { version?: unknown }).version === 1 ? (x as { skills?: unknown }).skills : null
+  if (!Array.isArray(list)) return out
+  for (const e of list as Record<string, unknown>[]) {
+    if (!e || typeof e !== 'object') continue
+    const { id, skill, file, bytes, license } = e
+    if (typeof id !== 'string' || !ID_RE.test(id) || typeof skill !== 'string' || !ZIP_SKILL_RE.test(skill) || skill === '.' || skill === '..') continue
+    const start = `skills/${id}/${skill}-`
+    if (typeof file !== 'string' || !file.startsWith(start) || !ZIP_TAIL_RE.test(file.slice(start.length))) continue
+    if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes <= 0 || typeof license !== 'string' || !ZIP_LICENSES.includes(license)) continue
+    out.set(id, [...(out.get(id) ?? []), { id, skill, file, bytes, license }])
+  }
+  return out
+}
 
 /** UTF-8 text in base64, the same in the browser and in Node. */
 const base64 = (text: string) => btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''))
@@ -98,6 +143,8 @@ export const vscodeLink = (name: string, config: McpServerConfig) => `vscode:mcp
 export interface WebContext {
   marketplaceOpen?: boolean
   packs?: readonly WebInstallPack[]
+  /** `/skills/index.json` as the site read it (R16); without it, no item has a `.zip`. */
+  zips?: SkillIndex
 }
 
 const CLAUDE_CODE_KINDS: readonly string[] = ['plugin', 'mod', 'skill', 'mcp']
@@ -116,6 +163,10 @@ export function webPath(ai: WebAI, item: WebInstallItem, ctx: WebContext = {}): 
   if ((ai === 'cursor' || ai === 'vscode') && isOfferable(item, ctx.packs ?? [])) {
     const config = readMcpField(item.mcp)
     if (config) return { kind: 'link', link: (ai === 'cursor' ? cursorLink : vscodeLink)(item.id, config), config }
+  }
+  if (ai === 'claude-web' && item.env.includes('chat') && isOfferable(item, ctx.packs ?? [])) {
+    const zips = ctx.zips?.get(item.id)
+    if (zips?.length) return { kind: 'zip', zips: [...zips] }
   }
   return { kind: 'none' }
 }

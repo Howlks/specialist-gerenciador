@@ -583,6 +583,18 @@ test("the site build reads the Discussions categories with the workflow token (c
   assert.deepEqual(byFile["lancar-versao.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
 });
 
+test("the skill .zip step runs after the build and before publishing, with no secret (site/install-with-ai.md R15)", () => {
+  const site = byFile["publicar-site.yml"];
+  const runsOf = site.jobs.publicar.runs;
+  const build = runsOf.indexOf("npm run build");
+  const zip = runsOf.indexOf("node scripts/zip-skills.mjs");
+  assert.ok(build >= 0 && zip > build, "the .zip step comes after the build");
+  const step = /- name: Build the skill \.zip files · Gerar os \.zip de skill\n((?:\s{8}.*\n)+)/.exec(site.text);
+  assert.ok(step, "the step has its bilingual name");
+  assert.doesNotMatch(step[1], /secrets\.|env:|continue-on-error/);
+  assert.ok(site.text.indexOf("node scripts/zip-skills.mjs") < site.text.indexOf("uses: JamesIves/github-pages-deploy-action"), "before publishing");
+});
+
 test("the pull request policy: only on a pull request, read only, the number through env (method-gates R18)", () => {
   const wf = byFile["validar.yml"];
   assert.deepEqual(wf.triggers, ["push", "pull_request"]);
