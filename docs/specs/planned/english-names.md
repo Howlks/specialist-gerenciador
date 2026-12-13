@@ -69,7 +69,7 @@ R30. Slice 15, docs and leftovers: English is canonical for every doc and a user
 - `scripts/validate.mjs:206` — `validateFilters`, and the `powers` check (R16)
 - `scripts/maintenance.mjs:216` — `run`, which reads `data/maintenance.json` (R17)
 - `scripts/newsletter.mjs:243` — `namesAt`; `scripts/added.mjs:56` — `seedFromHistory`: older commits read across the rename (R17)
-- `packages/core/src/types.ts:156` — `Catalog`; `packages/core/src/catalog.ts:104` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog`; `packages/core/src/context-catalog.ts:11` — `contextCatalog` (R18)
+- `packages/core/src/types.ts:161` — `Catalog`; `packages/core/src/catalog.ts:150` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog`; `packages/core/src/context-catalog.ts:11` — `contextCatalog` (R18)
 - `packages/core/src/media.ts:5` — `CreatorVideo`; `:23` — `Preview`; `scripts/validate.mjs:113` — `validatePreview`; `:169` — `validateVideos` (R19)
 
 ## Tests

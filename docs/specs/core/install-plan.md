@@ -44,10 +44,10 @@ R27. Blocked item: `isBlockedItem` is true when `seg.revisado.bloqueado` is exac
 - `packages/core/src/plan.ts:195` — `planNotices`; `:216` — `planWarnings`
 - `packages/core/src/plan.ts:285` — `buildPlan`
 - `packages/core/src/prereqs.ts:12` — `neededPrereqs`; `:47` — `prereqSteps`
-- `packages/core/src/catalog.ts:366` — `isNew`; `:369` — `securityLevel`
+- `packages/core/src/catalog.ts:413` — `isNew`; `:416` — `securityLevel`
 - `packages/core/src/types.ts:134` — type `Step`
-- `packages/core/src/ai-recipe.ts:124` — `aiRecipe`, the Cursor and Codex recipe (R1)
-- `packages/core/src/pinning.ts:152` — `pinnedCommit`; `:165` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
+- `packages/core/src/ai-recipe.ts:115` — `aiRecipe`, the Cursor and Codex recipe (R1)
+- `packages/core/src/pinning.ts:154` — `pinnedCommit`; `:167` — `checkoutSteps`; `:10` — `PIN_COMMITS` (R25)
 - `packages/cli/src/install/execute.ts:62` and `apps/manager/src/agent/jobs.ts:104` — `afterClone` in the executors (R26)
 - `packages/cli/src/install/print.ts:63` — the terminal shows the `warnings`
 

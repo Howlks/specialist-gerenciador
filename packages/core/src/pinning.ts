@@ -53,7 +53,7 @@ export interface Unpinned {
 }
 
 /** npx, bunx and pnpm dlx: the packages of `-p`/`--package`, or else the first word that is not an option. */
-function npmPackages(w: string[], from: number): string[] {
+function npmPackages(w: readonly string[], from: number): string[] {
   const pkgs: string[] = []
   for (let n = from; n < w.length; n++) {
     const t = w[n]!
@@ -77,7 +77,7 @@ function npmPackages(w: string[], from: number): string[] {
  * uvx and uv tool install: the `--from` source (with `==`) or else the first word that is not an option, plus every
  * `--with` package (with `==`). Returns the ones without an exact version.
  */
-function uvUnpinned(w: string[], from: number, sep: '@' | '=='): string[] {
+function uvUnpinned(w: readonly string[], from: number, sep: '@' | '=='): string[] {
   const bad: string[] = []
   const withValue = (value: string) => {
     for (const pkg of value.split(',').map((x) => x.trim()).filter(Boolean)) if (!pypiPinned(pkg, '==')) bad.push(pkg)
@@ -108,8 +108,10 @@ function uvUnpinned(w: string[], from: number, sep: '@' | '=='): string[] {
 }
 
 /** The packages of a command line that run without an exact version (empty = every one is pinned, or there is none). */
-export function unpinnedPackages(line: string): Unpinned[] {
-  const w = words(line)
+export const unpinnedPackages = (line: string): Unpinned[] => unpinnedWords(words(line))
+
+/** The same, on words already split: a command and its `args`, as the item's `mcp` field keeps them. */
+export function unpinnedWords(w: readonly string[]): Unpinned[] {
   const out: Unpinned[] = []
   for (let n = 0; n < w.length; n++) {
     const t = w[n]!

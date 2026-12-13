@@ -1,9 +1,9 @@
 // Catalog: validation, default fields, index and search helpers. Runs in the browser and in Node.
 import { connectorToolsProblems } from './connector-tools.ts'
 import { createScorer } from './filters.ts'
-import { COMMIT_RE } from './pinning.ts'
+import { COMMIT_RE, unpinnedWords } from './pinning.ts'
 import { norm } from './text.ts'
-import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, Pack } from './types.ts'
+import type { AdvancedFields, Environment, Catalog, CatalogIndex, CatalogItem, InstallSpec, InstallType, McpServerConfig, Pack } from './types.ts'
 
 export const SUPPORTED_VERSION = 1
 export const INSTALL_TYPES: readonly InstallType[] = ['cmd', 'one', 'open', 'info', 'pip', 'repo', 'skilldir']
@@ -99,6 +99,52 @@ export function pluginProblems(items: readonly unknown[], where: (m: Obj, n: num
   return e
 }
 
+/** A program name, never a path or a shell line: the link carries it to another computer. */
+const MCP_COMMAND_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
+const MCP_SHAPE = '"mcp" must be { command, args } or { url }, with no other key'
+
+/**
+ * The optional `mcp` item field (site/install-with-ai.md R12): `{ command, args }` or `{ url }` (https, no user or
+ * password), with no other key, so no environment value goes into a link. A package that npx, bunx, pnpm dlx or uvx
+ * downloads needs an exact version (`unpinnedWords`). '' when it is fine.
+ */
+export function mcpProblem(f: unknown): string {
+  if (!isObj(f)) return MCP_SHAPE
+  const keys = Object.keys(f).sort().join(',')
+  if (keys === 'url') {
+    try {
+      const u = new URL(String(f.url))
+      if (typeof f.url === 'string' && u.protocol === 'https:' && !u.username && !u.password) return ''
+    } catch {
+      // falls to the message below
+    }
+    return '"mcp.url" must be an https address, with no user or password'
+  }
+  if (keys !== 'args,command') return MCP_SHAPE
+  if (typeof f.command !== 'string' || !MCP_COMMAND_RE.test(f.command)) return '"mcp.command" must be a program name, not a path'
+  if (!Array.isArray(f.args) || !f.args.every((a) => typeof a === 'string' && a !== '')) return '"mcp.args" must be a list of texts'
+  const loose = unpinnedWords([f.command, ...f.args])
+  return loose.length ? `"mcp" runs ${loose.map((u) => `${u.runner} ${u.pkg || '(no package)'}`).join(', ')} without an exact version` : ''
+}
+
+/** The `mcp` field as a link carries it, only its own keys; null when it is missing or `mcpProblem` refuses it. */
+export function readMcpField(f: unknown): McpServerConfig | null {
+  if (f === undefined || mcpProblem(f)) return null
+  const v = f as Obj
+  return 'url' in v ? { url: String(v.url) } : { command: String(v.command), args: [...(v.args as string[])] }
+}
+
+/** Every `mcp` problem of a list of items: only an `mcp` item has the field. `where` names the item. */
+export function mcpProblems(items: readonly unknown[], where: (m: Obj, n: number) => string): string[] {
+  const e: string[] = []
+  items.forEach((m, n) => {
+    if (!isObj(m) || m.mcp === undefined) return
+    const problem = m.kind === 'mcp' ? mcpProblem(m.mcp) : '"mcp" is only for kind "mcp"'
+    if (problem) e.push(`${where(m, n)}: ${problem}`)
+  })
+  return e
+}
+
 /** Checks the catalog format. Returns the list of problems (empty = all good). */
 /** `checkFuture`: rejects an update date in the future (use only on a downloaded or cached catalog, never on the bundled one). */
 export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFuture?: boolean } = {}): string[] {
@@ -142,6 +188,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null))
   })
   e.push(...pluginProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
+  e.push(...mcpProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
   for (const m of items) {
     if (!isObj(m)) continue
     for (const d of isStrArr(m.deps) ? m.deps : []) if (!ids.has(d)) e.push(`${String(m.id)}: depende de "${d}", que não está no catálogo`)
