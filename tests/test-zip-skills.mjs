@@ -72,7 +72,7 @@ function repository(git, root, name, files) {
   return { src, commit: git(src, "rev-parse", "HEAD") };
 }
 
-const item = (id, repo, commit, skills, license = "MIT") => ({ id, kind: "skill", repo, env: ["chat", "ccpc"], i: { t: "cmd", c: ["x"] }, skills, gh: { license }, seg: { nivel: "ok", commit } });
+const item = (id, repo, commit, skills, license = "MIT") => ({ id, kind: "skill", repo, env: ["chat", "ccpc"], i: { t: "cmd", c: ["x"] }, skills, gh: { license }, security: { level: "ok", commit } });
 
 test("the .zip files come from the analyzed commit, and only the folders that qualify get one (R15, R16)", () => {
   const root = mkdtempSync(join(tmpdir(), "sa-zip-test-"));
@@ -107,8 +107,8 @@ test("the .zip files come from the analyzed commit, and only the folders that qu
         item("nolicense", "dono/nolicense", noLicense, ["skills/c"]),
         item("gpl", "dono/gpl", other.commit, ["skills/d"], "GPL-3.0"),
         item("gone", "dono/gone", "f".repeat(40), ["skills/e"]),
-        { ...item("risky", "dono/repo", commit, ["skills/b"]), seg: { nivel: "risco", commit } },
-        { ...item("short", "dono/repo", commit, ["skills/b"]), seg: { nivel: "ok", commit: commit.slice(0, 12) } },
+        { ...item("risky", "dono/repo", commit, ["skills/b"]), security: { level: "risco", commit } },
+        { ...item("short", "dono/repo", commit, ["skills/b"]), security: { level: "ok", commit: commit.slice(0, 12) } },
       ],
     };
     const out = join(root, "out");

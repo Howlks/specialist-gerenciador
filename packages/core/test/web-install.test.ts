@@ -82,7 +82,7 @@ describe('one path per AI (R4)', () => {
 describe('the Cursor and VS Code links (R4, R13)', () => {
   const SHA40 = 'b'.repeat(40)
   const server = (over: Partial<WebInstallItem> = {}): WebInstallItem =>
-    item({ id: 'pw', kind: 'mcp', mcp: { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] }, seg: { commit: SHA40, nivel: 'ok' }, ...over })
+    item({ id: 'pw', kind: 'mcp', mcp: { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] }, security: { commit: SHA40, level: 'ok' }, ...over })
   const packs: WebInstallPack[] = [{ id: 'adv', mods: ['only-adv'], advanced: 1 }]
 
   it('cursor: name and the base64 JSON of the field', () => {
@@ -105,8 +105,8 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
 
   it('out of the offer, a bad field or another AI gives no link', () => {
     for (const ai of ['cursor', 'vscode'] as const) {
-      expect(webPath(ai, server({ seg: { nivel: 'ok' } }), { packs }).kind).toBe('none')
-      expect(webPath(ai, server({ seg: { commit: SHA40, nivel: 'risco' } }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ security: { level: 'ok' } }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ security: { commit: SHA40, level: 'risco' } }), { packs }).kind).toBe('none')
       expect(webPath(ai, server({ id: 'only-adv' }), { packs }).kind).toBe('none')
       expect(webPath(ai, server({ mcp: { command: 'npx', args: ['pkg@latest'] } }), { packs }).kind).toBe('none')
       expect(webPath(ai, server({ mcp: undefined }), { packs }).kind).toBe('none')
@@ -176,20 +176,20 @@ describe('a pack or My setup (R5)', () => {
 
 const SHA = 'a'.repeat(40)
 const offer = (over: Partial<WebInstallItem> = {}): WebInstallItem =>
-  item({ id: 'p', plugin: { name: 'p', folder: '' }, seg: { commit: SHA, nivel: 'ok' }, ...over })
+  item({ id: 'p', plugin: { name: 'p', folder: '' }, security: { commit: SHA, level: 'ok' }, ...over })
 const PACKS: WebInstallPack[] = [{ id: 'regular', mods: ['p', 'both'] }, { id: 'adv', mods: ['only-adv', 'both'], advanced: 1 }]
 
 describe('the offer (R8)', () => {
   it('a full commit, no risco, not blocked and not of advanced use', () => {
     expect(isOfferable(offer(), PACKS)).toBe(true)
-    expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'atencao' } }), PACKS)).toBe(true)
-    expect(isOfferable(offer({ seg: { nivel: 'ok' } }), PACKS)).toBe(false)
-    expect(isOfferable(offer({ seg: { commit: 'a'.repeat(12), nivel: 'ok' } }), PACKS)).toBe(false)
-    expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'risco' } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'atencao' } }), PACKS)).toBe(true)
+    expect(isOfferable(offer({ security: { level: 'ok' } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: 'a'.repeat(12), level: 'ok' } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'risco' } }), PACKS)).toBe(false)
     // The curation review overrides the scan, both ways.
-    expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'ok', revisado: { nivel: 'risco' } } }), PACKS)).toBe(false)
-    expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'risco', revisado: { nivel: 'ok' } } }), PACKS)).toBe(true)
-    expect(isOfferable(offer({ seg: { commit: SHA, nivel: 'ok', revisado: { bloqueado: true } } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'ok', reviewed: { level: 'risco' } } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'risco', reviewed: { level: 'ok' } } }), PACKS)).toBe(true)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'ok', reviewed: { blocked: true } } }), PACKS)).toBe(false)
     expect(isOfferable(offer({ advanced: 1 }), PACKS)).toBe(false)
     // Only in advanced use packs: advanced use with an ok seal; also in a regular pack: offerable.
     expect(isOfferable(offer({ id: 'only-adv' }), PACKS)).toBe(false)
@@ -208,7 +208,7 @@ describe('the marketplace row (R4, R11)', () => {
   it('off, out of the offer or without plugin falls to the next row; other AIs never get it', () => {
     expect(webPath('claude', offer(), { packs: PACKS }).kind).toBe('commands')
     expect(webPath('claude', offer(), { marketplaceOpen: 'true' as unknown as boolean, packs: PACKS }).kind).toBe('commands')
-    expect(webPath('claude', offer({ seg: { commit: SHA, nivel: 'risco' } }), ctx).kind).toBe('commands')
+    expect(webPath('claude', offer({ security: { commit: SHA, level: 'risco' } }), ctx).kind).toBe('commands')
     expect(webPath('claude', offer({ id: 'only-adv' }), ctx).kind).toBe('commands')
     expect(webPath('claude', offer({ plugin: undefined }), ctx).kind).toBe('commands')
     expect(webPath('claude', offer({ i: { t: 'info' } }), { packs: PACKS }).kind).toBe('none')
@@ -268,7 +268,7 @@ describe('the skill .zip row and the index (R4, R15, R16)', () => {
     // Without the index, without chat, out of the offer or with chat builtin (first row), no .zip.
     expect(webPath('claude-web', chat(), { packs: PACKS }).kind).toBe('none')
     expect(webPath('claude-web', chat({ env: ['ccpc'] }), { packs: PACKS, zips }).kind).toBe('none')
-    expect(webPath('claude-web', chat({ seg: { commit: SHA, nivel: 'risco' } }), { packs: PACKS, zips }).kind).toBe('none')
+    expect(webPath('claude-web', chat({ security: { commit: SHA, level: 'risco' } }), { packs: PACKS, zips }).kind).toBe('none')
     expect(webPath('claude-web', chat({ chat: 'builtin' }), { packs: PACKS, zips }).kind).toBe('builtin')
     for (const ai of ['claude', 'cursor', 'vscode'] as const) expect(webPath(ai, chat(), { packs: PACKS, zips }).kind).not.toBe('zip')
   })
@@ -294,9 +294,9 @@ describe('the skill .zip row and the index (R4, R15, R16)', () => {
 
 describe('the generated marketplace (R9)', () => {
   const items = [
-    { ...offer({ id: 'zeta', plugin: { name: 'zeta', folder: 'plugins/zeta' }, seg: { commit: SHA, nivel: 'atencao' } }), repo: 'o/z', sub: 'Zeta' },
+    { ...offer({ id: 'zeta', plugin: { name: 'zeta', folder: 'plugins/zeta' }, security: { commit: SHA, level: 'atencao' } }), repo: 'o/z', sub: 'Zeta' },
     { ...offer({ id: 'alpha', plugin: { name: 'alpha', folder: '' } }), repo: 'o/a', sub: 'Alpha' },
-    { ...offer({ id: 'risky', plugin: { name: 'risky', folder: '' }, seg: { commit: SHA, nivel: 'risco' } }), repo: 'o/r', sub: 'R' },
+    { ...offer({ id: 'risky', plugin: { name: 'risky', folder: '' }, security: { commit: SHA, level: 'risco' } }), repo: 'o/r', sub: 'R' },
     { ...offer({ id: 'only-adv', plugin: { name: 'adv', folder: '' } }), repo: 'o/v', sub: 'V' },
     { ...offer({ id: 'noplugin', plugin: undefined }), repo: 'o/n', sub: 'N' },
   ]

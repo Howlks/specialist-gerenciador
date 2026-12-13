@@ -60,8 +60,8 @@ function SealCell({ item }: { item: Item }) {
     <div className={s.stack}>
       <SecuritySeal item={item} />
       {label && label !== 'risco' && (
-        <span className={s.muted} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
-          {T.t(`seg.label.${label}` as 'seg.label.fixado')}
+        <span className={s.muted} title={T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}>
+          {T.t(`security.label.${label}` as 'security.label.fixado')}
         </span>
       )}
     </div>

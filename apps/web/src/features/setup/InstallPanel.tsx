@@ -30,7 +30,7 @@ function Notices({ todos, toInstall }: { todos: Item[]; toInstall: Item[] }) {
   return (
     <>
       <AdvancedSetupNotice items={toInstall} />
-      {risk.length > 0 && <Notice kind="no">{T.t('seg.setRisk', { x: names(risk) })}</Notice>}
+      {risk.length > 0 && <Notice kind="no">{T.t('security.setRisk', { x: names(risk) })}</Notice>}
       {bad.length > 0 && <Notice kind="no">{T.t('set.wBad', { x: names(bad) })}</Notice>}
       {slow.length > 0 && <Notice>{T.t('set.wSlow', { x: names(slow) })}</Notice>}
       {skipped.length > 0 && <Notice>{T.t('set.wSkip', { os: T.osN(os), x: names(skipped) })}</Notice>}

@@ -35,7 +35,7 @@ export interface WebInstallItem {
   plugin?: PluginRef
   mcp?: McpServerConfig
   advanced?: number | boolean
-  seg?: { commit?: string; nivel?: string; revisado?: { nivel?: string; bloqueado?: boolean } | null }
+  security?: { commit?: string; level?: string; reviewed?: { level?: string; blocked?: boolean } | null }
 }
 
 /** The fields of a pack the offer reads (an item only in advanced use packs is advanced use). */
@@ -46,7 +46,7 @@ export interface WebInstallPack {
 }
 
 /** The level that counts: the curation review's over the scan's (`effectiveLevel` of `scripts/public-catalog.mjs`). */
-export const effectiveLevel = (item: Pick<WebInstallItem, 'seg'>): string => item.seg?.revisado?.nivel || item.seg?.nivel || 'ok'
+export const effectiveLevel = (item: Pick<WebInstallItem, 'security'>): string => item.security?.reviewed?.level || item.security?.level || 'ok'
 
 /**
  * Offerable through the web (R8): a released full commit, a level other than `risco`, not blocked by curation and not of
@@ -54,10 +54,10 @@ export const effectiveLevel = (item: Pick<WebInstallItem, 'seg'>): string => ite
  */
 export function isOfferable(item: WebInstallItem, packs: readonly WebInstallPack[]): boolean {
   return (
-    typeof item.seg?.commit === 'string' &&
-    COMMIT_RE.test(item.seg.commit) &&
+    typeof item.security?.commit === 'string' &&
+    COMMIT_RE.test(item.security.commit) &&
     effectiveLevel(item) !== 'risco' &&
-    item.seg?.revisado?.bloqueado !== true &&
+    item.security?.reviewed?.blocked !== true &&
     !isAdvancedItem(item, packs)
   )
 }
@@ -214,8 +214,8 @@ export interface MarketplaceItem extends WebInstallItem {
 }
 
 /** The source of a catalog plugin, pinned to the analyzed commit: `github` at the root, `git-subdir` in a folder (R9). */
-function pluginSource(item: MarketplaceItem & { plugin: PluginRef; seg: { commit: string } }) {
-  const sha = item.seg.commit
+function pluginSource(item: MarketplaceItem & { plugin: PluginRef; security: { commit: string } }) {
+  const sha = item.security.commit
   if (!item.plugin.folder) return { source: 'github', repo: item.repo, sha }
   return { source: 'git-subdir', url: `https://github.com/${item.repo}.git`, path: item.plugin.folder, sha }
 }
@@ -226,7 +226,7 @@ function pluginSource(item: MarketplaceItem & { plugin: PluginRef; seg: { commit
  */
 export function buildMarketplace(catalog: { items: readonly MarketplaceItem[]; packs: readonly WebInstallPack[] }) {
   const offered = catalog.items
-    .filter((m): m is MarketplaceItem & { plugin: PluginRef; seg: { commit: string } } => !!m.plugin && isOfferable(m, catalog.packs))
+    .filter((m): m is MarketplaceItem & { plugin: PluginRef; security: { commit: string } } => !!m.plugin && isOfferable(m, catalog.packs))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const { house, ...top } = HOUSE_MARKETPLACE
   return {

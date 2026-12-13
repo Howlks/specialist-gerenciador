@@ -168,7 +168,7 @@ test('in the queue, a fetch of the analyzed commit that fails removes the fresh 
 test('a blocked item gets no step and comes out skipped with the reason; the rest of the plan installs (security-phase-2 R13)', () => {
   const { ops } = opsFor()
   const [a, b] = cat.items.filter((m) => m.os.linux && m.i.t === 'cmd')
-  const blocked = { ...a!, seg: { ...(a!.seg || { nivel: 'ok', checks: [], achados: [] }), revisado: { bloqueado: true, nota: 'motivo' } } } as CatalogItem
+  const blocked = { ...a!, security: { ...(a!.security || { level: 'ok', checks: [], findings: [] }), reviewed: { blocked: true, note: 'motivo' } } } as CatalogItem
   const fake = { ...cat, items: cat.items.map((m) => (m.id === a!.id ? blocked : m)) }
   const index = indexCatalog(fake)
   for (const lang of ['pt', 'en'] as const) {
@@ -182,7 +182,7 @@ test('a blocked item gets no step and comes out skipped with the reason; the res
 
 test('the agent refuses an install of only blocked items, even with the window key, and creates no job', async () => {
   const { createRpc, ArgumentError } = await import('../../src/agent/rpc')
-  const blocked = { ...cat.items[0]!, seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true } } } as CatalogItem
+  const blocked = { ...cat.items[0]!, security: { level: 'ok', checks: [], findings: [], reviewed: { blocked: true } } } as CatalogItem
   const added: unknown[] = []
   const c = { index: { byId: { [blocked.id]: blocked } }, catalog: cat, hw: null, pendingRequest: null, jobs: { add: (j: unknown) => (added.push(j), 'job') }, ops: { installPlan: () => { throw new Error('no plan for a blocked item') } } }
   const rpc = createRpc({ c, ctx: {}, settings: { get: () => ({ lang: 'pt' }) }, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
@@ -203,6 +203,6 @@ test('a blocked item gets no update step: curation often blocks a bad new releas
   const m = { ...base, id: 'prog-blocked', os: { win: true, mac: true, linux: true }, i: { t: 'repo', url: 'https://github.com/x/y', dir: 'y', all: ['uv pip install -r requirements.txt'] } } as CatalogItem
   const e = { key: 'program:prog-blocked', source: 'program', id: 'prog-blocked', name: 'Prog', itemId: 'prog-blocked' } as Entry
   expect(ops.updateSteps(e, m, { lang: 'pt', pc: null }).length).toBeGreaterThan(0)
-  const blocked = { ...m, seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true } } } as CatalogItem
+  const blocked = { ...m, security: { level: 'ok', checks: [], findings: [], reviewed: { blocked: true } } } as CatalogItem
   expect(ops.updateSteps(e, blocked, { lang: 'pt', pc: null })).toEqual([])
 })

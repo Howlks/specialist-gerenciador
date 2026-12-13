@@ -45,7 +45,7 @@ const findingsText = (f: Record<string, number>, { t, tl }: I18n) => {
 
 function ItemLine({ i, i18n }: { i: ReportItem; i18n: I18n }) {
   const { t, tl } = i18n
-  const seal = i.seal === 'none' ? t('rep.noSeal') : tl(`seg.${i.seal}`)
+  const seal = i.seal === 'none' ? t('rep.noSeal') : tl(`security.${i.seal}`)
   return (
     <Line
       tag={<Tag tone={i.seal === 'risco' ? 'risk' : 'plain'}>{seal}</Tag>}

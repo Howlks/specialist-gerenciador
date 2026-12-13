@@ -172,7 +172,7 @@ export function createReleaseReader(o: { exec: () => Git | undefined; net: () =>
   return async function releaseWhatsNew(e: Entry, m: CatalogItem | null | undefined, status: StatusInfo | null | undefined, previous: PreviousVersion | null): Promise<ReleaseView | null> {
     const range = releaseRange(e, m, status, previous)
     if (!range || !m) return null
-    const summary = readReleaseChanges(m.seg)
+    const summary = readReleaseChanges(m.security)
     const view = { commit: range.to, from: range.from, summary, partial: !!summary && summary.from !== range.from, asks: startsToAsk(summary) }
     const exec = o.exec()
     if (!range.from) return { ...view, text: { why: 'no-commit' } }

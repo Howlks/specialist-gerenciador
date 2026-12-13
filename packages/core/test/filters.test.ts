@@ -292,24 +292,24 @@ describe('filter names', () => {
 describe('the label next to the seal (security-phase-2 R13)', () => {
   const COMMIT = 'b5b01ac4f889a1d2c3e4f5a6b7c8d9e0f1a2b3c4'
   const checks = (conteudo: boolean | null) => [{ id: 'origem', ok: true }, { id: 'conteudo', ok: conteudo }]
-  const item = (i: Record<string, unknown>, seg: Record<string, unknown> | null) =>
-    ({ id: 'x', repo: 'Dono/Projeto', i, ...(seg ? { seg: { nivel: 'ok', checks: checks(true), achados: [], ...seg } } : {}) }) as never
+  const item = (i: Record<string, unknown>, security: Record<string, unknown> | null) =>
+    ({ id: 'x', repo: 'Dono/Projeto', i, ...(security ? { security: { level: 'ok', checks: checks(true), findings: [], ...security } } : {}) }) as never
   const skilldir = { t: 'skilldir', url: 'https://github.com/Dono/Projeto', dir: 'projeto' }
 
   it('the first that fits applies: bloqueado, risco, nao-analisado, fixado, analisado', async () => {
     const { securityLabel, SECURITY_LABELS } = await import('../src/filters.ts')
     expect(SECURITY_LABELS).toEqual(['bloqueado', 'risco', 'nao-analisado', 'fixado', 'analisado'])
-    expect(securityLabel(item(skilldir, { nivel: 'risco', commit: COMMIT, revisado: { bloqueado: true } }))).toBe('bloqueado')
-    expect(securityLabel(item(skilldir, { nivel: 'risco', commit: COMMIT }))).toBe('risco')
+    expect(securityLabel(item(skilldir, { level: 'risco', commit: COMMIT, reviewed: { blocked: true } }))).toBe('bloqueado')
+    expect(securityLabel(item(skilldir, { level: 'risco', commit: COMMIT }))).toBe('risco')
     // The curation level wins, as in the seal.
-    expect(securityLabel(item(skilldir, { nivel: 'ok', commit: COMMIT, revisado: { nivel: 'risco' } }))).toBe('risco')
-    expect(securityLabel(item(skilldir, { nivel: 'risco', revisado: { nivel: 'atencao' }, commit: COMMIT }))).toBe('fixado')
+    expect(securityLabel(item(skilldir, { level: 'ok', commit: COMMIT, reviewed: { level: 'risco' } }))).toBe('risco')
+    expect(securityLabel(item(skilldir, { level: 'risco', reviewed: { level: 'atencao' }, commit: COMMIT }))).toBe('fixado')
     expect(securityLabel(item(skilldir, { checks: checks(null), commit: COMMIT }))).toBe('nao-analisado')
     expect(securityLabel(item(skilldir, { commit: COMMIT }))).toBe('fixado')
     expect(securityLabel(item(skilldir, {}))).toBe('analisado')
     expect(securityLabel(item(skilldir, null))).toBeNull()
     // A `bloqueado` that is not exactly true does not count.
-    expect(securityLabel(item(skilldir, { commit: COMMIT, revisado: { bloqueado: 'sim' } }))).toBe('fixado')
+    expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: 'sim' } }))).toBe('fixado')
   })
 
   it('fixado by exact versions: every line runs npx or uvx with a version, directly or through claude mcp add, never skills add', async () => {
@@ -325,26 +325,26 @@ describe('the label next to the seal (security-phase-2 R13)', () => {
     expect(securityLabel(item({ ...skilldir, url: 'https://github.com/Outro/Projeto' }, { commit: COMMIT }))).toBe('analisado')
   })
 
-  it('commitPinned false: seg.commit does not count, exact versions still do (the site scripts take HEAD until R18)', async () => {
+  it('commitPinned false: security.commit does not count, exact versions still do (the site scripts take HEAD until R18)', async () => {
     const { securityLabel } = await import('../src/filters.ts')
     expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: false })).toBe('analisado')
     expect(securityLabel(item(skilldir, { commit: COMMIT }), { commitPinned: true })).toBe('fixado')
     expect(securityLabel(item({ t: 'cmd', c: ['uvx serena@0.1.4 start'] }, {}), { commitPinned: false })).toBe('fixado')
-    expect(securityLabel(item(skilldir, { commit: COMMIT, revisado: { bloqueado: true } }), { commitPinned: false })).toBe('bloqueado')
+    expect(securityLabel(item(skilldir, { commit: COMMIT, reviewed: { blocked: true } }), { commitPinned: false })).toBe('bloqueado')
   })
 
   it('isBlockedItem and blockedNote: only bloqueado exactly true, with the curation note in each language', async () => {
     const { isBlockedItem, blockedNote } = await import('../src/filters.ts')
-    const blocked = item(skilldir, { revisado: { bloqueado: true, nota: ' motivo ', notaEn: 'reason' } })
+    const blocked = item(skilldir, { reviewed: { blocked: true, note: ' motivo ', noteEn: 'reason' } })
     expect(isBlockedItem(blocked)).toBe(true)
     expect(blockedNote(blocked)).toBe('motivo')
     expect(blockedNote(blocked, 'en')).toBe('reason')
     // Without an English note, the Portuguese one; without a note, empty.
-    expect(blockedNote(item(skilldir, { revisado: { bloqueado: true, nota: 'motivo' } }), 'en')).toBe('motivo')
-    expect(blockedNote(item(skilldir, { revisado: { bloqueado: true } }))).toBe('')
-    for (const seg of [{ revisado: { bloqueado: 'sim', nota: 'x' } }, { revisado: { nivel: 'risco', nota: 'x' } }, { revisado: null }, {}, null]) {
-      expect(isBlockedItem(item(skilldir, seg))).toBe(false)
-      expect(blockedNote(item(skilldir, seg))).toBe('')
+    expect(blockedNote(item(skilldir, { reviewed: { blocked: true, note: 'motivo' } }), 'en')).toBe('motivo')
+    expect(blockedNote(item(skilldir, { reviewed: { blocked: true } }))).toBe('')
+    for (const security of [{ reviewed: { blocked: 'sim', note: 'x' } }, { reviewed: { level: 'risco', note: 'x' } }, { reviewed: null }, {}, null]) {
+      expect(isBlockedItem(item(skilldir, security))).toBe(false)
+      expect(blockedNote(item(skilldir, security))).toBe('')
     }
     expect(isBlockedItem(null)).toBe(false)
   })

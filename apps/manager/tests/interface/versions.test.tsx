@@ -75,7 +75,7 @@ describe('versions', () => {
   })
 })
 
-// A released commit's summary, as ops-full-scan writes it in seg.changes (catalog-security R27).
+// A released commit's summary, as ops-full-scan writes it in security.changes (catalog-security R27).
 const FROM = '1'.repeat(40)
 const IN_USE = '2'.repeat(40)
 const RELEASED = '3'.repeat(40)

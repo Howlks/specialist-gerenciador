@@ -1,4 +1,4 @@
-// What a released commit changed since the previous one (`seg.changes`, operations/catalog-security.md R27) and what the
+// What a released commit changed since the previous one (`security.changes`, operations/catalog-security.md R27) and what the
 // new version starts to ask for, in three plain categories (manager/rollback-skip-whats-new.md R26 to R28).
 // The catalog is downloaded, so every field is checked before use: a malformed one is read as nothing.
 
@@ -39,9 +39,9 @@ const texts = (v: unknown, max: number): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim() && x.length <= MAX_TEXT).slice(0, max) : []
 const count = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
 
-/** The item's `seg.changes`, checked field by field; without a valid `from` and `at`, null. */
-export function readReleaseChanges(seg: unknown): ReleaseChanges | null {
-  const c = isObject(seg) ? seg.changes : null
+/** The item's `security.changes`, checked field by field; without a valid `from` and `at`, null. */
+export function readReleaseChanges(security: unknown): ReleaseChanges | null {
+  const c = isObject(security) ? security.changes : null
   if (!isObject(c) || typeof c.from !== 'string' || !COMMIT.test(c.from) || typeof c.at !== 'string' || !DAY.test(c.at)) return null
   const ins = isObject(c.instructions) ? c.instructions : null
   const access = isObject(c.access) ? c.access : {}

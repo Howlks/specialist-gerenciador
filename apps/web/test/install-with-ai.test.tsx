@@ -103,7 +103,7 @@ describe('the path (R4, R6)', () => {
     const row = pre.closest('li')!
     const copyButton = within(row).getByRole('button', { name: 'Copiar' })
     expect(pre.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(row).getByText(PT.t(`seg.b.${securityLevel(CMD)!}`))).toBeTruthy()
+    expect(within(row).getByText(PT.t(`security.b.${securityLevel(CMD)!}`))).toBeTruthy()
   })
 
   it('no CSS truncation on the command box', () => {
@@ -119,7 +119,7 @@ describe('the path (R4, R6)', () => {
     renderBox([BUILTIN])
     const row = screen.getByText('Já vem no Claude').closest('li')!
     expect(row.getAttribute('data-item')).toBe(BUILTIN.id)
-    if (securityLevel(BUILTIN)) expect(within(row).getByText(PT.t(`seg.b.${securityLevel(BUILTIN)!}`))).toBeTruthy()
+    if (securityLevel(BUILTIN)) expect(within(row).getByText(PT.t(`security.b.${securityLevel(BUILTIN)!}`))).toBeTruthy()
   })
 
   it('cursor and vscode: an item without a link falls to "Sem caminho nesta IA" with today\'s path', () => {
@@ -164,7 +164,7 @@ describe('the marketplace row (R4, R11)', () => {
     const pre = screen.getByLabelText(`Comandos para instalar ${PT.name(M1)}`)
     expect(pre.textContent).toBe(`claude plugin install ${M1.plugin!.name}@specialist-agent`)
     expect(add.compareDocumentPosition(pre) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(pre.closest('li')!).getByText(PT.t(`seg.b.${securityLevel(M1)!}`))).toBeTruthy()
+    expect(within(pre.closest('li')!).getByText(PT.t(`security.b.${securityLevel(M1)!}`))).toBeTruthy()
   })
 
   it('in a list the marketplace add shows once, at the top', () => {
@@ -208,7 +208,7 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
       expect(link.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       const row = link.closest('li')!
       expect(within(row).getByRole('button', { name: 'Copiar' })).toBeTruthy()
-      expect(within(row).getByText(PT.t(`seg.b.${securityLevel(L1)!}`))).toBeTruthy()
+      expect(within(row).getByText(PT.t(`security.b.${securityLevel(L1)!}`))).toBeTruthy()
       expect(screen.getByText(PT.t('iwa.linkNote', { x: AI_NAME[ia] }))).toBeTruthy()
       r.unmount()
     }
@@ -225,7 +225,7 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
 
 describe('the skill .zip files in the Claude chat (R4, R6, R16)', () => {
   const ZIP_ITEM = ITEMS.find((m) => m.env.includes('chat') && m.chat !== 'builtin' && isOfferable(m, PACKS) && securityLevel(m) && !isBlocked(m))!
-  const commit = ZIP_ITEM.seg!.commit!
+  const commit = ZIP_ITEM.security!.commit!
   const entry = (skill: string) => ({ id: ZIP_ITEM.id, skill, file: skillZipFile(ZIP_ITEM.id, skill, commit), bytes: 1234, license: 'MIT' })
   const INDEX = { version: 1, skills: [entry('a-skill-with-a-rather-long-folder-name'), entry('b')] }
   const serve = (body: unknown, ok = true) => vi.fn(async () => ({ ok, json: async () => body }))
@@ -264,7 +264,7 @@ describe('the skill .zip files in the Claude chat (R4, R6, R16)', () => {
     }
     const row = names[0]!.closest('li[data-item]')!
     expect(row.getAttribute('data-item')).toBe(ZIP_ITEM.id)
-    expect(within(row as HTMLElement).getByText(PT.t(`seg.b.${securityLevel(ZIP_ITEM)!}`))).toBeTruthy()
+    expect(within(row as HTMLElement).getByText(PT.t(`security.b.${securityLevel(ZIP_ITEM)!}`))).toBeTruthy()
     expect(document.querySelectorAll('[data-steps="zip"]')).toHaveLength(1)
     expect(screen.getByText(PT.t('iwa.zipStep2'))).toBeTruthy()
     expect(PT.t('iwa.zipStep2')).toContain('Personalizar > Skills')

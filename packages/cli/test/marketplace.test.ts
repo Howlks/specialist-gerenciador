@@ -34,14 +34,14 @@ describe('Claude Code marketplace', () => {
     const text = readFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8').replace(/\r\n/g, '\n')
     expect(text).toBe(marketplaceText(catalog))
     expect(marketplaceText(catalog)).toBe(marketplaceText(read('catalog/catalog.json')))
-    const byName = new Map<string, MarketplaceItem & { seg: { commit: string } }>(catalog.items.filter((x: MarketplaceItem) => x.plugin).map((x: MarketplaceItem) => [x.plugin!.name, x]))
+    const byName = new Map<string, MarketplaceItem & { security: { commit: string } }>(catalog.items.filter((x: MarketplaceItem) => x.plugin).map((x: MarketplaceItem) => [x.plugin!.name, x]))
     for (const p of m.plugins.slice(1)) {
       expect(['github', 'git-subdir']).toContain(p.source.source)
       expect(p.source.sha).toMatch(/^[0-9a-f]{40}$/)
       const item = byName.get(p.name)
       expect(item, p.name).toBeTruthy()
       expect(isOfferable(item!, catalog.packs)).toBe(true)
-      expect(p.source.sha).toBe(item!.seg.commit)
+      expect(p.source.sha).toBe(item!.security.commit)
       expect(p.description.endsWith('[Selo: atenção]')).toBe(effectiveLevel(item!) === 'atencao')
     }
     for (const item of catalog.items.filter((x: { plugin?: unknown }) => x.plugin)) {

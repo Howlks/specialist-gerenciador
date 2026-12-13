@@ -16,12 +16,12 @@ export type { InstallSpec, OS, Preview, Requirements, CreatorVideo }
 export type SecurityLevel = 'ok' | 'atencao' | 'risco'
 
 export interface Security {
-  nivel: SecurityLevel
-  verificadoEm?: string
+  level: SecurityLevel
+  checkedAt?: string
   checks: { id: string; ok: boolean | null }[]
   /** A package finding (`pacote-*`) carries the package and, when vulnerable, up to 5 advisory ids. */
-  achados: { id: string; nivel: 'info' | 'atencao' | 'risco'; arquivo?: string; pacote?: string; falhas?: string[] }[]
-  revisado?: { nivel?: SecurityLevel; nota?: string; notaEn?: string; bloqueado?: boolean }
+  findings: { id: string; level: 'info' | 'atencao' | 'risco'; file?: string; package?: string; advisories?: string[] }[]
+  reviewed?: { level?: SecurityLevel; note?: string; noteEn?: string; blocked?: boolean }
   commit?: string
   /** The last release move (catalog-security R27), read with readReleaseChanges from @specialist-agent/core/release-changes. */
   changes?: unknown
@@ -53,7 +53,7 @@ export interface CatalogItem extends CoreItem {
   /** The same request without and with the item. */
   preview?: Preview
   en?: ItemEnglish
-  seg?: Security
+  security?: Security
   detect?: { skills?: string[]; cmd?: string[]; paths?: Partial<Record<OS, string[]>> }
   /** Filter fields that the catalog provides beyond what can be deduced. */
   uses?: string[]

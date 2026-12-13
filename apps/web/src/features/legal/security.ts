@@ -9,19 +9,19 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
   const { cfg } = ctx;
   const lang = language(ctx);
   const n = esc(cfg.marca.nome);
-  const checks = SECURITY_IDS.checks.map((id) => `<li><b>${esc(text("seg.c." + id, lang))}.</b> ${esc(text("seg.cd." + id, lang))}</li>`).join("\n");
-  // Each warning with its general text and, under it, the per-level texts the drawer shows first (seg.f.<id>.<nivel>).
+  const checks = SECURITY_IDS.checks.map((id) => `<li><b>${esc(text("security.c." + id, lang))}.</b> ${esc(text("security.cd." + id, lang))}</li>`).join("\n");
+  // Each warning with its general text and, under it, the per-level texts the drawer shows first (security.f.<id>.<level>).
   const levels = (id: string) =>
     (["risco", "atencao", "info"] as const)
-      .filter((nv) => hasKey(`seg.f.${id}.${nv}`))
-      .map((nv) => `<li><b>${esc(text("seg.nv." + nv, lang))}:</b> ${esc(text(`seg.f.${id}.${nv}`, lang))}</li>`);
+      .filter((nv) => hasKey(`security.f.${id}.${nv}`))
+      .map((nv) => `<li><b>${esc(text("security.nv." + nv, lang))}:</b> ${esc(text(`security.f.${id}.${nv}`, lang))}</li>`);
   const notices = SECURITY_IDS.findings
     .map((id) => {
       const sub = levels(id);
-      return `<li>${esc(text("seg.f." + id, lang))}${sub.length ? `\n<ul>\n${sub.join("\n")}\n</ul>\n` : ""}</li>`;
+      return `<li>${esc(text("security.f." + id, lang))}${sub.length ? `\n<ul>\n${sub.join("\n")}\n</ul>\n` : ""}</li>`;
     })
     .join("\n");
-  const seal = (k: string) => esc(text("seg.b." + k, lang));
+  const seal = (k: string) => esc(text("security.b." + k, lang));
   const repo = String(cfg.comunidade?.repositorio || "").trim();
   const code = /^https:\/\/\S+$/.test(repo) ? ` <a href="${esc(repo)}">${esc(repo.replace(/^https:\/\//, ""))}</a>` : "";
   if (lang === "en") {

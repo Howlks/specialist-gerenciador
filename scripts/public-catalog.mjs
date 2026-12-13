@@ -19,10 +19,10 @@ function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
   // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
   // reading's while none is released, with today's package findings (catalog-security R13, R20).
   const conteudo = shouldScan(item) ? sealContent(raw) : null;
-  const seg = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
-  seg.verificadoEm = seg.verificadoEm || estatisticas.atualizadoEm || null;
-  seg.achados = seg.achados.map(({ trecho, linha, ...a }) => a);
-  return seg;
+  const security = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  security.checkedAt = security.checkedAt || estatisticas.atualizadoEm || null;
+  security.findings = security.findings.map(({ trecho, linha, ...a }) => a);
+  return security;
 }
 
 // An item that the security analysis marks as risk becomes advanced use: in the manager and in the terminal it only installs
@@ -32,9 +32,9 @@ const RISK_WARNING = "A análise de segurança marcou este projeto como risco. L
 const RISK_WARNING_EN = "The security analysis flagged this project as a risk. Read the findings in the Security section before installing.";
 const PACK_RISK_WARNING = "A análise de segurança marcou como risco todos os projetos deste pack. Leia os pontos encontrados na seção Segurança de cada um antes de instalar.";
 const PACK_RISK_WARNING_EN = "The security analysis flagged every project in this pack as a risk. Read the findings in the Security section of each one before installing.";
-export const effectiveLevel = (seg) => (seg && ((seg.revisado && seg.revisado.nivel) || seg.nivel)) || "ok";
+export const effectiveLevel = (security) => (security && ((security.reviewed && security.reviewed.level) || security.level)) || "ok";
 function gateRisk(item) {
-  if (effectiveLevel(item.seg) !== "risco" || item.advanced) return item;
+  if (effectiveLevel(item.security) !== "risco" || item.advanced) return item;
   return { ...item, advanced: 1, risk: RISK_WARNING, en: { ...(item.en || {}), risk: RISK_WARNING_EN } };
 }
 
@@ -68,10 +68,10 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
         language: s.language ?? null,
         size: s.size ?? null,
       },
-      seg: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
+      security: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
     });
   });
-  const atRisk = new Set(items.filter((m) => effectiveLevel(m.seg) === "risco").map((m) => m.id));
+  const atRisk = new Set(items.filter((m) => effectiveLevel(m.security) === "risco").map((m) => m.id));
   const noRisk = (p) => {
     if (p.advanced) return p;
     const mods = p.mods.filter((id) => !atRisk.has(id));

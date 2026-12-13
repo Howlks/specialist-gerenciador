@@ -20,7 +20,7 @@ export const SECURITY_LEVELS = ['ok', 'atencao', 'risco'] as const
 export const SECURITY_LABELS = ['bloqueado', 'risco', 'nao-analisado', 'fixado', 'analisado'] as const
 export type SecurityLabel = (typeof SECURITY_LABELS)[number]
 
-type Analysis = { nivel?: string; checks?: { id?: string; ok?: boolean | null }[]; revisado?: { nivel?: string; bloqueado?: unknown } }
+type Analysis = { level?: string; checks?: { id?: string; ok?: boolean | null }[]; reviewed?: { level?: string; blocked?: unknown } }
 
 /** Every command line runs an `npx` or `uvx` package with an exact version (directly or through `claude mcp add`), none through `skills add`. */
 const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
@@ -29,38 +29,38 @@ const pinnedCommands = (m: Pick<CatalogItem, 'i'>) => {
 }
 
 /**
- * The label next to the seal (security-phase-2 R13), without changing `seg.nivel` or the seal filter: `bloqueado` (curation's
+ * The label next to the seal (security-phase-2 R13), without changing `security.level` or the seal filter: `bloqueado` (curation's
  * review), `risco` (the effective level), `nao-analisado` (the `conteudo` check with no result), `fixado` (the plan takes
- * `seg.commit`, or every command runs a package with an exact version) or `analisado`. Without `seg`, null. With
- * `commitPinned: false`, `seg.commit` does not count: for an install that takes HEAD.
+ * `security.commit`, or every command runs a package with an exact version) or `analisado`. Without `security`, null. With
+ * `commitPinned: false`, `security.commit` does not count: for an install that takes HEAD.
  */
 export function securityLabel(
-  m: (Pick<CatalogItem, 'i' | 'repo'> & { seg?: unknown }) | null | undefined,
+  m: (Pick<CatalogItem, 'i' | 'repo'> & { security?: unknown }) | null | undefined,
   { commitPinned = PIN_COMMITS }: { commitPinned?: boolean } = {},
 ): SecurityLabel | null {
-  const seg = m?.seg as Analysis | null | undefined
-  if (!m || !seg) return null
+  const security = m?.security as Analysis | null | undefined
+  if (!m || !security) return null
   if (isBlockedItem(m)) return 'bloqueado'
-  if ((seg.revisado?.nivel || seg.nivel) === 'risco') return 'risco'
-  if (seg.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'nao-analisado'
+  if ((security.reviewed?.level || security.level) === 'risco') return 'risco'
+  if (security.checks?.find((c) => c.id === 'conteudo')?.ok === null) return 'nao-analisado'
   if ((commitPinned && pinnedCommit(m)) || pinnedCommands(m)) return 'fixado'
   return 'analisado'
 }
 
-type Reviewed = { seg?: { revisado?: { bloqueado?: unknown; nota?: unknown; notaEn?: unknown } | null } | null }
+type Reviewed = { security?: { reviewed?: { blocked?: unknown; note?: unknown; noteEn?: unknown } | null } | null }
 
 /**
- * Curation blocked the item (`seg.revisado.bloqueado: true`, security-phase-2 R13): it stays in the catalog, its plan has no
+ * Curation blocked the item (`security.reviewed.blocked: true`, security-phase-2 R13): it stays in the catalog, its plan has no
  * steps and nothing installs it. The one rule the plan, the site, the manager and the connector use.
  */
-export const isBlockedItem = (m: object | null | undefined): boolean => (m as Reviewed | null | undefined)?.seg?.revisado?.bloqueado === true
+export const isBlockedItem = (m: object | null | undefined): boolean => (m as Reviewed | null | undefined)?.security?.reviewed?.blocked === true
 
-/** Curation's reason for a blocked item: `seg.revisado.nota` (`notaEn` in English, when present). Empty when not blocked or without a note. */
+/** Curation's reason for a blocked item: `security.reviewed.note` (`noteEn` in English, when present). Empty when not blocked or without a note. */
 export function blockedNote(m: object | null | undefined, lang: 'pt' | 'en' = 'pt'): string {
   if (!isBlockedItem(m)) return ''
-  const r = (m as Reviewed).seg!.revisado!
+  const r = (m as Reviewed).security!.reviewed!
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
-  return (lang === 'en' && text(r.notaEn)) || text(r.nota)
+  return (lang === 'en' && text(r.noteEn)) || text(r.note)
 }
 export const MEDIA_TYPES = ['video', 'video-pt', 'video-en', 'previa'] as const
 /** Needs internet or works without it. */
@@ -156,7 +156,7 @@ type FilterableItem = CatalogItem & {
   disk?: unknown
   videos?: { language?: string }[]
   preview?: unknown
-  seg?: { nivel?: string; revisado?: { nivel?: string } }
+  security?: { level?: string; reviewed?: { level?: string } }
   en?: Record<string, unknown>
   powers?: unknown
   models?: unknown
@@ -219,7 +219,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   if (onlyInSecurityPacks(m.id, cat.packs)) uses.push('seguranca')
   uses.push(...toList(m.uses).filter((u) => (USES as readonly string[]).includes(u)))
 
-  const level = m.seg?.revisado?.nivel || m.seg?.nivel
+  const level = m.security?.reviewed?.level || m.security?.level
   const media: string[] = []
   const videos = Array.isArray(m.videos) ? m.videos : []
   if (videos.length) media.push('video')

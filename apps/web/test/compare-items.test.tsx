@@ -72,7 +72,7 @@ describe('"Comparar" on the cards (R1, R2)', () => {
   })
 
   it('"Adicionar" is the same button on the card and on the page: a blocked item cannot go in (R7)', () => {
-    const blocked = { ...a, seg: { ...(a.seg || {}), revisado: { bloqueado: true, nota: 'Motivo' } } } as Item
+    const blocked = { ...a, security: { ...(a.security || {}), reviewed: { blocked: true, note: 'Motivo' } } } as Item
     show(<PlugButton item={blocked} />)
     const btn = screen.getByRole('button', { name: `${PT.name(a)}: Bloqueado pela curadoria: Motivo` }) as HTMLButtonElement
     expect(btn.disabled).toBe(true)

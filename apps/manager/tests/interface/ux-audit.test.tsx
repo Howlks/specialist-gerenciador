@@ -192,14 +192,14 @@ describe('drawer security (drawer-and-media.md R12)', () => {
   test('each check result and a risk finding are named for the screen reader, in both languages', async () => {
     for (const lang of ['pt', 'en'] as const) {
       await mountPart((boot) => {
-        const m = boot.catalog.items.find((x) => x.seg)!
+        const m = boot.catalog.items.find((x) => x.security)!
         const checks = [
           { id: 'origem', ok: true },
           { id: 'licenca', ok: false },
           { id: 'popular', ok: null },
         ]
-        const achados = [{ id: 'sudo', nivel: 'risco' as const }]
-        return <SecuritySection item={{ ...m, seg: { ...m.seg!, nivel: 'risco', checks, achados } }} />
+        const findings = [{ id: 'sudo', level: 'risco' as const }]
+        return <SecuritySection item={{ ...m, security: { ...m.security!, level: 'risco', checks, findings } }} />
       }, lang)
       const names = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label'))
       expect(names).toEqual(lang === 'pt' ? ['Passou', 'Não passou', 'Sem dados', 'Risco'] : ['Passed', 'Failed', 'No data', 'Risk'])

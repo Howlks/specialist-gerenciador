@@ -290,12 +290,12 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
   const RELEASED = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678'
   const OLD = '0123456789abcdef0123456789abcdef01234567'
   const NEWER = 'fedcba9876543210fedcba9876543210fedcba98'
-  const pin = (id: string) => ({ ...byId[id]!, seg: { ...byId[id]!.seg!, commit: RELEASED } })
+  const pin = (id: string) => ({ ...byId[id]!, security: { ...byId[id]!.security!, commit: RELEASED } })
   const roblox = pin('roblox')
   const motion = pin('claude-motion')
   const pinnedCat = { ...cat, items: cat.items.map((m) => (m.id === 'roblox' ? roblox : m)) }
   // The same item without the analyzed commit, whatever the daily scan wrote in the catalog.
-  const bareRoblox = { ...byId.roblox!, seg: { ...byId.roblox!.seg!, commit: undefined } }
+  const bareRoblox = { ...byId.roblox!, security: { ...byId.roblox!.security!, commit: undefined } }
   const bareCat = { ...cat, items: cat.items.map((m) => (m.id === 'roblox' ? bareRoblox : m)) }
   const can = { toggle: true, update: true, remove: true, open: true }
   const skill = (commit: string, remote = 'https://github.com/brockmartin/roblox-game-skill'): Entry => ({ key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit, remote, path: '/casa/.claude/skills/roblox-game', can })
@@ -313,7 +313,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
     expect(lsRemote()).toEqual([])
   })
 
-  test('status: another remote or an item without seg.commit goes back to the remote HEAD', async () => {
+  test('status: another remote or an item without security.commit goes back to the remote HEAD', async () => {
     calls.length = 0
     expect((await updater.check([skill(OLD, 'https://github.com/outro/fork')], pinnedCat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
     expect((await updater.check([skill(OLD)], bareCat))['skill:roblox-game']).toMatchObject({ status: S.UPDATE, latest: NEWER.slice(0, 7) })
@@ -323,7 +323,7 @@ describe('released commit (update-check R23, install-update-toggle-remove R6, se
     expect(releasedCommit(skill(OLD), bareRoblox)).toBeNull()
   })
 
-  test('update: fetch and check out the released commit, never pull; without seg.commit, pull the remote HEAD', () => {
+  test('update: fetch and check out the released commit, never pull; without security.commit, pull the remote HEAD', () => {
     const ops = createOps({ ctx: ctxFor(tmp()), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
     const run = (s: ReturnType<typeof ops.updateSteps>) => s.filter((x) => x.k === 'exec').map((x) => `${x.file} ${(x.args ?? []).join(' ')}${x.cwd ? ' @' + x.cwd : ''}`)
     const dir = '/casa/.claude/skills/roblox-game'

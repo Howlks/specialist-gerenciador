@@ -20,7 +20,7 @@ import { createStore, initialState } from '../../src/interface/src/state/store'
 afterEach(cleanup)
 
 type Boot = Awaited<ReturnType<ReturnType<typeof createDemoApi>['boot']>>
-const block = (m: CatalogItem) => Object.assign(m, { seg: { ...(m.seg || { nivel: 'ok', checks: [], achados: [] }), revisado: { bloqueado: true, nota: 'motivo', notaEn: 'reason' } } })
+const block = (m: CatalogItem) => Object.assign(m, { security: { ...(m.security || { level: 'ok', checks: [], findings: [] }), reviewed: { blocked: true, note: 'motivo', noteEn: 'reason' } } })
 
 /** Mounts `ui` with the demo catalog, after `mark` blocks some of its items. */
 async function mount(lang: 'pt' | 'en', mark: (boot: Boot) => void, ui: (boot: Boot) => React.ReactElement) {

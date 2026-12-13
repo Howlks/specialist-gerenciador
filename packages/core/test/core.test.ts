@@ -153,7 +153,7 @@ describe('core', () => {
     eq(st.steps[0].path, join(BASE, 'kokoro'), 'pip: pasta dentro de ~/SpecialistAgent')
     eq(st.steps[2].cmd, 'uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile', 'pip: pacotes com aspas duplas')
     // Without the analyzed commit, whatever the daily scan wrote in the catalog (the pinned plan is in pinning.test.ts).
-    st = itemSteps({ ...byId['yt-auto-dub'], seg: { ...byId['yt-auto-dub'].seg, commit: undefined } }, ctx('linux'))
+    st = itemSteps({ ...byId['yt-auto-dub'], security: { ...byId['yt-auto-dub'].security, commit: undefined } }, ctx('linux'))
     eq(st.steps.map((s) => (s.type === 'exec' ? s.file + ' ' + s.args.slice(0, 2).join(' ') : s.type)), ['git clone --depth', 'uv venv --python', 'uv pip install'], 'repo com venv e pipLocal')
     eq(st.steps[0].unlessExists, join(BASE, 'youtube-auto-dub'), 'repo: só clona se a pasta não existir')
     st = itemSteps(byId.roblox, ctx('linux'))

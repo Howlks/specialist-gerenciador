@@ -17,13 +17,13 @@ import {
 const item = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: `Name ${id}`, kind: 'skill', i: { t: 'cmd' }, deps: [], ...extra })
 const catalog = {
   items: [
-    item('web-skill', { tok: 1200, deps: ['base-skill'], seg: { nivel: 'atencao', revisado: { nivel: 'ok' } } }),
-    item('base-skill', { tok: 300, seg: { nivel: 'ok' } }),
-    item('no-tok', { seg: { nivel: 'atencao' } }),
-    item('stashed-skill', { tok: 5000, deps: ['tool-app'], seg: { nivel: 'ok' } }),
-    item('tool-app', { kind: 'app', seg: { nivel: 'ok' } }),
+    item('web-skill', { tok: 1200, deps: ['base-skill'], security: { level: 'atencao', reviewed: { level: 'ok' } } }),
+    item('base-skill', { tok: 300, security: { level: 'ok' } }),
+    item('no-tok', { security: { level: 'atencao' } }),
+    item('stashed-skill', { tok: 5000, deps: ['tool-app'], security: { level: 'ok' } }),
+    item('tool-app', { kind: 'app', security: { level: 'ok' } }),
     item('adv-mcp', { kind: 'mcp', advanced: 1, tok: 50 }),
-    item('risky', { seg: { nivel: 'ok', revisado: { nivel: 'risco' } } }),
+    item('risky', { security: { level: 'ok', reviewed: { level: 'risco' } } }),
   ],
   packs: [{ id: 'p', mods: ['web-skill'], theme: 'design' }],
 }

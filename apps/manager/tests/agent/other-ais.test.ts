@@ -234,7 +234,7 @@ describe('update and roll back a Cursor skill, never enable or remove (R7)', () 
     const e = by['cursor:skill:roblox-game']!
     const ops = createOps({ ctx, claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
     // Without the analyzed commit, whatever the daily scan wrote in the catalog: the update is the pull.
-    const bare = { ...byId.roblox!, seg: { ...byId.roblox!.seg!, commit: undefined } }
+    const bare = { ...byId.roblox!, security: { ...byId.roblox!.security!, commit: undefined } }
     expect(ops.updateSteps(e, bare, { lang: 'pt', pc: null })[1]).toMatchObject({ k: 'exec', file: 'git', args: ['-C', realPath(e.path!), 'pull', '--ff-only', 'origin', 'HEAD'] })
     const kept = capture(e, byId.roblox, { code: 'SA-x' })
     expect(kept).toMatchObject({ key: 'cursor:skill:roblox-game', commit: SHA })

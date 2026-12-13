@@ -41,8 +41,8 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
             {name}
           </span>
           {securityLevel(item) === 'risco' && (
-            <Tag tone="risk" title={t('seg.tip.risco')}>
-              {t('seg.risco')}
+            <Tag tone="risk" title={t('security.tip.risco')}>
+              {t('security.risco')}
             </Tag>
           )}
           {e.enabled === false && <Tag tone="off">{t('off')}</Tag>}

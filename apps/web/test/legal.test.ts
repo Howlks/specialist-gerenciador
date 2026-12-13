@@ -196,7 +196,7 @@ describe('legal pages', () => {
     for (const lang of ['pt', 'en'] as const) {
       const pg = securityPage(ctx(lang)).body
       const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-      for (const id of SECURITY_IDS.checks) expect(pg).toContain(esc(TEXTS[`seg.c.${id}` as keyof typeof TEXTS][lang === 'en' ? 1 : 0]))
+      for (const id of SECURITY_IDS.checks) expect(pg).toContain(esc(TEXTS[`security.c.${id}` as keyof typeof TEXTS][lang === 'en' ? 1 : 0]))
       expect(pg).toContain('mailto:' + config.responsavel.email)
       expect(pg).toContain('72')
       expect(pg).toContain('/.well-known/security.txt')
@@ -204,7 +204,7 @@ describe('legal pages', () => {
     expect(transparencyPage(ctx('en')).title).toBe('Transparency')
   })
   it('security: the check runs every day, and every per-level warning text is on the page', () => {
-    const levelKeys = Object.keys(TEXTS).filter((k) => /^seg\.f\.[^.]+\.(risco|atencao|info)$/.test(k))
+    const levelKeys = Object.keys(TEXTS).filter((k) => /^security\.f\.[^.]+\.(risco|atencao|info)$/.test(k))
     expect(levelKeys.length).toBeGreaterThanOrEqual(5)
     for (const k of ['how.trustD', 'trust.1T', 'trust.1D'] as const) expect(TEXTS[k].join(' ')).not.toMatch(/semana|week/i)
     for (const lang of ['pt', 'en'] as const) {

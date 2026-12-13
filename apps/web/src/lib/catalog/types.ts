@@ -75,31 +75,31 @@ export interface SecurityCheck {
 
 export interface SecurityFinding {
   id: string
-  nivel: string
-  arquivo?: string
+  level: string
+  file?: string
   /** Package findings: the package (`npm:x@1.0.0`) and up to 5 advisory ids. */
-  pacote?: string
-  falhas?: string[]
+  package?: string
+  advisories?: string[]
 }
 
 export interface SecurityReview {
   /** Missing in a review that only blocks: the effective level stays the scan's. */
-  nivel?: string
-  nota?: string
-  notaEn?: string
+  level?: string
+  note?: string
+  noteEn?: string
   /** Curation blocked the item (security-phase-2 R13): it does not go into the setup or the scripts. */
-  bloqueado?: boolean
+  blocked?: boolean
 }
 
 interface Security {
-  nivel?: string
-  verificadoEm?: string | null
+  level?: string
+  checkedAt?: string | null
   commit?: string
   checks?: SecurityCheck[]
-  achados?: SecurityFinding[]
-  revisado?: SecurityReview | null
-  /** What the reading covered (operations/catalog-security.md R26); `cobertura` `nenhuma` means no code was read. */
-  leitura?: { cobertura?: string }
+  findings?: SecurityFinding[]
+  reviewed?: SecurityReview | null
+  /** What the reading covered (operations/catalog-security.md R26); `coverage` `nenhuma` means no code was read. */
+  reading?: { coverage?: string }
 }
 
 export interface Item {
@@ -139,7 +139,7 @@ export interface Item {
   models?: number
   os: Record<OperatingSystem, number>
   gh: Github
-  seg?: Security
+  security?: Security
   /** The author claim (operations/author-claim.md): the mark shows only with `reviewedAt`. */
   claim?: ItemClaim
   /** Stars gained in the last weekly stats run (catalog-format R22); absent when unknown, can be 0 or negative. */

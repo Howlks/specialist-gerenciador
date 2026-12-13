@@ -17,14 +17,14 @@ import { EN, PT, Providers } from './support'
 const PACK = packById('agencia')!
 const target = itemById(PACK.mods[0]!)!
 const rest = PACK.mods.slice(1)
-let saved: Item['seg']
+let saved: Item['security']
 
 beforeEach(() => {
-  saved = target.seg
-  target.seg = { ...(saved || {}), revisado: { bloqueado: true, nota: 'motivo da curadoria', notaEn: 'curation reason' } }
+  saved = target.security
+  target.security = { ...(saved || {}), reviewed: { blocked: true, note: 'motivo da curadoria', noteEn: 'curation reason' } }
 })
 afterEach(() => {
-  target.seg = saved
+  target.security = saved
   act(() => changeState((e) => ({ ...e, setup: [], have: [], lang: 'pt' })))
 })
 
@@ -33,7 +33,7 @@ describe('a blocked item on the site (security-phase-2 R13)', () => {
     expect(isBlocked(target)).toBe(true)
     expect(blockedReason(target, PT)).toBe('Bloqueado pela curadoria: motivo da curadoria')
     expect(blockedReason(target, EN)).toBe('Blocked by curation: curation reason')
-    target.seg = saved
+    target.security = saved
     expect(isBlocked(target)).toBe(false)
     expect(blockedReason(target, PT)).toBe('')
   })

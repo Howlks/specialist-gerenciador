@@ -27,9 +27,9 @@ it('an item skipped for a missing command does not pull a prerequisite', () => {
 
 it('notices: risk in the security analysis, only items not skipped, PyTorch, verdict none and the catalog star threshold', () => {
   const cat = fakeCatalog([
-    { id: 'arriscado', seg: { nivel: 'risco' } },
-    { id: 'revisado', seg: { nivel: 'risco', revisado: { nivel: 'ok' } } },
-    { id: 'pulado', seg: { nivel: 'risco' }, os: { win: 0 }, gh: { stars: 10 } },
+    { id: 'arriscado', security: { level: 'risco' } },
+    { id: 'revisado', security: { level: 'risco', reviewed: { level: 'ok' } } },
+    { id: 'pulado', security: { level: 'risco' }, os: { win: 0 }, gh: { stars: 10 } },
     { id: 'meio-novo', gh: { stars: 150 } },
     { id: 'torch', i: { t: 'repo', url: 'https://github.com/dono/torch', dir: 'torch', all: ['uv sync --extra {TORCH}'] } },
     { id: 'pesado', req: { v: 8, r: 8, ram: 16 } },
@@ -65,24 +65,24 @@ it('the repo and skilldir clone says which address the existing folder must have
   }
 })
 it('a blocked item has no steps, before any other check, in any AI (security-phase-2 R13)', () => {
-  const blocked = { revisado: { bloqueado: true, nota: 'motivo' } }
+  const blocked = { reviewed: { blocked: true, note: 'motivo' } }
   const cat = fakeCatalog([
-    { id: 'repo', seg: blocked, i: { t: 'repo', url: 'https://github.com/dono/repo', dir: 'repo', all: ['npm i'] } },
-    { id: 'so-mac', seg: blocked, os: { win: 0 } },
-    { id: 'skill', kind: 'skill', env: ['ccpc'], seg: blocked, i: { t: 'skilldir', url: 'https://github.com/dono/skill', dir: 'skill' } },
+    { id: 'repo', security: blocked, i: { t: 'repo', url: 'https://github.com/dono/repo', dir: 'repo', all: ['npm i'] } },
+    { id: 'so-mac', security: blocked, os: { win: 0 } },
+    { id: 'skill', kind: 'skill', env: ['ccpc'], security: blocked, i: { t: 'skilldir', url: 'https://github.com/dono/skill', dir: 'skill' } },
   ])
   const ctx = { os: 'win' as const, base: BASE, home: H, torch: 'cpu', seen: new Set<string>(), join }
   for (const m of cat.items) expect(itemSteps(m, ctx)).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
   expect(itemSteps(cat.items[2]!, { ...ctx, ai: 'cursor' })).toMatchObject({ status: 'skip', reason: 'bloqueado pela curadoria', steps: [] })
   expect(itemSteps(cat.items[0]!, { ...ctx, tx: { blocked: 'blocked by curation' } }).reason).toBe('blocked by curation')
   // Not exactly true does not block.
-  expect(itemSteps({ ...cat.items[0]!, seg: { revisado: { bloqueado: 'sim' } } } as never, ctx).status).toBe('install')
+  expect(itemSteps({ ...cat.items[0]!, security: { reviewed: { blocked: 'sim' } } } as never, ctx).status).toBe('install')
 })
 
 it('a pack plan with a blocked item skips only that item, and it asks for no prerequisite and gives no notice', () => {
   const cat = fakeCatalog([
     { id: 'livre', need: ['git'], i: { t: 'cmd', c: ['git --version'] } },
-    { id: 'barrado', need: ['node'], seg: { nivel: 'risco', revisado: { bloqueado: true } }, gh: { stars: 10 }, i: { t: 'cmd', c: ['npx -y foo@1.0.0'] } },
+    { id: 'barrado', need: ['node'], security: { level: 'risco', reviewed: { blocked: true } }, gh: { stars: 10 }, i: { t: 'cmd', c: ['npx -y foo@1.0.0'] } },
   ])
   cat.packs = [{ id: 'combo', name: 'Combo', mods: ['livre', 'barrado'] } as never]
   const plan = buildPlan(cat.packs[0]!.mods, cat, indexCatalog(cat), { os: 'win', base: BASE, home: H, join, hasPrereq: () => false, has: (x) => x === 'winget' })

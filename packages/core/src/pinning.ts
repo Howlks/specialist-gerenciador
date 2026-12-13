@@ -1,15 +1,15 @@
 // What the install takes is fixed: an exact version for every package an install line downloads and runs right away
 // (npx, bunx, pnpm dlx, uvx, uv tool install) and the analyzed commit for a cloned repository (`planned/security-phase-2.md` R2, R4).
-// The build validation (scripts/validate.mjs) refuses a line without a version; the plan uses `seg.commit`.
+// The build validation (scripts/validate.mjs) refuses a line without a version; the plan uses `security.commit`.
 import type { CatalogItem, InstallSpec, Step } from './types.ts'
 
 /**
- * Whether the plan takes a fresh clone to `seg.commit` (`core/install-plan.md` R25). On since the manager's status and
+ * Whether the plan takes a fresh clone to `security.commit` (`core/install-plan.md` R25). On since the manager's status and
  * update follow the released commit too (`manager/update-check.md` R23, `manager/install-update-toggle-remove.md` R6).
  */
 export const PIN_COMMITS: boolean = true
 
-/** A full git commit: 40 lowercase hex. Anything else in `seg.commit` is refused, since it becomes a `git` argument. */
+/** A full git commit: 40 lowercase hex. Anything else in `security.commit` is refused, since it becomes a `git` argument. */
 export const COMMIT_RE = /^[0-9a-f]{40}$/
 
 /** `<n.n.n>` with an optional prerelease suffix (`-rc.1`): no tag, range or wildcard. */
@@ -148,12 +148,12 @@ const sameGitHub =(url: string, repo: string) => {
 }
 
 /**
- * The analyzed commit a `repo` or `skilldir` item installs (`core/install-plan.md` R25): `seg.commit` in 40 hex, when the
+ * The analyzed commit a `repo` or `skilldir` item installs (`core/install-plan.md` R25): `security.commit` in 40 hex, when the
  * install address is the scanned repository's (`https://github.com/<repo>`, any case, with or without `.git`). Otherwise null.
  */
-export function pinnedCommit(m: Pick<CatalogItem, 'repo' | 'i'> & { seg?: unknown }): string | null {
+export function pinnedCommit(m: Pick<CatalogItem, 'repo' | 'i'> & { security?: unknown }): string | null {
   if (m.i?.t !== 'repo' && m.i?.t !== 'skilldir') return null
-  const commit = (m.seg as { commit?: unknown } | null | undefined)?.commit
+  const commit = (m.security as { commit?: unknown } | null | undefined)?.commit
   if (typeof commit !== 'string' || !COMMIT_RE.test(commit)) return null
   return typeof m.i.url === 'string' && typeof m.repo === 'string' && sameGitHub(m.i.url, m.repo) ? commit : null
 }

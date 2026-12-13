@@ -219,7 +219,7 @@ export function validateCatalog(cat: unknown, { checkFuture = false }: { checkFu
     const err = checkInstall(m.i)
     if (err) e.push(`${where}: ${err}`)
     // The released commit becomes a git argument (security-phase-2 R16): only a full commit, never a flag.
-    if (isObj(m.seg) && m.seg.commit !== undefined && !(typeof m.seg.commit === 'string' && COMMIT_RE.test(m.seg.commit))) e.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
+    if (isObj(m.security) && m.security.commit !== undefined && !(typeof m.security.commit === 'string' && COMMIT_RE.test(m.security.commit))) e.push(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas / must be a 40 lowercase hex commit`)
     e.push(...connectorToolsProblems(m, where, checkFuture ? Date.now() : null))
   })
   e.push(...pluginProblems(items, (m, n) => `item ${n + 1}${typeof m.id === 'string' ? ` (${m.id})` : ''}`))
@@ -450,8 +450,8 @@ export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => (m
 
 /** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
-  const analysis = (m as { seg?: { nivel?: string; revisado?: { nivel?: string } } } | null | undefined)?.seg
-  return analysis ? analysis.revisado?.nivel || analysis.nivel || null : null
+  const analysis = (m as { security?: { level?: string; reviewed?: { level?: string } } } | null | undefined)?.security
+  return analysis ? analysis.reviewed?.level || analysis.level || null : null
 }
 export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'kinds'>) => cat.kinds[m.kind] || m.kind
 export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.stars || 0) - (a.gh.stars || 0) || a.name.localeCompare(b.name, 'pt-BR')

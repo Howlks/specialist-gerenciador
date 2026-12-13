@@ -13,7 +13,7 @@ export function SecuritySeal({ item }: { item: Item }) {
   return (
     <span className={[s.seal, k !== 'ok' && s[k]].filter(Boolean).join(' ')} title={tip}>
       <Icon name={k === 'ok' ? 'shield' : 'shieldx'} />
-      {T.t(`seg.b.${k}`)}
+      {T.t(`security.b.${k}`)}
       <span className="sr">. {tip}</span>
     </span>
   )

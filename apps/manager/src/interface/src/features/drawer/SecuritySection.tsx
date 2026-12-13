@@ -20,25 +20,25 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
   const catalog = useUi((st) => st.catalog)
   // The new project alert and the popular point use the star threshold of the catalog.
   const limit = catalog?.starThreshold ?? 500
-  const sg = m.seg
+  const sg = m.security
   const n = securityLevel(m)
   const label = securityLabel(m)
   if (!sg || !n) return null
-  const signals = sg.achados.filter((x) => x.nivel !== 'info')
-  const info = sg.achados.filter((x) => x.nivel === 'info')
-  const finding = (x: (typeof sg.achados)[number], i: number) => {
+  const signals = sg.findings.filter((x) => x.level !== 'info')
+  const info = sg.findings.filter((x) => x.level === 'info')
+  const finding = (x: (typeof sg.findings)[number], i: number) => {
     // As on the site: the file, the package and up to 5 advisory ids, never a snippet or a line.
-    const pkg = typeof x.pacote === 'string' ? x.pacote.trim() : ''
-    const advisories = Array.isArray(x.falhas) ? x.falhas.filter((a): a is string => typeof a === 'string' && !!a.trim()).slice(0, 5) : []
+    const pkg = typeof x.package === 'string' ? x.package.trim() : ''
+    const advisories = Array.isArray(x.advisories) ? x.advisories.filter((a): a is string => typeof a === 'string' && !!a.trim()).slice(0, 5) : []
     return (
-      <div key={x.id + i} className={cx(s.finding, x.nivel === 'risco' && s.risk, x.nivel === 'info' && s.info)}>
-        <Icon name={x.nivel === 'info' ? 'info' : 'alert'} label={x.nivel === 'risco' ? t('seg.risco') : undefined} />
+      <div key={x.id + i} className={cx(s.finding, x.level === 'risco' && s.risk, x.level === 'info' && s.info)}>
+        <Icon name={x.level === 'info' ? 'info' : 'alert'} label={x.level === 'risco' ? t('security.risco') : undefined} />
         <span>
           {tl('sega.' + x.id, limit)}
-          {x.arquivo && (
+          {x.file && (
             <>
               {' '}
-              <code>{x.arquivo}</code>
+              <code>{x.file}</code>
             </>
           )}
           {pkg && (
@@ -63,19 +63,19 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       </div>
     )
   }
-  const note = sg.revisado && ((en && sg.revisado.notaEn) || sg.revisado.nota)
+  const note = sg.reviewed && ((en && sg.reviewed.noteEn) || sg.reviewed.note)
   return (
     <div>
-      <h3>{t('seg.title')}</h3>
+      <h3>{t('security.title')}</h3>
       <div className={cx(s.security, TONE_CLASS[SECURITY_TONE[n]])}>
         <div className={s.securityTop}>
           <SecurityBadge item={m} />
           {label && label !== 'risco' && (
-            <Pill tone={LABEL_TONE[label]} bare title={t(`seg.labelTip.${label}`)}>
-              {t(`seg.label.${label}`)}
+            <Pill tone={LABEL_TONE[label]} bare title={t(`security.labelTip.${label}`)}>
+              {t(`security.label.${label}`)}
             </Pill>
           )}
-          <span className={s.small}>{sg.verificadoEm ? t('seg.when', fmtDay(sg.verificadoEm), sg.commit?.slice(0, 7)) : '—'}</span>
+          <span className={s.small}>{sg.checkedAt ? t('security.when', fmtDay(sg.checkedAt), sg.commit?.slice(0, 7)) : '—'}</span>
         </div>
         <div className={s.securityGrid}>
           {sg.checks.map((c) => (
@@ -83,14 +83,14 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
               {/* Each result has a name for the screen reader, not only the icon and its color (R12). */}
               {c.ok === true ? (
                 <span className={s.yes}>
-                  <Icon name="check" label={t('seg.pass')} />
+                  <Icon name="check" label={t('security.pass')} />
                 </span>
               ) : c.ok === false ? (
                 <span className={s.no}>
-                  <Icon name="x" label={t('seg.fail')} />
+                  <Icon name="x" label={t('security.fail')} />
                 </span>
               ) : (
-                <span className={s.unknown} role="img" aria-label={t('seg.noData')}>
+                <span className={s.unknown} role="img" aria-label={t('security.noData')}>
                   —
                 </span>
               )}
@@ -101,18 +101,18 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
         {signals.map(finding)}
         {info.length > 0 && (
           <div className={s.goodToKnow}>
-            <span>{t('seg.goodToKnow')}</span>
+            <span>{t('security.goodToKnow')}</span>
             {info.map(finding)}
           </div>
         )}
         {note && (
           <div className={s.review}>
-            <b>{t('seg.reviewed')}</b> {note}
+            <b>{t('security.reviewed')}</b> {note}
           </div>
         )}
         <div>
           <ExternalLink href={siteUrl(catalog) + (en ? '/security' : '/pt/security')} className={linkButtonClass('ghost')}>
-            {t('seg.how')}
+            {t('security.how')}
           </ExternalLink>
         </div>
       </div>

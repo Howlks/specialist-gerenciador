@@ -13,12 +13,12 @@ const DEMO_FROM = '5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f'
 /** The sample skill gets a released commit and the summary of its last release move (catalog-security R27). */
 export function demoRelease(byId: Record<string, CatalogItem>) {
   const m = byId.roblox
-  if (!m?.seg) return
+  if (!m?.security) return
   // The commit moved two days before the analysis that released it, never after.
-  const analyzed = Date.parse(m.seg.verificadoEm || '') || Date.now()
+  const analyzed = Date.parse(m.security.checkedAt || '') || Date.now()
   const at = new Date(analyzed - 2 * 864e5).toISOString().slice(0, 10)
-  m.seg.commit = DEMO_RELEASED
-  m.seg.changes = {
+  m.security.commit = DEMO_RELEASED
+  m.security.changes = {
     from: DEMO_FROM,
     at,
     findings: ['script-internet'],
@@ -78,7 +78,7 @@ const LONG = Array.from({ length: 160 }, (_, i) => `- Rule ${i + 1}: keep each L
 function demoReleaseView(e: Entry, m: CatalogItem): ReleaseView | null {
   const commit = demoReleasedCommit(e, m)
   if (!commit || e.commit === commit) return null
-  const summary = readReleaseChanges(m.seg)
+  const summary = readReleaseChanges(m.security)
   const files: InstructionChange[] = [
     { path: 'SKILL.md', status: 'changed', before: { text: SKILL_BEFORE, cut: false }, after: { text: SKILL_AFTER, cut: false } },
     { path: 'agents/style-guide.md', status: 'changed', before: { text: LONG.slice(0, 8000), cut: true }, after: { text: (LONG + '\n- Rule 161: prefer typed Luau.').slice(0, 8000), cut: true } },

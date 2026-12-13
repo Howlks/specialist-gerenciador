@@ -51,7 +51,7 @@ test('the plan warnings come from what the agent sent: risk, PyTorch, unknown an
 
 test('the drawer security uses the catalog star threshold, in both languages', async () => {
   for (const lang of ['pt', 'en'] as const) {
-    await setup((boot) => <SecuritySection item={boot.catalog.items.find((m) => m.seg)!} />, lang)
+    await setup((boot) => <SecuritySection item={boot.catalog.items.find((m) => m.security)!} />, lang)
     expect(screen.getByText(lang === 'pt' ? '300 estrelas ou mais no GitHub' : '300+ stars on GitHub')).toBeTruthy()
     cleanup()
   }
@@ -59,14 +59,14 @@ test('the drawer security uses the catalog star threshold, in both languages', a
 
 test('a package finding shows its package and up to 5 advisory ids, as on the site (drawer-and-media.md R12)', async () => {
   await setup((boot) => {
-    const m = boot.catalog.items.find((x) => x.seg)!
-    const falhas = ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'CVE-2026-0005']
-    const achados = [
-      { id: 'pacote-vulneravel', nivel: 'atencao' as const, pacote: 'left-pad', falhas },
-      { id: 'pacote-recente', nivel: 'info' as const, pacote: 'novo-pacote' },
-      { id: 'hooks', nivel: 'atencao' as const, arquivo: 'hooks/hooks.json' },
+    const m = boot.catalog.items.find((x) => x.security)!
+    const advisories = ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'CVE-2026-0005']
+    const findings = [
+      { id: 'pacote-vulneravel', level: 'atencao' as const, package: 'left-pad', advisories },
+      { id: 'pacote-recente', level: 'info' as const, package: 'novo-pacote' },
+      { id: 'hooks', level: 'atencao' as const, file: 'hooks/hooks.json' },
     ]
-    return <SecuritySection item={{ ...m, seg: { ...m.seg!, nivel: 'atencao', achados } }} />
+    return <SecuritySection item={{ ...m, security: { ...m.security!, level: 'atencao', findings } }} />
   })
   const codes = [...document.querySelectorAll('code')].map((c) => c.textContent)
   expect(codes).toEqual(['left-pad', 'GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'hooks/hooks.json', 'novo-pacote'])

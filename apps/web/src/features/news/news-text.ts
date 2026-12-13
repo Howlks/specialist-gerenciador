@@ -7,7 +7,7 @@ import type { NewsEntry } from '@/features/news/news'
 
 /** The seal name the site uses for a level, or a dash (R7). */
 const sealName = (T: Translator, level: string | null | undefined) => {
-  const key = `seg.b.${level}`
+  const key = `security.b.${level}`
   return hasKey(key) ? T.t(key) : '—'
 }
 

@@ -15,7 +15,7 @@ export const PACKAGE_TIMEOUT_MS = 15000;
 export const PACKAGES_TOTAL_MS = 120000;
 
 // A finding that only informs shows up once per type; alert and risk, once per file.
-const repeated = (list, x) => list.some((y) => y.id === x.id && (x.nivel === "info" ? y.nivel === "info" : y.arquivo === x.arquivo));
+const repeated = (list, x) => list.some((y) => y.id === x.id && (x.level === "info" ? y.level === "info" : y.file === x.file));
 
 // Every rule matches "/" only: a Windows path (path.join, path.relative) is read as the same POSIX path.
 const toPosix = (p) => String(p).replace(/\\/g, "/");
@@ -37,7 +37,7 @@ export function scanReadFiles(files, repo = "", { cited = new Set(), paths = [],
   findings.push(...hookFindings(files), ...binaryFindings(paths));
   const pacotes = [];
   for (const a of files) for (const p of packagesInFile(a.caminho, a.texto)) if (!pacotes.some((x) => x.eco === p.eco && x.nome === p.nome)) pacotes.push(p);
-  return { achados: findings.sort(bySeverity).slice(0, max), pacotes };
+  return { findings: findings.sort(bySeverity).slice(0, max), pacotes };
 }
 
 async function json(url, { fetch: fetchImpl = globalThis.fetch, timeout = PACKAGE_TIMEOUT_MS, ...options } = {}) {

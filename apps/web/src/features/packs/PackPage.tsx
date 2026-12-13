@@ -80,7 +80,7 @@ function InstallPanel({ pack, state }: { pack: Pack; state: ReturnType<typeof us
   )
 }
 
-/** One line of the "Segurança" tab (R3); exported for the tests, which render it with a fixed `seg`. */
+/** One line of the "Segurança" tab (R3); exported for the tests, which render it with a fixed `security`. */
 export function SecurityLine({ item }: { item: Item }) {
   const T = useT()
   const { openItem } = useDrawer()
@@ -101,18 +101,18 @@ export function SecurityLine({ item }: { item: Item }) {
         ) : (
           <span className={[s.seal, k !== 'ok' && s[k]].filter(Boolean).join(' ')}>
             <Icon name={k === 'ok' ? 'shield' : 'shieldx'} />
-            {T.t(`seg.b.${k}`)}
+            {T.t(`security.b.${k}`)}
           </span>
         )}
         <span className={s.lineMeta}>
           {label && label !== 'risco' && (
-            <span className={s.lineLabel} data-label={label} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
-              {T.t(`seg.label.${label}` as 'seg.label.fixado')}
+            <span className={s.lineLabel} data-label={label} title={T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}>
+              {T.t(`security.label.${label}` as 'security.label.fixado')}
             </span>
           )}
-          {unread ? T.t('pp.notReadNote') : d ? (v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })) : null}
+          {unread ? T.t('pp.notReadNote') : d ? (v ? T.t('security.whenV', { d, v }) : T.t('security.when', { d })) : null}
           {!unread && (
-            <span className={s.counts}>{shown.length ? shown.map((l) => `${T.t(`seg.nv.${l}`)}: ${counts[l]}`).join(' · ') : T.t('pp.noFindings')}</span>
+            <span className={s.counts}>{shown.length ? shown.map((l) => `${T.t(`security.nv.${l}`)}: ${counts[l]}`).join(' · ') : T.t('pp.noFindings')}</span>
           )}
         </span>
       </button>

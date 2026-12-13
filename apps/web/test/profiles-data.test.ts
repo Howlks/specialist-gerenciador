@@ -33,7 +33,7 @@ describe('data/profiles.json (R1, R2)', () => {
   it('a missing item, a program and an item at risco stop the build', () => {
     expect(checkProfiles(withFirst({ guardados: ['nao-existe'] }), publicCatalog)).toEqual(['profiles: web-curated: item "nao-existe" is not in the catalog'])
     expect(checkProfiles(withFirst({ guardados: ['ollama'] }), publicCatalog)).toEqual(['profiles: web-curated: item "ollama" is a program (app), which a profile cannot enable or stash'])
-    const atRisk = { ...publicCatalog, items: publicCatalog.items.map((m: { id: string; seg?: object }) => (m.id === 'context7' ? { ...m, seg: { ...m.seg, revisado: { nivel: 'risco' } } } : m)) }
+    const atRisk = { ...publicCatalog, items: publicCatalog.items.map((m: { id: string; security?: object }) => (m.id === 'context7' ? { ...m, security: { ...m.security, reviewed: { level: 'risco' } } } : m)) }
     expect(checkProfiles(real, atRisk)).toEqual(['profiles: web-curated: item "context7" has the seal risco', 'profiles: data-curated: item "context7" has the seal risco'])
   })
   it('without the file there is nothing to check', () => {

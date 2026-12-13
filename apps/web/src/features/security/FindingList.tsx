@@ -11,13 +11,13 @@ export function FindingList({ list, T }: { list: SecurityFinding[]; T: Translato
     <ul className={s.findings}>
       {list.map((a, i) => {
         const nv = findingLevel(a)
-        const file = typeof a.arquivo === 'string' ? a.arquivo.trim() : ''
-        const pkg = typeof a.pacote === 'string' ? a.pacote.trim() : ''
-        const advisories = Array.isArray(a.falhas) ? a.falhas.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 5) : []
+        const file = typeof a.file === 'string' ? a.file.trim() : ''
+        const pkg = typeof a.package === 'string' ? a.package.trim() : ''
+        const advisories = Array.isArray(a.advisories) ? a.advisories.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 5) : []
         return (
           <li key={`${a.id}-${i}`} className={[s.finding, nv !== 'atencao' && s[nv]].filter(Boolean).join(' ')}>
             <span>
-              <span className="sr">{T.t(`seg.nv.${nv}`)}: </span>
+              <span className="sr">{T.t(`security.nv.${nv}`)}: </span>
               {findingText(a, T)}
             </span>
             {file && <code>{file}</code>}

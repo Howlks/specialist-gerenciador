@@ -87,7 +87,7 @@ const isRegular = (e) => e.type === "blob" && (e.mode === "100644" || e.mode ===
  */
 function fetchCommit(item, dir, remote) {
   const git = gitIn(dir);
-  const commit = item.seg.commit;
+  const commit = item.security.commit;
   git(["init", "-q"]);
   git(["remote", "add", "origin", remote(item.repo)]);
   git(["fetch", "-q", "--depth", "1", "--filter=blob:none", "--no-tags", "origin", commit]);
@@ -107,7 +107,7 @@ function fetchCommit(item, dir, remote) {
 export const authorsText = (item, folder, licensePath) =>
   [
     `Source: https://github.com/${item.repo}`,
-    `Commit: ${item.seg.commit}`,
+    `Commit: ${item.security.commit}`,
     `Folder: ${folder}`,
     `License: ${item.gh.license} (the repository's ${licensePath}, copied as ${LICENSE_COPY})`,
     "",
@@ -138,8 +138,8 @@ export function folderZip(item, folder, entries, blobs, license) {
   for (const f of kept) {
     const opts = { cited: cited.has(f.path) };
     if (!scanReads(f.path, opts)) return { reason: `${f.path} is a file the scan does not read` };
-    const finding = scanFile(f.path, f.data.toString("utf8"), item.repo, opts).find((a) => a.nivel !== "info");
-    if (finding) return { reason: `${f.path}: finding "${finding.id}" (${finding.nivel})` };
+    const finding = scanFile(f.path, f.data.toString("utf8"), item.repo, opts).find((a) => a.level !== "info");
+    if (finding) return { reason: `${f.path}: finding "${finding.id}" (${finding.level})` };
   }
   const files = [
     ...kept.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0)).map((f) => ({ name: `${skill}/${f.rel}`, data: Buffer.from(f.data) })),
@@ -196,7 +196,7 @@ export function zipSkills({ catalog, out, remote = (repo) => `https://github.com
           log(`${item.id} ${folder}: no .zip (${r.reason})`);
           continue;
         }
-        const file = skillZipFile(item.id, r.skill, item.seg.commit);
+        const file = skillZipFile(item.id, r.skill, item.security.commit);
         mkdirSync(dirname(join(out, file)), { recursive: true });
         writeFileSync(join(out, file), r.zip);
         index.skills.push({ id: item.id, skill: r.skill, file, bytes: r.zip.length, license: item.gh.license });

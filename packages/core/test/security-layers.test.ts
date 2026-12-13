@@ -12,82 +12,82 @@ const ids = (list: ReturnType<typeof securityLayers>) => (list ?? []).map((l) =>
 
 describe('the layer of a finding (R14)', () => {
   it('a package finding is `pacotes`, even with a file or a reputation id', () => {
-    expect(findingLayer({ id: 'pacote-vulneravel', pacote: 'npm:x@1.0.0' })).toBe('pacotes')
-    expect(findingLayer({ id: 'pacote-recente', pacote: 'npm:x@1.0.0', arquivo: '.mcp.json' })).toBe('pacotes')
-    expect(findingLayer({ id: 'novo', pacote: 'npm:x@1.0.0' })).toBe('pacotes')
+    expect(findingLayer({ id: 'pacote-vulneravel', package: 'npm:x@1.0.0' })).toBe('pacotes')
+    expect(findingLayer({ id: 'pacote-recente', package: 'npm:x@1.0.0', file: '.mcp.json' })).toBe('pacotes')
+    expect(findingLayer({ id: 'novo', package: 'npm:x@1.0.0' })).toBe('pacotes')
   })
   it('the five reputation findings are `reputacao`', () => {
     for (const id of ['sem-licenca', 'nao-comercial', 'arquivado', 'parado', 'novo']) expect(findingLayer({ id })).toBe('reputacao')
   })
   it('an instruction file is `instrucoes`, another file is `codigo`', () => {
-    for (const arquivo of ['SKILL.md', 'skills/a/SKILL.md', 'CLAUDE.md', 'docs/AGENTS.md', '.claude/agents/x.md', 'plugins/p/commands/go.md', 'skills/a/references/b.md'])
-      expect(findingLayer({ id: 'instrucao-escondida', arquivo }), arquivo).toBe('instrucoes')
-    for (const arquivo of ['src/index.js', 'hooks/hooks.json', 'README.md', 'skills/a/run.py', 'agents.md.bak'])
-      expect(findingLayer({ id: 'envia-dados', arquivo }), arquivo).toBe('codigo')
+    for (const file of ['SKILL.md', 'skills/a/SKILL.md', 'CLAUDE.md', 'docs/AGENTS.md', '.claude/agents/x.md', 'plugins/p/commands/go.md', 'skills/a/references/b.md'])
+      expect(findingLayer({ id: 'instrucao-escondida', file }), file).toBe('instrucoes')
+    for (const file of ['src/index.js', 'hooks/hooks.json', 'README.md', 'skills/a/run.py', 'agents.md.bak'])
+      expect(findingLayer({ id: 'envia-dados', file }), file).toBe('codigo')
   })
   it('a finding with no file and no package, other than reputation, is `instalacao`', () => {
     expect(findingLayer({ id: 'sudo' })).toBe('instalacao')
-    expect(findingLayer({ id: 'script-internet', arquivo: '  ', pacote: '' })).toBe('instalacao')
+    expect(findingLayer({ id: 'script-internet', file: '  ', package: '' })).toBe('instalacao')
   })
 })
 
 describe('the layers of an item (R14)', () => {
-  it('without `seg`, null', () => {
+  it('without `security`, null', () => {
     expect(securityLayers({ i: plugin })).toBeNull()
     expect(securityLayers(null)).toBeNull()
   })
   it('the order is the list, and `pacotes` shows only when the plan runs a package or a finding names one', () => {
     expect(SECURITY_LAYERS).toEqual(['instalacao', 'instrucoes', 'codigo', 'pacotes', 'reputacao'])
-    expect(ids(securityLayers({ i: plugin, seg: { checks: checks({}), achados: [] } }))).toEqual(['instalacao', 'instrucoes', 'codigo', 'reputacao'])
-    expect(ids(securityLayers({ i: { t: 'cmd', c: ['claude mcp add x -- npx -y x@1.2.3'] }, seg: { checks: checks({}), achados: [] } }))).toEqual([...SECURITY_LAYERS])
-    const cited = securityLayers({ i: plugin, seg: { checks: checks({}), achados: [{ id: 'pacote-recente', nivel: 'info', pacote: 'npm:y@2.0.0' }] } })
+    expect(ids(securityLayers({ i: plugin, security: { checks: checks({}), findings: [] } }))).toEqual(['instalacao', 'instrucoes', 'codigo', 'reputacao'])
+    expect(ids(securityLayers({ i: { t: 'cmd', c: ['claude mcp add x -- npx -y x@1.2.3'] }, security: { checks: checks({}), findings: [] } }))).toEqual([...SECURITY_LAYERS])
+    const cited = securityLayers({ i: plugin, security: { checks: checks({}), findings: [{ id: 'pacote-recente', level: 'info', package: 'npm:y@2.0.0' }] } })
     expect(ids(cited)).toEqual([...SECURITY_LAYERS])
-    expect(cited!.find((l) => l.id === 'pacotes')).toEqual({ id: 'pacotes', read: true, findings: [{ id: 'pacote-recente', nivel: 'info', pacote: 'npm:y@2.0.0' }] })
+    expect(cited!.find((l) => l.id === 'pacotes')).toEqual({ id: 'pacotes', read: true, findings: [{ id: 'pacote-recente', level: 'info', package: 'npm:y@2.0.0' }] })
   })
   it('a layer ran when its check has a result; `instrucoes` and `codigo` share `conteudo`', () => {
-    const app = securityLayers({ i: { t: 'open', win: 'https://x.dev/setup.exe' }, seg: { checks: checks({ conteudo: null, comandos: null }), achados: [] } })!
+    const app = securityLayers({ i: { t: 'open', win: 'https://x.dev/setup.exe' }, security: { checks: checks({ conteudo: null, comandos: null }), findings: [] } })!
     expect(app.map((l) => [l.id, l.read])).toEqual([['instalacao', false], ['instrucoes', false], ['codigo', false], ['reputacao', true]])
-    const read = securityLayers({ i: plugin, seg: { checks: checks({ conteudo: false, comandos: false }), achados: [] } })!
+    const read = securityLayers({ i: plugin, security: { checks: checks({ conteudo: false, comandos: false }), findings: [] } })!
     expect(read.map((l) => l.read)).toEqual([true, true, true, true])
     // Reputation ran when any of its four checks has a result.
     const none = { licenca: null, manutencao: null, popular: null, comunidade: null }
-    expect(securityLayers({ i: plugin, seg: { checks: checks(none), achados: [] } })!.at(-1)!.read).toBe(false)
-    expect(securityLayers({ i: plugin, seg: { checks: checks({ ...none, comunidade: false }), achados: [] } })!.at(-1)!.read).toBe(true)
+    expect(securityLayers({ i: plugin, security: { checks: checks(none), findings: [] } })!.at(-1)!.read).toBe(false)
+    expect(securityLayers({ i: plugin, security: { checks: checks({ ...none, comunidade: false }), findings: [] } })!.at(-1)!.read).toBe(true)
     // With no install line there was nothing to read, even with `comandos` answered.
-    expect(securityLayers({ i: { t: 'repo', url: 'https://github.com/a/b' }, seg: { checks: checks({}), achados: [] } })![0]).toMatchObject({ id: 'instalacao', read: false })
-    expect(securityLayers({ i: { t: 'pip', pkgs: 'x==1.0' }, seg: { checks: checks({}), achados: [] } })![0]).toMatchObject({ id: 'instalacao', read: true })
+    expect(securityLayers({ i: { t: 'repo', url: 'https://github.com/a/b' }, security: { checks: checks({}), findings: [] } })![0]).toMatchObject({ id: 'instalacao', read: false })
+    expect(securityLayers({ i: { t: 'pip', pkgs: 'x==1.0' }, security: { checks: checks({}), findings: [] } })![0]).toMatchObject({ id: 'instalacao', read: true })
     // `origem` and `oficial` are no layer's.
-    expect(securityLayers({ i: plugin, seg: { checks: [{ id: 'origem', ok: true }, { id: 'oficial', ok: true }], achados: [] } })!.map((l) => l.read)).toEqual([false, false, false, false])
+    expect(securityLayers({ i: plugin, security: { checks: [{ id: 'origem', ok: true }, { id: 'oficial', ok: true }], findings: [] } })!.map((l) => l.read)).toEqual([false, false, false, false])
   })
   it('each finding goes to its layer, in its order, and a layer that did not run still keeps its findings', () => {
-    const achados = [
-      { id: 'sudo', nivel: 'atencao' },
-      { id: 'novo', nivel: 'atencao' },
-      { id: 'hooks', nivel: 'info', arquivo: 'hooks/hooks.json' },
-      { id: 'credenciais', nivel: 'atencao', arquivo: 'skills/a/SKILL.md' },
-      { id: 'ofuscado', nivel: 'risco', arquivo: 'dist/a.js' },
+    const findings = [
+      { id: 'sudo', level: 'atencao' },
+      { id: 'novo', level: 'atencao' },
+      { id: 'hooks', level: 'info', file: 'hooks/hooks.json' },
+      { id: 'credenciais', level: 'atencao', file: 'skills/a/SKILL.md' },
+      { id: 'ofuscado', level: 'risco', file: 'dist/a.js' },
     ]
-    const layers = securityLayers({ i: plugin, seg: { checks: checks({ conteudo: null }), achados } })!
+    const layers = securityLayers({ i: plugin, security: { checks: checks({ conteudo: null }), findings } })!
     expect(Object.fromEntries(layers.map((l) => [l.id, l.findings.map((a) => a.id)]))).toEqual({ instalacao: ['sudo'], instrucoes: ['credenciais'], codigo: ['hooks', 'ofuscado'], reputacao: ['novo'] })
     expect(layers.find((l) => l.id === 'codigo')!.read).toBe(false)
   })
   it('a finding without a text id is dropped', () => {
-    const layers = securityLayers({ i: plugin, seg: { checks: checks({}), achados: [null, { nivel: 'risco' }, { id: 7 }, { id: 'sudo', nivel: 'atencao' }] as never } })!
-    expect(layers.flatMap((l) => l.findings)).toEqual([{ id: 'sudo', nivel: 'atencao' }])
+    const layers = securityLayers({ i: plugin, security: { checks: checks({}), findings: [null, { level: 'risco' }, { id: 7 }, { id: 'sudo', level: 'atencao' }] as never } })!
+    expect(layers.flatMap((l) => l.findings)).toEqual([{ id: 'sudo', level: 'atencao' }])
   })
   it('no finding of the real catalog is left out', () => {
-    const catalog = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as { items: { id: string; i?: unknown; seg?: { achados?: unknown[] } }[] }
-    const withSeg = catalog.items.filter((m) => m.seg)
+    const catalog = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as { items: { id: string; i?: unknown; security?: { findings?: unknown[] } }[] }
+    const withSeg = catalog.items.filter((m) => m.security)
     expect(withSeg.length).toBeGreaterThan(50)
-    for (const m of withSeg) expect(securityLayers(m)!.reduce((n, l) => n + l.findings.length, 0), m.id).toBe(m.seg!.achados?.length ?? 0)
+    for (const m of withSeg) expect(securityLayers(m)!.reduce((n, l) => n + l.findings.length, 0), m.id).toBe(m.security!.findings?.length ?? 0)
   })
 })
 
 describe('the plan runs a package', () => {
   it('`pacotes` is not read for an analysis that could not query the registries', () => {
     const npx = { t: 'cmd', c: ['npx -y x@1.0.0'] }
-    expect(securityLayers({ i: npx, seg: { checks: checks({}), achados: [] } }, { packagesRead: false })!.find((l) => l.id === 'pacotes')!.read).toBe(false)
-    expect(securityLayers({ i: npx, seg: { checks: checks({}), achados: [] } })!.find((l) => l.id === 'pacotes')!.read).toBe(true)
+    expect(securityLayers({ i: npx, security: { checks: checks({}), findings: [] } }, { packagesRead: false })!.find((l) => l.id === 'pacotes')!.read).toBe(false)
+    expect(securityLayers({ i: npx, security: { checks: checks({}), findings: [] } })!.find((l) => l.id === 'pacotes')!.read).toBe(true)
   })
   it('the install lines the `comandos` check reads, with `uv pip install` of a pip item', () => {
     expect(installationLines({ t: 'one', all: ['a', '  '], win: 'w', c: ['c'] })).toEqual(['c', 'a', 'w'])
