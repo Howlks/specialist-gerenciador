@@ -198,12 +198,12 @@ export function PackCard({ pack, level = 3, first }: { pack: Pack; level?: 3 | 4
       <AdvancedPackNotice pack={pack} items={items} />
       <PackRisk risk={state.risk} />
       {/* Only with something inside (site/preview-and-videos.md R8): with videos and no preview, it is the videos alone. */}
-      {(pack.previa || videos.length > 0) && (
+      {(pack.preview || videos.length > 0) && (
         <details className={media.more}>
-          <summary>{T.t(pack.previa ? 'pv.more' : 'vd.h')}</summary>
+          <summary>{T.t(pack.preview ? 'pv.more' : 'vd.h')}</summary>
           <div className={media.moreBody}>
-            <Preview preview={pack.previa} id={`preview-pack-${pack.id}`} level={child} />
-            <Videos videos={videos} id={`videos-pack-${pack.id}`} level={child} heading={!!pack.previa} />
+            <Preview preview={pack.preview} id={`preview-pack-${pack.id}`} level={child} />
+            <Videos videos={videos} id={`videos-pack-${pack.id}`} level={child} heading={!!pack.preview} />
           </div>
         </details>
       )}

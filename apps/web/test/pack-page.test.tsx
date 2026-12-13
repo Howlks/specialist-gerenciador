@@ -98,7 +98,7 @@ describe('pack page: header and tabs (R2, R9)', () => {
   })
 
   it('"Instalar" without a preview: no "Ainda sem prévia" box, next to the real example or anywhere (preview-and-videos.md R8)', () => {
-    expect(AGENCIA.previa).toBeUndefined()
+    expect(AGENCIA.preview).toBeUndefined()
     at(`/packs/${AGENCIA.id}`)
     render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
     const panel = screen.getByRole('tabpanel')

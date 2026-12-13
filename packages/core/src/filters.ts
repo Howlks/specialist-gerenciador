@@ -154,8 +154,8 @@ type FilterableItem = CatalogItem & {
   access?: unknown
   offline?: unknown
   disk?: unknown
-  videos?: { idioma?: string }[]
-  previa?: unknown
+  videos?: { language?: string }[]
+  preview?: unknown
   seg?: { nivel?: string; revisado?: { nivel?: string } }
   en?: Record<string, unknown>
   powers?: unknown
@@ -223,8 +223,8 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
   const media: string[] = []
   const videos = Array.isArray(m.videos) ? m.videos : []
   if (videos.length) media.push('video')
-  for (const v of videos) if (v.idioma === 'pt' || v.idioma === 'en') media.push(`video-${v.idioma}`)
-  if (m.previa) media.push('previa')
+  for (const v of videos) if (v.language === 'pt' || v.language === 'en') media.push(`video-${v.language}`)
+  if (m.preview) media.push('previa')
 
   // Size: the free space the item asks for (with models), or the repository when it is the only thing downloaded.
   const disk = typeof m.disk === 'number' && m.disk > 0 ? m.disk * 1024 : null
@@ -269,7 +269,7 @@ const ACCESS_WORST_FIRST = ['pago', 'chave', 'conta', UNKNOWN, 'claude', 'livre'
  * Attributes of a pack from its items: what it has (types, uses, licenses...) adds up; where it runs (system,
  * GPU) is what all items accept; security and access take the worst item; stars add up.
  */
-export function packAttributes(items: readonly Attributes[], pack?: { videos?: unknown; previa?: unknown }): Attributes {
+export function packAttributes(items: readonly Attributes[], pack?: { videos?: unknown; preview?: unknown }): Attributes {
   const union = (k: keyof Attributes) => uniq(items.flatMap((a) => a[k] as string[]))
   const inAll = (k: 'os') => SYSTEMS.filter((o) => items.every((a) => a[k].includes(o)))
   const ANY_GPU = ['nvidia', 'amd', 'intel', 'apple', 'cpu', 'nenhuma']
@@ -281,7 +281,7 @@ export function packAttributes(items: readonly Attributes[], pack?: { videos?: u
   const networks = union('network')
   const media = union('media')
   if (Array.isArray(pack?.videos) && pack.videos.length && !media.includes('video')) media.push('video')
-  if (pack?.previa && !media.includes('previa')) media.push('previa')
+  if (pack?.preview && !media.includes('previa')) media.push('previa')
   const sizes = items.map((a) => a.sizeMb)
   const sizeMb = sizes.length && sizes.every((t) => t != null) ? sizes.reduce((n: number, t) => n + (t as number), 0) : null
   return {
@@ -450,7 +450,7 @@ export function packEntries(cat: Catalog, items: readonly Entry[] = itemEntries(
   return cat.packs.map((p) => {
     const members = p.mods.flatMap((id) => byId.get(id) ?? [])
     const e = ((p as { en?: Record<string, unknown> }).en || {}) as Record<string, unknown>
-    const x = p as Pack & { goal?: string; pitch?: string; videos?: unknown; previa?: unknown }
+    const x = p as Pack & { goal?: string; pitch?: string; videos?: unknown; preview?: unknown }
     // A reference setup is also found by its author (name weight) and by curation's summary (text weight).
     const author = x.source && typeof x.source === 'object' && typeof x.source.author === 'string' ? x.source.author : undefined
     return {

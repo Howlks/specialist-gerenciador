@@ -29,12 +29,12 @@ R13. A `skill` item without `nota`: the section says "Ainda sem nota medida." An
 R14. With `nota.commit` different from `seg.commit`, the section carries the warning "A skill mudou depois desta medida". The score still applies to the filter and the order. Without `seg.commit`, there is no warning.
 R15. Manager: the catalog part of the drawer shows the same section after the preview, with R12 to R14 (changes `manager/drawer-and-media.md` R10).
 R16. Showing, filtering and sorting by score makes no network request and writes nothing on the machine: the numbers come from the loaded catalog.
-R17. `previa` and `nota` do not depend on each other: with one, without the other or with both, each section shows on its own, even with different tasks (`site/preview-and-videos.md` R1 to R8 stay as they are).
+R17. `preview` and `nota` do not depend on each other: with one, without the other or with both, each section shows on its own, even with different tasks (`site/preview-and-videos.md` R1 to R8 stay as they are).
 
 **Source and scope**
 R18. The build only reads `data/avaliacoes.json`: it does not call a model or make a network request because of the evaluations, and nothing is collected from the user.
 R19. Two evaluations with the same `tarefa` are allowed: one common task per use (web, video, games) is a curation habit, not a build rule.
-R20. A pack never gets `nota`, nor the average of its items, and an item's score does not depend on `previa`.
+R20. A pack never gets `nota`, nor the average of its items, and an item's score does not depend on `preview`.
 
 ## Files
 
@@ -57,7 +57,7 @@ R20. A pack never gets `nota`, nor the average of its items, and an item's score
 
 ## Known failures
 
-- No item or pack has `previa` and the `apps/web/public/previas/` folder does not exist: the "without and with" shows nothing on the site (`apps/web/src/features/media/Preview.tsx:19`) and only the empty state in the manager.
+- No item or pack has `preview` and the `apps/web/public/previas/` folder does not exist: the "without and with" shows nothing on the site (`apps/web/src/features/media/Preview.tsx:19`) and only the empty state in the manager.
 - `validateCatalog` does not refuse an unknown field in an item: a hand-written `nota` would pass today (`scripts/validate.mjs:216-242`).
 - Discover lists all `SORT_ORDERS` (`apps/manager/src/interface/src/features/discover/DiscoverScreen.tsx:151`) and Packs only removes `novos` (`apps/web/src/features/packs/Packs.tsx:21`): without R11, the new order would show in Packs, where all tie.
 - `ctx` (0 to 4) is a hand-written guess, not a measurement, and the site adds it up as "Peso no Claude" ("Load on Claude") (`apps/web/src/features/setup/resolve.ts:31`). It is not the score's `tokens`.

@@ -81,7 +81,7 @@ export function validateAdvanced(o, where) {
   return errors;
 }
 
-// Preview: the same request without and with the item or pack ("antes" and "depois" images), an optional short muted clip,
+// Preview: the same request without and with the item or pack ("before" and "after" images), an optional short muted clip,
 // the alt text in both languages and the credit with the license. Only files from the site itself (apps/web/public/previas):
 // third-party images get copied there, with a compatible license and credit, never through a direct link.
 export const PREVIEW_LICENSES = ["proprio", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"];
@@ -113,9 +113,9 @@ export function publicHash(src) {
 export function validatePreview(preview, where, { tamanho = publicSize, conteudo = publicHash, id } = {}) {
   const errors = [];
   if (preview === undefined) return errors;
-  if (!preview || typeof preview !== "object" || Array.isArray(preview)) return [`${where}: "previa" precisa ser um objeto`];
-  const known = ["antes", "depois", "tarefa", "tarefaEn", "clipe", "credito"];
-  for (const k of Object.keys(preview)) if (!known.includes(k)) errors.push(`${where}: "previa.${k}" não existe`);
+  if (!preview || typeof preview !== "object" || Array.isArray(preview)) return [`${where}: "preview" precisa ser um objeto`];
+  const known = ["before", "after", "task", "taskEn", "clip", "credit"];
+  for (const k of Object.keys(preview)) if (!known.includes(k)) errors.push(`${where}: "preview.${k}" não existe`);
   const folder = `/previas/${id ?? "<id>"}/`;
   const refuse = (message) => {
     errors.push(message);
@@ -124,36 +124,36 @@ export function validatePreview(preview, where, { tamanho = publicSize, conteudo
   // true when the src is a file of the site in the item's folder
   const file = (field, re, max, type) => {
     const a = preview[field];
-    if (!a || typeof a !== "object") return refuse(`${where}: falta "previa.${field}"`);
+    if (!a || typeof a !== "object") return refuse(`${where}: falta "preview.${field}"`);
     const src = String(a.src || "");
-    if (!re.test(src)) return refuse(`${where}: "previa.${field}.src" precisa ser ${type} em ${folder} (sem link para fora)`);
-    if (id !== undefined && src.split("/")[2] !== id) return refuse(`${where}: "previa.${field}.src" precisa ficar em ${folder} (a pasta é o id do item ou pack)`);
-    if (!alt(a.alt) || !alt(a.altEn)) errors.push(`${where}: "previa.${field}" precisa de "alt" e "altEn" (10 a 300 letras)`);
+    if (!re.test(src)) return refuse(`${where}: "preview.${field}.src" precisa ser ${type} em ${folder} (sem link para fora)`);
+    if (id !== undefined && src.split("/")[2] !== id) return refuse(`${where}: "preview.${field}.src" precisa ficar em ${folder} (a pasta é o id do item ou pack)`);
+    if (!alt(a.alt) || !alt(a.altEn)) errors.push(`${where}: "preview.${field}" precisa de "alt" e "altEn" (10 a 300 letras)`);
     const t = tamanho(src);
     if (t === null) errors.push(`${where}: o arquivo apps/web/public${src} não existe`);
     else if (t > max) errors.push(`${where}: apps/web/public${src} passa de ${Math.round(max / 1024)} KB`);
     return true;
   };
-  const before = file("antes", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
-  const after = file("depois", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
-  if (preview.antes?.src && preview.antes.src === preview.depois?.src) errors.push(`${where}: "previa.antes" e "previa.depois" são a mesma imagem`);
+  const before = file("before", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
+  const after = file("after", PREVIEW_IMAGE, MAX_PREVIEW_IMAGE, "uma imagem webp, avif, png ou jpg");
+  if (preview.before?.src && preview.before.src === preview.after?.src) errors.push(`${where}: "preview.before" e "preview.after" são a mesma imagem`);
   else if (before && after) {
     // The same picture saved under another name is still the same image: compare the bytes too.
-    const a = conteudo(preview.antes.src);
-    if (a !== null && a === conteudo(preview.depois.src)) errors.push(`${where}: "previa.antes" e "previa.depois" são a mesma imagem (o mesmo arquivo com outro nome)`);
+    const a = conteudo(preview.before.src);
+    if (a !== null && a === conteudo(preview.after.src)) errors.push(`${where}: "preview.before" e "preview.after" são a mesma imagem (o mesmo arquivo com outro nome)`);
   }
-  if (!text(preview.tarefa) || !text(preview.tarefaEn)) errors.push(`${where}: "previa.tarefa" e "previa.tarefaEn" dizem o pedido feito nas duas imagens (20 a 500 letras)`);
-  if (preview.clipe !== undefined) {
-    file("clipe", PREVIEW_CLIP, MAX_PREVIEW_CLIP, "um vídeo mp4 ou webm");
-    const seg = preview.clipe?.segundos;
-    if (!(Number.isInteger(seg) && seg > 0 && seg <= 20)) errors.push(`${where}: "previa.clipe.segundos" precisa ser de 1 a 20 (clipe curto e sem som)`);
+  if (!text(preview.task) || !text(preview.taskEn)) errors.push(`${where}: "preview.task" e "preview.taskEn" dizem o pedido feito nas duas imagens (20 a 500 letras)`);
+  if (preview.clip !== undefined) {
+    file("clip", PREVIEW_CLIP, MAX_PREVIEW_CLIP, "um vídeo mp4 ou webm");
+    const seg = preview.clip?.segundos;
+    if (!(Number.isInteger(seg) && seg > 0 && seg <= 20)) errors.push(`${where}: "preview.clip.segundos" precisa ser de 1 a 20 (clipe curto e sem som)`);
   }
-  const c = preview.credito;
-  if (!c || typeof c !== "object") errors.push(`${where}: falta "previa.credito" (autor e licença)`);
+  const c = preview.credit;
+  if (!c || typeof c !== "object") errors.push(`${where}: falta "preview.credit" (autor e licença)`);
   else {
-    if (typeof c.autor !== "string" || !c.autor.trim() || c.autor.length > 120) errors.push(`${where}: "previa.credito.autor" é obrigatório`);
-    if (!PREVIEW_LICENSES.includes(c.licenca)) errors.push(`${where}: "previa.credito.licenca" precisa ser uma destas: ${PREVIEW_LICENSES.join(", ")}`);
-    if (c.licenca !== "proprio" && !/^https:\/\/\S+$/.test(String(c.fonte || ""))) errors.push(`${where}: imagem de terceiros precisa de "previa.credito.fonte" (link https de onde veio)`);
+    if (typeof c.autor !== "string" || !c.autor.trim() || c.autor.length > 120) errors.push(`${where}: "preview.credit.autor" é obrigatório`);
+    if (!PREVIEW_LICENSES.includes(c.licenca)) errors.push(`${where}: "preview.credit.licenca" precisa ser uma destas: ${PREVIEW_LICENSES.join(", ")}`);
+    if (c.licenca !== "proprio" && !/^https:\/\/\S+$/.test(String(c.fonte || ""))) errors.push(`${where}: imagem de terceiros precisa de "preview.credit.fonte" (link https de onde veio)`);
   }
   return errors;
 }
@@ -174,7 +174,7 @@ export function validateVideos(videos, where, max = MAX_VIDEOS) {
   videos.forEach((v, i) => {
     const here = `${where}, vídeo ${i + 1}`;
     if (!v || typeof v !== "object") return errors.push(`${here}: precisa ser um objeto`);
-    const known = ["url", "titulo", "criador", "canal", "idioma", "verificado"];
+    const known = ["url", "title", "creator", "channel", "language", "checked"];
     for (const k of Object.keys(v)) if (!known.includes(k)) errors.push(`${here}: "${k}" não existe`);
     const platform = videoPlatform(v.url);
     const yt = platform === "youtube";
@@ -182,11 +182,11 @@ export function validateVideos(videos, where, max = MAX_VIDEOS) {
     if (!yt && !ig) errors.push(`${here}: "url" precisa ser https://www.youtube.com/watch?v=<id> ou https://www.instagram.com/p/<id>/`);
     if (seen.has(v.url)) errors.push(`${here}: vídeo repetido`);
     seen.add(v.url);
-    for (const field of ["titulo", "criador"]) if (typeof v[field] !== "string" || !v[field].trim() || v[field].length > 200) errors.push(`${here}: falta "${field}"`);
-    if (yt && !YOUTUBE_CHANNEL.test(String(v.canal || ""))) errors.push(`${here}: "canal" precisa ser o link do canal no YouTube (https://www.youtube.com/@nome)`);
-    if (ig && !INSTAGRAM_CHANNEL.test(String(v.canal || ""))) errors.push(`${here}: "canal" precisa ser o perfil no Instagram (https://www.instagram.com/nome/)`);
-    if (v.idioma !== undefined && v.idioma !== "pt" && v.idioma !== "en") errors.push(`${here}: "idioma" é pt ou en`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.verificado || ""))) errors.push(`${here}: falta "verificado" (a data em que o vídeo foi conferido, AAAA-MM-DD)`);
+    for (const field of ["title", "creator"]) if (typeof v[field] !== "string" || !v[field].trim() || v[field].length > 200) errors.push(`${here}: falta "${field}"`);
+    if (yt && !YOUTUBE_CHANNEL.test(String(v.channel || ""))) errors.push(`${here}: "channel" precisa ser o link do canal no YouTube (https://www.youtube.com/@nome)`);
+    if (ig && !INSTAGRAM_CHANNEL.test(String(v.channel || ""))) errors.push(`${here}: "channel" precisa ser o perfil no Instagram (https://www.instagram.com/nome/)`);
+    if (v.language !== undefined && v.language !== "pt" && v.language !== "en") errors.push(`${here}: "language" é pt ou en`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.checked || ""))) errors.push(`${here}: falta "checked" (a data em que o vídeo foi conferido, AAAA-MM-DD)`);
   });
   return errors;
 }
@@ -285,8 +285,8 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     const sentences = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.powers !== undefined && !sentences(item.powers)) errors.push(`${where}: "powers" precisa ter de 2 a 4 frases curtas`);
     if (item.en?.powers !== undefined && !sentences(item.en.powers)) errors.push(`${where}: "en.powers" precisa ter de 2 a 4 frases curtas`);
-    if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, titulo, criador, canal e verificado)`);
-    errors.push(...validateVideos(item.videos, where), ...validateVideoQuery(item.videoQuery, where), ...validatePreview(item.previa, where, { tamanho, conteudo, id: item.id }));
+    if (item.video !== undefined) errors.push(`${where}: "video" virou "videos" (lista com url, title, creator, channel e checked)`);
+    errors.push(...validateVideos(item.videos, where), ...validateVideoQuery(item.videoQuery, where), ...validatePreview(item.preview, where, { tamanho, conteudo, id: item.id }));
     const check = INSTALL_TYPES[item.i?.t];
     if (!check) errors.push(`${where}: instalação de tipo desconhecido "${item.i?.t}"`);
     else if (!check(item.i)) errors.push(`${where}: instalação "${item.i.t}" incompleta`);
@@ -314,7 +314,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
     // The build writes it from the files (pack-cover R3); a hand-written one could point outside the site.
     if (p.cover !== undefined) errors.push(`pack ${p.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`);
-    errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.previa, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
+    errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.preview, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
     // Reference setup (reference-setups R1 to R3): the source, curation's summary and what the catalog lacks.
     errors.push(...referenceProblems(p, `pack ${p.id}`, hoje));

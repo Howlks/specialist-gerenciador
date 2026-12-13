@@ -160,7 +160,7 @@ describe('videos tab', () => {
   test('language badge: only for pt or en, like the title lang (R17)', async () => {
     const { store } = await mount()
     const n8n = store.get().byId.n8n!
-    const videos = n8n.videos!.map((v, i) => ({ ...v, idioma: (i ? 7 : 'es') as unknown as 'pt' }))
+    const videos = n8n.videos!.map((v, i) => ({ ...v, language: (i ? 7 : 'es') as unknown as 'pt' }))
     store.set({ byId: { ...store.get().byId, n8n: { ...n8n, videos } }, drawer: { id: 'n8n' } })
     const drawer = await screen.findByRole('dialog', { name: 'n8n' })
     fireEvent.click(within(drawer).getByRole('tab', { name: /^Vídeos/ }))

@@ -40,7 +40,7 @@ R17. The YouTube API Developer Policies (III.E.4.d) keep non-authorized API data
 
 **Action**
 R18. "Suggest videos" (`.github/workflows/video-suggestions.yml`): crons `29 11 * * 2` (weekly: cleanup, then suggestions) and `17 3 * * *` (daily: cleanup only; the `suggest` job checks `github.event.schedule`) and "Run workflow" with the two inputs of R5; permissions `contents: read` and `issues: write`; `concurrency` group `video-suggestions`, which does not cancel a run in progress; Node 24; a 10-minute limit per job. The `suggest` job runs after the cleanup with `!cancelled()`: a failed cleanup does not hold it, a cancelled run does. `secrets.SA_YOUTUBE_API_KEY` goes only in the env of the search step, which has no GitHub token: both checkouts use `persist-credentials: false`, so no token sits in `.git/config`; the step that reads the live comments and the one that comments use `GITHUB_TOKEN`.
-R19. The oEmbed check of `docs/PREVIEW.md` stays mandatory and stays the only source of `titulo`, `criador` and `canal`: no YouTube Data API data is ever stored in the catalog.
+R19. The oEmbed check of `docs/PREVIEW.md` stays mandatory and stays the only source of `title`, `creator` and `channel`: no YouTube Data API data is ever stored in the catalog.
 
 ## Files
 

@@ -28,24 +28,24 @@ The difference must be honest: no editing the result, no picking the best of ten
 ### Format in `data/catalog.json`
 
 ```json
-"previa": {
- "antes": { "src": "/previas/agencia/antes.webp", "alt": "Página de preços com layout padrão, sem hierarquia visual", "altEn": "Pricing page with a default layout and no visual hierarchy" },
- "depois": { "src": "/previas/agencia/depois.webp", "alt": "A mesma página de preços com tipografia marcante e destaque no plano do meio", "altEn": "The same pricing page with bold typography and the middle plan highlighted" },
- "tarefa": "Pedido nas duas: \"crie uma página de preços com três planos\".",
- "tarefaEn": "Same request in both: \"build a pricing page with three plans\".",
- "clipe": { "src": "/previas/agencia/clipe.mp4", "alt": "A página nova rolando, com as animações de entrada", "altEn": "The new page scrolling, with its entrance animations", "segundos": 12 },
- "credito": { "autor": "Specialist Agent", "licenca": "proprio" }
+"preview": {
+ "before": { "src": "/previas/agencia/antes.webp", "alt": "Página de preços com layout padrão, sem hierarquia visual", "altEn": "Pricing page with a default layout and no visual hierarchy" },
+ "after": { "src": "/previas/agencia/depois.webp", "alt": "A mesma página de preços com tipografia marcante e destaque no plano do meio", "altEn": "The same pricing page with bold typography and the middle plan highlighted" },
+ "task": "Pedido nas duas: \"crie uma página de preços com três planos\".",
+ "taskEn": "Same request in both: \"build a pricing page with three plans\".",
+ "clip": { "src": "/previas/agencia/clipe.mp4", "alt": "A página nova rolando, com as animações de entrada", "altEn": "The new page scrolling, with its entrance animations", "segundos": 12 },
+ "credit": { "autor": "Specialist Agent", "licenca": "proprio" }
 }
 ```
 
 | Field | Rule |
 |---|---|
-| `antes`, `depois` | Required. `src` in `/previas/<id>/` (the folder is the item or pack id), two different files (the validator also compares their content), `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
-| `tarefa`, `tarefaEn` | Required. The request made in both images, from 20 to 500 characters. |
-| `clipe` | Optional. Same rules for `src` and `alt`, plus `segundos` (1 to 20). |
-| `credito.autor` | Required. Who made the images. |
-| `credito.licenca` | Required: `proprio` (made for the project, published under CC BY 4.0 like the rest of the catalog), `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` or `BSD-3-Clause`. |
-| `credito.fonte` | Required when the license is not `proprio`: the https link where the image came from. |
+| `before`, `after` | Required. `src` in `/previas/<id>/` (the folder is the item or pack id), two different files (the validator also compares their content), `alt` and `altEn` with 10 to 300 characters, describing what is shown (not "image 1"). |
+| `task`, `taskEn` | Required. The request made in both images, from 20 to 500 characters. |
+| `clip` | Optional. Same rules for `src` and `alt`, plus `segundos` (1 to 20). |
+| `credit.autor` | Required. Who made the images. |
+| `credit.licenca` | Required: `proprio` (made for the project, published under CC BY 4.0 like the rest of the catalog), `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `BSD-2-Clause` or `BSD-3-Clause`. |
+| `credit.fonte` | Required when the license is not `proprio`: the https link where the image came from. |
 
 ### Third-party images
 
@@ -54,7 +54,7 @@ They only enter with a compatible license (from the list above) and with credit.
 1. Check the license **of the image**, not only the one of the code. A screenshot from the README of an MIT project usually follows the repository's license; when in doubt, ask the author in an issue and keep the link to the answer in `fonte`.
 2. Copy the file to `apps/web/public/previas/<id>/` (never a direct link to someone else's site).
 3. Do not crop, do not add a watermark and do not change the meaning of the image. With `CC-BY-SA-4.0`, any change must ship under the same license.
-4. Fill in `credito.autor`, `credito.licenca` and `credito.fonte`.
+4. Fill in `credit.autor`, `credit.licenca` and `credit.fonte`.
 
 An AI-generated image does not count as "before" or "after": the preview shows the real result of the request.
 
@@ -64,12 +64,12 @@ An AI-generated image does not count as "before" or "after": the preview shows t
 
 - Only **YouTube** (`https://www.youtube.com/watch?v=<id>`) or **Instagram** (`https://www.instagram.com/p/<id>/` or `/reel/<id>/`).
 - The video must **show the tool** (install, use, compare). No reuploads, compilations or videos that only mention the name.
-- Prefer one video in Portuguese and one in English per item (`idioma`: `pt` or `en`). Up to 6 per item and 4 per pack (the most the pack card shows).
+- Prefer one video in Portuguese and one in English per item (`language`: `pt` or `en`). Up to 6 per item and 4 per pack (the most the pack card shows).
 - **Never** download, cut or host the video, or the thumbnail. The site shows YouTube's own thumbnail (from `i.ytimg.com`, lazy, with no referrer) under the title and the creator, and the manager shows its own text card, with the same thumbnail only while the feed switch `app.videoThumbnails` is on (`docs/specs/manager/drawer-and-media.md` R27); the official player (`youtube-nocookie.com/embed/<id>` or `instagram.com/p/<id>/embed`) only loads after the click, without autoplay. The link to the original video and the one to the channel are always visible.
 
 ### Where suggestions come from
 
-Every Tuesday the **Suggest videos** Action searches the YouTube Data API for new videos about part of the catalog items and comments them on the **Video suggestions · Sugestões de vídeos** issue (see [CURATION.md](CURATION.md#every-week)). A suggestion is only a lead: the rules above still decide, and the check below stays mandatory for every video, suggested or not. The oEmbed answer is the only source of `titulo`, `criador` and `canal`; nothing from the YouTube Data API (titles, channel names, dates, durations from the comment) is ever stored in the catalog, and a daily cleanup deletes the comments after 28 days (by day 29, within the 30 days the YouTube API rules allow).
+Every Tuesday the **Suggest videos** Action searches the YouTube Data API for new videos about part of the catalog items and comments them on the **Video suggestions · Sugestões de vídeos** issue (see [CURATION.md](CURATION.md#every-week)). A suggestion is only a lead: the rules above still decide, and the check below stays mandatory for every video, suggested or not. The oEmbed answer is the only source of `title`, `creator` and `channel`; nothing from the YouTube Data API (titles, channel names, dates, durations from the comment) is ever stored in the catalog, and a daily cleanup deletes the comments after 28 days (by day 29, within the 30 days the YouTube API rules allow).
 
 ### Check before adding
 
@@ -79,13 +79,13 @@ For YouTube, oEmbed says whether the video exists and whether the owner allows e
 curl -s -o /dev/null -w "%{http_code}\n" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json"
 ```
 
-Copy `titulo`, `criador` and `canal` from the `title`, `author_name` and `author_url` fields of the answer (without making anything up) and put the check date in `verificado`. Instagram requires sign-in for oEmbed, so check it by opening the embed link in the browser.
+Copy `title`, `creator` and `channel` from the `title`, `author_name` and `author_url` fields of the answer (without making anything up) and put the check date in `checked`. Instagram requires sign-in for oEmbed, so check it by opening the embed link in the browser.
 
 ### Format
 
 ```json
 "videos": [
- { "url": "https://www.youtube.com/watch?v=UtSSMs6ObqY", "titulo": "Learn Ollama in 15 Minutes - Run LLM Models Locally for FREE", "criador": "Tech With Tim", "canal": "https://www.youtube.com/@TechWithTim", "idioma": "en", "verificado": "2026-11-09" }
+ { "url": "https://www.youtube.com/watch?v=UtSSMs6ObqY", "title": "Learn Ollama in 15 Minutes - Run LLM Models Locally for FREE", "creator": "Tech With Tim", "channel": "https://www.youtube.com/@TechWithTim", "language": "en", "checked": "2026-11-09" }
 ]
 ```
 

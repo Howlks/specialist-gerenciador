@@ -15,47 +15,47 @@ import { Providers } from './support'
 const ROOT = join(__dirname, '..', '..', '..')
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
 
-const video: CreatorVideo = { url: 'https://www.youtube.com/watch?v=UtSSMs6ObqY', titulo: 'Learn Ollama in 15 Minutes', criador: 'Tech With Tim', canal: 'https://www.youtube.com/@TechWithTim', idioma: 'en', verificado: '2026-11-09' }
+const video: CreatorVideo = { url: 'https://www.youtube.com/watch?v=UtSSMs6ObqY', title: 'Learn Ollama in 15 Minutes', creator: 'Tech With Tim', channel: 'https://www.youtube.com/@TechWithTim', language: 'en', checked: '2026-11-09' }
 const image = (src: string) => ({ src, alt: 'Uma página de preços simples', altEn: 'A simple pricing page' })
 const preview = {
-  antes: image('/previas/agencia/antes.webp'),
-  depois: image('/previas/agencia/depois.webp'),
-  tarefa: 'Crie uma página de preços com três planos.',
-  tarefaEn: 'Build a pricing page with three plans.',
-  credito: { autor: 'Specialist Agent', licenca: 'proprio' },
+  before: image('/previas/agencia/antes.webp'),
+  after: image('/previas/agencia/depois.webp'),
+  task: 'Crie uma página de preços com três planos.',
+  taskEn: 'Build a pricing page with three plans.',
+  credit: { autor: 'Specialist Agent', licenca: 'proprio' },
 }
 const exists = () => 1000
 
 describe('preview rules', () => {
   it('accepts a complete preview with files from the site itself', () => {
     expect(validatePreview(preview, 'pack x', { tamanho: exists })).toEqual([])
-    expect(validatePreview({ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }, 'pack x', { tamanho: exists })).toEqual([])
+    expect(validatePreview({ ...preview, clip: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }, 'pack x', { tamanho: exists })).toEqual([])
   })
   it('refuses an outside link, a missing or large file, no alt and a license not on the list', () => {
     const errors = (p: unknown, tamanho: (s: string) => number | null = exists) => validatePreview(p, 'pack x', { tamanho }).join('\n')
-    expect(errors({ ...preview, antes: image('https://outro.site/imagem.webp') })).toMatch(/sem link para fora/)
+    expect(errors({ ...preview, before: image('https://outro.site/imagem.webp') })).toMatch(/sem link para fora/)
     expect(errors(preview, () => null)).toMatch(/não existe/)
     expect(errors(preview, () => 900 * 1024)).toMatch(/passa de 400 KB/)
-    expect(errors({ ...preview, depois: { src: '/previas/agencia/depois.webp', alt: 'x' } })).toMatch(/"alt" e "altEn"/)
-    expect(errors({ ...preview, depois: preview.antes })).toMatch(/mesma imagem/)
-    expect(errors({ ...preview, credito: { autor: 'Fulano', licenca: 'CC-BY-NC-4.0' } })).toMatch(/licenca/)
-    expect(errors({ ...preview, credito: { autor: 'Fulano', licenca: 'CC-BY-4.0' } })).toMatch(/fonte/)
-    expect(errors({ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 90 } })).toMatch(/1 a 20/)
+    expect(errors({ ...preview, after: { src: '/previas/agencia/depois.webp', alt: 'x' } })).toMatch(/"alt" e "altEn"/)
+    expect(errors({ ...preview, after: preview.before })).toMatch(/mesma imagem/)
+    expect(errors({ ...preview, credit: { autor: 'Fulano', licenca: 'CC-BY-NC-4.0' } })).toMatch(/licenca/)
+    expect(errors({ ...preview, credit: { autor: 'Fulano', licenca: 'CC-BY-4.0' } })).toMatch(/fonte/)
+    expect(errors({ ...preview, clip: { ...image('/previas/agencia/clipe.mp4'), segundos: 90 } })).toMatch(/1 a 20/)
     expect(errors({ ...preview, extra: 1 })).toMatch(/não existe/)
   })
   it('the files live in the folder named after the item or pack id (R1)', () => {
     expect(validatePreview(preview, 'pack agencia', { tamanho: exists, id: 'agencia' })).toEqual([])
-    const elsewhere = { ...preview, depois: image('/previas/outro/depois.webp') }
-    expect(validatePreview(elsewhere, 'pack agencia', { tamanho: exists, id: 'agencia' }).join()).toMatch(/"previa.depois.src" precisa ficar em \/previas\/agencia\//)
+    const elsewhere = { ...preview, after: image('/previas/outro/depois.webp') }
+    expect(validatePreview(elsewhere, 'pack agencia', { tamanho: exists, id: 'agencia' }).join()).toMatch(/"preview.after.src" precisa ficar em \/previas\/agencia\//)
     expect(validatePreview(preview, 'item x', { tamanho: exists, id: 'x' }).join()).toMatch(/precisa ficar em \/previas\/x\//)
     // The catalog passes the item id itself.
     const cat = read('data/catalog.json')
     const first = cat.items[0]
-    const withPreview = (previa: unknown) => ({ ...cat, items: [{ ...first, previa }, ...cat.items.slice(1)] })
-    const inFolder = { ...preview, antes: image(`/previas/${first.id}/antes.webp`), depois: image(`/previas/${first.id}/depois.webp`) }
+    const withPreview = (preview: unknown) => ({ ...cat, items: [{ ...first, preview }, ...cat.items.slice(1)] })
+    const inFolder = { ...preview, before: image(`/previas/${first.id}/antes.webp`), after: image(`/previas/${first.id}/depois.webp`) }
     const options = { estatisticas: null, tamanho: exists, conteudo: (s: string) => s }
     expect(validateCatalog({ catalogo: withPreview(inFolder), ...options })).toEqual([])
-    expect(validateCatalog({ catalogo: withPreview(preview), ...options }).join()).toMatch(new RegExp(`item ${first.id}: "previa.antes.src" precisa ficar em /previas/${first.id}/`))
+    expect(validateCatalog({ catalogo: withPreview(preview), ...options }).join()).toMatch(new RegExp(`item ${first.id}: "preview.before.src" precisa ficar em /previas/${first.id}/`))
   })
   it('before and after with the same content under two names are the same image (R1)', () => {
     expect(validatePreview(preview, 'pack x', { tamanho: exists, conteudo: () => 'mesmo-hash' }).join()).toMatch(/mesma imagem \(o mesmo arquivo com outro nome\)/)
@@ -69,12 +69,12 @@ describe('preview rules', () => {
 describe('video rules', () => {
   it('only YouTube and Instagram, with title, creator, channel and date', () => {
     expect(validateVideos([video], 'item x')).toEqual([])
-    const ig = { url: 'https://www.instagram.com/reel/C9abcdEFG/', titulo: 'Demo', criador: 'Ana', canal: 'https://www.instagram.com/ana.dev/', verificado: '2026-11-09' }
+    const ig = { url: 'https://www.instagram.com/reel/C9abcdEFG/', title: 'Demo', creator: 'Ana', channel: 'https://www.instagram.com/ana.dev/', checked: '2026-11-09' }
     expect(validateVideos([ig], 'item x')).toEqual([])
     expect(validateVideos([{ ...video, url: 'https://vimeo.com/1' }], 'item x').join()).toMatch(/youtube/)
     expect(validateVideos([{ ...video, url: 'https://youtu.be/UtSSMs6ObqY' }], 'item x').join()).toMatch(/url/)
-    expect(validateVideos([{ ...video, canal: 'https://exemplo.com' }], 'item x').join()).toMatch(/canal/)
-    expect(validateVideos([{ ...video, verificado: undefined }], 'item x').join()).toMatch(/verificado/)
+    expect(validateVideos([{ ...video, channel: 'https://exemplo.com' }], 'item x').join()).toMatch(/"channel"/)
+    expect(validateVideos([{ ...video, checked: undefined }], 'item x').join()).toMatch(/"checked"/)
     expect(validateVideos([video, video], 'item x').join()).toMatch(/repetido/)
     expect(validateVideos([], 'item x').join()).toMatch(/lista/)
   })
@@ -96,7 +96,7 @@ describe('video rules', () => {
     expect(cat.items.filter((m: { video?: string }) => m.video)).toEqual([])
     const all = cat.items.flatMap((m: { videos?: CreatorVideo[] }) => m.videos || [])
     expect(all.length).toBeGreaterThanOrEqual(20)
-    expect(all.every((v: CreatorVideo) => /^\d{4}-\d{2}-\d{2}$/.test(v.verificado) && videoPlayer(v.url))).toBe(true)
+    expect(all.every((v: CreatorVideo) => /^\d{4}-\d{2}-\d{2}$/.test(v.checked) && videoPlayer(v.url))).toBe(true)
     // The 12 old links are still there, now with title, creator and channel.
     for (const [id, yt] of [['floorplan', 'NTUUzC7L_NQ'], ['context7', '-ls0D-rtET4'], ['phaser', 'XLhi9IW0rxg']]) {
       expect(itemById(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
@@ -111,7 +111,7 @@ describe('video rules', () => {
     expect(videoThumbnail(video.url)).toBe('https://i.ytimg.com/vi/UtSSMs6ObqY/hqdefault.jpg')
     expect(videoThumbnail('https://www.instagram.com/p/C9abcdEFG/')).toBeNull()
     expect(videoThumbnail('https://www.youtube.com/watch?v=UtSSMs6ObqY&autoplay=1')).toBeNull()
-    const pt = { ...video, url: 'https://www.youtube.com/watch?v=XzEc6teAufU', idioma: 'pt' as const }
+    const pt = { ...video, url: 'https://www.youtube.com/watch?v=XzEc6teAufU', language: 'pt' as const }
     expect(videosToShow([video, pt], 'pt')[0]).toBe(pt)
     expect(packVideos({}, [{ videos: [video] }, { videos: [pt] }, {}], 'en')).toEqual([video, pt])
   })
@@ -126,7 +126,7 @@ describe('video card', () => {
     expect(thumb.getAttribute('loading')).toBe('lazy')
     expect(thumb.getAttribute('referrerpolicy')).toBe('no-referrer')
     expect(screen.getByRole('link', { name: /Ver no YouTube/ }).getAttribute('href')).toBe(video.url)
-    expect(screen.getByRole('link', { name: /Canal: Tech With Tim/ }).getAttribute('href')).toBe(video.canal)
+    expect(screen.getByRole('link', { name: /Canal: Tech With Tim/ }).getAttribute('href')).toBe(video.channel)
     fireEvent.click(screen.getByRole('button', { name: /Assistir aqui: Learn Ollama/ }))
     const frame = container.querySelector('iframe')!
     expect(frame.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
@@ -147,7 +147,7 @@ describe('preview on screen', () => {
     expect(container.textContent).toBe('')
   })
   it('with a preview, before and after with alt, and the credit', () => {
-    render(<Providers><Preview id="p" preview={{ ...preview, clipe: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} /></Providers>)
+    render(<Providers><Preview id="p" preview={{ ...preview, clip: { ...image('/previas/agencia/clipe.mp4'), segundos: 12 } }} /></Providers>)
     expect(Array.from(document.querySelectorAll('img')).map((i) => i.getAttribute('src'))).toEqual(['/previas/agencia/antes.webp', '/previas/agencia/depois.webp'])
     expect(screen.getAllByRole('button', { name: /^Ampliar: (Sem|Com): / })).toHaveLength(2)
     expect(screen.getByText(/feitas pelo Specialist Agent/)).toBeTruthy()
@@ -159,7 +159,7 @@ describe('preview on screen', () => {
     // "agencia" also shows its real example: the box no longer puts "Ainda sem prévia" next to it.
     for (const id of ['ia-local', 'agencia']) {
       const pack = packById(id)!
-      expect(pack.previa).toBeUndefined()
+      expect(pack.preview).toBeUndefined()
       const { container, unmount } = render(<Providers><PackCard pack={pack} /></Providers>)
       expect(screen.queryByText('Prévia e vídeos')).toBeNull()
       fireEvent.click(screen.getByText('Vídeos de quem usa', { selector: 'summary' }))
@@ -171,14 +171,14 @@ describe('preview on screen', () => {
     }
   })
   it('a pack with no preview and no video has no box at all (R8)', () => {
-    const pack = PACKS.find((p) => !p.previa && packVideos(p, p.mods.flatMap((m) => itemById(m) ?? []), 'pt').length === 0)!
+    const pack = PACKS.find((p) => !p.preview && packVideos(p, p.mods.flatMap((m) => itemById(m) ?? []), 'pt').length === 0)!
     const { container } = render(<Providers><PackCard pack={pack} /></Providers>)
     expect(container.querySelector('details')).toBeNull()
     expect(screen.queryByText('Prévia e vídeos')).toBeNull()
     expect(screen.queryByText('Vídeos de quem usa')).toBeNull()
   })
   it('a pack with a preview: "Prévia e vídeos" holds the preview and the videos, each with its heading', () => {
-    const pack = { ...packById('ia-local')!, previa: preview }
+    const pack = { ...packById('ia-local')!, preview }
     const { container } = render(<Providers><PackCard pack={pack} /></Providers>)
     fireEvent.click(screen.getByText('Prévia e vídeos'))
     expect(screen.getAllByRole('button', { name: /^Ampliar: (Sem|Com): / })).toHaveLength(2)

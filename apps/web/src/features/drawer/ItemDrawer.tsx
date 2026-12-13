@@ -211,7 +211,7 @@ function Overview({ item }: { item: Item }) {
         <InPacks item={item} />
       </dl>
       <Affiliates item={item} v={v} />
-      <Preview preview={item.previa} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
+      <Preview preview={item.preview} id={id(`preview-${item.id}`)} level={level} headingClass={s.h} />
     </>
   )
 }

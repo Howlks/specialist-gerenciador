@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/community',
 }))
 
-const video = (criador: string, canal: string, idioma?: 'pt' | 'en', id = 'abcdefghijk'): CreatorVideo => ({ url: `https://www.youtube.com/watch?v=${id}`, titulo: 't', criador, canal, idioma, verificado: '2026-11-09' })
+const video = (creator: string, channel: string, language?: 'pt' | 'en', id = 'abcdefghijk'): CreatorVideo => ({ url: `https://www.youtube.com/watch?v=${id}`, title: 't', creator, channel, language, checked: '2026-11-09' })
 
 describe('creatorsOf (R15)', () => {
   it('groups by channel (case and trailing slash ignored), counts videos and keeps each item once, in catalog order', () => {

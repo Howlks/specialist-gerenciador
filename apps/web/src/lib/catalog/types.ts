@@ -125,7 +125,7 @@ export interface Item {
   /** Creator videos (YouTube or Instagram), loaded only after the click. */
   videos?: CreatorVideo[]
   /** The same request without and with the item. */
-  previa?: Preview
+  preview?: Preview
   en?: TextsEn
   /** The item's Claude Code plugin in the generated marketplace (site/install-with-ai.md R7). */
   plugin?: { name: string; folder: string }
@@ -169,7 +169,7 @@ export interface Pack {
   mods: string[]
   videos?: CreatorVideo[]
   /** The same request without and with the pack. */
-  previa?: Preview
+  preview?: Preview
   /** The cover the build chose, as a site address: the pack's own file or its theme's (site/pack-cover.md R3). */
   cover?: string
   /** The day the pack entered the catalog (operations/catalog-added-date.md R6). */

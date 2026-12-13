@@ -74,7 +74,7 @@ describe('creator courses', () => {
   })
 
   it('the channels of a catalog are the YouTube and Instagram ones of its videos (R1)', () => {
-    const items = [{ videos: [{ canal: A }, { canal: 'https://vimeo.com/x' }, { canal: '' }] }, {}, { videos: [{ canal: `${B}/` }] }]
+    const items = [{ videos: [{ channel: A }, { channel: 'https://vimeo.com/x' }, { channel: '' }] }, {}, { videos: [{ channel: `${B}/` }] }]
     expect(catalogChannels(items)).toEqual([A, `${B}/`])
   })
 

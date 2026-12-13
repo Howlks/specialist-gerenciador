@@ -4,7 +4,7 @@
 // the same file again with the same rule and keeps only the courses that pass (R3).
 
 export interface CreatorCourse {
-  /** The creator's channel, as the catalog writes it in a video's `canal`, without a trailing slash. */
+  /** The creator's channel, as the catalog writes it in a video's `channel`, without a trailing slash. */
   channel: string
   title: string
   /** The course's sales page, https. */
@@ -123,9 +123,9 @@ export function readCreatorCourses(data: unknown, channels: readonly string[]): 
 /** A channel the creator pages accept (site/community-hub.md R15): YouTube or Instagram, no query, fragment or space. */
 const CHANNEL = /^https:\/\/www\.(youtube|instagram)\.com\/[^\s?#]+$/
 
-/** The channels of the creators in a catalog's items: every video's `canal` on YouTube or Instagram, as written. */
-export function catalogChannels(items: readonly { videos?: readonly { canal?: unknown }[] }[]): string[] {
+/** The channels of the creators in a catalog's items: every video's `channel` on YouTube or Instagram, as written. */
+export function catalogChannels(items: readonly { videos?: readonly { channel?: unknown }[] }[]): string[] {
   const out: string[] = []
-  for (const m of items) for (const v of m.videos ?? []) if (typeof v.canal === 'string' && CHANNEL.test(v.canal.trim().replace(/\/+$/, ''))) out.push(v.canal.trim())
+  for (const m of items) for (const v of m.videos ?? []) if (typeof v.channel === 'string' && CHANNEL.test(v.channel.trim().replace(/\/+$/, ''))) out.push(v.channel.trim())
   return out
 }
