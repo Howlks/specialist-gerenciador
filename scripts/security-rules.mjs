@@ -152,15 +152,15 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   const achados = [...inst.achados];
   const unknownRepo = outsideCatalog && (!stats || !Object.keys(stats).length);
   stats = stats || {};
-  const lic = stats.licenca;
+  const lic = stats.license;
   const push = Date.parse(stats.push || "");
   const stale = !!push && hoje - push > YEAR;
-  const stars = stats.estrelas || 0;
+  const stars = stats.stars || 0;
   if (!unknownRepo) {
     // An official project without an open license follows the company's own terms: it becomes information, not an alert.
     if (!lic) achados.push({ id: "sem-licenca", nivel: item.official ? "info" : FINDING_LEVEL["sem-licenca"] });
     if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) achados.push({ id: "nao-comercial", nivel: "info" });
-    if (stats.arquivado) achados.push({ id: "arquivado", nivel: "risco" });
+    if (stats.archived) achados.push({ id: "arquivado", nivel: "risco" });
     else if (stale) achados.push({ id: "parado", nivel: "atencao" });
     if (stars < limiteEstrelas && !item.official) achados.push({ id: "novo", nivel: "atencao" });
   }
@@ -169,9 +169,9 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   const checks = [
     { id: "origem", ok: inst.origem },
     { id: "licenca", ok: !lic ? (item.official ? null : false) : lic === "NOASSERTION" ? null : OPEN_LICENSES.test(lic) ? true : null },
-    { id: "manutencao", ok: !stats.push ? null : !stats.arquivado && !stale },
+    { id: "manutencao", ok: !stats.push ? null : !stats.archived && !stale },
     { id: "popular", ok: stars >= limiteEstrelas },
-    { id: "comunidade", ok: stats.contribuidores == null ? null : stats.contribuidores >= 3 },
+    { id: "comunidade", ok: stats.contributors == null ? null : stats.contributors >= 3 },
     { id: "oficial", ok: item.official ? true : null },
     { id: "comandos", ok: outsideCatalog && !installationLines(item.i || {}).length ? null : inst.comandos },
     { id: "conteudo", ok: codeWasRead(conteudo) ? !fromCode.some((a) => a.nivel !== "info") : null },

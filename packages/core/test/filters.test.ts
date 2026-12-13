@@ -53,7 +53,7 @@ describe('attributes of each item', () => {
   })
 
   it('what the catalog does not say stays "não informado", never made up', () => {
-    const noLicense = ITEMS.find((e) => !CATALOG.items.find((m) => m.id === e.id)!.gh.licenca)!
+    const noLicense = ITEMS.find((e) => !CATALOG.items.find((m) => m.id === e.id)!.gh.license)!
     expect(noLicense.attrs.license).toEqual([UNKNOWN])
     // Program without models and without Claude: cannot know whether it needs internet or an account.
     expect(one('godot').attrs.network).toEqual([UNKNOWN])

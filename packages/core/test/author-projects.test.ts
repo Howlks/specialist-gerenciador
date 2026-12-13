@@ -61,16 +61,16 @@ describe('the author projects and packs (R16 to R18)', () => {
 
 describe('the public numbers of a project (R19)', () => {
   it('reads stars, the weekly gain with its sign, contributors, last push, license and archived', () => {
-    const gh = { estrelas: 1234, contribuidores: 7, licenca: 'MIT', push: '2026-11-09', arquivado: true }
+    const gh = { stars: 1234, contributors: 7, license: 'MIT', push: '2026-11-09', archived: true }
     expect(projectNumbers({ gh, trending: -3 })).toEqual({ stars: 1234, trending: -3, contributors: 7, push: '2026-11-09', license: 'MIT', archived: true })
-    expect(projectNumbers({ gh: { estrelas: 0, contribuidores: 0 }, trending: 0 })).toEqual({ stars: 0, trending: 0, contributors: 0 })
+    expect(projectNumbers({ gh: { stars: 0, contributors: 0 }, trending: 0 })).toEqual({ stars: 0, trending: 0, contributors: 0 })
   })
 
   it('a missing or broken value is left out, never made 0; not archived says nothing', () => {
-    expect(projectNumbers({ gh: { estrelas: null, contribuidores: -1, licenca: null, push: null, arquivado: false } })).toEqual({})
-    expect(projectNumbers({ gh: { estrelas: '12', contribuidores: 1.5, licenca: ' ', push: '' }, trending: 2.5 })).toEqual({})
+    expect(projectNumbers({ gh: { stars: null, contributors: -1, license: null, push: null, archived: false } })).toEqual({})
+    expect(projectNumbers({ gh: { stars: '12', contributors: 1.5, license: ' ', push: '' }, trending: 2.5 })).toEqual({})
     // GitHub's value for a license it could not identify is not a license name
-    expect(projectNumbers({ gh: { estrelas: 3, licenca: 'NOASSERTION' } })).toEqual({ stars: 3 })
+    expect(projectNumbers({ gh: { stars: 3, license: 'NOASSERTION' } })).toEqual({ stars: 3 })
     expect(projectNumbers({})).toEqual({})
   })
 })

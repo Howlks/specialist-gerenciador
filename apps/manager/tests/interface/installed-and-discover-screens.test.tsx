@@ -213,9 +213,9 @@ describe('"Atualizar tudo" counts only what can update (item 6)', () => {
 })
 
 describe('popular suggestions (item 7)', () => {
-  const item = (id: string, gh: Record<string, unknown> = {}) => ({ id, cats: [], gh: { estrelas: 1000, ...gh } }) as unknown as CatalogItem
+  const item = (id: string, gh: Record<string, unknown> = {}) => ({ id, cats: [], gh: { stars: 1000, ...gh } }) as unknown as CatalogItem
   test('an archived popular item or one that does not run on the PC is not suggested', () => {
-    const itens = [item('superpowers', { arquivado: true }), item('frontend-design'), item('anthropic-skills'), item('claude-hud')]
+    const itens = [item('superpowers', { archived: true }), item('frontend-design'), item('anthropic-skills'), item('claude-hud')]
     const byId = Object.fromEntries(itens.map((m) => [m.id, m]))
     const r = suggestions({ items: itens, packs: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
     expect(r.map((s) => s.item.id)).toEqual(['anthropic-skills', 'claude-hud'])

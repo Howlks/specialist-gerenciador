@@ -91,7 +91,7 @@ function CheckPc() {
   const router = useRouter()
   const count = { ok: 0, slow: 0, no: 0, none: 0 }
   for (const m of ITEMS) {
-    if (!m.env.includes('app') || m.gh.estrelas < STAR_THRESHOLD) continue
+    if (!m.env.includes('app') || m.gh.stars < STAR_THRESHOLD) continue
     const k = verdictOf(m).k
     count[k === 'addon' ? 'ok' : k]++
   }

@@ -39,7 +39,7 @@ export function Suggestions() {
               text={x.pack ? ptx(x.pack, 'pitch') || ptx(x.pack, 'goal') : tx(x.item, 'sub') + '. ' + tx(x.item, 'what')}
               foot={
                 <>
-                  {x.pack ? <span className={s.missing}>{t('sug.missing', x.ids.length)}</span> : <Stars count={x.item.gh?.estrelas || 0} text={fmtNum(x.item.gh?.estrelas)} />}
+                  {x.pack ? <span className={s.missing}>{t('sug.missing', x.ids.length)}</span> : <Stars count={x.item.gh?.stars || 0} text={fmtNum(x.item.gh?.stars)} />}
                   <Button variant="pri" small aria-label={t('a.named', action, title)} onClick={(e) => (e.stopPropagation(), void openPlan(x.ids, 'app'))}>
                     {action}
                   </Button>

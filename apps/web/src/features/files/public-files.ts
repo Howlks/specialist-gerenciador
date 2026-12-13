@@ -144,7 +144,7 @@ interface LlmsItem {
   what?: unknown
   sub?: unknown
   en?: unknown
-  gh?: { licenca?: string | null } | null
+  gh?: { license?: string | null } | null
 }
 
 /**
@@ -175,7 +175,7 @@ export function llmsFullTxt(marca: LlmsBrand, packs: readonly (LlmsPack & { mods
     '',
     ...items.flatMap((m) => {
       const what = oneLine(field(m.en, 'what') || field(m, 'what') || field(m.en, 'sub') || field(m, 'sub'))
-      const license = m.gh?.licenca && m.gh.licenca !== 'NOASSERTION' ? oneLine(m.gh.licenca) : 'not stated'
+      const license = m.gh?.license && m.gh.license !== 'NOASSERTION' ? oneLine(m.gh.license) : 'not stated'
       return [
         `### [${itemName(m)}](${link(itemRoute(m.id))})`,
         '',

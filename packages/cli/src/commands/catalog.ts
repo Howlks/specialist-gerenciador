@@ -69,17 +69,17 @@ function listCatalog(terms: string[], flags: Flags, res: LoadedCatalog): number 
 }
 
 function trustLines(m: CatalogItem, cat: Catalog) {
-  const L = licenseInfo(m.gh.licenca)
-  const trust = [`★ ${fmtStars(m.gh.estrelas)} estrelas`, `${m.gh.contribuidores} contribuidores`]
+  const L = licenseInfo(m.gh.license)
+  const trust = [`★ ${fmtStars(m.gh.stars)} estrelas`, `${m.gh.contributors} contribuidores`]
   if (m.gh.push) trust.push(`atualizado ${relTime(m.gh.push)}`)
-  if (m.gh.criado) trust.push(`criado ${relTime(m.gh.criado)}`)
-  if (m.gh.apoio) trust.push('aceita apoio')
+  if (m.gh.created) trust.push(`criado ${relTime(m.gh.created)}`)
+  if (m.gh.funding) trust.push('aceita apoio')
   field('Confiança', trust.join(' · '))
   field('Licença', `${L.t}. ${L.d}`)
   if (m.house) say(c.yellow(wrap(`Projeto da casa: é do mesmo autor do ${BRAND}. Segue as mesmas regras da vitrine, inclusive o aviso de projeto novo.`, 2)))
   if (isNew(m, cat)) say(c.yellow(wrap(`Projeto novo: tem menos de ${cat.starThreshold} estrelas. Confira o código antes de instalar.`, 2)))
   if (m.gh.push && daysAgo(m.gh.push) > 365) say(c.yellow('  Sem atualização há mais de um ano.'))
-  if (m.gh.arquivado) say(c.yellow('  O autor arquivou este repositório.'))
+  if (m.gh.archived) say(c.yellow('  O autor arquivou este repositório.'))
 }
 
 function showItem(m: CatalogItem, cat: Catalog, index: CatalogIndex, targetOS: OS | null): number {

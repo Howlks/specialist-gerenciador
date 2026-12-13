@@ -220,7 +220,7 @@ describe('Explore, setup and security', () => {
   })
   it('the count of hidden new projects follows the search and the filters', () => {
     const ctx = { now: Date.now(), starThreshold: STAR_THRESHOLD }
-    const added = ITEMS.filter((m) => m.gh.estrelas < STAR_THRESHOLD)
+    const added = ITEMS.filter((m) => m.gh.stars < STAR_THRESHOLD)
     const hidden = (change: object) => filterEntries(ITEM_ENTRIES, { ...emptyFilter(), ...change }, ctx).counts.newProjects
     expect(added.length).toBeGreaterThan(0)
     expect(hidden({})).toBe(added.length)

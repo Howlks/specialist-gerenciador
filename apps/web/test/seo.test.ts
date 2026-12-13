@@ -193,8 +193,8 @@ describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20
       ],
     })
     expect(code).toMatchObject({ '@type': 'SoftwareSourceCode', name: EN.name(item), url: 'https://example.org/items/superpowers', codeRepository: `https://github.com/${item.repo}` })
-    expect(code!.license).toBe(item.gh.licenca || undefined)
-    expect((itemJsonLd(marca, { ...item, gh: { ...item.gh, licenca: null } }) as { '@graph': Record<string, unknown>[] })['@graph'][1]).not.toHaveProperty('license')
+    expect(code!.license).toBe(item.gh.license || undefined)
+    expect((itemJsonLd(marca, { ...item, gh: { ...item.gh, license: null } }) as { '@graph': Record<string, unknown>[] })['@graph'][1]).not.toHaveProperty('license')
     expect(itemJsonLd({ ...marca, url: '' }, item)).toBeNull()
   })
 

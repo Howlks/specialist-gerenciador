@@ -37,7 +37,7 @@ const cat: Catalog = normalizeCatalog({
     { id: 'hud', kind: 'plugin', need: ['claude'], i: { t: 'cmd', c: ['claude plugin install hud@x'] } },
     { id: 'skin', kind: 'mod', need: ['claude'], i: { t: 'cmd', c: ['claude plugin install skin@x'] } },
     { id: 'tool', kind: 'app', need: ['git'], i: { t: 'repo', url: 'https://github.com/a/tool', dir: 'tool' } },
-  ].map((m) => ({ name: m.id, repo: 'a/' + m.id, env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, ...m })),
+  ].map((m) => ({ name: m.id, repo: 'a/' + m.id, env: ['ccpc'], cats: ['codigo'], gh: { stars: 1000 }, ...m })),
 } as unknown as Catalog)
 const index = indexCatalog(cat)
 

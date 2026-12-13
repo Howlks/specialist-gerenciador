@@ -62,7 +62,7 @@ export function blockedReason(m: CatalogItem | null | undefined, label: string, 
 
 export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as const
 
-export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.estrelas || 0) < (cat?.starThreshold ?? 500)
+export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.stars || 0) < (cat?.starThreshold ?? 500)
 
 export const siteUrl = (cat: Catalog | null) => cat?.site || SITE_ORIGIN
 

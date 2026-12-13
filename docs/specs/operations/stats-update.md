@@ -17,7 +17,7 @@ R6. Contributors: `GET /repos/<repo>/contributors?per_page=1&anon=1`, reading th
 R7. Response 403, 429 or 5xx: waits `retry-after` (or 2 s times the attempt) and tries up to 4 times.
 R8. Repository not found: keeps the old data and goes into the "Não encontrados" report. A repository never seen before gets no entry, so the build validation stops until the `repo` field is fixed (`operations/catalog-validation.md` R4).
 R9. A field that did not come keeps the old value; a field that came null becomes null (a license removed, no main language). Support in the REST search does not come, so it keeps the old value.
-R10. `arquivado` is only written when it is true.
+R10. `archived` is only written when it is true.
 R11. The report in the log shows: the 8 biggest known star gains of the week (R21), the newly archived (that were not before), the renamed, the not found and the gains far above the usual pace (R23). With `--revisar <file>`, the renamed, newly archived, not found and far above the pace go to that file as a checkbox list; nothing is written when there is none.
 R12. `atualizadoEm` is the date of the day (YYYY-MM-DD).
 
@@ -36,7 +36,7 @@ R20. The commit step only sees changes to tracked files (`git diff --quiet`): a 
 **Weekly gain**
 R21. Each repository gets `weekGain`: its stars now minus its stars in the previous `data/stats.json`, an integer that can be 0 or negative. A repository with no previous star count (seen for the first time) gets no `weekGain`: the gain is unknown, never the whole count. A repository not found keeps its old data without `weekGain` (R8), so a stale gain is never published. A second run on the same day (`atualizadoEm` equal to today, a manual rerun) adds its difference to the first run's `weekGain`, so the rerun does not wipe the week.
 R22. The build publishes `weekGain` as the catalog item's `trending` (`core/catalog-format.md` R22), and the shared sort order `trending` uses it (`core/filters-and-search.md` R4).
-R23. A gain far above the usual pace goes to curation: `weekGain` of at least `SPIKE_MIN` (50) and at least `SPIKE_FACTOR` (5) times the usual weekly pace, which is the previous star count divided by the weeks from `criado` to the previous run's `atualizadoEm` (at least 1 week). Without `criado` or the previous date the pace is unknown and nothing is listed. The review file gets the section "Subida fora do ritmo" (Gain far above the usual pace), one line per repository with the gain and the pace, from the biggest gain, so curation checks a sudden jump (a launch, a viral post or bought stars) before it shows as trending. Nothing is hidden automatically.
+R23. A gain far above the usual pace goes to curation: `weekGain` of at least `SPIKE_MIN` (50) and at least `SPIKE_FACTOR` (5) times the usual weekly pace, which is the previous star count divided by the weeks from `created` to the previous run's `atualizadoEm` (at least 1 week). Without `created` or the previous date the pace is unknown and nothing is listed. The review file gets the section "Subida fora do ritmo" (Gain far above the usual pace), one line per repository with the gain and the pace, from the biggest gain, so curation checks a sudden jump (a launch, a viral post or bought stars) before it shows as trending. Nothing is hidden automatically.
 
 ## Files
 

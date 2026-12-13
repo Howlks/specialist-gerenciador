@@ -68,7 +68,7 @@ export function pluginStatus(entry: Pick<Entry, 'version' | 'commit'>, avail: { 
 /** Catalog signals: project archived or without changes for more than a year. */
 export function catalogStatus(item: Pick<CatalogItem, 'gh'> | null | undefined, now = Date.now()): StatusInfo | null {
   if (!item) return null
-  if (item.gh?.arquivado) return { status: S.DEAD, reason: 'archived' }
+  if (item.gh?.archived) return { status: S.DEAD, reason: 'archived' }
   const push = Date.parse(item.gh?.push || '')
   if (push && now - push > YEAR) return { status: S.STALE, reason: 'stale', since: item.gh.push || undefined }
   return null

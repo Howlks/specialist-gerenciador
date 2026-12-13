@@ -228,7 +228,7 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
 
   // Size: the free space the item asks for (with models), or the repository when it is the only thing downloaded.
   const disk = typeof m.disk === 'number' && m.disk > 0 ? m.disk * 1024 : null
-  const repoKb = typeof gh.tamanho === 'number' && gh.tamanho >= 0 ? gh.tamanho : null
+  const repoKb = typeof gh.size === 'number' && gh.size >= 0 ? gh.size : null
   const sizeMb = disk ?? (!hasModels && repoKb != null && downloadsRepository(m) ? Math.max(0.01, repoKb / 1024) : null)
 
   const offline = m.offline === 1 || m.offline === true ? true : m.offline === 0 || m.offline === false ? false : null
@@ -245,20 +245,20 @@ export function itemAttributes(item: CatalogItem, cat: Pick<Catalog, 'packs'>, b
     env: [...m.env],
     os: SYSTEMS.filter((o) => !m.os || m.os[o as OS]),
     gpu: gpusOf(m, byId),
-    license: [gh.licenca || UNKNOWN],
+    license: [gh.license || UNKNOWN],
     security: [level || UNKNOWN],
     media,
-    language: [typeof gh.linguagem === 'string' && gh.linguagem ? gh.linguagem : UNKNOWN],
+    language: [typeof gh.language === 'string' && gh.language ? gh.language : UNKNOWN],
     size: [sizeBand(sizeMb)],
     network: [network],
     access: [access],
-    stars: gh.estrelas || 0,
-    contributors: gh.contribuidores || 0,
+    stars: gh.stars || 0,
+    contributors: gh.contributors || 0,
     trending: Number.isInteger(m.trending) ? (m.trending as number) : null,
     push: toTime(gh.push),
-    created: toTime(gh.criado),
+    created: toTime(gh.created),
     sizeMb,
-    funding: !!gh.apoio,
+    funding: !!gh.funding,
   }
 }
 

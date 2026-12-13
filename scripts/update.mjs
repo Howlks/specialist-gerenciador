@@ -61,14 +61,14 @@ async function viaGraphQL(list) {
       if (!x) return;
       data[r] = {
         nomeAtual: x.nameWithOwner,
-        estrelas: x.stargazerCount,
-        apoio: (x.fundingLinks || []).length > 0,
-        licenca: x.licenseInfo?.spdxId || null,
+        stars: x.stargazerCount,
+        funding: (x.fundingLinks || []).length > 0,
+        license: x.licenseInfo?.spdxId || null,
         push: x.pushedAt?.slice(0, 10) || null,
-        criado: x.createdAt?.slice(0, 10) || null,
-        arquivado: !!x.isArchived,
-        linguagem: x.primaryLanguage?.name || null,
-        tamanho: Number.isFinite(x.diskUsage) ? x.diskUsage : null,
+        created: x.createdAt?.slice(0, 10) || null,
+        archived: !!x.isArchived,
+        language: x.primaryLanguage?.name || null,
+        size: Number.isFinite(x.diskUsage) ? x.diskUsage : null,
       };
     });
   }
@@ -78,13 +78,13 @@ async function viaGraphQL(list) {
 // A repository as the REST API returns it (search or /repos), in the stats format. Support does not come (R4).
 const fromRest = (it) => ({
   nomeAtual: it.full_name,
-  estrelas: it.stargazers_count,
-  licenca: it.license?.spdx_id || null,
+  stars: it.stargazers_count,
+  license: it.license?.spdx_id || null,
   push: it.pushed_at?.slice(0, 10) || null,
-  criado: it.created_at?.slice(0, 10) || null,
-  arquivado: !!it.archived,
-  linguagem: it.language || null,
-  tamanho: Number.isFinite(it.size) ? it.size : null,
+  created: it.created_at?.slice(0, 10) || null,
+  archived: !!it.archived,
+  language: it.language || null,
+  size: Number.isFinite(it.size) ? it.size : null,
 });
 
 // REST search: 6 repositories per query (plan B, also works without GraphQL). The search only finds a repository by its
@@ -175,29 +175,29 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
       return;
     }
     if (n.nomeAtual && n.nomeAtual.toLowerCase() !== repo.toLowerCase()) report.renomeados.push(`${repo} -> ${n.nomeAtual}`);
-    if (n.arquivado && !previousRepo.arquivado) report.arquivados.push(repo);
+    if (n.archived && !previousRepo.archived) report.arquivados.push(repo);
     // Only a known gain: a repository seen for the first time has no previous count to compare with.
     let weekGain;
-    if (Number.isInteger(n.estrelas) && Number.isInteger(previousRepo.estrelas)) {
-      const gain = n.estrelas - previousRepo.estrelas;
+    if (Number.isInteger(n.stars) && Number.isInteger(previousRepo.stars)) {
+      const gain = n.stars - previousRepo.stars;
       weekGain = sameDay && Number.isInteger(previousRepo.weekGain) ? previousRepo.weekGain + gain : gain;
     }
     if (weekGain > 0) report.subiram.push([repo, weekGain]);
     const field = (key) => (n[key] !== undefined ? n[key] : previousRepo[key] ?? null);
     if (weekGain >= SPIKE_MIN) {
-      const pace = usualPace(previousRepo.estrelas, field("criado"), previousStats.atualizadoEm);
+      const pace = usualPace(previousRepo.stars, field("created"), previousStats.atualizadoEm);
       if (pace !== null && weekGain >= SPIKE_FACTOR * pace) report.offPace.push([repo, weekGain, Math.round(pace)]);
     }
     final.repos[repo] = {
-      estrelas: n.estrelas ?? previousRepo.estrelas ?? 0,
-      contribuidores: contribs[i] ?? previousRepo.contribuidores ?? 0,
-      apoio: n.apoio ?? previousRepo.apoio ?? false,
-      licenca: field("licenca"),
+      stars: n.stars ?? previousRepo.stars ?? 0,
+      contributors: contribs[i] ?? previousRepo.contributors ?? 0,
+      funding: n.funding ?? previousRepo.funding ?? false,
+      license: field("license"),
       push: field("push"),
-      criado: field("criado"),
-      linguagem: field("linguagem"),
-      tamanho: field("tamanho"),
-      ...(n.arquivado ? { arquivado: true } : {}),
+      created: field("created"),
+      language: field("language"),
+      size: field("size"),
+      ...(n.archived ? { archived: true } : {}),
       ...(weekGain !== undefined ? { weekGain } : {}),
     };
   });

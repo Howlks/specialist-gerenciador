@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Install with your AI, slice 4 (done): skill `.zip` files built at publish time from the analyzed commit, only MIT-like licenses and fully read files, offered in the Claude chat row with the upload steps (`specs/site/install-with-ai.md` R14 to R16) · #351
+- 2026-12-13 · English names, slice 6: the repository stats (`gh.stars`, `contributors`, `funding`, `license`, `created`, `archived`, `language`, `size`) and the stats file keys, with the newsletter comparing from the first commit with them (`specs/planned/english-names.md` R21) · #352
+- 2026-12-12 · Install with your AI, slice 4 (done): skill `.zip` files built at publish time from the analyzed commit, only MIT-like licenses and fully read files, offered in the Claude chat row with the upload steps (`specs/site/install-with-ai.md` R14 to R16) · #351 · 3.58.0
 - 2026-12-12 · English names, slice 5: advanced use on items and packs (`advanced`, `risk`, `network`, `en.risk`, `en.network`), also written by the risk gate (`specs/planned/english-names.md` R20) · #350 · 3.57.1
 - 2026-12-12 · Install with your AI, slice 3: the `mcp` item field and the "Abrir no Cursor" / "Abrir no VS Code" links, with the command or address shown whole (`specs/site/install-with-ai.md` R12, R13) · #349 · 3.57.0
 - 2026-12-12 · English names, slice 4: the media keys (`videos[]` `title`, `creator`, `channel`, `language`, `checked`; `preview` and its fields) (`specs/planned/english-names.md` R19) · #347 · 3.56.1
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · Manager usability review 2: Fila, Uso, Meu PC, Ajustes, Na web and the menu, with the current screen kept in view in a narrow window, "Copiado" only when the copy worked, named buttons for screen readers, the memory field with its unit and feedback, and settings that say when saving failed (`specs/manager/job-queue.md` R31, `specs/manager/usage.md` R28 and R29, `specs/manager/my-pc.md` R12 and R17, `specs/manager/settings.md` R21 and R22, `specs/manager/on-the-web.md` R23) · #344 · 3.55.1
 - 2026-12-12 · Install with your AI, slice 1: the site asks which AI the user has once (`ia` in the local state) and shows the path that AI takes: the one-click manager links, the whole Claude Code commands with the seal and a copy button, "Já vem no Claude", or "Sem caminho nesta IA" (`specs/site/install-with-ai.md`) · #343 · 3.55.0
 - 2026-12-12 · The site names its category, "package manager for AI coding agents", in titles, per-page descriptions, structured data, `llms.txt` and the new `llms-full.txt`, the README and the npm description (`specs/site/seo.md` R1 to R5, R19 to R21) · #342 · 3.54.0
-- 2026-12-12 · Maintenance off: the site is open again (`specs/site/maintenance-mode.md`) · #341

@@ -270,10 +270,10 @@ async function main() {
       const repo = queue.shift();
       const before = data.conteudo[repo];
       // Over the size limit: not cloned, marked as skipped and looked at again on the next run (R25).
-      if (overSizeLimit(sizes[repo]?.tamanho, limitKb)) {
+      if (overSizeLimit(sizes[repo]?.size, limitKb)) {
         data.conteudo[repo] = skippedRecord(before, { today, rules: RULES_VERSION });
         skippedBySize++;
-        console.log(`-  ${repo} (pulado: ${sizes[repo].tamanho} KB, acima de ${limitKb} KB)`);
+        console.log(`-  ${repo} (pulado: ${sizes[repo].size} KB, acima de ${limitKb} KB)`);
         continue;
       }
       const commit = await head(repo);

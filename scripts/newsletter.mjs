@@ -75,8 +75,8 @@ export function compare(before, now) {
   diff.packsOut = [...packsWere.values()].filter((p) => !packsAre.has(p.id)).map(({ id, name }) => ({ id, name })).sort(byId);
   // One line per repository of today's catalog, and only with a count of stars in the stats of both sides.
   for (const repo of new Set([...is.values()].map((item) => item.repo))) {
-    const old = before.stats.repos?.[repo]?.estrelas;
-    const total = now.stats.repos?.[repo]?.estrelas;
+    const old = before.stats.repos?.[repo]?.stars;
+    const total = now.stats.repos?.[repo]?.stars;
     if (Number.isInteger(old) && Number.isInteger(total) && total > old) diff.rising.push({ repo, gain: total - old, total });
   }
   diff.rising.sort((a, b) => b.gain - a.gain || (a.repo < b.repo ? -1 : 1));
@@ -223,21 +223,24 @@ function dataCommit(git) {
  * to the path of then.
  */
 /**
- * `commit` itself when its catalog has the English envelope (`items`); otherwise the first commit after it, on this
- * branch's own line, whose catalog has it (weekly-newsletter R6). Without one, `commit`.
+ * `commit` itself when its catalog has the English envelope (`items`) and its stats the English keys (a repository
+ * with `stars`, or none); otherwise the first commit after it, on this branch's own line, that has both
+ * (weekly-newsletter R6). Without one, `commit`.
  */
-function sinceEnglishEnvelope(git, commit) {
-  const hasItems = (c) => {
+function sinceEnglishKeys(git, commit) {
+  const english = (c) => {
     try {
-      const path = namesAt(git, c).get("data/catalog.json") ?? "data/catalog.json";
-      return Array.isArray(JSON.parse(git(["show", `${c}:./${path}`])).items);
+      const names = namesAt(git, c);
+      const read = (file) => JSON.parse(git(["show", `${c}:./${names.get(file) ?? file}`]));
+      const repos = Object.values(read("data/stats.json").repos ?? {});
+      return Array.isArray(read("data/catalog.json").items) && (!repos.length || repos.some((r) => Number.isInteger(r?.stars)));
     } catch {
       return false;
     }
   };
-  if (hasItems(commit)) return commit;
+  if (english(commit)) return commit;
   const later = git(["rev-list", "--reverse", "--first-parent", `${commit}..HEAD`]).split("\n").filter(Boolean);
-  return later.find(hasItems) ?? commit;
+  return later.find(english) ?? commit;
 }
 
 function namesAt(git, commit) {
@@ -277,9 +280,10 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
       throw new Error("git could not read the history");
     }
     if (!commit) throw new Error("no commit made at least 7 days ago");
-    // A catalog from before the English envelope (english-names R18) has no `items`: compare from the first commit of
-    // this line whose catalog has it, so a renamed key never makes every item and pack read as new.
-    commit = sinceEnglishEnvelope(git, commit);
+    // A catalog from before the English envelope (english-names R18) has no `items`, and stats from before R21 no
+    // `stars`: compare from the first commit of this line that has both, so a renamed key never makes every item and
+    // pack read as new, nor every seal as changed.
+    commit = sinceEnglishKeys(git, commit);
     at = namesAt(git, commit);
     const short = commit.slice(0, 9);
     const diff = compare(load((file) => git(["show", `${commit}:./${at.get(`data/${file}`) ?? `data/${file}`}`]), `the commit ${short}`), today);

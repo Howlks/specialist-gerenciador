@@ -379,7 +379,7 @@ describe('catalog without its top-level lists (catalog-validation R15)', () => {
     const refused = [`item ${catalog.items[0].id}: sem estatísticas para ${repo} (repositório não encontrado?)`]
     expect(statsErrors({})).toEqual(refused)
     expect(statsErrors(undefined)).toEqual(refused)
-    expect(statsErrors({ estrelas: '10' })).toEqual(refused)
+    expect(statsErrors({ stars: '10' })).toEqual(refused)
   })
   it('stops the data build with the list', () => {
     expect(() => generateData({ catalogo: { version: 1 }, estatisticas: read('data/stats.json'), config })).toThrow(/falta a lista "items"/)

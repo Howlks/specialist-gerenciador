@@ -107,7 +107,7 @@ function OpenDrawer({ target }: { target: { key: string } | { id: string } }) {
           {m?.official ? <Tag tone="official">{t('official')}</Tag> : null}
           {isAdvancedItem(m, catalog.packs) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
           {e?.enabled === false && <Tag tone="off">{t('off')}</Tag>}
-          {m && <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />}
+          {m && <Stars count={m.gh?.stars || 0} text={fmtNum(m.gh?.stars)} />}
         </>
       }
       nav={<Tabs label={t('dr.tabs')} tabs={tabs} active={tab} onPick={setPicked} idPrefix={TAB_PREFIX} panelId={PANEL} />}

@@ -195,21 +195,21 @@ test("risk: a regular pack whose items are all at risk becomes advanced use with
 
 test("seal: 8 checks, level from the worst finding and the curation review on top", () => {
   const item = { id: "x", repo: "dono/x", kind: "plugin", i: { t: "cmd", c: ["claude plugin marketplace add dono/x", "claude plugin install x@x"] } };
-  const stats = { estrelas: 900, contribuidores: 5, licenca: "MIT", push: "2026-10-20" };
+  const stats = { stars: 900, contributors: 5, license: "MIT", push: "2026-10-20" };
   const hoje = Date.parse("2026-11-01");
   const seg = buildSecurity({ item, stats, conteudo: { verificadoEm: "2026-11-01", commit: "abc", achados: [{ id: "hooks", nivel: "info" }] }, hoje });
   assert.deepEqual(seg.checks.map((c) => c.id), CHECKS);
   assert.equal(seg.nivel, "ok");
   assert.equal(seg.checks.find((c) => c.id === "conteudo").ok, true);
-  const fresh = buildSecurity({ item, stats: { ...stats, estrelas: 50 }, hoje });
+  const fresh = buildSecurity({ item, stats: { ...stats, stars: 50 }, hoje });
   assert.equal(fresh.nivel, "atencao");
   const stale = buildSecurity({ item, stats: { ...stats, push: "2025-01-01" }, hoje });
   assert.ok(ids(stale.achados).includes("parado"));
-  const archived = buildSecurity({ item, stats: { ...stats, arquivado: true }, hoje });
+  const archived = buildSecurity({ item, stats: { ...stats, archived: true }, hoje });
   assert.equal(archived.nivel, "risco");
-  const officialWithoutLicense = buildSecurity({ item: { ...item, official: 1 }, stats: { ...stats, licenca: null }, hoje });
+  const officialWithoutLicense = buildSecurity({ item: { ...item, official: 1 }, stats: { ...stats, license: null }, hoje });
   assert.equal(officialWithoutLicense.nivel, "ok");
-  const reviewed = buildSecurity({ item, stats: { ...stats, estrelas: 50 }, revisao: { nivel: "ok", nota: "conferido" }, hoje });
+  const reviewed = buildSecurity({ item, stats: { ...stats, stars: 50 }, revisao: { nivel: "ok", nota: "conferido" }, hoje });
   assert.equal(reviewed.revisado.nivel, "ok");
   assert.equal(reviewed.revisado.bloqueado, undefined, "a review without bloqueado does not block");
   assert.equal(overallLevel([{ nivel: "info" }]), "ok");
@@ -217,7 +217,7 @@ test("seal: 8 checks, level from the worst finding and the curation review on to
 
 test("seal: a review with bloqueado writes it, with and without nivel (security-phase-2 R13)", async () => {
   const item = { id: "x", repo: "dono/x", kind: "plugin", i: { t: "cmd", c: ["claude plugin marketplace add dono/x", "claude plugin install x@x"] } };
-  const stats = { estrelas: 50, contribuidores: 5, licenca: "MIT", push: "2026-10-20" };
+  const stats = { stars: 50, contributors: 5, license: "MIT", push: "2026-10-20" };
   const hoje = Date.parse("2026-11-01");
   const withLevel = buildSecurity({ item, stats, revisao: { nivel: "risco", bloqueado: true, nota: "motivo", notaEn: "reason" }, hoje });
   assert.deepEqual(withLevel.revisado, { nivel: "risco", nota: "motivo", notaEn: "reason", bloqueado: true });
@@ -686,7 +686,7 @@ test("tok: the build writes each item's token estimate from its repository's rec
 
 test("coverage: conteudo is null with nothing read; cobertura and via in the four cases (catalog-security R3, R26)", () => {
   const item = { id: "x", repo: "dono/x", kind: "app", i: { t: "cmd", c: ["npm i -g x"] } };
-  const stats = { estrelas: 900, contribuidores: 5, licenca: "MIT", push: "2026-10-20" };
+  const stats = { stars: 900, contributors: 5, license: "MIT", push: "2026-10-20" };
   const hoje = Date.parse("2026-11-01");
   const opts = { today: "2026-11-01", rules: RULES_VERSION };
   const zero = { grandes: 0, limite: 0, binarios: 0, fonte: 0 };
@@ -1009,13 +1009,13 @@ test("seal outside the catalog: no reputation finding or check without stats; to
   assert.equal(withLine.checks.find((c) => c.id === "conteudo").ok, false);
   assert.deepEqual(ids(withLine.achados), ["sudo", "injecao"]);
   // An address with stats from GitHub: the same as the rules of today, except comandos with no install line.
-  const address = buildSecurity({ item: { id: "fora", repo: "dono/x", kind: "skill", i: {} }, stats: { estrelas: 900, licenca: "MIT", push: "2026-10-20" }, hoje, outsideCatalog: true });
+  const address = buildSecurity({ item: { id: "fora", repo: "dono/x", kind: "skill", i: {} }, stats: { stars: 900, license: "MIT", push: "2026-10-20" }, hoje, outsideCatalog: true });
   assert.deepEqual(address.checks.filter((c) => c.ok === null).map((c) => c.id), ["origem", "comunidade", "oficial", "comandos", "conteudo"]);
   const item = { id: "fora", repo: "dono/x", kind: "plugin", i: { t: "cmd", c: ["claude plugin marketplace add dono/x"] } };
-  for (const stats of [{ estrelas: 12, licenca: null, push: "2024-01-01" }, { estrelas: 900, licenca: "MIT", push: "2026-10-20", arquivado: true }]) {
+  for (const stats of [{ stars: 12, license: null, push: "2024-01-01" }, { stars: 900, license: "MIT", push: "2026-10-20", archived: true }]) {
     assert.deepEqual(buildSecurity({ item, stats, hoje, outsideCatalog: true, limiteEstrelas: 300 }), buildSecurity({ item, stats, hoje, limiteEstrelas: 300 }));
   }
-  assert.ok(ids(buildSecurity({ item, stats: { estrelas: 12, push: "2024-01-01" }, hoje, outsideCatalog: true }).achados).includes("sem-licenca"));
+  assert.ok(ids(buildSecurity({ item, stats: { stars: 12, push: "2024-01-01" }, hoje, outsideCatalog: true }).achados).includes("sem-licenca"));
   // Without the option, empty stats keep the catalog rules of before: sem-licenca and novo, no license and not popular,
   // maintenance and community not checked, and comandos true with no install line.
   const ok = (s, id) => s.checks.find((c) => c.id === id).ok;
@@ -1030,10 +1030,10 @@ test("seal outside the catalog: no reputation finding or check without stats; to
   assert.equal(ok(official, "licenca"), null);
   assert.equal(ok(official, "origem"), true);
   // Without the option, a stale or archived repository below the star limit still gives its findings.
-  const stale = buildSecurity({ item, stats: { estrelas: 12, licenca: "MIT", push: "2024-01-01" }, hoje });
+  const stale = buildSecurity({ item, stats: { stars: 12, license: "MIT", push: "2024-01-01" }, hoje });
   assert.deepEqual(ids(stale.achados), ["parado", "novo"]);
   assert.equal(ok(stale, "manutencao"), false);
-  assert.deepEqual(ids(buildSecurity({ item, stats: { estrelas: 12, licenca: "CC-BY-NC-4.0", push: "2026-10-20", arquivado: true }, hoje }).achados), ["nao-comercial", "arquivado", "novo"]);
+  assert.deepEqual(ids(buildSecurity({ item, stats: { stars: 12, license: "CC-BY-NC-4.0", push: "2026-10-20", archived: true }, hoje }).achados), ["nao-comercial", "arquivado", "novo"]);
 });
 
 test("shared reading: FINDING_LEVEL, CODE and IGNORE are exported and agree with FINDING_IDS (analyze-outside-item Files)", () => {

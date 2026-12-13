@@ -47,7 +47,7 @@ const cmds = (steps: Step[]) => steps.flatMap((s) => (s.type === 'shell' ? [s.cm
 // Small made-up catalog, for cases the real catalog does not have.
 function fakeCatalog(items: Record<string, unknown>[], packs: unknown[] = []): Catalog {
   const base = { version: 1, starThreshold: 500, categories: { codigo: 'Código' }, kinds: { plugin: 'Plugin', app: 'Programa' }, environments: { ccpc: { name: 'Claude Code no PC', short: 'Code no PC' }, app: { name: 'Programa no PC', short: 'Programa' } }, prerequisites: { claude: 'Claude Code', git: 'Git' } }
-  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { estrelas: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs }
+  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'plugin', env: ['ccpc'], cats: ['codigo'], gh: { stars: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs }
   return normalizeCatalog(full as unknown as Catalog)
 }
 

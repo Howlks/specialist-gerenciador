@@ -26,15 +26,15 @@ export function suggestions(cat: Catalog, byId: Record<string, CatalogItem>, hav
   const score = (m: CatalogItem) => m.cats.reduce((s, c) => s + (cats[c] || 0), 0)
   const taken = new Set(out.map((o) => o.item.id))
   cat.items
-    .filter((m) => !have.has(m.id) && !taken.has(m.id) && !m.gh?.arquivado && fits(m) && m.cats.some((c) => cats[c]))
-    .sort((a, b) => score(b) - score(a) || (b.gh?.estrelas || 0) - (a.gh?.estrelas || 0))
+    .filter((m) => !have.has(m.id) && !taken.has(m.id) && !m.gh?.archived && fits(m) && m.cats.some((c) => cats[c]))
+    .sort((a, b) => score(b) - score(a) || (b.gh?.stars || 0) - (a.gh?.stars || 0))
     .slice(0, 4 - out.length)
     .forEach((m) => out.push({ why: 'related', item: m, ids: [m.id] }))
   if (out.length < 3) {
     // Like the similar ones: only what runs on the PC and was not archived.
     POPULAR.filter((id) => {
       const m = byId[id]
-      return !!m && !have.has(id) && !out.some((o) => o.item.id === id) && !m.gh?.arquivado && fits(m)
+      return !!m && !have.has(id) && !out.some((o) => o.item.id === id) && !m.gh?.archived && fits(m)
     })
       .slice(0, 4 - out.length)
       .forEach((id) => out.push({ why: 'popular', item: byId[id]!, ids: [id] }))

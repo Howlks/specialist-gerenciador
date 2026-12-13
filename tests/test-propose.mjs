@@ -115,7 +115,7 @@ test("reading: the commit is the clone's rev-parse HEAD, the temp folder goes aw
   assert.equal(await repoFacts("dono/repo", { token: "t", fetch: async () => { throw new Error("offline"); } }), null);
   assert.equal(await repoFacts("dono/repo", { token: "", fetch: async () => assert.fail("no token, no request") }), null);
   const answers = [{ ok: true, json: async () => ({ data: { repository: { nameWithOwner: "Dono/Repo", stargazerCount: 7, isArchived: false, pushedAt: "2026-12-01T00:00:00Z", licenseInfo: { spdxId: "MIT" } } } }) }, { ok: true, headers: { get: () => '<https://api.github.com/x?per_page=1&page=4>; rel="last"' } }];
-  assert.deepEqual(await repoFacts("dono/repo", { token: "t", fetch: async () => answers.shift() }), { nomeAtual: "Dono/Repo", estrelas: 7, licenca: "MIT", push: "2026-12-01", arquivado: false, contribuidores: 4 });
+  assert.deepEqual(await repoFacts("dono/repo", { token: "t", fetch: async () => answers.shift() }), { nomeAtual: "Dono/Repo", stars: 7, license: "MIT", push: "2026-12-01", archived: false, contributors: 4 });
 });
 
 const market = (plugins, name = "mkt") => ({ caminho: ".claude-plugin/marketplace.json", texto: JSON.stringify({ name, plugins }) });

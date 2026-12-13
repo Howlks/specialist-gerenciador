@@ -62,13 +62,13 @@ export async function repoFacts(repo, { token = "", fetch: fetchImpl = globalThi
     const r = await fetchImpl(`${API}/graphql`, { method: "POST", headers, body: JSON.stringify({ query, variables: { owner, name } }), signal: AbortSignal.timeout(15000) });
     const x = r?.ok ? (await r.json())?.data?.repository : null;
     if (!x) return null;
-    const facts = { nomeAtual: x.nameWithOwner, estrelas: x.stargazerCount, licenca: x.licenseInfo?.spdxId || null, push: x.pushedAt?.slice(0, 10) || null, arquivado: !!x.isArchived, contribuidores: null };
+    const facts = { nomeAtual: x.nameWithOwner, stars: x.stargazerCount, license: x.licenseInfo?.spdxId || null, push: x.pushedAt?.slice(0, 10) || null, archived: !!x.isArchived, contributors: null };
     try {
       const c = await fetchImpl(`${API}/repos/${repo}/contributors?per_page=1&anon=1`, { headers, signal: AbortSignal.timeout(15000) });
       if (c?.ok) {
         const last = /[?&]page=(\d+)>; rel="last"/.exec(c.headers?.get?.("link") || "");
         const list = last ? null : await c.json();
-        facts.contribuidores = last ? Number(last[1]) : Array.isArray(list) ? list.length : null;
+        facts.contributors = last ? Number(last[1]) : Array.isArray(list) ? list.length : null;
       }
     } catch {
       // The count stays null: "não conferido".
@@ -172,11 +172,11 @@ function factLines(facts) {
   const v = (x) => (facts && x != null ? String(x) : NOT_CHECKED);
   return [
     "**GitHub facts · Fatos do GitHub**",
-    `- Stars · Estrelas: ${v(facts?.estrelas)}`,
-    `- License · Licença: ${facts ? (facts.licenca && NAME_RE.test(facts.licenca) ? facts.licenca : "none · nenhuma") : NOT_CHECKED}`,
+    `- Stars · Estrelas: ${v(facts?.stars)}`,
+    `- License · Licença: ${facts ? (facts.license && NAME_RE.test(facts.license) ? facts.license : "none · nenhuma") : NOT_CHECKED}`,
     `- Last push · Último push: ${v(facts?.push)}`,
-    `- Archived · Arquivado: ${facts ? (facts.arquivado ? "yes · sim" : "no · não") : NOT_CHECKED}`,
-    `- Contributors · Contribuidores: ${v(facts?.contribuidores)}`,
+    `- Archived · Arquivado: ${facts ? (facts.archived ? "yes · sim" : "no · não") : NOT_CHECKED}`,
+    `- Contributors · Contribuidores: ${v(facts?.contributors)}`,
     "",
   ];
 }

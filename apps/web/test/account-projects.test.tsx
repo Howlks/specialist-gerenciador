@@ -22,11 +22,11 @@ const KEY = STORAGE_KEYS.githubLogin
 
 // Real catalog items with the author fields of the test: the names, ids and routes stay real.
 const [A, B, C, D, E, F] = ITEMS
-const gh = (x: Partial<Item['gh']>): Item['gh'] => ({ estrelas: 0, contribuidores: 0, apoio: false, licenca: null, push: null, criado: null, arquivado: false, ...x })
+const gh = (x: Partial<Item['gh']>): Item['gh'] => ({ stars: 0, contributors: 0, funding: false, license: null, push: null, created: null, archived: false, ...x })
 const FAKE: Item[] = [
-  { ...A!, repo: 'ana-dev/alpha', claim: { login: 'Ana-Dev', since: '2026-11-01', reviewedAt: '2026-11-20' }, gh: gh({ estrelas: 1234, contribuidores: 1, licenca: 'MIT', push: '2026-11-09', arquivado: true }), trending: -3 },
-  { ...B!, repo: 'some-org/beta', claim: { login: 'ana-dev', since: '2026-11-02' }, gh: { ...gh({}), estrelas: null as unknown as number, contribuidores: undefined as unknown as number }, trending: undefined },
-  { ...C!, repo: 'ANA-DEV/gamma', claim: undefined, gh: gh({ estrelas: 7, contribuidores: 2 }), trending: 12 },
+  { ...A!, repo: 'ana-dev/alpha', claim: { login: 'Ana-Dev', since: '2026-11-01', reviewedAt: '2026-11-20' }, gh: gh({ stars: 1234, contributors: 1, license: 'MIT', push: '2026-11-09', archived: true }), trending: -3 },
+  { ...B!, repo: 'some-org/beta', claim: { login: 'ana-dev', since: '2026-11-02' }, gh: { ...gh({}), stars: null as unknown as number, contributors: undefined as unknown as number }, trending: undefined },
+  { ...C!, repo: 'ANA-DEV/gamma', claim: undefined, gh: gh({ stars: 7, contributors: 2 }), trending: 12 },
   { ...D!, repo: 'ana-dev/delta', claim: { login: 'bruno', since: '2026-11-03' } },
   { ...E!, repo: 'bruno/epsilon', claim: undefined },
   { ...F!, repo: 'carla/zeta', claim: undefined },

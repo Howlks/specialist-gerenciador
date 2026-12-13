@@ -10,18 +10,18 @@ import { newsletterIssues, newsletterWithCommit as withCommit, readNewsletter } 
 import { compare, draft, main, sections } from "../scripts/newsletter.mjs";
 
 const SITE = "https://site.example";
-const item = (id, { name = id, repo = `o/${id}`, nivel = "ok", revisado, achados = [], arquivado = false } = {}) => ({
+const item = (id, { name = id, repo = `o/${id}`, nivel = "ok", revisado, achados = [], archived = false } = {}) => ({
   id,
   name,
   repo,
-  gh: { arquivado },
+  gh: { archived },
   seg: { nivel, achados, ...(revisado ? { revisado: { nivel: revisado } } : {}) },
 });
 const pack = (id, name) => ({ id, name });
 /** One side of the comparison: a public catalog and the stars of its repositories. */
 const side = (items, packs = [], stars = {}, atualizadoEm = "2026-12-09") => ({
   catalog: { items, packs },
-  stats: { atualizadoEm, repos: Object.fromEntries(Object.entries(stars).map(([repo, estrelas]) => [repo, { estrelas }])) },
+  stats: { atualizadoEm, repos: Object.fromEntries(Object.entries(stars).map(([repo, count]) => [repo, { stars: count }])) },
 });
 const text = (...lines) => `${lines.join("\n")}\n`;
 
@@ -34,7 +34,7 @@ const BEFORE = side(
 const NOW = side(
   [
     item("alpha", { nivel: "atencao", achados: [{ id: "parado", nivel: "atencao", trecho: "SECRET", linha: 3 }, { id: "binario", nivel: "info", arquivo: "a.so" }] }),
-    item("beta", { nivel: "risco", arquivado: true, achados: [{ id: "sem-licenca", nivel: "atencao" }, { id: "arquivado", nivel: "risco" }] }),
+    item("beta", { nivel: "risco", archived: true, achados: [{ id: "sem-licenca", nivel: "atencao" }, { id: "arquivado", nivel: "risco" }] }),
     item("gamma", { name: "Gamma [beta]", nivel: "atencao" }),
   ],
   [pack("um", "Pack Um"), pack("tres", "Pack Três")],
@@ -250,7 +250,7 @@ const CONFIG = { marca: { nome: "Made Up", url: "https://site.example/" } };
 /** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
 const dataOf = ({ ids, day, stars, seguranca = { versao: 1, conteudo: {} }, revisao = {}, config = CONFIG }) => ({
   "catalog.json": { items: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), packs: [] },
-  "stats.json": { atualizadoEm: day, repos: Object.fromEntries(Object.entries(stars).map(([id, estrelas]) => [`o/${id}`, { estrelas, licenca: "MIT", push: day }])) },
+  "stats.json": { atualizadoEm: day, repos: Object.fromEntries(Object.entries(stars).map(([id, count]) => [`o/${id}`, { stars: count, license: "MIT", push: day }])) },
   "config.json": config,
   "security.json": seguranca,
   "security-review.json": revisao,
@@ -401,6 +401,19 @@ test("a catalog from before the English envelope is skipped for the first commit
   const { code, lines } = run(root);
   assert.equal(code, 0, lines.join("\n"));
   // Compared from the rename, not from the old envelope: "a" and "b" do not read as new, only "d" does.
+  assert.match(lines[0], /\(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-05\.$/);
+});
+
+test("stats from before the English keys are skipped for the first commit that has them (R6, english-names R21)", (t) => {
+  const { root, commit, write } = repository(t);
+  const repos = Object.fromEntries(Object.entries(OLD["stats.json"].repos).map(([repo, s]) => [repo, { estrelas: s.stars, licenca: s.license, push: s.push }]));
+  commit("2026-12-01T10:00:00Z", { ...OLD, "stats.json": { ...OLD["stats.json"], repos } });
+  commit("2026-12-05T10:00:00Z", OLD);
+  commit("2026-12-06T10:00:00Z", { "note.json": { later: true } });
+  write(TODAY);
+  const { code, lines } = run(root);
+  assert.equal(code, 0, lines.join("\n"));
+  // Compared from the rename: no seal reads as changed for a license or stars the old keys hid, and the gain is there.
   assert.match(lines[0], /\(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-05\.$/);
 });
 test("nothing to compare with, or a data file that cannot be read: exit 1 and nothing written (R6)", (t) => {

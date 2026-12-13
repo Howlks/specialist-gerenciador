@@ -55,17 +55,17 @@ export interface TextsEn {
 }
 
 interface Github {
-  estrelas: number
-  contribuidores: number
-  apoio: boolean
-  licenca: string | null
+  stars: number
+  contributors: number
+  funding: boolean
+  license: string | null
   push: string | null
-  criado: string | null
-  arquivado: boolean
+  created: string | null
+  archived: boolean
   /** Main language of the repository. */
-  linguagem?: string | null
+  language?: string | null
   /** Repository size on GitHub, in KB. */
-  tamanho?: number | null
+  size?: number | null
 }
 
 export interface SecurityCheck {

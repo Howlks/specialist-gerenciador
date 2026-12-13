@@ -9,10 +9,10 @@ import { MAX_ENTRIES, compareCatalogs, compareSnapshots, nextChanges, readStored
 
 const COMMIT_A = "a".repeat(40);
 const COMMIT_B = "b".repeat(40);
-const pub = (id, { name = id, nivel = "ok", revisado, commit, arquivado = false, achados = [] } = {}) => ({
+const pub = (id, { name = id, nivel = "ok", revisado, commit, archived = false, achados = [] } = {}) => ({
   id,
   name,
-  gh: { arquivado },
+  gh: { archived },
   seg: { nivel, achados, ...(revisado ? { revisado: { nivel: revisado } } : {}), ...(commit ? { commit } : {}) },
 });
 const catalog = (...items) => ({ items });
@@ -31,7 +31,7 @@ function withTemp(fn) {
 test("the snapshot of an item: name, effective seal, released commit, archived and stale (R2)", () => {
   const s = snapshotOf(catalog(
     pub("a", { name: "A", nivel: "atencao", revisado: "ok", commit: COMMIT_A }),
-    pub("b", { nivel: "risco", arquivado: true, achados: [{ id: "arquivado", nivel: "risco" }] }),
+    pub("b", { nivel: "risco", archived: true, achados: [{ id: "arquivado", nivel: "risco" }] }),
     pub("c", { nivel: "atencao", achados: [{ id: "parado", nivel: "atencao" }] }),
   ));
   assert.deepEqual(s.a, { name: "A", seal: "ok", version: COMMIT_A, archived: false, stale: false });
@@ -102,7 +102,7 @@ test("new entries go first and only the newest 200 stay (R4)", () => {
 
 const inputs = (items, seguranca = { conteudo: {} }) => ({
   catalogo: { version: 1, categories: {}, kinds: {}, environments: {}, prerequisites: {}, items, packs: [] },
-  estatisticas: { atualizadoEm: DAY, repos: { "o/a": { estrelas: 900, push: DAY }, "o/b": { estrelas: 900, push: DAY, arquivado: true } } },
+  estatisticas: { atualizadoEm: DAY, repos: { "o/a": { stars: 900, push: DAY }, "o/b": { stars: 900, push: DAY, archived: true } } },
   config: { marca: { nome: "SA" }, curadoria: { limiteEstrelas: 500 } },
   seguranca,
   revisao: {},

@@ -60,7 +60,7 @@ export interface FindPackItem {
   cats: readonly string[]
   sub?: string
   what?: string
-  gh: { estrelas: number }
+  gh: { stars: number }
   en?: { sub?: string; what?: string }
 }
 
@@ -211,7 +211,7 @@ export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: s
   const pack = packs[0]?.p ?? null
   // other items that fit and are not in the pack; the ones that do not run on the PC or have a security risk go down
   const items = op.items
-    .filter((m) => (m.gh.estrelas >= op.starThreshold || m.kind === 'mod') && !(pack && pack.mods.includes(m.id)))
+    .filter((m) => (m.gh.stars >= op.starThreshold || m.kind === 'mod') && !(pack && pack.mods.includes(m.id)))
     .map((m) => {
       let s = hits([m.name, op.nameOf(m), m.sub, m.what, m.en?.sub, m.en?.what].join(' ')) * 1.5
       for (const c of m.cats) s += (score[c] || 0) * 1.5
@@ -222,7 +222,7 @@ export function findPack<I extends FindPackItem, P extends FindPackPack>(goal: s
       return { m, s }
     })
     .filter((x) => x.s > 2)
-    .sort((a, b) => b.s - a.s || b.m.gh.estrelas - a.m.gh.estrelas)
+    .sort((a, b) => b.s - a.s || b.m.gh.stars - a.m.gh.stars)
     .slice(0, pack ? 4 : 6)
   return { pack: pack ? pack.id : '', ids: items.map((x) => x.m.id) }
 }

@@ -61,7 +61,7 @@ R21. The computer snapshot that goes to Drive leaves out what is linked to a pri
 
 - `syncProRepo` only builds a `github.com` address (`packages/cli/src/pro/repo.ts:56`) and `PRO_DIR` uses the user's real folder (`:20`).
 - `validateCatalog` requires `categories`, `kinds`, `environments` and `prerequisites` (`packages/core/src/catalog.ts:60`) and that `deps` and `mods` exist in the same file (`:87`, `:98`): a private catalog today cannot have a mixed pack.
-- `isNew` uses `gh.estrelas`, which is 0 without a check: a private item would come out hidden from `catalog` and marked as new (`packages/core/src/catalog.ts:260`, `packages/cli/src/commands/catalog.ts:41`, `apps/manager/src/interface/src/lib/catalog.ts:56`).
+- `isNew` uses `gh.stars`, which is 0 without a check: a private item would come out hidden from `catalog` and marked as new (`packages/core/src/catalog.ts:260`, `packages/cli/src/commands/catalog.ts:41`, `apps/manager/src/interface/src/lib/catalog.ts:56`).
 - The terminal's install step runs `git` without `GIT_TERMINAL_PROMPT=0` (`packages/cli/src/install/execute.ts:94`): Git may ask for a password in the terminal. The manager runs with `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` (`apps/manager/src/agent/exec.ts:121`): a private `repo` or `skilldir` only installs with the credential already stored, otherwise the step fails.
 - The computer snapshot sends the name and id of everything linked to a catalog item (`apps/manager/src/agent/account/snapshot.ts:11-12`).
 - `combos` prints the code with all the `mods` (`packages/cli/src/commands/combos.ts:46`); an id that another person's catalog does not have is dropped by the reader (`packages/core/src/resolve.ts:41`).

@@ -11,6 +11,6 @@ export function itemLines(m: CatalogItem, cat: Catalog): void {
   say(`  ${c.bold(m.name)}  ${c.dim(m.id)}${tags.length ? '  ' + c.cyan(tags.join(' · ')) : ''}${isAdvancedItem(m, cat.packs) ? '  ' + c.red('uso avançado') : ''}`)
   const kind = kindLabel(m, cat)
   const where = whereShort(m.env, cat)
-  const facts = [kind, `★ ${fmtStars(m.gh.estrelas)}`, where !== kind ? where : ''].filter(Boolean).join(' · ')
+  const facts = [kind, `★ ${fmtStars(m.gh.stars)}`, where !== kind ? where : ''].filter(Boolean).join(' · ')
   say(`    ${c.dim(facts)}${m.sub ? ' · ' + m.sub : ''}`)
 }
