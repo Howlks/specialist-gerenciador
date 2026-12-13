@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "ui-ux-pro-max",
+      "skill": "banner-design",
+      "file": "skills/ui-ux-pro-max/banner-design-d13dcbe5d2eb.zip",
+      "bytes": 7215,
+      "license": "MIT"
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "skill": "slides",
+      "file": "skills/ui-ux-pro-max/slides-d13dcbe5d2eb.zip",
+      "bytes": 9801,
+      "license": "MIT"
+    },
+    {
+      "id": "emil",
+      "skill": "emil-design-eng",
+      "file": "skills/emil/emil-design-eng-f2a50de0df80.zip",
+      "bytes": 12065,
+      "license": "MIT"
+    },
+    {
+      "id": "antislop",
+      "skill": "antislopui",
+      "file": "skills/antislop/antislopui-d12026c34452.zip",
+      "bytes": 62170,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "actions-and-utilities",
+      "file": "skills/phaser/actions-and-utilities-f23171b8caf4.zip",
+      "bytes": 7035,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "animations",
+      "file": "skills/phaser/animations-f23171b8caf4.zip",
+      "bytes": 6002,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "audio-and-sound",
+      "file": "skills/phaser/audio-and-sound-f23171b8caf4.zip",
+      "bytes": 5290,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "cameras",
+      "file": "skills/phaser/cameras-f23171b8caf4.zip",
+      "bytes": 5752,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "curves-and-paths",
+      "file": "skills/phaser/curves-and-paths-f23171b8caf4.zip",
+      "bytes": 5001,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "custom-rendering",
+      "file": "skills/phaser/custom-rendering-f23171b8caf4.zip",
+      "bytes": 11975,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "data-manager",
+      "file": "skills/phaser/data-manager-f23171b8caf4.zip",
+      "bytes": 4153,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "events-system",
+      "file": "skills/phaser/events-system-f23171b8caf4.zip",
+      "bytes": 5602,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "filters-and-postfx",
+      "file": "skills/phaser/filters-and-postfx-f23171b8caf4.zip",
+      "bytes": 7624,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "game-object-components",
+      "file": "skills/phaser/game-object-components-f23171b8caf4.zip",
+      "bytes": 6376,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "game-setup-and-config",
+      "file": "skills/phaser/game-setup-and-config-f23171b8caf4.zip",
+      "bytes": 7070,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "geometry-and-math",
+      "file": "skills/phaser/geometry-and-math-f23171b8caf4.zip",
+      "bytes": 7884,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "graphics-and-shapes",
+      "file": "skills/phaser/graphics-and-shapes-f23171b8caf4.zip",
+      "bytes": 7487,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "groups-and-containers",
+      "file": "skills/phaser/groups-and-containers-f23171b8caf4.zip",
+      "bytes": 6008,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "input-keyboard-mouse-touch",
+      "file": "skills/phaser/input-keyboard-mouse-touch-f23171b8caf4.zip",
+      "bytes": 7048,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "lighting",
+      "file": "skills/phaser/lighting-f23171b8caf4.zip",
+      "bytes": 6797,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "loading-assets",
+      "file": "skills/phaser/loading-assets-f23171b8caf4.zip",
+      "bytes": 6732,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "masks-and-stencils",
+      "file": "skills/phaser/masks-and-stencils-f23171b8caf4.zip",
+      "bytes": 7434,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "particles",
+      "file": "skills/phaser/particles-f23171b8caf4.zip",
+      "bytes": 7103,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "phaser4-core",
+      "file": "skills/phaser/phaser4-core-f23171b8caf4.zip",
+      "bytes": 5333,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "physics-arcade",
+      "file": "skills/phaser/physics-arcade-f23171b8caf4.zip",
+      "bytes": 6967,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "physics-matter",
+      "file": "skills/phaser/physics-matter-f23171b8caf4.zip",
+      "bytes": 7102,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "render-textures",
+      "file": "skills/phaser/render-textures-f23171b8caf4.zip",
+      "bytes": 6039,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "scale-and-responsive",
+      "file": "skills/phaser/scale-and-responsive-f23171b8caf4.zip",
+      "bytes": 5603,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "scenes",
+      "file": "skills/phaser/scenes-f23171b8caf4.zip",
+      "bytes": 5751,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "sprites-and-images",
+      "file": "skills/phaser/sprites-and-images-f23171b8caf4.zip",
+      "bytes": 5031,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "text-and-bitmaptext",
+      "file": "skills/phaser/text-and-bitmaptext-f23171b8caf4.zip",
+      "bytes": 5741,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "tilemaps",
+      "file": "skills/phaser/tilemaps-f23171b8caf4.zip",
+      "bytes": 8025,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "time-and-timers",
+      "file": "skills/phaser/time-and-timers-f23171b8caf4.zip",
+      "bytes": 5928,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "tweens",
+      "file": "skills/phaser/tweens-f23171b8caf4.zip",
+      "bytes": 6213,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "v3-to-v4-migration",
+      "file": "skills/phaser/v3-to-v4-migration-f23171b8caf4.zip",
+      "bytes": 7090,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "v4-new-features",
+      "file": "skills/phaser/v4-new-features-f23171b8caf4.zip",
+      "bytes": 7015,
+      "license": "MIT"
+    },
+    {
+      "id": "phaser",
+      "skill": "world3d",
+      "file": "skills/phaser/world3d-f23171b8caf4.zip",
+      "bytes": 9963,
+      "license": "MIT"
+    }
+  ]
+}
