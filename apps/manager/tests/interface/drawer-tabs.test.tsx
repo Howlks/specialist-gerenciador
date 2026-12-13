@@ -131,7 +131,7 @@ describe('drawer tabs', () => {
     expect(ids({ entry: null, item: { ...item, videos: [] }, lang: 'pt', scan })).toEqual(['overview', 'install', 'security', 'details'])
     // A link outside the accepted formats does not count as a video.
     expect(ids({ entry: null, item: { ...item, videos: [{ ...item.videos![0]!, url: 'https://vimeo.com/1' }] }, lang: 'pt', scan })).not.toContain('videos')
-    expect(ids({ entry: null, item: { ...item, seg: undefined }, lang: 'pt', scan })).not.toContain('security')
+    expect(ids({ entry: null, item: { ...item, security: undefined }, lang: 'pt', scan })).not.toContain('security')
     // An MCP server with no action at all (a skill would still have "Na web").
     const bare = { key: 'mcp:x', source: 'mcp', id: 'x', itemId: null, kind: 'mcp', name: 'x', enabled: null, can: { toggle: false, update: false, remove: false, open: false } } as const
     expect(ids({ entry: { ...bare }, item: null, lang: 'pt', scan })).toEqual(['overview', 'details'])

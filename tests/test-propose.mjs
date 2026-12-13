@@ -200,14 +200,14 @@ test("end to end: plugin, skills, connectors, injection and a package that does 
     const r = await s.withEnv(() => propose("https://github.com/dono/plug", { base: s.base, data: noData, today: TODAY, query, noNet: false }));
     assert.deepEqual(asked, ["pacote-falso"]);
     assert.deepEqual(r.card, { repo: "dono/plug", id: "plug", kind: "plugin", env: ["ccpc"], i: { t: "cmd", c: ["claude plugin marketplace add dono/plug", "claude plugin install meu-plugin@mkt"] } });
-    const ids = r.seg.achados.map((a) => a.id);
+    const ids = r.security.findings.map((a) => a.id);
     assert.ok(ids.includes("injecao"), ids.join());
     assert.ok(ids.includes("pacote-inexistente"), ids.join());
-    assert.equal(r.seg.nivel, "risco");
-    assert.equal(r.seg.checks.length, 8);
+    assert.equal(r.security.level, "risco");
+    assert.equal(r.security.checks.length, 8);
     // SA_NO_NET: the same reading asks no package.
     const offline = await s.withEnv(() => propose("https://github.com/dono/plug", { base: s.base, data: noData, today: TODAY, query: () => assert.fail("no package asked"), noNet: true }));
-    assert.ok(!offline.seg.achados.some((a) => a.pacote));
+    assert.ok(!offline.security.findings.some((a) => a.package));
     const body = commentBody(r);
     assert.ok(body.startsWith(`${MARKER}\n`), "the marker on the first line");
     assert.match(body, /Rascunho: quem decide é a curadoria\./);
@@ -224,7 +224,7 @@ test("end to end: plugin, skills, connectors, injection and a package that does 
     s.repo("vazio", { "README.md": "nada\n", "src/main.js": "eval(process.argv[2])\n" });
     const empty = await s.withEnv(() => propose("https://github.com/dono/vazio", { base: s.base, data: noData, today: TODAY, query: () => assert.fail("no package asked") }));
     assert.equal(empty.card, undefined);
-    assert.equal(empty.seg, undefined);
+    assert.equal(empty.security, undefined);
     const emptyBody = commentBody(empty);
     assert.match(emptyBody, /nenhum componente detectado/i);
     assert.doesNotMatch(emptyBody, /Segurança|```json/);
@@ -236,13 +236,13 @@ test("end to end: plugin, skills, connectors, injection and a package that does 
 
 test("comment: past 1,500 files of interest it says how many were read and how many there were (R4)", () => {
   const componentes = { plugins: [], skills: ["a"], agents: [], commands: [], connectors: [], outside: [] };
-  const seg = { nivel: "ok", checks: [], achados: [] };
-  const body = commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, arquivos: 1500, leitura: { limite: 120 }, card: { repo: "d/r" }, seg });
+  const security = { level: "ok", checks: [], findings: [] };
+  const body = commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 1500, reading: { overLimit: 120 }, card: { repo: "d/r" }, security });
   assert.match(body, /Read 1500 of 1620 files of interest\. · Lidos 1500 de 1620 arquivos de interesse\./);
-  assert.doesNotMatch(commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, arquivos: 3, leitura: { limite: 0 }, card: { repo: "d/r" }, seg }), /files of interest/);
+  assert.doesNotMatch(commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 3, reading: { overLimit: 0 }, card: { repo: "d/r" }, security }), /files of interest/);
   // Up to 12 findings (R10).
-  const many = { ...seg, nivel: "atencao", achados: Array.from({ length: 20 }, (_, i) => ({ id: "injecao", nivel: "atencao", arquivo: `skills/s${i}/SKILL.md`, linha: 1, trecho: "x" })) };
-  assert.equal((commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, arquivos: 20, leitura: { limite: 0 }, card: { repo: "d/r" }, seg: many }).match(/^- `injecao`/gm) || []).length, 12);
+  const many = { ...security, level: "atencao", findings: Array.from({ length: 20 }, (_, i) => ({ id: "injecao", level: "atencao", file: `skills/s${i}/SKILL.md`, linha: 1, trecho: "x" })) };
+  assert.equal((commentBody({ today: TODAY, commit: "a".repeat(40), facts: null, componentes, files: 20, reading: { overLimit: 0 }, card: { repo: "d/r" }, security: many }).match(/^- `injecao`/gm) || []).length, 12);
 });
 
 test("comment: the marked comment of the bot is edited, never a second one (R13)", async () => {

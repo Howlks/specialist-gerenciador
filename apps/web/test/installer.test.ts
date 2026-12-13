@@ -120,14 +120,14 @@ describe('installer scripts', () => {
       if (hasBash) expect(bashOk(mac)).toBe(true)
     }
   })
-  it('an item with seg.commit from its own repository is cloned at that commit; an existing folder is left as it is (R27)', () => {
+  it('an item with security.commit from its own repository is cloned at that commit; an existing folder is left as it is (R27)', () => {
     const base = itemById('ollama')!
     const os = { win: 1, mac: 1, linux: 1 }
     const commit = 'a'.repeat(40)
     const url = 'https://github.com/Acme/Tool.git'
-    const seg = { ...(base.seg || {}), commit }
-    const skill = { ...base, repo: 'acme/tool', seg, os, i: { t: 'skilldir' as const, url, dir: 'tool' } }
-    const repo = { ...base, repo: 'acme/tool', seg, os, i: { t: 'repo' as const, url, dir: 'tool' } }
+    const security = { ...(base.security || {}), commit }
+    const skill = { ...base, repo: 'acme/tool', security, os, i: { t: 'skilldir' as const, url, dir: 'tool' } }
+    const repo = { ...base, repo: 'acme/tool', security, os, i: { t: 'repo' as const, url, dir: 'tool' } }
     const cases = [
       { m: skill, mac: '"$HOME/.claude/skills/tool"', win: '$destino' },
       { m: repo, mac: '"tool"', win: '"tool"' },

@@ -15,7 +15,7 @@ const KIND_ORDER = ["added", "removed", "updated", "stalled"];
 const FIELDS = ["seal", "version", "name"];
 
 /**
- * The snapshot of a public catalog (one that carries `seg` and `gh`), by item id: name, effective seal, released commit,
+ * The snapshot of a public catalog (one that carries `security` and `gh`), by item id: name, effective seal, released commit,
  * archived and stale (R2).
  */
 export function snapshotOf(catalog) {
@@ -24,10 +24,10 @@ export function snapshotOf(catalog) {
   for (const item of itens) {
     out[item.id] = {
       name: item.name,
-      seal: effectiveLevel(item.seg),
-      version: item.seg?.commit || null,
+      seal: effectiveLevel(item.security),
+      version: item.security?.commit || null,
       archived: !!item.gh?.archived,
-      stale: !!item.seg?.achados?.some((a) => a.id === "parado"),
+      stale: !!item.security?.findings?.some((a) => a.id === "parado"),
     };
   }
   return out;

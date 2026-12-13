@@ -80,10 +80,10 @@ export function skillHeader(skill: string): { name: string; description: string 
 
 /** The catalog's security read of a SKILL.md (R5): the instruction rules, no network, no question. */
 export function scanSkill(skill: string): SecurityRead {
-  const { achados } = scanReadFiles([{ caminho: 'SKILL.md', texto: skill }], '', { max: Infinity })
+  const { findings } = scanReadFiles([{ caminho: 'SKILL.md', texto: skill }], '', { max: Infinity })
   return {
-    level: overallLevel(achados),
-    findings: achados.map((a) => ({ id: a.id, level: a.nivel, line: a.linha ?? null, excerpt: a.trecho ?? '' })),
+    level: overallLevel(findings),
+    findings: findings.map((a) => ({ id: a.id, level: a.level, line: a.linha ?? null, excerpt: a.trecho ?? '' })),
   }
 }
 

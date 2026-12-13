@@ -31,13 +31,13 @@ const skillItem = (id: string, extra: Record<string, unknown> = {}) => ({
 
 function fakeCatalog(extraItems: Record<string, unknown>[] = []): Catalog {
   const itens = [
-    skillItem('remotion-video', { seg: { nivel: 'ok' } }),
-    skillItem('frontend-ui', { seg: { nivel: 'ok' } }),
-    skillItem('caveman', { seg: { nivel: 'risco' } }),
-    skillItem('new-skill', { seg: { nivel: 'atencao', revisado: { nivel: 'ok' } }, tok: 1200, deps: ['base-skill'] }),
+    skillItem('remotion-video', { security: { level: 'ok' } }),
+    skillItem('frontend-ui', { security: { level: 'ok' } }),
+    skillItem('caveman', { security: { level: 'risco' } }),
+    skillItem('new-skill', { security: { level: 'atencao', reviewed: { level: 'ok' } }, tok: 1200, deps: ['base-skill'] }),
     skillItem('base-skill'),
-    skillItem('stash-skill', { seg: { nivel: 'atencao' } }),
-    skillItem('risky-skill', { seg: { nivel: 'risco' } }),
+    skillItem('stash-skill', { security: { level: 'atencao' } }),
+    skillItem('risky-skill', { security: { level: 'risco' } }),
     { ...skillItem('video-app'), kind: 'app', env: ['app'], i: { t: 'open', url: 'https://example.com' } },
     ...extraItems,
   ]
@@ -227,7 +227,7 @@ describe('profile import: preview', { timeout: 30000 }, () => {
   })
 
   it('a program that comes as a dependency is installed under its own heading, never enabled (R9, R16)', async () => {
-    const s = setup(fakeCatalog([skillItem('needs-app', { seg: { nivel: 'ok' }, deps: ['video-app'] })]))
+    const s = setup(fakeCatalog([skillItem('needs-app', { security: { level: 'ok' }, deps: ['video-app'] })]))
     expect(await s.run(['import', encodeProfile(shared({ ligados: ['needs-app'], guardados: [] }))], { dryRun: true })).toBe(0)
     const out = text()
     expect(out).toMatch(/Instala e deixa ligado \(1\): NEEDS-APP/)

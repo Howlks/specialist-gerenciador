@@ -35,7 +35,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
   const catalog = useUi((st) => st.catalog)
   const { openPlan } = useActions()
   // Curation blocked it (security-phase-2 R13): the button says so and is disabled.
-  const blocked = blockedReason(m, t('seg.label.bloqueado'), lang)
+  const blocked = blockedReason(m, t('security.label.bloqueado'), lang)
   return (
     <ItemCard
       id={m.id}
@@ -72,7 +72,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
               disabled={!!blocked}
               onClick={(e) => (e.stopPropagation(), void openPlan([m.id], 'app'))}
             >
-              {blocked ? t('seg.label.bloqueado') : t('a.install')}
+              {blocked ? t('security.label.bloqueado') : t('a.install')}
             </Button>
           )}
         </>

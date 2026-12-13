@@ -163,10 +163,10 @@ test("each in-house skill keeps its curation review, at caution like any new pro
   for (const item of houseItems()) {
     const review = reviews[item.id];
     assert.ok(review, `${item.id}: no review`);
-    assert.equal(review.nivel, "atencao", item.id);
-    assert.match(review.nota, /scripts\/security-rules\.mjs/, item.id);
-    assert.match(review.notaEn, /scripts\/security-rules\.mjs/, item.id);
-    assert.ok(review.nota.includes(`skills/${item.id}/SKILL.md`), `${item.id}: the review names its own file`);
+    assert.equal(review.level, "atencao", item.id);
+    assert.match(review.note, /scripts\/security-rules\.mjs/, item.id);
+    assert.match(review.noteEn, /scripts\/security-rules\.mjs/, item.id);
+    assert.ok(review.note.includes(`skills/${item.id}/SKILL.md`), `${item.id}: the review names its own file`);
   }
 });
 

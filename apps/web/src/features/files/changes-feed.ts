@@ -33,7 +33,7 @@ export function feedEntries(raw: unknown): ChangeEntry[] {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 const rfc822 = (day: string) => new Date(`${day}T12:00:00Z`).toUTCString()
 const sealName = (level: string | null | undefined, lang: 0 | 1) => {
-  const t = security[`seg.b.${level}` as keyof typeof security]
+  const t = security[`security.b.${level}` as keyof typeof security]
   return t ? t[lang] : '—'
 }
 const short = (commit: string | null | undefined) => (commit ? commit.slice(0, 7) : '—')

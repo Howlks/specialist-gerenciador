@@ -10,12 +10,12 @@ import { newsletterIssues, newsletterWithCommit as withCommit, readNewsletter } 
 import { compare, draft, main, sections } from "../scripts/newsletter.mjs";
 
 const SITE = "https://site.example";
-const item = (id, { name = id, repo = `o/${id}`, nivel = "ok", revisado, achados = [], archived = false } = {}) => ({
+const item = (id, { name = id, repo = `o/${id}`, level = "ok", reviewed, findings = [], archived = false } = {}) => ({
   id,
   name,
   repo,
   gh: { archived },
-  seg: { nivel, achados, ...(revisado ? { revisado: { nivel: revisado } } : {}) },
+  security: { level, findings, ...(reviewed ? { reviewed: { level: reviewed } } : {}) },
 });
 const pack = (id, name) => ({ id, name });
 /** One side of the comparison: a public catalog and the stars of its repositories. */
@@ -26,16 +26,16 @@ const side = (items, packs = [], stars = {}, atualizadoEm = "2026-12-09") => ({
 const text = (...lines) => `${lines.join("\n")}\n`;
 
 const BEFORE = side(
-  [item("alpha"), item("beta", { achados: [{ id: "sem-licenca", nivel: "atencao" }] }), item("delta")],
+  [item("alpha"), item("beta", { findings: [{ id: "sem-licenca", level: "atencao" }] }), item("delta")],
   [pack("um", "Pack Um"), pack("dois", "Pack Dois")],
   { "o/alpha": 100, "o/beta": 50, "o/delta": 10 },
   "2026-11-09",
 );
 const NOW = side(
   [
-    item("alpha", { nivel: "atencao", achados: [{ id: "parado", nivel: "atencao", trecho: "SECRET", linha: 3 }, { id: "binario", nivel: "info", arquivo: "a.so" }] }),
-    item("beta", { nivel: "risco", archived: true, achados: [{ id: "sem-licenca", nivel: "atencao" }, { id: "arquivado", nivel: "risco" }] }),
-    item("gamma", { name: "Gamma [beta]", nivel: "atencao" }),
+    item("alpha", { level: "atencao", findings: [{ id: "parado", level: "atencao", trecho: "SECRET", linha: 3 }, { id: "binario", level: "info", file: "a.so" }] }),
+    item("beta", { level: "risco", archived: true, findings: [{ id: "sem-licenca", level: "atencao" }, { id: "arquivado", level: "risco" }] }),
+    item("gamma", { name: "Gamma [beta]", level: "atencao" }),
   ],
   [pack("um", "Pack Um"), pack("tres", "Pack Três")],
   { "o/alpha": 1300, "o/beta": 50, "o/gamma": 999 },
@@ -96,27 +96,27 @@ test("a week with no change says so in each section (R3 to R5)", () => {
 
 test("the seal is the effective one, and a finding is news once per item, by its id (R3, R4)", () => {
   const before = side([
-    item("a", { nivel: "atencao", revisado: "ok" }),
-    item("b", { nivel: "atencao", achados: [{ id: "rede", nivel: "atencao", arquivo: "x.js" }, { id: "baixa", nivel: "info" }, { id: "oculto", nivel: "atencao" }, { id: "pacote", nivel: "risco", pacote: "npm:one" }] }),
+    item("a", { level: "atencao", reviewed: "ok" }),
+    item("b", { level: "atencao", findings: [{ id: "rede", level: "atencao", file: "x.js" }, { id: "baixa", level: "info" }, { id: "oculto", level: "atencao" }, { id: "pacote", level: "risco", package: "npm:one" }] }),
   ]);
   const now = side([
     // The curation review went away: the seal the visitor sees changed, with no new finding.
-    item("a", { nivel: "atencao" }),
+    item("a", { level: "atencao" }),
     item("b", {
-      nivel: "risco",
-      achados: [
+      level: "risco",
+      findings: [
         // The same finding in one more file is not a new one.
-        { id: "rede", nivel: "atencao", arquivo: "x.js" },
-        { id: "rede", nivel: "atencao", arquivo: "y.js" },
+        { id: "rede", level: "atencao", file: "x.js" },
+        { id: "rede", level: "atencao", file: "y.js" },
         // A second kind of finding is news, once.
-        { id: "shell", nivel: "risco", arquivo: "a.sh" },
-        { id: "shell", nivel: "risco", arquivo: "b.sh" },
+        { id: "shell", level: "risco", file: "a.sh" },
+        { id: "shell", level: "risco", file: "b.sh" },
         // It was only information before; it was `atencao` and is `risco` now: both are news.
-        { id: "baixa", nivel: "atencao" },
-        { id: "oculto", nivel: "risco" },
+        { id: "baixa", level: "atencao" },
+        { id: "oculto", level: "risco" },
         // The same finding in another package is not.
-        { id: "pacote", nivel: "risco", pacote: "npm:one" },
-        { id: "pacote", nivel: "risco", pacote: "npm:two" },
+        { id: "pacote", level: "risco", package: "npm:one" },
+        { id: "pacote", level: "risco", package: "npm:two" },
       ],
     }),
   ]);
@@ -128,7 +128,7 @@ test("the seal is the effective one, and a finding is news once per item, by its
     { id: "b", name: "b", finding: "shell", level: "risco" },
   ]);
   // An item that entered has no "before": its findings are not listed; its seal is, and it is the effective one.
-  const entered = compare(side([]), side([item("n", { nivel: "risco", revisado: "atencao", achados: [{ id: "shell", nivel: "risco" }] })]));
+  const entered = compare(side([]), side([item("n", { level: "risco", reviewed: "atencao", findings: [{ id: "shell", level: "risco" }] })]));
   assert.deepEqual(entered.findings, []);
   assert.deepEqual(entered.itemsIn, [{ id: "n", name: "n", seal: "atencao" }]);
 });
@@ -136,12 +136,12 @@ test("the seal is the effective one, and a finding is news once per item, by its
 test("a name from the data stays one line of plain text (R3, R4)", () => {
   // A line break in a name would start a heading, and the next run reads the sections by their headings (R7).
   const odd = "Tool\n## Notas  *x* <b>`c`</b> ![i](https://x.example/i.png)";
-  const out = sections(compare(side([item("gone", { name: odd })], [pack("p", odd)]), side([item("in", { name: odd, achados: [] })])), SITE);
+  const out = sections(compare(side([item("gone", { name: odd })], [pack("p", odd)]), side([item("in", { name: odd, findings: [] })])), SITE);
   const shown = "Tool ## Notas \\*x\\* \\<b\\>\\`c\\`\\</b\\> !\\[i\\](https://x.example/i.png)";
   assert.deepEqual(out.split("\n").filter((line) => line.startsWith("- ")), [`- Entrou: [${shown}](https://site.example/items/in), selo "Analisado"`, `- Saiu: ${shown}`, `- Pack que saiu: ${shown}`]);
   assert.deepEqual(out.split("\n").filter((line) => line.startsWith("## ")), ["## Segurança", "## O que mudou", "## Em alta"]);
   // An id goes into the address encoded, and a finding id cannot close its code span.
-  const diff = compare(side([item("a b)", { achados: [] })]), side([item("a b)", { nivel: "risco", achados: [{ id: "x`y z", nivel: "risco" }] })]));
+  const diff = compare(side([item("a b)", { findings: [] })]), side([item("a b)", { level: "risco", findings: [{ id: "x`y z", level: "risco" }] })]));
   assert.ok(sections(diff, SITE).includes("- [a b)](https://site.example/items/a%20b%29): `xyz` (risco)\n"));
 });
 
@@ -261,8 +261,8 @@ const TODAY = dataOf({
   day: "2026-12-09",
   stars: { a: 2500, b: 2000, d: 10 },
   // The scan found obfuscated code in "a", and the curation marked "b" as a risk: one change from each security file.
-  seguranca: { versao: 1, conteudo: { "o/a": { verificadoEm: "2026-12-09", commit: "a".repeat(40), achados: [{ id: "ofuscado", nivel: "risco", arquivo: "x.js", trecho: "SECRET", linha: 2 }] } } },
-  revisao: { b: { nivel: "risco", nota: "nota", notaEn: "note" } },
+  seguranca: { versao: 1, conteudo: { "o/a": { checkedAt: "2026-12-09", commit: "a".repeat(40), findings: [{ id: "ofuscado", level: "risco", file: "x.js", trecho: "SECRET", linha: 2 }] } } },
+  revisao: { b: { level: "risco", note: "nota", noteEn: "note" } },
 });
 const NOW_AT = "2026-12-11T12:00:00Z";
 const DRAFT = "data/newsletter/2026-W50.md";
@@ -416,6 +416,27 @@ test("stats from before the English keys are skipped for the first commit that h
   // Compared from the rename: no seal reads as changed for a license or stars the old keys hid, and the gain is there.
   assert.match(lines[0], /\(security 3, changes 2, rising 1\), against the commit [0-9a-f]{9} of 2026-12-05\.$/);
 });
+
+test("a security record from before the English seal is skipped for the first commit that has it (R6, english-names R22)", (t) => {
+  // The same finding of "a" on both sides: read from the old keys it would be a new risk, a changed seal and a new finding.
+  const english = TODAY["security.json"];
+  const old = { versao: 1, conteudo: { "o/a": { verificadoEm: "2026-12-01", commit: "a".repeat(40), achados: [{ id: "ofuscado", nivel: "risco", arquivo: "x.js" }] } } };
+  const run7 = (withOld) => {
+    const { root, commit, write } = repository(t);
+    commit("2026-12-01T10:00:00Z", { ...OLD, "security.json": withOld ? old : english });
+    if (withOld) commit("2026-12-05T10:00:00Z", { ...OLD, "security.json": english });
+    commit("2026-12-06T10:00:00Z", { "note.json": { later: true } });
+    write(TODAY);
+    return run(root);
+  };
+  const { code, lines } = run7(true);
+  assert.equal(code, 0, lines.join("\n"));
+  assert.match(lines[0], /against the commit [0-9a-f]{9} of 2026-12-05\.$/);
+  // The same draft as when that older commit had the English keys already.
+  const counts = (line) => line.replace(/, against the commit .*$/, "");
+  assert.equal(counts(lines[0]), counts(run7(false).lines[0]));
+});
+
 test("nothing to compare with, or a data file that cannot be read: exit 1 and nothing written (R6)", (t) => {
   const nothing = (repo, expected, now) => {
     const result = run(repo.root, now);

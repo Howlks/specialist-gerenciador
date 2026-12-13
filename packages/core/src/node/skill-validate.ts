@@ -39,8 +39,8 @@ export interface FolderRead {
 function readFolder(folder: string, file: string): FolderRead {
   const a = analisarPasta(folder, { rede: false, skill: true })
   const own = basename(file)
-  const rest = a.achados.filter((x) => x.arquivo !== own)
-  const findings = rest.map((x) => ({ id: x.id, level: x.nivel, line: x.linha ?? null, excerpt: x.trecho ?? '', file: x.arquivo ?? null }))
+  const rest = a.achados.filter((x) => x.file !== own)
+  const findings = rest.map((x) => ({ id: x.id, level: x.level, line: x.linha ?? null, excerpt: x.trecho ?? '', file: x.file ?? null }))
   return { read: a.leitura, level: overallLevel(rest), findings, packages: a.pacotesNaoConferidos }
 }
 

@@ -87,7 +87,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       {p.pitch && <p className={s.pitch}>{ptx(p, 'pitch')}</p>}
       <p className={s.goal}>{ptx(p, 'goal')}</p>
       <ReferenceSource p={p} />
-      {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
+      {mods.some((id) => securityLevel(byId[id]) === 'risco') && <VerdictTag as="p" kind="no" label={t('security.packRisk')} />}
       <AdvancedPackNotice pack={p} items={mods.map((id) => byId[id]!)} />
       <Minis items={mods.map((id) => ({ key: id, label: tx(byId[id], 'name'), done: have.has(id) }))} doneLabel={t('got')} onPick={a.openItem} />
       <details className={m.more}>
@@ -114,7 +114,7 @@ function PackCard({ p, have }: { p: Pack; have: Set<string> }) {
       </div>
       {blocked.length > 0 && (
         <p className={s.goal} data-blocked="">
-          {t('seg.packBlocked', blocked.map((id) => tx(byId[id], 'name')).join(', '))}
+          {t('security.packBlocked', blocked.map((id) => tx(byId[id], 'name')).join(', '))}
         </p>
       )}
     </article>

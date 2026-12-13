@@ -52,7 +52,7 @@ export interface Leitura {
 
 export interface AnaliseLocal {
   leitura: Leitura
-  /** The catalog's findings (12 at most, the most severe first), `arquivo` relative to the folder. */
+  /** The catalog's findings (12 at most, the most severe first), `file` relative to the folder. */
   achados: ReadFinding[]
   pacotes: FoundPackage[]
   /** Without network every package found is "não conferido" (R7, R8). */
@@ -151,9 +151,9 @@ export function analisarPasta(pasta: string, { skill = false }: { rede: false; s
     if (t === 'big') leitura.grandes++
     else if (t !== null) read.push({ caminho, texto: t })
   }
-  const { achados, pacotes } = scanReadFiles(read, '', { cited, paths: tree })
+  const { findings: achados, pacotes } = scanReadFiles(read, '', { cited, paths: tree })
   leitura.lidos = read.slice(0, LISTED).map((a) => real(a.caminho))
   leitura.maisLidos = Math.max(0, read.length - LISTED)
-  const shown = achados.map((a) => (a.arquivo?.startsWith(prefix) ? { ...a, arquivo: real(a.arquivo) } : a))
+  const shown = achados.map((a) => (a.file?.startsWith(prefix) ? { ...a, file: real(a.file) } : a))
   return { leitura, achados: shown, pacotes, pacotesNaoConferidos: pacotes, nivel: overallLevel(achados) }
 }

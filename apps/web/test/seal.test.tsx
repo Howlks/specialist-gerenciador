@@ -22,7 +22,7 @@ const PUBLIC_DIR = join(__dirname, '..', 'public')
 describe('security section of the drawer', () => {
   it('a package finding shows its package and its advisory ids (R8)', () => {
     const base = itemById('superpowers')!
-    const item = { ...base, seg: { nivel: 'atencao', verificadoEm: '2026-11-01', achados: [{ id: 'pacote-vulneravel', nivel: 'atencao', pacote: 'npm:x@1.0.0', falhas: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] } }
+    const item = { ...base, security: { level: 'atencao', checkedAt: '2026-11-01', findings: [{ id: 'pacote-vulneravel', level: 'atencao', package: 'npm:x@1.0.0', advisories: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] } }
     render(
       <Providers>
         <SecuritySection item={item} />
@@ -35,11 +35,11 @@ describe('security section of the drawer', () => {
 
   // The label next to the summary (security-phase-2 R13) and the date line with the commit (R15).
   const COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
-  const seg = (over: object = {}) => ({ nivel: 'ok', verificadoEm: '2026-11-01', commit: COMMIT, checks: [{ id: 'conteudo', ok: true }], achados: [], ...over })
+  const security = (over: object = {}) => ({ level: 'ok', checkedAt: '2026-11-01', commit: COMMIT, checks: [{ id: 'conteudo', ok: true }], findings: [], ...over })
   const shown = (base: Item, over: object = {}) => {
     const { container, unmount } = render(
       <Providers>
-        <SecuritySection item={{ ...base, seg: seg(over) } as Item} />
+        <SecuritySection item={{ ...base, security: security(over) } as Item} />
       </Providers>,
     )
     const pill = container.querySelector('[data-label]')
@@ -52,21 +52,21 @@ describe('security section of the drawer', () => {
   it('the label next to the summary, with its tooltip, and none for risco (security-phase-2 R13)', () => {
     const plugin = itemById('superpowers')!
     // A plugin through a marketplace stays analisado; an item whose commands all run exact versions is fixado.
-    expect(labelOf({ ...plugin, seg: seg() })).toBe('analisado')
-    const pinned = ITEMS.find((m) => labelOf({ ...m, seg: seg() }) === 'fixado')
+    expect(labelOf({ ...plugin, security: security() })).toBe('analisado')
+    const pinned = ITEMS.find((m) => labelOf({ ...m, security: security() }) === 'fixado')
     expect(pinned).toBeTruthy()
     expect(shown(plugin)).toMatchObject({ label: 'analisado', text: 'Pode instalar uma versão mais nova' })
     expect(shown(plugin).tip).toMatch(/versão mais recente do autor/)
     // The tooltip is also read by a screen reader, right after the label.
     expect(shown(plugin).sr).toBe(shown(plugin).tip)
     expect(shown(pinned!)).toMatchObject({ label: 'fixado', text: 'Instala uma versão fixa' })
-    // The site scripts clone the analyzed commit (security-phase-2 R18): the site's label is the core's, seg.commit included.
-    for (const m of ITEMS) expect(labelOf({ ...m, seg: seg() })).toBe(securityLabel({ ...m, seg: seg() } as never))
-    expect(shown(plugin, { revisado: { nivel: 'ok', bloqueado: true } })).toMatchObject({ label: 'bloqueado', text: 'Bloqueado pela curadoria' })
+    // The site scripts clone the analyzed commit (security-phase-2 R18): the site's label is the core's, security.commit included.
+    for (const m of ITEMS) expect(labelOf({ ...m, security: security() })).toBe(securityLabel({ ...m, security: security() } as never))
+    expect(shown(plugin, { reviewed: { level: 'ok', blocked: true } })).toMatchObject({ label: 'bloqueado', text: 'Bloqueado pela curadoria' })
     expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'nao-analisado', text: 'Código não lido' })
     // The seal already says Risco: no second label.
-    expect(shown(plugin, { nivel: 'risco' }).label).toBeNull()
-    expect(shown(plugin, { revisado: { nivel: 'risco' } }).label).toBeNull()
+    expect(shown(plugin, { level: 'risco' }).label).toBeNull()
+    expect(shown(plugin, { reviewed: { level: 'risco' } }).label).toBeNull()
   })
 
   it('the date line names the first 7 hex of the commit, and the label is in English (security-phase-2 R13, R15)', () => {

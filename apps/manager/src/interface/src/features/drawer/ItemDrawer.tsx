@@ -34,7 +34,7 @@ export function drawerTabs(o: { entry: Entry | null; item: CatalogItem | null; l
   const tabs: { id: DrawerTab; count?: number }[] = [{ id: 'overview' }]
   if (m || (e && hasEntryInstallPart(e, o.scan))) tabs.push({ id: 'install' })
   if (videos) tabs.push({ id: 'videos', count: videos })
-  if (m?.seg && securityLevel(m)) tabs.push({ id: 'security' })
+  if (m?.security && securityLevel(m)) tabs.push({ id: 'security' })
   tabs.push({ id: 'details' })
   return tabs
 }

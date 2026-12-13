@@ -9,11 +9,11 @@ import { MAX_ENTRIES, compareCatalogs, compareSnapshots, nextChanges, readStored
 
 const COMMIT_A = "a".repeat(40);
 const COMMIT_B = "b".repeat(40);
-const pub = (id, { name = id, nivel = "ok", revisado, commit, archived = false, achados = [] } = {}) => ({
+const pub = (id, { name = id, level = "ok", reviewed, commit, archived = false, findings = [] } = {}) => ({
   id,
   name,
   gh: { archived },
-  seg: { nivel, achados, ...(revisado ? { revisado: { nivel: revisado } } : {}), ...(commit ? { commit } : {}) },
+  security: { level, findings, ...(reviewed ? { reviewed: { level: reviewed } } : {}), ...(commit ? { commit } : {}) },
 });
 const catalog = (...items) => ({ items });
 const snap = (o = {}) => ({ name: "x", seal: "ok", version: null, archived: false, stale: false, ...o });
@@ -30,9 +30,9 @@ function withTemp(fn) {
 
 test("the snapshot of an item: name, effective seal, released commit, archived and stale (R2)", () => {
   const s = snapshotOf(catalog(
-    pub("a", { name: "A", nivel: "atencao", revisado: "ok", commit: COMMIT_A }),
-    pub("b", { nivel: "risco", archived: true, achados: [{ id: "arquivado", nivel: "risco" }] }),
-    pub("c", { nivel: "atencao", achados: [{ id: "parado", nivel: "atencao" }] }),
+    pub("a", { name: "A", level: "atencao", reviewed: "ok", commit: COMMIT_A }),
+    pub("b", { level: "risco", archived: true, findings: [{ id: "arquivado", level: "risco" }] }),
+    pub("c", { level: "atencao", findings: [{ id: "parado", level: "atencao" }] }),
   ));
   assert.deepEqual(s.a, { name: "A", seal: "ok", version: COMMIT_A, archived: false, stale: false });
   assert.deepEqual(s.b, { name: "b", seal: "risco", version: null, archived: true, stale: false });
@@ -80,7 +80,7 @@ test("stalled: archived turned true, or parado appeared on an item that is not a
 });
 
 test("compareCatalogs compares two public catalogs with their seals (R7)", () => {
-  const entries = compareCatalogs(catalog(pub("a", { commit: COMMIT_A })), catalog(pub("a", { nivel: "risco", commit: COMMIT_A }), pub("b")), DAY);
+  const entries = compareCatalogs(catalog(pub("a", { commit: COMMIT_A })), catalog(pub("a", { level: "risco", commit: COMMIT_A }), pub("b")), DAY);
   assert.deepEqual(entries.map((e) => [e.kind, e.id]), [["added", "b"], ["updated", "a"]]);
   assert.deepEqual(entries[1].changes, { seal: { from: "ok", to: "risco" } });
 });
@@ -127,6 +127,22 @@ test("run: builds the public catalog, stores the snapshot, then writes the entri
       { date: "2026-12-06", kind: "removed", id: "a", name: "a" },
     ]);
     assert.deepEqual(stored.snapshot.b, { name: "Bee", seal: "risco", version: null, archived: true, stale: false });
+  });
+});
+
+test("a snapshot stored before the English seal keys reads the same seal and version from them (english-names R22)", () => {
+  withTemp((dir) => {
+    const file = join(dir, "changes.json");
+    // What the build stored when the record still said `achados`, `nivel` and `verificadoEm`.
+    writeFileSync(file, JSON.stringify({ version: 1, snapshot: { a: { name: "a", seal: "risco", version: COMMIT_A, archived: false, stale: false } }, entries: [] }));
+    const reading = { commit: COMMIT_A, checkedAt: DAY, regras: 4, files: 2, filesSha256: "f".repeat(64), reading: { large: 0, overLimit: 0, binaries: 0, otherSource: 0 } };
+    const finding = { id: "ofuscado", level: "risco", file: "x.js" };
+    const english = { conteudo: { "o/a": { ...reading, findings: [finding], released: { ...reading, findings: [finding] } } } };
+    assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], english) }), { written: false, added: 0, first: false });
+    // The same record in the old keys is no seal at all to the build: the feed would list a change for every item.
+    const before = { commit: COMMIT_A, verificadoEm: DAY, regras: 4, arquivos: 2, achados: [{ id: "ofuscado", nivel: "risco", arquivo: "x.js" }] };
+    const old = { conteudo: { "o/a": before } };
+    assert.equal(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], old) }).added, 1);
   });
 });
 

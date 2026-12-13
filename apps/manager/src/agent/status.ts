@@ -84,7 +84,7 @@ export const httpsRemote = (url: string | null | undefined) => {
 }
 
 /**
- * The released commit a skill or folder follows (update-check.md R23): its catalog item installs seg.commit
+ * The released commit a skill or folder follows (update-check.md R23): its catalog item installs security.commit
  * (pinnedCommit) and its remote is that item's repository. Otherwise null, and the check goes back to the remote HEAD.
  */
 export function releasedCommit(e: Pick<Entry, 'source' | 'remote'>, m: CatalogItem | null | undefined): string | null {

@@ -5,11 +5,11 @@ export type FindingLevel = "info" | "atencao" | "risco";
 
 export interface ReadFinding {
   id: string;
-  nivel: FindingLevel;
-  arquivo?: string;
+  level: FindingLevel;
+  file?: string;
   linha?: number;
   trecho?: string;
-  pacote?: string;
+  package?: string;
 }
 
 export interface ReadFile {
@@ -29,9 +29,9 @@ export declare function scanReadFiles(
   files: readonly ReadFile[],
   repo?: string,
   options?: { cited?: Iterable<string>; paths?: readonly string[]; max?: number },
-): { achados: ReadFinding[]; pacotes: FoundPackage[] };
+): { findings: ReadFinding[]; pacotes: FoundPackage[] };
 
-export declare function overallLevel(findings: readonly { nivel?: string }[]): "ok" | "atencao" | "risco";
+export declare function overallLevel(findings: readonly { level?: string }[]): "ok" | "atencao" | "risco";
 
 // The folder reading (packages/core/src/node/analise.ts, analyze-outside-item R2 and R3): which paths are read, in which order.
 export declare const CODE: RegExp;

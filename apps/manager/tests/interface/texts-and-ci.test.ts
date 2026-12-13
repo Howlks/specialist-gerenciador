@@ -12,7 +12,7 @@ const PROMISE_WORDS = /verificad|verifica[çc][ãa]o|verified|verify|seguro|safe
 describe('security seal', () => {
   test('no seal text says verified, safe or guaranteed, in both languages', () => {
     for (const d of [pt, en] as Record<string, unknown>[]) {
-      const keys = Object.keys(d).filter((k) => k.startsWith('seg.') || k === 'disc.sub')
+      const keys = Object.keys(d).filter((k) => k.startsWith('security.') || k === 'disc.sub')
       expect(keys.length).toBeGreaterThan(10)
       for (const k of keys) {
         const v = d[k]
@@ -20,8 +20,8 @@ describe('security seal', () => {
         expect(text, k).not.toMatch(PROMISE_WORDS)
       }
     }
-    expect(pt['seg.ok']).toBe('Analisado')
-    expect(en['seg.ok']).toBe('Analyzed')
+    expect(pt['security.ok']).toBe('Analisado')
+    expect(en['security.ok']).toBe('Analyzed')
   })
 
   test('the seal filter, in core, says Analisado and Analyzed', () => {

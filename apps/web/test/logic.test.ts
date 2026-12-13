@@ -241,20 +241,20 @@ describe('Explore, setup and security', () => {
   })
   it('the curation review wins over the check', () => {
     const base = itemById('superpowers')!
-    expect(securityLevel({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'ok', nota: 'Engano' } } })).toBe('ok')
-    expect(securityLevel({ ...base, seg: { nivel: 'ok', revisado: { nivel: 'risco' } } })).toBe('risco')
-    expect(securityLevel({ ...base, seg: undefined })).toBe('')
-    expect(withRisk([{ ...base, seg: { nivel: 'risco' } }, base])).toHaveLength(1)
+    expect(securityLevel({ ...base, security: { level: 'risco', reviewed: { level: 'ok', note: 'Engano' } } })).toBe('ok')
+    expect(securityLevel({ ...base, security: { level: 'ok', reviewed: { level: 'risco' } } })).toBe('risco')
+    expect(securityLevel({ ...base, security: undefined })).toBe('')
+    expect(withRisk([{ ...base, security: { level: 'risco' } }, base])).toHaveLength(1)
     expect(checkStatus({ id: 'oficial', ok: false })).toBe('na')
     expect(checkStatus({ id: 'conteudo', ok: false })).toBe('no')
   })
   it('the summary says the curation set the level when its review changed it (security-and-seals R4)', () => {
     const base = itemById('superpowers')!
-    expect(summaryKey({ ...base, seg: { nivel: 'ok', revisado: { nivel: 'risco' } } })).toBe('seg.sum.rev.risco')
-    expect(summaryKey({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'ok', nota: 'Engano' } } })).toBe('seg.sum.rev.ok')
-    expect(summaryKey({ ...base, seg: { nivel: 'risco', revisado: { nivel: 'risco' } } })).toBe('seg.sum.risco')
-    expect(summaryKey({ ...base, seg: { nivel: 'atencao' } })).toBe('seg.sum.atencao')
-    expect(summaryKey({ ...base, seg: undefined })).toBe('')
+    expect(summaryKey({ ...base, security: { level: 'ok', reviewed: { level: 'risco' } } })).toBe('security.sum.rev.risco')
+    expect(summaryKey({ ...base, security: { level: 'risco', reviewed: { level: 'ok', note: 'Engano' } } })).toBe('security.sum.rev.ok')
+    expect(summaryKey({ ...base, security: { level: 'risco', reviewed: { level: 'risco' } } })).toBe('security.sum.risco')
+    expect(summaryKey({ ...base, security: { level: 'atencao' } })).toBe('security.sum.atencao')
+    expect(summaryKey({ ...base, security: undefined })).toBe('')
   })
   it('YouTube: only a YouTube id or link', () => {
     expect(youTubeId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ')

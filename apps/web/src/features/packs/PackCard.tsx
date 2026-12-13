@@ -103,7 +103,7 @@ export function PackRisk({ risk }: { risk: PackState['risk'] }) {
   return (
     <Notice kind="no">
       <Rich
-        text={T.t('seg.packRisk')}
+        text={T.t('security.packRisk')}
         parts={{
           x: risk.map((m, i) => (
             <Fragment key={m.id}>
@@ -155,7 +155,7 @@ export function PackActions({ pack, state, card }: { pack: Pack; state: PackStat
           </Button>
         )}
       </div>
-      {blocked.length > 0 && <p className="note" data-blocked="">{T.t('seg.packBlocked', { x: blocked.map((m) => T.name(m)).join(', ') })}</p>}
+      {blocked.length > 0 && <p className="note" data-blocked="">{T.t('security.packBlocked', { x: blocked.map((m) => T.name(m)).join(', ') })}</p>}
     </>
   )
 }

@@ -49,7 +49,7 @@ const pick = (m: CatalogItem | Pack, f: string, lang: Lang): string => {
   const x = m as Localizable
   return String((lang === 'en' && x.en && x.en[f]) || x[f] || '')
 }
-type Seg = { nivel?: string; revisado?: { nivel?: string } }
+type Seg = { level?: string; reviewed?: { level?: string } }
 
 /** What the label next to the seal means (security-phase-2 R13), in the connector's language; never a promise of safety. */
 export const SECURITY_LABEL_NOTES: Record<SecurityLabel, Record<Lang, string>> = {
@@ -71,7 +71,7 @@ function matchesEnglish(m: CatalogItem, words: string[]): boolean {
 }
 
 function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
-  const seg = m.seg as Seg | undefined
+  const security = m.security as Seg | undefined
   return {
     id: m.id,
     name: pick(m, 'name', lang),
@@ -79,7 +79,7 @@ function itemCard(m: CatalogItem, lang: Lang, packs: readonly Pack[]) {
     summary: pick(m, 'sub', lang),
     stars: m.gh?.stars || 0,
     official: !!m.official,
-    security: seg ? seg.revisado?.nivel || seg.nivel || null : null,
+    security: security ? security.reviewed?.level || security.level || null : null,
     securityLabel: securityLabel(m),
     worksIn: m.env,
     advancedUse: isAdvancedItem(m, packs),
@@ -292,7 +292,7 @@ export function createTools({
         runsOnThisPC: { verdict: v.k, detail: v.t },
         license: m.gh?.license || null,
         lastChange: m.gh?.push || null,
-        securityCheck: m.seg || null,
+        securityCheck: m.security || null,
         packs: catalog.packs.filter((p) => p.mods.includes(m.id)).map((p) => ({ id: p.id, name: pick(p, 'name', lang) })),
         tools: connectorTools(m, lang),
       }

@@ -45,8 +45,8 @@ export function validatePinning(item, where) {
       errors.push(`${where}: ${runner} ${pkg ? `"${pkg}"` : "sem pacote"} sem versão exata em "${line}" (use pacote@1.2.3 no npm e no uvx, pacote==1.2.3 no --from e no uv tool install, ou @<commit de 40 hex> no endereço git)`);
     }
   }
-  if (item.seg && typeof item.seg === "object" && item.seg.commit !== undefined && !(typeof item.seg.commit === "string" && COMMIT_RE.test(item.seg.commit))) {
-    errors.push(`${where}: "seg.commit" precisa ser um commit de 40 letras hexadecimais minúsculas`);
+  if (item.security && typeof item.security === "object" && item.security.commit !== undefined && !(typeof item.security.commit === "string" && COMMIT_RE.test(item.security.commit))) {
+    errors.push(`${where}: "security.commit" precisa ser um commit de 40 letras hexadecimais minúsculas`);
   }
   return errors;
 }

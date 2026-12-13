@@ -14,7 +14,7 @@ import s from './Profiles.module.css'
 const SEAL_ORDER = ['ok', 'atencao', 'risco', 'none'] as const
 
 /** "Analisado", "Revise antes", "Risco" or "Sem selo": the same words as the item seal. */
-export const sealLabel = (k: PreviewItem['seal'], T: Translator) => (k === 'none' ? T.t('pf.noSeal') : T.t(`seg.b.${k}`))
+export const sealLabel = (k: PreviewItem['seal'], T: Translator) => (k === 'none' ? T.t('pf.noSeal') : T.t(`security.b.${k}`))
 
 function Seal({ k }: { k: PreviewItem['seal'] }) {
   const T = useT()

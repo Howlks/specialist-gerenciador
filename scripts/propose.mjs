@@ -205,21 +205,21 @@ export function commentBody(r) {
     return out.join("\n");
   }
   for (const [label, list] of groups) if (list.length) out.push(`- ${label} (${list.length}): ${nameList(list)}`);
-  if (r.leitura?.limite > 0) out.push(`- Read ${r.arquivos} of ${r.arquivos + r.leitura.limite} files of interest. · Lidos ${r.arquivos} de ${r.arquivos + r.leitura.limite} arquivos de interesse.`);
+  if (r.reading?.overLimit > 0) out.push(`- Read ${r.files} of ${r.files + r.reading.overLimit} files of interest. · Lidos ${r.files} de ${r.files + r.reading.overLimit} arquivos de interesse.`);
   out.push("");
-  const seg = r.seg;
+  const security = r.security;
   const short = r.commit.slice(0, 7);
-  out.push(`**Security · Segurança**: \`${seg.nivel}\``, `Read by patterns at commit ${short}; not a verdict. · Lido por padrões no commit ${short}; não é veredito.`, "");
-  for (const k of seg.checks) out.push(`- \`${k.id}\`: ${CHECK(k.ok)}`);
-  const findings = seg.achados.slice().sort(bySeverity).slice(0, MAX_FINDINGS);
+  out.push(`**Security · Segurança**: \`${security.level}\``, `Read by patterns at commit ${short}; not a verdict. · Lido por padrões no commit ${short}; não é veredito.`, "");
+  for (const k of security.checks) out.push(`- \`${k.id}\`: ${CHECK(k.ok)}`);
+  const findings = security.findings.slice().sort(bySeverity).slice(0, MAX_FINDINGS);
   if (findings.length) {
     out.push("", "Findings · Achados:");
     for (const a of findings) {
-      const where = a.pacote ? shownPackage(a.pacote) : a.arquivo ? `${shownPath(a.arquivo)}${a.linha ? `:${a.linha}` : ""}` : "";
-      out.push(`- \`${shownName(a.id)}\` (${a.nivel})${where ? ` · \`${where}\`` : ""}`);
+      const where = a.package ? shownPackage(a.package) : a.file ? `${shownPath(a.file)}${a.linha ? `:${a.linha}` : ""}` : "";
+      out.push(`- \`${shownName(a.id)}\` (${a.level})${where ? ` · \`${where}\`` : ""}`);
     }
   }
-  if (seg.nivel === "risco") out.push("", "At risk: the item only goes in as advanced use, with the risk warning. · Em risco: o item só entra como uso avançado, com o aviso de risco.");
+  if (security.level === "risco") out.push("", "At risk: the item only goes in as advanced use, with the risk warning. · Em risco: o item só entra como uso avançado, com o aviso de risco.");
   out.push("", "**Draft card · Ficha em rascunho**", "", "```json", JSON.stringify(r.card, null, 2), "```", "", "Curation fills in · A curadoria preenche: `name`, `cats`, `sub`, `what`, `lvl`, `run`.", "");
   return out.join("\n");
 }
@@ -248,16 +248,16 @@ export async function propose(address, { token = "", fetch = globalThis.fetch, q
   const facts = await repoFacts(a.repo, { token, fetch });
   const repo = facts && /^[A-Za-z0-9-]{1,39}\/[\w.-]{1,100}$/.test(String(facts.nomeAtual)) ? facts.nomeAtual : a.repo;
   const componentes = detectComponents(r.caminhos, r.manifestos, a.name);
-  const read = { today, commit: r.commit, facts, componentes, arquivos: r.arquivos, leitura: r.leitura };
+  const read = { today, commit: r.commit, facts, componentes, files: r.files, reading: r.reading };
   // R8: with no component the findings of the reading are left out and no package is asked.
   if (!["plugins", "skills", "agents", "commands", "connectors"].some((k) => componentes[k].length)) return read;
   const ids = new Set([...(catalogo.items || []), ...(catalogo.packs || [])].map((m) => m.id));
   const card = draftCard({ repo, componentes, manifestos: r.manifestos, ids });
   const dePacotes = noNet ? [] : (await checkPackages(r.pacotes || [], { query: query || ((p) => queryPackage(p, { fetch })), totalMs: PACKAGES_TOTAL_MS })).findings;
   const config = data?.config ?? readData("config.json", {});
-  const conteudo = { verificadoEm: today, commit: r.commit, arquivos: r.arquivos, lidos: r.arquivos, leitura: r.leitura, achados: r.achados };
-  const seg = buildSecurity({ item: card, stats: facts || {}, conteudo, dePacotes, hoje: Date.parse(today), limiteEstrelas: config.curadoria?.limiteEstrelas ?? 500, outsideCatalog: true });
-  return { ...read, card, seg };
+  const conteudo = { checkedAt: today, commit: r.commit, files: r.files, read: r.files, reading: r.reading, findings: r.findings };
+  const security = buildSecurity({ item: card, stats: facts || {}, conteudo, dePacotes, hoje: Date.parse(today), limiteEstrelas: config.curadoria?.limiteEstrelas ?? 500, outsideCatalog: true });
+  return { ...read, card, security };
 }
 
 /** Edits the robot's comment with the marker, or creates it when there is none (R13). Returns "edited" or "created". */

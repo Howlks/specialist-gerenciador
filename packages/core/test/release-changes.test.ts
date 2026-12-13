@@ -10,7 +10,7 @@ const values = (c: Record<string, unknown>) => {
   return { internet: a.internet.map((r) => r.value), terminal: a.terminal.map((r) => r.value), outside: a.outside.map((r) => r.value) }
 }
 
-describe('reading seg.changes (R26)', () => {
+describe('reading security.changes (R26)', () => {
   it('keeps the fields of the summary and fills the missing ones', () => {
     const full = readReleaseChanges(changes({ rulesChanged: true, instructions: { files: ['SKILL.md'], lines: 12 }, added: 2, removed: 1, scripts: [{ file: 'package.json', name: 'postinstall' }], access: { tools: ['WebFetch'], hooks: ['PreToolUse'] } }))
     expect(full).toEqual({ from: FROM, at: '2026-12-03', findings: [], rulesChanged: true, instructions: { files: ['SKILL.md'], lines: 12 }, added: 2, removed: 1, scripts: [{ file: 'package.json', name: 'postinstall' }], access: { tools: ['WebFetch'], hooks: ['PreToolUse'] } })

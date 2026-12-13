@@ -30,7 +30,7 @@ R19. Each status keeps `checkedAt`, shown in the item drawer. `lastCheck` also s
 R20. A status with a check reason (`no-git`, `git-failed`, `no-npm`, `npm-failed`, `no-claude`, `marketplace-failed`) shows, in the status tooltip and in the drawer, the reason text (`sd.why.<motivo>`, in Portuguese and English) in place of the general text.
 R21. A renamed or transferred GitHub repository is still checked through GitHub's redirect (R4); the stats update (`scripts/update.mjs:153`) reports the new name under "Renomeados" (Renamed), so the catalog's `repo` is fixed there.
 R22. Cancelling a job kills only the processes that job's steps opened (`job-queue.md` R13): the `git ls-remote` and the `npm outdated` of a check in progress, opened outside the queue, go on.
-R23. Released commit (`planned/security-phase-2.md` R3): a skill or folder with a commit, linked to a `repo` or `skilldir` catalog item that installs its released commit (`pinnedCommit`, `core/install-plan.md` R25) and whose remote is that item's repository (`https://github.com/<repo>`, https or SSH, any case, with or without `.git`), is compared with `seg.commit`, without `git ls-remote` and without the network: the same commit becomes `atualizado`; another one becomes `atualizar` with `latest` the first 7 hex of `seg.commit`, even when the folder is at a newer commit nobody analyzed (someone who installed from HEAD). A commit that is not the released one never becomes `latest`. A folder linked to the item with another remote, and an item without `seg.commit`, keep R4.
+R23. Released commit (`planned/security-phase-2.md` R3): a skill or folder with a commit, linked to a `repo` or `skilldir` catalog item that installs its released commit (`pinnedCommit`, `core/install-plan.md` R25) and whose remote is that item's repository (`https://github.com/<repo>`, https or SSH, any case, with or without `.git`), is compared with `security.commit`, without `git ls-remote` and without the network: the same commit becomes `atualizado`; another one becomes `atualizar` with `latest` the first 7 hex of `security.commit`, even when the folder is at a newer commit nobody analyzed (someone who installed from HEAD). A commit that is not the released one never becomes `latest`. A folder linked to the item with another remote, and an item without `security.commit`, keep R4.
 
 ## Files
 
@@ -50,8 +50,8 @@ R23. Released commit (`planned/security-phase-2.md` R3): a skill or folder with 
 - `apps/manager/tests/agent/status-and-versions.test.ts` — pre- and post-release (R3), a marketplace that did not update, including only one out of two (R2), `git` missing or not answering (R4), `npm` missing or killed (R5).
 - `apps/manager/tests/interface/status-reason.test.ts` — text of each reason in both languages (R20).
 - `apps/manager/tests/agent/core.test.ts:570` — "cancel kills only the processes the job's steps opened": a process opened outside the queue goes on (R22).
-- `apps/manager/tests/agent/core.test.ts:266` — R23: the same commit is `atualizado` and another one, older or newer, `atualizar` with the 7 hex of `seg.commit`, with no `git ls-remote`; an SSH remote counts; another remote or an item without `seg.commit` goes back to R4.
+- `apps/manager/tests/agent/core.test.ts:266` — R23: the same commit is `atualizado` and another one, older or newer, `atualizar` with the 7 hex of `security.commit`, with no `git ls-remote`; an SSH remote counts; another remote or an item without `security.commit` goes back to R4.
 
 ## Known failures
 
-- A skill or folder of an item without `seg.commit` (most items until their released commit appears, `operations/catalog-security.md` R20) still follows the remote HEAD (R4).
+- A skill or folder of an item without `security.commit` (most items until their released commit appears, `operations/catalog-security.md` R20) still follows the remote HEAD (R4).

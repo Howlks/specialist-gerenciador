@@ -24,11 +24,11 @@ describe('dictionary', () => {
   })
   it('keys built in the code exist', () => {
     const dynamicKeys = [
-      ...SECURITY_IDS.checks.flatMap((id) => [`seg.c.${id}`, `seg.cd.${id}`]),
-      ...SECURITY_IDS.findings.map((id) => `seg.f.${id}`),
-      ...['ok', 'atencao', 'risco'].flatMap((k) => [`seg.b.${k}`, `seg.sum.${k}`, `seg.sum.rev.${k}`]),
-      ...['risco', 'atencao', 'info'].map((k) => `seg.nv.${k}`),
-      ...['ok', 'no', 'na'].map((k) => `seg.st.${k}`),
+      ...SECURITY_IDS.checks.flatMap((id) => [`security.c.${id}`, `security.cd.${id}`]),
+      ...SECURITY_IDS.findings.map((id) => `security.f.${id}`),
+      ...['ok', 'atencao', 'risco'].flatMap((k) => [`security.b.${k}`, `security.sum.${k}`, `security.sum.rev.${k}`]),
+      ...['risco', 'atencao', 'info'].map((k) => `security.nv.${k}`),
+      ...['ok', 'no', 'na'].map((k) => `security.st.${k}`),
       ...['ok', 'slow', 'no', 'none'].map((k) => `pk.${k}`),
       ...PACK_TABS.map((t) => `pp.t.${t}`),
       ...['nvidia', 'amd', 'intel', 'apple', 'none'].flatMap((b) => [`pc.b.${b}`, `pc.o.${b}`]),
@@ -44,11 +44,11 @@ describe('dictionary', () => {
     expect(SECURITY_IDS.checks).toEqual(['origem', 'licenca', 'manutencao', 'popular', 'comunidade', 'oficial', 'comandos', 'conteudo'])
     expect(SECURITY_IDS.findings).toHaveLength(24)
     // Every item has its repository read now (catalog-security R4): the check text no longer leaves programs out.
-    expect(TEXTS['seg.cd.conteudo'].join(' ')).not.toMatch(/Programas não passam|Apps aren't scanned|skills e dos plugins/)
+    expect(TEXTS['security.cd.conteudo'].join(' ')).not.toMatch(/Programas não passam|Apps aren't scanned|skills e dos plugins/)
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
     // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
     expect([...SECURITY_IDS.findings].sort()).toEqual([...FINDING_IDS].sort())
-    const pairs = [...SECURITY_IDS.checks.map((id) => `seg.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `seg.b.${k}`)]
+    const pairs = [...SECURITY_IDS.checks.map((id) => `security.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `security.b.${k}`)]
     expect(pairs.filter((k) => hasKey(k) && TEXTS[k][0] === TEXTS[k][1])).toEqual([])
   })
   it('no old names and no "sem fins lucrativos" in the site code', () => {

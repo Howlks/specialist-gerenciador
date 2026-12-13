@@ -74,7 +74,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
       return t.code === 0 ? t.out : null;
     };
     // What is not read is counted (catalog-security R26): binaries, code in other languages, large files and the cut.
-    const leitura = { grandes: 0, limite: 0, binarios: tree.filter((a) => isBinary(a.caminho)).length, fonte: tree.filter((a) => isOtherSource(a.caminho)).length };
+    const reading = { large: 0, overLimit: 0, binaries: tree.filter((a) => isBinary(a.caminho)).length, otherSource: tree.filter((a) => isOtherSource(a.caminho)).length };
     // The package.json files come first: the files their install scripts run are read wherever they are (R22).
     const texts = new Map();
     const cited = new Set();
@@ -89,19 +89,19 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     const files = [];
     for (const a of tree) {
       if (!isRelevant(a.caminho) && !cited.has(a.caminho)) continue;
-      if (!(a.size <= MAX_BLOB)) leitura.grandes++;
+      if (!(a.size <= MAX_BLOB)) reading.large++;
       else files.push(a);
     }
     // Past 1,500, package.json, configuration and the cited files first, then instructions, shell scripts and the rest (R24).
     files.sort(readOrder(cited));
-    leitura.limite = Math.max(0, files.length - maxFiles);
+    reading.overLimit = Math.max(0, files.length - maxFiles);
     const readItems = [];
     for (const a of files.slice(0, maxFiles)) {
       const texto = texts.has(a.caminho) ? texts.get(a.caminho) : await readBlob(a);
       if (texto != null) readItems.push({ blob: a.blob, caminho: a.caminho, texto });
     }
-    const { achados, pacotes } = scanReadFiles(readItems, repo, { cited, paths: tree.map((a) => a.caminho) });
-    const arquivosSha256 = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
+    const { findings, pacotes } = scanReadFiles(readItems, repo, { cited, paths: tree.map((a) => a.caminho) });
+    const hashes = filesSha256(readItems, (text) => createHash("sha256").update(text, "utf8").digest("hex"));
     // The always-on token estimate of the skills and plugins read; a skill or plugin under an ignored folder weighs
     // nothing, but the folders of the skill or plugin itself are not checked (R28, advisor R18).
     const tokens = cloneTokens(readItems, { name: repo.slice(repo.lastIndexOf("/") + 1), ignore: (dir) => IGNORE.test(dir) });
@@ -112,7 +112,7 @@ export async function scanRepo(repo, { base = "https://github.com", maxFiles = M
     const market = tree.find((a) => a.caminho === MARKETPLACE && a.size <= MAX_BLOB);
     const marketText = market ? await readBlob(market) : null;
     if (marketText != null) manifestos.push({ caminho: MARKETPLACE, texto: marketText });
-    return { commit, achados, arquivos: readItems.length, arquivosSha256, leitura, pacotes, tokens, caminhos: tree.map((a) => a.caminho), manifestos };
+    return { commit, findings, files: readItems.length, filesSha256: hashes, reading, pacotes, tokens, caminhos: tree.map((a) => a.caminho), manifestos };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -207,13 +207,13 @@ async function checkCatalogPackages(catalog, data, only, today) {
   for (const [repo, list] of byRepo) {
     // Past the limit per repository, a package is not checked on this run: like one with no answer, it keeps its previous findings.
     const { findings: fresh, unanswered } = await checkPackages(list, { cache: seen });
-    const before = data.conteudo[repo] || { verificadoEm: today, achados: [] };
+    const before = data.conteudo[repo] || { checkedAt: today, findings: [] };
     const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS);
     if (!data.conteudo[repo] && !fromPackages.length) continue;
     // A repository that could not be downloaded ("erro") keeps the error and also carries its package findings.
     data.conteudo[repo] = record;
     total += fromPackages.length;
-    for (const a of fromPackages) console.log(`${a.nivel === "risco" ? "!!" : "? "} ${repo} · ${a.id} · ${a.pacote}`);
+    for (const a of fromPackages) console.log(`${a.level === "risco" ? "!!" : "? "} ${repo} · ${a.id} · ${a.package}`);
   }
   console.log(`Pacotes conferidos: ${seen.size}. Achados em pacotes: ${total}.`);
 }
@@ -224,12 +224,12 @@ async function checkCatalogPackages(catalog, data, only, today) {
 export function itemsAtRisk(catalogo, data, { estatisticas, config, revisao } = {}) {
   const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
   const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("stats.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
-  return pub.items.filter((m) => effectiveLevel(m.seg) === "risco");
+  return pub.items.filter((m) => effectiveLevel(m.security) === "risco");
 }
 
 function check(catalogo, data) {
   const atRisk = itemsAtRisk(catalogo, data);
-  for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.seg.achados.filter((a) => a.nivel === "risco").map((a) => a.id + (a.pacote ? " " + a.pacote : a.arquivo ? " " + a.arquivo : "")).join(", ")}`);
+  for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.security.findings.filter((a) => a.level === "risco").map((a) => a.id + (a.package ? " " + a.package : a.file ? " " + a.file : "")).join(", ")}`);
   if (atRisk.length) {
     console.error(`\n${atRisk.length} item(ns) em risco. Tire do catálogo ou registre a revisão em data/security-review.json.`);
     process.exit(1);
@@ -285,15 +285,15 @@ async function main() {
       const r = await scanRepo(repo);
       // Unable to download, the previous result stays: a network error must not erase an alert.
       if (r.erro && before && !before.erro) {
-        console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.verificadoEm || before.puladoEm})`);
+        console.log(`!  ${repo} (não deu para baixar; fica o resultado de ${before.checkedAt || before.skippedAt})`);
         continue;
       }
       // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
       const cited = catalog.items.filter((m) => m.repo === repo).flatMap(itemPackages);
       data.conteudo[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       doneItems++;
-      const n = r.achados ? r.achados.filter((a) => a.nivel !== "info").length : 0;
-      console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.commit.slice(0, 7)} · ${r.arquivos} arquivos · ${n} achado(s)`}`);
+      const n = r.findings ? r.findings.filter((a) => a.level !== "info").length : 0;
+      console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.commit.slice(0, 7)} · ${r.files} arquivos · ${n} achado(s)`}`);
     }
   };
   await Promise.all([work(), work(), work()]);

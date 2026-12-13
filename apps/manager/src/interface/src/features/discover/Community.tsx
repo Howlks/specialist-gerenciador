@@ -48,7 +48,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
         {items.some((m) => isAdvanced(m) || isAdvancedItem(m, packs)) ? <Tag tone="risk">{t('adv.tag')}</Tag> : null}
       </div>
       <h3 className={s.packTitle}>{p.title}</h3>
-      {items.some((m) => securityLevel(m) === 'risco') && <VerdictTag as="p" kind="no" label={t('seg.packRisk')} />}
+      {items.some((m) => securityLevel(m) === 'risco') && <VerdictTag as="p" kind="no" label={t('security.packRisk')} />}
       <ul className={s.items}>
         {items.map((m) => (
           <li key={m.id}>
@@ -60,7 +60,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
           </li>
         ))}
       </ul>
-      {blocked.length ? <p className={s.sub}>{t('seg.packBlocked', blocked.map((m) => tx(m, 'name')).join(', '))}</p> : null}
+      {blocked.length ? <p className={s.sub}>{t('security.packBlocked', blocked.map((m) => tx(m, 'name')).join(', '))}</p> : null}
       <Bar percent={Math.round((got / Math.max(1, items.length)) * 100)} />
       <div className={s.foot}>
         <span className={s.progress}>{t('pack.progress', got, items.length)}</span>
@@ -122,7 +122,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
           const m = byId[e.id]
           if (!m) return []
           const gain = e.attrs.trending ?? 0
-          const blocked = blockedReason(m, t('seg.label.bloqueado'), lang)
+          const blocked = blockedReason(m, t('security.label.bloqueado'), lang)
           return [
             <ItemCard
               key={m.id}
@@ -152,7 +152,7 @@ export function Trending({ entries, ctx, have }: { entries: readonly Entry[]; ct
                     disabled={!!blocked}
                     onClick={(ev) => (ev.stopPropagation(), void a.openPlan([m.id], 'app'))}
                   >
-                    {blocked ? t('seg.label.bloqueado') : t('a.install')}
+                    {blocked ? t('security.label.bloqueado') : t('a.install')}
                   </Button>
                 )
               }

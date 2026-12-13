@@ -26,7 +26,7 @@ const noExec = { has: () => false, which: () => null, tool: async () => ({ code:
 const ops = () => createOps({ ctx: createEnv({ home: tempFolder('sa-ug-home-'), os: 'linux', env: {} }), claude: {} as never, exec: noExec, trash: async () => true, registry: { unmark() {} } })
 const can = { toggle: true, update: true, remove: true, open: true }
 const item = (commit: string | null) =>
-  ({ id: 'projeto', name: 'Projeto', repo: 'dono/projeto', kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/projeto', dir: 'projeto' }, seg: { nivel: 'ok', checks: [], achados: [], ...(commit ? { commit } : {}) } }) as unknown as CatalogItem
+  ({ id: 'projeto', name: 'Projeto', repo: 'dono/projeto', kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/projeto', dir: 'projeto' }, security: { level: 'ok', checks: [], findings: [], ...(commit ? { commit } : {}) } }) as unknown as CatalogItem
 const entry = (dir: string): Entry => ({ key: 'skill:projeto', source: 'skill', id: 'projeto', itemId: 'projeto', kind: 'skill', name: 'Projeto', enabled: true, commit: git(dir, 'rev-parse', 'HEAD'), remote: 'https://github.com/dono/projeto', path: dir, can })
 
 /** Plans the update of the folder and runs its git steps, as the queue would. Returns the command lines. */
@@ -95,7 +95,7 @@ describe('update by the released commit and back to the remote HEAD (R6)', { tim
       const dir = clone(shallow)
       update(dir, item(commits[1]!))
       expect(git(dir, 'rev-parse', '--abbrev-ref', 'HEAD'), 'detached').toBe('HEAD')
-      // The item lost its seg.commit: in a shallow clone the detached commit sits below the shallow line, where a pull
+      // The item lost its security.commit: in a shallow clone the detached commit sits below the shallow line, where a pull
       // cannot fast-forward, so the folder fetches the remote HEAD and checks it out.
       expect(update(dir, item(null))).toEqual([`fetch ${shallow ? '--depth 1 ' : ''}origin HEAD`, 'checkout --detach FETCH_HEAD'])
       expect(git(dir, 'rev-parse', 'HEAD'), shallow ? 'shallow' : 'full').toBe(tip)

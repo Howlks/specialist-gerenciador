@@ -56,15 +56,15 @@ export function packagesOf(text: unknown): RegistryPackage[] {
 export const runsPackage = (i: unknown): boolean => packagesOf(installationLines(i).join('\n')).length > 0
 
 /** The layer of one finding: a package, a reputation finding, an instruction file, another file, or else the install commands. */
-export function findingLayer(a: { id?: unknown; arquivo?: unknown; pacote?: unknown }): SecurityLayer {
+export function findingLayer(a: { id?: unknown; file?: unknown; package?: unknown }): SecurityLayer {
   const filled = (v: unknown) => typeof v === 'string' && v.trim() !== ''
-  if (filled(a.pacote)) return 'pacotes'
+  if (filled(a.package)) return 'pacotes'
   if ((REPUTATION_FINDINGS as readonly unknown[]).includes(a.id)) return 'reputacao'
-  if (filled(a.arquivo)) return INSTRUCTION_FILE.test(String(a.arquivo).trim()) ? 'instrucoes' : 'codigo'
+  if (filled(a.file)) return INSTRUCTION_FILE.test(String(a.file).trim()) ? 'instrucoes' : 'codigo'
   return 'instalacao'
 }
 
-type Finding = { id: string; arquivo?: unknown; pacote?: unknown }
+type Finding = { id: string; file?: unknown; package?: unknown }
 type Check = { id?: unknown; ok?: unknown }
 
 export interface LayerResult<F> {
@@ -78,19 +78,19 @@ export interface LayerResult<F> {
 }
 
 /**
- * The layers of an item, in the order of the list, with its findings. Null without `seg`. `pacotes` only shows when the
+ * The layers of an item, in the order of the list, with its findings. Null without `security`. `pacotes` only shows when the
  * plan runs a registry package or a finding names one; it is read unless `packagesRead` is false (an analysis that could not
  * query the registries). A finding without a text id is dropped, as on the screens.
  */
 export function securityLayers<F extends Finding = Finding>(
-  m: { i?: unknown; seg?: unknown } | null | undefined,
+  m: { i?: unknown; security?: unknown } | null | undefined,
   { packagesRead = true }: { packagesRead?: boolean } = {},
 ): LayerResult<F>[] | null {
-  const seg = m?.seg as { checks?: unknown; achados?: unknown } | null | undefined
-  if (!seg || typeof seg !== 'object') return null
-  const checks = (Array.isArray(seg.checks) ? seg.checks : []) as Check[]
+  const security = m?.security as { checks?: unknown; findings?: unknown } | null | undefined
+  if (!security || typeof security !== 'object') return null
+  const checks = (Array.isArray(security.checks) ? security.checks : []) as Check[]
   const ran = (ids: string[]) => checks.some((c) => !!c && ids.includes(c.id as string) && typeof c.ok === 'boolean')
-  const findings = (Array.isArray(seg.achados) ? seg.achados : []).filter((a): a is F => !!a && typeof (a as Finding).id === 'string')
+  const findings = (Array.isArray(security.findings) ? security.findings : []).filter((a): a is F => !!a && typeof (a as Finding).id === 'string')
   const read: Record<SecurityLayer, boolean> = {
     // The catalog always gives `comandos` a result; with no install line there was nothing to read.
     instalacao: ran(['comandos']) && installationLines(m?.i).length > 0,

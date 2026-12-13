@@ -1,4 +1,4 @@
-// Security seal of each item: comes from the daily automatic check (m.seg). The curation review overrides the check.
+// Security seal of each item: comes from the daily automatic check (m.security). The curation review overrides the check.
 // "info" warnings are only good to know: they show as "bom saber" and never change the seal.
 import { blockedNote, isBlockedItem, securityLabel, type SecurityLabel } from '@specialist-agent/core/filters'
 import { pinnedCommit } from '@specialist-agent/core/pinning'
@@ -13,34 +13,34 @@ const isLevel = (x: unknown): x is SecurityLevel => LEVELS.includes(x as Securit
 
 export const SECURITY_COLOR: Record<SecurityLevel, string> = { ok: 'var(--ok)', atencao: 'var(--slow)', risco: 'var(--no)' }
 
-function review(m: Item | undefined): (SecurityReview & { nivel: SecurityLevel }) | null {
-  const r = m?.seg?.revisado
-  return r && typeof r === 'object' && isLevel(r.nivel) ? (r as SecurityReview & { nivel: SecurityLevel }) : null
+function review(m: Item | undefined): (SecurityReview & { level: SecurityLevel }) | null {
+  const r = m?.security?.reviewed
+  return r && typeof r === 'object' && isLevel(r.level) ? (r as SecurityReview & { level: SecurityLevel }) : null
 }
 
 export function securityLevel(m: Item | undefined): SecurityLevel | '' {
-  const s = m?.seg
+  const s = m?.security
   if (!s || typeof s !== 'object') return ''
   const r = review(m)
-  if (r) return r.nivel
-  return isLevel(s.nivel) ? s.nivel : ''
+  if (r) return r.level
+  return isLevel(s.level) ? s.level : ''
 }
 
 export function securityDate(m: Item, T: Translator): string {
-  const d = m.seg?.verificadoEm
+  const d = m.security?.checkedAt
   if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(d)) return ''
   return T.data(d)
 }
 
 /**
- * The summary says who set the level: the automatic analysis (`seg.sum.<nivel>`) or, when the curation review changed
- * the level, the curation (`seg.sum.rev.<nivel>`).
+ * The summary says who set the level: the automatic analysis (`security.sum.<level>`) or, when the curation review changed
+ * the level, the curation (`security.sum.rev.<level>`).
  */
-export function summaryKey(m: Item | undefined): `seg.sum.${SecurityLevel}` | `seg.sum.rev.${SecurityLevel}` | '' {
+export function summaryKey(m: Item | undefined): `security.sum.${SecurityLevel}` | `security.sum.rev.${SecurityLevel}` | '' {
   const k = securityLevel(m)
   if (!k) return ''
   const r = review(m)
-  return r && r.nivel !== m?.seg?.nivel ? `seg.sum.rev.${k}` : `seg.sum.${k}`
+  return r && r.level !== m?.security?.level ? `security.sum.rev.${k}` : `security.sum.${k}`
 }
 
 /** "Analisado em 2 de novembro de 2026. Revisado pela curadoria." */
@@ -48,7 +48,7 @@ export function securityTip(m: Item, T: Translator): string {
   const k = summaryKey(m)
   if (!k) return ''
   const d = securityDate(m, T)
-  return T.t(k) + (d ? ' ' + T.t('seg.when', { d }) : '') + (review(m) ? ' ' + T.t('seg.reviewed') : '')
+  return T.t(k) + (d ? ' ' + T.t('security.when', { d }) : '') + (review(m) ? ' ' + T.t('security.reviewed') : '')
 }
 
 /** Curation blocked the item (security-phase-2 R13, the core rule): it does not go into the setup, the scripts or a one-click link. */
@@ -58,7 +58,7 @@ export const isBlocked = (m: Item | undefined): boolean => isBlockedItem(m)
 export function blockedReason(m: Item, T: Translator): string {
   if (!isBlocked(m)) return ''
   const note = blockedNote(m, T.en ? 'en' : 'pt')
-  return T.t('seg.label.bloqueado') + (note ? `: ${note}` : '')
+  return T.t('security.label.bloqueado') + (note ? `: ${note}` : '')
 }
 
 export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risco')
@@ -68,56 +68,56 @@ export type CheckStatus = 'ok' | 'no' | 'na'
 export const checkStatus = (c: SecurityCheck): CheckStatus => (c.ok === true ? 'ok' : c.ok === false && c.id !== 'oficial' ? 'no' : 'na')
 
 export function orderedChecks(m: Item): SecurityCheck[] {
-  const byId = new Map((Array.isArray(m.seg?.checks) ? m.seg.checks : []).filter((c) => c && SECURITY_IDS.checks.includes(c.id as never)).map((c) => [c.id, c]))
+  const byId = new Map((Array.isArray(m.security?.checks) ? m.security.checks : []).filter((c) => c && SECURITY_IDS.checks.includes(c.id as never)).map((c) => [c.id, c]))
   return SECURITY_IDS.checks.flatMap((id) => byId.get(id) ?? [])
 }
 
 export type FindingLevel = 'risco' | 'atencao' | 'info'
-export const findingLevel = (a: SecurityFinding): FindingLevel => (a.nivel === 'risco' ? 'risco' : a.nivel === 'info' ? 'info' : 'atencao')
+export const findingLevel = (a: SecurityFinding): FindingLevel => (a.level === 'risco' ? 'risco' : a.level === 'info' ? 'info' : 'atencao')
 
 export function findingText(a: SecurityFinding, T: Translator): string {
-  const specific = `seg.f.${a.id}.${findingLevel(a)}`
+  const specific = `security.f.${a.id}.${findingLevel(a)}`
   if (hasKey(specific)) return T.t(specific)
-  const general = `seg.f.${a.id}`
-  return (SECURITY_IDS.findings as readonly string[]).includes(a.id) && hasKey(general) ? T.t(general) : T.t('seg.f.outro', { x: a.id })
+  const general = `security.f.${a.id}`
+  return (SECURITY_IDS.findings as readonly string[]).includes(a.id) && hasKey(general) ? T.t(general) : T.t('security.f.outro', { x: a.id })
 }
 
 export function findings(m: Item): { strong: SecurityFinding[]; info: SecurityFinding[] } {
-  const list = (Array.isArray(m.seg?.achados) ? m.seg.achados : []).filter((a) => a && typeof a.id === 'string')
-  return { strong: list.filter((a) => a.nivel !== 'info'), info: list.filter((a) => a.nivel === 'info') }
+  const list = (Array.isArray(m.security?.findings) ? m.security.findings : []).filter((a) => a && typeof a.id === 'string')
+  return { strong: list.filter((a) => a.level !== 'info'), info: list.filter((a) => a.level === 'info') }
 }
 
 export function reviewNote(m: Item, T: Translator): string {
   // A review that only blocks has no level, and its note is still curation's reason.
-  const r = review(m) ?? (isBlockedItem(m) ? m.seg!.revisado! : null)
+  const r = review(m) ?? (isBlockedItem(m) ? m.security!.reviewed! : null)
   if (!r) return ''
-  return String(T.en && typeof r.notaEn === 'string' && r.notaEn.trim() ? r.notaEn : r.nota || '').trim()
+  return String(T.en && typeof r.noteEn === 'string' && r.noteEn.trim() ? r.noteEn : r.note || '').trim()
 }
 
 /**
- * The daily check does not cover the item: no seal, or no code read (`seg.leitura.cobertura` `nenhuma`) and no curation
+ * The daily check does not cover the item: no seal, or no code read (`security.reading.coverage` `nenhuma`) and no curation
  * review. The pack page shows "Não lido" instead of a seal (site/pack-page.md R3).
  */
-export const notRead = (m: Item): boolean => !securityLevel(m) || (m.seg?.leitura?.cobertura === 'nenhuma' && !review(m))
+export const notRead = (m: Item): boolean => !securityLevel(m) || (m.security?.reading?.coverage === 'nenhuma' && !review(m))
 
 /** How many findings of each level the item has (site/pack-page.md R3). */
 export function findingCounts(m: Item): Record<FindingLevel, number> {
   const counts: Record<FindingLevel, number> = { risco: 0, atencao: 0, info: 0 }
-  for (const a of Array.isArray(m.seg?.achados) ? m.seg.achados : []) if (a && typeof a.id === 'string') counts[findingLevel(a)]++
+  for (const a of Array.isArray(m.security?.findings) ? m.security.findings : []) if (a && typeof a.id === 'string') counts[findingLevel(a)]++
   return counts
 }
 
-export const shortCommit = (m: Item) => (typeof m.seg?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.seg.commit) ? m.seg.commit.slice(0, 7) : '')
+export const shortCommit = (m: Item) => (typeof m.security?.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(m.security.commit) ? m.security.commit.slice(0, 7) : '')
 
 type LabelInput = NonNullable<Parameters<typeof securityLabel>[0]>
 
 /**
  * The label next to the summary (security-phase-2 R13), computed in the core as in the manager and the connector, from the
- * fields it reads (`i`, `repo`, `seg`; the site's `i` has looser types). `seg.commit` makes it `fixado` here too: the site
+ * fields it reads (`i`, `repo`, `security`; the site's `i` has looser types). `security.commit` makes it `fixado` here too: the site
  * scripts clone the analyzed commit (security-phase-2 R18, `site/scripts-and-zip.md` R27).
  */
 export const labelOf = (m: Item): SecurityLabel | null =>
-  securityLabel({ repo: m.repo, i: m.i as unknown as LabelInput['i'], seg: m.seg })
+  securityLabel({ repo: m.repo, i: m.i as unknown as LabelInput['i'], security: m.security })
 
 /** The analyzed commit the site scripts clone (`site/scripts-and-zip.md` R27), from the core's `pinnedCommit`. */
-export const commitOf = (m: Item): string | null => pinnedCommit({ repo: m.repo, i: m.i as unknown as LabelInput['i'], seg: m.seg })
+export const commitOf = (m: Item): string | null => pinnedCommit({ repo: m.repo, i: m.i as unknown as LabelInput['i'], security: m.security })

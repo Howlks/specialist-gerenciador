@@ -23,8 +23,8 @@ export function reportMetadata(item: Item, lang: Language): Metadata {
   const url = String(marca.url || '').replace(/\/$/, '')
   const name = T.name(item)
   return {
-    title: `${T.t('seg.rep.title', { n: name })} · ${marca.nome}`,
-    description: T.t('seg.rep.desc', { n: name }),
+    title: `${T.t('security.rep.title', { n: name })} · ${marca.nome}`,
+    description: T.t('security.rep.desc', { n: name }),
     alternates: url
       ? { canonical: `${url}${reportLink(item.id, lang)}`, languages: { 'pt-BR': `${url}${reportLink(item.id, 'pt')}`, en: `${url}${reportLink(item.id, 'en')}`, 'x-default': `${url}${reportLink(item.id, 'pt')}` } }
       : undefined,
@@ -41,17 +41,17 @@ function Summary({ item, T }: { item: Item; T: Translator }) {
     <>
       {level && (
         <p>
-          <b>{T.t(`seg.b.${level}`)}.</b> {securityTip(item, T)}
+          <b>{T.t(`security.b.${level}`)}.</b> {securityTip(item, T)}
         </p>
       )}
       {label && label !== 'risco' && (
         <p data-label={label}>
-          <b>{T.t(`seg.label.${label}` as 'seg.label.fixado')}.</b> {T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}
+          <b>{T.t(`security.label.${label}` as 'security.label.fixado')}.</b> {T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}
         </p>
       )}
       {note && (
         <p>
-          <b>{T.t('seg.revH')}.</b> {note}
+          <b>{T.t('security.revH')}.</b> {note}
         </p>
       )}
     </>
@@ -59,33 +59,33 @@ function Summary({ item, T }: { item: Item; T: Translator }) {
 }
 
 /** The code check has a result: the code was read, even when its commit is not released yet (security-phase-2 R17). */
-const codeRead = (item: Item) => item.seg?.checks?.some((c) => c?.id === 'conteudo' && typeof c.ok === 'boolean') === true
+const codeRead = (item: Item) => item.security?.checks?.some((c) => c?.id === 'conteudo' && typeof c.ok === 'boolean') === true
 
 /**
  * What the analysis read (R21): the released commit with its link, the files read and their hash; a commit read but not
  * released yet, with the files read; or code not read. Each value only when the catalog has it.
  */
 function Analyzed({ item, T }: { item: Item; T: Translator }) {
-  const seg = item.seg as { commit?: unknown; arquivos?: unknown; arquivosSha256?: unknown; leitura?: { lidos?: unknown } }
-  const commit = typeof seg.commit === 'string' && COMMIT.test(seg.commit) ? seg.commit : ''
+  const security = item.security as { commit?: unknown; files?: unknown; filesSha256?: unknown; reading?: { read?: unknown } }
+  const commit = typeof security.commit === 'string' && COMMIT.test(security.commit) ? security.commit : ''
   const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null)
-  const files = commit ? count(seg.arquivos) : codeRead(item) ? count(seg.leitura?.lidos) : null
-  const hash = commit && typeof seg.arquivosSha256 === 'string' && SHA256.test(seg.arquivosSha256) ? seg.arquivosSha256 : ''
+  const files = commit ? count(security.files) : codeRead(item) ? count(security.reading?.read) : null
+  const hash = commit && typeof security.filesSha256 === 'string' && SHA256.test(security.filesSha256) ? security.filesSha256 : ''
   return (
     <section aria-labelledby="read">
       <h2 id="read" className={s.h2}>
-        {T.t('seg.rep.readH')}
+        {T.t('security.rep.readH')}
       </h2>
-      {!commit && <p className={s.muted}>{T.t(codeRead(item) ? 'seg.rep.notReleased' : 'seg.rep.codeNotRead')}</p>}
+      {!commit && <p className={s.muted}>{T.t(codeRead(item) ? 'security.rep.notReleased' : 'security.rep.codeNotRead')}</p>}
       {(commit || files != null) && (
         <dl className={s.facts}>
           {commit && (
             <>
-              <dt>{T.t('seg.rep.commit')}</dt>
+              <dt>{T.t('security.rep.commit')}</dt>
               <dd>
                 {REPO.test(item.repo) ? (
                   <a href={`https://github.com/${item.repo}/tree/${commit}`}>
-                    <code>{commit}</code> <span className={s.where}>({T.t('seg.rep.onGitHub')})</span>
+                    <code>{commit}</code> <span className={s.where}>({T.t('security.rep.onGitHub')})</span>
                   </a>
                 ) : (
                   <code>{commit}</code>
@@ -95,16 +95,16 @@ function Analyzed({ item, T }: { item: Item; T: Translator }) {
           )}
           {files != null && (
             <>
-              <dt>{T.t('seg.rep.files')}</dt>
+              <dt>{T.t('security.rep.files')}</dt>
               <dd>{new Intl.NumberFormat(T.en ? 'en' : 'pt-BR').format(files)}</dd>
             </>
           )}
           {hash && (
             <>
-              <dt>{T.t('seg.rep.hash')}</dt>
+              <dt>{T.t('security.rep.hash')}</dt>
               <dd>
                 <code>{hash}</code>
-                <span className={s.note}>{T.t('seg.rep.hashD')}</span>
+                <span className={s.note}>{T.t('security.rep.hashD')}</span>
               </dd>
             </>
           )}
@@ -124,16 +124,16 @@ function Layers({ item, T }: { item: Item; T: Translator }) {
   return (
     <section aria-labelledby="layers">
       <h2 id="layers" className={s.h2}>
-        {T.t('seg.rep.layersH')}
+        {T.t('security.rep.layersH')}
       </h2>
       {layers.map((l) => (
         <div key={l.id} className={s.layer} data-layer={l.id} data-read={String(l.read)}>
-          <h3 className={s.h3}>{T.t(`seg.rep.l.${l.id}`)}</h3>
+          <h3 className={s.h3}>{T.t(`security.rep.l.${l.id}`)}</h3>
           <p className={s.state}>
-            <b className={l.read ? s.read : s.notRead}>{T.t(l.read ? 'seg.rep.read' : 'seg.rep.notRead')}</b> {T.t(`seg.rep.ld.${l.id}`)}
-            {!l.read && l.findings.length > 0 && (l.id === 'instrucoes' || l.id === 'codigo') && ` ${T.t('seg.rep.earlier')}`}
+            <b className={l.read ? s.read : s.notRead}>{T.t(l.read ? 'security.rep.read' : 'security.rep.notRead')}</b> {T.t(`security.rep.ld.${l.id}`)}
+            {!l.read && l.findings.length > 0 && (l.id === 'instrucoes' || l.id === 'codigo') && ` ${T.t('security.rep.earlier')}`}
           </p>
-          {l.findings.length > 0 ? <FindingList list={l.findings} T={T} /> : l.read && <p className={s.empty}>{T.t('seg.rep.empty')}</p>}
+          {l.findings.length > 0 ? <FindingList list={l.findings} T={T} /> : l.read && <p className={s.empty}>{T.t('security.rep.empty')}</p>}
         </div>
       ))}
     </section>
@@ -145,20 +145,20 @@ export function SecurityReport({ item, lang }: { item: Item; lang: Language }) {
   const other: Language = lang === 'en' ? 'pt' : 'en'
   return (
     <LegalShell lang={lang} otherHref={reportLink(item.id, other)} brand={publicConfig().marca.nome}>
-      <h1 className={legal.title}>{T.t('seg.rep.title', { n: T.name(item) })}</h1>
+      <h1 className={legal.title}>{T.t('security.rep.title', { n: T.name(item) })}</h1>
       <div className={s.report}>
-        {item.seg ? (
+        {item.security ? (
           <>
             <Summary item={item} T={T} />
             <Analyzed item={item} T={T} />
             <Layers item={item} T={T} />
           </>
         ) : (
-          <p>{T.t('seg.rep.none')}</p>
+          <p>{T.t('security.rep.none')}</p>
         )}
         <p className={s.links}>
-          <a href={`/items/${item.id}?lang=${lang}`}>{T.t('seg.rep.back')}</a>
-          <a href={`/${PAGES.security[lang]}`}>{T.t('seg.link')}</a>
+          <a href={`/items/${item.id}?lang=${lang}`}>{T.t('security.rep.back')}</a>
+          <a href={`/${PAGES.security[lang]}`}>{T.t('security.link')}</a>
         </p>
       </div>
     </LegalShell>

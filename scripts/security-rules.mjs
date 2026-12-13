@@ -93,63 +93,63 @@ export function checkInstallation(item) {
     const pipe = PIPE.test(line);
     for (const url of urlsOf(line)) {
       const ok = checksOrigin(url, item.repo);
-      if (pipe) findings.push({ id: "script-internet", nivel: ok ? "info" : "atencao" });
+      if (pipe) findings.push({ id: "script-internet", level: ok ? "info" : "atencao" });
       if (pipe || /git clone/.test(line)) mark(ok === null ? null : ok);
     }
-    if (/(^|[\s;&|(])sudo\s/.test(line)) findings.push({ id: "sudo", nivel: "atencao" });
-    if (DELETES_HOME.test(line)) findings.push({ id: "apaga-arquivos", nivel: "risco" });
+    if (/(^|[\s;&|(])sudo\s/.test(line)) findings.push({ id: "sudo", level: "atencao" });
+    if (DELETES_HOME.test(line)) findings.push({ id: "apaga-arquivos", level: "risco" });
   }
   if (i.t === "open") for (const url of [i.win, i.mac].filter(Boolean)) mark(checksOrigin(url, item.repo));
   if (i.t === "repo" || i.t === "skilldir") mark(checksOrigin(i.url, item.repo));
   if (item.official && origem === null) origem = true;
   const unique = [];
-  for (const a of findings) if (!unique.some((u) => u.id === a.id && u.nivel === a.nivel)) unique.push(a);
-  const comandos = !unique.some((a) => a.nivel === "risco" || (a.id === "script-internet" && a.nivel === "atencao") || a.id === "sudo");
-  return { origem, comandos, achados: unique };
+  for (const a of findings) if (!unique.some((u) => u.id === a.id && u.level === a.level)) unique.push(a);
+  const comandos = !unique.some((a) => a.level === "risco" || (a.id === "script-internet" && a.level === "atencao") || a.id === "sudo");
+  return { origem, comandos, findings: unique };
 }
 
 const OPEN_LICENSES = /^(MIT|Apache-2\.0|GPL-[23]\.0|AGPL-3\.0|LGPL-[23]\.[01]|BSD-[234]-Clause|MPL-2\.0|ISC|Unlicense|CC0-1\.0|CC-BY-4\.0|CC-BY-SA-4\.0|Zlib|BSL-1\.0|0BSD|EPL-2\.0|Artistic-2\.0)$/i;
 
 export function overallLevel(findings) {
-  if (findings.some((a) => a.nivel === "risco")) return "risco";
-  if (findings.some((a) => a.nivel === "atencao")) return "atencao";
+  if (findings.some((a) => a.level === "risco")) return "risco";
+  if (findings.some((a) => a.level === "atencao")) return "atencao";
   return "ok";
 }
 
 // The code of the repository was read: a code record (rules or commit, not only package findings), without a clone
-// error, not skipped for size, and with at least one file read. A record from before the file count (no `lidos`) still counts.
-const codeWasRead = (c) => !!c && !c.erro && !c.pulado && (c.regras != null || !!c.commit) && c.lidos !== 0;
+// error, not skipped for size, and with at least one file read. A record from before the file count (no `read`) still counts.
+const codeWasRead = (c) => !!c && !c.erro && !c.skipped && (c.regras != null || !!c.commit) && c.read !== 0;
 
-const NOT_READ = ["grandes", "limite", "binarios", "fonte"];
+const NOT_READ = ["large", "overLimit", "binaries", "otherSource"];
 // The checks that come from the repository's stats and the catalog entry, not from reading it (analyze-outside-item R10).
 const REPUTATION_CHECKS = ["origem", "licenca", "manutencao", "popular", "comunidade", "oficial"];
 
 /**
- * What the seal says was read (catalog-security R26): the four not-read counters, `lidos`, `cobertura` and `via`.
- * A record read before rules 4 (no `leitura`) gives null, so the screens show nothing instead of a wrong coverage.
+ * What the seal says was read (catalog-security R26): the four not-read counters, `read`, `coverage` and `source`.
+ * A record read before rules 4 (no `reading`) gives null, so the screens show nothing instead of a wrong coverage.
  */
 export function readingCoverage(item, conteudo) {
-  const via = ["repo", "skilldir"].includes(item?.i?.t) ? "repo" : "fora";
+  const source = ["repo", "skilldir"].includes(item?.i?.t) ? "repo" : "fora";
   const zero = Object.fromEntries(NOT_READ.map((k) => [k, 0]));
-  const none = (motivo) => ({ ...zero, lidos: 0, cobertura: "nenhuma", ...(motivo ? { motivo } : {}), via });
-  if (conteudo && conteudo.pulado) return none(conteudo.pulado);
+  const none = (reason) => ({ ...zero, read: 0, coverage: "nenhuma", ...(reason ? { reason } : {}), source });
+  if (conteudo && conteudo.skipped) return none(conteudo.skipped);
   if (conteudo && conteudo.erro) return none(conteudo.erro);
   if (!conteudo || (conteudo.regras == null && !conteudo.commit)) return none();
-  if (!conteudo.leitura) return null;
-  const counters = Object.fromEntries(NOT_READ.map((k) => [k, Number(conteudo.leitura[k]) || 0]));
-  const lidos = Number(conteudo.lidos) || 0;
-  const cobertura = lidos === 0 ? "nenhuma" : NOT_READ.some((k) => counters[k] > 0) ? "parcial" : "completa";
-  return { ...counters, lidos, cobertura, via };
+  if (!conteudo.reading) return null;
+  const counters = Object.fromEntries(NOT_READ.map((k) => [k, Number(conteudo.reading[k]) || 0]));
+  const read = Number(conteudo.read) || 0;
+  const coverage = read === 0 ? "nenhuma" : NOT_READ.some((k) => counters[k] > 0) ? "parcial" : "completa";
+  return { ...counters, read, coverage, source };
 }
 
-// Puts everything together in the "seg" object that goes into the public catalog.
-// conteudo = what the seal reads from the code scan (sealContent: { verificadoEm, commit, arquivos, arquivosSha256, achados }) or null.
+// Puts everything together in the "security" object that goes into the public catalog.
+// conteudo = what the seal reads from the code scan (sealContent: { checkedAt, commit, files, filesSha256, findings }) or null.
 // outsideCatalog (analyze-outside-item R10): an item from outside the catalog without `stats` says nothing about its
 // repository, so it gets no reputation finding and the six checks that depend on it stay null; with no install line,
 // `comandos` is null. Without the option, the output does not change.
 export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500, outsideCatalog = false }) {
   const inst = checkInstallation(item);
-  const achados = [...inst.achados];
+  const findings = [...inst.findings];
   const unknownRepo = outsideCatalog && (!stats || !Object.keys(stats).length);
   stats = stats || {};
   const lic = stats.license;
@@ -158,14 +158,14 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
   const stars = stats.stars || 0;
   if (!unknownRepo) {
     // An official project without an open license follows the company's own terms: it becomes information, not an alert.
-    if (!lic) achados.push({ id: "sem-licenca", nivel: item.official ? "info" : FINDING_LEVEL["sem-licenca"] });
-    if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) achados.push({ id: "nao-comercial", nivel: "info" });
-    if (stats.archived) achados.push({ id: "arquivado", nivel: "risco" });
-    else if (stale) achados.push({ id: "parado", nivel: "atencao" });
-    if (stars < limiteEstrelas && !item.official) achados.push({ id: "novo", nivel: "atencao" });
+    if (!lic) findings.push({ id: "sem-licenca", level: item.official ? "info" : FINDING_LEVEL["sem-licenca"] });
+    if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) findings.push({ id: "nao-comercial", level: "info" });
+    if (stats.archived) findings.push({ id: "arquivado", level: "risco" });
+    else if (stale) findings.push({ id: "parado", level: "atencao" });
+    if (stars < limiteEstrelas && !item.official) findings.push({ id: "novo", level: "atencao" });
   }
-  const fromCode = (conteudo && Array.isArray(conteudo.achados) ? conteudo.achados : []).map((a) => ({ ...a, nivel: a.nivel || FINDING_LEVEL[a.id] || "atencao" }));
-  achados.push(...fromCode, ...dePacotes);
+  const fromCode = (conteudo && Array.isArray(conteudo.findings) ? conteudo.findings : []).map((a) => ({ ...a, level: a.level || FINDING_LEVEL[a.id] || "atencao" }));
+  findings.push(...fromCode, ...dePacotes);
   const checks = [
     { id: "origem", ok: inst.origem },
     { id: "licenca", ok: !lic ? (item.official ? null : false) : lic === "NOASSERTION" ? null : OPEN_LICENSES.test(lic) ? true : null },
@@ -174,33 +174,33 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     { id: "comunidade", ok: stats.contributors == null ? null : stats.contributors >= 3 },
     { id: "oficial", ok: item.official ? true : null },
     { id: "comandos", ok: outsideCatalog && !installationLines(item.i || {}).length ? null : inst.comandos },
-    { id: "conteudo", ok: codeWasRead(conteudo) ? !fromCode.some((a) => a.nivel !== "info") : null },
+    { id: "conteudo", ok: codeWasRead(conteudo) ? !fromCode.some((a) => a.level !== "info") : null },
   ];
   if (unknownRepo) for (const c of checks) if (REPUTATION_CHECKS.includes(c.id)) c.ok = null;
-  const seg = {
-    nivel: overallLevel(achados),
-    verificadoEm: (conteudo && conteudo.verificadoEm) || null,
+  const security = {
+    level: overallLevel(findings),
+    checkedAt: (conteudo && conteudo.checkedAt) || null,
     checks,
-    achados,
+    findings,
   };
   // The released commit (security-phase-2 R1, R17): what the scan read, by its full commit, file count and hash.
   if (conteudo && conteudo.commit) {
-    seg.commit = conteudo.commit;
-    if (conteudo.arquivos != null) seg.arquivos = conteudo.arquivos;
-    if (conteudo.arquivosSha256) seg.arquivosSha256 = conteudo.arquivosSha256;
+    security.commit = conteudo.commit;
+    if (conteudo.files != null) security.files = conteudo.files;
+    if (conteudo.filesSha256) security.filesSha256 = conteudo.filesSha256;
   }
-  const leitura = readingCoverage(item, conteudo);
-  if (leitura) seg.leitura = leitura;
-  if (conteudo && conteudo.changes) seg.changes = conteudo.changes;
-  // Curation's review (catalog-security R2). `bloqueado: true` blocks the item (security-phase-2 R13); a review with only
-  // `bloqueado` and no valid `nivel` still writes `revisado`, without `nivel`, so the effective level stays the scan's.
-  const reviewed = revisao && ["ok", "atencao", "risco"].includes(revisao.nivel);
-  const blocked = !!revisao && revisao.bloqueado === true;
+  const reading = readingCoverage(item, conteudo);
+  if (reading) security.reading = reading;
+  if (conteudo && conteudo.changes) security.changes = conteudo.changes;
+  // Curation's review (catalog-security R2). `blocked: true` blocks the item (security-phase-2 R13); a review with only
+  // `blocked` and no valid `level` still writes `reviewed`, without `level`, so the effective level stays the scan's.
+  const reviewed = revisao && ["ok", "atencao", "risco"].includes(revisao.level);
+  const blocked = !!revisao && revisao.blocked === true;
   if (reviewed || blocked) {
-    seg.revisado = { ...(reviewed ? { nivel: revisao.nivel } : {}), nota: revisao.nota || "", notaEn: revisao.notaEn || "" };
-    if (blocked) seg.revisado.bloqueado = true;
+    security.reviewed = { ...(reviewed ? { level: revisao.level } : {}), note: revisao.note || "", noteEn: revisao.noteEn || "" };
+    if (blocked) security.reviewed.blocked = true;
   }
-  return seg;
+  return security;
 }
 
 // ---------- code scan (skills, plugins, mods and connectors) ----------
@@ -439,7 +439,7 @@ const ON_LOAD = /(^|[\s(>:])!`([^`\n]+)`/;
 const SENSITIVE = /\b(curl|wget|nc|ncat|ssh|scp|base64|printenv|env)\b|\.ssh\/|\.aws\/|\.env\b|\brm\s+-/i;
 const FORBIDDEN = /\b(never|do not|don't|must not|avoid|nunca|n[ãa]o)\b/i;
 
-const finding = (id, filePath, lines, n, level) => ({ id, nivel: level || FINDING_LEVEL[id], arquivo: filePath, linha: n + 1, trecho: String(lines[n] || "").trim().slice(0, 160) });
+const finding = (id, filePath, lines, n, level) => ({ id, level: level || FINDING_LEVEL[id], file: filePath, linha: n + 1, trecho: String(lines[n] || "").trim().slice(0, 160) });
 
 // A line that downloads a script and runs it right away: "info" from a known installer or the project's own site,
 // "atencao" from anywhere else, null when it does not (or when the line forbids it).
@@ -584,26 +584,26 @@ export const itemPackages = (item) => packagesOf(installationLines(item.i).join(
 // A package created less than 30 days ago calls for caution. A new version of an old package is only information: an active project publishes every week.
 export function packageFindings(pkg, info = {}, today = Date.now()) {
   const name = `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}${info.versao ? "@" + info.versao : ""}`;
-  if (info.existe === false) return [{ id: "pacote-inexistente", nivel: "risco", pacote: name }];
+  if (info.existe === false) return [{ id: "pacote-inexistente", level: "risco", package: name }];
   const findings = [];
   const vulns = Array.isArray(info.vulns) ? info.vulns : [];
-  if (vulns.some((v) => /^MAL-/.test(v))) findings.push({ id: "pacote-malicioso", nivel: "risco", pacote: name });
-  else if (vulns.length) findings.push({ id: "pacote-vulneravel", nivel: "atencao", pacote: name, falhas: vulns.slice(0, 5) });
+  if (vulns.some((v) => /^MAL-/.test(v))) findings.push({ id: "pacote-malicioso", level: "risco", package: name });
+  else if (vulns.length) findings.push({ id: "pacote-vulneravel", level: "atencao", package: name, advisories: vulns.slice(0, 5) });
   const created = Date.parse(info.criadoEm || "");
   const published = Date.parse(info.publicadoEm || "");
-  if (created && today - created < 30 * 864e5) findings.push({ id: "pacote-recente", nivel: "atencao", pacote: name });
-  else if (published && today - published < 7 * 864e5) findings.push({ id: "pacote-recente", nivel: "info", pacote: name });
+  if (created && today - created < 30 * 864e5) findings.push({ id: "pacote-recente", level: "atencao", package: name });
+  else if (published && today - published < 7 * 864e5) findings.push({ id: "pacote-recente", level: "info", package: name });
   return findings;
 }
 
 const WEIGHT = { risco: 0, atencao: 1, info: 2 };
-export const bySeverity = (a, b) => (WEIGHT[a.nivel] ?? 1) - (WEIGHT[b.nivel] ?? 1);
+export const bySeverity = (a, b) => (WEIGHT[a.level] ?? 1) - (WEIGHT[b.level] ?? 1);
 
 // The "pacote" label of a package's findings, without the version: npm:<name> or pypi:<name>.
 const packageLabel = (pkg) => `${pkg.eco === "npm" ? "npm" : "pypi"}:${pkg.nome}`;
 const ofPackage = (finding, pkg) => {
   const label = packageLabel(pkg);
-  return typeof finding.pacote === "string" && (finding.pacote === label || finding.pacote.startsWith(label + "@"));
+  return typeof finding.package === "string" && (finding.package === label || finding.package.startsWith(label + "@"));
 };
 
 // Package findings of a repository after a run: the fresh ones, plus the previous ones of each package that was not
@@ -611,17 +611,17 @@ const ofPackage = (finding, pkg) => {
 // the next answered run replaces them.
 export function mergePackageFindings(previous = [], fresh = [], unanswered = []) {
   const merged = previous.filter((a) => unanswered.some((p) => ofPackage(a, p)));
-  for (const a of fresh) if (!merged.some((b) => b.id === a.id && b.pacote === a.pacote)) merged.push(a);
+  for (const a of fresh) if (!merged.some((b) => b.id === a.id && b.package === a.package)) merged.push(a);
   return merged;
 }
 
 // The record of a repository in data/security.json with the package findings of this run. The code findings and an
 // error ("erro": "clone") stay: a repository that could not be downloaded still carries its package findings.
 export function withPackageFindings(before, fresh, unanswered, pacotes, max = 12) {
-  const previous = before.achados || [];
-  const fromCode = previous.filter((a) => !a.pacote);
-  const fromPackages = mergePackageFindings(previous.filter((a) => a.pacote), fresh, unanswered);
-  return { record: { ...before, achados: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
+  const previous = before.findings || [];
+  const fromCode = previous.filter((a) => !a.package);
+  const fromPackages = mergePackageFindings(previous.filter((a) => a.package), fresh, unanswered);
+  return { record: { ...before, findings: [...fromCode, ...fromPackages].sort(bySeverity).slice(0, max), pacotes }, fromPackages };
 }
 
 const joinPackages = (...lists) => {
@@ -638,7 +638,7 @@ export function packagesByRepo(itens, conteudo = {}, only = null) {
   for (const repo of new Set(itens.filter((m) => !only || only.has(m.id)).map((m) => m.repo))) {
     const record = conteudo[repo];
     const list = joinPackages(...itens.filter((m) => m.repo === repo).map(itemPackages), record?.pacotes || []);
-    if (list.length || (record?.achados || []).some((a) => a.pacote)) byRepo.set(repo, list);
+    if (list.length || (record?.findings || []).some((a) => a.package)) byRepo.set(repo, list);
   }
   return byRepo;
 }
@@ -649,35 +649,35 @@ export function packagesByRepo(itens, conteudo = {}, only = null) {
 // The commit is the clone's own (scan.commit, 40 hex), with how many files were read and their hash. The history and the
 // released commit of the previous record go on (security-phase-2 R1, R17).
 export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 }) {
-  const packagesBefore = (before?.achados || []).filter((a) => a.pacote);
+  const packagesBefore = (before?.findings || []).filter((a) => a.package);
   const kept = { ...(before?.history ? { history: before.history } : {}), ...(before?.released ? { released: before.released } : {}) };
-  if (scan.erro) return { verificadoEm: today, erro: scan.erro, ...(packagesBefore.length ? { achados: packagesBefore } : {}), ...(before?.pacotes ? { pacotes: before.pacotes } : {}), ...kept };
+  if (scan.erro) return { checkedAt: today, erro: scan.erro, ...(packagesBefore.length ? { findings: packagesBefore } : {}), ...(before?.pacotes ? { pacotes: before.pacotes } : {}), ...kept };
   const stillCited = joinPackages(scan.pacotes || [], cited);
   const packagesKept = packagesBefore.filter((a) => stillCited.some((p) => ofPackage(a, p)));
   const record = {
-    verificadoEm: today,
+    checkedAt: today,
     commit: scan.commit || null,
     regras: rules,
-    arquivos: scan.arquivos ?? null,
-    arquivosSha256: scan.arquivosSha256 || null,
-    ...(scan.leitura ? { leitura: scan.leitura } : {}),
-    achados: [...scan.achados, ...packagesKept].sort(bySeverity).slice(0, max),
+    files: scan.files ?? null,
+    filesSha256: scan.filesSha256 || null,
+    ...(scan.reading ? { reading: scan.reading } : {}),
+    findings: [...scan.findings, ...packagesKept].sort(bySeverity).slice(0, max),
     pacotes: scan.pacotes,
     // The token estimate of the skills and plugins read (catalog-security R28); the build turns it into each item's `tok`.
     ...(scan.tokens ? { tokens: scan.tokens } : {}),
     ...kept,
   };
-  return scan.commit ? withReading(record, { commit: scan.commit, regras: rules, arquivos: record.arquivos, arquivosSha256: record.arquivosSha256, leitura: scan.leitura, achados: scan.achados }, today) : record;
+  return scan.commit ? withReading(record, { commit: scan.commit, regras: rules, files: record.files, filesSha256: record.filesSha256, reading: scan.reading, findings: scan.findings }, today) : record;
 }
 
 /**
- * The record of a repository over `config.curadoria.limiteTamanhoKb` (catalog-security R25): not cloned, marked `pulado`,
+ * The record of a repository over `config.curadoria.limiteTamanhoKb` (catalog-security R25): not cloned, marked `skipped`,
  * with the previous findings, package list, history and released commit, so an alert is not lost. Nothing was read, so
- * `verificadoEm` stays the previous reading's (none without one) and the skip date goes in `puladoEm`.
+ * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */
 export function skippedRecord(before, { today, rules, reason = "tamanho" }) {
-  const keep = ["verificadoEm", "achados", "pacotes", "tokens", "history", "released"];
-  return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, pulado: reason, puladoEm: today };
+  const keep = ["checkedAt", "findings", "pacotes", "tokens", "history", "released"];
+  return { ...Object.fromEntries(keep.filter((k) => before?.[k] !== undefined).map((k) => [k, before[k]])), regras: rules, skipped: reason, skippedAt: today };
 }
 
 /** True when the repository is over the size limit (KB). Without a limit or without a size, it is never skipped. */
@@ -696,8 +696,8 @@ export function filesSha256(files, sha256) {
 
 const daysBefore = (today, days) => new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10);
 // A code finding above info (not a package one), compared by id and file.
-const codeAlerts = (achados = []) => achados.filter((a) => !a.pacote && a.nivel !== "info");
-const alertKey = (a) => `${a.id}\u0000${a.arquivo || ""}`;
+const codeAlerts = (findings = []) => findings.filter((a) => !a.package && a.level !== "info");
+const alertKey = (a) => `${a.id}\u0000${a.file || ""}`;
 
 /**
  * Records one reading of a commit in the repository's history. A commit read again (new rules, --forcar, or HEAD back at
@@ -705,7 +705,7 @@ const alertKey = (a) => `${a.id}\u0000${a.arquivo || ""}`;
  * reading order, the newest reading last. When it is the released one, the released copy gets the findings too.
  */
 export function withReading(record, reading, today) {
-  const entry = { commit: reading.commit, firstRead: today, verificadoEm: today, ...(reading.regras != null ? { regras: reading.regras } : {}), arquivos: reading.arquivos ?? null, arquivosSha256: reading.arquivosSha256 || null, ...(reading.leitura ? { leitura: reading.leitura } : {}), achados: (reading.achados || []).filter((a) => !a.pacote) };
+  const entry = { commit: reading.commit, firstRead: today, checkedAt: today, ...(reading.regras != null ? { regras: reading.regras } : {}), files: reading.files ?? null, filesSha256: reading.filesSha256 || null, ...(reading.reading ? { reading: reading.reading } : {}), findings: (reading.findings || []).filter((a) => !a.package) };
   const history = [...(record.history || [])];
   const at = history.findIndex((h) => h.commit === entry.commit);
   if (at >= 0) entry.firstRead = history.splice(at, 1)[0].firstRead;
@@ -717,8 +717,8 @@ export function withReading(record, reading, today) {
 
 // Ids of the code findings (any level, no package finding) of `next` that `previous` did not have.
 const newFindingIds = (previous = [], next = []) => {
-  const before = new Set(previous.filter((a) => !a.pacote).map((a) => a.id));
-  return [...new Set(next.filter((a) => !a.pacote && !before.has(a.id)).map((a) => a.id))];
+  const before = new Set(previous.filter((a) => !a.package).map((a) => a.id));
+  return [...new Set(next.filter((a) => !a.package && !before.has(a.id)).map((a) => a.id))];
 };
 
 /**
@@ -729,14 +729,14 @@ const newFindingIds = (previous = [], next = []) => {
  */
 export function releaseChanges(previous, next, today) {
   if (previous.regras !== next.regras) return { from: previous.commit, at: today, findings: [], rulesChanged: true };
-  return { from: previous.commit, at: today, findings: newFindingIds(previous.achados, next.achados) };
+  return { from: previous.commit, at: today, findings: newFindingIds(previous.findings, next.findings) };
 }
 
 // The code findings that no longer hold a release: those of the released commit and those of a commit curation reviewed
-// (`liberar` in data/security-review.json).
+// (`release` in data/security-review.json).
 function knownAlerts(record, reviewed = []) {
-  const known = new Set(codeAlerts(record.released?.achados).map(alertKey));
-  for (const h of record.history || []) if (reviewed.includes(h.commit)) for (const a of codeAlerts(h.achados)) known.add(alertKey(a));
+  const known = new Set(codeAlerts(record.released?.findings).map(alertKey));
+  for (const h of record.history || []) if (reviewed.includes(h.commit)) for (const a of codeAlerts(h.findings)) known.add(alertKey(a));
   return known;
 }
 
@@ -744,7 +744,7 @@ function knownAlerts(record, reviewed = []) {
  * Moves the released commit and keeps only the commits read in the last 30 days (the newest one always stays).
  * The released commit moves to the newest commit read after it whose first reading is 7 days old or more (the same day for
  * an official item) and that did not bring a code finding above info the current released one does not have. The
- * findings of a commit curation reviewed (`reviewed`, the `liberar` commits) no longer hold. With no released commit, no
+ * findings of a commit curation reviewed (`reviewed`, the `release` commits) no longer hold. With no released commit, no
  * finding counts as new.
  */
 export function releaseRecord(record, { today, official = false, reviewed = [] }) {
@@ -757,13 +757,13 @@ export function releaseRecord(record, { today, official = false, reviewed = [] }
   for (let i = record.history.length - 1; i > from; i--) {
     const h = record.history[i];
     if (h.firstRead > ready) continue;
-    if (current && codeAlerts(h.achados).some((a) => !known.has(alertKey(a)))) continue;
+    if (current && codeAlerts(h.findings).some((a) => !known.has(alertKey(a)))) continue;
     released = h;
     break;
   }
   const keepFrom = daysBefore(today, HISTORY_DAYS);
   const last = record.history.length - 1;
-  const history = record.history.filter((h, i) => i === last || h.verificadoEm >= keepFrom);
+  const history = record.history.filter((h, i) => i === last || h.checkedAt >= keepFrom);
   // A move from one released commit to another keeps a summary against the previous one (R27).
   if (current && released && released.commit !== current.commit) released = { ...released, changes: releaseChanges(current, released, today) };
   return { ...record, history, ...(released ? { released } : {}) };
@@ -776,8 +776,8 @@ export function heldCommits(record, { reviewed = [] } = {}) {
   const from = record.history.findIndex((h) => h.commit === record.released.commit);
   return record.history
     .slice(from + 1)
-    .map((h) => ({ commit: h.commit, achados: codeAlerts(h.achados).filter((a) => !known.has(alertKey(a))) }))
-    .filter((h) => h.achados.length);
+    .map((h) => ({ commit: h.commit, findings: codeAlerts(h.findings).filter((a) => !known.has(alertKey(a))) }))
+    .filter((h) => h.findings.length);
 }
 
 /**
@@ -790,7 +790,7 @@ export function shouldSkip(before, head, { rules, force = false }) {
 
 /**
  * The release step of a run, for every record, read today or skipped: moves each released commit (the same day when the
- * repository has an official catalog item; the `liberar` commits of its items' reviews no longer held) and returns the
+ * repository has an official catalog item; the `release` commits of its items' reviews no longer held) and returns the
  * log lines: `liberado` for a commit just released, `retido` for a held one with the findings that hold it.
  */
 export function releaseAll(conteudo, itens, { today, revisao = {} }) {
@@ -799,12 +799,12 @@ export function releaseAll(conteudo, itens, { today, revisao = {} }) {
   for (const repo of Object.keys(conteudo)) {
     const mine = itens.filter((m) => m.repo === repo);
     const official = mine.some((m) => m.official);
-    const reviewed = mine.flatMap((m) => [].concat(revisao[m.id]?.liberar || []));
+    const reviewed = mine.flatMap((m) => [].concat(revisao[m.id]?.release || []));
     const before = conteudo[repo]?.released?.commit;
     out[repo] = releaseRecord(conteudo[repo], { today, official, reviewed });
     const after = out[repo]?.released?.commit;
     if (after && after !== before) log.push(`>  ${repo} · liberado ${after.slice(0, 7)}`);
-    for (const h of heldCommits(out[repo], { reviewed })) log.push(`>  ${repo} · retido ${h.commit.slice(0, 7)} (${h.achados.map((a) => `${a.id} ${a.arquivo || ""}`.trim()).join(", ")})`);
+    for (const h of heldCommits(out[repo], { reviewed })) log.push(`>  ${repo} · retido ${h.commit.slice(0, 7)} (${h.findings.map((a) => `${a.id} ${a.file || ""}`.trim()).join(", ")})`);
   }
   return { conteudo: out, log };
 }
@@ -818,31 +818,31 @@ export function releaseAll(conteudo, itens, { today, revisao = {} }) {
 export function sealContent(record) {
   if (!record) return null;
   // `tokens` is not part of the seal: the build takes it to `tok` (catalog-security R28).
-  const { history, released, commit, arquivos, arquivosSha256, leitura, tokens, ...rest } = record;
-  // `lidos` and `leitura` describe the reading the seal uses (catalog-security R26); `erro` and `pulado` the last run.
-  if (!released) return { ...rest, ...(arquivos != null ? { lidos: arquivos } : {}), ...(leitura ? { leitura } : {}) };
-  const known = new Set(codeAlerts(released.achados).map(alertKey));
-  const newer = codeAlerts(record.achados).filter((a) => !known.has(alertKey(a)));
-  const packages = (record.achados || []).filter((a) => a.pacote);
+  const { history, released, commit, files, filesSha256, reading, tokens, ...rest } = record;
+  // `read` and `reading` describe the reading the seal uses (catalog-security R26); `erro` and `skipped` the last run.
+  if (!released) return { ...rest, ...(files != null ? { read: files } : {}), ...(reading ? { reading } : {}) };
+  const known = new Set(codeAlerts(released.findings).map(alertKey));
+  const newer = codeAlerts(record.findings).filter((a) => !known.has(alertKey(a)));
+  const packages = (record.findings || []).filter((a) => a.package);
   return {
-    verificadoEm: released.verificadoEm || record.verificadoEm,
+    checkedAt: released.checkedAt || record.checkedAt,
     ...(record.regras != null ? { regras: record.regras } : {}),
     ...(record.erro ? { erro: record.erro } : {}),
-    ...(record.pulado ? { pulado: record.pulado } : {}),
+    ...(record.skipped ? { skipped: record.skipped } : {}),
     commit: released.commit,
-    arquivos: released.arquivos ?? null,
-    arquivosSha256: released.arquivosSha256 || null,
-    ...(released.arquivos != null ? { lidos: released.arquivos } : {}),
-    ...(released.leitura ? { leitura: released.leitura } : {}),
+    files: released.files ?? null,
+    filesSha256: released.filesSha256 || null,
+    ...(released.files != null ? { read: released.files } : {}),
+    ...(released.reading ? { reading: released.reading } : {}),
     ...(released.changes ? { changes: released.changes } : {}),
-    achados: [...released.achados, ...newer, ...packages].sort(bySeverity),
+    findings: [...released.findings, ...newer, ...packages].sort(bySeverity),
   };
 }
 
 // A plugin with hooks runs on its own on every Claude action: it is not a danger, but the user should know.
 export function hookFindings(files) {
   const h = files.find((a) => /(^|\/)hooks\/hooks\.json$/.test(a.caminho) || (/(^|\/)\.claude-plugin\/plugin\.json$/.test(a.caminho) && /"hooks"\s*:/.test(a.texto)));
-  return h ? [{ id: "hooks", nivel: "info", arquivo: h.caminho }] : [];
+  return h ? [{ id: "hooks", level: "info", file: h.caminho }] : [];
 }
 
 export const isInstructions = (filePath) => INSTRUCTIONS.test(filePath);
@@ -1028,7 +1028,7 @@ export const shouldScan = (item) => !!item && typeof item.repo === "string" && i
 // A binary is not read; the repository is told it has one, by the first path (catalog-security R23).
 export function binaryFindings(paths) {
   const first = [...paths].filter(isBinary).sort()[0];
-  return first ? [{ id: "binario", nivel: "info", arquivo: first }] : [];
+  return first ? [{ id: "binario", level: "info", file: first }] : [];
 }
 
 /** Every finding id the rules can write (the keys of FINDING_LEVEL): the site and the manager need a text for each one. */

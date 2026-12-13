@@ -50,7 +50,7 @@ describe('terminal', () => {
   it('mcp: the label next to the seal on every card, what it means in get_item, in the connector language (security-phase-2 R13, R15)', async () => {
     const catalog = structuredClone(loadCliCatalog().catalog)
     const base = { catalog, os: 'win' as const, detect: () => ({ os: 'win' as const, brand: '', vram: null, ram: null }) }
-    const seg = (over: object = {}) => ({ nivel: 'ok', verificadoEm: '2026-11-01', checks: [{ id: 'conteudo', ok: true }], achados: [], ...over })
+    const security = (over: object = {}) => ({ level: 'ok', checkedAt: '2026-11-01', checks: [{ id: 'conteudo', ok: true }], findings: [], ...over })
     const ollama = catalog.items.find((m) => m.id === 'ollama')!
     const en = createTools({ ...base, lang: 'en' })
     const pt = createTools({ ...base, lang: 'pt' })
@@ -58,15 +58,15 @@ describe('terminal', () => {
     const search: any = await en.search_catalog({ query: 'mcp', limit: 30 })
     ok(search.items.length > 5, 'a search with cards')
     for (const card of search.items) eq(card.securityLabel, securityLabel(catalog.items.find((m) => m.id === card.id)), `${card.id}: the core label`)
-    delete (ollama as { seg?: unknown }).seg
+    delete (ollama as { security?: unknown }).security
     const none: any = await en.get_item({ id: 'ollama' })
     eq([none.securityLabel, none.securityLabelNote], [null, null], 'no analysis, no label and no note')
-    Object.assign(ollama, { seg: seg({ revisado: { nivel: 'ok', bloqueado: true } }) })
+    Object.assign(ollama, { security: security({ reviewed: { level: 'ok', blocked: true } }) })
     const blocked: any = await en.get_item({ id: 'ollama' })
     eq(blocked.securityLabel, 'bloqueado', 'curation blocked it')
     eq(blocked.securityLabelNote, SECURITY_LABEL_NOTES.bloqueado.en, 'the note in English')
     eq(((await pt.get_item({ id: 'ollama' })) as any).securityLabelNote, SECURITY_LABEL_NOTES.bloqueado.pt, 'the note in Portuguese')
-    Object.assign(ollama, { seg: seg({ nivel: 'risco' }) })
+    Object.assign(ollama, { security: security({ level: 'risco' }) })
     eq(((await en.get_item({ id: 'ollama' })) as any).securityLabel, 'risco', 'risco is the effective level')
     // The compact answer keeps the label and its note.
     const short: any = prune(await en.get_item({ id: 'ollama' }))
@@ -86,7 +86,7 @@ describe('terminal', () => {
   it('mcp: a blocked item is never offered: install_plan skips it and names it, open_in_app does not send it (security-phase-2 R13)', async () => {
     const catalog = structuredClone(loadCliCatalog().catalog)
     const ollama = catalog.items.find((m) => m.id === 'ollama')!
-    Object.assign(ollama, { seg: { nivel: 'ok', checks: [], achados: [], revisado: { bloqueado: true, nota: 'motivo', notaEn: 'reason' } } })
+    Object.assign(ollama, { security: { level: 'ok', checks: [], findings: [], reviewed: { blocked: true, note: 'motivo', noteEn: 'reason' } } })
     const sent: string[][] = []
     const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async (ids) => (sent.push(ids), true) })
     const plan: any = await tools.install_plan({ ids: ['ollama', 'emil'] })

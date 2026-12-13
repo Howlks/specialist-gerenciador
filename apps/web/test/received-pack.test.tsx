@@ -31,14 +31,14 @@ function openPage(code: string | null) {
 }
 
 // An item at `risco`, only for the test: the catalog has none today.
-const sealBefore = new Map<string, Item['seg']>()
+const sealBefore = new Map<string, Item['security']>()
 function atRisk(id: string) {
   const m = itemById(id)!
-  sealBefore.set(id, m.seg)
-  ;(m as { seg: unknown }).seg = { ...(m.seg ?? {}), nivel: 'risco', revisado: undefined }
+  sealBefore.set(id, m.security)
+  ;(m as { security: unknown }).security = { ...(m.security ?? {}), level: 'risco', reviewed: undefined }
 }
 afterEach(() => {
-  for (const [id, seg] of sealBefore) (itemById(id) as { seg: unknown }).seg = seg
+  for (const [id, security] of sealBefore) (itemById(id) as { security: unknown }).security = security
   sealBefore.clear()
   vi.unstubAllGlobals()
   history.replaceState(null, '', '/')
@@ -140,7 +140,7 @@ describe('shared pack: the preview (R3)', () => {
       const row = rowOf(id)
       const m = itemById(id)!
       expect(row.textContent, id).toContain(PT.kindL(m.kind))
-      expect(row.textContent, id).toContain(securityLevel(m) ? PT.t(`seg.b.${securityLevel(m) as 'ok'}`) : 'Sem selo')
+      expect(row.textContent, id).toContain(securityLevel(m) ? PT.t(`security.b.${securityLevel(m) as 'ok'}`) : 'Sem selo')
     }
     expect(within(rowOf('frida')).getByText('Uso avançado')).toBeTruthy()
     expect(within(rowOf('ollama')).queryByText('Uso avançado')).toBeNull()

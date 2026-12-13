@@ -90,7 +90,7 @@ beforeAll(() => {
 
 const can = { toggle: true, update: true, remove: true, open: true }
 const item = (commit: string, changes?: unknown) =>
-  ({ id: 'projeto', name: 'Projeto', repo: 'dono/projeto', kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/projeto', dir: 'projeto' }, seg: { nivel: 'ok', checks: [], achados: [], commit, ...(changes ? { changes } : {}) } }) as unknown as CatalogItem
+  ({ id: 'projeto', name: 'Projeto', repo: 'dono/projeto', kind: 'skill', i: { t: 'skilldir', url: 'https://github.com/dono/projeto', dir: 'projeto' }, security: { level: 'ok', checks: [], findings: [], commit, ...(changes ? { changes } : {}) } }) as unknown as CatalogItem
 const entry = (path: string | null, commit: string | null): Entry => ({ key: 'skill:projeto', source: 'skill', id: 'projeto', itemId: 'projeto', kind: 'skill', name: 'Projeto', enabled: true, commit, remote: 'https://github.com/dono/projeto', path, can })
 const saved = (commit: string): PreviousVersion => ({ key: 'skill:projeto', itemId: 'projeto', name: 'Projeto', source: 'skill', version: null, commit, npm: null, repo: 'dono/projeto', at: '2026-12-01T00:00:00Z', code: '' })
 
@@ -249,7 +249,7 @@ describe('instruction text before and after (R28, R29)', GIT_TESTS, () => {
 })
 
 describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TESTS, () => {
-  test('pending update: from the commit in use to seg.commit, the summary, what it starts to ask for and the text, read once', async () => {
+  test('pending update: from the commit in use to security.commit, the summary, what it starts to ask for and the text, read once', async () => {
     const folder = itemFolder(root, s.url, s.first)
     const { exec, fetches } = counting()
     const read = createReleaseReader({ exec: () => exec, net: () => true, tmpRoot: tempFolder('sa-rd-tmp-'), base: s.base.replace(/\/$/, '') })
@@ -293,11 +293,11 @@ describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TES
     expect(v!.asks.terminal).toEqual([{ kind: 'finding', value: 'sudo' }])
   })
 
-  test('only for an item that updates to its released commit: no seg.commit, another remote or no pending update give nothing', async () => {
+  test('only for an item that updates to its released commit: no security.commit, another remote or no pending update give nothing', async () => {
     const SECOND = 'b'.repeat(40)
     const FIRST = 'a'.repeat(40)
     const status = { status: 'atualizar' as const, latest: SECOND.slice(0, 7) }
-    const noCommit = { ...item(SECOND), seg: { nivel: 'ok', checks: [], achados: [] } } as unknown as CatalogItem
+    const noCommit = { ...item(SECOND), security: { level: 'ok', checks: [], findings: [] } } as unknown as CatalogItem
     expect(releaseRange(entry('/p', FIRST), noCommit, status, null)).toBeNull()
     expect(releaseRange({ ...entry('/p', FIRST), remote: 'https://github.com/outro/fork' }, item(SECOND), status, null)).toBeNull()
     expect(releaseRange(entry('/p', FIRST), item(SECOND), { status: 'atualizado' }, null)).toBeNull()

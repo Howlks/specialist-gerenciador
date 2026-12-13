@@ -31,52 +31,52 @@ export function SecuritySection({ item }: { item: Item }) {
           <Icon name={k === 'ok' ? 'shield' : 'shieldx'} />
         </i>
         <div>
-          <b>{T.t(summaryKey(item) || `seg.sum.${k}`)}</b>
+          <b>{T.t(summaryKey(item) || `security.sum.${k}`)}</b>
           {label && label !== 'risco' && (
             <>
-              <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}>
-                {T.t(`seg.label.${label}` as 'seg.label.fixado')}
+              <span className={[s.label, s[`label-${label}`]].filter(Boolean).join(' ')} data-label={label} title={T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}>
+                {T.t(`security.label.${label}` as 'security.label.fixado')}
               </span>
               {/* The tooltip only shows to a mouse: a screen reader reads it here. */}
-              <span className="sr">{T.t(`seg.labelTip.${label}` as 'seg.labelTip.fixado')}</span>
+              <span className="sr">{T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}</span>
             </>
           )}
-          {d && <span>{v ? T.t('seg.whenV', { d, v }) : T.t('seg.when', { d })}</span>}
+          {d && <span>{v ? T.t('security.whenV', { d, v }) : T.t('security.when', { d })}</span>}
         </div>
       </div>
       {note && (
         <Notice kind="house">
-          <b>{T.t('seg.revH')}.</b> {note}
+          <b>{T.t('security.revH')}.</b> {note}
         </Notice>
       )}
       {strong.length > 0 && (
         <div className={s.group}>
-          <H className={s.sub}>{T.t('seg.findingsH')}</H>
+          <H className={s.sub}>{T.t('security.findingsH')}</H>
           <FindingList list={strong} T={T} />
         </div>
       )}
       {info.length > 0 && (
         <div className={s.group}>
-          <H className={s.sub}>{T.t('seg.infoH')}</H>
+          <H className={s.sub}>{T.t('security.infoH')}</H>
           <FindingList list={info} T={T} />
         </div>
       )}
       {checks.length > 0 && (
         <div className={s.group}>
           <H className={s.sub} id={id('checks')}>
-            {T.t('seg.checksH')}
+            {T.t('security.checksH')}
           </H>
           <ul className={s.checks} aria-labelledby={id('checks')}>
             {checks.map((c) => {
               const st = checkStatus(c)
               return (
-                <li key={c.id} className={[s.ck, st !== 'ok' && s[st]].filter(Boolean).join(' ')} title={T.t(`seg.cd.${c.id}` as 'seg.cd.origem')}>
+                <li key={c.id} className={[s.ck, st !== 'ok' && s[st]].filter(Boolean).join(' ')} title={T.t(`security.cd.${c.id}` as 'security.cd.origem')}>
                   <i aria-hidden="true">
                     <Icon name={st === 'ok' ? 'check' : st === 'no' ? 'x' : 'dash'} />
                   </i>
                   <span>
-                    {T.t(`seg.c.${c.id}` as 'seg.c.origem')}
-                    <span className="sr"> ({T.t(`seg.st.${st}`)})</span>
+                    {T.t(`security.c.${c.id}` as 'security.c.origem')}
+                    <span className="sr"> ({T.t(`security.st.${st}`)})</span>
                   </span>
                 </li>
               )
@@ -87,10 +87,10 @@ export function SecuritySection({ item }: { item: Item }) {
       {/* The item's report (R20) and how the analysis works, both in the page language. */}
       <p className={s.links}>
         <a className="link" href={reportLink(item.id, T.lang)}>
-          {T.t('seg.reportLink')}
+          {T.t('security.reportLink')}
         </a>
         <a className="link" href={legalLink('security', T.lang)}>
-          {T.t('seg.link')}
+          {T.t('security.link')}
         </a>
       </p>
     </div>

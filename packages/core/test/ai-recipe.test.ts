@@ -67,7 +67,7 @@ describe('skills (R11)', () => {
 
   it('with pinning on, the skilldir clone goes to the analyzed commit, as in Claude Code (install-plan.md R25)', () => {
     const commit = 'a'.repeat(40)
-    const m = { ...index.byId['roblox']!, repo: 'a/roblox', seg: { commit } } as unknown as Parameters<typeof itemSteps>[0]
+    const m = { ...index.byId['roblox']!, repo: 'a/roblox', security: { commit } } as unknown as Parameters<typeof itemSteps>[0]
     const dest = join(H, '.agents', 'skills', 'roblox-game')
     const r = itemSteps(m, { os: 'linux', base: BASE, home: H, torch: 'cpu', seen: new Set(), join, ai: 'cursor', pinCommits: true })
     expect(r.steps.map((s) => (s.type === 'exec' ? s.args.slice(0, 2).join(' ') : s.type))).toEqual(['clone --depth', 'fetch --depth', 'checkout --detach', 'msg'])

@@ -26,10 +26,10 @@ async function show(lang: 'pt' | 'en', pick: (items: CatalogItem[]) => CatalogIt
   return item
 }
 
-/** A catalog item whose seal is not risco, with the analysis changed by `seg`. */
-const withSeg = (seg: (s: NonNullable<CatalogItem['seg']>) => NonNullable<CatalogItem['seg']>) => (items: CatalogItem[]) => {
-  const m = items.find((x) => x.seg?.nivel === 'ok' && !x.seg.revisado && x.i.t === 'cmd' && securityLabel(x) === 'analisado')!
-  return { ...m, seg: seg({ ...m.seg!, revisado: undefined }) }
+/** A catalog item whose seal is not risco, with the analysis changed by `security`. */
+const withSeg = (security: (s: NonNullable<CatalogItem['security']>) => NonNullable<CatalogItem['security']>) => (items: CatalogItem[]) => {
+  const m = items.find((x) => x.security?.level === 'ok' && !x.security.reviewed && x.i.t === 'cmd' && securityLabel(x) === 'analisado')!
+  return { ...m, security: security({ ...m.security!, reviewed: undefined }) }
 }
 
 const LABELS = {
@@ -40,7 +40,7 @@ const LABELS = {
 describe('the label next to the seal', () => {
   test.each(['pt', 'en'] as const)('each label with its tooltip, in %s', async (lang) => {
     const cases: [number, (items: CatalogItem[]) => CatalogItem][] = [
-      [0, withSeg((s) => ({ ...s, revisado: { bloqueado: true } }))],
+      [0, withSeg((s) => ({ ...s, reviewed: { blocked: true } }))],
       [1, withSeg((s) => ({ ...s, checks: s.checks.map((c) => (c.id === 'conteudo' ? { ...c, ok: null } : c)) }))],
       // The released commit of a skill folder (the demo gives the roblox skill one).
       [2, (items) => items.find((x) => x.id === 'roblox')!],
@@ -56,27 +56,27 @@ describe('the label next to the seal', () => {
   })
 
   test('risco: no second pill, the seal already says it', async () => {
-    const m = await show('pt', withSeg((s) => ({ ...s, nivel: 'risco' })))
+    const m = await show('pt', withSeg((s) => ({ ...s, level: 'risco' })))
     expect(securityLabel(m)).toBe('risco')
     for (const label of LABELS.pt) expect(screen.queryByText(label)).toBeNull()
   })
 })
 
 describe('the date line', () => {
-  test('with seg.commit: the date and the first 7 hex of the commit, in pt and en', async () => {
-    await show('pt', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: COMMIT })))
+  test('with security.commit: the date and the first 7 hex of the commit, in pt and en', async () => {
+    await show('pt', withSeg((s) => ({ ...s, checkedAt: '2026-11-03', commit: COMMIT })))
     expect(screen.getByText('analisado em 3 de novembro de 2026, no commit c0ffee1')).toBeTruthy()
     cleanup()
-    await show('en', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: COMMIT })))
+    await show('en', withSeg((s) => ({ ...s, checkedAt: '2026-11-03', commit: COMMIT })))
     expect(screen.getByText('analyzed on November 3, 2026, at commit c0ffee1')).toBeTruthy()
   })
 
-  test('without seg.commit: only the date', async () => {
-    await show('pt', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: undefined })))
+  test('without security.commit: only the date', async () => {
+    await show('pt', withSeg((s) => ({ ...s, checkedAt: '2026-11-03', commit: undefined })))
     expect(screen.getByText('analisado em 3 de novembro de 2026')).toBeTruthy()
     expect(screen.queryByText(/no commit/)).toBeNull()
     cleanup()
-    await show('en', withSeg((s) => ({ ...s, verificadoEm: '2026-11-03', commit: undefined })))
+    await show('en', withSeg((s) => ({ ...s, checkedAt: '2026-11-03', commit: undefined })))
     expect(screen.getByText('analyzed on November 3, 2026')).toBeTruthy()
   })
 })

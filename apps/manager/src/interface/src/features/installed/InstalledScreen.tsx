@@ -82,11 +82,11 @@ function Warnings() {
           alert
           action={
             <Button small onClick={() => a.openEntry(risky[0]!.key)}>
-              {t('seg.see')}
+              {t('security.see')}
             </Button>
           }
         >
-          {t('seg.installedRisk', risky.map((e) => nameOf(e, scan.entries, byId, i18n)))}
+          {t('security.installedRisk', risky.map((e) => nameOf(e, scan.entries, byId, i18n)))}
         </Banner>
       )}
     </>

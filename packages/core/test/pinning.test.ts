@@ -1,5 +1,5 @@
 // What the install takes is fixed (security-phase-2 R2, R4, R16): the analyzed commit in the plan, exact versions in the
-// install lines (core rule and build validation) and a full commit in `seg.commit` (core and build validation).
+// install lines (core rule and build validation) and a full commit in `security.commit` (core and build validation).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -18,12 +18,12 @@ const ROOT = join(__dirname, '..', '..', '..')
 
 const item = (m: Record<string, unknown>) =>
   ({ id: 'x', name: 'X', repo: 'Dono/Projeto', kind: 'app', env: ['app'], os: { win: 1, mac: 1, linux: 1 }, deps: [], need: [], cats: [], req: {}, gh: {}, ...m }) as unknown as CatalogItem
-const repo = (url: string, seg?: unknown) => item({ i: { t: 'repo', url, dir: 'projeto', all: ['npm install'] }, seg })
-const skilldir = (url: string, seg?: unknown) => item({ i: { t: 'skilldir', url, dir: 'projeto' }, seg })
+const repo = (url: string, security?: unknown) => item({ i: { t: 'repo', url, dir: 'projeto', all: ['npm install'] }, security })
+const skilldir = (url: string, security?: unknown) => item({ i: { t: 'skilldir', url, dir: 'projeto' }, security })
 const args = (m: CatalogItem) => itemSteps(m, { ...ctx, seen: new Set() }).steps.map((s) => (s.type === 'exec' ? `${s.file} ${s.args.join(' ')}${s.afterClone ? ' [afterClone ' + s.afterClone + ']' : ''}` : s.type))
 
 describe('the plan installs the analyzed commit (R2)', () => {
-  it('a repo with seg.commit and the scanned address: clone, then fetch and checkout of that commit, only after a fresh clone', () => {
+  it('a repo with security.commit and the scanned address: clone, then fetch and checkout of that commit, only after a fresh clone', () => {
     const dir = join(BASE, 'projeto')
     expect(args(repo('https://github.com/Dono/Projeto', { commit: COMMIT }))).toEqual([
       `git clone --depth 1 https://github.com/Dono/Projeto projeto`,
@@ -35,7 +35,7 @@ describe('the plan installs the analyzed commit (R2)', () => {
     expect(steps.slice(1, 3).map((s) => s.type === 'exec' && s.cwd)).toEqual([dir, dir])
   })
 
-  it('a skilldir with seg.commit goes to that commit in ~/.claude/skills', () => {
+  it('a skilldir with security.commit goes to that commit in ~/.claude/skills', () => {
     const dest = join(H, '.claude', 'skills', 'projeto')
     expect(args(skilldir('https://github.com/Dono/Projeto', { commit: COMMIT })).slice(1)).toEqual([`git fetch --depth 1 origin ${COMMIT} [afterClone ${dest}]`, `git checkout --detach ${COMMIT} [afterClone ${dest}]`])
   })
@@ -44,17 +44,17 @@ describe('the plan installs the analyzed commit (R2)', () => {
     for (const url of ['https://github.com/dono/projeto', 'https://GitHub.com/DONO/projeto.git']) expect(pinnedCommit(repo(url, { commit: COMMIT }))).toBe(COMMIT)
   })
 
-  it('without seg.commit, with another address or with a commit that is not 40 hex, the clone takes HEAD as before', () => {
+  it('without security.commit, with another address or with a commit that is not 40 hex, the clone takes HEAD as before', () => {
     const headOnly = ['git clone --depth 1 https://github.com/Dono/Projeto projeto', 'shell']
     expect(args(repo('https://github.com/Dono/Projeto'))).toEqual(headOnly)
-    expect(args(repo('https://github.com/Dono/Projeto', { nivel: 'ok' }))).toEqual(headOnly)
+    expect(args(repo('https://github.com/Dono/Projeto', { level: 'ok' }))).toEqual(headOnly)
     expect(args(repo('https://github.com/Dono/Projeto', { commit: 'b5b01ac4f889' }))).toEqual(headOnly)
     expect(args(repo('https://github.com/Dono/Projeto', { commit: '--upload-pack=x' }))).toEqual(headOnly)
     for (const url of ['https://github.com/Outro/Projeto', 'https://gitlab.com/Dono/Projeto', 'https://github.com/Dono/Projeto/tree/main', 'https://github.com/Dono/Projeto-fork']) {
       expect(pinnedCommit(repo(url, { commit: COMMIT })), url).toBeNull()
     }
     // Only repo and skilldir: a plugin through a marketplace or a skill through `npx skills add` does not change in this phase.
-    expect(pinnedCommit(item({ i: { t: 'cmd', c: ['claude plugin install x'] }, seg: { commit: COMMIT } }))).toBeNull()
+    expect(pinnedCommit(item({ i: { t: 'cmd', c: ['claude plugin install x'] }, security: { commit: COMMIT } }))).toBeNull()
   })
 
   it('is on now that the update follows the commit (PIN_COMMITS, update-check R23); pinCommits: false still clones HEAD', () => {
@@ -167,25 +167,25 @@ describe('exact versions in the install lines (R4)', () => {
   })
 })
 
-describe('seg.commit is a full commit (R16)', () => {
+describe('security.commit is a full commit (R16)', () => {
   const base = JSON.parse(readFileSync(join(ROOT, 'catalog', 'catalog.json'), 'utf8')) as Catalog
   const withCommit = (commit: unknown) => {
     const cat = structuredClone(base)
-    cat.items[0]!.seg = { ...((cat.items[0]!.seg as object) || {}), commit }
+    cat.items[0]!.security = { ...((cat.items[0]!.security as object) || {}), commit }
     return cat
   }
 
   it('the core refuses a short, uppercase or flag-like commit and accepts 40 lowercase hex', () => {
     for (const commit of ['b5b01ac4f889', '--upload-pack=x', COMMIT.toUpperCase(), 7, null]) {
-      expect(validateCatalog(withCommit(commit)).join(), String(commit)).toMatch(/"seg\.commit" precisa ser um commit de 40/)
+      expect(validateCatalog(withCommit(commit)).join(), String(commit)).toMatch(/"security\.commit" precisa ser um commit de 40/)
     }
     expect(validateCatalog(withCommit(COMMIT))).toEqual([])
-    expect(normalizeCatalog(withCommit(COMMIT)).items[0]!.seg).toMatchObject({ commit: COMMIT })
+    expect(normalizeCatalog(withCommit(COMMIT)).items[0]!.security).toMatchObject({ commit: COMMIT })
   })
 
   it('the build validation refuses it too', () => {
-    expect(validatePinning({ i: { t: 'info', msg: 'oi' }, seg: { commit: '--upload-pack=x' } }, 'item x').join()).toMatch(/item x: "seg\.commit"/)
-    expect(validatePinning({ i: { t: 'info', msg: 'oi' }, seg: { commit: COMMIT } }, 'item x')).toEqual([])
-    expect(validatePinning({ i: { t: 'info', msg: 'oi' }, seg: { nivel: 'ok' } }, 'item x')).toEqual([])
+    expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { commit: '--upload-pack=x' } }, 'item x').join()).toMatch(/item x: "security\.commit"/)
+    expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { commit: COMMIT } }, 'item x')).toEqual([])
+    expect(validatePinning({ i: { t: 'info', msg: 'oi' }, security: { level: 'ok' } }, 'item x')).toEqual([])
   })
 })
