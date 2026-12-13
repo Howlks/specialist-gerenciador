@@ -458,6 +458,15 @@ test("the catalog robots record the changes and commit data/changes.json (catalo
     assert.ok(runs.some((r) => /git add [^\n]*data\/changes\.json/.test(r)), `${file}: data/changes.json in the commit`);
   }
 });
+
+test("the catalog robots commit the generated marketplace with the catalog (data-pipeline R2)", () => {
+  for (const [file, job] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {
+    const adds = byFile[file].jobs[job].runs.join("\n").match(/git add [^\n]*/g) ?? [];
+    const withCatalog = adds.filter((line) => /(^| )catalog( |$)/.test(line));
+    assert.ok(withCatalog.length > 0, `${file}: a git add with catalog`);
+    for (const line of withCatalog) assert.match(line, / \.claude-plugin\/marketplace\.json( |$)/, `${file}: ${line}`);
+  }
+});
 // The `- ` items of a job's `steps:` list, each as its block of lines.
 function steps(job) {
   const at = job.lines.findIndex((l) => /^\s*steps:\s*$/.test(l));
