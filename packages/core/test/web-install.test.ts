@@ -4,17 +4,19 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { pluginProblem, pluginProblems } from '../src/catalog.ts'
+import { mcpProblem, mcpProblems, pluginProblem, pluginProblems, readMcpField } from '../src/catalog.ts'
 import {
   HOUSE_MARKETPLACE,
   MARKETPLACE_ADD,
   WEB_AIS,
   aiChoices,
   buildMarketplace,
+  cursorLink,
   effectiveAI,
   isOfferable,
   marketplaceText,
   readAI,
+  vscodeLink,
   webPath,
   webPlan,
   type WebInstallItem,
@@ -65,11 +67,95 @@ describe('one path per AI (R4)', () => {
     expect(webPath('claude', item({ chat: 'builtin' })).kind).toBe('commands')
   })
 
-  it('cursor and vscode: no path in this slice', () => {
+  it('cursor and vscode: an item without the mcp field has no path', () => {
     for (const ai of ['cursor', 'vscode'] as const) {
       expect(webPath(ai, item({ kind: 'mcp' })).kind).toBe('none')
       expect(webPath(ai, item({ chat: 'builtin' })).kind).toBe('none')
     }
+  })
+})
+
+describe('the Cursor and VS Code links (R4, R13)', () => {
+  const SHA40 = 'b'.repeat(40)
+  const server = (over: Partial<WebInstallItem> = {}): WebInstallItem =>
+    item({ id: 'pw', kind: 'mcp', mcp: { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] }, seg: { commit: SHA40, nivel: 'ok' }, ...over })
+  const packs: WebInstallPack[] = [{ id: 'adv', mods: ['only-adv'], avancado: 1 }]
+
+  it('cursor: name and the base64 JSON of the field', () => {
+    const path = webPath('cursor', server(), { packs })
+    expect(path).toEqual({ kind: 'link', link: cursorLink('pw', { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] }), config: { command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] } })
+    const link = new URL(path.kind === 'link' ? path.link : '')
+    expect(`${link.protocol}//${link.host}${link.pathname}`).toBe('cursor://anysphere.cursor-deeplink/mcp/install')
+    expect(link.searchParams.get('name')).toBe('pw')
+    expect(JSON.parse(Buffer.from(link.searchParams.get('config')!, 'base64').toString('utf8'))).toEqual({ command: 'npx', args: ['-y', '@playwright/mcp@0.0.86'] })
+  })
+
+  it('vscode: one URL-encoded JSON with name equal to the id and the field', () => {
+    const path = webPath('vscode', server({ mcp: { url: 'https://mcp.supabase.com/mcp' } }), { packs })
+    expect(path.kind).toBe('link')
+    const link = path.kind === 'link' ? path.link : ''
+    expect(link.startsWith('vscode:mcp/install?')).toBe(true)
+    expect(JSON.parse(decodeURIComponent(link.slice('vscode:mcp/install?'.length)))).toEqual({ name: 'pw', url: 'https://mcp.supabase.com/mcp' })
+    expect(vscodeLink('a', { command: 'uvx', args: ['x@1'] })).toBe(`vscode:mcp/install?${encodeURIComponent('{"name":"a","command":"uvx","args":["x@1"]}')}`)
+  })
+
+  it('out of the offer, a bad field or another AI gives no link', () => {
+    for (const ai of ['cursor', 'vscode'] as const) {
+      expect(webPath(ai, server({ seg: { nivel: 'ok' } }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ seg: { commit: SHA40, nivel: 'risco' } }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ id: 'only-adv' }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ mcp: { command: 'npx', args: ['pkg@latest'] } }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ mcp: undefined }), { packs }).kind).toBe('none')
+    }
+    for (const ai of ['claude', 'claude-web'] as const) expect(webPath(ai, server({ i: { t: 'info' } }), { packs }).kind).toBe('none')
+  })
+})
+
+describe('the mcp field (R12)', () => {
+  it('{ command, args } or an https { url }, nothing else', () => {
+    for (const ok of [
+      { command: 'npx', args: ['-y', 'comfyui-mcp@0.52.206'] },
+      { command: 'uvx', args: ['mcp-for-blender@2.3.3'] },
+      { command: 'bunx', args: ['pkg@1.0.0'] },
+      { command: 'r2pm', args: ['-r', 'r2mcp'] },
+      { url: 'https://mcp.supabase.com/mcp' },
+    ]) expect(mcpProblem(ok), JSON.stringify(ok)).toBe('')
+    for (const bad of [
+      null,
+      'npx x',
+      [],
+      { command: 'npx' },
+      { args: [] },
+      { command: 'npx', args: ['x@1.0.0'], env: { KEY: 'v' } },
+      { url: 'https://a.com', headers: {} },
+      { url: 'http://a.com/mcp' },
+      { url: 'https://user:pass@a.com/mcp' },
+      { url: 'not a url' },
+      { url: 1 },
+      { command: '/usr/bin/npx', args: [] },
+      { command: 'npx -y', args: [] },
+      { command: 'npx', args: [1] },
+      { command: 'npx', args: [''] },
+      { command: 'npx', args: 'x@1.0.0' },
+    ]) expect(mcpProblem(bad), JSON.stringify(bad)).not.toBe('')
+  })
+
+  it('npx, uvx and bunx need an exact version: @latest or none is refused', () => {
+    for (const args of [['-y', 'comfyui-mcp@latest'], ['comfyui-mcp'], ['-y'], ['@scope/pkg']]) expect(mcpProblem({ command: 'npx', args }), args.join(' ')).toMatch(/exact version/)
+    expect(mcpProblem({ command: 'uvx', args: ['mcp-for-blender'] })).toMatch(/exact version/)
+    expect(mcpProblem({ command: 'bunx', args: ['pkg@latest'] })).toMatch(/exact version/)
+    expect(mcpProblem({ command: 'cmd', args: ['/c', 'npx', 'pkg'] })).toMatch(/exact version/)
+  })
+
+  it('only an mcp item has it; readMcpField keeps only the field keys', () => {
+    const where = (m: { id?: unknown }) => String(m.id)
+    expect(mcpProblems([{ id: 'a', kind: 'mcp', mcp: { url: 'https://a.com' } }, { id: 'b', kind: 'skill', mcp: { url: 'https://a.com' } }, { id: 'c', kind: 'mcp', mcp: { url: 'http://a.com' } }, { id: 'd', kind: 'mcp' }], where)).toEqual([
+      'b: "mcp" is only for kind "mcp"',
+      'c: "mcp.url" must be an https address, with no user or password',
+    ])
+    expect(readMcpField({ url: 'https://a.com/mcp' })).toEqual({ url: 'https://a.com/mcp' })
+    expect(readMcpField({ url: 'http://a.com/mcp' })).toBeNull()
+    expect(readMcpField(undefined)).toBeNull()
   })
 })
 

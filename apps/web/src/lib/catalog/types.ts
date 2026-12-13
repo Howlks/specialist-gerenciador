@@ -129,6 +129,8 @@ export interface Item {
   en?: TextsEn
   /** The item's Claude Code plugin in the generated marketplace (site/install-with-ai.md R7). */
   plugin?: { name: string; folder: string }
+  /** The MCP server of the Cursor and VS Code install links (site/install-with-ai.md R12). */
+  mcp?: { command: string; args: string[] } | { url: string }
   /** Advanced use: shows the "risco" warning (and "rede", when the item opens a network port) before installing. */
   avancado?: number | boolean
   risco?: string

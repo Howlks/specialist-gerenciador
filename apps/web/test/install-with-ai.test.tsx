@@ -121,10 +121,11 @@ describe('the path (R4, R6)', () => {
     if (securityLevel(BUILTIN)) expect(within(row).getByText(PT.t(`seg.b.${securityLevel(BUILTIN)!}`))).toBeTruthy()
   })
 
-  it('cursor and vscode fall to "Sem caminho nesta IA" with today\'s path', () => {
+  it('cursor and vscode: an item without a link falls to "Sem caminho nesta IA" with today\'s path', () => {
+    const noLink = WITH_COMMANDS.find((m) => webPath('cursor', m, { packs: PACKS }).kind === 'none')!
     for (const ia of ['cursor', 'vscode'] as const) {
       act(() => changeState((e) => ({ ...e, ia })))
-      const r = renderBox([CMD])
+      const r = renderBox([noLink])
       expect(screen.getByText('Sem caminho nesta IA')).toBeTruthy()
       expect(screen.getByText(PT.t('iwa.today'))).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
@@ -178,6 +179,46 @@ describe('the marketplace row (R4, R11)', () => {
     expect(document.querySelector('[data-path="marketplace-add"]')).toBeNull()
     expect(document.querySelector('[data-path="marketplace"]')).toBeNull()
     expect(screen.getByLabelText(`Comandos para instalar ${PT.name(M1)}`).textContent).toBe(M1.i.c!.join('\n'))
+  })
+})
+
+describe('the Cursor and VS Code links (R4, R13)', () => {
+  const LINKED = ITEMS.filter((m) => webPath('cursor', m, { packs: PACKS }).kind === 'link' && securityLevel(m) && !isBlocked(m))
+  const L1 = LINKED.find((m) => m.mcp && 'command' in m.mcp)!
+  const AI_NAME = { cursor: 'Cursor', vscode: 'VS Code' } as const
+  const linkOf = (ia: 'cursor' | 'vscode', m: Item) => {
+    const path = webPath(ia, m, { packs: PACKS })
+    return path.kind === 'link' ? path.link : ''
+  }
+
+  it('the command and args, then the whole link with copy, then the open button, with the seal next to it', () => {
+    const mcp = L1.mcp as { command: string; args: string[] }
+    for (const ia of ['cursor', 'vscode'] as const) {
+      act(() => changeState((e) => ({ ...e, ia })))
+      const r = renderBox([L1])
+      const config = screen.getByLabelText(`Comando do conector ${PT.name(L1)}`)
+      expect(config.textContent).toBe([mcp.command, ...mcp.args].join(' '))
+      const link = screen.getByLabelText(`Link para instalar ${PT.name(L1)}`)
+      expect(link.textContent).toBe(linkOf(ia, L1))
+      expect(link.textContent).not.toContain('…')
+      const open = screen.getByRole('link', { name: `Abrir no ${AI_NAME[ia]}` })
+      expect(open.getAttribute('href')).toBe(linkOf(ia, L1))
+      expect(config.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(link.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      const row = link.closest('li')!
+      expect(within(row).getByRole('button', { name: 'Copiar' })).toBeTruthy()
+      expect(within(row).getByText(PT.t(`seg.b.${securityLevel(L1)!}`))).toBeTruthy()
+      expect(screen.getByText(PT.t('iwa.linkNote', { x: AI_NAME[ia] }))).toBeTruthy()
+      r.unmount()
+    }
+  })
+
+  it('a url field shows the address', () => {
+    act(() => changeState((e) => ({ ...e, ia: 'vscode' })))
+    const remote: Item = { ...L1, mcp: { url: 'https://mcp.example.com/mcp' } }
+    renderBox([remote])
+    expect(screen.getByLabelText(`Endereço do conector ${PT.name(remote)}`).textContent).toBe('https://mcp.example.com/mcp')
+    expect(screen.getByRole('link', { name: 'Abrir no VS Code' }).getAttribute('href')).toBe(linkOf('vscode', remote))
   })
 })
 

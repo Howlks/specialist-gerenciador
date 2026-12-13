@@ -7,7 +7,10 @@
 //   `getAgentBaseDir` in src/agents/installer.ts sends a global install, `--copy` included, to ~/.agents/skills;
 // - Codex reads only stdio (`command`) and streamable HTTP (`url`) servers from config.toml: no SSE (developers.openai.com/codex/mcp);
 // - Cursor reads `url` in ~/.cursor/mcp.json for both SSE and streamable HTTP servers (cursor.com/docs/context/mcp).
-import type { CatalogItem, OS, Step } from './types.ts'
+import { readMcpField } from './catalog.ts'
+import type { CatalogItem, McpServerConfig, OS, Step } from './types.ts'
+
+export type { McpServerConfig } from './types.ts'
 
 /** The AIs an item can be installed in (`core/controller-adapters.md` R24 has the whole vocabulary). */
 export const INSTALL_AIS = ['claude', 'cursor', 'codex'] as const
@@ -18,9 +21,6 @@ export const AI_LABEL: Record<InstallAi, string> = { claude: 'Claude Code', curs
 
 /** Kinds that install into an AI: the plan item gets the destination AI. The others install the same way in any AI. */
 export const AI_KINDS: readonly string[] = ['skill', 'mcp', 'plugin', 'mod']
-
-/** The configuration of an MCP server as Cursor and Codex keep it: a command to start, or an address. */
-export type McpServerConfig = { command: string; args: string[] } | { url: string }
 
 /** Recipe texts. The app swaps them for another language. */
 export const RECIPE_TXT = {
@@ -88,15 +88,6 @@ export function readMcpAdd(line: string): { name: string; transport: 'stdio' | '
   return { name, transport, config: { url: rest[0]! } }
 }
 
-/** The catalog's optional `mcp` field (`install-from-web.md` R14): `{ command, args }` or `{ url }`. */
-function mcpField(m: CatalogItem): McpServerConfig | null {
-  const f = m.mcp as Record<string, unknown> | undefined
-  if (!f || typeof f !== 'object') return null
-  if (typeof f.url === 'string' && f.url) return { url: f.url }
-  if (typeof f.command === 'string' && f.command && (f.args === undefined || (Array.isArray(f.args) && f.args.every((a) => typeof a === 'string')))) return { command: f.command, args: (f.args as string[] | undefined) ?? [] }
-  return null
-}
-
 /** On Windows the AIs need `cmd /c` to run npx (the same rule as `claude mcp add` in Claude Code). */
 export const windowsLaunch = (config: McpServerConfig, os: OS): McpServerConfig =>
   'command' in config && os === 'win' && config.command === 'npx' ? { command: 'cmd', args: ['/c', 'npx', ...config.args] } : config
@@ -145,7 +136,8 @@ export function aiRecipe(m: CatalogItem, ai: OtherAi, ctx: RecipeContext): Recip
     }
     case 'mcp': {
       if (i.t !== 'cmd') return none
-      const field = mcpField(m)
+      // The catalog's `mcp` field (site/install-with-ai.md R12), read by the same rule as the site's links.
+      const field = readMcpField(m.mcp)
       const steps: Step[] = []
       for (const c of commands) {
         if (!/^claude\s/.test(c.trim())) {

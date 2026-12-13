@@ -5,10 +5,10 @@
 ## What it does
 
 The item drawer, the item page, the pack page and My setup have an "Instalar na sua IA" ("Install in your AI") box.
-It asks once which AI the user has and then shows the path that AI accepts, item by item: the manager's "Instalar" button, the generated marketplace, the item's own commands, "Já vem no Claude" ("Already in Claude"), or "Sem caminho nesta IA" ("No path in this AI") with today's path.
-The site only shows the path. The user copies and runs it; nothing changes on the computer through the site.
+It asks once which AI the user has and then shows the path that AI accepts, item by item: the manager's "Instalar" button, the generated marketplace, the item's own commands, the Cursor or VS Code link of a connector, "Já vem no Claude" ("Already in Claude"), or "Sem caminho nesta IA" ("No path in this AI") with today's path.
+The site only shows the path. The user copies and runs it, or opens the link; nothing changes on the computer through the site.
 The repository is also a Claude Code marketplace generated from the public catalog: the house plugin and the offerable catalog plugins, each pinned to the analyzed commit.
-Slices 1 and 2 of `planned/install-from-web.md`: the `.zip` and the Cursor and VS Code links are still there.
+Slices 1 to 3 of `planned/install-from-web.md`: the skill `.zip` is still there.
 
 ## Rules
 
@@ -23,7 +23,8 @@ R4. With `ia` empty the box asks "Qual IA você usa?" ("Which AI do you use?") w
 | `claude` | offerable (R8) with `plugin` (R7), with `app.marketplaceOpen` (R11) | `claude plugin marketplace add Howlks/specialist-gerenciador`, then `claude plugin install <plugin.name>@specialist-agent` |
 | `claude` | `kind` `plugin`, `mod`, `skill` or `mcp`, with `ccpc` in `env`, `i.t` `cmd` and at least one command in `i.c` | the commands of `i.c`, in order |
 | `claude-web` | `chat` equal to `builtin` | "Já vem no Claude" |
-| any | the rest, including every `cursor` and `vscode` item | "Sem caminho nesta IA" and today's path (the manager or the install script) |
+| `cursor`, `vscode` | offerable (R8) with `mcp` (R12) | the item's link (R13) |
+| any | the rest | "Sem caminho nesta IA" and today's path (the manager or the install script) |
 
 An item curation blocked (`seg.revisado.bloqueado`) has no path in the box, whatever the AI.
 R5. In a pack and in My setup the box applies the table item by item, in the list order (the pack's items; the My setup items still to install). The `marketplace add` shows once, at the top, when some item takes that row. The items with a path come first, each with its name; the items with no path go together at the end, under one "Sem caminho nesta IA". My setup with nothing to install shows the manager card with no box.
@@ -33,16 +34,20 @@ R8. Offerable is the item with a 40-hex `seg.commit`, an effective level other t
 R9. `scripts/data.mjs` writes `.claude-plugin/marketplace.json` from the public catalog (the same as `catalog/catalog.json`), with no network: the top and the house plugin of `core/plugin-and-marketplace.md` R1 and R11; then, in `id` order, one entry per offerable item with `plugin`: `name` `plugin.name`, `description` `sub` (plus ` [Selo: atenção]` at `atencao`), `source` `{ source: "github", repo, sha: seg.commit }` when `folder` is `''`, else `{ source: "git-subdir", url: "https://github.com/<repo>.git", path: folder, sha: seg.commit }`. The same catalog gives the same file, byte for byte.
 R10. The `validar` job of `.github/workflows/validar.yml` runs `claude plugin validate .claude-plugin/marketplace.json` through `npx`, with `@anthropic-ai/claude-code` at an exact version published at least 7 days before (`2.1.337`), and a temporary `HOME`: it needs no sign-in. An error fails the job; a sample with a 12-hex `sha` that passes fails it too.
 R11. `app.marketplaceOpen` in `data/config.json` (only `true` counts) turns on the marketplace row of R4. Off, the item falls to the next row; `marketplace.json` is generated and validated the same way. It is on: the repository is public, which `marketplace add` needs.
+R12. Optional field `mcp` of an `mcp` item: `{ command, args }` or `{ url }`, no other key, so no environment value goes into a link. `command` is a program name (no path, no space), `args` a list of non-empty texts, `url` `https` with no user or password. A package that `npx`, `bunx`, `pnpm dlx` or `uvx` downloads needs an exact version (`name@1.2.3`): `@latest` or none is refused, as in `planned/security-phase-2.md` R4. `scripts/validate.mjs` and `validateCatalog` use the core rule (`mcpProblems`); the manager's Cursor and Codex recipe reads the field with the same rule (`readMcpField`). Curation fills it only when the item's own `i.c` and the repository's README at `seg.commit` confirm the command or address.
+R13. The link: Cursor `cursor://anysphere.cursor-deeplink/mcp/install?name=<id>&config=<base64 of the JSON of mcp>`, VS Code `vscode:mcp/install?<JSON with name equal to the id and the mcp keys>`, each value URL-encoded. The row shows, in order: what the AI will run (`command` and `args`) or reach (`url`), the whole link text with the copy button (R6), then "Abrir no Cursor" or "Abrir no VS Code" ("Open in …"), with the item's `SecuritySeal` next to it. The user is the one who opens it.
 
 ## Files
 
-- `packages/core/src/web-install.ts:10` — `WEB_AIS`; `:14` — `readAI` (R1); `:19` — `aiChoices`; `:24` — `effectiveAI` (R3); `:54` — `isOfferable` (R8); `:93` — `webPath`, the table (R4); `:112` — `webPlan`, item by item, with the single `marketplace add` (R5); `:159` — `buildMarketplace` (R9)
+- `packages/core/src/web-install.ts:10` — `WEB_AIS`; `:14` — `readAI` (R1); `:19` — `aiChoices`; `:24` — `effectiveAI` (R3); `:55` — `isOfferable` (R8); `:91` — `cursorLink`, `:95` — `vscodeLink` (R13); `:106` — `webPath`, the table (R4); `:129` — `webPlan`, item by item, with the single `marketplace add` (R5); `:176` — `buildMarketplace` (R9)
 - `packages/core/src/catalog.ts:77` — `pluginProblem`, `:88` — `pluginProblems` (R7); `scripts/validate.mjs:300` — the same rule
+- `packages/core/src/catalog.ts:111` — `mcpProblem`, `:131` — `readMcpField`, `:138` — `mcpProblems` (R12); `scripts/validate.mjs:302` — the same rule; `packages/core/src/ai-recipe.ts:140` — the manager's recipe reads it
 - `scripts/data.mjs:293` — the marketplace text; `:399` — writes it (R9)
 - `data/config.json` and `apps/web/src/lib/config.ts:96` — `app.marketplaceOpen` (R11)
 - `apps/web/src/lib/state.ts:113` — `ia` in `clearState` (R1)
-- `apps/web/src/features/app/InstallWithAI.tsx:71` — `InstallWithAI`, the choice and the path; `:31` — `Commands`, the whole text and the copy (R6); `:115` — `Paths`, the list and the `marketplace add` (R5)
+- `apps/web/src/features/app/InstallWithAI.tsx:100` — `InstallWithAI`, the choice and the path; `:31` — `Commands`, the whole text and the copy (R6); `:59` — `LinkPath`, the link row (R13); `:144` — `Paths`, the list and the `marketplace add` (R5)
 - `apps/web/src/features/app/InstallWithAI.module.css` — the command box that wraps (R6)
+- `data/catalog.json` — `mcp` in `comfyui-mcp`, `playwright-mcp`, `supabase-mcp`, `godot-mcp`, `blender-mcp` and `mobile-mcp` (R12)
 - `apps/web/src/lib/i18n/texts/install-with-ai.ts` — the texts, in Portuguese and English
 - `apps/web/src/features/drawer/ItemDrawer.tsx:251` — the box in the "Instalar" tab, with the item's one-click links as the manager row
 - `apps/web/src/features/packs/PackPage.tsx:78` — the box on the pack page; `apps/web/src/features/packs/PackCard.tsx:62` — `PackOneClick`, the pack's one-click links
@@ -51,15 +56,17 @@ R11. `app.marketplaceOpen` in `data/config.json` (only `true` counts) turns on t
 
 ## Tests
 
-- `packages/core/test/web-install.test.ts` — R1: only the five values; R3: `gerenciador` only with an agent and first; R4: one sample item per row, the marketplace row before `i.c`, off or out of the offer falls through, `cursor` and `vscode` with no path; R5: the list order, a single `marketplace add`; R7: the field rule; R8: the offer, a `risco` review over an `ok` seal, a block and an item only in advanced packs; R9: house first, `id` order, both sources, the seal, the same text twice; R2: no `node:` and no `core/node` import
+- `packages/core/test/web-install.test.ts` — R1: only the five values; R3: `gerenciador` only with an agent and first; R4: one sample item per row, the marketplace row before `i.c`, off or out of the offer falls through, `cursor` and `vscode` without `mcp` with no path; R12: the field rule, `@latest` or no version refused, only on `mcp` items; R13: both links decoded back to the field; R5: the list order, a single `marketplace add`; R7: the field rule; R8: the offer, a `risco` review over an `ok` seal, a block and an item only in advanced packs; R9: house first, `id` order, both sources, the seal, the same text twice; R2: no `node:` and no `core/node` import
 - `packages/cli/test/marketplace.test.ts` — R9: the file equals the one generated from `catalog/catalog.json`, the house plugin first, every other entry `github` or `git-subdir` with the item's 40-hex commit, every offerable item with `plugin` in it and no other
-- `apps/web/test/install-with-ai.test.tsx` — R1: an invalid saved value becomes `''`; R3, R4: asks with `ia` empty, `gerenciador` only with a published agent and first, a saved `gerenciador` without an agent asks again, the choice saved and read again after reloading, "Trocar IA"; R4, R6: the whole command text before the copy button with the seal, no truncation in the CSS, "Já vem no Claude", "Sem caminho nesta IA"; R5: the list order; R11: only `true`, the `marketplace add` once on top and the install line with the seal, off falls to `i.c`; pack page: the one-click links only with `gerenciador`
+- `apps/web/test/install-with-ai.test.tsx` — R1: an invalid saved value becomes `''`; R3, R4: asks with `ia` empty, `gerenciador` only with a published agent and first, a saved `gerenciador` without an agent asks again, the choice saved and read again after reloading, "Trocar IA"; R4, R6: the whole command text before the copy button with the seal, no truncation in the CSS, "Já vem no Claude", "Sem caminho nesta IA"; R5: the list order; R11: only `true`, the `marketplace add` once on top and the install line with the seal, off falls to `i.c`; R13: the `command` and `args` or the `url`, then the whole link with copy, then the open button, with the seal; pack page: the one-click links only with `gerenciador`
 - `apps/web/test/pack-page.test.tsx` and `apps/web/test/one-click.test.tsx` — the pack's one-click links with `ia` `gerenciador`
 - R10 is proven in the CI step, with the short-`sha` sample.
-- No test: the box in the drawer and in My setup (only on the pack page and on its own); a real `marketplace add` and install in Claude Code.
+- No test: the box in the drawer and in My setup (only on the pack page and on its own); a real `marketplace add` and install in Claude Code; a real link opened in Cursor or VS Code.
 
 ## Known failures
 
 - With `ia` empty, the drawer, the pack page and My setup no longer show the one-click links until the user picks `gerenciador`: one more click than before for whoever already uses the manager.
 - Only items with a released commit are offerable: `frontend-design`, `chrome-devtools`, `unity` and `expo` have `plugin`. `unreal` is out: `claude plugin validate` warns that its name reads as Anthropic's own (suspected: a third-party marketplace may refuse it).
+- Not confirmed: whether Cursor and VS Code accept the link with only `command` and `args`, or `url` (VS Code's own config also writes `type`), and whether Cursor on Windows starts `npx` without `cmd /c` (the manager's recipe adds it, `windowsLaunch`).
+- Without `mcp`: `task-master` (its README's config needs API keys in `env`), the connectors installed as a plugin (`chrome-devtools`, `magic-21st`, `ida-mcp`), the `info` ones (`context7`, `unity-mcp`, `godot-ai`, `x64dbg-mcp`), `audio-studio` (`repo`) and the ones out of the offer (`ghidra-mcp`, `radare2-mcp`, `jadx-ai-mcp`, `burp-mcp`, `remnux-mcp`).
 - Suspected: whoever already has the same plugin from its own marketplace (`frontend-design@claude-plugins-official`, `chrome-devtools-mcp@chrome-devtools-plugins`) and installs it here ends up with two.

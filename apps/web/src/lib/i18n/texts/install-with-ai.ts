@@ -17,4 +17,12 @@ export const installWithAI = {
   "iwa.addAria": ["Comando para adicionar o marketplace do Specialist Agent", "Command to add the Specialist Agent marketplace"],
   "iwa.builtin": ["Já vem no Claude", "Already in Claude"],
   "iwa.none": ["Sem caminho nesta IA", "No path in this AI"],
+  "iwa.mcpCmd": ["O {x} vai rodar este comando:", "{x} will run this command:"],
+  "iwa.mcpUrl": ["O {x} vai se ligar a este endereço:", "{x} will connect to this address:"],
+  "iwa.mcpCmdAria": ["Comando do conector {x}", "Command of the {x} connector"],
+  "iwa.mcpUrlAria": ["Endereço do conector {x}", "Address of the {x} connector"],
+  "iwa.linkText": ["O link inteiro:", "The whole link:"],
+  "iwa.linkAria": ["Link para instalar {x}", "Link to install {x}"],
+  "iwa.open": ["Abrir no {x}", "Open in {x}"],
+  "iwa.linkNote": ["O botão abre o {x}, que mostra o conector antes de adicionar. O site só mostra o link: nada muda no seu computador por aqui.", "The button opens {x}, which shows the connector before adding it. The site only shows the link: nothing changes on your computer from here."],
   "iwa.today": ["Hoje o caminho é o gerenciador ou o script de instalação deste site.", "Today the path is the manager or this site's install script."],} as const

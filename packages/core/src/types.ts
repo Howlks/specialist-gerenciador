@@ -96,6 +96,8 @@ export interface CatalogItem {
   toolsTok?: number
   /** The item's Claude Code plugin, for the generated marketplace (site/install-with-ai.md R7). */
   plugin?: PluginRef
+  /** The MCP server the Cursor and VS Code links install (site/install-with-ai.md R12). */
+  mcp?: McpServerConfig
   /** Advanced use: shows the risk warning before installing (see AdvancedFields). */
   avancado?: number | boolean
   risco?: string
@@ -108,6 +110,9 @@ export interface PluginRef {
   name: string
   folder: string
 }
+
+/** The configuration of an MCP server as Cursor, VS Code and Codex keep it: a command to start, or an address. */
+export type McpServerConfig = { command: string; args: string[] } | { url: string }
 
 /**
  * Advanced use, for items and packs: "avancado" turns on the warning, "risco" says the danger and how to protect yourself,

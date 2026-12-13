@@ -603,6 +603,13 @@
      "claude mcp add --scope user comfyui -- npx -y comfyui-mcp@0.52.206"
     ]
    },
+   "mcp": {
+    "command": "npx",
+    "args": [
+     "-y",
+     "comfyui-mcp@0.52.206"
+    ]
+   },
    "run": "Deixe o ComfyUI aberto e peça a imagem ao Claude Code.",
    "note": "Tem mais de 80 ferramentas, então pesa no contexto do Claude. Ligue só quando for gerar imagens.",
    "en": {
@@ -2927,6 +2934,12 @@
      "claude mcp add --scope user playwright -- npx @playwright/mcp@0.0.86"
     ]
    },
+   "mcp": {
+    "command": "npx",
+    "args": [
+     "@playwright/mcp@0.0.86"
+    ]
+   },
    "run": "Peça para testar um fluxo do seu site, como cadastro ou compra.",
    "videos": [
     {
@@ -3741,6 +3754,9 @@
     "c": [
      "claude mcp add --scope user --transport http supabase https://mcp.supabase.com/mcp"
     ]
+   },
+   "mcp": {
+    "url": "https://mcp.supabase.com/mcp"
    },
    "run": "Dentro do Claude Code, use /mcp e faça login na sua conta Supabase.",
    "note": "Prefira usar num projeto de desenvolvimento, não no banco de produção.",
@@ -6199,6 +6215,13 @@
      "claude mcp add --scope user godot -- npx -y @coding-solo/godot-mcp@0.1.1"
     ]
    },
+   "mcp": {
+    "command": "npx",
+    "args": [
+     "-y",
+     "@coding-solo/godot-mcp@0.1.1"
+    ]
+   },
    "run": "Peça ao Claude Code: crie um jogo de plataforma na Godot e rode para testar.",
    "note": "Se ele não achar a Godot, informe o caminho do programa na variável GODOT_PATH.",
    "en": {
@@ -6334,6 +6357,12 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user blender -- uvx mcp-for-blender@2.3.3"
+    ]
+   },
+   "mcp": {
+    "command": "uvx",
+    "args": [
+     "mcp-for-blender@2.3.3"
     ]
    },
    "run": "Com o Blender já aberto uma vez, rode uvx mcp-for-blender@2.3.3 install-addon, ative MCP for Blender em Edit > Preferences > Add-ons e peça o modelo ao Claude Code.",
@@ -6764,6 +6793,13 @@
     "t": "cmd",
     "c": [
      "claude mcp add --scope user mobile-mcp -- npx -y @mobilenext/mobile-mcp@1.0.20"
+    ]
+   },
+   "mcp": {
+    "command": "npx",
+    "args": [
+     "-y",
+     "@mobilenext/mobile-mcp@1.0.20"
     ]
    },
    "run": "Com o celular ou o emulador ligado, peça ao Claude Code para abrir o seu jogo e testar.",

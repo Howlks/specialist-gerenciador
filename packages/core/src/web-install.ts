@@ -1,10 +1,10 @@
 // Install from the site, without the manager (site/install-with-ai.md): the AIs the site offers, the path each one
 // accepts for an item, the offer rule and the generated Claude Code marketplace. Pure code, the same in the browser and
 // in Node: no `node:*` and no `core/node/*` imports.
-import { HOUSE_PLUGIN, isAdvancedItem } from './catalog.ts'
+import { HOUSE_PLUGIN, isAdvancedItem, readMcpField } from './catalog.ts'
 import { PRODUCT_REPO } from './github-repo.ts'
 import { COMMIT_RE } from './pinning.ts'
-import type { PluginRef } from './types.ts'
+import type { McpServerConfig, PluginRef } from './types.ts'
 
 /** The AIs the site asks for, in the order of the list. `claude` is Claude Code, the same id as the controller's. */
 export const WEB_AIS = ['gerenciador', 'claude', 'claude-web', 'cursor', 'vscode'] as const
@@ -33,6 +33,7 @@ export interface WebInstallItem {
   chat?: string
   i: { t: string; c?: readonly string[] }
   plugin?: PluginRef
+  mcp?: McpServerConfig
   avancado?: number | boolean
   seg?: { commit?: string; nivel?: string; revisado?: { nivel?: string; bloqueado?: boolean } | null }
 }
@@ -72,6 +73,7 @@ export const marketplaceInstall = (plugin: PluginRef) => `claude plugin install 
  * - `marketplace`: the install line from the generated marketplace (the `marketplace add` comes once, from `webPlan`);
  * - `commands`: the item's own commands, in order;
  * - `builtin`: it already comes in the Claude chat;
+ * - `link`: the Cursor or VS Code install link of the item's `mcp` field, with the field itself to show (R13);
  * - `none`: no path in this AI; the site shows today's path (manager or scripts).
  */
 export type WebPath =
@@ -79,7 +81,18 @@ export type WebPath =
   | { kind: 'marketplace'; command: string }
   | { kind: 'commands'; commands: string[] }
   | { kind: 'builtin' }
+  | { kind: 'link'; link: string; config: McpServerConfig }
   | { kind: 'none' }
+
+/** UTF-8 text in base64, the same in the browser and in Node. */
+const base64 = (text: string) => btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''))
+
+/** Cursor's MCP install link: the server name and its configuration as base64 JSON (R13, cursor.com/docs/mcp/install-links). */
+export const cursorLink = (name: string, config: McpServerConfig) =>
+  `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(name)}&config=${encodeURIComponent(base64(JSON.stringify(config)))}`
+
+/** VS Code's MCP install link: one URL-encoded JSON with the server name and its configuration (R13). */
+export const vscodeLink = (name: string, config: McpServerConfig) => `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name, ...config }))}`
 
 /** What the table reads besides the item: the R11 switch and the catalog packs (for the offer, R8). */
 export interface WebContext {
@@ -100,6 +113,10 @@ export function webPath(ai: WebAI, item: WebInstallItem, ctx: WebContext = {}): 
     if (commands.length) return { kind: 'commands', commands }
   }
   if (ai === 'claude-web' && item.chat === 'builtin') return { kind: 'builtin' }
+  if ((ai === 'cursor' || ai === 'vscode') && isOfferable(item, ctx.packs ?? [])) {
+    const config = readMcpField(item.mcp)
+    if (config) return { kind: 'link', link: (ai === 'cursor' ? cursorLink : vscodeLink)(item.id, config), config }
+  }
   return { kind: 'none' }
 }
 

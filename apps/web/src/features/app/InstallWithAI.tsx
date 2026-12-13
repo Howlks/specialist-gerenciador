@@ -8,7 +8,7 @@ import { useConfig } from '@/lib/config-context'
 import { changeState, useAppState } from '@/lib/state'
 import { useT } from '@/lib/i18n/LanguageProvider'
 import { copy } from '@/lib/external-scripts'
-import { Button } from '@/components/Button'
+import { Button, buttonClasses } from '@/components/Button'
 import { useToast } from '@/components/Toast'
 import { aiChoices, effectiveAI, webPlan, type WebAI, type WebPath } from '@specialist-agent/core/web-install'
 import { SecuritySeal } from '../security/SecuritySeal'
@@ -28,7 +28,7 @@ interface Props {
 const chooseAI = (ia: WebAI | '') => changeState((e) => (e.ia === ia ? e : { ...e, ia }))
 
 /** The whole command text, then the copy button (R6). */
-function Commands({ label, commands, path }: { label: string; commands: readonly string[]; path: 'commands' | 'marketplace' | 'marketplace-add' }) {
+function Commands({ label, commands, path }: { label: string; commands: readonly string[]; path: 'commands' | 'marketplace' | 'marketplace-add' | 'link' }) {
   const T = useT()
   const notify = useToast()
   const field = useRef<HTMLPreElement>(null)
@@ -49,7 +49,34 @@ function Commands({ label, commands, path }: { label: string; commands: readonly
   )
 }
 
-function PathRow({ item, path, named }: { item: Item; path: Exclude<WebPath, { kind: 'none' | 'manager' }>; named: boolean }) {
+/** A word of the MCP command as the person reads it: a word with a space or a quote comes in JSON quotes. */
+const shownWord = (w: string) => (/[\s"']/.test(w) ? JSON.stringify(w) : w)
+
+/**
+ * The Cursor or VS Code link (R13): what the AI will run or reach (`command` and `args`, or `url`), then the whole link
+ * text with the copy button, then the open button. The seal is in the row head, next to it.
+ */
+function LinkPath({ ai, name, path }: { ai: 'cursor' | 'vscode'; name: string; path: Extract<WebPath, { kind: 'link' }> }) {
+  const T = useT()
+  const aiName = T.t(`iwa.ai.${ai}`)
+  const url = 'url' in path.config
+  const config = 'url' in path.config ? path.config.url : [path.config.command, ...path.config.args].map(shownWord).join(' ')
+  return (
+    <>
+      <p className="note">{T.t(url ? 'iwa.mcpUrl' : 'iwa.mcpCmd', { x: aiName })}</p>
+      <pre className={s.cmd} tabIndex={0} aria-label={T.t(url ? 'iwa.mcpUrlAria' : 'iwa.mcpCmdAria', { x: name })} data-path="mcp">
+        {config}
+      </pre>
+      <p className="note">{T.t('iwa.linkText')}</p>
+      <Commands label={T.t('iwa.linkAria', { x: name })} commands={[path.link]} path="link" />
+      <a className={buttonClasses('pri', 'sm', s.open)} href={path.link} data-open={ai}>
+        {T.t('iwa.open', { x: aiName })}
+      </a>
+    </>
+  )
+}
+
+function PathRow({ ai, item, path, named }: { ai: Exclude<WebAI, 'gerenciador'>; item: Item; path: Exclude<WebPath, { kind: 'none' | 'manager' }>; named: boolean }) {
   const T = useT()
   return (
     <li className={s.row} data-item={item.id}>
@@ -61,6 +88,8 @@ function PathRow({ item, path, named }: { item: Item; path: Exclude<WebPath, { k
         <Commands label={T.t('iwa.cmdAria', { x: T.name(item) })} commands={path.commands} path="commands" />
       ) : path.kind === 'marketplace' ? (
         <Commands label={T.t('iwa.cmdAria', { x: T.name(item) })} commands={[path.command]} path="marketplace" />
+      ) : path.kind === 'link' ? (
+        (ai === 'cursor' || ai === 'vscode') && <LinkPath ai={ai} name={T.name(item)} path={path} />
       ) : (
         <p className={s.builtin}>{T.t('iwa.builtin')}</p>
       )}
@@ -129,9 +158,10 @@ function Paths({ ai, items, marketplaceOpen }: { ai: Exclude<WebAI, 'gerenciador
       {plan.paths.length > 0 && (
         <>
           <ul className={s.rows}>
-            {plan.paths.map(({ item, path }) => (path.kind === 'manager' ? null : <PathRow key={item.id} item={item} path={path} named={named} />))}
+            {plan.paths.map(({ item, path }) => (path.kind === 'manager' ? null : <PathRow key={item.id} ai={ai} item={item} path={path} named={named} />))}
           </ul>
           {plan.paths.some((p) => p.path.kind === 'commands' || p.path.kind === 'marketplace') && <p className="note">{T.t('iwa.cmdNote')}</p>}
+          {plan.paths.some((p) => p.path.kind === 'link') && <p className="note">{T.t('iwa.linkNote', { x: T.t(`iwa.ai.${ai}`) })}</p>}
         </>
       )}
       {none.length > 0 && (
