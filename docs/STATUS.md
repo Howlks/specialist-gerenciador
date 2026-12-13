@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-12 · Install with your AI, slice 3: the `mcp` item field and the "Abrir no Cursor" / "Abrir no VS Code" links, with the command or address shown whole (`specs/site/install-with-ai.md` R12, R13) · #349
+- 2026-12-12 · English names, slice 5: advanced use on items and packs (`advanced`, `risk`, `network`, `en.risk`, `en.network`), also written by the risk gate (`specs/planned/english-names.md` R20) · #350
+- 2026-12-12 · Install with your AI, slice 3: the `mcp` item field and the "Abrir no Cursor" / "Abrir no VS Code" links, with the command or address shown whole (`specs/site/install-with-ai.md` R12, R13) · #349 · 3.57.0
 - 2026-12-12 · English names, slice 4: the media keys (`videos[]` `title`, `creator`, `channel`, `language`, `checked`; `preview` and its fields) (`specs/planned/english-names.md` R19) · #347 · 3.56.1
 - 2026-12-12 · Install with your AI, slice 2: `.claude-plugin/marketplace.json` is generated from the catalog, pinned to the analyzed commits and validated in CI; the site shows the `marketplace add` and `install` commands (`specs/site/install-with-ai.md` R7 to R11) · #346 · 3.56.0
 - 2026-12-12 · English names, slice 3, mechanical: the catalog envelope and the pack theme (`items`, `packs`, `themes`, `kinds`, `environments`, `prerequisites`, `version`, `updatedAt`…), with the newsletter comparing from the first commit with `items` (`specs/planned/english-names.md` R18, `specs/operations/weekly-newsletter.md` R6) · #345 · 3.55.2
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · The site names its category, "package manager for AI coding agents", in titles, per-page descriptions, structured data, `llms.txt` and the new `llms-full.txt`, the README and the npm description (`specs/site/seo.md` R1 to R5, R19 to R21) · #342 · 3.54.0
 - 2026-12-12 · Maintenance off: the site is open again (`specs/site/maintenance-mode.md`) · #341
 - 2026-12-12 · English names, slice 2: the `data/*.json` files get English names (`catalog`, `community`, `courses`, `stats`, `ignored`, `maintenance`, `security`, `security-review`), with every reader, workflow and the newsletter's history lookup (`specs/planned/english-names.md` R17) · #340 · 3.53.2
-- 2026-12-12 · English names, slice 1 of 15, no compatibility: item fields `poderes`, `usos`, `alvos`, `acesso`, `disco` become `powers`, `uses`, `targets`, `access`, `disk` in the catalog and every reader (`specs/planned/english-names.md` R14 to R30) · #339 · 3.53.1
