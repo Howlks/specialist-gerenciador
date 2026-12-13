@@ -242,7 +242,7 @@
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "ec74d79ab9a5dac3a50308dcb56ba69edcea78f1",
+   "version": "2c55fe5e315d38e9e8c85c6858621949471dbddf",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "27997b408e7b320550e6861271929911b62d1d72",
+   "version": "34e2cdf5bbb1c51b3b05591ff94eced85f1cb750",
    "archived": false,
    "stale": false
   },
@@ -781,7 +781,7 @@
   "remnux-mcp": {
    "name": "REMnux MCP",
    "seal": "ok",
-   "version": "a654581c17c39f698cb0d4b0a1e98a895e1bb7b8",
+   "version": "458e762258878a395359f239c545266ad4370e0d",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "ec74d79ab9a5dac3a50308dcb56ba69edcea78f1",
+   "version": "2c55fe5e315d38e9e8c85c6858621949471dbddf",
    "archived": false,
    "stale": false
   },
