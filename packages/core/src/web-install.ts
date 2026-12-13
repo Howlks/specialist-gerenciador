@@ -34,7 +34,7 @@ export interface WebInstallItem {
   i: { t: string; c?: readonly string[] }
   plugin?: PluginRef
   mcp?: McpServerConfig
-  avancado?: number | boolean
+  advanced?: number | boolean
   seg?: { commit?: string; nivel?: string; revisado?: { nivel?: string; bloqueado?: boolean } | null }
 }
 
@@ -42,7 +42,7 @@ export interface WebInstallItem {
 export interface WebInstallPack {
   id: string
   mods: readonly string[]
-  avancado?: number | boolean
+  advanced?: number | boolean
 }
 
 /** The level that counts: the curation review's over the scan's (`effectiveLevel` of `scripts/public-catalog.mjs`). */

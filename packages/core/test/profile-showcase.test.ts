@@ -22,7 +22,7 @@ const catalog = {
     item('no-tok', { seg: { nivel: 'atencao' } }),
     item('stashed-skill', { tok: 5000, deps: ['tool-app'], seg: { nivel: 'ok' } }),
     item('tool-app', { kind: 'app', seg: { nivel: 'ok' } }),
-    item('adv-mcp', { kind: 'mcp', avancado: 1, tok: 50 }),
+    item('adv-mcp', { kind: 'mcp', advanced: 1, tok: 50 }),
     item('risky', { seg: { nivel: 'ok', revisado: { nivel: 'risco' } } }),
   ],
   packs: [{ id: 'p', mods: ['web-skill'], theme: 'design' }],

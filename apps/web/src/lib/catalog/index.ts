@@ -41,7 +41,7 @@ export const itemColor = (m: Item) => ENVIRONMENT_COLOR[m.env.includes('app') ? 
 export const THEMES: readonly string[] = Object.keys(CATALOG.themes).filter((k) => PACKS.some((p) => p.theme === k))
 
 /** Advanced use (item or pack): the risk warning shows before installing. */
-export const isAdvancedEntry = (x: Pick<Item, 'avancado'> | Pick<Pack, 'avancado'> | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
+export const isAdvancedEntry = (x: Pick<Item, 'advanced'> | Pick<Pack, 'advanced'> | undefined): boolean => !!x && (x.advanced === 1 || x.advanced === true)
 
 /** Advanced-use packs that apply to the item: the marked ones that have it, when it is not in any regular pack. */
 export function advancedPacksOf(id: string): Pack[] {

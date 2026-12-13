@@ -103,7 +103,7 @@ function connectorTools(m: CatalogItem, lang: Lang) {
 
 /** Advanced use: the risk (and the network warning) the agent needs to show the user before installing. */
 const advancedWarning = (m: CatalogItem | Pack, lang: Lang) =>
-  isAdvanced(m) ? { risk: advancedText(m, 'risco', lang), network: advancedText(m, 'rede', lang) || null } : null
+  isAdvanced(m) ? { risk: advancedText(m, 'risk', lang), network: advancedText(m, 'network', lang) || null } : null
 
 export const TOOLS = [
   {

@@ -141,7 +141,7 @@ test("packages: the record keeps the code findings and the clone error, with the
   assert.deepEqual(cloneError, { verificadoEm: "2026-11-14", erro: "clone", achados: [old], pacotes: pkgs });
   // The seal of a scanned kind with a clone error still uses the package findings.
   const catalogo = read("data/catalog.json");
-  const target = catalogo.items.find((m) => m.kind === "plugin" && !m.avancado);
+  const target = catalogo.items.find((m) => m.kind === "plugin" && !m.advanced);
   const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: cloneError } }, revisao: {} });
   const seg = pub.items.find((m) => m.id === target.id).seg;
   assert.equal(seg.nivel, "risco");
@@ -150,41 +150,41 @@ test("packages: the record keeps the code findings and the clone error, with the
 
 test("risk: the item only installs with the advanced-use warning and leaves the regular packs", () => {
   const catalogo = read("data/catalog.json");
-  const pack = catalogo.packs.find((p) => !p.avancado && p.mods.length > 1);
+  const pack = catalogo.packs.find((p) => !p.advanced && p.mods.length > 1);
   const target = catalogo.items.find((m) => m.id === pack.mods[0]);
   const seguranca = { conteudo: { [target.repo]: { verificadoEm: "2026-11-14", achados: [{ id: "pacote-malicioso", nivel: "risco", pacote: "npm:x" }] } } };
   const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca, revisao: {} });
   const item = pub.items.find((m) => m.id === target.id);
   assert.equal(item.seg.nivel, "risco");
-  assert.equal(item.avancado, 1);
-  assert.ok(item.risco && item.en.risco);
+  assert.equal(item.advanced, 1);
+  assert.ok(item.risk && item.en.risk);
   // The warning talks about the analysis, never about verification, a guaranteed check or a safe project.
   const promise = /verifica|verified|verify|check|seguro|safe|garantid|guarantee/i;
-  assert.doesNotMatch(item.risco, promise);
-  assert.doesNotMatch(item.en.risco, promise);
-  assert.match(item.risco, /análise de segurança/);
-  assert.match(item.en.risco, /security analysis/);
+  assert.doesNotMatch(item.risk, promise);
+  assert.doesNotMatch(item.en.risk, promise);
+  assert.match(item.risk, /análise de segurança/);
+  assert.match(item.en.risk, /security analysis/);
   assert.ok(!pub.packs.find((p) => p.id === pack.id).mods.includes(target.id));
   const reviewed = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca, revisao: { [target.id]: { nivel: "ok", nota: "conferido" } } });
-  assert.equal(reviewed.items.find((m) => m.id === target.id).avancado, target.avancado, "a revisão da curadoria vale por cima");
+  assert.equal(reviewed.items.find((m) => m.id === target.id).advanced, target.advanced, "a revisão da curadoria vale por cima");
   assert.ok(reviewed.packs.find((p) => p.id === pack.id).mods.includes(target.id));
 });
 
 test("risk: a regular pack whose items are all at risk becomes advanced use with the risk warning", () => {
   const catalogo = read("data/catalog.json");
-  const pack = catalogo.packs.find((p) => !p.avancado && p.mods.length > 1);
+  const pack = catalogo.packs.find((p) => !p.advanced && p.mods.length > 1);
   const repos = new Set(pack.mods.map((id) => catalogo.items.find((m) => m.id === id).repo));
   const finding = { verificadoEm: "2026-11-14", achados: [{ id: "pacote-malicioso", nivel: "risco", pacote: "npm:x" }] };
   const seguranca = { conteudo: Object.fromEntries([...repos].map((r) => [r, finding])) };
   const base = { catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca };
   const out = buildPublicCatalog({ ...base, revisao: {} }).packs.find((p) => p.id === pack.id);
   assert.deepEqual(out.mods, pack.mods, "the pack keeps its items, so its links and code keep working");
-  assert.equal(out.avancado, 1);
-  assert.match(out.risco, /análise de segurança/);
-  assert.match(out.en.risco, /security analysis/);
+  assert.equal(out.advanced, 1);
+  assert.match(out.risk, /análise de segurança/);
+  assert.match(out.en.risk, /security analysis/);
   const promise = /verifica|verified|verify|check|seguro|safe|garantid|guarantee/i;
-  assert.doesNotMatch(out.risco, promise);
-  assert.doesNotMatch(out.en.risco, promise);
+  assert.doesNotMatch(out.risk, promise);
+  assert.doesNotMatch(out.en.risk, promise);
   assert.deepEqual(validateAdvanced(out, pack.id), [], "the build-made warning passes the advanced use rule");
   const revisao = Object.fromEntries(pack.mods.map((id) => [id, { nivel: "ok", nota: "conferido" }]));
   // The build adds the day the pack entered the catalog (catalog-added-date R6); the rest is the pack as written.
@@ -415,7 +415,7 @@ test("seal: seg.commit, arquivos and arquivosSha256 are the released commit's, w
   assert.deepEqual(seal.achados, [alert, pkg], "the released commit's code findings, the held HEAD's new ones and today's package findings");
   // In the public catalog.
   const catalogo = read("data/catalog.json");
-  const target = catalogo.items.find((m) => m.kind === "plugin" && !m.avancado);
+  const target = catalogo.items.find((m) => m.kind === "plugin" && !m.advanced);
   const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: record } }, revisao: {} });
   const seg = pub.items.find((m) => m.id === target.id).seg;
   assert.deepEqual([seg.commit, seg.arquivos, seg.arquivosSha256], [C1, 4, "a".repeat(64)]);
@@ -425,7 +425,7 @@ test("seal: seg.commit, arquivos and arquivosSha256 are the released commit's, w
 test("seal and gate: a held HEAD with a risk finding puts the item at risk and fails --falhar-em-risco (catalog-security R15, R20)", () => {
   const risk = { id: "envia-dados", nivel: "risco", arquivo: "src/run.js" };
   const catalogo = read("data/catalog.json");
-  const target = catalogo.items.find((m) => m.kind === "plugin" && !m.avancado && !m.official);
+  const target = catalogo.items.find((m) => m.kind === "plugin" && !m.advanced && !m.official);
   const scan = { commit: C1, arquivos: 4, arquivosSha256: "a".repeat(64), achados: [], pacotes: [] };
   // An existing repository with a released commit gets a newer reading with a risk finding: that commit is held.
   let record = releaseRecord(rescanRecord(null, scan, { today: "2026-11-01", rules: 3 }), { today: "2026-11-08" });
@@ -436,7 +436,7 @@ test("seal and gate: a held HEAD with a risk finding puts the item at risk and f
   const base = { estatisticas: read("data/stats.json"), config: read("data/config.json"), revisao: {} };
   const pub = buildPublicCatalog({ catalogo, ...base, seguranca: data });
   const item = pub.items.find((m) => m.id === target.id);
-  assert.deepEqual([item.seg.nivel, item.avancado], ["risco", 1], "the seal and the R14 gate see it");
+  assert.deepEqual([item.seg.nivel, item.advanced], ["risco", 1], "the seal and the R14 gate see it");
   assert.ok(itemsAtRisk(catalogo, data, base).some((m) => m.id === target.id), "the pull request check fails");
   // The curation review overrides it, as for any finding.
   assert.ok(!itemsAtRisk(catalogo, data, { ...base, revisao: { [target.id]: { nivel: "ok", nota: "conferido" } } }).some((m) => m.id === target.id));
@@ -643,7 +643,7 @@ test("scan: install scripts, cited files, binaries and the not-read counters on 
 test("every item: an app, cli or lib repository is read and its code findings reach the seal (catalog-security R4, R13)", () => {
   const catalogo = read("data/catalog.json");
   assert.ok(catalogo.items.every(shouldScan), "every catalog item has its repository scanned");
-  const target = catalogo.items.find((m) => ["app", "cli", "lib"].includes(m.kind) && !m.avancado);
+  const target = catalogo.items.find((m) => ["app", "cli", "lib"].includes(m.kind) && !m.advanced);
   const risk = { id: "envia-dados", nivel: "risco", arquivo: "src/a.js" };
   const record = rescanRecord(null, { commit: C1, arquivos: 3, arquivosSha256: "a".repeat(64), leitura: { grandes: 0, limite: 0, binarios: 0, fonte: 0 }, achados: [risk], pacotes: [] }, { today: "2026-11-01", rules: RULES_VERSION });
   const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: { [target.repo]: record } }, revisao: {} });

@@ -93,10 +93,10 @@ export function printAdvanced(items: readonly CatalogItem[], packs: readonly Pac
   if (!items.length && !packs.length) return
   say()
   say('  ' + c.bold(c.red('Uso avançado: leia antes de instalar')))
-  for (const p of packs) say(c.yellow('    ! ' + wrap(`Pack ${p.name}: ${advancedText(p, 'risco')}`, 6).slice(6)))
+  for (const p of packs) say(c.yellow('    ! ' + wrap(`Pack ${p.name}: ${advancedText(p, 'risk')}`, 6).slice(6)))
   for (const m of items) {
-    say(c.yellow('    ! ' + wrap(`${m.name}: ${advancedText(m, 'risco')}`, 6).slice(6)))
-    const network = advancedText(m, 'rede')
+    say(c.yellow('    ! ' + wrap(`${m.name}: ${advancedText(m, 'risk')}`, 6).slice(6)))
+    const network = advancedText(m, 'network')
     if (network) say(c.yellow(wrap(`Rede: ${network}`, 6)))
   }
   say(c.dim(wrap('Esses projetos servem para segurança, estudo e compatibilidade, sempre com permissão. O uso errado pode estragar o seu computador, expor os seus dados ou ser crime.', 4)))

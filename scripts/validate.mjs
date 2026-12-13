@@ -62,22 +62,22 @@ export function validateId(id, where) {
   return [];
 }
 
-// Advanced use: an item or pack with "avancado": 1 shows the risk warning ("risco", and "rede" when it opens a port
+// Advanced use: an item or pack with "advanced": 1 shows the risk warning ("risk", and "network" when it opens a port
 // on the network) on the site, in the manager and in the terminal before installing. Both texts come in Portuguese and English.
 const text = (x) => typeof x === "string" && x.trim().length >= 20 && x.length <= 500;
 export function validateAdvanced(o, where) {
   const errors = [];
-  const marked = o.avancado !== undefined;
-  if (marked && o.avancado !== 1 && o.avancado !== true) errors.push(`${where}: "avancado" precisa ser 1`);
-  for (const field of ["risco", "rede"]) {
+  const marked = o.advanced !== undefined;
+  if (marked && o.advanced !== 1 && o.advanced !== true) errors.push(`${where}: "advanced" precisa ser 1`);
+  for (const field of ["risk", "network"]) {
     const pt = o[field];
     const en = o.en?.[field];
     if (pt === undefined && en === undefined) continue;
-    if (!marked) errors.push(`${where}: "${field}" só vale com "avancado": 1`);
+    if (!marked) errors.push(`${where}: "${field}" só vale com "advanced": 1`);
     if (!text(pt)) errors.push(`${where}: "${field}" precisa de um texto de 20 a 500 letras`);
     if (!text(en)) errors.push(`${where}: falta "en.${field}" (o aviso em inglês)`);
   }
-  if (marked && o.risco === undefined) errors.push(`${where}: uso avançado sem o aviso "risco"`);
+  if (marked && o.risk === undefined) errors.push(`${where}: uso avançado sem o aviso "risk"`);
   return errors;
 }
 
@@ -312,7 +312,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) errors.push(`pack ${p.id}: incompleto`);
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
     if (catalogo.themes && !catalogo.themes[p.theme]) errors.push(`pack ${p.id}: tema desconhecido "${p.theme}"`);
-    if (p.rede !== undefined) errors.push(`pack ${p.id}: "rede" vale só para itens`);
+    if (p.network !== undefined) errors.push(`pack ${p.id}: "network" vale só para itens`);
     if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
     // The build writes it from the files (pack-cover R3); a hand-written one could point outside the site.
     if (p.cover !== undefined) errors.push(`pack ${p.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`);

@@ -110,8 +110,8 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | `videoQuery` | Optional, items only, 3 to 80 characters. The search term of the weekly video suggestions in place of the name (for example `"Open WebUI ollama"`). Curation only: the public catalog drops it. |
 | `preview` | Optional, also in packs. The same request without and with the item: `before` and `after` images, an optional short clip and a credit with license. See [PREVIEW.md](PREVIEW.md). |
 | `detect` | Optional. How the manager recognizes the program on the computer: `{ "cmd": ["ollama"], "paths": { "mac": ["/Applications/Ollama.app"], "win": ["%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe"] } }`. Plugins, skills, connectors and folders are recognized by themselves from the install commands. |
-| `avancado`, `risco`, `rede` | Advanced use. See [Advanced use](#advanced-use). |
-| `en` | English texts: `name` (only when the name is translatable), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`, `risco`, `rede`. Without the field, the site and the manager show the Portuguese. |
+| `advanced`, `risk`, `network` | Advanced use. See [Advanced use](#advanced-use). |
+| `en` | English texts: `name` (only when the name is translatable), `sub`, `what`, `run`, `note`, `msg`, `msgWin`, `msgMac`, `risk`, `network`. Without the field, the site and the manager show the Portuguese. |
 
 ### Install types (`i.t`)
 
@@ -143,8 +143,8 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 |---|---|
 | `theme` | One of the themes in `themes` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local`, `reversa` (advanced use only) or `reference` (reference setups only). The site and the manager filter the packs by it. |
 | `pitch` | A short marketing line, highlighted on the pack card. |
-| `avancado`, `risco` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
-| `en` | The name, the goal, the pitch and the `risco` in English. |
+| `advanced`, `risk` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
+| `en` | The name, the goal, the pitch and the `risk` in English. |
 
 ## Reference setup
 
@@ -192,18 +192,18 @@ Projects that can cause harm when used carelessly or without permission stay in 
 ```json
 {
  "id": "x64dbg-mcp",
- "avancado": 1,
- "risco": "O perigo, em uma ou duas frases, e como se proteger.",
- "rede": "Só quando o programa abre uma porta na rede: o que fica exposto e como restringir.",
- "en": { "risco": "...", "rede": "..." }
+ "advanced": 1,
+ "risk": "O perigo, em uma ou duas frases, e como se proteger.",
+ "network": "Só quando o programa abre uma porta na rede: o que fica exposto e como restringir.",
+ "en": { "risk": "...", "network": "..." }
 }
 ```
 
 | Field | What it is |
 |---|---|
-| `avancado` | `1` turns on the warning. Applies to items and to packs. |
-| `risco` | Required with `avancado`. From 20 to 500 characters, for non-technical users: what can go wrong and the rule of use. English in `en.risco`. |
-| `rede` | Items only, and only when the program listens on the network by default: what is exposed and the step to restrict it (for example, switching to `127.0.0.1`). English in `en.rede`. |
+| `advanced` | `1` turns on the warning. Applies to items and to packs. |
+| `risk` | Required with `advanced`. From 20 to 500 characters, for non-technical users: what can go wrong and the rule of use. English in `en.risk`. |
+| `network` | Items only, and only when the program listens on the network by default: what is exposed and the step to restrict it (for example, switching to `127.0.0.1`). English in `en.network`. |
 
 An item that only exists in advanced-use packs (such as Ghidra, which is only in the `reversa-*` packs) inherits the pack's warning, even when installed alone, through an SA- code or through "complete pack". An item that is also in a regular pack (such as Chrome DevTools) does not inherit it.
 

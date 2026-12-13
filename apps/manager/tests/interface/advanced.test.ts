@@ -4,7 +4,7 @@ import catalogJson from '@repo/catalog/catalog.json'
 import type { Catalog, CatalogItem, Pack } from '../../src/shared/catalog'
 import { advancedPacksForPlan, isAdvanced, isAdvancedItem } from '../../src/interface/src/lib/catalog'
 
-const pack = (id: string, mods: string[], avancado?: number): Pack => ({ id, name: id, goal: '', theme: 'x', mods, ...(avancado ? { avancado, risco: 'risco' } : {}) }) as Pack
+const pack = (id: string, mods: string[], advanced?: number): Pack => ({ id, name: id, goal: '', theme: 'x', mods, ...(advanced ? { advanced, risk: 'risk' } : {}) }) as Pack
 const packs = [pack('comum', ['a', 'b']), pack('marcado', ['a', 'b'], 1), pack('reversa', ['r1', 'r2'], 1)]
 
 describe('advanced use packs in the plan', () => {
@@ -26,7 +26,7 @@ describe('the pack mark and the item mark agree (install-plan R18)', () => {
   const byOwnMark = (p: Pack, byId: Record<string, CatalogItem>) => isAdvanced(p) || p.mods.some((id) => isAdvanced(byId[id]))
   const byItemMark = (p: Pack, byId: Record<string, CatalogItem>, all: readonly Pack[]) => isAdvanced(p) || p.mods.some((id) => isAdvancedItem(byId[id], all))
   test('with an item only in a marked pack, one in a marked and an unmarked pack, and one with its own mark', () => {
-    const item = (id: string, avancado?: number) => ({ id, ...(avancado ? { avancado } : {}) }) as unknown as CatalogItem
+    const item = (id: string, advanced?: number) => ({ id, ...(advanced ? { advanced } : {}) }) as unknown as CatalogItem
     const byId = Object.fromEntries(['a', 'b', 'r1', 'r2', 'solo', 'x'].map((id) => [id, item(id, id === 'x' ? 1 : undefined)]))
     const all = [...packs, pack('mista', ['r2', 'solo']), pack('propria', ['x', 'solo'])]
     expect(isAdvancedItem(byId.r1, all)).toBe(true)

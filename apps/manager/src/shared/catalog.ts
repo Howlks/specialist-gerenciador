@@ -37,8 +37,8 @@ export interface ItemEnglish {
   msg?: string
   msgWin?: string
   msgMac?: string
-  risco?: string
-  rede?: string
+  risk?: string
+  network?: string
 }
 
 export interface CatalogItem extends CoreItem {
@@ -72,7 +72,7 @@ export interface Pack extends CorePack {
   pitch?: string
   videos?: CreatorVideo[]
   preview?: Preview
-  en?: { name?: string; goal?: string; pitch?: string; risco?: string; summary?: string }
+  en?: { name?: string; goal?: string; pitch?: string; risk?: string; summary?: string }
 }
 
 export interface Environment extends CoreEnvironment {

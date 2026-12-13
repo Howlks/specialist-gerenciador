@@ -472,10 +472,10 @@ export function licenseInfo(l: string | null | undefined): { t: string; d: strin
 }
 
 /** Advanced use: the item or the pack shows the risk warning on the site, in the manager and in the terminal before installing. */
-export const isAdvanced = (x: AdvancedFields | null | undefined): boolean => !!x && (x.avancado === 1 || x.avancado === true)
+export const isAdvanced = (x: AdvancedFields | null | undefined): boolean => !!x && (x.advanced === 1 || x.advanced === true)
 
-/** Advanced use warning in the requested language ("risco" or "rede"). Without the English text, uses the Portuguese one. */
-export function advancedText(x: AdvancedFields | null | undefined, field: 'risco' | 'rede', lang: 'pt' | 'en' = 'pt'): string {
+/** Advanced use warning in the requested language ("risk" or "network"). Without the English text, uses the Portuguese one. */
+export function advancedText(x: AdvancedFields | null | undefined, field: 'risk' | 'network', lang: 'pt' | 'en' = 'pt'): string {
   if (!isAdvanced(x)) return ''
   const en = lang === 'en' ? x!.en?.[field] : ''
   return String((typeof en === 'string' && en.trim()) || x![field] || '').trim()
@@ -493,7 +493,7 @@ export const packHasAdvanced = (p: Pack, byId: Record<string, CatalogItem | unde
  * regular pack. So Ghidra (only in the reverse engineering packs) carries the pack warning even when installed alone,
  * through an SA- code or through "completar pack", and Chrome DevTools (also in a games pack) does not.
  */
-export function advancedPacksOf<P extends Pick<Pack, 'avancado'> & { mods: readonly string[] }>(id: string, packs: readonly P[]): P[] {
+export function advancedPacksOf<P extends Pick<Pack, 'advanced'> & { mods: readonly string[] }>(id: string, packs: readonly P[]): P[] {
   const containing = packs.filter((p) => p.mods.includes(id))
   return containing.length && containing.every((p) => isAdvanced(p)) ? containing : []
 }
@@ -520,7 +520,7 @@ export const planHasAdvanced = (planned: readonly string[], active: readonly str
   advancedItems(active, byId).length > 0 || advancedPacksForPlan(planned, active, packs).length > 0
 
 /** Advanced use item, by its own mark or by only existing in advanced use packs. */
-export const isAdvancedItem = (m: (Pick<CatalogItem, 'id' | 'avancado'>) | undefined, packs: readonly (Pick<Pack, 'avancado'> & { mods: readonly string[] })[]): boolean =>
+export const isAdvancedItem = (m: (Pick<CatalogItem, 'id' | 'advanced'>) | undefined, packs: readonly (Pick<Pack, 'advanced'> & { mods: readonly string[] })[]): boolean =>
   !!m && (isAdvanced(m) || advancedPacksOf(m.id, packs).length > 0)
 
 /** The packs whose items are all in the list (My setup, or what one computer has installed), in catalog order. A pack with no item is never complete. */
