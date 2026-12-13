@@ -107,7 +107,7 @@ test("the .zip files come from the analyzed commit, and only the folders that qu
         item("nolicense", "dono/nolicense", noLicense, ["skills/c"]),
         item("gpl", "dono/gpl", other.commit, ["skills/d"], "GPL-3.0"),
         item("gone", "dono/gone", "f".repeat(40), ["skills/e"]),
-        { ...item("risky", "dono/repo", commit, ["skills/b"]), security: { level: "risco", commit } },
+        { ...item("risky", "dono/repo", commit, ["skills/b"]), security: { level: "risk", commit } },
         { ...item("short", "dono/repo", commit, ["skills/b"]), security: { level: "ok", commit: commit.slice(0, 12) } },
       ],
     };
@@ -133,7 +133,7 @@ test("the .zip files come from the analyzed commit, and only the folders that qu
 
     const reason = (prefix) => logs.find((l) => l.startsWith(prefix)) || "";
     assert.match(reason("one skills/big:"), /above 307200 bytes/);
-    assert.match(reason("one skills/bad:"), /finding "injecao" \(atencao\)/);
+    assert.match(reason("one skills/bad:"), /finding "injecao" \(warning\)/);
     assert.match(reason("one skills/image:"), /logo\.png is a file the scan does not read/);
     assert.match(reason("one skills/empty:"), /no SKILL\.md/);
     assert.match(reason("nolicense:"), /no license file/);

@@ -109,13 +109,19 @@ describe('Explore', () => {
     expect(details('Categoria').open).toBe(false)
   })
 
-  it('the site never offers the `atualizar` status: no chip, and a link with it is rewritten without it', () => {
-    history.replaceState(null, '', '/explore?status=atualizar,nao&lang=pt')
+  it('the site never offers the `update` status: no chip, and a link with it is rewritten without it', () => {
+    history.replaceState(null, '', '/explore?status=update,not-installed&lang=pt')
     render(<Providers><Explore /></Providers>)
     const status = group(/^No meu computador$/)
     expect(within(status).getAllByRole('button').map((b) => b.textContent?.replace(/\d+$/, ''))).toEqual(['Instalado', 'Não instalado'])
     expect(within(status).getByRole('button', { name: /^Não instalado/, pressed: true })).toBeTruthy()
-    expect(location.search).toBe('?lang=pt&status=nao')
+    expect(location.search).toBe('?lang=pt&status=not-installed')
+  })
+
+  it('a link with an old category id opens without it, and an old status value is dropped (english-names R23)', () => {
+    history.replaceState(null, '', '/explore?cat=codigo,games&status=instalado&lang=pt')
+    render(<Providers><Explore /></Providers>)
+    expect(location.search).toBe('?lang=pt&cat=games')
   })
 
   it('the search, the count and the active filters share the stuck bar; the filter column is in the HTML (R15, R26)', () => {
@@ -207,7 +213,7 @@ describe('Explore', () => {
     }
     expect(wait('/explore?lang=en&item=x')).toBe(false)
     expect(wait('/setup?os=mac')).toBe(false)
-    expect(wait('/packs?theme=jogos')).toBe(true)
+    expect(wait('/packs?theme=games')).toBe(true)
     act(() => changeState((e) => ({ ...e, f: toSave({ ...emptyFilter(), f: { os: ['linux'] } }) })))
     expect(wait('/explore')).toBe(true)
     expect(wait('/explore?os=mac')).toBe(true)
@@ -282,9 +288,9 @@ describe('Packs', () => {
   })
 
   it('a filter, a sort order or "projetos novos" from an Explore link is dropped and leaves the URL; q, theme and lang stay (R3)', () => {
-    history.replaceState(null, '', '/packs?use=seguranca&order=newest&new=1&q=video&lang=pt&theme=midia')
+    history.replaceState(null, '', '/packs?use=security&order=newest&new=1&q=video&lang=pt&theme=media')
     render(<Providers><Packs /></Providers>)
-    expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({ q: 'video', lang: 'pt', theme: 'midia' })
+    expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({ q: 'video', lang: 'pt', theme: 'media' })
     expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('video')
   })
 

@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
-import { contextCatalog, contextItem } from '@specialist-agent/core/context-catalog'
+import { contextCatalog, contextItem, fromLibrarySeal, type CatalogSeal } from '@specialist-agent/core/context-catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
@@ -39,7 +39,9 @@ import { showChange } from './library.ts'
 /** The library reads only the catalog fields its own (looser) type lists, under its own names. */
 type LibraryCatalog = ControllerOptions['catalog']
 const forLibrary = (catalog: Catalog): LibraryCatalog => contextCatalog(catalog)
-const seal = (m: CatalogItem | undefined): Seal => itemSeal(contextItem(m) as unknown as Parameters<typeof itemSeal>[0])
+/** The item's seal in the catalog's values (`warning`, `risk`). */
+type ItemSeal = CatalogSeal<Seal>
+const seal = (m: CatalogItem | undefined): ItemSeal => fromLibrarySeal(itemSeal(contextItem(m) as unknown as Parameters<typeof itemSeal>[0]))
 
 /** A profile only enables and stashes what goes into the AI: skills, plugins, mods and MCP connectors. */
 const inContext = (m: CatalogItem | undefined) => !!m && AI_KINDS.includes(m.kind)
@@ -126,8 +128,8 @@ export interface ImportDeps {
   hasPrereq?: (id: string) => boolean | null
 }
 
-const SEAL_TEXT: Record<Seal, string> = { ok: 'analisado', atencao: 'atenção', risco: 'risco', none: 'sem selo' }
-const SEAL_COLOR: Record<Seal, (s: string) => string> = { ok: c.green, atencao: c.yellow, risco: c.red, none: c.dim }
+const SEAL_TEXT: Record<ItemSeal, string> = { ok: 'analisado', warning: 'atenção', risk: 'risco', none: 'sem selo' }
+const SEAL_COLOR: Record<ItemSeal, (s: string) => string> = { ok: c.green, warning: c.yellow, risk: c.red, none: c.dim }
 
 const names = (list: readonly string[], max = 12) => (list.length > max ? `${list.slice(0, max).join(', ')} e mais ${list.length - max}` : list.join(', '))
 const itemNames = (list: readonly ContextItem[]) => names(list.map((i) => i.name))
@@ -253,8 +255,8 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
   }
   printAdvanced(advItems, advPacks)
 
-  // A code from another person never installs an item at risco: no answer or flag unlocks it.
-  const risky = toInstall.filter((x) => seal(index.byId[x]) === 'risco')
+  // A code from another person never installs an item at risk: no answer or flag unlocks it.
+  const risky = toInstall.filter((x) => seal(index.byId[x]) === 'risk')
   if (risky.length) {
     say()
     fail(`  Com selo risco: ${risky.join(', ')}.`)

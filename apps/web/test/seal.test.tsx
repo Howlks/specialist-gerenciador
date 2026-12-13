@@ -22,7 +22,7 @@ const PUBLIC_DIR = join(__dirname, '..', 'public')
 describe('security section of the drawer', () => {
   it('a package finding shows its package and its advisory ids (R8)', () => {
     const base = itemById('superpowers')!
-    const item = { ...base, security: { level: 'atencao', checkedAt: '2026-11-01', findings: [{ id: 'pacote-vulneravel', level: 'atencao', package: 'npm:x@1.0.0', advisories: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] } }
+    const item = { ...base, security: { level: 'warning', checkedAt: '2026-11-01', findings: [{ id: 'pacote-vulneravel', level: 'warning', package: 'npm:x@1.0.0', advisories: ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-1'] }] } }
     render(
       <Providers>
         <SecuritySection item={item} />
@@ -52,21 +52,21 @@ describe('security section of the drawer', () => {
   it('the label next to the summary, with its tooltip, and none for risco (security-phase-2 R13)', () => {
     const plugin = itemById('superpowers')!
     // A plugin through a marketplace stays analisado; an item whose commands all run exact versions is fixado.
-    expect(labelOf({ ...plugin, security: security() })).toBe('analisado')
-    const pinned = ITEMS.find((m) => labelOf({ ...m, security: security() }) === 'fixado')
+    expect(labelOf({ ...plugin, security: security() })).toBe('analyzed')
+    const pinned = ITEMS.find((m) => labelOf({ ...m, security: security() }) === 'pinned')
     expect(pinned).toBeTruthy()
-    expect(shown(plugin)).toMatchObject({ label: 'analisado', text: 'Pode instalar uma versão mais nova' })
+    expect(shown(plugin)).toMatchObject({ label: 'analyzed', text: 'Pode instalar uma versão mais nova' })
     expect(shown(plugin).tip).toMatch(/versão mais recente do autor/)
     // The tooltip is also read by a screen reader, right after the label.
     expect(shown(plugin).sr).toBe(shown(plugin).tip)
-    expect(shown(pinned!)).toMatchObject({ label: 'fixado', text: 'Instala uma versão fixa' })
+    expect(shown(pinned!)).toMatchObject({ label: 'pinned', text: 'Instala uma versão fixa' })
     // The site scripts clone the analyzed commit (security-phase-2 R18): the site's label is the core's, security.commit included.
     for (const m of ITEMS) expect(labelOf({ ...m, security: security() })).toBe(securityLabel({ ...m, security: security() } as never))
-    expect(shown(plugin, { reviewed: { level: 'ok', blocked: true } })).toMatchObject({ label: 'bloqueado', text: 'Bloqueado pela curadoria' })
-    expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'nao-analisado', text: 'Código não lido' })
+    expect(shown(plugin, { reviewed: { level: 'ok', blocked: true } })).toMatchObject({ label: 'blocked', text: 'Bloqueado pela curadoria' })
+    expect(shown(plugin, { checks: [{ id: 'conteudo', ok: null }] })).toMatchObject({ label: 'not-analyzed', text: 'Código não lido' })
     // The seal already says Risco: no second label.
-    expect(shown(plugin, { level: 'risco' }).label).toBeNull()
-    expect(shown(plugin, { reviewed: { level: 'risco' } }).label).toBeNull()
+    expect(shown(plugin, { level: 'risk' }).label).toBeNull()
+    expect(shown(plugin, { reviewed: { level: 'risk' } }).label).toBeNull()
   })
 
   it('the date line names the first 7 hex of the commit, and the label is in English (security-phase-2 R13, R15)', () => {
@@ -76,7 +76,7 @@ describe('security section of the drawer', () => {
     expect(pt.body).not.toContain(COMMIT)
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
     const en = shown(plugin)
-    expect(en).toMatchObject({ label: 'analisado', text: 'May install a newer version' })
+    expect(en).toMatchObject({ label: 'analyzed', text: 'May install a newer version' })
     expect(en.tip).toMatch(/latest version/)
     expect(en.body).toMatch(/Analyzed on .+, at commit abcdef1\./)
   })

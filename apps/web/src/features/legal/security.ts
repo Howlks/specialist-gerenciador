@@ -12,7 +12,7 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
   const checks = SECURITY_IDS.checks.map((id) => `<li><b>${esc(text("security.c." + id, lang))}.</b> ${esc(text("security.cd." + id, lang))}</li>`).join("\n");
   // Each warning with its general text and, under it, the per-level texts the drawer shows first (security.f.<id>.<level>).
   const levels = (id: string) =>
-    (["risco", "atencao", "info"] as const)
+    (["risk", "warning", "info"] as const)
       .filter((nv) => hasKey(`security.f.${id}.${nv}`))
       .map((nv) => `<li><b>${esc(text("security.nv." + nv, lang))}:</b> ${esc(text(`security.f.${id}.${nv}`, lang))}</li>`);
   const notices = SECURITY_IDS.findings
@@ -42,8 +42,8 @@ ${checks}
 <p>The result becomes a badge, shown on the card and on the page of each project:</p>
 <ul>
 <li><b>${seal("ok")}</b>: the check found no problems.</li>
-<li><b>${seal("atencao")}</b>: it found things worth your attention, such as a new or idle project, or a file that reads passwords. It doesn't mean the project is dangerous, only that the details are worth reading.</li>
-<li><b>${seal("risco")}</b>: it found something that can cause harm, such as sending data to the internet, deleting folders or hiding code.</li>
+<li><b>${seal("warning")}</b>: it found things worth your attention, such as a new or idle project, or a file that reads passwords. It doesn't mean the project is dangerous, only that the details are worth reading.</li>
+<li><b>${seal("risk")}</b>: it found something that can cause harm, such as sending data to the internet, deleting folders or hiding code.</li>
 </ul>
 <p>Some notes are just for your information, such as a project that runs automatically on every Claude action. They show up as "good to know" and never change the badge.</p>
 <p>Bots make mistakes too. When our curators review a warning, the project page shows their note, and the badge changes if the warning was wrong.</p>
@@ -53,7 +53,7 @@ ${notices}
 </ul>
 <h2>3. When the check finds a risk</h2>
 <ul>
-<li>The project gets the <b>${seal("risco")}</b> badge and is removed from the ready-made packs.</li>
+<li>The project gets the <b>${seal("risk")}</b> badge and is removed from the ready-made packs.</li>
 <li>People who already have it installed get a warning in the app.</li>
 <li>Our curators review the case. If the risk is confirmed, the project leaves the catalog. It only stays listed, with the warning, while the app still needs it to warn people who have it.</li>
 </ul>
@@ -95,8 +95,8 @@ ${checks}
 <p>O resultado vira um selo, que aparece no cartão e na página de cada projeto:</p>
 <ul>
 <li><b>${seal("ok")}</b>: a checagem não achou problemas.</li>
-<li><b>${seal("atencao")}</b>: achou pontos que merecem a sua atenção, como um projeto novo ou parado, ou um arquivo que lê senhas. Não quer dizer que o projeto é perigoso, só que vale ler os detalhes.</li>
-<li><b>${seal("risco")}</b>: achou algo que pode causar dano, como enviar dados para a internet, apagar pastas ou esconder código.</li>
+<li><b>${seal("warning")}</b>: achou pontos que merecem a sua atenção, como um projeto novo ou parado, ou um arquivo que lê senhas. Não quer dizer que o projeto é perigoso, só que vale ler os detalhes.</li>
+<li><b>${seal("risk")}</b>: achou algo que pode causar dano, como enviar dados para a internet, apagar pastas ou esconder código.</li>
 </ul>
 <p>Alguns avisos são só para você saber, como um projeto que roda sozinho a cada ação do Claude. Eles aparecem como "bom saber" e nunca mudam o selo.</p>
 <p>Robôs também erram. Quando a curadoria confere um aviso, a página do projeto mostra a nota dela, e o selo muda se o aviso foi engano.</p>
@@ -106,7 +106,7 @@ ${notices}
 </ul>
 <h2>3. Quando a checagem acha um risco</h2>
 <ul>
-<li>O projeto ganha o selo <b>${seal("risco")}</b> e sai dos packs prontos.</li>
+<li>O projeto ganha o selo <b>${seal("risk")}</b> e sai dos packs prontos.</li>
 <li>Quem já tem o projeto instalado recebe um aviso no app.</li>
 <li>A curadoria revisa o caso. Se o risco se confirmar, o projeto sai do catálogo. Ele só continua listado, com o aviso, enquanto o app precisar dele para avisar quem já tem.</li>
 </ul>

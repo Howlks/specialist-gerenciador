@@ -40,7 +40,7 @@ export function catalogText(cat: Catalog | null, lang: Lang) {
     tx,
     ptx,
     lab,
-    level: (l: string) => (en && cat?.en?.levels?.[l]) || l,
+    level: (l: string) => (en && cat?.en?.levels?.[l]) || cat?.levels?.[l] || l,
     preInfo: (id: string) => (en && cat?.en?.prerequisiteInfo?.[id]) || cat?.prerequisiteInfo?.[id] || '',
     envShort: (x: string) => (en && cat?.en?.environments?.[x]?.short) || cat?.environments?.[x]?.short || x,
     powers: (m: CatalogItem): string[] => (en && m.en?.powers) || m.powers || [],
@@ -60,7 +60,7 @@ export function blockedReason(m: CatalogItem | null | undefined, label: string, 
   return note ? `${label}: ${note}` : label
 }
 
-export const SECURITY_TONE = { ok: 'ok', atencao: 'stale', risco: 'dead' } as const
+export const SECURITY_TONE = { ok: 'ok', warning: 'stale', risk: 'dead' } as const
 
 export const isNewItem = (m: CatalogItem, cat: Catalog | null) => (m.gh?.stars || 0) < (cat?.starThreshold ?? 500)
 

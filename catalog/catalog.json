@@ -10,13 +10,13 @@
   "anim": "Animação",
   "video": "Vídeo",
   "img": "Imagem",
-  "voz": "Voz",
+  "voice": "Voz",
   "dub": "Dublagem",
-  "legenda": "Legendas e transcrição",
+  "captions": "Legendas e transcrição",
   "avatar": "Avatar",
-  "musica": "Música",
-  "jogos": "Jogos",
-  "codigo": "Código e agentes",
+  "music": "Música",
+  "games": "Jogos",
+  "code": "Código e agentes",
   "mods": "Terminal e mods",
   "pixel": "Agentes como jogo",
   "local": "IA local",
@@ -75,13 +75,18 @@
  },
  "themes": {
   "terminal": "Terminal e mods",
-  "jogos": "Jogos",
+  "games": "Jogos",
   "design": "Design, sites e apps",
-  "midia": "Vídeo, voz e imagem",
+  "media": "Vídeo, voz e imagem",
   "dev": "Programação",
   "local": "IA no PC e automação",
-  "reversa": "Engenharia reversa",
+  "reverse": "Engenharia reversa",
   "reference": "Setups de referência"
+ },
+ "levels": {
+  "easy": "Fácil",
+  "medium": "Médio",
+  "advanced": "Avançado"
  },
  "en": {
   "categories": {
@@ -90,13 +95,13 @@
    "anim": "Animation",
    "video": "Video",
    "img": "Images",
-   "voz": "Voice",
+   "voice": "Voice",
    "dub": "Dubbing",
-   "legenda": "Subtitles & transcription",
+   "captions": "Subtitles & transcription",
    "avatar": "Avatar",
-   "musica": "Music",
-   "jogos": "Games",
-   "codigo": "Code & agents",
+   "music": "Music",
+   "games": "Games",
+   "code": "Code & agents",
    "mods": "Terminal & mods",
    "pixel": "Agents as a game",
    "local": "Local AI",
@@ -146,18 +151,18 @@
   },
   "themes": {
    "terminal": "Terminal & mods",
-   "jogos": "Games",
+   "games": "Games",
    "design": "Design, websites & apps",
-   "midia": "Video, voice & images",
+   "media": "Video, voice & images",
    "dev": "Coding",
    "local": "Local AI & automation",
-   "reversa": "Reverse engineering",
+   "reverse": "Reverse engineering",
    "reference": "Reference setups"
   },
   "levels": {
-   "Fácil": "Easy",
-   "Médio": "Medium",
-   "Avançado": "Advanced"
+   "easy": "Easy",
+   "medium": "Medium",
+   "advanced": "Advanced"
   },
   "prerequisiteInfo": {
    "git": "Downloads and updates projects from GitHub. The installer uses it to fetch skills, mods and programs straight from the original repository.",
@@ -193,7 +198,7 @@
     "Escolhe fontes, cores e um estilo visual marcante antes de programar",
     "Adiciona animações e detalhes caprichados no código final"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -259,7 +264,7 @@
     "size": 22081
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -298,7 +303,7 @@
     "findings": [
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "plugins/claude-security/skills/threat-model/SKILL.md"
      },
      {
@@ -331,8 +336,8 @@
      "binaries": 0,
      "otherSource": 4,
      "read": 634,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "2129cb698e2d84db817eeb381d24d0c770a4d7fd",
@@ -388,7 +393,7 @@
     "Extrai os campos de formulários de arquivos PDF",
     "Traz exemplos prontos, como o criador de skills e o testador de apps web"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 3,
    "need": [
@@ -503,8 +508,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 231,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -529,7 +534,7 @@
     "Sugere estilo, paleta de cores e par de fontes para o seu tipo de negócio",
     "Confere contraste, tamanho de botão e responsivo antes de entregar"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -658,8 +663,8 @@
      "binaries": 0,
      "otherSource": 21,
      "read": 232,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -684,7 +689,7 @@
     "Revisa as animações que já existem e aponta o que corrigir",
     "Corrige animações que travam e mostra onde o movimento ajuda na tela"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -778,8 +783,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 33,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -789,7 +794,7 @@
    "repo": "haydenschmitty/floorplan",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -801,7 +806,7 @@
     "Explica cada parte do código em linguagem simples",
     "Aponta senhas expostas, arquivos sem uso e rotas sem login"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -908,8 +913,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 45,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -935,7 +940,7 @@
     "Abre o Studio para você assistir à prévia do vídeo",
     "Renderiza o MP4 final, com legendas, áudio e animações de mapa"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -1032,8 +1037,8 @@
      "binaries": 0,
      "otherSource": 8,
      "read": 184,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
@@ -1094,7 +1099,7 @@
     "Confere os próprios quadros e corrige textos cortados ou sobrepostos",
     "Cria efeitos sonoros e sincroniza as cenas com a batida da música"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 1,
    "deps": [
@@ -1190,7 +1195,7 @@
      "binaries": 0,
      "otherSource": 10,
      "read": 35,
-     "coverage": "parcial",
+     "coverage": "partial",
      "source": "repo"
     }
    }
@@ -1214,7 +1219,7 @@
     "Procura e baixa do Hugging Face e do CivitAI os modelos que faltam",
     "Cria vídeos curtos, música e efeitos sonoros e tira o fundo de imagens"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "from": "comfyui"
    },
@@ -1333,8 +1338,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 590,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -1359,7 +1364,7 @@
     "Monta efeitos de rolagem, textos que se revelam e cursores personalizados",
     "Revisa o site com agentes especialistas e uma etapa de QA"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -1407,7 +1412,7 @@
     "size": 110
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -1446,7 +1451,7 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "d12026c34452d797a63e5261cda5280ed56279b2",
@@ -1458,8 +1463,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 28,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -1469,7 +1474,7 @@
    "repo": "wshobson/agents",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccweb",
@@ -1482,7 +1487,7 @@
     "Instala só os plugins que você escolher, sem pesar o contexto",
     "Traz comandos prontos para criar projetos, gerar testes e checar segurança"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -1577,8 +1582,8 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 885,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -1588,7 +1593,7 @@
    "repo": "davila7/claude-code-templates",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -1600,7 +1605,7 @@
     "Mostra um painel com o uso e o desempenho das suas sessões",
     "Faz um diagnóstico para ver se o Claude Code está bem instalado"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -1642,7 +1647,7 @@
     "size": 336552
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-05",
     "checks": [
      {
@@ -1681,62 +1686,62 @@
     "findings": [
      {
       "id": "baixa-e-executa",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/agents/expert-advisors/droid.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/automation/ci-pipeline.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/database/supabase-schema-sync.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/blue-green-deployment.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/deployment-monitoring.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/hotfix-deploy.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/deployment/rollback-deploy.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/documentation/create-onboarding-guide.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/documentation/load-llms-txt.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/nextjs-vercel/nextjs-performance-audit.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/security/secrets-scanner.md"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "cli-tool/components/commands/security/security-hardening.md"
      }
     ],
@@ -1749,8 +1754,8 @@
      "binaries": 0,
      "otherSource": 136,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -1772,7 +1777,7 @@
     "Roda no seu PC, no Windows ou no Mac, sem precisar criar conta",
     "Usa a sua própria chave de IA, de qualquer provedor"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -1780,7 +1785,7 @@
     "mac": "https://www.dyad.sh/#download"
    },
    "run": "Abra o Dyad pelo menu de aplicativos.",
-   "access": "chave",
+   "access": "key",
    "en": {
     "sub": "Replaces Lovable, v0 and Bolt",
     "what": "Builds apps from a description of what you want, running on your PC, with your own AI key and no credit limits.",
@@ -1869,8 +1874,8 @@
      "binaries": 0,
      "otherSource": 717,
      "read": 1432,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -1894,7 +1899,7 @@
     "Monta apresentações de slides e gera imagens a partir da conversa",
     "Exporta o design em HTML, PDF, PowerPoint ou Markdown"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -1978,9 +1983,9 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 0,
-     "coverage": "nenhuma",
-     "reason": "tamanho",
-     "source": "fora"
+     "coverage": "none",
+     "reason": "size",
+     "source": "outside"
     }
    }
   },
@@ -1990,7 +1995,7 @@
    "repo": "debpalash/VoiceStudio",
    "kind": "app",
    "cats": [
-    "voz",
+    "voice",
     "dub",
     "youtube"
    ],
@@ -2004,7 +2009,7 @@
     "Traduz e dubla vídeos, com a fala no tempo do original",
     "Transcreve áudio e narra histórias e audiolivros em 646 idiomas"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 0,
     "r": 8,
@@ -2120,8 +2125,8 @@
      "binaries": 2,
      "otherSource": 931,
      "read": 1220,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -2131,7 +2136,7 @@
    "repo": "jamiepine/voicebox",
    "kind": "app",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -2143,7 +2148,7 @@
     "Monta conversas e podcasts com várias vozes num editor de faixas",
     "Deixa ditar em qualquer campo de texto com um atalho de teclado"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 0,
     "r": 6,
@@ -2235,8 +2240,8 @@
      "binaries": 0,
      "otherSource": 123,
      "read": 313,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -2246,7 +2251,7 @@
    "repo": "resemble-ai/chatterbox",
    "kind": "lib",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -2258,7 +2263,7 @@
     "Controla a emoção da fala, do tom calmo ao dramático",
     "Fala em mais de 20 idiomas e tem versão ajustada para o português do Brasil"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 0,
     "r": 6,
@@ -2352,8 +2357,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 59,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -2363,7 +2368,7 @@
    "repo": "RVC-Boss/GPT-SoVITS",
    "kind": "app",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -2375,7 +2380,7 @@
     "Treina uma voz bem mais parecida com cerca de 1 minuto de gravação",
     "Separa a voz da música e corta e transcreve o áudio para o treino"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 4,
     "r": 8,
@@ -2423,7 +2428,7 @@
     "size": 14906
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -2462,7 +2467,7 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "binario",
@@ -2479,8 +2484,8 @@
      "binaries": 1,
      "otherSource": 0,
      "read": 191,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -2490,7 +2495,7 @@
    "repo": "hexgrad/kokoro",
    "kind": "lib",
    "cats": [
-    "voz",
+    "voice",
     "youtube"
    ],
    "env": [
@@ -2503,7 +2508,7 @@
     "Tem voz em português do Brasil e em outros idiomas, como inglês e espanhol",
     "Ajusta a velocidade da fala e salva o áudio em arquivo WAV"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 0,
     "r": 2,
@@ -2553,7 +2558,7 @@
     "size": 29122
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -2592,7 +2597,7 @@
     "findings": [
      {
       "id": "parado",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
@@ -2604,8 +2609,8 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 21,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -2615,7 +2620,7 @@
    "repo": "OpenBMB/VoxCPM",
    "kind": "lib",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -2627,7 +2632,7 @@
     "Clona uma voz com um áudio curto e ajusta o estilo da fala",
     "Fala em 30 idiomas e tem uma interface web para testar no PC"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 6,
     "r": 8,
@@ -2721,8 +2726,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 43,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -2732,7 +2737,7 @@
    "repo": "k2-fsa/OmniVoice",
    "kind": "lib",
    "cats": [
-    "voz",
+    "voice",
     "dub"
    ],
    "env": [
@@ -2745,7 +2750,7 @@
     "Cria vozes novas escolhendo gênero, idade, tom e sotaque, sem áudio de exemplo",
     "Fala em mais de 600 idiomas, com risadas e suspiros no meio da fala"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 4,
     "r": 8,
@@ -2839,8 +2844,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 48,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -2850,7 +2855,7 @@
    "repo": "CorentinJ/Real-Time-Voice-Cloning",
    "kind": "app",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -2862,7 +2867,7 @@
     "Gera fala com a voz clonada a partir de qualquer texto",
     "Tem uma caixa de ferramentas com janela para gravar e testar vozes"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 0,
     "r": 4,
@@ -2969,7 +2974,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 59,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -2981,7 +2986,7 @@
    "kind": "app",
    "cats": [
     "dub",
-    "voz",
+    "voice",
     "youtube"
    ],
    "env": [
@@ -2994,7 +2999,7 @@
     "Transcreve, traduz e cria legendas em mais de 100 idiomas",
     "Dubla o vídeo com uma voz clonada, ajustando velocidade e tom"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 4,
     "r": 8,
@@ -3103,7 +3108,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 247,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -3126,7 +3131,7 @@
     "Detecta se quem fala é homem ou mulher e escolhe a voz certa",
     "Deixa corrigir o texto traduzido e refazer a dublagem"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 0,
     "r": 6,
@@ -3147,7 +3152,7 @@
    },
    "run": "Na pasta: uv run open-dubbing --input_file video.mp4 --target_language=por --hugging_face_token=SEU_TOKEN",
    "note": "Precisa de um token grátis do Hugging Face.",
-   "access": "chave",
+   "access": "key",
    "en": {
     "sub": "Dubbing from the command line",
     "what": "Dubs a video from one language into another and detects whether the voice is male or female.",
@@ -3179,7 +3184,7 @@
     "size": 15211
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -3218,11 +3223,11 @@
     "findings": [
      {
       "id": "parado",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "bff534d3accafb02a84f1356dd02585929e436fd",
@@ -3234,8 +3239,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 30,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -3258,7 +3263,7 @@
     "Escolhe voz masculina ou feminina, ou clona a voz original",
     "Mantém a música de fundo e grava as legendas no vídeo"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 0,
     "r": 4,
@@ -3310,7 +3315,7 @@
     "size": 20182
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -3349,7 +3354,7 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "bc55893d2bd88b8da6e03739ce3826c09e83ef23",
@@ -3361,7 +3366,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 14,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -3385,7 +3390,7 @@
     "Gera vídeos do avatar falando o texto ou o áudio que você mandar",
     "Funciona sem internet e mantém seus dados no seu PC"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 12,
     "r": 12,
@@ -3493,8 +3498,8 @@
      "binaries": 11,
      "otherSource": 151,
      "read": 40,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -3517,7 +3522,7 @@
     "Roda em tempo real, a 30 quadros por segundo ou mais",
     "Tem uma interface web para testar o ajuste antes do vídeo final"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 4,
     "r": 8,
@@ -3612,7 +3617,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 58,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -3635,7 +3640,7 @@
     "Gera vídeo de uma pessoa falando a partir de uma foto e de um áudio",
     "Anima um personagem com os movimentos de outro vídeo ou troca quem aparece nele"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 12,
     "r": 24,
@@ -3732,7 +3737,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 57,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -3755,7 +3760,7 @@
     "Tem um modo rápido e um modo de qualidade com resolução ampliada",
     "Cria a transição entre imagens-chave e refaz só um trecho do vídeo"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 12,
     "r": 24,
@@ -3854,7 +3859,7 @@
      "binaries": 0,
      "otherSource": 26,
      "read": 375,
-     "coverage": "parcial",
+     "coverage": "partial",
      "source": "repo"
     }
    }
@@ -3878,7 +3883,7 @@
     "Roda modelos abertos de imagem e vídeo, como Flux e Wan 2.2",
     "Recupera o fluxo completo de uma imagem gerada só arrastando o PNG"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 4,
     "r": 12,
@@ -3994,8 +3999,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 808,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -4017,7 +4022,7 @@
     "Amplia, cria variações e preenche ou estende partes da imagem",
     "Troca rostos e usa uma imagem de referência para guiar o resultado"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 4,
     "r": 8,
@@ -4085,7 +4090,7 @@
     "size": 34158
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -4124,7 +4129,7 @@
     "findings": [
      {
       "id": "parado",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "ae05379cc97bc4361ec8b4ec90193dab21be763f",
@@ -4136,8 +4141,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 197,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -4147,7 +4152,7 @@
    "repo": "ace-step/ACE-Step-1.5",
    "kind": "app",
    "cats": [
-    "musica",
+    "music",
     "youtube"
    ],
    "env": [
@@ -4160,7 +4165,7 @@
     "Põe vocal e letra em mais de 50 idiomas",
     "Refaz trechos, cria covers e separa a música em faixas"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 4,
     "r": 12,
@@ -4264,7 +4269,7 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 495,
-     "coverage": "parcial",
+     "coverage": "partial",
      "source": "repo"
     }
    }
@@ -4275,7 +4280,7 @@
    "repo": "multimodal-art-projection/YuE",
    "kind": "lib",
    "cats": [
-    "musica"
+    "music"
    ],
    "env": [
     "app"
@@ -4287,7 +4292,7 @@
     "Escreve antes a melodia e os acordes, que você pode editar",
     "Refaz uma música de referência num novo estilo e com letra nova"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 24,
     "r": 24,
@@ -4382,7 +4387,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 44,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -4393,7 +4398,7 @@
    "repo": "majidmanzarpour/threejs-game-skills",
    "kind": "skill",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "chat",
@@ -4407,7 +4412,7 @@
     "Cria menus, HUD e controles de toque para jogar no celular",
     "Testa o jogo no navegador, tira prints e acha erros e lentidão"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -4509,8 +4514,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 70,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -4520,7 +4525,7 @@
    "repo": "brockmartin/roblox-game-skill",
    "kind": "skill",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -4532,7 +4537,7 @@
     "Traz modelos prontos de simulador, tycoon, obby, RPG, terror e battle royale",
     "Revisa segurança, desempenho e salvamento de dados antes de publicar"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -4577,7 +4582,7 @@
     "size": 331
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -4616,7 +4621,7 @@
     "findings": [
      {
       "id": "sem-licenca",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "3f38c3f6cce34d325b7e504bb7f39f41051d4c47",
@@ -4628,7 +4633,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 1,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -4640,7 +4645,7 @@
    "kind": "mod",
    "cats": [
     "mods",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -4652,7 +4657,7 @@
     "Abre um painel com os subagentes rodando e o modelo de cada um",
     "Mostra o contexto, o tempo e o custo estimado de cada subagente"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -4699,7 +4704,7 @@
     "size": 245
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -4738,7 +4743,7 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "hooks",
@@ -4755,8 +4760,8 @@
      "binaries": 0,
      "otherSource": 4,
      "read": 14,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -4779,7 +4784,7 @@
     "Mostra edições, comandos e tabelas em cartões fáceis de ler",
     "Deixa pedir ao Claude um tema sob medida e salvar como seu"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -4826,7 +4831,7 @@
     "size": 8856
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -4865,7 +4870,7 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "hooks",
@@ -4882,8 +4887,8 @@
      "binaries": 0,
      "otherSource": 12,
      "read": 70,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -4895,7 +4900,7 @@
    "official": 1,
    "cats": [
     "mods",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -4907,7 +4912,7 @@
     "Mostra notas acima do prompt sobre detalhes que passaram batido",
     "Aparece sozinho nas tarefas longas depois de ligado uma vez"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -5012,8 +5017,8 @@
      "binaries": 0,
      "otherSource": 25,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
@@ -5040,7 +5045,7 @@
    "kind": "mod",
    "cats": [
     "mods",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -5052,7 +5057,7 @@
     "Mostra o estado de cada arquivo no Git e as linhas alteradas",
     "Abre a prévia de código, imagens e PDFs num painel ao lado"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -5151,8 +5156,8 @@
      "binaries": 0,
      "otherSource": 16,
      "read": 57,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -5163,7 +5168,7 @@
    "kind": "mod",
    "cats": [
     "mods",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -5175,7 +5180,7 @@
     "Mantém o cache aquecido durante as pausas com o comando /keepwarm",
     "Mostra acima do prompt se o cache está quente ou frio"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -5274,8 +5279,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 6,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -5287,7 +5292,7 @@
    "official": 1,
    "cats": [
     "mods",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -5299,7 +5304,7 @@
     "Mostra os arquivos e commits que seriam apagados para você confirmar ou cancelar",
     "Repassa, uma a uma, as edições do último turno com o Replay Theater"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 0,
    "need": [
@@ -5403,7 +5408,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 11,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -5415,7 +5420,7 @@
    "kind": "mod",
    "cats": [
     "mods",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -5427,7 +5432,7 @@
     "Salva a regra no CLAUDE.md do projeto ou no seu, sem repetir",
     "Junta correções repetidas numa regra só, com a contagem"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -5531,8 +5536,8 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 30,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -5555,7 +5560,7 @@
     "Mostra o site ao lado da conversa com o agente, num painel dividido",
     "Deixa mandar um elemento da página para o agente com um atalho"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 0,
    "os": {
@@ -5674,8 +5679,8 @@
      "binaries": 1,
      "otherSource": 56,
      "read": 346,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -5686,7 +5691,7 @@
    "kind": "cli",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -5698,7 +5703,7 @@
     "Roda comandos no terminal e cuida do Git por você",
     "Explica códigos difíceis e aceita plugins com novos comandos e agentes"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -5828,8 +5833,8 @@
      "binaries": 0,
      "otherSource": 25,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "2f0faaf191e0939a83dc7c89550f03ea8e79409f",
@@ -5855,7 +5860,7 @@
    "repo": "obra/superpowers",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -5867,7 +5872,7 @@
     "Divide o trabalho em tarefas pequenas e escreve os testes antes do código",
     "Revisa cada etapa e investiga a causa real dos erros"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -5981,8 +5986,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 86,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -5992,7 +5997,7 @@
    "repo": "thedotmack/claude-mem",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -6004,7 +6009,7 @@
     "Traz o contexto certo para a próxima conversa sem você repetir tudo",
     "Deixa buscar o histórico do projeto e ver a memória num painel web"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -6070,7 +6075,7 @@
     "size": 1050612
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-05",
     "checks": [
      {
@@ -6109,12 +6114,12 @@
     "findings": [
      {
       "id": "baixa-e-executa",
-      "level": "atencao",
+      "level": "warning",
       "file": "openclaw/SKILL.md"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "docker/claude-mem/run.sh"
      },
      {
@@ -6137,12 +6142,12 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 0,
-     "coverage": "nenhuma",
-     "reason": "tamanho",
-     "source": "fora"
+     "coverage": "none",
+     "reason": "size",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "No modo Docker, o script lê o login do Claude Code guardado no chaveiro do Mac para usar dentro do contêiner. O uso normal, como plugin, não faz isso.",
      "noteEn": "In Docker mode, the script reads the Claude Code login stored in the Mac keychain to use it inside the container. Normal use as a plugin does not do this."
     }
@@ -6154,7 +6159,7 @@
    "repo": "github/spec-kit",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -6166,7 +6171,7 @@
     "Deixa o Claude implementar o projeto por etapas, seguindo o plano",
     "Registra os princípios do projeto, que guiam todas as etapas"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 1,
    "need": [
@@ -6286,8 +6291,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 385,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -6297,7 +6302,7 @@
    "repo": "upstash/context7",
    "kind": "mcp",
    "cats": [
-    "codigo",
+    "code",
     "sites"
    ],
    "env": [
@@ -6310,7 +6315,7 @@
     "Busca a documentação da versão exata que você usa, com exemplos de código",
     "Entra em ação quando você pede para usar o Context7"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -6441,8 +6446,8 @@
      "binaries": 0,
      "otherSource": 8,
      "read": 176,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -6454,7 +6459,7 @@
    "official": 1,
    "cats": [
     "sites",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -6466,7 +6471,7 @@
     "Lê os erros do console e as requisições de rede do site",
     "Mede o desempenho da página e tira prints da tela"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -6751,8 +6756,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 212,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     },
     "changes": {
      "from": "fa590dc689738fe3f19148be4c3de1e0664e951e",
@@ -6782,7 +6787,7 @@
    "official": 1,
    "cats": [
     "sites",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -6794,7 +6799,7 @@
     "Lê a estrutura da página sem precisar de print",
     "Abre abas, envia arquivos e salva páginas em PDF"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -7038,8 +7043,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 12,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     },
     "changes": {
      "from": "a01a6ab31664b05cae989d2037fa3aa373002f46",
@@ -7078,7 +7083,7 @@
     "Avisa quanto do limite de uso já foi gasto e quando ele renova",
     "Lista as ferramentas, os agentes e as tarefas rodando na hora"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -7176,8 +7181,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 77,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -7199,7 +7204,7 @@
     "Deixa escolher cores, temas e o estilo Powerline com setas",
     "Monta várias linhas de status num editor interativo no terminal"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -7287,8 +7292,8 @@
      "binaries": 0,
      "otherSource": 40,
      "read": 232,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -7298,7 +7303,7 @@
    "repo": "ccusage/ccusage",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -7310,7 +7315,7 @@
     "Calcula o custo estimado e separa por modelo",
     "Acompanha a janela de 5 horas de uso do Claude Code"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -7414,8 +7419,8 @@
      "binaries": 0,
      "otherSource": 8,
      "read": 403,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -7425,7 +7430,7 @@
    "repo": "bmad-code-org/BMAD-METHOD",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -7437,7 +7442,7 @@
     "Ajusta o tamanho do planejamento ao tamanho da mudança",
     "Diz qual é o próximo passo quando você pede bmad status"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -7545,8 +7550,8 @@
      "binaries": 0,
      "otherSource": 1,
      "read": 529,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -7556,7 +7561,7 @@
    "repo": "Yeachan-Heo/oh-my-claudecode",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -7568,7 +7573,7 @@
     "Coordena vários agentes em equipe, do plano até a verificação",
     "Retoma a sessão sozinho quando o limite de uso renova"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -7670,8 +7675,8 @@
      "binaries": 0,
      "otherSource": 1,
      "read": 1144,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -7681,7 +7686,7 @@
    "repo": "musistudio/claude-code-router",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -7693,7 +7698,7 @@
     "Cria regras para escolher o modelo de cada pedido, com modelos reserva",
     "Mostra num painel web os pedidos, os tokens e o custo estimado"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 0,
    "need": [
@@ -7784,8 +7789,8 @@
      "binaries": 0,
      "otherSource": 50,
      "read": 311,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -7795,7 +7800,7 @@
    "repo": "eyaltoledano/claude-task-master",
    "kind": "mcp",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -7807,7 +7812,7 @@
     "Diz qual é a próxima tarefa e quebra as grandes em subtarefas",
     "Analisa a complexidade das tarefas e pesquisa usando o contexto do projeto"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -7905,8 +7910,8 @@
      "binaries": 0,
      "otherSource": 37,
      "read": 665,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -7916,7 +7921,7 @@
    "repo": "SuperClaude-Org/SuperClaude_Framework",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -7928,7 +7933,7 @@
     "Traz 20 agentes especialistas, como segurança e front-end",
     "Faz pesquisa profunda na web e salva a sessão para continuar depois"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -8040,8 +8045,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 176,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -8051,7 +8056,7 @@
    "repo": "siteboon/claudecodeui",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8063,7 +8068,7 @@
     "Mostra os arquivos do projeto com edição ao vivo e terminal embutido",
     "Permite ver mudanças, fazer commits e trocar de branch no Git"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -8159,8 +8164,8 @@
      "binaries": 0,
      "otherSource": 275,
      "read": 412,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -8170,7 +8175,7 @@
    "repo": "smtg-ai/claude-squad",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8182,7 +8187,7 @@
     "Dá a cada tarefa a sua própria cópia do projeto, sem conflito",
     "Mostra as mudanças antes de aplicar e envia a branch para o GitHub"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 0,
    "os": {
@@ -8277,8 +8282,8 @@
      "binaries": 0,
      "otherSource": 4,
      "read": 45,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -8288,7 +8293,7 @@
    "repo": "agent-of-empires/agent-of-empires",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8300,7 +8305,7 @@
     "Mostra se cada agente está rodando, esperando você ou parado",
     "Abre um painel web para acompanhar os agentes pelo celular"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 0,
    "os": {
@@ -8404,8 +8409,8 @@
      "binaries": 0,
      "otherSource": 340,
      "read": 1215,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -8415,7 +8420,7 @@
    "repo": "VoltAgent/awesome-claude-code-subagents",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8427,7 +8432,7 @@
     "Organiza os agentes em pacotes para instalar só o que precisa",
     "Escolhe o modelo certo para cada agente, do mais leve ao mais forte"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -8518,8 +8523,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 13,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -8542,7 +8547,7 @@
     "Busca componentes, temas e modelos prontos no catálogo da 21st.dev",
     "Procura logos de marcas e ideias de componentes para inspirar"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 1,
    "need": [
@@ -8558,7 +8563,7 @@
    },
    "run": "Peça o componente descrevendo o visual que quer.",
    "note": "Precisa de uma chave da 21st.dev, configurada como API_KEY_21ST.",
-   "access": "chave",
+   "access": "key",
    "en": {
     "sub": "Beautiful custom components",
     "what": "Generates modern UI components from a description, based on the 21st.dev library.",
@@ -8636,8 +8641,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 5,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -8649,7 +8654,7 @@
    "official": 1,
    "cats": [
     "sites",
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8661,7 +8666,7 @@
     "Consulta os dados e lê as configurações e os logs do projeto",
     "Tem um modo só leitura, que não altera nada no banco"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -8697,9 +8702,9 @@
     }
    ],
    "uses": [
-    "dados"
+    "data"
    ],
-   "access": "conta",
+   "access": "account",
    "en": {
     "sub": "Official, from Supabase",
     "what": "Connects Claude to your Supabase: creates tables, runs SQL, manages the database and reads the project logs.",
@@ -8777,8 +8782,8 @@
      "binaries": 0,
      "otherSource": 22,
      "read": 122,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "fbb866474a8a513b2379399d50b0d3379cbefef6",
@@ -8804,7 +8809,7 @@
    "repo": "ruvnet/ruflo",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8816,7 +8821,7 @@
     "Guarda uma memória compartilhada que passa de uma sessão para outra",
     "Mostra num painel os agentes, os tokens e o custo de cada fluxo"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 3,
    "need": [
@@ -8930,8 +8935,8 @@
      "binaries": 5,
      "otherSource": 164,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -8941,7 +8946,7 @@
    "repo": "vercel-labs/skills",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -8953,7 +8958,7 @@
     "Procura skills por palavra-chave e lista as que já estão instaladas",
     "Atualiza e remove skills no Claude Code e em outros agentes"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -9047,8 +9052,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 95,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -9058,7 +9063,7 @@
    "repo": "Donchitos/Claude-Code-Game-Studios",
    "kind": "skill",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -9070,7 +9075,7 @@
     "Traz agentes prontos para Godot, Unity e Unreal",
     "Pergunta e mostra opções antes de escrever, deixando a decisão com você"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -9170,7 +9175,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 688,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -9181,7 +9186,7 @@
    "repo": "rehan-remade/universal-modder",
    "kind": "plugin",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -9193,7 +9198,7 @@
     "Gera texturas, sprites, modelos 3D e sons para o mod",
     "Abre o jogo, tira prints e grava vídeos para mostrar o mod"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -9300,8 +9305,8 @@
      "binaries": 2,
      "otherSource": 0,
      "read": 160,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -9311,7 +9316,7 @@
    "repo": "gamedev-skills/awesome-gamedev-agent-skills",
    "kind": "skill",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -9323,7 +9328,7 @@
     "Detecta o motor do projeto e carrega só as skills que servem",
     "Tem modelos de gênero, como plataforma, RPG e tower defense"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -9368,7 +9373,7 @@
     "size": 10994
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-05",
     "checks": [
      {
@@ -9407,7 +9412,7 @@
     "findings": [
      {
       "id": "baixa-e-executa",
-      "level": "atencao",
+      "level": "warning",
       "file": "skills/unity/unity-csharp-scripting/references/agent-checks.md"
      }
     ],
@@ -9420,8 +9425,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 228,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -9444,7 +9449,7 @@
     "Mostra o personagem digitando, lendo ou pedindo ajuda num balão",
     "Deixa montar o escritório com piso, paredes, móveis e bichinhos"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [
@@ -9541,8 +9546,8 @@
      "binaries": 0,
      "otherSource": 69,
      "read": 293,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -9565,7 +9570,7 @@
     "Deixa aprovar ou negar pedidos de permissão direto num balão",
     "Lista todas as sessões abertas num painel, com atalho para cada terminal"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "i": {
@@ -9609,7 +9614,7 @@
     "size": 627921
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -9648,7 +9653,7 @@
     "findings": [
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "src/remote-ssh-runtime.js"
      },
      {
@@ -9666,11 +9671,11 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 580,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "O alerta de código ofuscado vem de src/remote-ssh-runtime.js: o programa monta, em texto aberto no mesmo arquivo, um pequeno teste de conexão e o manda em base64 só para ele passar intacto pelo terminal da máquina remota que a pessoa configurou por SSH. Não há código escondido. Fica em atenção porque o recurso de SSH roda comandos nessa máquina remota.",
      "noteEn": "The obfuscated-code alert comes from src/remote-ssh-runtime.js: the program builds a small connection check in plain text, in the same file, and sends it in base64 only so it passes intact through the shell of the remote machine the person set up over SSH. No code is hidden. It stays at caution because the SSH feature runs commands on that remote machine."
     }
@@ -9694,7 +9699,7 @@
     "Exibe num quadro branco as tarefas, o uso de ferramentas e um kanban",
     "Mostra o uso de contexto e o estado do Git em tempo real"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 0,
    "need": [
@@ -9794,8 +9799,8 @@
      "binaries": 0,
      "otherSource": 76,
      "read": 173,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -9817,7 +9822,7 @@
     "Deixa aprovar pedidos de permissão clicando no personagem que levanta a mão",
     "Mostra a tarefa, os tokens e o custo de cada sessão ao clicar nela"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "i": {
@@ -9859,7 +9864,7 @@
     "size": 146488
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-05",
     "checks": [
      {
@@ -9898,11 +9903,11 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "comando-ao-carregar",
-      "level": "atencao",
+      "level": "warning",
       "file": "commands/office.md"
      },
      {
@@ -9920,8 +9925,8 @@
      "binaries": 0,
      "otherSource": 29,
      "read": 124,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -9932,7 +9937,7 @@
    "kind": "app",
    "cats": [
     "pixel",
-    "jogos"
+    "games"
    ],
    "env": [
     "app"
@@ -9944,7 +9949,7 @@
     "Deixa mudar os personagens, as histórias e o mapa da cidade",
     "Roda com modelos locais do Ollama, sem depender de API externa"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "need": [
     "git",
@@ -10036,8 +10041,8 @@
      "binaries": 0,
      "otherSource": 21,
      "read": 99,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10059,7 +10064,7 @@
     "Conversa com o modelo direto pelo terminal",
     "Oferece uma API local para outros apps usarem os modelos"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 0,
     "r": 8,
@@ -10187,8 +10192,8 @@
      "binaries": 0,
      "otherSource": 113,
      "read": 726,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10210,7 +10215,7 @@
     "Responde com base nos seus documentos e em buscas na web",
     "Tem contas para várias pessoas, com permissões separadas"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "need": [
     "uv"
@@ -10323,8 +10328,8 @@
      "binaries": 2,
      "otherSource": 834,
      "read": 533,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10347,7 +10352,7 @@
     "Usa IA local ou na nuvem, como OpenAI e Anthropic",
     "Cria agentes que navegam na web, sem programar"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -10451,8 +10456,8 @@
      "binaries": 0,
      "otherSource": 489,
      "read": 714,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10474,7 +10479,7 @@
     "Baixa e abre modelos do Hugging Face com um só comando",
     "Sobe um servidor com tela de chat e API compatível com a OpenAI"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 0,
     "r": 8,
@@ -10606,8 +10611,8 @@
      "binaries": 1,
      "otherSource": 1799,
      "read": 819,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10629,7 +10634,7 @@
     "Monta agentes de IA com aprovação humana nas etapas que você quiser",
     "Oferece milhares de fluxos prontos e roda no seu próprio PC"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "need": [
     "node"
@@ -10753,8 +10758,8 @@
      "binaries": 0,
      "otherSource": 1731,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10777,7 +10782,7 @@
     "Responde com base nos seus documentos, inclusive PDFs e slides",
     "Cria agentes ligados a ferramentas e às suas próprias APIs"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "need": [
     "git",
@@ -10898,8 +10903,8 @@
      "binaries": 1,
      "otherSource": 3273,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -10909,7 +10914,7 @@
    "repo": "OpenHands/OpenHands",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -10921,7 +10926,7 @@
     "Roda o agente no seu PC, num contêiner Docker ou na nuvem",
     "Funciona com qualquer modelo e também com o Claude Code e o Codex"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "open",
@@ -11047,8 +11052,8 @@
      "binaries": 0,
      "otherSource": 742,
      "read": 965,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -11071,7 +11076,7 @@
     "Extrai só o áudio e deixa escolher o formato e a qualidade",
     "Baixa legendas e playlists inteiras de uma vez"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "need": [
     "ffmpeg"
@@ -11183,8 +11188,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 1069,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -11194,7 +11199,7 @@
    "repo": "openai/whisper",
    "kind": "lib",
    "cats": [
-    "legenda"
+    "captions"
    ],
    "env": [
     "app"
@@ -11206,7 +11211,7 @@
     "Gera legendas prontas e traduz falas de outros idiomas para o inglês",
     "Tem modelos de vários tamanhos, do mais rápido ao mais preciso"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 0,
     "r": 6,
@@ -11319,8 +11324,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 14,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -11330,7 +11335,7 @@
    "repo": "chidiwilliams/buzz",
    "kind": "app",
    "cats": [
-    "legenda"
+    "captions"
    ],
    "env": [
     "app"
@@ -11342,7 +11347,7 @@
     "Transcreve ao vivo o que é falado no microfone",
     "Exporta legendas em SRT e VTT e identifica quem está falando"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 0,
     "r": 4,
@@ -11453,8 +11458,8 @@
      "binaries": 1,
      "otherSource": 0,
      "read": 157,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -11476,7 +11481,7 @@
     "Processa pastas inteiras de uma vez, sem marca d'água",
     "Abre uma tela no navegador para tirar o fundo sem usar o terminal"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "models": 1,
    "need": [
@@ -11564,8 +11569,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 40,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -11587,7 +11592,7 @@
     "Processa várias imagens de uma vez",
     "Deixa escolher entre modelos, como alta fidelidade e mais nitidez"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 2,
     "r": 4,
@@ -11714,8 +11719,8 @@
      "binaries": 3,
      "otherSource": 58,
      "read": 64,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -11738,7 +11743,7 @@
     "Guarda os modelos numa pasta só, usada por todos os programas",
     "Baixa modelos do CivitAI e do Hugging Face com prévia e detalhes"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 4,
     "r": 8,
@@ -11842,8 +11847,8 @@
      "binaries": 12,
      "otherSource": 1564,
      "read": 13,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -11865,7 +11870,7 @@
     "Monta fluxos de geração com nós e compartilha com outras pessoas",
     "Organiza as imagens numa galeria e recupera os ajustes de cada uma"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 4,
     "r": 8,
@@ -11962,8 +11967,8 @@
      "binaries": 0,
      "otherSource": 2066,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -11986,7 +11991,7 @@
     "Gera vídeos de até um minuto mesmo com placa de 6 GB",
     "Mostra a prévia do vídeo parte por parte enquanto gera"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 6,
     "r": 8,
@@ -12035,7 +12040,7 @@
     "size": 76
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -12074,7 +12079,7 @@
     "findings": [
      {
       "id": "parado",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "97fe5dbe06ac1f337ece08935b1076a35eefeeb9",
@@ -12086,8 +12091,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 15,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -12109,7 +12114,7 @@
     "Edita os vídeos numa linha do tempo dentro do próprio app",
     "Refaz trechos do vídeo e cria e edita imagens"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 24,
     "r": 32,
@@ -12204,8 +12209,8 @@
      "binaries": 0,
      "otherSource": 376,
      "read": 913,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -12228,7 +12233,7 @@
     "Aplica as expressões de um vídeo em outro vídeo de rosto",
     "Anima fotos de cães e gatos e ajusta a pose numa tela no navegador"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 6,
     "r": 8,
@@ -12337,8 +12342,8 @@
      "binaries": 0,
      "otherSource": 5,
      "read": 93,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -12361,7 +12366,7 @@
     "Escreve o roteiro com IA e busca cenas no Pexels e no Pixabay",
     "Põe narração, legendas e música e exporta em vertical, horizontal ou quadrado"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "open",
@@ -12474,8 +12479,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 90,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -12486,7 +12491,7 @@
    "kind": "app",
    "cats": [
     "dub",
-    "legenda"
+    "captions"
    ],
    "env": [
     "app"
@@ -12498,7 +12503,7 @@
     "Corta e traduz as legendas no ponto certo, com termos padronizados",
     "Dubla o vídeo com vozes de IA, como Edge TTS, GPT-SoVITS e F5-TTS"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 0,
     "r": 8,
@@ -12592,8 +12597,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 77,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -12604,7 +12609,7 @@
    "kind": "app",
    "cats": [
     "dub",
-    "legenda"
+    "captions"
    ],
    "env": [
     "app"
@@ -12616,7 +12621,7 @@
     "Dá uma voz diferente para cada pessoa que fala no vídeo",
     "Deixa revisar a legenda e a tradução antes de gerar a dublagem"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 0,
     "r": 6,
@@ -12708,8 +12713,8 @@
      "binaries": 0,
      "otherSource": 3,
      "read": 509,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -12719,7 +12724,7 @@
    "repo": "Anjok07/ultimatevocalremovergui",
    "kind": "app",
    "cats": [
-    "musica",
+    "music",
     "dub"
    ],
    "env": [
@@ -12732,7 +12737,7 @@
     "Oferece vários modelos de separação, como MDX-Net e Demucs",
     "Muda o tom e a velocidade do áudio"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 0,
     "r": 4,
@@ -12832,8 +12837,8 @@
      "binaries": 4,
      "otherSource": 0,
      "read": 39,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -12843,8 +12848,8 @@
    "repo": "IAHispano/Applio",
    "kind": "app",
    "cats": [
-    "voz",
-    "musica"
+    "voice",
+    "music"
    ],
    "env": [
     "app"
@@ -12856,7 +12861,7 @@
     "Treina um modelo de voz novo a partir das suas gravações",
     "Abre uma interface simples no navegador e aceita plugins"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 4,
     "r": 8,
@@ -12950,8 +12955,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 132,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -12961,7 +12966,7 @@
    "repo": "fishaudio/fish-speech",
    "kind": "lib",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -12973,7 +12978,7 @@
     "Fala em mais de 80 idiomas e gera diálogos com várias vozes",
     "Muda a emoção no meio do texto, como sussurrar ou falar animado"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {
     "v": 8,
     "r": 12,
@@ -13068,8 +13073,8 @@
      "binaries": 0,
      "otherSource": 15,
      "read": 44,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -13079,7 +13084,7 @@
    "repo": "SWivid/F5-TTS",
    "kind": "lib",
    "cats": [
-    "voz"
+    "voice"
    ],
    "env": [
     "app"
@@ -13091,7 +13096,7 @@
     "Gera falas com vários estilos e várias pessoas no mesmo texto",
     "Tem uma interface web para testar e ajustar o modelo"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 6,
     "r": 8,
@@ -13193,8 +13198,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 51,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -13217,7 +13222,7 @@
     "Audita acessibilidade, desempenho e responsivo da interface",
     "Aponta o visual genérico de IA, como fontes batidas e cartões dentro de cartões"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -13316,8 +13321,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -13327,7 +13332,7 @@
    "repo": "JuliusBrussee/caveman",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -13339,7 +13344,7 @@
     "Mantém código, comandos e mensagens de erro sem alteração",
     "Comprime arquivos de memória como o CLAUDE.md para gastar menos tokens"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -13436,8 +13441,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 677,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -13447,7 +13452,7 @@
    "repo": "farion1231/cc-switch",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -13459,7 +13464,7 @@
     "Gerencia conectores MCP e skills de vários agentes num lugar só",
     "Mostra o uso de tokens e a cota restante de cada provedor"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 0,
    "need": [],
@@ -13547,8 +13552,8 @@
      "binaries": 0,
      "otherSource": 272,
      "read": 774,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -13558,7 +13563,7 @@
    "repo": "Graphify-Labs/graphify",
    "kind": "cli",
    "cats": [
-    "codigo",
+    "code",
     "docs"
    ],
    "env": [
@@ -13571,7 +13576,7 @@
     "Deixa o agente consultar o grafo em vez de vasculhar arquivo por arquivo",
     "Gera um mapa interativo e um relatório com os conceitos principais"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 1,
    "need": [
@@ -13673,8 +13678,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 251,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -13684,7 +13689,7 @@
    "repo": "affaan-m/ECC",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -13696,7 +13701,7 @@
     "Guarda uma memória do projeto que pode ser conferida e compartilhada",
     "Verifica prompts, hooks, permissões e segredos em busca de falhas de segurança"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 3,
    "need": [
@@ -13794,8 +13799,8 @@
      "binaries": 0,
      "otherSource": 6,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -13805,7 +13810,7 @@
    "repo": "addyosmani/agent-skills",
    "kind": "skill",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -13817,7 +13822,7 @@
     "Escreve a especificação e o plano antes de qualquer código",
     "Revisa o código em cinco eixos e aplica TDD nas mudanças"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -13909,8 +13914,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 103,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -13921,7 +13926,7 @@
    "kind": "plugin",
    "official": 1,
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -13933,7 +13938,7 @@
     "Monta telas, física e multiplayer com skills oficiais da Unity",
     "Configura compras dentro do app e anúncios no jogo"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -13951,7 +13956,7 @@
    },
    "run": "Peça ao Claude Code: crie um jogo novo na Unity. Ele instala o Unity CLI e o Editor quando precisar.",
    "note": "Precisa de uma conta Unity. A licença é a Unity Companion License, feita para projetos na Unity.",
-   "access": "conta",
+   "access": "account",
    "en": {
     "sub": "Official from Unity: build games with Claude",
     "what": "Unity's official plugin, with 30+ skills to set up the project, build UI, physics, multiplayer, in-app purchases and ads. It uses the Unity CLI to drive the editor.",
@@ -14041,8 +14046,8 @@
      "binaries": 0,
      "otherSource": 59,
      "read": 314,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -14053,7 +14058,7 @@
    "kind": "plugin",
    "official": 1,
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -14065,7 +14070,7 @@
     "Edita Blueprints, materiais, efeitos Niagara e telas de interface",
     "Roda os testes automatizados e mostra os resultados detalhados"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 1,
    "need": [
@@ -14163,8 +14168,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 8,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -14176,7 +14181,7 @@
    "official": 1,
    "cats": [
     "sites",
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -14188,7 +14193,7 @@
     "Busca dados de APIs com cache e suporte a uso sem internet",
     "Gera os builds e publica na Play Store e na App Store"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -14285,8 +14290,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 130,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     },
     "changes": {
      "from": "612db15b0997d15eb5632e768a85fd5c10d6e25f",
@@ -14315,7 +14320,7 @@
    "kind": "app",
    "official": 1,
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc",
@@ -14328,7 +14333,7 @@
     "Deixa o Claude Code ler o jogo e escrever scripts pelo conector MCP",
     "Deixa o Claude gerar modelos 3D e testar o jogo no modo Play"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -14347,7 +14352,7 @@
    },
    "run": "Com o Studio aberto, peça ao Claude Code o que quer no jogo.",
    "note": "O Roblox Studio é grátis, mas de código fechado. O link do GitHub é da documentação oficial, que explica o conector.",
-   "access": "conta",
+   "access": "account",
    "en": {
     "sub": "Official from Roblox, with a built-in Claude connector",
     "what": "Roblox's free app for making games. It ships with an MCP connector: Claude Code reads your game, writes Luau scripts, generates 3D models and playtests in Play mode.",
@@ -14427,8 +14432,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 21,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     },
     "changes": {
      "from": "8e4567e7c7d1905eb160a7b44ccfbe2fc87526fa",
@@ -14454,7 +14459,7 @@
    "repo": "rojo-rbx/rojo",
    "kind": "cli",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -14466,7 +14471,7 @@
     "Deixa editar os scripts no VS Code ou pelo Claude Code, como arquivos comuns",
     "Guarda o jogo no Git e publica no Roblox pela linha de comando"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 0,
    "i": {
@@ -14559,8 +14564,8 @@
      "binaries": 0,
      "otherSource": 152,
      "read": 76,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -14570,7 +14575,7 @@
    "repo": "CoplayDev/unity-mcp",
    "kind": "mcp",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -14582,7 +14587,7 @@
     "Edita scripts em C# e confere se estão corretos",
     "Gerencia assets, roda testes e gera o build do projeto"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -14673,8 +14678,8 @@
      "binaries": 0,
      "otherSource": 606,
      "read": 188,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -14685,7 +14690,7 @@
    "kind": "app",
    "official": 1,
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "app"
@@ -14697,7 +14702,7 @@
     "Exporta o jogo para PC, celular, navegador e consoles",
     "Guarda o projeto em arquivos de texto que o Claude lê e edita"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -14799,9 +14804,9 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 0,
-     "coverage": "nenhuma",
-     "reason": "tamanho",
-     "source": "fora"
+     "coverage": "none",
+     "reason": "size",
+     "source": "outside"
     }
    }
   },
@@ -14811,7 +14816,7 @@
    "repo": "Coding-Solo/godot-mcp",
    "kind": "mcp",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -14823,7 +14828,7 @@
     "Lê os erros do console para o Claude corrigir o que quebrou",
     "Cria cenas, adiciona nós e carrega sprites no projeto"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -14930,8 +14935,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 3,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -14941,7 +14946,7 @@
    "repo": "hi-godot/godot-ai",
    "kind": "mcp",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -14953,7 +14958,7 @@
     "Cria scripts em GDScript e liga sinais entre os nós",
     "Configura interface, materiais, animações e partículas do jogo"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -15046,8 +15051,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 160,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -15058,7 +15063,7 @@
    "kind": "app",
    "official": 1,
    "cats": [
-    "jogos",
+    "games",
     "anim"
    ],
    "env": [
@@ -15071,7 +15076,7 @@
     "Renderiza imagens e animações e faz simulações físicas",
     "Deixa o Claude montar modelos nele com o MCP for Blender"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -15155,9 +15160,9 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 0,
-     "coverage": "nenhuma",
-     "reason": "tamanho",
-     "source": "fora"
+     "coverage": "none",
+     "reason": "size",
+     "source": "outside"
     }
    }
   },
@@ -15167,7 +15172,7 @@
    "repo": "ahujasid/mcp-for-blender",
    "kind": "mcp",
    "cats": [
-    "jogos",
+    "games",
     "anim"
    ],
    "env": [
@@ -15180,7 +15185,7 @@
     "Busca texturas e modelos no Poly Haven e no Sketchfab",
     "Exporta a cena em GLB ou FBX para usar no seu jogo"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -15370,8 +15375,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 24,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -15381,7 +15386,7 @@
    "repo": "lightningpixel/modly",
    "kind": "app",
    "cats": [
-    "jogos",
+    "games",
     "img"
    ],
    "env": [
@@ -15394,7 +15399,7 @@
     "Usa modelos abertos, como Hunyuan3D, TripoSG e TRELLIS.2",
     "Suaviza e simplifica a malha e exporta o modelo em GLB"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {
     "v": 6,
     "r": 10,
@@ -15495,8 +15500,8 @@
      "binaries": 0,
      "otherSource": 78,
      "read": 199,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -15506,8 +15511,8 @@
    "repo": "kanaworksai-hue/audio-studio-mcp",
    "kind": "mcp",
    "cats": [
-    "jogos",
-    "musica"
+    "games",
+    "music"
    ],
    "env": [
     "ccpc",
@@ -15520,7 +15525,7 @@
     "Faz loops sem emenda e acerta o volume do áudio",
     "Exporta em WAV, OGG ou FLAC para o jogo ou o vídeo"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "v": 8,
     "r": 12,
@@ -15548,7 +15553,7 @@
    },
    "run": "Peça ao Claude Code uma trilha ou um efeito, como passos na grama, já em OGG para o jogo.",
    "note": "O modelo usa a Stability AI Community License: uso comercial liberado para quem fatura menos de US$ 1 milhão por ano.",
-   "access": "conta",
+   "access": "account",
    "disk": 6,
    "en": {
     "sub": "AI music and sound effects on your PC",
@@ -15664,7 +15669,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 25,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -15675,7 +15680,7 @@
    "repo": "with-pebbly/aseprite-ai-artist",
    "kind": "plugin",
    "cats": [
-    "jogos",
+    "games",
     "img"
    ],
    "env": [
@@ -15688,7 +15693,7 @@
     "Cria camadas e animações, como personagem parado e andando",
     "Exporta spritesheets, GIFs e PNGs prontos para o jogo"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -15793,8 +15798,8 @@
      "binaries": 0,
      "otherSource": 149,
      "read": 256,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -15805,7 +15810,7 @@
    "kind": "skill",
    "official": 1,
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "chat",
@@ -15819,7 +15824,7 @@
     "Cria jogos 2D que rodam no navegador do PC e do celular",
     "Ajuda a migrar jogos do Phaser 3 para o Phaser 4"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 2,
    "need": [
@@ -15953,8 +15958,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 1500,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "6ec1b74c19b97045f2df23f7a3658fcd15d81ace",
@@ -15980,7 +15985,7 @@
    "repo": "img2threejs/img2threejs",
    "kind": "skill",
    "cats": [
-    "jogos"
+    "games"
    ],
    "env": [
     "ccpc"
@@ -15992,7 +15997,7 @@
     "Monta o modelo com partes e pivôs prontos para animar",
     "Compara o resultado com a imagem e corrige até ficar parecido"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -16084,8 +16089,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 145,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -16095,8 +16100,8 @@
    "repo": "mobile-next/mobile-mcp",
    "kind": "mcp",
    "cats": [
-    "jogos",
-    "codigo"
+    "games",
+    "code"
    ],
    "env": [
     "ccpc"
@@ -16108,7 +16113,7 @@
     "Toca, desliza e digita na tela como uma pessoa faria",
     "Tira prints, grava a tela e lê os logs e relatórios de falha"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -16403,8 +16408,8 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 28,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -16415,7 +16420,7 @@
    "kind": "app",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -16427,7 +16432,7 @@
     "Desenha gráficos do fluxo do programa para facilitar a análise",
     "Aceita scripts em Java ou Python para automatizar a análise"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "open",
@@ -16540,8 +16545,8 @@
      "binaries": 6,
      "otherSource": 14726,
      "read": 229,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "9b9a220484fd71b5b0f7ab0d6a97dfd8efd9e3d7",
@@ -16567,7 +16572,7 @@
    "repo": "LaurieWired/GhidraMCP",
    "kind": "mcp",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -16579,7 +16584,7 @@
     "Lista funções, classes, importações e exportações do programa",
     "Renomeia funções e dados sem nome para o código ficar legível"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -16680,8 +16685,8 @@
      "binaries": 1,
      "otherSource": 12,
      "read": 7,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -16692,7 +16697,7 @@
    "kind": "mcp",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -16704,7 +16709,7 @@
     "Decompila, renomeia e comenta o código e salva no banco do IDA",
     "Responde sobre o que está aberto no IDA da sua tela"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 1,
    "need": [
@@ -16722,9 +16727,9 @@
    "run": "Peça ao Claude Code: analise este arquivo no IDA. Para ele usar o IDA aberto na tela, instale também o plugin: uvx ida-hcli@0.29.0 plugin install ida-mcp@https://github.com/HexRaysSA/ida-mcp",
    "note": "Precisa do IDA 9.4 ou mais novo, pago (Pro, Home, Classroom ou OEM), com idalib e Python 3.11 ou mais novo. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "uses": [
-    "seguranca"
+    "security"
    ],
-   "access": "pago",
+   "access": "paid",
    "en": {
     "sub": "Official from Hex-Rays: Claude inside IDA",
     "what": "The official connector for IDA, the professional decompiler. Claude opens the file in IDA, with or without the window, decompiles, renames and comments through scripts and saves it to the IDA database.",
@@ -16808,8 +16813,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 22,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     },
     "changes": {
      "from": "44a412a36369e08b2b1a5c2ea93616aab03ddcbf",
@@ -16835,7 +16840,7 @@
    "repo": "WerWolv/ImHex",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -16847,7 +16852,7 @@
     "Decodifica a estrutura de arquivos com padrões prontos ou escritos por você",
     "Compara arquivos e mostra gráficos de entropia para achar partes cifradas ou comprimidas"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -16943,8 +16948,8 @@
      "binaries": 0,
      "otherSource": 734,
      "read": 0,
-     "coverage": "nenhuma",
-     "source": "fora"
+     "coverage": "none",
+     "source": "outside"
     }
    }
   },
@@ -16954,7 +16959,7 @@
    "repo": "horsicq/Detect-It-Easy",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -16966,7 +16971,7 @@
     "Detecta se o programa está compactado ou protegido",
     "Analisa vários arquivos de uma vez pela versão de terminal"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -17055,8 +17060,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 22,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -17067,7 +17072,7 @@
    "kind": "cli",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -17079,7 +17084,7 @@
     "Mostra os endereços do código onde cada capacidade aparece",
     "Mostra os resultados dentro da Ghidra, do IDA ou no navegador"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "open",
@@ -17168,8 +17173,8 @@
      "binaries": 0,
      "otherSource": 17,
      "read": 188,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -17179,7 +17184,7 @@
    "repo": "x64dbg/x64dbg",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -17191,7 +17196,7 @@
     "Mostra a memória, os registradores e o gráfico do código",
     "Aceita plugins que adicionam novas funções"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "os": {
     "win": 1,
@@ -17206,7 +17211,7 @@
    "run": "Abra o x96dbg.exe e carregue o programa.",
    "note": "Rode programas desconhecidos só numa máquina virtual. Use só em software seu ou com permissão, para segurança, estudo ou compatibilidade; respeite licenças, termos e a lei.",
    "uses": [
-    "seguranca"
+    "security"
    ],
    "en": {
     "sub": "Free debugger for Windows programs",
@@ -17288,8 +17293,8 @@
      "binaries": 3,
      "otherSource": 735,
      "read": 311,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -17299,7 +17304,7 @@
    "repo": "duty1g/x64dbg-mcp-server",
    "kind": "mcp",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -17311,7 +17316,7 @@
     "Lê a memória, os registradores e a pilha de chamadas",
     "Desmonta funções e explica o que o programa faz enquanto roda"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 3,
    "need": [
@@ -17335,7 +17340,7 @@
    "risk": "Dá ao Claude o controle de um depurador que lê e muda a memória de programas. Rode programas desconhecidos só numa máquina virtual, e só software seu ou com permissão.",
    "network": "Por padrão, o servidor do plugin escuta em toda a rede (0.0.0.0): outro computador da sua rede poderia controlar o depurador. Antes de usar, abra Plugins > x64dbg-MCP Server > Configure MCP Server..., troque o endereço para 127.0.0.1 e não compartilhe o token.",
    "uses": [
-    "seguranca"
+    "security"
    ],
    "en": {
     "sub": "Claude debugs programs in x64dbg",
@@ -17816,8 +17821,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 1,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -17828,7 +17833,7 @@
    "kind": "cli",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -17840,7 +17845,7 @@
     "Depura programas e edita arquivos para corrigir bytes",
     "Decompila código com plugins como r2ghidra e aceita scripts"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "os": {
     "win": 0,
@@ -17861,7 +17866,7 @@
     ]
    },
    "uses": [
-    "seguranca"
+    "security"
    ],
    "en": {
     "sub": "Reverse engineering toolkit for the terminal",
@@ -17936,8 +17941,8 @@
      "binaries": 0,
      "otherSource": 2048,
      "read": 168,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "changes": {
      "from": "a0f8fab815d428302fae10605960bc1a78794233",
@@ -17964,7 +17969,7 @@
    "kind": "mcp",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -17976,7 +17981,7 @@
     "Lê o código desmontado e decompilado para explicar o programa",
     "Tem modo só leitura e sandbox para limitar o que o Claude pode fazer"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 2,
    "need": [
@@ -18071,8 +18076,8 @@
      "binaries": 0,
      "otherSource": 23,
      "read": 10,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -18082,7 +18087,7 @@
    "repo": "skylot/jadx",
    "kind": "app",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -18094,7 +18099,7 @@
     "Decodifica o manifesto e os recursos do app",
     "Busca no código e mostra onde cada função é usada"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "i": {
     "t": "open",
@@ -18213,8 +18218,8 @@
      "binaries": 5,
      "otherSource": 1301,
      "read": 1,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -18224,7 +18229,7 @@
    "repo": "zinja-coder/jadx-ai-mcp",
    "kind": "mcp",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -18236,7 +18241,7 @@
     "Renomeia nomes ofuscados e deixa comentários no projeto",
     "Ajuda a achar senhas expostas e usos inseguros de API no código"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -18492,8 +18497,8 @@
      "binaries": 0,
      "otherSource": 17,
      "read": 0,
-     "coverage": "nenhuma",
-     "source": "fora"
+     "coverage": "none",
+     "source": "outside"
     }
    }
   },
@@ -18503,7 +18508,7 @@
    "repo": "SimoneAvogadro/android-reverse-engineering-skill",
    "kind": "plugin",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -18515,7 +18520,7 @@
     "Segue o caminho das telas até as chamadas de rede do app",
     "Documenta os endereços da API e o jeito de autenticar"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -18613,8 +18618,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 20,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -18624,7 +18629,7 @@
    "repo": "iBotPeaches/Apktool",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -18636,7 +18641,7 @@
     "Mostra o código do app em smali para estudar e ajustar",
     "Remonta o app depois das mudanças, para traduzir ou adaptar"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "open",
@@ -18739,8 +18744,8 @@
      "binaries": 35,
      "otherSource": 89,
      "read": 2,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -18750,7 +18755,7 @@
    "repo": "frida/frida",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -18762,7 +18767,7 @@
     "Mostra as funções chamadas e os dados trocados, sem o código-fonte",
     "Funciona com apps de Android, iPhone, Windows, Mac e Linux"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "need": [
     "uv"
@@ -18854,8 +18859,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 3,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -18865,7 +18870,7 @@
    "repo": "sensepost/objection",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -18877,7 +18882,7 @@
     "Explora os arquivos e a memória do app",
     "Testa proteções do app, como o certificate pinning"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "need": [
     "uv"
@@ -18892,7 +18897,7 @@
    "advanced": 1,
    "risk": "Testa como passar por cima das proteções de apps, como o certificate pinning, e pede o Frida num aparelho com root. Use só em apps seus ou com autorização por escrito, num aparelho de teste, nunca no seu celular do dia a dia.",
    "uses": [
-    "seguranca"
+    "security"
    ],
    "en": {
     "sub": "Security testing for mobile apps",
@@ -18978,8 +18983,8 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 133,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -18989,7 +18994,7 @@
    "repo": "mitmproxy/mitmproxy",
    "kind": "cli",
    "cats": [
-    "codigo",
+    "code",
     "sites"
    ],
    "env": [
@@ -19002,7 +19007,7 @@
     "Tem uma interface web, o mitmweb, para ver o tráfego ao vivo",
     "Salva a captura para analisar depois"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "one",
@@ -19120,8 +19125,8 @@
      "binaries": 1,
      "otherSource": 75,
      "read": 321,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -19131,7 +19136,7 @@
    "repo": "alufers/mitmproxy2swagger",
    "kind": "cli",
    "cats": [
-    "codigo",
+    "code",
     "sites"
    ],
    "env": [
@@ -19144,7 +19149,7 @@
     "Gera a documentação OpenAPI da API que o app usa",
     "Deixa escolher quais endereços entram na documentação"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "need": [
     "uv"
@@ -19191,7 +19196,7 @@
     "size": 8984
    },
    "security": {
-    "level": "atencao",
+    "level": "warning",
     "checkedAt": "2026-12-09",
     "checks": [
      {
@@ -19230,7 +19235,7 @@
     "findings": [
      {
       "id": "sem-licenca",
-      "level": "atencao"
+      "level": "warning"
      }
     ],
     "commit": "f432acafa5907258f0f529ff582c75fefdca00d7",
@@ -19242,8 +19247,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 13,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     },
     "reviewed": {
      "level": "ok",
@@ -19258,7 +19263,7 @@
    "repo": "kalil0321/reverse-api-engineer",
    "kind": "skill",
    "cats": [
-    "codigo",
+    "code",
     "sites"
    ],
    "env": [
@@ -19271,7 +19276,7 @@
     "Escreve um cliente da API em Python, TypeScript e outras linguagens",
     "Funciona como skill no Claude Code ou como comando no terminal"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 1,
    "need": [
@@ -19369,8 +19374,8 @@
      "binaries": 0,
      "otherSource": 24,
      "read": 58,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -19381,7 +19386,7 @@
    "kind": "app",
    "official": 1,
    "cats": [
-    "codigo",
+    "code",
     "sites"
    ],
    "env": [
@@ -19394,7 +19399,7 @@
     "Repete e altera requisições para ver como o servidor responde",
     "Traz um navegador próprio, já configurado para os testes"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "i": {
     "t": "open",
@@ -19489,8 +19494,8 @@
      "binaries": 2,
      "otherSource": 27,
      "read": 3,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -19501,7 +19506,7 @@
    "kind": "mcp",
    "official": 1,
    "cats": [
-    "codigo",
+    "code",
     "sites"
    ],
    "env": [
@@ -19514,7 +19519,7 @@
     "Envia requisições e abre abas no Repeater para testar",
     "Ajuda a achar falhas de segurança no seu site"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -19613,8 +19618,8 @@
      "binaries": 2,
      "otherSource": 27,
      "read": 3,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -19624,7 +19629,7 @@
    "repo": "ReFirmLabs/binwalk",
    "kind": "cli",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "app"
@@ -19636,7 +19641,7 @@
     "Extrai o sistema de arquivos de dentro de firmwares, como os de roteador",
     "Ajuda a achar partes comprimidas ou cifradas"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "os": {
     "win": 0,
@@ -19728,8 +19733,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 234,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -19740,7 +19745,7 @@
    "kind": "mcp",
    "official": 1,
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccpc"
@@ -19752,7 +19757,7 @@
     "Sugere a ferramenta certa para cada tipo de arquivo",
     "Monta um relatório com o que foi encontrado"
    ],
-   "lvl": "Avançado",
+   "lvl": "advanced",
    "req": {},
    "ctx": 2,
    "need": [
@@ -19954,8 +19959,8 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 91,
-     "coverage": "completa",
-     "source": "fora"
+     "coverage": "full",
+     "source": "outside"
     }
    }
   },
@@ -19965,7 +19970,7 @@
    "repo": "ljagiello/ctf-skills",
    "kind": "skill",
    "cats": [
-    "codigo"
+    "code"
    ],
    "env": [
     "ccweb",
@@ -19978,7 +19983,7 @@
     "Cobre engenharia reversa, criptografia, forense e web",
     "Gera um relatório explicando a solução do desafio"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -20079,8 +20084,8 @@
      "binaries": 0,
      "otherSource": 2,
      "read": 40,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -20106,7 +20111,7 @@
     "Lista concorrentes e fontes e salva um relatório datado, para comparar com o da próxima vez",
     "Opcional: pergunta ao ChatGPT, Gemini e Perplexity com a sua chave de API (cobrada pela empresa da IA)"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -20153,7 +20158,7 @@
     "size": 160266
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -20192,16 +20197,16 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "scripts/security-rules.mjs"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "scripts/security-rules.mjs"
      },
      {
@@ -20216,11 +20221,11 @@
      "binaries": 0,
      "otherSource": 250,
      "read": 408,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "A skill é um único arquivo de instruções (skills/brand-in-ai-answers/SKILL.md), sem script. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
      "noteEn": "The skill is a single instruction file (skills/brand-in-ai-answers/SKILL.md), with no script. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
@@ -20245,7 +20250,7 @@
     "Gera ou revisa o llms.txt e os dados estruturados (schema) do site",
     "Monta um relatório em markdown com o que corrigir primeiro"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "ctx": 2,
    "need": [
@@ -20337,7 +20342,7 @@
      "binaries": 0,
      "otherSource": 0,
      "read": 32,
-     "coverage": "completa",
+     "coverage": "full",
      "source": "repo"
     }
    }
@@ -20363,7 +20368,7 @@
     "Mostra cada corte com início, fim, duração, motivo e a frase de abertura dita no vídeo",
     "Corta com o ffmpeg só os cortes que você aprovar, em arquivos novos, sem mexer no original"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "from": "whisper"
    },
@@ -20412,7 +20417,7 @@
     "size": 160266
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -20451,16 +20456,16 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "scripts/security-rules.mjs"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "scripts/security-rules.mjs"
      },
      {
@@ -20475,11 +20480,11 @@
      "binaries": 0,
      "otherSource": 250,
      "read": 408,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "A skill é um único arquivo de instruções (skills/video-cuts/SKILL.md), sem script. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
      "noteEn": "The skill is a single instruction file (skills/video-cuts/SKILL.md), with no script. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
@@ -20492,7 +20497,7 @@
    "kind": "cli",
    "cats": [
     "video",
-    "legenda"
+    "captions"
    ],
    "env": [
     "app"
@@ -20505,7 +20510,7 @@
     "Exporta a edição para Premiere, DaVinci Resolve, Final Cut, Shotcut e Kdenlive",
     "Transcreve a fala em SRT com um modelo do whisper.cpp baixado à parte"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {},
    "models": 1,
    "offline": 1,
@@ -20593,8 +20598,8 @@
      "binaries": 0,
      "otherSource": 3,
      "read": 8,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     }
    }
   },
@@ -20606,7 +20611,7 @@
    "house": 1,
    "cats": [
     "video",
-    "voz",
+    "voice",
     "youtube"
    ],
    "env": [
@@ -20620,7 +20625,7 @@
     "Monta e renderiza o vídeo vertical com o Remotion, com legendas tiradas do roteiro",
     "Põe o selo \"Feito com IA\" na tela do começo ao fim e confere os quadros antes de renderizar"
    ],
-   "lvl": "Médio",
+   "lvl": "medium",
    "req": {
     "from": "kokoro"
    },
@@ -20669,7 +20674,7 @@
     "size": 160266
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -20708,16 +20713,16 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "scripts/security-rules.mjs"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "scripts/security-rules.mjs"
      },
      {
@@ -20732,11 +20737,11 @@
      "binaries": 0,
      "otherSource": 250,
      "read": 408,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "A skill é um único arquivo de instruções (skills/ugc-video-ad/SKILL.md), sem script: o pequeno programa de narração que ela mostra é escrito pelo Claude na pasta do anúncio, à vista do usuário. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
      "noteEn": "The skill is a single instruction file (skills/ugc-video-ad/SKILL.md), with no script: the small voiceover program it shows is written by Claude in the ad's folder, where the user sees it. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
@@ -20764,7 +20769,7 @@
     "Monta a lista de fotos, com a principal em fundo branco feita com o rembg no seu PC",
     "Escreve um roteiro de vídeo vertical de 15 a 30 segundos e põe o selo \"Feito com IA\" no que for de IA"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -20811,7 +20816,7 @@
     "size": 160266
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -20850,16 +20855,16 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "scripts/security-rules.mjs"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "scripts/security-rules.mjs"
      },
      {
@@ -20874,11 +20879,11 @@
      "binaries": 0,
      "otherSource": 250,
      "read": 408,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "A skill é um único arquivo de instruções (skills/marketplace-listing/SKILL.md), sem script: o pequeno programa que põe a foto em fundo branco é escrito pelo Claude na pasta do anúncio, à vista do usuário. Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
      "noteEn": "The skill is a single instruction file (skills/marketplace-listing/SKILL.md), with no script: the small program that puts the photo on a white background is written by Claude in the listing's folder, where the user sees it. The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
@@ -20905,7 +20910,7 @@
     "Oferece uma pessoa em toda resposta e deixa com você reclamação, reembolso, troca e defeito",
     "Transcreve no seu PC os áudios do WhatsApp com o Whisper e monta respostas rápidas"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -20952,7 +20957,7 @@
     "size": 160266
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -20991,16 +20996,16 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "scripts/security-rules.mjs"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "scripts/security-rules.mjs"
      },
      {
@@ -21015,11 +21020,11 @@
      "binaries": 0,
      "otherSource": 250,
      "read": 408,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "A skill é um único arquivo de instruções, sem script: o comando do Whisper que ela mostra roda só depois que o usuário aprova (skills/customer-replies/SKILL.md). Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
      "noteEn": "The skill is a single instruction file, with no script: the Whisper command it shows runs only after the user approves it (skills/customer-replies/SKILL.md). The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
@@ -21046,7 +21051,7 @@
     "Mostra a validade, a forma de pagamento e o aviso \"Orçamento, não é nota fiscal\"",
     "Gera um arquivo Markdown e uma página para salvar em PDF pelo navegador"
    ],
-   "lvl": "Fácil",
+   "lvl": "easy",
    "req": {},
    "ctx": 1,
    "need": [
@@ -21093,7 +21098,7 @@
     "size": 160266
    },
    "security": {
-    "level": "risco",
+    "level": "risk",
     "checkedAt": "2026-12-12",
     "checks": [
      {
@@ -21132,16 +21137,16 @@
     "findings": [
      {
       "id": "novo",
-      "level": "atencao"
+      "level": "warning"
      },
      {
       "id": "ofuscado",
-      "level": "risco",
+      "level": "risk",
       "file": "scripts/security-rules.mjs"
      },
      {
       "id": "credenciais",
-      "level": "atencao",
+      "level": "warning",
       "file": "scripts/security-rules.mjs"
      },
      {
@@ -21156,11 +21161,11 @@
      "binaries": 0,
      "otherSource": 250,
      "read": 408,
-     "coverage": "parcial",
-     "source": "fora"
+     "coverage": "partial",
+     "source": "outside"
     },
     "reviewed": {
-     "level": "atencao",
+     "level": "warning",
      "note": "A skill é um arquivo de instruções e um script, skills/quote-builder/scripts/quote.mjs, que usa só os módulos do próprio Node, lê o arquivo de fatos e o pedido, escreve dois arquivos novos sem nunca substituir um que existe e não acessa a rede (skills/quote-builder/SKILL.md). Os alertas de código ofuscado e de credenciais vêm de scripts/security-rules.mjs, o arquivo com os padrões que a própria análise do catálogo procura: ele lista esses padrões como texto para encontrá-los nos outros projetos. A instalação copia só a pasta da skill. Fica em atenção, como todo projeto novo com poucas estrelas, inclusive os da casa.",
      "noteEn": "The skill is an instruction file and one script, skills/quote-builder/scripts/quote.mjs, that uses only Node's own modules, reads the facts file and the request, writes two new files without ever replacing one that exists and makes no network request (skills/quote-builder/SKILL.md). The obfuscated-code and credentials alerts come from scripts/security-rules.mjs, the file with the patterns the catalog scan itself looks for: it lists those patterns as text to find them in other projects. The install copies only the skill folder. It stays at caution, like every new project with few stars, in-house ones included."
     }
@@ -21235,7 +21240,7 @@
    "id": "canal",
    "name": "Fábrica de vídeos do canal",
    "goal": "Vídeo explicativo com narração, imagens e animação a partir de um roteiro.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Tem um canal? Roteiro, narração e animação saindo direto do Claude Code.",
    "mods": [
     "kokoro",
@@ -21334,7 +21339,7 @@
    "id": "shorts",
    "name": "Shorts no automático",
    "goal": "Vídeo curto a partir de um tema, com narração em português, referências baixadas e legendas.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Shorts e Reels no piloto automático: roteiro, voz, legenda e corte.",
    "mods": [
     "moneyprinterturbo",
@@ -21354,7 +21359,7 @@
    "id": "local-video-cuts",
    "name": "Cortes de vídeo no seu PC",
    "goal": "Transcrever um vídeo no seu PC e receber sugestões de cortes com início, fim e a frase de abertura, para shorts, melhores momentos ou tirar os silêncios. O site e o gerenciador dizem se o seu PC aguenta a transcrição.",
-   "theme": "midia",
+   "theme": "media",
    "house": 1,
    "pitch": "Tem um vídeo longo e quer cortes? O Claude transcreve no seu PC, sugere os trechos e só corta o que você aprovar.",
    "mods": [
@@ -21374,7 +21379,7 @@
    "id": "ugc-ad-made-with-ai",
    "name": "Anúncio em vídeo estilo UGC, feito com IA",
    "goal": "Fazer no seu PC um anúncio vertical de 15 a 45 segundos para o seu produto, com roteiro, narração e legendas, usando só as suas fotos e vídeos e os fatos que você der. O vídeo sempre diz que foi feito com IA, do começo ao fim. O Remotion é grátis para pessoas e empresas com até 3 funcionários; empresas maiores precisam da licença paga dele.",
-   "theme": "midia",
+   "theme": "media",
    "house": 1,
    "pitch": "Tem um produto e algumas fotos dele? O Claude escreve, narra e monta um anúncio curto no seu PC, com o selo \"Feito com IA\" na tela.",
    "mods": [
@@ -21394,7 +21399,7 @@
    "id": "marketplace-product-listing",
    "name": "Anúncio pronto para Shopee e Mercado Livre",
    "goal": "Escrever o anúncio do seu produto para a Shopee e o Mercado Livre, com título, atributos, descrição, palavras-chave, lista de fotos e roteiro de vídeo, só com os fatos que você der. A foto principal sai em fundo branco com o rembg no seu PC, e o que for feito com IA leva o selo \"Feito com IA\". Não usa API paga, e nada garante vendas.",
-   "theme": "midia",
+   "theme": "media",
    "house": 1,
    "pitch": "Vende na Shopee ou no Mercado Livre? O Claude escreve o anúncio dentro das regras de cada um e marca o que falta confirmar.",
    "mods": [
@@ -21452,7 +21457,7 @@
    "id": "legendas",
    "name": "Legendas e tradução",
    "goal": "Transcreve, legenda e traduz vídeos, e separa a voz da trilha para dublar sem perder a música.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Legende e traduza qualquer vídeo em minutos, sem pagar por minuto.",
    "mods": [
     "buzz",
@@ -21471,7 +21476,7 @@
    "id": "dublagem",
    "name": "Dublagem com a voz original",
    "goal": "O vídeo em outro idioma, com a voz e a boca do apresentador.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Dublagem para outro idioma mantendo a voz original de quem fala.",
    "mods": [
     "voicestudio",
@@ -21489,7 +21494,7 @@
    "id": "apresentador",
    "name": "Apresentador virtual",
    "goal": "Um avatar seu falando o roteiro, sem precisar gravar.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Um apresentador virtual que fala o seu texto com a sua voz.",
    "mods": [
     "voicebox",
@@ -21507,7 +21512,7 @@
    "id": "clipe",
    "name": "Clipe com música própria",
    "goal": "Música original, cenas geradas e letra animada.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Faça a música e o clipe com IA, do refrão à animação.",
    "mods": [
     "ace-step",
@@ -21526,7 +21531,7 @@
    "id": "imagem",
    "name": "Estúdio de imagem completo",
    "goal": "Gera imagens com os melhores apps, aumenta a resolução e tira o fundo em lote.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Gere, amplie e recorte imagens no seu PC, sem assinatura.",
    "mods": [
     "stability-matrix",
@@ -21545,7 +21550,7 @@
    "id": "video-modesto",
    "name": "Vídeo com IA em placa modesta",
    "goal": "Anima imagens e rostos em placas de 6 a 8 GB e melhora a qualidade no final.",
-   "theme": "midia",
+   "theme": "media",
    "pitch": "Vídeo com IA mesmo com uma placa de vídeo modesta.",
    "mods": [
     "framepack",
@@ -21564,7 +21569,7 @@
    "id": "jogos-roblox",
    "name": "Jogos de Roblox",
    "goal": "O Roblox Studio ligado ao Claude Code: ele escreve os scripts em Luau, monta o mapa, gera modelos 3D e testa no modo Play. Com skills de Roblox e o Rojo para guardar tudo em arquivos.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Quer criar seus jogos de Roblox? Este pack liga o Claude ao Roblox Studio para ele programar, montar e testar com você.",
    "mods": [
     "roblox-studio",
@@ -21584,7 +21589,7 @@
    "id": "jogos-unity",
    "name": "Jogos na Unity",
    "goal": "O plugin oficial da Unity e o MCP for Unity: o Claude cria o projeto, mexe no editor e escreve o C#, com skills de jogos e um time de agentes. Serve para PC e celular.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Quer criar jogos na Unity, para PC ou celular? Este pack traz o plugin oficial da Unity e deixa o Claude mexer no editor por você.",
    "mods": [
     "unity",
@@ -21604,7 +21609,7 @@
    "id": "jogos-unreal",
    "name": "Jogos na Unreal",
    "goal": "O plugin oficial da Epic liga o Claude ao Unreal Editor, com centenas de ferramentas para atores, Blueprints, materiais e efeitos. Com skills de Unreal, um time de agentes e o Blender para os modelos 3D.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Quer criar jogos na Unreal Engine? Este pack traz o plugin oficial da Epic e coloca o Claude dentro do editor.",
    "mods": [
     "unreal",
@@ -21624,7 +21629,7 @@
    "id": "jogos-godot",
    "name": "Jogos na Godot, do PC ao celular",
    "goal": "A Godot, grátis e leve, com o Claude no controle: ele cria as cenas, roda o jogo, lê os erros e mexe na cena aberta. O jogo sai para PC e Android, e o Claude testa no seu celular.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Quer criar jogos grátis para PC e celular? Este pack junta a Godot e o Claude, do primeiro protótipo ao teste no Android.",
    "mods": [
     "godot",
@@ -21645,7 +21650,7 @@
    "id": "jogo",
    "name": "Jogo no navegador",
    "goal": "Jogos 2D com Phaser e 3D com Three.js, com modelos 3D feitos em código e menus bonitos. O Claude abre o jogo no Chrome, lê os erros e testa antes de você publicar.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Quer criar um jogo que roda no navegador? Este pack leva você do zero ao jogável.",
    "mods": [
     "threejs-game",
@@ -21666,7 +21671,7 @@
    "id": "jogos-arte",
    "name": "Arte, 3D e som para jogos",
    "goal": "Modelos 3D no Blender e a partir de uma foto, pixel art no Aseprite, imagens e sprites sem fundo, e música e efeitos sonoros gerados no seu PC.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Quer criar a arte e o som do seu jogo? Este pack faz modelos 3D, sprites, músicas e efeitos sonoros com IA, no seu PC.",
    "mods": [
     "blender-mcp",
@@ -21688,7 +21693,7 @@
    "id": "games-agentes",
    "name": "Estúdio de games com agentes",
    "goal": "Um time de agentes para fazer o seu jogo, skills para cada motor e mods para jogos que você já tem.",
-   "theme": "jogos",
+   "theme": "games",
    "pitch": "Monte um estúdio de games com agentes: designer, programador e testador trabalhando juntos.",
    "mods": [
     "game-studios",
@@ -21786,7 +21791,7 @@
    "id": "reversa-pc",
    "name": "Programas do PC por dentro",
    "goal": "Entender o que um programa, um binário ou um executável de Windows, Mac ou Linux faz: o Claude lê o código decompilado na Ghidra, o capa lista o que ele consegue fazer e o Detect It Easy mostra compilador e proteções.",
-   "theme": "reversa",
+   "theme": "reverse",
    "pitch": "Quer entender como um programa funciona por dentro? Este pack põe o Claude para ler o código dele com você.",
    "mods": [
     "ghidra",
@@ -21810,7 +21815,7 @@
    "id": "reversa-android",
    "name": "Apps Android por dentro",
    "goal": "Abrir um APK, ler o código com o Claude, descobrir as APIs que o app usa e observar o app rodando no celular ou no emulador.",
-   "theme": "reversa",
+   "theme": "reverse",
    "pitch": "Quer entender como um app Android funciona e com quem ele conversa? Este pack abre o APK e o Claude explica o código.",
    "mods": [
     "jadx",
@@ -21834,7 +21839,7 @@
    "id": "reversa-web",
    "name": "Sites e APIs por dentro",
    "goal": "Ver o tráfego de sites e apps, documentar APIs que não têm documentação e testar a segurança do seu próprio site com a Burp Suite e o Claude.",
-   "theme": "reversa",
+   "theme": "reverse",
    "pitch": "Quer descobrir a API que um site ou app usa, mesmo sem documentação? Este pack captura o tráfego e o Claude escreve a API.",
    "mods": [
     "mitmproxy",
@@ -21859,7 +21864,7 @@
    "id": "reversa-firmware",
    "name": "Firmware e aparelhos por dentro",
    "goal": "Extrair o conteúdo do firmware de roteadores, câmeras e placas, ver os bytes no ImHex e deixar o Claude analisar o código na Ghidra e no radare2.",
-   "theme": "reversa",
+   "theme": "reverse",
    "pitch": "Quer ver o que roda dentro do seu roteador ou da sua placa? Este pack abre o firmware e o Claude explica o código.",
    "mods": [
     "binwalk",
@@ -21883,7 +21888,7 @@
    "id": "reversa-ctf",
    "name": "CTF e análise de malware",
    "goal": "Treinar segurança em desafios de CTF e analisar arquivos suspeitos com segurança, num laboratório REMnux isolado, com o Claude como parceiro.",
-   "theme": "reversa",
+   "theme": "reverse",
    "pitch": "Quer aprender segurança na prática? Este pack faz do Claude o seu parceiro de CTF e de laboratório de malware.",
    "mods": [
     "ctf-skills",

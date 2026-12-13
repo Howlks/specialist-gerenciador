@@ -62,11 +62,11 @@ test('a package finding shows its package and up to 5 advisory ids, as on the si
     const m = boot.catalog.items.find((x) => x.security)!
     const advisories = ['GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'CVE-2026-0005']
     const findings = [
-      { id: 'pacote-vulneravel', level: 'atencao' as const, package: 'left-pad', advisories },
+      { id: 'pacote-vulneravel', level: 'warning' as const, package: 'left-pad', advisories },
       { id: 'pacote-recente', level: 'info' as const, package: 'novo-pacote' },
-      { id: 'hooks', level: 'atencao' as const, file: 'hooks/hooks.json' },
+      { id: 'hooks', level: 'warning' as const, file: 'hooks/hooks.json' },
     ]
-    return <SecuritySection item={{ ...m, security: { ...m.security!, level: 'atencao', findings } }} />
+    return <SecuritySection item={{ ...m, security: { ...m.security!, level: 'warning', findings } }} />
   })
   const codes = [...document.querySelectorAll('code')].map((c) => c.textContent)
   expect(codes).toEqual(['left-pad', 'GHSA-aaaa-bbbb-cccc', 'CVE-2026-0001', 'CVE-2026-0002', 'CVE-2026-0003', 'CVE-2026-0004', 'hooks/hooks.json', 'novo-pacote'])

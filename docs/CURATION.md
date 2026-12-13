@@ -68,9 +68,9 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 - A held commit shows in the run log as `>  <repo> · retido <7 hex> (<finding> <file>)` and stays in the repository's `history`. Read the finding. If it is a false alarm, add the full commit to `release` in the review of one of the repository's items in `data/security-review.json` (for example `"release": ["<40 hex>"]`, next to `level` and `note`): its findings no longer hold that commit nor a later one with the same finding. If it is real, take the item out of the catalog.
 - To block an item without taking it out of the catalog, add `"blocked": true` to its review in `data/security-review.json`, with the reason in `note` and `noteEn`: the screens show it after "Bloqueado pela curadoria" ("Blocked by curation"). `level` is optional; without it the seal keeps the scan's level. A blocked item stays in the catalog and in its packs, its install plan has no steps, and the site, the manager, the terminal and the connector do not install it. Remove the field to unblock it (`docs/specs/planned/security-phase-2.md` R13).
 - After a rules change (`RULES_VERSION`), only HEAD is read again. A released commit that is no longer HEAD keeps the findings of the old rules, and a finding only the new rules see holds every newer commit. Before the merge, review the items whose seal changed, and after the run look for `retido` lines: release the false alarms with `release`.
-- Each reading also counts what it did not read (`reading`: files over 300 KB, files past the 1,500 cut, binaries and code in languages the patterns do not cover), and the catalog shows it as `security.reading` with `coverage` (`completa`, `parcial` or `nenhuma`) and `source` (`repo` when the install copies the repository, `fora` when it installs a package or program from elsewhere). A repository above `curadoria.limiteTamanhoKb` (KB, in `data/config.json`) is not cloned and shows as `skipped`.
+- Each reading also counts what it did not read (`reading`: files over 300 KB, files past the 1,500 cut, binaries and code in languages the patterns do not cover), and the catalog shows it as `security.reading` with `coverage` (`full`, `partial` or `none`) and `source` (`repo` when the install copies the repository, `outside` when it installs a package or program from elsewhere). A repository above `curadoria.limiteTamanhoKb` (KB, in `data/config.json`) is not cloned and shows as `skipped`.
 - When the released commit moves, `released.changes` (and `security.changes` in the catalog) summarizes what changed since the previous released commit: instruction files and lines, files added and removed, new or changed `package.json` scripts, the `allowed-tools` entries and hook events it starts to ask for (`access`) and new finding ids. Read it before trusting a release of an item that changed its instructions, its install scripts or what it asks for.
-- After rules 4 (every item read, Go, Ruby, Rust, PHP, `package.json` install scripts and binaries), run `node scripts/security.mjs --forcar` locally once, commit the new `data/security.json` in the pull request and review the items that move to `risco` or `atencao` before the merge.
+- After rules 4 (every item read, Go, Ruby, Rust, PHP, `package.json` install scripts and binaries), run `node scripts/security.mjs --forcar` locally once, commit the new `data/security.json` in the pull request and review the items that move to `risk` or `warning` before the merge.
 
 ## Format of a project
 
@@ -84,7 +84,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
  "env": ["app"],
  "sub": "IA no seu PC, de graça",
  "what": "Uma ou duas frases sobre o que faz, para quem não é técnico.",
- "lvl": "Fácil",
+ "lvl": "easy",
  "req": { "v": 0, "r": 8, "ram": 16, "gpu": "any", "cpu": 1 },
  "models": 1,
  "need": [],
@@ -98,7 +98,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 | `kind` | Type: `plugin`, `mod`, `skill`, `mcp`, `app`, `lib` or `cli` |
 | `cats` | Categories (list in `categories` at the start of the file) |
 | `env` | Where it works: `chat` (Claude in the browser), `ccweb` (Claude Code on the web), `ccpc` (Claude Code on the PC), `app` (program on the PC) |
-| `lvl` | Level: `Fácil`, `Médio` or `Avançado`, written exactly like a key of `en.levels` (the validator refuses any other value, so the English site always translates it) |
+| `lvl` | Level: `easy`, `medium` or `advanced`, written exactly like a key of `levels` (the Portuguese name) and of `en.levels` (the validator refuses any other value) |
 | `req` | GPU: `v` minimum and `r` ideal in GB, `ram` in GB, `gpu` (`nvidia`, `nv+apple` or `any`), `cpu: 1` if it runs on the processor, `cpuFast: 1` if it runs well on it |
 | `os` | Only when a system is missing, for example `{ "mac": 0 }` |
 | `need` | What the installer puts in first: `git`, `uv`, `node`, `ffmpeg`, `espeak`, `docker`, `claude` |
@@ -141,7 +141,7 @@ The **Catalog security** Action reads the repository of every catalog item, of a
 
 | Field | What it is |
 |---|---|
-| `theme` | One of the themes in `themes` at the start of the file: `terminal`, `jogos`, `design`, `midia`, `dev`, `local`, `reversa` (advanced use only) or `reference` (reference setups only). The site and the manager filter the packs by it. |
+| `theme` | One of the themes in `themes` at the start of the file: `terminal`, `games`, `design`, `media`, `dev`, `local`, `reverse` (advanced use only) or `reference` (reference setups only). The site and the manager filter the packs by it. |
 | `pitch` | A short marketing line, highlighted on the pack card. |
 | `advanced`, `risk` | Advanced-use pack, with the pack's risk warning. See [Advanced use](#advanced-use). |
 | `en` | The name, the goal, the pitch and the `risk` in English. |
@@ -177,7 +177,7 @@ A skill made by Howlks lives in this repository, in `skills/<id>/SKILL.md`, and 
 
 1. **Folder.** `skills/<id>/SKILL.md` with `name: <id>` and a `description` in the front matter, and no `allowed-tools`. Examples go in `skills/<id>/examples/`.
 2. **Item.** `repo: "Howlks/specialist-gerenciador"`, `kind: "skill"`, `house: 1`, `need: ["node"]` and `"i": { "t": "cmd", "c": ["npx -y skills@1.9.1 add Howlks/specialist-gerenciador --skill <id> -a claude-code -g -y"] }`, with the texts in Portuguese and English like any item. It follows the same rules as the showcase, including the new-project warning.
-3. **Seal.** The scan reads the whole repository, and its own rules file gives findings. Add a review to `data/security-review.json` that names where they come from and keeps `"level": "atencao"`; an in-house item is never reviewed to `ok`.
+3. **Seal.** The scan reads the whole repository, and its own rules file gives findings. Add a review to `data/security-review.json` that names where they come from and keeps `"level": "warning"`; an in-house item is never reviewed to `ok`.
 4. **No promise.** No text of the skill, the item or its pack promises or guarantees a result; a sentence about a guarantee always negates it ("nada garante", "with no promise"). `tests/test-house-skills.mjs` checks it.
 5. **No cost.** No paid API, key or sign-in. An optional step that uses the user's own API key goes only through a CLI command the user runs in their own terminal, with a hidden prompt (as `brand-in-ai-answers` does with `geo ask`, `docs/specs/core/cli-geo-ask.md`); the skill never asks for a key and never runs it. Then run `npm run added` and `node --test tests/test-house-skills.mjs`.
 6. **Heavy work on the PC.** When the skill runs a local program that needs the GPU or memory (as `video-cuts` runs Whisper), set `"req": { "from": "<that item's id>" }`, so the site and the manager show that item's PC verdict on the skill. Keep `need: ["node"]`, put the program in the same pack and never let the skill install it.
@@ -187,7 +187,7 @@ A skill made by Howlks lives in this repository, in `skills/<id>/SKILL.md`, and 
 
 ## Advanced use
 
-Projects that can cause harm when used carelessly or without permission stay in the catalog marked as **advanced use**. Today these are the `reversa` theme (the 5 packs) and the items `remnux-mcp`, `ctf-skills`, `apktool`, `frida`, `objection`, `android-re`, `reverse-api`, `mitmproxy2swagger`, `universal-modder` and `x64dbg-mcp`.
+Projects that can cause harm when used carelessly or without permission stay in the catalog marked as **advanced use**. Today these are the `reverse` theme (the 5 packs) and the items `remnux-mcp`, `ctf-skills`, `apktool`, `frida`, `objection`, `android-re`, `reverse-api`, `mitmproxy2swagger`, `universal-modder` and `x64dbg-mcp`.
 
 ```json
 {

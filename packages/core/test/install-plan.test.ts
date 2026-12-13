@@ -10,7 +10,7 @@ const BASE = '/casa/ana/SpecialistAgent'
 
 function fakeCatalog(items: Record<string, unknown>[]): Catalog {
   const base = { version: 1, starThreshold: 500, categories: { codigo: 'Código' }, kinds: { app: 'Programa' }, environments: { app: { name: 'Programa no PC', short: 'Programa' } }, prerequisites: {} }
-  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'app', env: ['app'], cats: ['codigo'], gh: { stars: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs: [] }
+  const full = { ...base, items: items.map((m) => ({ name: String(m.id).toUpperCase(), repo: 'dono/' + m.id, kind: 'app', env: ['app'], cats: ['code'], gh: { stars: 1000 }, i: { t: 'info', msg: 'oi' }, ...m })), packs: [] }
   return normalizeCatalog(full as unknown as Catalog)
 }
 
@@ -27,9 +27,9 @@ it('an item skipped for a missing command does not pull a prerequisite', () => {
 
 it('notices: risk in the security analysis, only items not skipped, PyTorch, verdict none and the catalog star threshold', () => {
   const cat = fakeCatalog([
-    { id: 'arriscado', security: { level: 'risco' } },
-    { id: 'revisado', security: { level: 'risco', reviewed: { level: 'ok' } } },
-    { id: 'pulado', security: { level: 'risco' }, os: { win: 0 }, gh: { stars: 10 } },
+    { id: 'arriscado', security: { level: 'risk' } },
+    { id: 'revisado', security: { level: 'risk', reviewed: { level: 'ok' } } },
+    { id: 'pulado', security: { level: 'risk' }, os: { win: 0 }, gh: { stars: 10 } },
     { id: 'meio-novo', gh: { stars: 150 } },
     { id: 'torch', i: { t: 'repo', url: 'https://github.com/dono/torch', dir: 'torch', all: ['uv sync --extra {TORCH}'] } },
     { id: 'pesado', req: { v: 8, r: 8, ram: 16 } },
@@ -82,7 +82,7 @@ it('a blocked item has no steps, before any other check, in any AI (security-pha
 it('a pack plan with a blocked item skips only that item, and it asks for no prerequisite and gives no notice', () => {
   const cat = fakeCatalog([
     { id: 'livre', need: ['git'], i: { t: 'cmd', c: ['git --version'] } },
-    { id: 'barrado', need: ['node'], security: { level: 'risco', reviewed: { blocked: true } }, gh: { stars: 10 }, i: { t: 'cmd', c: ['npx -y foo@1.0.0'] } },
+    { id: 'barrado', need: ['node'], security: { level: 'risk', reviewed: { blocked: true } }, gh: { stars: 10 }, i: { t: 'cmd', c: ['npx -y foo@1.0.0'] } },
   ])
   cat.packs = [{ id: 'combo', name: 'Combo', mods: ['livre', 'barrado'] } as never]
   const plan = buildPlan(cat.packs[0]!.mods, cat, indexCatalog(cat), { os: 'win', base: BASE, home: H, join, hasPrereq: () => false, has: (x) => x === 'winget' })

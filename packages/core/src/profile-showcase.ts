@@ -10,15 +10,25 @@ import {
   itemSeal,
   profilePreview as libraryPreview,
   type Catalog,
-  type PreviewItem,
-  type ProfilePreview,
+  type PreviewItem as LibraryPreviewItem,
+  type ProfilePreview as LibraryPreview,
   type Seal,
 } from 'specialist-context/browser'
 import { AI_KINDS } from './ai-recipe.ts'
 import { decodeProfile, encodeProfile, type SharedProfile } from './codes.ts'
-import { contextCatalog } from './context-catalog.ts'
+import { contextCatalog, fromLibrarySeal, type CatalogSeal } from './context-catalog.ts'
 
-export type { PreviewItem, ProfilePreview, Seal }
+export type { Seal }
+
+/** A preview item with its seal in the catalog's values (`warning`, `risk`). */
+export type PreviewItem = Omit<LibraryPreviewItem, 'seal'> & { seal: CatalogSeal<Seal> }
+/** The library's preview with every seal in the catalog's values. */
+export type ProfilePreview = Omit<LibraryPreview, 'enabled' | 'dependencies' | 'stashed' | 'seals'> & {
+  enabled: PreviewItem[]
+  dependencies: PreviewItem[]
+  stashed: PreviewItem[]
+  seals: Record<CatalogSeal<Seal>, number>
+}
 
 /** The tasks of the showcase, in chip order (R1). */
 export const PROFILE_TASKS = ['web', 'video', 'games', 'data', 'writing'] as const
@@ -88,7 +98,7 @@ function problemsOf(p: unknown, index: number, catalog: ShowcaseCatalog, seen: S
     const refused = refusedItem(String(id), find)
     if (refused === 'missing') out.push(`${name}: item "${String(id)}" is not in the catalog`)
     else if (refused === 'program') out.push(`${name}: item "${id}" is a program (${String(m?.kind)}), which a profile cannot enable or stash`)
-    else if (m && itemSeal(m) === 'risco') out.push(`${name}: item "${id}" has the seal risco`)
+    else if (m && fromLibrarySeal(itemSeal(m)) === 'risk') out.push(`${name}: item "${id}" has the seal risk`)
   }
   return out
 }
@@ -133,12 +143,17 @@ export function readCuratedProfiles(file: unknown, catalog: ShowcaseCatalog): Sh
   return out
 }
 
-/** The preview of a profile (R13, R14): the library's, over the site's catalog. */
-export const profilePreview = (shared: Pick<SharedProfile, 'ligados' | 'guardados'>, catalog: ShowcaseCatalog): ProfilePreview => libraryPreview(shared, asCatalog(catalog))
+/** The preview of a profile (R13, R14): the library's, over the site's catalog, with the seals in the catalog's values. */
+export function profilePreview(shared: Pick<SharedProfile, 'ligados' | 'guardados'>, catalog: ShowcaseCatalog): ProfilePreview {
+  const p = libraryPreview(shared, asCatalog(catalog))
+  const items = (list: LibraryPreviewItem[]): PreviewItem[] => list.map((i) => ({ ...i, seal: fromLibrarySeal(i.seal) }))
+  const seals = Object.fromEntries(Object.entries(p.seals).map(([k, n]) => [fromLibrarySeal(k as Seal), n])) as ProfilePreview['seals']
+  return { ...p, enabled: items(p.enabled), dependencies: items(p.dependencies), stashed: items(p.stashed), seals }
+}
 
 /** The command the card hands over (R12). */
 export const profileImportCommand = (code: string) => `npx specialist-agent profile import ${code}`
 
 /** The task whose profiles a pack theme links to in "Ache o seu pack" (R19); none for the other themes. */
-const TASK_OF_THEME: Readonly<Record<string, ProfileTask>> = { design: 'web', midia: 'video', jogos: 'games' }
+const TASK_OF_THEME: Readonly<Record<string, ProfileTask>> = { design: 'web', media: 'video', games: 'games' }
 export const profileTaskOfTheme = (theme: string | undefined): ProfileTask | null => (theme && Object.hasOwn(TASK_OF_THEME, theme) ? TASK_OF_THEME[theme]! : null)

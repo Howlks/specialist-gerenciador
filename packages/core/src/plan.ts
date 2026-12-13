@@ -198,7 +198,7 @@ export function planNotices(items: readonly Pick<PlannedItem, 'm' | 'status'>[],
     if (list.length) out.push({ k, items: list })
   }
   const active = items.filter((it) => it.status !== 'skip').map((it) => it.m)
-  add('risk', active.filter((m) => securityLevel(m) === 'risco').map((m) => ({ m })))
+  add('risk', active.filter((m) => securityLevel(m) === 'risk').map((m) => ({ m })))
   if (pc) {
     const judged = active.filter((m) => m.env.includes('app') || m.req.from).map((m) => ({ m, v: verdict(m, pc, index.byId) }))
     const pick = (k: string) => judged.filter((x) => x.v.k === k)

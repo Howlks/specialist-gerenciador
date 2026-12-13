@@ -29,13 +29,13 @@ const RISING = 8;
 /** The generated sections, in their order. Any other `## ` heading is the person's. */
 const HEADINGS = ["## Segurança", "## O que mudou", "## Em alta"];
 /** The findings that are news, the ones a visitor is warned about, and which one is worse. */
-const RANK = { atencao: 1, risco: 2 };
-const LEVEL = { atencao: "atenção", risco: "risco" };
+const RANK = { warning: 1, risk: 2 };
+const LEVEL = { warning: "atenção", risk: "risco" };
 /** The seals in the words the site shows (`security.b.*` in apps/web/src/lib/i18n/texts/security.ts). */
-const SEAL = { ok: "Analisado", atencao: "Revise antes", risco: "Risco" };
+const SEAL = { ok: "Analisado", warning: "Revise antes", risk: "Risco" };
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** The worst news level of each finding id of an item: 1 `atencao`, 2 `risco`. A finding of level info is not there. */
+/** The worst news level of each finding id of an item: 1 `warning`, 2 `risk`. A finding of level info is not there. */
 function worst(findings) {
   const levels = new Map();
   for (const a of findings ?? []) if ((RANK[a.level] ?? 0) > (levels.get(a.id) ?? 0)) levels.set(a.id, RANK[a.level]);
@@ -60,13 +60,13 @@ export function compare(before, now) {
     else if (entry.kind === "updated" && entry.changes.seal) diff.seals.push({ id, name, from: entry.changes.seal.from, to: entry.changes.seal.to });
     else if (entry.kind === "stalled" && entry.reason === "archived") diff.archived.push({ id, name });
   }
-  // A finding is news once per item, by its id: when the item did not have it as `atencao` or `risco`, or had it as
-  // `atencao` and now has it as `risco`. Only for an item of both sides.
+  // A finding is news once per item, by its id: when the item did not have it as `warning` or `risk`, or had it as
+  // `warning` and now has it as `risk`. Only for an item of both sides.
   for (const item of [...is.values()].sort(byId)) {
     if (!was.has(item.id)) continue;
     const had = worst(was.get(item.id).security?.findings);
     for (const [finding, rank] of [...worst(item.security?.findings)].sort(([a], [b]) => (a < b ? -1 : 1))) {
-      if (rank > (had.get(finding) ?? 0)) diff.findings.push({ id: item.id, name: item.name, finding, level: rank === RANK.risco ? "risco" : "atencao" });
+      if (rank > (had.get(finding) ?? 0)) diff.findings.push({ id: item.id, name: item.name, finding, level: rank === RANK.risk ? "risk" : "warning" });
     }
   }
   const packsWere = new Map((before.catalog.packs ?? []).map((p) => [p.id, p]));
@@ -223,10 +223,10 @@ function dataCommit(git) {
  * to the path of then.
  */
 /**
- * `commit` itself when its catalog has the English envelope (`items`), its stats the English keys (a repository with
- * `stars`, or none) and its security record the English seal (a record with `findings` or `checkedAt`, or none);
- * otherwise the first commit after it, on this branch's own line, that has all three (weekly-newsletter R6). Without
- * one, `commit`.
+ * `commit` itself when its catalog has the English envelope (`items`) and English values (the `levels` map of
+ * english-names R23), its stats the English keys (a repository with `stars`, or none) and its security record the
+ * English seal (a record with `findings` or `checkedAt`, or none); otherwise the first commit after it, on this branch's
+ * own line, that has all of them (weekly-newsletter R6). Without one, `commit`.
  */
 function sinceEnglishKeys(git, commit) {
   const english = (c) => {
@@ -235,8 +235,11 @@ function sinceEnglishKeys(git, commit) {
       const read = (file) => JSON.parse(git(["show", `${c}:./${names.get(file) ?? file}`]));
       const repos = Object.values(read("data/stats.json").repos ?? {});
       const records = Object.values(read("data/security.json").conteudo ?? {});
+      const catalog = read("data/catalog.json");
       return (
-        Array.isArray(read("data/catalog.json").items) &&
+        Array.isArray(catalog.items) &&
+        !!catalog.levels &&
+        typeof catalog.levels === "object" &&
         (!repos.length || repos.some((r) => Number.isInteger(r?.stars))) &&
         (!records.length || records.some((r) => Array.isArray(r?.findings) || typeof r?.checkedAt === "string"))
       );
@@ -286,9 +289,10 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
       throw new Error("git could not read the history");
     }
     if (!commit) throw new Error("no commit made at least 7 days ago");
-    // A catalog from before the English envelope (english-names R18) has no `items`, stats from before R21 no `stars`
-    // and a security record from before R22 no `findings`: compare from the first commit of this line that has all
-    // three, so a renamed key never makes every item and pack read as new, nor every seal or finding as changed.
+    // A catalog from before the English envelope (english-names R18) has no `items`, stats from before R21 no `stars`,
+    // a security record from before R22 no `findings`, and a catalog from before R23 no `levels` (its seal levels are
+    // the Portuguese ones): compare from the first commit of this line that has all of them, so a renamed key or value
+    // never makes every item and pack read as new, nor every seal or finding as changed.
     commit = sinceEnglishKeys(git, commit);
     at = namesAt(git, commit);
     const short = commit.slice(0, 9);

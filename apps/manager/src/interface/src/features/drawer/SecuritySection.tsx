@@ -11,8 +11,8 @@ import { useI18n, useUi } from '../../state/context'
 import s from './Details.module.css'
 
 const TONE_CLASS = { ok: s.ok, stale: s.stale, dead: s.dead }
-// The label next to the seal (security-phase-2 R13). Risco has none: the seal already says it.
-const LABEL_TONE: Record<Exclude<SecurityLabel, 'risco'>, Tone> = { bloqueado: 'dead', 'nao-analisado': 'off', fixado: 'ok', analisado: '' }
+// The label next to the seal (security-phase-2 R13). Risk has none: the seal already says it.
+const LABEL_TONE: Record<Exclude<SecurityLabel, 'risk'>, Tone> = { blocked: 'dead', 'not-analyzed': 'off', pinned: 'ok', analyzed: '' }
 
 /** What the weekly security check found in the item. */
 export function SecuritySection({ item: m }: { item: CatalogItem }) {
@@ -31,8 +31,8 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
     const pkg = typeof x.package === 'string' ? x.package.trim() : ''
     const advisories = Array.isArray(x.advisories) ? x.advisories.filter((a): a is string => typeof a === 'string' && !!a.trim()).slice(0, 5) : []
     return (
-      <div key={x.id + i} className={cx(s.finding, x.level === 'risco' && s.risk, x.level === 'info' && s.info)}>
-        <Icon name={x.level === 'info' ? 'info' : 'alert'} label={x.level === 'risco' ? t('security.risco') : undefined} />
+      <div key={x.id + i} className={cx(s.finding, x.level === 'risk' && s.risk, x.level === 'info' && s.info)}>
+        <Icon name={x.level === 'info' ? 'info' : 'alert'} label={x.level === 'risk' ? t('security.risk') : undefined} />
         <span>
           {tl('sega.' + x.id, limit)}
           {x.file && (
@@ -70,7 +70,7 @@ export function SecuritySection({ item: m }: { item: CatalogItem }) {
       <div className={cx(s.security, TONE_CLASS[SECURITY_TONE[n]])}>
         <div className={s.securityTop}>
           <SecurityBadge item={m} />
-          {label && label !== 'risco' && (
+          {label && label !== 'risk' && (
             <Pill tone={LABEL_TONE[label]} bare title={t(`security.labelTip.${label}`)}>
               {t(`security.label.${label}`)}
             </Pill>

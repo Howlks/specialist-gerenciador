@@ -40,17 +40,24 @@ export const toSave = (f: Filter) => ({ v: 2, p: toParams({ ...f, q: '' }).toStr
 export const facetValueLabel = (k: Facet, v: string, T: Translator) =>
   k === 'kind' ? T.kindL(v) : k === 'cat' ? T.catL(v) : k === 'env' ? T.envL(v, 'short') : valueLabel(k, v, T.lang)
 
-/** Values the site never offers: it does not know installed versions, so only the manager reports `atualizar`. */
-export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { status: ['atualizar'] }
+/** Values the site never offers: it does not know installed versions, so only the manager reports `update`. */
+export const SITE_HIDDEN_VALUES: Partial<Record<Facet, readonly string[]>> = { status: ['update'] }
 
-/** What the site keeps from the link or the saved filter: the values it never offers are dropped. */
+/** The categories the catalog has: a link with another one (an old id, english-names R23) opens without it. */
+const CATEGORIES: readonly string[] = Object.keys(CATALOG.categories)
+
+/** What the site keeps from the link or the saved filter: the values it never offers and unknown categories are dropped. */
 export function forSite(f: Filter): Filter {
   let groups: Filter['f'] | null = null
-  for (const [k, hidden] of Object.entries(SITE_HIDDEN_VALUES) as [Facet, readonly string[]][]) {
+  const rules: [Facet, (v: string) => boolean][] = [
+    ...(Object.entries(SITE_HIDDEN_VALUES) as [Facet, readonly string[]][]).map(([k, hidden]): [Facet, (v: string) => boolean] => [k, (v) => hidden.includes(v)]),
+    ['cat', (v) => !CATEGORIES.includes(v)],
+  ]
+  for (const [k, gone] of rules) {
     const values = f.f[k]
-    if (!values?.some((v) => hidden.includes(v))) continue
+    if (!values?.some(gone)) continue
     groups ??= { ...f.f }
-    const kept = values.filter((v) => !hidden.includes(v))
+    const kept = values.filter((v) => !gone(v))
     if (kept.length) groups[k] = kept
     else delete groups[k]
   }

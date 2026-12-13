@@ -219,7 +219,7 @@ export function commentBody(r) {
       out.push(`- \`${shownName(a.id)}\` (${a.level})${where ? ` · \`${where}\`` : ""}`);
     }
   }
-  if (security.level === "risco") out.push("", "At risk: the item only goes in as advanced use, with the risk warning. · Em risco: o item só entra como uso avançado, com o aviso de risco.");
+  if (security.level === "risk") out.push("", "At risk: the item only goes in as advanced use, with the risk warning. · Em risco: o item só entra como uso avançado, com o aviso de risco.");
   out.push("", "**Draft card · Ficha em rascunho**", "", "```json", JSON.stringify(r.card, null, 2), "```", "", "Curation fills in · A curadoria preenche: `name`, `cats`, `sub`, `what`, `lvl`, `run`.", "");
   return out.join("\n");
 }

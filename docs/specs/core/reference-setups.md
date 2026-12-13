@@ -26,7 +26,7 @@ R10. The source link is a plain `<a>` with `target="_blank"` and `rel="noopener 
 R11. The new texts exist in Portuguese and English on the site and in the manager. No reference setup text, on screen or in the catalog, contains "seguro", "segura", "safe", "secure", "oficial", "official" or "aprovado pelo autor" (`REFERENCE_FORBIDDEN`).
 
 **Install**
-R12. Installing a reference setup is installing the pack: `combo:<id>`, `pack:<id>`, the plan, each item's seal, the advanced-use warning and the confirmation are the usual ones (`core/install-plan.md`, `manager/install-plan-and-advanced-use.md`). `source`, `summary` and `missing` never go into a command, plan, setup code or MCP answer: the `SA-` code carries only ids. An item at `risco` leaves the pack as in `core/catalog-format.md` R19.
+R12. Installing a reference setup is installing the pack: `combo:<id>`, `pack:<id>`, the plan, each item's seal, the advanced-use warning and the confirmation are the usual ones (`core/install-plan.md`, `manager/install-plan-and-advanced-use.md`). `source`, `summary` and `missing` never go into a command, plan, setup code or MCP answer: the `SA-` code carries only ids. An item at `risk` leaves the pack as in `core/catalog-format.md` R19.
 
 **Covers and first batch**
 R13. Each reference setup has its own cover and the theme has `theme-reference.png` (`site/pack-cover.md` R1), drawn like the others, with no text and with nothing taken from the source.

@@ -4,15 +4,15 @@ import { findPack, searchSynonyms, wordStart, type FindPackItem, type FindPackOp
 
 const item = (id: string, x: Partial<FindPackItem>): FindPackItem => ({ id, name: id, kind: 'mcp', cats: [], gh: { stars: 1000 }, ...x })
 const ITEMS: FindPackItem[] = [
-  item('roblox-mcp', { name: 'Roblox MCP', cats: ['jogos'], sub: 'Controla o Roblox Studio' }),
-  item('godot-mcp', { name: 'Godot MCP', cats: ['jogos'], sub: 'Motor Godot' }),
-  item('voice-clone', { name: 'Voice Clone', kind: 'app', cats: ['voz'], sub: 'Clona a sua voz', en: { sub: 'Clone your voice' } }),
-  item('tiny-game', { name: 'Tiny Game', cats: ['jogos'], gh: { stars: 10 } }),
-  item('risky-game', { name: 'Game Hacker', cats: ['jogos'] }),
+  item('roblox-mcp', { name: 'Roblox MCP', cats: ['games'], sub: 'Controla o Roblox Studio' }),
+  item('godot-mcp', { name: 'Godot MCP', cats: ['games'], sub: 'Motor Godot' }),
+  item('voice-clone', { name: 'Voice Clone', kind: 'app', cats: ['voice'], sub: 'Clona a sua voz', en: { sub: 'Clone your voice' } }),
+  item('tiny-game', { name: 'Tiny Game', cats: ['games'], gh: { stars: 10 } }),
+  item('risky-game', { name: 'Game Hacker', cats: ['games'] }),
 ]
 const PACKS: FindPackPack[] = [
-  { id: 'jogos-roblox', name: 'Jogos no Roblox', goal: 'Criar jogos no Roblox', theme: 'jogos', mods: ['roblox-mcp'], en: { name: 'Roblox games', goal: 'Make Roblox games' } },
-  { id: 'voz', name: 'Sua voz', goal: 'Narrar com a sua voz', theme: 'midia', mods: ['voice-clone'], en: { name: 'Your voice', goal: 'Narrate with your voice' } },
+  { id: 'jogos-roblox', name: 'Jogos no Roblox', goal: 'Criar jogos no Roblox', theme: 'games', mods: ['roblox-mcp'], en: { name: 'Roblox games', goal: 'Make Roblox games' } },
+  { id: 'voz', name: 'Sua voz', goal: 'Narrar com a sua voz', theme: 'media', mods: ['voice-clone'], en: { name: 'Your voice', goal: 'Narrate with your voice' } },
 ]
 const options = (x: Partial<FindPackOptions<FindPackItem, FindPackPack>> = {}): FindPackOptions<FindPackItem, FindPackPack> => ({
   packs: PACKS,

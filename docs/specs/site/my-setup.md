@@ -15,7 +15,7 @@ R5. "Limpar" ("Clear") empties the setup without confirmation and closes the sha
 R6. Context weight: sums the hand-written `ctx` field (0 to 4, an estimate, not tokens) of the items with `ccpc` and without `app`; a measured meter belongs to `planned/advisor.md` R18. Up to 4 is light, up to 8 is medium, above that is heavy. The meter goes from 4 to 100%, on a scale of 12.
 R7. The weight meter only shows with some item that is not a program.
 R8. What goes to the installer: everything except what is installed. The "incluir instalados" box (`incl`) puts them back.
-R9. Panel warnings: advanced use, `risco` seal, does not run on the PC, runs slowly, no version for the system, downloads large models.
+R9. Panel warnings: advanced use, `risk` seal, does not run on the PC, runs slowly, no version for the system, downloads large models.
 R10. Manager card: with no agent published (`app.agente.url` empty), it does not show. On a phone (`pc.os` or browser `mobile`), it only shows the `app.mobile` note. On a computer, it shows the install command, "Abrir o gerenciador" ("Open the manager") and, with items to install, the one-click "instalar" ("Install") button.
 R11. The scripts are collapsed when the manager card shows (agent published, on a computer) and expanded otherwise, including on a phone.
 R12. The ruler in the footer shows on the pages of the `(site)` group with a non-empty setup, except on `/setup`. It shows up to 12 sockets, "+N" for the rest and the total with dependencies. The legal pages and the not-found page have no ruler. While it shows, it writes its real height to `--ruler-h` on the page root, so what floats above it (the back-to-top button, the filter column) stays clear of it.

@@ -68,7 +68,7 @@ export function CatalogInstall({ item: m, installed, manageKey }: { item: Catalo
   const os = useUi((st) => st.os)
   const run = tx(m, 'run')
   // Curation blocked it (security-phase-2 R13): Instalar is disabled, with the reason under the buttons.
-  const blocked = blockedReason(m, t('security.label.bloqueado'), lang)
+  const blocked = blockedReason(m, t('security.label.blocked'), lang)
   return (
     <>
       {run && (

@@ -198,8 +198,8 @@ describe('drawer security (drawer-and-media.md R12)', () => {
           { id: 'licenca', ok: false },
           { id: 'popular', ok: null },
         ]
-        const findings = [{ id: 'sudo', level: 'risco' as const }]
-        return <SecuritySection item={{ ...m, security: { ...m.security!, level: 'risco', checks, findings } }} />
+        const findings = [{ id: 'sudo', level: 'risk' as const }]
+        return <SecuritySection item={{ ...m, security: { ...m.security!, level: 'risk', checks, findings } }} />
       }, lang)
       const names = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label'))
       expect(names).toEqual(lang === 'pt' ? ['Passou', 'Não passou', 'Sem dados', 'Risco'] : ['Passed', 'Failed', 'No data', 'Risk'])

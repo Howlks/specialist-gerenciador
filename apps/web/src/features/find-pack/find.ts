@@ -15,7 +15,7 @@ export function findPack(goal: string, T: Translator, level: (m: Item) => Verdic
     labels: { categories: CATALOG.categories, categoriesEn: CATALOG.en.categories, themes: CATALOG.themes, themesEn: CATALOG.en.themes },
     nameOf: (m) => T.name(m),
     verdictOf: level,
-    risky: (m) => securityLevel(m) === 'risco',
+    risky: (m) => securityLevel(m) === 'risk',
     starThreshold: STAR_THRESHOLD,
   })
 }

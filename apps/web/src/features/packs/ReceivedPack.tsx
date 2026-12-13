@@ -33,9 +33,9 @@ export function codeInUrl(search: string): string {
 /** The code came from a computer of the person's own account (`from=pc`, account-page.md R8): nobody sent it (R11). */
 export const fromOwnPc = (search: string): boolean => new URLSearchParams(search).get('from') === 'pc'
 
-const isRisk = (m: Item) => securityLevel(m) === 'risco'
+const isRisk = (m: Item) => securityLevel(m) === 'risk'
 
-/** Splits the items: those at `risco`, or that need one at `risco`, stay out (R4). */
+/** Splits the items: those at `risk`, or that need one at `risk`, stay out (R4). */
 export function splitByRisk(items: readonly Item[]): { accepted: Item[]; left: Item[] } {
   const needsRisk = (m: Item) => resolveSetup([m.id]).ids.some((id) => {
     const x = itemById(id)

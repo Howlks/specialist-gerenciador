@@ -1,9 +1,9 @@
-// The catalog handed to specialist-context in the names the pinned library reads (docs/specs/planned/english-names.md R18, R22).
+// The catalog handed to specialist-context in the names the pinned library reads (docs/specs/planned/english-names.md R18, R22, R23).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { analyzedCommit, buildSecurityReport, catalogLookup, defaultProfiles, isAdvancedItem, itemSeal, type ProjectEntry } from 'specialist-context'
 import { describe, expect, test } from 'vitest'
-import { contextCatalog, contextItem } from '../src/context-catalog.ts'
+import { contextCatalog, contextItem, fromLibrarySeal } from '../src/context-catalog.ts'
 import type { Catalog } from '../src/types.ts'
 
 describe('contextCatalog', () => {
@@ -12,7 +12,8 @@ describe('contextCatalog', () => {
     const shaped = contextCatalog(catalog)!
     const first = catalog.items[0]!
     expect(catalogLookup(shaped)(first.id.toUpperCase())?.id).toBe(first.id)
-    expect(shaped.pacotes.map((p) => [p.id, p.tema])).toEqual(catalog.packs.map((p) => [p.id, p.theme]))
+    expect(shaped.pacotes.map((p) => p.id)).toEqual(catalog.packs.map((p) => p.id))
+    expect(shaped.pacotes.every((p) => !!p.tema && Object.hasOwn(shaped.temas ?? {}, p.tema))).toBe(true)
     expect(defaultProfiles(shaped).some((p) => (p.catalogItems ?? []).length > 0)).toBe(true)
   })
 
@@ -26,8 +27,8 @@ describe('contextCatalog', () => {
     const commit = 'a'.repeat(40)
     const catalog = {
       items: [
-        { id: 'a', security: { level: 'risco', checkedAt: '2026-12-01', commit, findings: [{ id: 'x', level: 'risco' }, { id: 'y', level: 'info' }] } },
-        { id: 'b', security: { level: 'risco', reviewed: { level: 'ok', note: 'n' } } },
+        { id: 'a', security: { level: 'risk', checkedAt: '2026-12-01', commit, findings: [{ id: 'x', level: 'risk' }, { id: 'y', level: 'info' }] } },
+        { id: 'b', security: { level: 'risk', reviewed: { level: 'ok', note: 'n' } } },
         { id: 'c' },
       ],
       packs: [],
@@ -39,6 +40,22 @@ describe('contextCatalog', () => {
     const report = buildSecurityReport({ date: '', version: '', catalogDate: null, catalog: shaped, items: [{ ai: 'claude', kind: 'skill', name: 'a', scope: 'user', catalogId: 'a' } as never], servers: [], hooks: null, home: '' })
     expect([...report.fromCatalog, ...report.atRisk][0]).toMatchObject({ seal: 'risco', checkedAt: '2026-12-01', findings: { risco: 1, info: 1 } })
     expect(itemSeal(contextItem(catalog.items[1]) as never)).toBe('ok')
+  })
+
+  test('the library reads the old category, theme and seal level ids; its seal comes back in English (R23)', () => {
+    const catalog = {
+      items: [{ id: 'a', cats: ['code', 'games', 'video'], security: { level: 'warning' } }],
+      packs: [{ id: 'p', mods: ['a'], theme: 'reverse' }],
+      themes: { games: 'Jogos', media: 'Mídia', reverse: 'Reversa', dev: 'Dev' },
+    }
+    const shaped = contextCatalog(catalog)!
+    expect(shaped.itens[0]).toMatchObject({ cats: ['codigo', 'jogos', 'video'], seg: { nivel: 'atencao' } })
+    expect(shaped.pacotes[0]).toMatchObject({ tema: 'reversa' })
+    expect(Object.keys(shaped.temas ?? {})).toEqual(['jogos', 'midia', 'reversa', 'dev'])
+    expect(defaultProfiles(shaped).find((p) => p.id === 'reversa')?.catalogItems).toEqual(['a'])
+    expect([itemSeal(shaped.itens[0]), fromLibrarySeal(itemSeal(shaped.itens[0]))]).toEqual(['atencao', 'warning'])
+    expect([fromLibrarySeal('risco'), fromLibrarySeal('ok'), fromLibrarySeal('none')]).toEqual(['risk', 'ok', 'none'])
+    expect(catalog.items[0]!.cats).toEqual(['code', 'games', 'video'])
   })
 
   test('the English catalog itself is not changed, and null passes through', () => {

@@ -7,11 +7,11 @@ import type { Translator } from '@/lib/i18n/translate'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 import { hasKey } from '@/lib/i18n/texts'
 
-export type SecurityLevel = 'ok' | 'atencao' | 'risco'
-const LEVELS: readonly SecurityLevel[] = ['ok', 'atencao', 'risco']
+export type SecurityLevel = 'ok' | 'warning' | 'risk'
+const LEVELS: readonly SecurityLevel[] = ['ok', 'warning', 'risk']
 const isLevel = (x: unknown): x is SecurityLevel => LEVELS.includes(x as SecurityLevel)
 
-export const SECURITY_COLOR: Record<SecurityLevel, string> = { ok: 'var(--ok)', atencao: 'var(--slow)', risco: 'var(--no)' }
+export const SECURITY_COLOR: Record<SecurityLevel, string> = { ok: 'var(--ok)', warning: 'var(--slow)', risk: 'var(--no)' }
 
 function review(m: Item | undefined): (SecurityReview & { level: SecurityLevel }) | null {
   const r = m?.security?.reviewed
@@ -58,10 +58,10 @@ export const isBlocked = (m: Item | undefined): boolean => isBlockedItem(m)
 export function blockedReason(m: Item, T: Translator): string {
   if (!isBlocked(m)) return ''
   const note = blockedNote(m, T.en ? 'en' : 'pt')
-  return T.t('security.label.bloqueado') + (note ? `: ${note}` : '')
+  return T.t('security.label.blocked') + (note ? `: ${note}` : '')
 }
 
-export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risco')
+export const withRisk = (list: readonly Item[]) => list.filter((m) => securityLevel(m) === 'risk')
 
 export type CheckStatus = 'ok' | 'no' | 'na'
 /** "Oficial" without a seal is not a failure: it does not apply. */
@@ -72,8 +72,8 @@ export function orderedChecks(m: Item): SecurityCheck[] {
   return SECURITY_IDS.checks.flatMap((id) => byId.get(id) ?? [])
 }
 
-export type FindingLevel = 'risco' | 'atencao' | 'info'
-export const findingLevel = (a: SecurityFinding): FindingLevel => (a.level === 'risco' ? 'risco' : a.level === 'info' ? 'info' : 'atencao')
+export type FindingLevel = 'risk' | 'warning' | 'info'
+export const findingLevel = (a: SecurityFinding): FindingLevel => (a.level === 'risk' ? 'risk' : a.level === 'info' ? 'info' : 'warning')
 
 export function findingText(a: SecurityFinding, T: Translator): string {
   const specific = `security.f.${a.id}.${findingLevel(a)}`
@@ -95,14 +95,14 @@ export function reviewNote(m: Item, T: Translator): string {
 }
 
 /**
- * The daily check does not cover the item: no seal, or no code read (`security.reading.coverage` `nenhuma`) and no curation
+ * The daily check does not cover the item: no seal, or no code read (`security.reading.coverage` `none`) and no curation
  * review. The pack page shows "Não lido" instead of a seal (site/pack-page.md R3).
  */
-export const notRead = (m: Item): boolean => !securityLevel(m) || (m.security?.reading?.coverage === 'nenhuma' && !review(m))
+export const notRead = (m: Item): boolean => !securityLevel(m) || (m.security?.reading?.coverage === 'none' && !review(m))
 
 /** How many findings of each level the item has (site/pack-page.md R3). */
 export function findingCounts(m: Item): Record<FindingLevel, number> {
-  const counts: Record<FindingLevel, number> = { risco: 0, atencao: 0, info: 0 }
+  const counts: Record<FindingLevel, number> = { risk: 0, warning: 0, info: 0 }
   for (const a of Array.isArray(m.security?.findings) ? m.security.findings : []) if (a && typeof a.id === 'string') counts[findingLevel(a)]++
   return counts
 }
@@ -113,7 +113,7 @@ type LabelInput = NonNullable<Parameters<typeof securityLabel>[0]>
 
 /**
  * The label next to the summary (security-phase-2 R13), computed in the core as in the manager and the connector, from the
- * fields it reads (`i`, `repo`, `security`; the site's `i` has looser types). `security.commit` makes it `fixado` here too: the site
+ * fields it reads (`i`, `repo`, `security`; the site's `i` has looser types). `security.commit` makes it `pinned` here too: the site
  * scripts clone the analyzed commit (security-phase-2 R18, `site/scripts-and-zip.md` R27).
  */
 export const labelOf = (m: Item): SecurityLabel | null =>

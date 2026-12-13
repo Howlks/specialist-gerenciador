@@ -26,8 +26,8 @@ describe('dictionary', () => {
     const dynamicKeys = [
       ...SECURITY_IDS.checks.flatMap((id) => [`security.c.${id}`, `security.cd.${id}`]),
       ...SECURITY_IDS.findings.map((id) => `security.f.${id}`),
-      ...['ok', 'atencao', 'risco'].flatMap((k) => [`security.b.${k}`, `security.sum.${k}`, `security.sum.rev.${k}`]),
-      ...['risco', 'atencao', 'info'].map((k) => `security.nv.${k}`),
+      ...['ok', 'warning', 'risk'].flatMap((k) => [`security.b.${k}`, `security.sum.${k}`, `security.sum.rev.${k}`]),
+      ...['risk', 'warning', 'info'].map((k) => `security.nv.${k}`),
       ...['ok', 'no', 'na'].map((k) => `security.st.${k}`),
       ...['ok', 'slow', 'no', 'none'].map((k) => `pk.${k}`),
       ...PACK_TABS.map((t) => `pp.t.${t}`),
@@ -48,7 +48,7 @@ describe('dictionary', () => {
     expect([...SECURITY_IDS.checks]).toEqual(CHECKS)
     // The warnings are the finding ids of the scan rules, not a hand-made copy: a new finding needs its text here.
     expect([...SECURITY_IDS.findings].sort()).toEqual([...FINDING_IDS].sort())
-    const pairs = [...SECURITY_IDS.checks.map((id) => `security.c.${id}`), ...['ok', 'atencao', 'risco'].map((k) => `security.b.${k}`)]
+    const pairs = [...SECURITY_IDS.checks.map((id) => `security.c.${id}`), ...['ok', 'warning', 'risk'].map((k) => `security.b.${k}`)]
     expect(pairs.filter((k) => hasKey(k) && TEXTS[k][0] === TEXTS[k][1])).toEqual([])
   })
   it('no old names and no "sem fins lucrativos" in the site code', () => {

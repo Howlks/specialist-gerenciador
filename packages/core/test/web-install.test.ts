@@ -106,7 +106,7 @@ describe('the Cursor and VS Code links (R4, R13)', () => {
   it('out of the offer, a bad field or another AI gives no link', () => {
     for (const ai of ['cursor', 'vscode'] as const) {
       expect(webPath(ai, server({ security: { level: 'ok' } }), { packs }).kind).toBe('none')
-      expect(webPath(ai, server({ security: { commit: SHA40, level: 'risco' } }), { packs }).kind).toBe('none')
+      expect(webPath(ai, server({ security: { commit: SHA40, level: 'risk' } }), { packs }).kind).toBe('none')
       expect(webPath(ai, server({ id: 'only-adv' }), { packs }).kind).toBe('none')
       expect(webPath(ai, server({ mcp: { command: 'npx', args: ['pkg@latest'] } }), { packs }).kind).toBe('none')
       expect(webPath(ai, server({ mcp: undefined }), { packs }).kind).toBe('none')
@@ -182,13 +182,13 @@ const PACKS: WebInstallPack[] = [{ id: 'regular', mods: ['p', 'both'] }, { id: '
 describe('the offer (R8)', () => {
   it('a full commit, no risco, not blocked and not of advanced use', () => {
     expect(isOfferable(offer(), PACKS)).toBe(true)
-    expect(isOfferable(offer({ security: { commit: SHA, level: 'atencao' } }), PACKS)).toBe(true)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'warning' } }), PACKS)).toBe(true)
     expect(isOfferable(offer({ security: { level: 'ok' } }), PACKS)).toBe(false)
     expect(isOfferable(offer({ security: { commit: 'a'.repeat(12), level: 'ok' } }), PACKS)).toBe(false)
-    expect(isOfferable(offer({ security: { commit: SHA, level: 'risco' } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'risk' } }), PACKS)).toBe(false)
     // The curation review overrides the scan, both ways.
-    expect(isOfferable(offer({ security: { commit: SHA, level: 'ok', reviewed: { level: 'risco' } } }), PACKS)).toBe(false)
-    expect(isOfferable(offer({ security: { commit: SHA, level: 'risco', reviewed: { level: 'ok' } } }), PACKS)).toBe(true)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'ok', reviewed: { level: 'risk' } } }), PACKS)).toBe(false)
+    expect(isOfferable(offer({ security: { commit: SHA, level: 'risk', reviewed: { level: 'ok' } } }), PACKS)).toBe(true)
     expect(isOfferable(offer({ security: { commit: SHA, level: 'ok', reviewed: { blocked: true } } }), PACKS)).toBe(false)
     expect(isOfferable(offer({ advanced: 1 }), PACKS)).toBe(false)
     // Only in advanced use packs: advanced use with an ok seal; also in a regular pack: offerable.
@@ -208,7 +208,7 @@ describe('the marketplace row (R4, R11)', () => {
   it('off, out of the offer or without plugin falls to the next row; other AIs never get it', () => {
     expect(webPath('claude', offer(), { packs: PACKS }).kind).toBe('commands')
     expect(webPath('claude', offer(), { marketplaceOpen: 'true' as unknown as boolean, packs: PACKS }).kind).toBe('commands')
-    expect(webPath('claude', offer({ security: { commit: SHA, level: 'risco' } }), ctx).kind).toBe('commands')
+    expect(webPath('claude', offer({ security: { commit: SHA, level: 'risk' } }), ctx).kind).toBe('commands')
     expect(webPath('claude', offer({ id: 'only-adv' }), ctx).kind).toBe('commands')
     expect(webPath('claude', offer({ plugin: undefined }), ctx).kind).toBe('commands')
     expect(webPath('claude', offer({ i: { t: 'info' } }), { packs: PACKS }).kind).toBe('none')
@@ -268,7 +268,7 @@ describe('the skill .zip row and the index (R4, R15, R16)', () => {
     // Without the index, without chat, out of the offer or with chat builtin (first row), no .zip.
     expect(webPath('claude-web', chat(), { packs: PACKS }).kind).toBe('none')
     expect(webPath('claude-web', chat({ env: ['ccpc'] }), { packs: PACKS, zips }).kind).toBe('none')
-    expect(webPath('claude-web', chat({ security: { commit: SHA, level: 'risco' } }), { packs: PACKS, zips }).kind).toBe('none')
+    expect(webPath('claude-web', chat({ security: { commit: SHA, level: 'risk' } }), { packs: PACKS, zips }).kind).toBe('none')
     expect(webPath('claude-web', chat({ chat: 'builtin' }), { packs: PACKS, zips }).kind).toBe('builtin')
     for (const ai of ['claude', 'cursor', 'vscode'] as const) expect(webPath(ai, chat(), { packs: PACKS, zips }).kind).not.toBe('zip')
   })
@@ -294,9 +294,9 @@ describe('the skill .zip row and the index (R4, R15, R16)', () => {
 
 describe('the generated marketplace (R9)', () => {
   const items = [
-    { ...offer({ id: 'zeta', plugin: { name: 'zeta', folder: 'plugins/zeta' }, security: { commit: SHA, level: 'atencao' } }), repo: 'o/z', sub: 'Zeta' },
+    { ...offer({ id: 'zeta', plugin: { name: 'zeta', folder: 'plugins/zeta' }, security: { commit: SHA, level: 'warning' } }), repo: 'o/z', sub: 'Zeta' },
     { ...offer({ id: 'alpha', plugin: { name: 'alpha', folder: '' } }), repo: 'o/a', sub: 'Alpha' },
-    { ...offer({ id: 'risky', plugin: { name: 'risky', folder: '' }, security: { commit: SHA, level: 'risco' } }), repo: 'o/r', sub: 'R' },
+    { ...offer({ id: 'risky', plugin: { name: 'risky', folder: '' }, security: { commit: SHA, level: 'risk' } }), repo: 'o/r', sub: 'R' },
     { ...offer({ id: 'only-adv', plugin: { name: 'adv', folder: '' } }), repo: 'o/v', sub: 'V' },
     { ...offer({ id: 'noplugin', plugin: undefined }), repo: 'o/n', sub: 'N' },
   ]

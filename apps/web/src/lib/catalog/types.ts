@@ -98,7 +98,7 @@ interface Security {
   checks?: SecurityCheck[]
   findings?: SecurityFinding[]
   reviewed?: SecurityReview | null
-  /** What the reading covered (operations/catalog-security.md R26); `coverage` `nenhuma` means no code was read. */
+  /** What the reading covered (operations/catalog-security.md R26); `coverage` `none` means no code was read. */
   reading?: { coverage?: string }
 }
 
@@ -214,6 +214,8 @@ export interface PublicCatalog {
   prerequisites: Record<string, string>
   prerequisiteInfo: Record<string, string>
   themes: Record<string, string>
+  /** The Portuguese name of each `lvl` id; `en.levels` has the English one. */
+  levels?: Record<string, string>
   en: BlockEn
   items: Item[]
   packs: Pack[]

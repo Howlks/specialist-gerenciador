@@ -204,7 +204,7 @@ describe('legal pages', () => {
     expect(transparencyPage(ctx('en')).title).toBe('Transparency')
   })
   it('security: the check runs every day, and every per-level warning text is on the page', () => {
-    const levelKeys = Object.keys(TEXTS).filter((k) => /^security\.f\.[^.]+\.(risco|atencao|info)$/.test(k))
+    const levelKeys = Object.keys(TEXTS).filter((k) => /^security\.f\.[^.]+\.(risk|warning|info)$/.test(k))
     expect(levelKeys.length).toBeGreaterThanOrEqual(5)
     for (const k of ['how.trustD', 'trust.1T', 'trust.1D'] as const) expect(TEXTS[k].join(' ')).not.toMatch(/semana|week/i)
     for (const lang of ['pt', 'en'] as const) {

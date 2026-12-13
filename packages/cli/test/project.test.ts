@@ -205,7 +205,7 @@ describe('project: seals and advanced use (R10)', () => {
     const h = fakeHome()
     manifest(h, { versao: 1, itens: ['context7'] })
     const text = output()
-    expect(await run(h, { yes: true, advanced: true }, catalogWith(withSeg('context7', { level: 'risco' })))).toBe(1)
+    expect(await run(h, { yes: true, advanced: true }, catalogWith(withSeg('context7', { level: 'risk' })))).toBe(1)
     expect(execute).not.toHaveBeenCalled()
     expect(agent).not.toHaveBeenCalled()
     expect(text()).toMatch(/selo risco/)
@@ -288,7 +288,7 @@ describe('project --check (R9, R18)', () => {
   it('reads only the file: an invalid item, a risco seal and a commit other than the analyzed one', async () => {
     const h = fakeHome()
     manifest(h, { versao: 1, itens: ['not-in-catalog', 'context7', `roblox@${A}`] })
-    const catalog = catalogWith({ ...withSeg('context7', { level: 'risco' }), ...withSeg('roblox', { commit: F }) })
+    const catalog = catalogWith({ ...withSeg('context7', { level: 'risk' }), ...withSeg('roblox', { commit: F }) })
     const text = output()
     const code = await project({ check: true }, { folder: h.folder, catalog, controller: () => { throw new Error('the machine was read') } })
     expect(code).toBe(1)

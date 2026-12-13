@@ -18,7 +18,7 @@ const R1: Release = { version: '3.21.0', date: '2026-12-12', url: 'https://githu
 const R0: Release = { version: '3.20.0', date: '2026-12-08', url: 'https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.20.0', notes: [] }
 const changes = {
   entries: [
-    { date: '2026-12-09', kind: 'updated', id: i1.id, name: i1.name, changes: { seal: { from: 'atencao', to: 'ok' } } },
+    { date: '2026-12-09', kind: 'updated', id: i1.id, name: i1.name, changes: { seal: { from: 'warning', to: 'ok' } } },
     { date: '2026-12-09', kind: 'added', id: i3.id, name: i3.name },
     { date: '2026-12-02', kind: 'removed', id: 'gone-item', name: 'Gone Item' },
     { date: '2026-12-02', kind: 'stalled', id: i2.id, name: i2.name, reason: 'archived' },

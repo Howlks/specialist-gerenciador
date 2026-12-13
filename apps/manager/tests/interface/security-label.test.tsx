@@ -28,7 +28,7 @@ async function show(lang: 'pt' | 'en', pick: (items: CatalogItem[]) => CatalogIt
 
 /** A catalog item whose seal is not risco, with the analysis changed by `security`. */
 const withSeg = (security: (s: NonNullable<CatalogItem['security']>) => NonNullable<CatalogItem['security']>) => (items: CatalogItem[]) => {
-  const m = items.find((x) => x.security?.level === 'ok' && !x.security.reviewed && x.i.t === 'cmd' && securityLabel(x) === 'analisado')!
+  const m = items.find((x) => x.security?.level === 'ok' && !x.security.reviewed && x.i.t === 'cmd' && securityLabel(x) === 'analyzed')!
   return { ...m, security: security({ ...m.security!, reviewed: undefined }) }
 }
 
@@ -56,8 +56,8 @@ describe('the label next to the seal', () => {
   })
 
   test('risco: no second pill, the seal already says it', async () => {
-    const m = await show('pt', withSeg((s) => ({ ...s, level: 'risco' })))
-    expect(securityLabel(m)).toBe('risco')
+    const m = await show('pt', withSeg((s) => ({ ...s, level: 'risk' })))
+    expect(securityLabel(m)).toBe('risk')
     for (const label of LABELS.pt) expect(screen.queryByText(label)).toBeNull()
   })
 })

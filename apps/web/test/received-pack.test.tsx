@@ -30,12 +30,12 @@ function openPage(code: string | null) {
   return render(<Providers><ReceivedPack /></Providers>)
 }
 
-// An item at `risco`, only for the test: the catalog has none today.
+// An item at `risk`, only for the test: the catalog has none today.
 const sealBefore = new Map<string, Item['security']>()
 function atRisk(id: string) {
   const m = itemById(id)!
   sealBefore.set(id, m.security)
-  ;(m as { security: unknown }).security = { ...(m.security ?? {}), level: 'risco', reviewed: undefined }
+  ;(m as { security: unknown }).security = { ...(m.security ?? {}), level: 'risk', reviewed: undefined }
 }
 afterEach(() => {
   for (const [id, security] of sealBefore) (itemById(id) as { security: unknown }).security = security

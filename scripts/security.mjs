@@ -213,7 +213,7 @@ async function checkCatalogPackages(catalog, data, only, today) {
     // A repository that could not be downloaded ("erro") keeps the error and also carries its package findings.
     data.conteudo[repo] = record;
     total += fromPackages.length;
-    for (const a of fromPackages) console.log(`${a.level === "risco" ? "!!" : "? "} ${repo} · ${a.id} · ${a.package}`);
+    for (const a of fromPackages) console.log(`${a.level === "risk" ? "!!" : "? "} ${repo} · ${a.id} · ${a.package}`);
   }
   console.log(`Pacotes conferidos: ${seen.size}. Achados em pacotes: ${total}.`);
 }
@@ -224,12 +224,12 @@ async function checkCatalogPackages(catalog, data, only, today) {
 export function itemsAtRisk(catalogo, data, { estatisticas, config, revisao } = {}) {
   const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
   const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("stats.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
-  return pub.items.filter((m) => effectiveLevel(m.security) === "risco");
+  return pub.items.filter((m) => effectiveLevel(m.security) === "risk");
 }
 
 function check(catalogo, data) {
   const atRisk = itemsAtRisk(catalogo, data);
-  for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.security.findings.filter((a) => a.level === "risco").map((a) => a.id + (a.package ? " " + a.package : a.file ? " " + a.file : "")).join(", ")}`);
+  for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.security.findings.filter((a) => a.level === "risk").map((a) => a.id + (a.package ? " " + a.package : a.file ? " " + a.file : "")).join(", ")}`);
   if (atRisk.length) {
     console.error(`\n${atRisk.length} item(ns) em risco. Tire do catálogo ou registre a revisão em data/security-review.json.`);
     process.exit(1);

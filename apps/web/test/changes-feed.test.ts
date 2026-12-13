@@ -16,7 +16,7 @@ const data = {
   entries: [
     { date: '2026-12-05', kind: 'added', id: 'fresh', name: 'Fresh & New' },
     { date: '2026-12-05', kind: 'removed', id: 'gone', name: 'Gone' },
-    { date: '2026-12-05', kind: 'updated', id: 'sealed', name: 'Sealed', changes: { seal: { from: 'ok', to: 'atencao' }, version: { from: A, to: B } } },
+    { date: '2026-12-05', kind: 'updated', id: 'sealed', name: 'Sealed', changes: { seal: { from: 'ok', to: 'warning' }, version: { from: A, to: B } } },
     { date: '2026-12-05', kind: 'updated', id: 'renamed', name: 'New <name>', changes: { name: { from: 'Old', to: 'New <name>' } } },
     { date: '2026-12-04', kind: 'stalled', id: 'archived', name: 'Archived', reason: 'archived' },
     { date: '2026-12-04', kind: 'stalled', id: 'stale', name: 'Stale', reason: 'stale' },
@@ -58,7 +58,7 @@ describe('the items (R10, R11, R13)', () => {
     expect(list[1]).toContain('Gone saiu do catálogo. Gone was removed from the catalog.')
     // The seal with the site's names and the version as 7 characters.
     expect(list[2]).toContain('Sealed mudou: selo de Analisado para Revise antes; versão analisada de aaaaaaa para bbbbbbb. Sealed changed: seal from Analyzed to Review first; analyzed version from aaaaaaa to bbbbbbb.')
-    expect(list[2]).toContain(`<guid isPermaLink="false">2026-12-05:updated:sealed:seal=atencao:version=${B}</guid>`)
+    expect(list[2]).toContain(`<guid isPermaLink="false">2026-12-05:updated:sealed:seal=warning:version=${B}</guid>`)
     expect(list[3]).toContain('<title>New &lt;name&gt;: mudou · changed</title>')
     expect(list[3]).toContain('nome de Old para New &lt;name&gt;')
     expect(list[4]).toContain('<title>Archived: projeto arquivado · project archived</title>')

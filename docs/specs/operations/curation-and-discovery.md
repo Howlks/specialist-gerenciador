@@ -32,7 +32,7 @@ R16. Accepted: add it to `data/catalog.json`, run `npm run update-stats` (with a
 R17. Rejected: put `dono/projeto` in `data/ignored.json`.
 
 **Risk, suggestion and new projects**
-R18. An item with effective level `risco` (archived, for example) gets `advanced: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
+R18. An item with effective level `risk` (archived, for example) gets `advanced: 1` and the risk warning in the public catalog, and leaves the regular packs; a pack whose items are all at risk becomes advanced use with the risk warning. The curation review overrides it.
 R19. Anyone can suggest a project through the "Suggest a project · Sugerir um projeto" issue (`suggest-project.yml`), which already comes with the `curation` label. The "Project reading · Leitura do projeto" Action reads the address under its "Repository · Repositório" field and comments a draft card (`operations/submit-by-url.md`); an issue without that field, like the weekly list, gets no comment.
 R20. An item with fewer stars than the threshold gets the `novo` finding (caution), except an official one.
 R21. Packs never hide a new item. The manager does not either: it shows all of them, with the new tag.

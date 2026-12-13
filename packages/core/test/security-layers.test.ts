@@ -61,19 +61,19 @@ describe('the layers of an item (R14)', () => {
   })
   it('each finding goes to its layer, in its order, and a layer that did not run still keeps its findings', () => {
     const findings = [
-      { id: 'sudo', level: 'atencao' },
-      { id: 'novo', level: 'atencao' },
+      { id: 'sudo', level: 'warning' },
+      { id: 'novo', level: 'warning' },
       { id: 'hooks', level: 'info', file: 'hooks/hooks.json' },
-      { id: 'credenciais', level: 'atencao', file: 'skills/a/SKILL.md' },
-      { id: 'ofuscado', level: 'risco', file: 'dist/a.js' },
+      { id: 'credenciais', level: 'warning', file: 'skills/a/SKILL.md' },
+      { id: 'ofuscado', level: 'risk', file: 'dist/a.js' },
     ]
     const layers = securityLayers({ i: plugin, security: { checks: checks({ conteudo: null }), findings } })!
     expect(Object.fromEntries(layers.map((l) => [l.id, l.findings.map((a) => a.id)]))).toEqual({ instalacao: ['sudo'], instrucoes: ['credenciais'], codigo: ['hooks', 'ofuscado'], reputacao: ['novo'] })
     expect(layers.find((l) => l.id === 'codigo')!.read).toBe(false)
   })
   it('a finding without a text id is dropped', () => {
-    const layers = securityLayers({ i: plugin, security: { checks: checks({}), findings: [null, { level: 'risco' }, { id: 7 }, { id: 'sudo', level: 'atencao' }] as never } })!
-    expect(layers.flatMap((l) => l.findings)).toEqual([{ id: 'sudo', level: 'atencao' }])
+    const layers = securityLayers({ i: plugin, security: { checks: checks({}), findings: [null, { level: 'risk' }, { id: 7 }, { id: 'sudo', level: 'warning' }] as never } })!
+    expect(layers.flatMap((l) => l.findings)).toEqual([{ id: 'sudo', level: 'warning' }])
   })
   it('no finding of the real catalog is left out', () => {
     const catalog = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as { items: { id: string; i?: unknown; security?: { findings?: unknown[] } }[] }

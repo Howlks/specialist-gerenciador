@@ -53,15 +53,15 @@ const joinNames = (names: string[], T: Translator) => (names.length < 2 ? names.
 
 function SealCell({ item }: { item: Item }) {
   const T = useT()
-  // The pack page's rule (site/pack-page.md R3): "Não lido" without a reading; the label beside the seal, none for risco.
+  // The pack page's rule (site/pack-page.md R3): "Não lido" without a reading; the label beside the seal, none for risk.
   if (notRead(item)) return <span className={s.muted}>{T.t('pp.notRead')}</span>
   const label = labelOf(item)
   return (
     <div className={s.stack}>
       <SecuritySeal item={item} />
-      {label && label !== 'risco' && (
-        <span className={s.muted} title={T.t(`security.labelTip.${label}` as 'security.labelTip.fixado')}>
-          {T.t(`security.label.${label}` as 'security.label.fixado')}
+      {label && label !== 'risk' && (
+        <span className={s.muted} title={T.t(`security.labelTip.${label}` as 'security.labelTip.pinned')}>
+          {T.t(`security.label.${label}` as 'security.label.pinned')}
         </span>
       )}
     </div>

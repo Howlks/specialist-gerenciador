@@ -14,7 +14,7 @@ export function ChosenOnSite() {
   const ids = account.user ? account.chosen.filter((id) => byId[id]) : []
   if (!ids.length) return null
   // Curation blocked it (security-phase-2 R13): its button is disabled and "install all" leaves it out.
-  const reason = (id: string) => blockedReason(byId[id], t('security.label.bloqueado'), lang)
+  const reason = (id: string) => blockedReason(byId[id], t('security.label.blocked'), lang)
   const open = ids.filter((id) => !reason(id))
   return (
     <section aria-labelledby="chosen-h">
@@ -50,7 +50,7 @@ export function ChosenOnSite() {
                   disabled={!!blocked}
                   onClick={(e) => (e.stopPropagation(), void a.openPlan([id], 'app'))}
                 >
-                  {blocked ? t('security.label.bloqueado') : t('chosen.install')}
+                  {blocked ? t('security.label.blocked') : t('chosen.install')}
                 </Button>
                 <Button variant="ghost" small title={t('chosen.dismissTip')} onClick={(e) => (e.stopPropagation(), void a.dismissChosen(id))}>
                   {t('chosen.dismiss')}

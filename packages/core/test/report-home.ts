@@ -26,7 +26,7 @@ export function reportCatalog(): Catalog {
     updatedAt: '2026-12-04T10:00:00Z',
     items: [
       { id: 'frontend-ui', nome: 'Frontend UI', security: { level: 'ok', checkedAt: '2026-12-01', findings: [{ level: 'info' }] } },
-      { id: 'sql-helper', nome: 'SQL helper', security: { level: 'risco', checkedAt: '2026-12-02', findings: [{ level: 'risco' }, { level: 'atencao' }] } },
+      { id: 'sql-helper', nome: 'SQL helper', security: { level: 'risk', checkedAt: '2026-12-02', findings: [{ level: 'risk' }, { level: 'warning' }] } },
     ],
     packs: [],
   } as unknown as Catalog

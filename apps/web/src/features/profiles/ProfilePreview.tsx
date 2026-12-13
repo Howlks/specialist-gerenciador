@@ -11,7 +11,7 @@ import seal from '../security/SecuritySeal.module.css'
 import type { ProfileView } from './data'
 import s from './Profiles.module.css'
 
-const SEAL_ORDER = ['ok', 'atencao', 'risco', 'none'] as const
+const SEAL_ORDER = ['ok', 'warning', 'risk', 'none'] as const
 
 /** "Analisado", "Revise antes", "Risco" or "Sem selo": the same words as the item seal. */
 export const sealLabel = (k: PreviewItem['seal'], T: Translator) => (k === 'none' ? T.t('pf.noSeal') : T.t(`security.b.${k}`))

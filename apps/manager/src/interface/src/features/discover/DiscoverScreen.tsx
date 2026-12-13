@@ -35,7 +35,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
   const catalog = useUi((st) => st.catalog)
   const { openPlan } = useActions()
   // Curation blocked it (security-phase-2 R13): the button says so and is disabled.
-  const blocked = blockedReason(m, t('security.label.bloqueado'), lang)
+  const blocked = blockedReason(m, t('security.label.blocked'), lang)
   return (
     <ItemCard
       id={m.id}
@@ -72,7 +72,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
               disabled={!!blocked}
               onClick={(e) => (e.stopPropagation(), void openPlan([m.id], 'app'))}
             >
-              {blocked ? t('security.label.bloqueado') : t('a.install')}
+              {blocked ? t('security.label.blocked') : t('a.install')}
             </Button>
           )}
         </>
@@ -130,7 +130,7 @@ export function DiscoverBody() {
         const m = byId[id]
         return !!m && (judge(m).k === 'no' || notEnoughDisk(attrs.get(id)!, disk))
       },
-      status: (id) => (update.has(id) ? 'atualizar' : have.has(id) ? 'instalado' : null),
+      status: (id) => (update.has(id) ? 'update' : have.has(id) ? 'installed' : null),
     }
   }, [entries, scan, catalog.updatedAt, lang, byId, judge, disk])
   const r = useMemo(() => filterEntries(entries, f, ctx), [entries, f, ctx])

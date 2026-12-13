@@ -17,7 +17,7 @@
   },
   "agent-office": {
    "name": "Agent Office",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "ff2b52f530ebaa30ca8a48445ec7384d1fbf43a6",
    "archived": false,
    "stale": false
@@ -52,7 +52,7 @@
   },
   "antislop": {
    "name": "AntislopUI",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "d12026c34452d797a63e5261cda5280ed56279b2",
    "archived": false,
    "stale": false
@@ -143,7 +143,7 @@
   },
   "brand-in-ai-answers": {
    "name": "Marca nas respostas das IAs",
-   "seal": "atencao",
+   "seal": "warning",
    "version": null,
    "archived": false,
    "stale": false
@@ -199,7 +199,7 @@
   },
   "cc-templates": {
    "name": "Claude Code Templates",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "e7d2e4b27ed678da180fbd1f14d7452bb20750d4",
    "archived": false,
    "stale": false
@@ -255,7 +255,7 @@
   },
   "claude-mem": {
    "name": "claude-mem",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
    "archived": false,
    "stale": false
@@ -276,7 +276,7 @@
   },
   "claude-skins": {
    "name": "Claude Skins",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "a4cdb19de27e08f985e4842d43cd19ccda60ffea",
    "archived": false,
    "stale": false
@@ -290,7 +290,7 @@
   },
   "clawd-on-desk": {
    "name": "Clawd on Desk",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "e2895e63c58632e8f1ced28bc0fe6bc0ad739c43",
    "archived": false,
    "stale": false
@@ -332,7 +332,7 @@
   },
   "customer-replies": {
    "name": "Respostas para clientes",
-   "seal": "atencao",
+   "seal": "warning",
    "version": null,
    "archived": false,
    "stale": false
@@ -416,14 +416,14 @@
   },
   "fooocus": {
    "name": "Fooocus",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "ae05379cc97bc4361ec8b4ec90193dab21be763f",
    "archived": false,
    "stale": true
   },
   "framepack": {
    "name": "FramePack",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "97fe5dbe06ac1f337ece08935b1076a35eefeeb9",
    "archived": false,
    "stale": true
@@ -451,7 +451,7 @@
   },
   "gamedev-skills": {
    "name": "Gamedev Agent Skills",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10",
    "archived": false,
    "stale": false
@@ -500,7 +500,7 @@
   },
   "gpt-sovits": {
    "name": "GPT-SoVITS",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "6d51ffceafbf240145619af4c92408a6e54b7924",
    "archived": false,
    "stale": false
@@ -563,7 +563,7 @@
   },
   "kokoro": {
    "name": "Kokoro",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
    "archived": false,
    "stale": true
@@ -605,7 +605,7 @@
   },
   "marketplace-listing": {
    "name": "Anúncio para Shopee e Mercado Livre",
-   "seal": "atencao",
+   "seal": "warning",
    "version": null,
    "archived": false,
    "stale": false
@@ -696,7 +696,7 @@
   },
   "open-dubbing": {
    "name": "open-dubbing",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "bff534d3accafb02a84f1356dd02585929e436fd",
    "archived": false,
    "stale": true
@@ -745,7 +745,7 @@
   },
   "quote-builder": {
    "name": "Orçamento detalhado",
-   "seal": "atencao",
+   "seal": "warning",
    "version": null,
    "archived": false,
    "stale": false
@@ -801,7 +801,7 @@
   },
   "roblox": {
    "name": "Roblox Game Skill",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "3f38c3f6cce34d325b7e504bb7f39f41051d4c47",
    "archived": false,
    "stale": false
@@ -836,7 +836,7 @@
   },
   "savvy-progress": {
    "name": "Savvy Progress",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "c871c153ead54ad9547cc717d0f3e5a676c73986",
    "archived": false,
    "stale": false
@@ -906,7 +906,7 @@
   },
   "ugc-video-ad": {
    "name": "Anúncio UGC feito com IA",
-   "seal": "atencao",
+   "seal": "warning",
    "version": null,
    "archived": false,
    "stale": false
@@ -962,7 +962,7 @@
   },
   "video-cuts": {
    "name": "Cortes de vídeo",
-   "seal": "atencao",
+   "seal": "warning",
    "version": null,
    "archived": false,
    "stale": false
@@ -1046,7 +1046,7 @@
   },
   "yt-auto-dub": {
    "name": "youtube-auto-dub",
-   "seal": "atencao",
+   "seal": "warning",
    "version": "bc55893d2bd88b8da6e03739ce3826c09e83ef23",
    "archived": false,
    "stale": false
@@ -1122,7 +1122,7 @@
    "name": "Cache Tax",
    "changes": {
     "seal": {
-     "from": "atencao",
+     "from": "warning",
      "to": "ok"
     }
    }
@@ -1134,7 +1134,7 @@
    "name": "File Tree",
    "changes": {
     "seal": {
-     "from": "atencao",
+     "from": "warning",
      "to": "ok"
     }
    }
@@ -1147,7 +1147,7 @@
    "changes": {
     "seal": {
      "from": "ok",
-     "to": "atencao"
+     "to": "warning"
     }
    }
   },
@@ -1159,7 +1159,7 @@
    "changes": {
     "seal": {
      "from": "ok",
-     "to": "atencao"
+     "to": "warning"
     }
    }
   },
@@ -1170,7 +1170,7 @@
    "name": "MuseTalk",
    "changes": {
     "seal": {
-     "from": "atencao",
+     "from": "warning",
      "to": "ok"
     }
    }

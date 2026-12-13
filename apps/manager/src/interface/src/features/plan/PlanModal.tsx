@@ -34,7 +34,7 @@ function PlanContent({ plan, from }: { plan: Plan; from: RequestOrigin }) {
   const lines: PlanLine[] = plan.items.map((i) => {
     const name = tx(byId[i.id], 'name') || i.name
     // A blocked item (security-phase-2 R13) is skipped with curation's reason, in the window language.
-    const blocked = blockedReason(byId[i.id], t('security.label.bloqueado'), lang)
+    const blocked = blockedReason(byId[i.id], t('security.label.blocked'), lang)
     if (i.status === 'skip') return { key: i.id, icon: 'x', tone: 'no', name, note: blocked || i.reason || t('plan.skip') }
     if (i.status === 'manual') return { key: i.id, icon: 'hand', tone: 'slow', name, note: withTok(i.id, t('plan.manual')) }
     return { key: i.id, icon: 'check', tone: 'ok', name, note: withTok(i.id, i.why ? t('plan.why', tx(byId[i.why], 'name')) : undefined) }

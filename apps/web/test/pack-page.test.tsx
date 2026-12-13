@@ -170,8 +170,8 @@ describe('the tabs with content (R4, R6, R7)', () => {
   it('"Modo": the curated profile for the theme of the pack, with its card, command and link; no profile, no tab (R13)', () => {
     expect(packTabs({ videos: 0, courses: 0, helpUrl: '', community: 0, mode: true })).toEqual(['install', 'mode', 'security'])
     expect(profileOfTheme('design')?.id).toBe('web-curated')
-    expect(profileOfTheme('midia')?.task).toBe('video')
-    expect(profileOfTheme('jogos')?.task).toBe('games')
+    expect(profileOfTheme('media')?.task).toBe('video')
+    expect(profileOfTheme('games')?.task).toBe('games')
     expect(profileOfTheme('terminal')).toBeNull()
     expect(profileOfTheme('design', CURATED_PROFILES.filter((p) => p.task !== 'web'))).toBeNull()
     const { unmount } = render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
@@ -254,11 +254,11 @@ describe('"Segurança" (R3)', () => {
   it('the effective seal, "Não lido" and the findings per level', () => {
     expect(notRead(fake({ level: 'ok', checkedAt: '2026-11-01' }))).toBe(false)
     expect(notRead(fake(undefined))).toBe(true)
-    expect(notRead(fake({ level: 'ok', reading: { coverage: 'nenhuma' } }))).toBe(true)
-    expect(notRead(fake({ level: 'ok', reading: { coverage: 'nenhuma' }, reviewed: { level: 'atencao' } }))).toBe(false)
-    expect(notRead(fake({ level: 'ok', reading: { coverage: 'parcial' } }))).toBe(false)
-    const counts = findingCounts(fake({ level: 'risco', findings: [{ id: 'a', level: 'risco' }, { id: 'b', level: 'atencao' }, { id: 'c', level: 'atencao' }, { id: 'd', level: 'info' }] }))
-    expect(counts).toEqual({ risco: 1, atencao: 2, info: 1 })
+    expect(notRead(fake({ level: 'ok', reading: { coverage: 'none' } }))).toBe(true)
+    expect(notRead(fake({ level: 'ok', reading: { coverage: 'none' }, reviewed: { level: 'warning' } }))).toBe(false)
+    expect(notRead(fake({ level: 'ok', reading: { coverage: 'partial' } }))).toBe(false)
+    const counts = findingCounts(fake({ level: 'risk', findings: [{ id: 'a', level: 'risk' }, { id: 'b', level: 'warning' }, { id: 'c', level: 'warning' }, { id: 'd', level: 'info' }] }))
+    expect(counts).toEqual({ risk: 1, warning: 2, info: 1 })
   })
 
   it('one line per item that opens its drawer, with the seal, the date, the version and the counts', () => {
@@ -291,10 +291,10 @@ describe('"Segurança" (R3)', () => {
     const d = PT.data('2026-11-02')
     const reviewed = lineOf(fake({
       level: 'ok',
-      reviewed: { level: 'atencao' },
+      reviewed: { level: 'warning' },
       checkedAt: '2026-11-02',
       commit: 'abc1234def5678',
-      findings: [{ id: 'a', level: 'atencao' }, { id: 'b', level: 'atencao' }, { id: 'c', level: 'info' }],
+      findings: [{ id: 'a', level: 'warning' }, { id: 'b', level: 'warning' }, { id: 'c', level: 'info' }],
     }))
     // security.level says "ok", but the curation review sets the seal.
     expect(reviewed).toContain('Revise antes')
@@ -309,7 +309,7 @@ describe('"Segurança" (R3)', () => {
     expect(clean).toContain('Nenhum achado')
   })
 
-  it('the label of the drawer next to the date, with its tooltip: none for risco nor for "Não lido" (security-phase-2 R13)', () => {
+  it('the label of the drawer next to the date, with its tooltip: none for risk nor for "Não lido" (security-phase-2 R13)', () => {
     const labelIn = (security: Item['security']) => {
       const { container, unmount } = render(<Providers><ul><SecurityLine item={fake(security)} /></ul></Providers>)
       const pill = container.querySelector('[data-label]')
@@ -318,15 +318,15 @@ describe('"Segurança" (R3)', () => {
       return out
     }
     const base = { level: 'ok', checkedAt: '2026-11-02', checks: [{ id: 'conteudo', ok: true }] }
-    expect(labelIn(base as Item['security'])).toEqual({ label: 'analisado', text: PT.t('security.label.analisado'), tip: PT.t('security.labelTip.analisado') })
-    expect(labelIn({ ...base, reviewed: { level: 'ok', blocked: true } } as Item['security']).label).toBe('bloqueado')
-    expect(labelIn({ ...base, level: 'risco' } as Item['security']).label).toBeNull()
+    expect(labelIn(base as Item['security'])).toEqual({ label: 'analyzed', text: PT.t('security.label.analyzed'), tip: PT.t('security.labelTip.analyzed') })
+    expect(labelIn({ ...base, reviewed: { level: 'ok', blocked: true } } as Item['security']).label).toBe('blocked')
+    expect(labelIn({ ...base, level: 'risk' } as Item['security']).label).toBeNull()
     expect(labelIn(undefined).label).toBeNull()
-    expect(labelIn({ ...base, reading: { coverage: 'nenhuma' } } as Item['security']).label).toBeNull()
+    expect(labelIn({ ...base, reading: { coverage: 'none' } } as Item['security']).label).toBeNull()
   })
 
   it('an item with no seal, or with no code read and no review, shows "Não lido" and no counts', () => {
-    for (const security of [undefined, { level: 'ok', checkedAt: '2026-11-02', reading: { coverage: 'nenhuma' }, findings: [{ id: 'a', level: 'atencao' }] }] as Item['security'][]) {
+    for (const security of [undefined, { level: 'ok', checkedAt: '2026-11-02', reading: { coverage: 'none' }, findings: [{ id: 'a', level: 'warning' }] }] as Item['security'][]) {
       const text = lineOf(fake(security))
       expect(text).toContain('Não lido')
       expect(text).toContain(PT.t('pp.notReadNote'))

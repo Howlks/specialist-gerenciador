@@ -53,11 +53,11 @@ type Seg = { level?: string; reviewed?: { level?: string } }
 
 /** What the label next to the seal means (security-phase-2 R13), in the connector's language; never a promise of safety. */
 export const SECURITY_LABEL_NOTES: Record<SecurityLabel, Record<Lang, string>> = {
-  bloqueado: { pt: 'A curadoria bloqueou este item: ele não instala.', en: 'Curation blocked this item: it does not install.' },
-  risco: { pt: 'A análise achou um risco: avise a pessoa e só instale se ela confirmar.', en: 'The analysis found a risk: tell the user and install only if they confirm.' },
-  'nao-analisado': { pt: 'A análise não leu o código deste item: grande demais, erro ao baixar ou nada que ela leia.', en: "The analysis did not read this item's code: too large, a download error or nothing it reads." },
-  fixado: { pt: 'A instalação usa uma versão fixa, que não muda sozinha: o commit analisado ou uma versão exata do pacote.', en: 'The install uses a pinned version that does not change on its own: the analyzed commit or an exact package version.' },
-  analisado: { pt: 'Foi analisado, mas a instalação pega a versão mais recente do autor, que pode ser mais nova que a analisada.', en: "It was analyzed, but the install takes the author's latest version, which may be newer than the analyzed one." },
+  blocked: { pt: 'A curadoria bloqueou este item: ele não instala.', en: 'Curation blocked this item: it does not install.' },
+  risk: { pt: 'A análise achou um risco: avise a pessoa e só instale se ela confirmar.', en: 'The analysis found a risk: tell the user and install only if they confirm.' },
+  'not-analyzed': { pt: 'A análise não leu o código deste item: grande demais, erro ao baixar ou nada que ela leia.', en: "The analysis did not read this item's code: too large, a download error or nothing it reads." },
+  pinned: { pt: 'A instalação usa uma versão fixa, que não muda sozinha: o commit analisado ou uma versão exata do pacote.', en: 'The install uses a pinned version that does not change on its own: the analyzed commit or an exact package version.' },
+  analyzed: { pt: 'Foi analisado, mas a instalação pega a versão mais recente do autor, que pode ser mais nova que a analisada.', en: "It was analyzed, but the install takes the author's latest version, which may be newer than the analyzed one." },
 }
 /** What the agent tells the user about the blocked items of a plan or a request (security-phase-2 R13). */
 const BLOCKED_MESSAGE = 'Curation blocked these items: they do not install. Tell the user and do not offer to install them.'
@@ -109,7 +109,7 @@ export const TOOLS = [
   {
     name: 'search_catalog',
     short: 'Search the Specialist Agent catalog (plugins, skills, MCP, apps) by words.',
-    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, atencao = review first, risco) and a securityLabel: fixado installs a pinned version (the analyzed commit or an exact package version), analisado may install a newer version, nao-analisado means the code was not read, bloqueado means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
+    description: 'Search the Specialist Agent catalog of GitHub projects, each with an automatic security analysis, for Claude Code and local AI (plugins, mods, skills, MCP connectors, desktop apps). Use it when the user wants a new capability (video, voice, games, design, reverse engineering...). Returns the most starred matches with a security level (ok, warning = review first, risk) and a securityLabel: pinned installs a pinned version (the analyzed commit or an exact package version), analyzed may install a newer version, not-analyzed means the code was not read, blocked means curation blocked it. Items with advancedUse: true carry a risk warning (see get_item) that the user must read before installing.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search, e.g. "roblox", "voice clone", "ghidra"' }, kind: { type: 'string', enum: ['plugin', 'mod', 'skill', 'mcp', 'app', 'lib', 'cli'] }, limit: { type: 'number', minimum: 1, maximum: 30 } }, required: ['query'] },
   },
   {
@@ -121,7 +121,7 @@ export const TOOLS = [
   {
     name: 'list_packs',
     short: 'List ready-made packs, optionally by theme.',
-    description: 'List the ready-made packs (combos of items), optionally by theme: terminal, jogos (games), design, midia (video/voice/image), dev, local, reversa (reverse engineering).',
+    description: 'List the ready-made packs (combos of items), optionally by theme: terminal, games, design, media (video/voice/image), dev, local, reverse (reverse engineering).',
     inputSchema: { type: 'object', properties: { theme: { type: 'string' } } },
   },
   {

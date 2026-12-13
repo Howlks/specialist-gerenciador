@@ -389,10 +389,13 @@ describe('catalog without its top-level lists (catalog-validation R15)', () => {
 describe('item level (catalog-format R13)', () => {
   const catalog = read('data/catalog.json')
   const levelErrors = (lvl: string, cat = catalog) => validateCatalog({ catalogo: { ...cat, items: [{ ...cat.items[0], lvl }, ...cat.items.slice(1)] }, estatisticas: null }).filter((e: string) => /nível/.test(e))
-  it('is one of the keys of en.levels', () => {
-    expect(Object.keys(catalog.en.levels)).toEqual(['Fácil', 'Médio', 'Avançado'])
-    expect(levelErrors('Médio')).toEqual([])
-    expect(levelErrors('Facil')).toEqual([`item ${catalog.items[0].id}: nível "Facil" não está em en.levels (Fácil, Médio, Avançado)`])
+  it('is one of the keys of en.levels, each with its Portuguese name in levels', () => {
+    expect(Object.keys(catalog.en.levels)).toEqual(['easy', 'medium', 'advanced'])
+    expect(catalog.levels).toEqual({ easy: 'Fácil', medium: 'Médio', advanced: 'Avançado' })
+    expect(levelErrors('medium')).toEqual([])
+    expect(levelErrors('Médio')).toEqual([`item ${catalog.items[0].id}: nível "Médio" não está em en.levels (easy, medium, advanced)`])
+    const { advanced: _, ...pt } = catalog.levels
+    expect(levelErrors('medium', { ...catalog, levels: pt })).toEqual(['nível advanced: falta o nome em português em levels'])
     expect(levelErrors('toString')).toHaveLength(1)
   })
   it('is free text only in a catalog without en.levels', () => {
@@ -403,8 +406,8 @@ describe('item level (catalog-format R13)', () => {
 
 describe('filter fields in the catalog', () => {
   it('uses, AIs, access, offline and disk only with known values', () => {
-    expect(validateFilters({ uses: ['dados'], targets: ['cursor'], access: 'chave', offline: 1, disk: 40 }, 'item x')).toEqual([])
-    const errors = validateFilters({ uses: ['dados', 'dados'], targets: ['vscode'], access: 'grátis', offline: 'sim', disk: -1 }, 'item x').join('\n')
+    expect(validateFilters({ uses: ['data'], targets: ['cursor'], access: 'key', offline: 1, disk: 40 }, 'item x')).toEqual([])
+    const errors = validateFilters({ uses: ['data', 'data'], targets: ['vscode'], access: 'grátis', offline: 'sim', disk: -1 }, 'item x').join('\n')
     for (const field of ['uses', 'targets', 'access', 'offline', 'disk']) expect(errors).toContain(`"${field}"`)
   })
 })
