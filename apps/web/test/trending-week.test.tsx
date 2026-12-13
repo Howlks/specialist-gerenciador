@@ -15,8 +15,10 @@ import { Providers } from './support'
 
 const item = (id: string, trending?: number, name = id) => ({ ...ITEMS[0]!, id, name, trending }) as Item
 afterEach(() => history.replaceState(null, '', '/'))
-// Explore renders the whole catalog: under a full check run it can take seconds.
-configure({ asyncUtilTimeout: 10000 })
+// Explore renders the whole catalog: about 2 s a test alone, and several times that under a full check run. Each Explore
+// test gets 60 s, and a wait inside one gets 30 s.
+configure({ asyncUtilTimeout: 30000 })
+const EXPLORE_MS = 60000
 
 const strip = () => screen.queryByRole('region', { name: 'Em alta na semana' })
 
@@ -40,7 +42,7 @@ describe('on Explore (R1 to R4)', () => {
     expect(first.getAttribute('href')).toMatch(/^\/items\//)
     expect(rows[0]!.textContent).toMatch(/^\S.*\+\S+(\smil)?\sestrelas$/)
     expect(within(box).getByRole('link', { name: 'Apoiar o projeto' }).getAttribute('href')).toBe('/support')
-  }, 20000)
+  }, EXPLORE_MS)
 
   it('"Ver todos em alta" sorts the list by trending and the strip leaves', async () => {
     render(<Providers><Explore /></Providers>)
@@ -48,14 +50,14 @@ describe('on Explore (R1 to R4)', () => {
     fireEvent.click(within(box).getByRole('button', { name: 'Ver todos em alta' }))
     await waitFor(() => expect(strip()).toBeNull())
     expect((screen.getByRole('combobox', { name: /ordenar|ordem/i }) as HTMLSelectElement).value).toBe('trending')
-  }, 20000)
+  }, EXPLORE_MS)
 
   it('a search hides it', async () => {
     render(<Providers><Explore /></Providers>)
     await waitFor(() => expect(strip()).not.toBeNull())
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'claude' } })
     await waitFor(() => expect(strip()).toBeNull())
-  }, 20000)
+  }, EXPLORE_MS)
 
   it('in English', async () => {
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
@@ -63,7 +65,7 @@ describe('on Explore (R1 to R4)', () => {
     const box = await waitFor(() => screen.getByRole('region', { name: 'Trending this week' }))
     expect(box.textContent).toMatch(/\+\S+\sstars/)
     act(() => changeState((e) => ({ ...e, lang: 'pt' })))
-  }, 20000)
+  }, EXPLORE_MS)
 })
 
 describe('the Amazon Associates line (R5)', () => {

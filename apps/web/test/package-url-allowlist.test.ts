@@ -1,9 +1,9 @@
 // The agent package URL rule lives in five places: isPackageUrl (apps/manager/src/agent/agent-package.ts),
 // agentPackage in apps/web/src/lib/config.ts and in scripts/feed-app.mjs, and the two installers.
 // The same cases run against every copy, so the five cannot drift apart.
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildAppFeed } from '../../../scripts/feed-app.mjs'
@@ -72,22 +72,37 @@ describe('package URL allowlist: the same rule in all five copies', () => {
     expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente: { url, sha256: SHA } } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
   })
 
-  it('install.sh: its real app.json check (the node -e script) gives the same answers', () => {
+  // One real Node start per case (37): they run a few at a time, and the limit is sized for a busy machine (about 7 s one
+  // after the other on an idle Windows machine).
+  it('install.sh: its real app.json check (the node -e script) gives the same answers', async () => {
     const sh = readInstaller('install.sh')
     const script = /INFO="\$\("\$NODE" -e '([^']*)' "\$TMP\/app\.json"\)"/.exec(sh)?.[1]
     expect(script).toContain('releases\\/download')
     const dir = mkdtempSync(join(tmpdir(), 'sa-allowlist-'))
     try {
-      const results = CASES.map(([url]) => {
-        const file = join(dir, 'app.json')
-        writeFileSync(file, JSON.stringify({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }))
-        return spawnSync(process.execPath, ['-e', script!, file], { encoding: 'utf8' }).status === 0
-      })
+      // Each case has its own app.json, so the runs never share a file.
+      const check = (url: string, i: number) =>
+        new Promise<boolean>((done) => {
+          const file = join(dir, `app-${i}.json`)
+          writeFileSync(file, JSON.stringify({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }))
+          const p = spawn(process.execPath, ['-e', script!, file], { stdio: 'ignore', timeout: 60000 })
+          p.on('error', () => done(false))
+          p.on('close', (code) => done(code === 0))
+        })
+      const results: boolean[] = new Array(CASES.length)
+      let next = 0
+      const worker = async () => {
+        while (next < CASES.length) {
+          const i = next++
+          results[i] = await check(CASES[i]![0], i)
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker))
       expect(results).toEqual(CASES.map(([, ok]) => ok))
     } finally {
-      rmSync(dir, { recursive: true, force: true })
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     }
-  })
+  }, 120000)
 
   it('both installers refuse an uppercase sha256: lowercase hex only (R5)', () => {
     const sh = readInstaller('install.sh')
@@ -101,7 +116,7 @@ describe('package URL allowlist: the same rule in all five copies', () => {
       }
       expect([run(SHA), run(SHA.toUpperCase())]).toEqual([true, false])
     } finally {
-      rmSync(dir, { recursive: true, force: true })
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
     }
     const shaRule = /\$sha (-c?notmatch) '([^']+)'/.exec(readInstaller('install.ps1'))
     expect(shaRule?.[1]).toBe('-cnotmatch')

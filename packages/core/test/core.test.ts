@@ -319,6 +319,8 @@ describe('core', () => {
     eq(parseOS('Windows'), 'win', '--os aceita "Windows"')
   })
 
+  // About 20 validations of a full copy of the real catalog and catalog files written and loaded: 1 s alone, over the
+  // default 5 s under the full check.
   it('catalog validation and update', async () => {
     const good = JSON.parse(readFileSync(CATALOG_PATH, 'utf8'))
     const broken = (fn) => {
@@ -413,7 +415,7 @@ describe('core', () => {
     eq(loadCatalog({ path: bundled, cachePath: at('offset.json', '2025-06-01T03:00:00-03:00') }).source, 'cache', 'a later instant written with an offset is newer')
     eq(loadCatalog({ path: bundled, cachePath: at('same.json', '2025-06-01T05:00:00.000Z') }).source, 'cache', 'the same instant with milliseconds is a tie, and the tie keeps the cache')
     eq(loadCatalog({ path: bundled, cachePath: at('before.json', '2025-06-01T04:00:00+00:00') }).source, 'pacote', 'an earlier instant keeps the package catalog')
-  })
+  }, 30000)
 })
 
 describe('completePacks (site/account-page.md R11)', () => {

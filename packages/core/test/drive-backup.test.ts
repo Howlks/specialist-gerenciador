@@ -13,6 +13,9 @@ useManagerLanguage()
 const NOW = new Date('2026-12-05T12:00:00.000Z')
 const COMPUTER = { id: 'pc-aaaaaaaa', name: 'Notebook da Ana' }
 const KEY = `ghp_${'k'.repeat(36)}`
+// Every test builds one or two fake homes and copies items through the library: about 1 s alone, and over the default
+// 5 s on a busy machine running the full check.
+const FAKE_HOME_MS = 30000
 
 /** A fake home with four items in the library: a clean skill, a skill with a .env, one with a key and a connector with env. */
 function source() {
@@ -74,7 +77,7 @@ describe('buildBackup', () => {
     expect(files.toLowerCase()).not.toContain(home.toLowerCase())
     expect(built.backup.profiles).toContain('"versao"')
     expect(built.bytes).toBe(Buffer.byteLength(built.text))
-  })
+  }, FAKE_HOME_MS)
 
   it('refuses a library above 20 MB and an unreadable manifest, before anything else', () => {
     const { ctl } = source()
@@ -90,7 +93,7 @@ describe('buildBackup', () => {
     })()
     expect(e).toBeInstanceOf(BackupError)
     expect((e as BackupError).code).toBe('library')
-  })
+  }, FAKE_HOME_MS)
 })
 
 describe('parseBackup', () => {
@@ -109,7 +112,7 @@ describe('parseBackup', () => {
       JSON.stringify({ ...good, files: [{ path: 'a/b', data: '***' }] }),
     ]
     for (const t of bad) expect(() => parseBackup(t), t.slice(0, 40)).toThrow(expect.objectContaining({ code: 'invalid' }))
-  })
+  }, FAKE_HOME_MS)
 })
 
 describe('restoreBackup', () => {
@@ -143,7 +146,7 @@ describe('restoreBackup', () => {
     const again = snapshot(home)
     expect(restoreBackup(ctl, backup, { tempRoot: temp }).items.every((i) => i.status === 'exists')).toBe(true)
     expect(snapshot(home)).toEqual(again)
-  })
+  }, FAKE_HOME_MS)
 
   it('an unreadable library manifest on this computer stops the restore without writing anything', () => {
     const { ctl: from } = source()
@@ -153,7 +156,7 @@ describe('restoreBackup', () => {
     const before = snapshot(home)
     for (const simulate of [true, false]) expect(() => restoreBackup(ctl, backup, { simulate, tempRoot: tempFolder('sa-restore-root-') })).toThrow(expect.objectContaining({ code: 'library' }))
     expect(snapshot(home)).toEqual(before)
-  })
+  }, FAKE_HOME_MS)
 
   it('a failure inside the import is `partial` for real and `library` in the plan; a temporary folder that cannot be made is `files`', () => {
     const { ctl: from } = source()
@@ -171,7 +174,7 @@ describe('restoreBackup', () => {
     expect(() => restoreBackup(failing, backup, { simulate: true, tempRoot: temp })).toThrow(expect.objectContaining({ code: 'library' }))
     expect(readdirSync(temp)).toEqual([])
     expect(() => restoreBackup(failing, backup, { tempRoot: join(temp, 'nao', 'existe') })).toThrow(expect.objectContaining({ code: 'files' }))
-  })
+  }, FAKE_HOME_MS)
 })
 
 describe('buildBackup with files that cannot be read', () => {
@@ -196,12 +199,12 @@ describe('buildBackup with files that cannot be read', () => {
     const built = buildBackup(stub(), { computer: COMPUTER })
     expect(built.items).toBe(0)
     expect(built.backup.leftOut).toEqual([{ id: 'claude:skill:a', ai: 'claude', reason: 'unreadable' }])
-  })
+  }, FAKE_HOME_MS)
 
   it('an item copy the export cannot read is `files`, not a manifest error', () => {
     const ctl = stub(() => {
       throw new Error('EBUSY: resource busy or locked')
     })
     expect(() => buildBackup(ctl, { computer: COMPUTER })).toThrow(expect.objectContaining({ code: 'files' }))
-  })
+  }, FAKE_HOME_MS)
 })

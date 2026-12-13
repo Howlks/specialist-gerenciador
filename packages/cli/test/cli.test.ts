@@ -1,7 +1,8 @@
 // The real terminal (read only), Pro without internet, the arguments and the MCP connector.
 import { describe, expect, it } from 'vitest'
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexCatalog } from '@specialist-agent/core/catalog'
@@ -81,14 +82,16 @@ describe('terminal', () => {
         expect(note, `${label} ${lang}`).not.toMatch(/securityCheck|\btip\b/)
       }
     }
-  })
+    // A copy of the whole catalog and searches over it: under 1 s alone, over the default 5 s under the full check.
+  }, 30000)
 
   it('mcp: a blocked item is never offered: install_plan skips it and names it, open_in_app does not send it (security-phase-2 R13)', async () => {
     const catalog = structuredClone(loadCliCatalog().catalog)
     const ollama = catalog.items.find((m) => m.id === 'ollama')!
     Object.assign(ollama, { security: { level: 'ok', checks: [], findings: [], reviewed: { blocked: true, note: 'motivo', noteEn: 'reason' } } })
     const sent: string[][] = []
-    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async (ids) => (sent.push(ids), true) })
+    // No real probe of this computer's commands: each one starts a process, and the blocked rule does not depend on them.
+    const tools = createTools({ catalog, os: 'win', lang: 'en', detect: () => ({ os: 'win', brand: '', vram: null, ram: null }), request: async (ids) => (sent.push(ids), true), has: () => false, hasPrereq: () => false })
     const plan: any = await tools.install_plan({ ids: ['ollama', 'emil'] })
     expect(plan.items.find((it: any) => it.id === 'ollama')).toMatchObject({ status: 'skip', steps: [] })
     expect(plan.blocked).toMatchObject({ items: [{ id: 'ollama', note: 'reason' }] })
@@ -106,7 +109,8 @@ describe('terminal', () => {
     Object.assign(catalog.items.find((m) => m.id === 'emil')!, { deps: ['ollama'] })
     const dep: any = await tools.install_plan({ ids: ['emil'] })
     expect([dep.blocked?.items.map((it: any) => it.id), dep.howToInstall]).toEqual([['ollama'], expect.stringMatching(/install emil$/)])
-  })
+    // A copy of the whole catalog and three plans over it.
+  }, 30000)
 
   it('pro (offline)', async () => {
     eq(DEFAULT_PRO_REPO, '', 'sem conta patrocinada no código, o Pro não tem repositório')
@@ -187,77 +191,68 @@ describe('terminal', () => {
     throws(() => parseArgs(['catalog', '--type']), 'opção sem valor dá erro', (e) => e instanceof UsageError)
   }, 120000)
 
+  // 31 real runs of the terminal, each a Node start that loads the catalog: they run a few at a time, and the limit is
+  // sized for a busy machine (about 45 s one after the other on an idle Windows machine).
   it('real commands, read only', async () => {
     const home = join(TMP, 'home')
     mkdirSync(home)
-    const sh = (...a) => {
-      const p = spawnSync(process.execPath, [MAIN, ...a], { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', HOME: home, USERPROFILE: home, SPECIALIST_CATALOG_URL: '' }, timeout: 60000 })
-      return { code: p.status, out: (p.stdout || '') + (p.stderr || '') }
+    type Run = { code: number | null; out: string }
+    const sh = (a: string[]) =>
+      new Promise<Run>((done) => {
+        const p = spawn(process.execPath, [MAIN, ...a], { env: { ...process.env, NO_COLOR: '1', HOME: home, USERPROFILE: home, SPECIALIST_CATALOG_URL: '' }, timeout: 60000 })
+        let stdout = ''
+        let stderr = ''
+        p.stdout.setEncoding('utf8').on('data', (d: string) => (stdout += d))
+        p.stderr.setEncoding('utf8').on('data', (d: string) => (stderr += d))
+        p.on('error', (e) => done({ code: null, out: stdout + stderr + String(e) }))
+        p.on('close', (code) => done({ code, out: stdout + stderr }))
+      })
+    // Each command, what its output must show, and what it checks. The commands only read, so the order does not matter.
+    const cases: [string[], (o: Run) => boolean, string][] = [
+      [[], (o) => o.code === 0 && o.out.includes('catalog') && o.out.includes('install'), 'sem comando mostra a ajuda'],
+      [['help', 'install'], (o) => o.code === 0 && o.out.includes('--dry-run'), 'ajuda de um comando'],
+      [['--version'], (o) => o.code === 0 && o.out.includes('Specialist Agent'), '--version'],
+      [['version'], (o) => o.code === 0 && o.out.includes('Specialist Agent'), 'version'],
+      [['catalog'], (o) => o.code === 0 && o.out.includes('Catálogo do Specialist Agent') && o.out.includes('--all'), 'catalog lista os projetos'],
+      [['catalog', '--type', 'mod'], (o) => o.code === 0 && o.out.includes('Mod ·') && !o.out.includes('Plugin ·'), 'catalog --type mod'],
+      [['catalog', 'ollama'], (o) => o.code === 0 && o.out.includes('O que o instalador vai rodar'), 'catalog <id> mostra o detalhe'],
+      [['catalog', 'ollama', '--os', 'win'], (o) => o.code === 0 && o.out.includes('powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://ollama.com/install.ps1 | iex"'), 'detalhe com --os win'],
+      [['catalog', '--type', 'xyz'], (o) => o.code === 1 && o.out.includes('não é um valor válido'), 'tipo inválido avisa'],
+      [['combos'], (o) => o.code === 0 && o.out.includes('Combos prontos'), 'combos lista os combos'],
+      [['packs', 'canal'], (o) => o.code === 0 && o.out.includes('SA-') && o.out.includes('Vem junto'), 'packs <id> mostra itens, dependências e código'],
+      [['install', 'combo:metodo', '--dry-run'], (o) => o.code === 0 && o.out.includes('claude plugin install superpowers@claude-plugins-official') && o.out.includes('Simulação: nada foi instalado'), 'install --dry-run mostra os comandos e não instala'],
+      [['install', 'combo:reversa-android', '--dry-run'], (o) => o.code === 0 && o.out.includes('Uso avançado: leia antes de instalar') && o.out.includes('Pack Apps Android por dentro') && o.out.includes('Frida:'), 'uso avançado: o aviso aparece antes de instalar'],
+      [['install', 'x64dbg-mcp', '--dry-run', '--os', 'win'], (o) => o.code === 0 && o.out.includes('Rede: ') && o.out.includes('127.0.0.1'), 'uso avançado: o x64dbg-mcp avisa da rede e de como fechar'],
+      [['install', 'ghidra', '--dry-run'], (o) => o.code === 0 && o.out.includes('Uso avançado: leia antes de instalar') && o.out.includes('Pack Programas do PC por dentro'), 'uso avançado: item só de packs marcados leva o aviso do pack'],
+      [['install', 'chrome-devtools', '--dry-run'], (o) => o.code === 0 && !o.out.includes('Uso avançado'), 'item que também está num pack comum não leva o aviso'],
+      [['catalog', 'frida'], (o) => o.code === 0 && o.out.includes('[Uso avançado]') && o.out.includes('aparelho de teste'), 'catalog <id> mostra o aviso de uso avançado'],
+      [['install', 'ollama', 'terminal-browser', '--dry-run', '--os', 'win'], (o) => o.code === 0 && o.out.includes('powershell -NoProfile') && o.out.includes('Pulados neste sistema'), 'install --dry-run --os win'],
+      [['install', encodeSetup(['kokoro']), '--dry-run', '--os', 'mac'], (o) => o.code === 0 && o.out.includes('uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile'), 'install com código SA-'],
+      [['install', 'ollama', '--os', 'win'], (o) => o.code === 1 && o.out.includes('--dry-run'), '--os sem --dry-run é recusado'],
+      [['install', 'ollama', '--os', currentOS(process.platform)], (o) => o.code === 1 && o.out.includes('--dry-run') && !o.out.includes('Plano de instalação'), '--os do próprio computador sem --dry-run também é recusado'],
+      [['agent', 'status'], (o) => o.code === 0 && o.out.includes(join('.specialist-agent', 'logs', 'agente.log')), 'status mostra o registro com as barras do sistema'],
+      [['open', 'olama'], (o) => o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'open com id errado avisa e não liga nada'],
+      [['install', 'olama', '--dry-run'], (o) => o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo'],
+      [['install'], (o) => o.code === 1, 'install sem alvo avisa'],
+      [['pc', '--gpu', 'nvidia', '--vram', '8', '--ram', '16'], (o) => o.code === 0 && o.out.includes('Rodam bem') && o.out.includes('LTX Desktop'), 'pc com placa informada'],
+      [['doctor', '--gpu', 'none', '--ram', '8'], (o) => o.code === 0 && o.out.includes('Não rodam bem'), 'doctor sem placa'],
+      [['pc', '--vram', 'muito'], (o) => o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido'],
+      [['pro'], (o) => o.code === 0 && o.out.includes('ainda não disponível') && o.out.split('\n').some((l) => l.trim() === 'https://specialistagent.com.br/support'), 'pro diz que ainda não abriu e leva para o apoio'],
+      [['pro', 'xpto'], (o) => o.code === 1, 'pro com subcomando errado'],
+      [['ollama'], (o) => o.code === 1 && o.out.includes('catalog ollama'), 'comando desconhecido que é um id dá a dica certa'],
+    ]
+    const runs: Run[] = new Array(cases.length)
+    let next = 0
+    const worker = async () => {
+      while (next < cases.length) {
+        const i = next++
+        runs[i] = await sh(cases[i]![0])
+      }
     }
-    let o = sh()
-    ok(o.code === 0 && o.out.includes('catalog') && o.out.includes('install'), 'sem comando mostra a ajuda')
-    o = sh('help', 'install')
-    ok(o.code === 0 && o.out.includes('--dry-run'), 'ajuda de um comando')
-    o = sh('--version')
-    ok(o.code === 0 && o.out.includes('Specialist Agent'), '--version')
-    o = sh('version')
-    ok(o.code === 0 && o.out.includes('Specialist Agent'), 'version')
-    o = sh('catalog')
-    ok(o.code === 0 && o.out.includes('Catálogo do Specialist Agent') && o.out.includes('--all'), 'catalog lista os projetos')
-    o = sh('catalog', '--type', 'mod')
-    ok(o.code === 0 && o.out.includes('Mod ·') && !o.out.includes('Plugin ·'), 'catalog --type mod')
-    o = sh('catalog', 'ollama')
-    ok(o.code === 0 && o.out.includes('O que o instalador vai rodar'), 'catalog <id> mostra o detalhe')
-    o = sh('catalog', 'ollama', '--os', 'win')
-    ok(o.code === 0 && o.out.includes('powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://ollama.com/install.ps1 | iex"'), 'detalhe com --os win')
-    o = sh('catalog', '--type', 'xyz')
-    ok(o.code === 1 && o.out.includes('não é um valor válido'), 'tipo inválido avisa')
-    o = sh('combos')
-    ok(o.code === 0 && o.out.includes('Combos prontos'), 'combos lista os combos')
-    o = sh('packs', 'canal')
-    ok(o.code === 0 && o.out.includes('SA-') && o.out.includes('Vem junto'), 'packs <id> mostra itens, dependências e código')
-    o = sh('install', 'combo:metodo', '--dry-run')
-    ok(o.code === 0 && o.out.includes('claude plugin install superpowers@claude-plugins-official') && o.out.includes('Simulação: nada foi instalado'), 'install --dry-run mostra os comandos e não instala')
-    o = sh('install', 'combo:reversa-android', '--dry-run')
-    ok(o.code === 0 && o.out.includes('Uso avançado: leia antes de instalar') && o.out.includes('Pack Apps Android por dentro') && o.out.includes('Frida:'), 'uso avançado: o aviso aparece antes de instalar')
-    o = sh('install', 'x64dbg-mcp', '--dry-run', '--os', 'win')
-    ok(o.code === 0 && o.out.includes('Rede: ') && o.out.includes('127.0.0.1'), 'uso avançado: o x64dbg-mcp avisa da rede e de como fechar')
-    o = sh('install', 'ghidra', '--dry-run')
-    ok(o.code === 0 && o.out.includes('Uso avançado: leia antes de instalar') && o.out.includes('Pack Programas do PC por dentro'), 'uso avançado: item só de packs marcados leva o aviso do pack')
-    o = sh('install', 'chrome-devtools', '--dry-run')
-    ok(o.code === 0 && !o.out.includes('Uso avançado'), 'item que também está num pack comum não leva o aviso')
-    o = sh('catalog', 'frida')
-    ok(o.code === 0 && o.out.includes('[Uso avançado]') && o.out.includes('aparelho de teste'), 'catalog <id> mostra o aviso de uso avançado')
-    o = sh('install', 'ollama', 'terminal-browser', '--dry-run', '--os', 'win')
-    ok(o.code === 0 && o.out.includes('powershell -NoProfile') && o.out.includes('Pulados neste sistema'), 'install --dry-run --os win')
-    o = sh('install', encodeSetup(['kokoro']), '--dry-run', '--os', 'mac')
-    ok(o.code === 0 && o.out.includes('uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile'), 'install com código SA-')
-    o = sh('install', 'ollama', '--os', 'win')
-    ok(o.code === 1 && o.out.includes('--dry-run'), '--os sem --dry-run é recusado')
-    o = sh('install', 'ollama', '--os', currentOS(process.platform))
-    ok(o.code === 1 && o.out.includes('--dry-run') && !o.out.includes('Plano de instalação'), '--os do próprio computador sem --dry-run também é recusado')
-    o = sh('agent', 'status')
-    ok(o.code === 0 && o.out.includes(join('.specialist-agent', 'logs', 'agente.log')), 'status mostra o registro com as barras do sistema')
-    o = sh('open', 'olama')
-    ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'open com id errado avisa e não liga nada')
-    o = sh('install', 'olama', '--dry-run')
-    ok(o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo')
-    o = sh('install')
-    ok(o.code === 1, 'install sem alvo avisa')
-    o = sh('pc', '--gpu', 'nvidia', '--vram', '8', '--ram', '16')
-    ok(o.code === 0 && o.out.includes('Rodam bem') && o.out.includes('LTX Desktop'), 'pc com placa informada')
-    o = sh('doctor', '--gpu', 'none', '--ram', '8')
-    ok(o.code === 0 && o.out.includes('Não rodam bem'), 'doctor sem placa')
-    o = sh('pc', '--vram', 'muito')
-    ok(o.code === 1 && o.out.includes('--vram'), 'pc com --vram inválido')
-    o = sh('pro')
-    ok(o.code === 0 && o.out.includes('ainda não disponível') && o.out.split('\n').some((l) => l.trim() === 'https://specialistagent.com.br/support'), 'pro diz que ainda não abriu e leva para o apoio')
-    o = sh('pro', 'xpto')
-    ok(o.code === 1, 'pro com subcomando errado')
-    o = sh('ollama')
-    ok(o.code === 1 && o.out.includes('catalog ollama'), 'comando desconhecido que é um id dá a dica certa')
+    await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker))
+    cases.forEach(([, check, msg], i) => ok(check(runs[i]!), msg))
     ok(!existsSync(join(home, 'SpecialistAgent')) && !existsSync(join(home, '.specialist-agent')), 'nada foi criado na pasta do usuário')
-  }, 120000)
+  }, 300000)
 
   it('MCP connector: search, plan and request to the manager', async () => {
     const { catalog } = loadCliCatalog()

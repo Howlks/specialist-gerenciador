@@ -111,18 +111,29 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
       writeFileSync(join(node, 'node.exe'), 'x')
       writeFileSync(join(bin, 'specialist-agent.cmd'), 'x')
     }
+    // `ms` is the whole run; `afterGone` is how long the cmd lived after both folders were gone, which a busy machine does
+    // not stretch the way it stretches the start of cmd.exe and of each ping.
     const deleteNow = () =>
-      new Promise<{ ms: number; status: number | null }>((ok) => {
+      new Promise<{ ms: number; afterGone: number; status: number | null }>((ok) => {
         const t0 = Date.now()
+        let gone = 0
+        const watch = setInterval(() => {
+          if (!gone && !existsSync(bin) && !existsSync(node)) gone = Date.now()
+        }, 20)
         const p = spawn('cmd.exe', ['/d', '/s', '/c', deleteLaterLine([bin, node])], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
-        p.on('close', (status) => ok({ ms: Date.now() - t0, status }))
+        p.on('close', (status) => {
+          clearInterval(watch)
+          const end = Date.now()
+          ok({ ms: end - t0, afterGone: end - (gone || end), status })
+        })
       })
     // Another program holds node.exe for 5 s without sharing delete, like a Node that is still ending.
     make()
     const locker = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `$f = [IO.File]::Open(${quote(join(node, 'node.exe'))}, 'Open', 'Read', 'Read'); [Console]::Out.WriteLine('preso'); Start-Sleep -Seconds 5; $f.Close()`], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true })
+    let held = { ms: 0 }
     try {
       await new Promise<void>((ok) => locker.stdout!.on('data', (d) => String(d).includes('preso') && ok()))
-      const held = await deleteNow()
+      held = await deleteNow()
       expect([existsSync(bin), existsSync(node)]).toEqual([false, false])
       // The first try (about 2 s) failed on the held file: only a later one deleted it.
       expect(held.ms).toBeGreaterThan(3500)
@@ -130,11 +141,13 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     } finally {
       locker.kill()
     }
-    // Nothing held: one try, and the cmd ends right after it.
+    // Nothing held: one try, and the cmd ends right after it. Another try would wait about 2 s more (ping -n 3) after the
+    // folders are gone, and the held run above needed at least two more tries than this one.
     make()
     const free = await deleteNow()
     expect([existsSync(bin), existsSync(node)]).toEqual([false, false])
-    expect(free.ms).toBeLessThan(3500)
+    expect(free.afterGone).toBeLessThan(1500)
+    expect(free.ms).toBeLessThan(held.ms)
   }, 60000)
 
   it.skipIf(outsideWindows)('the .cmd really runs in a folder with an accent, through both paths, and returns the exit code', () => {
