@@ -10,6 +10,7 @@ import { useT } from '@/lib/i18n/LanguageProvider'
 import { creatorRoute, itemRoute, packRoute } from '@/lib/seo'
 import { Button } from '@/components/Button'
 import { WithShare } from '../share/ShareMenu'
+import { CourseList } from './CourseList'
 import { coursesOfChannel, CREATOR_COURSES, type CreatorCourse } from './creator-courses'
 import { creatorPlatform } from './creator-list'
 import { creatorBySlug, packsOf, videosOf } from './creator-pages'
@@ -27,7 +28,6 @@ export function CreatorPage({ slug, courses: allCourses = CREATOR_COURSES }: { s
   if (!page) return null
   const { creator } = page
   const courses = coursesOfChannel(creator.channel, allCourses)
-  const notice = (T.en && config.afiliados.avisoEn) || config.afiliados.aviso || T.t('affiliate.default')
   const platform = creatorPlatform(creator.channel)
   const videos = videosOf(page)
   const packs = packsOf(page)
@@ -59,25 +59,7 @@ export function CreatorPage({ slug, courses: allCourses = CREATOR_COURSES }: { s
         <section className={s.block} aria-labelledby="cp-courses">
           <h2 id="cp-courses">{T.t(courses.length === 1 ? 'cp.courseH' : 'cp.coursesH', { x: creator.name })}</h2>
           <p className={s.sub}>{T.t('cp.coursesSub')}</p>
-          <ul className={s.courses}>
-            {courses.map((c) => {
-              const title = (T.en && c.en?.title) || c.title
-              return (
-                <li key={c.url} className={s.course}>
-                  <b className={s.courseTitle}>{title}</b>
-                  <span className={s.courseMeta}>
-                    {c.host} · {T.t(c.lang === 'pt' ? 'cp.courseLangPt' : 'cp.courseLangEn')}
-                  </span>
-                  <div className="row-btns">
-                    <Button href={c.url} external rel={c.affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'} size="sm" icon="ext" aria-label={`${T.t('cp.courseOpen')}: ${title} ${T.t('hub.newTab')}`}>
-                      {T.t('cp.courseOpen')}
-                    </Button>
-                  </div>
-                  {c.affiliate && <span className={s.courseNotice}>{notice}</span>}
-                </li>
-              )
-            })}
-          </ul>
+          <CourseList courses={courses} />
         </section>
       )}
 

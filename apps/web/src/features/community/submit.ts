@@ -46,3 +46,9 @@ export function creatorCourseUrl(repo: string, name: string, channel: string): s
   const q = new URLSearchParams({ template: 'creator-course.yml', title: `Creator course · Curso do criador: ${name}`, canal: channel })
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
+
+/** The empty "Show a creator course" form, where the creator fills in the channel (site/creator-courses.md R8). */
+export function creatorCourseFormUrl(repo: string): string {
+  const q = new URLSearchParams({ template: 'creator-course.yml', title: 'Creator course · Curso do criador: ' })
+  return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
+}

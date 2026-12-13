@@ -6,16 +6,16 @@ body:
   - type: markdown
     attributes:
       value: |
-        Curation checks that the channel is yours and that the sales page works, then adds the course to `data/creator-courses.json`. The course shows on your page at `/creators/<name>` and the community page marks you with "has a course". Up to three courses per channel. Nothing is charged. If you offer an affiliate program, say so below: the link then carries the affiliate notice.
+        Curation checks that the channel is yours and that the sales page works, then adds the course to `data/creator-courses.json`. The course shows on your page at `/creators/<name>` and in "Creator courses" on the community page, with a button to your own sales page. Up to three courses per channel. Nothing is charged. If you offer an affiliate program, say so below: the link then carries the affiliate notice.
 
         ---
 
-        A curadoria confere se o canal é seu e se a página de venda funciona, e então põe o curso em `data/creator-courses.json`. O curso aparece na sua página em `/creators/<nome>` e a página da comunidade marca você com "tem curso". Até três cursos por canal. Nada é cobrado. Se você oferece programa de afiliados, diga abaixo: o link passa a levar o aviso de afiliado.
+        A curadoria confere se o canal é seu e se a página de venda funciona, e então põe o curso em `data/creator-courses.json`. O curso aparece na sua página em `/creators/<nome>` e em "Cursos dos criadores" na página da comunidade, com o botão para a sua própria página de venda. Até três cursos por canal. Nada é cobrado. Se você oferece programa de afiliados, diga abaixo: o link passa a levar o aviso de afiliado.
   - type: input
     id: canal
     attributes:
       label: "Your channel · Seu canal"
-      description: "The site fills this in when you click Show my course here. · O site preenche ao clicar em Mostrar o meu curso aqui."
+      description: "The site fills this in when you click Show my course here on your creator page. · O site preenche ao clicar em Mostrar o meu curso aqui na sua página de criador."
       placeholder: "https://www.youtube.com/@..."
     validations:
       required: true

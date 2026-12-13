@@ -21,7 +21,7 @@ R7. Every new text exists in Portuguese and English and does not use "seguro", "
 - `apps/web/src/app/(site)/creators/[slug]/page.tsx` — route, `generateStaticParams`, `dynamicParams` and metadata (R1, R4)
 - `apps/web/src/features/community/creator-list.ts:57` — `creatorSlug`; `:83` — `creatorPages`; `:105` — `creatorVideos` (R1, R2)
 - `apps/web/src/features/community/creator-pages.ts:8` — `CREATOR_PAGES`; `:13` — `creatorBySlug`; `:22` — `packsOf` (R1 to R3)
-- `apps/web/src/features/community/CreatorPage.tsx:23` — `CreatorPage` (R2, R3, R5)
+- `apps/web/src/features/community/CreatorPage.tsx:24` — `CreatorPage` (R2, R3, R5)
 - `apps/web/src/features/community/Creators.tsx:17` — `CreatorName`, the link from the community page (R6)
 - `apps/web/src/features/community/submit.ts:37` — `creatorFixUrl` (R5)
 - `apps/web/src/lib/seo.ts:26` — `creatorRoute`; `:251` — `creatorMetadata` (R4)
