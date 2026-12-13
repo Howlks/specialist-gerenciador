@@ -86,8 +86,8 @@ describe('llms.txt and llms-full.txt name the category and how to install (site/
 
   it('llms-full.txt: English texts with the Portuguese fallback, one line each, and "not stated" without a license', () => {
     const items = [
-      { id: 'a', name: 'Item A', repo: 'o/a', kind: 'skill', what: 'Faz A', en: { name: 'Item A en', what: 'Does A\nnext line' }, gh: { licenca: 'MIT' } },
-      { id: 'b', name: 'Item B', repo: 'o/b', kind: 'plugin', what: 'Faz B', gh: { licenca: null } },
+      { id: 'a', name: 'Item A', repo: 'o/a', kind: 'skill', what: 'Faz A', en: { name: 'Item A en', what: 'Does A\nnext line' }, gh: { license: 'MIT' } },
+      { id: 'b', name: 'Item B', repo: 'o/b', kind: 'plugin', what: 'Faz B', gh: { license: null } },
     ]
     const text = llmsFullTxt({ ...marca, url: '' }, [{ id: 'p', name: 'Pack', goal: 'Objetivo', mods: ['a', 'b', 'gone'] }], items, '')
     expect(text).toContain('### [Pack](/packs/p)\n\nObjetivo\n\nItems: [Item A en](/items/a), [Item B](/items/b)\n')

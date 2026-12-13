@@ -52,7 +52,7 @@ const skillItem = (id: string) => ({
   kind: 'skill',
   env: ['ccpc'],
   cats: ['video'],
-  gh: { estrelas: 1000 },
+  gh: { stars: 1000 },
   seg: { nivel: 'ok' },
   i: { t: 'cmd', c: [`npx -y skills@1.9.1 add dono/${id} -a claude-code -g -y`] },
 })

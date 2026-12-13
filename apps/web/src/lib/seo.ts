@@ -154,7 +154,7 @@ export function itemJsonLd(marca: PublicConfig['marca'], item: Item): Record<str
   if (!marca.url) return null
   const name = english(item, 'name')
   const code = repoUrl(item.repo)
-  const license = item.gh?.licenca
+  const license = item.gh?.license
   const source = {
     '@type': 'SoftwareSourceCode',
     name,

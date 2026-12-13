@@ -2,12 +2,12 @@
 import { describe, expect, it } from 'vitest'
 import { findPack, searchSynonyms, wordStart, type FindPackItem, type FindPackOptions, type FindPackPack } from '../src/find-pack.ts'
 
-const item = (id: string, x: Partial<FindPackItem>): FindPackItem => ({ id, name: id, kind: 'mcp', cats: [], gh: { estrelas: 1000 }, ...x })
+const item = (id: string, x: Partial<FindPackItem>): FindPackItem => ({ id, name: id, kind: 'mcp', cats: [], gh: { stars: 1000 }, ...x })
 const ITEMS: FindPackItem[] = [
   item('roblox-mcp', { name: 'Roblox MCP', cats: ['jogos'], sub: 'Controla o Roblox Studio' }),
   item('godot-mcp', { name: 'Godot MCP', cats: ['jogos'], sub: 'Motor Godot' }),
   item('voice-clone', { name: 'Voice Clone', kind: 'app', cats: ['voz'], sub: 'Clona a sua voz', en: { sub: 'Clone your voice' } }),
-  item('tiny-game', { name: 'Tiny Game', cats: ['jogos'], gh: { estrelas: 10 } }),
+  item('tiny-game', { name: 'Tiny Game', cats: ['jogos'], gh: { stars: 10 } }),
   item('risky-game', { name: 'Game Hacker', cats: ['jogos'] }),
 ]
 const PACKS: FindPackPack[] = [

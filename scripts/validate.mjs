@@ -293,7 +293,7 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
     errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
-    if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.estrelas)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
+    if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.stars)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where), ...validateClaim(item, where));
   }
   // The item's Claude Code plugin, for the generated marketplace (site/install-with-ai.md R7): the core rule.

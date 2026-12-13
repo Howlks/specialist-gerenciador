@@ -257,7 +257,7 @@ export function normalizeCatalog(cat: Catalog): Catalog {
     m.need = raw.need || []
     m.cats = raw.cats || []
     m.req = raw.req || {}
-    m.gh = { estrelas: 0, contribuidores: 0, apoio: false, licenca: null, push: null, criado: null, arquivado: false, ...((raw.gh || {}) as Partial<CatalogItem['gh']>) }
+    m.gh = { stars: 0, contributors: 0, funding: false, license: null, push: null, created: null, archived: false, ...((raw.gh || {}) as Partial<CatalogItem['gh']>) }
   }
   return cat
 }
@@ -446,7 +446,7 @@ export function indexCatalog(cat: Pick<Catalog, 'items' | 'packs'>): CatalogInde
   return { byId, packById }
 }
 
-export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => (m.gh.estrelas || 0) < cat.starThreshold
+export const isNew = (m: CatalogItem, cat: Pick<Catalog, 'starThreshold'>) => (m.gh.stars || 0) < cat.starThreshold
 
 /** Level of the security analysis: the one reviewed by curation counts more than the automatic one. Without analysis, null. */
 export function securityLevel(m: object | null | undefined): string | null {
@@ -454,7 +454,7 @@ export function securityLevel(m: object | null | undefined): string | null {
   return analysis ? analysis.revisado?.nivel || analysis.nivel || null : null
 }
 export const kindLabel = (m: CatalogItem, cat: Pick<Catalog, 'kinds'>) => cat.kinds[m.kind] || m.kind
-export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.estrelas || 0) - (a.gh.estrelas || 0) || a.name.localeCompare(b.name, 'pt-BR')
+export const byStars = (a: CatalogItem, b: CatalogItem) => (b.gh.stars || 0) - (a.gh.stars || 0) || a.name.localeCompare(b.name, 'pt-BR')
 
 /** "Todos os Claude, Programa" when it works in the browser, on the web and on the PC. */
 export function whereShort(env: readonly string[], cat: Pick<Catalog, 'environments'>): string {

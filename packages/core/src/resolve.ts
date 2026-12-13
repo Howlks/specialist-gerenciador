@@ -102,7 +102,7 @@ export function suggest(target: unknown, cat: Pick<Catalog, 'items' | 'packs'>, 
   }
   for (const m of cat.items) {
     const s = score(m.id, m.name)
-    if (s) scored.push({ s, stars: m.gh.estrelas || 0, label: m.id })
+    if (s) scored.push({ s, stars: m.gh.stars || 0, label: m.id })
   }
   for (const p of cat.packs) {
     const s = score(p.id, p.name)

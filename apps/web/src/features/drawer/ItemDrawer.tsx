@@ -205,7 +205,7 @@ function Overview({ item }: { item: Item }) {
           <dt>{T.t('dr.onGithub')}</dt>
           <dd className={s.github}>
             <Icon name="star" />
-            {T.t('dr.ghLine', { s: T.num(item.gh.estrelas), u: T.rel(item.gh.push) })}
+            {T.t('dr.ghLine', { s: T.num(item.gh.stars), u: T.rel(item.gh.push) })}
           </dd>
         </div>
         <InPacks item={item} />

@@ -50,7 +50,7 @@ function DiscoverCard({ m, have }: { m: CatalogItem; have: boolean }) {
       meta={
         <>
           <Kind kind={m.kind} label={lab('kinds', m.kind)} />
-          <Stars count={m.gh?.estrelas || 0} text={fmtNum(m.gh?.estrelas)} />
+          <Stars count={m.gh?.stars || 0} text={fmtNum(m.gh?.stars)} />
           <SecurityBadge item={m} />
         </>
       }

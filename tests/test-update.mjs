@@ -8,23 +8,23 @@ import { SPIKE_FACTOR, SPIKE_MIN, mergeStats, reviewBody, usualPace, viaSearch }
 import { buildPublicCatalog } from "../scripts/public-catalog.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const previous = { repos: { "a/x": { estrelas: 10, contribuidores: 4, apoio: true, licenca: "MIT", push: "2026-01-01", criado: "2020-01-01", linguagem: "Go", tamanho: 50 } } };
+const previous = { repos: { "a/x": { stars: 10, contributors: 4, funding: true, license: "MIT", push: "2026-01-01", created: "2020-01-01", language: "Go", size: 50 } } };
 
 test("a field that came null becomes null; one that did not come keeps the old value", () => {
-  const added = { "a/x": { nomeAtual: "a/x", estrelas: 12, licenca: null, push: "2026-11-01", criado: "2020-01-01", arquivado: false, linguagem: null, tamanho: 60 } };
+  const added = { "a/x": { nomeAtual: "a/x", stars: 12, license: null, push: "2026-11-01", created: "2020-01-01", archived: false, language: null, size: 60 } };
   const { final } = mergeStats(previous, added, [], ["a/x"], "2026-12-01");
-  assert.deepEqual(final.repos["a/x"], { estrelas: 12, contribuidores: 4, apoio: true, licenca: null, push: "2026-11-01", criado: "2020-01-01", linguagem: null, tamanho: 60, weekGain: 2 });
+  assert.deepEqual(final.repos["a/x"], { stars: 12, contributors: 4, funding: true, license: null, push: "2026-11-01", created: "2020-01-01", language: null, size: 60, weekGain: 2 });
   assert.equal(final.atualizadoEm, "2026-12-01");
 });
 
 test("the report lists renamed, newly archived and not found repositories, and the review text has them", () => {
-  const added = { "a/x": { nomeAtual: "b/x", estrelas: 10, arquivado: true } };
-  const { final, report } = mergeStats({ repos: { ...previous.repos, "a/gone": { estrelas: 3 } } }, added, [], ["a/x", "a/gone"], "2026-12-01");
+  const added = { "a/x": { nomeAtual: "b/x", stars: 10, archived: true } };
+  const { final, report } = mergeStats({ repos: { ...previous.repos, "a/gone": { stars: 3 } } }, added, [], ["a/x", "a/gone"], "2026-12-01");
   assert.deepEqual(report.renomeados, ["a/x -> b/x"]);
   assert.deepEqual(report.arquivados, ["a/x"]);
   assert.deepEqual(report.sumiram, ["a/gone"]);
-  assert.deepEqual(final.repos["a/gone"], { estrelas: 3 });
-  assert.equal(final.repos["a/x"].arquivado, true);
+  assert.deepEqual(final.repos["a/gone"], { stars: 3 });
+  assert.equal(final.repos["a/x"].archived, true);
   const body = reviewBody(report);
   assert.match(body, /- \[ \] a\/x -> b\/x/);
   assert.match(body, /Arquivados[^\n]*\n- \[ \] a\/x/);
@@ -51,7 +51,7 @@ test("REST search: a renamed repository stays under the catalog name and goes in
   const data = await viaSearch(["a/same", "old/name", "gone/repo"], { req, wait: 0 });
   assert.deepEqual(Object.keys(data).sort(), ["a/same", "old/name"]);
   assert.equal(data["old/name"].nomeAtual, "new/name");
-  assert.equal(data["old/name"].licenca, null);
+  assert.equal(data["old/name"].license, null);
   assert.ok(calls.some((u) => u.endsWith("/repos/gone/repo")), "the missing one is asked by name");
   assert.ok(!calls.some((u) => u.endsWith("/repos/a/same")), "a repository the search found is not asked again");
   const { report } = mergeStats({ repos: {} }, data, [], ["a/same", "old/name", "gone/repo"], "2026-12-01");
@@ -60,7 +60,7 @@ test("REST search: a renamed repository stays under the catalog name and goes in
 });
 
 test("weekly gain: the star difference is stored per repository, unknown for a repository seen for the first time (R21)", () => {
-  const added = { "a/x": { nomeAtual: "a/x", estrelas: 7 }, "new/one": { nomeAtual: "new/one", estrelas: 900 } };
+  const added = { "a/x": { nomeAtual: "a/x", stars: 7 }, "new/one": { nomeAtual: "new/one", stars: 900 } };
   const { final, report } = mergeStats({ atualizadoEm: "2026-11-24", repos: previous.repos }, added, [], ["a/x", "new/one"], "2026-12-01");
   assert.equal(final.repos["a/x"].weekGain, -3, "a loss is stored too");
   assert.equal(Object.hasOwn(final.repos["new/one"], "weekGain"), false, "no previous count, no gain");
@@ -68,11 +68,11 @@ test("weekly gain: the star difference is stored per repository, unknown for a r
 });
 
 test("weekly gain: a repository not found loses the stale gain; a second run on the same day adds to the first (R21)", () => {
-  const before = { atualizadoEm: "2026-12-01", repos: { "a/x": { ...previous.repos["a/x"], weekGain: 30 }, "a/gone": { estrelas: 3, weekGain: 9 } } };
-  const { final } = mergeStats(before, { "a/x": { nomeAtual: "a/x", estrelas: 15 } }, [], ["a/x", "a/gone"], "2026-12-01");
+  const before = { atualizadoEm: "2026-12-01", repos: { "a/x": { ...previous.repos["a/x"], weekGain: 30 }, "a/gone": { stars: 3, weekGain: 9 } } };
+  const { final } = mergeStats(before, { "a/x": { nomeAtual: "a/x", stars: 15 } }, [], ["a/x", "a/gone"], "2026-12-01");
   assert.equal(final.repos["a/x"].weekGain, 35);
-  assert.deepEqual(final.repos["a/gone"], { estrelas: 3 });
-  const nextWeek = mergeStats(before, { "a/x": { nomeAtual: "a/x", estrelas: 15 } }, [], ["a/x"], "2026-12-08");
+  assert.deepEqual(final.repos["a/gone"], { stars: 3 });
+  const nextWeek = mergeStats(before, { "a/x": { nomeAtual: "a/x", stars: 15 } }, [], ["a/x"], "2026-12-08");
   assert.equal(nextWeek.final.repos["a/x"].weekGain, 5, "a new week starts from the previous count");
 });
 
@@ -81,8 +81,8 @@ test("a gain far above the usual pace goes to the review issue (R23)", () => {
   assert.equal(Math.round(usualPace(520, "2025-12-01", "2026-11-30")), 10);
   assert.equal(usualPace(520, null, "2026-11-30"), null);
   assert.equal(usualPace(5, "2026-11-29", "2026-11-30"), 5, "at least one week");
-  const before = { atualizadoEm: "2026-11-30", repos: { "a/spike": { estrelas: 520, criado: "2025-12-01" }, "a/steady": { estrelas: 52000, criado: "2025-12-01" }, "a/small": { estrelas: 10, criado: "2025-12-01" } } };
-  const added = { "a/spike": { nomeAtual: "a/spike", estrelas: 520 + SPIKE_MIN + 10 }, "a/steady": { nomeAtual: "a/steady", estrelas: 52900 }, "a/small": { nomeAtual: "a/small", estrelas: 10 + SPIKE_MIN - 1 } };
+  const before = { atualizadoEm: "2026-11-30", repos: { "a/spike": { stars: 520, created: "2025-12-01" }, "a/steady": { stars: 52000, created: "2025-12-01" }, "a/small": { stars: 10, created: "2025-12-01" } } };
+  const added = { "a/spike": { nomeAtual: "a/spike", stars: 520 + SPIKE_MIN + 10 }, "a/steady": { nomeAtual: "a/steady", stars: 52900 }, "a/small": { nomeAtual: "a/small", stars: 10 + SPIKE_MIN - 1 } };
   const { report } = mergeStats(before, added, [], ["a/spike", "a/steady", "a/small"], "2026-12-07");
   assert.deepEqual(report.offPace, [["a/spike", SPIKE_MIN + 10, 10]], "steady grows at its pace; small is under the minimum");
   assert.ok(SPIKE_MIN + 10 >= SPIKE_FACTOR * 10);

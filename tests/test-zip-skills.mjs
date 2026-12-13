@@ -72,7 +72,7 @@ function repository(git, root, name, files) {
   return { src, commit: git(src, "rev-parse", "HEAD") };
 }
 
-const item = (id, repo, commit, skills, licenca = "MIT") => ({ id, kind: "skill", repo, env: ["chat", "ccpc"], i: { t: "cmd", c: ["x"] }, skills, gh: { licenca }, seg: { nivel: "ok", commit } });
+const item = (id, repo, commit, skills, license = "MIT") => ({ id, kind: "skill", repo, env: ["chat", "ccpc"], i: { t: "cmd", c: ["x"] }, skills, gh: { license }, seg: { nivel: "ok", commit } });
 
 test("the .zip files come from the analyzed commit, and only the folders that qualify get one (R15, R16)", () => {
   const root = mkdtempSync(join(tmpdir(), "sa-zip-test-"));

@@ -26,7 +26,7 @@ export function snapshotOf(catalog) {
       name: item.name,
       seal: effectiveLevel(item.seg),
       version: item.seg?.commit || null,
-      archived: !!item.gh?.arquivado,
+      archived: !!item.gh?.archived,
       stale: !!item.seg?.achados?.some((a) => a.id === "parado"),
     };
   }

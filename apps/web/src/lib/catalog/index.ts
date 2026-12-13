@@ -52,4 +52,4 @@ export function advancedPacksOf(id: string): Pack[] {
 /** Advanced-use item, by its own mark or by existing only in advanced-use packs. */
 export const advancedItem = (m: Item | undefined): boolean => !!m && (isAdvancedEntry(m) || advancedPacksOf(m.id).length > 0)
 
-export const totalStars = () => ITEMS.reduce((n, m) => n + (m.gh.estrelas || 0), 0)
+export const totalStars = () => ITEMS.reduce((n, m) => n + (m.gh.stars || 0), 0)

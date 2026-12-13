@@ -15,7 +15,7 @@ R3. A repository already in `data/catalog.json` (`repo` case-insensitive, like `
 
 **Reading**
 R4. The reading follows `catalog-security.md` R4 (shallow clone without checkout, files up to 300 KB, at most 1,500, 180 s), but the commit is the clone's own `HEAD` (`git rev-parse HEAD`, 40 hex). Nothing from the repository runs or is installed, and the temporary folder is deleted at the end. A clone that fails (does not exist, is private or took more than 180 s) gives the comment "não deu para ler", with no retry. With more than 1,500 files of interest, the comment says how many were read and how many there were.
-R5. The GitHub facts come from a GraphQL query (`estrelas`, `licenca`, `push`, `arquivado`) and from the `contribuidores` count (like `scripts/update.mjs:113`). Without `GITHUB_TOKEN` or on error, the field comes out "não conferido" and the reading goes on.
+R5. The GitHub facts come from a GraphQL query (`stars`, `license`, `push`, `archived`) and from the `contributors` count (like `scripts/update.mjs:113`). Without `GITHUB_TOKEN` or on error, the field comes out "não conferido" and the reading goes on.
 
 **Components**
 R6. Outside the `IGNORE` folders (`scripts/security-rules.mjs:154`), detection lists by path: skill (each `SKILL.md`, with the folder name; at the root, the repository name); agent (`agents/<nome>.md`); command (`commands/<nome>.md`); connector (each `mcpServers` key in `.mcp.json` or in `.claude-plugin/plugin.json`); plugin (each `.claude-plugin/plugin.json` and each `plugins` entry in the root `.claude-plugin/marketplace.json`, by `name`). A marketplace entry whose `source` is not a folder of the repository itself comes out as "fora deste repositório" and is not read.

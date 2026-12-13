@@ -49,13 +49,17 @@ export interface Requirements {
 }
 
 export interface GitHubInfo {
-  estrelas: number
-  contribuidores: number
-  apoio: boolean
-  licenca: string | null
+  stars: number
+  contributors: number
+  funding: boolean
+  license: string | null
   push: string | null
-  criado: string | null
-  arquivado: boolean
+  created: string | null
+  archived: boolean
+  /** Main language of the repository. */
+  language?: string | null
+  /** Repository size on GitHub, in KB. */
+  size?: number | null
   [field: string]: unknown
 }
 

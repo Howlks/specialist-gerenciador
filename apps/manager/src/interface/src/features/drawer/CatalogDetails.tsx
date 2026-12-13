@@ -115,9 +115,9 @@ export function CatalogFacts({ item: m }: { item: CatalogItem }) {
     <>
       <Facts
         items={[
-          [t('d.stars'), fmtNum(g.estrelas)],
-          [t('d.contrib'), fmtNum(g.contribuidores)],
-          [t('d.license'), g.licenca || '—'],
+          [t('d.stars'), fmtNum(g.stars)],
+          [t('d.contrib'), fmtNum(g.contributors)],
+          [t('d.license'), g.license || '—'],
           [t('d.push'), g.push ? rel(g.push) : '—'],
           [t('d.level'), level(m.lvl)],
           [t('d.where2'), <span className={s.envs}>{m.env.map(envShort).join(', ')}</span>],

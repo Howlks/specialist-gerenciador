@@ -109,7 +109,7 @@ export const authorsText = (item, folder, licensePath) =>
     `Source: https://github.com/${item.repo}`,
     `Commit: ${item.seg.commit}`,
     `Folder: ${folder}`,
-    `License: ${item.gh.licenca} (the repository's ${licensePath}, copied as ${LICENSE_COPY})`,
+    `License: ${item.gh.license} (the repository's ${licensePath}, copied as ${LICENSE_COPY})`,
     "",
     "The authors of that repository wrote these files. Specialist Agent packed them unchanged from the analyzed commit,",
     "after reading every one with the security scan of its seal.",
@@ -156,7 +156,7 @@ export function itemReason(item, packs) {
   if (item.skills === undefined) return "no skills";
   if (skillsProblem(item.kind, item.skills)) return "invalid skills";
   if (!isOfferable(item, packs)) return "not offerable";
-  if (!ZIP_LICENSES.includes(item.gh?.licenca)) return `license ${item.gh?.licenca ?? "unknown"} is not in the list`;
+  if (!ZIP_LICENSES.includes(item.gh?.license)) return `license ${item.gh?.license ?? "unknown"} is not in the list`;
   return "";
 }
 
@@ -199,7 +199,7 @@ export function zipSkills({ catalog, out, remote = (repo) => `https://github.com
         const file = skillZipFile(item.id, r.skill, item.seg.commit);
         mkdirSync(dirname(join(out, file)), { recursive: true });
         writeFileSync(join(out, file), r.zip);
-        index.skills.push({ id: item.id, skill: r.skill, file, bytes: r.zip.length, license: item.gh.licenca });
+        index.skills.push({ id: item.id, skill: r.skill, file, bytes: r.zip.length, license: item.gh.license });
         log(`${item.id} ${folder}: ${file} (${r.zip.length} bytes)`);
       }
     } finally {

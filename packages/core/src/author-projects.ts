@@ -70,11 +70,11 @@ const UNKNOWN_LICENSE = 'NOASSERTION'
 export function projectNumbers(item: { gh?: unknown; trending?: unknown }): ProjectNumbers {
   const gh = item.gh && typeof item.gh === 'object' ? (item.gh as Record<string, unknown>) : {}
   const n: ProjectNumbers = {}
-  if (count(gh.estrelas)) n.stars = gh.estrelas
+  if (count(gh.stars)) n.stars = gh.stars
   if (typeof item.trending === 'number' && Number.isInteger(item.trending)) n.trending = item.trending
-  if (count(gh.contribuidores)) n.contributors = gh.contribuidores
+  if (count(gh.contributors)) n.contributors = gh.contributors
   if (text(gh.push)) n.push = gh.push
-  if (text(gh.licenca) && gh.licenca !== UNKNOWN_LICENSE) n.license = gh.licenca
-  if (gh.arquivado === true) n.archived = true
+  if (text(gh.license) && gh.license !== UNKNOWN_LICENSE) n.license = gh.license
+  if (gh.archived === true) n.archived = true
   return n
 }

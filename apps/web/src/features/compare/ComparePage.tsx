@@ -121,7 +121,7 @@ const ROWS: readonly Row[] = [
     cell: (m, T) => (
       <span className={s.github}>
         <Icon name="star" />
-        {T.t('dr.ghLine', { s: T.num(m.gh.estrelas), u: T.rel(m.gh.push) })}
+        {T.t('dr.ghLine', { s: T.num(m.gh.stars), u: T.rel(m.gh.push) })}
       </span>
     ),
   },

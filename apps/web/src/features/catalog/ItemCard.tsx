@@ -27,7 +27,7 @@ export function ItemTags({ item }: { item: Item }) {
       <Tag>{T.kindL(item.kind)}</Tag>
       {item.official ? <Tag kind="official">{T.t('tag.official')}</Tag> : null}
       {item.house ? <Tag kind="house">{T.t('tag.house')}</Tag> : null}
-      {item.gh.estrelas < STAR_THRESHOLD && <Tag kind="new">{T.t('tag.new')}</Tag>}
+      {item.gh.stars < STAR_THRESHOLD && <Tag kind="new">{T.t('tag.new')}</Tag>}
       {advancedItem(item) && <Tag kind="advanced">{T.t('adv.tag')}</Tag>}
     </>
   )
@@ -87,11 +87,11 @@ export function ItemCard({ item }: { item: Item }) {
       <div className={s.numbers}>
         <span title={T.t('st.stars')}>
           <Icon name="star" />
-          {T.num(item.gh.estrelas)}
+          {T.num(item.gh.stars)}
         </span>
         <span title={T.t('st.contrib')}>
           <Icon name="people" />
-          {item.gh.contribuidores}
+          {item.gh.contributors}
         </span>
         <span title={T.t('st.updated')}>
           <Icon name="clock" />
