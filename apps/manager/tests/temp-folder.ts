@@ -1,7 +1,7 @@
 // Temporary folders for the tests, removed when the test file ends. Every folder a test creates under the system
 // temp folder goes through `tempFolder`, so local runs do not pile up `sa-*` folders in %TEMP% or /tmp.
 // The same helper lives in packages/core/test/temp-folder.ts and packages/cli/test/temp-folder.ts.
-import { chmodSync, lstatSync, mkdtempSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs'
+import { chmodSync, lstatSync, mkdtempSync, readdirSync, rmSync, rmdirSync, unlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll } from 'vitest'
@@ -70,6 +70,23 @@ export function removeTree(path: string): void {
   retry(() => unlinkSync(path))
 }
 
+/** A file another process still holds: an antivirus scan, or a child process that has just ended. */
+const busy = (e: unknown) => ['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY'].includes((e as NodeJS.ErrnoException).code ?? '')
+
 afterAll(() => {
-  for (const dir of created.splice(0)) removeTree(dir)
+  for (const dir of created.splice(0)) {
+    try {
+      removeTree(dir)
+    } catch (e) {
+      if (!busy(e)) throw e
+      // Still held after the 2 s above, which a busy Windows machine can take: Node's own retries, 200 ms longer each
+      // time, for about 4 s more. A folder still held then is left in the system temp folder; the tests do not check the
+      // cleanup.
+      try {
+        rmSync(dir, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 })
+      } catch (again) {
+        if (!busy(again)) throw again
+      }
+    }
+  }
 })

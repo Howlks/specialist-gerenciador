@@ -111,7 +111,8 @@ describe('Criar screen', () => {
     fireEvent.click(save)
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toBe('Já existe ~/.claude/skills/pdf-tools: nada foi trocado. Escolha outro nome.')
-    expect(document.activeElement).toBe(alert)
+    // The focus moves in an effect after the alert is on screen: on a busy machine the alert is found first.
+    await waitFor(() => expect(document.activeElement).toBe(alert))
   })
 
   test('no AI present: it says so and cannot save (R3)', async () => {
