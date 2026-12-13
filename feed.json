@@ -7,10 +7,10 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.59.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.0 · Manager release: Specialist Agent 3.56.1 to 3.59.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.0. Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog English names for the media keys\n\nManager release: Specialist Agent 3.56.1 to 3.59.0. Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog English names for the media keys",
+   "id": "release:3.59.1",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.1",
+   "title": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.1 · Manager release: Specialist Agent 3.56.1 to 3.59.1",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.1. English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog English names for the media keys\n\nManager release: Specialist Agent 3.56.1 to 3.59.1. English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog English names for the media keys",
    "date_published": "2026-12-13T12:00:00Z",
    "tags": [
     "app"
@@ -189,8 +189,8 @@
   {
    "id": "release:3.56.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.56.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.37.0 a 3.56.0 · Manager release: Specialist Agent 3.37.0 to 3.56.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.37.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.37.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
+   "title": "Versão do gerenciador: Specialist Agent 3.38.0 a 3.56.0 · Manager release: Specialist Agent 3.38.0 to 3.56.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.38.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.38.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
