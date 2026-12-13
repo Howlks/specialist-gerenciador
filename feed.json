@@ -7,6 +7,16 @@
  "language": "pt-BR",
  "items": [
   {
+   "id": "release:3.56.1",
+   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.56.1",
+   "title": "Versão do gerenciador: Specialist Agent 3.56.1 · Manager release: Specialist Agent 3.56.1",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1. English names for the media keys\n\nManager release: Specialist Agent 3.56.1. English names for the media keys",
+   "date_published": "2026-12-13T12:00:00Z",
+   "tags": [
+    "app"
+   ]
+  },
+  {
    "id": "added:brand-in-ai-answers",
    "url": "https://specialistagent.com.br/items/brand-in-ai-answers",
    "title": "Novo no catálogo: Marca nas respostas das IAs · New in the catalog: Brand in AI answers",
@@ -179,8 +189,8 @@
   {
    "id": "release:3.56.0",
    "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.56.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.31.0 a 3.56.0 · Manager release: Specialist Agent 3.31.0 to 3.56.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.31.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.31.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
+   "title": "Versão do gerenciador: Specialist Agent 3.32.0 a 3.56.0 · Manager release: Specialist Agent 3.32.0 to 3.56.0",
+   "content_text": "Versão do gerenciador: Specialist Agent 3.32.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.32.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "app"
