@@ -235,14 +235,14 @@
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
+   "version": "111def7863257b7a41e67f84f6a59dbb005f639a",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "2c55fe5e315d38e9e8c85c6858621949471dbddf",
+   "version": "ab1432d9f1eebfe7b9c805e96bd787d6292f1306",
    "archived": false,
    "stale": false
   },
@@ -438,7 +438,7 @@
   "frontend-design": {
    "name": "Frontend Design",
    "seal": "ok",
-   "version": "c976f697a0dd0ea98e9836908c6954f490674239",
+   "version": "13c93bde72a6e3b1d001eab1bec73f9177f4fe1c",
    "archived": false,
    "stale": false
   },
@@ -732,7 +732,7 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "0b105c561e9838fb4532d98804ac7da85c4bf345",
+   "version": "6d2551e5868811e31f022f841de0edd282483dd2",
    "archived": false,
    "stale": false
   },
@@ -753,14 +753,14 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "34e2cdf5bbb1c51b3b05591ff94eced85f1cb750",
+   "version": "cb6ef9f676849f34ef9a943a3f170df6eadb438a",
    "archived": false,
    "stale": false
   },
   "radare2-mcp": {
    "name": "Radare2 MCP",
    "seal": "ok",
-   "version": "07462fc003b069f57cce2d8b5923cf2ac5029bb5",
+   "version": "2b431cdd20ca6f8fb50e5cac5e65529e747ed415",
    "archived": false,
    "stale": false
   },
@@ -781,14 +781,14 @@
   "remnux-mcp": {
    "name": "REMnux MCP",
    "seal": "ok",
-   "version": "458e762258878a395359f239c545266ad4370e0d",
+   "version": "6abb4bb7c5a04c15092cdd09ba68657b51d02b54",
    "archived": false,
    "stale": false
   },
   "remotion-skills": {
    "name": "Remotion",
    "seal": "ok",
-   "version": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
+   "version": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "85d9d8601d7c6a1399ecc924a4124d5080961e32",
+   "version": "e22b8d5bda7748e4af6e05a4ed1b2f81bf63703c",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "2c55fe5e315d38e9e8c85c6858621949471dbddf",
+   "version": "ab1432d9f1eebfe7b9c805e96bd787d6292f1306",
    "archived": false,
    "stale": false
   },
