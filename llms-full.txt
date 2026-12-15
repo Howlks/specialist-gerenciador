@@ -6,7 +6,7 @@ Specialist Agent is a free, open source package manager for AI coding agents (Cl
 
 Em português: o Specialist Agent é um gerenciador de pacotes para agentes de IA, grátis e de código aberto. Instala packs prontos de skills, plugins, servidores MCP, mods e programas de IA no Claude Code, no Cursor e no Codex, com um plano para você confirmar antes.
 
-Every official pack with its items, then every catalog item. The same data as [catalog.json](https://specialistagent.com.br/catalog.json), updated 2026-12-09.
+Every official pack with its items, then every catalog item. The same data as [catalog.json](https://specialistagent.com.br/catalog.json), updated 2026-12-15.
 
 ## Packs
 
@@ -628,7 +628,7 @@ Claude opens and inspects a real Chrome: it browses, reads the console and netwo
 
 - Type: mcp
 - Source: https://github.com/ChromeDevTools/chrome-devtools-mcp
-- License: Apache-2.0
+- License: BSD-3-Clause
 
 ### [Playwright MCP](https://specialistagent.com.br/items/playwright-mcp)
 
@@ -996,7 +996,7 @@ Separates the vocals from the instruments in any song or video. Essential for du
 
 - Type: app
 - Source: https://github.com/Anjok07/ultimatevocalremovergui
-- License: MIT
+- License: not stated
 
 ### [Applio](https://specialistagent.com.br/items/applio)
 
