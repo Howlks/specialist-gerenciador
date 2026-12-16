@@ -151,14 +151,14 @@
   "burp-mcp": {
    "name": "Burp Suite MCP Server",
    "seal": "ok",
-   "version": "291034081160bc944b6df3eccd60c6fc99b477e1",
+   "version": "f3f182407fce6dd44e58e20ed48110652e5d3d34",
    "archived": false,
    "stale": false
   },
   "burp-suite": {
    "name": "Burp Suite Community",
    "seal": "ok",
-   "version": "291034081160bc944b6df3eccd60c6fc99b477e1",
+   "version": "f3f182407fce6dd44e58e20ed48110652e5d3d34",
    "archived": false,
    "stale": false
   },
@@ -179,7 +179,7 @@
   "capa": {
    "name": "capa",
    "seal": "ok",
-   "version": "4ce4cbd14379fc5f8ec68a816cb3254724c9858c",
+   "version": "92fa40d6fee0206e228b553637f45fee9b688c47",
    "archived": false,
    "stale": false
   },
@@ -242,7 +242,7 @@
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "6db6a63d593b8ec418e01b68639f16b63ca2f21c",
+   "version": "dfc8d8828fe365700ffd4bda3100dfdd5d38d4b9",
    "archived": false,
    "stale": false
   },
@@ -438,7 +438,7 @@
   "frontend-design": {
    "name": "Frontend Design",
    "seal": "ok",
-   "version": "2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5",
+   "version": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "2ed4915ab6df869eda9902f7cf98db6f90e8c653",
+   "version": "ba06c1017871470302158061c33e65c9aa0ae595",
    "archived": false,
    "stale": false
   },
@@ -809,7 +809,7 @@
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "922ac3d7c12ab39fddc98867221b3c7ee9c71b8b",
+   "version": "77814f2363cb97e1fe1ec757347b84d99ac1fd2d",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "1f6e0977882890d1d745a7fc367bae1f1f7d8cd7",
+   "version": "29fbd19d55595aa8f0d662f4437fa87c46a7ad47",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "6db6a63d593b8ec418e01b68639f16b63ca2f21c",
+   "version": "dfc8d8828fe365700ffd4bda3100dfdd5d38d4b9",
    "archived": false,
    "stale": false
   },
