@@ -30,7 +30,7 @@
       "source": {
         "source": "github",
         "repo": "ChromeDevTools/chrome-devtools-mcp",
-        "sha": "111def7863257b7a41e67f84f6a59dbb005f639a"
+        "sha": "57eb74e3c917bbd9965a556230a962f35d92e49a"
       }
     },
     {
@@ -50,7 +50,7 @@
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
         "path": "plugins/frontend-design",
-        "sha": "13c93bde72a6e3b1d001eab1bec73f9177f4fe1c"
+        "sha": "2495147df4e7bba2ecf3365c8ddd2a5e0e3bf7c5"
       }
     },
     {
