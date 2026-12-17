@@ -30,7 +30,7 @@
       "source": {
         "source": "github",
         "repo": "ChromeDevTools/chrome-devtools-mcp",
-        "sha": "57eb74e3c917bbd9965a556230a962f35d92e49a"
+        "sha": "88feb9b5e4b9695dc003f5aa93160b9d914ee1db"
       }
     },
     {
@@ -40,7 +40,7 @@
         "source": "git-subdir",
         "url": "https://github.com/expo/skills.git",
         "path": "plugins/expo",
-        "sha": "6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f"
+        "sha": "c97d6a84c8aac50ce6ba7a61749bccdacfdbfe60"
       }
     },
     {

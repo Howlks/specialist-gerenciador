@@ -151,14 +151,14 @@
   "burp-mcp": {
    "name": "Burp Suite MCP Server",
    "seal": "ok",
-   "version": "f3f182407fce6dd44e58e20ed48110652e5d3d34",
+   "version": "9ad4384b74cc61e48e8af925bdbfaae4b61f0751",
    "archived": false,
    "stale": false
   },
   "burp-suite": {
    "name": "Burp Suite Community",
    "seal": "ok",
-   "version": "f3f182407fce6dd44e58e20ed48110652e5d3d34",
+   "version": "9ad4384b74cc61e48e8af925bdbfaae4b61f0751",
    "archived": false,
    "stale": false
   },
@@ -235,14 +235,14 @@
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "57eb74e3c917bbd9965a556230a962f35d92e49a",
+   "version": "88feb9b5e4b9695dc003f5aa93160b9d914ee1db",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "dfc8d8828fe365700ffd4bda3100dfdd5d38d4b9",
+   "version": "6ddcb4a94cd8e65f335fa2f595f687e28b5d2922",
    "archived": false,
    "stale": false
   },
@@ -382,7 +382,7 @@
   "expo": {
    "name": "Expo Skills",
    "seal": "ok",
-   "version": "6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f",
+   "version": "c97d6a84c8aac50ce6ba7a61749bccdacfdbfe60",
    "archived": false,
    "stale": false
   },
@@ -466,7 +466,7 @@
   "ghidra": {
    "name": "Ghidra",
    "seal": "ok",
-   "version": "dcce2022b68c68201787615fc0bb5942d5f0b5ea",
+   "version": "7a0d155e310e6f949308e794b1a773f7b43a10cc",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "ba06c1017871470302158061c33e65c9aa0ae595",
+   "version": "d2ea1b319d78d1808e5a297cb536a22e6abced18",
    "archived": false,
    "stale": false
   },
@@ -809,7 +809,7 @@
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "77814f2363cb97e1fe1ec757347b84d99ac1fd2d",
+   "version": "f54a821307bbfd88e3fdc561bc32e3d145ea8716",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "29fbd19d55595aa8f0d662f4437fa87c46a7ad47",
+   "version": "658bc87b79e4f74b9d29859756d61adb09a8ae51",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "dfc8d8828fe365700ffd4bda3100dfdd5d38d4b9",
+   "version": "6ddcb4a94cd8e65f335fa2f595f687e28b5d2922",
    "archived": false,
    "stale": false
   },
