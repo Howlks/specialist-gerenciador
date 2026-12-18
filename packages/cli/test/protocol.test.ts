@@ -74,7 +74,8 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
     expect(decode(chamadas[0]!.args.at(-1)!)).toContain('HKCU:\\Software\\Classes\\specialist-agent')
     expect(done.join(' ')).toContain('specialist-agent://')
     const r = fake()
-    remove({ os: 'win', c, all: false, run: r.run })
+    // No real deletion later: the folders are in the test's temp folder, which the test removes itself.
+    remove({ os: 'win', c, all: false, run: r.run, eraseLater: () => undefined })
     expect(decode(r.chamadas[0]!.args.at(-1)!)).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent'")
   })
 })
