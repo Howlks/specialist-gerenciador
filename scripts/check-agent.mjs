@@ -91,7 +91,7 @@ const win = os === "win" ? windowsState() : null;
 if (os === "win") ok(!!win, "read the Windows user PATH, links key and desktop folder");
 const desktopShortcut = win?.desktop ? join(win.desktop, "Specialist Agent.lnk") : null;
 // What registerProtocol writes outside the registry: the .desktop that receives the links (Linux) and the app inside the agent folder (Mac).
-const linkFiles = { win: [], mac: [join(ROOT, "agente", "Specialist Agent Link.app", "Contents", "Info.plist")], linux: [join(HOME, ".local", "share", "applications", "specialist-agent-link.desktop")] }[os];
+const linkFiles = { win: [], mac: [join(ROOT, "agent", "Specialist Agent Link.app", "Contents", "Info.plist")], linux: [join(HOME, ".local", "share", "applications", "specialist-agent-link.desktop")] }[os];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,7 +120,7 @@ if (process.argv.includes("--removido")) {
   // The uninstall returns once the agent's process has ended, and on Windows a separate cmd deletes the folder about 2 s later,
   // trying again for about 30 s while a file is in use (core/cli-open-and-agent.md R16, R28): wait a little longer than that.
   for (let i = 0; i < 40 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/health"))); i++) await sleep(1000);
-  ok(!existsSync(ROOT), "the whole ~/.specialist-agent is gone (agent, own Node, data and agente.json)");
+  ok(!existsSync(ROOT), "the whole ~/.specialist-agent is gone (agent, own Node, data and agent.json)");
   // --all-data already deleted the agent log: what is left (the file a process still holds) is the clue.
   if (existsSync(ROOT)) console.log(`  left in ${ROOT}:\n${leftovers(ROOT).map((p) => `    ${p}`).join("\n") || "    (empty)"}`);
   for (const a of [...shortcuts, ...linkFiles]) ok(!existsSync(a), `saiu: ${a}`);
@@ -135,14 +135,14 @@ if (process.argv.includes("--removido")) {
 }
 
 // What configure wrote: the desktop shortcut (Windows default) and the links only when the installation kept them.
-const preferencesFile = join(ROOT, "agente", "preferencias.json");
+const preferencesFile = join(ROOT, "agent", "preferences.json");
 let preferences = null;
 try {
   preferences = JSON.parse(readFileSync(preferencesFile, "utf8"));
 } catch {
   // checked just below
 }
-ok(!!preferences, "agente/preferencias.json keeps the install choices");
+ok(!!preferences, "agent/preferences.json keeps the install choices");
 preferences ||= {};
 if (os === "win" && preferences.desktop !== false) {
   ok(!!desktopShortcut, "found the desktop folder");
@@ -154,13 +154,13 @@ if (preferences.protocol !== false) {
 }
 if (os === "win") ok(!!win && win.path, `${join(ROOT, "bin")} is in the user PATH`);
 
-const state = JSON.parse(readFileSync(join(ROOT, "agente.json"), "utf8"));
-const version = JSON.parse(readFileSync(join(ROOT, "agente", "atual.json"), "utf8")).version;
+const state = JSON.parse(readFileSync(join(ROOT, "agent.json"), "utf8"));
+const version = JSON.parse(readFileSync(join(ROOT, "agent", "current.json"), "utf8")).version;
 const base = `http://127.0.0.1:${state.port}`;
 const auth = { authorization: `Bearer ${state.token}`, "content-type": "application/json" };
 
-ok(typeof state.token === "string" && state.token.length >= 43, "código secreto de 256 bits guardado em agente.json");
-if (os !== "win") ok((Number(execFileSync("stat", os === "mac" ? ["-f", "%Lp", join(ROOT, "agente.json")] : ["-c", "%a", join(ROOT, "agente.json")]).toString().trim()) || 0) === 600, "agente.json só o usuário lê (600)");
+ok(typeof state.token === "string" && state.token.length >= 43, "código secreto de 256 bits guardado em agent.json");
+if (os !== "win") ok((Number(execFileSync("stat", os === "mac" ? ["-f", "%Lp", join(ROOT, "agent.json")] : ["-c", "%a", join(ROOT, "agent.json")]).toString().trim()) || 0) === 600, "agent.json só o usuário lê (600)");
 const health = await fetchUrl(`${base}/health`);
 const s = health && (await health.json());
 ok(s?.app === "specialist-agent" && s.version === version, `agente no ar na versão ${version}`);
@@ -254,6 +254,6 @@ $c = if ($s.Arguments -match '^"([^"]+)"') { $Matches[1] } else { '' }
 for (const a of shortcuts) ok(existsSync(a), `atalho ou início automático: ${a}`);
 if (os === "win") for (const a of shortcuts.filter((x) => x.endsWith(".lnk") && existsSync(x))) ok(shortcutPointsTo(a), `o atalho aponta para o Node e o carregador que existem: ${a}`);
 if (os === "win") ok(uninstallKey(), "aparece em Configurações > Aplicativos (para desinstalar)");
-if (os === "mac") ok(existsSync(join(HOME, "Applications", "Specialist Agent.app", "Contents", "Resources", "icone.icns")), "ícone do app no Mac");
+if (os === "mac") ok(existsSync(join(HOME, "Applications", "Specialist Agent.app", "Contents", "Resources", "icon.icns")), "ícone do app no Mac");
 
 process.exit(failures ? 1 : 0);

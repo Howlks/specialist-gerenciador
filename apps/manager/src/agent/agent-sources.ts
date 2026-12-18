@@ -17,7 +17,7 @@ const UP = 8
 
 /**
  * The agent files of a folder, by agent name: the `name` of the frontmatter, or the file name without `.md`. Subfolders
- * down to 3 levels, without those whose name starts with "." (the app's own `.sa-lixeira`). The first file of a name wins.
+ * down to 3 levels, without those whose name starts with "." (the app's own `.sa-trash`). The first file of a name wins.
  * A link counts as what it points to: a `.md` that cannot be read (a broken link, a folder) is not an agent.
  */
 export function agentFiles(dir: string, depth = 0, out = new Map<string, string>()): Map<string, string> {
@@ -78,7 +78,7 @@ export function projectAgentDirs(folders: Readonly<Record<string, readonly strin
 }
 
 /**
- * The app's own `.sa-lixeira` folders inside these agents folders, down to 3 levels: where an agent file removed on another
+ * The app's own `.sa-trash` folders inside these agents folders, down to 3 levels: where an agent file removed on another
  * disk was kept (settings.md R20). Links are never followed: emptying deletes what is inside.
  */
 export function agentTrashFolders(dirs: readonly string[]): string[] {
@@ -92,7 +92,7 @@ export function agentTrashFolders(dirs: readonly string[]): string[] {
     }
     for (const d of items) {
       if (!d.isDirectory()) continue
-      if (d.name === '.sa-lixeira') out.push(join(dir, d.name))
+      if (d.name === '.sa-trash') out.push(join(dir, d.name))
       else if (depth < DEPTH && !d.name.startsWith('.')) walk(join(dir, d.name), depth + 1)
     }
   }

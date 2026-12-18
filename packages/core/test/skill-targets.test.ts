@@ -117,7 +117,7 @@ describe('R15: the created skill in the controller', () => {
     const [stored] = ctl.store(['pdf-tools'], { ai: 'claude' })
     expect(stored!.errors).toEqual([])
     // The skill left the AI's folder; the store put the manager's router there, so the AI can still find it.
-    expect(readdirSync(join(env.home, '.claude', 'skills'))).toEqual(['specialist-roteador'])
+    expect(readdirSync(join(env.home, '.claude', 'skills'))).toEqual(['specialist-router'])
     expect(ctl.items('claude').find((i) => i.id === 'claude:skill:pdf-tools')?.inLibrary).toBe(true)
   })
 })

@@ -106,7 +106,7 @@ describe('an update through npx respects the choices', () => {
   it('whoever refused autostart does not get it back; with no stored choice, the default applies', async () => {
     const port = await fakeAgent('3.0.0')
     const refused = fakeHome(port)
-    writeFileSync(join(refused.c.agent, 'preferencias.json'), JSON.stringify({ autoStart: false, desktop: false, protocol: false }))
+    writeFileSync(join(refused.c.agent, 'preferences.json'), JSON.stringify({ autoStart: false, desktop: false, protocol: false }))
     const r = await openManager({ ...opening(refused.c, pkg('3.0.0')), version: '3.0.0' })
     expect(r.ok).toBe(true)
     expect(existsSync(autostart(refused.home))).toBe(false)
@@ -226,7 +226,7 @@ describe('stop and remove when the state does not find the agent (#130)', () => 
     }
   }
 
-  it('unreadable agente.json and an agent answering on the default port: stop and remove refuse and leave the folder', async (t) => {
+  it('unreadable agent.json and an agent answering on the default port: stop and remove refuse and leave the folder', async (t) => {
     let port: number
     try {
       port = await fakeAgent('1.0.0', 47821)

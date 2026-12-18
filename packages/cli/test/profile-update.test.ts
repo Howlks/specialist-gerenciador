@@ -105,7 +105,7 @@ describe('profile import --update', { timeout: 30000 }, () => {
     state.local = local
     state.downloaded = downloaded
     const before = snapshot(fakeHome.raiz)
-    const code = encodeProfile({ versao: 1, id: 'novo', nome: 'Novo', nota: 'Com um item novo', palavras: [], categorias: [], ligados: ['fresh-skill', 'remotion-video'], guardados: ['frontend-ui'] })
+    const code = encodeProfile({ version: 1, id: 'novo', name: 'Novo', note: 'Com um item novo', keywords: [], categories: [], enabled: ['fresh-skill', 'remotion-video'], stashed: ['frontend-ui'] })
 
     // Without --update: the local copy, which does not know fresh-skill.
     state.opened = []

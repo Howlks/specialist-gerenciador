@@ -94,7 +94,7 @@ const output = () => {
 }
 
 /** The manifest with what is missing (claude-motion, context7), the other commit (superpowers) and nothing for the extras. */
-const BASIC = { versao: 1, itens: [`superpowers@${A}`, `roblox@${'b'.repeat(40)}`, `claude-motion@${E}`, 'context7'] }
+const BASIC = { version: 1, items: [`superpowers@${A}`, `roblox@${'b'.repeat(40)}`, `claude-motion@${E}`, 'context7'] }
 
 beforeEach(() => {
   answers.list = []
@@ -141,7 +141,7 @@ describe('project: the plan of the missing items (R19)', () => {
 
   it('without the agent, "no" exits with 0 and changes nothing', async () => {
     const h = fakeHome()
-    manifest(h, { ...BASIC, perfil: { incluir: ['caveman'], excluir: [], categorias: [] } })
+    manifest(h, { ...BASIC, profile: { include: ['caveman'], exclude: [], categories: [] } })
     const before = state(h)
     answers.list = ['n']
     output()
@@ -154,7 +154,7 @@ describe('project: the plan of the missing items (R19)', () => {
 
   it('--dry-run only prints: no agent, no question, no change', async () => {
     const h = fakeHome()
-    manifest(h, { ...BASIC, perfil: { incluir: ['caveman'], excluir: [], categorias: [] } })
+    manifest(h, { ...BASIC, profile: { include: ['caveman'], exclude: [], categories: [] } })
     const before = state(h)
     const text = output()
     expect(await run(h, { dryRun: true })).toBe(0)
@@ -163,7 +163,7 @@ describe('project: the plan of the missing items (R19)', () => {
     expect(execute).not.toHaveBeenCalled()
     expect(text()).toMatch(/Simulação: nada foi instalado/)
     // The profile is shown like profile --dry-run.
-    expect(text()).toMatch(/Perfil .*projeto/)
+    expect(text()).toMatch(/Perfil .*project\b/)
     expect(state(h)).toEqual(before)
   })
 
@@ -187,7 +187,7 @@ describe('project: the plan of the missing items (R19)', () => {
     const h = fakeHome()
     // caveman is a plugin in the catalog: its plain skill copy has no commit to list, so it leaves this home.
     removeTree(join(h.home, '.claude', 'skills', 'caveman'))
-    manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
     const before = state(h)
     const text = output()
     const code = await run(h, {})
@@ -203,7 +203,7 @@ describe('project: the plan of the missing items (R19)', () => {
 describe('project: seals and advanced use (R10)', () => {
   it('an item with the risco seal exits with 1 even with --yes --advanced, and installs nothing', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: ['context7'] })
+    manifest(h, { version: 1, items: ['context7'] })
     const text = output()
     expect(await run(h, { yes: true, advanced: true }, catalogWith(withSeg('context7', { level: 'risk' })))).toBe(1)
     expect(execute).not.toHaveBeenCalled()
@@ -213,7 +213,7 @@ describe('project: seals and advanced use (R10)', () => {
 
   it('an advanced-use item with --yes and without --advanced exits with 1 without installing', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: [`universal-modder@${A}`] })
+    manifest(h, { version: 1, items: [`universal-modder@${A}`] })
     const text = output()
     expect(await run(h, { yes: true })).toBe(1)
     expect(execute).not.toHaveBeenCalled()
@@ -224,7 +224,7 @@ describe('project: seals and advanced use (R10)', () => {
 describe('project: the analyzed commit (R21)', () => {
   it('a manifest commit other than security.commit shows both and never installs the manifest commit', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: [`claude-motion@${E}`] })
+    manifest(h, { version: 1, items: [`claude-motion@${E}`] })
     const text = output()
     const code = await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: F })))
     expect(code, text()).toBe(0)
@@ -235,7 +235,7 @@ describe('project: the analyzed commit (R21)', () => {
 
   it('without security.commit it says there is no analyzed commit and follows the install plan', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: [`claude-motion@${E}`] })
+    manifest(h, { version: 1, items: [`claude-motion@${E}`] })
     const text = output()
     // Without the analyzed commit, whatever the daily scan wrote in the catalog.
     expect(await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: undefined })))).toBe(0)
@@ -247,7 +247,7 @@ describe('project: the analyzed commit (R21)', () => {
 describe('project: the extras and the profile ask, and --yes is not an answer (R22, R23)', () => {
   it('--yes installs, then asks about the extras and the profile; no answer changes nothing', async () => {
     const h = fakeHome()
-    manifest(h, { ...BASIC, perfil: { incluir: [], excluir: ['caveman'], categorias: [] } })
+    manifest(h, { ...BASIC, profile: { include: [], exclude: ['caveman'], categories: [] } })
     const before = state(h)
     output()
     expect(await run(h, { yes: true })).toBe(0)
@@ -259,7 +259,7 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
 
   it('a yes to the extras stashes them in the library and says how to bring them back', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
     answers.list = ['s']
     const text = output()
     const code = await run(h, {})
@@ -273,7 +273,7 @@ describe('project: the extras and the profile ask, and --yes is not an answer (R
 describe('project: a pinned extra stays (R22)', () => {
   it('a pinned extra is not offered: no question, nothing stashed', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
+    manifest(h, { version: 1, items: [`superpowers@${C}`, `roblox@${'b'.repeat(40)}`, `frontend-design@${'d'.repeat(40)}`, 'playwright-mcp'] })
     controllerFor(h)(realCatalog).pin(['caveman'])
     const before = state(h)
     const text = output()
@@ -287,7 +287,7 @@ describe('project: a pinned extra stays (R22)', () => {
 describe('project --check (R9, R18)', () => {
   it('reads only the file: an invalid item, a risco seal and a commit other than the analyzed one', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: ['not-in-catalog', 'context7', `roblox@${A}`] })
+    manifest(h, { version: 1, items: ['not-in-catalog', 'context7', `roblox@${A}`] })
     const catalog = catalogWith({ ...withSeg('context7', { level: 'risk' }), ...withSeg('roblox', { commit: F }) })
     const text = output()
     const code = await project({ check: true }, { folder: h.folder, catalog, controller: () => { throw new Error('the machine was read') } })
@@ -304,7 +304,7 @@ describe('project --check (R9, R18)', () => {
     output()
     const options = { folder: h.folder, catalog: realCatalog, controller: () => { throw new Error('the machine was read') } }
     expect(await project({ check: true }, options)).toBe(1)
-    manifest(h, { versao: 1, itens: ['context7'] })
+    manifest(h, { version: 1, items: ['context7'] })
     expect(await project({ check: true }, options)).toBe(0)
   })
 
@@ -365,17 +365,17 @@ describe('project --write (R24)', () => {
     answers.list = ['n']
     expect(await run(h, { write: true })).toBe(0)
     expect(existsSync(join(h.folder, 'specialist.json'))).toBe(false)
-    expect(text()).toMatch(/"versao": 1/)
+    expect(text()).toMatch(/"version": 1/)
     // caveman is a plugin in the catalog, installed here as a plain skill: no commit to read, left out and listed.
     expect(text()).toMatch(/Ficaram de fora.*caveman/)
     answers.list = ['s']
     expect(await run(h, { write: true })).toBe(0)
-    expect(read(h)).toEqual({ versao: 1, itens: [`frontend-design@${'d'.repeat(40)}`, 'playwright-mcp', `roblox@${'b'.repeat(40)}`, `superpowers@${C}`] })
+    expect(read(h)).toEqual({ version: 1, items: [`frontend-design@${'d'.repeat(40)}`, 'playwright-mcp', `roblox@${'b'.repeat(40)}`, `superpowers@${C}`] })
   })
 
-  it('keeps perfil and orcamento; --yes writes without asking; --dry-run only shows', async () => {
+  it('keeps profile and budget; --yes writes without asking; --dry-run only shows', async () => {
     const h = fakeHome()
-    manifest(h, { versao: 1, itens: [], perfil: { incluir: ['x'], excluir: [], categorias: [] }, orcamento: { claude: 5000 } })
+    manifest(h, { version: 1, items: [], profile: { include: ['x'], exclude: [], categories: [] }, budget: { claude: 5000 } })
     const before = readFileSync(join(h.folder, 'specialist.json'), 'utf8')
     output()
     expect(await run(h, { write: true, dryRun: true })).toBe(0)
@@ -383,22 +383,22 @@ describe('project --write (R24)', () => {
     expect(await run(h, { write: true, yes: true })).toBe(0)
     expect(answers.asked).toEqual([])
     const after = read(h)
-    expect(after.perfil).toEqual({ incluir: ['x'], excluir: [], categorias: [] })
-    expect(after.orcamento).toEqual({ claude: 5000 })
-    expect(after.itens).toContain(`superpowers@${C}`)
+    expect(after.profile).toEqual({ include: ['x'], exclude: [], categories: [] })
+    expect(after.budget).toEqual({ claude: 5000 })
+    expect(after.items).toContain(`superpowers@${C}`)
   })
 
   it('a file equal but for a BOM and CRLF line endings is not rewritten; a rewrite keeps CRLF', async () => {
     const h = fakeHome()
     const file = join(h.folder, 'specialist.json')
-    const lf = JSON.stringify({ versao: 1, itens: [`frontend-design@${'d'.repeat(40)}`, 'playwright-mcp', `roblox@${'b'.repeat(40)}`, `superpowers@${C}`] }, null, 2) + '\n'
+    const lf = JSON.stringify({ version: 1, items: [`frontend-design@${'d'.repeat(40)}`, 'playwright-mcp', `roblox@${'b'.repeat(40)}`, `superpowers@${C}`] }, null, 2) + '\n'
     const crlf = String.fromCharCode(0xfeff) + lf.replace(/\n/g, '\r\n')
     writeFileSync(file, crlf)
     const text = output()
     expect(await run(h, { write: true, yes: true })).toBe(0)
     expect(text()).toMatch(/O arquivo já está assim/)
     expect(readFileSync(file, 'utf8')).toBe(crlf)
-    writeFileSync(file, JSON.stringify({ versao: 1, itens: [] }, null, 2).replace(/\n/g, '\r\n') + '\r\n')
+    writeFileSync(file, JSON.stringify({ version: 1, items: [] }, null, 2).replace(/\n/g, '\r\n') + '\r\n')
     expect(await run(h, { write: true, yes: true })).toBe(0)
     expect(readFileSync(file, 'utf8')).toBe(lf.replace(/\n/g, '\r\n'))
   })

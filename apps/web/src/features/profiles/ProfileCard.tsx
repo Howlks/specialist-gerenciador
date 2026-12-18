@@ -54,27 +54,27 @@ export function ProfileCommand({ code, name }: { code: string; name: string }) {
 }
 
 /** The name and note in the page language for a curated profile (the code itself always carries the Portuguese). */
-const textOf = (p: ShowcaseProfile | SharedProfile, en: boolean) => ('en' in p && en ? p.en : { name: p.nome, note: p.nota })
+const textOf = (p: ShowcaseProfile | SharedProfile, en: boolean) => ('en' in p && en ? p.en : { name: p.name, note: p.note })
 
 export function ProfileCard({ profile }: { profile: ShowcaseProfile }) {
   const T = useT()
   const view = useMemo(() => profileView(profile), [profile])
-  const { name: nome, note: nota } = textOf(profile, T.lang === 'en')
+  const { name, note } = textOf(profile, T.lang === 'en')
   return (
     <article className={s.card} aria-labelledby={`profile-${profile.id}`}>
       <div className={s.meta}>
         <span className={s.task}>{T.t(`pf.task.${profile.task}`)}</span>
         <span>{T.t('pf.curated')}</span>
       </div>
-      <h3 id={`profile-${profile.id}`}>{nome}</h3>
-      <p className={s.note}>{nota}</p>
+      <h3 id={`profile-${profile.id}`}>{name}</h3>
+      <p className={s.note}>{note}</p>
       <ProfileCounts view={view} />
       <ProfileCost cost={view.cost} />
       <details className={s.details}>
         <summary>{T.t('pf.previewQ')}</summary>
         <ProfilePreview view={view} />
       </details>
-      <ProfileCommand code={profile.code} name={nome} />
+      <ProfileCommand code={profile.code} name={name} />
     </article>
   )
 }

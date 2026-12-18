@@ -76,7 +76,7 @@ describe('window confirmation', () => {
   const ui = join(tmp(), 'interface')
   mkdirSync(ui, { recursive: true })
   writeFileSync(join(ui, 'index.html'), '<!doctype html><title>janela</title>')
-  const windowsFile = join(tmp(), 'janelas.json')
+  const windowsFile = join(tmp(), 'windows.json')
   const { c, fila, pendentes, efeitos } = controller()
   const selfUpdate = { install: async () => ((installedAgent = true), true) }
   let installedAgent = false
@@ -194,8 +194,8 @@ describe('window confirmation', () => {
     } finally {
       await other.stop()
     }
-    // janelas.json written before the fingerprint: the key goes on working and the file gets the fingerprint.
-    const old = join(tmp(), 'janelas.json')
+    // windows.json written before the fingerprint: the key goes on working and the file gets the fingerprint.
+    const old = join(tmp(), 'windows.json')
     const key = 'k'.repeat(43)
     writeFileSync(old, JSON.stringify({ windows: [createHash('sha256').update(key).digest('hex')] }))
     const third = createLocalServer({ ...options, windowsFile: old })

@@ -30,7 +30,7 @@ function source() {
   const claudeJson = JSON.parse(readFileSync(join(f.home, '.claude.json'), 'utf8'))
   claudeJson.mcpServers.github = { type: 'stdio', command: 'npx', args: ['-y', 'github-mcp'], env: { GITHUB_TOKEN: 'segredo-123', GH_HOST: '${HOST}' } }
   write(join(f.home, '.claude.json'), claudeJson)
-  write(join(f.home, '.specialist-agent', 'perfis.json'), { versao: 1, perfis: {} })
+  write(join(f.home, '.specialist-agent', 'profiles.json'), { version: 1, profiles: {} })
   ctl.store(['claude:skill:remotion-video', 'claude:skill:with-env', 'claude:skill:with-key', 'claude:mcp:github'], { ai: 'claude', noRouter: true })
   return { ...f, ctl }
 }
@@ -65,8 +65,8 @@ describe('buildBackup', () => {
       ]),
     )
     expect(built.backup.stripped).toEqual([{ id: 'claude:mcp:github', ai: 'claude', fields: ['env.GITHUB_TOKEN'] }])
-    const guardados = (built.backup.manifest.guardados as { id: string }[]).map((g) => g.id).sort()
-    expect(guardados).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
+    const stored = (built.backup.manifest.stored as { id: string }[]).map((g) => g.id).sort()
+    expect(stored).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
     expect(built.text).not.toContain('segredo-123')
     expect(built.text).not.toContain(KEY)
     const files = decoded(built.text)
@@ -75,7 +75,7 @@ describe('buildBackup', () => {
     expect(files).toContain('Renders go to ~')
     for (const t of [built.text, files]) expect(t.toLowerCase()).not.toContain(home.toLowerCase().replace(/\\/g, '\\\\'))
     expect(files.toLowerCase()).not.toContain(home.toLowerCase())
-    expect(built.backup.profiles).toContain('"versao"')
+    expect(built.backup.profiles).toContain('"version"')
     expect(built.bytes).toBe(Buffer.byteLength(built.text))
   }, FAKE_HOME_MS)
 
@@ -105,7 +105,7 @@ describe('parseBackup', () => {
       'not json',
       JSON.stringify({ ...good, version: 2 }),
       JSON.stringify({ ...good, kind: 'other' }),
-      JSON.stringify({ ...good, manifest: { versao: 9 } }),
+      JSON.stringify({ ...good, manifest: { version: 9 } }),
       JSON.stringify({ ...good, files: [{ path: '../x', data: '' }] }),
       JSON.stringify({ ...good, files: [{ path: 'C:/x', data: '' }] }),
       JSON.stringify({ ...good, files: [{ path: 'a//b', data: '' }] }),
@@ -131,12 +131,12 @@ describe('restoreBackup', () => {
     expect(snapshot(home)).toEqual(before)
     expect(readdirSync(temp)).toEqual([])
 
-    // The computer already has its own perfis.json: it stays.
-    write(join(home, '.specialist-agent', 'perfis.json'), { versao: 1, perfis: { meu: {} } })
+    // The computer already has its own profiles.json: it stays.
+    write(join(home, '.specialist-agent', 'profiles.json'), { version: 1, profiles: { meu: {} } })
     const r = restoreBackup(ctl, backup, { tempRoot: temp })
     expect(r.items.filter((i) => i.status === 'imported').map((i) => i.id).sort()).toEqual(['claude:mcp:github', 'claude:skill:remotion-video'])
     expect(r.profiles).toBe('kept')
-    expect(JSON.parse(readFileSync(join(home, '.specialist-agent', 'perfis.json'), 'utf8')).perfis).toEqual({ meu: {} })
+    expect(JSON.parse(readFileSync(join(home, '.specialist-agent', 'profiles.json'), 'utf8')).profiles).toEqual({ meu: {} })
     expect(readFileSync(join(storedPath(ctl, 'claude:skill:remotion-video'), 'notes.md'), 'utf8')).toBe(`Renders go to ~${sep}videos.`)
     const connector = JSON.parse(readFileSync(storedPath(ctl, 'claude:mcp:github'), 'utf8'))
     expect(connector.env).toEqual({ GITHUB_TOKEN: '', GH_HOST: '${HOST}' })
@@ -187,7 +187,7 @@ describe('buildBackup with files that cannot be read', () => {
       exportLibrary:
         exportLibrary ??
         (() => ({
-          manifest: { versao: 1, guardados: [{ id: 'claude:skill:a', ia: 'claude', alavanca: { modo: 'arquivo', caminho: '~/.claude/skills/a' }, para: 'claude/skill/a' }], ordens: {} },
+          manifest: { version: 1, stored: [{ id: 'claude:skill:a', ai: 'claude', lever: { mode: 'file', path: '~/.claude/skills/a' }, storedPath: 'claude/skill/a' }], keyOrders: {} },
           items: [{ id: 'claude:skill:a', ai: 'claude', kind: 'skill', name: 'a', path: 'claude/skill/a', source: '', files: [{ path: 'claude/skill/a/SKILL.md', size: 3, link: false }] }],
           leftOut: [],
           profiles: null,

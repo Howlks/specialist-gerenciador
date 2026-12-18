@@ -44,7 +44,7 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
       startInBackground(process.argv[1]!, process.env, paths.home)
       const s = await waitForAgent(paths.state)
       if (!s) {
-        fail(`  O agente não ligou. Veja ${tilde(join(paths.logs, 'agente.log'))}`)
+        fail(`  O agente não ligou. Veja ${tilde(join(paths.logs, 'agent.log'))}`)
         return 1
       }
       say(c.green(`  ✓ Agente no ar em http://127.0.0.1:${s.port}`))
@@ -92,12 +92,12 @@ export async function cmdAgent(rest: string[], flags: Flags): Promise<number> {
     say(`  ${c.bold(BRAND)}`)
     say(`  Agente: ${isUp ? c.green(`no ar, versão ${isUp.health.version}, http://127.0.0.1:${isUp.port}`) : c.dim('desligado')}`)
     say(`  Instalação: ${installed ? `versão ${installed} em ${tilde(paths.agent)}` : c.dim(`não instalado (instale com ${CLI} open)`)}`)
-    say(`  Registro: ${tilde(join(paths.logs, 'agente.log'))}`)
+    say(`  Registro: ${tilde(join(paths.logs, 'agent.log'))}`)
     return 0
   }
 
   if (action === 'setup') {
-    // Called by the installer after unpacking the package in versoes/x.y.z.
+    // Called by the installer after unpacking the package in versions/x.y.z.
     const version = folderVersion(DIST, paths)
     if (!version) {
       fail(`  Rode a partir da instalação (${tilde(paths.versions)}/<versão>). Para instalar pelo npm: npx ${CLI} open`)

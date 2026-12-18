@@ -47,11 +47,11 @@ function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string
     clientSecret: 'segredo',
     vault: {
       read: async () => {
-        if (cofre.leituraFalha) throw Object.assign(new Error('EBUSY: conta.json'), { code: 'EBUSY' })
+        if (cofre.leituraFalha) throw Object.assign(new Error('EBUSY: account.json'), { code: 'EBUSY' })
         return cofre.valor
       },
       write: async (v) => {
-        if (v === null && cofre.apagarFalha) throw Object.assign(new Error('EBUSY: conta.json'), { code: 'EBUSY' })
+        if (v === null && cofre.apagarFalha) throw Object.assign(new Error('EBUSY: account.json'), { code: 'EBUSY' })
         cofre.valor = v
       },
     },
@@ -244,7 +244,7 @@ describe('Google account and Drive (#139)', () => {
   test('vault in a folder with accents: deleting removes the file even with the silent rmSync of Node 24.3 (R3)', async () => {
     const folder = tempFolder('sa-cofre-joão-')
     try {
-      const file = join(folder, 'conta', 'conta.json')
+      const file = join(folder, 'account', 'account.json')
       const vault = createVault(file)
       await vault.write(STORED)
       expect(await vault.read()).toBe(STORED)

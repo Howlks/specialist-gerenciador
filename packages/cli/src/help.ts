@@ -149,8 +149,8 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
   remove() {
     say(`  ${c.bold(`${CLI} remove <itens...> [--ai cursor|codex] [--yes] [--dry-run]`)}`)
     say('  Remove skills e conectores MCP do Cursor e do Codex. Antes, mostra o que sai e para onde vai, e pergunta.')
-    say('  A pasta da skill vai para ~/.specialist-agent/lixeira; a configuração do conector é copiada para')
-    say('  ~/.specialist-agent/removidos antes de sair do arquivo da IA. Os itens do Claude Code saem pela janela.')
+    say('  A pasta da skill vai para ~/.specialist-agent/trash; a configuração do conector é copiada para')
+    say('  ~/.specialist-agent/removed antes de sair do arquivo da IA. Os itens do Claude Code saem pela janela.')
     say()
     say('  ' + c.bold('Opções'))
     row('--ai <ia>', 'cursor ou codex (padrão: procura nos dois)')
@@ -225,7 +225,7 @@ const TOPICS: Partial<Record<Command, (cat: Catalog | null) => void>> = {
   profile() {
     say(`  ${c.bold(`${CLI} profile [nome | export <id> | import <código>] [--ai <ia>] [--dry-run] [--restore] [--format sap|sa] [--update]`)}`)
     say('  Um perfil liga só o que uma tarefa usa e guarda o resto na biblioteca. Os padrões vêm dos temas do')
-    say('  catálogo (video, web, dados, jogos, dev, terminal, local, reversa); os seus ficam em ~/.specialist-agent/perfis.json.')
+    say('  catálogo (video, web, data, games, dev, terminal, local, reverse); os seus ficam em ~/.specialist-agent/profiles.json.')
     say('  Plugins com hooks e os itens fixos ficam sempre ligados. Sem --ai, vale para o Claude Code.')
     say()
     say('  ' + c.bold('Exemplos'))

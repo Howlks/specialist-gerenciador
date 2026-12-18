@@ -28,10 +28,10 @@ describe('planRemoval', () => {
     expect(plan.problems).toEqual([])
     // A server's copy: only the folder before the question (the library names the file when it writes it).
     expect(plan.removals.map((r) => [r.item.id, r.to, r.alsoIn])).toEqual([
-      ['cursor:mcp:figma', join(home, '.specialist-agent', 'removidos', 'cursor', 'mcp'), []],
-      ['codex:mcp:blender', join(home, '.specialist-agent', 'removidos', 'codex', 'mcp'), []],
+      ['cursor:mcp:figma', join(home, '.specialist-agent', 'removed', 'cursor', 'mcp'), []],
+      ['codex:mcp:blender', join(home, '.specialist-agent', 'removed', 'codex', 'mcp'), []],
       // Cursor also reads ~/.agents/skills, but there the skill is Codex's: the manageable one wins, and Cursor loses it too.
-      ['codex:skill:codex-data', join(home, '.specialist-agent', 'lixeira', `${stamp(NOW)}-codex-codex-data`), ['cursor']],
+      ['codex:skill:codex-data', join(home, '.specialist-agent', 'trash', `${stamp(NOW)}-codex-codex-data`), ['cursor']],
     ])
     expect(stamp(NOW)).toBe('20261205-090807')
   })
@@ -114,7 +114,7 @@ describe('runRemoval', () => {
 
     expect(existsSync(join(home, '.agents', 'skills', 'codex-data'))).toBe(false)
     expect(readFileSync(join(results[2]!.to!, 'SKILL.md'), 'utf8')).toMatch(/name: codex-data/)
-    expect(readdirSync(join(home, '.specialist-agent', 'lixeira'))).toEqual([`${stamp(NOW)}-codex-codex-data`])
+    expect(readdirSync(join(home, '.specialist-agent', 'trash'))).toEqual([`${stamp(NOW)}-codex-codex-data`])
 
     // Claude Code and the disabled/ folder are untouched.
     expect(snapshot(home, others)).toEqual(before)
@@ -129,7 +129,7 @@ describe('runRemoval', () => {
     expect(r!.ok).toBe(false)
     expect(r!.error).toMatch(/mcp\.json/)
     expect(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).toBe('{ nao e json')
-    expect(existsSync(join(home, '.specialist-agent', 'removidos'))).toBe(false)
+    expect(existsSync(join(home, '.specialist-agent', 'removed'))).toBe(false)
   })
 
   it("the manager's own connector is never registered or removed as the person's", () => {

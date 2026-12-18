@@ -21,14 +21,14 @@ export function ReceivedProfile({ profile, onClose }: { profile: SharedProfile; 
     <section className={s.received} aria-labelledby="received-profile">
       <span className="lbl">{T.t('pf.pasted')}</span>
       <h3 id="received-profile" ref={heading} tabIndex={-1}>
-        {profile.nome}
+        {profile.name}
       </h3>
-      <p className={s.note}>{profile.nota}</p>
+      <p className={s.note}>{profile.note}</p>
       <ProfileCounts view={view} />
       <ProfileCost cost={view.cost} />
       <ProfilePreview view={view} />
       <p className="note">{T.t('pf.pastedNote')}</p>
-      <ProfileCommand code={code} name={profile.nome} />
+      <ProfileCommand code={code} name={profile.name} />
       <div className="row-btns">
         <Button size="sm" onClick={onClose}>
           {T.t('pf.close')}

@@ -25,11 +25,11 @@ const isProgram = (i: PreviewItem) => !AI_KINDS.includes(itemById(i.id)?.kind ||
 
 /** What the card and the paste field show of a profile: the library's preview, split for the screen. */
 export interface ProfileView {
-  /** The `ligados`, in the code's order. */
+  /** The code's `enabled`, in its order. */
   enabled: PreviewItem[]
   /** The items the enabled ones need, that go into the AI (they stay enabled too). */
   dependencies: PreviewItem[]
-  /** The `guardados` and what only they need, that go into the AI. */
+  /** The code's `stashed` and what only they need, that go into the AI. */
   stashed: PreviewItem[]
   /** Programs that come as dependencies: installed, never enabled or stashed. */
   programs: PreviewItem[]
@@ -38,7 +38,7 @@ export interface ProfileView {
   cost: { tokens: number; withoutEstimate: number; estimated: boolean }
 }
 
-export function profileView(shared: Pick<SharedProfile, 'ligados' | 'guardados'>): ProfileView {
+export function profileView(shared: Pick<SharedProfile, 'enabled' | 'stashed'>): ProfileView {
   const p = profilePreview(shared, CATALOG)
   const extra = [...p.dependencies, ...p.stashed]
   return {

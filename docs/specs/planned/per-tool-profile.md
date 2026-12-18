@@ -9,8 +9,8 @@ Today a profile enables the whole MCP connector or stashes the whole of it. With
 ## Rules
 
 **Profile**
-R1. `perfis.json` and `Profile` get `ferramentas`: connector name to the list of tools that stay enabled, with the name the connector announces, without `mcp__`. The user writes the list by hand, seeing the names in `context --tools` (R15). A value that is not a list of strings, or an empty list, is ignored, as if missing. The default profiles do not have `ferramentas`; `profile pin` and `unpin` keep the key (`core/controller-profiles.md` R19). Changes `core/controller-profiles.md` R2 and R4.
-R2. A connector with a key in `ferramentas` counts as the profile's `incluir`: the id or the name, case-insensitive, and after `excluir`, which wins. A connector outside `ferramentas` follows `core/controller-profiles.md` R5: whole or stashed. Changes R5 there.
+R1. `profiles.json` and `Profile` get `tools`: connector name to the list of tools that stay enabled, with the name the connector announces, without `mcp__`. The user writes the list by hand, seeing the names in `context --tools` (R15). A value that is not a list of strings, or an empty list, is ignored, as if missing. The default profiles do not have `tools`; `profile pin` and `unpin` keep the key (`core/controller-profiles.md` R19). Changes `core/controller-profiles.md` R2 and R4.
+R2. A connector with a key in `tools` counts as the profile's `include`: the id or the name, case-insensitive, and after `exclude`, which wins. A connector outside `tools` follows `core/controller-profiles.md` R5: whole or stashed. Changes R5 there.
 
 **Apply**
 R3. Only a manageable connector (`core/controller-library.md` R1) that is not pinned (`core/controller-profiles.md` R9) and was measured (`core/controller-cost-measurement.md` R12) is filtered. The others stay whole and go into `semFiltro` with the reason: `fixo`, `não gerenciável` or `não medido` (with `context --measure`).
@@ -43,7 +43,7 @@ R17. `activate_profile` also returns `filtradas` (`conector`, `ligadas`, `total`
 
 ## Tests
 
-- **Profile:** `packages/core/test/controller-pure.test.ts` — `mergeProfiles` and `matches` with valid, invalid and empty `ferramentas`; `excluir` wins (R1, R2).
+- **Profile:** `packages/core/test/controller-pure.test.ts` — `mergeProfiles` and `matches` with valid, invalid and empty `tools`; `exclude` wins (R1, R2).
 - **Apply:** `packages/core/test/controller-library.test.ts` — fake home with measured `playwright` (3 tools) and `blender` in Codex: Claude Code gets the `deny`, Codex gets the `enabled_tools`, Cursor, pinned and unmeasured give `semFiltro`; unknown name; connector that comes from the library; profile over profile; `--restore` and `--dry-run` leave the home unchanged (`snapshot`); the user's `deny` stays; `enabled_tools` over several lines is not touched (R3 to R12).
 - **Cost:** `packages/core/test/controller-adapters.test.ts` — `deny` and `enabled_tools` written by hand change `tokens`, `custo` and `custoPorFerramenta` and keep `tokensCheio`; with `ENABLE_TOOL_SEARCH=false` the count is full; an unmeasured connector does not change (R13, R14).
 - **Terminal and MCP:** `packages/cli/test/controller.test.ts` — `context --tools playwright` (table, not measured, ambiguous name exits with 1); `profile --dry-run` with tokens per tool; `activate_profile` returns `filtradas` and `semFiltro` (R15 to R17).
@@ -59,4 +59,4 @@ R17. `activate_profile` also returns `filtradas` (`conector`, `ligadas`, `total`
 - Outside this spec: plugin and project connectors are not filtered, because the measurement only takes user connectors (R3; `core/controller-cost-measurement.md`).
 - Outside this spec: a `profile tools` command, which builds the list by command, in the next PR of this same area; the window that edits the list is in `planned/profiles-screen.md`; the AI that suggests the list from the task is in `planned/advisor.md`.
 - Outside this spec: writing the filter per project instead of the user's `settings.json` is in `core/more-ais-and-manifest.md` ("profile in the manifest").
-- Outside this spec: `profile export` carrying `ferramentas`: the `SA-` code carries only catalog ids (`core/setup-codes.md` R1 and R5) and the `SAP-` from `core/shared-profiles.md` R1 does not have the field. No owning spec yet; adding it needs `versao` 2 of `SAP-`.
+- Outside this spec: `profile export` carrying `tools`: the `SA-` code carries only catalog ids (`core/setup-codes.md` R1 and R5) and the `SAP-` from `core/shared-profiles.md` R1 does not have the field. No owning spec yet; adding it needs `version` 2 of `SAP-`.

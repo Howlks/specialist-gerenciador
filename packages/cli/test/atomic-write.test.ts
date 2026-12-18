@@ -1,5 +1,5 @@
-// atual.json and the loader (iniciar.mjs): written via temporary file and rename, and the loader repairs an
-// atual.json that cannot be read. Everything in a temporary folder, with fake versions.
+// current.json and the loader (start.mjs): written via temporary file and rename, and the loader repairs an
+// current.json that cannot be read. Everything in a temporary folder, with fake versions.
 import { spawnSync } from 'node:child_process'
 import { linkSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -16,24 +16,24 @@ const photoByLink = (file: string) => {
   return () => readFileSync(link, 'utf8')
 }
 
-/** An agent folder with fake versions and the real loader. `state` is the text of agente.json, next to it. */
+/** An agent folder with fake versions and the real loader. `state` is the text of agent.json, next to it. */
 function build(versions: Record<string, string>, current: string | null, state: string | null = null) {
   const raiz = tmp()
-  const dir = join(raiz, 'agente')
-  mkdirSync(join(dir, 'versoes'), { recursive: true })
-  if (state !== null) writeFileSync(join(raiz, 'agente.json'), state)
+  const dir = join(raiz, 'agent')
+  mkdirSync(join(dir, 'versions'), { recursive: true })
+  if (state !== null) writeFileSync(join(raiz, 'agent.json'), state)
   for (const [v, code] of Object.entries(versions)) {
-    mkdirSync(join(dir, 'versoes', v, 'dist'), { recursive: true })
-    writeFileSync(join(dir, 'versoes', v, 'dist', 'specialist-agent.mjs'), code)
+    mkdirSync(join(dir, 'versions', v, 'dist'), { recursive: true })
+    writeFileSync(join(dir, 'versions', v, 'dist', 'specialist-agent.mjs'), code)
   }
-  writeFileSync(join(dir, 'iniciar.mjs'), LOADER)
-  if (current !== null) writeFileSync(join(dir, 'atual.json'), current)
-  const rodar = ({ antes = [], prova = '' }: { antes?: string[]; prova?: string } = {}) => spawnSync(process.execPath, [...antes, join(dir, 'iniciar.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: prova } })
-  return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
+  writeFileSync(join(dir, 'start.mjs'), LOADER)
+  if (current !== null) writeFileSync(join(dir, 'current.json'), current)
+  const rodar = ({ antes = [], prova = '' }: { antes?: string[]; prova?: string } = {}) => spawnSync(process.execPath, [...antes, join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: prova } })
+  return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')) }
 }
 
-/** What the spy logs for one write of atual.json: the file to disk, the rename and, on Mac and Linux, the folder to disk. */
-const ONE_WRITE = ['[fsync]', '[troca atual.json]', ...(process.platform === 'win32' ? [] : ['[fsync pasta]'])]
+/** What the spy logs for one write of current.json: the file to disk, the rename and, on Mac and Linux, the folder to disk. */
+const ONE_WRITE = ['[fsync]', '[troca current.json]', ...(process.platform === 'win32' ? [] : ['[fsync pasta]'])]
 
 /** A module loaded before the loader (`--require`) that logs to stderr each fsync (of a file or a folder) and each rename. */
 function diskSpy(folder: string): string[] {
@@ -53,7 +53,7 @@ function diskSpy(folder: string): string[] {
 }
 
 describe('markVersion writes through a temporary file and a rename', () => {
-  it('atual.json and the loader are replaced whole and no temporary file is left', () => {
+  it('current.json and the loader are replaced whole and no temporary file is left', () => {
     const c = agentPaths('linux', tmp())
     markVersion(c, '3.1.0')
     writeFileSync(c.launcher, '// carregador antigo')
@@ -64,19 +64,19 @@ describe('markVersion writes through a temporary file and a rename', () => {
     expect(loaderBefore()).toBe('// carregador antigo')
     expect(JSON.parse(readFileSync(c.current, 'utf8'))).toEqual({ version: '3.2.0', previous: '3.1.0' })
     expect(readFileSync(c.launcher, 'utf8')).toBe(LOADER)
-    expect(readdirSync(c.agent).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'iniciar.mjs.link'])
+    expect(readdirSync(c.agent).sort()).toEqual(['current.json', 'current.json.link', 'start.mjs', 'start.mjs.link'])
   })
 })
 
-describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => {
-  const VERSIONS = { '3.2.0': "console.log('SUBIU 3.2.0')", '3.10.0': "console.log('SUBIU 3.10.0')", '3.9.0.baixando': "console.log('SUBIU baixando')" }
+describe('loader: a current.json that cannot be read', { timeout: 30000 }, () => {
+  const VERSIONS = { '3.2.0': "console.log('SUBIU 3.2.0')", '3.10.0': "console.log('SUBIU 3.10.0')", '3.9.0.downloading': "console.log('SUBIU baixando')" }
 
-  it('cut in the middle: opens the newest installed version and rewrites atual.json', () => {
+  it('cut in the middle: opens the newest installed version and rewrites current.json', () => {
     const m = build(VERSIONS, '{"version":"3.10')
     const r = m.rodar()
     expect(r.status).toBe(0)
     expect(r.stdout).toContain('SUBIU 3.10.0')
-    expect(r.stderr).toContain('atual.json')
+    expect(r.stderr).toContain('current.json')
     expect(m.atual()).toEqual({ version: '3.10.0', previous: '3.2.0' })
     // Repaired: the next start opens without a warning.
     const again = m.rodar()
@@ -102,7 +102,7 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
     const DOWNLOADED = { '3.1.0': "console.log('SUBIU 3.1.0')", '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }
     const state = (version: unknown) => JSON.stringify({ token: 'x'.repeat(43), generation: 2, version })
 
-    it('opens the last version that started (the one in agente.json), not the downloaded one, and the previous one is the installed one below it', () => {
+    it('opens the last version that started (the one in agent.json), not the downloaded one, and the previous one is the installed one below it', () => {
       const m = build(DOWNLOADED, '{"version":"3.2', state('3.2.0'))
       const r = m.rodar()
       expect(r.stdout).toContain('SUBIU 3.2.0')
@@ -116,7 +116,7 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
       expect(m.atual()).toEqual({ version: '3.1.0' })
     })
 
-    it('agente.json without a version, with a version that is not installed or unreadable: the newest installed one counts', () => {
+    it('agent.json without a version, with a version that is not installed or unreadable: the newest installed one counts', () => {
       for (const e of [state(undefined), state('9.9.9'), state(3), '{"version":"3.1', 'null']) {
         const m = build(DOWNLOADED, '{"version":"3.2', e)
         const r = m.rodar()
@@ -129,53 +129,53 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
 
   it('if even rewriting fails, it opens the chosen version anyway and warns with the error code', () => {
     const m = build(VERSIONS, null)
-    // atual.json is a folder with content: it cannot be read and the rename fails on any system.
-    mkdirSync(join(m.dir, 'atual.json'))
-    writeFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'x')
+    // current.json is a folder with content: it cannot be read and the rename fails on any system.
+    mkdirSync(join(m.dir, 'current.json'))
+    writeFileSync(join(m.dir, 'current.json', 'dentro.txt'), 'x')
     const r = m.rodar()
     expect(r.stdout).toContain('SUBIU 3.10.0')
     expect(r.status).toBe(0)
-    expect(r.stderr).toMatch(/atual\.json nem regravar \(E[A-Z]+\)/)
-    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'iniciar.mjs', 'versoes'])
-    expect(readFileSync(join(m.dir, 'atual.json', 'dentro.txt'), 'utf8')).toBe('x')
+    expect(r.stderr).toMatch(/current\.json nem regravar \(E[A-Z]+\)/)
+    expect(readdirSync(m.dir).sort()).toEqual(['current.json', 'start.mjs', 'versions'])
+    expect(readFileSync(join(m.dir, 'current.json', 'dentro.txt'), 'utf8')).toBe('x')
   })
 
-  it('with no installed version: exits with an error that says what to do, without creating atual.json', () => {
+  it('with no installed version: exits with an error that says what to do, without creating current.json', () => {
     const m = build({}, '{"ver')
     const r = m.rodar()
     expect(r.status).not.toBe(0)
     expect(r.stderr).toContain('npx specialist-agent open')
-    expect(readFileSync(join(m.dir, 'atual.json'), 'utf8')).toBe('{"ver')
+    expect(readFileSync(join(m.dir, 'current.json'), 'utf8')).toBe('{"ver')
   })
 
-  it('the repair flushes atual.json to disk (fsync) before the rename, and the folder after it on Mac and Linux', () => {
+  it('the repair flushes current.json to disk (fsync) before the rename, and the folder after it on Mac and Linux', () => {
     const m = build(VERSIONS, '{"version":"3.10')
     const r = m.rodar({ antes: diskSpy(m.raiz) })
     expect(r.stdout).toContain('SUBIU 3.10.0')
     expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(ONE_WRITE)
   })
 
-  it('the proof spent on the update restart replaces atual.json whole, with fsync, and leaves no temporary file', () => {
+  it('the proof spent on the update restart replaces current.json whole, with fsync, and leaves no temporary file', () => {
     const before = '{"version":"3.3.0","previous":"3.2.0","proof":0}'
     const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }, before)
-    const photo = photoByLink(join(m.dir, 'atual.json'))
+    const photo = photoByLink(join(m.dir, 'current.json'))
     const r = m.rodar({ antes: diskSpy(m.raiz), prova: '1' })
     expect(r.stdout).toContain('SUBIU 3.3.0')
     expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(ONE_WRITE)
     expect(photo()).toBe(before)
     expect(m.atual()).toEqual({ version: '3.3.0', previous: '3.2.0', proof: 1, proofAt: expect.any(Number) })
-    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
+    expect(readdirSync(m.dir).sort()).toEqual(['current.json', 'current.json.link', 'start.mjs', 'versions'])
     // Another start (command, MCP, link) does not use up the proof: nothing is written.
     expect(m.rodar({ antes: diskSpy(m.raiz) }).stderr).toBe('')
   })
 
-  it('the rollback to the previous one replaces atual.json whole and leaves no temporary file', () => {
+  it('the rollback to the previous one replaces current.json whole and leaves no temporary file', () => {
     const before = '{"version":"3.3.0","previous":"3.2.0","proof":0}'
     const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "throw new Error('quebrou')" }, before)
-    const photo = photoByLink(join(m.dir, 'atual.json'))
+    const photo = photoByLink(join(m.dir, 'current.json'))
     expect(m.rodar().stdout).toContain('SUBIU 3.2.0')
     expect(photo()).toBe(before)
     expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
-    expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
+    expect(readdirSync(m.dir).sort()).toEqual(['current.json', 'current.json.link', 'start.mjs', 'versions'])
   })
 })

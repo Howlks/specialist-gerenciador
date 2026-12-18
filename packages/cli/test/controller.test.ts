@@ -190,16 +190,16 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     expect(skill).toMatchObject({ id: 'claude:skill:remotion-video', name: 'remotion-video', kind: 'skill' })
     expect(skill.instructions).toMatch(/Instruções de remotion-video/)
     expect(skill.files).toEqual(['rules/timing.md'])
-    expect(skill.folder).toBe(join(fakeHome.home, '.specialist-agent', 'biblioteca', 'claude', 'skill', 'remotion-video'))
+    expect(skill.folder).toBe(join(fakeHome.home, '.specialist-agent', 'library', 'claude', 'skill', 'remotion-video'))
     // The replies are the library's, with its keys and tool names, which are the connector's own.
-    const agent = await call('load_skill', { id: 'claude:agente:game-designer' })
+    const agent = await call('load_skill', { id: 'claude:agent:game-designer' })
     expect(agent).toMatchObject({ kind: 'agent', instructions: 'You design games.' })
     expect(agent.note).toBeTruthy()
     const server = await call('load_skill', { id: 'claude:mcp:postgres' })
     expect(server).toMatchObject({ kind: 'mcp', howToEnable: 'specialist-agent library return claude:mcp:postgres (vale na próxima sessão)' })
     expect(server.enabled).toBe(false)
     const plugin = await call('load_skill', { id: 'claude:plugin:vid@mkt' })
-    expect(plugin.parts).toEqual(expect.arrayContaining([{ id: 'claude:agente:vid:editor', name: 'vid:editor', kind: 'agent' }]))
+    expect(plugin.parts).toEqual(expect.arrayContaining([{ id: 'claude:agent:vid:editor', name: 'vid:editor', kind: 'agent' }]))
     const missing = await call('load_skill', { id: 'nada' })
     expect(missing.error).toBe('Não achei "nada". Use find_skills primeiro.')
     for (const reply of [found, skill, agent, server, plugin, missing]) expect(JSON.stringify(reply)).not.toMatch(/achar_skills|carregar_skill|ativar_perfil|specialist-context/)
@@ -232,9 +232,9 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
 })
 
 describe("the manager's router and connector over the library", { timeout: 30000 }, () => {
-  const routerFile = (home: string, ...where: string[]) => join(home, ...where, 'specialist-roteador', 'SKILL.md')
+  const routerFile = (home: string, ...where: string[]) => join(home, ...where, 'specialist-router', 'SKILL.md')
 
-  it('storing writes the specialist-roteador router and the specialist-agent connector, never the library ones', () => {
+  it('storing writes the specialist-router router and the specialist-agent connector, never the library ones', () => {
     const fakeHome = createFakeHome()
     const ctl = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog: null })
     const [r] = ctl.store(['frontend-ui'], { ai: 'claude' })
@@ -259,7 +259,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
     expect(managerRouterSkill()).toMatch(/find_skills[\s\S]*load_skill[\s\S]*activate_profile/)
     expect(Object.values(all).some((text) => /achar_skills|carregar_skill|ativar_perfil/.test(text))).toBe(false)
     // The router and the connector are the manager's: they never go to the library.
-    expect(() => ctl.store(['specialist-roteador'], { ai: 'claude' })).toThrow(/Não achei/)
+    expect(() => ctl.store(['specialist-router'], { ai: 'claude' })).toThrow(/Não achei/)
     expect(ctl.items('claude').find((i) => i.kind === 'mcp' && i.name === 'specialist-agent')!.manageable).toBe(false)
     // Measuring never starts the manager's own connector.
     expect(ctl.adapters.claude.servers().map((s) => s.name)).toEqual(['playwright', 'postgres'])
@@ -274,8 +274,8 @@ describe("the manager's router and connector over the library", { timeout: 30000
   it('Cursor with --project gets the .mdc rule; on Windows the connector runs through cmd /c and an npx one is updated', () => {
     const fakeHome = createFakeHome()
     const linux = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog: null })
-    expect(linux.ensureRouter('cursor', { project: true })).toEqual([join(fakeHome.projeto, '.cursor', 'rules', 'specialist-roteador.mdc'), 'specialist-agent (MCP)'])
-    expect(readFileSync(join(fakeHome.projeto, '.cursor', 'rules', 'specialist-roteador.mdc'), 'utf8')).toBe(managerRouterRule())
+    expect(linux.ensureRouter('cursor', { project: true })).toEqual([join(fakeHome.projeto, '.cursor', 'rules', 'specialist-router.mdc'), 'specialist-agent (MCP)'])
+    expect(readFileSync(join(fakeHome.projeto, '.cursor', 'rules', 'specialist-router.mdc'), 'utf8')).toBe(managerRouterRule())
     const win = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'win', catalog: null })
     expect(win.ensureRouter('cursor', { project: true })).toEqual(['specialist-agent (MCP, cmd /c npx)'])
     expect(json(join(fakeHome.home, '.cursor', 'mcp.json')).mcpServers['specialist-agent']).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compact'] })
@@ -353,7 +353,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     expect(p.out).toMatch(/Guarda \(\d+\)/)
     expect(p.out).toContain('roteador: specialist-agent (MCP)')
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'frontend-ui'))).toBe(false)
-    expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'))).toBe(true)
+    expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'specialist-router', 'SKILL.md'))).toBe(true)
     expect(run(fakeHome, 'library').out).toContain('claude:skill:frontend-ui')
     expect(run(fakeHome, 'context', '--ai', 'claude').out).toContain('perfil: video')
     expect(run(fakeHome, 'profile').out).toMatch(/ativo Claude Code: video/)
@@ -376,7 +376,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
     writeFileSync(join(fakeHome.home, '.claude', 'commands', 'frontend-ui.md'), '---\ndescription: Abre a UI\n---\n\nAbra.\n')
     const ambiguous = run(fakeHome, 'library', 'store', 'remotion-video', 'frontend-ui')
     expect(ambiguous.code).toBe(1)
-    expect(ambiguous.out + ambiguous.err).toContain('claude:comando:frontend-ui, claude:skill:frontend-ui')
+    expect(ambiguous.out + ambiguous.err).toContain('claude:command:frontend-ui, claude:skill:frontend-ui')
     expect(existsSync(join(fakeHome.home, '.claude', 'skills', 'remotion-video', 'SKILL.md'))).toBe(true)
     // A target that exists only in one AI applies only to it.
     expect(run(fakeHome, 'library', 'store', 'cursor-web', 'blender').code).toBe(0)

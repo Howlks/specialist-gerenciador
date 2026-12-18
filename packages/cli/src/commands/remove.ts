@@ -1,6 +1,6 @@
 // specialist-agent remove <targets> [--ai cursor|codex] [--yes] [--dry-run]: removes Cursor and Codex skills and MCP
-// servers. A server's configuration is copied to ~/.specialist-agent/removidos first; a skill folder goes to
-// ~/.specialist-agent/lixeira. Claude Code items are removed from the window. The rules are in the core
+// servers. A server's configuration is copied to ~/.specialist-agent/removed first; a skill folder goes to
+// ~/.specialist-agent/trash. Claude Code items are removed from the window. The rules are in the core
 // (`@specialist-agent/core/node/remove-from-ai`).
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { planRemoval, runRemoval } from '@specialist-agent/core/node/remove-from-ai'

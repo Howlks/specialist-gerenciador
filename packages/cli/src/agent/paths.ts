@@ -1,11 +1,11 @@
 // Where the agent is installed on the computer. Everything in the home folder, without asking for administrator.
 //
 //   ~/.specialist-agent/
-//     agente/iniciar.mjs        stable loader (the shortcuts point to it)
-//     agente/atual.json         the version in use (an update swaps only this)
-//     agente/versoes/x.y.z/     the package of each version (the same .tgz as npm)
-//     agente/icone.*            shortcut icon
-//     agente.json               port, process and the session secret code (only the user reads it)
+//     agent/start.mjs           stable loader (the shortcuts point to it)
+//     agent/current.json        the version in use (an update swaps only this)
+//     agent/versions/x.y.z/     the package of each version (the same .tgz as npm)
+//     agent/icon.*              shortcut icon
+//     agent.json                port, process and the session secret code (only the user reads it)
 //     node/                     official Node.js the installer downloads (always, except on musl)
 //     bin/specialist-agent.cmd  terminal command (Windows; on Mac and Linux it lives in ~/.local/bin)
 import { homedir } from 'node:os'
@@ -28,16 +28,16 @@ export interface AgentPaths {
 
 export function agentPaths(os: OS, home: string = process.env.SA_HOME || homedir()): AgentPaths {
   const root = join(home, '.specialist-agent')
-  const agent = join(root, 'agente')
+  const agent = join(root, 'agent')
   const bin = os === 'win' ? join(root, 'bin') : join(home, '.local', 'bin')
   return {
     home,
     root,
     agent,
-    launcher: join(agent, 'iniciar.mjs'),
-    current: join(agent, 'atual.json'),
-    versions: join(agent, 'versoes'),
-    state: join(root, 'agente.json'),
+    launcher: join(agent, 'start.mjs'),
+    current: join(agent, 'current.json'),
+    versions: join(agent, 'versions'),
+    state: join(root, 'agent.json'),
     logs: join(root, 'logs'),
     node: join(root, 'node'),
     bin,
@@ -46,20 +46,20 @@ export function agentPaths(os: OS, home: string = process.env.SA_HOME || homedir
 }
 
 /**
- * The loader: opens the version marked in atual.json. If it does not even load, goes back to the previous one. If atual.json
+ * The loader: opens the version marked in current.json. If it does not even load, goes back to the previous one. If current.json
  * cannot be read, uses the last version that started (or, without that hint, the newest installed one) and rewrites the file.
  */
-export const LOADER = `// Carregador do Specialist Agent: abre a versão marcada em atual.json.
-// A atualização troca só o atual.json; os atalhos continuam apontando para este arquivo.
+export const LOADER = `// Carregador do Specialist Agent: abre a versão marcada em current.json.
+// A atualização troca só o current.json; os atalhos continuam apontando para este arquivo.
 import { closeSync, existsSync, fsyncSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
-const arquivo = join(aqui, 'atual.json')
-const pacote = (v) => join(aqui, 'versoes', v, 'dist', 'specialist-agent.mjs')
+const arquivo = join(aqui, 'current.json')
+const pacote = (v) => join(aqui, 'versions', v, 'dist', 'specialist-agent.mjs')
 const entrada = (v) => pathToFileURL(pacote(v)).href
-// Grava num temporário, manda para o disco (fsync) e troca de nome: o atual.json nunca fica pela metade, nem numa
+// Grava num temporário, manda para o disco (fsync) e troca de nome: o current.json nunca fica pela metade, nem numa
 // queda de energia.
 const gravar = (dados) => {
   const tmp = arquivo + '.' + process.pid + '.sa-tmp'
@@ -99,8 +99,8 @@ const ler = () => {
     return null
   }
 }
-// atual.json ausente, cortado (queda de energia, disco cheio) ou sem a versão: vale a última versão que subiu (o
-// agente anota a sua em ../agente.json ao ligar), se ela ainda está instalada. Uma versão baixada que espera o
+// current.json ausente, cortado (queda de energia, disco cheio) ou sem a versão: vale a última versão que subiu (o
+// agente anota a sua em ../agent.json ao ligar), se ela ainda está instalada. Uma versão baixada que espera o
 // clique de instalar não é aberta por conta própria. Sem essa pista, vale a versão instalada mais nova. A anterior
 // é a instalada mais nova abaixo da escolhida, e o arquivo é regravado.
 const consertar = () => {
@@ -109,7 +109,7 @@ const consertar = () => {
   const ordem = (a, b) => partes(b)[0] - partes(a)[0] || partes(b)[1] - partes(a)[1] || partes(b)[2] - partes(a)[2]
   let instaladas = []
   try {
-    instaladas = readdirSync(join(aqui, 'versoes')).filter((v) => /^\\d+\\.\\d+\\.\\d+$/.test(v) && existsSync(pacote(v)))
+    instaladas = readdirSync(join(aqui, 'versions')).filter((v) => /^\\d+\\.\\d+\\.\\d+$/.test(v) && existsSync(pacote(v)))
   } catch {
     // sem a pasta das versões: nada instalado
   }
@@ -120,7 +120,7 @@ const consertar = () => {
   }
   let subiu = null
   try {
-    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agente.json'), 'utf8')).version
+    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agent.json'), 'utf8')).version
   } catch {
     // sem o arquivo do agente: ele nunca ligou ou o arquivo não dá para ler
   }

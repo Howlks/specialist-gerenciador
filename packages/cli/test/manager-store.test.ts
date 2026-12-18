@@ -1,10 +1,11 @@
-// A store that the manager's own copy of the controller wrote (3.2.0, before specialist-context) keeps working: the
-// library reads the same files in ~/.specialist-agent, with the same formats, and puts every item back exactly as it was.
-// The fixture is written by hand, byte for byte as 3.2.0 left it, in a fake home folder.
+// A store that 3.2.0 (and every version before english-names R26) left in ~/.specialist-agent is not read: its files and
+// folders have Portuguese names (`biblioteca/manifesto.json`, `perfis.json`, `mcp-medidas.json`) and the router is
+// `specialist-roteador`. No migration (english-names R14): the library starts empty, never changes the old files and
+// writes the English ones. The fixture is written by hand, as 3.2.0 left it, in a fake home folder.
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { createContextController, managerRouterSkill, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
+import { join } from 'node:path'
+import { MANAGER_ROUTER_NAME, createContextController, managerRouterSkill, useManagerLanguage } from '@specialist-agent/core/node/context-controller'
 import { snapshot, skill, write } from '../../core/test/fake-home.ts'
 import { tempFolder } from './temp-folder.ts'
 
@@ -28,161 +29,64 @@ Skip this for simple questions.
 `
 
 const SERVER_3_2_0 = { command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compact'] }
-const CODEX_TOML = 'model = "gpt-5"\n\n[mcp_servers.blender]\ncommand = "uvx"\nargs = ["blender-mcp"]\n'
 
-/** The user's files before anything went to the library. */
-function userFiles(home: string) {
-  const cache = join(home, 'plugcache')
-  write(join(home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'), skill('frontend-ui', 'Build web pages with React and Tailwind.'))
-  write(join(home, '.claude', 'skills', 'remotion-video', 'SKILL.md'), skill('remotion-video', 'Create videos with Remotion.'))
-  write(join(home, '.claude', 'agents', 'game-designer.md'), '---\nname: game-designer\ndescription: Designs Godot game levels.\n---\n\nYou design games.\n')
-  write(join(home, '.claude', 'settings.json'), { enabledPlugins: { 'vid@mkt': true }, theme: 'dark' })
-  write(join(home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: { 'vid@mkt': [{ scope: 'user', installPath: join(cache, 'vid'), version: '1.0.0' }] } })
-  write(join(cache, 'vid', '.claude-plugin', 'plugin.json'), { name: 'vid', description: 'Video tools' })
-  write(join(cache, 'vid', 'skills', 'subtitles', 'SKILL.md'), skill('subtitles', 'Add subtitles to video files.'))
-  write(join(home, '.claude.json'), { numStartups: 3, mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] }, postgres: { type: 'stdio', command: 'npx', args: ['-y', 'postgres-mcp'], env: { PGPASSWORD: 'secret' } } } })
-  write(join(home, '.cursor', 'mcp.json'), { mcpServers: { figma: { url: 'https://mcp.figma.com/mcp' } } })
-  write(join(home, '.cursor', 'skills', 'cursor-web', 'SKILL.md'), skill('cursor-web', 'Tailwind landing pages.'))
-  write(join(home, '.codex', 'config.toml'), CODEX_TOML)
-}
-
-/**
- * What 3.2.0 left after `library store frontend-ui postgres vid@mkt game-designer --ai claude`, `library store blender
- * --ai codex`, `library store figma --ai cursor` and `profile meu --ai cursor`, with a pinned skill, a profile of the
- * user's and one measured server.
- */
-function store320(home: string) {
+/** What 3.2.0 left after `library store frontend-ui --ai claude`, with a pinned skill, a user profile and a measured server. */
+function store320() {
+  const home = join(tempFolder('sa-store-320-'), 'home')
   const root = join(home, '.specialist-agent')
   const lib = join(root, 'biblioteca')
-  const moveTo = (from: string, to: string) => {
-    mkdirSync(dirname(to), { recursive: true })
-    renameSync(from, to)
-  }
-  moveTo(join(home, '.claude', 'skills', 'frontend-ui'), join(lib, 'claude', 'skill', 'frontend-ui'))
-  moveTo(join(home, '.claude', 'agents', 'game-designer.md'), join(lib, 'claude', 'agente', 'game-designer.md'))
-  moveTo(join(home, '.cursor', 'skills', 'cursor-web'), join(lib, 'cursor', 'skill', 'cursor-web'))
-  write(join(lib, 'claude', 'mcp', 'postgres.json'), JSON.stringify({ type: 'stdio', command: 'npx', args: ['-y', 'postgres-mcp'], env: { PGPASSWORD: 'secret' } }, null, 2) + '\n')
-  write(join(lib, 'cursor', 'mcp', 'figma.json'), JSON.stringify({ url: 'https://mcp.figma.com/mcp' }, null, 2) + '\n')
-  write(join(home, '.claude', 'settings.json'), { enabledPlugins: { 'vid@mkt': false }, theme: 'dark' })
-  write(join(home, '.claude.json'), { numStartups: 3, mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] }, 'specialist-agent': { type: 'stdio', ...SERVER_3_2_0 } } })
-  write(join(home, '.cursor', 'mcp.json'), { mcpServers: { 'specialist-agent': SERVER_3_2_0 } })
-  write(join(home, '.codex', 'config.toml'), 'model = "gpt-5"\n\n[mcp_servers.blender]\nenabled = false\ncommand = "uvx"\nargs = ["blender-mcp"]\n\n[mcp_servers.specialist-agent]\ncommand = "npx"\nargs = ["-y", "specialist-agent", "mcp", "--compact"]\n')
-  const claudeRouter = join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md')
-  const codexRouter = join(home, '.agents', 'skills', 'specialist-roteador', 'SKILL.md')
-  write(claudeRouter, ROUTER_3_2_0)
-  write(codexRouter, ROUTER_3_2_0)
-  const at = (s: number) => `2026-11-20T12:00:0${s}.000Z`
+  write(join(home, '.claude', 'skills', 'frontend-ui', 'SKILL.md'), skill('frontend-ui', 'Build web pages with React and Tailwind.'))
+  write(join(home, '.claude', 'skills', 'remotion-video', 'SKILL.md'), skill('remotion-video', 'Create videos with Remotion.'))
+  mkdirSync(join(lib, 'claude', 'skill'), { recursive: true })
+  renameSync(join(home, '.claude', 'skills', 'frontend-ui'), join(lib, 'claude', 'skill', 'frontend-ui'))
+  write(join(home, '.claude.json'), { mcpServers: { playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] }, 'specialist-agent': { type: 'stdio', ...SERVER_3_2_0 } } })
+  const router = join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md')
+  write(router, ROUTER_3_2_0)
   const manifest = {
     versao: 1,
-    guardados: [
-      { id: 'claude:skill:frontend-ui', ia: 'claude', tipo: 'skill', nome: 'frontend-ui', descricao: 'Build web pages with React and Tailwind.', tags: [], tokens: 14, alavanca: { modo: 'arquivo', caminho: join(home, '.claude', 'skills', 'frontend-ui') }, para: join(lib, 'claude', 'skill', 'frontend-ui'), instrucoes: join(lib, 'claude', 'skill', 'frontend-ui', 'SKILL.md'), em: at(0) },
-      { id: 'claude:mcp:postgres', ia: 'claude', tipo: 'mcp', nome: 'postgres', descricao: 'npx postgres-mcp', tags: [], tokens: 80, tokensCheio: 1500, alavanca: { modo: 'json', arquivo: join(home, '.claude.json'), chave: ['mcpServers', 'postgres'] }, para: join(lib, 'claude', 'mcp', 'postgres.json'), em: at(1) },
-      { id: 'claude:plugin:vid@mkt', ia: 'claude', tipo: 'plugin', nome: 'vid@mkt', descricao: 'Video tools', tags: [], tokens: 12, alavanca: { modo: 'flag', arquivo: join(home, '.claude', 'settings.json'), chave: ['enabledPlugins', 'vid@mkt'] }, para: null, anterior: true, em: at(2) },
-      { id: 'claude:agente:game-designer', ia: 'claude', tipo: 'agente', nome: 'game-designer', descricao: 'Designs Godot game levels.', tags: [], tokens: 11, alavanca: { modo: 'arquivo', caminho: join(home, '.claude', 'agents', 'game-designer.md') }, para: join(lib, 'claude', 'agente', 'game-designer.md'), instrucoes: join(lib, 'claude', 'agente', 'game-designer.md'), em: at(3) },
-      { id: 'codex:mcp:blender', ia: 'codex', tipo: 'mcp', nome: 'blender', descricao: 'uvx blender-mcp', tags: [], tokens: 1500, tokensCheio: 1500, alavanca: { modo: 'toml', arquivo: join(home, '.codex', 'config.toml'), tabela: ['mcp_servers', 'blender'] }, para: null, anterior: null, em: at(4) },
-      { id: 'cursor:mcp:figma', ia: 'cursor', tipo: 'mcp', nome: 'figma', descricao: 'https://mcp.figma.com', tags: [], tokens: 1500, tokensCheio: 1500, alavanca: { modo: 'json', arquivo: join(home, '.cursor', 'mcp.json'), chave: ['mcpServers', 'figma'] }, para: join(lib, 'cursor', 'mcp', 'figma.json'), em: at(5) },
-      { id: 'cursor:skill:cursor-web', ia: 'cursor', tipo: 'skill', nome: 'cursor-web', descricao: 'Tailwind landing pages.', tags: [], tokens: 10, alavanca: { modo: 'arquivo', caminho: join(home, '.cursor', 'skills', 'cursor-web') }, para: join(lib, 'cursor', 'skill', 'cursor-web'), instrucoes: join(lib, 'cursor', 'skill', 'cursor-web', 'SKILL.md'), em: at(7) },
-    ],
-    criados: [
-      { ia: 'claude', alavanca: { modo: 'arquivo', caminho: claudeRouter }, valor: ROUTER_3_2_0 },
-      { ia: 'claude', alavanca: { modo: 'json', arquivo: join(home, '.claude.json'), chave: ['mcpServers', 'specialist-agent'] }, valor: { type: 'stdio', ...SERVER_3_2_0 }, novo: { arquivo: false, pai: false } },
-      { ia: 'codex', alavanca: { modo: 'arquivo', caminho: codexRouter }, valor: ROUTER_3_2_0 },
-      { ia: 'codex', alavanca: { modo: 'toml', arquivo: join(home, '.codex', 'config.toml'), tabela: ['mcp_servers', 'specialist-agent'] }, valor: SERVER_3_2_0, novo: { arquivo: false, pai: false } },
-      { ia: 'cursor', alavanca: { modo: 'json', arquivo: join(home, '.cursor', 'mcp.json'), chave: ['mcpServers', 'specialist-agent'] }, valor: SERVER_3_2_0, novo: { arquivo: false, pai: false } },
-    ],
-    perfis: { cursor: { ativo: 'meu', antes: ['cursor:mcp:figma'], em: at(6) } },
-    ordens: { [join(home, '.claude.json') + '#mcpServers']: ['playwright', 'postgres'], [join(home, '.cursor', 'mcp.json') + '#mcpServers']: ['figma'] },
+    guardados: [{ id: 'claude:skill:frontend-ui', ia: 'claude', tipo: 'skill', nome: 'frontend-ui', tokens: 14, alavanca: { modo: 'arquivo', caminho: join(home, '.claude', 'skills', 'frontend-ui') }, para: join(lib, 'claude', 'skill', 'frontend-ui'), em: '2026-11-20T12:00:00.000Z' }],
+    criados: [{ ia: 'claude', alavanca: { modo: 'arquivo', caminho: router }, valor: ROUTER_3_2_0 }],
+    perfis: { claude: { ativo: 'meu', antes: [], em: '2026-11-20T12:00:01.000Z' } },
   }
   write(join(lib, 'manifesto.json'), JSON.stringify(manifest, null, 2) + '\n')
-  write(join(root, 'perfis.json'), { versao: 1, fixos: ['remotion-video'], perfis: { meu: { nome: 'Meu', descricao: 'Mine', palavras: ['godot'], categorias: [], itensCatalogo: [], incluir: ['frontend-ui'], excluir: [] } }, outra: 'keep' })
+  write(join(root, 'perfis.json'), { versao: 1, fixos: ['remotion-video'], perfis: { meu: { nome: 'Meu', descricao: 'Mine', palavras: ['godot'], incluir: ['frontend-ui'] } } })
   // The fingerprint of `npx @playwright/mcp@latest` (sha256 of [command, args, url], 16 characters).
   write(join(root, 'mcp-medidas.json'), { e2d840ddc8dcdfff: { ferramentas: [{ name: 'browser_click', description: 'Click', inputSchema: { type: 'object' } }], em: '2026-11-20T12:00:00.000Z' } })
-}
-
-function setup() {
-  const home = join(tempFolder('sa-store-320-'), 'home')
-  userFiles(home)
-  const original = snapshot(home)
-  store320(home)
   const ctl = createContextController({ home, project: null, env: {}, os: 'linux', catalog: null })
-  return { home, original, ctl, lib: join(home, '.specialist-agent', 'biblioteca') }
+  return { home, root, ctl }
 }
 
-describe('a library store written by 3.2.0', () => {
-  it('reads the stored items, the active profile, the pinned list, the user profile and the measured server', () => {
-    const { ctl } = setup()
-    const byAi = Object.fromEntries(ctl.context(['claude', 'cursor', 'codex']).map((s) => [s.ai, s]))
-    const stored = (ai: string) => byAi[ai]!.items.filter((i) => i.inLibrary).map((i) => i.id).sort()
-    expect(stored('claude')).toEqual(['claude:agente:game-designer', 'claude:mcp:postgres', 'claude:plugin:vid@mkt', 'claude:skill:frontend-ui'])
-    expect(stored('cursor')).toEqual(['cursor:mcp:figma', 'cursor:skill:cursor-web'])
-    expect(stored('codex')).toEqual(['codex:mcp:blender'])
-    expect(byAi.cursor!.profile).toBe('meu')
-    expect(byAi.claude!.items.find((i) => i.id === 'claude:mcp:postgres')).toMatchObject({ kind: 'mcp', cost: 80, fullTokens: 1500, lever: { mode: 'json', key: ['mcpServers', 'postgres'] } })
-    expect(byAi.claude!.items.find((i) => i.id === 'claude:agente:game-designer')).toMatchObject({ kind: 'agent', name: 'game-designer' })
-    // The measured server costs its tool names, not the average estimate.
-    expect(byAi.claude!.items.find((i) => i.name === 'playwright')).toMatchObject({ estimated: false, tools: ['browser_click'] })
-    // The router and the connector 3.2.0 created stay the manager's: on, and never offered to the library.
-    expect(byAi.claude!.items.find((i) => i.name === 'specialist-agent')).toMatchObject({ enabled: true, manageable: false })
-    expect(ctl.profilesConfig().pinned).toEqual(['remotion-video'])
-    expect(ctl.profiles().find((p) => p.id === 'meu')).toMatchObject({ name: 'Meu', keywords: ['godot'], include: ['frontend-ui'] })
-    const m = ctl.library.read()
-    expect(m.stored).toHaveLength(7)
-    expect(m.created).toHaveLength(5)
-    expect(m.profiles.cursor).toEqual({ active: 'meu', before: ['cursor:mcp:figma'], at: '2026-11-20T12:00:06.000Z' })
-    // Nothing is rewritten just by reading.
-    expect(ctl.ensureRouter('claude')).toEqual([])
+describe('a library store written by 3.2.0 (english-names R26)', () => {
+  it('is not read: nothing in the library, no active profile, no pin, no user profile and no measurement', () => {
+    const { ctl } = store320()
+    const [claude] = ctl.context(['claude'])
+    expect(claude!.items.filter((i) => i.inLibrary)).toEqual([])
+    expect(claude!.profile ?? null).toBeNull()
+    expect(claude!.items.find((i) => i.name === 'playwright')).toMatchObject({ estimated: true })
+    // The manager's connector keeps its name and stays the manager's.
+    expect(claude!.items.find((i) => i.name === 'specialist-agent')).toMatchObject({ enabled: true, manageable: false })
+    expect(ctl.profilesConfig().pinned).toEqual([])
+    expect(ctl.profiles().find((p) => p.id === 'meu')).toBeUndefined()
+    expect(ctl.library.read().stored).toEqual([])
   })
 
-  it('pinning keeps the user profile and the keys it does not know in perfis.json', () => {
-    const { home, ctl } = setup()
-    expect(ctl.pin(['caveman'])).toEqual(['remotion-video', 'caveman'])
-    expect(JSON.parse(readFileSync(join(home, '.specialist-agent', 'perfis.json'), 'utf8'))).toEqual({
-      versao: 1,
-      fixos: ['remotion-video', 'caveman'],
-      perfis: { meu: { nome: 'Meu', descricao: 'Mine', palavras: ['godot'], categorias: [], itensCatalogo: [], incluir: ['frontend-ui'], excluir: [] } },
-      outra: 'keep',
-    })
-  })
-
-  it('profile --restore and library return --all put every file back as it was and take out what 3.2.0 created', () => {
-    const { home, original, ctl, lib } = setup()
-    const restored = ctl.restore('cursor')!
-    expect(restored.errors).toEqual([])
-    expect(restored.enable.map((i) => i.id)).toEqual(['cursor:skill:cursor-web'])
-    // figma was in the library before the profile: it stays there.
-    expect(ctl.library.read().stored.map((g) => g.id)).toContain('cursor:mcp:figma')
-    expect(ctl.library.read().profiles).toEqual({})
-
-    const results = ctl.unstore([], { all: true })
+  it('never changes the old files; storing writes the English ones and the router under its English name', () => {
+    const { home, root, ctl } = store320()
+    const old = snapshot(root)
+    const oldRouter = readFileSync(join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'), 'utf8')
+    const results = ctl.store(['remotion-video'], { ai: 'claude' })
     expect(results.flatMap((r) => r.errors)).toEqual([])
-    expect(snapshot(home, (rel) => rel.startsWith('.specialist-agent') || rel.endsWith('.sa-bak'))).toEqual(original)
-    expect(existsSync(join(home, '.claude', 'skills', 'specialist-roteador'))).toBe(false)
-    expect(existsSync(join(home, '.agents', 'skills', 'specialist-roteador'))).toBe(false)
-    const m = JSON.parse(readFileSync(join(lib, 'manifesto.json'), 'utf8'))
-    expect(m).toMatchObject({ versao: 1, guardados: [], criados: [], perfis: {} })
-    expect(JSON.parse(readFileSync(join(home, '.specialist-agent', 'perfis.json'), 'utf8')).outra).toBe('keep')
+    const now = snapshot(root)
+    for (const [file, text] of Object.entries(old)) expect(now[file], file).toBe(text)
+    expect(readFileSync(join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'), 'utf8')).toBe(oldRouter)
+    expect(JSON.parse(readFileSync(join(root, 'library', 'manifest.json'), 'utf8'))).toMatchObject({ version: 1, stored: [{ id: 'claude:skill:remotion-video', ai: 'claude' }] })
+    expect(readFileSync(join(home, '.claude', 'skills', MANAGER_ROUTER_NAME, 'SKILL.md'), 'utf8')).toBe(managerRouterSkill())
+    expect(existsSync(join(root, 'biblioteca', 'claude', 'skill', 'remotion-video'))).toBe(false)
   })
 
-  it("the agent's uninstall takes out the router and the connector 3.2.0 created, in every AI", () => {
-    const { home, ctl } = setup()
-    for (const ai of ['claude', 'cursor', 'codex'] as const) ctl.library.checkCreated(ai)
-    expect(ctl.library.removeCreated('claude')).toEqual({ removed: [join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'), join(home, '.claude.json') + ' (mcpServers.specialist-agent)'], kept: [] })
-    expect(ctl.library.removeCreated('codex').kept).toEqual([])
-    expect(ctl.library.removeCreated('cursor').kept).toEqual([])
-    expect(JSON.parse(readFileSync(join(home, '.claude.json'), 'utf8')).mcpServers['specialist-agent']).toBeUndefined()
-    expect(JSON.parse(readFileSync(join(home, '.cursor', 'mcp.json'), 'utf8')).mcpServers?.['specialist-agent']).toBeUndefined()
-    expect(readFileSync(join(home, '.codex', 'config.toml'), 'utf8')).not.toContain('specialist-agent')
-    expect(existsSync(join(home, '.agents', 'skills', 'specialist-roteador'))).toBe(false)
-  })
-
-  it('the router the manager writes now is the 3.2.0 one with the English tool names, and the 3.2.0 one is never rewritten', () => {
-    const english = ROUTER_3_2_0.replaceAll('achar_skills', 'find_skills').replaceAll('carregar_skill', 'load_skill').replaceAll('ativar_perfil', 'activate_profile')
+  it('the router the manager writes now is the 3.2.0 one with the English name and tool names', () => {
+    expect(MANAGER_ROUTER_NAME).toBe('specialist-router')
+    const english = ROUTER_3_2_0.replace('specialist-roteador', 'specialist-router').replaceAll('achar_skills', 'find_skills').replaceAll('carregar_skill', 'load_skill').replaceAll('ativar_perfil', 'activate_profile')
     expect(managerRouterSkill()).toBe(english)
-    // While items are stored, the old router stays byte for byte (the library takes it out only as it was created);
-    // the connector answers its tool names (legacy-tools.test.ts).
-    const { home, ctl } = setup()
-    expect(ctl.ensureRouter('claude')).toEqual([])
-    ctl.store(['remotion-video'], { ai: 'claude' })
-    expect(readFileSync(join(home, '.claude', 'skills', 'specialist-roteador', 'SKILL.md'), 'utf8')).toBe(ROUTER_3_2_0)
   })
 })

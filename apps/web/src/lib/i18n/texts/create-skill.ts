@@ -12,7 +12,7 @@ export const createSkill = {
   "cs.manual": ["Só eu chamo esta skill (a IA não a usa sozinha)", "Only I call this skill (the AI does not use it on its own)"],
   "cs.e.name-invalid": ["Use só letras minúsculas, números e hífens entre eles, como revisar-pdf.", "Use only lowercase letters, numbers and hyphens between them, like review-pdf."],
   "cs.e.name-long": ["Use até {n} caracteres.", "Use up to {n} characters."],
-  "cs.e.name-reserved": ["Esse nome é reservado: não pode ter \"claude\" nem \"anthropic\", nem ser specialist-roteador ou um nome que o Windows recusa, como con ou nul.", "That name is reserved: it cannot contain \"claude\" or \"anthropic\", or be specialist-roteador or a name Windows refuses, like con or nul."],
+  "cs.e.name-reserved": ["Esse nome é reservado: não pode ter \"claude\" nem \"anthropic\", nem ser specialist-router ou um nome que o Windows recusa, como con ou nul.", "That name is reserved: it cannot contain \"claude\" or \"anthropic\", or be specialist-router or a name Windows refuses, like con or nul."],
   "cs.e.description-short": ["Escreva pelo menos {n} caracteres: o que a skill faz e quando a IA deve usar.", "Write at least {n} characters: what the skill does and when the AI should use it."],
   "cs.e.description-long": ["Use até {n} caracteres.", "Use up to {n} characters."],
   "cs.e.description-tag": ["Tire as tags, como <b>: o formato não aceita tags na descrição.", "Remove the tags, like <b>: the format does not accept tags in the description."],

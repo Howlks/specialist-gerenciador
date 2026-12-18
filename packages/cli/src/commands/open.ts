@@ -46,7 +46,7 @@ export async function openAt(goTo: string, flags: Flags): Promise<number> {
   if (!r.ok) {
     if (r.reason === 'no-window') fail(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`)
     else if (r.reason === 'not-stopped') fail('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.')
-    else fail(`  O agente não ligou. Veja o registro em ${tilde(join(paths.logs, 'agente.log'))}`)
+    else fail(`  O agente não ligou. Veja o registro em ${tilde(join(paths.logs, 'agent.log'))}`)
     return 1
   }
   say(c.green(`  ✓ ${BRAND} no ar em ${r.url}`) + c.dim(flags.noWindow ? '' : ' · abrindo o gerenciador'))

@@ -1,4 +1,4 @@
-// Agent log in JSON, one line per event, in ~/.specialist-agent/logs/agente.log (rotates at 1 MB).
+// Agent log in JSON, one line per event, in ~/.specialist-agent/logs/agent.log (rotates at 1 MB).
 // Never logs the secret code, account tokens nor the content of the user's files.
 import { appendFileSync, copyFileSync, mkdirSync, renameSync, statSync, truncateSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -13,7 +13,7 @@ export type Log = Record<Level, (message: string, extra?: Record<string, unknown
 const FIXED = new Set(['ts', 'level', 'service', 'pid', 'message'])
 
 export function createLog({ dir, console: noConsole = false, now = () => new Date() }: { dir: string | null; console?: boolean; now?: () => Date }): Log {
-  const file = dir ? join(dir, 'agente.log') : null
+  const file = dir ? join(dir, 'agent.log') : null
   let ready = false
 
   /** Over 1 MB, the file becomes `.1`. If the rename fails (the file held open on Windows), it copies and empties it instead. */

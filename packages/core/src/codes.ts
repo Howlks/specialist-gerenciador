@@ -53,25 +53,25 @@ export const PROFILE_CODE_MAX = 12000
 
 /**
  * A context controller profile in a code. The keys are a wire format (the specialist-context library's
- * `SharedProfile` has the same ones): `ligados` are the catalog ids the profile keeps enabled, `guardados` the ones it
- * installs and leaves in the library, `nota` is the profile's description.
+ * `SharedProfile` has the same ones): `enabled` are the catalog ids the profile keeps enabled, `stashed` the ones it
+ * installs and leaves in the library, `note` is the profile's description.
  */
 export interface SharedProfile {
-  versao: 1
+  version: 1
   id: string
-  nome: string
-  nota: string
-  palavras: string[]
-  categorias: string[]
-  ligados: string[]
-  guardados: string[]
+  name: string
+  note: string
+  keywords: string[]
+  categories: string[]
+  enabled: string[]
+  stashed: string[]
 }
 
 /** Why a profile code was not read: `shape` (anything wrong) or `version` (made by a newer program). */
 export type ProfileCodeError = 'shape' | 'version'
 
-/** The field of a shared profile that breaks the limits; `items` is `ligados` and `guardados` together. */
-export type SharedProfileProblem = 'id' | 'nome' | 'nota' | 'palavras' | 'categorias' | 'items'
+/** The field of a shared profile that breaks the limits; `items` is `enabled` and `stashed` together. */
+export type SharedProfileProblem = 'id' | 'name' | 'note' | 'keywords' | 'categories' | 'items'
 
 const PROFILE_CODE_RE = /^SAP-([A-Za-z0-9_+/-]+={0,2})$/i
 const PROFILE_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/
@@ -89,15 +89,15 @@ const length = (s: string) => [...s].length
 const isTextList = (v: unknown, max: number) => Array.isArray(v) && v.length <= max && v.every((w) => typeof w === 'string' && WORD_RE.test(w))
 const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string' && ITEM_RE.test(x))
 
-/** The first field outside the limits of a code, or null when the profile fits. `nome` and `nota` are read cleaned. */
+/** The first field outside the limits of a code, or null when the profile fits. `name` and `note` are read cleaned. */
 export function sharedProfileProblem(p: Partial<Record<keyof SharedProfile, unknown>>): SharedProfileProblem | null {
   if (typeof p.id !== 'string' || !PROFILE_ID_RE.test(p.id)) return 'id'
-  if (typeof p.nome !== 'string' || length(cleanText(p.nome)) < 1 || length(cleanText(p.nome)) > 40) return 'nome'
-  if (typeof p.nota !== 'string' || length(cleanText(p.nota)) < 1 || length(cleanText(p.nota)) > 280) return 'nota'
-  if (!isTextList(p.palavras, 60)) return 'palavras'
-  if (!isTextList(p.categorias, 20)) return 'categorias'
-  if (!isIdList(p.ligados) || !isIdList(p.guardados)) return 'items'
-  const all = [...p.ligados, ...p.guardados]
+  if (typeof p.name !== 'string' || length(cleanText(p.name)) < 1 || length(cleanText(p.name)) > 40) return 'name'
+  if (typeof p.note !== 'string' || length(cleanText(p.note)) < 1 || length(cleanText(p.note)) > 280) return 'note'
+  if (!isTextList(p.keywords, 60)) return 'keywords'
+  if (!isTextList(p.categories, 20)) return 'categories'
+  if (!isIdList(p.enabled) || !isIdList(p.stashed)) return 'items'
+  const all = [...p.enabled, ...p.stashed]
   if (all.length < 1 || all.length > 100 || new Set(all).size !== all.length) return 'items'
   return null
 }
@@ -105,14 +105,14 @@ export function sharedProfileProblem(p: Partial<Record<keyof SharedProfile, unkn
 /** The profile in the code's key order, with only the known keys: the same profile always gives the same code. */
 function inOrder(p: SharedProfile): SharedProfile {
   return {
-    versao: 1,
+    version: 1,
     id: p.id,
-    nome: cleanText(p.nome),
-    nota: cleanText(p.nota),
-    palavras: [...p.palavras],
-    categorias: [...p.categorias],
-    ligados: [...p.ligados],
-    guardados: [...p.guardados],
+    name: cleanText(p.name),
+    note: cleanText(p.note),
+    keywords: [...p.keywords],
+    categories: [...p.categories],
+    enabled: [...p.enabled],
+    stashed: [...p.stashed],
   }
 }
 
@@ -138,8 +138,8 @@ export function decodeProfile(code: unknown): SharedProfile | { error: ProfileCo
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return shape
   const p = raw as Partial<Record<keyof SharedProfile, unknown>>
-  if (typeof p.versao !== 'number' || !Number.isInteger(p.versao) || p.versao < 1) return shape
-  if (p.versao > 1) return { error: 'version' }
+  if (typeof p.version !== 'number' || !Number.isInteger(p.version) || p.version < 1) return shape
+  if (p.version > 1) return { error: 'version' }
   if (sharedProfileProblem(p)) return shape
   return inOrder(p as SharedProfile)
 }

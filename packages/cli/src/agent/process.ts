@@ -80,7 +80,7 @@ export async function agentFromStatePatiently(stateFile: string, ms = 10000, f: 
 
 /**
  * When the state does not find the agent, there may still be one of the user's own that cannot be stopped through it:
- * the agent lock has a live process, or agente.json is unreadable and an agent answers on the default port.
+ * the agent lock has a live process, or agent.json is unreadable and an agent answers on the default port.
  * Returns the reason (to refuse stop and remove, otherwise the agent is orphaned), or null if there is no doubt.
  */
 export async function agentWithoutState(stateFile: string, f: typeof fetch = fetch): Promise<string | null> {

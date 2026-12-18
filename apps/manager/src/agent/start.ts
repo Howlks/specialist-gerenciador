@@ -32,7 +32,7 @@ export interface AgentOptions {
   port?: number
   /** Also writes the log to the terminal. */
   console?: boolean
-  /** Loader text of this version: when starting from inside the install, the agent rewrites iniciar.mjs with it. */
+  /** Loader text of this version: when starting from inside the install, the agent rewrites start.mjs with it. */
   launcher?: string
 }
 
@@ -43,7 +43,7 @@ export interface RunningAgent {
   stop: () => Promise<void>
 }
 
-/** Does the agent run from inside the install (~/.specialist-agent/agente/versoes/x.y.z)? Only then does it auto-update. */
+/** Does the agent run from inside the install (~/.specialist-agent/agent/versions/x.y.z)? Only then does it auto-update. */
 export const isInside = (folder: string, root: string) => resolve(folder).startsWith(resolve(root) + sep)
 
 /** An agent of this user is already running (the lock is its): the second one does not start. */
@@ -139,7 +139,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   /** Starts the new version through the loader (which already points to it) and ends this one. */
   async function restart() {
     await shutDown(null)
-    const loader = join(ctx.agentDir, 'iniciar.mjs')
+    const loader = join(ctx.agentDir, 'start.mjs')
     // SA_PROVA: only this launch counts as the first attempt of the new version (the loader uses up the proof).
     spawn(process.execPath, [loader, 'agent', 'start'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROVA: '1' } }).unref()
     process.exit(0)
@@ -171,7 +171,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     // Running from source (without the package build), the values do not exist: the account stays hidden.
     clientId: typeof __SA_GOOGLE_CLIENT_ID__ === 'undefined' ? '' : __SA_GOOGLE_CLIENT_ID__,
     clientSecret: typeof __SA_GOOGLE_SECRET__ === 'undefined' ? '' : __SA_GOOGLE_SECRET__,
-    vault: createVault(join(ctx.accountDir, 'conta.json')),
+    vault: createVault(join(ctx.accountDir, 'account.json')),
     local: createLocalProfile(ctx.accountDir),
     fetch: (url, init) => fetch(url, init),
     openBrowser: (url) => system.openUrl(url),
@@ -194,7 +194,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
     log,
     onRequest: (ids) => c.handleRequest(ids, 'app'),
     onShutdown: () => void shutDown(0),
-    windowsFile: join(ctx.data, 'janelas.json'),
+    windowsFile: join(ctx.data, 'windows.json'),
     onWindowRequest: () => void system.openWindow(enterUrl('/')),
     roots: () => [ctx.base],
     videoThumbnails: () => videoThumbnailsOn(c.feed),

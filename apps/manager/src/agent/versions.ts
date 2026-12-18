@@ -31,7 +31,7 @@ export interface VersionsFile {
   ignored: Record<string, string>
 }
 
-export const versionsFile = (ctx: Pick<Ctx, 'data'>) => join(ctx.data, 'versoes-anteriores.json')
+export const versionsFile = (ctx: Pick<Ctx, 'data'>) => join(ctx.data, 'previous-versions.json')
 
 const repoOf = (e: Entry, m: CatalogItem | null | undefined) => {
   const r = m?.repo && REPO.test(m.repo) ? m.repo : repoFromUrl(e.remote)

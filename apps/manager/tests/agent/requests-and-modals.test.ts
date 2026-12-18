@@ -186,8 +186,8 @@ describe('pending request in the agent', () => {
     c.jobs.add({ kind: 'remove', title: 'Remover X', steps: [{ k: 'header', key: 'skill:x', label: 'X' }], targets: ['skill:x'], meta: { source: 'connector' } })
     c.jobs.add({ kind: 'enable', title: 'Ligar Y', steps: [{ k: 'header', key: 'skill:y', label: 'Y' }], targets: ['skill:y'] })
     const lines = () =>
-      existsSync(join(ctx.logsDir, 'agente.log'))
-        ? readFileSync(join(ctx.logsDir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.message === 'job')
+      existsSync(join(ctx.logsDir, 'agent.log'))
+        ? readFileSync(join(ctx.logsDir, 'agent.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((l) => l.message === 'job')
         : []
     // Both jobs run one after the other in the queue: a slow CI machine needs more than the default second.
     await vi.waitFor(() => expect(lines()).toHaveLength(2), { timeout: 10_000 })

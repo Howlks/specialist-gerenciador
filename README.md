@@ -61,8 +61,8 @@ Each installed skill, agent, command, plugin and MCP connector puts its descript
 | Command | What it does |
 |---|---|
 | `specialist-agent context` | a table per AI with the token cost of each item and the always-loaded total, and where to save; `--measure` starts the MCP connectors and measures the real tools |
-| `specialist-agent library store <item>` | moves the item to `~/.specialist-agent/biblioteca` with a manifest (nothing is deleted); `library return` puts it back as it was |
-| `specialist-agent profile video` | enables only what is for video and stashes the rest (`video`, `web`, `dados`, `jogos`, `dev`... come from the catalog themes); `profile --restore` goes back to how it was |
+| `specialist-agent library store <item>` | moves the item to `~/.specialist-agent/library` with a manifest (nothing is deleted); `library return` puts it back as it was |
+| `specialist-agent profile video` | enables only what is for video and stashes the rest (`video`, `web`, `data`, `games`, `dev`... come from the catalog themes); `profile --restore` goes back to how it was |
 | `specialist-agent project` | compares the project's `specialist.json` (the catalog skills, plugins, mods and connectors it uses, with the commit of what comes from a repository) with Claude Code: what is missing, extra or at another commit; installs what is missing after a yes; `--check` checks only the file, for CI; `--write` builds the file from what Claude Code has |
 | `specialist-agent report` | the security report of what the AIs have installed: the seal of each catalog item, what is at risk, what is outside the catalog (not read), plain-text secrets, connectors over `http:` or without a pinned version, and Claude Code's hooks and permission rules (`bypassPermissions` and broad rules marked); it only reads, prints no secret value or home folder, and exits with 2 on a risk; `--file` writes Markdown, `--json` prints JSON. The manager has the same report on the Installed screen |
 
@@ -174,7 +174,7 @@ O Specialist Agent é um gerenciador de pacotes de IA grátis, de código aberto
 
 - Projetos do catálogo podem pôr o selo "Instalar com Specialist Agent" no README (`https://specialistagent.com.br/badge/install-pt.svg`); gere o trecho em [specialistagent.com.br/badge](https://specialistagent.com.br/badge).
 - Instalar: `irm https://specialistagent.com.br/install.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/install.sh | sh` (Mac e Linux), ou `npx specialist-agent open` com Node.js.
-- Controle de contexto: `specialist-agent context` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `library` tira itens do contexto (com um manifesto, nada é apagado) e `profile video|web|dados|jogos` deixa ligado só o que a tarefa usa (`profile --restore` desfaz). O conector MCP traz `find_skills`, `load_skill` e `activate_profile`, e `mcp --compact` dá respostas curtas.
+- Controle de contexto: `specialist-agent context` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `library` tira itens do contexto (com um manifesto, nada é apagado) e `profile video|web|data|games` deixa ligado só o que a tarefa usa (`profile --restore` desfaz). O conector MCP traz `find_skills`, `load_skill` e `activate_profile`, e `mcp --compact` dá respostas curtas.
 - Engenharia reversa, análise de malware e ferramentas parecidas de uso duplo são marcadas como **uso avançado** e mostram um aviso de risco no site, no gerenciador e no terminal antes de instalar qualquer coisa.
 - Dúvidas e ideias: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md). Contato: hello@howlks.com.
 - Apoio: Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/support). Links de afiliado são sempre sinalizados e nunca mudam a ordem do catálogo.

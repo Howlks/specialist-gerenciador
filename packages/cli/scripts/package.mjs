@@ -6,7 +6,7 @@
 //   dist/hw-worker.mjs          thread that reads the GPU
 //   dist/usage-worker.mjs       thread that counts skill usage
 //   dist/interface/             the window (React), served by the agent on 127.0.0.1
-//   dist/icones/                shortcut icons
+//   dist/icons/                 shortcut icons
 //   dist/catalog.json           the bundled catalog
 //   dist/tips.json              the bundled community tips (the agent downloads newer ones later)
 //   dist/licencas/              the bundled licenses: OFL for the fonts, the third-party packages bundled in the window and
@@ -59,8 +59,8 @@ const nodeBuild = await build({
   },
 })
 
-mkdirSync(join(DIST, 'icones'), { recursive: true })
-for (const n of ['icone.png', 'icone.ico']) copyFileSync(join(MANAGER, 'build', n), join(DIST, 'icones', n))
+mkdirSync(join(DIST, 'icons'), { recursive: true })
+for (const n of ['icon.png', 'icon.ico']) copyFileSync(join(MANAGER, 'build', n), join(DIST, 'icons', n))
 copyFileSync(join(ROOT, 'catalog', 'catalog.json'), join(DIST, 'catalog.json'))
 // catalog/tips.json comes from the data build (scripts/data.mjs). A package built without it, as the install test does,
 // ships tips turned off: the agent reads that as no tips and downloads the site's copy later.

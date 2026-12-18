@@ -94,9 +94,9 @@ describe('writeJson: no leftover temporary file', () => {
 })
 
 describe('agent files written through a temporary file and a rename', () => {
-  test('agente.json: the secret code, the port and the process replace the whole file, with mode 600', () => {
+  test('agent.json: the secret code, the port and the process replace the whole file, with mode 600', () => {
     const dir = tmp()
-    const file = join(dir, 'agente.json')
+    const file = join(dir, 'agent.json')
     const token = ensureToken(file)
     const created = readFileSync(file, 'utf8')
     let before = photoByLink(file)
@@ -110,12 +110,12 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(before()).toBe(withProcess)
     expect(readState(file)?.pid).toBeUndefined()
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
-    expect(readdirSync(dir).sort()).toEqual(['agente.json', 'agente.json.link'])
+    expect(readdirSync(dir).sort()).toEqual(['agent.json', 'agent.json.link'])
   })
 
-  test('janelas.json: a new key replaces the whole file, with mode 600', () => {
+  test('windows.json: a new key replaces the whole file, with mode 600', () => {
     const dir = tmp()
-    const file = join(dir, 'janelas.json')
+    const file = join(dir, 'windows.json')
     const first = createWindows(file).create()
     const created = readFileSync(file, 'utf8')
     const before = photoByLink(file)
@@ -125,11 +125,11 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(windows.isValid(first) && windows.isValid(second)).toBe(true)
     expect(createWindows(file).isValid(second)).toBe(true)
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
-    expect(readdirSync(dir).sort()).toEqual(['janelas.json', 'janelas.json.link'])
+    expect(readdirSync(dir).sort()).toEqual(['windows.json', 'windows.json.link'])
   })
 
-  test('janelas.json an older version saved (Portuguese keys): no key is valid, and nothing throws', () => {
-    const file = join(tmp(), 'janelas.json')
+  test('windows.json an older version saved (Portuguese keys): no key is valid, and nothing throws', () => {
+    const file = join(tmp(), 'windows.json')
     const key = 'k'.repeat(43)
     writeFileSync(file, JSON.stringify({ janelas: [createHash('sha256').update(key).digest('hex')], de: 'x' }))
     const windows = createWindows(file, 't'.repeat(43))
@@ -138,9 +138,9 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(windows.isValid(windows.create())).toBe(true)
   })
 
-  test('conta/conta.json: the refresh token replaces the whole file, with mode 600 even over a file left with 644', async () => {
-    const dir = join(tmp(), 'conta')
-    const file = join(dir, 'conta.json')
+  test('account/account.json: the refresh token replaces the whole file, with mode 600 even over a file left with 644', async () => {
+    const dir = join(tmp(), 'account')
+    const file = join(dir, 'account.json')
     mkdirSync(dir)
     writeFileSync(file, '{"refreshToken":"antes"}', { mode: 0o644 })
     const before = photoByLink(file)
@@ -148,19 +148,19 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(before()).toBe('{"refreshToken":"antes"}')
     expect(readFileSync(file, 'utf8')).toBe('{"refreshToken":"depois"}')
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
-    expect(readdirSync(dir).sort()).toEqual(['conta.json', 'conta.json.link'])
+    expect(readdirSync(dir).sort()).toEqual(['account.json', 'account.json.link'])
   })
 
-  test('atual.json and iniciar.mjs: confirming the version and rewriting the loader replace the whole file', () => {
+  test('current.json and start.mjs: confirming the version and rewriting the loader replace the whole file', () => {
     const dir = tmp()
-    const current = join(dir, 'atual.json')
+    const current = join(dir, 'current.json')
     writeFileSync(current, '{"version":"3.3.0","previous":"3.2.0","proof":1,"proofAt":1}\n')
     const before = photoByLink(current)
     confirmVersion(dir, '3.3.0')
     expect(before()).toContain('"proof":1')
     expect(JSON.parse(readFileSync(current, 'utf8'))).toEqual({ version: '3.3.0', previous: '3.2.0' })
 
-    const loader = join(dir, 'iniciar.mjs')
+    const loader = join(dir, 'start.mjs')
     writeFileSync(loader, 'velho')
     const old = photoByLink(loader)
     expect(updateLoader(dir, 'novo')).toBe(true)
@@ -168,9 +168,9 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(readFileSync(loader, 'utf8')).toBe('novo')
   })
 
-  test('installing the new version and undoing the switch write atual.json by rename', async () => {
+  test('installing the new version and undoing the switch write current.json by rename', async () => {
     const dir = tmp()
-    const current = join(dir, 'atual.json')
+    const current = join(dir, 'current.json')
     writeFileSync(current, '{"version":"3.2.0"}\n')
     const pkg = createTgz({ 'package/dist/specialist-agent.mjs': 'export {}', 'package/package.json': '{"version":"3.3.0"}' })
     const url = 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz'
@@ -195,7 +195,7 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(readdirSync(dir).filter((n) => n.includes('tmp'))).toEqual([])
   })
 })
-describe('versoes-anteriores.json that cannot be written', () => {
+describe('previous-versions.json that cannot be written', () => {
   const can = { toggle: true, update: true, remove: true, open: true }
   const skill: Entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', itemId: 'roblox', kind: 'skill', name: 'Roblox', enabled: true, commit: '9f2c1ab3d4e5f60718293a4b5c6d7e8f90a1b2c3', path: '/casa/.claude/skills/roblox-game', can }
   /** In place of the file there is a folder with content: the rename fails on any system. */
@@ -224,7 +224,7 @@ describe('versoes-anteriores.json that cannot be written', () => {
   test('skipping a version without being able to write gives an error and does not take effect', () => {
     const { ctx } = withLockedFile()
     const v = createVersions({ ctx })
-    expect(() => v.ignore(skill.key, '2.0.0')).toThrow(/versoes-anteriores\.json/)
+    expect(() => v.ignore(skill.key, '2.0.0')).toThrow(/previous-versions\.json/)
     expect(v.ignored()).toEqual({})
   })
 

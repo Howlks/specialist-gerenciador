@@ -139,7 +139,7 @@ export function RestoreModal() {
   const plan = m.plan
   if (plan?.done) {
     // After the real restore: what went in, what failed or was refused and why, the connectors to fill in again and
-    // any problem with perfis.json or the router (R14).
+    // any problem with profiles.json or the router (R14).
     const went = plan.items.filter((i) => i.status === 'imported').length
     const wrong = plan.items.filter((i) => i.status === 'failed' || i.status === 'refused')
     const others = plan.items.filter((i) => i.status !== 'failed' && i.status !== 'refused')

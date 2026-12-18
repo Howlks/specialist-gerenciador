@@ -210,7 +210,7 @@ describe('malformed cookie (R12)', () => {
       const entered = await ask(port, `/enter?c=${code}`, { cabecalhos: { cookie: `${COOKIE}=%E0%A4%A` } })
       expect(entered.status).toBe(302)
       expect(String(entered.cabecalhos['set-cookie'])).toContain(cookieName(port) + '=')
-      const log = existsSync(join(dir, 'agente.log')) ? readFileSync(join(dir, 'agente.log'), 'utf8') : ''
+      const log = existsSync(join(dir, 'agent.log')) ? readFileSync(join(dir, 'agent.log'), 'utf8') : ''
       expect(log).not.toContain('request failed')
     } finally {
       await server.stop()
@@ -224,7 +224,7 @@ describe('an open dialog does not block the agent (R9)', () => {
     let deleted = false
     const target = 'C:\\Users\\a\\pasta velha'
     // The fake run only ends when the test says so: like the Windows dialog open in front of the user.
-    const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((end) => waiting.set(args[0] === '-STA' ? 'pasta' : 'lixeira', end))
+    const run = (_cmd: string, args: string[]) => new Promise<{ status: number | null; stdout: string }>((end) => waiting.set(args[0] === '-STA' ? 'pasta' : 'trash', end))
     const system = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: tmp(), run, exists: (p) => p === target && !deleted, isFolder: () => true })
     const token = 'x'.repeat(43)
     const server = createLocalServer({
@@ -253,7 +253,7 @@ describe('an open dialog does not block the agent (R9)', () => {
       // The user picks the folder and the trash finishes.
       deleted = true
       waiting.get('pasta')!({ status: 0, stdout: 'C:\\nova\r\n' })
-      waiting.get('lixeira')!({ status: 0, stdout: '' })
+      waiting.get('trash')!({ status: 0, stdout: '' })
       expect(JSON.parse((await folder).corpo).value).toBe('C:\\nova')
       expect(JSON.parse((await junk).corpo).value).toBe(true)
     } finally {
@@ -264,7 +264,7 @@ describe('an open dialog does not block the agent (R9)', () => {
 
 describe('agent state', () => {
   test('replaces the secret code of an earlier generation and keeps the rest of the file', () => {
-    const f = join(tmp(), 'agente.json')
+    const f = join(tmp(), 'agent.json')
     const old = 'a'.repeat(43)
     writeFileSync(f, JSON.stringify({ token: old, port: 47821, version: '3.2.0' }))
     const fresh = ensureToken(f)
@@ -274,7 +274,7 @@ describe('agent state', () => {
   })
 
   test('a file an older version saved (Portuguese keys) gets a new secret code and keeps none of its old keys', () => {
-    const f = join(tmp(), 'agente.json')
+    const f = join(tmp(), 'agent.json')
     const old = 'b'.repeat(43)
     writeFileSync(f, JSON.stringify({ token: old, geracao: TOKEN_GENERATION, porta: 47821, versao: '3.2.0', iniciadoEm: '2026-12-01T10:00:00.000Z' }))
     expect(readState(f)).toEqual({ token: old })
@@ -284,7 +284,7 @@ describe('agent state', () => {
   })
 
   test('256-bit secret code, stored for the user only', () => {
-    const f = join(tmp(), 'agente.json')
+    const f = join(tmp(), 'agent.json')
     const t = ensureToken(f)
     expect(t).toMatch(/^[A-Za-z0-9_-]{43}$/)
     expect(ensureToken(f)).toBe(t)
@@ -349,23 +349,23 @@ describe('agent update', () => {
     const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: (s) => states.push(s), log: noLog, restart: () => restarted++ })
     expect((await a.check()).status).toBe('available')
     expect((await a.download()).status).toBe('ready')
-    expect(existsSync(join(dir, 'versoes', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
+    expect(existsSync(join(dir, 'versions', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
     expect(a.install()).toBe(true)
     expect(currentVersion(dir)).toBe('3.3.0')
     await new Promise((r) => setTimeout(r, 400))
     expect(restarted).toBe(1)
   })
 
-  test('a downloaded version that left the disk is not installed: atual.json stays and the download is offered again (R10)', async () => {
+  test('a downloaded version that left the disk is not installed: current.json stays and the download is offered again (R10)', async () => {
     const dir = tmp()
     let restarted = 0
     const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch(sha256(pkg)), emit: () => undefined, log: noLog, restart: () => restarted++ })
     await a.check()
     expect((await a.download()).status).toBe('ready')
-    const before = existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null
-    removeTree(join(dir, 'versoes', '3.3.0'))
+    const before = existsSync(join(dir, 'current.json')) ? readFileSync(join(dir, 'current.json'), 'utf8') : null
+    removeTree(join(dir, 'versions', '3.3.0'))
     expect(a.install()).toBe(false)
-    expect(existsSync(join(dir, 'atual.json')) ? readFileSync(join(dir, 'atual.json'), 'utf8') : null).toBe(before)
+    expect(existsSync(join(dir, 'current.json')) ? readFileSync(join(dir, 'current.json'), 'utf8') : null).toBe(before)
     expect(a.get()).toMatchObject({ status: 'available', percent: null })
     await new Promise((r) => setTimeout(r, 400))
     expect(restarted).toBe(0)
@@ -407,7 +407,7 @@ describe('agent update', () => {
     await new Promise((r) => setTimeout(r, 200))
     expect(downloaded).toBe(1)
     expect(a.get().status).toBe('ready')
-    expect(existsSync(join(dir, 'versoes', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
+    expect(existsSync(join(dir, 'versions', '3.3.0', 'dist', 'specialist-agent.mjs'))).toBe(true)
   })
 
   test('a package that does not match the sha256 does not get in', async () => {
@@ -415,7 +415,7 @@ describe('agent update', () => {
     const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch('b'.repeat(64)), emit: () => undefined, log: noLog, restart: () => undefined })
     await a.check()
     expect((await a.download()).status).toBe('error')
-    expect(existsSync(join(dir, 'versoes', '3.3.0'))).toBe(false)
+    expect(existsSync(join(dir, 'versions', '3.3.0'))).toBe(false)
     expect(a.install()).toBe(false)
   })
 
@@ -471,7 +471,7 @@ describe('agent update', () => {
     const a = base(dir, full)
     await a.check()
     expect(await a.download()).toMatchObject({ status: 'error', failure: 'download' })
-    expect(existsSync(join(dir, 'versoes', '3.3.0'))).toBe(false)
+    expect(existsSync(join(dir, 'versions', '3.3.0'))).toBe(false)
     // content-length already above the ceiling: rejects without reading the body
     const declared = (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(sha256(pkg)))) : new Response(pkg, { headers: { 'content-length': String(MAX_PACKAGE + 1) } }))) as unknown as typeof fetch
     const b = base(dir, declared)
@@ -496,9 +496,9 @@ describe('agent update', () => {
     expect(restarted).toBe(1)
   })
 
-  test('a job that starts in the 300 ms before the restart cancels the switch and restores atual.json', async () => {
+  test('a job that starts in the 300 ms before the restart cancels the switch and restores current.json', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'atual.json'), '{"version":"3.2.0"}\n')
+    writeFileSync(join(dir, 'current.json'), '{"version":"3.2.0"}\n')
     let busy = false
     let restarted = 0
     const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy, restart: () => restarted++ })
@@ -514,7 +514,7 @@ describe('agent update', () => {
 
   test('a version the loader abandoned stays marked and is not offered again', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'atual.json'), '{"version":"3.2.0","failed":["3.3.0"]}\n')
+    writeFileSync(join(dir, 'current.json'), '{"version":"3.2.0","failed":["3.3.0"]}\n')
     const a = base(dir, fakeFetch(sha256(pkg)), { auto: () => true })
     expect((await a.check()).status).toBe('latest')
     expect(isBadVersion(dir, '3.3.0')).toBe(true)
@@ -535,7 +535,7 @@ describe('agent update', () => {
     expect(a.get().failure).toBeNull()
   })
 
-  test('cancelling the switch without an earlier atual.json leaves the version in use, without proof', async () => {
+  test('cancelling the switch without an earlier current.json leaves the version in use, without proof', async () => {
     const dir = tmp()
     let busy = false
     const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy })
@@ -544,26 +544,26 @@ describe('agent update', () => {
     expect(a.install()).toBe(true)
     busy = true
     await new Promise((r) => setTimeout(r, 400))
-    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ version: '3.2.0' })
+    expect(JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8'))).toEqual({ version: '3.2.0' })
   })
 
   test('the agent rewrites the old loader, but only where it already exists', () => {
     const dir = tmp()
     expect(updateLoader(dir, 'novo')).toBe(false)
-    expect(existsSync(join(dir, 'iniciar.mjs'))).toBe(false)
-    writeFileSync(join(dir, 'iniciar.mjs'), 'antigo')
+    expect(existsSync(join(dir, 'start.mjs'))).toBe(false)
+    writeFileSync(join(dir, 'start.mjs'), 'antigo')
     expect(updateLoader(dir, 'novo')).toBe(true)
-    expect(readFileSync(join(dir, 'iniciar.mjs'), 'utf8')).toBe('novo')
+    expect(readFileSync(join(dir, 'start.mjs'), 'utf8')).toBe('novo')
     expect(updateLoader(dir, 'novo')).toBe(false)
   })
 
   test('the version that started confirms and removes the proof; the bad mark stays', () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'atual.json'), '{"version":"3.3.0","previous":"3.2.0","proof":1,"proofAt":1,"failed":["3.1.0"]}\n')
+    writeFileSync(join(dir, 'current.json'), '{"version":"3.3.0","previous":"3.2.0","proof":1,"proofAt":1,"failed":["3.1.0"]}\n')
     confirmVersion(dir, '3.2.0')
-    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')).proof).toBe(1)
+    expect(JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')).proof).toBe(1)
     confirmVersion(dir, '3.3.0')
-    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ version: '3.3.0', previous: '3.2.0', failed: ['3.1.0'] })
+    expect(JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8'))).toEqual({ version: '3.3.0', previous: '3.2.0', failed: ['3.1.0'] })
   })
 
   test('auto-update comes off, but what the person saved counts', () => {
@@ -575,9 +575,9 @@ describe('agent update', () => {
 
   test('keeps only the version in use and the previous one', () => {
     const dir = tmp()
-    for (const v of ['3.0.0', '3.1.0', '3.2.0', '3.3.0']) mkdirSync(join(dir, 'versoes', v), { recursive: true })
+    for (const v of ['3.0.0', '3.1.0', '3.2.0', '3.3.0']) mkdirSync(join(dir, 'versions', v), { recursive: true })
     cleanVersions(dir, '3.2.0')
-    expect(['3.0.0', '3.1.0', '3.2.0', '3.3.0'].filter((v) => existsSync(join(dir, 'versoes', v)))).toEqual(['3.1.0', '3.2.0'])
+    expect(['3.0.0', '3.1.0', '3.2.0', '3.3.0'].filter((v) => existsSync(join(dir, 'versions', v)))).toEqual(['3.1.0', '3.2.0'])
   })
 })
 
@@ -655,14 +655,14 @@ describe('log', () => {
     const dir = tmp()
     const log = createLog({ dir, now: () => new Date('2026-11-02T10:00:00Z') })
     log.info('agent up', { port: 47821 })
-    const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
+    const line = JSON.parse(readFileSync(join(dir, 'agent.log'), 'utf8').trim())
     expect(line).toMatchObject({ ts: '2026-11-02T10:00:00.000Z', level: 'info', service: 'specialist-agent', message: 'agent up', port: 47821 })
   })
 
   test('an extra field with the name of a fixed field is dropped: it does not forge the message nor the level (R2)', () => {
     const dir = tmp()
     createLog({ dir }).info('x', { message: 'y', level: 'error', pid: 1, ts: 'yesterday', service: 'other', port: 1 })
-    const line = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim())
+    const line = JSON.parse(readFileSync(join(dir, 'agent.log'), 'utf8').trim())
     expect(line).toMatchObject({ level: 'info', service: 'specialist-agent', pid: process.pid, message: 'x', port: 1 })
     expect(line.ts).not.toBe('ontem')
     expect(Object.keys(line)).toEqual(['ts', 'level', 'service', 'pid', 'message', 'port'])
@@ -673,12 +673,12 @@ describe('log', () => {
     const dir = join(tmp(), 'logs')
     createLog({ dir }).info('x')
     expect(statSync(dir).mode & 0o777).toBe(0o700)
-    expect(statSync(join(dir, 'agente.log')).mode & 0o777).toBe(0o600)
+    expect(statSync(join(dir, 'agent.log')).mode & 0o777).toBe(0o600)
   })
 
-  test('over 1 MB with a rotation that cannot rename (agente.log.1 is a folder): the file is emptied instead of growing (R4)', () => {
+  test('over 1 MB with a rotation that cannot rename (agent.log.1 is a folder): the file is emptied instead of growing (R4)', () => {
     const dir = tmp()
-    const file = join(dir, 'agente.log')
+    const file = join(dir, 'agent.log')
     writeFileSync(file, 'x'.repeat(1024 * 1024 + 10))
     mkdirSync(file + '.1')
     writeFileSync(join(file + '.1', 'dentro.txt'), 'x')
@@ -689,10 +689,10 @@ describe('log', () => {
     expect(JSON.parse(text.trim()).message).toBe('depois')
     // And a normal rotation still renames.
     const other = tmp()
-    writeFileSync(join(other, 'agente.log'), 'y'.repeat(1024 * 1024 + 10))
+    writeFileSync(join(other, 'agent.log'), 'y'.repeat(1024 * 1024 + 10))
     createLog({ dir: other }).info('nova')
-    expect(statSync(join(other, 'agente.log.1')).size).toBe(1024 * 1024 + 10)
-    expect(statSync(join(other, 'agente.log')).size).toBeLessThan(1024)
+    expect(statSync(join(other, 'agent.log.1')).size).toBe(1024 * 1024 + 10)
+    expect(statSync(join(other, 'agent.log')).size).toBeLessThan(1024)
   })
 
   test('the error text for the log has neither the piece of the file JSON.parse quotes nor the paths under the home, Claude Code and base folders (R9)', () => {
@@ -792,7 +792,7 @@ describe('server: new window, errors, large body and ports (#130)', () => {
       expect(r.status).toBe(500)
       expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'internal' })
       expect(r.corpo).not.toContain('EACCES')
-      const log = readFileSync(join(dir, 'agente.log'), 'utf8')
+      const log = readFileSync(join(dir, 'agent.log'), 'utf8')
       expect(log).toContain('call failed')
       expect(log).toContain('EACCES')
       expect(log).not.toContain(home)
@@ -811,7 +811,7 @@ describe('server: new window, errors, large body and ports (#130)', () => {
     }
     const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
     expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'internal' })
-    const last = JSON.parse(readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').at(-1)!)
+    const last = JSON.parse(readFileSync(join(dir, 'agent.log'), 'utf8').trim().split('\n').at(-1)!)
     expect(last).toMatchObject({ level: 'error', message: 'call failed', method: 'quebra', error: 'invalid JSON' })
     expect(JSON.stringify(last)).not.toContain('segredo')
   })
@@ -822,7 +822,7 @@ describe('server: new window, errors, large body and ports (#130)', () => {
     const r = await ask(port, '/api/call/quebra', { metodo: 'POST', cabecalhos: { ...json, cookie: session(port) }, corpo: '[]' })
     expect(r.status).toBe(400)
     expect(JSON.parse(r.corpo)).toEqual({ ok: false, error: 'argument' })
-    const lines = readFileSync(join(dir, 'agente.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
+    const lines = readFileSync(join(dir, 'agent.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
     expect(lines.at(-1)).toMatchObject({ level: 'warn', message: 'argument refused' })
   })
 
@@ -882,13 +882,13 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
     }
   }
 
-  test('failure before listen (agente.json that cannot be written): goes to agente.log and the lock is released', async () => {
+  test('failure before listen (agent.json that cannot be written): goes to agent.log and the lock is released', async () => {
     await withHome(async (home) => {
-      const state = join(home, '.specialist-agent', 'agente.json')
+      const state = join(home, '.specialist-agent', 'agent.json')
       mkdirSync(state, { recursive: true }) // a folder in place of the file: ensureToken cannot write
       const { startAgent } = await import('../../src/agent/start')
       await expect(startAgent({ version: '9.9.9', distDir: home, port: 0 })).rejects.toThrow()
-      const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
+      const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agent.log'), 'utf8')
       expect(log).toContain('the agent did not start')
       expect(existsSync(lockFile(state))).toBe(false)
     })
@@ -896,7 +896,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
 
   test('one agent per user: with the lock held by a live process, the second does not start (not even on another port)', async () => {
     await withHome(async (home) => {
-      const state = join(home, '.specialist-agent', 'agente.json')
+      const state = join(home, '.specialist-agent', 'agent.json')
       mkdirSync(join(home, '.specialist-agent'), { recursive: true })
       writeFileSync(lockFile(state), String(process.ppid))
       const { startAgent } = await import('../../src/agent/start')
@@ -907,7 +907,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
   })
 
   test('lock: a live owner holds it; a dead one\'s is taken over; releasing only removes your own', () => {
-    const state = join(tmp('sa-trava-'), 'agente.json')
+    const state = join(tmp('sa-trava-'), 'agent.json')
     expect(takeLock(state, 111111)).toBeNull()
     expect(lockOwner(state)).toBeNull() // 111111 does not exist: stale lock
     expect(takeLock(state, process.pid)).toBeNull() // takes the stale one
@@ -918,7 +918,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
     expect(existsSync(lockFile(state))).toBe(false)
   })
 
-  test('busy port range: startAgent rejects and agente.log has the reason', async (t) => {
+  test('busy port range: startAgent rejects and agent.log has the reason', async (t) => {
     const range = await occupyRange()
     if (!range) return t.skip()
     const home = tmp('sa-casa130-')
@@ -927,7 +927,7 @@ describe('an agent that does not start says the cause in the log (#130)', () => 
     try {
       const { startAgent } = await import('../../src/agent/start')
       await expect(startAgent({ version: '9.9.9', distDir: home, port: range.base })).rejects.toMatchObject({ code: 'EADDRINUSE' })
-      const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agente.log'), 'utf8')
+      const log = readFileSync(join(home, '.specialist-agent', 'logs', 'agent.log'), 'utf8')
       expect(log).toContain('the agent did not start')
       expect(log).toContain('EADDRINUSE')
     } finally {

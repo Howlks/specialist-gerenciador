@@ -7,7 +7,6 @@ import { join } from 'node:path'
 import { AI_KINDS } from '@specialist-agent/core/ai-recipe'
 import { advancedItems, advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { decodeProfile, encodeProfile, encodeSetup, isSetupCode, sharedProfileProblem, type SharedProfile, type SharedProfileProblem } from '@specialist-agent/core/codes'
-import { contextCatalog, contextItem, fromLibrarySeal, type CatalogSeal } from '@specialist-agent/core/context-catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import { commandExists, hasPrereq } from '@specialist-agent/core/node/prereqs'
@@ -36,12 +35,11 @@ import { printAdvanced, printPlan } from '../install/print.ts'
 import { CLI, ask as askTerminal, c, fail, isYes, say, tilde, wrap } from '../ui.ts'
 import { showChange } from './library.ts'
 
-/** The library reads only the catalog fields its own (looser) type lists, under its own names. */
+/** The library reads only the catalog fields its own (looser) type lists. */
 type LibraryCatalog = ControllerOptions['catalog']
-const forLibrary = (catalog: Catalog): LibraryCatalog => contextCatalog(catalog)
-/** The item's seal in the catalog's values (`warning`, `risk`). */
-type ItemSeal = CatalogSeal<Seal>
-const seal = (m: CatalogItem | undefined): ItemSeal => fromLibrarySeal(itemSeal(contextItem(m) as unknown as Parameters<typeof itemSeal>[0]))
+const forLibrary = (catalog: Catalog): LibraryCatalog => catalog as unknown as LibraryCatalog
+type ItemSeal = Seal
+const seal = (m: CatalogItem | undefined): ItemSeal => itemSeal(m as unknown as Parameters<typeof itemSeal>[0])
 
 /** A profile only enables and stashes what goes into the AI: skills, plugins, mods and MCP connectors. */
 const inContext = (m: CatalogItem | undefined) => !!m && AI_KINDS.includes(m.kind)
@@ -58,10 +56,10 @@ export function readFormat(value: string | undefined): ShareFormat {
 
 const PROBLEM_TEXT: Record<SharedProfileProblem, string> = {
   id: 'o id precisa ter letras minúsculas, números e hífens, até 32',
-  nome: 'o nome precisa ter de 1 a 40 letras',
-  nota: 'a descrição precisa ter de 1 a 280 letras',
-  palavras: 'são no máximo 60 palavras, cada uma com até 24 caracteres, sem espaço nem caractere de controle',
-  categorias: 'são no máximo 20 categorias, cada uma com até 24 caracteres, sem espaço nem caractere de controle',
+  name: 'o nome precisa ter de 1 a 40 letras',
+  note: 'a descrição precisa ter de 1 a 280 letras',
+  keywords: 'são no máximo 60 palavras, cada uma com até 24 caracteres, sem espaço nem caractere de controle',
+  categories: 'são no máximo 20 categorias, cada uma com até 24 caracteres, sem espaço nem caractere de controle',
   items: 'o código leva de 1 a 100 itens do catálogo, sem repetir',
 }
 
@@ -83,14 +81,14 @@ export function exportProfile(ctl: ContextController, catalog: Catalog | null, a
   }
   if (!p.description.trim()) {
     fail(`  O perfil ${p.id} não tem descrição.`)
-    say(wrap(`Escreva uma em "descricao" no ~/.specialist-agent/${PROFILES_FILE}: ela vai junto no código, para quem recebe saber para que o perfil serve. Nenhum código foi gerado.`, 2))
+    say(wrap(`Escreva uma em "description" no ~/.specialist-agent/${PROFILES_FILE}: ela vai junto no código, para quem recebe saber para que o perfil serve. Nenhum código foi gerado.`, 2))
     return 1
   }
   const { shared, leftOut } = sharedFromProfile(p, forLibrary(catalog))
   const byId = indexCatalog(catalog).byId
-  const programs = [...shared.ligados, ...shared.guardados].filter((x) => !inContext(byId[x]))
-  const out: SharedProfile = { ...shared, ligados: shared.ligados.filter((x) => inContext(byId[x])), guardados: shared.guardados.filter((x) => inContext(byId[x])) }
-  const total = out.ligados.length + out.guardados.length
+  const programs = [...shared.enabled, ...shared.stashed].filter((x) => !inContext(byId[x]))
+  const out: SharedProfile = { ...shared, enabled: shared.enabled.filter((x) => inContext(byId[x])), stashed: shared.stashed.filter((x) => inContext(byId[x])) }
+  const total = out.enabled.length + out.stashed.length
   if (!total || total > 100) {
     fail(total ? `  O perfil ${p.id} tem ${total} itens do catálogo, e o código leva no máximo 100.` : `  O perfil ${p.id} não tem nenhum item do catálogo para compartilhar.`)
     say('  Nenhum código foi gerado.')
@@ -104,13 +102,13 @@ export function exportProfile(ctl: ContextController, catalog: Catalog | null, a
   }
   say()
   if (format === 'sa') {
-    say(encodeSetup([...out.ligados, ...out.guardados]))
+    say(encodeSetup([...out.enabled, ...out.stashed]))
     say()
     say(c.dim(wrap(`Este código SA- leva só a lista de ${plural(total, 'item', 'itens')}, para o site e a vitrine: não leva a nota nem o que fica ligado ou guardado. Para mandar o perfil inteiro, rode sem --format.`, 2)))
   } else {
     say(encodeProfile(out))
     say()
-    say(c.dim(wrap(`Perfil ${p.id}: ${out.ligados.length} ${out.ligados.length === 1 ? 'fica ligado' : 'ficam ligados'} e ${out.guardados.length} na biblioteca. Quem recebe vê tudo antes e confirma com: ${CLI} profile import <código>`, 2)))
+    say(c.dim(wrap(`Perfil ${p.id}: ${out.enabled.length} ${out.enabled.length === 1 ? 'fica ligado' : 'ficam ligados'} e ${out.stashed.length} na biblioteca. Quem recebe vê tudo antes e confirma com: ${CLI} profile import <código>`, 2)))
   }
   if (leftOut.length) say(c.dim(wrap(`${plural(leftOut.length, 'nome ficou', 'nomes ficaram')} de fora porque não ${leftOut.length === 1 ? 'é item' : 'são itens'} do catálogo (itens locais ou nomes soltos): ${leftOut.join(', ')}.`, 2)))
   if (programs.length) say(c.dim(wrap(`${plural(programs.length, 'programa ficou', 'programas ficaram')} de fora porque não ${programs.length === 1 ? 'entra' : 'entram'} no contexto da IA: ${programs.join(', ')}.`, 2)))
@@ -173,7 +171,7 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
   }
   // A profile only enables and stashes what goes into the AI (R9): a code that lists a program is refused.
   const index = indexCatalog(catalog)
-  const programs = [...shared.ligados, ...shared.guardados].filter((x) => !inContext(index.byId[x]))
+  const programs = [...shared.enabled, ...shared.stashed].filter((x) => !inContext(index.byId[x]))
   if (programs.length) {
     fail(`  O código pede para ligar ou guardar ${plural(programs.length, 'programa', 'programas')}: ${programs.join(', ')}.`)
     say(wrap('Um perfil só liga e guarda o que entra no contexto da IA (skills, plugins, mods e conectores MCP). Nada mudou.', 2))
@@ -219,9 +217,9 @@ export async function importProfile(ctl: ContextController, catalog: Catalog | n
 
   // Preview: it only reads.
   say()
-  say(`  ${c.bold(`Perfil ${shared.nome}`)}${c.dim(` · id ${id}${id !== shared.id ? ` (já existe um ${shared.id})` : ''} · ${AI_NAME[ai]}`)}`)
-  say(wrap(shared.nota, 4))
-  if (shared.palavras.length) say(c.dim(wrap(`Palavras: ${shared.palavras.join(', ')}`, 4)))
+  say(`  ${c.bold(`Perfil ${shared.name}`)}${c.dim(` · id ${id}${id !== shared.id ? ` (já existe um ${shared.id})` : ''} · ${AI_NAME[ai]}`)}`)
+  say(wrap(shared.note, 4))
+  if (shared.keywords.length) say(c.dim(wrap(`Palavras: ${shared.keywords.join(', ')}`, 4)))
   if (plan) printPlan(plan, { catalogNote: 'Só o que ainda não está no Claude Code.' })
   else {
     say()

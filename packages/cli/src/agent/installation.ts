@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import type { OS } from '@specialist-agent/core/types'
-import { AIS, SETTINGS_STASH_FILE, copyTree, readConfigJson, remove as removePath, settingsStashFromDisk, writeText } from 'specialist-context'
+import { AIS, LIBRARY_FOLDER, MANIFEST_FILE, PROFILES_FILE, SETTINGS_STASH_FILE, copyTree, readConfigJson, remove as removePath, settingsStashFromDisk, writeText } from 'specialist-context'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
 import { psEncoded } from '@specialist-agent/manager/agent/system'
 import { LOADER, type AgentPaths } from './paths.ts'
@@ -50,7 +50,7 @@ const linesFrom = (output: string) => output.split(/\r?\n/).map((l) => l.trim())
 /** Package folder (where dist/ and package.json are) from the dist folder in use. */
 export const packageOf = (distDir: string) => dirname(distDir)
 
-/** The installed version this dist folder belongs to (~/.specialist-agent/agente/versoes/x.y.z/dist), or null. */
+/** The installed version this dist folder belongs to (~/.specialist-agent/agent/versions/x.y.z/dist), or null. */
 export function folderVersion(distDir: string, c: AgentPaths): string | null {
   const pkg = resolve(packageOf(distDir))
   return dirname(pkg) === resolve(c.versions) ? pkg.slice(resolve(c.versions).length + 1) : null
@@ -73,7 +73,7 @@ function sizeKb(folder: string): number {
   return total / 1024
 }
 
-/** Copies the package in use (npx or another folder) to versoes/x.y.z. */
+/** Copies the package in use (npx or another folder) to versions/x.y.z. */
 export function copyPackage(pkgDir: string, c: AgentPaths, version: string): string {
   const destination = join(c.versions, version)
   if (resolve(pkgDir) === resolve(destination)) return destination
@@ -102,7 +102,7 @@ export interface Preferences {
   protocol: boolean
 }
 
-const preferencesFile = (c: AgentPaths) => join(c.agent, 'preferencias.json')
+const preferencesFile = (c: AgentPaths) => join(c.agent, 'preferences.json')
 
 /** The saved choices, or null (first installation, old installation or a file that cannot be read). */
 export function readPreferences(c: AgentPaths): Preferences | null {
@@ -178,7 +178,7 @@ function writeUnixCommand(c: AgentPaths, node: string): string | null {
 
 /** Mac .icns icon from the PNG, with macOS's own tools (sips and iconutil). */
 function macIcon(png: string, destination: string, run: Run) {
-  const iconset = join(tmpdir(), `sa-icone-${process.pid}.iconset`)
+  const iconset = join(tmpdir(), `sa-icon-${process.pid}.iconset`)
   removePath(iconset)
   mkdirSync(iconset, { recursive: true })
   for (const n of [16, 32, 128, 256, 512]) {
@@ -251,8 +251,8 @@ export function configure(o: Configuration): string[] {
   /** Windows without the Startup folder: the autostart shortcut was not created. */
   let noAutostart = false
   mkdirSync(c.agent, { recursive: true })
-  for (const n of ['icone.png', 'icone.ico']) {
-    const from = join(o.distDir, 'icones', n)
+  for (const n of ['icon.png', 'icon.ico']) {
+    const from = join(o.distDir, 'icons', n)
     if (existsSync(from)) copyFileSync(from, join(c.agent, n))
   }
   const protocol = o.protocol !== false
@@ -263,8 +263,8 @@ export function configure(o: Configuration): string[] {
     // %USERPROFILE% only works in the .cmd when the installation is really in the home folder (not in a test SA_HOME).
     const profile = process.env.USERPROFILE && resolve(process.env.USERPROFILE).toLowerCase() === resolve(c.home).toLowerCase() ? c.home : undefined
     writeFileSync(c.command, windowsCommand(o.node, c.launcher, profile))
-    const pathCopy = join(c.root, 'path-antes.txt')
-    const script = windowsSetupScript({ ...target, icon: join(c.agent, 'icone.ico'), sizeKb: sizeKb(join(c.versions, o.version)), pathCopy })
+    const pathCopy = join(c.root, 'path-before.txt')
+    const script = windowsSetupScript({ ...target, icon: join(c.agent, 'icon.ico'), sizeKb: sizeKb(join(c.versions, o.version)), pathCopy })
     const r = run('powershell.exe', [...PS, psEncoded(script)])
     if (r.status !== 0) throw new Error(`não consegui criar os atalhos do Windows: ${(r.stderr || r.stdout).trim().slice(0, 300)}`)
     // The script markers match on the whole line: one is the start of the other.
@@ -286,8 +286,8 @@ export function configure(o: Configuration): string[] {
     mkdirSync(join(app, 'Contents', 'Resources'), { recursive: true })
     writeFileSync(join(app, 'Contents', 'Info.plist'), infoPlistMac(o.version))
     writeExecutable(join(app, 'Contents', 'MacOS', 'specialist-agent'), macExecutable(o.node, c.launcher))
-    const png = join(c.agent, 'icone.png')
-    if (existsSync(png)) macIcon(png, join(app, 'Contents', 'Resources', 'icone.icns'), run)
+    const png = join(c.agent, 'icon.png')
+    if (existsSync(png)) macIcon(png, join(app, 'Contents', 'Resources', 'icon.icns'), run)
     run('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister', ['-f', app])
     done.push(`o app ${NAME} em ~/Applications (Launchpad e Spotlight)`)
     mkdirSync(c.logs, { recursive: true })
@@ -298,7 +298,7 @@ export function configure(o: Configuration): string[] {
     } else removePath(plist)
     commandWarning = writeUnixCommand(c, o.node)
   } else {
-    const icon = join(c.agent, 'icone.png')
+    const icon = join(c.agent, 'icon.png')
     const shortcut = desktopLinux(c)
     mkdirSync(dirname(shortcut), { recursive: true })
     writeFileSync(shortcut, desktopOpenLinux(target, icon))
@@ -415,15 +415,15 @@ export class PartialRemovalError extends Error {
 }
 
 export interface StoredItems {
-  /** Items in the library (manifesto.json). */
+  /** Items in the library (manifest.json). */
   stored: number
   /** Skills in disabled/skills and connectors in disabled/mcp.json: only the window enables them. */
   disabled: number
-  /** Claude Code hooks and permission rules switched off in the window (ajustes-guardados.json): their only copy. */
+  /** Claude Code hooks and permission rules switched off in the window (saved-settings.json): their only copy. */
   settings: number
   /** Files that could not be read: they count as full. */
   unreadable: string[]
-  /** Other user data in the folder: perfis.json, lixeira/ and conta/ (only those that exist and are not empty). */
+  /** Other user data in the folder: profiles.json, trash/ and account/ (only those that exist and are not empty). */
   others: string[]
 }
 
@@ -439,10 +439,10 @@ export function storedItems(c: AgentPaths): StoredItems {
       return null
     }
   }
-  const manifest = join(c.root, 'biblioteca', 'manifesto.json')
+  const manifest = join(c.root, LIBRARY_FOLDER, MANIFEST_FILE)
   const m = read(manifest)
-  if (m && m.versao !== 1) r.unreadable.push(manifest)
-  else if (m && Array.isArray(m.guardados)) r.stored = m.guardados.length
+  if (m && m.version !== 1) r.unreadable.push(manifest)
+  else if (m && Array.isArray(m.stored)) r.stored = m.stored.length
   const mcp = join(c.root, 'disabled', 'mcp.json')
   const off = read(mcp)
   if (off) r.disabled += Object.keys(off).length
@@ -460,8 +460,8 @@ export function storedItems(c: AgentPaths): StoredItems {
     if (!s) r.unreadable.push(stash)
     else r.settings = s.stashed.length + (s.other?.length || 0)
   }
-  if (existsSync(join(c.root, 'perfis.json'))) r.others.push('perfis.json')
-  for (const folder of ['lixeira', 'conta']) {
+  if (existsSync(join(c.root, PROFILES_FILE))) r.others.push(PROFILES_FILE)
+  for (const folder of ['trash', 'account']) {
     try {
       if (readdirSync(join(c.root, folder)).length) r.others.push(folder + '/')
     } catch (e) {
@@ -520,13 +520,13 @@ export function retryRemovalLine(node: string, loader: string, all: boolean): { 
  */
 function proveFolderFree(o: Removal): void {
   const { c } = o
-  const leaving = c.agent + '.saindo'
+  const leaving = c.agent + '.leaving'
   const reason = (e: unknown) => (e as NodeJS.ErrnoException).code || (e as Error).message
-  // How to repeat with the folder stuck at agente.saindo: the .cmd and the shortcuts point to agente/ and do not open. The
+  // How to repeat with the folder stuck at agent.leaving: the .cmd and the shortcuts point to agent/ and do not open. The
   // loader opens from wherever it is, and remove puts the folder back right at the start. npx stays as a second way out.
   const repeat = () => {
     const npx = `npx specialist-agent agent uninstall${o.all ? ' --all-data' : ''}`
-    const loader = join(leaving, 'iniciar.mjs')
+    const loader = join(leaving, 'start.mjs')
     if (!existsSync(loader)) return `Feche o Specialist Agent e rode: ${npx}`
     const { linha, soCmd } = retryRemovalLine(process.execPath, loader, o.all)
     return `Feche o Specialist Agent e rode${soCmd ? ' no Prompt de Comando (cmd)' : ''}:\n    ${linha}\n  Quem tem o Node.js instalado no computador também pode rodar: ${npx}`

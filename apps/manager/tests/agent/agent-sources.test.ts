@@ -30,7 +30,7 @@ function places() {
   agentFile(join(userDir, 'team', 'deep.md'), 'deep-one')
   agentFile(join(userDir, 'shared.md'), 'shared')
   // What the app kept of a removed agent is not an agent any more.
-  agentFile(join(userDir, '.sa-lixeira', '2026-12-01-gone.md'), 'gone')
+  agentFile(join(userDir, '.sa-trash', '2026-12-01-gone.md'), 'gone')
   const project = join(home, 'dev', 'loja')
   agentFile(join(project, '.claude', 'agents', 'release.md'), 'release-notes')
   agentFile(join(project, '.claude', 'agents', 'shared.md'), 'shared')
@@ -60,7 +60,7 @@ describe('agent sources (usage.md R19)', () => {
     expect(got['deep-one']).toMatchObject({ kind: 'user', path: join(p.userDir, 'team', 'deep.md') })
     expect(got['inv-agent']).toEqual({ name: 'inv-agent', kind: 'plugin', key: 'plugin:toolkit@mk' })
     for (const b of ['Explore', 'general-purpose', 'Plan', 'claude-code-guide']) expect(got[b]).toEqual({ name: b, kind: 'builtin' })
-    // A file in the app's .sa-lixeira and a file whose name inside is another one are not this agent.
+    // A file in the app's .sa-trash and a file whose name inside is another one are not this agent.
     expect(got.gone!.kind).toBe('missing')
     expect(got.reviewer!.kind).toBe('missing')
   })
@@ -169,11 +169,11 @@ describe('agentSources and removeAgent calls (usage.md R19 and R21)', () => {
   })
 
   test('remove reports where the app kept the file when the system trash did not take it, and a refusal', async () => {
-    let answer: boolean | string = '/lixeira/mine.md'
+    let answer: boolean | string = '/trash/mine.md'
     const c = { agentSources: () => [{ name: 'mine', kind: 'user', path: '/casa/.claude/agents/mine.md' }] }
     const rpc = createRpc({ c, ctx: {}, settings: {}, registry: {}, selfUpdate: {}, account: {}, system: { trash: async () => answer }, autoLang: () => 'pt' } as never)
     const remove = () => rpc.call('removeAgent', ['mine'], { languages: [], confirmed: true })
-    expect(await remove()).toEqual({ ok: true, kept: '/lixeira/mine.md' })
+    expect(await remove()).toEqual({ ok: true, kept: '/trash/mine.md' })
     answer = false
     expect(await remove()).toEqual({ ok: false, kept: null })
   })
@@ -243,8 +243,8 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
     const loja = join(root, 'dev', 'loja')
     const file = join(loja, '.claude', 'agents', 'r.md')
     agentFile(file, 'reviewer')
-    mkdirSync(join(loja, '.claude', 'agents', '.sa-lixeira'), { recursive: true })
-    writeFileSync(join(loja, '.claude', 'agents', '.sa-lixeira', 'old.md'), 'x')
+    mkdirSync(join(loja, '.claude', 'agents', '.sa-trash'), { recursive: true })
+    writeFileSync(join(loja, '.claude', 'agents', '.sa-trash', 'old.md'), 'x')
     const lower = loja[0]!.toLowerCase() + loja.slice(1)
     const upper = loja[0]!.toUpperCase() + loja.slice(1)
     const folders = { reviewer: [lower, upper] }
@@ -266,32 +266,32 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
 })
 
 describe('the app trash inside agents folders (settings.md R20)', () => {
-  test('the .sa-lixeira of the user and of each known project, down to 3 levels, without following links', () => {
+  test('the .sa-trash of the user and of each known project, down to 3 levels, without following links', () => {
     const home = tempFolder('sa-agentes-lixo-')
     const user = join(home, '.claude', 'agents')
     const project = join(home, 'dev', 'loja')
-    mkdirSync(join(user, '.sa-lixeira'), { recursive: true })
-    mkdirSync(join(project, '.claude', 'agents', 'team', '.sa-lixeira'), { recursive: true })
-    mkdirSync(join(project, '.claude', 'agents', 'a', 'b', 'c', 'd', '.sa-lixeira'), { recursive: true })
+    mkdirSync(join(user, '.sa-trash'), { recursive: true })
+    mkdirSync(join(project, '.claude', 'agents', 'team', '.sa-trash'), { recursive: true })
+    mkdirSync(join(project, '.claude', 'agents', 'a', 'b', 'c', 'd', '.sa-trash'), { recursive: true })
     const dirs = projectAgentDirs({ x: [join(project, 'src')], y: [project] }, home)
     expect(dirs).toEqual([join(project, 'src', '.claude', 'agents'), join(project, '.claude', 'agents'), join(home, 'dev', '.claude', 'agents')])
-    expect(agentTrashFolders([user, ...dirs])).toEqual([join(user, '.sa-lixeira'), join(project, '.claude', 'agents', 'team', '.sa-lixeira')])
+    expect(agentTrashFolders([user, ...dirs])).toEqual([join(user, '.sa-trash'), join(project, '.claude', 'agents', 'team', '.sa-trash')])
   })
 
   test('a link inside .claude/agents is never followed: neither listed nor emptied, and its target stays whole', async () => {
     const outside = tempFolder('sa-agentes-fora-')
     const target = join(outside, 'other')
-    const keptOutside = join(target, '.sa-lixeira', 'keep.md')
+    const keptOutside = join(target, '.sa-trash', 'keep.md')
     agentFile(keptOutside, 'keep')
     const loose = join(outside, 'loose')
     agentFile(join(loose, 'precious.md'), 'precious')
     const project = join(tempFolder('sa-agentes-link-'), 'loja')
     const agents = join(project, '.claude', 'agents')
     mkdirSync(agents, { recursive: true })
-    // A folder link (a junction on Windows) to a folder with a .sa-lixeira, and a .sa-lixeira that is itself a link.
+    // A folder link (a junction on Windows) to a folder with a .sa-trash, and a .sa-trash that is itself a link.
     const kind = process.platform === 'win32' ? 'junction' : 'dir'
     symlinkSync(target, join(agents, 'linked'), kind)
-    symlinkSync(loose, join(agents, '.sa-lixeira'), kind)
+    symlinkSync(loose, join(agents, '.sa-trash'), kind)
     expect(agentTrashFolders([agents])).toEqual([])
     const { c } = agent({ reviewer: [project] })
     await c.refreshUsage()
@@ -301,12 +301,12 @@ describe('the app trash inside agents folders (settings.md R20)', () => {
     expect(existsSync(join(loose, 'precious.md'))).toBe(true)
   })
 
-  test('Settings counts and empties an agent file kept in a project .sa-lixeira once the usage read knows the project', async () => {
+  test('Settings counts and empties an agent file kept in a project .sa-trash once the usage read knows the project', async () => {
     const project = join(tempFolder('sa-agentes-lixo-proj-'), 'loja')
-    const kept = join(project, '.claude', 'agents', '.sa-lixeira', '2026-12-01-r.md')
+    const kept = join(project, '.claude', 'agents', '.sa-trash', '2026-12-01-r.md')
     agentFile(kept, 'reviewer')
     const { c, ctx } = agent({ reviewer: [project] })
-    const userKept = join(ctx.claudeDir, 'agents', '.sa-lixeira', '2026-12-02-u.md')
+    const userKept = join(ctx.claudeDir, 'agents', '.sa-trash', '2026-12-02-u.md')
     agentFile(userKept, 'mine')
     expect((await c.ownTrash.info()).items).toBe(1)
     await c.refreshUsage()
@@ -316,7 +316,7 @@ describe('the app trash inside agents folders (settings.md R20)', () => {
     expect(await c.ownTrash.empty()).toEqual({ items: 0, bytes: 0 })
     expect(existsSync(kept)).toBe(false)
     expect(existsSync(userKept)).toBe(false)
-    // The project's own agents stay: only what is inside the .sa-lixeira goes.
+    // The project's own agents stay: only what is inside the .sa-trash goes.
     expect(existsSync(join(project, '.claude', 'agents'))).toBe(true)
   })
 })

@@ -1,6 +1,6 @@
 // The token side of a connector's tools (connector-tools.md R4, R8), with the context controller's own rules from
 // specialist-context: the estimate of the listed tools that the build writes as `toolsTok`, and the tools and cost the
-// person's computer measured (`context --measure`, mcp-medidas.json), which the manager shows after install. It lives
+// person's computer measured (`context --measure`, mcp-measurements.json), which the manager shows after install. It lives
 // under src/node because the measurement reader and key come from the library's main entry; nothing here writes.
 import { estimateTokens, fullMcpCost, measurementKey, readMeasurements, type McpConfig, type Measurements } from 'specialist-context'
 import { MAX_TOOL_DESC, type ConnectorTool, type MeasuredConnector } from '../connector-tools.ts'
@@ -15,7 +15,7 @@ export const listedToolsTokens = (tools: readonly ConnectorTool[]): number => to
 const cut = (s: string) => (s.length > MAX_TOOL_DESC ? s.slice(0, MAX_TOOL_DESC - 1).trimEnd() + '…' : s)
 
 /**
- * Reads `file` (mcp-medidas.json) once and gives, for a connector of the person's `~/.claude.json` (or one the manager
+ * Reads `file` (mcp-measurements.json) once and gives, for a connector of the person's `~/.claude.json` (or one the manager
  * stashed), its measurement by the library's key for a user server; null when it was never measured or the file is
  * missing or unreadable. Only reads: it never starts a connector.
  */

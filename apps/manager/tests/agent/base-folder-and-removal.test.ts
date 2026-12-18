@@ -73,10 +73,10 @@ describe('base folder', () => {
     expect(entries.map((e) => e.key)).toContain('manual:comfyui')
   })
 
-  test('own trash on another disk: only a rename, to the .sa-lixeira next to the item, without copying (Linux without gio and Mac without access to the trash)', async () => {
+  test('own trash on another disk: only a rename, to the .sa-trash next to the item, without copying (Linux without gio and Mac without access to the trash)', async () => {
     for (const os of ['linux', 'mac'] as const) {
       const home = tmp()
-      const own = join(tmp(), 'lixeira')
+      const own = join(tmp(), 'trash')
       // The base folder on a second HDD: renaming it to the home or to the own trash gives EXDEV.
       const base = tmp()
       disk.outro.add(base)
@@ -88,16 +88,16 @@ describe('base folder', () => {
       expect(existsSync(target)).toBe(false)
       // Nothing was copied to the other disk.
       expect(existsSync(own) ? readdirSync(own) : []).toEqual([])
-      const [saved] = readdirSync(join(base, '.sa-lixeira'))
+      const [saved] = readdirSync(join(base, '.sa-trash'))
       expect(saved).toMatch(/-ollama$/)
       // Returns where it ended up: the system trash does not show the folder.
-      expect(where).toBe(join(base, '.sa-lixeira', saved!))
-      expect(readFileSync(join(base, '.sa-lixeira', saved!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
+      expect(where).toBe(join(base, '.sa-trash', saved!))
+      expect(readFileSync(join(base, '.sa-trash', saved!, 'modelos', 'm.bin'), 'utf8')).toBe('pesado')
     }
   })
 
   test('own trash with the folder in use: the removal fails and nothing is touched', async () => {
-    const own = join(tmp(), 'lixeira')
+    const own = join(tmp(), 'trash')
     const target = join(tmp(), 'open-webui')
     mkdirSync(join(target, '.venv'), { recursive: true })
     writeFileSync(join(target, '.venv', 'python.exe'), 'aberto')
@@ -120,7 +120,7 @@ describe('base folder', () => {
     }
     expect(script).toContain("$p = 'C:\\Users\\Ana\\SpecialistAgent\\o''llama'")
     // The script refused (exit 3): the whole folder goes to the own trash.
-    const own = join(tmp(), 'lixeira')
+    const own = join(tmp(), 'trash')
     const target = join(tmp(), 'grande')
     mkdirSync(target)
     writeFileSync(join(target, 'modelo.bin'), 'pesado')
@@ -140,7 +140,7 @@ describe('base folder', () => {
     const folder = { key: 'folder:comfyui', source: 'folder', id: 'comfyui', itemId: 'comfyui', kind: 'app', name: 'ComfyUI', enabled: null, path: '/base/ComfyUI', can: { toggle: false, update: false, remove: true, open: true } } as Entry
     const ctx = createEnv({ home: tmp(), os: 'win', env: {} })
     for (const lang of ['pt', 'en'] as const) {
-      for (const [response, warning] of [['D:\\SpecialistAgent\\.sa-lixeira\\2026-ComfyUI', true], [true, false], [false, false]] as const) {
+      for (const [response, warning] of [['D:\\SpecialistAgent\\.sa-trash\\2026-ComfyUI', true], [true, false], [false, false]] as const) {
         const ops = createOps({ ctx, claude: {} as never, exec: {} as never, trash: async () => response, registry: { unmark() {} } as never })
         const step = ops.removeSteps(folder, { lang })[1]!
         const lines: string[] = []
@@ -148,7 +148,7 @@ describe('base folder', () => {
         if (warning) {
           expect(lines).toHaveLength(1)
           expect(lines[0]).toMatch(/^! /)
-          expect(lines[0]).toContain('D:\\SpecialistAgent\\.sa-lixeira\\2026-ComfyUI')
+          expect(lines[0]).toContain('D:\\SpecialistAgent\\.sa-trash\\2026-ComfyUI')
           expect(lines[0]).toMatch(lang === 'pt' ? /apague de lá/ : /delete it from there/)
         } else expect(lines).toEqual([])
       }
@@ -240,7 +240,7 @@ describe('base folder', () => {
     const kept = join(ctx.trashDir, '2026-12-01-joão')
     mkdirSync(join(kept, 'modelos'), { recursive: true })
     writeFileSync(join(kept, 'modelos', 'peso.bin'), 'x'.repeat(1000))
-    const besides = join(ctx.base, '.sa-lixeira', '2026-12-02-comfyui')
+    const besides = join(ctx.base, '.sa-trash', '2026-12-02-comfyui')
     mkdirSync(besides, { recursive: true })
     writeFileSync(join(besides, 'a.txt'), 'y'.repeat(200))
     const webFolder = join(ctx.base, 'Para a web')

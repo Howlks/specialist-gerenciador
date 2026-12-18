@@ -127,7 +127,7 @@ flowchart TB
 
 - `apps/manager` is private: it does not go to npm on its own. `packages/cli` packages it (`packages/cli/scripts/package.mjs`) together with the terminal, the MCP connector and the already built window into a single `.tgz`.
 - `packages/core` has no interface. The `node/` part (hardware, installed programs, file reading, the context controller's wiring) only runs in Node; the rest also runs in the browser.
-- The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its three adapters (Claude Code, Cursor and Codex) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-roteador` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
+- The context controller is the `specialist-context` package ([Howlks/specialist-agent](https://github.com/Howlks/specialist-agent)), pinned to an exact version. Its three adapters (Claude Code, Cursor and Codex) implement the same `Adapter` interface. `packages/core/src/node/context-controller.ts` only wires it to the manager: the `specialist-router` router, the `specialist-agent` connector and Portuguese messages. The CLI bundles the package into its `.tgz`, so it is not a runtime dependency.
 - The library backup in Drive: `packages/core/src/backup/` holds the secret detector and the copy rules (pure), `packages/core/src/node/drive-backup.ts` builds and restores a copy through the library's export and import, `packages/sync/src/drive.ts` (`createBackupStore`) talks to the app's Drive folder and `apps/manager/src/agent/account/backup.ts` wires them to the signed-in account (`docs/specs/manager/drive-backup-and-export.md`).
 
 ## Install an item from the site in one click
@@ -158,7 +158,7 @@ sequenceDiagram
     alt agent stopped
         C->>A: starts the agent in the background and waits for /health for up to 15 s
     end
-    C->>A: POST /api/entry (Bearer with the secret code from agente.json)
+    C->>A: POST /api/entry (Bearer with the secret code from agent.json)
     A-->>C: single-use entry code (lasts 2 min)
     C->>SO: opens the browser at /enter?c=code&to=/?install=ids
     SO->>J: opens the window
@@ -193,7 +193,7 @@ sequenceDiagram
 
 ## Apply a profile through the controller in Claude Code, Cursor and Codex
 
-`specialist-agent profile <nome> --ai all` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/biblioteca`), without deleting anything. The MCP connector shows the same for a single AI, through the `activate_profile` tool, and returns the command the user runs.
+`specialist-agent profile <nome> --ai all` enables what the task uses and stashes the rest in the library (`~/.specialist-agent/library`), without deleting anything. The MCP connector shows the same for a single AI, through the `activate_profile` tool, and returns the command the user runs.
 
 ```mermaid
 sequenceDiagram
@@ -201,7 +201,7 @@ sequenceDiagram
     actor P as User
     participant T as Terminal (CLI profile)
     participant K as Controller (specialist-context, wired in core/node/context-controller)
-    participant B as Library (manifesto.json)
+    participant B as Library (manifest.json)
     participant CC as Claude Code (~/.claude, ~/.claude.json)
     participant CU as Cursor (~/.cursor)
     participant CX as Codex (~/.codex)
@@ -209,7 +209,7 @@ sequenceDiagram
     P->>T: specialist-agent profile video --ai all
     T->>K: openController with home, current folder and catalog
     K->>K: present() keeps the AIs whose folder exists
-    Note over K: default profiles in the code + the user's perfis.json<br/>an item enters by include, catalogItems, tags or words
+    Note over K: default profiles in the code + the user's profiles.json<br/>an item enters by include, catalogItems, tags or words
 
     K->>CC: inventory(): skills, agents, commands, plugins, connectors
     K->>K: profilePlan: enable (is in the library and matches)<br/>stash (enabled, does not match, costs more than 0)
@@ -218,7 +218,7 @@ sequenceDiagram
     K->>CC: moves skills, agents and commands to the library
     K->>CC: removes mcpServers.nome from ~/.claude.json and keeps the value
     K->>CC: enabledPlugins[id] = false in settings.json
-    K->>CC: ensures the router (specialist-roteador skill) and the specialist-agent connector
+    K->>CC: ensures the router (specialist-router skill) and the specialist-agent connector
 
     K->>CU: inventory() reads ~/.cursor/skills, ~/.agents/skills and mcp.json
     K->>B: setProfile(cursor) and records
@@ -296,17 +296,17 @@ sequenceDiagram
     end
     AG->>AG: feed version greater than the current one and allowed Release URL
     AG->>RE: downloads the .tgz (10 min limit)
-    AG->>AG: checks the feed's sha256, extracts into versoes/v.baixando<br/>and requires package/dist/specialist-agent.mjs
-    AG->>AG: renames to versoes/v and state ready
+    AG->>AG: checks the feed's sha256, extracts into versions/v.downloading<br/>and requires package/dist/specialist-agent.mjs
+    AG->>AG: renames to versions/v and state ready
     alt Atualizar sozinho (Update automatically) on, no window open and empty queue
-        AG->>AG: writes atual.json (versao and anterior) and restarts through iniciar.mjs
+        AG->>AG: writes current.json (version and previous) and restarts through start.mjs
     else window open
         AG-->>D: "Reiniciar e atualizar" (Restart and update) banner (updateInstall asks for the window key)
     end
     AG->>AG: if the import of the new version fails, the loader goes back to the previous one<br/>on start it keeps only the version in use and the previous one
 ```
 
-- The agent running from outside `~/.specialist-agent/agente` (through `npx` or from the code) stays in manual mode: it looks for a version, but does not download or install it.
+- The agent running from outside `~/.specialist-agent/agent` (through `npx` or from the code) stays in manual mode: it looks for a version, but does not download or install it.
 - "Update catalog" (Monday) and "Community showcase" write to `data/` and `catalog/`, and "Publish site" runs after them (`workflow_run` event, also under `SA_AUTOMACAO`); `/app.json` and `/catalog.json` come out of the same build.
 - The site installer (`install.sh` and `install.ps1`) reads the same `/app.json` and checks the same sha256.
 - The feed accepts Releases of this repository, `Howlks/specialist-gerenciador`, and of its old name `HerbertJulio/specialist-agent` during the owner transition; never `Howlks/specialist-agent`, which is another repository ([PUBLISHING.md](PUBLISHING.md#owner-transition)).

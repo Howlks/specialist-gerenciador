@@ -31,12 +31,12 @@ const catalog = {
 const profile = (changes: Record<string, unknown> = {}) => ({
   task: 'web',
   id: 'web-curated',
-  nome: 'Sites',
-  nota: 'Para sites.',
-  palavras: ['site'],
-  categorias: ['sites'],
-  ligados: ['web-skill', 'adv-mcp'],
-  guardados: ['stashed-skill'],
+  name: 'Sites',
+  note: 'Para sites.',
+  keywords: ['site'],
+  categories: ['sites'],
+  enabled: ['web-skill', 'adv-mcp'],
+  stashed: ['stashed-skill'],
   en: { name: 'Sites', note: 'For websites.' },
   ...changes,
 })
@@ -54,9 +54,9 @@ describe('curated profiles: the build check (R1, R2)', () => {
     expect(curatedProfileProblems(null, catalog)).toHaveLength(1)
   })
   it('a profile outside the SAP- limits (core/shared-profiles.md R3)', () => {
-    expect(problems({ nome: 'x'.repeat(41) })[0]).toMatch(/not a valid SAP- profile/)
-    expect(problems({ ligados: [], guardados: [] })[0]).toMatch(/not a valid SAP- profile/)
-    expect(problems({ palavras: ['two words'] })[0]).toMatch(/not a valid SAP- profile/)
+    expect(problems({ name: 'x'.repeat(41) })[0]).toMatch(/not a valid SAP- profile/)
+    expect(problems({ enabled: [], stashed: [] })[0]).toMatch(/not a valid SAP- profile/)
+    expect(problems({ keywords: ['two words'] })[0]).toMatch(/not a valid SAP- profile/)
   })
   it('a task outside the five, and the English text', () => {
     expect(problems({ task: 'jogos' })).toEqual(['web-curated: task "jogos" is not one of web, video, games, data, writing'])
@@ -64,34 +64,34 @@ describe('curated profiles: the build check (R1, R2)', () => {
     expect(problems({ en: { name: 'x', note: 'y'.repeat(281) } })).toEqual(['web-curated: en.note must have 1 to 280 letters'])
     expect(problems({ en: undefined })).toHaveLength(2)
   })
-  it('the id: repeated, a default profile, an English alias or a reserved word', () => {
+  it('the id: repeated, a default profile or a reserved word', () => {
     expect(curatedProfileProblems(file(profile(), profile({ task: 'video' })), catalog)).toEqual(['web-curated: the id repeats'])
-    for (const id of ['video', 'jogos', 'games', 'data', 'pin', 'fixar', 'export', 'import']) {
+    for (const id of ['video', 'games', 'data', 'reverse', 'pin', 'fixar', 'export', 'import']) {
       expect(TAKEN_PROFILE_IDS.has(id), id).toBe(true)
-      expect(problems({ id }), id).toEqual([`${id}: the id is a default profile's, an alias or a reserved word`])
+      expect(problems({ id }), id).toEqual([`${id}: the id is a default profile's or a reserved word`])
     }
   })
   it('an item outside the catalog (case counts), a program and a risk item; an advanced-use item may go in', () => {
-    expect(problems({ guardados: ['gone'] })).toEqual(['web-curated: item "gone" is not in the catalog'])
-    expect(problems({ guardados: ['Web-Skill'] })).toContain('web-curated: item "Web-Skill" is not in the catalog')
-    expect(problems({ guardados: ['tool-app'] })).toEqual(['web-curated: item "tool-app" is a program (app), which a profile cannot enable or stash'])
-    expect(problems({ ligados: ['risky'] })).toEqual(['web-curated: item "risky" has the seal risk'])
-    expect(problems({ ligados: ['adv-mcp'] })).toEqual([])
+    expect(problems({ stashed: ['gone'] })).toEqual(['web-curated: item "gone" is not in the catalog'])
+    expect(problems({ stashed: ['Web-Skill'] })).toContain('web-curated: item "Web-Skill" is not in the catalog')
+    expect(problems({ stashed: ['tool-app'] })).toEqual(['web-curated: item "tool-app" is a program (app), which a profile cannot enable or stash'])
+    expect(problems({ enabled: ['risky'] })).toEqual(['web-curated: item "risky" has the seal risk'])
+    expect(problems({ enabled: ['adv-mcp'] })).toEqual([])
   })
 })
 
 describe('curated profiles in the browser (R11, R12)', () => {
   it('keeps only the profiles without a problem, each with its SAP- code (task and English text stay out of the code)', () => {
-    const list = readCuratedProfiles(file(profile(), profile({ id: 'bad', guardados: ['gone'] }), profile({ id: 'video-curated', task: 'video' })), catalog)
+    const list = readCuratedProfiles(file(profile(), profile({ id: 'bad', stashed: ['gone'] }), profile({ id: 'video-curated', task: 'video' })), catalog)
     expect(list.map((p) => p.id)).toEqual(['web-curated', 'video-curated'])
     const decoded = decodeProfile(list[0]!.code)
-    expect(decoded).toEqual({ versao: 1, id: 'web-curated', nome: 'Sites', nota: 'Para sites.', palavras: ['site'], categorias: ['sites'], ligados: ['web-skill', 'adv-mcp'], guardados: ['stashed-skill'] })
+    expect(decoded).toEqual({ version: 1, id: 'web-curated', name: 'Sites', note: 'Para sites.', keywords: ['site'], categories: ['sites'], enabled: ['web-skill', 'adv-mcp'], stashed: ['stashed-skill'] })
     expect(list[0]!.en).toEqual({ name: 'Sites', note: 'For websites.' })
     expect(readCuratedProfiles({ version: 2, profiles: [profile()] }, catalog)).toEqual([])
   })
   it('a received profile: the ids profile import would refuse, outside the catalog or a program (R17)', () => {
-    expect(refusedProfileItems({ ligados: ['web-skill'], guardados: ['stashed-skill'] }, catalog)).toEqual([])
-    expect(refusedProfileItems({ ligados: ['web-skill', 'tool-app'], guardados: ['gone', 'Web-Skill'] }, catalog)).toEqual(['tool-app', 'gone', 'Web-Skill'])
+    expect(refusedProfileItems({ enabled: ['web-skill'], stashed: ['stashed-skill'] }, catalog)).toEqual([])
+    expect(refusedProfileItems({ enabled: ['web-skill', 'tool-app'], stashed: ['gone', 'Web-Skill'] }, catalog)).toEqual(['tool-app', 'gone', 'Web-Skill'])
   })
   it('the command is profile import with the code', () => {
     expect(profileImportCommand('SAP-abc')).toBe('npx specialist-agent profile import SAP-abc')
@@ -100,7 +100,7 @@ describe('curated profiles in the browser (R11, R12)', () => {
 
 describe('preview and cost through the library (R13, R14)', () => {
   it('the seals (the review wins), the advanced-use mark and the dependencies of the enabled ones', () => {
-    const p = profilePreview({ ligados: ['web-skill', 'adv-mcp', 'no-tok'], guardados: ['stashed-skill'] }, catalog)
+    const p = profilePreview({ enabled: ['web-skill', 'adv-mcp', 'no-tok'], stashed: ['stashed-skill'] }, catalog)
     expect(p.enabled.map((i) => [i.id, i.seal, i.advanced])).toEqual([
       ['web-skill', 'ok', false],
       ['adv-mcp', 'none', true],
@@ -113,17 +113,17 @@ describe('preview and cost through the library (R13, R14)', () => {
     expect(p.seals).toEqual({ ok: 4, warning: 1, risk: 0, none: 1 })
   })
   it('the cost adds tok of what stays enabled, each id once; a stashed item weighs nothing; an item without tok is counted', () => {
-    const p = profilePreview({ ligados: ['web-skill', 'base-skill', 'adv-mcp', 'no-tok'], guardados: ['stashed-skill'] }, catalog)
+    const p = profilePreview({ enabled: ['web-skill', 'base-skill', 'adv-mcp', 'no-tok'], stashed: ['stashed-skill'] }, catalog)
     expect(p.cost).toEqual({ tokens: 1550, withoutEstimate: ['no-tok'], estimated: true })
-    expect(profilePreview({ ligados: ['no-tok'], guardados: [] }, catalog).cost).toEqual({ tokens: 0, withoutEstimate: ['no-tok'], estimated: false })
+    expect(profilePreview({ enabled: ['no-tok'], stashed: [] }, catalog).cost).toEqual({ tokens: 0, withoutEstimate: ['no-tok'], estimated: false })
   })
   it('an id outside the catalog is missing', () => {
-    expect(profilePreview({ ligados: ['web-skill', 'gone'], guardados: [] }, catalog).missing).toEqual(['gone'])
+    expect(profilePreview({ enabled: ['web-skill', 'gone'], stashed: [] }, catalog).missing).toEqual(['gone'])
   })
 })
 
 describe('"Ache o seu pack" link (R19)', () => {
-  it('design, midia and jogos point to web, video and games; the other themes to none', () => {
+  it('design, media and games point to web, video and games; the other themes to none', () => {
     expect([profileTaskOfTheme('design'), profileTaskOfTheme('media'), profileTaskOfTheme('games')]).toEqual(['web', 'video', 'games'])
     expect([profileTaskOfTheme('dev'), profileTaskOfTheme(undefined), profileTaskOfTheme('constructor')]).toEqual([null, null, null])
   })

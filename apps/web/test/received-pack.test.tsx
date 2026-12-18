@@ -114,7 +114,7 @@ describe('shared pack: reading the code (R1, R2)', () => {
   it('a profile code pasted here shows the profile preview and changes neither the URL nor the setup', () => {
     openPage(null)
     const before = location.pathname + location.search
-    const profile = { versao: 1 as const, id: 'meu-video', nome: 'Meu vídeo', nota: 'Vídeos com Remotion.', palavras: ['video'], categorias: ['video'], ligados: ['remotion-skills'], guardados: [] }
+    const profile = { version: 1 as const, id: 'meu-video', name: 'Meu vídeo', note: 'Vídeos com Remotion.', keywords: ['video'], categories: ['video'], enabled: ['remotion-skills'], stashed: [] }
     fireEvent.change(screen.getByLabelText('Recebeu um código de setup?'), { target: { value: encodeProfile(profile) } })
     fireEvent.click(screen.getByRole('button', { name: 'Ver o pack' }))
     const received = screen.getByRole('region', { name: 'Meu vídeo' })
@@ -124,7 +124,7 @@ describe('shared pack: reading the code (R1, R2)', () => {
   })
 
   it('a profile code in ?c= is not read: it shows import.bad and the paste field (Known failures)', () => {
-    openPage(encodeProfile({ versao: 1, id: 'meu-video', nome: 'Meu vídeo', nota: 'x', palavras: [], categorias: [], ligados: ['remotion-skills'], guardados: [] }))
+    openPage(encodeProfile({ version: 1, id: 'meu-video', name: 'Meu vídeo', note: 'x', keywords: [], categories: [], enabled: ['remotion-skills'], stashed: [] }))
     expect(screen.getByText(PT.t('import.bad'))).toBeTruthy()
     expect(screen.getByLabelText('Recebeu um código de setup?')).toBeTruthy()
     expect(readState().setup).toEqual([])

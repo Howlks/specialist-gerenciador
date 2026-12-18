@@ -48,7 +48,6 @@ R22. `trending` (an integer, can be 0 or negative) is the number of stars the it
 - `scripts/validate.mjs:205` — build validation
 - `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (defaults, risk gate, `tok`, `trending`)
 - `packages/core/src/node/catalog-tokens.ts` — `cloneTokens` and `itemTok` (R21)
-- `packages/core/src/context-catalog.ts` — `contextCatalog`, the catalog in the names specialist-context 2.5.0 still reads (`planned/english-names.md` R18)
 - `data/catalog.json` — hand-edited source
 - `catalog/catalog.json` — generated public file
 - `docs/CURATION.md` — fill-in guide for curation

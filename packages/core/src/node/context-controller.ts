@@ -1,12 +1,12 @@
 // The manager's context controller: the specialist-context library (Howlks/specialist-agent), with the manager's own
 // router and MCP connector. The library owns the rules (inventory, library, profiles, ranking, measuring) and the files
-// in ~/.specialist-agent. The manager keeps the names its users already have on disk: the `specialist-roteador` router,
-// which tells the AI to call `find_skills` on the `specialist-agent` connector, run as `npx -y specialist-agent mcp
-// --compact`. The library protects both names and removes them on restore like its own. A router 3.2.0 wrote names the
-// old tool names; the connector still answers them (packages/cli/src/mcp/legacy-tools.ts).
+// in ~/.specialist-agent. The manager's names are the library's MANAGER_ROUTER_NAME and MANAGER_SERVER_NAME: the
+// `specialist-router` router, which tells the AI to call `find_skills` on the `specialist-agent` connector, run as
+// `npx -y specialist-agent mcp --compact`. The library protects both names and removes them on restore like its own.
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
+  MANAGER_SERVER_NAME,
   SERVER_NAME,
   buildSecurityReport,
   claudePaths,
@@ -33,11 +33,9 @@ import {
   type Summary,
 } from 'specialist-context'
 import { MANAGER_ROUTER_NAME } from '../skill-text.ts'
-import { contextCatalog } from '../context-catalog.ts'
 import type { Catalog } from '../types.ts'
 
-export { MANAGER_ROUTER_NAME }
-export const MANAGER_SERVER_NAME = 'specialist-agent'
+export { MANAGER_ROUTER_NAME, MANAGER_SERVER_NAME }
 
 /** The command name in the library's messages ("specialist-agent library return ..."). */
 export const MANAGER_CLI = 'specialist-agent'
@@ -145,7 +143,7 @@ const isManagerItem = (kind: ItemKind, name: string) =>
 const isManagerSignal = (s: ReportSignal) =>
   s.kind === 'unpinned' && (s.item === MANAGER_SERVER_NAME || s.item.startsWith(`${MANAGER_SERVER_NAME}@`)) && (!s.field || s.field.replace(/@latest$/, '') === MANAGER_SERVER_NAME)
 
-/** The name the manager's connector is read under, so the library does not skip it as its own old name. */
+/** The name the manager's connector is read under, so the library does not skip it as the manager's own. */
 const STAND_IN = 'specialist-agent-manager-connector'
 
 /** The file system codes a settings file that cannot be read may give; any other cause is the file's content. */
@@ -180,7 +178,7 @@ export function withoutManagerItems(r: SecurityReport): SecurityReport {
 }
 
 export interface ContextControllerOptions extends Omit<ControllerOptions, 'adapters' | 'cli' | 'catalog'> {
-  /** The manager's catalog: the library reads only the fields its own (looser) catalog type lists. */
+  /** The manager's catalog: the library reads its `items`, `packs` and `themes` as they are. */
   catalog?: Catalog | null
 }
 
@@ -199,7 +197,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
       },
     ]),
   ) as Record<Ai, (env: Environment) => Adapter>
-  const ctl = createController({ ...options, catalog: contextCatalog(options.catalog) as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
+  const ctl = createController({ ...options, catalog: options.catalog as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
 
   /** The manager's connector is on and its command has no --compact (or the Portuguese --compacto of a connector written before the English names). */
   function notCompact(summaries: readonly Summary[]): Recommendation[] {
@@ -213,7 +211,7 @@ export function createContextController(options: ContextControllerOptions = {}) 
 
   /**
    * The signals of the manager's own connector (`specialist-agent`, also a plugin's server of that name). The library
-   * skips that name as its own old one, so the same pure `buildSecurityReport` reads it here under a stand-in name:
+   * skips that name as the manager's, so the same pure `buildSecurityReport` reads it here under a stand-in name:
    * a plain-text secret or an http: address in it still shows and still gives exit 2 (security-report.md R1, R8).
    */
   function managerSignals({ ais, projects = [] }: Parameters<typeof ctl.securityReport>[0]): ReportSignal[] {
@@ -270,7 +268,7 @@ export type ContextController = ReturnType<typeof createContextController>
 type PinnedItem = Pick<import('specialist-context').ContextItem, 'id' | 'name' | 'kind'>
 
 /**
- * Whether an item matches a pin of perfis.json (`fixos`): the whole id, the name or the end of the id; a plugin also by
+ * Whether an item matches a pin of profiles.json (`pinned`): the whole id, the name or the end of the id; a plugin also by
  * its name before the @. The same match as the library's, which applies pins only to `--all` and profiles and does not
  * export it (more-ais-and-manifest.md, Known failures).
  */

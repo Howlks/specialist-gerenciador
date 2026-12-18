@@ -711,7 +711,7 @@ describe('queue: cancel and time limits (R10, R11)', () => {
       os: 'win',
       env: {},
       home,
-      ownTrash: join(home, 'lixeira'),
+      ownTrash: join(home, 'trash'),
       trashRun: (_cmd, _args, input) => ((trashStarted = true), exec.run(process.execPath, ['-e', LONG], { input }).then((r) => ({ status: r.code, stdout: r.out }))),
     })
     const ops = createOps({ ctx, claude: {} as never, exec, trash: (p, signal) => system.trash(p, signal), registry: { unmark() {} } })
@@ -728,8 +728,8 @@ describe('queue: cancel and time limits (R10, R11)', () => {
       expect(jobs.list().find((x) => x.id === j.id)!.state).toBe('canceled')
       // Neither the system trash nor the app's own folder: the folder stays where it was.
       expect(existsSync(folder)).toBe(true)
-      expect(existsSync(join(home, 'lixeira'))).toBe(false)
-      expect(existsSync(join(home, 'SpecialistAgent', '.sa-lixeira'))).toBe(false)
+      expect(existsSync(join(home, 'trash'))).toBe(false)
+      expect(existsSync(join(home, 'SpecialistAgent', '.sa-trash'))).toBe(false)
     } finally {
       exec.killAll()
     }

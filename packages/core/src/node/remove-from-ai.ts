@@ -1,6 +1,6 @@
 // Removing Cursor and Codex skills and MCP servers from the terminal (planned/manage-cursor-and-codex.md R8, R9).
-// A skill folder goes to ~/.specialist-agent/lixeira/<yyyymmdd-hhmmss>-<ai>-<name>; a server's configuration is copied to
-// ~/.specialist-agent/removidos/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
+// A skill folder goes to ~/.specialist-agent/trash/<yyyymmdd-hhmmss>-<ai>-<name>; a server's configuration is copied to
+// ~/.specialist-agent/removed/<ai>/mcp/ first and only then leaves the AI's file (the library's `removeConnector`).
 // Claude Code items are removed from the window, which also updates registry.json.
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -8,7 +8,7 @@ import { AI_NAME, HOME_FOLDER, KIND_SEGMENT, REMOVED_FOLDER, move, type Ai, type
 import { MANAGER_CLI, type ContextController } from './context-controller.ts'
 
 /** The folder inside ~/.specialist-agent where a removed skill goes (the same one the window uses). */
-export const TRASH_FOLDER = 'lixeira'
+export const TRASH_FOLDER = 'trash'
 
 export type RemovableAi = 'cursor' | 'codex'
 const REMOVABLE: readonly RemovableAi[] = ['cursor', 'codex']

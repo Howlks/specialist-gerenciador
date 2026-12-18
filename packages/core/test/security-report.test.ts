@@ -24,7 +24,7 @@ describe('security report over the fake home (security-report.md)', () => {
     expect(frontend).toMatchObject({ ai: 'claude', kind: 'skill', catalogId: 'frontend-ui', seal: 'ok', checkedAt: '2026-12-01', findings: { info: 1 } })
     // Cursor also reads ~/.claude/skills: the same skill comes once per AI that sees it.
     expect(r.atRisk.map((i) => `${i.ai}:${i.name}`)).toEqual(['claude:sql-helper', 'cursor:sql-helper'])
-    expect(r.atRisk[0]!.findings).toEqual({ risco: 1, atencao: 1 })
+    expect(r.atRisk[0]!.findings).toEqual({ risk: 1, warning: 1 })
     expect(r.outside.find((i) => i.name === 'remotion-video')).toMatchObject({ seal: 'none', findings: {} })
     // The three AIs are read (R1).
     expect(new Set(r.outside.map((i) => i.ai))).toEqual(new Set(['claude', 'cursor', 'codex']))

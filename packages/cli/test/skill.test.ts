@@ -135,7 +135,7 @@ describe('skill create, the terminal', () => {
     expect(await skill(['create', folder], {}, deps(t, folder))).toBe(0)
     expect(t.err()).toContain('Use só letras minúsculas, números e hífens')
     expect(t.err()).toContain('Esse nome é reservado')
-    const three = fakeTerminal(['Bad Name', 'x'.repeat(65), 'specialist-roteador'])
+    const three = fakeTerminal(['Bad Name', 'x'.repeat(65), 'specialist-router'])
     expect(await skill(['create', folder], {}, deps(three, folder))).toBe(1)
     expect(three.err()).toContain('3 respostas recusadas seguidas. Nada foi gravado.')
     const short = fakeTerminal([NAME, 'Too short.'])
