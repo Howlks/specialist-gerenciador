@@ -12,7 +12,17 @@ Install, update, enable and disable skills, plugins, MCP servers, mods and AI ap
 
 ---
 
-Specialist Agent is a free, open source package manager for AI coding agents (Claude Code, Cursor and Codex), for Windows, Mac and Linux. It installs and manages well-known GitHub projects for Claude Code and for AI on your computer: you pick a ready-made pack (or build your own on the site), see what runs on your machine, and the manager installs, updates, enables, disables and removes. Site and manager in Portuguese and English, with automatic switching.
+**The problem:** skills, plugins and MCP servers for AI coding agents are spread over hundreds of GitHub repositories, each with its own install steps, and nothing tells you what you have installed, what is out of date, what is safe or what your agent loads into every session.
+
+Specialist Agent is a free, open source package manager that fixes this, for Windows, Mac and Linux:
+
+- **Find**: a curated catalog of well-known GitHub projects and ready-made packs, each with its stars, license, last update and a security check.
+- **Install**: one click on the site or one command in the terminal, for Claude Code, Cursor and Codex.
+- **Manage**: one local screen shows what is installed and what has an update; enable, disable, update, roll back or remove with a switch.
+- **Check your PC**: what runs well, what runs at the limit and what does not run, and a risk warning before advanced tools.
+- **Keep the context lean**: `specialist-agent context` shows what each agent loads every session and its token cost.
+
+Site and manager in Portuguese and English, with automatic switching.
 
 *Resumo em português no fim.*
 
@@ -157,6 +167,8 @@ The code uses the [MIT](LICENSE) license. The catalog and the documentation use 
 ---
 
 ## Em português
+
+**O problema:** skills, plugins e conectores MCP para agentes de IA estão espalhados por centenas de repositórios do GitHub, cada um com seu jeito de instalar, e nada mostra o que você tem instalado, o que está desatualizado, o que é seguro ou o que o agente carrega em toda sessão.
 
 O Specialist Agent é um gerenciador de pacotes de IA grátis, de código aberto e sem anúncios, para o Claude Code e para IA no seu computador, no Windows, no Mac e no Linux. Ele instala projetos famosos do GitHub (mods, skills, plugins, conectores MCP e programas) a partir de um catálogo com curadoria e packs prontos, confere o que roda no seu PC e deixa atualizar, ligar, desligar e remover tudo num gerenciador local que abre no navegador. O site e o gerenciador estão em português e em inglês.
 
