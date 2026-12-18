@@ -5,7 +5,7 @@ The local manager: an agent in Node that listens only on `127.0.0.1` (port 47821
 ## Work here
 
 - `npm run check -- manager` before a commit: the types of the agent and of the window, then the tests (`tests/`, Vitest).
-- `npm run app` at the root builds the package and opens the manager from the code; an installed agent that is already running answers instead (`specialist-agent agent stop` first). Never `npm run app -- --instalar`: it really installs.
+- `npm run app` at the root builds the package and opens the manager from the code; an installed agent that is already running answers instead (`specialist-agent agent stop` first). Never `npm run app -- --install`: it really installs.
 - `npm run demo -w @specialist-agent/manager` opens the window with sample data and no agent.
 - The behavior is in `docs/specs/manager/`; the security rules of the agent are in `docs/APP.md`.
 

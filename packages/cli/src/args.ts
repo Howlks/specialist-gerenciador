@@ -1,6 +1,4 @@
-// Argument parsing. Commands, subcommands and flags are in English; the Portuguese names of earlier versions are
-// hidden aliases, listed only in legacy-names.ts.
-import { LEGACY_COMMANDS, LEGACY_FLAGS } from './legacy-names.ts'
+// Argument parsing. Commands, subcommands and flags have only English names.
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -11,8 +9,8 @@ export class UsageError extends Error {
 
 export type Command = 'open' | 'agent' | 'catalog' | 'combos' | 'install' | 'remove' | 'link' | 'rollback' | 'pc' | 'pro' | 'mcp' | 'context' | 'library' | 'profile' | 'project' | 'report' | 'geo' | 'skill' | 'help' | 'version'
 
-/** The English names: each command and the English aliases the help shows. */
-const ENGLISH_COMMANDS: Record<string, Command> = {
+/** Every name the parser accepts: each command and the aliases the help shows. */
+export const COMMANDS: Readonly<Record<string, Command>> = {
   open: 'open', app: 'open', manager: 'open',
   agent: 'agent',
   catalog: 'catalog',
@@ -35,9 +33,6 @@ const ENGLISH_COMMANDS: Record<string, Command> = {
   version: 'version',
 }
 
-/** Every name the parser accepts: the English ones and the hidden Portuguese aliases. */
-export const COMMANDS: Readonly<Record<string, Command>> = { ...LEGACY_COMMANDS, ...ENGLISH_COMMANDS }
-
 /** A name in a table of names, case-insensitive, without reaching the object's own properties (`constructor`, `toString`). */
 export const lookUp = <T>(table: Readonly<Record<string, T>>, name: string): T | undefined => {
   const key = name.toLowerCase()
@@ -51,7 +46,7 @@ export type Flag =
   | 'ai' | 'measure' | 'restore' | 'compact' | 'project' | 'format' | 'check' | 'write'
   | 'json' | 'file' | 'overwrite' | 'noFail' | 'from'
 
-/** The English names of each flag, without the dashes. The first one is the name messages show. */
+/** The names of each flag, without the dashes. The first one is the name messages show. */
 const FLAGS: Record<Flag, readonly string[]> = {
   all: ['all'],
   update: ['update'],
@@ -88,12 +83,9 @@ const FLAGS: Record<Flag, readonly string[]> = {
   from: ['from'],
 }
 const VALUE_FLAGS: Partial<Record<Flag, string>> = { type: 'app', category: 'voice', where: 'ccpc', gpu: 'nvidia', vram: '8', ram: '16', os: 'win', ai: 'claude', format: 'sa', file: 'security-report.md', from: 'respostas.json' }
-const LOOKUP: Readonly<Record<string, Flag>> = {
-  ...LEGACY_FLAGS,
-  ...Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key]))),
-}
+const LOOKUP: Readonly<Record<string, Flag>> = Object.fromEntries((Object.entries(FLAGS) as [Flag, readonly string[]][]).flatMap(([key, names]) => names.map((n) => [n, key])))
 
-/** The flag as messages show it: always the English name (`--dry-run`), whatever name was typed. */
+/** The flag as messages show it: its first name (`--dry-run`), whatever name was typed. */
 export const flagName = (key: Flag): string => '--' + FLAGS[key][0]
 
 /** Flags each command accepts (help and version apply to all). */

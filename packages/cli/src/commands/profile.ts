@@ -6,15 +6,14 @@ import type { Catalog } from '@specialist-agent/core/types'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { getCatalog } from '../context.ts'
 import { cliCatalogOrNull, openController, readAi } from '../context-controller.ts'
-import { LEGACY_PROFILE_ACTIONS } from '../legacy-names.ts'
 import { CLI, c, say, tilde } from '../ui.ts'
 import { showChange } from './library.ts'
 import { exportProfile, importProfile, type ImportDeps } from './profile-share.ts'
 
 export type ProfileAction = 'pin' | 'unpin' | 'export' | 'import'
 
-/** The English subcommands and the hidden Portuguese ones; any other word is a profile name. `export` and `import` have no Portuguese name. */
-export const PROFILE_ACTIONS: Readonly<Record<string, ProfileAction>> = { ...LEGACY_PROFILE_ACTIONS, pin: 'pin', unpin: 'unpin', export: 'export', import: 'import' }
+/** The subcommands; any other word is a profile name. */
+export const PROFILE_ACTIONS: Readonly<Record<string, ProfileAction>> = { pin: 'pin', unpin: 'unpin', export: 'export', import: 'import' }
 
 /** `--format` belongs only to `export` and `--update` only to `import`. */
 export function checkProfileFlags(action: ProfileAction | undefined, flags: Flags): void {

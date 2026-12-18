@@ -5,9 +5,8 @@ import { homedir } from 'node:os'
 import { createContextController, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog } from '@specialist-agent/core/types'
 import { AIS, AI_NAME, type Ai } from 'specialist-context'
-import { UsageError, lookUp } from './args.ts'
+import { UsageError } from './args.ts'
 import { loadCliCatalog } from './context.ts'
-import { LEGACY_AI_VALUES } from './legacy-names.ts'
 
 /** The catalog the terminal has (the program's or the downloaded copy), or null when none can be read. */
 export function cliCatalogOrNull(): Catalog | null {
@@ -36,11 +35,11 @@ export const aiValues = ({ all = true, last = 'ou' }: { all?: boolean; last?: 'o
 /** The names of the AIs, from AI_NAME: "Claude Code, Cursor nem Codex". */
 export const aiNames = (last: 'ou' | 'e' | 'nem' = 'e'): string => listText(AIS.map((ai) => AI_NAME[ai]), last)
 
-/** --ai with an id of AIS or all (the Portuguese `todas` is a hidden alias of all) */
+/** --ai with an id of AIS or all */
 export function readAi(value: string | undefined): Ai | 'all' | undefined {
   if (value === undefined) return undefined
   const v = value.toLowerCase().replace(/^claude-?code$/, 'claude')
-  if (v === 'all' || lookUp(LEGACY_AI_VALUES, v) === 'all') return 'all'
+  if (v === 'all') return 'all'
   if ((AIS as readonly string[]).includes(v)) return v as Ai
   throw new UsageError(`IA desconhecida: ${value}. Use ${aiValues()}.`)
 }

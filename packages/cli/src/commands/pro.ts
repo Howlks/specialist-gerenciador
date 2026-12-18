@@ -4,14 +4,13 @@ import { join } from 'node:path'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { commandExists } from '@specialist-agent/core/node/prereqs'
 import { lookUp, type Flags } from '../args.ts'
-import { LEGACY_PRO_ACTIONS } from '../legacy-names.ts'
 import { SUPPORT_URL, buyUrl, copyPackFiles, listPacks, planPackCopy, proRepo, PRO_DIR, syncProRepo, type CopyFile, type Decision, type ProPack } from '../pro/repo.ts'
 import { BRAND, CLI, ask, c, fail, isInteractive, isYes, norm, say, tilde, wrap } from '../ui.ts'
 
 type Env = Record<string, string | undefined>
 
-/** The English subcommand and the hidden Portuguese one. */
-export const PRO_ACTIONS: Readonly<Record<string, 'install'>> = { ...LEGACY_PRO_ACTIONS, install: 'install' }
+/** The subcommands. */
+export const PRO_ACTIONS: Readonly<Record<string, 'install'>> = { install: 'install' }
 
 function printProInfo(env: Env) {
   const buy = buyUrl(env)

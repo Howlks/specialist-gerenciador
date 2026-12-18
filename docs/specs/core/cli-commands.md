@@ -44,23 +44,22 @@ R10. There is no terminal command to update a catalog item or to remove a Claude
 R11. `--help`/`-h` on any command shows that command's help and exits with 0, before checking the flags. `help` with an unknown command shows the general help.
 R12. `--version`/`-v` together with any command shows only the version and exits with 0, before checking the flags and arguments: the command does not run. `--help` wins (R11).
 R13. `--` ends the flags: the rest becomes arguments. A short flag is only `-` plus one letter (`-h`, `-v`, `-y`); `-abc` becomes an argument.
-R14. Short forms: `-y` is `--yes`, `-h` is `--help` and `-v` is `--version`. No other flag has a second name, apart from the hidden ones of R21. Messages always show the English name, also when the flag was typed with a hidden name.
+R14. Short forms: `-y` is `--yes`, `-h` is `--help` and `-v` is `--version`. No other flag has a second name. Messages show the long name, also when the short one was typed.
 R15. `catalog` with a single term and without `--type`, `--category` or `--where`: an item id shows the details; a pack id (or `combo:<id>`) shows the combo. Otherwise, it lists. `--os` only changes the details.
 R16. `agent` without an action runs `status`; `remove` is an alias of `uninstall`. The name shown is `uninstall` because 3.2.0 already accepts it, so the same command also works on an agent that has not updated yet. `library` without an action lists; `add` is an alias of `store`. Unknown action: usage and exit 1.
 R17. `--update` on `catalog`, `combos`, `install`, `project` and `report` downloads the new catalog before running.
 R18. With Node older than 20, exits with 1 before reading the arguments.
 R19. `--project` only works on `library router`. On `store`, `return`, `list` or without an action, it is a usage error (`--project só serve para … library router`) and exits with 1, before reading or changing anything.
 R20. `catalog <id> --os <outro>` shows the steps as if Homebrew were installed and every other program were missing (`packages/cli/src/commands/catalog.ts:131`).
-R21. Commands, subcommands and flags are in English, and so are the fixed values of `--ai` (R4). The Portuguese names of earlier versions (`abrir`, `agente iniciar --fundo`, `biblioteca guardar`, `--simular`, `--ia todas`...) are hidden aliases of the English ones, kept only for installs made before this version: the 3.2.0 shortcuts, autostart and Apps entry, the installers published before it and old notes still call them. They live in `packages/cli/src/legacy-names.ts` and nowhere else. They never show: not in the help, the errors, the suggestions, the docs, the site or the manager window, and nothing the package writes runs them (shortcuts, `.desktop` files, launchd plists, the registry protocol handler, the installers, the workflows and the scripts use the English names). A new command, subcommand or flag gets only an English name.
+R21. Commands, subcommands and flags are in English, and so are the fixed values of `--ai` (R4). The Portuguese names of earlier versions (`abrir`, `agente iniciar --fundo`, `instalar`, `--sim`, `--ia todas`...) are gone, with no alias (`planned/english-names.md` R27): typed, they are an unknown command (R6), action or flag (R2), and a 3.2.0 shortcut, autostart or Apps entry that runs one fails. A new command, subcommand or flag gets only an English name.
 
 ## Files
 
 - `packages/cli/src/main.ts:5` — Node version and unexpected error
-- `packages/cli/src/args.ts:15` — commands and English aliases; `:34` every accepted name; `:49` flag names; `:86` flags per command
-- `packages/cli/src/legacy-names.ts:14` — the hidden Portuguese names (R21)
+- `packages/cli/src/args.ts:13` — `COMMANDS`, every command name and alias; `:50` — `FLAGS`, the flag names; `:92` — `ALLOWED`, flags per command
 - `packages/cli/src/run.ts:93` — dispatch, help, version and error handling
 - `packages/cli/src/help.ts:220` — help texts
-- `packages/cli/src/commands/library.ts:68` — `--project` only on the router
+- `packages/cli/src/commands/library.ts:67` — `--project` only on the router
 - `packages/cli/src/commands/` — one file per command, except `mcp` (`packages/cli/src/mcp/server.ts`), `help` and `version` (in `run.ts`); `item-lines.ts` is a helper
 
 ## Tests
@@ -70,11 +69,10 @@ R21. Commands, subcommands and flags are in English, and so are the fixed values
 - `packages/cli/test/controller.test.ts:38-46` — `checkFlags` and `--ai`; the `describe` of `more-ais-and-manifest.md` — `--ai` values outside `AIS` (R4)
 - `packages/cli/test/project.test.ts` — `project` and its flags
 - `packages/cli/test/report.test.ts` — `report` and its flags; an argument after `report` exits with 1 (R1, R8)
-- `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `--project` outside the router (R19)
+- `packages/cli/test/flags-and-errors.test.ts` — `-v` together with a command, `-h` wins over `-v` (R12); `instalar` and `--sim` unknown (R21); `--project` outside the router (R19)
 - `packages/cli/test/geo-ask.test.ts` — `geo` reads its own arguments and never echoes them, also through `main.ts` (R1, `cli-geo-ask.md`)
 - `packages/cli/test/skill.test.ts` — `skill` and its flags; an unknown action, two folders, a folder with `--ai`, `--project` without `--ai` and a flag of another command exit with 1 (R1, `create-skill.md`)
 - `packages/cli/test/remove.test.ts` and `packages/cli/test/install-ai.test.ts` — `remove` and `install --ai` (R1, R4, R10)
-- `packages/cli/test/legacy-names.test.ts` — every Portuguese name reaches its English command, subcommand or flag; none shows in the help of any command or in the errors, also when typed (R14, R21)
 - No test: exit 1 for a flag of another command, `--`.
 
 ## Known failures

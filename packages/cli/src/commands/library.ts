@@ -4,7 +4,6 @@ import type { ContextController } from '@specialist-agent/core/node/context-cont
 import { AI_NAME, formatTokens, type Ai, type ChangeResult, type ContextItem } from 'specialist-context'
 import { UsageError, flagText, lookUp, type Flags } from '../args.ts'
 import { openController, readAi } from '../context-controller.ts'
-import { LEGACY_LIBRARY_ACTIONS } from '../legacy-names.ts'
 import { CLI, c, say, tilde, wrap } from '../ui.ts'
 
 const names = (list: readonly ContextItem[], max = 12) => {
@@ -49,9 +48,8 @@ function list(ctl: ContextController, ais: readonly Ai[]): number {
 
 export type LibraryAction = 'store' | 'return' | 'router' | 'list'
 
-/** The English actions (`add` is an English alias of `store`) and the hidden Portuguese ones. */
+/** The actions (`add` is an alias of `store`). */
 export const LIBRARY_ACTIONS: Readonly<Record<string, LibraryAction>> = {
-  ...LEGACY_LIBRARY_ACTIONS,
   store: 'store', add: 'store',
   return: 'return',
   router: 'router',

@@ -20,7 +20,7 @@ R9. The package publishes only `dist`, `README.md` and `LICENSE`. The executable
 R10. Declared license: `MIT AND CC-BY-4.0 AND OFL-1.1`. `publishConfig`: `access: public`, `provenance: true`.
 R11. The package requires Node 20 or newer. The repository, for development, requires Node 22.22 or newer.
 R12. The terminal finds the catalog in `dist/catalog.json`; running from source, it uses the root `catalog/catalog.json`. A downloaded copy in `~/.specialist-agent/catalog.json` takes precedence when its `updatedAt` is equal or greater; a broken copy causes a warning and the terminal keeps the package's (details in `core/catalog-validate-download.md`, R9 and R10).
-R13. `npm run app` runs `scripts/data.mjs`, then `package.mjs`, and opens `dist/specialist-agent.mjs abrir`. Without `--instalar`, it passes `SA_SEM_INSTALAR=1`. It stops at the first step that fails.
+R13. `npm run app` runs `scripts/data.mjs`, then `package.mjs`, and opens `dist/specialist-agent.mjs open`. Without `--install`, it passes `SA_SEM_INSTALAR=1`. It stops at the first step that fails.
 R14. `__SA_SPONSORS__` is the login of `funding.githubSponsors` only when `pro.enabled === true` and the login matches `^[A-Za-z0-9-]{1,39}$`; otherwise, empty text.
 R15. `__SA_FEED__` is `buildAppFeed({ config })`, with `generatedAt` equal to the build time. The agent package only goes in with a Release URL of `Howlks/specialist-gerenciador` or `HerbertJulio/specialist-agent` (old name, owner transition) ending in `.tgz` and a 64-hex sha256; otherwise `url` and `sha256` are empty. `Howlks/specialist-agent` is another repository and is refused.
 R16. esbuild strips the license comments (`legalComments: 'none'`) from the three files of R4, not only from the window.

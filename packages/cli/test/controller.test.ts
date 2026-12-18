@@ -324,8 +324,11 @@ describe("the manager's router and connector over the library", { timeout: 30000
     const ctl = createContextController({ home: fakeHome.home, project: null, env: {}, os: 'linux', catalog: null })
     const texts = ctl.recommendations(ctl.context(['claude'])).map((r) => r.text)
     expect(texts).toContain('O conector do Specialist Agent roda sem --compact: as respostas dele saem mais longas.')
-    write(join(fakeHome.home, '.claude.json'), { mcpServers: { 'specialist-agent': { type: 'stdio', command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compacto'] } } })
+    write(join(fakeHome.home, '.claude.json'), { mcpServers: { 'specialist-agent': { type: 'stdio', command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compact'] } } })
     expect(ctl.recommendations(ctl.context(['claude'])).map((r) => r.text).join()).not.toMatch(/--compact/)
+    // The Portuguese --compacto is no longer a flag (english-names.md R27): it counts as no --compact.
+    write(join(fakeHome.home, '.claude.json'), { mcpServers: { 'specialist-agent': { type: 'stdio', command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compacto'] } } })
+    expect(ctl.recommendations(ctl.context(['claude'])).map((r) => r.text)).toContain('O conector do Specialist Agent roda sem --compact: as respostas dele saem mais longas.')
   })
 })
 

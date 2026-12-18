@@ -1,5 +1,5 @@
-// Flags and errors of the terminal commands: --version together with a command, --project outside the router,
-// an agent error in rollback and the MCP connector with the core targets. Nothing really runs.
+// Flags and errors of the terminal commands: --version together with a command, the Portuguese names of earlier
+// versions refused, --project outside the router, an agent error in rollback and the MCP connector with the core targets. Nothing really runs.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { advancedPacksFor, indexCatalog } from '@specialist-agent/core/catalog'
 import { encodeSetup } from '@specialist-agent/core/codes'
@@ -45,6 +45,17 @@ describe('--version together with a command', () => {
   it('--help beats --version', async () => {
     expect(await run(['catalog', '-v', '-h'])).toBe(0)
     expect(output.length).toBeGreaterThan(1)
+  })
+})
+
+describe('the Portuguese names of earlier versions are unknown (english-names.md R27)', () => {
+  it('instalar is an unknown command and --sim an unknown flag, with nothing installed', async () => {
+    expect(await run(['instalar', 'ollama'])).toBe(1)
+    expect([...errors, ...output].join('\n')).toContain('Comando desconhecido: instalar')
+    errors = []
+    output = []
+    expect(await run(['install', 'ollama', '--sim'])).toBe(1)
+    expect([...errors, ...output].join('\n')).toContain('Opção desconhecida: --sim')
   })
 })
 

@@ -15,7 +15,7 @@ The npm package `specialist-agent`: the terminal, the MCP connector, the local a
 ## Where things are
 
 - A command: its file in `src/commands/` (the MCP connector in `src/mcp/`), its arguments in `src/args.ts`, its dispatch in `src/run.ts`, its help in `src/help.ts`. The agent's install, shortcuts and autostart are in `src/agent/`.
-- `src/legacy-names.ts`: the Portuguese names of earlier versions, as hidden aliases only. A new command or flag gets only an English name.
+- Commands, subcommands and flags have English names only, with no Portuguese alias (`docs/specs/core/cli-commands.md` R21).
 
 ## Watch out
 
