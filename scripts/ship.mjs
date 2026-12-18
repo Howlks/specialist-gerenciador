@@ -3,7 +3,7 @@
 // It refuses a pull request with a failing, pending or missing check, or one that does not follow the pull request
 // policy as GitHub has it at that moment (scripts/pr-policy.mjs), merges exactly the commit that was checked,
 // follows the runs the merge starts ("Validate", "Release", "Publish site") and ends with the live check.
-// It approves nothing: the `lancar` and `npm` environments of "Release" wait for the owner. The one thing it asks
+// It approves nothing: the `release` and `npm` environments of "Release" wait for the owner. The one thing it asks
 // GitHub to do again is a run whose job no runner ever took: that is not a failure of the change.
 //
 // Usage:

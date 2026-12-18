@@ -9,12 +9,12 @@ The project package leaves the Release signed by the release run itself and with
 ## Rules
 
 **Release**
-R1. In the `lancar` job, after `npm pack` and `SHA256SUMS.txt`, the workflow creates the provenance attestation of the `.tgz` (`actions/attest-build-provenance`) and puts in the Release the file `specialist-agent-<versão>.tgz.sigstore.json`, next to the `.tgz` and `SHA256SUMS.txt`. Only the `lancar` job gets `id-token: write` and `attestations: write`; the action is pinned by commit (`operations/supply-chain.md` R10a). Changes `supply-chain.md` R10d and R13, and `operations/versioning-and-release.md` R11 and R16.
+R1. In the `release` job, after `npm pack` and `SHA256SUMS.txt`, the workflow creates the provenance attestation of the `.tgz` (`actions/attest-build-provenance`) and puts in the Release the file `specialist-agent-<versão>.tgz.sigstore.json`, next to the `.tgz` and `SHA256SUMS.txt`. Only the `release` job gets `id-token: write` and `attestations: write`; the action is pinned by commit (`operations/supply-chain.md` R10a). Changes `supply-chain.md` R10d and R13, and `operations/versioning-and-release.md` R11 and R16.
 R2. `packages/cli/scripts/package.mjs` writes `dist/sbom.cdx.json`, CycloneDX in JSON: the package `specialist-agent@<versão>` and, per component, `name`, `version`, `purl` and `licenses` of each `node_modules` package that went into some bundle (the three from esbuild and the window's), plus each `OFL-*.txt` font with its license. A package that only runs at build time (`esbuild`, `vite`, `vitest`) is not included. `dist/licencas/TERCEIROS.txt` comes from the same list, and no longer from a fixed `react`, `react-dom` and `scheduler`. Changes `core/packaging.md` R6 and R7.
 R3. The Release also carries `specialist-agent-<versão>.sbom.cdx.json`, an exact copy of `package/dist/sbom.cdx.json` from the `.tgz`, with its line in `SHA256SUMS.txt`. The `npm` job downloads the SBOM too, so `sha256sum -c` keeps checking every line, and publishes the same `.tgz` (changes `versioning-and-release.md` R12).
 
 **Check in the agent**
-R4. After checking the sha256 (`manager/agent-self-update.md` R7) and before opening the `.tgz`, the agent downloads `<url do pacote>.sigstore.json` (same address rule, up to 1 MB, 15 s) and checks it with the `sigstore` library (new dependency, exact version published 7 days ago or more, bundled in the agent), which brings Sigstore's TUF trust root and keeps it in `~/.specialist-agent/confianca/`: valid chain; issuer `https://token.actions.githubusercontent.com`; repository `Howlks/specialist-gerenciador`; workflow `.github/workflows/lancar-versao.yml`; sha256 of the attestation equal to that of the downloaded file. Any failure: `error`, nothing extracted, `versions/<v>.downloading` deleted (R9 there). It only reads and writes in the version folder and in `confianca/` (`manager/files-on-disk.md` R1 gets this folder).
+R4. After checking the sha256 (`manager/agent-self-update.md` R7) and before opening the `.tgz`, the agent downloads `<url do pacote>.sigstore.json` (same address rule, up to 1 MB, 15 s) and checks it with the `sigstore` library (new dependency, exact version published 7 days ago or more, bundled in the agent), which brings Sigstore's TUF trust root and keeps it in `~/.specialist-agent/confianca/`: valid chain; issuer `https://token.actions.githubusercontent.com`; repository `Howlks/specialist-gerenciador`; workflow `.github/workflows/release.yml`; sha256 of the attestation equal to that of the downloaded file. Any failure: `error`, nothing extracted, `versions/<v>.downloading` deleted (R9 there). It only reads and writes in the version folder and in `confianca/` (`manager/files-on-disk.md` R1 gets this folder).
 R5. Without the `.sigstore.json` file (error response) or with no response from Sigstore, the result is `error`, with no unsigned download. `current.json` does not change and the version in use stays.
 R6. `AppUpdateState` (`apps/manager/src/shared/types.ts:317`) gets `motivo`: `sha256`, `assinatura`, `sem-assinatura`, `sem-rede` or `null`, filled only on `error`. The banner and the Settings line show the reason text, in pt and en (changes `agent-self-update.md` R4 and R12).
 R7. The installers `install.sh` and `install.ps1`, `npx` and the manual mode do not change: the first install still relies only on the sha256 (`supply-chain.md` R14). `README.md` (Install section, in both languages) teaches how to check the downloaded `.tgz` with `gh attestation verify <arquivo> --repo Howlks/specialist-gerenciador`. Changes `supply-chain.md` R14.
@@ -34,7 +34,7 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 
 ## Files
 
-- `.github/workflows/lancar-versao.yml:124-197` — attestation step, `lancar` job permissions, Release files (R1, R3); `:219-225` — the `npm` job (R3)
+- `.github/workflows/release.yml:124-197` — attestation step, `release` job permissions, Release files (R1, R3); `:219-225` — the `npm` job (R3)
 - `packages/cli/scripts/package.mjs:79` — SBOM and `TERCEIROS.txt` from the same list (R2)
 - `apps/manager/src/agent/update.ts:103-128` — check between the sha256 and the extraction (R4, R5); `apps/manager/src/agent/signing.ts` (new) — downloads the `.sigstore.json`, checks it and stores the root in `confianca/` (R4, R12); `apps/manager/package.json` — the `sigstore` library (R4)
 - `apps/manager/src/agent/agent-package.ts:19` — address rule, also for the `.sigstore.json` (R4)
@@ -51,8 +51,8 @@ R14. A later stage signs the catalog itself: `catalog/catalog.json` gets a signa
 
 ## Known failures
 
-- The package only has a sha256, generated in the same run as the file (job `pacote`, `.github/workflows/lancar-versao.yml:90`) and written to the feed by the `lancar` job (`:183`): `apps/manager/src/agent/update.ts:111`.
-- The `lancar` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=ligado` (`.github/workflows/lancar-versao.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
+- The package only has a sha256, generated in the same run as the file (job `package`, `.github/workflows/release.yml:90`) and written to the feed by the `release` job (`:183`): `apps/manager/src/agent/update.ts:111`.
+- The `release` job has only `contents: write` and the `npm` job, published with provenance, only runs with `SA_NPM=on` (`.github/workflows/release.yml:35`, `:203`): the Release's `.tgz` has no attestation today.
 - `queryPackage` only reads `dist-tags` and `time` from the registry (`scripts/security.mjs:66-68`); `security` does not carry the packages (`scripts/public-catalog.mjs:16`).
 - The package has no SBOM. `TERCEIROS.txt` already comes from the modules both builds report (`packages/cli/scripts/package.mjs:79`), the list the SBOM can reuse.
 - The update error does not say the reason (`apps/manager/src/agent/update.ts:126`).

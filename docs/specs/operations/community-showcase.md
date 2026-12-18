@@ -20,13 +20,13 @@ R9. The edit history comes from the GraphQL API, which requires `GITHUB_TOKEN`. 
 R10. Reads up to 5 pages of 50 issues. From each one: all its labels (the first 100, the most GitHub allows on an issue), the last 50 edits of the text and the last 100 label and title change events.
 R11. Output: `{ version: 1, packs: [{ number, title, author, url, createdAt, items }] }`, from the highest number to the lowest. `createdAt` goes out as `AAAA-MM-DD` (empty if the date does not have that format) and an invalid `number` becomes 0.
 **Action**
-R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMACAO=ligada`. "Run workflow" always runs.
+R12. Triggers: an issue with the `pack` label that changes (label, edit, close, reopen), cron `23 8 * * *` and "Run workflow". Removing the `pack` label also triggers it, so the pack leaves the showcase on that run. Issue and cron runs only happen with `SA_AUTOMATION=on`. "Run workflow" always runs.
 R13. An edit to an approved issue by someone without write permission: `scripts/github.mjs back-to-review` removes the approval label under either name, adds `in-review` (was `em-analise`) and comments in English, then in Portuguese.
 R14. The issue data reaches the script through an environment variable, never pasted into the command.
 R15. If `data/community.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
-R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
+R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `community`, without canceling the run in progress.
 R17. The repository it reads comes from `community.repository` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
-R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
+R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMATION=on`, even if the showcase ran through "Run workflow" and even without a change in the file.
 R19. On every run, the Action ensures the `pack`, `approved` and `in-review` labels, with a fixed color and an "English · Português" description, renaming an old Portuguese label in place (`scripts/github.mjs labels`, `github-surfaces.md` R2).
 R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.
 
@@ -42,8 +42,8 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 - `packages/core/src/community.ts` — `GITHUB_LOGIN`, `readCommunityPacks` and `buildCommunityFeed` (R21, R22)
 - `scripts/data.mjs` — `shownPacks` and the write of `catalog/community.json` (R22)
 - `apps/web/src/app/community.json/route.ts` — the `/community.json` route (R22)
-- `.github/workflows/comunidade.yml` — Action; `:69` — rebase and single retry before the push (R15)
-- `.github/workflows/publicar-site.yml:13` — publishing after the showcase
+- `.github/workflows/community.yml` — Action; `:69` — rebase and single retry before the push (R15)
+- `.github/workflows/publish-site.yml:13` — publishing after the showcase
 - `.github/ISSUE_TEMPLATE/pack.yml` — form
 - `data/community.json` — showcase (0 packs today)
 - `docs/COMMUNITY.md` — how to turn on Discussions, giscus and support
@@ -57,4 +57,4 @@ R22. The data build writes `catalog/community.json` and the site serves it as `/
 
 ## Known failures
 
-- The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMACAO=ligada` (R12), which does not exist yet: an approved pack only reaches `data/community.json` through "Run workflow".
+- The repository is public and has issues, but issue and cron runs only happen with `SA_AUTOMATION=on` (R12), which does not exist yet: an approved pack only reaches `data/community.json` through "Run workflow".

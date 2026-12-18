@@ -18,14 +18,14 @@ R7. Response 403, 429 or 5xx: waits `retry-after` (or 2 s times the attempt) and
 R8. Repository not found: keeps the old data and goes into the "Não encontrados" report. A repository never seen before gets no entry, so the build validation stops until the `repo` field is fixed (`operations/catalog-validation.md` R4).
 R9. A field that did not come keeps the old value; a field that came null becomes null (a license removed, no main language). Support in the REST search does not come, so it keeps the old value.
 R10. `archived` is only written when it is true.
-R11. The report in the log shows: the 8 biggest known star gains of the week (R21), the newly archived (that were not before), the renamed, the not found and the gains far above the usual pace (R23). With `--revisar <file>`, the renamed, newly archived, not found and far above the pace go to that file as a checkbox list; nothing is written when there is none.
+R11. The report in the log shows: the 8 biggest known star gains of the week (R21), the newly archived (that were not before), the renamed, the not found and the gains far above the usual pace (R23). With `--review <file>`, the renamed, newly archived, not found and far above the pace go to that file as a checkbox list; nothing is written when there is none.
 R12. `updatedAt` is the date of the day (YYYY-MM-DD).
 
 **"Update catalog" Action**
-R13. Trigger: cron `17 9 * * 1` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`.
-R14. Steps: `npm ci`, `update.mjs --revisar`, `security.mjs`, `build.mjs`, `npm test`. Only when the tests pass and `git diff` sees a change in a tracked file, it commits `data/stats.json`, `data/security.json` and `catalog/` and pushes straight to the branch, with no pull request (`operations/supply-chain.md` R17).
-R15. Permissions: `contents: write`, `issues: write`. 45-minute limit. "Publish site" runs after it only if it ended with success and `SA_AUTOMACAO=ligada`. When the review file is not empty, it closes the open lists of earlier weeks, found by their title, new ("Catalog review · Revisar no catálogo") or old ("Revisar no catálogo (dd/mm/aaaa)"), with a comment, and opens "Catalog review · Revisar no catálogo (YYYY-MM-DD)" with the `curation` label (`scripts/github.mjs weekly-list review`, `github-surfaces.md` R4). The section headings are English first.
-R16. Concurrency group `catalogo`, without canceling the run in progress. Runs with Node 24.
+R13. Trigger: cron `17 9 * * 1` and "Run workflow". It only runs on its own with `SA_AUTOMATION=on`.
+R14. Steps: `npm ci`, `update.mjs --review`, `security.mjs`, `build.mjs`, `npm test`. Only when the tests pass and `git diff` sees a change in a tracked file, it commits `data/stats.json`, `data/security.json` and `catalog/` and pushes straight to the branch, with no pull request (`operations/supply-chain.md` R17).
+R15. Permissions: `contents: write`, `issues: write`. 45-minute limit. "Publish site" runs after it only if it ended with success and `SA_AUTOMATION=on`. When the review file is not empty, it closes the open lists of earlier weeks, found by their title, new ("Catalog review · Revisar no catálogo") or old ("Revisar no catálogo (dd/mm/aaaa)"), with a comment, and opens "Catalog review · Revisar no catálogo (YYYY-MM-DD)" with the `curation` label (`scripts/github.mjs weekly-list review`, `github-surfaces.md` R4). The section headings are English first.
+R16. Concurrency group `catalog`, without canceling the run in progress. Runs with Node 24.
 
 **When the fetch fails**
 R17. If the REST search also fails (error status after the retries), the script stops with an error and does not write `data/stats.json`.
@@ -45,8 +45,8 @@ R23. A gain far above the usual pace goes to curation: `weekGain` of at least `S
 - `scripts/update.mjs:140` — `SPIKE_MIN`; `:148` — `usualPace` (R23)
 - `scripts/update.mjs:225` — `main`, fallback through the REST search and the review file
 - `scripts/public-catalog.mjs` — `buildPublicCatalog`, `weekGain` to `trending` (R22)
-- `.github/workflows/atualizar-catalogo.yml` — Action
-- `.github/workflows/publicar-site.yml:33` — condition to publish after the Action
+- `.github/workflows/update-catalog.yml` — Action
+- `.github/workflows/publish-site.yml:33` — condition to publish after the Action
 
 ## Tests
 
@@ -55,6 +55,6 @@ R23. A gain far above the usual pace goes to curation: `weekGain` of at least `S
 
 ## Known failures
 
-- `weekGain` is the gain since the previous run, not over exactly 7 days. The Action only runs on its own with `SA_AUTOMACAO=ligada` (R13): while the runs are manual, a gain can cover several weeks, and the pace check of R23 sees it as one week's jump.
-- The build publishes `trending` whatever the age of `updatedAt`. If the Action stops (`SA_AUTOMACAO` off, a failing run), "Em alta na semana" keeps sorting by the last gain it knows, from weeks or months before, still labeled as this week. The build does not drop an old gain by date on purpose: `catalog/catalog.json` is versioned and the test requires it to equal the generated output (`operations/data-pipeline.md` R21), so a rule that reads the build date would make the same commit pass one day and fail eleven days later. A fix would hide an old gain where it is read, from the catalog's `updatedAt`, in the shared sort order.
+- `weekGain` is the gain since the previous run, not over exactly 7 days. The Action only runs on its own with `SA_AUTOMATION=on` (R13): while the runs are manual, a gain can cover several weeks, and the pace check of R23 sees it as one week's jump.
+- The build publishes `trending` whatever the age of `updatedAt`. If the Action stops (`SA_AUTOMATION` off, a failing run), "Em alta na semana" keeps sorting by the last gain it knows, from weeks or months before, still labeled as this week. The build does not drop an old gain by date on purpose: `catalog/catalog.json` is versioned and the test requires it to equal the generated output (`operations/data-pipeline.md` R21), so a rule that reads the build date would make the same commit pass one day and fail eleven days later. A fix would hide an old gain where it is read, from the catalog's `updatedAt`, in the shared sort order.
 - Until the first run after this rule, `data/stats.json` has no `weekGain`, so no item has `trending` and the "Em alta na semana" order falls back to stars for every item (`core/filters-and-search.md` R16).

@@ -15,7 +15,7 @@ R4. Each entry has `date` (the run day, `AAAA-MM-DD` in UTC), `kind`, `id` and `
 R5. Without a stored snapshot (no file, or a file without `snapshot`), the script stores the snapshot and writes no entry. The file is only rewritten when the snapshot or the entries change, so a run with nothing new leaves no diff. Items in another order in `data/catalog.json` are no change: the comparison ignores the order of ids and keys.
 R6. File: `{ version: 1, snapshot: { <id>: { name, seal, version, archived, stale } }, entries: [...] }`. It is a new contract, so its keys are in English. A `data/changes.json` with invalid JSON stops the script with exit code 1, and nothing is written.
 R7. The comparison is pure and exported for the weekly newsletter (`operations/weekly-newsletter.md`): `snapshotOf(publicCatalog)`, `compareSnapshots(before, after, date)` and `compareCatalogs(oldPublicCatalog, newPublicCatalog, date)`, where each public catalog carries its seals (`security`); `nextChanges(stored, snapshot, date)` gives the next file.
-R8. It runs in "Update catalog", after the security read and before the catalog build, and in the `varrer` job of "Catalog security", after the read; both add `data/changes.json` to their commit. An item added or edited by a merge shows in the feed on the next of these runs, with that run's date.
+R8. It runs in "Update catalog", after the security read and before the catalog build, and in the `scan` job of "Catalog security", after the read; both add `data/changes.json` to their commit. An item added or edited by a merge shows in the feed on the next of these runs, with that run's date.
 
 **The feed**
 R9. `/feed.xml` is RSS 2.0, built at site build time from `data/changes.json` (`changesFeedXml`): channel title `<marca> · Mudanças no catálogo`, link `<url>/explore`, `atom:link` `rel="self"` to `<url>/feed.xml`, language `pt-BR`, and the newest entry's date as the channel `pubDate` and `lastBuildDate`, so the same data gives the same file.
@@ -29,7 +29,7 @@ R13. No text of the feed says "seguro", "segura", "safe" or "secure".
 - `scripts/changes.mjs:21` — `snapshotOf`; `:37` — `compareSnapshots`; `:59` — `compareCatalogs`; `:74` — `nextChanges`; `:83` — `readStored` (R1 to R7)
 - `data/changes.json` — the snapshot and the entries
 - `package.json` — script `changes`
-- `.github/workflows/atualizar-catalogo.yml` and `.github/workflows/seguranca.yml` — where it runs (R8)
+- `.github/workflows/update-catalog.yml` and `.github/workflows/catalog-security.yml` — where it runs (R8)
 - `apps/web/src/features/files/changes-feed.ts:79` — `changesFeedXml` (R9 to R11, R13)
 - `apps/web/src/app/feed.xml/route.ts` — the `/feed.xml` route
 - `apps/web/src/app/(site)/layout.tsx` — the `alternate` link (R12)
@@ -42,4 +42,4 @@ R13. No text of the feed says "seguro", "segura", "safe" or "secure".
 
 ## Known failures
 
-- The robots only run on their own with `SA_AUTOMACAO=ligada` (`operations/gates-and-secrets.md` R1), which does not exist yet: until then the feed only moves through "Run workflow" or `npm run changes` committed by hand.
+- The robots only run on their own with `SA_AUTOMATION=on` (`operations/gates-and-secrets.md` R1), which does not exist yet: until then the feed only moves through "Run workflow" or `npm run changes` committed by hand.

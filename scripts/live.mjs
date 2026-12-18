@@ -17,7 +17,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The branch the product is released from. */
 export const BRANCH = "v3";
 /** The workflow that publishes the site. */
-export const SITE_WORKFLOW = "publicar-site.yml";
+export const SITE_WORKFLOW = "publish-site.yml";
 const USAGE = "Usage: node scripts/live.mjs [--site <commit>]";
 
 const exec = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

@@ -87,7 +87,7 @@ test("--site: the last \"Publish site\" run of that commit ended in success", ()
   const r = checkSite("e7f30e5", { run: ok.run });
   assert.equal(r.ok, true);
   assert.deepEqual(r.lines, ["site  e7f30e51d  success  https://example.test/run/1", "Live: the site was published for e7f30e51d."]);
-  assert.deepEqual(ok.calls, ["git rev-parse --verify e7f30e5^{commit}", `gh run list --workflow publicar-site.yml --commit ${SHA} --limit 1 --json status,conclusion,url`]);
+  assert.deepEqual(ok.calls, ["git rev-parse --verify e7f30e5^{commit}", `gh run list --workflow publish-site.yml --commit ${SHA} --limit 1 --json status,conclusion,url`]);
 
   const failed = checkSite(SHA, { run: fakeRun({ runs: [{ status: "completed", conclusion: "failure", url: "u" }] }).run });
   assert.equal(failed.ok, false);

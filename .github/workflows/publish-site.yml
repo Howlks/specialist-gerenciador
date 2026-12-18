@@ -3,7 +3,7 @@ name: Publish site · Publicar o site
 # Builds the site (apps/web) and publishes it to GitHub Pages (branch gh-pages), which serves specialistagent.com.br.
 # Runs when the site or the data change, after the weekly bot, the showcase and the tips, on every released version
 # and when you ask. Free in a public repository.
-# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 # When called by "Release", it follows that workflow's gate (the event is the same as the caller's).
 # The build reads the Discussions categories with GITHUB_TOKEN (discussions: read), so the community page links to each
@@ -33,9 +33,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  publish:
     name: Publish site · Publicar o site
-    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on') && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -47,14 +47,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # MANUTENCAO=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/maintenance.json
+      # SA_MAINTENANCE=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/maintenance.json
       # has "enabled": true). It holds when "Release" calls this workflow too; the tests never set it.
       # SA_GOOGLE_PICKER_KEY: the Google Picker browser key, a repository variable (never in the repository); empty keeps
       # "Salvar no Google Drive" and "Abrir um pack do Drive" hidden (docs/specs/site/drive-share.md R1).
       - name: Build the data and the site · Gerar os dados e o site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MANUTENCAO: "1"
+          SA_MAINTENANCE: "1"
           SA_GOOGLE_PICKER_KEY: ${{ vars.SA_GOOGLE_PICKER_KEY }}
         run: npm run build
       - name: Check the site has the domain and the home page · Conferir que o site tem o domínio e a página inicial

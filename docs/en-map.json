@@ -384,9 +384,8 @@
   },
   "keep": {
     "note": "These stay Portuguese in the English docs because they are public contracts. Write them in code spans or quotes exactly as they are. Code identifiers and repository paths quoted in docs follow the code: they change only when the code itself is renamed (the rename maps are in docs/renames).",
-    "issueLabels": ["pack", "approved", "in-review", "curation", "claim", "videos", "bug", "dica", "risco"],
-    "scriptFlags": ["--aplicar", "--falhar-em-risco", "--forcar", "--notas", "--removido", "--so", "--tipo"],
-    "envVars": ["SA_AUTOMACAO", "SA_NPM", "SA_DEMO__*", "SA_DISCORD_WEBHOOK", "SA_FEED__*", "SA_GOOGLE_CLIENT_ID__*", "SA_GOOGLE_DESKTOP_SECRET", "SA_GOOGLE_SECRET__*", "SA_HOME", "SA_NO_NET", "SA_SITE", "SA_SPONSORS__*", "ligado", "ligada"],
+    "issueLabels": ["pack", "approved", "in-review", "curation", "claim", "videos", "bug"],
+    "envVars": ["SA_AUTOMATION", "SA_NPM", "SA_DEMO__*", "SA_DISCORD_WEBHOOK", "SA_FEED__*", "SA_GOOGLE_CLIENT_ID__*", "SA_GOOGLE_DESKTOP_SECRET", "SA_GOOGLE_SECRET__*", "SA_HOME", "SA_NO_NET", "SA_SITE", "SA_SPONSORS__*", "SA_VIDEOS"],
     "jsonKeys": ["parado", "novo"],
     "homeFiles": ["registry.json", "~/SpecialistAgent/", "Para a web/"],
     "i18nKeys": ["seal.r3", "toast.setupLink"],

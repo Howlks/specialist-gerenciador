@@ -23,7 +23,7 @@ R11. With no new candidate, the script exits with 0 and no text: the Action does
 R12. Waits 2.2 s between searches. A search with an error is recorded in the log and skipped; when there are candidates, the issue also says how many searches failed and their themes. The token (`GITHUB_TOKEN` or `GH_TOKEN`) is optional: without it, the search goes unauthenticated.
 
 **"Discover projects" Action**
-R13. Trigger: cron `41 10 * * 4` and "Run workflow". It only runs on its own with `SA_AUTOMACAO=ligada`. Uses Node 24.
+R13. Trigger: cron `41 10 * * 4` and "Run workflow". It only runs on its own with `SA_AUTOMATION=on`. Uses Node 24.
 R14. Ensures the `curation` label (renaming the old `curadoria` in place) and opens the issue "Weekly candidates · Candidatos da semana (YYYY-MM-DD)" (`scripts/github.mjs weekly-list candidates`, `github-surfaces.md` R4). The body is English first, the topic headings too.
 R15. Permissions: `contents: read`, `issues: write`. 10-minute limit.
 
@@ -48,8 +48,8 @@ R24. The entry bar (500 stars; mods, plugins and skills earlier, `docs/CURATION.
 - `scripts/validate.mjs:47` — advanced use rule
 - `packages/core/src/filters.ts:449` — new projects hidden and support filter on the site
 - `packages/cli/src/commands/catalog.ts:41` — new projects hidden in the terminal
-- `.github/workflows/descobrir-projetos.yml` — Action
-- `.github/ISSUE_TEMPLATE/suggest-project.yml` — suggestion by issue; `.github/workflows/propor-projeto.yml` and `scripts/propose.mjs` — its reading (R19)
+- `.github/workflows/discover-projects.yml` — Action
+- `.github/ISSUE_TEMPLATE/suggest-project.yml` — suggestion by issue; `.github/workflows/propose-project.yml` and `scripts/propose.mjs` — its reading (R19)
 - `scripts/github.mjs` — the label and the weekly list (R14, R22)
 - `data/ignored.json` — list of rejected projects (empty today)
 

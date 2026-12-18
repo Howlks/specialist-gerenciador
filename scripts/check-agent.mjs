@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Checks the real install of Specialist Agent (the "Install test" Action runs this after the installer).
-// Usage: node scripts/check-agent.mjs [--removido] [--node=sistema|proprio]
+// Usage: node scripts/check-agent.mjs [--removed] [--node=system|own]
 //   no flag: the agent is running only on 127.0.0.1, serves the window with CSP, the API rejects whoever lacks the code,
 //              the single-use entry code works, and the shortcuts, the autostart, the specialist-agent:// links and
 //              (Windows) the bin folder in the user PATH exist;
-//   --node=proprio: the installer downloaded its own Node, and the running agent and the terminal command use it;
-//   --node=sistema: the same, with a usable system Node on the PATH: the agent and the terminal command do not use it;
-//   --removido: after "agent uninstall --all-data", the whole ~/.specialist-agent is gone, and no shortcut, autostart, link
+//   --node=own: the installer downloaded its own Node, and the running agent and the terminal command use it;
+//   --node=system: the same, with a usable system Node on the PATH: the agent and the terminal command do not use it;
+//   --removed: after "agent uninstall --all-data", the whole ~/.specialist-agent is gone, and no shortcut, autostart, link
 //              registration, PATH entry or open port is left.
 import { execFileSync } from "node:child_process";
 import { request } from "node:http";
@@ -116,7 +116,7 @@ function leftovers(dir, max = 40) {
   return out;
 }
 
-if (process.argv.includes("--removido")) {
+if (process.argv.includes("--removed")) {
   // The uninstall returns once the agent's process has ended, and on Windows a separate cmd deletes the folder about 2 s later,
   // trying again for about 30 s while a file is in use (core/cli-open-and-agent.md R16, R28): wait a little longer than that.
   for (let i = 0; i < 40 && (existsSync(ROOT) || (await fetchUrl("http://127.0.0.1:47821/health"))); i++) await sleep(1000);
@@ -191,7 +191,7 @@ if (expectedNode) {
   const nodeFolder = join(ROOT, "node");
   const own = join(nodeFolder, os === "win" ? "node.exe" : join("bin", "node"));
   const exe = executable(s?.pid);
-  // The installer always uses its own Node (site/installers.md R3): both values check that, and "sistema" also checks
+  // The installer always uses its own Node (site/installers.md R3): both values check that, and "system" also checks
   // that the usable system Node on the PATH (the Node 24 running this script) was not used.
   ok(existsSync(own), `o instalador baixou o Node próprio (${own})`);
   ok(!!exe && equal(exe, real(own)), `o agente no ar usa o Node próprio (${exe || "não achei o processo"})`);
@@ -199,7 +199,7 @@ if (expectedNode) {
   const text = existsSync(command) ? readFileSync(command, "utf8") : "";
   const nodeInCommand = join(".specialist-agent", "node", os === "win" ? "node.exe" : join("bin", "node"));
   ok(text.includes(nodeInCommand), `o comando no terminal usa o Node próprio (${command})`);
-  if (expectedNode === "sistema") {
+  if (expectedNode === "system") {
     const systemNode = real(process.execPath);
     ok(!inside(systemNode, real(ROOT)) && !inside(systemNode, ROOT), `this check runs on the system Node (${systemNode})`);
     ok(!!exe && !equal(exe, systemNode), `the running agent does not use the system Node on the PATH (${systemNode})`);

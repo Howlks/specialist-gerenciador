@@ -4,7 +4,7 @@ name: Catalog security · Segurança do catálogo
 # the items run through npx or uvx are checked in the registry and in the vulnerability database (OSV). The result goes to data/security.json.
 # In a pull request that touches the catalog or the rules, the check runs without writing and rejects an item marked as risk.
 # A push by a robot starts no "Validate", so the scan runs npm test on what it is about to save, before the commit.
-# Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMACAO=ligada. See docs/specs/operations.
+# Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMATION=on. See docs/specs/operations.
 on:
   schedule:
     - cron: "37 7 * * *"
@@ -20,11 +20,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: catalogo
+  group: catalog
   cancel-in-progress: false
 
 jobs:
-  conferir:
+  check:
     name: Check the pull request · Conferir o pull request
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -42,11 +42,11 @@ jobs:
       - name: Test the rules · Testar as regras
         run: node --test tests/test-security.mjs
       - name: Check the catalog and refuse an item at risk · Verificar o catálogo e recusar item em risco
-        run: node scripts/security.mjs --falhar-em-risco
+        run: node scripts/security.mjs --fail-on-risk
 
-  varrer:
+  scan:
     name: Scan the catalog · Varrer o catálogo
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SA_AUTOMACAO == 'ligada')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.SA_AUTOMATION == 'on')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -81,11 +81,11 @@ jobs:
           git add data/security.json data/changes.json data/added.json catalog .claude-plugin/marketplace.json
           git commit -m "chore(catalog): update the security check"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
-          for tentativa in 1 2; do
+          for attempt in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "The push failed (attempt $tentativa)."
+            echo "The push failed (attempt $attempt)."
           done
           exit 1

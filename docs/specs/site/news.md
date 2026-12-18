@@ -37,5 +37,5 @@ R9. With no entry, the page says so and has no chips.
 
 ## Known failures
 
-- The catalog robots only run with `SA_AUTOMACAO=ligada` (`operations/gates-and-secrets.md` R1): until then, new items and seal changes only show after a manual run, and the releases only after a site build.
+- The catalog robots only run with `SA_AUTOMATION=on` (`operations/gates-and-secrets.md` R1): until then, new items and seal changes only show after a manual run, and the releases only after a site build.
 - The release notes come in the language each release wrote them, with no `lang` mark: mostly English, on the Portuguese page too.

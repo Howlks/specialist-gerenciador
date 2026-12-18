@@ -4,12 +4,12 @@
 // and the repository size (KB, what a clone downloads), plus the stars gained since the previous run (weekGain), which
 // the build publishes as the catalog item's `trending`.
 //
-// Runs every week through GitHub Actions (.github/workflows/atualizar-catalogo.yml),
+// Runs every week through GitHub Actions (.github/workflows/update-catalog.yml),
 // using the GITHUB_TOKEN that the Action itself provides. Zero cost.
 //
-// Local use: GITHUB_TOKEN=seu_token node scripts/update.mjs [--rest] [--revisar <file>]
+// Local use: GITHUB_TOKEN=seu_token node scripts/update.mjs [--rest] [--review <file>]
 //   --rest              uses only the REST search API (no GraphQL); does not update contributors or support.
-//   --revisar <file>    writes there the list of renamed, newly archived and not found repositories and the gains
+//   --review <file>    writes there the list of renamed, newly archived and not found repositories and the gains
 //                       far above the usual pace, for the
 //                       Action to open an issue (nothing is written when there is nothing to review).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -227,7 +227,7 @@ async function main(args) {
   const previousStats = JSON.parse(readFileSync(FILE, "utf8"));
   const repos = [...new Set(catalog.items.map((i) => i.repo))];
   const restOnly = args.includes("--rest");
-  const reviewFile = args.includes("--revisar") ? args[args.indexOf("--revisar") + 1] : null;
+  const reviewFile = args.includes("--review") ? args[args.indexOf("--review") + 1] : null;
   const today = new Date().toISOString().slice(0, 10);
   let added;
   try {

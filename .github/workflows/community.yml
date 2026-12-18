@@ -5,7 +5,7 @@ name: Community showcase · Vitrine da comunidade
 # Runs when an issue changes label, is edited or closed, every day and when you ask. Free.
 # A pack edited after the last approval, by someone who did not approve it, stays out of the showcase: scripts/community.mjs checks
 # the edit history on every run. The step below only warns the user and switches the label to in-review.
-# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   issues:
@@ -19,14 +19,14 @@ permissions:
   issues: write
 
 concurrency:
-  group: comunidade
+  group: community
   cancel-in-progress: false
 
 jobs:
-  vitrine:
+  showcase:
     name: Update the showcase · Atualizar a vitrine
     # Removing the pack label also runs it (the issue no longer has the label), so the pack leaves the showcase right away.
-    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack') || (github.event.action == 'unlabeled' && github.event.label.name == 'pack'))
+    if: (github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on') && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'pack') || (github.event.action == 'unlabeled' && github.event.label.name == 'pack'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,10 +45,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          QUEM: ${{ github.event.sender.login }}
+          SENDER: ${{ github.event.sender.login }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
-          PERM="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$QUEM/permission" --jq .permission 2>/dev/null || echo none)"
+          PERM="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission 2>/dev/null || echo none)"
           case "$PERM" in admin|maintain|write) echo "Edited by the team."; exit 0 ;; esac
           node scripts/github.mjs back-to-review "$ISSUE"
       - name: Read the approved packs · Ler os packs aprovados
@@ -66,11 +66,11 @@ jobs:
           git add data/community.json
           git commit -m "chore(community): update the showcase"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
-          for tentativa in 1 2; do
+          for attempt in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "The push failed (attempt $tentativa)."
+            echo "The push failed (attempt $attempt)."
           done
           exit 1
