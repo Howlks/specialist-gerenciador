@@ -1,7 +1,7 @@
 // MCP tools of the context controller: the AI finds and loads only what the job needs, on demand,
 // and sees what a profile would enable. Local ranking: no network and no model. No tool changes the disk.
 // The controller is the specialist-context library; the tools have its names, parameters and reply keys, so the
-// library's own texts (errors, notes, `howToEnable`) name them right. The 3.2.0 names live in legacy-tools.ts.
+// library's own texts (errors, notes, `howToEnable`) name them right.
 import type { ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Ai } from 'specialist-context'
 import { MCP_CLIENTS } from '../context-controller.ts'
