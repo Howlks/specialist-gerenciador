@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createContextController } from '@specialist-agent/core/node/context-controller'
 import { describe, expect, it } from 'vitest'
 import { LOADER, agentPaths } from '../src/agent/paths.ts'
-import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, folderVersion } from '../src/agent/installation.ts'
+import { PartialRemovalError, WARNING_PREFIX, configure, copyPackage, storedItems, deleteLaterLine, DELETE_LATER_LAUNCHER, retryRemovalLine, markVersion, managerNode, remove, renamePatiently, folderVersion } from '../src/agent/installation.ts'
 import { PATH_CHANGED_MARK, PATH_CHANGED_NO_COPY_MARK, windowsHeader, windowsCommand, desktopOpenLinux, desktopAutostartLinux, macExecutable, infoPlistMac, launchAgentMac, windowsShortcutLines, windowsPathLines, windowsLeftoverLines, windowsRemoveShortcutLines, windowsRemovePathLines, windowsSetupScript, windowsRemoveScript } from '../src/agent/systems.ts'
 import { tempFolder } from './temp-folder.ts'
 
@@ -54,6 +54,10 @@ describe('shortcuts and autostart', () => {
     // every 2 s while one is still there, 15 times at most (core/cli-open-and-agent.md R16).
     expect(deleteLaterLine(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe(
       '"for /l %i in (1,1,15) do (ping -n 3 127.0.0.1 >nul & rmdir /s /q "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" & rmdir /s /q "C:\\N" & if not exist "C:\\Users\\Tom & Ana\\.specialist-agent\\bin" if not exist "C:\\N" exit)"',
+    )
+    // A hidden PowerShell starts that cmd with a hidden console, so its pings open no window.
+    expect(Buffer.from(DELETE_LATER_LAUNCHER, 'base64').toString('utf16le')).toBe(
+      'Start-Process -FilePath $env:ComSpec -ArgumentList $env:SA_DELETE_LINE -WindowStyle Hidden -WorkingDirectory (Get-Location).Path',
     )
   })
 

@@ -1,5 +1,5 @@
 // Installs, configures and removes the agent on the user's computer (without administrator).
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { chmodSync, closeSync, constants, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
@@ -358,13 +358,24 @@ export function deleteLaterLine(folders: string[]): string {
   return `"for /l %i in (1,1,${DELETE_TRIES}) do (ping -n 3 127.0.0.1 >nul & ${q.map((p) => `rmdir /s /q ${p}`).join(' & ')} & ${gone}exit)"`
 }
 
+/** The PowerShell that starts the cmd of `deleteLaterLine` with a hidden console (the line comes in `SA_DELETE_LINE`, so no
+ *  path is quoted twice), as UTF-16 in base64 for `-EncodedCommand`. */
+export const DELETE_LATER_LAUNCHER = psEncoded('Start-Process -FilePath $env:ComSpec -ArgumentList $env:SA_DELETE_LINE -WindowStyle Hidden -WorkingDirectory (Get-Location).Path')
+
 /** On Windows, the Node in use is locked and the .cmd that called remove still reads its own file:
  *  deleting now breaks the terminal ("The system cannot find the path specified."). Deletes right after, separately, from the
  *  home folder: the terminal's current folder could be one of those being deleted, and the cmd would hold it. */
 function deleteLater(folders: string[], cwd: string) {
-  const p = spawn('cmd.exe', ['/d', '/s', '/c', deleteLaterLine(folders)], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true, cwd })
-  p.on('error', () => undefined)
-  p.unref()
+  // A detached cmd has no console, so each `ping` it starts opened a console window of its own. A hidden PowerShell starts
+  // the cmd with a hidden console instead (the cmd and its pings share it, and nothing shows) and ends at once. The cmd
+  // outlives this process: Node lets a grandchild leave its job, and a detached Windows PowerShell would not run at all.
+  spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', DELETE_LATER_LAUNCHER], {
+    stdio: 'ignore',
+    windowsHide: true,
+    timeout: 30000,
+    cwd,
+    env: { ...process.env, SA_DELETE_LINE: '/d /s /c ' + deleteLaterLine(folders) },
+  })
 }
 
 export interface Removal {
