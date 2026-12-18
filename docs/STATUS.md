@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-18 · English names, slice 13a: the site's redirect pages and old public file names are gone, so `/explorar`, `/apoie`, `/instalar.ps1` and the other Portuguese addresses answer 404 (`specs/planned/english-names.md` R28) · #375
+- 2026-12-18 · English names, slice 13b: the 3.2.0 agent API is gone (old paths, cookie, header, `pronto` event, link actions, window parameters and storage keys), so a 3.2.0 agent no longer answers the site (`specs/planned/english-names.md` R28) · #376
+- 2026-12-18 · English names, slice 13a: the site's redirect pages and old public file names are gone, so `/explorar`, `/apoie`, `/instalar.ps1` and the other Portuguese addresses answer 404 (`specs/planned/english-names.md` R28) · #375 · 3.59.10
 - 2026-12-18 · Windows uninstall: the separate cmd that deletes the folders starts with a hidden console, so its waits no longer flash a `ping` window (`specs/core/cli-open-and-agent.md` R16) · #373 · 3.59.9
 - 2026-12-18 · English names, slice 12b: the user `SA_*` variables (`SA_NO_OPEN`, `SA_NO_START`, `SA_NO_INSTALL`, `SA_CONNECTOR_LIMIT`, `SA_CONNECTOR_PORT`, `SA_PACKAGE`, `SA_PROOF`, `SA_ISOLATION`) in the code and both installers; an old name is ignored (`specs/planned/english-names.md` R27) · #371 · 3.59.8
 - 2026-12-18 · English names, slice 12a: the CLI's Portuguese commands and flags are gone with no alias (`instalar`, `--sim`, `--compacto`…); a typed one gets the normal unknown command or flag error (`specs/planned/english-names.md` R27) · #370 · 3.59.7
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-18 · The release-diff test turns off git's automatic maintenance, whose lock file could appear in a folder snapshot and failed the 3.59.4 release once · #366
 - 2026-12-18 · English names, slice 10: the keys inside the home folder files (`agente.json`, `atual.json`, `janelas.json`, `status.json` and its values, the usage history, the vault user and the synced Drive profile); an older file reads as empty, never crashes the start (`specs/planned/english-names.md` R25) · #364 · 3.59.4
 - 2026-12-18 · English names, slice 9: the `catalog/app.json` and `data/config.json` keys (`version`, `generatedAt`, `app.agent`, `brand`, `owner`, `curation`, `funding`, `affiliates`, `community`, `courses`, `account`…), with the installers, the agent feed and the newsletter baseline; a 3.x agent no longer sees updates and needs a reinstall (`specs/planned/english-names.md` R24) · #363 · 3.59.3
-- 2026-12-18 · README opens with the problem it solves and five lines on what the tool does (find, install, manage, check the PC, keep the context lean), in English and in the Portuguese summary · #362
