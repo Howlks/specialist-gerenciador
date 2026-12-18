@@ -4,7 +4,7 @@ import { useI18n, useUi } from '../state/context'
 import { Pill, type Tone } from './Badges'
 import u from '../styles/utils.module.css'
 
-const TONE: Record<ItemStatus, Tone> = { atualizado: 'ok', atualizar: 'up', descontinuado: 'dead', parado: 'stale', desconhecido: '' }
+const TONE: Record<ItemStatus, Tone> = { current: 'ok', update: 'up', discontinued: 'dead', stale: 'stale', unknown: '' }
 
 /** The explanation of the state: the one for the reason (for example, no git), if there is text for it; otherwise, the one for the state. */
 export function statusHint(info: StatusInfo, tl: TranslateLoose): string {
@@ -30,7 +30,7 @@ export function StatusPill({ entry }: { entry: Entry }) {
   return (
     <Pill tone={TONE[st]} title={statusHint(info, tl)}>
       {tl('s.' + st)}
-      {st === 'atualizar' && info.latest && (
+      {st === 'update' && info.latest && (
         <>
           {' '}
           <span className={u.mono}>→ {info.latest}</span>

@@ -30,7 +30,7 @@ export function AccountButton({ className, short = false, label = false }: { cla
       )}
       <Link href="/account" className={[s.link, label && s.labeled].filter(Boolean).join(' ')} aria-label={T.t('account.pageAria', { x: u.email })} title={label ? undefined : T.t('account.page')}>
         <span className={[s.avatar, !account.active && s.expired].filter(Boolean).join(' ')} aria-hidden="true">
-          {u.foto ? <img src={u.foto} alt="" referrerPolicy="no-referrer" /> : (u.nome || u.email).charAt(0).toUpperCase()}
+          {u.picture ? <img src={u.picture} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email).charAt(0).toUpperCase()}
         </span>
         {label && <span className={s.word}>{T.t('account.page')}</span>}
       </Link>

@@ -14,7 +14,7 @@ import { webBoxClass } from '../web/WebScreen'
 import { webSummary } from '../web/rows'
 import s from './Details.module.css'
 
-const STATUS_CLASS: Partial<Record<ItemStatus, string>> = { atualizar: s.up, descontinuado: s.dead, parado: s.stale, atualizado: s.ok }
+const STATUS_CLASS: Partial<Record<ItemStatus, string>> = { update: s.up, discontinued: s.dead, stale: s.stale, current: s.ok }
 const INV = [
   ['skills', 'skills'],
   ['cmds', 'commands'],
@@ -70,7 +70,7 @@ export function EntryInstall({ entry: e }: { entry: Entry }) {
         <ActionsRow>
           {e.can.toggle && <Button onClick={() => void a.toggle(e.key)}>{e.enabled === false ? t('a.enable') : t('a.disable')}</Button>}
           {e.can.update && (
-            <Button variant={st === 'atualizar' ? 'pri' : undefined} icon="up" onClick={() => void a.update([e.key])}>
+            <Button variant={st === 'update' ? 'pri' : undefined} icon="up" onClick={() => void a.update([e.key])}>
               {t('a.update')}
             </Button>
           )}

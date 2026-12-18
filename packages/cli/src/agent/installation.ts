@@ -88,18 +88,18 @@ export function copyPackage(pkgDir: string, c: AgentPaths, version: string): str
 }
 
 /** Writes the loader and points it to the version (keeping the previous one to go back to if the new one does not even open). Both via temporary file and rename. */
-export function markVersion(c: AgentPaths, versao: string) {
+export function markVersion(c: AgentPaths, version: string) {
   mkdirSync(c.agent, { recursive: true })
-  const anterior = currentVersion(c.agent)
+  const previous = currentVersion(c.agent)
   writeText(c.launcher, LOADER)
-  writeText(c.current, JSON.stringify(anterior && anterior !== versao ? { versao, anterior } : { versao }) + '\n')
+  writeText(c.current, JSON.stringify(previous && previous !== version ? { version, previous } : { version }) + '\n')
 }
 
 /** What the user chose in `agent setup` (--no-autostart, --no-desktop, --no-protocol). An update via npx respects this. */
 export interface Preferences {
-  inicioAutomatico: boolean
-  areaDeTrabalho: boolean
-  protocolo: boolean
+  autoStart: boolean
+  desktop: boolean
+  protocol: boolean
 }
 
 const preferencesFile = (c: AgentPaths) => join(c.agent, 'preferencias.json')
@@ -108,8 +108,8 @@ const preferencesFile = (c: AgentPaths) => join(c.agent, 'preferencias.json')
 export function readPreferences(c: AgentPaths): Preferences | null {
   try {
     const j = JSON.parse(readFileSync(preferencesFile(c), 'utf8')) as Partial<Preferences>
-    if (typeof j.inicioAutomatico !== 'boolean' || typeof j.areaDeTrabalho !== 'boolean') return null
-    return { inicioAutomatico: j.inicioAutomatico, areaDeTrabalho: j.areaDeTrabalho, protocolo: j.protocolo !== false }
+    if (typeof j?.autoStart !== 'boolean' || typeof j.desktop !== 'boolean') return null
+    return { autoStart: j.autoStart, desktop: j.desktop, protocol: j.protocol !== false }
   } catch {
     return null
   }
@@ -315,7 +315,7 @@ export function configure(o: Configuration): string[] {
     if (os !== 'win') removeProtocol({ os, c, run })
   } else if (os === 'win' || registerProtocol({ os, c, node: o.node, run })) done.push('os botões Instalar e Remover do site abrem o gerenciador (links specialist-agent://, só para este usuário)')
   else done.push('os links specialist-agent:// não foram registrados; o site mostra o link de sempre')
-  writePreferences(c, { inicioAutomatico: o.autoStart, areaDeTrabalho: o.desktop, protocolo: protocol })
+  writePreferences(c, { autoStart: o.autoStart, desktop: o.desktop, protocol })
   if (o.autoStart && !noAutostart) done.push('o agente liga sozinho quando você entra no computador')
   done.push(commandWarning || `o comando specialist-agent no terminal (${c.command})`)
   // The Node the installation brought (the agent's node/ folder) belongs to the agent only, even if a folder above has a version manager's name.

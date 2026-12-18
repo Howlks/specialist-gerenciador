@@ -94,7 +94,7 @@ const gravar = (dados) => {
 const ler = () => {
   try {
     const dados = JSON.parse(readFileSync(arquivo, 'utf8'))
-    return dados && typeof dados.versao === 'string' ? dados : null
+    return dados && typeof dados.version === 'string' ? dados : null
   } catch {
     return null
   }
@@ -120,13 +120,13 @@ const consertar = () => {
   }
   let subiu = null
   try {
-    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agente.json'), 'utf8')).versao
+    subiu = JSON.parse(readFileSync(join(aqui, '..', 'agente.json'), 'utf8')).version
   } catch {
     // sem o arquivo do agente: ele nunca ligou ou o arquivo não dá para ler
   }
   const versao = instaladas.includes(subiu) ? subiu : instaladas[0]
   const anterior = instaladas.find((v) => ordem(versao, v) < 0)
-  const dados = anterior ? { versao, anterior } : { versao }
+  const dados = anterior ? { version: versao, previous: anterior } : { version: versao }
   const qual = (versao === subiu ? 'a última versão que subiu' : 'a versão instalada mais nova') + ', a ' + versao + '.'
   // Se nem regravar dá (disco ainda cheio, arquivo só de leitura), a versão escolhida abre assim mesmo.
   try {
@@ -140,23 +140,23 @@ const consertar = () => {
 const atual = ler() || consertar()
 // Volta para a anterior e anota a versão que não subiu: ela não é reinstalada sozinha.
 const voltar = (motivo) => {
-  const ruins = [...(Array.isArray(atual.ruins) ? atual.ruins : []), atual.versao]
-  gravar({ versao: atual.anterior, ruins })
-  console.error('A versão ' + atual.versao + ' não abriu' + motivo + '. Voltei para a ' + atual.anterior + '.')
-  return import(entrada(atual.anterior))
+  const failed = [...(Array.isArray(atual.failed) ? atual.failed : []), atual.version]
+  gravar({ version: atual.previous, failed })
+  console.error('A versão ' + atual.version + ' não abriu' + motivo + '. Voltei para a ' + atual.previous + '.')
+  return import(entrada(atual.previous))
 }
-const voltavel = atual.anterior && atual.anterior !== atual.versao
-// "prova" só existe numa versão recém-trocada, até o agente confirmar que subiu. Só a partida do reinício da
+const voltavel = atual.previous && atual.previous !== atual.version
+// "proof" só existe numa versão recém-trocada, até o agente confirmar que subiu. Só a partida do reinício da
 // atualização (SA_PROVA=1) conta como a primeira tentativa: comando, MCP e link que passam por aqui nesse meio
 // tempo não gastam a prova. Se a tentativa não confirmou em 2 minutos (travou ou saiu com erro depois de
 // carregar), qualquer partida seguinte volta para a anterior.
-const provaVelha = typeof atual.prova === 'number' && atual.prova >= 1 && Date.now() - (Number(atual.provaEm) || 0) > 120000
+const provaVelha = typeof atual.proof === 'number' && atual.proof >= 1 && Date.now() - (Number(atual.proofAt) || 0) > 120000
 if (voltavel && provaVelha) {
   await voltar(' (não confirmou que subiu)')
 } else {
-  if (voltavel && atual.prova === 0 && process.env.SA_PROVA === '1') gravar({ ...atual, prova: 1, provaEm: Date.now() })
+  if (voltavel && atual.proof === 0 && process.env.SA_PROVA === '1') gravar({ ...atual, proof: 1, proofAt: Date.now() })
   try {
-    await import(entrada(atual.versao))
+    await import(entrada(atual.version))
   } catch (erro) {
     if (!voltavel) throw erro
     await voltar('')

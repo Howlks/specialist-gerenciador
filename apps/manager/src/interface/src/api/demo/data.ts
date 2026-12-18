@@ -67,14 +67,14 @@ export function demoEntries(byId: Record<string, CatalogItem>, os: OS, paths: Pa
 
 export function demoStatuses(entries: Entry[], checkedAt: string): Record<string, StatusInfo> {
   const s: Record<string, StatusInfo> = {
-    'plugin:superpowers@claude-plugins-official': { status: 'atualizar', latest: '6.4.2', checkedAt },
-    'plugin:claude-hud@claude-hud': { status: 'atualizar', latest: '0.14.2', checkedAt },
-    'skill:roblox-game': { status: 'atualizar', latest: DEMO_RELEASED.slice(0, 7), checkedAt },
-    'skill:commit-helper': { status: 'desconhecido', checkedAt },
-    'folder:open-webui': { status: 'atualizar', latest: '0.7.4', checkedAt },
-    'program:ollama': { status: 'desconhecido', checkedAt },
+    'plugin:superpowers@claude-plugins-official': { status: 'update', latest: '6.4.2', checkedAt },
+    'plugin:claude-hud@claude-hud': { status: 'update', latest: '0.14.2', checkedAt },
+    'skill:roblox-game': { status: 'update', latest: DEMO_RELEASED.slice(0, 7), checkedAt },
+    'skill:commit-helper': { status: 'unknown', checkedAt },
+    'folder:open-webui': { status: 'update', latest: '0.7.4', checkedAt },
+    'program:ollama': { status: 'unknown', checkedAt },
   }
-  for (const e of entries) if (!s[e.key]) s[e.key] = { status: 'atualizado', checkedAt }
+  for (const e of entries) if (!s[e.key]) s[e.key] = { status: 'current', checkedAt }
   return s
 }
 

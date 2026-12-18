@@ -60,7 +60,7 @@ describe('sign-in in the desktop app', () => {
       },
     })
     const u = await login.signIn()
-    expect(u).toEqual({ id: '42', email: 'ana@exemplo.com', nome: 'Ana', foto: 'https://foto/ana.png' })
+    expect(u).toEqual({ id: '42', email: 'ana@exemplo.com', name: 'Ana', picture: 'https://foto/ana.png' })
     expect(g.trocas[0]!.get('code')).toBe('c0d1g0')
     expect(g.trocas[0]!.get('code_verifier')).toBeTruthy()
     expect(JSON.parse(vault.get()!).refreshToken).toBe('refresh-1')
@@ -93,7 +93,7 @@ describe('sign-in in the desktop app', () => {
   it('a revoked refresh token clears the vault and asks to sign in', async () => {
     const g = fakeGoogle()
     const vault = memoryVault()
-    await vault.write(JSON.stringify({ refreshToken: 'morto', usuario: { id: '1', email: '', nome: 'X' } }))
+    await vault.write(JSON.stringify({ refreshToken: 'morto', user: { id: '1', email: '', name: 'X' } }))
     const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault, fetch: g.f, openBrowser: () => undefined })
     await expect(login.token()).rejects.toBeInstanceOf(AccountError)
     expect(vault.get()).toBeNull()
@@ -102,12 +102,20 @@ describe('sign-in in the desktop app', () => {
   it('forget deletes the vault and the token from memory without revoking at Google', async () => {
     const g = fakeGoogle()
     const vault = memoryVault()
-    await vault.write(JSON.stringify({ refreshToken: 'refresh-1', usuario: { id: '1', email: '', nome: 'X' } }))
+    await vault.write(JSON.stringify({ refreshToken: 'refresh-1', user: { id: '1', email: '', name: 'X' } }))
     const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault, fetch: g.f, openBrowser: () => undefined })
     expect(await login.token()).toBe('acesso-1')
     await login.forget()
     expect(g.revogados).toEqual([])
     expect(vault.get()).toBeNull()
+    await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
+  })
+
+  it('a vault an older version saved (`usuario`) counts as signed out, without an error', async () => {
+    const vault = memoryVault()
+    await vault.write(JSON.stringify({ refreshToken: 'refresh-1', usuario: { id: '1', email: '', nome: 'X' } }))
+    const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault, fetch: fakeGoogle().f, openBrowser: () => undefined })
+    expect(await login.user()).toBeNull()
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
 
@@ -141,10 +149,10 @@ describe('sign-in on the site', () => {
     let now = 1_000_000
     const login = createWebLogin({ clientId: 'id', storage: memory(), load: async () => gis.g, fetch: g.f, now: () => now })
     const seen: unknown[] = []
-    login.onChange((s) => seen.push(s?.user.nome ?? null))
+    login.onChange((s) => seen.push(s?.user.name ?? null))
     await login.prepare()
     const s = await login.signIn()
-    expect(s.user.nome).toBe('Ana')
+    expect(s.user.name).toBe('Ana')
     expect(await login.token()).toBe('web-1')
     now += 3600_000
     expect(login.session()).toBeNull()

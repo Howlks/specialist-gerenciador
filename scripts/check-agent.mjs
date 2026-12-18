@@ -136,21 +136,27 @@ if (process.argv.includes("--removido")) {
 
 // What configure wrote: the desktop shortcut (Windows default) and the links only when the installation kept them.
 const preferencesFile = join(ROOT, "agente", "preferencias.json");
-const preferences = existsSync(preferencesFile) ? JSON.parse(readFileSync(preferencesFile, "utf8")) : {};
-ok(existsSync(preferencesFile), "agente/preferencias.json keeps the install choices");
-if (os === "win" && preferences.areaDeTrabalho !== false) {
+let preferences = null;
+try {
+  preferences = JSON.parse(readFileSync(preferencesFile, "utf8"));
+} catch {
+  // checked just below
+}
+ok(!!preferences, "agente/preferencias.json keeps the install choices");
+preferences ||= {};
+if (os === "win" && preferences.desktop !== false) {
   ok(!!desktopShortcut, "found the desktop folder");
   if (desktopShortcut) shortcuts.push(desktopShortcut);
 }
-if (preferences.protocolo !== false) {
+if (preferences.protocol !== false) {
   for (const f of linkFiles) ok(existsSync(f), `specialist-agent:// links registered: ${f}`);
   if (os === "win") ok(!!win && win.link, 'specialist-agent:// links registered in HKCU, with the link "%1" command');
 }
 if (os === "win") ok(!!win && win.path, `${join(ROOT, "bin")} is in the user PATH`);
 
 const state = JSON.parse(readFileSync(join(ROOT, "agente.json"), "utf8"));
-const version = JSON.parse(readFileSync(join(ROOT, "agente", "atual.json"), "utf8")).versao;
-const base = `http://127.0.0.1:${state.porta}`;
+const version = JSON.parse(readFileSync(join(ROOT, "agente", "atual.json"), "utf8")).version;
+const base = `http://127.0.0.1:${state.port}`;
 const auth = { authorization: `Bearer ${state.token}`, "content-type": "application/json" };
 
 ok(typeof state.token === "string" && state.token.length >= 43, "código secreto de 256 bits guardado em agente.json");
@@ -208,7 +214,7 @@ ok((await fetchUrl(`${base}/manifest.webmanifest`))?.status === 200, "manifesto 
 
 ok((await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: { "content-type": "application/json" }, body: "[]" }))?.status === 401, "API sem o código: recusada");
 ok((await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: { ...auth, origin: "https://evil.example" }, body: "[]" }))?.status === 403, "API chamada por outro site: recusada");
-ok((await statusWithHost(state.porta, "evil.example")) === 421, "Host de fora (DNS rebinding): recusado");
+ok((await statusWithHost(state.port, "evil.example")) === 421, "Host de fora (DNS rebinding): recusado");
 const boot = await fetchUrl(`${base}/api/call/boot`, { method: "POST", headers: auth, body: "[]" });
 const b = boot && (await boot.json());
 ok(b?.ok && b.value.version === version && b.value.catalog.items.length > 50, "API com o código: responde (versão e catálogo)");
@@ -228,7 +234,7 @@ ok(cookieOnly?.status === 403, "só com o cookie, instalar vira pedido para conf
 ok((await fetchUrl(`${base}/api/entry`, { method: "POST", headers: fromWindow, body: "{}" }))?.status === 403, "o cookie não abre janela nova");
 
 const ips = Object.values(networkInterfaces()).flat().filter((i) => i && i.family === "IPv4" && !i.internal).map((i) => i.address);
-for (const ip of ips.slice(0, 3)) ok(!(await fetchUrl(`http://${ip}:${state.porta}/health`)), `não responde pela rede (${ip})`);
+for (const ip of ips.slice(0, 3)) ok(!(await fetchUrl(`http://${ip}:${state.port}/health`)), `não responde pela rede (${ip})`);
 
 /**
  * On Windows, the shortcut must point to what exists: Node (TargetPath) and the loader (the first argument, in

@@ -37,7 +37,7 @@ export function PcBody() {
   const version = useUi((s) => s.version)
   const catalog = useUi((s) => s.catalog)
   const base = useUi((s) => s.paths.base)
-  const reportedGpu = useUi((s) => s.settings.placa)
+  const reportedGpu = useUi((s) => s.settings.reportedGpu)
   const judge = useJudge()
   if (!hw)
     return (

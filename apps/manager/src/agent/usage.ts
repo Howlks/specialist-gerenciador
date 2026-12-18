@@ -1,6 +1,6 @@
 // Usage of skills, plugins, connectors and agents, read from the local Claude Code history (~/.claude/projects).
 // Nothing leaves the computer. Reads only what was added since the last time.
-import { closeSync, existsSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
+import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { UsageTotals } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
@@ -111,7 +111,7 @@ interface FileRecord {
   cwd?: string
 }
 interface UsageDb {
-  versao: number
+  version: number
   files: Record<string, FileRecord>
   updatedAt?: string
 }
@@ -145,33 +145,21 @@ function readNew(path: string, rec: FileRecord, size: number) {
   rec.offset = pos - rest.length
 }
 
-/** Index version 2: a plugin connector key keeps `<plugin>_<server>` whole (version 1 cut the plugin name at the first "_"). */
+/** Index version 2: a plugin connector key keeps `<plugin>_<server>` whole. */
 const VERSION = 2
 
 /**
- * An index older than VERSION is read again from the start: each transcript that still exists starts over, with the
- * current keys. A deleted transcript cannot be read again, so it only loses its plugin connector keys, whose old form
- * would count for the wrong plugin (version 1 wrote `plugin:<name up to the first _>` or, without a second "_",
- * `mcp:plugin_<name>`).
+ * Only an index of this version is used. Any other (an older version's, a hand edit, a cut file) starts empty: every
+ * transcript that still exists is read again from the start, and a deleted one is not counted any more.
  */
-function upgrade(data: UsageDb): UsageDb {
-  if ((Number(data.versao) || 1) >= VERSION) return data
-  for (const [path, rec] of Object.entries(data.files || {})) {
-    if (existsSync(path)) {
-      data.files[path] = { offset: 0, days: {} }
-      continue
-    }
-    for (const [day, keys] of Object.entries(rec.days || {})) {
-      for (const k of Object.keys(keys)) if (k.startsWith('plugin:') || k.startsWith('mcp:plugin_')) delete keys[k]
-      if (!Object.keys(keys).length) delete rec.days[day]
-    }
-  }
-  return { ...data, files: data.files || {}, versao: VERSION }
+function usable(data: unknown): UsageDb {
+  const d = data as Partial<UsageDb> | null
+  return d?.version === VERSION && d.files && typeof d.files === 'object' && !Array.isArray(d.files) ? (d as UsageDb) : { version: VERSION, files: {} }
 }
 
 export function createUsage(ctx: Pick<Ctx, 'projectsDir' | 'usageFile'>) {
   let db: UsageDb | null = null
-  const load = (): UsageDb => (db ||= upgrade(readJson<UsageDb | null>(ctx.usageFile, null) || { versao: VERSION, files: {} }))
+  const load = (): UsageDb => (db ||= usable(readJson<unknown>(ctx.usageFile, null)))
 
   /** Updates the index. onProgress receives {done, total}. */
   function refresh({ onProgress = () => {}, now = Date.now() }: { onProgress?: (p: { done: number; total: number }) => void; now?: number } = {}) {

@@ -21,13 +21,14 @@ const MAX_NOTES = 6000
 const COMMIT = /^[0-9a-f]{7,40}$/i
 const VERSION = /^[\w.+-]{1,64}$/
 const REPO = /^[\w.-]+\/[\w.-]+$/
+const isRecord = <T>(v: unknown): v is Record<string, T> => !!v && typeof v === 'object' && !Array.isArray(v)
 
 export interface VersionsFile {
-  versao: 1
+  version: 1
   /** Per key of the installed thing: from newest to oldest. */
-  anteriores: Record<string, PreviousVersion[]>
+  previous: Record<string, PreviousVersion[]>
   /** Per key: the version the user chose to skip. */
-  ignoradas: Record<string, string>
+  ignored: Record<string, string>
 }
 
 export const versionsFile = (ctx: Pick<Ctx, 'data'>) => join(ctx.data, 'versoes-anteriores.json')
@@ -163,7 +164,7 @@ export function withSkipped(statuses: Record<string, StatusInfo>, skippedVersion
   const out: Record<string, StatusInfo> = {}
   for (const [k, s] of Object.entries(statuses)) {
     const skipped = skippedVersions[k]
-    out[k] = skipped && s.status === 'atualizar' && s.latest === skipped ? { ...s, status: 'atualizado', ignored: skipped } : s
+    out[k] = skipped && s.status === 'update' && s.latest === skipped ? { ...s, status: 'current', ignored: skipped } : s
   }
   return out
 }
@@ -171,8 +172,10 @@ export function withSkipped(statuses: Record<string, StatusInfo>, skippedVersion
 export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike, 'tool'>; fetch?: FetchLike; now?: () => Date }) {
   const file = versionsFile(o.ctx)
   const read = (): VersionsFile => {
+    // Another format (an older version's, a hand edit) starts empty.
     const d = readJson<Partial<VersionsFile> | null>(file, null)
-    return { versao: 1, anteriores: d?.anteriores || {}, ignoradas: d?.ignoradas || {} }
+    const ok = d?.version === 1
+    return { version: 1, previous: ok && isRecord(d.previous) ? d.previous : {}, ignored: ok && isRecord(d.ignored) ? d.ignored : {} }
   }
   let data = read()
   // The last write failed: what is in memory is not yet on disk and disappears if the agent restarts.
@@ -201,7 +204,7 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
   /** The newest of each item (the stored object itself: it serves to see whether the top changed). */
   function all(): Record<string, PreviousVersion> {
     const out: Record<string, PreviousVersion> = {}
-    for (const [k, l] of Object.entries(data.anteriores)) if (l[0]) out[k] = l[0]
+    for (const [k, l] of Object.entries(data.previous)) if (l[0]) out[k] = l[0]
     return out
   }
 
@@ -223,10 +226,10 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     const since = o.since || all()
     let changed = false
     for (const e of entries) {
-      const top = data.anteriores[e.key]?.[0]
+      const top = data.previous[e.key]?.[0]
       // Stays: the one that changed since before the read (the read may be from before it), the one that was just stored for
       // an update that will still enter the queue and the one of a thing in a job.
-      const stays = () => data.anteriores[e.key]?.[0] !== top || since[e.key] !== top || preparing.has(e.key) || !!o.alive?.(e.key)
+      const stays = () => data.previous[e.key]?.[0] !== top || since[e.key] !== top || preparing.has(e.key) || !!o.alive?.(e.key)
       if (!top || stays()) continue
       const m = e.itemId ? byId[e.itemId] : null
       // A different version or commit is already enough: does not even read pip.
@@ -243,8 +246,8 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
       const current = capture(e, m, { pip, code: '' })
       // Without the current pip (uv missing or failed), it cannot say it is the same: stays.
       if (!current || !sameVersion(current, top) || stays()) continue
-      data.anteriores[e.key]!.shift()
-      if (!data.anteriores[e.key]!.length) delete data.anteriores[e.key]
+      data.previous[e.key]!.shift()
+      if (!data.previous[e.key]!.length) delete data.previous[e.key]
       changed = true
     }
     if (changed) write()
@@ -261,8 +264,8 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
           const m = e.itemId ? byId[e.itemId] : null
           const v = capture(e, m, { pip: await pipOf(e, m), code, now: o.now?.() })
           if (!v) continue
-          const list = (data.anteriores[e.key] || []).filter((x) => !sameVersion(x, v))
-          data.anteriores[e.key] = [v, ...list].slice(0, MAX_PREVIOUS)
+          const list = (data.previous[e.key] || []).filter((x) => !sameVersion(x, v))
+          data.previous[e.key] = [v, ...list].slice(0, MAX_PREVIOUS)
         }
         write()
       } finally {
@@ -273,26 +276,26 @@ export function createVersions(o: { ctx: Pick<Ctx, 'data'>; exec?: Pick<ExecLike
     },
     /** On each read of what is installed (except the things of a job live during it): the stored one equal to the one in use leaves the list. */
     check,
-    previous: (key: string): PreviousVersion | null => data.anteriores[key]?.[0] || null,
+    previous: (key: string): PreviousVersion | null => data.previous[key]?.[0] || null,
     /** The newest of each item, for the window. */
     all,
     /** After rolling back: the used version leaves the top of the list. */
     markUsed(key: string) {
-      const l = data.anteriores[key]
+      const l = data.previous[key]
       if (!l?.length) return
       l.shift()
-      if (!l.length) delete data.anteriores[key]
+      if (!l.length) delete data.previous[key]
       write()
     },
-    ignored: () => ({ ...data.ignoradas }),
+    ignored: () => ({ ...data.ignored }),
     /** Without being able to save, the choice does not count and the error goes up: the window does not show a mark that disappears on restart. */
     ignore(key: string, version: string | null) {
-      const before = data.ignoradas[key]
-      if (version) data.ignoradas[key] = version
-      else delete data.ignoradas[key]
+      const before = data.ignored[key]
+      if (version) data.ignored[key] = version
+      else delete data.ignored[key]
       if (write()) return
-      if (before === undefined) delete data.ignoradas[key]
-      else data.ignoradas[key] = before
+      if (before === undefined) delete data.ignored[key]
+      else data.ignored[key] = before
       throw new Error(`could not write ${file} (${unsaved!.error})`)
     },
     /** The file and the error of the last write, if it failed (the stored versions are only valid until the agent restarts); otherwise null. */
@@ -320,7 +323,7 @@ export async function whatsNew(e: Entry, m: CatalogItem | null | undefined, stat
   // update and would bring what is already installed. After updating (the job finished in the Queue), the "from" is the one stored
   // before it: the version in use is already the new one and the comparison would come out empty.
   const alreadyLatest = !!to && ((!!e.commit && e.commit.toLowerCase().startsWith(to.toLowerCase())) || (!!e.version && e.version.replace(/^v/, '') === to.replace(/^v/, '')))
-  const pending = status?.status === 'atualizar' && !alreadyLatest
+  const pending = status?.status === 'update' && !alreadyLatest
   const order = <T>(inUse: T, saved: T) => (pending ? [inUse, saved] : [saved, inUse])
   const from = order(e.commit, previous?.commit).find((c) => !!c && COMMIT.test(c)) || null
   const fromVersion = order(e.version, previous?.version).find((v) => !!v) || null

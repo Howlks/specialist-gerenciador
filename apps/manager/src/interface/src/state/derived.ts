@@ -10,7 +10,7 @@ export const isActiveJob = (j: Job) => (ACTIVE_JOB as readonly string[]).include
 export const statusOf = (scan: ScanState, e: Entry): ItemStatus | null => scan.statuses[e.key]?.status || null
 
 /** The worst warning appears first in the list. */
-export const STATUS_RANK: Record<ItemStatus, number> = { descontinuado: 4, atualizar: 3, parado: 2, atualizado: 1, desconhecido: 0 }
+export const STATUS_RANK: Record<ItemStatus, number> = { discontinued: 4, update: 3, stale: 2, current: 1, unknown: 0 }
 
 /** An entry of Cursor or Codex (manager-across-ais.md): read-only, no usage, and not "installed" for the Claude Code install. */
 export { isOtherAi }
@@ -35,10 +35,10 @@ export function counts(scan: ScanState, entries: readonly Entry[] = scan.entries
   const n = { all: entries.length, up: 0, upAllowed: 0, off: 0, dead: 0, stale: 0 }
   for (const e of entries) {
     const s = statusOf(scan, e)
-    if (s === 'atualizar') n.up++
-    if (s === 'atualizar' && e.can.update) n.upAllowed++
-    if (s === 'descontinuado') n.dead++
-    if (s === 'parado') n.stale++
+    if (s === 'update') n.up++
+    if (s === 'update' && e.can.update) n.upAllowed++
+    if (s === 'discontinued') n.dead++
+    if (s === 'stale') n.stale++
     if (e.enabled === false) n.off++
   }
   return n

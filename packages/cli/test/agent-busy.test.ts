@@ -12,7 +12,7 @@ function fakeHome(lockPid: number | null, statePid = process.pid) {
   const folder = tempFolder('sa-cli-ocupado-')
   mkdirSync(folder, { recursive: true })
   const state = join(folder, 'agente.json')
-  writeFileSync(state, JSON.stringify({ porta: 47999, pid: statePid, token: TOKEN, versao: '3.2.0' }))
+  writeFileSync(state, JSON.stringify({ port: 47999, pid: statePid, token: TOKEN, version: '3.2.0' }))
   if (lockPid !== null) writeFileSync(state + '.lock', String(lockPid))
   return state
 }

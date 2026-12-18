@@ -21,7 +21,7 @@ const PANEL = 'inst-panel'
 type StatusFilter = Filters['installed']['status']
 
 function matchStatus(f: StatusFilter, s: string | null, e: Entry) {
-  return f === 'all' || (f === 'up' && s === 'atualizar') || (f === 'off' && e.enabled === false) || (f === 'dead' && s === 'descontinuado') || (f === 'stale' && s === 'parado')
+  return f === 'all' || (f === 'up' && s === 'update') || (f === 'off' && e.enabled === false) || (f === 'dead' && s === 'discontinued') || (f === 'stale' && s === 'stale')
 }
 
 /** A check with the list on screen: a thin strip over the tabs, and the list stays usable. */
@@ -81,7 +81,7 @@ export function EntryTable() {
 
   const q = f.q.trim().toLowerCase()
   const matchQ = (e: Entry) => !q || [name(e), e.name, e.id, e.description || ''].join(' ').toLowerCase().includes(q)
-  const rank = (e: Entry) => STATUS_RANK[statusOf(scan, e) || 'desconhecido']
+  const rank = (e: Entry) => STATUS_RANK[statusOf(scan, e) || 'unknown']
   const list = entries
     .filter((e) => aiFilter === 'all' || e.ai === aiFilter)
     .filter((e) => f.type === 'all' || typeOf(e) === f.type)

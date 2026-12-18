@@ -13,11 +13,11 @@ import { PT, Providers } from './support'
 
 const config = buildPublicConfig({ account: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
 const remote = {
-  versao: 1,
-  atualizadoEm: '2026-11-01T10:00:00.000Z',
-  escolhas: { ollama: { on: true, em: '2026-11-01T10:00:00.000Z' } },
-  dispositivos: {
-    pc123456: { id: 'pc123456', nome: 'PC de casa', so: 'win', vistoEm: '2026-11-01T10:00:00.000Z', app: '3.0.0', instalados: { 'plugin:superpowers': { chave: 'plugin:superpowers', nome: 'superpowers', tipo: 'plugin', itemId: 'superpowers', ativo: true } } },
+  version: 1,
+  updatedAt: '2026-11-01T10:00:00.000Z',
+  choices: { ollama: { on: true, at: '2026-11-01T10:00:00.000Z' } },
+  devices: {
+    pc123456: { id: 'pc123456', name: 'PC de casa', os: 'win', seenAt: '2026-11-01T10:00:00.000Z', app: '3.0.0', installed: { 'plugin:superpowers': { key: 'plugin:superpowers', name: 'superpowers', kind: 'plugin', itemId: 'superpowers', enabled: true } } },
   },
   web: {},
 }
@@ -89,7 +89,7 @@ async function signedIn() {
   act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
   render(<Providers config={config}><AccountButton /><AccountPage /><OtherToast /></Providers>)
   fireEvent.click(signInButton())
-  await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.ollama.em).not.toBe(remote.escolhas.ollama.em))
+  await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.ollama.at).not.toBe(remote.choices.ollama.at))
   await waitFor(() => expect(screen.getByRole('link', { name: /Minha conta: ana@exemplo.com/ })).toBeTruthy())
 }
 
@@ -126,8 +126,8 @@ describe('Google account', () => {
     fireEvent.click(signInButton())
     await waitFor(() => expect(readState().setup).toEqual(['ollama', 'superpowers']))
     const saved = JSON.parse(drive.arquivo()!)
-    expect(saved.escolhas.superpowers.on).toBe(true)
-    expect(saved.escolhas.ollama.on).toBe(true)
+    expect(saved.choices.superpowers.on).toBe(true)
+    expect(saved.choices.ollama.on).toBe(true)
     expect(screen.getByText('Instalado no PC de casa')).toBeTruthy()
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Sair' })))
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy())
@@ -162,7 +162,7 @@ describe('Google account', () => {
   })
 
   it('a choice this catalog does not know stays on in Drive across syncs and out of the local setup', async () => {
-    drive = fakeDrive({ ...remote, escolhas: { ...remote.escolhas, 'item-de-um-catalogo-novo': { on: true, em: '2026-11-01T09:00:00.000Z' } } })
+    drive = fakeDrive({ ...remote, choices: { ...remote.choices, 'item-de-um-catalogo-novo': { on: true, at: '2026-11-01T09:00:00.000Z' } } })
     vi.stubGlobal('fetch', drive.f)
     render(<Providers config={config}><AccountButton /></Providers>)
     fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
@@ -174,8 +174,8 @@ describe('Google account', () => {
     await act(async () => window.dispatchEvent(new Event('focus')))
     await waitFor(() => expect(uploads()).toBeGreaterThan(before))
     const saved = JSON.parse(drive.arquivo()!)
-    expect(saved.escolhas.n8n.on).toBe(true)
-    expect(saved.escolhas['item-de-um-catalogo-novo']).toEqual({ on: true, em: '2026-11-01T09:00:00.000Z' })
+    expect(saved.choices.n8n.on).toBe(true)
+    expect(saved.choices['item-de-um-catalogo-novo']).toEqual({ on: true, at: '2026-11-01T09:00:00.000Z' })
     expect(readState().setup).toEqual(['ollama', 'n8n'])
   })
 
@@ -186,7 +186,7 @@ describe('Google account', () => {
       act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
       render(<Providers config={config}><AccountButton /></Providers>)
       fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
-      await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.ollama.em).not.toBe(remote.escolhas.ollama.em))
+      await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.ollama.at).not.toBe(remote.choices.ollama.at))
       expect(screen.queryByRole('button', { name: /O acesso ao Drive venceu/ })).toBeNull()
       // From now on Drive never answers: a sync that starts cannot fail with sem-login and mark the session
       // as expired, so only the expiry itself can switch the top bar.
@@ -207,7 +207,7 @@ describe('Google account', () => {
     const before = drive.pedidos.length
     act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'n8n'] })))
     await act(async () => vi.advanceTimersByTime(2100))
-    await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.n8n?.on).toBe(true))
+    await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.n8n?.on).toBe(true))
     expect(drive.pedidos.length).toBeGreaterThan(before)
     vi.useRealTimers()
   })
@@ -228,7 +228,7 @@ describe('Google account', () => {
     expect(drive.pedidos.length).toBe(before.all + 1)
     // another computer writes; the next poll downloads it
     setHidden(false)
-    drive.write({ ...remote, escolhas: { ...remote.escolhas, n8n: { on: true, em: '2099-01-01T00:00:00.000Z' } } })
+    drive.write({ ...remote, choices: { ...remote.choices, n8n: { on: true, at: '2099-01-01T00:00:00.000Z' } } })
     await act(async () => vi.advanceTimersByTime(POLL_MS))
     await waitFor(() => expect(readState().setup).toEqual(['ollama', 'n8n']))
     expect(downloads()).toBe(before.downloads + 1)
@@ -313,14 +313,14 @@ describe('Google account', () => {
   it('a choice made while a sync runs stays here and reaches Drive (R5b)', async () => {
     await signedIn()
     // another computer turns n8n on, so the held sync downloads and merges
-    drive.write({ ...remote, escolhas: { ...remote.escolhas, n8n: { on: true, em: '2026-11-02T00:00:00.000Z' } } })
+    drive.write({ ...remote, choices: { ...remote.choices, n8n: { on: true, at: '2026-11-02T00:00:00.000Z' } } })
     const release = holdNext()
     await act(async () => window.dispatchEvent(new Event('focus')))
     act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'superpowers'] })))
     await act(async () => release())
-    await waitFor(() => expect(JSON.parse(drive.arquivo()!).escolhas.superpowers?.on).toBe(true))
+    await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.superpowers?.on).toBe(true))
     expect([...readState().setup].sort()).toEqual(['n8n', 'ollama', 'superpowers'])
-    expect(JSON.parse(drive.arquivo()!).escolhas.n8n.on).toBe(true)
+    expect(JSON.parse(drive.arquivo()!).choices.n8n.on).toBe(true)
   })
 
   it('a sync running when "Apagar" starts is waited for, so none writes the file again (R14)', async () => {

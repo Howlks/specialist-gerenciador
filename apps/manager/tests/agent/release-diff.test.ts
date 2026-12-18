@@ -254,7 +254,7 @@ describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TES
     const { exec, fetches } = counting()
     const read = createReleaseReader({ exec: () => exec, net: () => true, tmpRoot: tempFolder('sa-rd-tmp-'), base: s.base.replace(/\/$/, '') })
     const m = item(s.second, { from: s.first, at: '2026-12-03', findings: ['credenciais'], access: { tools: ['WebFetch'], hooks: [] } })
-    const status = { status: 'atualizar' as const, latest: s.second.slice(0, 7) }
+    const status = { status: 'update' as const, latest: s.second.slice(0, 7) }
     const v = await read(entry(folder, s.first), m, status, null)
     expect(v).toMatchObject({ commit: s.second, from: s.first, partial: false, summary: { from: s.first, findings: ['credenciais'] } })
     expect(v!.asks.internet).toEqual([{ kind: 'tool', value: 'WebFetch' }])
@@ -271,7 +271,7 @@ describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TES
     const { exec, fetches } = counting()
     const read = createReleaseReader({ exec: () => exec, net: () => true, tmpRoot: tempFolder('sa-rd-tmp-'), base: pathToFileURL(join(root, 'nada')).href })
     const m = item(s.second, { from: 'f'.repeat(40), at: '2026-12-03', findings: [] })
-    const status = { status: 'atualizar' as const, latest: s.second.slice(0, 7) }
+    const status = { status: 'update' as const, latest: s.second.slice(0, 7) }
     const v = await read(entry(folder, s.first), m, status, null)
     expect(v).toMatchObject({ partial: true, text: { why: 'fetch-failed' } })
     await read(entry(folder, s.first), m, status, null)
@@ -282,7 +282,7 @@ describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TES
     const SECOND = 'b'.repeat(40)
     const SAVED = 'c'.repeat(40)
     const m = item(SECOND, { from: 'a'.repeat(40), at: '2026-12-03', findings: ['sudo'] })
-    const status = { status: 'atualizar' as const, latest: SECOND.slice(0, 7) }
+    const status = { status: 'update' as const, latest: SECOND.slice(0, 7) }
     const unknown = entry('/nada', null)
     const log = await whatsNew(unknown, m, status, saved(SAVED), undefined, 'pt')
     expect(log!.compare).toBe(`https://github.com/dono/projeto/compare/${SAVED}...${SECOND.slice(0, 7)}`)
@@ -296,12 +296,12 @@ describe('the released commit part of what\'s new (R25, R26, R30, R31)', GIT_TES
   test('only for an item that updates to its released commit: no security.commit, another remote or no pending update give nothing', async () => {
     const SECOND = 'b'.repeat(40)
     const FIRST = 'a'.repeat(40)
-    const status = { status: 'atualizar' as const, latest: SECOND.slice(0, 7) }
+    const status = { status: 'update' as const, latest: SECOND.slice(0, 7) }
     const noCommit = { ...item(SECOND), security: { level: 'ok', checks: [], findings: [] } } as unknown as CatalogItem
     expect(releaseRange(entry('/p', FIRST), noCommit, status, null)).toBeNull()
     expect(releaseRange({ ...entry('/p', FIRST), remote: 'https://github.com/outro/fork' }, item(SECOND), status, null)).toBeNull()
-    expect(releaseRange(entry('/p', FIRST), item(SECOND), { status: 'atualizado' }, null)).toBeNull()
+    expect(releaseRange(entry('/p', FIRST), item(SECOND), { status: 'current' }, null)).toBeNull()
     // The finished job: the commit in use is already the released one, compared with the saved one.
-    expect(releaseRange(entry('/p', SECOND), item(SECOND), { status: 'atualizado' }, saved(FIRST))).toEqual({ from: FIRST, to: SECOND })
+    expect(releaseRange(entry('/p', SECOND), item(SECOND), { status: 'current' }, saved(FIRST))).toEqual({ from: FIRST, to: SECOND })
   })
 })

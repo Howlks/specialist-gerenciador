@@ -9,9 +9,9 @@ import { validSettings } from '../../src/agent/rpc'
 import { DEFAULT_SETTINGS } from '../../src/agent/store'
 import type { Entry } from '../../src/shared/types'
 
-const STORED = JSON.stringify({ refreshToken: 'r1', usuario: { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana' } })
+const STORED = JSON.stringify({ refreshToken: 'r1', user: { id: 'u1', email: 'ana@exemplo.com', name: 'Ana' } })
 const ID = 'pc-teste-1'
-const KEPT = { 'skill:a': { chave: 'skill:a', nome: 'A', tipo: 'skill', ativo: true, itemId: 'a' } }
+const KEPT = { 'skill:a': { key: 'skill:a', name: 'A', kind: 'skill', enabled: true, itemId: 'a' } }
 
 /** Fake Google and Drive; `sent` keeps every profile written to Drive. With `recusar`, Drive answers 401 to everything. */
 function google() {
@@ -32,7 +32,7 @@ function google() {
 }
 
 /** This computer already in the local profile, with what the last good read found. */
-const withThisComputer = (): Profile => saveDevice(emptyProfile(), { id: ID, nome: 'PC', so: 'linux', app: '1.0.0', vistoEm: new Date().toISOString(), instalados: KEPT })
+const withThisComputer = (): Profile => saveDevice(emptyProfile(), { id: ID, name: 'PC', os: 'linux', app: '1.0.0', seenAt: new Date().toISOString(), installed: KEPT })
 
 interface Disk {
   cofre: { valor: string | null }
@@ -111,7 +111,7 @@ describe('account at start (R18)', () => {
     expect(errors).toHaveLength(1)
     await vi.waitFor(() => expect(conta.get().lastSync).not.toBeNull())
     expect(g.listagens).toBe(1)
-    for (const body of g.sent) expect(body).not.toContain('"instalados":{}')
+    for (const body of g.sent) expect(body).not.toContain('"installed":{}')
   })
 
   test("the agent's start with a good read: the account starts after it and nothing is reported", async () => {
@@ -135,9 +135,9 @@ describe('account at start (R18)', () => {
     const conta = setup(fetch, disk, () => null)
     await conta.start()
     expect(g.listagens).toBe(1)
-    expect(disk.perfil.dispositivos[ID]?.instalados).toEqual(KEPT)
+    expect(disk.perfil.devices[ID]?.installed).toEqual(KEPT)
     expect(g.sent.length).toBeGreaterThan(0)
-    for (const body of g.sent) expect(body).not.toContain('"instalados":{}')
+    for (const body of g.sent) expect(body).not.toContain('"installed":{}')
     // Nothing says what is here yet: the chosen list stays empty.
     expect(conta.get().chosen).toEqual([])
   })
@@ -148,7 +148,7 @@ describe('account at start (R18)', () => {
     const conta = setup(fetch, disk, () => null)
     await conta.start()
     expect(g.listagens).toBe(1)
-    expect(disk.perfil.dispositivos[ID]).toBeUndefined()
+    expect(disk.perfil.devices[ID]).toBeUndefined()
     for (const body of g.sent) expect(body).not.toContain(ID)
   })
 

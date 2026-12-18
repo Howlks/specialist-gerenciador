@@ -68,16 +68,16 @@ describe('My PC in the agent', () => {
   test('the GPU reported in My PC goes over the detected one, in the agent PC and in the hw event', async () => {
     const { c, settings, janela, eventos } = setup(BASE_ECHO)
     await c.detectHw()
-    await janela('settings', { placa: { vram: 12 } })
+    await janela('settings', { reportedGpu: { vram: 12 } })
     expect(c.hw?.pc).toMatchObject({ brand: 'nvidia', vram: 12, approx: false })
     expect(eventos.at(-1)).toMatchObject({ ev: 'hw', data: { pc: { vram: 12 } } })
     expect(await c.detectHw()).toMatchObject({ pc: { vram: 12 } })
     // A value that the terminal's --gpu and --vram reject does not get in.
-    for (const bad of [{ gpu: 'voodoo' }, { vram: 2000 }, { vram: '8' }, { ram: 8 }, 'nvidia']) await janela('settings', { placa: bad })
-    expect(settings.get().placa).toEqual({ vram: 12 })
-    await janela('settings', { placa: { gpu: 'none' } })
+    for (const bad of [{ gpu: 'voodoo' }, { vram: 2000 }, { vram: '8' }, { ram: 8 }, 'nvidia']) await janela('settings', { reportedGpu: bad })
+    expect(settings.get().reportedGpu).toEqual({ vram: 12 })
+    await janela('settings', { reportedGpu: { gpu: 'none' } })
     expect(c.hw?.pc).toMatchObject({ brand: 'none', vram: 0, source: 'informado' })
-    await janela('settings', { placa: null })
+    await janela('settings', { reportedGpu: null })
     expect(c.hw?.pc).toMatchObject({ brand: 'nvidia', vram: 4, approx: true })
   })
 

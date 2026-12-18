@@ -33,7 +33,7 @@ R14. The window only accepts in `?rollback=` (or `?voltar=`) a key of 1 to 200 c
 - `packages/cli/src/args.ts:22` — the `rollback` command; `args.ts:94`, no flag
 - `packages/cli/src/commands/open.ts:41` — `openAt`, opens the window
 - `apps/manager/src/agent/controller.ts:94` — `previous`, only what has a way to roll back
-- `apps/manager/src/agent/versions.ts:60`, `:256`, `:202`, `:280` — `capture`, `beforeUpdate`, `all`, `markUsed`
+- `apps/manager/src/agent/versions.ts:61`, `:259`, `:205`, `:283` — `capture`, `beforeUpdate`, `all`, `markUsed`
 - `apps/manager/src/agent/rpc.ts:178` — the `rollback` RPC, with `inWindow`
 - `apps/manager/src/interface/src/request-from-url.ts:28` — reading of `?rollback=`
 - `apps/manager/src/shared/rollback-key.ts:5`, `:7` — `ROLLBACK_KEY_RE`, `isRollbackKey`: the check of R14 for the window and the terminal

@@ -65,7 +65,7 @@ export function EntryRow({ entry: e, name, kindLabel, busy, lean }: Props) {
       </div>
       {!lean && <div className={cell.uses}>{u ? u.uses ? <b>{u.uses}</b> : '0' : '—'}</div>}
       <div className={cell.acts}>
-        {statusOf(scan, e) === 'atualizar' && e.can.update && <IconButton icon="up" label={t('a.update')} disabled={busy} onClick={stop(() => void a.update([e.key]))} />}
+        {statusOf(scan, e) === 'update' && e.can.update && <IconButton icon="up" label={t('a.update')} disabled={busy} onClick={stop(() => void a.update([e.key]))} />}
         {e.path && <IconButton icon="folder" label={t('a.folder')} onClick={stop(() => a.open({ path: e.path || '' }))} />}
         <IconButton icon="dots" label={t('a.details')} onClick={stop(() => a.openEntry(e.key))} />
       </div>

@@ -1,5 +1,6 @@
 // Writing the agent's files: temporary file and rename, with nothing left on disk. All in a temporary folder.
 import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
@@ -82,12 +83,12 @@ describe('writeJson: no leftover temporary file', () => {
     const file = join(dir, 'status.json')
     // The previous name (.tmp) and the current one (.sa-tmp), both older than 1 minute.
     for (const f of [`${file}.999991.tmp`, `${file}.999992.sa-tmp`]) {
-      writeFileSync(f, '{"versao": 1, "it')
+      writeFileSync(f, '{"version": 1, "it')
       old(f, 300)
     }
     // Recent: it may belong to another process writing right now. It stays.
     writeFileSync(`${file}.999993.tmp`, '{')
-    writeJson(file, { versao: 1 })
+    writeJson(file, { version: 1 })
     expect(readdirSync(dir).sort()).toEqual(['status.json', 'status.json.999993.tmp'])
   })
 })
@@ -99,9 +100,9 @@ describe('agent files written through a temporary file and a rename', () => {
     const token = ensureToken(file)
     const created = readFileSync(file, 'utf8')
     let before = photoByLink(file)
-    writeState(file, { porta: 4873, pid: 123 })
+    writeState(file, { port: 4873, pid: 123 })
     expect(before()).toBe(created)
-    expect(readState(file)).toMatchObject({ token, porta: 4873, pid: 123 })
+    expect(readState(file)).toMatchObject({ token, port: 4873, pid: 123 })
     const withProcess = readFileSync(file, 'utf8')
     rmLink(file)
     before = photoByLink(file)
@@ -127,6 +128,16 @@ describe('agent files written through a temporary file and a rename', () => {
     expect(readdirSync(dir).sort()).toEqual(['janelas.json', 'janelas.json.link'])
   })
 
+  test('janelas.json an older version saved (Portuguese keys): no key is valid, and nothing throws', () => {
+    const file = join(tmp(), 'janelas.json')
+    const key = 'k'.repeat(43)
+    writeFileSync(file, JSON.stringify({ janelas: [createHash('sha256').update(key).digest('hex')], de: 'x' }))
+    const windows = createWindows(file, 't'.repeat(43))
+    expect(windows.isValid(key)).toBe(false)
+    expect(Object.keys(JSON.parse(readFileSync(file, 'utf8'))).sort()).toEqual(['fingerprint', 'windows'])
+    expect(windows.isValid(windows.create())).toBe(true)
+  })
+
   test('conta/conta.json: the refresh token replaces the whole file, with mode 600 even over a file left with 644', async () => {
     const dir = join(tmp(), 'conta')
     const file = join(dir, 'conta.json')
@@ -143,11 +154,11 @@ describe('agent files written through a temporary file and a rename', () => {
   test('atual.json and iniciar.mjs: confirming the version and rewriting the loader replace the whole file', () => {
     const dir = tmp()
     const current = join(dir, 'atual.json')
-    writeFileSync(current, '{"versao":"3.3.0","anterior":"3.2.0","prova":1,"provaEm":1}\n')
+    writeFileSync(current, '{"version":"3.3.0","previous":"3.2.0","proof":1,"proofAt":1}\n')
     const before = photoByLink(current)
     confirmVersion(dir, '3.3.0')
-    expect(before()).toContain('"prova":1')
-    expect(JSON.parse(readFileSync(current, 'utf8'))).toEqual({ versao: '3.3.0', anterior: '3.2.0' })
+    expect(before()).toContain('"proof":1')
+    expect(JSON.parse(readFileSync(current, 'utf8'))).toEqual({ version: '3.3.0', previous: '3.2.0' })
 
     const loader = join(dir, 'iniciar.mjs')
     writeFileSync(loader, 'velho')
@@ -160,7 +171,7 @@ describe('agent files written through a temporary file and a rename', () => {
   test('installing the new version and undoing the switch write atual.json by rename', async () => {
     const dir = tmp()
     const current = join(dir, 'atual.json')
-    writeFileSync(current, '{"versao":"3.2.0"}\n')
+    writeFileSync(current, '{"version":"3.2.0"}\n')
     const pkg = createTgz({ 'package/dist/specialist-agent.mjs': 'export {}', 'package/package.json': '{"version":"3.3.0"}' })
     const url = 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz'
     const feed = { app: { version: '3.3.0', agent: { url, sha256: sha256(pkg) } } }
@@ -171,16 +182,16 @@ describe('agent files written through a temporary file and a rename', () => {
     await a.download()
     let before = photoByLink(current)
     expect(a.install()).toBe(true)
-    expect(before()).toBe('{"versao":"3.2.0"}\n')
+    expect(before()).toBe('{"version":"3.2.0"}\n')
     const swapped = readFileSync(current, 'utf8')
-    expect(JSON.parse(swapped)).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    expect(JSON.parse(swapped)).toEqual({ version: '3.3.0', previous: '3.2.0', proof: 0 })
     // A job started before the restart: the swap is undone, also by rename.
     rmLink(current)
     before = photoByLink(current)
     busy = true
     await new Promise((r) => setTimeout(r, 400))
     expect(before()).toBe(swapped)
-    expect(readFileSync(current, 'utf8')).toBe('{"versao":"3.2.0"}\n')
+    expect(readFileSync(current, 'utf8')).toBe('{"version":"3.2.0"}\n')
     expect(readdirSync(dir).filter((n) => n.includes('tmp'))).toEqual([])
   })
 })
@@ -207,7 +218,7 @@ describe('versoes-anteriores.json that cannot be written', () => {
     tirar()
     await v.beforeUpdate([{ ...skill, commit: '1'.repeat(40) }], {})
     expect(v.unsaved()).toBeNull()
-    expect(JSON.parse(readFileSync(pedra, 'utf8')).anteriores[skill.key].map((x: { commit: string }) => x.commit)).toEqual(['1'.repeat(40), skill.commit])
+    expect(JSON.parse(readFileSync(pedra, 'utf8')).previous[skill.key].map((x: { commit: string }) => x.commit)).toEqual(['1'.repeat(40), skill.commit])
   })
 
   test('skipping a version without being able to write gives an error and does not take effect', () => {

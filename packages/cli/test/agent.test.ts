@@ -578,7 +578,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
       const dist = join(c.versions, '9.9.9', 'dist')
       mkdirSync(dist, { recursive: true })
       writeFileSync(c.launcher, LOADER)
-      writeFileSync(c.current, JSON.stringify({ versao: '9.9.9' }) + '\n')
+      writeFileSync(c.current, JSON.stringify({ version: '9.9.9' }) + '\n')
       writeFileSync(
         join(dist, 'specialist-agent.mjs'),
         [
@@ -739,7 +739,7 @@ describe('install, configure and remove (Linux, fake folder)', () => {
     expect(folderVersion(join(pkg, 'dist'), c)).toBeNull()
     markVersion(c, '3.1.0')
     markVersion(c, '3.2.0')
-    expect(JSON.parse(readFileSync(c.current, 'utf8'))).toEqual({ versao: '3.2.0', anterior: '3.1.0' })
+    expect(JSON.parse(readFileSync(c.current, 'utf8'))).toEqual({ version: '3.2.0', previous: '3.1.0' })
     expect(readFileSync(c.launcher, 'utf8')).toBe(LOADER)
     const calls: string[] = []
     const done = configure({ os: 'linux', c, node: '/usr/bin/node', version: '3.2.0', distDir: join(destination, 'dist'), autoStart: true, desktop: false, run: (cmd) => (calls.push(cmd), { status: 0, stdout: '', stderr: '' }) })
@@ -1009,38 +1009,38 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
   }
 
   it('exception while loading: rolls back and records the bad one', () => {
-    const m = build("throw new Error('quebrou')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    const m = build("throw new Error('quebrou')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
     const r = m.rodar()
     expect(r.stdout).toContain('SUBIU 3.2.0')
-    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+    expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
   })
 
   it('started but never confirmed: the second start rolls back and records the bad one', () => {
-    const m = build("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
     expect(m.rodar({ SA_PROVA: '1' }).stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual().prova).toBe(1)
+    expect(m.atual().proof).toBe(1)
     // within the 2 minutes, another pass (command, MCP) does not yet condemn the version
     expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual().versao).toBe('3.3.0')
+    expect(m.atual().version).toBe('3.3.0')
     // after the 2 minutes without confirming, the next start goes back
-    writeFileSync(join(m.dir, 'atual.json'), JSON.stringify({ ...m.atual(), provaEm: Date.now() - 300e3 }))
+    writeFileSync(join(m.dir, 'atual.json'), JSON.stringify({ ...m.atual(), proofAt: Date.now() - 300e3 }))
     const r = m.rodar()
     expect(r.stdout).toContain('SUBIU 3.2.0')
-    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+    expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
   })
 
   it('a pass that is not the restart (without SA_PROVA) does not spend the proof nor mark the version as bad', () => {
-    const m = build("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
     m.rodar()
     m.rodar()
     expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 0 })
+    expect(m.atual()).toEqual({ version: '3.3.0', previous: '3.2.0', proof: 0 })
   })
 
   it('a version without a proof (regular installation) does not roll back', () => {
-    const m = build("console.log('SUBIU 3.3.0')", { versao: '3.3.0', anterior: '3.2.0' })
+    const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0' })
     m.rodar()
     expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0' })
+    expect(m.atual()).toEqual({ version: '3.3.0', previous: '3.2.0' })
   })
 })

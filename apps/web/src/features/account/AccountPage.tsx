@@ -169,10 +169,10 @@ function AccountCard({ account }: { account: AccountValue }) {
     <div className={s.stack}>
       <div className={s.who}>
         <span className={s.photo} aria-hidden="true">
-          {u.foto ? <img src={u.foto} alt="" referrerPolicy="no-referrer" /> : (u.nome || u.email).charAt(0).toUpperCase()}
+          {u.picture ? <img src={u.picture} alt="" referrerPolicy="no-referrer" /> : (u.name || u.email).charAt(0).toUpperCase()}
         </span>
         <div className={s.whoText}>
-          {u.nome && <b>{u.nome}</b>}
+          {u.name && <b>{u.name}</b>}
           <span>{u.email}</span>
           <span className="note" role="status">
             {status}
@@ -235,19 +235,19 @@ function Computer({ device: d }: { device: Device }) {
   const T = useT()
   const groups = groupInstalled(d)
   const code = deviceCode(d)
-  const facts = [T.t(`account.os.${d.so}`), T.t('account.seen', { x: T.rel(d.vistoEm) }), d.app ? T.t('account.appVersion', { v: d.app }) : ''].filter(Boolean)
+  const facts = [T.t(`account.os.${d.os}`), T.t('account.seen', { x: T.rel(d.seenAt) }), d.app ? T.t('account.appVersion', { v: d.app }) : ''].filter(Boolean)
   const pc = [d.pc?.gpu, d.pc?.vram ? T.t('account.vram', { n: d.pc.vram }) : '', d.pc?.ram ? T.t('account.ram', { n: d.pc.ram }) : ''].filter(Boolean)
   return (
     <li className={s.pc}>
       <div>
-        <h3>{d.nome}</h3>
+        <h3>{d.name}</h3>
         <p className="note">{facts.join(' · ')}</p>
         {pc.length > 0 && <p className="note">{pc.join(' · ')}</p>}
       </div>
       {groups.length === 0 ? (
         <p className="note">{T.t('account.noItems')}</p>
       ) : (
-        <div className={s.groups} role="group" aria-label={T.t('account.installedList', { x: d.nome })}>
+        <div className={s.groups} role="group" aria-label={T.t('account.installedList', { x: d.name })}>
           {groups.map(([kind, items]) => (
             <div key={kind} className={s.group}>
               <h4>
@@ -257,10 +257,10 @@ function Computer({ device: d }: { device: Device }) {
                 {items.map((x) => {
                   const m = x.itemId && itemExists(x.itemId) ? itemById(x.itemId) : undefined
                   return (
-                    <li key={x.chave} className={x.ativo ? undefined : s.off}>
-                      {m ? <Link href={itemRoute(m.id)}>{T.name(m)}</Link> : <span>{x.nome}</span>}
-                      {x.versao && <span className={s.version}>{x.versao}</span>}
-                      {!x.ativo && <Tag>{T.t('mk.st.off')}</Tag>}
+                    <li key={x.key} className={x.enabled ? undefined : s.off}>
+                      {m ? <Link href={itemRoute(m.id)}>{T.name(m)}</Link> : <span>{x.name}</span>}
+                      {x.version && <span className={s.version}>{x.version}</span>}
+                      {!x.enabled && <Tag>{T.t('mk.st.off')}</Tag>}
                     </li>
                   )
                 })}
@@ -271,7 +271,7 @@ function Computer({ device: d }: { device: Device }) {
       )}
       {code && (
         <div className={s.pcFoot}>
-          <Button size="sm" icon="plug" href={`/pack?c=${encodeURIComponent(code)}&from=pc`} aria-label={T.t('account.toSetupAria', { x: d.nome })}>
+          <Button size="sm" icon="plug" href={`/pack?c=${encodeURIComponent(code)}&from=pc`} aria-label={T.t('account.toSetupAria', { x: d.name })}>
             {T.t('account.toSetup')}
           </Button>
           <span className="note">{T.t('account.toSetupNote')}</span>
@@ -335,7 +335,7 @@ function PacksCard({ account }: { account: AccountValue }) {
             <span className={s.marks}>
               {inSetup && <Tag kind="official">{T.t('account.packInSetup')}</Tag>}
               {on.map((pc) => (
-                <Tag key={pc.id}>{T.t('account.packOn', { x: pc.nome })}</Tag>
+                <Tag key={pc.id}>{T.t('account.packOn', { x: pc.name })}</Tag>
               ))}
             </span>
           </li>

@@ -9,25 +9,25 @@ export type Language = 'pt' | 'en'
 /** A My setup choice. `on: false` marks that the item left, so the removal applies on the other devices. */
 export interface Choice {
   on: boolean
-  em: string
+  at: string
 }
 
 /** An item installed on a computer, as the app sees it. */
 export interface InstalledItem {
   /** Stable key on the device, the same one the app uses (for example `plugin:nome@marketplace`). */
-  chave: string
-  nome: string
+  key: string
+  name: string
   /** plugin, skill, mcp, mod, app... */
-  tipo: string
+  kind: string
   /** Id in the catalog, when the item is known. */
   itemId?: string
-  versao?: string
-  ativo: boolean
+  version?: string
+  enabled: boolean
 }
 
 /** Summary of the computer so the site knows what fits on it. */
 export interface PcSummary {
-  marca?: string
+  brand?: string
   gpu?: string
   vram?: number
   ram?: number
@@ -37,34 +37,32 @@ export interface Device {
   /** Random, created on the first use of the app. */
   id: string
   /** Name of the computer, like "PC de casa". */
-  nome: string
-  so: OperatingSystem
+  name: string
+  os: OperatingSystem
   /** App version on that computer. */
   app?: string
   pc?: PcSummary
-  vistoEm: string
-  instalados: Record<string, InstalledItem>
+  seenAt: string
+  installed: Record<string, InstalledItem>
 }
 
 /** A skill prepared for Claude.ai on the app's "Na web" screen. */
 export interface WebUpload {
-  nome: string
+  name: string
   itemId?: string
   on: boolean
-  em: string
+  at: string
 }
 
 export interface Profile {
-  versao: typeof PROFILE_VERSION
-  atualizadoEm: string
+  version: typeof PROFILE_VERSION
+  updatedAt: string
   /** itemId -> choice */
-  escolhas: Record<string, Choice>
+  choices: Record<string, Choice>
   /** device id -> device */
-  dispositivos: Record<string, Device>
+  devices: Record<string, Device>
   /** `<item key>/<skill name>` -> upload. Old records keyed only by the skill name are dropped on read. */
   web: Record<string, WebUpload>
-  /** Read and merged so old files keep it, but never written: the site takes the language from the address and the manager has its own setting. */
-  idioma?: { valor: Language; em: string }
 }
 
 // Limits so a strange file in Drive does not lock up the site or the app.
@@ -93,29 +91,29 @@ const latest = (a: string, b: string) => (isAfter(b, a) ? b : a)
 export const isValidId = (id: unknown): id is string => typeof id === 'string' && ID_RE.test(id)
 
 export function emptyProfile(now: Date = new Date()): Profile {
-  return { versao: PROFILE_VERSION, atualizadoEm: iso(now), escolhas: {}, dispositivos: {}, web: {} }
+  return { version: PROFILE_VERSION, updatedAt: iso(now), choices: {}, devices: {}, web: {} }
 }
 
 function normalizeInstalled(key: string, x: unknown): InstalledItem | null {
   if (!isObject(x)) return null
-  const nome = text(x.nome)
-  const tipo = text(x.tipo, 24)
-  if (!nome || !tipo) return null
-  const item: InstalledItem = { chave: key.slice(0, LIMITS.text), nome, tipo, ativo: x.ativo !== false }
+  const name = text(x.name)
+  const kind = text(x.kind, 24)
+  if (!name || !kind) return null
+  const item: InstalledItem = { key: key.slice(0, LIMITS.text), name, kind, enabled: x.enabled !== false }
   if (isValidId(x.itemId)) item.itemId = x.itemId
-  const version = text(x.versao, 40)
-  if (version) item.versao = version
+  const version = text(x.version, 40)
+  if (version) item.version = version
   return item
 }
 
 function normalizePc(x: unknown): PcSummary | undefined {
   if (!isObject(x)) return undefined
   const pc: PcSummary = {}
-  const brand = text(x.marca, 24)
+  const brand = text(x.brand, 24)
   const gpu = text(x.gpu, 80)
   const vram = toNumber(x.vram)
   const ram = toNumber(x.ram)
-  if (brand) pc.marca = brand
+  if (brand) pc.brand = brand
   if (gpu) pc.gpu = gpu
   if (vram !== undefined) pc.vram = vram
   if (ram !== undefined) pc.ram = ram
@@ -124,17 +122,17 @@ function normalizePc(x: unknown): PcSummary | undefined {
 
 function normalizeDevice(id: string, x: unknown): Device | null {
   if (!isObject(x) || !/^[A-Za-z0-9_-]{6,64}$/.test(id)) return null
-  const so = OPERATING_SYSTEMS.includes(x.so as OperatingSystem) ? (x.so as OperatingSystem) : null
-  const vistoEm = parseDate(x.vistoEm)
-  if (!so || !vistoEm) return null
-  const instalados: Record<string, InstalledItem> = {}
-  if (isObject(x.instalados)) {
-    for (const [key, v] of Object.entries(x.instalados).slice(0, LIMITS.installed)) {
+  const os = OPERATING_SYSTEMS.includes(x.os as OperatingSystem) ? (x.os as OperatingSystem) : null
+  const seenAt = parseDate(x.seenAt)
+  if (!os || !seenAt) return null
+  const installed: Record<string, InstalledItem> = {}
+  if (isObject(x.installed)) {
+    for (const [key, v] of Object.entries(x.installed).slice(0, LIMITS.installed)) {
       const item = normalizeInstalled(key, v)
-      if (item) instalados[item.chave] = item
+      if (item) installed[item.key] = item
     }
   }
-  const d: Device = { id, nome: text(x.nome, 60) || 'Computador', so, vistoEm, instalados }
+  const d: Device = { id, name: text(x.name, 60) || 'Computador', os, seenAt, installed }
   const app = text(x.app, 40)
   if (app) d.app = app
   const pc = normalizePc(x.pc)
@@ -149,50 +147,46 @@ function normalizeDevice(id: string, x: unknown): Device | null {
 export function normalizeProfile(raw: unknown, now: Date = new Date()): Profile {
   const p = emptyProfile(now)
   if (!isObject(raw)) return p
-  p.atualizadoEm = parseDate(raw.atualizadoEm) || EPOCH
+  p.updatedAt = parseDate(raw.updatedAt) || EPOCH
   const cutoff = now.getTime() - REMOVAL_MARK_DAYS * 864e5
-  if (isObject(raw.escolhas)) {
-    for (const [id, v] of Object.entries(raw.escolhas).slice(0, LIMITS.choices)) {
+  if (isObject(raw.choices)) {
+    for (const [id, v] of Object.entries(raw.choices).slice(0, LIMITS.choices)) {
       if (!isValidId(id) || !isObject(v)) continue
-      const em = parseDate(v.em)
-      if (!em) continue
+      const at = parseDate(v.at)
+      if (!at) continue
       const on = v.on === true
-      if (!on && Date.parse(em) < cutoff) continue
-      p.escolhas[id] = { on, em }
+      if (!on && Date.parse(at) < cutoff) continue
+      p.choices[id] = { on, at }
     }
   }
-  if (isObject(raw.dispositivos)) {
-    for (const [id, v] of Object.entries(raw.dispositivos).slice(0, LIMITS.devices)) {
+  if (isObject(raw.devices)) {
+    for (const [id, v] of Object.entries(raw.devices).slice(0, LIMITS.devices)) {
       const d = normalizeDevice(id, v)
-      if (d) p.dispositivos[id] = d
+      if (d) p.devices[id] = d
     }
   }
   if (isObject(raw.web)) {
     for (const [name, v] of Object.entries(raw.web).slice(0, LIMITS.web)) {
       // `<item key>/<skill name>`: a key without "/" is an old record, keyed only by the skill name.
       if (!isObject(v) || !text(name) || !name.includes('/')) continue
-      const em = parseDate(v.em)
-      if (!em) continue
+      const at = parseDate(v.at)
+      if (!at) continue
       const on = v.on !== false
-      if (!on && Date.parse(em) < cutoff) continue
-      const upload: WebUpload = { nome: text(v.nome) || name.slice(0, LIMITS.text), on, em }
+      if (!on && Date.parse(at) < cutoff) continue
+      const upload: WebUpload = { name: text(v.name) || name.slice(0, LIMITS.text), on, at }
       if (isValidId(v.itemId)) upload.itemId = v.itemId
       p.web[name.slice(0, LIMITS.text)] = upload
     }
-  }
-  if (isObject(raw.idioma) && (raw.idioma.valor === 'pt' || raw.idioma.valor === 'en')) {
-    const em = parseDate(raw.idioma.em)
-    if (em) p.idioma = { valor: raw.idioma.valor, em }
   }
   return p
 }
 
 // Last change wins; on a tie, enabling beats disabling (the result does not depend on the order).
-function winningChoice<T extends { on: boolean; em: string }>(a: T | undefined, b: T | undefined): T | undefined {
+function winningChoice<T extends { on: boolean; at: string }>(a: T | undefined, b: T | undefined): T | undefined {
   if (!a) return b
   if (!b) return a
-  if (isAfter(a.em, b.em)) return a
-  if (isAfter(b.em, a.em)) return b
+  if (isAfter(a.at, b.at)) return a
+  if (isAfter(b.at, a.at)) return b
   if (a.on !== b.on) return a.on ? a : b
   return JSON.stringify(a) >= JSON.stringify(b) ? a : b
 }
@@ -200,8 +194,8 @@ function winningChoice<T extends { on: boolean; em: string }>(a: T | undefined, 
 function winningDevice(a: Device | undefined, b: Device | undefined): Device | undefined {
   if (!a) return b
   if (!b) return a
-  if (isAfter(a.vistoEm, b.vistoEm)) return a
-  if (isAfter(b.vistoEm, a.vistoEm)) return b
+  if (isAfter(a.seenAt, b.seenAt)) return a
+  if (isAfter(b.seenAt, a.seenAt)) return b
   return JSON.stringify(a) >= JSON.stringify(b) ? a : b
 }
 
@@ -224,54 +218,43 @@ function capMap<T>(r: Record<string, T>, max: number, rank: (a: T, b: T) => numb
 }
 
 // Enabled entries first, then the newest removal marks.
-const byOnThenNewest = (a: { on: boolean; em: string }, b: { on: boolean; em: string }) =>
-  Number(b.on) - Number(a.on) || Date.parse(b.em) - Date.parse(a.em)
+const byOnThenNewest = (a: { on: boolean; at: string }, b: { on: boolean; at: string }) =>
+  Number(b.on) - Number(a.on) || Date.parse(b.at) - Date.parse(a.at)
 
 /** Applies the count limits (R2) to a profile, so a write never goes past what a read accepts. */
 export function capProfile(p: Profile): Profile {
-  const escolhas = capMap(p.escolhas, LIMITS.choices, byOnThenNewest)
-  const dispositivos = capMap(p.dispositivos, LIMITS.devices, (a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
+  const choices = capMap(p.choices, LIMITS.choices, byOnThenNewest)
+  const devices = capMap(p.devices, LIMITS.devices, (a, b) => Date.parse(b.seenAt) - Date.parse(a.seenAt))
   const web = capMap(p.web, LIMITS.web, byOnThenNewest)
-  if (escolhas === p.escolhas && dispositivos === p.dispositivos && web === p.web) return p
-  return { ...p, escolhas, dispositivos, web }
+  if (choices === p.choices && devices === p.devices && web === p.web) return p
+  return { ...p, choices, devices, web }
 }
 
 /** Merges two profiles. It is commutative and idempotent: merge(a, b) equals merge(b, a). */
 export function merge(a: Profile, b: Profile): Profile {
-  const p: Profile = {
-    versao: PROFILE_VERSION,
-    atualizadoEm: latest(a.atualizadoEm, b.atualizadoEm),
-    escolhas: mergeMap(a.escolhas, b.escolhas, winningChoice),
-    dispositivos: mergeMap(a.dispositivos, b.dispositivos, winningDevice),
+  return capProfile({
+    version: PROFILE_VERSION,
+    updatedAt: latest(a.updatedAt, b.updatedAt),
+    choices: mergeMap(a.choices, b.choices, winningChoice),
+    devices: mergeMap(a.devices, b.devices, winningDevice),
     web: mergeMap(a.web, b.web, winningChoice),
-  }
-  const language = winningLanguage(a.idioma, b.idioma)
-  if (language) p.idioma = language
-  return capProfile(p)
-}
-
-function winningLanguage(a: Profile['idioma'], b: Profile['idioma']): Profile['idioma'] {
-  if (!a) return b
-  if (!b) return a
-  if (isAfter(a.em, b.em)) return a
-  if (isAfter(b.em, a.em)) return b
-  return a.valor >= b.valor ? a : b
+  })
 }
 
 // Every change goes through here, so the count limits also hold for what the device writes.
-const touch = (p: Profile, now: Date): Profile => capProfile({ ...p, atualizadoEm: latest(p.atualizadoEm, iso(now)) })
+const touch = (p: Profile, now: Date): Profile => capProfile({ ...p, updatedAt: latest(p.updatedAt, iso(now)) })
 
 /** Enables or disables My setup items. */
 export function choose(p: Profile, itemIds: readonly string[], on: boolean, now: Date = new Date()): Profile {
-  const escolhas = { ...p.escolhas }
+  const choices = { ...p.choices }
   let changed = false
   for (const id of itemIds) {
     if (!isValidId(id)) continue
-    if (escolhas[id]?.on === on) continue
-    escolhas[id] = { on, em: iso(now) }
+    if (choices[id]?.on === on) continue
+    choices[id] = { on, at: iso(now) }
     changed = true
   }
-  return changed ? touch({ ...p, escolhas }, now) : p
+  return changed ? touch({ ...p, choices }, now) : p
 }
 
 /** Applies the whole My setup list: what is on it stays enabled and the rest, disabled. */
@@ -283,9 +266,9 @@ export function withSetup(p: Profile, ids: readonly string[], now: Date = new Da
 
 /** Chosen ids, from oldest to newest (the order in which they entered the setup). */
 export function chosenIds(p: Profile): string[] {
-  return Object.entries(p.escolhas)
+  return Object.entries(p.choices)
     .filter(([, e]) => e.on)
-    .sort((a, b) => Date.parse(a[1].em) - Date.parse(b[1].em) || a[0].localeCompare(b[0]))
+    .sort((a, b) => Date.parse(a[1].at) - Date.parse(b[1].at) || a[0].localeCompare(b[0]))
     .map(([id]) => id)
 }
 
@@ -293,7 +276,7 @@ export function chosenIds(p: Profile): string[] {
 export function saveDevice(p: Profile, d: Device, now: Date = new Date()): Profile {
   const clean = normalizeDevice(d.id, d)
   if (!clean) return p
-  return touch({ ...p, dispositivos: { ...p.dispositivos, [clean.id]: clean } }, now)
+  return touch({ ...p, devices: { ...p.devices, [clean.id]: clean } }, now)
 }
 
 /** Marks a skill as uploaded to (or withdrawn from) Claude.ai. `name` is `<item key>/<skill name>`. */
@@ -302,7 +285,7 @@ export function saveWebUpload(p: Profile, name: string, upload: { itemId?: strin
   if (!key.includes('/')) return p
   const current = p.web[key]
   if (current && current.on === upload.on && current.itemId === upload.itemId) return p
-  const entry: WebUpload = { nome: key, on: upload.on, em: iso(now) }
+  const entry: WebUpload = { name: key, on: upload.on, at: iso(now) }
   if (isValidId(upload.itemId)) entry.itemId = upload.itemId
   return touch({ ...p, web: { ...p.web, [key]: entry } }, now)
 }
@@ -310,8 +293,8 @@ export function saveWebUpload(p: Profile, name: string, upload: { itemId?: strin
 /** On which computers each catalog item is installed. */
 export function installedByItem(p: Profile): Map<string, Device[]> {
   const byItem = new Map<string, Device[]>()
-  for (const d of Object.values(p.dispositivos)) {
-    for (const item of Object.values(d.instalados)) {
+  for (const d of Object.values(p.devices)) {
+    for (const item of Object.values(d.installed)) {
       if (!item.itemId) continue
       const list = byItem.get(item.itemId) || []
       if (!list.includes(d)) list.push(d)
@@ -323,17 +306,17 @@ export function installedByItem(p: Profile): Map<string, Device[]> {
 
 /** Computers from the most recent to the oldest. */
 export const devices = (p: Profile): Device[] =>
-  Object.values(p.dispositivos).sort((a, b) => Date.parse(b.vistoEm) - Date.parse(a.vistoEm))
+  Object.values(p.devices).sort((a, b) => Date.parse(b.seenAt) - Date.parse(a.seenAt))
 
 /** Compares the content, ignoring the date of the last write. */
 export function sameContent(a: Profile, b: Profile): boolean {
-  const withoutDate = (p: Profile) => JSON.stringify({ ...sortKeys(p), atualizadoEm: '' })
+  const withoutDate = (p: Profile) => JSON.stringify({ ...sortKeys(p), updatedAt: '' })
   return withoutDate(a) === withoutDate(b)
 }
 
 function sortKeys(p: Profile): Profile {
   const sortRecord = <T>(r: Record<string, T>) => Object.fromEntries(Object.entries(r).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)))
-  return { ...p, escolhas: sortRecord(p.escolhas), dispositivos: sortRecord(p.dispositivos), web: sortRecord(p.web) }
+  return { ...p, choices: sortRecord(p.choices), devices: sortRecord(p.devices), web: sortRecord(p.web) }
 }
 
 /** Creates the id of a new computer. */

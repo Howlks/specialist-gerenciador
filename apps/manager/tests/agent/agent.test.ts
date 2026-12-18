@@ -266,11 +266,21 @@ describe('agent state', () => {
   test('replaces the secret code of an earlier generation and keeps the rest of the file', () => {
     const f = join(tmp(), 'agente.json')
     const old = 'a'.repeat(43)
-    writeFileSync(f, JSON.stringify({ token: old, porta: 47821, versao: '3.2.0' }))
+    writeFileSync(f, JSON.stringify({ token: old, port: 47821, version: '3.2.0' }))
     const fresh = ensureToken(f)
     expect(fresh).not.toBe(old)
-    expect(readState(f)).toMatchObject({ token: fresh, geracao: TOKEN_GENERATION, porta: 47821, versao: '3.2.0' })
+    expect(readState(f)).toMatchObject({ token: fresh, generation: TOKEN_GENERATION, port: 47821, version: '3.2.0' })
     expect(ensureToken(f)).toBe(fresh)
+  })
+
+  test('a file an older version saved (Portuguese keys) gets a new secret code and keeps none of its old keys', () => {
+    const f = join(tmp(), 'agente.json')
+    const old = 'b'.repeat(43)
+    writeFileSync(f, JSON.stringify({ token: old, geracao: TOKEN_GENERATION, porta: 47821, versao: '3.2.0', iniciadoEm: '2026-12-01T10:00:00.000Z' }))
+    expect(readState(f)).toEqual({ token: old })
+    const fresh = ensureToken(f)
+    expect(fresh).not.toBe(old)
+    expect(JSON.parse(readFileSync(f, 'utf8'))).toEqual({ token: fresh, generation: TOKEN_GENERATION })
   })
 
   test('256-bit secret code, stored for the user only', () => {
@@ -279,8 +289,8 @@ describe('agent state', () => {
     expect(t).toMatch(/^[A-Za-z0-9_-]{43}$/)
     expect(ensureToken(f)).toBe(t)
     if (process.platform !== 'win32') expect(statSync(f).mode & 0o777).toBe(0o600)
-    writeState(f, { porta: 47821, pid: 123 })
-    expect(readState(f)).toMatchObject({ token: t, porta: 47821, pid: 123 })
+    writeState(f, { port: 47821, pid: 123 })
+    expect(readState(f)).toMatchObject({ token: t, port: 47821, pid: 123 })
     clearProcess(f, 999)
     expect(readState(f)?.pid).toBe(123)
     clearProcess(f, 123)
@@ -488,7 +498,7 @@ describe('agent update', () => {
 
   test('a job that starts in the 300 ms before the restart cancels the switch and restores atual.json', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'atual.json'), '{"versao":"3.2.0"}\n')
+    writeFileSync(join(dir, 'atual.json'), '{"version":"3.2.0"}\n')
     let busy = false
     let restarted = 0
     const a = base(dir, fakeFetch(sha256(pkg)), { busy: () => busy, restart: () => restarted++ })
@@ -504,7 +514,7 @@ describe('agent update', () => {
 
   test('a version the loader abandoned stays marked and is not offered again', async () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'atual.json'), '{"versao":"3.2.0","ruins":["3.3.0"]}\n')
+    writeFileSync(join(dir, 'atual.json'), '{"version":"3.2.0","failed":["3.3.0"]}\n')
     const a = base(dir, fakeFetch(sha256(pkg)), { auto: () => true })
     expect((await a.check()).status).toBe('latest')
     expect(isBadVersion(dir, '3.3.0')).toBe(true)
@@ -534,7 +544,7 @@ describe('agent update', () => {
     expect(a.install()).toBe(true)
     busy = true
     await new Promise((r) => setTimeout(r, 400))
-    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ versao: '3.2.0' })
+    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ version: '3.2.0' })
   })
 
   test('the agent rewrites the old loader, but only where it already exists', () => {
@@ -549,11 +559,11 @@ describe('agent update', () => {
 
   test('the version that started confirms and removes the proof; the bad mark stays', () => {
     const dir = tmp()
-    writeFileSync(join(dir, 'atual.json'), '{"versao":"3.3.0","anterior":"3.2.0","prova":1,"provaEm":1,"ruins":["3.1.0"]}\n')
+    writeFileSync(join(dir, 'atual.json'), '{"version":"3.3.0","previous":"3.2.0","proof":1,"proofAt":1,"failed":["3.1.0"]}\n')
     confirmVersion(dir, '3.2.0')
-    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')).prova).toBe(1)
+    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')).proof).toBe(1)
     confirmVersion(dir, '3.3.0')
-    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ versao: '3.3.0', anterior: '3.2.0', ruins: ['3.1.0'] })
+    expect(JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))).toEqual({ version: '3.3.0', previous: '3.2.0', failed: ['3.1.0'] })
   })
 
   test('auto-update comes off, but what the person saved counts', () => {

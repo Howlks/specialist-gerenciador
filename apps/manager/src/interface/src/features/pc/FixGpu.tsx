@@ -12,7 +12,7 @@ const BRANDS = ['nvidia', 'amd', 'intel', 'apple', 'none'] as const
 export function FixGpu() {
   const { t } = useI18n()
   const a = useActions()
-  const reportedGpu = useUi((s) => s.settings.placa)
+  const reportedGpu = useUi((s) => s.settings.reportedGpu)
   const [gpu, setGpu] = useState(reportedGpu?.gpu || '')
   const [vram, setVram] = useState(reportedGpu?.vram != null ? String(reportedGpu.vram) : '')
   const errId = useId()
@@ -23,12 +23,12 @@ export function FixGpu() {
     const next: ReportedGpu = {}
     if (gpu) next.gpu = gpu
     if (vram.trim() !== '') next.vram = n
-    if (await a.saveSettings({ placa: Object.keys(next).length ? next : null })) a.toast(t('pc.fixSaved'))
+    if (await a.saveSettings({ reportedGpu: Object.keys(next).length ? next : null })) a.toast(t('pc.fixSaved'))
   }
   const clear = async () => {
     setGpu('')
     setVram('')
-    if (await a.saveSettings({ placa: null })) a.toast(t('pc.fixBack'))
+    if (await a.saveSettings({ reportedGpu: null })) a.toast(t('pc.fixBack'))
   }
   return (
     <SettingsList>

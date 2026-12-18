@@ -18,7 +18,7 @@ vi.mock('node:fs', async (original) => {
   return { ...fs, default: { ...fs, rmSync }, rmSync }
 })
 
-const STORED = JSON.stringify({ refreshToken: 'r1', usuario: { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana' } })
+const STORED = JSON.stringify({ refreshToken: 'r1', user: { id: 'u1', email: 'ana@exemplo.com', name: 'Ana' } })
 
 /** Fake Google and Drive. With `recusar`, the Drive answers 401 to everything, even with the freshly renewed token. */
 function google() {

@@ -8,16 +8,16 @@ describe('status reason', () => {
   test('each check reason has text in both languages; without a known reason, the status text counts', () => {
     for (const lang of ['pt', 'en'] as const) {
       const { tl } = translator(lang)
-      const general = tl('sd.desconhecido')
+      const general = tl('sd.unknown')
       for (const reason of ['no-git', 'git-failed', 'no-npm', 'npm-failed', 'no-claude', 'marketplace-failed']) {
-        const txt = statusHint({ status: 'desconhecido', reason }, tl)
+        const txt = statusHint({ status: 'unknown', reason }, tl)
         expect(txt).not.toBe(general)
         expect(txt).not.toContain('sd.why')
       }
-      expect(statusHint({ status: 'desconhecido' }, tl)).toBe(general)
-      expect(statusHint({ status: 'parado', reason: 'stale' }, tl)).toBe(tl('sd.parado'))
+      expect(statusHint({ status: 'unknown' }, tl)).toBe(general)
+      expect(statusHint({ status: 'stale', reason: 'stale' }, tl)).toBe(tl('sd.stale'))
     }
-    expect(statusHint({ status: 'desconhecido', reason: 'no-git' }, translator('pt').tl)).toContain('Git')
-    expect(statusHint({ status: 'desconhecido', reason: 'no-git' }, translator('en').tl)).toContain('Git')
+    expect(statusHint({ status: 'unknown', reason: 'no-git' }, translator('pt').tl)).toContain('Git')
+    expect(statusHint({ status: 'unknown', reason: 'no-git' }, translator('en').tl)).toContain('Git')
   })
 })

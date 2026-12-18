@@ -57,7 +57,7 @@ export interface StateAgent {
 export async function agentFromState(stateFile: string, f: typeof fetch = fetch): Promise<StateAgent | null> {
   const state = readState(stateFile)
   if (!state || typeof state.pid !== 'number') return null
-  const port = state.porta || DEFAULT_PORT
+  const port = state.port || DEFAULT_PORT
   const s = await health(port, f)
   return s && s.pid === state.pid ? { port, token: state.token, pid: state.pid, health: s } : null
 }

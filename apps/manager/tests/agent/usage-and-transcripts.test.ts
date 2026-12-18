@@ -121,7 +121,7 @@ describe('usage index', () => {
     expect(t.last).toEqual({})
   })
 
-  test('an index older than version 2 is read again from the start; a deleted transcript loses only its old plugin connector keys (R5)', () => {
+  test('an index of another format starts empty: a transcript that still exists is read again from the start, a deleted one is not counted (R5)', () => {
     const { ctx, dir } = usageHistory()
     const now = Date.now()
     const day = usage.dayOf(now - DAY)!
@@ -129,18 +129,19 @@ describe('usage index', () => {
     const kept = join(dir, 'kept.jsonl')
     writeFileSync(kept, call + call)
     const gone = join(dir, 'gone.jsonl')
-    // Version 1 cut the plugin name at the first "_": the same calls were saved as plugin:a, already read to the end.
-    const old = { versao: 1, files: { [kept]: { offset: Buffer.byteLength(call + call), days: { [day]: { 'plugin:a': 2 } } }, [gone]: { offset: 10, days: { [day]: { 'plugin:a': 1, 'mcp:plugin_x': 1, 'skill:s': 3 } } } } }
+    // An older version's index (Portuguese `versao`), with the calls already read to the end.
+    const old = { versao: 2, files: { [kept]: { offset: Buffer.byteLength(call + call), days: { [day]: { 'plugin:a': 2 } } }, [gone]: { offset: 10, days: { [day]: { 'plugin:a': 1, 'mcp:plugin_x': 1, 'skill:s': 3 } } } } }
     writeFileSync(ctx.usageFile, JSON.stringify(old))
     const u = usage.createUsage(ctx)
     u.refresh({ now })
     const t = u.totals(30, now)
-    expect(t.count).toEqual({ 'plugin:a_b_srv': 2, 'skill:s': 3 })
-    expect(t.files).toBe(2)
-    expect(JSON.parse(readFileSync(ctx.usageFile, 'utf8')).versao).toBe(2)
+    expect(t.count).toEqual({ 'plugin:a_b_srv': 2 })
+    expect(t.files).toBe(1)
+    expect(JSON.parse(readFileSync(ctx.usageFile, 'utf8'))).toMatchObject({ version: 2 })
+    expect(JSON.parse(readFileSync(ctx.usageFile, 'utf8')).versao).toBeUndefined()
     // Read once: the next refresh does not count the calls again.
     usage.createUsage(ctx).refresh({ now })
-    expect(usage.createUsage(ctx).totals(30, now).count).toEqual({ 'plugin:a_b_srv': 2, 'skill:s': 3 })
+    expect(usage.createUsage(ctx).totals(30, now).count).toEqual({ 'plugin:a_b_srv': 2 })
   })
 })
 

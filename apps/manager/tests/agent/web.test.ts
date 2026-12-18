@@ -177,7 +177,7 @@ test('on the web: a record path outside "Para a web" or without .zip is not dele
   const outside = join(home, 'importante.txt')
   writeFileSync(outside, 'x')
   mkdirSync(ctx.data, { recursive: true })
-  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ versao: 1, itens: { k: { key: 'k', name: 'k', itemId: null, files: [{ name: 'x', file: outside, size: 1 }], at: '2026-01-01' } } }))
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ version: 1, items: { k: { key: 'k', name: 'k', itemId: null, files: [{ name: 'x', file: outside, size: 1 }], at: '2026-01-01' } } }))
   createWeb(ctx).forget('k')
   expect(existsSync(outside)).toBe(true)
 })
@@ -215,7 +215,7 @@ test('on the web: a record from before the hash is never up to date, and a new b
   mkdirSync(join(ctx.base, 'Para a web'), { recursive: true })
   writeFileSync(old, 'antigo')
   mkdirSync(ctx.data, { recursive: true })
-  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ versao: 1, itens: { 'skill:revisar': { key: 'skill:revisar', name: 'r', itemId: null, files: [{ name: 'revisar', file: old, size: 6 }], at: '2026-01-01' } } }))
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ version: 1, items: { 'skill:revisar': { key: 'skill:revisar', name: 'r', itemId: null, files: [{ name: 'revisar', file: old, size: 6 }], at: '2026-01-01' } } }))
   const web = createWeb(ctx)
   const entry = { key: 'skill:revisar', source: 'skill' as const, path: dir }
   const r = web.exportSkills(entry, { onlyIfStale: true })
@@ -263,7 +263,7 @@ test('on the web: a record from before the hash takes the installed hash when ma
   const { home, ctx, skill } = setup()
   const dir = skill(join(home, 's'), 'revisar')
   mkdirSync(ctx.data, { recursive: true })
-  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ versao: 1, itens: { 'skill:revisar': { key: 'skill:revisar', name: 'r', itemId: null, files: [{ name: 'revisar', file: join(ctx.base, 'Para a web', 'revisar.zip'), size: 6 }], at: '2026-01-01' } } }))
+  writeFileSync(join(ctx.data, 'web.json'), JSON.stringify({ version: 1, items: { 'skill:revisar': { key: 'skill:revisar', name: 'r', itemId: null, files: [{ name: 'revisar', file: join(ctx.base, 'Para a web', 'revisar.zip'), size: 6 }], at: '2026-01-01' } } }))
   const web = createWeb(ctx)
   const entry = { key: 'skill:revisar', source: 'skill' as const, path: dir }
   const [rec] = web.markSent(entry.key, ['revisar'], true, () => entry)
@@ -347,7 +347,7 @@ test('on the web: the top folder inside the .zip is the SKILL.md name when Claud
   const first = web.exportSkills({ key: 'skill:plain', source: 'skill', name: 'P', path: plain })
   if (!first.ok) throw new Error('não gerou')
   const db = JSON.parse(readFileSync(join(ctx.data, 'web.json'), 'utf8'))
-  delete db.itens['skill:plain'].files[0].root
+  delete db.items['skill:plain'].files[0].root
   writeFileSync(join(ctx.data, 'web.json'), JSON.stringify(db))
   const before = readFileSync(first.files[0]!.file)
   const kept = web.exportSkills({ key: 'skill:plain', source: 'skill', name: 'P', path: plain }, { onlyIfStale: true })

@@ -157,7 +157,7 @@ describe('drive', () => {
     const read = await drive.read()
     expect(chosenIds(read!.profile)).toEqual(['a1'])
     expect(fake.arquivos.size).toBe(1)
-    expect(JSON.parse(fake.arquivos.get(read!.id)!.corpo).escolhas.a1.on).toBe(true)
+    expect(JSON.parse(fake.arquivos.get(read!.id)!.corpo).choices.a1.on).toBe(true)
   })
 
   it('with every copy corrupted, the sync writes over the newest one instead of creating another', async () => {
@@ -210,7 +210,7 @@ describe('library backups (createBackupStore)', () => {
     expect(list.find((x) => x.id === b)!.size).toBe(22)
     expect(await store.download(b)).toBe('{"version":1,"b":true}')
     // The profile never shows as a backup, and the backups never reach the profile.
-    expect((await drive.read())!.profile.escolhas.a1!.on).toBe(true)
+    expect((await drive.read())!.profile.choices.a1!.on).toBe(true)
     await store.remove(a)
     expect(await store.download(a)).toBeNull()
     expect((await store.list()).map((x) => x.id)).toEqual([b])

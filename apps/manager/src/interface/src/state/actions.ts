@@ -198,7 +198,7 @@ export function createActions(store: Store, api: SaApi) {
     async updateAll() {
       withNotify()
       const s = get()
-      const job = await orWarning(api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'atualizar' && e.can.update).map((e) => e.key)))
+      const job = await orWarning(api.update(s.scan.entries.filter((e) => statusOf(s.scan, e) === 'update' && e.can.update).map((e) => e.key)))
       if (!job) return
       set({ view: 'activity', drawer: null })
     },

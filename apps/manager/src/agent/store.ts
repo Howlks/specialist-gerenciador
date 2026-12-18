@@ -6,7 +6,7 @@ import type { Registry, Settings } from '../shared/types.ts'
 import type { Ctx } from './env.ts'
 import { readJson, writeJson } from './files.ts'
 
-export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: null, placa: null, contextWindow: null, accountHintClosed: false }
+export const DEFAULT_SETTINGS: Settings = { lang: 'auto', theme: 'auto', base: '', autoCheck: true, notify: true, autoUpdate: false, lastCheck: null, reportedGpu: null, contextWindow: null, accountHintClosed: false }
 
 /** The value each setting accepts. Applies to the file, to the window and to the agent itself. */
 export const VALID_SETTING: Record<keyof Settings, (v: unknown) => boolean> = {
@@ -18,7 +18,7 @@ export const VALID_SETTING: Record<keyof Settings, (v: unknown) => boolean> = {
   notify: (v) => typeof v === 'boolean',
   autoUpdate: (v) => typeof v === 'boolean',
   lastCheck: (v) => v === null || (typeof v === 'string' && v.length < 100),
-  placa: (v) => v === null || validGpu(v),
+  reportedGpu: (v) => v === null || validGpu(v),
   // null follows the model's window; otherwise one of the windows of the table (usage.md R27).
   contextWindow: (v) => v === null || isContextWindow(v),
   accountHintClosed: (v) => typeof v === 'boolean',
@@ -65,7 +65,11 @@ export function createSettings(ctx: Pick<Ctx, 'settingsFile'>) {
 export type RegistryStore = ReturnType<typeof createRegistry>
 
 export function createRegistry(ctx: Pick<Ctx, 'registryFile'>) {
-  const load = (): Registry => readJson<Registry | null>(ctx.registryFile, null) || { versao: 1, items: {} }
+  // Only a file of this format counts: another one (an older version's, a hand edit) starts the registry empty.
+  const load = (): Registry => {
+    const r = readJson<Partial<Registry> | null>(ctx.registryFile, null)
+    return r?.version === 1 && r.items && typeof r.items === 'object' && !Array.isArray(r.items) ? (r as Registry) : { version: 1, items: {} }
+  }
   let r = load()
   const save = () => writeJson(ctx.registryFile, r)
   return {
