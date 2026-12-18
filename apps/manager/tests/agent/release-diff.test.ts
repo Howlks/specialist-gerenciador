@@ -14,7 +14,9 @@ import { MAX_TEXT, STALE_MS, createReleaseReader, cutText, instructionChanges, r
 import { whatsNew } from '../../src/agent/versions'
 import { tempFolder } from '../temp-folder'
 
-const ENV = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_AUTHOR_NAME: 'Teste', GIT_AUTHOR_EMAIL: 'teste@example.com', GIT_COMMITTER_NAME: 'Teste', GIT_COMMITTER_EMAIL: 'teste@example.com' }
+// No automatic maintenance: after a commit git may start `maintenance run --auto` in the background, whose
+// `.git/objects/maintenance.lock` would show up in a snapshot taken a moment later.
+const ENV = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_AUTHOR_NAME: 'Teste', GIT_AUTHOR_EMAIL: 'teste@example.com', GIT_COMMITTER_NAME: 'Teste', GIT_COMMITTER_EMAIL: 'teste@example.com', GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'maintenance.auto', GIT_CONFIG_VALUE_0: 'false', GIT_CONFIG_KEY_1: 'gc.auto', GIT_CONFIG_VALUE_1: '0' }
 const git = (cwd: string, ...args: string[]) => {
   const r = spawnSync('git', args, { cwd, env: ENV, encoding: 'utf8' })
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`)
