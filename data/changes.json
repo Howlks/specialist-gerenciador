@@ -60,14 +60,14 @@
   "anythingllm": {
    "name": "AnythingLLM",
    "seal": "ok",
-   "version": "0aa6b839830f224d7301c1f1d748a66e9ccbb84d",
+   "version": "05e3446c45084a31ae9dbcde3d7aab8cfea667c6",
    "archived": false,
    "stale": false
   },
   "aoe": {
    "name": "Agent of Empires",
    "seal": "ok",
-   "version": "a69e27856fe4575b0c1a9dc0eb93f810f45d2c42",
+   "version": "9b57073e56b09180c3344ac88f210325988df8eb",
    "archived": false,
    "stale": false
   },
@@ -193,14 +193,14 @@
   "cc-switch": {
    "name": "CC Switch",
    "seal": "ok",
-   "version": "c2825a3cba3fc8521dfd5e45bb50772805345022",
+   "version": "e34b91cfcf0a477df48b11492f1160c96b275fb7",
    "archived": false,
    "stale": false
   },
   "cc-templates": {
    "name": "Claude Code Templates",
    "seal": "warning",
-   "version": "db3b367dd961e4e52f0febbd788ba32661a6c8f8",
+   "version": "a2e50376fbd1c881c33cbd5ac7e593732e778839",
    "archived": false,
    "stale": false
   },
@@ -221,7 +221,7 @@
   "ccusage": {
    "name": "ccusage",
    "seal": "ok",
-   "version": "862b4ba960e23f65a7c425dfc10b0ee49b547f00",
+   "version": "fcb21a012e6b6a5816c9a5269aea23f00630ca06",
    "archived": false,
    "stale": false
   },
@@ -235,14 +235,14 @@
   "chrome-devtools": {
    "name": "Chrome DevTools MCP",
    "seal": "ok",
-   "version": "88feb9b5e4b9695dc003f5aa93160b9d914ee1db",
+   "version": "a14ac44b81cbfbdd98be13913bcfa86859a15a2c",
    "archived": false,
    "stale": false
   },
   "claude-code": {
    "name": "Claude Code",
    "seal": "ok",
-   "version": "6ddcb4a94cd8e65f335fa2f595f687e28b5d2922",
+   "version": "118e07afbbbcae49230f66349acb1962012b151e",
    "archived": false,
    "stale": false
   },
@@ -298,28 +298,28 @@
   "cloudcli": {
    "name": "CloudCLI",
    "seal": "ok",
-   "version": "92add9091948d9b1b91f7d6b781f83673ef20714",
+   "version": "5223ff3b33912658a9a379082f6acdcdef07b33e",
    "archived": false,
    "stale": false
   },
   "comfyui": {
    "name": "ComfyUI",
    "seal": "ok",
-   "version": "9d1abc0aca81b7fc0fe8a7e8817560910e83ffac",
+   "version": "9e5ee761936faf42fea4fe90de5021e26c26caba",
    "archived": false,
    "stale": false
   },
   "comfyui-mcp": {
    "name": "ComfyUI MCP",
    "seal": "ok",
-   "version": "40f3003620357f67d3fa45ed36c8fbe9ba695d66",
+   "version": "8cca55401fb2b217bddd2c43af3b0d25ed0d5323",
    "archived": false,
    "stale": false
   },
   "context7": {
    "name": "Context7",
    "seal": "ok",
-   "version": "1d1ee6edbfc4654057a3dfee0bcf35d07d0c45ee",
+   "version": "02e1bc114027159b90cdc106daf17b17babe87fc",
    "archived": false,
    "stale": false
   },
@@ -340,14 +340,14 @@
   "detect-it-easy": {
    "name": "Detect It Easy",
    "seal": "ok",
-   "version": "a5181572089701a3bc48b2a6d91ecb04a752bc9e",
+   "version": "b89bf9f296729d2b9f95f4cd5587fc99965a247c",
    "archived": false,
    "stale": false
   },
   "dify": {
    "name": "Dify",
    "seal": "ok",
-   "version": "f5e61f9361eef6f45174de6213933f1881e4bd3e",
+   "version": "2fa75e27ed380ae01eec69dad757e8ab8716c94c",
    "archived": false,
    "stale": false
   },
@@ -361,7 +361,7 @@
   "dyad": {
    "name": "Dyad",
    "seal": "ok",
-   "version": "799a9b01622da9cf954c99caf7ad72e7c247ff65",
+   "version": "35500f6c53e1d658e318c4360706e69bd7566c50",
    "archived": false,
    "stale": false
   },
@@ -375,14 +375,14 @@
   "emil": {
    "name": "Skills do Emil Kowalski",
    "seal": "ok",
-   "version": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+   "version": "8191efe18fc813cc77854c0b7dc10960d18130fa",
    "archived": false,
    "stale": false
   },
   "expo": {
    "name": "Expo Skills",
    "seal": "ok",
-   "version": "c97d6a84c8aac50ce6ba7a61749bccdacfdbfe60",
+   "version": "759923e0f388dbdab41d014a47fbf87a74bf6621",
    "archived": false,
    "stale": false
   },
@@ -396,7 +396,7 @@
   "filetree": {
    "name": "File Tree",
    "seal": "ok",
-   "version": "09a1d38e3f2afe4f1f8675ae209e7508d17fc71b",
+   "version": "db2d757d6c4d4dc4c6c1140d3a7e61bf8af0ed75",
    "archived": false,
    "stale": false
   },
@@ -431,7 +431,7 @@
   "frida": {
    "name": "Frida",
    "seal": "ok",
-   "version": "001afa921eb58667d71ce0cca48ab65895488eec",
+   "version": "863cdb3bddf221fffbfe1634629279931639bafb",
    "archived": false,
    "stale": false
   },
@@ -466,7 +466,7 @@
   "ghidra": {
    "name": "Ghidra",
    "seal": "ok",
-   "version": "7a0d155e310e6f949308e794b1a773f7b43a10cc",
+   "version": "795a611813042edadcb77ecf783d031cae70b24d",
    "archived": false,
    "stale": false
   },
@@ -522,28 +522,28 @@
   "img2threejs": {
    "name": "img2threejs",
    "seal": "ok",
-   "version": "0c5e020e6cde917046d9048e193d04d84307239f",
+   "version": "fe2b55080d5413cfd7adfa46168e8afca69e493a",
    "archived": false,
    "stale": false
   },
   "imhex": {
    "name": "ImHex",
    "seal": "ok",
-   "version": "550a7887dd526814add35edcb6055fc2cbd9eeb3",
+   "version": "42be9a4943f91743edfa8266904e3a62415a2027",
    "archived": false,
    "stale": false
   },
   "impeccable": {
    "name": "Impeccable",
    "seal": "ok",
-   "version": "06588f921cfe1dd0d4744976a8ca71edb2955237",
+   "version": "31e4a1377910aad082ea04a4a638c79195bba67a",
    "archived": false,
    "stale": false
   },
   "invokeai": {
    "name": "InvokeAI",
    "seal": "ok",
-   "version": "07f817c4e9a498d78ce6ad250724550f11f29de5",
+   "version": "0d3064ad6888e7e94769e9b3723bd21ff7768ca9",
    "archived": false,
    "stale": false
   },
@@ -578,7 +578,7 @@
   "llama-cpp": {
    "name": "llama.cpp",
    "seal": "ok",
-   "version": "0bc838c75ca2daedab8791077f954a0b8eff0c15",
+   "version": "62e9a6c5690a52758c4c0e0ae2512b3f5ddb6d1c",
    "archived": false,
    "stale": false
   },
@@ -627,7 +627,7 @@
   "mobile-mcp": {
    "name": "Mobile MCP",
    "seal": "ok",
-   "version": "d1e946953e533dfa047932b2b1b998fe944323e7",
+   "version": "4a4dce42f77c20800fc0e2429e59d71c6696c2fe",
    "archived": false,
    "stale": false
   },
@@ -655,7 +655,7 @@
   "n8n": {
    "name": "n8n",
    "seal": "ok",
-   "version": "68c19ba333c6b561173831e0bea53d7a811e0676",
+   "version": "80410074f1b9279c8376260b4b8b9c97f6f2f7a2",
    "archived": false,
    "stale": false
   },
@@ -669,7 +669,7 @@
   "ollama": {
    "name": "Ollama",
    "seal": "ok",
-   "version": "852694dfbb5fdb7de79c57aca72334c36a5cde86",
+   "version": "41f5fe100f885aee7cf57b4b88292525d1e1739a",
    "archived": false,
    "stale": false
   },
@@ -711,7 +711,7 @@
   "openhands": {
    "name": "OpenHands",
    "seal": "ok",
-   "version": "e4fa18414cf494c5660c412dfd3aa8f76d80ab11",
+   "version": "86181e5a2b94407b9089d2894349bb3366e0daa5",
    "archived": false,
    "stale": false
   },
@@ -732,14 +732,14 @@
   "playwright-mcp": {
    "name": "Playwright MCP",
    "seal": "ok",
-   "version": "5b6f4fc2ab044b3029b0910bb187e1b2f34241d7",
+   "version": "8725bb0ab6791d126c60561ba9c78b2782fe7779",
    "archived": false,
    "stale": false
   },
   "pyvideotrans": {
    "name": "pyVideoTrans",
    "seal": "ok",
-   "version": "f019412d3dd1a2a86b5a3847051f1da092f6a507",
+   "version": "aaad0daef708248e8f3a126cb2c21c0947d7a01c",
    "archived": false,
    "stale": false
   },
@@ -753,7 +753,7 @@
   "radare2": {
    "name": "radare2",
    "seal": "ok",
-   "version": "d2ea1b319d78d1808e5a297cb536a22e6abced18",
+   "version": "841781315f1db9c113b9e813761961a890b6c213",
    "archived": false,
    "stale": false
   },
@@ -774,7 +774,7 @@
   "rembg": {
    "name": "rembg",
    "seal": "ok",
-   "version": "df5c92f939fffd910caddbef06173268f813bbe5",
+   "version": "2d7be395cd63e79e14a4b6cf3b368907515b9bde",
    "archived": false,
    "stale": false
   },
@@ -809,7 +809,7 @@
   "roblox-studio": {
    "name": "Roblox Studio",
    "seal": "ok",
-   "version": "f54a821307bbfd88e3fdc561bc32e3d145ea8716",
+   "version": "e41b664146e83b096baa73e93625817208c64295",
    "archived": false,
    "stale": false
   },
@@ -830,7 +830,7 @@
   "ruflo": {
    "name": "Ruflo",
    "seal": "ok",
-   "version": "90fa7ec505558065ac6f72bc372d19727f07040e",
+   "version": "cff6df2693016e87e055058e05f3f622d87a37f2",
    "archived": false,
    "stale": false
   },
@@ -844,14 +844,14 @@
   "skills-cli": {
    "name": "skills (Vercel)",
    "seal": "ok",
-   "version": "b8bd9835b665fc434c9ed54247a5f320a4208707",
+   "version": "2e23a462e251c5a93cb136196e6b01be07e3e748",
    "archived": false,
    "stale": false
   },
   "spec-kit": {
    "name": "Spec Kit",
    "seal": "ok",
-   "version": "27e16416ee39fe55ab38310044b47a137490c47b",
+   "version": "b10918fb7769002c678cfdd1c0f18de8b5f4b26e",
    "archived": false,
    "stale": false
   },
@@ -865,7 +865,7 @@
   "supabase-mcp": {
    "name": "Supabase MCP",
    "seal": "ok",
-   "version": "658bc87b79e4f74b9d29859756d61adb09a8ae51",
+   "version": "5dbac220a82bc3c625db19a8da40fbf84d3178ac",
    "archived": false,
    "stale": false
   },
@@ -893,14 +893,14 @@
   "terminal-browser": {
    "name": "Terminal Browser",
    "seal": "ok",
-   "version": "fbadfe30a69d70c3679569492739fa323e5b05e9",
+   "version": "d60b39a8df0b2072647caffb6cce85311e281041",
    "archived": false,
    "stale": false
   },
   "threejs-game": {
    "name": "Three.js Game Skills",
    "seal": "ok",
-   "version": "04a71a7ceac0e144a7977f9e60df1cb7520bf5b4",
+   "version": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
    "archived": false,
    "stale": false
   },
@@ -914,14 +914,14 @@
   "ui-ux-pro-max": {
    "name": "UI UX Pro Max",
    "seal": "ok",
-   "version": "7a2be2524d438f1b9518172cdefcafde63d8ef9a",
+   "version": "95b29e8302d486bb41278b3e0d3602637d7e059a",
    "archived": false,
    "stale": false
   },
   "unity": {
    "name": "Unity Agent Plugin",
    "seal": "ok",
-   "version": "fa46de8591a2e9be4be75de54fb1fe7ca0e8f802",
+   "version": "c2eab5cfcc8a55234e43e3d7935742c1e4032710",
    "archived": false,
    "stale": false
   },
@@ -977,21 +977,21 @@
   "voice-pro": {
    "name": "Voice-Pro",
    "seal": "ok",
-   "version": "36052c80af92733056b76845404b8306cda53ffd",
+   "version": "5a280a686a3d703827b8f2fa846d13e534b113d6",
    "archived": false,
    "stale": false
   },
   "voicebox": {
    "name": "Voicebox",
    "seal": "ok",
-   "version": "93824193ca91e50e78f98e8097c0ec5efeeee5ce",
+   "version": "a03d75d3971a8ca22f724ed63674771952a1bd32",
    "archived": false,
    "stale": false
   },
   "voicestudio": {
    "name": "VoiceStudio",
    "seal": "ok",
-   "version": "a4bb7ce1cbb29d2a672be8b0544a7fda490d6ce5",
+   "version": "9584de9bf6cae96c7eb18dca324dca31a8249247",
    "archived": false,
    "stale": false
   },
@@ -1040,7 +1040,7 @@
   "you-should-know": {
    "name": "You Should Know",
    "seal": "ok",
-   "version": "6ddcb4a94cd8e65f335fa2f595f687e28b5d2922",
+   "version": "118e07afbbbcae49230f66349acb1962012b151e",
    "archived": false,
    "stale": false
   },
@@ -1054,7 +1054,7 @@
   "yt-dlp": {
    "name": "yt-dlp",
    "seal": "ok",
-   "version": "518fb6b14aceebb8c674a93946150ae71ff01b06",
+   "version": "78bf75243d089eaa8b827de6f56e8f8816917c4d",
    "archived": false,
    "stale": false
   },

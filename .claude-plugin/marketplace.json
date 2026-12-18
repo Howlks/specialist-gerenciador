@@ -30,7 +30,7 @@
       "source": {
         "source": "github",
         "repo": "ChromeDevTools/chrome-devtools-mcp",
-        "sha": "88feb9b5e4b9695dc003f5aa93160b9d914ee1db"
+        "sha": "a14ac44b81cbfbdd98be13913bcfa86859a15a2c"
       }
     },
     {
@@ -40,7 +40,7 @@
         "source": "git-subdir",
         "url": "https://github.com/expo/skills.git",
         "path": "plugins/expo",
-        "sha": "c97d6a84c8aac50ce6ba7a61749bccdacfdbfe60"
+        "sha": "759923e0f388dbdab41d014a47fbf87a74bf6621"
       }
     },
     {
@@ -59,7 +59,7 @@
       "source": {
         "source": "github",
         "repo": "Unity-Technologies/unity-agent-plugin",
-        "sha": "fa46de8591a2e9be4be75de54fb1fe7ca0e8f802"
+        "sha": "c2eab5cfcc8a55234e43e3d7935742c1e4032710"
       }
     }
   ]
