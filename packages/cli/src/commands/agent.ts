@@ -10,14 +10,12 @@ import { LOADER, agentPaths } from '../agent/paths.ts'
 import { PartialRemovalError, WARNING_PREFIX, configure, markVersion, refusesRemoveAll, remove, folderVersion } from '../agent/installation.ts'
 import { agentFromStatePatiently, agentWithoutState, shutDown, waitForAgent, startInBackground } from '../agent/process.ts'
 import { DIST, packageVersion } from '../context.ts'
-import { LEGACY_AGENT_ACTIONS } from '../legacy-names.ts'
 import { BRAND, CLI, c, fail, say, tilde } from '../ui.ts'
 
 export type AgentAction = 'start' | 'stop' | 'status' | 'setup' | 'uninstall'
 
-/** The English actions (`remove` is an English alias of `uninstall`) and the hidden Portuguese ones. */
+/** The actions (`remove` is an alias of `uninstall`). */
 export const AGENT_ACTIONS: Readonly<Record<string, AgentAction>> = {
-  ...LEGACY_AGENT_ACTIONS,
   start: 'start',
   stop: 'stop',
   status: 'status',

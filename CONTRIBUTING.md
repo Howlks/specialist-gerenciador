@@ -73,7 +73,7 @@ npm run typecheck  # checks the types
 - Only people sign commits: no AI tool or bot as author, committer or `Co-authored-by`, and no "Generated with" line of a tool. The "Pull request policy" check reads every commit of the pull request.
 - Never send a key, password, token or `.env` file.
 - Text for users always in Portuguese and in English. Code and documentation in English; public contracts (catalog keys, `SA_*` variables, URL parameters, file names in the home folder, i18n keys, issue form field ids) keep their names. Labels have English names; the earlier Portuguese ones (`aprovado`, `curadoria`, `em-analise`) were renamed in place and are still read ([docs/specs/operations/github-surfaces.md](docs/specs/operations/github-surfaces.md)).
-- Everything people see on GitHub (labels, forms, discussion categories, workflow and step names, robot issues and comments) is English first, with the Portuguese translation after it: "Video suggestions · Sugestões de vídeos". CLI commands, subcommands and flags are in English; the Portuguese names of earlier versions are hidden aliases only (`docs/specs/core/cli-commands.md` R21).
+- Everything people see on GitHub (labels, forms, discussion categories, workflow and step names, robot issues and comments) is English first, with the Portuguese translation after it: "Video suggestions · Sugestões de vídeos". CLI commands, subcommands and flags are in English; they have no Portuguese alias (`docs/specs/core/cli-commands.md` R21).
 - No `next/*` outside `apps/web`, and no hard-coded color outside the brand tokens.
 
 ## License of contributions

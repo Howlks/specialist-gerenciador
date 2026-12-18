@@ -10,8 +10,8 @@ Takes an item out of the AI's context without deleting it: the item goes to `~/.
 
 R1. How storing and returning work is the library's rule: [Controller, "Library"](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#library). That covers what is manageable, the four levers, the manifest, the order of keys, the atomic write with `fsync`, the `.sa-bak` copy, the check that another program did not write the file in between, the move to another disk, deleting and copying without `fs.rmSync` alone or `fs.cpSync`, targets, `--all` and the description of a server without its arguments.
 R2. The files are the library's, with English names and keys: `library/manifest.json`, `profiles.json`, `controller.json`, `mcp-measurements.json` and `saved-settings.json` in `~/.specialist-agent` ([the shared home folder](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#the-shared-home-folder-contract-with-the-manager)). Nothing is migrated: the files a 3.2.0 manager wrote under Portuguese names are never read or changed (`planned/english-names.md` R26).
-R3. `library` without an action lists what is stored. Actions: `store` (alias `add`), `return`, `router` and `list`, plus the hidden Portuguese names (`core/cli-commands.md` R21). An unknown action is a usage error.
-R4. `--ai` takes `claude`, `cursor`, `codex` or `all` (and the hidden `todas`); `claude-code` counts as `claude`. Another value is a usage error. Without `--ai` or with `all`, each target applies in the AI where it exists.
+R3. `library` without an action lists what is stored. Actions: `store` (alias `add`), `return`, `router` and `list`, in English only (`core/cli-commands.md` R21). An unknown action is a usage error.
+R4. `--ai` takes `claude`, `cursor`, `codex` or `all`; `claude-code` counts as `claude`. Another value is a usage error. Without `--ai` or with `all`, each target applies in the AI where it exists.
 R5. `store` and `return` need a target or `--all`; without one, it is a usage error. `--dry-run` is the library's `simulate`: it shows what would change, without touching anything.
 R6. `--project` works only with `library router` (a Cursor project rule, `controller-router-and-suggestion.md` R5); with any other action it is a usage error.
 R7. Exit 1 when some item gave an error.
@@ -20,8 +20,8 @@ R9. The library also writes a server registration of the person's (`register`: o
 
 ## Files
 
-- `packages/cli/src/commands/library.ts:64` — `library`; `:53` — `LIBRARY_ACTIONS`; `:16` — `showChange`, the result of a change
-- `packages/cli/src/context-controller.ts:40` — `readAi` (R4)
+- `packages/cli/src/commands/library.ts:62` — `library`; `:52` — `LIBRARY_ACTIONS`; `:15` — `showChange`, the result of a change
+- `packages/cli/src/context-controller.ts:39` — `readAi` (R4)
 - `packages/core/src/node/context-controller.ts:256` — `store`; `:257` — `unstore`; both give the router lines with the manager's names
 - `apps/manager/src/agent/files.ts:62` — `writeText`; `:101` — `editConfig`; `:167` — `moveDir` (R8)
 - `packages/cli/src/agent/installation.ts:77` — `copyPackage`; `:491` — `removeCreated`, which takes out what the controller created when the agent is removed with `--all-data` (R8)

@@ -199,13 +199,13 @@ export function createContextController(options: ContextControllerOptions = {}) 
   ) as Record<Ai, (env: Environment) => Adapter>
   const ctl = createController({ ...options, catalog: options.catalog as ControllerOptions['catalog'], adapters, cli: MANAGER_CLI })
 
-  /** The manager's connector is on and its command has no --compact (or the Portuguese --compacto of a connector written before the English names). */
+  /** The manager's connector is on and its command has no --compact. */
   function notCompact(summaries: readonly Summary[]): Recommendation[] {
     return summaries.flatMap((r) => {
       const on = r.items.some((i) => i.kind === 'mcp' && i.name === MANAGER_SERVER_NAME && i.enabled)
       const config = on ? bases[r.ai]?.servers().find((s) => s.name === MANAGER_SERVER_NAME)?.config : undefined
       const line = config ? [config.command, ...(config.args || [])].filter(Boolean).join(' ') : ''
-      return on && !/--compacto?\b/.test(line) && /specialist-agent\b.*\bmcp\b/.test(line) ? [{ ai: r.ai, text: NOT_COMPACT[language()], savings: 0 }] : []
+      return on && !/--compact\b/.test(line) && /specialist-agent\b.*\bmcp\b/.test(line) ? [{ ai: r.ai, text: NOT_COMPACT[language()], savings: 0 }] : []
     })
   }
 
