@@ -30,7 +30,7 @@ const skillItem = (id: string, extra: Record<string, unknown> = {}) => ({
 })
 
 function fakeCatalog(extraItems: Record<string, unknown>[] = []): Catalog {
-  const itens = [
+  const items = [
     skillItem('remotion-video', { security: { level: 'ok' } }),
     skillItem('frontend-ui', { security: { level: 'ok' } }),
     skillItem('caveman', { security: { level: 'risk' } }),
@@ -48,7 +48,7 @@ function fakeCatalog(extraItems: Record<string, unknown>[] = []): Catalog {
     kinds: { skill: 'Skill', app: 'Programa' },
     environments: { ccpc: { name: 'Claude Code no PC', short: 'Code no PC' }, app: { name: 'Programa no PC', short: 'Programa' } },
     prerequisites: { claude: 'Claude Code', node: 'Node.js' },
-    items: itens,
+    items,
     packs: [],
   }
   return normalizeCatalog(full as unknown as Catalog)
@@ -103,7 +103,7 @@ function setup(catalog: Catalog | null = fakeCatalog()) {
       vazio: { name: 'Vazio', description: 'Nada do catálogo', include: ['local-thing'] },
     },
   })
-  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog })
+  const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
   const asked: string[] = []
   const executed: Plan[] = []
   let answer = 'n'
@@ -125,7 +125,7 @@ function setup(catalog: Catalog | null = fakeCatalog()) {
       return { ok: [], manual: [], skipped: [], failed: [], ...r }
     },
   }
-  const photo = () => snapshot(fakeHome.raiz)
+  const photo = () => snapshot(fakeHome.root)
   const run = (args: string[], flags: Record<string, string | true> = {}) => profile(ctl, args, flags, { catalog, deps })
   return {
     fakeHome,

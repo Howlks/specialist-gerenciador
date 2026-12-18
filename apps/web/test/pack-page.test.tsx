@@ -32,7 +32,7 @@ const at = (path: string) => history.replaceState(null, '', path)
 // Packs picked from the catalog by what the test needs, so a catalog change does not break the test by itself.
 const WITH_VIDEOS = PACKS.find((p) => packVideos(p, itemsOf(p), 'pt').length > 0)!
 const NO_VIDEOS = PACKS.find((p) => packVideos(p, itemsOf(p), 'pt').length === 0 && packVideos(p, itemsOf(p), 'en').length === 0)!
-const AGENCIA = packById('agencia')!
+const AGENCY = packById('agencia')!
 
 function DrawerId() {
   return <output>{useDrawer().itemId || ''}</output>
@@ -42,14 +42,14 @@ afterEach(() => at('/'))
 
 describe('pack page: header and tabs (R2, R9)', () => {
   it('the trail back to /packs, the name as h1, the tagline, the goal and the tabs with their own ids', () => {
-    at(`/packs/${AGENCIA.id}`)
-    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
-    expect(screen.getByRole('heading', { level: 1, name: AGENCIA.name })).toBeTruthy()
+    at(`/packs/${AGENCY.id}`)
+    render(<Providers><PackPage id={AGENCY.id} /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: AGENCY.name })).toBeTruthy()
     const trail = screen.getByRole('navigation', { name: 'Você está em' })
     expect(within(trail).getByRole('link', { name: 'Packs' }).getAttribute('href')).toBe('/packs')
-    expect(within(trail).getByText(AGENCIA.name).getAttribute('aria-current')).toBe('page')
-    expect(screen.getByText(AGENCIA.pitch!)).toBeTruthy()
-    expect(screen.getByText(AGENCIA.goal)).toBeTruthy()
+    expect(within(trail).getByText(AGENCY.name).getAttribute('aria-current')).toBe('page')
+    expect(screen.getByText(AGENCY.pitch!)).toBeTruthy()
+    expect(screen.getByText(AGENCY.goal)).toBeTruthy()
     expect(screen.getByRole('tablist', { name: 'Seções do pack' })).toBeTruthy()
     expect(selected().textContent).toBe('Instalar')
     expect(selected().id).toBe('pk-tab-install')
@@ -60,18 +60,18 @@ describe('pack page: header and tabs (R2, R9)', () => {
   })
 
   it('the day the pack entered the catalog, under the goal (catalog-added-date.md R6, R9)', () => {
-    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
-    expect(AGENCIA.added).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect(screen.getByText(`No catálogo desde ${longDate(AGENCIA.added!, 'pt')}.`)).toBeTruthy()
+    render(<Providers><PackPage id={AGENCY.id} /></Providers>)
+    expect(AGENCY.added).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(screen.getByText(`No catálogo desde ${longDate(AGENCY.added!, 'pt')}.`)).toBeTruthy()
   })
 
   it('the cover the build chose, or /og.png without one, in the header above the name, with an empty alt (pack-cover.md R3)', () => {
-    at(`/packs/${AGENCIA.id}`)
-    const { container } = render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    at(`/packs/${AGENCY.id}`)
+    const { container } = render(<Providers><PackPage id={AGENCY.id} /></Providers>)
     const covers = container.querySelectorAll('header img[data-cover]')
     expect(covers).toHaveLength(1)
     const cover = covers[0]!
-    expect(cover.getAttribute('src')).toBe(AGENCIA.cover ?? '/og.png')
+    expect(cover.getAttribute('src')).toBe(AGENCY.cover ?? '/og.png')
     expect(cover.getAttribute('alt')).toBe('')
     expect(cover.getAttribute('width')).toBe('1200')
     expect(cover.getAttribute('height')).toBe('630')
@@ -81,16 +81,16 @@ describe('pack page: header and tabs (R2, R9)', () => {
   })
 
   it('"Instalar": each item with its type and level, opening its drawer; the verdict and the main button', () => {
-    at(`/packs/${AGENCIA.id}`)
-    render(<Providers><PackPage id={AGENCIA.id} /><DrawerId /></Providers>)
+    at(`/packs/${AGENCY.id}`)
+    render(<Providers><PackPage id={AGENCY.id} /><DrawerId /></Providers>)
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByRole('heading', { level: 2, name: 'O que vem no pack' })).toBeTruthy()
-    for (const m of itemsOf(AGENCIA)) {
+    for (const m of itemsOf(AGENCY)) {
       const button = within(panel).getByRole('button', { name: PT.name(m) })
       expect(button.closest('li')!.textContent).toContain(`${PT.kindL(m.kind)} · ${PT.lvlL(m.lvl)}`)
     }
     expect((['ok', 'slow', 'no', 'none'] as const).some((k) => panel.textContent!.includes(PT.t(`pk.${k}`)))).toBe(true)
-    const first = itemsOf(AGENCIA)[0]
+    const first = itemsOf(AGENCY)[0]
     fireEvent.click(within(panel).getByRole('button', { name: PT.name(first) }))
     expect(document.querySelector('output')!.textContent).toBe(first.id)
     fireEvent.click(within(panel).getByRole('button', { name: 'Adicionar ao setup' }))
@@ -98,9 +98,9 @@ describe('pack page: header and tabs (R2, R9)', () => {
   })
 
   it('"Instalar" without a preview: no "Ainda sem prévia" box, next to the real example or anywhere (preview-and-videos.md R8)', () => {
-    expect(AGENCIA.preview).toBeUndefined()
-    at(`/packs/${AGENCIA.id}`)
-    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    expect(AGENCY.preview).toBeUndefined()
+    at(`/packs/${AGENCY.id}`)
+    render(<Providers><PackPage id={AGENCY.id} /></Providers>)
     const panel = screen.getByRole('tabpanel')
     expect(panel.textContent).toContain('Exemplo feito com este pack')
     expect(panel.textContent).not.toMatch(/Ainda sem prévia|Instala \d+ itens/)
@@ -111,8 +111,8 @@ describe('pack page: header and tabs (R2, R9)', () => {
     const withAgent = buildPublicConfig({ ...realConfig, app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
     // The one-click links are the manager row of "Instalar na sua IA" (site/install-with-ai.md R3).
     act(() => changeState((e) => ({ ...e, ia: 'gerenciador' })))
-    at(`/packs/${AGENCIA.id}`)
-    render(<Providers config={withAgent}><PackPage id={AGENCIA.id} /></Providers>)
+    at(`/packs/${AGENCY.id}`)
+    render(<Providers config={withAgent}><PackPage id={AGENCY.id} /></Providers>)
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByRole('button', { name: 'Adicionar ao setup' }).className).toMatch(/pri/)
     expect(within(panel).getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
@@ -123,8 +123,8 @@ describe('pack page: header and tabs (R2, R9)', () => {
 
   it('in English: the name, the tabs and the texts from the pack en block', () => {
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
-    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
-    expect(screen.getByRole('heading', { level: 1, name: EN.tx(AGENCIA, 'name') })).toBeTruthy()
+    render(<Providers><PackPage id={AGENCY.id} /></Providers>)
+    expect(screen.getByRole('heading', { level: 1, name: EN.tx(AGENCY, 'name') })).toBeTruthy()
     expect(screen.getByRole('tablist', { name: 'Pack sections' })).toBeTruthy()
     expect(tabNames()[0]).toBe('Install')
     act(() => changeState((e) => ({ ...e, lang: 'pt' })))
@@ -174,7 +174,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
     expect(profileOfTheme('games')?.task).toBe('games')
     expect(profileOfTheme('terminal')).toBeNull()
     expect(profileOfTheme('design', CURATED_PROFILES.filter((p) => p.task !== 'web'))).toBeNull()
-    const { unmount } = render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    const { unmount } = render(<Providers><PackPage id={AGENCY.id} /></Providers>)
     fireEvent.click(screen.getByRole('tab', { name: 'Modo' }))
     const panel = screen.getByRole('tabpanel', { name: 'Modo' })
     expect(within(panel).getByRole('heading', { level: 2, name: 'O que fica ligado' })).toBeTruthy()
@@ -189,23 +189,23 @@ describe('the tabs with content (R4, R6, R7)', () => {
   })
 
   it('"Comunidade" shows only with a variation: with none (the data today) the tab is not there', () => {
-    render(<Providers><PackPage id={AGENCIA.id} /></Providers>)
+    render(<Providers><PackPage id={AGENCY.id} /></Providers>)
     expect(screen.queryByRole('tab', { name: 'Comunidade' })).toBeNull()
   })
 
   it('community variations: only packs with every item, newest first, up to 6', () => {
     const cp = (n: number, items: string[], createdAt: string): CommunityPack => ({ number: n, title: `P${n}`, author: { login: '', avatar: '' }, url: `https://github.com/o/r/issues/${n}`, createdAt, items })
-    const all = AGENCIA.mods
+    const all = AGENCY.mods
     const list = [
       cp(1, [...all, 'superpowers'], '2026-10-01T00:00:00Z'),
       cp(2, all.slice(1), '2026-12-01T00:00:00Z'),
       ...[3, 4, 5, 6, 7, 8].map((n) => cp(n, [...all], `2026-11-0${n}T00:00:00Z`)),
       cp(9, [...all], ''),
     ]
-    const out = communityVariations(AGENCIA, list)
+    const out = communityVariations(AGENCY, list)
     expect(out.length).toBe(MAX_VARIATIONS)
     expect(out.map((p) => p.number)).toEqual([8, 7, 6, 5, 4, 3])
-    expect(communityVariations(AGENCIA, list, 20).map((p) => p.number)).toEqual([8, 7, 6, 5, 4, 3, 1, 9])
+    expect(communityVariations(AGENCY, list, 20).map((p) => p.number)).toEqual([8, 7, 6, 5, 4, 3, 1, 9])
     expect(communityVariations({ mods: [] }, list)).toEqual([])
   })
 
@@ -262,12 +262,12 @@ describe('"Segurança" (R3)', () => {
   })
 
   it('one line per item that opens its drawer, with the seal, the date, the version and the counts', () => {
-    at(`/packs/${AGENCIA.id}?tab=security`)
-    render(<Providers><PackPage id={AGENCIA.id} /><DrawerId /></Providers>)
+    at(`/packs/${AGENCY.id}?tab=security`)
+    render(<Providers><PackPage id={AGENCY.id} /><DrawerId /></Providers>)
     expect(selected().textContent).toBe('Segurança')
     const panel = screen.getByRole('tabpanel', { name: 'Segurança' })
     const lines = within(panel).getAllByRole('listitem')
-    const items = itemsOf(AGENCIA)
+    const items = itemsOf(AGENCY)
     expect(lines.length).toBe(items.length)
     const first = items[0]
     const line = within(lines[0]).getByRole('button')
@@ -351,9 +351,9 @@ describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
   })
 
   it('a valid value opens its tab; switching writes ?tab= with replaceState and keeps the other parameters', () => {
-    at(`/packs/${AGENCIA.id}?lang=pt&tab=security`)
+    at(`/packs/${AGENCY.id}?lang=pt&tab=security`)
     const length = history.length
-    render(<Providers config={withHelp(HELP)}><PackPage id={AGENCIA.id} /></Providers>)
+    render(<Providers config={withHelp(HELP)}><PackPage id={AGENCY.id} /></Providers>)
     expect(selected().textContent).toBe('Segurança')
     fireEvent.click(screen.getByRole('tab', { name: 'Ajuda' }))
     expect(location.search).toBe('?lang=pt&tab=help')
@@ -385,10 +385,10 @@ describe('the tab in ?tab= (R8) and the keyboard (R9)', () => {
 
 describe('the card\'s two buttons (R10, packs.md R8, R11)', () => {
   it('"Instalar" goes to /packs/<id>, with the pack name in its accessible name; "Adicionar ao setup" comes second', () => {
-    render(<Providers><PackCard pack={AGENCIA} /></Providers>)
-    const card = document.getElementById(`pack-${AGENCIA.id}`)!
-    const install = within(card).getByRole('link', { name: `Instalar o pack ${AGENCIA.name}` })
-    expect(install.getAttribute('href')).toBe(`/packs/${AGENCIA.id}`)
+    render(<Providers><PackCard pack={AGENCY} /></Providers>)
+    const card = document.getElementById(`pack-${AGENCY.id}`)!
+    const install = within(card).getByRole('link', { name: `Instalar o pack ${AGENCY.name}` })
+    expect(install.getAttribute('href')).toBe(`/packs/${AGENCY.id}`)
     expect(install.textContent).toBe('Instalar')
     expect(install.className).toMatch(/pri/)
     const add = within(card).getByRole('button', { name: 'Adicionar ao setup' })
@@ -398,28 +398,28 @@ describe('the card\'s two buttons (R10, packs.md R8, R11)', () => {
     expect(install.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(card).queryByRole('link', { name: /Ver o pack/ })).toBeNull()
     fireEvent.click(add)
-    for (const m of itemsOf(AGENCIA)) expect(within(card).getByText(PT.name(m)).className).toMatch(/sel/)
+    for (const m of itemsOf(AGENCY)) expect(within(card).getByText(PT.name(m)).className).toMatch(/sel/)
   })
 
   it('in English: "Install" and "Add to setup"', () => {
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
-    render(<Providers><PackCard pack={AGENCIA} /></Providers>)
-    expect(screen.getByRole('link', { name: `Install the ${EN.tx(AGENCIA, 'name')} pack` }).textContent).toBe('Install')
+    render(<Providers><PackCard pack={AGENCY} /></Providers>)
+    expect(screen.getByRole('link', { name: `Install the ${EN.tx(AGENCY, 'name')} pack` }).textContent).toBe('Install')
     expect(screen.getByRole('button', { name: 'Add to setup' })).toBeTruthy()
     act(() => changeState((e) => ({ ...e, lang: 'pt' })))
   })
 
   it('with some installed, "Adicionar os N que faltam"; with all installed, "Tudo instalado" and still "Instalar"', () => {
-    const [first, ...rest] = itemsOf(AGENCIA)
+    const [first, ...rest] = itemsOf(AGENCY)
     act(() => changeState((e) => ({ ...e, have: [first!.id] })))
-    const { unmount } = render(<Providers><PackCard pack={AGENCIA} /></Providers>)
+    const { unmount } = render(<Providers><PackCard pack={AGENCY} /></Providers>)
     expect(screen.getByRole('button', { name: rest.length === 1 ? 'Adicionar o que falta' : `Adicionar os ${rest.length} que faltam` })).toBeTruthy()
     unmount()
-    act(() => changeState((e) => ({ ...e, have: itemsOf(AGENCIA).map((m) => m.id) })))
-    render(<Providers><PackCard pack={AGENCIA} /></Providers>)
+    act(() => changeState((e) => ({ ...e, have: itemsOf(AGENCY).map((m) => m.id) })))
+    render(<Providers><PackCard pack={AGENCY} /></Providers>)
     expect(screen.getByText('Tudo instalado')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Adicionar/ })).toBeNull()
-    expect(screen.getByRole('link', { name: `Instalar o pack ${AGENCIA.name}` })).toBeTruthy()
+    expect(screen.getByRole('link', { name: `Instalar o pack ${AGENCY.name}` })).toBeTruthy()
     act(() => changeState((e) => ({ ...e, have: [] })))
   })
 })
@@ -431,20 +431,20 @@ describe('routes, metadata and texts (R1, R11, R12)', () => {
   })
 
   it('the metadata: name, tagline, canonical, alternates and the cover as the share image (pack-cover.md R4)', async () => {
-    const m = await generateMetadata({ params: Promise.resolve({ id: AGENCIA.id }) })
+    const m = await generateMetadata({ params: Promise.resolve({ id: AGENCY.id }) })
     // In English like the HTML: the pack's en block, falling back to Portuguese (site/language.md R10).
-    const name = EN.tx(AGENCIA, 'name')
-    const pitch = EN.tx(AGENCIA, 'pitch')
+    const name = EN.tx(AGENCY, 'name')
+    const pitch = EN.tx(AGENCY, 'pitch')
     expect(m.title).toBe(name)
     expect(m.description).toBe(pitch)
-    expect(m.openGraph).toMatchObject({ title: `${name} · Specialist Agent`, description: pitch, images: [AGENCIA.cover ?? '/og.png'], locale: 'en_US' })
-    if (realConfig.brand.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCIA.id}`)
+    expect(m.openGraph).toMatchObject({ title: `${name} · Specialist Agent`, description: pitch, images: [AGENCY.cover ?? '/og.png'], locale: 'en_US' })
+    if (realConfig.brand.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCY.id}`)
     expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
   })
 
   it('the tab title follows the language', () => {
-    expect(titleOf(`/packs/${AGENCIA.id}`, PT, 'Specialist Agent')).toBe(`${AGENCIA.name} · Specialist Agent`)
-    expect(titleOf(`/packs/${AGENCIA.id}/`, EN, 'Specialist Agent')).toBe(`${EN.tx(AGENCIA, 'name')} · Specialist Agent`)
+    expect(titleOf(`/packs/${AGENCY.id}`, PT, 'Specialist Agent')).toBe(`${AGENCY.name} · Specialist Agent`)
+    expect(titleOf(`/packs/${AGENCY.id}/`, EN, 'Specialist Agent')).toBe(`${EN.tx(AGENCY, 'name')} · Specialist Agent`)
     expect(titleOf('/packs/nao-existe', PT, 'Specialist Agent')).toBe('Specialist Agent')
   })
 

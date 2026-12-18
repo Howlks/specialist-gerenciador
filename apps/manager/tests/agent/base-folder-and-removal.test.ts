@@ -13,15 +13,15 @@ import { createScanner } from '../../src/agent/scanner'
 import { createSystem, windowsTrashScript } from '../../src/agent/system'
 
 /**
- * `outro`: folders that are "on another disk" (renaming between them and the rest gives EXDEV, as between two HDDs).
- * `emUso`: paths that Windows does not allow to be renamed (a program open in them).
+ * `other`: folders that are "on another disk" (renaming between them and the rest gives EXDEV, as between two HDDs).
+ * `inUse`: paths that Windows does not allow to be renamed (a program open in them).
  */
-const disk = vi.hoisted(() => ({ outro: new Set<string>(), emUso: new Set<string>() }))
+const disk = vi.hoisted(() => ({ other: new Set<string>(), inUse: new Set<string>() }))
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof import('node:fs')>()
-  const onOther = (p: string) => [...disk.outro].some((d) => p.startsWith(d))
+  const onOther = (p: string) => [...disk.other].some((d) => p.startsWith(d))
   const renameSync: typeof fs.renameSync = (from, to) => {
-    if (disk.emUso.has(String(from))) throw Object.assign(new Error(`EPERM: ${from}`), { code: 'EPERM' })
+    if (disk.inUse.has(String(from))) throw Object.assign(new Error(`EPERM: ${from}`), { code: 'EPERM' })
     if (onOther(String(from)) !== onOther(String(to))) throw Object.assign(new Error(`EXDEV: ${from}`), { code: 'EXDEV' })
     return fs.renameSync(from, to)
   }
@@ -79,7 +79,7 @@ describe('base folder', () => {
       const own = join(tmp(), 'trash')
       // The base folder on a second HDD: renaming it to the home or to the own trash gives EXDEV.
       const base = tmp()
-      disk.outro.add(base)
+      disk.other.add(base)
       const target = join(base, 'ollama')
       mkdirSync(join(target, 'modelos'), { recursive: true })
       writeFileSync(join(target, 'modelos', 'm.bin'), 'pesado')
@@ -101,12 +101,12 @@ describe('base folder', () => {
     const target = join(tmp(), 'open-webui')
     mkdirSync(join(target, '.venv'), { recursive: true })
     writeFileSync(join(target, '.venv', 'python.exe'), 'aberto')
-    disk.emUso.add(target)
+    disk.inUse.add(target)
     const s = createSystem({ os: 'win', env: {}, home: tmp(), ownTrash: own, run: async () => ({ status: 3, stdout: '' }) })
     expect(await s.trash(target)).toBe(false)
     expect(readFileSync(join(target, '.venv', 'python.exe'), 'utf8')).toBe('aberto')
     expect(existsSync(own) ? readdirSync(own) : []).toEqual([])
-    disk.emUso.delete(target)
+    disk.inUse.delete(target)
   })
 
   test('Windows Recycle Bin: only sends when it keeps the item; otherwise goes to the own folder', async () => {

@@ -5,29 +5,29 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { RECONNECT_DELAY, CONNECTION_EVENT, createHttpApi } from '../../src/interface/src/api/http'
 
 class FakeSource {
-  static todas: FakeSource[] = []
+  static all: FakeSource[] = []
   readyState = 0
-  ouvintes = new Map<string, ((e: unknown) => void)[]>()
+  listeners = new Map<string, ((e: unknown) => void)[]>()
   url: string
   constructor(url: string) {
     this.url = url
-    FakeSource.todas.push(this)
+    FakeSource.all.push(this)
   }
   addEventListener(name: string, fn: (e: unknown) => void) {
-    this.ouvintes.set(name, [...(this.ouvintes.get(name) || []), fn])
+    this.listeners.set(name, [...(this.listeners.get(name) || []), fn])
   }
   close() {
     this.readyState = 2
   }
-  emitir(name: string, data?: unknown) {
-    this.ouvintes.get(name)?.forEach((fn) => fn(data))
+  emit(name: string, data?: unknown) {
+    this.listeners.get(name)?.forEach((fn) => fn(data))
   }
 }
 
 describe('window events', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    FakeSource.todas = []
+    FakeSource.all = []
     vi.stubGlobal('EventSource', FakeSource)
   })
   afterEach(() => {
@@ -43,19 +43,19 @@ describe('window events', () => {
     const drops: boolean[] = []
     window.addEventListener(CONNECTION_EVENT, (e) => drops.push((e as CustomEvent<boolean>).detail))
     createHttpApi('').on('job', () => undefined)
-    expect(FakeSource.todas).toHaveLength(1)
+    expect(FakeSource.all).toHaveLength(1)
 
-    FakeSource.todas[0]!.readyState = 2
-    FakeSource.todas[0]!.emitir('error')
+    FakeSource.all[0]!.readyState = 2
+    FakeSource.all[0]!.emit('error')
     expect(drops).toEqual([true])
 
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY)
     expect(session).toHaveBeenCalledWith('/api/session', expect.anything())
-    expect(FakeSource.todas).toHaveLength(2)
+    expect(FakeSource.all).toHaveLength(2)
     expect(reload).not.toHaveBeenCalled()
 
     // The agent is back: "ready" arrives and the window reloads.
-    FakeSource.todas[1]!.emitir('ready')
+    FakeSource.all[1]!.emit('ready')
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
@@ -64,11 +64,11 @@ describe('window events', () => {
     vi.stubGlobal('location', { ...window.location, reload: reload })
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })))
     createHttpApi('').on('job', () => undefined)
-    FakeSource.todas[0]!.readyState = 2
-    FakeSource.todas[0]!.emitir('error')
+    FakeSource.all[0]!.readyState = 2
+    FakeSource.all[0]!.emit('error')
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY)
     expect(reload).toHaveBeenCalledTimes(1)
-    expect(FakeSource.todas).toHaveLength(1)
+    expect(FakeSource.all).toHaveLength(1)
   })
 
   test('the agent does not answer: keeps trying, without reloading', async () => {
@@ -76,18 +76,18 @@ describe('window events', () => {
     vi.stubGlobal('location', { ...window.location, reload: reload })
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('falhou'))))
     createHttpApi('').on('job', () => undefined)
-    FakeSource.todas[0]!.readyState = 2
-    FakeSource.todas[0]!.emitir('error')
+    FakeSource.all[0]!.readyState = 2
+    FakeSource.all[0]!.emit('error')
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY)
-    expect(FakeSource.todas).toHaveLength(2)
+    expect(FakeSource.all).toHaveLength(2)
     expect(reload).not.toHaveBeenCalled()
   })
 
   test('a common drop (the browser reconnects on its own, CONNECTING): does not open another connection', async () => {
     createHttpApi('').on('job', () => undefined)
-    FakeSource.todas[0]!.readyState = 0
-    FakeSource.todas[0]!.emitir('error')
+    FakeSource.all[0]!.readyState = 0
+    FakeSource.all[0]!.emit('error')
     await vi.advanceTimersByTimeAsync(RECONNECT_DELAY * 3)
-    expect(FakeSource.todas).toHaveLength(1)
+    expect(FakeSource.all).toHaveLength(1)
   })
 })

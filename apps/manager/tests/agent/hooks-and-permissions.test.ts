@@ -19,7 +19,7 @@ type Added = { kind: string; title: string; steps: RunStep[]; targets: string[];
 function agent(lang: 'pt' | 'en' = 'pt') {
   const f = createReportHome()
   const ctx = createEnv({ home: f.home, os: 'linux', env: {} })
-  let folders: string[] = [f.projeto]
+  let folders: string[] = [f.project]
   const added: Added[] = []
   const c = { jobs: { add: (j: Added) => (added.push(j), { id: String(added.length), ...j }) }, projectFolders: () => folders }
   const hooks = createHooks({ ctx, projects: () => c.projectFolders(), managedSettings: [f.managed] })
@@ -42,13 +42,13 @@ const userSettings = (home: string) => join(home, '.claude', 'settings.json')
 describe('hooksAndPermissions (R1, R2)', () => {
   test('reads with no key and writes nothing; secrets masked and paths with ~', async () => {
     const { f, view } = agent()
-    const before = snapshot(f.raiz)
+    const before = snapshot(f.root)
     const v = await view()
     expect(v.hooks.find((h) => h.event === 'PreToolUse')).toMatchObject({ source: 'user', file: '~/.claude/settings.json', stashable: true, plainSecret: true })
     expect(v.permissions.find((p) => p.rule === 'Bash')).toMatchObject({ broad: true })
     expect(v.modes[0]).toMatchObject({ bypass: true })
     for (const s of Object.values(FAKE_KEYS)) expect(JSON.stringify(v)).not.toContain(s)
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
   })
 
   test('the project folders of the usage index are read, and no other', async () => {
@@ -66,7 +66,7 @@ describe('hooksAndPermissions (R1, R2)', () => {
     const { f, view, setFolders } = agent()
     const once = await view()
     // Claude Code run in ~ puts the home folder in the usage index, with a trailing separator or not.
-    setFolders([f.home, f.projeto, join(f.home, '.')])
+    setFolders([f.home, f.project, join(f.home, '.')])
     const v = await view()
     expect(v.projects).toBe(1)
     expect(v.hooks.map((h) => h.id).sort()).toEqual(once.hooks.map((h) => h.id).sort())
@@ -76,7 +76,7 @@ describe('hooksAndPermissions (R1, R2)', () => {
 
   test('a folder that no longer exists is not read nor counted', async () => {
     const { f, view, setFolders } = agent()
-    setFolders([f.projeto, join(f.raiz, 'worktree-apagado')])
+    setFolders([f.project, join(f.root, 'worktree-apagado')])
     expect((await view()).projects).toBe(1)
   })
 })
@@ -90,7 +90,7 @@ describe('foldersToRead (R1)', () => {
 
   test('whether a folder exists is asked at most once a minute', () => {
     const f = createReportHome()
-    const dir = join(f.raiz, 'worktree')
+    const dir = join(f.root, 'worktree')
     mkdirSync(dir)
     let clock = 0
     const hooks = createHooks({ ctx: createEnv({ home: f.home, os: 'linux', env: {} }), projects: () => [dir], managedSettings: [f.managed], now: () => clock })
@@ -107,11 +107,11 @@ describe('settingOff and settingOn (R6, R7)', () => {
   test('without the window key: refused, no job, nothing changed', async () => {
     const { f, call, view, added } = agent()
     const id = (await view()).hooks.find((h) => h.event === 'PreToolUse')!.id
-    const before = snapshot(f.raiz)
+    const before = snapshot(f.root)
     await expect(call('settingOff', [id], false)).rejects.toThrow('confirm')
     await expect(call('settingOn', [id], false)).rejects.toThrow('confirm')
     expect(added).toEqual([])
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
   })
 
   test('with the key: one job each, whose step stashes and restores byte for byte', async () => {
@@ -203,14 +203,14 @@ describe('the usage index folders (usage.md R23)', () => {
     mkdirSync(dir, { recursive: true })
     const now = Date.now()
     const line = (cwd: string) => JSON.stringify({ type: 'assistant', cwd, timestamp: new Date(now - 864e5).toISOString(), message: { content: [{ type: 'tool_use', name: 'Read', input: {} }] } }) + '\n'
-    const loja = join(root, 'dev', 'loja')
+    const store = join(root, 'dev', 'loja')
     const site = join(root, 'dev', 'site')
-    writeFileSync(join(dir, 'a.jsonl'), line(loja))
-    writeFileSync(join(dir, 'b.jsonl'), line(loja))
+    writeFileSync(join(dir, 'a.jsonl'), line(store))
+    writeFileSync(join(dir, 'b.jsonl'), line(store))
     writeFileSync(join(dir, 'c.jsonl'), line(site))
     const u = createUsage(ctx)
     u.refresh({ now })
-    expect(u.projectFolders().sort()).toEqual([loja, site].sort())
+    expect(u.projectFolders().sort()).toEqual([store, site].sort())
     // A built-in tool counts nothing in the usage.
     expect(u.totals(30, now).count).toEqual({})
   })

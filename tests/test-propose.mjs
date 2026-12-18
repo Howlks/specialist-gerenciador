@@ -122,15 +122,15 @@ const market = (plugins, name = "mkt") => ({ caminho: ".claude-plugin/marketplac
 
 test("components: by path, ignored folders left out, marketplace entries from outside listed apart (R6)", () => {
   const paths = ["skills/a/SKILL.md", "docs/skills/b/SKILL.md", "agents/x.md", "commands/go.md", "examples/agents/y.md", ".mcp.json", ".claude-plugin/plugin.json", "SKILL.md", "README.md"];
-  const manifestos = [
+  const manifests = [
     { caminho: ".mcp.json", texto: JSON.stringify({ mcpServers: { um: { command: "x" }, dois: { command: "y" } } }) },
     { caminho: ".claude-plugin/plugin.json", texto: JSON.stringify({ name: "meu-plugin", description: "DESCRICAO-X", mcpServers: { tres: {} } }) },
     { caminho: "tests/.mcp.json", texto: JSON.stringify({ mcpServers: { teste: {} } }) },
-    { caminho: "sub/.mcp.json", texto: JSON.stringify({ semChave: { command: "x" } }) },
+    { caminho: "sub/.mcp.json", texto: JSON.stringify({ noKey: { command: "x" } }) },
     { caminho: "outro/.claude-plugin/plugin.json", texto: "[1, 2]" },
     market([{ name: "meu-plugin", source: "./" }, { name: "remoto", source: { source: "github", repo: "x/y" } }, { name: "fora", source: "../outro" }, { name: "vazio", source: "" }, { source: "./a" }, { source: "./b" }]),
   ];
-  assert.deepEqual(detectComponents(paths, manifestos, "repo"), {
+  assert.deepEqual(detectComponents(paths, manifests, "repo"), {
     plugins: ["meu-plugin", "", ""],
     skills: ["a", "repo"],
     agents: ["x"],

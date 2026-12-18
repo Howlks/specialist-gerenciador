@@ -9,13 +9,13 @@ const entry = { key: 'skill:roblox-game', source: 'skill', id: 'roblox-game', it
 const boot = { state: { entries: [entry], statuses: {}, scannedAt: null, claudeCli: true, checking: false, lastCheck: null, previous: { [entry.key]: { key: entry.key, itemId: 'roblox', name: 'Roblox', source: 'skill', version: null, commit: SHA, npm: null, repo: 'b/r', at: '2026-11-06T12:00:00Z', code: 'SA-cm9ibG94', how: 'git' } } } }
 
 function fakes() {
-  const chamadas: string[] = []
-  const abertos: string[] = []
+  const calls: string[] = []
+  const opened: string[] = []
   return {
-    chamadas,
-    abertos,
-    chamar: async (method: string) => (chamadas.push(method), method === 'boot' ? boot : null),
-    abrir: async (goTo: string) => (abertos.push(goTo), 0),
+    calls,
+    opened,
+    call: async (method: string) => (calls.push(method), method === 'boot' ? boot : null),
+    open: async (goTo: string) => (opened.push(goTo), 0),
   }
 }
 
@@ -29,9 +29,9 @@ describe('roll back from the terminal', () => {
   it('shows the version and the plan code, and opens the confirmation in the manager without asking the agent for the change', async () => {
     const f = fakes()
     const lines: string[] = []
-    expect(await rollback({ target: 'roblox', call: f.chamar, open: f.abrir, say: (l = '') => void lines.push(l) })).toBe(0)
-    expect(f.chamadas).toEqual(['boot'])
-    expect(f.abertos).toEqual(['/?rollback=skill%3Aroblox-game'])
+    expect(await rollback({ target: 'roblox', call: f.call, open: f.open, say: (l = '') => void lines.push(l) })).toBe(0)
+    expect(f.calls).toEqual(['boot'])
+    expect(f.opened).toEqual(['/?rollback=skill%3Aroblox-game'])
     expect(lines.join('\n')).toContain('9f2c1ab → 4d1e0b7')
     expect(lines.join('\n')).toContain('SA-cm9ibG94')
   })
@@ -62,7 +62,7 @@ describe('roll back from the terminal', () => {
 
   it('with no stored version, warns and opens nothing', async () => {
     const f = fakes()
-    expect(await rollback({ target: 'ollama', call: f.chamar, open: f.abrir, say: () => undefined })).toBe(1)
-    expect(f.abertos).toEqual([])
+    expect(await rollback({ target: 'ollama', call: f.call, open: f.open, say: () => undefined })).toBe(1)
+    expect(f.opened).toEqual([])
   })
 })

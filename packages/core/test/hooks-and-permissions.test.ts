@@ -41,7 +41,7 @@ function hooksHome() {
   const settings = JSON.parse(readFileSync(join(f.home, '.claude', 'settings.json'), 'utf8'))
   settings.hooks.Notification = [{ hooks: [{ type: 'http', url: `https://hooks.example.test/n?token=${FAKE_KEYS.github}` }] }]
   write(join(f.home, '.claude', 'settings.json'), settings)
-  const place: HooksPlace = { home: f.home, env: {}, os: 'linux', projects: [f.projeto, f.projeto], managedSettings: [f.managed] }
+  const place: HooksPlace = { home: f.home, env: {}, os: 'linux', projects: [f.project, f.project], managedSettings: [f.managed] }
   return { f, place }
 }
 
@@ -49,7 +49,7 @@ const userSettings = (home: string) => join(home, '.claude', 'settings.json')
 
 describe('hooks and permissions: the read (hooks-and-permissions.md R1 to R5)', () => {
   const { f, place } = hooksHome()
-  const before = snapshot(f.raiz)
+  const before = snapshot(f.root)
   const v = readHooksView(place, 'pt')
   const hook = (event: string) => v.hooks.find((h) => h.event === event)
 
@@ -100,7 +100,7 @@ describe('hooks and permissions: the read (hooks-and-permissions.md R1 to R5)', 
   it('no secret value, home folder or project folder spelled out; reading changed nothing (R1, R3)', () => {
     expectNothingPrivate([JSON.stringify(v)], f)
     expect(JSON.stringify(v)).toContain('***')
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
   })
 
   it('only the project folders passed are read', () => {
@@ -140,7 +140,7 @@ describe('hooks and permissions: switch off and on (R6, R7)', () => {
 
   it('a local rule of a project; a file changed in between gets the entry back in its place', () => {
     const { f, place } = hooksHome()
-    const file = join(f.projeto, '.claude', 'settings.local.json')
+    const file = join(f.project, '.claude', 'settings.local.json')
     const rule = readHooksView(place, 'pt').permissions.find((p) => p.rule === 'Bash(*)')!
     switchOff(place, rule.id)
     expect(readFileSync(file, 'utf8')).not.toContain('Bash(*)')

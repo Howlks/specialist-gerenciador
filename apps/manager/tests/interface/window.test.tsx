@@ -95,10 +95,10 @@ describe('403 "confirm": the window does not pretend the job went into the queue
     const demo = createDemoApi()
     const boot = await demo.boot()
     // Like the HTTP client: without the window key, the call comes back empty.
-    const chamadas: string[] = []
-    const empty = (name: string) => async () => (chamadas.push(name), null)
-    const instalacoes: unknown[][] = []
-    const api = { ...demo, update: empty('update'), toggle: empty('toggle'), remove: empty('remove'), install: async (...args: unknown[]) => (chamadas.push('install'), instalacoes.push(args), null) }
+    const calls: string[] = []
+    const empty = (name: string) => async () => (calls.push(name), null)
+    const installs: unknown[][] = []
+    const api = { ...demo, update: empty('update'), toggle: empty('toggle'), remove: empty('remove'), install: async (...args: unknown[]) => (calls.push('install'), installs.push(args), null) }
     const skill = { key: 'skill:parada', source: 'skill' as const, id: 'parada', itemId: null, kind: 'skill' as const, name: 'Parada', enabled: true, can: { toggle: true, update: true, remove: true, open: false } }
     const state = initialState(boot)
     const store = createStore({
@@ -108,18 +108,18 @@ describe('403 "confirm": the window does not pretend the job went into the queue
       scan: { ...state.scan, entries: [skill] },
       usage: { 30: { days: 30, from: '', count: {}, last: {}, perDay: {}, updatedAt: null, files: 1 } } as never,
     })
-    return { store, chamadas, instalacoes, skill, a: createActions(store, api) }
+    return { store, calls, installs, skill, a: createActions(store, api) }
   }
 
   test('update, updateAll, toggle, disableIdle and remove: no "Na fila", the screen stays and the item does not become busy', async () => {
-    const { store, chamadas, skill, a } = await setup()
+    const { store, calls, skill, a } = await setup()
     await a.update([skill.key])
     await a.updateAll()
     await a.toggle(skill.key)
     await a.disableIdle()
     store.set({ modal: { type: 'remove', key: skill.key } })
     await a.remove(skill.key)
-    expect(chamadas).toEqual(['update', 'update', 'toggle', 'toggle', 'remove'])
+    expect(calls).toEqual(['update', 'update', 'toggle', 'toggle', 'remove'])
     expect(store.get().toasts).toEqual([])
     expect(store.get().view).toBe('discover')
     expect([...store.get().pending]).toEqual([])
@@ -127,13 +127,13 @@ describe('403 "confirm": the window does not pretend the job went into the queue
   })
 
   test('confirmPlan: the plan stays open, without going to the Fila, and the call carries the "li os avisos" check', async () => {
-    const { store, chamadas, instalacoes, a } = await setup()
+    const { store, calls, installs, a } = await setup()
     const plan = { type: 'plan' as const, ids: ['ollama'], from: 'app' as const, plan: null }
     store.set({ modal: plan })
     await a.confirmPlan(true)
-    expect(chamadas).toEqual(['install'])
+    expect(calls).toEqual(['install'])
     // No plan read yet: no fingerprint goes with the call.
-    expect(instalacoes).toEqual([[['ollama'], true, undefined, undefined]])
+    expect(installs).toEqual([[['ollama'], true, undefined, undefined]])
     expect(store.get().view).toBe('discover')
     expect(store.get().modal).toBe(plan)
     expect(store.get().toasts).toEqual([])

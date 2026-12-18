@@ -15,9 +15,9 @@ useManagerLanguage()
 
 describe('security report over the fake home (security-report.md)', () => {
   const f = createReportHome()
-  const before = snapshot(f.raiz)
+  const before = snapshot(f.root)
   const ctl = reportController(f)
-  const r = ctl.securityReport({ projects: [f.projeto], version: '3.6.0', catalogDate: '2026-12-04' })
+  const r = ctl.securityReport({ projects: [f.project], version: '3.6.0', catalogDate: '2026-12-04' })
 
   it('the three lists: from the catalog with seal, date and findings; at risk; outside with no seal (R2)', () => {
     const frontend = r.fromCatalog.find((i) => i.name === 'frontend-ui')
@@ -89,7 +89,7 @@ describe('security report over the fake home (security-report.md)', () => {
   })
 
   it('reads only: the fake home is the same afterwards, and SPECIALIST_LANG is back (R1)', () => {
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
     expect(process.env.SPECIALIST_LANG).toBe('pt')
   })
 
@@ -111,8 +111,8 @@ describe('the edge cases of what the report carries (security-report.md R1, R5, 
     const f = createReportHome()
     // JSON.parse quotes the text around the error: here, the key right next to it.
     writeFileSync(join(f.home, '.claude', 'settings.json'), `{ "env": { "API_KEY": ${FAKE_KEYS.anthropic} } }`)
-    writeFileSync(join(f.projeto, '.claude', 'settings.local.json'), `{ "permissions": { "allow": ["Bash"], "token": "${FAKE_KEYS.env}" `)
-    const r = reportController(f).securityReport({ projects: [f.projeto], version: '3.6.0' })
+    writeFileSync(join(f.project, '.claude', 'settings.local.json'), `{ "permissions": { "allow": ["Bash"], "token": "${FAKE_KEYS.env}" `)
+    const r = reportController(f).securityReport({ projects: [f.project], version: '3.6.0' })
     expect(r.unreadable).toEqual([
       { file: '~/.claude/settings.json', error: 'Não consegui ler ~/.claude/settings.json (JSON inválido). Não mudei nada nele.' },
       { file: '<projeto>/.claude/settings.local.json', error: 'Não consegui ler <projeto>/.claude/settings.local.json (JSON inválido). Não mudei nada nele.' },
@@ -135,7 +135,7 @@ describe('the edge cases of what the report carries (security-report.md R1, R5, 
     for (const name of ['leaky', 'keyed', 'plainweb']) delete claudeJson.mcpServers[name]
     claudeJson.mcpServers[MANAGER_SERVER_NAME] = { type: 'stdio', command: 'npx', args: ['-y', 'specialist-agent', 'mcp', '--compact'], env: { API_KEY: FAKE_KEYS.env } }
     writeFileSync(file, JSON.stringify(claudeJson))
-    const r = reportController(f).securityReport({ ais: ['claude'], projects: [f.projeto], version: '3.6.0' })
+    const r = reportController(f).securityReport({ ais: ['claude'], projects: [f.project], version: '3.6.0' })
     const mine = r.signals.filter((s) => s.item === MANAGER_SERVER_NAME)
     expect(mine).toEqual([expect.objectContaining({ kind: 'secret', field: 'env.API_KEY' })])
     expect(r.signals.some((s) => s.kind === 'secret' && s.item === 'hook PreToolUse')).toBe(true)

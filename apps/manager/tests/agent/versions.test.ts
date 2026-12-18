@@ -139,20 +139,20 @@ describe('window calls', () => {
   function setup() {
     const versions = createVersions({ ctx: { data: tmp() } })
     const jobs: { kind: string; steps: unknown[]; targets: string[] }[] = []
-    const ordem: string[] = []
+    const order: string[] = []
     const entries = [skill, plugin]
     const c = {
       index: { byId },
       catalog: {},
       hw: null,
-      versions: { ...versions, beforeUpdate: async (l: Entry[], b: Record<string, CatalogItem>) => (ordem.push('guardou'), versions.beforeUpdate(l, b)) },
+      versions: { ...versions, beforeUpdate: async (l: Entry[], b: Record<string, CatalogItem>) => (order.push('guardou'), versions.beforeUpdate(l, b)) },
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
       ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
-      jobs: { add: (j: { kind: string; steps: unknown[]; targets: string[] }) => (ordem.push('fila'), jobs.push(j), { id: '1', ...j }) },
+      jobs: { add: (j: { kind: string; steps: unknown[]; targets: string[] }) => (order.push('fila'), jobs.push(j), { id: '1', ...j }) },
       statusInfo: () => ({ status: 'update', latest: '6.4.2' }),
-      pedidos: [] as unknown[][],
+      requests: [] as unknown[][],
       handleRequest(...a: unknown[]) {
-        this.pedidos.push(a)
+        this.requests.push(a)
       },
       pendingRequest: null,
       pushState: () => undefined,
@@ -161,32 +161,32 @@ describe('window calls', () => {
     const settings = { get: () => ({ lang: 'pt' }) }
     const rpc = createRpc({ c, ctx: {}, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
     // Like the real window: with the window key.
-    const janela = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
-    return { rpc, jobs, ordem, versions, janela, c }
+    const windowCall = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<any>
+    return { rpc, jobs, order, versions, windowCall, c }
   }
 
   test('update stores the version before queueing; rollback uses the stored one', async () => {
-    const { jobs, ordem, janela, rpc, c } = setup()
-    await janela('update', [skill.key])
-    expect(ordem).toEqual(['guardou', 'fila'])
+    const { jobs, order, windowCall, rpc, c } = setup()
+    await windowCall('update', [skill.key])
+    expect(order).toEqual(['guardou', 'fila'])
     // Without the window key, a rollback becomes a pending request and nothing goes to the queue.
     await expect(rpc.call('rollback', [skill.key], { languages: [], confirmed: false })).rejects.toThrow('confirm')
-    expect(c.pedidos.at(-1)).toEqual([[skill.key], 'link', 'rollback'])
+    expect(c.requests.at(-1)).toEqual([[skill.key], 'link', 'rollback'])
     expect(jobs).toHaveLength(1)
-    const job = await janela('rollback', skill.key)
+    const job = await windowCall('rollback', skill.key)
     expect(job?.kind).toBe('rollback')
     expect(jobs.at(-1)!.steps[1]).toMatchObject({ file: 'git', args: expect.arrayContaining(['reset', '--keep', SHA]) })
-    expect(await janela('rollback', plugin.key)).toBeNull()
+    expect(await windowCall('rollback', plugin.key)).toBeNull()
   })
 
   test('skip checks the key and the version', async () => {
-    const { rpc, versions, janela } = setup()
+    const { rpc, versions, windowCall } = setup()
     // Without the window key, not even the metadata changes (#131).
     await expect(rpc.call('ignoreVersion', [plugin.key, '6.4.2'], { languages: [], confirmed: false })).rejects.toThrow('confirm')
     expect(versions.ignored()).toEqual({})
-    await janela('ignoreVersion', plugin.key, '6.4.2')
+    await windowCall('ignoreVersion', plugin.key, '6.4.2')
     expect(versions.ignored()).toEqual({ [plugin.key]: '6.4.2' })
-    await expect(janela('ignoreVersion', plugin.key, '6.4.2; rm -rf /')).rejects.toThrow()
-    await expect(janela('ignoreVersion', 'nao:existe', '1.0')).rejects.toThrow()
+    await expect(windowCall('ignoreVersion', plugin.key, '6.4.2; rm -rf /')).rejects.toThrow()
+    await expect(windowCall('ignoreVersion', 'nao:existe', '1.0')).rejects.toThrow()
   })
 })

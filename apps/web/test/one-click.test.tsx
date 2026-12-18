@@ -24,7 +24,7 @@ function fakeWindow() {
     addEventListener: (n: string, f: () => void) => listeners.set(n, f),
     removeEventListener: (n: string) => listeners.delete(n),
   }
-  return { w: w as unknown as Window, sair: () => listeners.get('blur')?.(), href: () => w.location.href }
+  return { w: w as unknown as Window, leave: () => listeners.get('blur')?.(), href: () => w.location.href }
 }
 
 /** The config with the agent published (R1). */
@@ -48,7 +48,7 @@ describe('site links', () => {
     const a = fakeWindow()
     const p = openThroughProtocol('specialist-agent://install?ids=ollama', { w: a.w, waitMs: 1000 })
     expect(a.href()).toBe('specialist-agent://install?ids=ollama')
-    a.sair()
+    a.leave()
     await expect(p).resolves.toBe(true)
     const b = fakeWindow()
     await expect(openThroughProtocol('specialist-agent://install?ids=ollama', { w: b.w, waitMs: 10 })).resolves.toBe(false)

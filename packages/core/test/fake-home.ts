@@ -28,9 +28,9 @@ export function snapshot(root: string, ignore: (rel: string) => boolean = () => 
 }
 
 export function createFakeHome() {
-  const raiz = tempFolder('sa-controlador-')
-  const home = join(raiz, 'home')
-  const projeto = join(raiz, 'projeto')
+  const root = tempFolder('sa-controlador-')
+  const home = join(root, 'home')
+  const project = join(root, 'projeto')
   const cache = join(home, 'plugcache')
 
   // Claude Code
@@ -63,7 +63,7 @@ export function createFakeHome() {
       playwright: { type: 'stdio', command: 'npx', args: ['@playwright/mcp@latest'] },
       postgres: { type: 'stdio', command: 'npx', args: ['-y', 'postgres-mcp'] },
     },
-    projects: { [projeto.replace(/\\/g, '/')]: { mcpServers: { local1: { command: 'node', args: ['x.js'] } } } },
+    projects: { [project.replace(/\\/g, '/')]: { mcpServers: { local1: { command: 'node', args: ['x.js'] } } } },
   })
 
   // Cursor
@@ -97,12 +97,12 @@ export function createFakeHome() {
   write(join(home, '.agents', 'skills', 'skill-desligada', 'SKILL.md'), skill('skill-desligada', 'Never loaded.'))
 
   // Open project
-  write(join(projeto, '.claude', 'skills', 'proj-skill', 'SKILL.md'), skill('proj-skill', 'Project helper.'))
-  write(join(projeto, '.cursor', 'rules', 'sempre.mdc'), '---\ndescription: Estilo\nalwaysApply: true\n---\n\n' + 'Use TypeScript estrito. '.repeat(20))
-  write(join(projeto, '.cursor', 'rules', 'pela-ia.mdc'), '---\ndescription: Regras de banco de dados\nalwaysApply: false\n---\n\nUse migrations.\n')
-  write(join(projeto, '.cursor', 'rules', 'por-arquivo.mdc'), '---\nglobs: "*.tsx"\nalwaysApply: false\n---\n\nUse componentes.\n')
-  write(join(projeto, 'AGENTS.md'), '# Projeto\n\nRode npm test.\n')
-  write(join(projeto, '.mcp.json'), { mcpServers: { compartilhado: { command: 'npx', args: ['shared'] } } })
+  write(join(project, '.claude', 'skills', 'proj-skill', 'SKILL.md'), skill('proj-skill', 'Project helper.'))
+  write(join(project, '.cursor', 'rules', 'sempre.mdc'), '---\ndescription: Estilo\nalwaysApply: true\n---\n\n' + 'Use TypeScript estrito. '.repeat(20))
+  write(join(project, '.cursor', 'rules', 'pela-ia.mdc'), '---\ndescription: Regras de banco de dados\nalwaysApply: false\n---\n\nUse migrations.\n')
+  write(join(project, '.cursor', 'rules', 'por-arquivo.mdc'), '---\nglobs: "*.tsx"\nalwaysApply: false\n---\n\nUse componentes.\n')
+  write(join(project, 'AGENTS.md'), '# Projeto\n\nRode npm test.\n')
+  write(join(project, '.mcp.json'), { mcpServers: { compartilhado: { command: 'npx', args: ['shared'] } } })
 
-  return { raiz, home, projeto, cache, env: {} as Record<string, string | undefined> }
+  return { root, home, project, cache, env: {} as Record<string, string | undefined> }
 }

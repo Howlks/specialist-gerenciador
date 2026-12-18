@@ -740,13 +740,13 @@ describe('queue: cancel and time limits (R10, R11)', () => {
 
     /** An executor whose process only ends when the agent kills it, and that speaks when the test says so. */
     function stuckExec() {
-      const mortos: string[] = []
+      const killed: string[] = []
       const release: (() => void)[] = []
-      const falas: ((text: string) => void)[] = []
+      const speakers: ((text: string) => void)[] = []
       const runs = (_a: unknown, ...rest: unknown[]) => {
         const options = rest.at(-1) as { onData?: (t: string) => void } | undefined
         return new Promise<{ code: number | null; out: string; err: string }>((end) => {
-          if (options?.onData) falas.push(options.onData)
+          if (options?.onData) speakers.push(options.onData)
           release.push(() => end({ code: null, out: '', err: '' }))
         })
       }
@@ -756,11 +756,11 @@ describe('queue: cancel and time limits (R10, R11)', () => {
         shell: runs as ExecLike['shell'],
         withGroup: (_g, fn) => fn(),
         killGroup: (g) => {
-          mortos.push(g)
+          killed.push(g)
           release.splice(0).forEach((f) => f())
         },
       }
-      return { exec, mortos, falas }
+      return { exec, killed, speakers }
     }
     const MIN = 60_000
     const run = async (step: Record<string, unknown>) => {
@@ -770,50 +770,50 @@ describe('queue: cancel and time limits (R10, R11)', () => {
       const j = jobs.add({ kind: 'install', title: 't', steps: [{ k: 'header', itemId: 'a', label: 'A' }, { k: 'shell', cmd: 'espera', ...step } as never] })
       await vi.advanceTimersByTimeAsync(1)
       await vi.advanceTimersByTimeAsync(1)
-      const ver = () => jobs.list().find((x) => x.id === j.id)!
-      return { ...stuck, ver, passo: (ms: number) => vi.advanceTimersByTimeAsync(ms) }
+      const job = () => jobs.list().find((x) => x.id === j.id)!
+      return { ...stuck, job, advance: (ms: number) => vi.advanceTimersByTimeAsync(ms) }
     }
 
     test('15 minutes without any output: the step dies, becomes error and the log cites the limit', async () => {
       const t = await run({})
-      await t.passo(15 * MIN - 1000)
-      expect(t.ver().state).toBe('running')
-      expect(t.mortos).toEqual([])
-      await t.passo(1000)
-      expect(t.mortos).toEqual([t.ver().id])
-      expect(t.ver().state).toBe('error')
-      expect(t.ver().steps[1]!.state).toBe('error')
-      expect(t.ver().log.some((l) => l.startsWith('!') && /15 min/.test(l))).toBe(true)
+      await t.advance(15 * MIN - 1000)
+      expect(t.job().state).toBe('running')
+      expect(t.killed).toEqual([])
+      await t.advance(1000)
+      expect(t.killed).toEqual([t.job().id])
+      expect(t.job().state).toBe('error')
+      expect(t.job().steps[1]!.state).toBe('error')
+      expect(t.job().log.some((l) => l.startsWith('!') && /15 min/.test(l))).toBe(true)
     })
 
     test('with output from time to time the step lives up to 2 hours, and then dies with the line in the log', async () => {
       const t = await run({})
       for (let i = 0; i < 11; i++) {
-        await t.passo(10 * MIN)
-        t.falas.forEach((speak) => speak('ainda trabalhando\n'))
+        await t.advance(10 * MIN)
+        t.speakers.forEach((speak) => speak('ainda trabalhando\n'))
       }
-      expect(t.ver().state).toBe('running')
-      await t.passo(10 * MIN)
-      expect(t.ver().state).toBe('error')
-      expect(t.mortos).toHaveLength(1)
-      expect(t.ver().log.some((l) => l.startsWith('!') && /2 h/.test(l))).toBe(true)
+      expect(t.job().state).toBe('running')
+      await t.advance(10 * MIN)
+      expect(t.job().state).toBe('error')
+      expect(t.killed).toHaveLength(1)
+      expect(t.job().log.some((l) => l.startsWith('!') && /2 h/.test(l))).toBe(true)
     })
 
     test('the step\'s own timeout counts instead of both limits', async () => {
       const short = await run({ timeout: 5000 })
-      await short.passo(4000)
-      expect(short.ver().state).toBe('running')
-      await short.passo(1000)
-      expect(short.ver().state).toBe('error')
-      expect(short.ver().log.some((l) => l.startsWith('!') && /5 s/.test(l))).toBe(true)
+      await short.advance(4000)
+      expect(short.job().state).toBe('running')
+      await short.advance(1000)
+      expect(short.job().state).toBe('error')
+      expect(short.job().log.some((l) => l.startsWith('!') && /5 s/.test(l))).toBe(true)
       vi.useRealTimers()
       // Longer than 15 minutes: the silence limit does not apply.
       const long = await run({ timeout: 3 * 60 * MIN })
-      await long.passo(2 * 60 * MIN + 30 * MIN)
-      expect(long.ver().state).toBe('running')
-      await long.passo(30 * MIN)
-      expect(long.ver().state).toBe('error')
-      expect(long.ver().log.some((l) => l.startsWith('!') && /3 h/.test(l))).toBe(true)
+      await long.advance(2 * 60 * MIN + 30 * MIN)
+      expect(long.job().state).toBe('running')
+      await long.advance(30 * MIN)
+      expect(long.job().state).toBe('error')
+      expect(long.job().log.some((l) => l.startsWith('!') && /3 h/.test(l))).toBe(true)
     })
   })
 })
@@ -884,26 +884,26 @@ describe('issue 127: Windows shell, stubborn process and approval without an ans
       const j = jobs.add({ kind: 'install', title: 't', steps: [{ k: 'fn', label: 'x', run: async () => ({ approval: { kind: 'x' } as never }) }] })
       for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r))
       await vi.advanceTimersByTimeAsync(1)
-      return { jobs, ver: () => jobs.list().find((x) => x.id === j.id)! }
+      return { jobs, job: () => jobs.list().find((x) => x.id === j.id)! }
     }
 
     test('without an answer in 30 minutes the job is denied and the queue moves on', async () => {
-      const { jobs, ver } = await asksApproval()
-      expect(ver().state).toBe('waiting')
+      const { jobs, job } = await asksApproval()
+      expect(job().state).toBe('waiting')
       await vi.advanceTimersByTimeAsync(APPROVAL_MS - 1000)
-      expect(ver().state).toBe('waiting')
+      expect(job().state).toBe('waiting')
       await vi.advanceTimersByTimeAsync(1000)
-      expect(ver().state).toBe('error')
+      expect(job().state).toBe('error')
       expect(jobs.busy()).toBe(false)
     })
 
     test('denyApprovals (last window closed) denies right away', async () => {
-      const { jobs, ver } = await asksApproval()
+      const { jobs, job } = await asksApproval()
       jobs.denyApprovals()
       await vi.advanceTimersByTimeAsync(1)
-      expect(ver().state).toBe('error')
+      expect(job().state).toBe('error')
       expect(jobs.busy()).toBe(false)
-      expect(ver().log.join('')).toMatch(/Nenhuma janela/)
+      expect(job().log.join('')).toMatch(/Nenhuma janela/)
     })
   })
 })
