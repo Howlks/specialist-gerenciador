@@ -14,7 +14,7 @@ body:
         Obrigado por avisar. Falha de segurança **não** vai aqui: veja o [SECURITY.md](https://github.com/Howlks/specialist-gerenciador/blob/v3/SECURITY.md).
         Erro de um projeto do catálogo (o programa em si) vai para o repositório dele; aqui vale o erro do Specialist Agent ao instalar, mostrar ou atualizar.
   - type: dropdown
-    id: onde
+    id: where
     attributes:
       label: "Where it happened · Onde aconteceu"
       options:
@@ -27,14 +27,14 @@ body:
     validations:
       required: true
   - type: textarea
-    id: oque
+    id: what
     attributes:
       label: "What happened · O que aconteceu"
       description: "What you did, what you expected and what showed up. · O que você fez, o que esperava e o que apareceu."
     validations:
       required: true
   - type: textarea
-    id: passos
+    id: steps
     attributes:
       label: "Steps to reproduce · Passos para repetir"
       placeholder: |
@@ -42,13 +42,13 @@ body:
         2. I clicked Install on Ollama · Cliquei em Instalar no Ollama
         3. ...
   - type: input
-    id: versao
+    id: version
     attributes:
       label: "Version · Versão"
       description: "Run specialist-agent --version, or see it in Settings in the manager. · Rode specialist-agent --version, ou veja em Ajustes no gerenciador."
       placeholder: "v3.2.0"
   - type: dropdown
-    id: sistema
+    id: system
     attributes:
       label: "System · Sistema"
       options:
@@ -58,13 +58,13 @@ body:
     validations:
       required: true
   - type: textarea
-    id: registro
+    id: log
     attributes:
       label: "Log (optional) · Registro (opcional)"
       description: "The end of ~/.specialist-agent/logs/agent.log helps a lot. Make sure there is nothing personal in it before you paste. · O fim de ~/.specialist-agent/logs/agent.log ajuda muito. Confira que não tem nada pessoal antes de colar."
       render: text
   - type: checkboxes
-    id: cuidado
+    id: care
     attributes:
       label: "Before sending · Antes de enviar"
       options:

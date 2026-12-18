@@ -28,16 +28,16 @@ describe('the report link (R1, R2)', () => {
     expect(url.origin + url.pathname).toBe('https://github.com/Howlks/specialist-gerenciador/issues/new')
     expect(url.searchParams.get('template')).toBe('report.yml')
     expect(url.searchParams.get('title')).toBe('Report · Problema: Superpowers')
-    expect(url.searchParams.get('pagina')).toBe('https://specialistagent.com.br/items/superpowers')
+    expect(url.searchParams.get('page')).toBe('https://specialistagent.com.br/items/superpowers')
     // A repository outside the "owner/repo" shape falls back to the project's; no site falls back to the public one.
     expect(reportUrl('not a repo', '', '/packs/agencia', 'X')).toMatch(/^https:\/\/github\.com\/Howlks\/specialist-gerenciador\/issues\/new\?/)
-    expect(params(reportUrl('a/b', '', '/packs/agencia', 'X')).get('pagina')).toBe('https://specialistagent.com.br/packs/agencia')
+    expect(params(reportUrl('a/b', '', '/packs/agencia', 'X')).get('page')).toBe('https://specialistagent.com.br/packs/agencia')
   })
 
   it('the form has the fields the link fills and the problems the page names', () => {
     expect(form).toMatch(/^title: "Report · Problema: "$/m)
     expect(form).toMatch(/^labels: \[report\]$/m)
-    expect(form).toMatch(/^\s+id: pagina$/m)
+    expect(form).toMatch(/^\s+id: page$/m)
     for (const p of ['Não instala', 'Não funciona depois de instalado', 'Parece perigoso', 'Informação errada na página']) expect(form).toContain(p)
     expect(form).toContain('SECURITY.md')
   })
@@ -51,7 +51,7 @@ describe('on the pages (R1, R3)', () => {
     expect(a.getAttribute('target')).toBe('_blank')
     expect(a.getAttribute('rel')).toBe('noopener noreferrer')
     expect(params(a.getAttribute('href')!).get('title')).toBe(`Report · Problema: ${itemById('superpowers')!.name}`)
-    expect(params(a.getAttribute('href')!).get('pagina')).toMatch(/\/items\/superpowers$/)
+    expect(params(a.getAttribute('href')!).get('page')).toMatch(/\/items\/superpowers$/)
     expect(a.closest('article')!.lastElementChild!.contains(a)).toBe(true)
   })
 
@@ -59,7 +59,7 @@ describe('on the pages (R1, R3)', () => {
     render(<Providers><PackPage id="agencia" /></Providers>)
     expect(screen.getByText('Este pack não instala, não funciona ou parece perigoso?')).toBeTruthy()
     expect(params(link().getAttribute('href')!).get('title')).toBe(`Report · Problema: ${packById('agencia')!.name}`)
-    expect(params(link().getAttribute('href')!).get('pagina')).toMatch(/\/packs\/agencia$/)
+    expect(params(link().getAttribute('href')!).get('page')).toMatch(/\/packs\/agencia$/)
   })
 
   it('in English', () => {
