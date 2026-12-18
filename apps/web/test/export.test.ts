@@ -4,8 +4,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CREATOR_PAGES } from '@/features/community/creator-pages'
-import { redirectScript } from '@/features/redirect/RedirectPage'
-import { LEGACY_FILES, REDIRECTS } from '@/lib/redirects'
 
 const ROOT = join(__dirname, '..', '..', '..')
 const OUT = join(__dirname, '..', 'out')
@@ -196,24 +194,9 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     // A pack with no cover of its own or of its theme keeps the default image.
     for (const p of packs.filter((x) => !x.cover)) expect(read(`packs/${p.id}.html`), p.id).toContain(`<meta property="og:image" content="${config.brand.url}/og.png"`)
   })
-  it('each old Portuguese address is a redirect page to its new address (R18)', () => {
-    for (const [old, to] of Object.entries(REDIRECTS)) {
-      const html = read(`${old.slice(1)}.html`)
-      const head = html.slice(0, html.indexOf('</head>'))
-      expect(head, old).toContain(`<meta http-equiv="refresh" content="0; url=${to}"`)
-      expect(head, old).toContain(`<link rel="canonical" href="${config.brand.url}${to}"`)
-      expect(head, old).toMatch(/<meta name="robots" content="noindex/)
-      expect(html, old).toContain(`<script>${redirectScript(to)}</script>`)
-      expect(html, old).toContain(`<a href="${to}">`)
-    }
-    const sitemap = read('sitemap.xml')
-    for (const old of Object.keys(REDIRECTS)) expect(sitemap, old).not.toMatch(new RegExp(`${config.brand.url}${old}(?![\\w-])`))
-  })
-  it('the old file names answer with the same bytes as the current files (R19)', () => {
-    for (const [old, current] of Object.entries(LEGACY_FILES)) {
-      expect(readFileSync(join(OUT, old)), old).toEqual(readFileSync(join(__dirname, '..', 'public', current)))
-      expect(read(old), old).toBe(read(current))
-    }
+  it('the old Portuguese addresses and file names are not exported: they get the 404 (R20)', () => {
+    for (const old of ['apoie', 'como-funciona', 'explorar', 'selo', 'privacidade', 'termos', 'seguranca', 'transparencia']) expect(existsSync(join(OUT, `${old}.html`)), old).toBe(false)
+    for (const old of ['instalar.ps1', 'instalar.sh', 'selo/instalar.svg', 'selo/install.svg']) expect(existsSync(join(OUT, old)), old).toBe(false)
   })
   it('structured data, own descriptions and the files for AI assistants (seo.md R2, R19 to R21)', () => {
     const types = (html: string) => ldAll(html).flatMap((x) => ((x['@graph'] as Record<string, unknown>[]) ?? [x]).map((y) => y['@type']))

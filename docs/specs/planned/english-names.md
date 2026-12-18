@@ -14,7 +14,7 @@ R3. A table leaves only in its own pull request (slice 13, R28).
 
 ### P1 · Site routes and public files (done, #195)
 
-R5. Routes, sub-routes and public file names are English (`site/routes-and-static-export.md` R17 to R20). The old page routes are redirect pages and `/instalar.ps1`, `/instalar.sh` and `/selo/instalar.svg` are copies of the new files, all from one table.
+R5. Routes, sub-routes and public file names are English (`site/routes-and-static-export.md` R17 to R20). The old page routes were redirect pages and `/instalar.ps1`, `/instalar.sh` and `/selo/instalar.svg` copies, from one table, until slice 13 (R28).
 
 ### P2 · Local agent API, protocol and MCP (done, #199)
 
@@ -50,13 +50,12 @@ R25. Slice 10, keys inside the home folder's files (done): `agente.json` (`gener
 R25a. Slice 10b, other data files (done): `courses.json` (`courses`, `modules`, `lessons`…; `coming-soon`, `open`), `security.json` (`repos`), stats' `updatedAt`, `maintenance.json` (`enabled`, `text`), community packs (`number`, `author`…) and `npm.json` (`package`). Old installs: nothing new (R18).
 R26. Slice 11, home folder names (done): `agente/` (`atual.json`, `iniciar.mjs`, `versoes/`, `preferencias.json`, `icone.*`), `agente.json`, `logs/agente.log`, `janelas.json`, `versoes-anteriores.json`, `conta/` (`conta.json`, `perfil.json`, `dispositivo.json`), `lixeira/`, `.sa-lixeira/` and `path-antes.txt` became `agent/` (`current.json`, `start.mjs`, `versions/`, `preferences.json`, `icon.*`), `agent.json`, `logs/agent.log`, `windows.json`, `previous-versions.json`, `account/` (`account.json`, `profile.json`, `device.json`), `trash/`, `.sa-trash/` and `path-before.txt`. With specialist-context 3.0.0 the library's files and keys (`library/manifest.json`, `profiles.json`, `controller.json`, `mcp-measurements.json`, `saved-settings.json`, `removed/`), the id segments (`claude:agent:<name>`), the profile ids `data`, `games` and `reverse`, the `SAP-` keys and the router `specialist-router` are English, and the core hands the library its catalog as it is. Old installs: no migration; the old names are never read, changed or removed. The loader cannot roll back past this slice; an older agent runs until it stops; its library, profiles, account, settings and router are not found, and a reinstall starts a fresh home.
 R27. Slice 12, CLI names (done), two pull requests: the Portuguese commands, flags and `--ai todas` left with `legacy-names.ts` and its test, and `--compacto` and `npm run app -- --instalar` became `--compact` and `--install`; then `SA_SEM_ABRIR`, `SA_SEM_INICIO`, `SA_SEM_INSTALAR`, `SA_CONECTOR_LIMITE`, `SA_CONECTOR_PORTA`, `SA_PACOTE`, `SA_PROVA`, `SA_ISOLAMENTO` and the `.cmd` files' `SA_PAGINA` and `SA_SAIDA` became `SA_NO_OPEN`, `SA_NO_START`, `SA_NO_INSTALL`, `SA_CONNECTOR_LIMIT`, `SA_CONNECTOR_PORT`, `SA_PACKAGE`, `SA_PROOF`, `SA_ISOLATION`, `SA_CODEPAGE` and `SA_EXIT`; nothing reads `SA_NODE_PROPRIO`. Breaks: a 3.2.0 shortcut, autostart or Apps entry, and a script or doc that types `specialist-agent instalar` or `--sim`, get an unknown command or flag; an installer run with an old variable ignores it.
-R28. Slice 13, the P1 to P3 tables leave, three small pull requests: the site's redirect pages and old public files (`apps/web/src/lib/redirects.ts`); the 3.2.0 agent API, link actions, window parameters and storage keys, with the cutover (`oneClickLink` and `windowParameter` write the English names); the 3.2.0 MCP tools (`legacy-tools.ts`). Breaks: links and bookmarks to the Portuguese routes, `/selo/instalar.svg` badges in other READMEs and the 3.2.0 install commands get a 404; the site and the terminal cannot open a 3.2.0 agent; a 3.2.0 router's tool names stop answering.
+R28. Slice 13, the P1 to P3 tables leave, three small pull requests: the site's redirect pages and old public files (done: `redirects.ts` left); the 3.2.0 agent API, link actions, window parameters and storage keys, with the cutover (`oneClickLink` and `windowParameter` write the English names); the 3.2.0 MCP tools (`legacy-tools.ts`). Breaks: links and bookmarks to the Portuguese routes, `/selo/instalar.svg` badges in other READMEs and the 3.2.0 install commands get a 404; the site and the terminal cannot open a 3.2.0 agent; a 3.2.0 router's tool names stop answering.
 R29. Slice 14, CI and GitHub: workflow files and jobs (`lancar-versao.yml`, `publicar-site.yml`, `testar-instalacao.yml`, `validar.yml`, `seguranca.yml`, `codigo.yml`…; `versao`, `lancar`, `pacote`), the `lancar` environment, `SA_AUTOMACAO=ligada` and `SA_NPM=ligado`, the labels `dica` and `risco`, the issue form field ids (`codigo`, `itens` and the course form's) and the repository name. Owner steps before the merge: the new variables and environment, the required check names, and the npm trusted publisher, best with the 1.0 launch.
 R30. Slice 15, docs and leftovers: English is canonical for every doc and a user doc gets a pt-BR copy next to it, moved by `docs/en-map.json` with no stub (R14); the test helper names of R13c.
 
 ## Files
 
-- `apps/web/src/lib/redirects.ts` — P1 table (R5)
 - `apps/manager/src/shared/routes.ts:5` — `ROUTES`, the English API (R6)
 - `apps/manager/src/agent/legacy-api.ts:14` — `LEGACY_PATHS` and the other 3.2.0 names (R6)
 - `apps/manager/src/interface/public/sw.js:5` — `BYPASS` (R6)
@@ -68,7 +67,7 @@ R30. Slice 15, docs and leftovers: English is canonical for every doc and a user
 - `packages/core/src/window-parameters.ts:12` — `WINDOW_PARAMETERS`; `:16` — `LEGACY_WINDOW_PARAMETERS`; `:29` — `windowParameter`, the cutover line (R12)
 - `packages/core/src/filters.ts:151` — `FilterableItem` (R16)
 - `scripts/validate.mjs:206` — `validateFilters`, and the `powers` check (R16)
-- `scripts/maintenance.mjs:216` — `run` (R17)
+- `scripts/maintenance.mjs:215` — `run` (R17)
 - `scripts/newsletter.mjs:265` — `namesAt`; `scripts/added.mjs:56` — `seedFromHistory`: older commits read across the rename (R17); `scripts/newsletter.mjs:233` — `sinceEnglishKeys` (R18, R21 to R25a)
 - `packages/core/src/types.ts:167` — `Catalog`; `packages/core/src/catalog.ts:185` — `validateCatalog`; `scripts/public-catalog.mjs:43` — `buildPublicCatalog` (R18, R23)
 - `packages/core/src/media.ts:5` — `CreatorVideo`; `:23` — `Preview`; `scripts/validate.mjs:113` — `validatePreview`; `:169` — `validateVideos` (R19)
@@ -78,7 +77,7 @@ R30. Slice 15, docs and leftovers: English is canonical for every doc and a user
 
 ## Tests
 
-- `apps/web/test/routes.test.ts` — P1 redirects and copies, nothing else naming the old routes (R5)
+- `apps/web/test/routes.test.ts` — no page or public file at an old route or file name, nothing naming them (R5, R28)
 - `apps/manager/tests/agent/legacy-api.test.ts` — the exact API table, each old path answering as 3.2.0, no other source naming them (R6)
 - `packages/cli/test/open.test.ts` — a fake 3.2.0 agent: health, POST and request fall back to the old paths (R6)
 - `packages/core/test/link.test.ts` — the exact link table, the old names read as English (R8)

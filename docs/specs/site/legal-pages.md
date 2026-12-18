@@ -7,7 +7,7 @@ Terms, privacy, transparency and security, generated at build time from `data/co
 Each language has its own address, English for both: the Portuguese pages live under `/pt/`. The site also shows the disclaimer and the top notice.
 
 ## Rules
-R1. Addresses: `/pt/terms`, `/pt/privacy`, `/pt/transparency`, `/pt/security` and `/terms`, `/privacy`, `/transparency`, `/security`. The old Portuguese addresses (`/termos`, `/privacidade`, `/transparencia`, `/seguranca`) are redirect pages to the `/pt/` ones (`site/routes-and-static-export.md` R18).
+R1. Addresses: `/pt/terms`, `/pt/privacy`, `/pt/transparency`, `/pt/security` and `/terms`, `/privacy`, `/transparency`, `/security`. The old Portuguese addresses (`/termos`, `/privacidade`, `/transparencia`, `/seguranca`) get the 404 (`site/routes-and-static-export.md` R18).
 R2. With `brand.url` in the config, each page has its own `canonical` and `hreflang` `pt-BR` and `en`, with `x-default` in Portuguese. Without `brand.url`, it comes out with no `canonical` and no `hreflang`. The menu always has the link to the same page in the other language, with `hrefLang` and `lang`.
 R3. The responsible party (name, CNPJ, e-mail) comes from the config. Changing it there updates every page. With a name and no CNPJ, it reads "<name>, pessoa física" ("<name>, a private individual").
 R4. With no e-mail in the config, the contact becomes the text "pelos canais do projeto no GitHub" ("through the project's channels on GitHub"), linked to the issues of the community repository (`community.repository`, with the same fallback as `site/community.md` R12). Inside a sentence, the preposition goes only before the e-mail ("Fale com a gente em <e-mail>", "Fale com a gente pelos canais…"), so the sentence never breaks.

@@ -7,7 +7,7 @@ Two scripts served by the site install Specialist Agent in the home folder, with
 The site shows the command for each system, ready to copy.
 
 ## Rules
-R1. Commands: `irm <site>/install.ps1 | iex` on Windows; `curl -fsSL <site>/install.sh | sh` on Mac and Linux. The site also serves both under their old names, `/instalar.ps1` and `/instalar.sh`, which the 3.2.0 install commands and old docs use: copies made at build from these files (`site/routes-and-static-export.md` R19). Nothing new shows the old names.
+R1. Commands: `irm <site>/install.ps1 | iex` on Windows; `curl -fsSL <site>/install.sh | sh` on Mac and Linux. The old names `/instalar.ps1` and `/instalar.sh`, which the 3.2.0 install commands use, get the 404 (`site/routes-and-static-export.md` R19).
 R2. The command shown follows the system from My PC, then the browser's, then Windows. The user can switch.
 R3. It always uses its own Node in `~/.specialist-agent/node`, never the system Node, which can move or go away and break the shortcuts (they keep the Node path). The one exception is Linux with musl (Alpine), where the official Node does not run: there the `.sh` uses the system Node if it is 20 or newer, and stops otherwise. An install made before with the system Node keeps working until the installer runs again, which moves it to its own Node.
 R4. It keeps its own Node when that Node runs and its version equals the one in `SHASUMS256.txt` of `nodejs.org/dist/latest-v24.x`; if that file cannot be read, it keeps the current one. Otherwise it downloads the official Node from there, checks the sha256, stops the agent and swaps the folder by rename (the old one comes back if the new one does not go in).

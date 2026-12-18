@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Site maintenance mode. With "enabled": true in data/maintenance.json and MANUTENCAO=1 in the environment, replaces
 // the pages of the exported site (apps/web/out) with a maintenance notice in Portuguese and English. The legal pages
-// (terms, privacy, transparency, security, in both languages) stay live, and so do the redirect pages of the old
-// addresses, which carry no content. What the manager and the installers read stays the same: app.json,
-// catalog.json, courses.json, install.sh and install.ps1 (and their old names); robots.txt and
+// (terms, privacy, transparency, security, in both languages) stay live. What the manager and the installers read
+// stays the same: app.json, catalog.json, courses.json, install.sh and install.ps1; robots.txt and
 // .well-known/security.txt stay too. sitemap.xml keeps only the pages that stay live, and the navigation data
 // (*.txt) of the replaced pages is deleted, so their real content does not leak.
 // The build step of "Publish site" sets MANUTENCAO=1; "Validate", the tests of "Release" and a local build do not.
@@ -19,8 +18,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_TEXT = "O site volta em breve.";
 const DEFAULT_TEXT_EN = "The site will be back soon.";
 const DEFAULT_BRAND = "Specialist Agent";
-// Route groups of apps/web whose pages stay live in maintenance: the legal pages and the redirects of old addresses.
-const LIVE_GROUPS = ["(legal-pt)", "(legal-en)", "(redirects)"];
+// Route groups of apps/web whose pages stay live in maintenance: the legal pages.
+const LIVE_GROUPS = ["(legal-pt)", "(legal-en)"];
 
 /** A preview hash: the SHA-256 of the preview key, 64 lowercase hex (R14). Anything else is not a hash. */
 export const isPreviewHash = (h) => typeof h === "string" && h.length === 64 && [...h].every((c) => "0123456789abcdef".includes(c));
@@ -115,7 +114,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3p
 
 /**
  * The pages that stay live: the route of each page.tsx in the live groups of apps/web, as a path without the leading
- * slash ("terms", "pt/terms", and the old addresses that redirect, like "termos").
+ * slash ("terms", "pt/terms").
  */
 export function livePages(appDir) {
   const pages = [];
