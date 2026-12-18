@@ -59,6 +59,10 @@ describe('install.sh', () => {
     expect(sh).toContain('start.mjs" open --no-window ||')
     expect(sh).not.toMatch(/start\.mjs" (?:abrir|agente)|agente (?:configurar|parar|remover)|--sem-/)
   })
+  it('reads the English variables only: SA_PACKAGE, SA_NO_START and SA_NO_OPEN (english-names.md R27)', () => {
+    for (const name of ['SA_PACKAGE', 'SA_NO_START', 'SA_NO_OPEN']) expect(sh).toContain(name)
+    expect(sh).not.toMatch(/SA_(?:PACOTE|SEM_)/)
+  })
   it('stops the agent before swapping the Node folder and the version folder', () => {
     expect(sh.indexOf('agent stop')).toBeLessThan(sh.indexOf('mv "$RAIZ/node" "$VELHO_NODE"'))
     expect(sh.lastIndexOf('agent stop')).toBeGreaterThan(sh.indexOf('mv "$TMP/pkg/package" "$NOVO_PKG"'))
@@ -176,6 +180,8 @@ describe('install.ps1', () => {
     expect(ps).toContain("$abrir = @('open')")
     expect(ps).toContain("$abrir += '--no-window'")
     expect(ps).not.toMatch(/'(?:abrir|agente|configurar)'|agente (?:configurar|parar|remover)|--sem-/)
+    for (const name of ['SA_PACKAGE', 'SA_NO_START', 'SA_NO_OPEN']) expect(ps).toContain(name)
+    expect(ps).not.toMatch(/SA_(?:PACOTE|SEM_)/)
   })
 
   it('native output goes to the host, so it does not pollute the result of Install-SpecialistAgent', () => {

@@ -42,7 +42,7 @@ export async function openAt(goTo: string, flags: Flags): Promise<number> {
   const os = currentOS(process.platform)
   const paths = agentPaths(os)
   say()
-  const r = await openManager({ os, c: paths, dist: DIST, version: packageVersion(), goTo, window: !flags.noWindow, noInstall: !!process.env.SA_SEM_INSTALAR, say: (l) => say('  ' + l) })
+  const r = await openManager({ os, c: paths, dist: DIST, version: packageVersion(), goTo, window: !flags.noWindow, noInstall: !!process.env.SA_NO_INSTALL, say: (l) => say('  ' + l) })
   if (!r.ok) {
     if (r.reason === 'no-window') fail(`  Este pacote não tem a janela do gerenciador. Gere com: npm run build -w ${CLI}`)
     else if (r.reason === 'not-stopped') fail('  Há um agente mais antigo no ar e não consegui desligá-lo. Feche-o pelo gerenciador e tente de novo.')

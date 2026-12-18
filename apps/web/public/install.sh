@@ -137,8 +137,8 @@ fi
 # Package URL rule (same as isPackageUrl in apps/manager/src/agent/agent-package.ts): Howlks/specialist-gerenciador
 # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
 VERSAO_APP=""
-if [ -n "${SA_PACOTE:-}" ]; then
-  PACOTE="$SA_PACOTE"
+if [ -n "${SA_PACKAGE:-}" ]; then
+  PACOTE="$SA_PACKAGE"
 else
   diga "Baixando o agente..." "Downloading the agent..."
   baixar "$SITE/app.json" "$TMP/app.json"
@@ -175,10 +175,10 @@ mv "$NOVO_PKG" "$DESTINO" || falha "Não consegui trocar a versão instalada. Na
 rm -rf "$VELHO_PKG"
 
 set -- agent setup
-if [ -n "${SA_SEM_INICIO:-}" ]; then set -- "$@" --no-autostart; fi
+if [ -n "${SA_NO_START:-}" ]; then set -- "$@" --no-autostart; fi
 "$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@" || falha "Não consegui criar os atalhos." "Could not create the shortcuts."
 
-if [ -n "${SA_SEM_ABRIR:-}" ]; then
+if [ -n "${SA_NO_OPEN:-}" ]; then
   "$NODE" "$RAIZ/agent/start.mjs" open --no-window || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agent.log" "The agent did not start. See ~/.specialist-agent/logs/agent.log"
 else
   "$NODE" "$RAIZ/agent/start.mjs" open || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agent.log" "The agent did not start. See ~/.specialist-agent/logs/agent.log"

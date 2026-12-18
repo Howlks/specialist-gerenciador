@@ -19,12 +19,12 @@ R4. `tools/list` returns exactly `search_catalog`, `get_item`, `list_packs`, `fi
 
 **No record of who uses it**
 
-R5. No account and no record: the server does not read `Authorization` or cookies and does not store IP, header or call argument, not even in the log; the only data kept are numeric counters: the day's and, when the count of `planned/install-ranking.md` comes in, one per item. Limit: `SA_CONECTOR_LIMITE` `tools/call` calls per day (UTC); empty or `0` means no limit. Above it, `tools/call` does not run the tool and returns `isError: true` with the site address (`config.brand.url`).
+R5. No account and no record: the server does not read `Authorization` or cookies and does not store IP, header or call argument, not even in the log; the only data kept are numeric counters: the day's and, when the count of `planned/install-ranking.md` comes in, one per item. Limit: `SA_CONNECTOR_LIMIT` `tools/call` calls per day (UTC); empty or `0` means no limit. Above it, `tools/call` does not run the tool and returns `isError: true` with the site address (`config.brand.url`).
 
 **Where it runs and how to turn it on**
 
-R6. The code uses only Worker runtime APIs (`fetch(request, env)`), no `node:*` and no `core/node/*`. The counter is an interface (`somar(chave)`; the day key is `dia:AAAA-MM-DD` and the one of `planned/install-ranking.md`, `item:<id>`): the Worker uses the `CONTADOR` binding; without the binding, or running locally, it stays in memory. `apps/conector/src/node.ts` serves the same code on `127.0.0.1`, port `SA_CONECTOR_PORTA` (default 8787), for tests and local use.
-R7. Off by default: no file in `.github/workflows` publishes `apps/conector/`. To turn it on, whoever has the account on the chosen platform: creates the Worker, connects the `CONTADOR` binding, sets `SA_CONECTOR_LIMITE`, turns off the platform's access log when it allows, publishes `apps/conector/dist/worker.js` and only then changes `site/legal-pages.md` and the site text to say the connector keeps only the day's call count.
+R6. The code uses only Worker runtime APIs (`fetch(request, env)`), no `node:*` and no `core/node/*`. The counter is an interface (`somar(chave)`; the day key is `dia:AAAA-MM-DD` and the one of `planned/install-ranking.md`, `item:<id>`): the Worker uses the `CONTADOR` binding; without the binding, or running locally, it stays in memory. `apps/conector/src/node.ts` serves the same code on `127.0.0.1`, port `SA_CONNECTOR_PORT` (default 8787), for tests and local use.
+R7. Off by default: no file in `.github/workflows` publishes `apps/conector/`. To turn it on, whoever has the account on the chosen platform: creates the Worker, connects the `CONTADOR` binding, sets `SA_CONNECTOR_LIMIT`, turns off the platform's access log when it allows, publishes `apps/conector/dist/worker.js` and only then changes `site/legal-pages.md` and the site text to say the connector keeps only the day's call count.
 
 ## Files
 

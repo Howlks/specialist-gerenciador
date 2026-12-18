@@ -147,14 +147,14 @@ const voltar = (motivo) => {
 }
 const voltavel = atual.previous && atual.previous !== atual.version
 // "proof" só existe numa versão recém-trocada, até o agente confirmar que subiu. Só a partida do reinício da
-// atualização (SA_PROVA=1) conta como a primeira tentativa: comando, MCP e link que passam por aqui nesse meio
+// atualização (SA_PROOF=1) conta como a primeira tentativa: comando, MCP e link que passam por aqui nesse meio
 // tempo não gastam a prova. Se a tentativa não confirmou em 2 minutos (travou ou saiu com erro depois de
 // carregar), qualquer partida seguinte volta para a anterior.
 const provaVelha = typeof atual.proof === 'number' && atual.proof >= 1 && Date.now() - (Number(atual.proofAt) || 0) > 120000
 if (voltavel && provaVelha) {
   await voltar(' (não confirmou que subiu)')
 } else {
-  if (voltavel && atual.proof === 0 && process.env.SA_PROVA === '1') gravar({ ...atual, proof: 1, proofAt: Date.now() })
+  if (voltavel && atual.proof === 0 && process.env.SA_PROOF === '1') gravar({ ...atual, proof: 1, proofAt: Date.now() })
   try {
     await import(entrada(atual.version))
   } catch (erro) {

@@ -241,11 +241,11 @@ for (const ip of ips.slice(0, 3)) ok(!(await fetchUrl(`http://${ip}:${state.port
  * quotes). The shortcut path goes through the environment and the answer comes back only in ASCII, so the accent does not depend on the code page.
  */
 function shortcutPointsTo(lnk) {
-  const ps = `$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:SA_ATALHO)
+  const ps = `$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:SA_SHORTCUT)
 $c = if ($s.Arguments -match '^"([^"]+)"') { $Matches[1] } else { '' }
 'alvo=' + [int]([bool]$s.TargetPath -and (Test-Path -LiteralPath $s.TargetPath)) + ' carregador=' + [int]([bool]$c -and (Test-Path -LiteralPath $c))`;
   try {
-    return execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { env: { ...process.env, SA_ATALHO: lnk } }).toString().trim() === "alvo=1 carregador=1";
+    return execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { env: { ...process.env, SA_SHORTCUT: lnk } }).toString().trim() === "alvo=1 carregador=1";
   } catch {
     return false;
   }

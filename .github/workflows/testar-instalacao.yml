@@ -64,7 +64,7 @@ jobs:
         if: matrix.antes == 'node18'
         shell: bash
         run: |
-          node -e "require('fs').appendFileSync(process.env.GITHUB_ENV, 'SA_TESTE_NODE18=' + require('path').dirname(process.execPath) + '\n')"
+          node -e "require('fs').appendFileSync(process.env.GITHUB_ENV, 'SA_TEST_NODE18=' + require('path').dirname(process.execPath) + '\n')"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -128,8 +128,8 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          export SA_PACOTE="$(ls "$RUNNER_TEMP"/pacote/specialist-agent-*.tgz)"
-          export SA_SEM_ABRIR=1
+          export SA_PACKAGE="$(ls "$RUNNER_TEMP"/pacote/specialist-agent-*.tgz)"
+          export SA_NO_OPEN=1
           if [ "${{ matrix.antes }}" = "nvm" ]; then
             NVM_BIN="$HOME/.nvm/versions/node/v24.0.0/bin"
             mkdir -p "$NVM_BIN"
@@ -143,10 +143,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: |
-          $env:SA_PACOTE = (Get-ChildItem "$env:RUNNER_TEMP\pacote\specialist-agent-*.tgz").FullName
-          $env:SA_SEM_ABRIR = '1'
-          if ($env:SA_TESTE_NODE18) {
-            $env:Path = "$env:SA_TESTE_NODE18;$env:Path"
+          $env:SA_PACKAGE = (Get-ChildItem "$env:RUNNER_TEMP\pacote\specialist-agent-*.tgz").FullName
+          $env:SA_NO_OPEN = '1'
+          if ($env:SA_TEST_NODE18) {
+            $env:Path = "$env:SA_TEST_NODE18;$env:Path"
             $v = (node -v)
             if ($v -notlike 'v18.*') { throw "the node in front of PATH should be 18, got $v" }
           }

@@ -97,8 +97,8 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(outside.startsWith('@echo off\r\nsetlocal DisableDelayedExpansion\r\nfor /f ')).toBe(true)
     expect(outside.match(/setlocal/g)).toHaveLength(1)
     expect(outside).toContain('chcp 65001 >nul\r\n"D:\\Programação\\node.exe" "D:\\Programação\\start.mjs" %*\r\n')
-    expect(outside).toContain('if defined SA_PAGINA chcp %SA_PAGINA% >nul')
-    expect(outside.endsWith('exit /b %SA_SAIDA%\r\n')).toBe(true)
+    expect(outside).toContain('if defined SA_CODEPAGE chcp %SA_CODEPAGE% >nul')
+    expect(outside.endsWith('exit /b %SA_EXIT%\r\n')).toBe(true)
   })
 
   // The CI flake: the agent's Node was still ending when the single rmdir ran, and ~/.specialist-agent stayed for good.
@@ -1004,7 +1004,7 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
     }
     writeFileSync(join(dir, 'start.mjs'), LOADER)
     writeFileSync(join(dir, 'current.json'), JSON.stringify(current))
-    const rodar = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: '', ...env } })
+    const rodar = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROOF: '', ...env } })
     return { dir, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')) }
   }
 
@@ -1017,7 +1017,7 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
 
   it('started but never confirmed: the second start rolls back and records the bad one', () => {
     const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
-    expect(m.rodar({ SA_PROVA: '1' }).stdout).toContain('SUBIU 3.3.0')
+    expect(m.rodar({ SA_PROOF: '1' }).stdout).toContain('SUBIU 3.3.0')
     expect(m.atual().proof).toBe(1)
     // within the 2 minutes, another pass (command, MCP) does not yet condemn the version
     expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
@@ -1029,7 +1029,7 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
     expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
   })
 
-  it('a pass that is not the restart (without SA_PROVA) does not spend the proof nor mark the version as bad', () => {
+  it('a pass that is not the restart (without SA_PROOF) does not spend the proof nor mark the version as bad', () => {
     const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
     m.rodar()
     m.rodar()
