@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-18 · English names, slice 13c: the 3.2.0 MCP tool names (`achar_skills`, `carregar_skill`, `ativar_perfil`) are gone and answer `Unknown tool` (`specs/planned/english-names.md` R28) · #377
+- 2026-12-18 · English names, slice 15a: English is canonical for the user docs, each with a `.pt-BR.md` copy next to it; the screenshots moved to `docs/screenshots/` with English names; the docs name the real buttons (`specs/planned/english-names.md` R30) · #379
+- 2026-12-18 · English names, slice 13c: the 3.2.0 MCP tool names (`achar_skills`, `carregar_skill`, `ativar_perfil`) are gone and answer `Unknown tool` (`specs/planned/english-names.md` R28) · #377 · 3.59.12
 - 2026-12-18 · English names, slice 13b: the 3.2.0 agent API is gone (old paths, cookie, header, `pronto` event, link actions, window parameters and storage keys), so a 3.2.0 agent no longer answers the site (`specs/planned/english-names.md` R28) · #376 · 3.59.11
 - 2026-12-18 · English names, slice 13a: the site's redirect pages and old public file names are gone, so `/explorar`, `/apoie`, `/instalar.ps1` and the other Portuguese addresses answer 404 (`specs/planned/english-names.md` R28) · #375 · 3.59.10
 - 2026-12-18 · Windows uninstall: the separate cmd that deletes the folders starts with a hidden console, so its waits no longer flash a `ping` window (`specs/core/cli-open-and-agent.md` R16) · #373 · 3.59.9
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-18 · English names, slice 11: the home folder file and folder names (`agent/`, `agent.json`, `current.json`, `windows.json`, `account/`, `trash/`, `library/manifest.json`…), the shared profile keys and ids, on specialist-context 3.0.0 with `contextCatalog` and `fromLibrarySeal` gone; an older install needs a reinstall (`specs/planned/english-names.md` R26) · #369 · 3.59.6
 - 2026-12-18 · English names, slice 10b: the keys left in the other data files (`courses.json` and its status values, `security.json`, `stats.json`, `maintenance.json`, `community.json`, `catalog/npm.json`) and the scripts' parameter names, with the newsletter baseline (`specs/planned/english-names.md` R25a) · #367 · 3.59.5
 - 2026-12-18 · The release-diff test turns off git's automatic maintenance, whose lock file could appear in a folder snapshot and failed the 3.59.4 release once · #366
-- 2026-12-18 · English names, slice 10: the keys inside the home folder files (`agente.json`, `atual.json`, `janelas.json`, `status.json` and its values, the usage history, the vault user and the synced Drive profile); an older file reads as empty, never crashes the start (`specs/planned/english-names.md` R25) · #364 · 3.59.4
