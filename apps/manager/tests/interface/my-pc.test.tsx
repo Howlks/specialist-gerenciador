@@ -44,7 +44,7 @@ function failingUsage(end: () => Promise<UsageByDays | null>) {
       return end()
     },
   } as SaApi
-  return { api, avisar: (p: Progress) => listeners.forEach((f) => f(p)) }
+  return { api, notify: (p: Progress) => listeners.forEach((f) => f(p)) }
 }
 
 async function openUsage(api: SaApi) {
@@ -132,11 +132,11 @@ describe('My PC', () => {
   })
 
   test('Usage: the startup read that dies with the window open replaces "lendo" with the error and frees the button', async () => {
-    const { api, avisar } = failingUsage(() => new Promise(() => undefined))
+    const { api, notify } = failingUsage(() => new Promise(() => undefined))
     await openUsage(api)
     fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: /^Uso/ }))
     await screen.findByText('Lendo 1 de 5')
-    avisar({ kind: 'usage', done: 0, total: 0, error: true })
+    notify({ kind: 'usage', done: 0, total: 0, error: true })
     expect(await screen.findByText('Não deu para ler o histórico do Claude Code')).toBeTruthy()
     expect(((await screen.findByRole('button', { name: 'Ler de novo' })) as HTMLButtonElement).disabled).toBe(false)
   })

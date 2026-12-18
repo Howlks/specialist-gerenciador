@@ -136,7 +136,7 @@ describe('data build', () => {
     expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
   })
   it('the Pix key must be a CPF, CNPJ, e-mail, +55 phone or random key; another value stops the build (support R20)', () => {
-    const pix = (chave: string) => checkSupportConfig({ pix: { key: chave } })
+    const pix = (key: string) => checkSupportConfig({ pix: { key } })
     for (const ok of ['', '12345678909', '12345678000195', 'apoio@example.org', '+5511987654321', '+551133334444', '123e4567-e89b-12d3-a456-426614174000']) expect(pix(ok)).toEqual([])
     for (const bad of ['fulano', '1234', '+1 555 0100', '11987654321x', 'a@b', `${'a'.repeat(70)}@example.org`]) expect(pix(bad)).toHaveLength(1)
     expect(pix('123.456.789-09')[0]).toContain('digits only')

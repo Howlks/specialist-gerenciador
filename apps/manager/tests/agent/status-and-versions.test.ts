@@ -349,8 +349,8 @@ describe('previous versions in the agent (queue and read of what is installed)',
       fetch: async () => new Response('', { status: 404 }), openUrl: () => {}, trash: async () => false, exec, onChanged: () => notify?.(),
     })
     /** Waits for the end of what comes after the next job (the rescan). */
-    const depoisDaTarefa = () => new Promise<void>((r) => (notify = r))
-    return { c, ctx, depoisDaTarefa }
+    const afterJob = () => new Promise<void>((r) => (notify = r))
+    return { c, ctx, afterJob }
   }
   function skillNoCommit(home: string, commit: string) {
     const dir = join(home, '.claude', 'skills', 'x')
@@ -371,7 +371,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
 
   test('an update that ends without changing the commit: the stored one leaves and the useful one goes back to the top', async () => {
     const home = tmp()
-    const { c, depoisDaTarefa } = agent(home)
+    const { c, afterJob } = agent(home)
     await withHistory(c, home)
     expect(c.versions.previous(KEY)?.commit).toBe(C1)
     // A read in the middle, with the job still in the queue, does not touch the stored one.
@@ -380,7 +380,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
     await new Promise((r) => setTimeout(r, 20))
     await c.rescan()
     expect(c.versions.previous(KEY)?.commit).toBe(C1)
-    const end = depoisDaTarefa()
+    const end = afterJob()
     release!()
     await end
     expect(c.versions.previous(KEY)?.commit).toBe(C0)
@@ -388,13 +388,13 @@ describe('previous versions in the agent (queue and read of what is installed)',
 
   test('an update cancelled in the queue: the stored one leaves as soon as it leaves the queue', async () => {
     const home = tmp()
-    const { c, depoisDaTarefa } = agent(home)
+    const { c, afterJob } = agent(home)
     await withHistory(c, home)
     let release: (() => void) | null = null
     c.jobs.add({ kind: 'enable', title: 'outra', steps: [{ k: 'fn', label: 'espera', run: () => new Promise((r) => (release = () => r({ ok: true }))) }] })
     const job = c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => ({ ok: true }) }] })
     await new Promise((r) => setTimeout(r, 20))
-    const end = depoisDaTarefa()
+    const end = afterJob()
     expect(c.jobs.cancel(job.id)).toBe(true)
     await end
     expect(c.versions.previous(KEY)?.commit).toBe(C0)
@@ -404,7 +404,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
   test('an update that ends in the middle of a read: the version stored before it stays', async () => {
     const home = tmp()
     let hold: Promise<void> | null = null
-    const { c, depoisDaTarefa } = agent(home, { npmLs: () => hold })
+    const { c, afterJob } = agent(home, { npmLs: () => hold })
     await withHistory(c, home)
     let releaseJob: (() => void) | null = null
     c.jobs.add({ kind: 'update', title: 'x', targets: [KEY], steps: [{ k: 'fn', label: 'git pull', run: () => new Promise((r) => (releaseJob = () => (skillNoCommit(home, C2), r({ ok: true })))) }] })
@@ -414,7 +414,7 @@ describe('previous versions in the agent (queue and read of what is installed)',
     hold = new Promise((r) => (releaseNpm = r))
     const reading = c.rescan()
     await new Promise((r) => setTimeout(r, 20))
-    const end = depoisDaTarefa()
+    const end = afterJob()
     releaseJob!()
     await new Promise((r) => setTimeout(r, 20))
     hold = null
@@ -436,11 +436,11 @@ describe('previous versions in the agent (queue and read of what is installed)',
 
   test('rollback with an ok result: only the used version leaves (the read after it does not remove one more)', async () => {
     const home = tmp()
-    const { c, depoisDaTarefa } = agent(home)
+    const { c, afterJob } = agent(home)
     await withHistory(c, home)
     skillNoCommit(home, C2)
     await c.rescan()
-    const end = depoisDaTarefa()
+    const end = afterJob()
     c.jobs.add({ kind: 'rollback', title: 'x', targets: [KEY], steps: [{ k: 'header', key: KEY, label: 'x' }, { k: 'fn', label: 'git reset', run: () => (skillNoCommit(home, C1), { ok: true }) }] })
     await end
     expect(c.versions.previous(KEY)?.commit).toBe(C0)

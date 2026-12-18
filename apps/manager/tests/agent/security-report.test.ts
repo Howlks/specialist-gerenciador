@@ -26,14 +26,14 @@ function agent(lang: 'pt' | 'en' = 'pt', picked: () => string | null = () => nul
 describe('security report calls', () => {
   test('viewing needs no key, reads only and carries hooks, signals and no private value', async () => {
     const { f, call } = agent()
-    const before = snapshot(f.raiz)
+    const before = snapshot(f.root)
     const r = (await call('securityReport', [], false)) as Record<string, unknown[]>
     expect(r.atRisk!.length).toBeGreaterThan(0)
     expect(r.hooks!.length).toBeGreaterThan(0)
     expect(r.signals).toContainEqual(expect.objectContaining({ kind: 'secret', item: 'hook PreToolUse' }))
     expect(r.bypass).toEqual([{ source: 'user', file: '~/.claude/settings.json' }])
     expectNothingPrivate([JSON.stringify(r)], f)
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
   })
 
   test('saving without the window key: refused, no folder dialog, no file', async () => {
@@ -70,9 +70,9 @@ describe('security report calls', () => {
     await en.call('saveSecurityReport')
     expect(readFileSync(join(folder, readdirSync(folder)[0]!), 'utf8')).toMatch(/^# Specialist Agent security report/)
     const closed = agent('pt', () => null)
-    const before = snapshot(closed.f.raiz)
+    const before = snapshot(closed.f.root)
     expect(await closed.call('saveSecurityReport')).toEqual({ ok: false })
-    expect(snapshot(closed.f.raiz)).toEqual(before)
+    expect(snapshot(closed.f.root)).toEqual(before)
   })
 
   test('an unreadable settings file: its reason in the window language, with no piece of the file (R5)', async () => {

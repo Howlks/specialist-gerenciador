@@ -27,7 +27,7 @@ useManagerLanguage()
 /** Runs the real terminal with the fake folder as the home folder and the fake project as the current folder. */
 function run(fakeHome: ReturnType<typeof createFakeHome>, ...args: string[]) {
   const env = { ...process.env, NO_COLOR: '1', HOME: fakeHome.home, USERPROFILE: fakeHome.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', ENABLE_TOOL_SEARCH: '', SPECIALIST_CATALOG_URL: '' }
-  const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: fakeHome.projeto, timeout: 60000 })
+  const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: fakeHome.project, timeout: 60000 })
   return { code: p.status, out: p.stdout, err: p.stderr }
 }
 
@@ -108,9 +108,9 @@ describe('the AIs come from AIS (more-ais-and-manifest.md R3, R16, R17, R20)', {
 
   it('context --ai chatgpt exits with 1; in an empty home, context names every AI and its folder; the profile tip cites every AI', () => {
     const root = tempFolder('sa-ais-')
-    const empty = { home: join(root, 'home'), projeto: join(root, 'projeto') }
+    const empty = { home: join(root, 'home'), project: join(root, 'projeto') }
     mkdirSync(empty.home, { recursive: true })
-    mkdirSync(empty.projeto, { recursive: true })
+    mkdirSync(empty.project, { recursive: true })
     const chat = run(empty as ReturnType<typeof createFakeHome>, 'context', '--ai', 'chatgpt')
     expect(chat.code).toBe(1)
     expect(chat.out + chat.err).toContain('IA desconhecida: chatgpt')
@@ -164,7 +164,7 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
 describe('MCP connector: find, load and activate a profile', { timeout: 30000 }, () => {
   it('the AI comes from initialize; find_skills finds in the library and load_skill returns the instructions', async () => {
     const fakeHome = createFakeHome()
-    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog })
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog })
     ctl.store(['remotion-video', 'vid@mkt', 'game-designer', 'postgres'], { ai: 'claude' })
     ctl.store(['cursor-web'], { ai: 'cursor' })
     let ai: 'claude' | 'cursor' | 'codex' | null = null
@@ -173,7 +173,7 @@ describe('MCP connector: find, load and activate a profile', { timeout: 30000 },
     const call = async (name: string, args: Record<string, unknown>) => JSON.parse(((await handleMessage({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } }, tools, 'v1', options)) as any).result.content[0].text)
 
     // Before initialize the client is unknown: nothing changes and the response lists the supported clients.
-    const photo = () => snapshot(fakeHome.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const noInit = { activate: await call('activate_profile', { name: 'video' }), find: await call('find_skills', { task: 'video with captions' }), load: await call('load_skill', { id: 'claude:skill:remotion-video' }) }
     expect(noInit.activate.error).toMatch(/claude-code.*cursor.*codex/)
@@ -244,7 +244,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
 
   it('storing writes the specialist-router router and the specialist-agent connector, never the library ones', () => {
     const fakeHome = createFakeHome()
-    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog: null })
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
     const [r] = ctl.store(['frontend-ui'], { ai: 'claude' })
     expect(r!.errors).toEqual([])
     expect(r!.router).toEqual([routerFile(fakeHome.home, '.claude', 'skills'), 'specialist-agent (MCP)'])
@@ -281,10 +281,10 @@ describe("the manager's router and connector over the library", { timeout: 30000
 
   it('Cursor with --project gets the .mdc rule; on Windows the connector runs through cmd /c and an npx one is updated', () => {
     const fakeHome = createFakeHome()
-    const linux = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog: null })
-    expect(linux.ensureRouter('cursor', { project: true })).toEqual([join(fakeHome.projeto, '.cursor', 'rules', 'specialist-router.mdc'), 'specialist-agent (MCP)'])
-    expect(readFileSync(join(fakeHome.projeto, '.cursor', 'rules', 'specialist-router.mdc'), 'utf8')).toBe(managerRouterRule())
-    const win = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'win', catalog: null })
+    const linux = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
+    expect(linux.ensureRouter('cursor', { project: true })).toEqual([join(fakeHome.project, '.cursor', 'rules', 'specialist-router.mdc'), 'specialist-agent (MCP)'])
+    expect(readFileSync(join(fakeHome.project, '.cursor', 'rules', 'specialist-router.mdc'), 'utf8')).toBe(managerRouterRule())
+    const win = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'win', catalog: null })
     expect(win.ensureRouter('cursor', { project: true })).toEqual(['specialist-agent (MCP, cmd /c npx)'])
     expect(json(join(fakeHome.home, '.cursor', 'mcp.json')).mcpServers['specialist-agent']).toEqual({ command: 'cmd', args: ['/c', 'npx', '-y', 'specialist-agent', 'mcp', '--compact'] })
     expect(win.ensureRouter('claude')).toEqual([routerFile(fakeHome.home, '.claude', 'skills'), 'specialist-agent (MCP)'])
@@ -305,7 +305,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
 
   it("when Claude Code's router goes, Cursor, which relied on it and still has something stored, gets its own", () => {
     const fakeHome = createFakeHome()
-    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog: null })
+    const ctl = createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null })
     ctl.store(['frontend-ui'], { ai: 'claude' })
     expect(ctl.store(['cursor-web'], { ai: 'cursor' })[0]!.router).toEqual(['specialist-agent (MCP)'])
     ctl.unstore(['frontend-ui'], { ai: 'claude' })
@@ -318,8 +318,8 @@ describe("the manager's router and connector over the library", { timeout: 30000
       const fakeHome = createFakeHome()
       write(join(fakeHome.home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: { 'specialist-agent@howlks': [{ installPath: join(fakeHome.cache, 'sa'), version: '3.2.0', ...entry }] } })
       write(join(fakeHome.cache, 'sa', '.claude-plugin', 'plugin.json'), { name: 'specialist-agent' })
-      if (settings) write(join(fakeHome.projeto, '.claude', 'settings.json'), settings)
-      return createContextController({ home: fakeHome.home, project: fakeHome.projeto, env: {}, os: 'linux', catalog: null }).ensureRouter('claude')
+      if (settings) write(join(fakeHome.project, '.claude', 'settings.json'), settings)
+      return createContextController({ home: fakeHome.home, project: fakeHome.project, env: {}, os: 'linux', catalog: null }).ensureRouter('claude')
     }
     expect(withPlugin({ scope: 'project', projectPath: join(tmpdir(), 'another-project') })).toContain('specialist-agent (MCP)')
     expect(withPlugin({ scope: 'user' }, { enabledPlugins: { 'specialist-agent@howlks': false } })).toContain('specialist-agent (MCP)')
@@ -354,7 +354,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
 
   it('profile enables and disables, and --restore leaves everything as before', () => {
     const fakeHome = createFakeHome()
-    const photo = () => snapshot(fakeHome.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const yes = run(fakeHome, 'profile', 'video', '--dry-run')
     expect(yes.out).toMatch(/simulação/)
@@ -376,7 +376,7 @@ describe('terminal: context, library and profile', { timeout: 120000 }, () => {
 
   it('library without --ai checks the targets: nonexistent or ambiguous exits with 1 and nothing changes (R13)', () => {
     const fakeHome = createFakeHome()
-    const photo = () => snapshot(fakeHome.raiz, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
+    const photo = () => snapshot(fakeHome.root, (rel) => rel.startsWith('home/.specialist-agent') || rel.endsWith('.sa-bak'))
     const before = photo()
     const nonexistent = run(fakeHome, 'library', 'store', 'frontend-ui', 'nao-existe')
     expect(nonexistent.code).toBe(1)

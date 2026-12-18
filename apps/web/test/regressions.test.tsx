@@ -9,10 +9,10 @@ import { PageTitle, titleOf } from '@/features/layout/PageTitle'
 import { Packs } from '@/features/packs/Packs'
 import { EN, PT, Providers } from './support'
 
-const route = vi.hoisted(() => ({ atual: '/explore' }))
+const route = vi.hoisted(() => ({ current: '/explore' }))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
-  usePathname: () => route.atual,
+  usePathname: () => route.current,
 }))
 
 describe('tab title', () => {

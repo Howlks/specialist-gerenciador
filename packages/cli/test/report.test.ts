@@ -28,7 +28,7 @@ async function runReport(f: ReportHome, argv: string[], { catalog = reportCatalo
   const log: string[] = []
   const code = await report(flags, {
     home: f.home,
-    cwd: f.projeto,
+    cwd: f.project,
     version: '3.6.0',
     open: (_c, project) => reportController(f, catalog, project),
     out: (t) => void (out += t),
@@ -44,7 +44,7 @@ afterEach(() => {
 describe('report in the terminal (security-report.md R1, R6, R8)', () => {
   it('text in the terminal, exit 2 with a plain-text secret, nothing private, no network, same files afterwards', async () => {
     const f = createReportHome()
-    const before = snapshot(f.raiz)
+    const before = snapshot(f.root)
     const r = await runReport(f, [])
     expect(r.code).toBe(2)
     expect(r.out).toContain('Relatório de segurança do Specialist Agent')
@@ -57,7 +57,7 @@ describe('report in the terminal (security-report.md R1, R6, R8)', () => {
     expect(r.log).toContain('Saída 2')
     expectNothingPrivate([r.out, r.log], f)
     expect(r.fetch).not.toHaveBeenCalled()
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
   })
 
   it('--no-fail always exits with 0', async () => {
@@ -68,7 +68,7 @@ describe('report in the terminal (security-report.md R1, R6, R8)', () => {
   it('exit 0 with no item at risk and no plain-text secret, even with bypassPermissions and a broad rule', async () => {
     const f = { ...createFakeHome(), managed: '' }
     write(join(f.home, '.claude', 'settings.json'), { permissions: { defaultMode: 'bypassPermissions', allow: ['Bash'] } })
-    f.managed = join(f.raiz, 'no-managed-policy.json')
+    f.managed = join(f.root, 'no-managed-policy.json')
     const catalog = { ...reportCatalog(), items: reportCatalog().items.filter((i) => i.id !== 'sql-helper') }
     const r = await runReport(f, [], { catalog })
     expect(r.out).toContain('bypassPermissions')
@@ -114,7 +114,7 @@ describe('report in the terminal (security-report.md R1, R6, R8)', () => {
   it('--file writes Markdown; a file already there is only replaced with --overwrite', async () => {
     const f = createReportHome()
     const first = await runReport(f, ['--file', 'relatorio.md'])
-    const file = join(f.projeto, 'relatorio.md')
+    const file = join(f.project, 'relatorio.md')
     const md = readFileSync(file, 'utf8')
     expect(md).toMatch(/^# Relatório de segurança do Specialist Agent/)
     expect(md).toContain('## Ganchos do Claude Code')
@@ -133,20 +133,20 @@ describe('report in the terminal (security-report.md R1, R6, R8)', () => {
 
   it('without --file, nothing goes to disk; usage errors for --overwrite alone and --file with --json', async () => {
     const f = createReportHome()
-    const before = snapshot(f.raiz)
+    const before = snapshot(f.root)
     await runReport(f, ['--json'])
-    expect(snapshot(f.raiz)).toEqual(before)
+    expect(snapshot(f.root)).toEqual(before)
     await expect(runReport(f, ['--overwrite'])).rejects.toThrow(UsageError)
     await expect(runReport(f, ['--file', 'r.md', '--json'])).rejects.toThrow(UsageError)
-    expect(existsSync(join(f.projeto, 'r.md'))).toBe(false)
+    expect(existsSync(join(f.project, 'r.md'))).toBe(false)
     expect(() => checkFlags('report', { measure: true })).toThrow(UsageError)
   })
 })
 
 describe('report through the real terminal', { timeout: 60000 }, () => {
-  const run = (f: { home: string; projeto: string }, ...args: string[]) => {
+  const run = (f: { home: string; project: string }, ...args: string[]) => {
     const env = { ...process.env, NO_COLOR: '1', HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: '', CODEX_HOME: '', SPECIALIST_CATALOG_URL: '', SPECIALIST_LANG: '' }
-    const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: f.projeto, timeout: 60000 })
+    const p = spawnSync(process.execPath, [MAIN, ...args], { encoding: 'utf8', env, cwd: f.project, timeout: 60000 })
     return { code: p.status, out: p.stdout, err: p.stderr }
   }
 

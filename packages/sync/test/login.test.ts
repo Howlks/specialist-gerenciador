@@ -7,24 +7,24 @@ import { createHash } from 'node:crypto'
 const user = { sub: '42', email: 'ana@exemplo.com', name: 'Ana', picture: 'https://foto/ana.png' }
 
 function fakeGoogle(scope = SCOPES.join(' ')) {
-  const trocas: URLSearchParams[] = []
-  const revogados: string[] = []
+  const exchanges: URLSearchParams[] = []
+  const revoked: string[] = []
   const f = (async (url: string, init: RequestInit = {}) => {
     if (url.startsWith('http://127.0.0.1')) return globalThis.fetch(url, init)
     if (url.includes('/token')) {
       const p = new URLSearchParams(String(init.body))
-      trocas.push(p)
+      exchanges.push(p)
       if (p.get('grant_type') === 'refresh_token' && p.get('refresh_token') === 'morto') return Response.json({ error: 'invalid_grant' }, { status: 400 })
-      return Response.json({ access_token: 'acesso-' + trocas.length, expires_in: 3600, refresh_token: 'refresh-1', scope: scope })
+      return Response.json({ access_token: 'acesso-' + exchanges.length, expires_in: 3600, refresh_token: 'refresh-1', scope: scope })
     }
     if (url.includes('/userinfo')) return Response.json(user)
     if (url.includes('/revoke')) {
-      revogados.push(new URLSearchParams(String(init.body)).get('token')!)
+      revoked.push(new URLSearchParams(String(init.body)).get('token')!)
       return new Response('')
     }
     return new Response('?', { status: 500 })
   }) as typeof fetch
-  return { f, trocas, revogados }
+  return { f, exchanges, revoked }
 }
 
 function memoryVault() {
@@ -61,13 +61,13 @@ describe('sign-in in the desktop app', () => {
     })
     const u = await login.signIn()
     expect(u).toEqual({ id: '42', email: 'ana@exemplo.com', name: 'Ana', picture: 'https://foto/ana.png' })
-    expect(g.trocas[0]!.get('code')).toBe('c0d1g0')
-    expect(g.trocas[0]!.get('code_verifier')).toBeTruthy()
+    expect(g.exchanges[0]!.get('code')).toBe('c0d1g0')
+    expect(g.exchanges[0]!.get('code_verifier')).toBeTruthy()
     expect(JSON.parse(vault.get()!).refreshToken).toBe('refresh-1')
     expect(await login.token()).toBe('acesso-1')
     expect(await login.token(true)).toBe('acesso-2')
     await login.signOut()
-    expect(g.revogados).toEqual(['refresh-1'])
+    expect(g.revoked).toEqual(['refresh-1'])
     expect(vault.get()).toBeNull()
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
@@ -86,7 +86,7 @@ describe('sign-in in the desktop app', () => {
       },
     })
     await expect(login.signIn()).rejects.toMatchObject({ code: 'denied' })
-    expect(g.revogados).toEqual([])
+    expect(g.revoked).toEqual([])
     expect(vault.get()).toBeNull()
   })
 
@@ -106,7 +106,7 @@ describe('sign-in in the desktop app', () => {
     const login = createDesktopLogin({ clientId: 'id', clientSecret: 's', vault, fetch: g.f, openBrowser: () => undefined })
     expect(await login.token()).toBe('acesso-1')
     await login.forget()
-    expect(g.revogados).toEqual([])
+    expect(g.revoked).toEqual([])
     expect(vault.get()).toBeNull()
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
   })
@@ -136,7 +136,7 @@ describe('sign-in on the site', () => {
         },
       }),
     }
-    return { g, pedidos: () => requests }
+    return { g, requests: () => requests }
   }
   const memory = () => {
     const m = new Map<string, string>()
@@ -159,7 +159,7 @@ describe('sign-in on the site', () => {
     expect(login.lastUser()?.email).toBe('ana@exemplo.com')
     await expect(login.token()).rejects.toMatchObject({ code: 'signed-out' })
     await login.signOut()
-    expect(g.revogados).toEqual(['web-1'])
+    expect(g.revoked).toEqual(['web-1'])
     expect(seen).toEqual(['Ana', null])
   })
 
@@ -168,7 +168,7 @@ describe('sign-in on the site', () => {
     const g = fakeGoogle()
     const login = createWebLogin({ clientId: 'id', storage: memory(), load: async () => gis.g, fetch: g.f })
     await expect(login.signIn()).rejects.toMatchObject({ code: 'denied' })
-    expect(g.revogados).toEqual([])
+    expect(g.revoked).toEqual([])
     expect(login.session()).toBeNull()
   })
 
@@ -181,10 +181,10 @@ describe('sign-in on the site', () => {
     const seen: unknown[] = []
     a.onChange((s) => seen.push(s?.accessToken ?? null))
     await a.signIn()
-    const before = g.trocas.length
+    const before = g.exchanges.length
     a.forget()
-    expect(g.revogados).toEqual([])
-    expect(g.trocas.length).toBe(before)
+    expect(g.revoked).toEqual([])
+    expect(g.exchanges.length).toBe(before)
     expect(a.session()).toBeNull()
     expect(b.session()).toBeNull()
     expect(a.lastUser()).toBeNull()

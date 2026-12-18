@@ -97,14 +97,14 @@ describe('profile import --update', { timeout: 30000 }, () => {
   it('the downloaded catalog reaches the controller and the preview (R12)', async () => {
     const fakeHome = createFakeHome()
     state.home = fakeHome.home
-    state.project = fakeHome.projeto
+    state.project = fakeHome.project
     // fresh-skill is already in Claude Code, but only the newer catalog knows it.
     write(join(fakeHome.home, '.claude', 'skills', 'fresh-skill', 'SKILL.md'), skill('fresh-skill', 'A skill only the newer catalog knows.'))
     const local = fakeCatalog(['remotion-video', 'frontend-ui'])
     const downloaded = fakeCatalog(['remotion-video', 'frontend-ui', 'fresh-skill'])
     state.local = local
     state.downloaded = downloaded
-    const before = snapshot(fakeHome.raiz)
+    const before = snapshot(fakeHome.root)
     const code = encodeProfile({ version: 1, id: 'novo', name: 'Novo', note: 'Com um item novo', keywords: [], categories: [], enabled: ['fresh-skill', 'remotion-video'], stashed: ['frontend-ui'] })
 
     // Without --update: the local copy, which does not know fresh-skill.
@@ -125,6 +125,6 @@ describe('profile import --update', { timeout: 30000 }, () => {
     expect(text()).toMatch(/Nada: tudo o que o perfil usa já está instalado/)
     expect(text()).not.toMatch(/Plano de instalação/)
     expect(text()).toMatch(/Simulação: nada mudou/)
-    expect(snapshot(fakeHome.raiz)).toEqual(before)
+    expect(snapshot(fakeHome.root)).toEqual(before)
   })
 })

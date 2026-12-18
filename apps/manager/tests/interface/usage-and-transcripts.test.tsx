@@ -52,17 +52,17 @@ async function setup(entries: Entry[], usage: UsageByDays, usageDays: 7 | 30 | 9
   const boot = await demo.boot()
   const initial = initialState(boot)
   const store = createStore({ ...initial, lang: 'pt', usage, usageDays, jobs, scan: { ...initial.scan, entries, statuses: {} } })
-  const pedidos: string[] = []
+  const toggles: string[] = []
   const api = {
     ...demo,
     toggle: async (key: string, on: boolean) => {
-      pedidos.push(`${key}:${on}`)
+      toggles.push(`${key}:${on}`)
       await new Promise((r) => setTimeout(r, 10))
       return job('j-' + key, [key])
     },
     ...over,
   } as SaApi
-  return { store, api, pedidos, a: createActions(store, api) }
+  return { store, api, toggles, a: createActions(store, api) }
 }
 
 afterEach(() => cleanup())
@@ -114,37 +114,37 @@ describe('Disable all', () => {
 
   test('disables what the screen shows in the chosen period, not always the 30-day one', async () => {
     for (const days of [7, 30, 90] as const) {
-      const { a, pedidos, store } = await setup(entries, usage, days)
+      const { a, toggles, store } = await setup(entries, usage, days)
       const onScreen = idleEntries(store.get().scan.entries, store.get().usage?.[days]).map((e) => `${e.key}:false`)
       await a.disableIdle()
-      expect(pedidos, `${days} dias`).toEqual(onScreen)
+      expect(toggles, `${days} dias`).toEqual(onScreen)
     }
     // With 90 days, b and c were used: only a leaves.
-    const { a, pedidos } = await setup(entries, usage, 90)
+    const { a, toggles } = await setup(entries, usage, 90)
     await a.disableIdle()
-    expect(pedidos).toEqual(['a:false'])
+    expect(toggles).toEqual(['a:false'])
   })
 
   test('skips an item with an active job, marks the others as pending and a second click does not ask again', async () => {
-    const { a, pedidos, store } = await setup(entries, usage, 7, {}, [job('j0', ['a'])])
+    const { a, toggles, store } = await setup(entries, usage, 7, {}, [job('j0', ['a'])])
     const first = a.disableIdle()
     expect([...store.get().pending].sort()).toEqual(['b', 'c'])
     const second = a.disableIdle()
     await Promise.all([first, second])
-    expect(pedidos.sort()).toEqual(['b:false', 'c:false'])
+    expect(toggles.sort()).toEqual(['b:false', 'c:false'])
   })
 
   test('a request that comes back without a job or fails frees the item; the others go on', async () => {
-    const { a, pedidos, store } = await setup(entries, usage, 7, {
+    const { a, toggles, store } = await setup(entries, usage, 7, {
       toggle: async (key: string, on: boolean) => {
-        pedidos.push(`${key}:${on}`)
+        toggles.push(`${key}:${on}`)
         if (key === 'a') return null
         if (key === 'b') throw new Error('caiu')
         return job('j-' + key, [key])
       },
     })
     await a.disableIdle()
-    expect(pedidos).toEqual(['a:false', 'b:false', 'c:false'])
+    expect(toggles).toEqual(['a:false', 'b:false', 'c:false'])
     // a and b got no job: they do not stay busy waiting for an event that does not come. c waits for the job's event.
     expect([...store.get().pending]).toEqual(['c'])
   })

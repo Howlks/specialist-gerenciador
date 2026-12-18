@@ -29,19 +29,19 @@ function plan(steps: Step[]): Plan {
 }
 
 function cloneSteps(dir: string) {
-  const marca = join(folder, 'clonou.txt')
-  const clone: Step = { type: 'exec', file: process.execPath, args: ['-e', `require('fs').writeFileSync(${JSON.stringify(marca)}, '1')`], unlessExists: dir, cloneOf: URL }
-  return { marca, steps: [clone] }
+  const marker = join(folder, 'clonou.txt')
+  const clone: Step = { type: 'exec', file: process.execPath, args: ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)}, '1')`], unlessExists: dir, cloneOf: URL }
+  return { marker, steps: [clone] }
 }
 
 it('a folder that already exists and is not a clone of the address makes the item fail, without touching it', () => {
   const dir = join(folder, 'base', 'projeto')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'meu.txt'), 'da pessoa')
-  const { marca, steps } = cloneSteps(dir)
+  const { marker, steps } = cloneSteps(dir)
   const r = executePlan(plan(steps))
   expect(r.failed.map((it) => it.m.id)).toEqual(['a'])
-  expect(existsSync(marca)).toBe(false)
+  expect(existsSync(marker)).toBe(false)
   expect(readFileSync(join(dir, 'meu.txt'), 'utf8')).toBe('da pessoa')
   // The line is wrapped at the terminal width.
   expect(lines.join(' ').replace(/\s+/g, ' ')).toContain('não é um clone de ' + URL)
@@ -51,9 +51,9 @@ it('a folder that is already a clone of the same address is used as it is', () =
   const dir = join(folder, 'base', 'projeto')
   mkdirSync(join(dir, '.git'), { recursive: true })
   writeFileSync(join(dir, '.git', 'config'), `[remote "origin"]\n\turl = ${URL}.git\n`)
-  const { marca, steps } = cloneSteps(dir)
+  const { marker, steps } = cloneSteps(dir)
   const r = executePlan(plan(steps))
   expect(r.ok.map((it) => it.m.id)).toEqual(['a'])
-  expect(existsSync(marca)).toBe(false)
+  expect(existsSync(marker)).toBe(false)
   expect(lines.join('\n')).toContain('sem atualizar')
 })

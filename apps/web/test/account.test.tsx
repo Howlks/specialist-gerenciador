@@ -23,14 +23,14 @@ const remote = {
 }
 
 function fakeDrive(initial: object = remote) {
-  const pedidos: { url: string; metodo: string; corpo?: string }[] = []
+  const requests: { url: string; method: string; body?: string }[] = []
   let file: string | null = JSON.stringify(initial)
   // Drive's modifiedTime: goes up on every write.
   let mod = 1
   const f = vi.fn(async (entry: RequestInfo | URL, init: RequestInit = {}) => {
     const url = String(entry)
-    const metodo = init.method || 'GET'
-    pedidos.push({ url, metodo, corpo: typeof init.body === 'string' ? init.body : undefined })
+    const method = init.method || 'GET'
+    requests.push({ url, method, body: typeof init.body === 'string' ? init.body : undefined })
     if (url.includes('/userinfo')) return Response.json({ sub: '42', email: 'ana@exemplo.com', name: 'Ana' })
     if (url.includes('/revoke')) return new Response('')
     if (url.includes('/upload/drive/v3/files')) {
@@ -39,7 +39,7 @@ function fakeDrive(initial: object = remote) {
       return Response.json({ id: 'f1', modifiedTime: `m${mod}` })
     }
     if (url.includes('alt=media')) return new Response(file || '', { status: file ? 200 : 404 })
-    if (metodo === 'DELETE') {
+    if (method === 'DELETE') {
       file = null
       return new Response(null, { status: 204 })
     }
@@ -51,16 +51,16 @@ function fakeDrive(initial: object = remote) {
     file = JSON.stringify(next)
     mod++
   }
-  return { f, pedidos, arquivo: () => file, write }
+  return { f, requests, file: () => file, write }
 }
 
 // Counted when fetch is called, before any answer.
 const lists = () => drive.f.mock.calls.filter(([u, i]) => !i?.method && String(u).includes('/drive/v3/files?')).length
-const downloads = () => drive.pedidos.filter((p) => p.url.includes('alt=media')).length
+const downloads = () => drive.requests.filter((p) => p.url.includes('alt=media')).length
 const toasts = () => screen.getAllByRole('status').map((e) => e.textContent)
 /** The header's sign-in button (the account page has its own while signed out). */
 const signInButton = () => screen.getAllByRole('button', { name: 'Entrar com Google' })[0]!
-const revoked = () => drive.pedidos.some((p) => p.url.includes('/revoke'))
+const revoked = () => drive.requests.some((p) => p.url.includes('/revoke'))
 const setHidden = (hidden: boolean) => {
   if (hidden) Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
   else delete (document as unknown as { visibilityState?: unknown }).visibilityState
@@ -89,7 +89,7 @@ async function signedIn() {
   act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
   render(<Providers config={config}><AccountButton /><AccountPage /><OtherToast /></Providers>)
   fireEvent.click(signInButton())
-  await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.ollama.at).not.toBe(remote.choices.ollama.at))
+  await waitFor(() => expect(JSON.parse(drive.file()!).choices.ollama.at).not.toBe(remote.choices.ollama.at))
   await waitFor(() => expect(screen.getByRole('link', { name: /Minha conta: ana@exemplo.com/ })).toBeTruthy())
 }
 
@@ -125,7 +125,7 @@ describe('Google account', () => {
     )
     fireEvent.click(signInButton())
     await waitFor(() => expect(readState().setup).toEqual(['ollama', 'superpowers']))
-    const saved = JSON.parse(drive.arquivo()!)
+    const saved = JSON.parse(drive.file()!)
     expect(saved.choices.superpowers.on).toBe(true)
     expect(saved.choices.ollama.on).toBe(true)
     expect(screen.getByText('Instalado no PC de casa')).toBeTruthy()
@@ -149,15 +149,15 @@ describe('Google account', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/desconecta o app da sua Conta do Google em todos os computadores/)
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy())
-    expect(drive.arquivo()).toBeNull()
-    expect(drive.pedidos.some((p) => p.metodo === 'DELETE')).toBe(true)
+    expect(drive.file()).toBeNull()
+    expect(drive.requests.some((p) => p.method === 'DELETE')).toBe(true)
     // the only action that revokes (R14)
     expect(revoked()).toBe(true)
-    const before = drive.pedidos.length
+    const before = drive.requests.length
     await act(async () => window.dispatchEvent(new Event('focus')))
     await act(async () => new Promise((r) => setTimeout(r, 50)))
-    expect(drive.pedidos.length).toBe(before)
-    expect(drive.arquivo()).toBeNull()
+    expect(drive.requests.length).toBe(before)
+    expect(drive.file()).toBeNull()
     expect(readState().setup).toEqual(['ollama', 'superpowers'])
   })
 
@@ -168,12 +168,12 @@ describe('Google account', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
     await waitFor(() => expect(readState().setup).toEqual(['ollama']))
     // the second sync starts from the profile stored by the first one
-    const uploads = () => drive.pedidos.filter((p) => p.url.includes('/upload/')).length
+    const uploads = () => drive.requests.filter((p) => p.url.includes('/upload/')).length
     const before = uploads()
     act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'n8n'] })))
     await act(async () => window.dispatchEvent(new Event('focus')))
     await waitFor(() => expect(uploads()).toBeGreaterThan(before))
-    const saved = JSON.parse(drive.arquivo()!)
+    const saved = JSON.parse(drive.file()!)
     expect(saved.choices.n8n.on).toBe(true)
     expect(saved.choices['item-de-um-catalogo-novo']).toEqual({ on: true, at: '2026-11-01T09:00:00.000Z' })
     expect(readState().setup).toEqual(['ollama', 'n8n'])
@@ -186,7 +186,7 @@ describe('Google account', () => {
       act(() => changeState((e) => ({ ...e, setup: ['ollama'] })))
       render(<Providers config={config}><AccountButton /></Providers>)
       fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
-      await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.ollama.at).not.toBe(remote.choices.ollama.at))
+      await waitFor(() => expect(JSON.parse(drive.file()!).choices.ollama.at).not.toBe(remote.choices.ollama.at))
       expect(screen.queryByRole('button', { name: /O acesso ao Drive venceu/ })).toBeNull()
       // From now on Drive never answers: a sync that starts cannot fail with sem-login and mark the session
       // as expired, so only the expiry itself can switch the top bar.
@@ -204,28 +204,28 @@ describe('Google account', () => {
     render(<Providers config={config}><AccountButton /></Providers>)
     fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }))
     await waitFor(() => expect(readState().setup).toEqual(['ollama']))
-    const before = drive.pedidos.length
+    const before = drive.requests.length
     act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'n8n'] })))
     await act(async () => vi.advanceTimersByTime(2100))
-    await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.n8n?.on).toBe(true))
-    expect(drive.pedidos.length).toBeGreaterThan(before)
+    await waitFor(() => expect(JSON.parse(drive.file()!).choices.n8n?.on).toBe(true))
+    expect(drive.requests.length).toBeGreaterThan(before)
     vi.useRealTimers()
   })
 
   it('keeps in step every 2 minutes while the tab is visible, never while hidden; an unchanged listing skips the download (R5, R5a)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     await signedIn()
-    const before = { lists: lists(), downloads: downloads(), all: drive.pedidos.length }
+    const before = { lists: lists(), downloads: downloads(), all: drive.requests.length }
     await act(async () => vi.advanceTimersByTime(POLL_MS))
     await waitFor(() => expect(lists()).toBe(before.lists + 1))
     // the same file as after the last sync and nothing changed here: one request, no download
-    expect(drive.pedidos.length).toBe(before.all + 1)
+    expect(drive.requests.length).toBe(before.all + 1)
     expect(downloads()).toBe(before.downloads)
     // hidden tab: nothing goes out
     setHidden(true)
     await act(async () => vi.advanceTimersByTime(POLL_MS * 3))
     await act(async () => window.dispatchEvent(new Event('focus')))
-    expect(drive.pedidos.length).toBe(before.all + 1)
+    expect(drive.requests.length).toBe(before.all + 1)
     // another computer writes; the next poll downloads it
     setHidden(false)
     drive.write({ ...remote, choices: { ...remote.choices, n8n: { on: true, at: '2099-01-01T00:00:00.000Z' } } })
@@ -318,9 +318,9 @@ describe('Google account', () => {
     await act(async () => window.dispatchEvent(new Event('focus')))
     act(() => changeState((e) => ({ ...e, setup: [...e.setup, 'superpowers'] })))
     await act(async () => release())
-    await waitFor(() => expect(JSON.parse(drive.arquivo()!).choices.superpowers?.on).toBe(true))
+    await waitFor(() => expect(JSON.parse(drive.file()!).choices.superpowers?.on).toBe(true))
     expect([...readState().setup].sort()).toEqual(['n8n', 'ollama', 'superpowers'])
-    expect(JSON.parse(drive.arquivo()!).choices.n8n.on).toBe(true)
+    expect(JSON.parse(drive.file()!).choices.n8n.on).toBe(true)
   })
 
   it('a sync running when "Apagar" starts is waited for, so none writes the file again (R14)', async () => {
@@ -333,9 +333,9 @@ describe('Google account', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Apagar do Drive' })))
     await act(async () => release())
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Entre para ver a sua conta' })).toBeTruthy())
-    expect(drive.arquivo()).toBeNull()
-    const firstDelete = drive.pedidos.findIndex((p) => p.metodo === 'DELETE')
-    const lastUpload = drive.pedidos.map((p) => p.url.includes('/upload/')).lastIndexOf(true)
+    expect(drive.file()).toBeNull()
+    const firstDelete = drive.requests.findIndex((p) => p.method === 'DELETE')
+    const lastUpload = drive.requests.map((p) => p.url.includes('/upload/')).lastIndexOf(true)
     expect(lastUpload).toBeLessThan(firstDelete)
   })
 

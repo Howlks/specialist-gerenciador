@@ -77,9 +77,9 @@ describe('the layers of an item (R14)', () => {
   })
   it('no finding of the real catalog is left out', () => {
     const catalog = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'catalog', 'catalog.json'), 'utf8')) as { items: { id: string; i?: unknown; security?: { findings?: unknown[] } }[] }
-    const withSeg = catalog.items.filter((m) => m.security)
-    expect(withSeg.length).toBeGreaterThan(50)
-    for (const m of withSeg) expect(securityLayers(m)!.reduce((n, l) => n + l.findings.length, 0), m.id).toBe(m.security!.findings?.length ?? 0)
+    const withSecurity = catalog.items.filter((m) => m.security)
+    expect(withSecurity.length).toBeGreaterThan(50)
+    for (const m of withSecurity) expect(securityLayers(m)!.reduce((n, l) => n + l.findings.length, 0), m.id).toBe(m.security!.findings?.length ?? 0)
   })
 })
 

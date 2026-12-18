@@ -308,16 +308,16 @@ describe('My PC window', () => {
 })
 
 describe('pack cover on the card (site/pack-cover.md)', () => {
-  const agencia = packById('agencia')!
+  const agency = packById('agencia')!
   it('shows the cover the build chose, or /og.png without one, above the name, with an empty alt (R3, R5)', () => {
-    const own = { ...agencia, id: 'com-capa', cover: '/covers/agencia.png' }
-    const fromTheme = { ...agencia, id: 'capa-do-theme', cover: `/covers/theme-${agencia.theme}.png` }
-    const none = { ...agencia, id: 'sem-capa', cover: undefined }
+    const own = { ...agency, id: 'com-capa', cover: '/covers/agencia.png' }
+    const fromTheme = { ...agency, id: 'capa-do-theme', cover: `/covers/theme-${agency.theme}.png` }
+    const none = { ...agency, id: 'sem-capa', cover: undefined }
     const { container } = render(<Providers><PackCard pack={own} /><PackCard pack={fromTheme} /><PackCard pack={none} /></Providers>)
     const cards = [...container.querySelectorAll('article')]
     expect(cards.map((c) => c.querySelectorAll('img[data-cover]').length)).toEqual([1, 1, 1])
     const covers = cards.map((c) => c.querySelector('img[data-cover]')!)
-    expect(covers.map((i) => i.getAttribute('src'))).toEqual(['/covers/agencia.png', `/covers/theme-${agencia.theme}.png`, '/og.png'])
+    expect(covers.map((i) => i.getAttribute('src'))).toEqual(['/covers/agencia.png', `/covers/theme-${agency.theme}.png`, '/og.png'])
     cards.forEach((card, n) => {
       const img = covers[n]!
       // Decorative: the pack name is the card title, so a screen reader skips the picture.
@@ -326,12 +326,12 @@ describe('pack cover on the card (site/pack-cover.md)', () => {
       expect(img.getAttribute('height')).toBe('630')
       expect(img.getAttribute('loading')).toBe('lazy')
       const title = card.querySelector('h3')!
-      expect(title.textContent).toBe(agencia.name)
+      expect(title.textContent).toBe(agency.name)
       expect(img.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
   })
   it('the first card of the packs list loads its cover at once and first; the others stay lazy (R5)', () => {
-    const { container } = render(<Providers><PackCard pack={agencia} first /><PackCard pack={{ ...agencia, id: 'outro' }} /></Providers>)
+    const { container } = render(<Providers><PackCard pack={agency} first /><PackCard pack={{ ...agency, id: 'outro' }} /></Providers>)
     const [first, other] = [...container.querySelectorAll('img[data-cover]')]
     expect(first!.hasAttribute('loading')).toBe(false)
     expect(first!.getAttribute('fetchpriority')).toBe('high')

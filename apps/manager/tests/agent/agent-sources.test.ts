@@ -104,13 +104,13 @@ describe('the folders of the usage log (usage.md R23)', () => {
     const dir = join(ctx.projectsDir, '-proj')
     mkdirSync(dir, { recursive: true })
     const now = Date.now()
-    const loja = join(root, 'dev', 'loja')
+    const store = join(root, 'dev', 'loja')
     const site = join(root, 'dev', 'site')
-    writeFileSync(join(dir, 'a.jsonl'), call('release-notes', loja, now - DAY) + call('Explore', loja, now - DAY))
+    writeFileSync(join(dir, 'a.jsonl'), call('release-notes', store, now - DAY) + call('Explore', store, now - DAY))
     writeFileSync(join(dir, 'b.jsonl'), call('release-notes', site, now - DAY))
     const u = createUsage(ctx)
     u.refresh({ now })
-    expect(u.agentFolders()).toEqual({ 'release-notes': [loja, site], Explore: [loja] })
+    expect(u.agentFolders()).toEqual({ 'release-notes': [store, site], Explore: [store] })
     // An index from before this field: the record has no folder, and the file was already read to the end.
     const old = join(dir, 'old.jsonl')
     const first = JSON.stringify({ type: 'user', cwd: join(root, 'dev', 'velho'), timestamp: new Date(now - DAY).toISOString(), message: { content: 'oi' } }) + '\n'
@@ -182,28 +182,28 @@ describe('agentSources and removeAgent calls (usage.md R19 and R21)', () => {
 describe('the same agent name in several projects (usage.md R19, R21)', () => {
   test('each project keeps its own file: the first is the source, the others come in also', () => {
     const home = tempFolder('sa-agentes-dois-')
-    const loja = join(home, 'dev', 'loja')
+    const store = join(home, 'dev', 'loja')
     const site = join(home, 'dev', 'site')
-    agentFile(join(loja, '.claude', 'agents', 'reviewer.md'), 'reviewer')
+    agentFile(join(store, '.claude', 'agents', 'reviewer.md'), 'reviewer')
     agentFile(join(site, '.claude', 'agents', 'deep', 'rev.md'), 'reviewer')
-    const folders = { reviewer: [join(loja, 'src'), site, join(loja, 'docs')] }
+    const folders = { reviewer: [join(store, 'src'), site, join(store, 'docs')] }
     const [got] = resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders })
-    const first = join(loja, '.claude', 'agents', 'reviewer.md')
+    const first = join(store, '.claude', 'agents', 'reviewer.md')
     const second = join(site, '.claude', 'agents', 'deep', 'rev.md')
-    expect(got).toEqual({ name: 'reviewer', kind: 'project', path: first, project: loja, id: agentFileId(first), also: [{ path: second, project: site, id: agentFileId(second) }] })
+    expect(got).toEqual({ name: 'reviewer', kind: 'project', path: first, project: store, id: agentFileId(first), also: [{ path: second, project: site, id: agentFileId(second) }] })
     // One project only: no also.
-    expect(resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders: { reviewer: [loja] } })[0]).not.toHaveProperty('also')
+    expect(resolveAgents(['reviewer'], { entries: [], claudeDir: join(home, '.claude'), home, folders: { reviewer: [store] } })[0]).not.toHaveProperty('also')
   })
 
   test('remove takes the line id, never a path or a position; an unknown id and a missing one with several files are refused', async () => {
     const root = tempFolder('sa-agentes-pos-')
-    const loja = join(root, 'loja')
+    const store = join(root, 'loja')
     const site = join(root, 'site')
-    const lojaFile = join(loja, '.claude', 'agents', 'r.md')
+    const storeFile = join(store, '.claude', 'agents', 'r.md')
     const siteFile = join(site, '.claude', 'agents', 'r.md')
-    agentFile(lojaFile, 'reviewer')
+    agentFile(storeFile, 'reviewer')
     agentFile(siteFile, 'reviewer')
-    const { c, call, trashed } = agent({ reviewer: [loja, site] })
+    const { c, call, trashed } = agent({ reviewer: [store, site] })
     await c.refreshUsage()
     // Two files with this name: without an id the agent cannot tell which one the person confirmed.
     expect(await call('removeAgent', ['reviewer'])).toEqual({ ok: false, kept: null })
@@ -213,26 +213,26 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
     await expect(call('removeAgent', ['reviewer', 1])).rejects.toThrow()
     expect(trashed).toEqual([])
     expect(await call('removeAgent', ['reviewer', agentFileId(siteFile)])).toEqual({ ok: true, kept: null })
-    expect(await call('removeAgent', ['reviewer', agentFileId(lojaFile)])).toEqual({ ok: true, kept: null })
-    expect(trashed).toEqual([siteFile, lojaFile])
+    expect(await call('removeAgent', ['reviewer', agentFileId(storeFile)])).toEqual({ ok: true, kept: null })
+    expect(trashed).toEqual([siteFile, storeFile])
   })
 
   test('a usage read that reorders the projects between the confirmation and the click still trashes the confirmed file', async () => {
     const root = tempFolder('sa-agentes-ordem-')
-    const loja = join(root, 'loja')
+    const store = join(root, 'loja')
     const site = join(root, 'site')
-    const lojaFile = join(loja, '.claude', 'agents', 'r.md')
+    const storeFile = join(store, '.claude', 'agents', 'r.md')
     const siteFile = join(site, '.claude', 'agents', 'r.md')
-    agentFile(lojaFile, 'reviewer')
+    agentFile(storeFile, 'reviewer')
     agentFile(siteFile, 'reviewer')
-    const before = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders: { reviewer: [loja, site] } })[0]!
+    const before = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders: { reviewer: [store, site] } })[0]!
     // The person confirms the second line: the site's file.
     const confirmed = before.also![0]!
     expect(confirmed.path).toBe(siteFile)
     // A usage read in between puts the site first: by position, line 1 would now be the store's file.
-    const after = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders: { reviewer: [site, loja] } })[0]!
-    expect(after.also![0]!.path).toBe(lojaFile)
-    const { c, call, trashed } = agent({ reviewer: [site, loja] })
+    const after = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders: { reviewer: [site, store] } })[0]!
+    expect(after.also![0]!.path).toBe(storeFile)
+    const { c, call, trashed } = agent({ reviewer: [site, store] })
     await c.refreshUsage()
     expect(await call('removeAgent', ['reviewer', confirmed.id])).toEqual({ ok: true, kept: null })
     expect(trashed).toEqual([siteFile])
@@ -240,20 +240,20 @@ describe('the same agent name in several projects (usage.md R19, R21)', () => {
 
   test.skipIf(process.platform !== 'win32')('c:\\ and C:\\ forms of the same folder give one project, one line and one trash folder (Windows)', async () => {
     const root = tempFolder('sa-agentes-caixa-')
-    const loja = join(root, 'dev', 'loja')
-    const file = join(loja, '.claude', 'agents', 'r.md')
+    const store = join(root, 'dev', 'loja')
+    const file = join(store, '.claude', 'agents', 'r.md')
     agentFile(file, 'reviewer')
-    mkdirSync(join(loja, '.claude', 'agents', '.sa-trash'), { recursive: true })
-    writeFileSync(join(loja, '.claude', 'agents', '.sa-trash', 'old.md'), 'x')
-    const lower = loja[0]!.toLowerCase() + loja.slice(1)
-    const upper = loja[0]!.toUpperCase() + loja.slice(1)
+    mkdirSync(join(store, '.claude', 'agents', '.sa-trash'), { recursive: true })
+    writeFileSync(join(store, '.claude', 'agents', '.sa-trash', 'old.md'), 'x')
+    const lower = store[0]!.toLowerCase() + store.slice(1)
+    const upper = store[0]!.toUpperCase() + store.slice(1)
     const folders = { reviewer: [lower, upper] }
     const [got] = resolveAgents(['reviewer'], { entries: [], claudeDir: join(root, '.claude'), home: root, folders })
     expect(got).toMatchObject({ kind: 'project' })
     expect(got).not.toHaveProperty('also')
     const dirs = projectAgentDirs(folders, root)
     expect(dirs.map((d) => d.toLowerCase())).toEqual([...new Set(dirs.map((d) => d.toLowerCase()))])
-    expect(dirs.filter((d) => pathKey(d) === pathKey(join(loja, '.claude', 'agents')))).toHaveLength(1)
+    expect(dirs.filter((d) => pathKey(d) === pathKey(join(store, '.claude', 'agents')))).toHaveLength(1)
     const { c } = agent(folders)
     await c.refreshUsage()
     expect((await c.ownTrash.info()).items).toBe(1)

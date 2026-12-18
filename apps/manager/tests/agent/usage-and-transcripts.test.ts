@@ -34,7 +34,7 @@ const totals = (count: Record<string, number>, last: Record<string, string> = {}
   files: 1,
 })
 
-/** Agent in a fake home, with the usage thread replaced by `body`. Each started thread leaves a mark in `inicios`. */
+/** Agent in a fake home, with the usage thread replaced by `body`. Each started thread leaves a mark that `startCount` counts. */
 function agentWithUsage(body: string) {
   const home = tempFolder('sa-uso-')
   const here = tempFolder('sa-uso-threads-')
@@ -60,22 +60,22 @@ function agentWithUsage(body: string) {
     trash: async () => false,
   })
   const rpc = createRpc({ c, ctx, settings, registry: {}, selfUpdate: {}, account: {}, system: {}, autoLang: () => 'pt' } as never)
-  const janela = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<unknown>
-  return { c, janela, inicios: () => readFileSync(starts, 'utf8').length }
+  const windowCall = (method: string, ...args: unknown[]) => rpc.call(method, args, { languages: [], confirmed: true }) as Promise<unknown>
+  return { c, windowCall, startCount: () => readFileSync(starts, 'utf8').length }
 }
 
 describe('reading usage in the agent', () => {
   test('requests during a read wait for the same thread; after it, "Ler de novo" reads again', async () => {
-    const { c, janela, inicios } = agentWithUsage("setTimeout(() => post({ type: 'done', totals: { 30: { files: 1 } } }), 300)")
+    const { c, windowCall, startCount } = agentWithUsage("setTimeout(() => post({ type: 'done', totals: { 30: { files: 1 } } }), 300)")
     const start = c.refreshUsage()
-    const click = janela('usage', true)
+    const click = windowCall('usage', true)
     const other = c.refreshUsage()
     const [a, b, d] = await Promise.all([start, click, other])
-    expect(inicios()).toBe(1)
+    expect(startCount()).toBe(1)
     expect(b).toBe(a)
     expect(d).toBe(a)
-    await janela('usage', true)
-    expect(inicios()).toBe(2)
+    await windowCall('usage', true)
+    expect(startCount()).toBe(2)
   })
 })
 
@@ -261,18 +261,18 @@ describe('usage per installed thing (R9, R10)', () => {
 
   test('the fallback leaves out the keys of another installed plugin whose name starts with this one and "_" (R9)', () => {
     const plugin = (id: string, mcp: string[]) => ent({ key: id, source: 'plugin', kind: 'plugin', id: id + '@mk', inventory: { skills: ['s'], commands: [], agents: [], mcp } })
-    const meu = plugin('meu', [])
-    const meuX = plugin('meu_x', ['srv'])
-    const installed = [meu, meuX]
+    const mine = plugin('meu', [])
+    const mineX = plugin('meu_x', ['srv'])
+    const installed = [mine, mineX]
     const t = totals({ 'plugin:meu_x_srv': 4 })
-    expect(usageOf(meuX, t, installed)?.uses).toBe(4)
-    expect(usageOf(meu, t, installed)?.uses).toBe(0)
+    expect(usageOf(mineX, t, installed)?.uses).toBe(4)
+    expect(usageOf(mine, t, installed)?.uses).toBe(0)
     // The same with meu_x's connector not read: the longer name still owns its keys.
-    expect(usageOf(meu, t, [meu, plugin('meu_x', [])])?.uses).toBe(0)
-    expect(usageOf(plugin('meu_x', []), t, [meu, plugin('meu_x', [])])?.uses).toBe(4)
+    expect(usageOf(mine, t, [mine, plugin('meu_x', [])])?.uses).toBe(0)
+    expect(usageOf(plugin('meu_x', []), t, [mine, plugin('meu_x', [])])?.uses).toBe(4)
     // A key that no other installed plugin claims still counts for meu, so it does not become "sem uso".
     const t2 = totals({ 'plugin:meu_x_srv': 4, 'plugin:meu_outro': 1 })
-    expect(usageOf(meu, t2, installed)?.uses).toBe(1)
+    expect(usageOf(mine, t2, installed)?.uses).toBe(1)
     expect(idleEntries(installed, t2)).toEqual([])
     expect(idleEntries(installed, t).map((e) => e.key)).toEqual(['meu'])
   })

@@ -14,7 +14,7 @@ const NOW = new Date(2026, 11, 5, 9, 8, 7)
 
 function setup() {
   const f = createFakeHome()
-  const ctl = createContextController({ home: f.home, project: f.projeto, env: f.env, catalog: null, now: () => NOW })
+  const ctl = createContextController({ home: f.home, project: f.project, env: f.env, catalog: null, now: () => NOW })
   return { ...f, ctl }
 }
 

@@ -400,12 +400,12 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     const dir = tmp()
     const target = { node: "C:\\Users\\Ana D'Ávila\\node.exe", launcher: 'C:\\A\\start.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icon: 'C:\\A\\icon.ico', sizeKb: 1 }
     const scripts = {
-      configurar: windowsSetupScript({ ...target, autoStart: true, desktop: true }),
-      semAtalhos: windowsSetupScript({ ...target, autoStart: false, desktop: false, protocol: false }),
-      remover: windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs'),
+      setup: windowsSetupScript({ ...target, autoStart: true, desktop: true }),
+      noShortcuts: windowsSetupScript({ ...target, autoStart: false, desktop: false, protocol: false }),
+      remove: windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs'),
       // Curly apostrophe in the user name: PowerShell also closes the string with it.
-      aspaCurva: windowsSetupScript({ ...target, node: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\node.exe`, bin: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\bin`, autoStart: true, desktop: true }),
-      removerAspaCurva: windowsRemoveScript(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`, `C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\.specialist-agent\\agent\\start.mjs`),
+      curlyQuote: windowsSetupScript({ ...target, node: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\node.exe`, bin: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\bin`, autoStart: true, desktop: true }),
+      removeCurlyQuote: windowsRemoveScript(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`, `C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\.specialist-agent\\agent\\start.mjs`),
     }
     for (const [name, text] of Object.entries(scripts)) {
       const file = join(dir, `${name}.ps1`)
@@ -1008,43 +1008,43 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
     }
     writeFileSync(join(dir, 'start.mjs'), LOADER)
     writeFileSync(join(dir, 'current.json'), JSON.stringify(current))
-    const rodar = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROOF: '', ...env } })
-    return { dir, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')) }
+    const run = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROOF: '', ...env } })
+    return { dir, run, currentJson: () => JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')) }
   }
 
   it('exception while loading: rolls back and records the bad one', () => {
     const m = build("throw new Error('quebrou')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
-    const r = m.rodar()
+    const r = m.run()
     expect(r.stdout).toContain('SUBIU 3.2.0')
-    expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
+    expect(m.currentJson()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
   })
 
   it('started but never confirmed: the second start rolls back and records the bad one', () => {
     const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
-    expect(m.rodar({ SA_PROOF: '1' }).stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual().proof).toBe(1)
+    expect(m.run({ SA_PROOF: '1' }).stdout).toContain('SUBIU 3.3.0')
+    expect(m.currentJson().proof).toBe(1)
     // within the 2 minutes, another pass (command, MCP) does not yet condemn the version
-    expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual().version).toBe('3.3.0')
+    expect(m.run().stdout).toContain('SUBIU 3.3.0')
+    expect(m.currentJson().version).toBe('3.3.0')
     // after the 2 minutes without confirming, the next start goes back
-    writeFileSync(join(m.dir, 'current.json'), JSON.stringify({ ...m.atual(), proofAt: Date.now() - 300e3 }))
-    const r = m.rodar()
+    writeFileSync(join(m.dir, 'current.json'), JSON.stringify({ ...m.currentJson(), proofAt: Date.now() - 300e3 }))
+    const r = m.run()
     expect(r.stdout).toContain('SUBIU 3.2.0')
-    expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
+    expect(m.currentJson()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
   })
 
   it('a pass that is not the restart (without SA_PROOF) does not spend the proof nor mark the version as bad', () => {
     const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0', proof: 0 })
-    m.rodar()
-    m.rodar()
-    expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual()).toEqual({ version: '3.3.0', previous: '3.2.0', proof: 0 })
+    m.run()
+    m.run()
+    expect(m.run().stdout).toContain('SUBIU 3.3.0')
+    expect(m.currentJson()).toEqual({ version: '3.3.0', previous: '3.2.0', proof: 0 })
   })
 
   it('a version without a proof (regular installation) does not roll back', () => {
     const m = build("console.log('SUBIU 3.3.0')", { version: '3.3.0', previous: '3.2.0' })
-    m.rodar()
-    expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
-    expect(m.atual()).toEqual({ version: '3.3.0', previous: '3.2.0' })
+    m.run()
+    expect(m.run().stdout).toContain('SUBIU 3.3.0')
+    expect(m.currentJson()).toEqual({ version: '3.3.0', previous: '3.2.0' })
   })
 })

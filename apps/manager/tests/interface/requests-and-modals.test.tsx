@@ -11,18 +11,18 @@ import { requestFromUrl } from '../../src/interface/src/request-from-url'
 import { AppProvider, type AllActions, useActions } from '../../src/interface/src/state/context'
 import { createStore, initialState } from '../../src/interface/src/state/store'
 
-async function mount(o: { url?: PlanRequest | null; pendente?: PlanRequest | null } = {}) {
+async function mount(o: { url?: PlanRequest | null; pending?: PlanRequest | null } = {}) {
   const api = createDemoApi()
   const boot = await api.boot()
   const store = createStore({ ...initialState(boot), lang: 'pt' })
-  const chamadas: string[] = []
+  const calls: string[] = []
   const listeners: ((r: SaEvents['request']) => void)[] = []
   const on = api.on.bind(api)
   api.on = ((ev: keyof SaEvents, fn: (d: unknown) => void) => {
     if (ev === 'request') listeners.push(fn)
     return on(ev, fn)
   }) as typeof api.on
-  api.dismissRequest = async () => (chamadas.push('dismissRequest'), null)
+  api.dismissRequest = async () => (calls.push('dismissRequest'), null)
   let actions: AllActions | null = null
   function Capture() {
     actions = useActions()
@@ -30,69 +30,69 @@ async function mount(o: { url?: PlanRequest | null; pendente?: PlanRequest | nul
   }
   render(
     <AppProvider store={store} api={api}>
-      <App initialRequest={o.url} pendingRequest={o.pendente} />
+      <App initialRequest={o.url} pendingRequest={o.pending} />
       <Capture />
     </AppProvider>,
   )
   /** The agent sends the `request` event (null: the pending request left). */
-  const evento = (r: PlanRequest | null) => act(() => listeners.forEach((f) => f(r)))
-  return { api, store, boot, chamadas, evento, acoes: actions! as AllActions }
+  const emitRequest = (r: PlanRequest | null) => act(() => listeners.forEach((f) => f(r)))
+  return { api, store, boot, calls, emitRequest, actions: actions! as AllActions }
 }
 
 afterEach(cleanup)
 
 describe('pending request and modals', () => {
   test('cancelling the bulk confirmation of the pending request discards it in the agent', async () => {
-    const { store, chamadas } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const { store, calls } = await mount({ pending: { ids: ['superpowers'], from: 'link', action: 'remove' } })
     const dialog = await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(store.get().modal).toBeNull())
-    expect(chamadas).toEqual(['dismissRequest'])
+    expect(calls).toEqual(['dismissRequest'])
   })
 
   test('cancelling the roll back version and the app-source plan of the pending request discards it', async () => {
-    const { store, boot, chamadas, evento } = await mount()
+    const { store, boot, calls, emitRequest } = await mount()
     const key = Object.keys(boot.state.previous || {})[0]!
-    evento({ ids: [key], from: 'link', action: 'rollback' })
+    emitRequest({ ids: [key], from: 'link', action: 'rollback' })
     expect(store.get().modal).toMatchObject({ type: 'rollback', request: true })
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(store.get().modal).toBeNull()
-    expect(chamadas).toEqual(['dismissRequest'])
+    expect(calls).toEqual(['dismissRequest'])
 
     // The terminal and the MCP connector request with source app.
-    evento({ ids: ['ollama'], from: 'app' })
+    emitRequest({ ids: ['ollama'], from: 'app' })
     await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', request: true, plan: expect.anything() }))
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(store.get().modal).toBeNull()
-    expect(chamadas).toEqual(['dismissRequest', 'dismissRequest'])
+    expect(calls).toEqual(['dismissRequest', 'dismissRequest'])
   })
 
   test('cancelling the plan that came from the URL does not touch the agent\'s pending request', async () => {
-    const { store, chamadas } = await mount({ url: { ids: ['ollama'], from: 'site' } })
+    const { store, calls } = await mount({ url: { ids: ['ollama'], from: 'site' } })
     await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan' }))
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     await waitFor(() => expect(store.get().modal).toBeNull())
-    expect(chamadas).toEqual([])
+    expect(calls).toEqual([])
   })
 
   test('the pending request left (another window confirmed): its modal closes here; a modal of this window stays', async () => {
-    const { store, evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const { store, emitRequest } = await mount({ pending: { ids: ['superpowers'], from: 'link', action: 'remove' } })
     await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
-    evento(null)
+    emitRequest(null)
     expect(store.get().modal).toBeNull()
 
     act(() => store.set({ modal: { type: 'bulk', action: 'remove', ids: ['superpowers'], from: 'site' } }))
-    evento(null)
+    emitRequest(null)
     expect(store.get().modal).toMatchObject({ type: 'bulk' })
   })
 
   test('a new request with a plan under review: the plan stays, the request waits and opens when the plan closes', async () => {
-    const { store, chamadas, evento, acoes } = await mount()
-    await act(async () => void (await acoes.openPlan(['ollama'], 'app')))
+    const { store, calls, emitRequest, actions } = await mount()
+    await act(async () => void (await actions.openPlan(['ollama'], 'app')))
     const plan = store.get().modal
     expect(plan).toMatchObject({ type: 'plan', plan: expect.anything() })
 
-    evento({ ids: ['superpowers'], from: 'link', action: 'remove' })
+    emitRequest({ ids: ['superpowers'], from: 'link', action: 'remove' })
     expect(store.get().modal).toBe(plan)
     expect(store.get().nextRequest).toMatchObject({ ids: ['superpowers'] })
     expect(await screen.findByText(/Chegou outro pedido/)).toBeTruthy()
@@ -100,36 +100,36 @@ describe('pending request and modals', () => {
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', request: true })
     expect(store.get().nextRequest).toBeNull()
-    expect(chamadas).toEqual([])
+    expect(calls).toEqual([])
   })
 
   test('a new request over the modal of the previous request: closing the previous one does not discard the new one in the agent', async () => {
-    const { store, chamadas, evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const { store, calls, emitRequest } = await mount({ pending: { ids: ['superpowers'], from: 'link', action: 'remove' } })
     await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
-    evento({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
+    emitRequest({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', request: false })
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
-    expect(chamadas).toEqual([])
+    expect(calls).toEqual([])
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'disable', request: true })
   })
 
   test('the request that was waiting leaves the agent (another window confirmed): does not open later', async () => {
-    const { store, evento } = await mount({ url: { ids: ['superpowers'], from: 'site', action: 'remove' }, pendente: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
+    const { store, emitRequest } = await mount({ url: { ids: ['superpowers'], from: 'site', action: 'remove' }, pending: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
     await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
     expect(store.get().nextRequest).toMatchObject({ action: 'disable' })
-    evento(null)
+    emitRequest(null)
     expect(store.get().nextRequest).toBeNull()
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     expect(store.get().modal).toBeNull()
   })
 
   test('the bulk confirmation says where the request came from', async () => {
-    const { evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const { emitRequest } = await mount({ pending: { ids: ['superpowers'], from: 'link', action: 'remove' } })
     const dialog = await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
     expect(within(dialog).getByText(/Pedido vindo de um link/)).toBeTruthy()
     expect(within(dialog).queryByText(/Pedido vindo do site/)).toBeNull()
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
-    evento({ ids: ['playwright-mcp'], from: 'app', action: 'disable' })
+    emitRequest({ ids: ['playwright-mcp'], from: 'app', action: 'disable' })
     expect(within(await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })).getByText(/Pedido vindo do terminal ou do conector/)).toBeTruthy()
   })
 
@@ -166,41 +166,41 @@ describe('pending request and modals', () => {
   })
 
   test('bulk confirmation and roll back version with nothing known warn, and the pending request leaves the agent', async () => {
-    const { store, chamadas, evento } = await mount()
-    evento({ ids: ['nao-existe'], from: 'link', action: 'remove' })
+    const { store, calls, emitRequest } = await mount()
+    emitRequest({ ids: ['nao-existe'], from: 'link', action: 'remove' })
     expect(store.get().modal).toBeNull()
     expect(await screen.findByText(/Não achei no catálogo: nao-existe/)).toBeTruthy()
-    expect(chamadas).toEqual(['dismissRequest'])
+    expect(calls).toEqual(['dismissRequest'])
 
-    evento({ ids: ['superpowers', 'tambem-nao'], from: 'link', action: 'remove' })
+    emitRequest({ ids: ['superpowers', 'tambem-nao'], from: 'link', action: 'remove' })
     expect(store.get().modal).toMatchObject({ type: 'bulk', ids: ['superpowers'] })
     expect(await screen.findByText(/Não achei no catálogo: tambem-nao/)).toBeTruthy()
-    expect(chamadas).toEqual(['dismissRequest'])
+    expect(calls).toEqual(['dismissRequest'])
     act(() => store.set({ modal: null }))
 
-    evento({ ids: ['plugin:sem-versao@x'], from: 'link', action: 'rollback' })
+    emitRequest({ ids: ['plugin:sem-versao@x'], from: 'link', action: 'rollback' })
     expect(store.get().modal).toBeNull()
     expect(await screen.findByText(/Sem versão anterior guardada/)).toBeTruthy()
-    expect(chamadas).toEqual(['dismissRequest', 'dismissRequest'])
+    expect(calls).toEqual(['dismissRequest', 'dismissRequest'])
   })
 
   test('a pending request plan that fails warns and discards the request; the plan of a click in the window does not discard', async () => {
-    const { api, store, chamadas, evento, acoes } = await mount()
+    const { api, store, calls, emitRequest, actions } = await mount()
     api.plan = async () => {
       throw new Error('agente caiu')
     }
-    evento({ ids: ['ollama'], from: 'app' })
-    await waitFor(() => expect(chamadas).toEqual(['dismissRequest']))
+    emitRequest({ ids: ['ollama'], from: 'app' })
+    await waitFor(() => expect(calls).toEqual(['dismissRequest']))
     expect(store.get().modal).toBeNull()
     expect(await screen.findByText('Não consegui montar o plano.')).toBeTruthy()
 
-    await act(async () => void (await acoes.openPlan(['ollama'], 'app')))
+    await act(async () => void (await actions.openPlan(['ollama'], 'app')))
     expect(store.get().modal).toBeNull()
-    expect(chamadas).toEqual(['dismissRequest'])
+    expect(calls).toEqual(['dismissRequest'])
   })
 
   test('the plan that arrives after the person closed does not reopen or replace another modal; the error does not close someone else\'s modal', async () => {
-    const { api, store, acoes } = await mount()
+    const { api, store, actions } = await mount()
     const plan = api.plan.bind(api)
     let release: (fail: boolean) => void = () => undefined
     api.plan = (ids) =>
@@ -209,14 +209,14 @@ describe('pending request and modals', () => {
       })
 
     // Esc while the plan is loading: the response does not reopen the plan.
-    let ready = acoes.openPlan(['ollama'], 'app')
+    let ready = actions.openPlan(['ollama'], 'app')
     expect(store.get().modal).toMatchObject({ type: 'plan', plan: null })
     act(() => fireEvent.keyDown(document, { key: 'Escape' }))
     await act(async () => (release(false), await ready))
     expect(store.get().modal).toBeNull()
 
     // A click outside the box while the plan is loading closes it too, with the same effect (install-plan R3).
-    ready = acoes.openPlan(['ollama'], 'app')
+    ready = actions.openPlan(['ollama'], 'app')
     const backdrop = (await screen.findByRole('dialog')).parentElement!
     act(() => fireEvent.click(backdrop))
     expect(store.get().modal).toBeNull()
@@ -224,7 +224,7 @@ describe('pending request and modals', () => {
     expect(store.get().modal).toBeNull()
 
     // Another modal came in while the plan was loading: the response does not replace it.
-    ready = acoes.openPlan(['ollama'], 'app')
+    ready = actions.openPlan(['ollama'], 'app')
     const other = { type: 'remove' as const, key: 'plugin:superpowers@claude-plugins-official' }
     act(() => store.set({ modal: other }))
     await act(async () => (release(false), await ready))
@@ -232,44 +232,44 @@ describe('pending request and modals', () => {
 
     // And the plan error does not close someone else's modal.
     act(() => store.set({ modal: null }))
-    ready = acoes.openPlan(['ollama'], 'app')
+    ready = actions.openPlan(['ollama'], 'app')
     act(() => store.set({ modal: other }))
     await act(async () => (release(true), await ready))
     expect(store.get().modal).toBe(other)
   })
 
   test('a request for several items waiting for a plan of this window opens afterwards only with what did not become a job', async () => {
-    const { store, evento, acoes } = await mount()
-    await act(async () => void (await acoes.openPlan(['ollama'], 'app')))
-    evento({ ids: ['ollama', 'kokoro'], from: 'app' })
+    const { store, emitRequest, actions } = await mount()
+    await act(async () => void (await actions.openPlan(['ollama'], 'app')))
+    emitRequest({ ids: ['ollama', 'kokoro'], from: 'app' })
     expect(store.get().nextRequest).toMatchObject({ ids: ['ollama', 'kokoro'] })
 
     // The user confirms their plan: the waiting one opens without ollama, which already became a job.
-    await act(async () => void (await acoes.confirmPlan()))
+    await act(async () => void (await actions.confirmPlan()))
     await waitFor(() => expect(store.get().modal).toMatchObject({ type: 'plan', ids: ['kokoro'], request: true }))
     // The agent sends the rest (only kokoro): it is the same request, the modal stays and there is no other warning.
     const plan = store.get().modal
-    evento({ ids: ['kokoro'], from: 'app' })
+    emitRequest({ ids: ['kokoro'], from: 'app' })
     expect(store.get().modal).toBe(plan)
     expect(store.get().nextRequest).toBeNull()
   })
 
   test('the same request again with its modal open: the modal stays the pending one\'s and null closes it', async () => {
     const request: PlanRequest = { ids: ['superpowers'], from: 'link', action: 'remove' }
-    const { store, evento } = await mount({ pendente: request })
+    const { store, emitRequest } = await mount({ pending: request })
     await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
-    evento({ ...request })
+    emitRequest({ ...request })
     expect(store.get().modal).toMatchObject({ type: 'bulk', request: true })
     expect(store.get().nextRequest).toBeNull()
     expect(screen.queryByText(/Chegou outro pedido/)).toBeNull()
-    evento(null)
+    emitRequest(null)
     expect(store.get().modal).toBeNull()
   })
 
   test('the modal of a replaced request closes when another window creates the job it handles', async () => {
-    const { api, store, evento } = await mount({ pendente: { ids: ['superpowers'], from: 'link', action: 'remove' } })
+    const { api, store, emitRequest } = await mount({ pending: { ids: ['superpowers'], from: 'link', action: 'remove' } })
     await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
-    evento({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
+    emitRequest({ ids: ['playwright-mcp'], from: 'link', action: 'disable' })
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'remove', request: false })
 
     // Another window confirmed the previous request: the remove job reaches every window.
@@ -280,9 +280,9 @@ describe('pending request and modals', () => {
   })
 
   test('another window handles part of the request open here: the rest waits without a warning and the modal closes with the job', async () => {
-    const { api, store, evento } = await mount({ pendente: { ids: ['superpowers', 'playwright-mcp'], from: 'link', action: 'remove' } })
+    const { api, store, emitRequest } = await mount({ pending: { ids: ['superpowers', 'playwright-mcp'], from: 'link', action: 'remove' } })
     await screen.findByRole('dialog', { name: /Remover 2 itens\?/ })
-    evento({ ids: ['playwright-mcp'], from: 'link', action: 'remove' })
+    emitRequest({ ids: ['playwright-mcp'], from: 'link', action: 'remove' })
     expect(store.get().modal).toMatchObject({ type: 'bulk', request: false })
     expect(store.get().nextRequest).toMatchObject({ ids: ['playwright-mcp'] })
     expect(screen.queryByText(/Chegou outro pedido/)).toBeNull()
@@ -293,17 +293,17 @@ describe('pending request and modals', () => {
   })
 
   test('confirming the batch of the pending request discards it in the agent before the jobs', async () => {
-    const { api, store, chamadas } = await mount({ pendente: { ids: ['superpowers', 'nao-instalado'], from: 'link', action: 'remove' } })
+    const { api, store, calls } = await mount({ pending: { ids: ['superpowers', 'nao-instalado'], from: 'link', action: 'remove' } })
     const remove = api.remove.bind(api)
-    api.remove = async (key) => (chamadas.push('remove'), remove(key))
+    api.remove = async (key) => (calls.push('remove'), remove(key))
     const dialog = await screen.findByRole('dialog', { name: /Remover 1 item\?/ })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remover 1 item' }))
-    await waitFor(() => expect(chamadas).toEqual(['dismissRequest', 'remove']))
+    await waitFor(() => expect(calls).toEqual(['dismissRequest', 'remove']))
     expect(store.get().modal).toBeNull()
   })
 
   test('a URL request that opens nothing does not hide the agent\'s pending one', async () => {
-    const { store } = await mount({ url: { ids: ['nao-existe'], from: 'site', action: 'remove' }, pendente: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
+    const { store } = await mount({ url: { ids: ['nao-existe'], from: 'site', action: 'remove' }, pending: { ids: ['playwright-mcp'], from: 'link', action: 'disable' } })
     await screen.findByRole('dialog', { name: /Desligar 1 item\?/ })
     expect(store.get().modal).toMatchObject({ type: 'bulk', action: 'disable', request: true })
   })

@@ -25,13 +25,13 @@ const MAIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts
 
 /** Fake command: stores each call and answers that it succeeded. */
 function fake(onCall?: (cmd: string, args: string[]) => void) {
-  const chamadas: { cmd: string; args: string[] }[] = []
+  const calls: { cmd: string; args: string[] }[] = []
   const run: Run = (cmd, args) => {
-    chamadas.push({ cmd, args })
+    calls.push({ cmd, args })
     onCall?.(cmd, args)
     return { status: 0, stdout: '', stderr: '' }
   }
-  return { run, chamadas }
+  return { run, calls }
 }
 
 /** Minimal package for configure to copy the icons. */
@@ -67,16 +67,16 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
 
   it('configure and remove send the script to a fake PowerShell', () => {
     const c = agentPaths('win', tmp())
-    const { run, chamadas } = fake()
+    const { run, calls } = fake()
     const done = configure({ os: 'win', c, node: 'C:\\node.exe', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
-    expect(chamadas).toHaveLength(1)
-    expect(chamadas[0]!.cmd).toBe('powershell.exe')
-    expect(decode(chamadas[0]!.args.at(-1)!)).toContain('HKCU:\\Software\\Classes\\specialist-agent')
+    expect(calls).toHaveLength(1)
+    expect(calls[0]!.cmd).toBe('powershell.exe')
+    expect(decode(calls[0]!.args.at(-1)!)).toContain('HKCU:\\Software\\Classes\\specialist-agent')
     expect(done.join(' ')).toContain('specialist-agent://')
     const r = fake()
     // No real deletion later: the folders are in the test's temp folder, which the test removes itself.
     remove({ os: 'win', c, all: false, run: r.run, eraseLater: () => undefined })
-    expect(decode(r.chamadas[0]!.args.at(-1)!)).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent'")
+    expect(decode(r.calls[0]!.args.at(-1)!)).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent'")
   })
 })
 
@@ -93,23 +93,23 @@ describe('Mac: an applet with "on open location" inside the agent folder', () =>
 
   it('configure compiles, marks the scheme, signs and registers; remove removes the registration and the app', () => {
     const c = agentPaths('mac', tmp())
-    const { run, chamadas } = fake((cmd, args) => {
+    const { run, calls } = fake((cmd, args) => {
       if (cmd === 'osacompile') mkdirSync(join(args[1]!, 'Contents'), { recursive: true })
     })
     const done = configure({ os: 'mac', c, node: '/usr/local/bin/node', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
     const app = appLinkMac(c)
     expect(app.startsWith(c.agent)).toBe(true)
-    const osa = chamadas.find((x) => x.cmd === 'osacompile')!
+    const osa = calls.find((x) => x.cmd === 'osacompile')!
     expect(osa.args.slice(0, 2)).toEqual(['-o', app])
     expect(osa.args).toContain('on open location linkUrl')
-    const plist = chamadas.filter((x) => x.cmd === '/usr/libexec/PlistBuddy').map((x) => x.args[1])
+    const plist = calls.filter((x) => x.cmd === '/usr/libexec/PlistBuddy').map((x) => x.args[1])
     expect(plist).toContain('Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string specialist-agent')
-    expect(chamadas.some((x) => x.cmd === 'codesign' && x.args.includes(app))).toBe(true)
-    expect(chamadas.some((x) => x.cmd.endsWith('lsregister') && x.args[0] === '-f' && x.args[1] === app)).toBe(true)
+    expect(calls.some((x) => x.cmd === 'codesign' && x.args.includes(app))).toBe(true)
+    expect(calls.some((x) => x.cmd.endsWith('lsregister') && x.args[0] === '-f' && x.args[1] === app)).toBe(true)
     expect(done.join(' ')).toContain('specialist-agent://')
     const r = fake()
     remove({ os: 'mac', c, all: false, run: r.run })
-    expect(r.chamadas.some((x) => x.cmd.endsWith('lsregister') && x.args[0] === '-u' && x.args[1] === app)).toBe(true)
+    expect(r.calls.some((x) => x.cmd.endsWith('lsregister') && x.args[0] === '-u' && x.args[1] === app)).toBe(true)
     expect(existsSync(app)).toBe(false)
   })
 
@@ -136,10 +136,10 @@ describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
 
   it('configure writes the .desktop and calls xdg-mime; remove deletes it and cleans mimeapps.list', () => {
     const c = agentPaths('linux', tmp())
-    const { run, chamadas } = fake()
+    const { run, calls } = fake()
     configure({ os: 'linux', c, node: '/usr/bin/node', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, run })
     expect(readFileSync(linkLinux(c), 'utf8')).toContain('x-scheme-handler/specialist-agent')
-    expect(chamadas).toContainEqual({ cmd: 'xdg-mime', args: ['default', 'specialist-agent-link.desktop', 'x-scheme-handler/specialist-agent'] })
+    expect(calls).toContainEqual({ cmd: 'xdg-mime', args: ['default', 'specialist-agent-link.desktop', 'x-scheme-handler/specialist-agent'] })
     mkdirSync(dirname(mimeappsLinux(c)), { recursive: true })
     writeFileSync(mimeappsLinux(c), '[Default Applications]\nx-scheme-handler/specialist-agent=specialist-agent-link.desktop\ntext/html=firefox.desktop\n')
     remove({ os: 'linux', c, all: false, run: fake().run })
@@ -149,10 +149,10 @@ describe('Linux: x-scheme-handler in the user\'s .desktop', () => {
 
   it('with --no-protocol, it does not register', () => {
     const c = agentPaths('linux', tmp())
-    const { run, chamadas } = fake()
+    const { run, calls } = fake()
     configure({ os: 'linux', c, node: '/n', version: '3.2.0', distDir: pkg(), autoStart: false, desktop: false, protocol: false, run })
     expect(existsSync(linkLinux(c))).toBe(false)
-    expect(chamadas.some((x) => x.cmd === 'xdg-mime')).toBe(false)
+    expect(calls.some((x) => x.cmd === 'xdg-mime')).toBe(false)
   })
 })
 

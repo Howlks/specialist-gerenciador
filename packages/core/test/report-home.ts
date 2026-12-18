@@ -59,24 +59,24 @@ export function createReportHome() {
       SessionStart: [{ hooks: [{ type: 'command', command: `node ${join(f.home, 'scripts', 'start.js')}` }] }],
     },
   })
-  write(join(f.projeto, '.claude', 'settings.json'), { hooks: { PostToolUse: [{ matcher: 'Write', hooks: [{ type: 'command', command: `node ${join(f.projeto, 'lint.js')}` }] }] } })
-  write(join(f.projeto, '.claude', 'settings.local.json'), { permissions: { allow: ['Bash(*)', `Read(${join(f.projeto, 'docs')}/**)`] } })
-  const managed = join(f.raiz, 'managed', 'managed-settings.json')
+  write(join(f.project, '.claude', 'settings.json'), { hooks: { PostToolUse: [{ matcher: 'Write', hooks: [{ type: 'command', command: `node ${join(f.project, 'lint.js')}` }] }] } })
+  write(join(f.project, '.claude', 'settings.local.json'), { permissions: { allow: ['Bash(*)', `Read(${join(f.project, 'docs')}/**)`] } })
+  const managed = join(f.root, 'managed', 'managed-settings.json')
   write(managed, { permissions: { ask: ['WebFetch(domain:example.test)'] }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'audit-log' }] }] } })
   return { ...f, managed }
 }
 
 export type ReportHome = ReturnType<typeof createReportHome>
 
-export const reportController = (f: ReportHome, catalog: Catalog | null = reportCatalog(), project: string | null = f.projeto) =>
+export const reportController = (f: ReportHome, catalog: Catalog | null = reportCatalog(), project: string | null = f.project) =>
   createContextController({ home: f.home, project, env: {}, os: 'linux', catalog, managedSettings: [f.managed] })
 
 /** Every output of the report: text and Markdown in the current language and in both languages, and JSON. */
 export const allOutputs = (r: SecurityReport) => [securityReportText(r), securityReportMarkdown(r), securityReportJson(r), reportMarkdown(r, 'pt'), reportMarkdown(r, 'en')]
 
 /** No secret value, no home folder and no project folder spelled out, in any output (R5). */
-export function expectNothingPrivate(texts: readonly string[], f: { home: string; projeto: string }) {
-  const paths = [f.home, f.projeto].flatMap((p) => [p, p.replace(/\\/g, '/'), p.replace(/\\/g, '\\\\')])
+export function expectNothingPrivate(texts: readonly string[], f: { home: string; project: string }) {
+  const paths = [f.home, f.project].flatMap((p) => [p, p.replace(/\\/g, '/'), p.replace(/\\/g, '\\\\')])
   for (const text of texts) {
     for (const s of SECRETS) expect(text).not.toContain(s)
     for (const p of paths) expect(text).not.toContain(p)

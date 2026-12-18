@@ -69,13 +69,13 @@ function fakeOldAgent(pid = PID): Promise<number> {
   })
 }
 
-function fakeHome(porta: number, withToken = true) {
+function fakeHome(port: number, withToken = true) {
   const home = tempFolder('sa-cli-abrir-')
   const c = agentPaths('linux', home)
   mkdirSync(c.agent, { recursive: true })
   writeFileSync(c.launcher, '// x')
   writeFileSync(c.current, '{"version":"2.0.0"}')
-  writeFileSync(c.state, JSON.stringify(withToken ? { token: TOKEN, port: porta, pid: PID } : { port: porta, pid: PID }))
+  writeFileSync(c.state, JSON.stringify(withToken ? { token: TOKEN, port, pid: PID } : { port, pid: PID }))
   return { home, c }
 }
 
@@ -131,12 +131,12 @@ describe('remove with a running agent that does not shut down', () => {
 
 describe('the secret code only goes to whoever the state names (#130)', () => {
   it('another process on the port (pid different from the state) is not the agent and never gets the code', async () => {
-    const porta = await fakeAgent('1.0.0', 0, 7)
-    const { home, c } = fakeHome(porta) // the state names this process; the one answering is pid 7
+    const port = await fakeAgent('1.0.0', 0, 7)
+    const { home, c } = fakeHome(port) // the state names this process; the one answering is pid 7
     authorizations.length = 0
     expect(await agentFromState(c.state)).toBeNull()
     expect(await askAgent(c, ['x'])).toBe(false)
-    const target = { port: porta, token: TOKEN, pid: PID }
+    const target = { port, token: TOKEN, pid: PID }
     await expect(callAgent(target, '/api/request', { ids: ['x'] })).rejects.toThrow()
     // Whoever is on the port is not the agent: it gets nothing, and stopping counts only when the state's process ends (R28).
     let rounds = 0
@@ -154,28 +154,28 @@ describe('the secret code only goes to whoever the state names (#130)', () => {
   })
 
   it('a state without a pid (or without a code) names no one', async () => {
-    const porta = await fakeAgent('1.0.0')
-    const { c } = fakeHome(porta, false)
+    const port = await fakeAgent('1.0.0')
+    const { c } = fakeHome(port, false)
     expect(await agentFromState(c.state)).toBeNull()
-    writeFileSync(c.state, JSON.stringify({ token: TOKEN, port: porta }))
+    writeFileSync(c.state, JSON.stringify({ token: TOKEN, port }))
     expect(await agentFromState(c.state)).toBeNull()
   })
 
   it('the port comes from the state and the pid matches: it is the user\'s agent', async () => {
-    const porta = await fakeAgent('2.0.0')
-    const { c } = fakeHome(porta)
-    expect(await agentFromState(c.state)).toMatchObject({ port: porta, token: TOKEN, pid: PID, health: { version: '2.0.0' } })
+    const port = await fakeAgent('2.0.0')
+    const { c } = fakeHome(port)
+    expect(await agentFromState(c.state)).toMatchObject({ port, token: TOKEN, pid: PID, health: { version: '2.0.0' } })
     authorizations.length = 0
     expect(await askAgent(c, ['x'])).toBe(true)
     expect(authorizations).toEqual([`Bearer ${TOKEN}`])
   })
 
   it('waitForAgent follows the state: the port the agent wrote later is the one that counts', async () => {
-    const porta = await fakeAgent('2.0.0')
-    const { c } = fakeHome(porta)
-    writeFileSync(c.state, JSON.stringify({ token: TOKEN, port: porta + 1, pid: PID })) // wrong port at first
-    setTimeout(() => writeFileSync(c.state, JSON.stringify({ token: TOKEN, port: porta, pid: PID })), 400)
-    expect((await waitForAgent(c.state, 5000))?.port).toBe(porta)
+    const port = await fakeAgent('2.0.0')
+    const { c } = fakeHome(port)
+    writeFileSync(c.state, JSON.stringify({ token: TOKEN, port: port + 1, pid: PID })) // wrong port at first
+    setTimeout(() => writeFileSync(c.state, JSON.stringify({ token: TOKEN, port, pid: PID })), 400)
+    expect((await waitForAgent(c.state, 5000))?.port).toBe(port)
   })
 })
 

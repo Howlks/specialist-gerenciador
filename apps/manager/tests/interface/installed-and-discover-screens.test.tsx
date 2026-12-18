@@ -215,9 +215,9 @@ describe('"Atualizar tudo" counts only what can update (item 6)', () => {
 describe('popular suggestions (item 7)', () => {
   const item = (id: string, gh: Record<string, unknown> = {}) => ({ id, cats: [], gh: { stars: 1000, ...gh } }) as unknown as CatalogItem
   test('an archived popular item or one that does not run on the PC is not suggested', () => {
-    const itens = [item('superpowers', { archived: true }), item('frontend-design'), item('anthropic-skills'), item('claude-hud')]
-    const byId = Object.fromEntries(itens.map((m) => [m.id, m]))
-    const r = suggestions({ items: itens, packs: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
+    const items = [item('superpowers', { archived: true }), item('frontend-design'), item('anthropic-skills'), item('claude-hud')]
+    const byId = Object.fromEntries(items.map((m) => [m.id, m]))
+    const r = suggestions({ items, packs: [] } as never, byId, new Set(), (m) => m.id !== 'frontend-design')
     expect(r.map((s) => s.item.id)).toEqual(['anthropic-skills', 'claude-hud'])
     expect(r.every((s) => s.why === 'popular')).toBe(true)
   })
@@ -243,14 +243,14 @@ describe('queue cleared in another window (item 8)', () => {
 
 describe('notifications switch in Ajustes (item 2)', () => {
   async function renderScreen(notify: boolean) {
-    const salvos: Partial<Settings>[] = []
+    const saved: Partial<Settings>[] = []
     const m = await setup({}, {})
     const initial = m.store.get()
     m.store.set({ settings: { ...initial.settings, notify } })
     const api = {
       ...m.api,
       settings: async (patch: Partial<Settings>) => {
-        salvos.push(patch)
+        saved.push(patch)
         return { settings: { ...m.store.get().settings, ...patch }, lang: 'pt' as const, paths: m.store.get().paths }
       },
     } as SaApi
@@ -259,72 +259,72 @@ describe('notifications switch in Ajustes (item 2)', () => {
         <SettingsBody />
       </AppProvider>,
     )
-    const chave = () => screen.getByRole('switch', { name: 'Avisar quando uma tarefa terminar' })
-    return { salvos, chave, store: m.store }
+    const notifySwitch = () => screen.getByRole('switch', { name: 'Avisar quando uma tarefa terminar' })
+    return { saved, notifySwitch, store: m.store }
   }
 
   test('with the browser blocking, does not turn on and says where to allow it', async () => {
     permission = 'denied'
-    const { salvos, chave } = await renderScreen(false)
+    const { saved, notifySwitch } = await renderScreen(false)
     expect(screen.getByText(/O navegador bloqueou os avisos/)).toBeTruthy()
-    fireEvent.click(chave())
+    fireEvent.click(notifySwitch())
     expect(ask).not.toHaveBeenCalled()
-    expect(salvos).toEqual([])
-    expect(chave().getAttribute('aria-checked')).toBe('false')
+    expect(saved).toEqual([])
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('false')
   })
 
   test('on but blocked in the browser: shows off, with the reason', async () => {
     permission = 'denied'
-    const { chave } = await renderScreen(true)
-    expect(chave().getAttribute('aria-checked')).toBe('false')
+    const { notifySwitch } = await renderScreen(true)
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('false')
     expect(screen.getByText(/clique no cadeado/)).toBeTruthy()
   })
 
   test('the person refuses the request: the switch stays off and the screen explains', async () => {
     response = 'denied'
-    const { salvos, chave } = await renderScreen(false)
+    const { saved, notifySwitch } = await renderScreen(false)
     await act(async () => {
-      fireEvent.click(chave())
+      fireEvent.click(notifySwitch())
     })
     expect(ask).toHaveBeenCalledTimes(1)
-    expect(salvos).toEqual([])
-    expect(chave().getAttribute('aria-checked')).toBe('false')
+    expect(saved).toEqual([])
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('false')
     expect(screen.getByText(/O navegador bloqueou os avisos/)).toBeTruthy()
   })
 
   test('the person allows: the setting turns on', async () => {
-    const { salvos, chave } = await renderScreen(false)
+    const { saved, notifySwitch } = await renderScreen(false)
     await act(async () => {
-      fireEvent.click(chave())
+      fireEvent.click(notifySwitch())
     })
     expect(ask).toHaveBeenCalledTimes(1)
-    expect(salvos).toEqual([{ notify: true }])
-    expect(chave().getAttribute('aria-checked')).toBe('true')
+    expect(saved).toEqual([{ notify: true }])
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('true')
   })
 
   test('on and blocked, the person allows through the padlock: the first click turns on, without saving off', async () => {
     permission = 'denied'
-    const { salvos, chave } = await renderScreen(true)
-    expect(chave().getAttribute('aria-checked')).toBe('false')
+    const { saved, notifySwitch } = await renderScreen(true)
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('false')
     permission = 'granted'
     await act(async () => {
-      fireEvent.click(chave())
+      fireEvent.click(notifySwitch())
     })
-    expect(salvos).not.toContainEqual({ notify: false })
+    expect(saved).not.toContainEqual({ notify: false })
     expect(ask).not.toHaveBeenCalled()
-    expect(chave().getAttribute('aria-checked')).toBe('true')
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('true')
     expect(screen.queryByText(/O navegador bloqueou os avisos/)).toBeNull()
   })
 
   test('on and blocked, the permission goes back to "ask": the click asks and turns on if the person allows', async () => {
     permission = 'denied'
-    const { salvos, chave } = await renderScreen(true)
+    const { saved, notifySwitch } = await renderScreen(true)
     permission = 'default'
     await act(async () => {
-      fireEvent.click(chave())
+      fireEvent.click(notifySwitch())
     })
     expect(ask).toHaveBeenCalledTimes(1)
-    expect(salvos).not.toContainEqual({ notify: false })
-    expect(chave().getAttribute('aria-checked')).toBe('true')
+    expect(saved).not.toContainEqual({ notify: false })
+    expect(notifySwitch().getAttribute('aria-checked')).toBe('true')
   })
 })

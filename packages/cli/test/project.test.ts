@@ -48,7 +48,7 @@ function catalogWith(changes: Record<string, Record<string, unknown>> = {}): Cat
   }
   return copy
 }
-const withSeg = (id: string, security: Record<string, unknown>) => ({ [id]: { security: { ...(realCatalog.items.find((x) => x.id === id)!.security as object), ...security } } })
+const withSecurity = (id: string, security: Record<string, unknown>) => ({ [id]: { security: { ...(realCatalog.items.find((x) => x.id === id)!.security as object), ...security } } })
 
 /**
  * Claude Code with the superpowers plugin at commit C, the roblox skill (a skilldir clone at commit B), the caveman
@@ -205,7 +205,7 @@ describe('project: seals and advanced use (R10)', () => {
     const h = fakeHome()
     manifest(h, { version: 1, items: ['context7'] })
     const text = output()
-    expect(await run(h, { yes: true, advanced: true }, catalogWith(withSeg('context7', { level: 'risk' })))).toBe(1)
+    expect(await run(h, { yes: true, advanced: true }, catalogWith(withSecurity('context7', { level: 'risk' })))).toBe(1)
     expect(execute).not.toHaveBeenCalled()
     expect(agent).not.toHaveBeenCalled()
     expect(text()).toMatch(/selo risco/)
@@ -226,7 +226,7 @@ describe('project: the analyzed commit (R21)', () => {
     const h = fakeHome()
     manifest(h, { version: 1, items: [`claude-motion@${E}`] })
     const text = output()
-    const code = await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: F })))
+    const code = await run(h, { yes: true }, catalogWith(withSecurity('claude-motion', { commit: F })))
     expect(code, text()).toBe(0)
     expect(text()).toMatch(/claude-motion: manifesto pede eeeeeee, analisado fffffff/)
     expect(execute).toHaveBeenCalledTimes(1)
@@ -238,7 +238,7 @@ describe('project: the analyzed commit (R21)', () => {
     manifest(h, { version: 1, items: [`claude-motion@${E}`] })
     const text = output()
     // Without the analyzed commit, whatever the daily scan wrote in the catalog.
-    expect(await run(h, { yes: true }, catalogWith(withSeg('claude-motion', { commit: undefined })))).toBe(0)
+    expect(await run(h, { yes: true }, catalogWith(withSecurity('claude-motion', { commit: undefined })))).toBe(0)
     expect(text()).toMatch(/claude-motion: sem commit analisado/)
     expect(execute).toHaveBeenCalledTimes(1)
   })
@@ -288,7 +288,7 @@ describe('project --check (R9, R18)', () => {
   it('reads only the file: an invalid item, a risco seal and a commit other than the analyzed one', async () => {
     const h = fakeHome()
     manifest(h, { version: 1, items: ['not-in-catalog', 'context7', `roblox@${A}`] })
-    const catalog = catalogWith({ ...withSeg('context7', { level: 'risk' }), ...withSeg('roblox', { commit: F }) })
+    const catalog = catalogWith({ ...withSecurity('context7', { level: 'risk' }), ...withSecurity('roblox', { commit: F }) })
     const text = output()
     const code = await project({ check: true }, { folder: h.folder, catalog, controller: () => { throw new Error('the machine was read') } })
     expect(code).toBe(1)

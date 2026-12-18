@@ -20,7 +20,7 @@ describe('install --ai', { timeout: 120000 }, () => {
   it('--dry-run shows the destination and the AI of each item, and changes nothing', () => {
     const f = createFakeHome()
     const before = snapshot(f.home)
-    const r = run(f.home, f.projeto, 'install', 'supabase-mcp', 'superpowers', '--ai', 'cursor', '--dry-run')
+    const r = run(f.home, f.project, 'install', 'supabase-mcp', 'superpowers', '--ai', 'cursor', '--dry-run')
     expect(r.code).toBe(0)
     expect(r.out).toContain('Destino: Cursor')
     expect(r.out).toMatch(/Supabase MCP {2}supabase-mcp · Cursor/)
@@ -28,12 +28,12 @@ describe('install --ai', { timeout: 120000 }, () => {
     expect(r.out).toMatch(/superpowers · Cursor: Sem receita para o Cursor: só no Claude Code/i)
     expect(r.out).not.toContain('Claude Code ✗')
     expect(snapshot(f.home)).toEqual(before)
-    expect(run(f.home, f.projeto, 'install', 'supabase-mcp', '--dry-run').out).toContain('Destino: Claude Code')
+    expect(run(f.home, f.project, 'install', 'supabase-mcp', '--dry-run').out).toContain('Destino: Claude Code')
   })
 
   it('all is a usage error and a missing AI exits with 1 before the plan, with its folder', () => {
     const f = createFakeHome()
-    const all = run(f.home, f.projeto, 'install', 'supabase-mcp', '--ai', 'all', '--dry-run')
+    const all = run(f.home, f.project, 'install', 'supabase-mcp', '--ai', 'all', '--dry-run')
     expect(all.code).toBe(1)
     expect(all.err).toContain('uma IA de cada vez')
     const bare = join(tempFolder('sa-sem-ia-'), 'home')
@@ -50,17 +50,17 @@ describe('install --ai', { timeout: 120000 }, () => {
   it('--yes registers the connector in Cursor and Codex, and an existing key stays as it is', () => {
     const f = createFakeHome()
     const claudeJson = readFileSync(join(f.home, '.claude.json'), 'utf8')
-    const cursor = run(f.home, f.projeto, 'install', 'supabase-mcp', '--ai', 'cursor', '--yes')
+    const cursor = run(f.home, f.project, 'install', 'supabase-mcp', '--ai', 'cursor', '--yes')
     expect(cursor.code).toBe(0)
     expect(cursor.out).toContain('Registrei supabase em')
     const mcp = JSON.parse(readFileSync(join(f.home, '.cursor', 'mcp.json'), 'utf8'))
     expect(mcp.mcpServers).toEqual({ figma: { url: 'https://mcp.figma.com/mcp' }, supabase: { url: 'https://mcp.supabase.com/mcp' } })
 
-    const again = run(f.home, f.projeto, 'install', 'supabase-mcp', '--ai', 'cursor', '--yes')
+    const again = run(f.home, f.project, 'install', 'supabase-mcp', '--ai', 'cursor', '--yes')
     expect(again.code).toBe(0)
     expect(again.out).toContain('supabase já existe em')
 
-    const codex = run(f.home, f.projeto, 'install', 'supabase-mcp', '--ai', 'codex', '--yes')
+    const codex = run(f.home, f.project, 'install', 'supabase-mcp', '--ai', 'codex', '--yes')
     expect(codex.code).toBe(0)
     const toml = readFileSync(join(f.home, '.codex', 'config.toml'), 'utf8')
     expect(toml).toContain('[mcp_servers.supabase]')

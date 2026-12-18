@@ -260,13 +260,13 @@ test("packages: a rescanned repository that no longer cites a package drops its 
   assert.deepEqual(rescanRecord(before, { findings: [], pacotes: [] }, { ...opts, cited: [{ eco: "npm", nome: "bad-pkg" }] }).findings, [old], "an install command still cites it");
   assert.deepEqual(rescanRecord(before, { erro: "clone" }, opts), { checkedAt: "2026-11-14", erro: "clone", findings: [old, kept], pacotes: before.pacotes }, "nothing was read: all stay");
   // The package check visits a repository with no package left when its record still carries package findings, and clears them.
-  const itens = [{ id: "a", repo: "o/a", i: { t: "cmd", c: ["claude plugin install a@a"] } }, { id: "b", repo: "o/b", i: { t: "cmd", c: ["claude plugin install b@b"] } }];
+  const items = [{ id: "a", repo: "o/a", i: { t: "cmd", c: ["claude plugin install a@a"] } }, { id: "b", repo: "o/b", i: { t: "cmd", c: ["claude plugin install b@b"] } }];
   const records = { "o/a": { checkedAt: "2026-11-14", findings: [old], pacotes: [] }, "o/b": { checkedAt: "2026-11-14", findings: [code], pacotes: [] } };
-  const byRepo = packagesByRepo(itens, records);
+  const byRepo = packagesByRepo(items, records);
   assert.deepEqual([...byRepo.keys()], ["o/a"], "a repository with no package and no package finding is skipped");
   assert.deepEqual(withPackageFindings(records["o/a"], [], [], byRepo.get("o/a")).record.findings, []);
   // With --so, every item of the selected repository counts: another item's install command keeps its package.
-  const shared = [itens[0], { id: "a2", repo: "o/a", i: { t: "cmd", c: ["claude mcp add x -- npx -y bad-pkg"] } }];
+  const shared = [items[0], { id: "a2", repo: "o/a", i: { t: "cmd", c: ["claude mcp add x -- npx -y bad-pkg"] } }];
   assert.deepEqual(packagesByRepo(shared, records, new Set(["a"])).get("o/a").map((p) => p.nome), ["bad-pkg"]);
 });
 // ---------- released commit (security-phase-2 R1, R17) ----------
@@ -482,7 +482,7 @@ test("run: the skip check and the release step over every record, read or skippe
   assert.equal(shouldSkip(stored, null, { rules: 3 }), false, "ls-remote did not answer");
   assert.equal(shouldSkip({ ...stored, commit: C1.slice(0, 12) }, C1, { rules: 3 }), false, "a 12-hex record is read again");
   // R20: a repository not read today still releases on the 7th day; an official one, the same day.
-  const itens = [
+  const items = [
     { id: "a", repo: "o/a", kind: "skill" },
     { id: "b", repo: "o/b", kind: "plugin" },
     { id: "b2", repo: "o/b", kind: "plugin", official: 1 },
@@ -493,14 +493,14 @@ test("run: the skip check and the release step over every record, read or skippe
     "o/b": withReading({}, reading(C2), "2026-11-08"),
     "o/c": withReading(withReading(releaseRecord(withReading({}, reading(C1), "2026-10-20"), { today: "2026-10-27" }), reading(C2), "2026-10-29"), reading(C3, [alert]), "2026-11-01"),
   };
-  const run = releaseAll(records, itens, { today: "2026-11-08" });
+  const run = releaseAll(records, items, { today: "2026-11-08" });
   assert.equal(run.repos["o/a"].released.commit, C1, "skipped today, released on the 7th day");
   assert.equal(run.repos["o/b"].released.commit, C2, "an official item of the repository: the same day");
   assert.equal(run.repos["o/c"].released.commit, C2, "C3 is held");
   assert.deepEqual(run.log, [`>  o/a · liberado ${C1.slice(0, 7)}`, `>  o/b · liberado ${C2.slice(0, 7)}`, `>  o/c · liberado ${C2.slice(0, 7)}`, `>  o/c · retido ${C3.slice(0, 7)} (injecao SKILL.md)`]);
-  assert.equal(releaseAll(records, itens, { today: "2026-11-07" }).repos["o/a"].released, undefined, "6 days: not yet");
+  assert.equal(releaseAll(records, items, { today: "2026-11-07" }).repos["o/a"].released, undefined, "6 days: not yet");
   // The `release` of a review of one of the repository's items ends the hold.
-  assert.equal(releaseAll(records, itens, { today: "2026-11-08", review: { c: { level: "ok", note: "conferido", release: [C3] } } }).repos["o/c"].released.commit, C3);
+  assert.equal(releaseAll(records, items, { today: "2026-11-08", review: { c: { level: "ok", note: "conferido", release: [C3] } } }).repos["o/c"].released.commit, C3);
 });
 
 // ---------- every item, what is not read and the change summary (catalog-security R4, R9, R22 to R27) ----------
@@ -754,10 +754,10 @@ test("changes: a released commit that moves keeps a summary against the previous
   assert.deepEqual(changedScripts("package.json", JSON.stringify({ scripts: { build: "tsc", test: "x" } }), JSON.stringify({ scripts: { build: "tsc -b", test: "x", postinstall: "node i.js" } })), [{ file: "package.json", name: "build" }, { file: "package.json", name: "postinstall" }]);
   assert.deepEqual(changedScripts("a/package.json", null, JSON.stringify({ scripts: { prepare: "husky" } })), [{ file: "a/package.json", name: "prepare" }], "a new package.json: every script is new");
   // Read with different rules, the two commits' findings are not compared: a finding only the new rules see is not news.
-  const binario = { id: "binario", level: "info", file: "a.exe" };
+  const binary = { id: "binario", level: "info", file: "a.exe" };
   let mixed = releaseRecord(rescanRecord(null, { commit: C1, files: 3, filesSha256: "a".repeat(64), findings: [], pacotes: [] }, { today: "2026-11-01", rules: 3 }), { today: "2026-11-08" });
   assert.equal(mixed.released.regras, 3, "each reading records its rules");
-  mixed = rescanRecord(mixed, { commit: C2, files: 3, filesSha256: "b".repeat(64), findings: [binario], pacotes: [] }, { today: "2026-11-09", rules: 4 });
+  mixed = rescanRecord(mixed, { commit: C2, files: 3, filesSha256: "b".repeat(64), findings: [binary], pacotes: [] }, { today: "2026-11-09", rules: 4 });
   mixed = releaseRecord(mixed, { today: "2026-11-16" });
   assert.deepEqual(mixed.released.changes, { from: C1, at: "2026-11-16", findings: [], rulesChanged: true });
 });

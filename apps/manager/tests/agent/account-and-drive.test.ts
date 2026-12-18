@@ -20,15 +20,15 @@ vi.mock('node:fs', async (original) => {
 
 const STORED = JSON.stringify({ refreshToken: 'r1', user: { id: 'u1', email: 'ana@exemplo.com', name: 'Ana' } })
 
-/** Fake Google and Drive. With `recusar`, the Drive answers 401 to everything, even with the freshly renewed token. */
+/** Fake Google and Drive. With `refuse`, the Drive answers 401 to everything, even with the freshly renewed token. */
 function google() {
-  const g = { recusar: false, listagens: 0, renovacoes: 0, revogados: 0 }
+  const g = { refuse: false, listings: 0, renewals: 0, revoked: 0 }
   const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'Content-Type': 'application/json' } })
   const fetch = (async (url: string, init?: RequestInit) => {
-    if (url === URLS.token) return (g.renovacoes++, json({ access_token: `a${g.renovacoes}`, expires_in: 3600 }))
-    if (url === URLS.revoke) return (g.revogados++, new Response(null, { status: 200 }))
-    if (g.recusar) return new Response(null, { status: 401 })
-    if (url.startsWith(`${URLS.files}?`)) return (g.listagens++, json({ files: [{ id: 'f1' }] }))
+    if (url === URLS.token) return (g.renewals++, json({ access_token: `a${g.renewals}`, expires_in: 3600 }))
+    if (url === URLS.revoke) return (g.revoked++, new Response(null, { status: 200 }))
+    if (g.refuse) return new Response(null, { status: 401 })
+    if (url.startsWith(`${URLS.files}?`)) return (g.listings++, json({ files: [{ id: 'f1' }] }))
     if (url.startsWith(`${URLS.files}/f1?alt=media`)) return json(emptyProfile())
     if (init?.method === 'DELETE') return new Response(null, { status: 204 })
     return json({ id: 'f1' })
@@ -37,28 +37,28 @@ function google() {
 }
 
 /**
- * With `leituraFalha`, the vault pretends the read failed (EBUSY, EPERM) and throws, like `vault.ts`. With
- * `apagarFalha`, deleting it throws, like `apagar` when the file is still there.
+ * With `readFails`, the vault pretends the read failed (EBUSY, EPERM) and throws, like `vault.ts`. With
+ * `deleteFails`, deleting it throws, like `apagar` when the file is still there.
  */
-function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string | null, leituraFalha: false, apagarFalha: false }, entries: Entry[] = []) {
-  const local = { perfil: emptyProfile() as Profile, limpou: 0 }
+function setup(fetch: typeof globalThis.fetch, vault = { value: STORED as string | null, readFails: false, deleteFails: false }, entries: Entry[] = []) {
+  const local = { profile: emptyProfile() as Profile, cleared: 0 }
   const deps: AccountDeps = {
     clientId: 'cliente',
     clientSecret: 'segredo',
     vault: {
       read: async () => {
-        if (cofre.leituraFalha) throw Object.assign(new Error('EBUSY: account.json'), { code: 'EBUSY' })
-        return cofre.valor
+        if (vault.readFails) throw Object.assign(new Error('EBUSY: account.json'), { code: 'EBUSY' })
+        return vault.value
       },
       write: async (v) => {
-        if (v === null && cofre.apagarFalha) throw Object.assign(new Error('EBUSY: account.json'), { code: 'EBUSY' })
-        cofre.valor = v
+        if (v === null && vault.deleteFails) throw Object.assign(new Error('EBUSY: account.json'), { code: 'EBUSY' })
+        vault.value = v
       },
     },
     local: {
-      read: () => local.perfil,
-      write: (p: Profile) => void (local.perfil = p),
-      clear: () => void ((local.perfil = emptyProfile()), local.limpou++),
+      read: () => local.profile,
+      write: (p: Profile) => void (local.profile = p),
+      clear: () => void ((local.profile = emptyProfile()), local.cleared++),
       deviceId: () => 'pc-teste-1',
     } as never,
     fetch,
@@ -68,8 +68,8 @@ function setup(fetch: typeof globalThis.fetch, cofre = { valor: STORED as string
     knownItem: () => true,
     emit: () => undefined,
   }
-  const conta = createAccount(deps)
-  return { conta, cofre, local }
+  const account = createAccount(deps)
+  return { account, vault, local }
 }
 
 const accounts: { stop(): void }[] = []
@@ -81,134 +81,134 @@ afterEach(() => {
 describe('Google account and Drive (#139)', () => {
   test('Drive refuses twice (401) even after refreshing: signs out, deletes the vault without revoking at Google and the next start stays signed out (R3, R12)', async () => {
     const { g, fetch } = google()
-    g.recusar = true
-    const { conta, cofre, local } = setup(fetch)
-    accounts.push(conta)
-    await conta.start()
-    expect(g.renovacoes).toBe(2)
-    expect(conta.get()).toMatchObject({ user: null, chosen: [], error: 'signed-out', busy: null })
-    expect(cofre.valor).toBeNull()
-    expect(g.revogados).toBe(0)
-    expect(local.limpou).toBe(0)
+    g.refuse = true
+    const { account, vault, local } = setup(fetch)
+    accounts.push(account)
+    await account.start()
+    expect(g.renewals).toBe(2)
+    expect(account.get()).toMatchObject({ user: null, chosen: [], error: 'signed-out', busy: null })
+    expect(vault.value).toBeNull()
+    expect(g.revoked).toBe(0)
+    expect(local.cleared).toBe(0)
     // Next start, with the same vault: nobody signed in.
-    const after = setup(fetch, cofre)
-    accounts.push(after.conta)
-    await after.conta.start()
-    expect(after.conta.get().user).toBeNull()
+    const after = setup(fetch, vault)
+    accounts.push(after.account)
+    await after.account.start()
+    expect(after.account.get().user).toBeNull()
   })
 
   test('unreadable vault on refresh (sem-login without asking Google): leaves only the state and does not delete the vault (R12)', async () => {
     const { g, fetch } = google()
-    const { conta, cofre } = setup(fetch)
-    accounts.push(conta)
-    await conta.start()
-    expect(conta.get().user?.name).toBe('Ana')
+    const { account, vault } = setup(fetch)
+    accounts.push(account)
+    await account.start()
+    expect(account.get().user?.name).toBe('Ana')
     // The Drive asks for a new token (401) and the vault read fails once.
-    g.recusar = true
-    cofre.leituraFalha = true
-    await conta.sync()
+    g.refuse = true
+    vault.readFails = true
+    await account.sync()
     // The vault is still there: Google ended nothing, so the card does not say it did (R19).
-    expect(conta.get()).toMatchObject({ user: null, error: 'signed-out', busy: null, ended: false })
-    expect(cofre.valor).toBe(STORED)
-    expect(g.revogados).toBe(0)
+    expect(account.get()).toMatchObject({ user: null, error: 'signed-out', busy: null, ended: false })
+    expect(vault.value).toBe(STORED)
+    expect(g.revoked).toBe(0)
     // The read comes back and the next start is still signed in.
-    g.recusar = false
-    cofre.leituraFalha = false
-    const after = setup(fetch, cofre)
-    accounts.push(after.conta)
-    await after.conta.start()
-    expect(after.conta.get().user?.name).toBe('Ana')
+    g.refuse = false
+    vault.readFails = false
+    const after = setup(fetch, vault)
+    accounts.push(after.account)
+    await after.account.start()
+    expect(after.account.get().user?.name).toBe('Ana')
   })
 
   test('"Apagar meus dados do Drive" with access refused: signs out and deletes the vault, without deleting the local profile (R13)', async () => {
     const { g, fetch } = google()
-    const { conta, cofre, local } = setup(fetch)
-    accounts.push(conta)
-    await conta.start()
-    expect(conta.get().user?.name).toBe('Ana')
-    g.recusar = true
-    const state = await conta.erase()
+    const { account, vault, local } = setup(fetch)
+    accounts.push(account)
+    await account.start()
+    expect(account.get().user?.name).toBe('Ana')
+    g.refuse = true
+    const state = await account.erase()
     expect(state).toMatchObject({ user: null, chosen: [], error: 'signed-out', busy: null })
-    expect(cofre.valor).toBeNull()
-    expect(g.revogados).toBe(0)
-    expect(local.limpou).toBe(0)
+    expect(vault.value).toBeNull()
+    expect(g.revoked).toBe(0)
+    expect(local.cleared).toBe(0)
   })
 
   test('"Apagar" with another error (network): stays signed in, with the vault, and the error shows (R13)', async () => {
     const { fetch } = google()
     let offline = false
     const failing = ((url: string, init?: RequestInit) => (offline ? Promise.reject(new Error('sem rede')) : fetch(url, init))) as typeof globalThis.fetch
-    const { conta, cofre } = setup(failing)
-    accounts.push(conta)
-    await conta.start()
+    const { account, vault } = setup(failing)
+    accounts.push(account)
+    await account.start()
     offline = true
-    expect(await conta.erase()).toMatchObject({ user: { name: 'Ana' }, error: 'network', busy: null })
-    expect(cofre.valor).toBe(STORED)
+    expect(await account.erase()).toMatchObject({ user: { name: 'Ana' }, error: 'network', busy: null })
+    expect(vault.value).toBe(STORED)
   })
 
   test('"Sair" signs out only this computer: deletes the vault and the local profile without revoking at Google; "Apagar" revokes (R3, R13)', async () => {
     const { g, fetch } = google()
-    const { conta, cofre, local } = setup(fetch)
-    accounts.push(conta)
-    await conta.start()
-    expect(await conta.signOut()).toMatchObject({ user: null, chosen: [], error: null, busy: null })
-    expect(cofre.valor).toBeNull()
-    expect(local.limpou).toBe(1)
-    expect(g.revogados).toBe(0)
+    const { account, vault, local } = setup(fetch)
+    accounts.push(account)
+    await account.start()
+    expect(await account.signOut()).toMatchObject({ user: null, chosen: [], error: null, busy: null })
+    expect(vault.value).toBeNull()
+    expect(local.cleared).toBe(1)
+    expect(g.revoked).toBe(0)
     const again = setup(fetch)
-    accounts.push(again.conta)
-    await again.conta.start()
-    expect(await again.conta.erase()).toMatchObject({ user: null, error: null, busy: null })
-    expect(again.cofre.valor).toBeNull()
-    expect(g.revogados).toBe(1)
+    accounts.push(again.account)
+    await again.account.start()
+    expect(await again.account.erase()).toMatchObject({ user: null, error: null, busy: null })
+    expect(again.vault.value).toBeNull()
+    expect(g.revoked).toBe(1)
   })
 
   test('"Sair" with a vault that does not leave the disk: stays signed in, keeps the local profile and shows the error (R13)', async () => {
     const { g, fetch } = google()
-    const { conta, cofre, local } = setup(fetch)
-    accounts.push(conta)
-    await conta.start()
-    cofre.apagarFalha = true
-    expect(await conta.signOut()).toMatchObject({ user: { name: 'Ana' }, error: 'disk', busy: null })
-    expect(cofre.valor).toBe(STORED)
-    expect(local.limpou).toBe(0)
-    expect(g.revogados).toBe(0)
+    const { account, vault, local } = setup(fetch)
+    accounts.push(account)
+    await account.start()
+    vault.deleteFails = true
+    expect(await account.signOut()).toMatchObject({ user: { name: 'Ana' }, error: 'disk', busy: null })
+    expect(vault.value).toBe(STORED)
+    expect(local.cleared).toBe(0)
+    expect(g.revoked).toBe(0)
     // The same on "Apagar": Drive's file is gone, but the vault stays, and so does the user.
-    expect(await conta.erase()).toMatchObject({ user: { name: 'Ana' }, error: 'disk', busy: null })
-    expect(local.limpou).toBe(0)
+    expect(await account.erase()).toMatchObject({ user: { name: 'Ana' }, error: 'disk', busy: null })
+    expect(local.cleared).toBe(0)
   })
 
   test('"Dispensar" only removes an item in the chosen list; an id installed here or unknown changes nothing (R10)', async () => {
     const { fetch } = google()
     const here = { key: 'skill:b', itemId: 'b' } as Entry
-    const { conta, local } = setup(fetch, undefined, [here])
-    accounts.push(conta)
-    await conta.start()
-    local.perfil = choose(emptyProfile(), ['a', 'b'], true)
-    conta.refreshChosen()
-    expect(conta.get().chosen).toEqual(['a'])
-    conta.dismiss('b')
-    conta.dismiss('outro')
-    expect(chosenIds(local.perfil).sort()).toEqual(['a', 'b'])
-    conta.dismiss('a')
-    expect(chosenIds(local.perfil)).toEqual(['b'])
-    expect(conta.get().chosen).toEqual([])
+    const { account, local } = setup(fetch, undefined, [here])
+    accounts.push(account)
+    await account.start()
+    local.profile = choose(emptyProfile(), ['a', 'b'], true)
+    account.refreshChosen()
+    expect(account.get().chosen).toEqual(['a'])
+    account.dismiss('b')
+    account.dismiss('outro')
+    expect(chosenIds(local.profile).sort()).toEqual(['a', 'b'])
+    account.dismiss('a')
+    expect(chosenIds(local.profile)).toEqual(['b'])
+    expect(account.get().chosen).toEqual([])
   })
 
   test('window focus: syncs only if the last sync is more than 2 minutes old (R5)', async () => {
     const { g, fetch } = google()
-    const { conta } = setup(fetch)
-    accounts.push(conta)
-    await conta.start()
-    expect(g.listagens).toBe(1)
-    conta.onFocus()
-    expect(conta.get().busy).toBeNull()
+    const { account } = setup(fetch)
+    accounts.push(account)
+    await account.start()
+    expect(g.listings).toBe(1)
+    account.onFocus()
+    expect(account.get().busy).toBeNull()
     const now = Date.now()
     vi.spyOn(Date, 'now').mockReturnValue(now + 3 * 60e3)
-    conta.onFocus()
-    expect(conta.get().busy).toBe('sync')
-    await conta.sync()
-    expect(g.listagens).toBe(2)
+    account.onFocus()
+    expect(account.get().busy).toBe('sync')
+    await account.sync()
+    expect(g.listings).toBe(2)
   })
 
   test('window focus after a sync that failed: waits 2 minutes since the last attempt (R5)', async () => {
@@ -216,28 +216,28 @@ describe('Google account and Drive (#139)', () => {
     let offline = false
     let calls = 0
     const failing = ((url: string, init?: RequestInit) => (calls++, offline ? Promise.reject(new Error('sem rede')) : fetch(url, init))) as typeof globalThis.fetch
-    const { conta } = setup(failing)
-    accounts.push(conta)
-    await conta.start()
+    const { account } = setup(failing)
+    accounts.push(account)
+    await account.start()
     const now = Date.now()
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 3 * 60e3)
     offline = true
-    conta.onFocus()
-    await conta.sync()
-    expect(conta.get()).toMatchObject({ error: 'network', busy: null })
+    account.onFocus()
+    await account.sync()
+    expect(account.get()).toMatchObject({ error: 'network', busy: null })
     const afterFailure = calls
     // Two focus events right after the failure: none goes to Google, and the error bar stays.
-    conta.onFocus()
-    conta.onFocus()
-    expect(conta.get()).toMatchObject({ error: 'network', busy: null })
+    account.onFocus()
+    account.onFocus()
+    expect(account.get()).toMatchObject({ error: 'network', busy: null })
     expect(calls).toBe(afterFailure)
     // More than 2 minutes after the attempt, the focus tries again.
     clock.mockReturnValue(now + 6 * 60e3)
     offline = false
-    conta.onFocus()
-    expect(conta.get().busy).toBe('sync')
-    await conta.sync()
-    expect(conta.get().error).toBeNull()
+    account.onFocus()
+    expect(account.get().busy).toBe('sync')
+    await account.sync()
+    expect(account.get().error).toBeNull()
     expect(calls).toBeGreaterThan(afterFailure)
   })
 

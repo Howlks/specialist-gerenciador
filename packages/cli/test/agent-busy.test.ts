@@ -25,16 +25,16 @@ function busyFetch(failures: number, pid = process.pid) {
     if (n <= failures) throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })
     return new Response(JSON.stringify({ app: 'specialist-agent', version: '3.3.0', pid }), { status: 200, headers: { 'content-type': 'application/json' } })
   }) as unknown as typeof fetch
-  return { f, chamadas: () => n }
+  return { f, calls: () => n }
 }
 
 describe('busy agent', () => {
   it('the agent that is slow to answer, with the lock and the state on the same live process, is found', async () => {
     const state = fakeHome(process.pid)
-    const { f, chamadas } = busyFetch(3)
+    const { f, calls } = busyFetch(3)
     const a = await agentFromStatePatiently(state, 5000, f)
     expect(a).toMatchObject({ port: 47999, token: TOKEN, pid: process.pid })
-    expect(chamadas()).toBe(4)
+    expect(calls()).toBe(4)
   })
 
   it('whoever answers with another pid is never found, not even with patience', async () => {
@@ -45,10 +45,10 @@ describe('busy agent', () => {
 
   it('without a lock, or with another process\'s lock, it does not wait: the agent is stopped', async () => {
     for (const state of [fakeHome(null), fakeHome(process.pid, process.pid + 1)]) {
-      const { f, chamadas } = busyFetch(100)
+      const { f, calls } = busyFetch(100)
       const t0 = Date.now()
       expect(await agentFromStatePatiently(state, 5000, f)).toBeNull()
-      expect(chamadas()).toBe(1)
+      expect(calls()).toBe(1)
       expect(Date.now() - t0).toBeLessThan(1000)
     }
   })

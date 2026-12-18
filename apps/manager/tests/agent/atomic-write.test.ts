@@ -201,24 +201,24 @@ describe('previous-versions.json that cannot be written', () => {
   /** In place of the file there is a folder with content: the rename fails on any system. */
   const withLockedFile = () => {
     const ctx = { data: tmp() }
-    const pedra = versionsFile(ctx)
-    mkdirSync(pedra)
-    writeFileSync(join(pedra, 'dentro.txt'), 'x')
-    return { ctx, pedra, tirar: () => rmSync(pedra, { recursive: true }) }
+    const blocker = versionsFile(ctx)
+    mkdirSync(blocker)
+    writeFileSync(join(blocker, 'dentro.txt'), 'x')
+    return { ctx, blocker, unblock: () => rmSync(blocker, { recursive: true }) }
   }
 
   test('the stored version stays valid, the failure is shown and the next write takes everything', async () => {
-    const { ctx, pedra, tirar } = withLockedFile()
+    const { ctx, blocker, unblock } = withLockedFile()
     const v = createVersions({ ctx })
     expect(v.unsaved()).toBeNull()
     await v.beforeUpdate([skill], {})
     expect(v.previous(skill.key)?.commit).toBe(skill.commit)
-    expect(v.unsaved()).toMatchObject({ file: pedra })
+    expect(v.unsaved()).toMatchObject({ file: blocker })
     expect(v.unsaved()!.error).not.toBe('')
-    tirar()
+    unblock()
     await v.beforeUpdate([{ ...skill, commit: '1'.repeat(40) }], {})
     expect(v.unsaved()).toBeNull()
-    expect(JSON.parse(readFileSync(pedra, 'utf8')).previous[skill.key].map((x: { commit: string }) => x.commit)).toEqual(['1'.repeat(40), skill.commit])
+    expect(JSON.parse(readFileSync(blocker, 'utf8')).previous[skill.key].map((x: { commit: string }) => x.commit)).toEqual(['1'.repeat(40), skill.commit])
   })
 
   test('skipping a version without being able to write gives an error and does not take effect', () => {
@@ -229,7 +229,7 @@ describe('previous-versions.json that cannot be written', () => {
   })
 
   test('the update job starts with the warning, in the log, that Voltar versão only works until a restart', async () => {
-    const { ctx, pedra } = withLockedFile()
+    const { ctx, blocker } = withLockedFile()
     const jobs: { steps: { k: string; label?: string; lenient?: boolean; run?: (log: (t: string) => void) => unknown }[] }[] = []
     const setup = (lang: string) => {
       const c = {
@@ -249,7 +249,7 @@ describe('previous-versions.json that cannot be written', () => {
     expect(jobs[0]!.steps.slice(1).map((s) => s.k)).toEqual(['header', 'exec'])
     const lines: string[] = []
     await warning.run!((t) => lines.push(t))
-    expect(lines.join('')).toContain(pedra)
+    expect(lines.join('')).toContain(blocker)
     expect(lines.join('')).toContain('até o agente reiniciar')
     // In English, the warning comes out in English.
     await setup('en')
@@ -361,55 +361,55 @@ describe('editConfig: Claude Code writes to the file between the read and the wr
   const read = (p: string) => readFileSync(p, 'utf8')
   const setup = () => {
     const dir = tmp()
-    const arquivo = join(dir, '.claude.json')
-    writeFileSync(arquivo, JSON.stringify({ numStartups: 3, mcpServers: { playwright: { command: 'npx' }, postgres: { command: 'npx' } } }, null, 2) + '\n')
-    return { dir, arquivo }
+    const file = join(dir, '.claude.json')
+    writeFileSync(file, JSON.stringify({ numStartups: 3, mcpServers: { playwright: { command: 'npx' }, postgres: { command: 'npx' } } }, null, 2) + '\n')
+    return { dir, file }
   }
   /** What Claude Code would write in the middle: the current file with one more key. */
   const intruder = (file: string, key: string) => writeFileSync(file, JSON.stringify({ ...JSON.parse(read(file)), [key]: true }, null, 2) + '\n')
   const removePlaywright = (data: Record<string, unknown>) => delete (data.mcpServers as Record<string, unknown>).playwright
 
   test('the change is redone on top of the new file: Claude Code\'s stays and ours goes in', () => {
-    const { dir, arquivo } = setup()
+    const { dir, file } = setup()
     let turn = 0
     inOperation(() =>
-      editConfig(arquivo, (data) => {
-        if (++turn === 1) intruder(arquivo, 'doClaude')
+      editConfig(file, (data) => {
+        if (++turn === 1) intruder(file, 'fromClaude')
         removePlaywright(data)
       }),
     )
     expect(turn).toBe(2)
-    expect(JSON.parse(read(arquivo))).toEqual({ numStartups: 3, mcpServers: { postgres: { command: 'npx' } }, doClaude: true })
+    expect(JSON.parse(read(file))).toEqual({ numStartups: 3, mcpServers: { postgres: { command: 'npx' } }, fromClaude: true })
     // The previous copy is the one of the file that was actually swapped: already with Claude Code's change.
-    expect(JSON.parse(read(arquivo + '.sa-bak')).doClaude).toBe(true)
+    expect(JSON.parse(read(file + '.sa-bak')).fromClaude).toBe(true)
     expect(readdirSync(dir).sort()).toEqual(['.claude.json', '.claude.json.sa-bak'])
   })
 
   test('changing on every attempt, stops with the path in the error and the file stays as Claude Code left it', () => {
-    const { dir, arquivo } = setup()
+    const { dir, file } = setup()
     let turn = 0
     const change = (data: Record<string, unknown>) => {
-      intruder(arquivo, 'vez' + ++turn)
+      intruder(file, 'turn' + ++turn)
       removePlaywright(data)
     }
-    expect(() => editConfig(arquivo, change)).toThrow(ConfigError)
+    expect(() => editConfig(file, change)).toThrow(ConfigError)
     expect(turn).toBe(EDIT_ATTEMPTS)
-    const remained = JSON.parse(read(arquivo))
+    const remained = JSON.parse(read(file))
     expect(remained.mcpServers.playwright).toBeDefined()
-    expect(remained).toMatchObject({ vez1: true, vez2: true, vez3: true })
+    expect(remained).toMatchObject({ turn1: true, turn2: true, turn3: true })
     expect(readdirSync(dir)).toEqual(['.claude.json'])
-    expect(() => editConfig(arquivo, change)).toThrow(arquivo)
+    expect(() => editConfig(file, change)).toThrow(file)
   })
 
   test('with nobody in between, writes on the first try; an unreadable file stops without changing anything', () => {
-    const { arquivo } = setup()
+    const { file } = setup()
     let turn = 0
-    editConfig(arquivo, (data) => (turn++, removePlaywright(data)))
+    editConfig(file, (data) => (turn++, removePlaywright(data)))
     expect(turn).toBe(1)
-    expect(JSON.parse(read(arquivo)).mcpServers).toEqual({ postgres: { command: 'npx' } })
-    writeFileSync(arquivo, '{ "mcpServers": {}, }')
-    expect(() => editConfig(arquivo, () => turn++)).toThrow(ConfigError)
+    expect(JSON.parse(read(file)).mcpServers).toEqual({ postgres: { command: 'npx' } })
+    writeFileSync(file, '{ "mcpServers": {}, }')
+    expect(() => editConfig(file, () => turn++)).toThrow(ConfigError)
     expect(turn).toBe(1)
-    expect(read(arquivo)).toBe('{ "mcpServers": {}, }')
+    expect(read(file)).toBe('{ "mcpServers": {}, }')
   })
 })
