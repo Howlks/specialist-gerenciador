@@ -66,7 +66,7 @@ describe('library backup in the account card', () => {
     expect(within(plan).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
     expect(within(plan).getByText(/já tem/)).toBeTruthy()
     expect(within(plan).getByText(/IA ausente/)).toBeTruthy()
-    expect(within(plan).getByText('perfis.json: fica o deste computador.')).toBeTruthy()
+    expect(within(plan).getByText('profiles.json: fica o deste computador.')).toBeTruthy()
     expect(calls).toEqual(['list', 'plan c2'])
     fireEvent.click(within(plan).getByRole('button', { name: 'Restaurar' }))
     await waitFor(() => expect(calls).toEqual(['list', 'plan c2', 'restore c2']))
@@ -78,7 +78,7 @@ describe('library backup in the account card', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  test('after the restore: a failed item with its error, the perfis.json problem and the connectors to fill in again', async () => {
+  test('after the restore: a failed item with its error, the profiles.json problem and the connectors to fill in again', async () => {
     const copy = { id: 'c2', computer: 'Notebook', at: '2026-12-01T10:00:00.000Z', size: 100, here: false }
     await setup('pt', {
       backupRestore: async () => ({
@@ -92,7 +92,7 @@ describe('library backup in the account card', () => {
         ],
         profiles: 'failed',
         router: [],
-        problem: 'Não consegui ler ~/.specialist-agent/perfis.json',
+        problem: 'Não consegui ler ~/.specialist-agent/profiles.json',
       }),
     })
     fireEvent.click(await screen.findByRole('button', { name: 'Restaurar uma cópia' }))
@@ -105,7 +105,7 @@ describe('library backup in the account card', () => {
     expect(within(result).getByText('2 itens não entraram:')).toBeTruthy()
     expect(within(result).getByText(/falhou: Não consegui ler ~\/\.claude\.json/)).toBeTruthy()
     expect(within(result).getByText(/recusado: caminho fora da pasta/)).toBeTruthy()
-    expect(within(result).getByText(/houve um problema: Não consegui ler ~\/\.specialist-agent\/perfis\.json/)).toBeTruthy()
+    expect(within(result).getByText(/houve um problema: Não consegui ler ~\/\.specialist-agent\/profiles\.json/)).toBeTruthy()
     expect(within(result).getByText(/entrou/, { selector: 'li' })).toBeTruthy()
     expect(within(result).getByText(/preencha de novo: env\.GITHUB_TOKEN/)).toBeTruthy()
   })

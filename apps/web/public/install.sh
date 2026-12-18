@@ -15,11 +15,11 @@ SITE="${SA_SITE:-https://specialistagent.com.br}"
 RAIZ="$HOME/.specialist-agent"
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t specialist-agent)"
 # Staging folders sit next to the target (same disk): they only become the target when they are complete.
-NOVO_NODE="$RAIZ/node.novo.$$"
-NOVO_PKG="$RAIZ/agente/versoes/.novo.$$"
+NOVO_NODE="$RAIZ/node.new.$$"
+NOVO_PKG="$RAIZ/agent/versions/.new.$$"
 # The version and the Node in use only move out by rename (VELHO_*): if something stops halfway, EXIT puts back what was there.
-VELHO_NODE="$RAIZ/node.velho.$$"
-VELHO_PKG="$RAIZ/agente/versoes/.velho.$$"
+VELHO_NODE="$RAIZ/node.old.$$"
+VELHO_PKG="$RAIZ/agent/versions/.old.$$"
 DESTINO=""
 limpar() {
   if [ -d "$VELHO_NODE" ]; then
@@ -122,7 +122,7 @@ if [ -z "$NODE" ]; then
     tar -xzf "$TMP/$ARQUIVO" -C "$NOVO_NODE" --strip-components=1 || falha "Não consegui extrair o Node.js (disco cheio?). Nada foi instalado." "Could not extract Node.js (disk full?). Nothing was installed."
     "$NOVO_NODE/bin/node" -v >/dev/null 2>&1 || falha "O Node.js baixado não roda neste computador. Nada foi instalado." "The downloaded Node.js does not run on this computer. Nothing was installed."
     # The agent runs on this Node: it stops before the swap.
-    if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NOVO_NODE/bin/node" "$RAIZ/agente/iniciar.mjs" agent stop >/dev/null 2>&1 || true; fi
+    if [ -f "$RAIZ/agent/start.mjs" ]; then "$NOVO_NODE/bin/node" "$RAIZ/agent/start.mjs" agent stop >/dev/null 2>&1 || true; fi
     # Swap by rename: the old folder goes away at once (never half done) and comes back if the new one does not go in.
     if [ -e "$RAIZ/node" ]; then mv "$RAIZ/node" "$VELHO_NODE" || falha "Não consegui trocar o Node.js. Nada foi alterado." "Could not replace Node.js. Nothing was changed."; fi
     mv "$NOVO_NODE" "$RAIZ/node" || falha "Não consegui instalar o Node.js. Nada foi alterado." "Could not install Node.js. Nothing was changed."
@@ -164,11 +164,11 @@ mkdir -p "$TMP/pkg"
 tar -xzf "$PACOTE" -C "$TMP/pkg" || falha "Não consegui abrir o pacote do agente." "Could not open the agent package."
 VERSAO="$("$NODE" -p 'require(process.argv[1]).version' "$TMP/pkg/package/package.json")" || falha "Não consegui ler a versão do pacote do agente." "Could not read the version of the agent package."
 versao_valida "$VERSAO" "$VERSAO_APP" || falha "O pacote não tem uma versão válida." "The package does not have a valid version."
-DESTINO="$RAIZ/agente/versoes/$VERSAO"
-mkdir -p "$RAIZ/agente/versoes"
+DESTINO="$RAIZ/agent/versions/$VERSAO"
+mkdir -p "$RAIZ/agent/versions"
 # Prepares alongside, stops the agent (it reads dist, interface and catalog from the folder) and only then swaps: the next open starts the new one.
 mv "$TMP/pkg/package" "$NOVO_PKG" || falha "Não consegui copiar o pacote do agente (disco cheio?). Nada foi alterado." "Could not copy the agent package (disk full?). Nothing was changed."
-if [ -f "$RAIZ/agente/iniciar.mjs" ]; then "$NODE" "$RAIZ/agente/iniciar.mjs" agent stop >/dev/null 2>&1 || true; fi
+if [ -f "$RAIZ/agent/start.mjs" ]; then "$NODE" "$RAIZ/agent/start.mjs" agent stop >/dev/null 2>&1 || true; fi
 # The version in use moves out by rename and is only deleted after the new one is in; if the new one does not go in, the old one comes back.
 if [ -e "$DESTINO" ]; then mv "$DESTINO" "$VELHO_PKG" || falha "Não consegui trocar a versão instalada. Nada foi alterado." "Could not replace the installed version. Nothing was changed."; fi
 mv "$NOVO_PKG" "$DESTINO" || falha "Não consegui trocar a versão instalada. Nada foi alterado." "Could not replace the installed version. Nothing was changed."
@@ -179,9 +179,9 @@ if [ -n "${SA_SEM_INICIO:-}" ]; then set -- "$@" --no-autostart; fi
 "$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@" || falha "Não consegui criar os atalhos." "Could not create the shortcuts."
 
 if [ -n "${SA_SEM_ABRIR:-}" ]; then
-  "$NODE" "$RAIZ/agente/iniciar.mjs" open --no-window || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agente.log" "The agent did not start. See ~/.specialist-agent/logs/agente.log"
+  "$NODE" "$RAIZ/agent/start.mjs" open --no-window || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agent.log" "The agent did not start. See ~/.specialist-agent/logs/agent.log"
 else
-  "$NODE" "$RAIZ/agente/iniciar.mjs" open || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agente.log" "The agent did not start. See ~/.specialist-agent/logs/agente.log"
+  "$NODE" "$RAIZ/agent/start.mjs" open || falha "O agente não ligou. Veja o registro em ~/.specialist-agent/logs/agent.log" "The agent did not start. See ~/.specialist-agent/logs/agent.log"
 fi
 
 case ":$PATH:" in

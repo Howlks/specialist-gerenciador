@@ -178,4 +178,4 @@ jobs:
       - name: Agent log (if something failed) · Registro do agente (se algo falhou)
         if: failure()
         shell: bash
-        run: cat "$HOME/.specialist-agent/logs/agente.log" 2>/dev/null || cat "$USERPROFILE/.specialist-agent/logs/agente.log" 2>/dev/null || true
+        run: cat "$HOME/.specialist-agent/logs/agent.log" 2>/dev/null || cat "$USERPROFILE/.specialist-agent/logs/agent.log" 2>/dev/null || true

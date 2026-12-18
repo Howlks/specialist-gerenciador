@@ -42,7 +42,7 @@ describe('R1: the answers', () => {
     for (const name of ['PDF', 'pdf tools', '-pdf', 'pdf-', 'pdf--tools', 'pdf_tools', '']) expect(ids({ ...GOOD, name }), name).toContain('name:name-invalid')
     expect(ids({ ...GOOD, name: 'a'.repeat(NAME_MAX) })).toEqual([])
     expect(ids({ ...GOOD, name: 'a'.repeat(NAME_MAX + 1) })).toEqual(['name:name-long'])
-    for (const name of ['claude-helper', 'my-anthropic-tool', 'specialist-roteador', 'con', 'nul', 'com1', 'lpt9']) expect(ids({ ...GOOD, name }), name).toEqual(['name:name-reserved'])
+    for (const name of ['claude-helper', 'my-anthropic-tool', 'specialist-router', 'con', 'nul', 'com1', 'lpt9']) expect(ids({ ...GOOD, name }), name).toEqual(['name:name-reserved'])
     expect(ids({ ...GOOD, name: 'console' })).toEqual([])
   })
 

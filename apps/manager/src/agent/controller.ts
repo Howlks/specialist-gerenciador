@@ -70,7 +70,7 @@ export function createController(d: Deps) {
   const scanner = createScanner(ctx, { claude, exec })
   const checker = createUpdater({ claude, exec })
   const web = createWeb(ctx)
-  // The `.sa-lixeira` of the user's and of each known project's agents folder count too (settings.md R20).
+  // The `.sa-trash` of the user's and of each known project's agents folder count too (settings.md R20).
   const ownTrash = createOwnTrash(ctx, web, () => agentTrashFolders([join(ctx.claudeDir, 'agents'), ...projectAgentDirs(agentFolders, ctx.home)]))
   const versions = createVersions({ ctx, exec, fetch: d.fetch })
 

@@ -228,11 +228,11 @@ export function windowsSetupScript(a: Target & { icon: string; sizeKb: number; p
     'Set-ItemProperty -Path $k -Name NoRepair -Value 1 -Type DWord',
     `Set-ItemProperty -Path $k -Name EstimatedSize -Value ${Math.max(1, Math.round(a.sizeKb))} -Type DWord`,
     ...(a.protocol === false ? windowsRemoveProtocolLines() : windowsProtocolLines(a.node, a.launcher, a.icon)),
-    ...windowsPathLines(a.bin, a.pathCopy ?? `${a.agentDir}\\path-antes.txt`),
+    ...windowsPathLines(a.bin, a.pathCopy ?? `${a.agentDir}\\path-before.txt`),
   ].join('\n')
 }
 
-/** The specialist-agent:// link opens "node iniciar.mjs link <link>". The "%1" goes in quotes and the link command refuses leftovers. */
+/** The specialist-agent:// link opens "node start.mjs link <link>". The "%1" goes in quotes and the link command refuses leftovers. */
 export const windowsProtocolCommand = (node: string, loader: string) => `"${node}" "${loader}" link "%1"`
 
 function windowsProtocolLines(node: string, loader: string, icon: string): string[] {
@@ -298,7 +298,7 @@ export function infoPlistMac(version: string): string {
   <key>CFBundleShortVersionString</key><string>${xml(version)}</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleExecutable</key><string>specialist-agent</string>
-  <key>CFBundleIconFile</key><string>icone</string>
+  <key>CFBundleIconFile</key><string>icon</string>
   <key>LSUIElement</key><true/>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>

@@ -9,7 +9,7 @@ export function demoSecurityReport({ version, catalogDate, today = new Date().to
     catalogDate,
     fromCatalog: [
       { ai: 'claude', kind: 'plugin', name: 'superpowers@superpowers-marketplace', scope: 'user', catalogId: 'superpowers', seal: 'ok', checkedAt: '2026-11-30', findings: { info: 2 } },
-      { ai: 'claude', kind: 'mcp', name: 'context7', scope: 'user', catalogId: 'context7', seal: 'atencao', checkedAt: '2026-11-28', findings: { atencao: 1 } },
+      { ai: 'claude', kind: 'mcp', name: 'context7', scope: 'user', catalogId: 'context7', seal: 'warning', checkedAt: '2026-11-28', findings: { warning: 1 } },
       { ai: 'cursor', kind: 'mcp', name: 'playwright', scope: 'user', catalogId: 'playwright-mcp', seal: 'ok', checkedAt: '2026-11-29', findings: {} },
     ],
     atRisk: [],

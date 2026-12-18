@@ -73,7 +73,7 @@ export interface Entry {
   description?: string | null
   inventory?: Inventory
   tokens?: number
-  /** A connector measured by `context --measure` (mcp-medidas.json): its tools and cost (connector-tools.md R7). */
+  /** A connector measured by `context --measure` (mcp-measurements.json): its tools and cost (connector-tools.md R7). */
   measured?: MeasuredConnector
   transport?: string
   alwaysLatest?: boolean
@@ -565,7 +565,7 @@ export interface BackupCopy {
   here: boolean
 }
 
-/** An item that stayed out of a copy and why (`perfis.json` comes with `ai: ""`). */
+/** An item that stayed out of a copy and why (`profiles.json` comes with `ai: ""`). */
 export interface BackupLeftOutItem {
   id: string
   ai: string

@@ -8,7 +8,6 @@ import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../components/Modal'
 import { useActions, useI18n } from '../../state/context'
-import { fromLibrarySeal } from '@specialist-agent/core/context-catalog'
 import type { ReportHook, ReportItem, ReportPermission, ReportSignal, SecurityReport } from '../../../../shared/types'
 import s from './SecurityReport.module.css'
 
@@ -40,14 +39,14 @@ function Line({ words, code = [], tag }: { words: (string | false | undefined)[]
 }
 
 const findingsText = (f: Record<string, number>, { t, tl }: I18n) => {
-  // The report is the library's: its levels are `atencao` and `risco`, shown under the catalog's names.
-  const parts = Object.entries(f).map(([level, n]) => `${n} ${tl(`rep.level.${fromLibrarySeal(level)}`)}`)
+  // The report is the library's: its levels are the catalog's (`ok`, `warning`, `risk`, `info`).
+  const parts = Object.entries(f).map(([level, n]) => `${n} ${tl(`rep.level.${level}`)}`)
   return parts.length ? t('rep.findings', parts.join(', ')) : t('rep.noFindings')
 }
 
 function ItemLine({ i, i18n }: { i: ReportItem; i18n: I18n }) {
   const { t, tl } = i18n
-  const level = fromLibrarySeal(i.seal)
+  const level = i.seal
   const seal = level === 'none' ? t('rep.noSeal') : tl(`security.${level}`)
   return (
     <Line

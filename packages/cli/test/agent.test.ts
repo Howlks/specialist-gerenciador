@@ -13,13 +13,13 @@ import { tempFolder } from './temp-folder.ts'
 const tmp = () => tempFolder('sa-cli-agente-')
 
 describe('shortcuts and autostart', () => {
-  const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', launcher: 'C:\\Users\\Ana D\'Ávila\\.specialist-agent\\agente\\iniciar.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', autoStart: true, desktop: true }
+  const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', launcher: 'C:\\Users\\Ana D\'Ávila\\.specialist-agent\\agent\\start.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', autoStart: true, desktop: true }
 
   it('Windows: shortcuts, an Apps entry and the user PATH, with safe quotes', () => {
-    const s = windowsSetupScript({ ...target, icon: 'C:\\A\\icone.ico', sizeKb: 2048 })
+    const s = windowsSetupScript({ ...target, icon: 'C:\\A\\icon.ico', sizeKb: 2048 })
     expect(s).toContain("$s.TargetPath = 'C:\\Users\\Ana D''Ávila\\node.exe'")
     expect(s).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
-    expect(s).toContain("Atalho 'Programs' 'Specialist Agent' '\"C:\\Users\\Ana D''Ávila\\.specialist-agent\\agente\\iniciar.mjs\" open'")
+    expect(s).toContain("Atalho 'Programs' 'Specialist Agent' '\"C:\\Users\\Ana D''Ávila\\.specialist-agent\\agent\\start.mjs\" open'")
     expect(s).toContain("Atalho 'Desktop' 'Specialist Agent' ")
     expect(s).toContain("Atalho 'Startup' 'Specialist Agent (agente)' ")
     expect(s).toContain('agent start --background')
@@ -33,23 +33,23 @@ describe('shortcuts and autostart', () => {
     expect(nothing).not.toMatch(/^Atalho '(Desktop|Startup)'/m)
     expect(s).not.toMatch(/^SemAtalho /m)
     // A missing special folder does not break the remove list: each shortcut goes in on its own, through the same function.
-    const remove = windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')
+    const remove = windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs')
     expect(remove).toContain('function PastaDe($nome) { [Environment]::GetFolderPath($nome) }')
     for (const shortcut of ["'Programs' 'Specialist Agent'", "'Desktop' 'Specialist Agent'", "'Startup' 'Specialist Agent (agente)'"]) expect(remove).toContain(`$atalhos += @(ArquivoDoAtalho ${shortcut} | Where-Object { DoAgente $_ })`)
     // Only the agent's shortcuts: the ones whose arguments carry the loader.
-    expect(remove).toContain("IndexOf('C:\\A\\iniciar.mjs', [StringComparison]::OrdinalIgnoreCase)")
+    expect(remove).toContain("IndexOf('C:\\A\\start.mjs', [StringComparison]::OrdinalIgnoreCase)")
     expect(s + nothing + remove).not.toContain('Join-Path ([Environment]::GetFolderPath')
     // The user's PATH is read and written raw, through the registry: no SetEnvironmentVariable('Path'), which writes fixed text.
-    for (const script of [s, windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')]) {
+    for (const script of [s, windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs')]) {
       expect(script).toContain('DoNotExpandEnvironmentNames')
       expect(script).not.toMatch(/SetEnvironmentVariable\('Path'/)
     }
-    expect(s).toContain("[IO.File]::WriteAllText('C:\\A\\path-antes.txt', $p")
+    expect(s).toContain("[IO.File]::WriteAllText('C:\\A\\path-before.txt', $p")
     expect(s).toContain(`[Console]::Out.WriteLine('${PATH_CHANGED_MARK}')`)
     // Remove checks what stayed and exits with 1.
-    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain('if ($sobras.Count) {')
-    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain('exit 1')
-    expect(windowsCommand('C:\\n\\node.exe', 'C:\\a\\iniciar.mjs')).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\n\\node.exe" "C:\\a\\iniciar.mjs" %*\r\n')
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs')).toContain('if ($sobras.Count) {')
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs')).toContain('exit 1')
+    expect(windowsCommand('C:\\n\\node.exe', 'C:\\a\\start.mjs')).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"C:\\n\\node.exe" "C:\\a\\start.mjs" %*\r\n')
     // The .cmd that called remove is still running: the folders go away later, with each path in quotes, and the cmd tries again
     // every 2 s while one is still there, 15 times at most (core/cli-open-and-agent.md R16).
     expect(deleteLaterLine(['C:\\Users\\Tom & Ana\\.specialist-agent\\bin', 'C:\\N'])).toBe(
@@ -60,11 +60,11 @@ describe('shortcuts and autostart', () => {
   it('Mac: an app that opens the manager and a LaunchAgent that lets the update restart', () => {
     expect(infoPlistMac('3.2.0')).toContain('<key>LSUIElement</key><true/>')
     expect(macExecutable("/Users/ana/n'ode", '/Users/ana/x.mjs')).toContain("exec '/Users/ana/n'\\''ode' '/Users/ana/x.mjs' open")
-    const plist = launchAgentMac({ node: '/a&b/node', launcher: '/c/iniciar.mjs', logs: '/l' })
+    const plist = launchAgentMac({ node: '/a&b/node', launcher: '/c/start.mjs', logs: '/l' })
     expect(plist).toContain('<string>/a&amp;b/node</string>')
     expect(plist).toContain('<key>AbandonProcessGroup</key><true/>')
     expect(plist).toContain('<key>KeepAlive</key><false/>')
-    expect(plist).toContain('<string>/c/iniciar.mjs</string>\n    <string>agent</string>\n    <string>start</string>\n  </array>')
+    expect(plist).toContain('<string>/c/start.mjs</string>\n    <string>agent</string>\n    <string>start</string>\n  </array>')
   })
 
   it('Linux: a menu entry and session autostart with the Exec escaped', () => {
@@ -88,15 +88,15 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
   const ps = (lines: string[], preference: 'Stop' | 'SilentlyContinue' = 'Stop') => rawPs([`$ErrorActionPreference = '${preference}'`, ...lines])
 
   it('the .cmd stays ASCII only when the path is in the home folder, and doubles the %', () => {
-    const cmd = windowsCommand('C:\\Users\\João\\.specialist-agent\\node\\node.exe', 'C:\\Users\\João\\.specialist-agent\\agente\\iniciar.mjs', 'C:\\Users\\João')
-    expect(cmd).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"%USERPROFILE%\\.specialist-agent\\node\\node.exe" "%USERPROFILE%\\.specialist-agent\\agente\\iniciar.mjs" %*\r\n')
-    expect(windowsCommand('C:\\Program Files\\nodejs\\node.exe', 'c:\\users\\joão\\x\\iniciar.mjs', 'C:\\Users\\João\\')).toContain('"C:\\Program Files\\nodejs\\node.exe" "%USERPROFILE%\\x\\iniciar.mjs" %*')
+    const cmd = windowsCommand('C:\\Users\\João\\.specialist-agent\\node\\node.exe', 'C:\\Users\\João\\.specialist-agent\\agent\\start.mjs', 'C:\\Users\\João')
+    expect(cmd).toBe('@echo off\r\nsetlocal DisableDelayedExpansion\r\n"%USERPROFILE%\\.specialist-agent\\node\\node.exe" "%USERPROFILE%\\.specialist-agent\\agent\\start.mjs" %*\r\n')
+    expect(windowsCommand('C:\\Program Files\\nodejs\\node.exe', 'c:\\users\\joão\\x\\start.mjs', 'C:\\Users\\João\\')).toContain('"C:\\Program Files\\nodejs\\node.exe" "%USERPROFILE%\\x\\start.mjs" %*')
     expect(windowsCommand('C:\\100%\\node.exe', 'C:\\a\\i.mjs')).toContain('"C:\\100%%\\node.exe"')
     // Outside the home folder and with an accent: the console switches to UTF-8 only while the command runs.
-    const outside = windowsCommand('D:\\Programação\\node.exe', 'D:\\Programação\\iniciar.mjs', 'C:\\Users\\João')
+    const outside = windowsCommand('D:\\Programação\\node.exe', 'D:\\Programação\\start.mjs', 'C:\\Users\\João')
     expect(outside.startsWith('@echo off\r\nsetlocal DisableDelayedExpansion\r\nfor /f ')).toBe(true)
     expect(outside.match(/setlocal/g)).toHaveLength(1)
-    expect(outside).toContain('chcp 65001 >nul\r\n"D:\\Programação\\node.exe" "D:\\Programação\\iniciar.mjs" %*\r\n')
+    expect(outside).toContain('chcp 65001 >nul\r\n"D:\\Programação\\node.exe" "D:\\Programação\\start.mjs" %*\r\n')
     expect(outside).toContain('if defined SA_PAGINA chcp %SA_PAGINA% >nul')
     expect(outside.endsWith('exit /b %SA_SAIDA%\r\n')).toBe(true)
   })
@@ -203,7 +203,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
       return m ? [m[1], m[2]!.trim()] : null
     }
     const bin = 'C:\\Users\\Ana\\.specialist-agent\\bin'
-    const copy = join(tmp(), 'path-antes.txt')
+    const copy = join(tmp(), 'path-before.txt')
     try {
       reg('add', `HKCU\\${key}`, '/v', 'Path', '/t', 'REG_EXPAND_SZ', '/d', '%USERPROFILE%\\bin;C:\\x;', '/f')
       expect(linesFrom(ps(windowsPathLines(bin, copy, key)).stdout)).toEqual([PATH_CHANGED_MARK])
@@ -262,7 +262,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     const dir = tmp()
     const folders = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
     for (const p of Object.values(folders)) mkdirSync(p)
-    const target = { node: process.execPath, launcher: join(dir, 'iniciar.mjs'), icon: join(dir, 'icone.ico') }
+    const target = { node: process.execPath, launcher: join(dir, 'start.mjs'), icon: join(dir, 'icon.ico') }
     const lnk = { Programs: join(folders.Programs, 'Specialist Agent.lnk'), Desktop: join(folders.Desktop, 'Specialist Agent.lnk'), Startup: join(folders.Startup, 'Specialist Agent (agente).lnk') }
     const exist = () => [existsSync(lnk.Programs), existsSync(lnk.Desktop), existsSync(lnk.Startup)]
     const cfg = (desktop: boolean, autoStart: boolean, p = folders) => {
@@ -310,13 +310,13 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     const dir = tmp()
     const folders = { Programs: join(dir, 'Programas'), Desktop: join(dir, 'Área de Trabalho'), Startup: join(dir, 'Inicializar') }
     for (const p of Object.values(folders)) mkdirSync(p)
-    const target = { node: process.execPath, launcher: join(dir, 'agente', 'iniciar.mjs'), icon: join(dir, 'icone.ico') }
+    const target = { node: process.execPath, launcher: join(dir, 'agent', 'start.mjs'), icon: join(dir, 'icon.ico') }
     const lnk = { Programs: join(folders.Programs, 'Specialist Agent.lnk'), Desktop: join(folders.Desktop, 'Specialist Agent.lnk'), Startup: join(folders.Startup, 'Specialist Agent (agente).lnk') }
     // The user's own shortcuts, with the same names, to another program; one of them points to a loader in another folder.
     const foreign = (file: string, args: string) =>
       rawPs([...windowsHeader('Stop'), `$s = (New-Object -ComObject WScript.Shell).CreateShortcut(${quote(file)})`, `$s.TargetPath = ${quote(process.execPath)}`, `$s.Arguments = ${quote(args)}`, '$s.Save()'])
     expect(foreign(lnk.Desktop, '"C:\\outro\\app.mjs" open').status).toBe(0)
-    expect(foreign(lnk.Startup, `"${join(dir, 'outra', 'iniciar.mjs')}" agent start --background`).status).toBe(0)
+    expect(foreign(lnk.Startup, `"${join(dir, 'outra', 'start.mjs')}" agent start --background`).status).toBe(0)
     const r = rawPs([...windowsHeader('Stop'), ...windowsShortcutLines({ ...target, desktop: false, autoStart: false }, folders)])
     expect([r.status, r.stderr]).toEqual([0, ''])
     expect([existsSync(lnk.Programs), existsSync(lnk.Desktop), existsSync(lnk.Startup)]).toEqual([true, true, true])
@@ -364,10 +364,10 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     const trap = 'trap { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }'
     expect(windowsHeader('Stop')).toEqual([...regular, "$ErrorActionPreference = 'Stop'", trap])
     expect(windowsHeader('SilentlyContinue')).toEqual([...regular, "$ErrorActionPreference = 'SilentlyContinue'"])
-    const configure = windowsSetupScript({ node: 'C:\\n.exe', launcher: 'C:\\A\\iniciar.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icon: 'C:\\A\\icone.ico', sizeKb: 1, autoStart: true, desktop: true })
+    const configure = windowsSetupScript({ node: 'C:\\n.exe', launcher: 'C:\\A\\start.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icon: 'C:\\A\\icon.ico', sizeKb: 1, autoStart: true, desktop: true })
     expect(configure.split('\n').slice(0, 4)).toEqual(windowsHeader('Stop'))
-    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs').split('\n').slice(0, 3)).toEqual(windowsHeader('SilentlyContinue'))
-    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).not.toContain('trap {')
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs').split('\n').slice(0, 3)).toEqual(windowsHeader('SilentlyContinue'))
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs')).not.toContain('trap {')
   })
 
   // The same spawnSync as `runCommand` (output read as UTF-8), with a snippet in place of the whole script.
@@ -394,14 +394,14 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
   // Only the parser: the whole scripts touch real shortcuts and keys and never run in the tests.
   it.skipIf(outsideWindows)('the whole Windows scripts have no syntax error in PowerShell', () => {
     const dir = tmp()
-    const target = { node: "C:\\Users\\Ana D'Ávila\\node.exe", launcher: 'C:\\A\\iniciar.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icon: 'C:\\A\\icone.ico', sizeKb: 1 }
+    const target = { node: "C:\\Users\\Ana D'Ávila\\node.exe", launcher: 'C:\\A\\start.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', icon: 'C:\\A\\icon.ico', sizeKb: 1 }
     const scripts = {
       configurar: windowsSetupScript({ ...target, autoStart: true, desktop: true }),
       semAtalhos: windowsSetupScript({ ...target, autoStart: false, desktop: false, protocol: false }),
-      remover: windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs'),
+      remover: windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs'),
       // Curly apostrophe in the user name: PowerShell also closes the string with it.
       aspaCurva: windowsSetupScript({ ...target, node: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\node.exe`, bin: `C:\\Users\\D${String.fromCharCode(0x2019)}Angelo\\bin`, autoStart: true, desktop: true }),
-      removerAspaCurva: windowsRemoveScript(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`, `C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\.specialist-agent\\agente\\iniciar.mjs`),
+      removerAspaCurva: windowsRemoveScript(`C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\bin`, `C:\\Users\\D${String.fromCharCode(0x2018)}Angelo\\.specialist-agent\\agent\\start.mjs`),
     }
     for (const [name, text] of Object.entries(scripts)) {
       const file = join(dir, `${name}.ps1`)
@@ -417,12 +417,12 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     const c = agentPaths('win', tmp())
     const base = { os: 'win' as const, c, version: '3.2.0', distDir: join(tmp(), 'dist'), autoStart: false, desktop: false }
     const changed = configure({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${PATH_CHANGED_MARK}\r\n`, stderr: '' }) })
-    expect(changed.some((f) => f.includes('PATH do seu usuário') && f.includes(join(c.root, 'path-antes.txt')))).toBe(true)
+    expect(changed.some((f) => f.includes('PATH do seu usuário') && f.includes(join(c.root, 'path-before.txt')))).toBe(true)
     expect(changed.some((f) => f.startsWith(WARNING_PREFIX))).toBe(false)
     // PATH that was empty: it changed, but there is no backup to mention.
     const noCopy = configure({ ...base, node: 'C:\\node\\node.exe', run: () => ({ status: 0, stdout: `${PATH_CHANGED_NO_COPY_MARK}\r\n`, stderr: '' }) })
     expect(noCopy.some((f) => f.includes('PATH do seu usuário') && f.includes('vazio'))).toBe(true)
-    expect(noCopy.join(' ')).not.toContain('path-antes.txt')
+    expect(noCopy.join(' ')).not.toContain('path-before.txt')
     const equal = configure({ ...base, node: 'C:\\Users\\a\\AppData\\Local\\mise\\installs\\node\\24.1.0\\node.exe', run: noRun })
     expect(equal.some((f) => f.includes('PATH do seu usuário'))).toBe(false)
     expect(equal.some((f) => f.startsWith(WARNING_PREFIX) && f.includes('gerenciador de versões'))).toBe(true)
@@ -450,7 +450,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
 
   it('remove: a failing PowerShell does not delete the folders and says what was left', () => {
     const c = agentPaths('win', tmp())
-    mkdirSync(join(c.agent, 'versoes'), { recursive: true })
+    mkdirSync(join(c.agent, 'versions'), { recursive: true })
     mkdirSync(c.bin, { recursive: true })
     const after: string[][] = []
     const eraseLater = (folders: string[]) => void after.push(folders)
@@ -464,26 +464,26 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect((error as Error).message).toContain('PATH, HKCU:\\Software\\Classes\\specialist-agent')
     // The message says the folders stay in place, and they really do.
     expect((error as Error).message).toContain('As pastas do agente continuam no lugar: rode o uninstall de novo.')
-    expect((error as Error).message).not.toContain('.saindo')
-    expect(existsSync(join(c.agent, 'versoes'))).toBe(true)
-    expect(existsSync(c.agent + '.saindo')).toBe(false)
+    expect((error as Error).message).not.toContain('.leaving')
+    expect(existsSync(join(c.agent, 'versions'))).toBe(true)
+    expect(existsSync(c.agent + '.leaving')).toBe(false)
     expect(existsSync(c.bin)).toBe(true)
     // PowerShell that did not even finish (timeout or did not open): also stops.
     expect(() => remove({ os: 'win', c, all: false, eraseLater, run: () => ({ status: -1, stdout: '', stderr: '' }) })).toThrow(/PowerShell não terminou/)
-    expect(existsSync(join(c.agent, 'versoes'))).toBe(true)
+    expect(existsSync(join(c.agent, 'versions'))).toBe(true)
     // No folder went to the delete-later queue (bin and node go away through it, about 2 seconds later).
     expect(after).toEqual([])
   })
 
   it('remove: the rename is only a probe; the agent folder is in place while PowerShell runs', () => {
     const c = agentPaths('win', tmp())
-    const leaving = c.agent + '.saindo'
-    mkdirSync(join(c.agent, 'versoes'), { recursive: true })
+    const leaving = c.agent + '.leaving'
+    mkdirSync(join(c.agent, 'versions'), { recursive: true })
     const renames: string[][] = []
     const seen: boolean[][] = []
     const run = () => {
       // Whoever interrupts the command here (Ctrl+C, closed window) keeps the whole folder, under the right name.
-      seen.push([existsSync(join(c.agent, 'versoes')), existsSync(leaving)])
+      seen.push([existsSync(join(c.agent, 'versions')), existsSync(leaving)])
       return noRun()
     }
     remove({ os: 'win', c, all: false, run, eraseLater: () => undefined, rename: (from, to) => (renames.push([from, to]), renameSync(from, to)) })
@@ -495,9 +495,9 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
 
   it('remove: if undoing the probe fails, the error says where the folder was left and how to retry; the next time restores the folder', () => {
     const c = agentPaths('win', tmp())
-    const leaving = c.agent + '.saindo'
-    mkdirSync(join(c.agent, 'versoes'), { recursive: true })
-    writeFileSync(join(c.agent, 'iniciar.mjs'), LOADER)
+    const leaving = c.agent + '.leaving'
+    mkdirSync(join(c.agent, 'versions'), { recursive: true })
+    writeFileSync(join(c.agent, 'start.mjs'), LOADER)
     const calls: string[] = []
     const after: string[][] = []
     const eraseLater = (folders: string[]) => void after.push(folders)
@@ -516,8 +516,8 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(error).toBeInstanceOf(Error)
     expect(error).not.toBeInstanceOf(PartialRemovalError)
     expect((error as Error).message).toContain(leaving)
-    // Whoever installed from the site has no npx: the first way out is the loader left in agente.saindo, with the Node in use.
-    const byFolder = retryRemovalLine(process.execPath, join(leaving, 'iniciar.mjs'), false).linha
+    // Whoever installed from the site has no npx: the first way out is the loader left in agent.leaving, with the Node in use.
+    const byFolder = retryRemovalLine(process.execPath, join(leaving, 'start.mjs'), false).linha
     expect((error as Error).message).toContain(byFolder)
     expect((error as Error).message.indexOf(byFolder)).toBeLessThan((error as Error).message.indexOf('npx specialist-agent agent uninstall'))
     expect((error as Error).message).toContain('npx specialist-agent agent uninstall')
@@ -525,8 +525,8 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     expect(calls).toEqual([])
     expect(after).toEqual([])
     expect(existsSync(c.agent)).toBe(false)
-    expect(existsSync(join(leaving, 'versoes'))).toBe(true)
-    // Again, with the folder still in agente.saindo: unable to put it back, stops before everything and says where it is.
+    expect(existsSync(join(leaving, 'versions'))).toBe(true)
+    // Again, with the folder still in agent.leaving: unable to put it back, stops before everything and says where it is.
     const stuck = () => {
       throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
     }
@@ -536,17 +536,17 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     } catch (e) {
       other = e
     }
-    expect((other as Error).message).toMatch(/agente\.saindo[\s\S]*npx specialist-agent agent uninstall --all-data/)
+    expect((other as Error).message).toMatch(/agent\.leaving[\s\S]*npx specialist-agent agent uninstall --all-data/)
     // Whoever asked for --all-data repeats with --all-data.
-    expect((other as Error).message).toContain(retryRemovalLine(process.execPath, join(leaving, 'iniciar.mjs'), true).linha)
+    expect((other as Error).message).toContain(retryRemovalLine(process.execPath, join(leaving, 'start.mjs'), true).linha)
     expect(calls).toEqual([])
     // Without the loader in the exit folder, the message does not promise what does not open: only npx remains.
-    rmSync(join(leaving, 'iniciar.mjs'))
+    rmSync(join(leaving, 'start.mjs'))
     expect(() => remove({ os: 'win', c, all: false, eraseLater, run: noRun, rename: stuck, wait: () => undefined })).toThrow(/rode: npx specialist-agent agent uninstall$/)
-    writeFileSync(join(leaving, 'iniciar.mjs'), LOADER)
+    writeFileSync(join(leaving, 'start.mjs'), LOADER)
     // Put back under the right name, the removal continues; with PowerShell failing, the folder really is in place.
     expect(() => remove({ os: 'win', c, all: false, eraseLater, run: () => ({ status: 1, stdout: 'PATH\r\n', stderr: '' }) })).toThrow(/As pastas do agente continuam no lugar/)
-    expect(existsSync(join(c.agent, 'versoes'))).toBe(true)
+    expect(existsSync(join(c.agent, 'versions'))).toBe(true)
     expect(existsSync(leaving)).toBe(false)
     expect(after).toEqual([])
     // Interrupted again in the middle of the proof and repeated with everything fine: everything goes away.
@@ -559,7 +559,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
 
   it('the line to retry remove only carries quotes when the path needs them, and then they are cmd quotes', () => {
     const node = 'C:\\Users\\João\\.specialist-agent\\node\\node.exe'
-    const loader = 'C:\\Users\\João\\.specialist-agent\\agente.saindo\\iniciar.mjs'
+    const loader = 'C:\\Users\\João\\.specialist-agent\\agent.leaving\\start.mjs'
     expect(retryRemovalLine(node, loader, false)).toEqual({ linha: `${node} ${loader} agent uninstall`, soCmd: false })
     expect(retryRemovalLine(node, loader, true).linha).toBe(`${node} ${loader} agent uninstall --all-data`)
     // Space, & or parentheses: with quotes cmd opens it; PowerShell would read the line as a string, not as a command.
@@ -567,14 +567,14 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
       const n = folder + '\\node.exe'
       expect(retryRemovalLine(n, loader, false), folder).toEqual({ linha: `"${n}" "${loader}" agent uninstall`, soCmd: true })
     }
-    expect(retryRemovalLine(node, 'C:\\Users\\João Sá\\.specialist-agent\\agente.saindo\\iniciar.mjs', false).soCmd).toBe(true)
+    expect(retryRemovalLine(node, 'C:\\Users\\João Sá\\.specialist-agent\\agent.leaving\\start.mjs', false).soCmd).toBe(true)
   })
 
   // The real remove does not run here: the installed version is fake and only does what it does right at the start (puts the folder back).
-  it.skipIf(outsideWindows)('the retry line opens the loader from inside agente.saindo, in the real cmd and PowerShell, and the folder comes back', () => {
+  it.skipIf(outsideWindows)('the retry line opens the loader from inside agent.leaving, in the real cmd and PowerShell, and the folder comes back', () => {
     for (const name of ['perfil', 'João & Sá']) {
       const c = agentPaths('win', join(realpathSync.native(tmp()), name))
-      const leaving = c.agent + '.saindo'
+      const leaving = c.agent + '.leaving'
       const dist = join(c.versions, '9.9.9', 'dist')
       mkdirSync(dist, { recursive: true })
       writeFileSync(c.launcher, LOADER)
@@ -586,7 +586,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
           "import { dirname, join } from 'node:path'",
           "import { fileURLToPath } from 'node:url'",
           "const saindo = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')",
-          "const agente = saindo.replace(/\\.saindo$/, '')",
+          "const agente = saindo.replace(/\\.leaving$/, '')",
           'renameSync(saindo, agente)',
           "writeFileSync(join(agente, 'chegou.json'), JSON.stringify(process.argv.slice(2)))",
           '',
@@ -603,7 +603,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
       } catch (e) {
         error = e
       }
-      const { linha, soCmd } = retryRemovalLine(process.execPath, join(leaving, 'iniciar.mjs'), false)
+      const { linha, soCmd } = retryRemovalLine(process.execPath, join(leaving, 'start.mjs'), false)
       expect((error as Error).message, name).toContain(linha)
       expect((error as Error).message.includes('Prompt de Comando'), name).toBe(soCmd)
       if (name !== 'perfil') expect(soCmd, name).toBe(true)
@@ -624,11 +624,11 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
     }
   }, 60000)
 
-  it('remove: a leftover from an old removal (agente.saindo next to agente) goes before the probe', () => {
+  it('remove: a leftover from an old removal (agent.leaving next to agente) goes before the probe', () => {
     const c = agentPaths('win', tmp())
-    const leaving = c.agent + '.saindo'
-    mkdirSync(join(c.agent, 'versoes'), { recursive: true })
-    mkdirSync(join(leaving, 'versoes', '3.1.0'), { recursive: true })
+    const leaving = c.agent + '.leaving'
+    mkdirSync(join(c.agent, 'versions'), { recursive: true })
+    mkdirSync(join(leaving, 'versions', '3.1.0'), { recursive: true })
     remove({ os: 'win', c, all: false, run: noRun, eraseLater: () => undefined })
     expect(existsSync(c.agent)).toBe(false)
     expect(existsSync(leaving)).toBe(false)
@@ -656,7 +656,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
 
   it('remove: a file locked only for a moment does not block the removal; an error that is not a locked file does not retry', () => {
     const c = agentPaths('win', tmp())
-    mkdirSync(join(c.agent, 'versoes'), { recursive: true })
+    mkdirSync(join(c.agent, 'versions'), { recursive: true })
     let attempts = 0
     const stuckTwice = (from: string, to: string) => {
       if (++attempts <= 2) throw Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' })
@@ -677,17 +677,17 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
 
   it('remove: when all goes well, the agent folder goes at once and the others are left for later (bin and node; with --all-data, the root)', () => {
     const c = agentPaths('win', tmp())
-    mkdirSync(join(c.agent, 'versoes', '3.2.0'), { recursive: true })
+    mkdirSync(join(c.agent, 'versions', '3.2.0'), { recursive: true })
     const after: string[][] = []
     const eraseLater = (folders: string[]) => void after.push(folders)
     const done = remove({ os: 'win', c, all: false, run: noRun, eraseLater })
     expect(existsSync(c.agent)).toBe(false)
-    expect(existsSync(c.agent + '.saindo')).toBe(false)
+    expect(existsSync(c.agent + '.leaving')).toBe(false)
     expect(done.join(' ')).toContain('atalhos')
     expect(done.some((f) => f.startsWith(WARNING_PREFIX))).toBe(false)
     expect(after).toEqual([[c.bin, c.node]])
     const all = agentPaths('win', tmp())
-    mkdirSync(join(all.agent, 'versoes', '3.2.0'), { recursive: true })
+    mkdirSync(join(all.agent, 'versions', '3.2.0'), { recursive: true })
     remove({ os: 'win', c: all, all: true, run: noRun, eraseLater })
     expect(existsSync(all.agent)).toBe(false)
     expect(after).toEqual([[c.bin, c.node], [all.root]])
@@ -695,7 +695,7 @@ describe('Windows: a command with an accent, the user PATH and a removal that ch
 
   it('remove: an agent folder that cannot be deleted at once is left for later with the others, and the command warns', () => {
     const c = agentPaths('win', tmp())
-    mkdirSync(join(c.agent, 'versoes', '3.2.0'), { recursive: true })
+    mkdirSync(join(c.agent, 'versions', '3.2.0'), { recursive: true })
     const after: string[][] = []
     const stuck = () => {
       throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
@@ -730,9 +730,9 @@ describe('install, configure and remove (Linux, fake folder)', () => {
     const home = tmp()
     const c = agentPaths('linux', home)
     const pkg = join(tmp(), 'package')
-    mkdirSync(join(pkg, 'dist', 'icones'), { recursive: true })
+    mkdirSync(join(pkg, 'dist', 'icons'), { recursive: true })
     writeFileSync(join(pkg, 'dist', 'specialist-agent.mjs'), 'export {}')
-    writeFileSync(join(pkg, 'dist', 'icones', 'icone.png'), 'png')
+    writeFileSync(join(pkg, 'dist', 'icons', 'icon.png'), 'png')
     writeFileSync(join(pkg, 'package.json'), '{"version":"3.2.0"}')
     const destination = copyPackage(pkg, c, '3.2.0')
     expect(folderVersion(join(destination, 'dist'), c)).toBe('3.2.0')
@@ -749,7 +749,7 @@ describe('install, configure and remove (Linux, fake folder)', () => {
     expect(readFileSync(c.command, 'utf8')).toContain(c.launcher)
     // Windows does not keep the execute bit: chmod only applies on Mac and Linux.
     if (process.platform !== 'win32') expect(statSync(c.command).mode & 0o111).toBeTruthy()
-    expect(readFileSync(join(c.agent, 'icone.png'), 'utf8')).toBe('png')
+    expect(readFileSync(join(c.agent, 'icon.png'), 'utf8')).toBe('png')
     writeFileSync(join(c.root, 'app-settings.json'), '{}')
     remove({ os: 'linux', c, all: false, run: () => ({ status: 0, stdout: '', stderr: '' }) })
     expect(existsSync(c.agent)).toBe(false)
@@ -834,8 +834,8 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
     return { home, c }
   }
   const stored = (c: ReturnType<typeof agentPaths>) => {
-    mkdirSync(join(c.root, 'biblioteca'), { recursive: true })
-    writeFileSync(join(c.root, 'biblioteca', 'manifesto.json'), JSON.stringify({ versao: 1, guardados: [{ id: 'a' }, { id: 'b' }], criados: [], perfis: {} }))
+    mkdirSync(join(c.root, 'library'), { recursive: true })
+    writeFileSync(join(c.root, 'library', 'manifest.json'), JSON.stringify({ version: 1, stored: [{ id: 'a' }, { id: 'b' }], created: [], profiles: {} }))
   }
   const disabledSkill = (c: ReturnType<typeof agentPaths>) => mkdirSync(join(c.root, 'disabled', 'skills', 'minha'), { recursive: true })
   const disabledMcp = (c: ReturnType<typeof agentPaths>) => {
@@ -851,10 +851,10 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
     disabledSkill(c)
     disabledMcp(c)
     expect(storedItems(c)).toEqual({ stored: 2, disabled: 3, settings: 0, unreadable: [], others: [] })
-    writeFileSync(join(c.root, 'biblioteca', 'manifesto.json'), '{ // x\n}')
+    writeFileSync(join(c.root, 'library', 'manifest.json'), '{ // x\n}')
     writeFileSync(join(c.root, 'disabled', 'mcp.json'), '{"a":{},}')
     const r = storedItems(c)
-    expect(r.unreadable).toEqual([join(c.root, 'biblioteca', 'manifesto.json'), join(c.root, 'disabled', 'mcp.json')])
+    expect(r.unreadable).toEqual([join(c.root, 'library', 'manifest.json'), join(c.root, 'disabled', 'mcp.json')])
     expect(r.disabled).toBe(1)
   })
 
@@ -882,30 +882,30 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
     // Each case on its own fake home, with the stash written once.
     const withStash = (text: string) => {
       const { c } = fakeHome()
-      const stash = join(c.root, 'ajustes-guardados.json')
+      const stash = join(c.root, 'saved-settings.json')
       writeFileSync(stash, text)
       return { c, stash, text }
     }
-    const two = withStash(JSON.stringify({ versao: 1, guardados: [{ id: 'a' }, { id: 'b' }] }))
+    const two = withStash(JSON.stringify({ version: 1, stashed: [{ id: 'a' }, { id: 'b' }] }))
     expect(storedItems(two.c)).toMatchObject({ settings: 2, unreadable: [] })
     expect(() => remove({ os: 'linux', c: two.c, all: true, run: noRun })).toThrow(/2 hooks ou regras do Claude Code desligados.*ligue na janela/)
     expect(readFileSync(two.stash, 'utf8')).toBe(two.text)
-    const other = withStash('{"versao":2}')
+    const other = withStash('{"version":2}')
     expect(storedItems(other.c)).toMatchObject({ settings: 0, unreadable: [other.stash] })
     const broken = withStash('{ not json')
     expect(storedItems(broken.c).unreadable).toEqual([broken.stash])
     expect(() => remove({ os: 'linux', c: broken.c, all: true, run: noRun })).toThrow(/Não apaguei nada/)
     expect(readFileSync(broken.stash, 'utf8')).toBe(broken.text)
     // An empty stash (everything switched back on) does not hold anything back.
-    expect(storedItems(withStash(JSON.stringify({ versao: 1, guardados: [] })).c)).toMatchObject({ settings: 0, unreadable: [] })
+    expect(storedItems(withStash(JSON.stringify({ version: 1, stashed: [] })).c)).toMatchObject({ settings: 0, unreadable: [] })
   })
   it('an unreadable manifest or disabled/mcp.json also refuses', () => {
     const { home, c } = fakeHome()
-    mkdirSync(join(c.root, 'biblioteca'), { recursive: true })
-    writeFileSync(join(c.root, 'biblioteca', 'manifesto.json'), '{"versao":2}')
+    mkdirSync(join(c.root, 'library'), { recursive: true })
+    writeFileSync(join(c.root, 'library', 'manifest.json'), '{"version":2}')
     const r = command(home, 'uninstall', '--all-data')
     expect(r.status).toBe(1)
-    expect(r.stdout + r.stderr).toContain('manifesto.json')
+    expect(r.stdout + r.stderr).toContain('manifest.json')
     expect(existsSync(c.agent)).toBe(true)
   }, 30000)
 
@@ -914,7 +914,7 @@ describe('remove --all-data does not delete what the user stashed (R3)', () => {
     stored(c)
     disabledMcp(c)
     remove({ os: 'linux', c, all: false, run: noRun })
-    expect(existsSync(join(c.root, 'biblioteca', 'manifesto.json'))).toBe(true)
+    expect(existsSync(join(c.root, 'library', 'manifest.json'))).toBe(true)
     expect(existsSync(join(c.root, 'disabled', 'mcp.json'))).toBe(true)
     const clean = fakeHome()
     remove({ os: 'linux', c: clean.c, all: true, run: noRun })
@@ -932,11 +932,11 @@ describe('remove --all-data: other data and the connector (#124)', () => {
     return { home, c }
   }
 
-  it('perfis.json, lixeira/ and conta/ with content refuse and nothing disappears; an empty folder does not count', () => {
+  it('profiles.json, trash/ and account/ with content refuse and nothing disappears; an empty folder does not count', () => {
     const setups: Array<(c: C) => void> = [
-      (c) => writeFileSync(join(c.root, 'perfis.json'), '{}'),
-      (c) => (mkdirSync(join(c.root, 'lixeira'), { recursive: true }), writeFileSync(join(c.root, 'lixeira', 'x'), '1')),
-      (c) => (mkdirSync(join(c.root, 'conta'), { recursive: true }), writeFileSync(join(c.root, 'conta', 'conta.json'), '{}')),
+      (c) => writeFileSync(join(c.root, 'profiles.json'), '{}'),
+      (c) => (mkdirSync(join(c.root, 'trash'), { recursive: true }), writeFileSync(join(c.root, 'trash', 'x'), '1')),
+      (c) => (mkdirSync(join(c.root, 'account'), { recursive: true }), writeFileSync(join(c.root, 'account', 'account.json'), '{}')),
     ]
     for (const build of setups) {
       const { c } = fakeHome()
@@ -945,7 +945,7 @@ describe('remove --all-data: other data and the connector (#124)', () => {
       expect(existsSync(c.agent)).toBe(true)
     }
     const empty = fakeHome()
-    mkdirSync(join(empty.c.root, 'lixeira'), { recursive: true })
+    mkdirSync(join(empty.c.root, 'trash'), { recursive: true })
     expect(storedItems(empty.c).others).toEqual([])
   })
 
@@ -970,19 +970,19 @@ describe('remove --all-data: other data and the connector (#124)', () => {
     const claudeJson = join(home, '.claude.json')
     const before = existsSync(claudeJson) ? readFileSync(claudeJson, 'utf8') : null
     writeFileSync(join(home, '.cursor', 'mcp.json'), '{ quebrado')
-    const manifest = readFileSync(join(c.root, 'biblioteca', 'manifesto.json'), 'utf8')
+    const manifest = readFileSync(join(c.root, 'library', 'manifest.json'), 'utf8')
     expect(() => remove({ os: 'linux', c, all: true, run: noRun })).toThrow()
     expect(existsSync(c.root)).toBe(true)
-    expect(readFileSync(join(c.root, 'biblioteca', 'manifesto.json'), 'utf8')).toBe(manifest)
+    expect(readFileSync(join(c.root, 'library', 'manifest.json'), 'utf8')).toBe(manifest)
     if (before !== null) expect(readFileSync(claudeJson, 'utf8')).toBe(before)
   })
 
   it('the refusal only cites what exists', () => {
     const { c } = fakeHome()
-    writeFileSync(join(c.root, 'perfis.json'), '{}')
+    writeFileSync(join(c.root, 'profiles.json'), '{}')
     let msg = ''
     try { remove({ os: 'linux', c, all: true, run: noRun }) } catch (e) { msg = (e as Error).message }
-    expect(msg).toContain('perfis.json')
+    expect(msg).toContain('profiles.json')
     expect(msg).not.toContain('library return')
     expect(msg).not.toContain('ligue na janela')
   })
@@ -999,13 +999,13 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
   const build = (newVersion: string, current: object) => {
     const dir = tmp()
     for (const [v, code] of [['3.2.0', "console.log('SUBIU 3.2.0')"], ['3.3.0', newVersion]]) {
-      mkdirSync(join(dir, 'versoes', v, 'dist'), { recursive: true })
-      writeFileSync(join(dir, 'versoes', v, 'dist', 'specialist-agent.mjs'), code)
+      mkdirSync(join(dir, 'versions', v, 'dist'), { recursive: true })
+      writeFileSync(join(dir, 'versions', v, 'dist', 'specialist-agent.mjs'), code)
     }
-    writeFileSync(join(dir, 'iniciar.mjs'), LOADER)
-    writeFileSync(join(dir, 'atual.json'), JSON.stringify(current))
-    const rodar = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'iniciar.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: '', ...env } })
-    return { dir, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8')) }
+    writeFileSync(join(dir, 'start.mjs'), LOADER)
+    writeFileSync(join(dir, 'current.json'), JSON.stringify(current))
+    const rodar = (env: Record<string, string> = {}) => spawnSync(process.execPath, [join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: '', ...env } })
+    return { dir, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')) }
   }
 
   it('exception while loading: rolls back and records the bad one', () => {
@@ -1023,7 +1023,7 @@ describe('loader: rolls back to the previous one and marks the bad version', () 
     expect(m.rodar().stdout).toContain('SUBIU 3.3.0')
     expect(m.atual().version).toBe('3.3.0')
     // after the 2 minutes without confirming, the next start goes back
-    writeFileSync(join(m.dir, 'atual.json'), JSON.stringify({ ...m.atual(), proofAt: Date.now() - 300e3 }))
+    writeFileSync(join(m.dir, 'current.json'), JSON.stringify({ ...m.atual(), proofAt: Date.now() - 300e3 }))
     const r = m.rodar()
     expect(r.stdout).toContain('SUBIU 3.2.0')
     expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })

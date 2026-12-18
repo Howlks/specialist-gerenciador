@@ -31,8 +31,8 @@ describe('data/profiles.json (R1, R2)', () => {
     expect(() => generateData({ ...inputs, profiles: withFirst({ id: 'video' }) })).toThrow(/profiles: video: the id is a default profile's/)
   })
   it('a missing item, a program and an item at risk stop the build', () => {
-    expect(checkProfiles(withFirst({ guardados: ['nao-existe'] }), publicCatalog)).toEqual(['profiles: web-curated: item "nao-existe" is not in the catalog'])
-    expect(checkProfiles(withFirst({ guardados: ['ollama'] }), publicCatalog)).toEqual(['profiles: web-curated: item "ollama" is a program (app), which a profile cannot enable or stash'])
+    expect(checkProfiles(withFirst({ stashed: ['nao-existe'] }), publicCatalog)).toEqual(['profiles: web-curated: item "nao-existe" is not in the catalog'])
+    expect(checkProfiles(withFirst({ stashed: ['ollama'] }), publicCatalog)).toEqual(['profiles: web-curated: item "ollama" is a program (app), which a profile cannot enable or stash'])
     const atRisk = { ...publicCatalog, items: publicCatalog.items.map((m: { id: string; security?: object }) => (m.id === 'context7' ? { ...m, security: { ...m.security, reviewed: { level: 'risk' } } } : m)) }
     expect(checkProfiles(real, atRisk)).toEqual(['profiles: web-curated: item "context7" has the seal risk', 'profiles: data-curated: item "context7" has the seal risk'])
   })

@@ -1,34 +1,22 @@
 // The profile showcase (docs/specs/planned/profile-showcase.md): the curated profiles of data/profiles.json, the
 // check the data build and the site both run on them, and the preview of a profile. The preview, the seal and the
 // token weight are the library's own (specialist-context/browser, pinned in package.json), so the site shows what
-// `profile import` shows. Pure: it runs in the browser and in Node.
+// `profile import` shows. The library reads the catalog as it is. Pure: it runs in the browser and in Node.
 import {
   DEFAULT_PROFILE_IDS,
-  PROFILE_ALIASES,
   RESERVED_PROFILE_IDS,
   catalogLookup,
   itemSeal,
   profilePreview as libraryPreview,
   type Catalog,
-  type PreviewItem as LibraryPreviewItem,
-  type ProfilePreview as LibraryPreview,
+  type PreviewItem,
+  type ProfilePreview,
   type Seal,
 } from 'specialist-context/browser'
 import { AI_KINDS } from './ai-recipe.ts'
 import { decodeProfile, encodeProfile, type SharedProfile } from './codes.ts'
-import { contextCatalog, fromLibrarySeal, type CatalogSeal } from './context-catalog.ts'
 
-export type { Seal }
-
-/** A preview item with its seal in the catalog's values (`warning`, `risk`). */
-export type PreviewItem = Omit<LibraryPreviewItem, 'seal'> & { seal: CatalogSeal<Seal> }
-/** The library's preview with every seal in the catalog's values. */
-export type ProfilePreview = Omit<LibraryPreview, 'enabled' | 'dependencies' | 'stashed' | 'seals'> & {
-  enabled: PreviewItem[]
-  dependencies: PreviewItem[]
-  stashed: PreviewItem[]
-  seals: Record<CatalogSeal<Seal>, number>
-}
+export type { PreviewItem, ProfilePreview, Seal }
 
 /** The tasks of the showcase, in chip order (R1). */
 export const PROFILE_TASKS = ['web', 'video', 'games', 'data', 'writing'] as const
@@ -48,10 +36,10 @@ export interface ShowcaseProfile extends CuratedProfile {
 
 /** The catalog fields the showcase reads; the site's public catalog and the library's `Catalog` both fit. */
 export type ShowcaseCatalog = Catalog | { items: readonly unknown[]; packs: readonly unknown[] } | null | undefined
-const asCatalog = (c: ShowcaseCatalog): Catalog | null | undefined => contextCatalog(c)
+const asCatalog = (c: ShowcaseCatalog): Catalog | null | undefined => c as Catalog | null | undefined
 
-/** Ids a curated profile can never take: the default profiles, their English aliases and the reserved words (R2). */
-export const TAKEN_PROFILE_IDS: ReadonlySet<string> = new Set([...DEFAULT_PROFILE_IDS, ...Object.keys(PROFILE_ALIASES), ...RESERVED_PROFILE_IDS])
+/** Ids a curated profile can never take: the default profiles and the reserved words (R2). */
+export const TAKEN_PROFILE_IDS: ReadonlySet<string> = new Set([...DEFAULT_PROFILE_IDS, ...RESERVED_PROFILE_IDS])
 
 const letters = (v: unknown) => (typeof v === 'string' ? [...v.trim()].length : 0)
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -59,14 +47,14 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 /** The SharedProfile part of a curated profile, in the code's key order (task and en stay out of the code). */
 function sharedPart(p: Record<string, unknown>): SharedProfile {
   return {
-    versao: 1,
+    version: 1,
     id: p.id as string,
-    nome: p.nome as string,
-    nota: p.nota as string,
-    palavras: p.palavras as string[],
-    categorias: p.categorias as string[],
-    ligados: p.ligados as string[],
-    guardados: p.guardados as string[],
+    name: p.name as string,
+    note: p.note as string,
+    keywords: p.keywords as string[],
+    categories: p.categories as string[],
+    enabled: p.enabled as string[],
+    stashed: p.stashed as string[],
   }
 }
 
@@ -88,17 +76,17 @@ function problemsOf(p: unknown, index: number, catalog: ShowcaseCatalog, seen: S
   if (letters(en.note) < 1 || letters(en.note) > 280) out.push(`${name}: en.note must have 1 to 280 letters`)
   if (typeof p.id === 'string') {
     if (seen.has(p.id)) out.push(`${name}: the id repeats`)
-    if (TAKEN_PROFILE_IDS.has(p.id)) out.push(`${name}: the id is a default profile's, an alias or a reserved word`)
+    if (TAKEN_PROFILE_IDS.has(p.id)) out.push(`${name}: the id is a default profile's or a reserved word`)
     seen.add(p.id)
   }
   const find = catalogLookup(asCatalog(catalog))
-  const ids = [...(Array.isArray(p.ligados) ? p.ligados : []), ...(Array.isArray(p.guardados) ? p.guardados : [])]
+  const ids = [...(Array.isArray(p.enabled) ? p.enabled : []), ...(Array.isArray(p.stashed) ? p.stashed : [])]
   for (const id of ids) {
     const m = find(String(id))
     const refused = refusedItem(String(id), find)
     if (refused === 'missing') out.push(`${name}: item "${String(id)}" is not in the catalog`)
     else if (refused === 'program') out.push(`${name}: item "${id}" is a program (${String(m?.kind)}), which a profile cannot enable or stash`)
-    else if (m && fromLibrarySeal(itemSeal(m)) === 'risk') out.push(`${name}: item "${id}" has the seal risk`)
+    else if (m && itemSeal(m) === 'risk') out.push(`${name}: item "${id}" has the seal risk`)
   }
   return out
 }
@@ -114,9 +102,9 @@ function refusedItem(id: string, find: ReturnType<typeof catalogLookup>): 'missi
  * The ids of a received profile that `profile import` would refuse: outside the catalog or a program (`app`, `cli`,
  * `lib`). The paste field shows `import.bad` when there is any (R17), as the data build does for a curated one (R2).
  */
-export function refusedProfileItems(shared: Pick<SharedProfile, 'ligados' | 'guardados'>, catalog: ShowcaseCatalog): string[] {
+export function refusedProfileItems(shared: Pick<SharedProfile, 'enabled' | 'stashed'>, catalog: ShowcaseCatalog): string[] {
   const find = catalogLookup(asCatalog(catalog))
-  return [...shared.ligados, ...shared.guardados].filter((id) => refusedItem(id, find) !== null)
+  return [...shared.enabled, ...shared.stashed].filter((id) => refusedItem(id, find) !== null)
 }
 
 /** Every problem of data/profiles.json against the catalog; empty when it can be published (R2). */
@@ -143,12 +131,9 @@ export function readCuratedProfiles(file: unknown, catalog: ShowcaseCatalog): Sh
   return out
 }
 
-/** The preview of a profile (R13, R14): the library's, over the site's catalog, with the seals in the catalog's values. */
-export function profilePreview(shared: Pick<SharedProfile, 'ligados' | 'guardados'>, catalog: ShowcaseCatalog): ProfilePreview {
-  const p = libraryPreview(shared, asCatalog(catalog))
-  const items = (list: LibraryPreviewItem[]): PreviewItem[] => list.map((i) => ({ ...i, seal: fromLibrarySeal(i.seal) }))
-  const seals = Object.fromEntries(Object.entries(p.seals).map(([k, n]) => [fromLibrarySeal(k as Seal), n])) as ProfilePreview['seals']
-  return { ...p, enabled: items(p.enabled), dependencies: items(p.dependencies), stashed: items(p.stashed), seals }
+/** The preview of a profile (R13, R14): the library's, over the site's catalog. */
+export function profilePreview(shared: Pick<SharedProfile, 'enabled' | 'stashed'>, catalog: ShowcaseCatalog): ProfilePreview {
+  return libraryPreview(shared, asCatalog(catalog))
 }
 
 /** The command the card hands over (R12). */

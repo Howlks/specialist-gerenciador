@@ -217,12 +217,12 @@ export function createSystem(d: Deps): System {
 
   /**
    * Only renames, never copies: copying dozens of GB would freeze the agent and could fill the system disk. On another
-   * disk (EXDEV), the folder goes to `.sa-lixeira` next to it, on the same disk (name with a dot: out of the list). If the
+   * disk (EXDEV), the folder goes to `.sa-trash` next to it, on the same disk (name with a dot: out of the list). If the
    * rename fails (folder in use), nothing was touched. Returns where the folder ended up: the system trash does not show it.
    */
   function moveToOwn(filePath: string): string | false {
     const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${basename(filePath)}`
-    for (const folder of [d.ownTrash, join(dirname(filePath), '.sa-lixeira')]) {
+    for (const folder of [d.ownTrash, join(dirname(filePath), '.sa-trash')]) {
       try {
         mkdirSync(folder, { recursive: true })
         renameSync(filePath, join(folder, name))

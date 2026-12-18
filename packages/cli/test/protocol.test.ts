@@ -37,15 +37,15 @@ function fake(onCall?: (cmd: string, args: string[]) => void) {
 /** Minimal package for configure to copy the icons. */
 function pkg() {
   const dist = join(tmp(), 'dist')
-  mkdirSync(join(dist, 'icones'), { recursive: true })
-  writeFileSync(join(dist, 'icones', 'icone.png'), 'png')
+  mkdirSync(join(dist, 'icons'), { recursive: true })
+  writeFileSync(join(dist, 'icons', 'icon.png'), 'png')
   return dist
 }
 
 const decode = (b64: string) => Buffer.from(b64, 'base64').toString('utf16le')
 
 describe('Windows: a user key (HKCU), never a machine key', () => {
-  const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', launcher: 'C:\\A\\iniciar.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', autoStart: true, desktop: true, icon: 'C:\\A\\icone.ico', sizeKb: 1 }
+  const target = { node: 'C:\\Users\\Ana D\'Ávila\\node.exe', launcher: 'C:\\A\\start.mjs', version: '3.2.0', agentDir: 'C:\\A', bin: 'C:\\B', logs: 'C:\\L', autoStart: true, desktop: true, icon: 'C:\\A\\icon.ico', sizeKb: 1 }
 
   it('the configure script registers specialist-agent:// in HKCU\\Software\\Classes', () => {
     const s = windowsSetupScript(target)
@@ -53,7 +53,7 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
     expect(s).toContain("$u = 'HKCU:\\Software\\Classes\\specialist-agent'")
     expect(s).toContain("-Name 'URL Protocol' -Value ''")
     expect(s).toContain('"$u\\shell\\open\\command"')
-    expect(s).toContain(`-Value '"C:\\Users\\Ana D''Ávila\\node.exe" "C:\\A\\iniciar.mjs" link "%1"'`)
+    expect(s).toContain(`-Value '"C:\\Users\\Ana D''Ávila\\node.exe" "C:\\A\\start.mjs" link "%1"'`)
     expect(s).not.toMatch(/HKLM|HKEY_LOCAL_MACHINE|HKCR/)
     expect(windowsProtocolCommand('C:\\n.exe', 'C:\\i.mjs')).toBe('"C:\\n.exe" "C:\\i.mjs" link "%1"')
   })
@@ -62,7 +62,7 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
     const without = windowsSetupScript({ ...target, protocol: false })
     expect(without).not.toContain('URL Protocol')
     expect(without).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
-    expect(windowsRemoveScript('C:\\B', 'C:\\A\\iniciar.mjs')).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
+    expect(windowsRemoveScript('C:\\B', 'C:\\A\\start.mjs')).toContain("Remove-Item -Path 'HKCU:\\Software\\Classes\\specialist-agent' -Recurse -Force")
   })
 
   it('configure and remove send the script to a fake PowerShell', () => {
@@ -81,7 +81,7 @@ describe('Windows: a user key (HKCU), never a machine key', () => {
 
 describe('Mac: an applet with "on open location" inside the agent folder', () => {
   it('the AppleScript passes the quoted link to the link command', () => {
-    const lines = appleScriptLinkMac('/Users/ana "x"/node', '/Users/ana/iniciar.mjs')
+    const lines = appleScriptLinkMac('/Users/ana "x"/node', '/Users/ana/start.mjs')
     expect(lines[0]).toBe('on open location linkUrl')
     expect(lines[1]).toContain('quoted form of "/Users/ana \\"x\\"/node"')
     expect(lines[1]).toContain('" link " & quoted form of linkUrl')

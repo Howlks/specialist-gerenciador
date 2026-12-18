@@ -4,7 +4,6 @@
 // file from what Claude Code has. The manifest's format, checks and comparison are specialist-context's.
 import { join } from 'node:path'
 import { indexCatalog } from '@specialist-agent/core/catalog'
-import { contextCatalog } from '@specialist-agent/core/context-catalog'
 import { currentOS } from '@specialist-agent/core/hardware'
 import { pinMatch, type ContextController } from '@specialist-agent/core/node/context-controller'
 import type { Catalog, OS } from '@specialist-agent/core/types'
@@ -38,7 +37,7 @@ import { showChange } from './library.ts'
 const AI = 'claude' as const
 
 const short = (commit: string) => commit.slice(0, 7)
-const asContextCatalog = (catalog: Catalog): ContextCatalog | null | undefined => contextCatalog(catalog)
+const asContextCatalog = (catalog: Catalog): ContextCatalog | null | undefined => catalog as unknown as ContextCatalog
 
 export interface ProjectOptions {
   /** The project folder (the current one by default). */
@@ -86,7 +85,7 @@ function check(file: string, catalog: Catalog): number {
 const plainText = (s: string) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s).replace(/\r\n/g, '\n')
 const sameText = (previous: string, text: string) => plainText(previous) === text
 
-/** --write: the file from the Claude Code items linked to the catalog, keeping `perfil` and `orcamento`. */
+/** --write: the file from the Claude Code items linked to the catalog, keeping `profile` and `budget`. */
 async function write(file: string, ctl: ContextController, flags: Flags): Promise<number> {
   const previous = readManifest(file)
   const { entries, leftOut } = ctl.projectEntries()

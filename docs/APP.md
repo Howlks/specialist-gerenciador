@@ -21,7 +21,7 @@ The site shows the right command for the visitor's system. The installer (the co
 
 1. always uses its own Node.js in `~/.specialist-agent/node`, only for the agent, never the computer's one, which can move or go away and break the shortcuts. It downloads the official Node.js from `nodejs.org/dist/latest-v24.x`, checks it against `SHASUMS256.txt`, and on each run replaces it when a newer one is out. The one exception is Linux with musl (Alpine), where the official Node.js does not run: there it uses the computer's Node.js if it is 20 or newer. An install made before with the computer's Node.js keeps working until the installer runs again;
 2. reads the site's `/app.json` (version, package address and sha256), downloads the package from the GitHub Releases (it only accepts an address of this repository) and checks the sha256. The site and the package come from the same repository: the sha256 catches a broken or swapped download, not a compromised repository;
-3. keeps the package in `~/.specialist-agent/agente/versoes/<versão>` and runs `specialist-agent agent setup`, which creates the shortcut, the autostart and the terminal command;
+3. keeps the package in `~/.specialist-agent/agent/versions/<versão>` and runs `specialist-agent agent setup`, which creates the shortcut, the autostart and the terminal command;
 4. starts the agent and opens the window.
 
 | | Windows | Mac | Linux |
@@ -38,7 +38,7 @@ The site shows the right command for the visitor's system. The installer (the co
 Any program that installs things needs care. The agent follows these rules, and the **Install test** Action checks each one after a real install on Windows, Mac and Linux:
 
 - **Only on the computer.** The server listens on `127.0.0.1`, not on the network. A request with another `Host` (the DNS rebinding trick) gets 421, and a request made by another site (`Origin` and `Sec-Fetch-Site` headers) gets 403.
-- **Secret code.** The install creates a 256-bit code in `~/.specialist-agent/agente.json`, which only the user can read (permission 600 on Mac and Linux). Without it, the API answers 401. The window signs in with a single-use code that lasts 2 minutes and becomes an `HttpOnly` and `SameSite=Strict` cookie, derived from the secret code (the cookie cannot be used in its place): the secret code never shows in an address or in the process list. The terminal only sends the code to the process that `agente.json` names (pid), and, with port 47821 taken, the agent starts on one of the next 9 and records the port.
+- **Secret code.** The install creates a 256-bit code in `~/.specialist-agent/agent.json`, which only the user can read (permission 600 on Mac and Linux). Without it, the API answers 401. The window signs in with a single-use code that lasts 2 minutes and becomes an `HttpOnly` and `SameSite=Strict` cookie, derived from the secret code (the cookie cannot be used in its place): the secret code never shows in an address or in the process list. The terminal only sends the code to the process that `agent.json` names (pid), and, with port 47821 taken, the agent starts on one of the next 9 and records the port.
 - **Every change confirmed in the window.** Install, update, enable, disable, remove, roll back, accept a marketplace command and restart on the new version only run with the window key, which arrives once in the `#` of the entry URL and goes in the `X-SA-Window` header (it stays in memory and in this address's storage, never in a cookie). Without it, the request becomes a pending plan that the window shows for the user to confirm, and the call answers 403. Only the terminal (the secret code) opens a new window or stops the agent.
 - **Closed window.** Strict content policy (CSP), `frame-ancestors 'none'` and `X-Frame-Options: DENY` (it does not open inside another site), plus `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
 - **Only what is in the catalog.** The window asks "install this catalog item", never a loose command, and each argument is checked before use. Requests that come from outside (`specialist-agent://` link from the site, MCP connector) only open the plan or the confirmation: nothing is installed, removed or disabled without the user confirming in the window.
@@ -78,7 +78,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 
 ### Roll back, skip version and what's new
 
-- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/versoes-anteriores.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
+- **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/previous-versions.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
 - **Skip a version.** In the drawer of an item with an update, **Ignorar a versão X** (Ignore version X) hides the warning until a version different from X comes out. **Voltar a avisar** (Notify me again) undoes it.
 - **What's new.** In the drawer and in each update in the **Fila** (Activity), **Novidades da versão** (What's new) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
 
@@ -86,7 +86,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 
 The agent reads the site's `/app.json` 30 seconds after it starts and every 6 hours. With a new version, it downloads the package from the Release, checks the sha256 and keeps it next to the version in use. With **Atualizar sozinho** (Update automatically) on (the default), the switch happens as soon as nobody is using it: no window open and nothing in the queue. With the window open, **Reiniciar e atualizar** (Restart and update) shows. The window reloads by itself on the new version.
 
-The previous version stays kept. If the new one does not even open, the loader (`~/.specialist-agent/agente/iniciar.mjs`) goes back to the previous one. When running without installing (from the code, or through `npx` with `SA_SEM_INSTALAR`), the window only warns and shows how to update.
+The previous version stays kept. If the new one does not even open, the loader (`~/.specialist-agent/agent/start.mjs`) goes back to the previous one. When running without installing (from the code, or through `npx` with `SA_SEM_INSTALAR`), the window only warns and shows how to update.
 
 ### Skill usage
 
@@ -117,7 +117,7 @@ The site never talks to the agent. The **Instalar com um clique** (Install in on
 | `specialist-agent://remove?ids=ollama` | the remove confirmation |
 | `specialist-agent://disable?ids=context7` | the disable confirmation |
 
-- **Only for the user.** `agent setup` (which the installers call) registers the link in the user's account: `HKCU\Software\Classes\specialist-agent` on Windows, a small app with `CFBundleURLTypes` inside `~/.specialist-agent/agente` on Mac (made with the system's own `osacompile`) and `~/.local/share/applications/specialist-agent-link.desktop` with `x-scheme-handler/specialist-agent` on Linux. Nothing goes to the whole computer. To skip registering: `specialist-agent agent setup --no-protocol`. `agent uninstall` removes the registration.
+- **Only for the user.** `agent setup` (which the installers call) registers the link in the user's account: `HKCU\Software\Classes\specialist-agent` on Windows, a small app with `CFBundleURLTypes` inside `~/.specialist-agent/agent` on Mac (made with the system's own `osacompile`) and `~/.local/share/applications/specialist-agent-link.desktop` with `x-scheme-handler/specialist-agent` on Linux. Nothing goes to the whole computer. To skip registering: `specialist-agent agent setup --no-protocol`. `agent uninstall` removes the registration.
 - **Older agents.** Version 3.2.0 knows these actions only by their Portuguese names (`instalar`, `remover`, `desligar`), and every later version reads both. Until most installs have updated, the site's buttons still write the Portuguese names, so a 3.2.0 agent keeps opening them.
 - **Allowlist.** The `specialist-agent link <link>` command only accepts the three actions, the `ids` parameter and targets that exist in the catalog (`id`, `combo:<id>` or an `SA-` code). Anything extra (another parameter, user, port, `#`, an extra argument or a flag) refuses the whole link.
 - **Always with confirmation.** The link starts the agent, if it is stopped, and opens the window on the plan or the confirmation. Nothing is installed, removed or disabled before the user's click.
@@ -201,9 +201,9 @@ The manager shows no ads and no paid sponsorship. An empty field in the config k
 
 | Folder | What it has |
 |---|---|
-| `~/.specialist-agent/agente/` | the agent: `iniciar.mjs` (the loader), `atual.json` (version in use and the previous one) and `versoes/` |
-| `~/.specialist-agent/agente.json` | the agent's port and secret code (only the user can read it) |
-| `~/.specialist-agent/logs/agente.log` | the agent's log, one JSON line per event, with no secret code or personal data |
+| `~/.specialist-agent/agent/` | the agent: `start.mjs` (the loader), `current.json` (version in use and the previous one) and `versions/` |
+| `~/.specialist-agent/agent.json` | the agent's port and secret code (only the user can read it) |
+| `~/.specialist-agent/logs/agent.log` | the agent's log, one JSON line per event, with no secret code or personal data |
 | `~/.specialist-agent/node/` | the official Node.js the agent runs on (not on Linux with musl, which uses the computer's one) |
 | `~/.specialist-agent/` | also: settings, registry of what was installed, update status, usage index, disabled skills and connectors |
 | `~/SpecialistAgent/` | programs and models installed by the manager (can be changed in Settings) |

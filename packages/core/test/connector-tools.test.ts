@@ -130,8 +130,8 @@ describe('the measured tools after install (R7)', () => {
 
   it('reads the measurement by the library key, with the full cost and the descriptions cut', () => {
     const dir = tempFolder('sa-connector-tools-')
-    const file = join(dir, 'mcp-medidas.json')
-    writeFileSync(file, JSON.stringify({ [measurementKey(config)]: { ferramentas: measuredTools, em: '2026-12-02T10:00:00.000Z', instrucoes: 'Use the browser tools.' } }))
+    const file = join(dir, 'mcp-measurements.json')
+    writeFileSync(file, JSON.stringify({ [measurementKey(config)]: { tools: measuredTools, at: '2026-12-02T10:00:00.000Z', instructions: 'Use the browser tools.' } }))
     const m = connectorMeasurements(file)(config)
     expect(m?.at).toBe('2026-12-02T10:00:00.000Z')
     expect(m?.tokens).toBe(fullMcpCost(measuredTools) + estimateTokens('Use the browser tools.'))

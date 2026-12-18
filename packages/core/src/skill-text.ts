@@ -6,7 +6,7 @@
 import { GITHUB_REPO, PRODUCT_REPO } from './github-repo.ts'
 
 /** The manager's own router skill (`node/context-controller.ts`): a skill of that name would be taken for it. */
-export const MANAGER_ROUTER_NAME = 'specialist-roteador'
+export const MANAGER_ROUTER_NAME = 'specialist-router'
 
 // The limits of the skills format (https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview, read
 // 2026-12-12): name up to 64 characters, lowercase letters, numbers and hyphens, no "anthropic" or "claude"; description

@@ -9,7 +9,7 @@ import { createLocalServer, cookieName, cookieValue } from '../../src/agent/serv
 import { tempFolder } from '../temp-folder'
 
 const lines = (dir: string) =>
-  readFileSync(join(dir, 'agente.log'), 'utf8')
+  readFileSync(join(dir, 'agent.log'), 'utf8')
     .trim()
     .split('\n')
     .map((l) => JSON.parse(l) as Record<string, unknown>)
@@ -19,7 +19,7 @@ afterEach(() => {
 })
 
 describe('writing (log.md R1, R2, R5, R6)', () => {
-  test('each event is appended to agente.log as its own JSON line, in order', () => {
+  test('each event is appended to agent.log as its own JSON line, in order', () => {
     const dir = join(tempFolder('sa-log-'), 'logs')
     const log = createLog({ dir })
     log.info('agent up', { port: 1 })
@@ -93,7 +93,7 @@ function ask(port: number, route: string, o: { method?: string; headers?: Record
 }
 
 describe('no secret code and no token in the log (log.md R9)', () => {
-  test('wrong codes, a code in the URL, a session cookie, a Bearer token and a failing call leave no secret in agente.log', async () => {
+  test('wrong codes, a code in the URL, a session cookie, a Bearer token and a failing call leave no secret in agent.log', async () => {
     const token = 'S3cr3t-' + 'k'.repeat(36)
     const accountToken = 'ya29.account-token-' + 'z'.repeat(20)
     const dir = tempFolder('sa-log-segredo-')
@@ -119,7 +119,7 @@ describe('no secret code and no token in the log (log.md R9)', () => {
       expect(await ask(port, '/api/entry', { method: 'POST', headers: { ...json, authorization: `Bearer ${accountToken}` }, body: '{}' })).toBe(401)
       expect(await ask(port, '/api/call/breaks', { method: 'POST', headers: { ...json, cookie: session, 'sec-fetch-site': 'same-origin' }, body: '[]' })).toBe(500)
       expect(await ask(port, '/api/call/breaks', { method: 'POST', headers: { ...json, cookie: `${cookieName(port)}=${'w'.repeat(43)}`, 'sec-fetch-site': 'same-origin' }, body: '[]' })).toBe(401)
-      const text = readFileSync(join(dir, 'agente.log'), 'utf8')
+      const text = readFileSync(join(dir, 'agent.log'), 'utf8')
       expect(text).toContain('call failed')
       for (const secret of [token, cookieValue(token), accountToken, 'account-token']) expect(text).not.toContain(secret)
     } finally {

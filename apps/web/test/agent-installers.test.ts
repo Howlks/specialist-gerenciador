@@ -38,7 +38,7 @@ describe('install.sh', () => {
     expect(sh).toMatch(/baixar\(\) \{ buscar "\$1" "\$2" \|\| falha /)
   })
   it('each step that can fail has a message of its own (R14)', () => {
-    const steps = ['tar -xzf "$PACOTE" -C "$TMP/pkg"', 'VERSAO="$("$NODE" -p', 'mv "$TMP/pkg/package" "$NOVO_PKG"', 'mv "$DESTINO" "$VELHO_PKG"', 'mv "$NOVO_PKG" "$DESTINO"', '"$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@"', 'iniciar.mjs" open --no-window', 'iniciar.mjs" open ||', 'mv "$RAIZ/node" "$VELHO_NODE"', 'mv "$NOVO_NODE" "$RAIZ/node"']
+    const steps = ['tar -xzf "$PACOTE" -C "$TMP/pkg"', 'VERSAO="$("$NODE" -p', 'mv "$TMP/pkg/package" "$NOVO_PKG"', 'mv "$DESTINO" "$VELHO_PKG"', 'mv "$NOVO_PKG" "$DESTINO"', '"$NODE" "$DESTINO/dist/specialist-agent.mjs" "$@"', 'start.mjs" open --no-window', 'start.mjs" open ||', 'mv "$RAIZ/node" "$VELHO_NODE"', 'mv "$NOVO_NODE" "$RAIZ/node"']
     for (const step of steps) {
       const line = sh.split(/\r?\n/).find((l) => l.includes(step))
       expect(line, step).toMatch(/\|\| falha "[^"]+" "[^"]+"(; fi)?$/)
@@ -50,14 +50,14 @@ describe('install.sh', () => {
     expect(sh).toContain('"O pacote baixado não confere com o publicado. O agente não foi instalado."')
   })
   it('the version of the package must be x.y.z and, when it came from app.json, the announced one (R7)', () => {
-    expect(sh.indexOf('versao_valida "$VERSAO" "$VERSAO_APP" || falha')).toBeLessThan(sh.indexOf('DESTINO="$RAIZ/agente/versoes/$VERSAO"'))
+    expect(sh.indexOf('versao_valida "$VERSAO" "$VERSAO_APP" || falha')).toBeLessThan(sh.indexOf('DESTINO="$RAIZ/agent/versions/$VERSAO"'))
     expect(sh).toContain('console.log(g.url + " " + g.sha256 + " " + a.version)')
   })
   it('runs the English commands: agent stop, agent setup [--no-autostart] and open [--no-window]', () => {
     expect(sh).toContain('set -- agent setup')
     expect(sh).toContain('set -- "$@" --no-autostart; fi')
-    expect(sh).toContain('iniciar.mjs" open --no-window ||')
-    expect(sh).not.toMatch(/iniciar\.mjs" (?:abrir|agente)|agente (?:configurar|parar|remover)|--sem-/)
+    expect(sh).toContain('start.mjs" open --no-window ||')
+    expect(sh).not.toMatch(/start\.mjs" (?:abrir|agente)|agente (?:configurar|parar|remover)|--sem-/)
   })
   it('stops the agent before swapping the Node folder and the version folder', () => {
     expect(sh.indexOf('agent stop')).toBeLessThan(sh.indexOf('mv "$RAIZ/node" "$VELHO_NODE"'))
@@ -102,12 +102,12 @@ describe('install.sh', () => {
     const dir = mkdtempSync(join(tmpdir(), 'sa-trap-'))
     try {
       const root = join(dir, 'raiz')
-      mkdirSync(join(root, 'agente', 'versoes', '1.0.0'), { recursive: true })
-      writeFileSync(join(root, 'agente', 'versoes', '1.0.0', 'marca'), 'x')
+      mkdirSync(join(root, 'agent', 'versions', '1.0.0'), { recursive: true })
+      writeFileSync(join(root, 'agent', 'versions', '1.0.0', 'marca'), 'x')
       const script = [
-        'RAIZ="$1"; TMP="$1/tmp"; NOVO_NODE="$1/nn"; NOVO_PKG="$RAIZ/agente/versoes/.novo.$$"',
+        'RAIZ="$1"; TMP="$1/tmp"; NOVO_NODE="$1/nn"; NOVO_PKG="$RAIZ/agent/versions/.new.$$"',
         sh.slice(ini, end),
-        'DESTINO="$RAIZ/agente/versoes/1.0.0"',
+        'DESTINO="$RAIZ/agent/versions/1.0.0"',
         'mkdir -p "$NOVO_PKG"',
         'mv "$DESTINO" "$VELHO_PKG"',
         'kill -INT $$',
@@ -117,7 +117,7 @@ describe('install.sh', () => {
       const r = spawnSync('sh', ['-c', script, 'sh', root], { encoding: 'utf8' })
       if (r.error) return // no sh on this machine
       expect(existsSync(join(root, 'seguiu'))).toBe(false)
-      expect(existsSync(join(root, 'agente', 'versoes', '1.0.0', 'marca'))).toBe(true)
+      expect(existsSync(join(root, 'agent', 'versions', '1.0.0', 'marca'))).toBe(true)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -143,7 +143,7 @@ describe('install.ps1', () => {
 
   it('the message with a path does not go through Unescape, which broke on \\logs (#128)', () => {
     expect(messages.length).toBeGreaterThan(10)
-    expect(messages.some((m) => m.includes('\\.specialist-agent\\logs\\agente.log'))).toBe(true)
+    expect(messages.some((m) => m.includes('\\.specialist-agent\\logs\\agent.log'))).toBe(true)
     expect(ps).not.toContain('[regex]::Unescape($p)')
     expect(ps).toContain("[regex]::Replace($p, '\\\\u([0-9a-fA-F]{4})'")
   })
@@ -153,14 +153,14 @@ describe('install.ps1', () => {
     const r = powershell(['$pt = $true', text, ...messages.map((m) => `[Console]::Out.WriteLine((Texto '${m}' 'x'))`)])
     expect(r.status).toBe(0)
     expect(r.stdout.split(/\r?\n/).filter(Boolean)).toEqual(messages.map((m) => convert(m.replace(/''/g, "'"))))
-    expect(r.stdout).toContain('%USERPROFILE%\\.specialist-agent\\logs\\agente.log')
+    expect(r.stdout).toContain('%USERPROFILE%\\.specialist-agent\\logs\\agent.log')
   }, 60000)
 
   it('always uses its own Node, never the system one (R3), and stops the agent before swapping it', () => {
     expect(ps).not.toMatch(/Get-Command node\b/)
     expect(ps).not.toContain('SA_NODE_PROPRIO')
-    expect(ps.indexOf('agent stop')).toBeLessThan(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'"))
-    expect(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'")).toBeLessThan(ps.indexOf('Move-Item -LiteralPath $pasta.FullName -Destination $pastaNode'))
+    expect(ps.indexOf('agent stop')).toBeLessThan(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.old'"))
+    expect(ps.indexOf("Rename-Item -LiteralPath $pastaNode -NewName 'node.old'")).toBeLessThan(ps.indexOf('Move-Item -LiteralPath $pasta.FullName -Destination $pastaNode'))
   })
 
   it('"Nada foi instalado" only on the Node checks; the sha256 checks are case-sensitive (R5)', () => {

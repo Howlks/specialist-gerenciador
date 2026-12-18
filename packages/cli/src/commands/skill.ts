@@ -60,7 +60,7 @@ export interface SkillDeps {
 const ANSWER_TEXT: Record<AnswerErrorId, string> = {
   'name-invalid': 'Use só letras minúsculas, números e hífens entre eles, como revisar-pdf.',
   'name-long': `Use até ${NAME_MAX} caracteres.`,
-  'name-reserved': 'Esse nome é reservado: não pode ter "claude" nem "anthropic", nem ser specialist-roteador.',
+  'name-reserved': 'Esse nome é reservado: não pode ter "claude" nem "anthropic", nem ser specialist-router.',
   'description-short': `Escreva pelo menos ${DESCRIPTION_MIN} caracteres: o que a skill faz e quando a IA deve usar.`,
   'description-long': `Use até ${DESCRIPTION_MAX} caracteres.`,
   'description-tag': 'Tire as tags como <b> ou <exemplo>: o formato das skills não aceita tags na descrição.',

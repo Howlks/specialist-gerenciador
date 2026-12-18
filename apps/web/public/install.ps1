@@ -35,7 +35,7 @@ function Install-SpecialistAgent {
     Write-Host ''
     Diga 'Specialist Agent: instalando na sua pasta de usu\u00e1rio (sem administrador).' 'Specialist Agent: installing into your user folder (no administrator).'
     $arq = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'x64' }
-    $carregador = Join-Path $raiz 'agente\iniciar.mjs'
+    $carregador = Join-Path $raiz 'agent\start.mjs'
 
     # Node.js: always its own, the official one from nodejs.org in a folder for the agent only. The Node of the computer
     # is never used: it can move or go away (an uninstall, a version manager) and break the shortcuts, which keep its path.
@@ -68,11 +68,11 @@ function Install-SpecialistAgent {
       # and only then the old one is deleted. If the new one does not go in, the old one comes back.
       if (Test-Path -LiteralPath $carregador) { try { & (Join-Path $pasta.FullName 'node.exe') $carregador agent stop *> $null } catch { } }
       $pastaNode = Join-Path $raiz 'node'
-      $velhoNode = Join-Path $raiz 'node.velho'
+      $velhoNode = Join-Path $raiz 'node.old'
       if (Test-Path -LiteralPath $velhoNode) { Remove-Item -LiteralPath $velhoNode -Recurse -Force -ErrorAction SilentlyContinue }
       $guardouNode = $false
       if (Test-Path -LiteralPath $pastaNode) {
-        try { Rename-Item -LiteralPath $pastaNode -NewName 'node.velho'; $guardouNode = $true } catch {
+        try { Rename-Item -LiteralPath $pastaNode -NewName 'node.old'; $guardouNode = $true } catch {
           Erro 'N\u00e3o consegui trocar o Node.js (algum arquivo est\u00e1 em uso). Feche o Specialist Agent e tente de novo.' 'Could not replace Node.js (a file is in use). Close Specialist Agent and try again.'
           return $false
         }
@@ -126,13 +126,13 @@ function Install-SpecialistAgent {
     if ($LASTEXITCODE -ne 0) { Erro 'N\u00e3o consegui abrir o pacote do agente.' 'Could not open the agent package.'; return $false }
     $versao = ([string](& $node -p 'require(process.argv[1]).version' (Join-Path $pkg 'package\package.json'))).Trim()
     if (-not (VersaoValida $versao $versaoApp)) { Erro 'O pacote n\u00e3o tem uma vers\u00e3o v\u00e1lida.' 'The package does not have a valid version.'; return $false }
-    $destino = Join-Path $raiz "agente\versoes\$versao"
+    $destino = Join-Path $raiz "agent\versions\$versao"
     New-Item -ItemType Directory -Path (Split-Path $destino) -Force | Out-Null
     # Stops the agent (it uses the version folder) and only then swaps; if the old folder does not go away, stops with an error.
     if (Test-Path -LiteralPath $carregador) { try { & $node $carregador agent stop *> $null } catch { } }
     # Swaps without losing the version: the old one moves aside by rename (fails without deleting anything), the new one goes in
     # and only then the old one is deleted. If the new one does not go in, the old one comes back.
-    $velho = "$destino.velho"
+    $velho = "$destino.old"
     if (Test-Path -LiteralPath $velho) { Remove-Item -LiteralPath $velho -Recurse -Force -ErrorAction SilentlyContinue }
     $guardou = $false
     if (Test-Path -LiteralPath $destino) {
@@ -161,7 +161,7 @@ function Install-SpecialistAgent {
     $abrir = @('open')
     if ($env:SA_SEM_ABRIR) { $abrir += '--no-window' }
     & $node $carregador @abrir | Out-Host
-    if ($LASTEXITCODE -ne 0) { Erro 'O agente n\u00e3o ligou. Veja o registro em %USERPROFILE%\.specialist-agent\logs\agente.log' 'The agent did not start. See %USERPROFILE%\.specialist-agent\logs\agente.log'; return $false }
+    if ($LASTEXITCODE -ne 0) { Erro 'O agente n\u00e3o ligou. Veja o registro em %USERPROFILE%\.specialist-agent\logs\agent.log' 'The agent did not start. See %USERPROFILE%\.specialist-agent\logs\agent.log'; return $false }
     Diga 'Pronto. Da pr\u00f3xima vez, abra pelo atalho Specialist Agent no menu Iniciar.' 'Done. Next time, open it from the Specialist Agent shortcut in the Start menu.'
     Write-Host ''
     return $true

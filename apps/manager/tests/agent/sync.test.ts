@@ -37,7 +37,7 @@ describe('computer profile', () => {
 
 describe('account vault', () => {
   test('stores in a file only for the user and deletes it on sign-out', async () => {
-    const file = join(tempFolder('sa-cofre-'), 'conta', 'conta.json')
+    const file = join(tempFolder('sa-cofre-'), 'account', 'account.json')
     const vault = createVault(file)
     expect(await vault.read()).toBeNull()
     await vault.write('{"refreshToken":"x"}')

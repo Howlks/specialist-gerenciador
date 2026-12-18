@@ -20,7 +20,7 @@ R9. `readLink` returns `action` (always the English name), `targets` and `ids`, 
 R10. `buildLink` encodes each target with `encodeURIComponent` and joins them with commas.
 R11. `requestPath`: install becomes `/?install=<ids>`; with more than 30 ids it becomes `/?code=SA-...`. Remove and disable become `/?remove=` and `/?disable=`. The names come from `packages/core/src/window-parameters.ts`, which writes the 3.2.0 ones (`instalar`, `codigo`, `remover`, `desligar`) until the cutover of `docs/specs/planned/english-names.md` R11.
 R12. The `link` command accepts exactly one argument. Only the flags of every command pass: `--help` (`-h`) shows the help and exits with 0; with `--version` (`-v`) only the version shows and the link does not run (`packages/cli/src/run.ts:115`). Any other flag or extra argument exits with 1.
-R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agente` on Mac, `.desktop` with `xdg-mime` on Linux.
+R13. The protocol registration is per user only: `HKCU\Software\Classes\specialist-agent` on Windows, the applet `Specialist Agent Link.app` in `~/.specialist-agent/agent` on Mac, `.desktop` with `xdg-mime` on Linux.
 R14. Action, id and combo are case-insensitive. The code is case-sensitive: only uppercase `SA-` is valid, and `PLUG-` and `PAC-` are rejected.
 R15. The value of `ids` is decoded (`%20` and `+` become spaces), split at the commas, and each part has the spaces at its ends trimmed. Empty parts (`a,,b`) are ignored.
 R16. Valid link: shows the action and the ids in the terminal and calls `openAt` with the `requestPath`. Invalid link: shows "Link inválido" and exits with 1.

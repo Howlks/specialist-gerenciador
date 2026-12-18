@@ -37,7 +37,7 @@ export interface StrippedConnector {
   fields: string[]
 }
 
-/** An item that stayed out, with the library's reason or the detector's; `perfis.json` comes with `ai: ""`. */
+/** An item that stayed out, with the library's reason or the detector's; `profiles.json` comes with `ai: ""`. */
 export interface BackupLeftOut {
   id: string
   ai: string
@@ -73,7 +73,7 @@ export interface BuiltBackup {
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
-const PROFILES_ID = 'perfis.json'
+const PROFILES_ID = 'profiles.json'
 
 /**
  * What one copy carries (R2 to R9). Reads only. Items in place, outside the home folder or gone are left out by the
@@ -97,8 +97,8 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
 
   const home = ctl.environment.home
   const folder = ctl.library.folder
-  const records = Array.isArray(exp.manifest.guardados) ? (exp.manifest.guardados as Record<string, unknown>[]) : []
-  const recordOf = (id: string, ai: string) => records.find((r) => r.id === id && r.ia === ai)
+  const records = Array.isArray(exp.manifest.stored) ? (exp.manifest.stored as Record<string, unknown>[]) : []
+  const recordOf = (id: string, ai: string) => records.find((r) => r.id === id && r.ai === ai)
   const leftOut: BackupLeftOut[] = exp.leftOut.map((l) => ({ id: l.id, ai: l.ai, reason: l.reason }))
   const stripped: StrippedConnector[] = []
   const files: BackupFile[] = []
@@ -119,7 +119,7 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
       out('missing')
       continue
     }
-    const connector = isObj(record.alavanca) && record.alavanca.modo === 'json'
+    const connector = isObj(record.lever) && record.lever.mode === 'json'
     const mine: BackupFile[] = []
     const fields: string[] = []
     let reason: BackupLeftOut['reason'] | null = null
@@ -174,7 +174,7 @@ export function buildBackup(ctl: ContextController, { computer, now = new Date()
     profiles = null
     leftOut.push({ id: PROFILES_ID, ai: '', reason: 'secretText' })
   }
-  const manifest = cleanStrings({ ...exp.manifest, guardados: records.filter((r) => kept.has(r)) }, home)
+  const manifest = cleanStrings({ ...exp.manifest, stored: records.filter((r) => kept.has(r)) }, home)
   const backup: LibraryBackup = {
     version: 1,
     kind: 'library',
@@ -265,9 +265,9 @@ export function restoreBackup(ctl: ContextController, backup: LibraryBackup, { s
     throw new BackupError('library', message(e))
   }
   const home = ctl.environment.home
-  const records = Array.isArray(backup.manifest.guardados) ? backup.manifest.guardados.filter(isObj) : []
+  const records = Array.isArray(backup.manifest.stored) ? backup.manifest.stored.filter(isObj) : []
   // The connectors' files: their `~` goes back to this computer's home folder (R14), the AIs start them without a shell.
-  const connectors = records.filter((r) => isObj(r.alavanca) && r.alavanca.modo === 'json' && typeof r.para === 'string').map((r) => r.para as string)
+  const connectors = records.filter((r) => isObj(r.lever) && r.lever.mode === 'json' && typeof r.storedPath === 'string').map((r) => r.storedPath as string)
   const ofConnector = (p: string) => connectors.some((c) => p === c || p.startsWith(c + '/'))
   let folder: string
   try {

@@ -4,8 +4,8 @@ import { normalizeProfile, newDeviceId, emptyProfile, type Profile } from '@spec
 import { readJson, writeJson } from '../files.ts'
 
 export function createLocalProfile(dir: string) {
-  const profileFile = join(dir, 'perfil.json')
-  const deviceFile = join(dir, 'dispositivo.json')
+  const profileFile = join(dir, 'profile.json')
+  const deviceFile = join(dir, 'device.json')
   return {
     read: (): Profile => {
       const raw = readJson<unknown>(profileFile, null)

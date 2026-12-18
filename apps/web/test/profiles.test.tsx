@@ -43,14 +43,14 @@ afterEach(() => {
 })
 
 const profile: SharedProfile = {
-  versao: 1,
+  version: 1,
   id: 'meu-video',
-  nome: 'Meu vídeo',
-  nota: 'Vídeos com Remotion e legendas.',
-  palavras: ['video'],
-  categorias: ['video'],
-  ligados: ['remotion-skills', 'claude-motion'],
-  guardados: ['comfyui-mcp'],
+  name: 'Meu vídeo',
+  note: 'Vídeos com Remotion e legendas.',
+  keywords: ['video'],
+  categories: ['video'],
+  enabled: ['remotion-skills', 'claude-motion'],
+  stashed: ['comfyui-mcp'],
 }
 
 describe('route, title and links (R10)', () => {
@@ -122,7 +122,7 @@ describe('the card (R12 to R14)', () => {
     const card = cards()[0]!
     const c = within(card)
     expect(c.getByRole('heading', { name: 'Sites e apps web' })).toBeTruthy()
-    expect(c.getByText(web.nota)).toBeTruthy()
+    expect(c.getByText(web.note)).toBeTruthy()
     expect(c.getByText('Curado')).toBeTruthy()
     expect(c.getByText('Web')).toBeTruthy()
     expect(c.getByText('4 ligados')).toBeTruthy()
@@ -155,7 +155,7 @@ describe('the card (R12 to R14)', () => {
     const view = profileView(video)
     expect(view.programs.map((i) => i.id)).toEqual(['comfyui'])
     expect(view.stashed.map((i) => i.id)).toEqual(['comfyui-mcp', 'emil'])
-    expect(profileView({ ligados: ['claude-motion'], guardados: [] }).dependencies.map((i) => i.id)).toEqual(['remotion-skills'])
+    expect(profileView({ enabled: ['claude-motion'], stashed: [] }).dependencies.map((i) => i.id)).toEqual(['remotion-skills'])
   })
   it('the cost: the number with ~, how many have no estimate, or "sem estimativa" (R14)', () => {
     expect(costText({ tokens: 1200, withoutEstimate: 0, estimated: true }, PT)).toBe('~1.200 tokens sempre ligados')
@@ -214,12 +214,12 @@ describe('the paste field reads SAP- (R17)', () => {
     const b64 = (body: unknown) => 'SAP-' + Buffer.from(JSON.stringify(body)).toString('base64url')
     // Each failing code takes the profile received before off the screen, so the warning is not read as about it.
     const failing: [string, string][] = [
-      [b64({ ...profile, versao: 2 }), 'pf.update'],
+      [b64({ ...profile, version: 2 }), 'pf.update'],
       ['SAP-!!!', 'import.bad'],
-      [encodeProfile({ ...profile, guardados: ['nao-existe'] }), 'import.bad'],
+      [encodeProfile({ ...profile, stashed: ['nao-existe'] }), 'import.bad'],
       // A program (app, cli, lib) cannot be enabled or stashed: profile import refuses it (core/shared-profiles.md R12).
-      [encodeProfile({ ...profile, guardados: ['comfyui'] }), 'import.bad'],
-      [encodeProfile({ ...profile, ligados: ['remotion-skills', 'comfyui'] }), 'import.bad'],
+      [encodeProfile({ ...profile, stashed: ['comfyui'] }), 'import.bad'],
+      [encodeProfile({ ...profile, enabled: ['remotion-skills', 'comfyui'] }), 'import.bad'],
     ]
     for (const [code, key] of failing) {
       paste(encodeProfile(profile))

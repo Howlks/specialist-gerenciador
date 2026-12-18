@@ -1,6 +1,9 @@
 // The 3.2.0 names of the context controller's MCP tools, kept only as hidden compatibility (planned/english-names.md, P2).
 //
-// Why they still exist: the router skill (`specialist-roteador`) that 3.2.0 wrote in the AIs' folders tells the AI to call
+// Since english-names R26 the router has an English name, so a router 3.2.0 wrote is not found and tools/list no longer
+// shows the old names; a call to one still works until R28 takes this file out.
+//
+// Why they still exist: the router skill that 3.2.0 wrote in the AIs' folders tells the AI to call
 // these names, and an AI may also have them from an earlier conversation. The manager never rewrites that file on its
 // own (it is in another tool's folder, and the library removes it only while it is exactly what was created), so:
 // - a call to an old name always works: its parameters are read under the old and the new names, and the reply is the

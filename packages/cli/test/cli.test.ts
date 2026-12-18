@@ -230,7 +230,7 @@ describe('terminal', () => {
       [['install', encodeSetup(['kokoro']), '--dry-run', '--os', 'mac'], (o) => o.code === 0 && o.out.includes('uv pip install --torch-backend=auto "kokoro>=0.9.4" soundfile'), 'install com código SA-'],
       [['install', 'ollama', '--os', 'win'], (o) => o.code === 1 && o.out.includes('--dry-run'), '--os sem --dry-run é recusado'],
       [['install', 'ollama', '--os', currentOS(process.platform)], (o) => o.code === 1 && o.out.includes('--dry-run') && !o.out.includes('Plano de instalação'), '--os do próprio computador sem --dry-run também é recusado'],
-      [['agent', 'status'], (o) => o.code === 0 && o.out.includes(join('.specialist-agent', 'logs', 'agente.log')), 'status mostra o registro com as barras do sistema'],
+      [['agent', 'status'], (o) => o.code === 0 && o.out.includes(join('.specialist-agent', 'logs', 'agent.log')), 'status mostra o registro com as barras do sistema'],
       [['open', 'olama'], (o) => o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'open com id errado avisa e não liga nada'],
       [['install', 'olama', '--dry-run'], (o) => o.code === 1 && o.out.includes('Você quis dizer: ollama'), 'id errado sugere o certo'],
       [['install'], (o) => o.code === 1, 'install sem alvo avisa'],

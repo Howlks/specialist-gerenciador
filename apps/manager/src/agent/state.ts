@@ -1,4 +1,4 @@
-// The agent file (~/.specialist-agent/agente.json): the session secret code, the port and the process.
+// The agent file (~/.specialist-agent/agent.json): the session secret code, the port and the process.
 // Only the user reads it (permission 600). Whoever can read this file is already the user themselves on the computer.
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -68,7 +68,7 @@ export function clearProcess(file: string, pid: number) {
   write(file, rest)
 }
 
-/** The agent lock file: only one agent per user. It sits next to agente.json and keeps the pid of whoever holds it. */
+/** The agent lock file: only one agent per user. It sits next to agent.json and keeps the pid of whoever holds it. */
 export const lockFile = (stateFile: string) => stateFile + '.lock'
 
 /** Does the process still exist? On Windows, a process that has ended no longer counts, even while someone holds a handle to it. */
@@ -94,7 +94,7 @@ export function lockOwner(stateFile: string): number | null {
 
 /**
  * Takes this user's agent lock. Returns null if it took it, or the pid of the agent that already has it.
- * Also applies when agente.json is unreadable: two agents of the same user never start together.
+ * Also applies when agent.json is unreadable: two agents of the same user never start together.
  */
 export function takeLock(stateFile: string, pid: number): number | null {
   const file = lockFile(stateFile)

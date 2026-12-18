@@ -89,7 +89,7 @@ describe('hooks and permissions: the read (hooks-and-permissions.md R1 to R5)', 
     expect(v.hooks.find((h) => h.source === 'skill')).toMatchObject({ owner: { kind: 'skill', name: 'guarded' }, stashable: false })
     expect(v.hooks.find((h) => h.source === 'agent')).toMatchObject({ owner: { kind: 'agent', name: 'reviewer' }, stashable: false })
     expect(hookOwner('user', 'x')).toBeUndefined()
-    expect(hookOwner('skill', 'claude:projeto:agente:a')).toEqual({ kind: 'agent', name: 'a', project: true })
+    expect(hookOwner('skill', 'claude:project:agent:a')).toEqual({ kind: 'agent', name: 'a', project: true })
     expect(hookOwner('skill', 'tools@mkt')).toEqual({ kind: 'plugin', name: 'tools@mkt' })
     expect(canSwitchOff(place, v.hooks.find((h) => h.source === 'managed')!.id)).toBeNull()
     expect(canSwitchOff(place, v.hooks.find((h) => h.source === 'plugin')!.id)).toBeNull()

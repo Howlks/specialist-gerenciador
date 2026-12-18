@@ -1,6 +1,6 @@
 // Agent self-update. Reads the version in the site's app.json, downloads the package from the GitHub Releases,
 // checks the sha256 published by the site (two different sources) and switches version by restarting the agent.
-// The previous version is kept; the loader (iniciar.mjs) only points to the new one after it is checked.
+// The previous version is kept; the loader (start.mjs) only points to the new one after it is checked.
 import { existsSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { remove } from 'specialist-context'
@@ -33,7 +33,7 @@ export function readAgentFeed(data: unknown): NewVersion | null {
 
 export interface SelfUpdateDeps {
   version: string
-  /** Install folder (~/.specialist-agent/agente). Without it (npx or source), the update is manual. */
+  /** Install folder (~/.specialist-agent/agent). Without it (npx or source), the update is manual. */
   dir: string | null
   auto: () => boolean
   fetch: typeof fetch
@@ -126,14 +126,14 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     const v = newVersion
     set({ status: 'downloading', percent: 0 })
     const dir = d.dir!
-    const tmp = join(dir, 'versoes', `${v.version}.baixando`)
+    const tmp = join(dir, 'versions', `${v.version}.downloading`)
     try {
       const data = await downloadPackage(v)
       if (sha256(data) !== v.sha256) throw new Error('the downloaded package does not match the published sha256')
       remove(tmp)
       extractTgz(data, tmp)
       if (!existsSync(join(tmp, 'package', 'dist', 'specialist-agent.mjs'))) throw new Error('the package has no agent')
-      const final = join(dir, 'versoes', v.version)
+      const final = join(dir, 'versions', v.version)
       remove(final)
       renameSync(join(tmp, 'package'), final)
       remove(tmp)
@@ -157,17 +157,17 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     }
     // The downloaded version left the disk (the user, an antivirus): switching to it would not open, and the loader would
     // mark a good version as bad for good. Back to "available", so the banner offers the download again.
-    if (!existsSync(join(d.dir!, 'versoes', newVersion.version, 'dist', 'specialist-agent.mjs'))) {
+    if (!existsSync(join(d.dir!, 'versions', newVersion.version, 'dist', 'specialist-agent.mjs'))) {
       d.log.warn('the downloaded version left the disk', { version: newVersion.version })
       set({ status: 'available', percent: null, failure: null })
       return false
     }
-    const file = join(d.dir!, 'atual.json')
+    const file = join(d.dir!, 'current.json')
     let before: string | null = null
     try {
       before = readFileSync(file, 'utf8')
     } catch {
-      // no previous atual.json: nothing to restore
+      // no previous current.json: nothing to restore
     }
     // The previous one is noted: if the new one does not even open, the loader goes back to it and marks the new one as bad.
     // proof 0: the new one has not yet confirmed that it started (the agent clears this once it is up).
@@ -177,7 +177,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     setTimeout(() => {
       // A job started in these 300 ms would be killed by the restart: undoes the switch.
       if (d.busy?.()) {
-        // Without atual.json before, restores what was in effect: the version in use, with no pending proof.
+        // Without current.json before, restores what was in effect: the version in use, with no pending proof.
         writeText(file, before !== null ? before : JSON.stringify({ version: d.version }) + '\n')
         set({ failure: 'queue' })
         return
@@ -221,7 +221,7 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
 
 /** Keeps only the version in use and the previous one. */
 export function cleanVersions(dir: string, current: string) {
-  const folder = join(dir, 'versoes')
+  const folder = join(dir, 'versions')
   if (!existsSync(folder)) return
   const versions = readdirSync(folder)
     .filter((n) => /^\d+\.\d+\.\d+$/.test(n))
@@ -230,7 +230,7 @@ export function cleanVersions(dir: string, current: string) {
   for (const n of readdirSync(folder)) if (!keep.has(n)) remove(join(folder, n))
 }
 
-/** atual.json: the version in use, the previous one, the pending proof and the versions that did not start. */
+/** current.json: the version in use, the previous one, the pending proof and the versions that did not start. */
 interface Current {
   version?: string
   previous?: string
@@ -241,7 +241,7 @@ interface Current {
 
 function readCurrent(dir: string): Current {
   try {
-    const j = JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))
+    const j = JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8'))
     return j && typeof j === 'object' ? { ...j, failed: Array.isArray(j.failed) ? j.failed.filter((v: unknown) => typeof v === 'string') : undefined } : {}
   } catch {
     return {}
@@ -259,18 +259,18 @@ export function isBadVersion(dir: string, version: string): boolean {
   return !!readCurrent(dir).failed?.includes(version)
 }
 
-/** The version in use really started: removes the "proof" from atual.json so the loader does not go back to the previous one. */
+/** The version in use really started: removes the "proof" from current.json so the loader does not go back to the previous one. */
 export function confirmVersion(dir: string, version: string) {
   const a = readCurrent(dir)
   if (a.version !== version || a.proof === undefined) return
   const { proof: _proof, proofAt: _provedAt, ...rest } = a
-  writeText(join(dir, 'atual.json'), JSON.stringify(rest) + '\n')
+  writeText(join(dir, 'current.json'), JSON.stringify(rest) + '\n')
 }
 
-/** Whoever already had the agent installed still uses the old loader (iniciar.mjs): the new version rewrites it on start. Returns whether it changed. */
+/** Whoever already had the agent installed still uses the old loader (start.mjs): the new version rewrites it on start. Returns whether it changed. */
 export function updateLoader(dir: string, text: string): boolean {
-  const file = join(dir, 'iniciar.mjs')
-  // Without iniciar.mjs it is not an installer install: creates nothing.
+  const file = join(dir, 'start.mjs')
+  // Without start.mjs it is not an installer install: creates nothing.
   if (!existsSync(file)) return false
   if (readFileSync(file, 'utf8') === text) return false
   writeText(file, text)

@@ -61,7 +61,7 @@ body:
     id: registro
     attributes:
       label: "Log (optional) · Registro (opcional)"
-      description: "The end of ~/.specialist-agent/logs/agente.log helps a lot. Make sure there is nothing personal in it before you paste. · O fim de ~/.specialist-agent/logs/agente.log ajuda muito. Confira que não tem nada pessoal antes de colar."
+      description: "The end of ~/.specialist-agent/logs/agent.log helps a lot. Make sure there is nothing personal in it before you paste. · O fim de ~/.specialist-agent/logs/agent.log ajuda muito. Confira que não tem nada pessoal antes de colar."
       render: text
   - type: checkboxes
     id: cuidado

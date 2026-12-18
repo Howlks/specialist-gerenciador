@@ -69,7 +69,7 @@ describe('install --ai', { timeout: 120000 }, () => {
 
     // Claude Code is not touched, and the registration is the person's: the library's manifest does not list it.
     expect(readFileSync(join(f.home, '.claude.json'), 'utf8')).toBe(claudeJson)
-    const manifest = join(f.home, '.specialist-agent', 'biblioteca', 'manifesto.json')
+    const manifest = join(f.home, '.specialist-agent', 'library', 'manifest.json')
     if (existsSync(manifest)) expect(readFileSync(manifest, 'utf8')).not.toContain('supabase')
   })
 })

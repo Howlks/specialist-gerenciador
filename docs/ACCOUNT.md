@@ -59,6 +59,6 @@ Without brand verification, the Google screen shows the domain instead of the na
 | Where | How it signs in | How long it lasts |
 |---|---|---|
 | Site | Google Identity Services (Google window, token model, no server). | The token lasts about 1 hour. While it lasts, the site keeps in step by itself: on open, when the tab comes back, 2 s after a change and every 2 minutes while the tab is visible; a check that finds nothing new costs one listing. After that, one click on **Sincronizar** (Sync) asks for another; if the user already authorized, the window opens and closes by itself. The site never opens the Google window without a click. |
-| Manager | The system's default browser, returning to `http://127.0.0.1:<porta>` with PKCE (the way Google recommends for installed apps). | Until the user signs out. The refresh token stays in `~/.specialist-agent/conta/`, in a file only the user can read (permission 600), as `gh` and `gcloud` do. |
+| Manager | The system's default browser, returning to `http://127.0.0.1:<porta>` with PKCE (the way Google recommends for installed apps). | Until the user signs out. The refresh token stays in `~/.specialist-agent/account/`, in a file only the user can read (permission 600), as `gh` and `gcloud` do. |
 
 The data is merged item by item: the last change wins, so the site and the manager can save in any order and on any device. The code is in `packages/sync` (with tests) and is the same on the site and in the manager.

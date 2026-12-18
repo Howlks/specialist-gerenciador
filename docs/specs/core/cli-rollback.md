@@ -11,7 +11,7 @@ How each type rolls back is in `docs/specs/manager/rollback-skip-whats-new.md`.
 
 R1. Accepts exactly one argument. Any other number of arguments is a usage error, with the message `rollback <id do catálogo ou chave>` and exit 1.
 R2. Requires the agent running. Stopped: message `agent start` and exit 1.
-R3. Reads the agent's state through the `boot` call, with the secret code from `agente.json` in the `Authorization: Bearer` header. It is the only call the terminal makes.
+R3. Reads the agent's state through the `boot` call, with the secret code from `agent.json` in the `Authorization: Bearer` header. It is the only call the terminal makes.
 R4. Looks first for the exact key of the entry; then for the catalog id, in lowercase (its first entry that is in `previous`).
 R5. Without the entry in `previous`: warns "Não há versão anterior guardada" and exits with 1. `previous` only brings items with a saved version and a way to roll back (non-null `rollbackHow`); before the first scan, it is empty.
 R6. The agent saves the version before each update requested from the manager, only when there is a valid commit, version or pip packages. Up to 5 per item are kept; `previous` shows only the newest.
