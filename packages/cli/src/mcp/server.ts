@@ -1,11 +1,8 @@
 // MCP server over stdin/stdout (JSON-RPC, one message per line). Errors go to stderr.
-import { homedir } from 'node:os'
 import { createInterface } from 'node:readline'
-import { currentOS } from '@specialist-agent/core/hardware'
 import type { Ai } from 'specialist-context'
 import { loadCliCatalog } from '../context.ts'
 import { aiOfClient } from '../context-controller.ts'
-import { legacyRouterVisible } from './legacy-tools.ts'
 import { createTools, toolList, prune, type Tools } from './tools.ts'
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -22,8 +19,6 @@ export interface McpOptions {
   compact?: boolean
   /** Receives the client name (claude-code, cursor-vscode, codex-mcp-client) in initialize. */
   client?: (name: string | undefined) => void
-  /** A router that names the 3.2.0 tool names is visible to the client's AI: tools/list also shows those names (legacy-tools.ts). */
-  legacyTools?: () => boolean
 }
 
 type RpcReply = { jsonrpc: '2.0'; id: RpcMessage['id']; result?: unknown; error?: { code: number; message: string } }
@@ -46,7 +41,7 @@ export async function handleMessage(msg: RpcMessage, tools: Tools, version: stri
     case 'ping':
       return reply({})
     case 'tools/list':
-      return reply({ tools: toolList(!!options.compact, !!options.legacyTools?.()) })
+      return reply({ tools: toolList(!!options.compact) })
     case 'tools/call': {
       const name = msg.params?.name || ''
       const fn = Object.hasOwn(tools, name) ? tools[name] : undefined
@@ -68,8 +63,7 @@ export async function runMcp(version: string, { compacto: compact = false }: { c
   const { catalog } = loadCliCatalog()
   let ai: Ai | null = null
   const tools = createTools({ catalog, ai: () => ai })
-  const environment = { home: homedir(), project: process.cwd(), env: process.env, os: currentOS(process.platform) }
-  const options: McpOptions = { compact, client: (name) => (ai = aiOfClient(name)), legacyTools: () => legacyRouterVisible(ai, environment) }
+  const options: McpOptions = { compact, client: (name) => (ai = aiOfClient(name)) }
   const rl = createInterface({ input: process.stdin })
   rl.on('line', (line) => {
     if (!line.trim()) return

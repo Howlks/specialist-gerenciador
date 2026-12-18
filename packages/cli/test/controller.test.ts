@@ -1,6 +1,6 @@
 // The controller in the terminal (context, library, profile) and in the MCP connector (find_skills, load_skill,
 // activate_profile, --compact), over the specialist-context library with the manager's router and connector. Everything in
-// a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex are not touched. The 3.2.0 tool names: legacy-tools.test.ts.
+// a fake home folder: the real ~/.claude, ~/.cursor and ~/.codex are not touched.
 import { describe, expect, it, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -138,6 +138,14 @@ describe('MCP connector: compact mode', { timeout: 30000 }, () => {
     expect(toolList(true).find((t) => t.name === 'install_plan')!.description).toMatch(/advancedUse/)
   })
 
+  it('a 3.2.0 tool name and an inherited name are not tools (english-names R28)', async () => {
+    const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }) })
+    for (const name of ['achar_skills', 'carregar_skill', 'ativar_perfil', 'constructor', '__proto__', 'toString']) {
+      const r: any = await handleMessage({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: {} } }, tools, 'v1')
+      expect(r.error.code, name).toBe(-32602)
+    }
+  })
+
   it('short answer: no indentation, no nulls and no empty fields, but with the warnings', async () => {
     expect(prune({ a: null, b: '', c: [], d: {}, e: false, f: 0, tip: 'x', g: { h: null, i: 1 }, securityCheck: { x: 1 } })).toEqual({ e: false, f: 0, g: { i: 1 } })
     const tools = createTools({ catalog, os: 'linux', lang: 'en', detect: () => ({ os: 'linux', brand: '', vram: null, ram: null }) })
@@ -255,7 +263,7 @@ describe("the manager's router and connector over the library", { timeout: 30000
     const all = snapshot(fakeHome.home)
     expect(Object.keys(all).some((rel) => rel.includes('specialist-context'))).toBe(false)
     expect(Object.values(all).some((text) => text.includes('specialist-context'))).toBe(false)
-    // The router names the English tools only; the 3.2.0 names are only answered (legacy-tools.ts).
+    // The router names the English tools only.
     expect(managerRouterSkill()).toMatch(/find_skills[\s\S]*load_skill[\s\S]*activate_profile/)
     expect(Object.values(all).some((text) => /achar_skills|carregar_skill|ativar_perfil/.test(text))).toBe(false)
     // The router and the connector are the manager's: they never go to the library.

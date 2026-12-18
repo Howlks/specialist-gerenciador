@@ -16,7 +16,7 @@ R5. The router is not created if one is already visible: in Claude Code, in `~/.
 R6. The router lines of a change name the manager's connector: `specialist-agent (MCP)`, or `specialist-agent (MCP, cmd /c npx)` when an entry was updated.
 R7. The library never adopts or removes a router or connector it did not record in the current manifest ([files of an older version](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#files-of-an-older-version)): the router a 3.2.0 manager wrote under its Portuguese name and its connector entry stay where they are (`planned/english-names.md` R26).
 R8. The ranking of `find_skills` and what `load_skill` returns are the library's rules ([Router and MCP connector](https://github.com/Howlks/specialist-agent/blob/v3.0.0/docs/areas/controller.md#router-and-mcp-connector)): local BM25, `limit` from 1 to 10, a profile only with 2 points or more, the body cut at 60,000 characters. For an item in the library, `howToEnable` is `specialist-agent library return <id> (vale na próxima sessão)`; for an item turned off in the AI's own settings, it says where to turn it on. The reply shape is in `mcp-connector.md` R5.
-R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_skill`, `ativar_perfil`). The manager never rewrites or removes it: it is in another tool's folder and the user did not confirm a change there. Since R26 its name is not the router's, so the manager does not see it; the connector still answers its tool names until R28 (`mcp-connector.md` R19), and the router the manager creates names the English tools.
+R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_skill`, `ativar_perfil`). The manager never rewrites or removes it: it is in another tool's folder and the user did not confirm a change there. Since R26 its name is not the router's, so the manager does not see it; since R28 the connector does not answer its tool names (`mcp-connector.md` R19), and the router the manager creates names the English tools.
 
 ## Files
 
@@ -24,7 +24,6 @@ R9. A router that 3.2.0 wrote names the 3.2.0 tools (`achar_skills`, `carregar_s
 - `packages/core/src/node/context-controller.ts:73` — `claudeRouter`; `:88` — `cursorRouter`; `:101` — `codexRouter` (R3, R5)
 - `packages/core/src/node/context-controller.ts:117` — `managerLine`; `:255` — `ensureRouter` (R6)
 - `packages/cli/src/mcp/context-tools.ts:37` — `contextTools` (R8)
-- `packages/cli/src/mcp/legacy-tools.ts:68` — `legacyRouterVisible`, the 3.2.0 router seen by the connector (R9)
 - In the library: [router.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/router.ts), [ranking.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/ranking.ts), [legacy.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/controller/legacy.ts) and `ensureRouter` in [controller.ts](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L248)
 
 ## Tests
