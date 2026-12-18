@@ -12,7 +12,7 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 | Request a feature or a pack that does not exist yet | Discussions > Ideas (Ideias until the rename) |
 | Suggest a GitHub project for the catalog | [Issue "Suggest a project · Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-project.yml) |
 | Claim a catalog item I maintain | [Issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (see below) |
-| Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
+| Send my setup to the community showcase | On the site, with **Enviar meu pack** (Submit my pack), on the Community page or in your account (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
 | Report a bug | [Issue "Report a bug · Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=bug.yml) |
 | Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
 | Change code or documentation | Pull request (see below) |
@@ -37,7 +37,7 @@ Support and affiliate links **never** change the order, the stars, the filters o
 
 ### Community packs
 
-1. Build the setup on the site and click **Enviar para a vitrine**.
+1. Build the setup on the site and click **Enviar meu pack** (Submit my pack).
 2. GitHub opens the form already with the `SA-` code and the items. Say what the pack is for and check the rule boxes.
 3. The issue is created with the `pack` label. When curation approves it, it gets the `approved` label (`aprovado` before the rename, which still counts) and the pack shows in the site's showcase with your GitHub user.
 4. If the text or the title changes after the approval, by someone other than the approver, the pack leaves the showcase until curation approves it again.

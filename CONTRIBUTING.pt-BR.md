@@ -12,7 +12,7 @@ Obrigado por querer ajudar o Specialist Agent. Dá para contribuir sem programar
 | Pedir uma função ou um pack que ainda não existe | Discussions > Ideas (Ideias até a troca de nome) |
 | Sugerir um projeto do GitHub para o catálogo | [Issue "Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-project.yml) |
 | Reivindicar um item do catálogo que eu mantenho | [Issue "Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (veja abaixo) |
-| Mandar o meu setup para a vitrine da comunidade | No site, em **Meu setup > Enviar meu pack** (abre a [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) já preenchida) |
+| Mandar o meu setup para a vitrine da comunidade | No site, com **Enviar meu pack**, na página Comunidade ou na sua conta (abre a [issue "Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) já preenchida) |
 | Relatar um erro | [Issue "Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=bug.yml) |
 | Relatar uma falha de segurança | **Nunca numa issue pública.** Veja [SECURITY.pt-BR.md](SECURITY.pt-BR.md) |
 | Mudar código ou documentação | Pull request (veja abaixo) |
