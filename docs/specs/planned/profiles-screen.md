@@ -49,7 +49,7 @@ R24. The new texts come in Portuguese and English. Demo mode has the screen with
 - `apps/manager/src/interface/src/features/profiles/` (new) — `PerfisScreen`, tabs, editor, `PerfilModal`; `apps/manager/src/interface/src/features/shell/views.ts:12` and `apps/manager/src/interface/src/features/shell/Sidebar.tsx:11` — the screen and the menu item; `apps/manager/src/interface/src/state/store.ts:39-44` — `View` and `Modal`; `apps/manager/src/interface/src/state/request-actions.ts:69` — `openRequest`
 - `apps/manager/src/interface/src/api/demo/index.ts:156` — demo calls; `apps/manager/src/interface/src/i18n/pt/base.ts` and `apps/manager/src/interface/src/i18n/en/base.ts` — texts
 - [specialist-context controller.ts:671](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L671) — `changePinned` and new writes of `profiles.json` (R5, R10, R14); [specialist-context controller.ts:227](https://github.com/Howlks/specialist-agent/blob/v2.0.0/src/core/node/controller/controller.ts#L227) — `profilePlan` accepts a draft
-- `packages/cli/src/commands/profile.ts:69` — question and request (R22); `packages/cli/src/agent/open.ts:79` and `packages/cli/src/agent/process.ts:149` — `askAgent` returns the body; `packages/cli/src/mcp/context-tools.ts:78` — R23
+- `packages/cli/src/commands/profile.ts:69` — question and request (R22); `packages/cli/src/agent/open.ts:78` and `packages/cli/src/agent/process.ts:126` — `askAgent` returns the body; `packages/cli/src/mcp/context-tools.ts:78` — R23
 
 ## Tests
 

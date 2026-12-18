@@ -41,10 +41,9 @@ describe('setup codes', () => {
     expect(readCode('qualquer coisa')).toEqual({ ids: [], missing: [] })
   })
   it('app links to install and to a setup', () => {
-    // Until the owner's cutover (planned/english-names.md R11) the local addresses carry the 3.2.0 parameter names, which every window reads.
-    expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?instalar=a,b')
-    expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
-    expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('codigo'))).toEqual(['ollama', 'comfyui'])
+    expect(installLink(['a', 'b'], 47821)).toBe('http://127.0.0.1:47821/?install=a,b')
+    expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?code=SA-[\w-]+$/)
+    expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('code'))).toEqual(['ollama', 'comfyui'])
   })
   it('the config has no code prefix: a custom brand.prefixoCodigo is ignored (setup-code-and-sharing R1)', () => {
     expect(buildPublicConfig({ brand: { prefixoCodigo: 'XYZ' } }).brand).not.toHaveProperty('prefixoCodigo')

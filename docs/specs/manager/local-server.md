@@ -4,7 +4,7 @@
 
 ## What it does
 
-The agent starts an HTTP server on the computer itself only. It serves the window (static files), the window API and the live events (SSE). No other website and no other computer on the network can call it. Entry, cookie and window key are in [Session, secret code and window key](session-and-window-key.md); `/api/request`, in [External requests](external-requests.md). The paths, the header, the cookie and the ready event are named in `apps/manager/src/shared/routes.ts`; the 3.2.0 Portuguese names still answer (R22).
+The agent starts an HTTP server on the computer itself only. It serves the window (static files), the window API and the live events (SSE). No other website and no other computer on the network can call it. Entry, cookie and window key are in [Session, secret code and window key](session-and-window-key.md); `/api/request`, in [External requests](external-requests.md). The paths, the header, the cookie and the ready event are named in `apps/manager/src/shared/routes.ts`; the 3.2.0 Portuguese names get a 404 (R22).
 
 ## Rules
 
@@ -29,12 +29,11 @@ R18. When the last SSE connection closes, the server calls `onNoWindows` (the ag
 R19. Unhandled error in a request: 500 `{error: "internal"}` and log `request failed`; if the headers were already sent, the connection is cut. `keepAliveTimeout` is 5 s.
 R20. The window cookie has no port scope (cookies ignore ports): another local server on a different port of `127.0.0.1` that the user visits also receives it. With the `Origin`/`Sec-Fetch-Site` check (R4), a forged request can read the state and create a pending request, never change the computer without the window key (`session-and-window-key.md` R15, R20). A process of the same user can already read the secret code in `agent.json`; taking the session out of the cookie would cost a new entry on every tab and in the installed app.
 R21. The site's fallback link (`http://127.0.0.1:<app.port>/?install=…`) only reaches an agent on the default port. With the agent on another port of the range (R1), the `specialist-agent://` link, the terminal (`open`) and the shortcut, which read the port from `agent.json`, still reach it.
-R22. Hidden compatibility with 3.2.0 (`docs/specs/planned/english-names.md`, P2). `apps/manager/src/agent/legacy-api.ts` is the only source file that names the 3.2.0 paths (`/saude`, `/entrar`, `/api/chamar/<method>`, `/api/eventos`, `/api/sessao`, `/api/janela`, `/api/nova-janela`, `/api/pedido`, `/api/entrada`, `/api/desligar`). An old path runs the same rules as its English one and answers as 3.2.0 did: the keys `valor`, `erro`, `guardado`, `codigo`, `janela` and `versao`, the 3.2.0 error codes, the `ir` parameter of `/entrar` and the `pronto` event with `{versao}`. Only the top-level keys change; the `value` of a call is never touched. The old cookie and the old window key header also count (`session-and-window-key.md` R21). An English path answers only in English. The old names stay while a 3.2.0 window, terminal or MCP connector may still call: at least until P2 of that plan is closed.
+R22. Only the English names answer (`docs/specs/planned/english-names.md` R28). The 3.2.0 paths (`/saude`, `/entrar`, `/api/chamar/<method>`...), its cookie and its window key header are not read: a 3.2.0 window, terminal or MCP connector gets a 404 or a 401, and a GET of an old path gets the window page.
 
 ## Files
 
 - `apps/manager/src/shared/routes.ts:5` — the paths, the window key header, the cookie and the ready event
-- `apps/manager/src/agent/legacy-api.ts:14` — the 3.2.0 names (R22)
 - `apps/manager/src/agent/server.ts:26` — port, limits and CSP
 - `apps/manager/src/agent/server.ts:115` — cookie read
 - `apps/manager/src/agent/server.ts:207` — body read (1 MB limit)
@@ -49,7 +48,6 @@ R22. Hidden compatibility with 3.2.0 (`docs/specs/planned/english-names.md`, P2)
 ## Tests
 
 - `apps/manager/tests/agent/agent.test.ts` — Host and `/health`, 401 and 403 by origin, 415, method 404, Authorization, CSP, `/assets` cache, a secret outside the folder does not leak (without checking the status), 404 with extension, SSE.
-- `apps/manager/tests/agent/legacy-api.test.ts` — the exact 3.2.0 table; each old path answers with the 3.2.0 keys, codes, parameter and event, the English paths only in English, and no other source file names the old paths (R22).
 - `apps/manager/tests/agent/media.test.ts` — frames only from the players, preview only from the website (whose origin is the one in `data/config.json`, R12), the thumbnail host only while the feed switch is on (R12), `Referrer-Policy`.
 - `scripts/check-agent.mjs` — checks the same rules on a really installed agent (install workflow).
 - 405, 400 `path` and `/sw.js` have no test. The 413, the 400 `argument`, the 500 `internal`, the port range, the merging of `/api/new-window`, the cookie without Origin and the malformed cookie (`apps/manager/tests/agent/agent.test.ts:198`) do (`agent/agent.test.ts`); the events reconnection, `tests/interface/events.test.ts`.

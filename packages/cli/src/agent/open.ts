@@ -2,7 +2,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { OS } from '@specialist-agent/core/types'
-import { entryAddress } from '@specialist-agent/manager/agent/legacy-api'
 import { currentVersion } from '@specialist-agent/manager/agent/update'
 import { readState } from '@specialist-agent/manager/agent/state'
 import { createSystem } from '@specialist-agent/manager/agent/system'
@@ -66,11 +65,11 @@ export async function openManager(o: Opening): Promise<Result> {
   const { port } = isUp
   const url = `http://127.0.0.1:${port}`
   if (o.window) {
-    // Single-use entry code: the secret code never goes in the URL. An agent older than the English paths gets its old entry path.
+    // Single-use entry code: the secret code never goes in the URL.
     const r = await postAgent(port, isUp.token, ROUTES.entry, {})
     const code = r.ok && typeof r.json?.code === 'string' ? r.json.code : null
     const system = createSystem({ os: o.os, env: process.env, home: o.c.home, ownTrash: join(o.c.root, 'trash') })
-    if (!code || !system.openWindow(entryAddress(url, code, o.goTo, r.legacy))) o.say(`Abra no navegador: ${url}`)
+    if (!code || !system.openWindow(`${url}${ROUTES.enter}?c=${code}&to=${encodeURIComponent(o.goTo)}`)) o.say(`Abra no navegador: ${url}`)
   }
   return { ok: true, port, installed, url }
 }

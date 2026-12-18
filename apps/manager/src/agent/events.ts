@@ -2,7 +2,6 @@
 import type { ServerResponse } from 'node:http'
 import type { SaEvent, SaEvents } from '../shared/api.ts'
 import { READY_EVENT } from '../shared/routes.ts'
-import { LEGACY_EVENTS, toLegacy } from './legacy-api.ts'
 
 const PULSE = 25e3
 
@@ -28,13 +27,12 @@ export function createEvents() {
 
   /**
    * A window connected: it keeps receiving until it closes. The ready event carries the version, so the window reloads after an
-   * update. A 3.2.0 window (old events path, `legacy`) gets it under its old name and key, or it would never reload.
+   * update.
    */
-  function connect(res: ServerResponse, versao: string, legacy = false) {
+  function connect(res: ServerResponse, versao: string) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' })
     windows.add(res)
-    const ready = legacy ? LEGACY_EVENTS[READY_EVENT]! : READY_EVENT
-    write(res, `retry: 2000\nevent: ${ready}\ndata: ${JSON.stringify(legacy ? toLegacy({ version: versao }) : { version: versao })}\n\n`)
+    write(res, `retry: 2000\nevent: ${READY_EVENT}\ndata: ${JSON.stringify({ version: versao })}\n\n`)
     res.on('close', () => {
       windows.delete(res)
       if (!windows.size) noWindows?.()

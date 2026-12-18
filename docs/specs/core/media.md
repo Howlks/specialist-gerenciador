@@ -36,7 +36,7 @@ R16. `credit.autor` is required, up to 120 letters. `credit.licenca` is one of `
 - `apps/manager/src/interface/src/features/media/Media.tsx:16` — preview and card in the manager
 - `packages/core/src/media.ts:80`, `:82` — `PREVIEW_IMAGE`, `PREVIEW_CLIP`
 - `packages/core/src/media.ts:85`, `:91` — `THUMBNAIL_ORIGIN`, `videoThumbnail`
-- `apps/manager/src/shared/site.ts:4` — `SITE_ORIGIN`, for the content policy (`apps/manager/src/agent/server.ts:49` — `contentPolicy`) and the preview
+- `apps/manager/src/shared/site.ts:4` — `SITE_ORIGIN`, for the content policy (`apps/manager/src/agent/server.ts:48` — `contentPolicy`) and the preview
 
 ## Tests
 

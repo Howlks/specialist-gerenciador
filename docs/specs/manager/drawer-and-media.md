@@ -49,7 +49,7 @@ R29. An item curation blocked (`core/install-plan.md` R27): "Instalar" (R11) is 
 - `apps/manager/src/interface/src/features/drawer/SecuritySection.tsx:14` — security
 - `apps/manager/src/interface/src/features/media/Media.tsx:18` — preview; `:106` — videos, with the language badge and the thumbnail (R17, R27)
 - `apps/manager/src/shared/site.ts:10` — `videoThumbnailsOn`, the switch for the agent and the window (R27)
-- `apps/manager/src/agent/server.ts:49` — `contentPolicy`, the thumbnail host only with the switch on (R27)
+- `apps/manager/src/agent/server.ts:48` — `contentPolicy`, the thumbnail host only with the switch on (R27)
 - `apps/manager/src/interface/src/state/actions.ts:33` — open, close and fetch tokens
 - `apps/manager/src/interface/src/App.tsx:26` — `Esc` shortcut
 - `apps/manager/src/agent/claude.ts:193` — plugin tokens

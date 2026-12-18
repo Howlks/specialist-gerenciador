@@ -13,7 +13,7 @@ R2. The agent drops what it does not know: in roll back, a key that is not in th
 R3. There is only one pending request. A new request replaces the previous one, which is not announced unless its modal is open (R18).
 R4. Accepted request: `request` event to the open windows. With no open window, the agent opens one.
 R5. The pending request goes in `boot`. A window opened later still shows it.
-R6. Window URL parameters, in this precedence: `?rollback=<key>` (source `link`), `?remove=a,b` or `?disable=a,b` (source `site`; `?disable=` comes from the `specialist-agent://disable` link, the website has no button for it), `?install=a,b` and `?code=SA-…` (source `site`; with `&from=terminal`, which the terminal `open` adds, source `app`). Each one also reads, for good, under its 3.2.0 name (`voltar`, `remover`, `desligar`, `instalar`, `codigo`, `de`), which the site and the terminal still write (`planned/english-names.md` R11); the English name wins when both come. The URL is cleared right after.
+R6. Window URL parameters, in this precedence: `?rollback=<key>` (source `link`), `?remove=a,b` or `?disable=a,b` (source `site`; `?disable=` comes from the `specialist-agent://disable` link, the website has no button for it), `?install=a,b` and `?code=SA-…` (source `site`; with `&from=terminal`, which the terminal `open` adds, source `app`). Only the English names count: a 3.2.0 name (`voltar`, `remover`, `instalar`...) opens nothing (`planned/english-names.md` R28). The URL is cleared right after.
 R7. URL lists: comma-separated, no empty entries, at most 200.
 R8. `?voltar` only accepts a key of 1 to 200 characters without control characters (`ROLLBACK_KEY_RE`, `core/cli-rollback.md` R14) and opens the roll back confirmation, if there is a saved version for that key.
 R9. `?codigo` is decoded by the agent (`decode`), which returns only catalog ids. A code that opens no item becomes a "não achei" (not found) warning, with the first 80 characters.
@@ -32,7 +32,7 @@ R21. A modal opened by a click in the window itself stays open when another wind
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:402` — `ROUTES.request` (the `/api/request` path)
+- `apps/manager/src/agent/server.ts:397` — `ROUTES.request` (the `/api/request` path)
 - `apps/manager/src/agent/start.ts:195` — `onRequest`: `/api/request` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:253` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:148` — `inWindow`; `:334` and `:338` — `decode` and `dismissRequest`; `:469` — `handled` (R16)
@@ -47,7 +47,7 @@ R21. A modal opened by a click in the window itself stays open when another wind
 - `apps/manager/tests/interface/app.test.tsx` — an id outside the catalog warns in the plan instead of vanishing.
 - `apps/manager/tests/agent/agent.test.ts` — `/api/request` with the terminal code reaches the agent.
 - `apps/manager/tests/agent/confirmation.test.ts` and `versions.test.ts` — a call without a key becomes a pending request with the action (R15), with a fake controller.
-- `apps/manager/tests/interface/requests-and-modals.test.tsx` — cancelling the pending request's modal discards it and the URL one does not (R14); `null` closes only the pending one's modal (R19); the URL request does not hide the pending one (R10); a new request with a modal open waits, and closing the previous modal does not discard it (R18); the same request again changes nothing, the rest waits without a warning and the new job closes the replaced request's modal (R18); the waiting one opens without what became a job, and the pending one's bulk is discarded before the jobs (R20); `?from=terminal` becomes source `app` and every 3.2.0 parameter name still reads (R6) and the bulk confirmation subtitle says the source (R13); bulk, roll back and plan with nothing known warn and discard the pending request (R12).
+- `apps/manager/tests/interface/requests-and-modals.test.tsx` — cancelling the pending request's modal discards it and the URL one does not (R14); `null` closes only the pending one's modal (R19); the URL request does not hide the pending one (R10); a new request with a modal open waits, and closing the previous modal does not discard it (R18); the same request again changes nothing, the rest waits without a warning and the new job closes the replaced request's modal (R18); the waiting one opens without what became a job, and the pending one's bulk is discarded before the jobs (R20); `?from=terminal` becomes source `app` and a 3.2.0 parameter name opens nothing (R6) and the bulk confirmation subtitle says the source (R13); bulk, roll back and plan with nothing known warn and discard the pending request (R12).
 - `apps/manager/tests/agent/requests-and-modals.test.ts` — the leaving request sends `null` once (R19); a job for another item or another action does not touch the request, and the job that serves part of it leaves the rest (R16).
 - No test: the `handleRequest` filter (R2).
 

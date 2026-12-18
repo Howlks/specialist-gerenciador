@@ -1,6 +1,5 @@
 // The running agent: knowing whether it is up, starting it in the background, stopping it and sending requests.
 import { spawn } from 'node:child_process'
-import { fromLegacy, legacyPath } from '@specialist-agent/manager/agent/legacy-api'
 import { lockOwner, processAlive, readState } from '@specialist-agent/manager/agent/state'
 import { DEFAULT_PORT } from '@specialist-agent/manager/agent/server'
 import { ROUTES } from '@specialist-agent/manager/shared/routes'
@@ -9,34 +8,25 @@ export interface Health {
   app: string
   version: string
   pid: number
-  /** The agent is older than the English API paths (3.2.0): it answered only on the old health path. */
-  legacy?: boolean
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-/** The health JSON of the agent (with the English keys), or null for any other answer. */
+/** The health JSON of the agent, or null for any other answer. */
 async function agentHealth(r: Response): Promise<Health | null> {
   if (!r.ok) return null
   try {
-    const j = fromLegacy(await r.json()) as Partial<Health> | null
+    const j = (await r.json()) as Partial<Health> | null
     return j?.app === 'specialist-agent' ? { app: j.app, version: String(j.version), pid: Number(j.pid) } : null
   } catch {
     return null
   }
 }
 
-/**
- * Asks the local address whether it is the agent. Another program on the port does not count. A 3.2.0 agent does not know
- * the English path (it answers it with its window page or a 404): only then the old path is asked, and the answer says `legacy`.
- */
+/** Asks the local address whether it is the agent. Another program on the port does not count. */
 export async function health(port: number, f: typeof fetch = fetch): Promise<Health | null> {
-  const ask = (path: string) => f(`http://127.0.0.1:${port}${path}`, { signal: AbortSignal.timeout(1500) })
   try {
-    const now = await agentHealth(await ask(ROUTES.health))
-    if (now) return now
-    const old = await agentHealth(await ask(legacyPath(ROUTES.health)!))
-    return old && { ...old, legacy: true }
+    return await agentHealth(await f(`http://127.0.0.1:${port}${ROUTES.health}`, { signal: AbortSignal.timeout(1500) }))
   } catch {
     return null
   }
@@ -112,33 +102,20 @@ export function startInBackground(entry: string, env: NodeJS.ProcessEnv = proces
 export interface AgentReply {
   status: number
   ok: boolean
-  /** The JSON reply, with the English keys and error codes whatever the agent's version; null when it was not JSON. */
+  /** The JSON reply; null when it was not JSON. */
   json: Record<string, unknown> | null
-  /** The agent answered on the old path: it is older than the English paths (3.2.0). */
-  legacy: boolean
 }
 
-/**
- * POST with the session code (the terminal and the MCP connector read the agent file, which only the user can read). An agent
- * older than the English paths answers them with 404: the same request then goes to the old path.
- */
+/** POST with the session code (the terminal and the MCP connector read the agent file, which only the user can read). */
 export async function postAgent(port: number, token: string, route: string, body: unknown, { f = fetch, ms = 5000 }: { f?: typeof fetch; ms?: number } = {}): Promise<AgentReply> {
-  const send = (path: string) =>
-    f(`http://127.0.0.1:${port}${path}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(ms),
-    })
-  let r = await send(route)
-  const old = legacyPath(route)
-  const legacy = r.status === 404 && old !== null
-  if (legacy) {
-    await r.body?.cancel().catch(() => undefined)
-    r = await send(old)
-  }
-  const json = (await r.json().then(fromLegacy, () => null)) as Record<string, unknown> | null
-  return { status: r.status, ok: r.ok, json: json && typeof json === 'object' ? json : null, legacy }
+  const r = await f(`http://127.0.0.1:${port}${route}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(ms),
+  })
+  const json = (await r.json().catch(() => null)) as Record<string, unknown> | null
+  return { status: r.status, ok: r.ok, json: json && typeof json === 'object' ? json : null }
 }
 
 /** Request with the session code, only to the state's agent. */

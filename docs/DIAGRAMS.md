@@ -146,7 +146,7 @@ sequenceDiagram
     participant F as Job queue
 
     P->>S: clicks Instalar com um clique (Install in one click)
-    S->>S: builds the install link, specialist-agent://...?ids=...<br/>(a pack becomes combo:id, above 30 ids it becomes an SA- code;<br/>the action keeps its 3.2.0 name until the cutover in planned/english-names.md)
+    S->>S: builds the install link, specialist-agent://...?ids=...<br/>(a pack becomes combo:id, above 30 ids it becomes an SA- code)
     S->>SO: opens the link and waits 1500 ms for the focus loss
     Note over S: without focus loss "Não abriu?" shows<br/>with the manager's local address
     SO->>C: specialist-agent link "specialist-agent://..."

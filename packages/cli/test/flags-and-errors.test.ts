@@ -85,7 +85,7 @@ describe('rollback: agent errors, confirmation order and usage', () => {
     ['tempo esgotado', () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), 'não respondeu em 30 s'],
     ['rede', () => Promise.reject(new TypeError('fetch failed')), 'não consegui falar com o agente'],
     ['resposta que não é JSON', () => Promise.resolve(new Response('<html>', { status: 502 })), 'respondeu 502'],
-    ['resposta com erro', () => Promise.resolve(new Response(JSON.stringify({ ok: false, erro: 'sessão vencida' }), { status: 401 })), 'sessão vencida'],
+    ['resposta com erro', () => Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'sessão vencida' }), { status: 401 })), 'sessão vencida'],
     // The agent sends the 200 and hangs before the data: the deadline runs out while reading the response.
     ['tempo esgotado na leitura da resposta', () => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })) } as unknown as Response), 'não respondeu em 30 s'],
   ])('%s: a message for the user and exit 1, without an exception', async (_name, respond, sentence) => {
@@ -100,7 +100,7 @@ describe('rollback: agent errors, confirmation order and usage', () => {
   })
 
   it('a good agent answer goes on to the confirmation', async () => {
-    const call = agentRpc(1, 'x', fakeFetch(async () => new Response(JSON.stringify({ ok: true, valor: boot }))))
+    const call = agentRpc(1, 'x', fakeFetch(async () => new Response(JSON.stringify({ ok: true, value: boot }))))
     expect(await rollback({ target: 'roblox', call, open: async () => 0, say: () => undefined })).toBe(0)
   })
 
