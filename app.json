@@ -1,33 +1,33 @@
 {
- "versao": 1,
- "geradoEm": "2026-12-17T15:22:42.729Z",
+ "version": 1,
+ "generatedAt": "2026-12-18T15:06:50.050Z",
  "app": {
-  "versao": "3.59.2",
-  "agente": {
+  "version": "3.59.2",
+  "agent": {
    "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.59.2/specialist-agent-3.59.2.tgz",
    "sha256": "db20fde6bf67a3e152fb707c7f993a1d0617c68a52683324a664c1ad3ef572a6"
   }
  },
- "afiliados": {
-  "aviso": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
-  "avisoEn": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you.",
-  "nuvem": {
-   "nome": "RunPod",
+ "affiliates": {
+  "notice": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
+  "noticeEn": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you.",
+  "cloud": {
+   "name": "RunPod",
    "url": ""
   },
   "amazonTag": "",
-  "lojaPecas": {
-   "nome": "",
+  "partsStore": {
+   "name": "",
    "url": ""
   }
  },
- "apoio": {
+ "funding": {
   "githubSponsors": "HerbertJulio",
-  "temPix": true
+  "hasPix": true
  },
- "cursos": false,
- "catalogo": {
-  "sha256": "9cbccc16e8191e08a5f105d8b8ecaaa98bcacd92e34109d6f0ff3367975edd08"
+ "courses": false,
+ "catalog": {
+  "sha256": "fb97775c5d7c71be54e11ea8035a99b76af8583b1a31d2dc1834cc165f3936e3"
  },
  "github": {
   "repo": "Howlks/specialist-gerenciador",
