@@ -63,7 +63,7 @@ R30. Slice 15, docs and leftovers: English is canonical for every doc and a user
 - `packages/cli/src/agent/process.ts:125` — `postAgent` (R6)
 - `packages/core/src/link.ts:23` — `LEGACY_LINK_ACTIONS` (R8)
 - `apps/web/src/features/app/protocol.ts:18` — `oneClickLink`, the cutover line (R8)
-- `packages/cli/src/mcp/legacy-tools.ts:18` — `LEGACY_TOOLS` (R9)
+- `packages/cli/src/mcp/legacy-tools.ts:21` — `LEGACY_TOOLS` (R9)
 - `packages/core/src/storage-keys.ts:15` — `STORAGE_KEYS`; `:23` — `LEGACY_STORAGE_KEYS`; `:35` — `migrateStorageKeys` (R12)
 - `packages/core/src/window-parameters.ts:12` — `WINDOW_PARAMETERS`; `:16` — `LEGACY_WINDOW_PARAMETERS`; `:29` — `windowParameter`, the cutover line (R12)
 - `packages/core/src/filters.ts:151` — `FilterableItem` (R16)
