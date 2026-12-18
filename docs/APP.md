@@ -1,5 +1,7 @@
 # Specialist Agent manager (Windows, Mac and Linux)
 
+*Em português: [APP.pt-BR.md](APP.pt-BR.md).*
+
 The manager is an AI package manager, in the style of game mod managers. It shows everything installed in Claude Code and on the computer, warns about what has an update, what was discontinued and what is stale, and lets you enable, disable, update and remove with one click.
 
 It has two parts:

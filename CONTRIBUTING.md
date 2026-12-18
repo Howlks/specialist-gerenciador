@@ -2,7 +2,7 @@
 
 Thank you for wanting to help Specialist Agent. You can contribute without coding: suggesting a project for the catalog, sending a pack, reporting a bug or helping in [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). By taking part, you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
-*Resumo em português no fim.*
+*Em português: [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md).*
 
 ## Ways to help
 
@@ -79,9 +79,3 @@ npm run typecheck  # checks the types
 ## License of contributions
 
 By contributing, you agree that your code enters under the [MIT](LICENSE) license and your text or catalog data under [CC BY 4.0](LICENSE-CONTENT.md), the same as the project. The Specialist Agent name and logos are not licensed ([BRAND.md](BRAND.md)).
-
----
-
-## Resumo em português
-
-Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade, reivindique um item que você mantém ou relate um erro pelos formulários de issue (um robô lê o projeto sugerido, sem rodar nada, e comenta um rascunho de ficha; quem decide é a curadoria); falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Só pessoas assinam commits: nada de ferramenta de IA como autora ou coautora. Um `fix` que muda código vem com um teste. Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.

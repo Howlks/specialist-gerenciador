@@ -9,4 +9,4 @@ Enables the Specialist Agent MCP connector in Claude Code through the plugin for
 
 It needs Node.js 20 or newer (`npx` downloads the `specialist-agent` package from npm).
 
-*Em português:* liga o conector MCP do Specialist Agent no Claude Code como plugin. Nada é instalado sem a sua confirmação na janela do gerenciador.
+*Em português: [README.pt-BR.md](README.pt-BR.md).*

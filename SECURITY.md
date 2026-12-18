@@ -2,7 +2,7 @@
 
 Specialist Agent installs programs on people's computers, so any flaw matters. Thank you for reporting with care.
 
-*Resumo em português no fim.*
+*Em português: [SECURITY.pt-BR.md](SECURITY.pt-BR.md).*
 
 ## How to report
 
@@ -35,9 +35,3 @@ Out of scope: flaws in the **third-party projects** listed in the catalog. Repor
 ## Versions that get fixes
 
 Only the newest version of the 3.x series gets fixes. The agent updates itself; anyone on an old version can run the install command from the site again.
-
----
-
-## Em português
-
-**Não abra issue pública.** Relate em particular pelo GitHub (**Security > Report a vulnerability**, <https://github.com/Howlks/specialist-gerenciador/security/advisories/new>) ou, se não estiver disponível, escreva para **hello@howlks.com** com o assunto "Segurança: Specialist Agent". Respondemos o recebimento em até 7 dias, combinamos o prazo de correção com você e damos o crédito, se você quiser. Pesquisa de boa-fé, sem acessar dados de outras pessoas e sem atrapalhar o serviço, é bem-vinda. No escopo: o agente local e o gerenciador, os instaladores e a atualização do agente, o site, os comandos de instalação do catálogo e os workflows do repositório. Falhas em projetos de terceiros do catálogo devem ser relatadas ao projeto original; avise a gente para marcarmos ou tirarmos o item. Só a versão mais nova da série 3.x recebe correções.

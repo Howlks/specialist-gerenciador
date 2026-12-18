@@ -55,8 +55,6 @@ Node.js 20 or newer (the site command installs one, if missing). Programs go in 
 
 ---
 
-**Em português.** Gerenciador de pacotes de IA para o Claude Code e para IA no seu computador. `npx specialist-agent open` instala um agente local pequeno na sua pasta de usuário, sem administrador, e abre o gerenciador no navegador. O agente só escuta em `127.0.0.1`, exige um código secreto criado na instalação e só instala itens do catálogo depois da sua confirmação. `npx specialist-agent help` lista os comandos do terminal.
+*Em português: [README.pt-BR.md](https://github.com/Howlks/specialist-gerenciador/blob/v3/packages/cli/README.pt-BR.md).*
 
 Code under the MIT license. The bundled catalog (`dist/catalog.json`) uses CC BY 4.0, and the window's fonts use the SIL Open Font License 1.1: the texts are in `dist/licencas/`. The Specialist Agent name and logos are not licensed. Each catalog project has its own license; check it in the original repository.
-
-Código: MIT. Catálogo que vem junto: CC BY 4.0. Fontes: SIL OFL 1.1 (veja `dist/licencas/`). O nome e os logos não são licenciados.
