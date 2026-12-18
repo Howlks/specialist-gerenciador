@@ -10,8 +10,8 @@ export const SUPPORT_URL = 'https://specialistagent.com.br/support'
 
 declare const __SA_SPONSORS__: string | undefined
 /**
- * Owner of the Pro repository, written into the package at build time. It is only filled in with pro.ligado = true in
- * data/config.json (off by default), and then it is the sponsored account (apoio.githubSponsors): GitHub Sponsors only gives
+ * Owner of the Pro repository, written into the package at build time. It is only filled in with pro.enabled = true in
+ * data/config.json (off by default), and then it is the sponsored account (funding.githubSponsors): GitHub Sponsors only gives
  * access to repositories of the sponsored account. Filling in Sponsors only for donations does not open Pro.
  */
 const SPONSORS_OWNER = typeof __SA_SPONSORS__ === 'string' ? __SA_SPONSORS__ : ''

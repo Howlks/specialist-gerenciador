@@ -18,14 +18,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = itemById((await params).id)
-  return item ? itemMetadata(publicConfig().marca, item) : {}
+  return item ? itemMetadata(publicConfig().brand, item) : {}
 }
 
 export default async function Page({ params }: Props) {
   const item = itemById((await params).id)
   if (!item) notFound()
   // The trail Home, Explore, item and the project with its repository and license (site/seo.md R20).
-  const data = itemJsonLd(publicConfig().marca, item)
+  const data = itemJsonLd(publicConfig().brand, item)
   return (
     <>
       {data && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />}

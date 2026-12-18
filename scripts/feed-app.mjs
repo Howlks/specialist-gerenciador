@@ -19,26 +19,26 @@ function agentPackage(agent) {
 
 export function buildAppFeed({ config, agora = new Date() }) {
   const app = config.app || {};
-  const affiliates = config.afiliados || {};
-  const support = config.apoio || {};
+  const affiliates = config.affiliates || {};
+  const funding = config.funding || {};
   return {
-    versao: 1,
-    geradoEm: agora.toISOString(),
+    version: 1,
+    generatedAt: agora.toISOString(),
     app: {
-      versao: text(app.versao),
-      agente: agentPackage(app.agente),
+      version: text(app.version),
+      agent: agentPackage(app.agent),
       // The window's video thumbnails (i.ytimg.com): an outside request, so only on when the owner turns it on.
       ...(app.videoThumbnails === true ? { videoThumbnails: true } : {}),
     },
-    afiliados: {
-      aviso: text(affiliates.aviso),
-      avisoEn: text(config.en?.avisoAfiliado),
-      nuvem: { nome: text(affiliates.nuvem?.nome), url: text(affiliates.nuvem?.url) },
+    affiliates: {
+      notice: text(affiliates.notice),
+      noticeEn: text(config.en?.affiliateNotice),
+      cloud: { name: text(affiliates.cloud?.name), url: text(affiliates.cloud?.url) },
       amazonTag: text(affiliates.amazonTag),
-      lojaPecas: { nome: text(affiliates.lojaPecas?.nome), url: text(affiliates.lojaPecas?.url) },
+      partsStore: { name: text(affiliates.partsStore?.name), url: text(affiliates.partsStore?.url) },
     },
-    apoio: { githubSponsors: text(support.githubSponsors), temPix: !!(support.pix && support.pix.chave) },
-    cursos: !!(config.cursos && config.cursos.mostrar === true),
+    funding: { githubSponsors: text(funding.githubSponsors), hasPix: !!(funding.pix && funding.pix.key) },
+    courses: !!(config.courses && config.courses.show === true),
   };
 }
 

@@ -256,7 +256,7 @@ export async function propose(address, { token = "", fetch = globalThis.fetch, q
   const dePacotes = noNet ? [] : (await checkPackages(r.pacotes || [], { query: query || ((p) => queryPackage(p, { fetch })), totalMs: PACKAGES_TOTAL_MS })).findings;
   const config = data?.config ?? readData("config.json", {});
   const conteudo = { checkedAt: today, commit: r.commit, files: r.files, read: r.files, reading: r.reading, findings: r.findings };
-  const security = buildSecurity({ item: card, stats: facts || {}, conteudo, dePacotes, hoje: Date.parse(today), limiteEstrelas: config.curadoria?.limiteEstrelas ?? 500, outsideCatalog: true });
+  const security = buildSecurity({ item: card, stats: facts || {}, conteudo, dePacotes, hoje: Date.parse(today), starThreshold: config.curation?.starThreshold ?? 500, outsideCatalog: true });
   return { ...read, card, security };
 }
 

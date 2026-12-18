@@ -57,7 +57,7 @@ describe('routes (R20)', () => {
     expect(reportLink('superpowers', 'en')).toBe('/security/superpowers')
   })
   it('the metadata names the item and points at both languages; the reports are not in the sitemap', async () => {
-    const url = String(publicConfig().marca.url).replace(/\/$/, '')
+    const url = String(publicConfig().brand.url).replace(/\/$/, '')
     const m = await en.generateMetadata({ params: Promise.resolve({ id: 'superpowers' }) })
     expect(String(m.title)).toContain(PLUGIN.name)
     expect(m.alternates?.canonical).toBe(`${url}/security/superpowers`)

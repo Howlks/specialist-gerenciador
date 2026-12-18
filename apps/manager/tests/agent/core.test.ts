@@ -98,7 +98,7 @@ describe('downloaded catalog and feed', () => {
   /** The site: the catalog at catalog.json and, at app.json, `feed` or a feed with the sha256 of that catalog text. */
   const withFeed = (body: unknown, feed?: unknown) => async (url: string) => {
     const text = JSON.stringify(body)
-    return new Response(url.endsWith('/app.json') ? JSON.stringify(feed === undefined ? { catalogo: { sha256: sha256(text) } } : feed) : text, { status: 200 })
+    return new Response(url.endsWith('/app.json') ? JSON.stringify(feed === undefined ? { catalog: { sha256: sha256(text) } } : feed) : text, { status: 200 })
   }
   test('a catalog from another site is refused and does not go to the cache', async () => {
     const ctx = ctxFor(tmp())
@@ -111,7 +111,7 @@ describe('downloaded catalog and feed', () => {
     const fresh = freshCatalog({})
     const warn = vi.fn()
     const log = { info: vi.fn(), warn, error: vi.fn() }
-    for (const feed of [{ catalogo: { sha256: 'a'.repeat(64) } }, { versao: 1 }]) {
+    for (const feed of [{ catalog: { sha256: 'a'.repeat(64) } }, { version: 1 }]) {
       const ctx = ctxFor(tmp())
       expect(await refreshCatalog(ctx, cat, withFeed(fresh, feed), log)).toBeNull()
       expect(existsSync(ctx.catalogCache)).toBe(false)
@@ -133,7 +133,7 @@ describe('downloaded catalog and feed', () => {
     expect(warn).toHaveBeenCalledTimes(2)
     // A catalog that is not newer is not kept anyway, so the feed is not asked for and a broken feed writes nothing.
     const again: string[] = []
-    const broken = withFeed(fresh, { versao: 1 })
+    const broken = withFeed(fresh, { version: 1 })
     expect(await refreshCatalog(ctxFor(tmp()), fresh, async (url: string) => (again.push(url), broken(url)), log)).toBeNull()
     expect(again.map((u) => u.slice(u.lastIndexOf('/') + 1))).toEqual(['catalog.json'])
     expect(warn).toHaveBeenCalledTimes(2)
@@ -153,53 +153,53 @@ describe('downloaded catalog and feed', () => {
 
   test('a feed older than the current one does not overwrite the cache', async () => {
     const ctx = ctxFor(tmp())
-    const current = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-20T00:00:00Z' } as never
-    const old = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-01T00:00:00Z' }
+    const current = { version: 1, affiliates: {}, funding: {}, app: {}, generatedAt: '2026-11-20T00:00:00Z' } as never
+    const old = { version: 1, affiliates: {}, funding: {}, app: {}, generatedAt: '2026-11-01T00:00:00Z' }
     expect(await refreshFeed(ctx, cat.site, resp(old), current)).toBeNull()
     expect(existsSync(ctx.feedCache)).toBe(false)
-    const newest = { ...old, geradoEm: '2026-11-21T00:00:00Z' }
-    expect(await refreshFeed(ctx, cat.site, resp(newest), current)).toMatchObject({ geradoEm: newest.geradoEm })
+    const newest = { ...old, generatedAt: '2026-11-21T00:00:00Z' }
+    expect(await refreshFeed(ctx, cat.site, resp(newest), current)).toMatchObject({ generatedAt: newest.generatedAt })
     expect(existsSync(ctx.feedCache)).toBe(true)
   })
 
   test('a feed dated more than 1 day in the future is refused', async () => {
     const ctx = ctxFor(tmp())
-    const current = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-20T00:00:00Z' } as never
-    expect(await refreshFeed(ctx, cat.site, resp({ versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2999-01-01T00:00:00Z' }), current)).toBeNull()
+    const current = { version: 1, affiliates: {}, funding: {}, app: {}, generatedAt: '2026-11-20T00:00:00Z' } as never
+    expect(await refreshFeed(ctx, cat.site, resp({ version: 1, affiliates: {}, funding: {}, app: {}, generatedAt: '2999-01-01T00:00:00Z' }), current)).toBeNull()
     expect(existsSync(ctx.feedCache)).toBe(false)
   })
 
   test('a cached feed dated in the future or unreadable is dropped and does not block the update', async () => {
-    for (const geradoEm of ['2999-01-01T00:00:00Z', 'lixo']) {
+    for (const generatedAt of ['2999-01-01T00:00:00Z', 'lixo']) {
       const ctx = ctxFor(tmp())
       mkdirSync(ctx.data, { recursive: true })
-      writeFileSync(ctx.feedCache, JSON.stringify({ versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm }))
-      const bundled = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-01T00:00:00Z' } as never
+      writeFileSync(ctx.feedCache, JSON.stringify({ version: 1, affiliates: {}, funding: {}, app: {}, generatedAt }))
+      const bundled = { version: 1, affiliates: {}, funding: {}, app: {}, generatedAt: '2026-11-01T00:00:00Z' } as never
       expect(loadFeed(ctx, bundled)).toBe(bundled)
-      const legit = { versao: 1, afiliados: {}, apoio: {}, app: {}, geradoEm: '2026-11-21T00:00:00Z' }
-      expect(await refreshFeed(ctx, cat.site, resp(legit), JSON.parse(readFileSync(ctx.feedCache, 'utf8')))).toMatchObject({ geradoEm: legit.geradoEm })
+      const legit = { version: 1, affiliates: {}, funding: {}, app: {}, generatedAt: '2026-11-21T00:00:00Z' }
+      expect(await refreshFeed(ctx, cat.site, resp(legit), JSON.parse(readFileSync(ctx.feedCache, 'utf8')))).toMatchObject({ generatedAt: legit.generatedAt })
     }
   })
 
   test('a feed whose affiliate link is not http(s) or has the wrong type loses it, in the download and in the cache (R4)', async () => {
-    const valid = { versao: 1, geradoEm: '2026-11-21T00:00:00Z', app: {}, apoio: {}, afiliados: { aviso: 'Link de afiliado', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } }, cursos: true }
+    const valid = { version: 1, generatedAt: '2026-11-21T00:00:00Z', app: {}, funding: {}, affiliates: { notice: 'Link de afiliado', cloud: { name: 'RunPod', url: 'https://www.runpod.io' } }, courses: true }
     expect(sanitizeFeed(valid as never)).toBe(valid)
-    for (const nuvem of [{ nome: 'X', url: 'javascript:alert(1)' }, { nome: 'X', url: 42 }, 'https://x.example']) {
+    for (const cloud of [{ name: 'X', url: 'javascript:alert(1)' }, { name: 'X', url: 42 }, 'https://x.example']) {
       const ctx = ctxFor(tmp())
-      const bad = { ...valid, afiliados: { aviso: 7, avisoEn: 'Affiliate link', nuvem }, cursos: 'sim' }
+      const bad = { ...valid, affiliates: { notice: 7, noticeEn: 'Affiliate link', cloud }, courses: 'sim' }
       const got = await refreshFeed(ctx, cat.site, resp(bad), null)
-      expect(got).toMatchObject({ versao: 1, afiliados: { avisoEn: 'Affiliate link' } })
-      expect(got!.afiliados).toEqual({ avisoEn: 'Affiliate link' })
-      expect(got!.cursos).toBeUndefined()
-      expect(JSON.parse(readFileSync(ctx.feedCache, 'utf8')).afiliados).toEqual({ avisoEn: 'Affiliate link' })
+      expect(got).toMatchObject({ version: 1, affiliates: { noticeEn: 'Affiliate link' } })
+      expect(got!.affiliates).toEqual({ noticeEn: 'Affiliate link' })
+      expect(got!.courses).toBeUndefined()
+      expect(JSON.parse(readFileSync(ctx.feedCache, 'utf8')).affiliates).toEqual({ noticeEn: 'Affiliate link' })
       // A cache written by hand (or by an older agent) goes through the same filter when read.
       writeFileSync(ctx.feedCache, JSON.stringify(bad))
-      expect(loadFeed(ctx, null).afiliados).toEqual({ avisoEn: 'Affiliate link' })
+      expect(loadFeed(ctx, null).affiliates).toEqual({ noticeEn: 'Affiliate link' })
     }
   })
 
   test('the feed GitHub counts: only an owner/name repo, counts only as whole numbers of 0 or more (R4, community.md R11)', () => {
-    const base = { versao: 1, geradoEm: '2026-11-21T00:00:00Z', app: {}, apoio: {}, afiliados: {} }
+    const base = { version: 1, generatedAt: '2026-11-21T00:00:00Z', app: {}, funding: {}, affiliates: {} }
     const good = { ...base, github: { repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 0 } }
     expect(sanitizeFeed(good as never)).toBe(good)
     expect(sanitizeFeed({ ...base, github: { repo: 'Howlks/specialist-gerenciador', stars: -1, forks: '5' } } as never).github).toEqual({ repo: 'Howlks/specialist-gerenciador', stars: null, forks: null })

@@ -277,7 +277,7 @@ sequenceDiagram
     end
     AV->>AV: lancar job: versao --aplicar writes the version to 3 package.json files
     AV->>AV: npm pack -w specialist-agent (prepack runs package.mjs)<br/>and generates SHA256SUMS.txt
-    AV->>AV: link-agent-release.mjs writes app.versao and app.agente (url and sha256) to data/config.json
+    AV->>AV: link-agent-release.mjs writes app.version and app.agent (url and sha256) to data/config.json
     AV->>AV: chore(release) commit, vX.Y.Z tag and push to the branch
     AV->>RE: creates the Release with the .tgz and SHA256SUMS.txt
     par npm job (only with SA_NPM=ligado)

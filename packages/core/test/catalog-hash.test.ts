@@ -57,7 +57,7 @@ describe('feedUrl', () => {
 
 describe('downloadCatalog with feedUrl (R23)', () => {
   it('keeps the catalog when its sha256 is the one in the feed, asking for the catalog and then the feed', async () => {
-    const s = site({ [CAT]: catalog(), [FEED]: json({ versao: 1, catalogo: { sha256: hash } }) })
+    const s = site({ [CAT]: catalog(), [FEED]: json({ version: 1, catalog: { sha256: hash } }) })
     const got = await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: FEED })
     expect(got.text).toBe(text)
     expect(got.catalog.items.length).toBeGreaterThan(0)
@@ -71,16 +71,16 @@ describe('downloadCatalog with feedUrl (R23)', () => {
   })
 
   it('a sha256 that is not the catalog text is an error with the code hash, also for one byte more', async () => {
-    const other = await failure(json({ catalogo: { sha256: 'a'.repeat(64) } }))
+    const other = await failure(json({ catalog: { sha256: 'a'.repeat(64) } }))
     expect(other.code).toBe('hash')
     expect(other.message).toMatch(/não bate com o sha256 do app\.json do site/)
-    const longer = await failure(json({ catalogo: { sha256: hash } }), { [CAT]: catalog(text + ' ') })
+    const longer = await failure(json({ catalog: { sha256: hash } }), { [CAT]: catalog(text + ' ') })
     expect(longer.code).toBe('hash')
     expect(longer.message).toMatch(/não bate/)
   })
 
   it('a feed without the sha256, or with one that is not 64 lowercase hex, is an error with the code hash', async () => {
-    for (const feed of [{}, { catalogo: {} }, { catalogo: { sha256: hash.toUpperCase() } }, { catalogo: { sha256: hash.slice(1) } }, { catalogo: { sha256: ` ${hash}` } }, { catalogo: hash }, { sha256: hash }, null, [], 'texto']) {
+    for (const feed of [{}, { catalog: {} }, { catalog: { sha256: hash.toUpperCase() } }, { catalog: { sha256: hash.slice(1) } }, { catalog: { sha256: ` ${hash}` } }, { catalog: hash }, { sha256: hash }, null, [], 'texto']) {
       const error = await failure(json(feed))
       expect(error.code, JSON.stringify(feed)).toBe('hash')
       expect(error.message, JSON.stringify(feed)).toMatch(/não traz o sha256 do catálogo/)
@@ -119,13 +119,13 @@ describe('downloadCatalog with feedUrl (R23)', () => {
   it('the feed limit is not the catalog limit: a catalog over 1 MB still downloads and is checked', async () => {
     expect(text[0]).toBe('{')
     const big = '{' + ' '.repeat(MAX_FEED_BYTES) + text.slice(1)
-    const s = site({ [CAT]: catalog(big), [FEED]: json({ catalogo: { sha256: createHash('sha256').update(big, 'utf8').digest('hex') } }) })
+    const s = site({ [CAT]: catalog(big), [FEED]: json({ catalog: { sha256: createHash('sha256').update(big, 'utf8').digest('hex') } }) })
     expect((await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: FEED })).text).toBe(big)
   })
 
   it('a catalog that already failed does not ask for the feed, and its error has no code', async () => {
     for (const body of ['<html>', JSON.stringify({ ...JSON.parse(text), site: 'https://outro.example' })]) {
-      const s = site({ [CAT]: catalog(body), [FEED]: json({ catalogo: { sha256: hash } }) })
+      const s = site({ [CAT]: catalog(body), [FEED]: json({ catalog: { sha256: hash } }) })
       const error = await downloadCatalog(CAT, { fetchImpl: s.fetchImpl, feedUrl: FEED, expectedSite: 'https://exemplo.com.br' }).catch((e: unknown) => e)
       expect(error).toBeInstanceOf(CatalogError)
       expect((error as CatalogError).code).toBeUndefined()

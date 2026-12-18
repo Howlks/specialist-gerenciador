@@ -32,7 +32,7 @@ function CourseBy({ channel }: { channel: string }) {
 export function CourseList({ courses, withCreator = false }: { courses: readonly CreatorCourse[]; withCreator?: boolean }) {
   const T = useT()
   const config = useConfig()
-  const notice = (T.en && config.afiliados.avisoEn) || config.afiliados.aviso || T.t('affiliate.default')
+  const notice = (T.en && config.affiliates.noticeEn) || config.affiliates.notice || T.t('affiliate.default')
   return (
     <ul className={s.courses}>
       {courses.map((c) => {

@@ -113,26 +113,26 @@ describe('notification permission on the click (item 1)', () => {
 })
 
 describe('cloud affiliate notice (item 3)', () => {
-  async function offer(afiliados: Record<string, unknown>, lang: 'pt' | 'en' = 'pt') {
-    const m = await setup({ lang, feed: { afiliados } as never })
+  async function offer(affiliates: Record<string, unknown>, lang: 'pt' | 'en' = 'pt') {
+    const m = await setup({ lang, feed: { affiliates } as never })
     render(
       <AppProvider store={m.store} api={m.api}>
         <CloudOffer />
       </AppProvider>,
     )
   }
-  const nuvem = { url: 'https://exemplo.com', nome: 'Nuvem' }
+  const cloud = { url: 'https://exemplo.com', name: 'Nuvem' }
 
   test('blank notice in the feed: the default text goes in', async () => {
-    await offer({ nuvem, aviso: '   ', avisoEn: ' ' })
+    await offer({ cloud, notice: '   ', noticeEn: ' ' })
     expect(screen.getByText(/Link de afiliado: podemos ganhar uma comissão/)).toBeTruthy()
   })
 
-  test('in English, a blank avisoEn falls back to the feed notice; both blank, to the default', async () => {
-    await offer({ nuvem, aviso: 'Aviso do feed', avisoEn: '  ' }, 'en')
+  test('in English, a blank noticeEn falls back to the feed notice; both blank, to the default', async () => {
+    await offer({ cloud, notice: 'Aviso do feed', noticeEn: '  ' }, 'en')
     expect(screen.getByText('Aviso do feed')).toBeTruthy()
     cleanup()
-    await offer({ nuvem, aviso: ' ', avisoEn: '  ' }, 'en')
+    await offer({ cloud, notice: ' ', noticeEn: '  ' }, 'en')
     expect(screen.getByText(/Affiliate link: we may earn a commission/)).toBeTruthy()
   })
 })

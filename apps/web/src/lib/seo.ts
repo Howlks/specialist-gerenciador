@@ -50,7 +50,7 @@ export const NEWS_FEED = '/feed.json'
 export const DEFAULT_IMAGE = '/og.png'
 
 /** The slogan in English, the Portuguese one when the config has no English slogan (site/language.md R10). */
-export const sloganOf = (marca: PublicConfig['marca']) => marca.sloganEn || marca.slogan
+export const sloganOf = (brand: PublicConfig['brand']) => brand.sloganEn || brand.slogan
 
 /** The English text of a page title from the dictionary: the generated HTML is in English (site/language.md R4). */
 export const pageTitle = (key: Key) => TEXTS[key][1] || TEXTS[key][0]
@@ -67,7 +67,7 @@ const english = (o: Item | Pack, field: 'name' | 'what' | 'sub' | 'pitch' | 'goa
 export const CATEGORY = { en: 'Package manager for AI coding agents', pt: 'Gerenciador de pacotes para agentes de IA' } as const
 
 /** The home page title: the brand and its category, so a search result says what the product is (site/seo.md R1). */
-export const homeTitle = (marca: PublicConfig['marca']) => `${marca.nome} · ${CATEGORY.en}`
+export const homeTitle = (brand: PublicConfig['brand']) => `${brand.name} · ${CATEGORY.en}`
 
 /**
  * The description of each route of the (site) group that does not pass its own: one per page, in English, facts only,
@@ -87,21 +87,21 @@ export const ROUTE_DESCRIPTIONS: Readonly<Record<string, string>> = {
 /** JSON-LD inside a `<script>`: `<` escaped so the text never closes the tag (site/seo.md R5). */
 export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 
-const absolute = (marca: PublicConfig['marca'], route: string) => marca.url.replace(/\/$/, '') + (route === '/' ? '/' : route)
+const absolute = (brand: PublicConfig['brand'], route: string) => brand.url.replace(/\/$/, '') + (route === '/' ? '/' : route)
 
 /**
- * The site's structured data (site/seo.md R4): the product as a `SoftwareApplication` and, with `marca.url`, the
+ * The site's structured data (site/seo.md R4): the product as a `SoftwareApplication` and, with `brand.url`, the
  * `WebSite` with its catalog search. Facts only: free, the license of the repository, its source and npm package.
  */
-export function siteJsonLd(marca: PublicConfig['marca'], repo: string, npmVersion: string): Record<string, unknown> {
-  const url = marca.url ? absolute(marca, '/') : ''
+export function siteJsonLd(brand: PublicConfig['brand'], repo: string, npmVersion: string): Record<string, unknown> {
+  const url = brand.url ? absolute(brand, '/') : ''
   const npm = 'https://www.npmjs.com/package/specialist-agent'
   const app: Record<string, unknown> = {
     '@type': 'SoftwareApplication',
     ...(url ? { '@id': `${url}#app`, url } : {}),
-    name: marca.nome,
+    name: brand.name,
     alternateName: 'specialist-agent',
-    description: sloganOf(marca),
+    description: sloganOf(brand),
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: CATEGORY.en,
     operatingSystem: 'Windows, macOS, Linux',
@@ -118,26 +118,26 @@ export function siteJsonLd(marca: PublicConfig['marca'], repo: string, npmVersio
     '@type': 'WebSite',
     '@id': `${url}#website`,
     url,
-    name: marca.nome,
-    description: sloganOf(marca),
+    name: brand.name,
+    description: sloganOf(brand),
     inLanguage: ['en', 'pt-BR'],
-    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${absolute(marca, '/explore')}?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${absolute(brand, '/explore')}?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
   }
   return { '@context': 'https://schema.org', '@graph': [site, app] }
 }
 
 /** A trail of `[name, route]` pairs as a `BreadcrumbList`, with absolute addresses (site/seo.md R20). */
-const breadcrumbs = (marca: PublicConfig['marca'], trail: readonly (readonly [string, string])[]) => ({
+const breadcrumbs = (brand: PublicConfig['brand'], trail: readonly (readonly [string, string])[]) => ({
   '@type': 'BreadcrumbList',
-  itemListElement: trail.map(([name, route], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(marca, route) })),
+  itemListElement: trail.map(([name, route], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(brand, route) })),
 })
 
 /** A list of `[name, route]` pairs as an `ItemList` (site/seo.md R20). */
-const itemList = (marca: PublicConfig['marca'], name: string, entries: readonly (readonly [string, string])[]) => ({
+const itemList = (brand: PublicConfig['brand'], name: string, entries: readonly (readonly [string, string])[]) => ({
   '@type': 'ItemList',
   name,
   numberOfItems: entries.length,
-  itemListElement: entries.map(([n, route], i) => ({ '@type': 'ListItem', position: i + 1, name: n, url: absolute(marca, route) })),
+  itemListElement: entries.map(([n, route], i) => ({ '@type': 'ListItem', position: i + 1, name: n, url: absolute(brand, route) })),
 })
 
 /** The GitHub address of an item's `repo`, `owner/name` in the catalog; empty for anything else. */
@@ -148,10 +148,10 @@ function repoUrl(repo: string): string {
 
 /**
  * An item page's structured data (site/seo.md R20): the trail Home, Explore, item, and the project as
- * `SoftwareSourceCode` with its repository and, when GitHub reports one, its license. Nothing without `marca.url`.
+ * `SoftwareSourceCode` with its repository and, when GitHub reports one, its license. Nothing without `brand.url`.
  */
-export function itemJsonLd(marca: PublicConfig['marca'], item: Item): Record<string, unknown> | null {
-  if (!marca.url) return null
+export function itemJsonLd(brand: PublicConfig['brand'], item: Item): Record<string, unknown> | null {
+  if (!brand.url) return null
   const name = english(item, 'name')
   const code = repoUrl(item.repo)
   const license = item.gh?.license
@@ -159,25 +159,25 @@ export function itemJsonLd(marca: PublicConfig['marca'], item: Item): Record<str
     '@type': 'SoftwareSourceCode',
     name,
     description: english(item, 'what') || english(item, 'sub') || undefined,
-    url: absolute(marca, itemRoute(item.id)),
+    url: absolute(brand, itemRoute(item.id)),
     ...(code ? { codeRepository: code } : {}),
     ...(license && license !== 'NOASSERTION' ? { license } : {}),
   }
-  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(marca, [['Home', '/'], [pageTitle('nav.explore'), '/explore'], [name, itemRoute(item.id)]]), source] }
+  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(brand, [['Home', '/'], [pageTitle('nav.explore'), '/explore'], [name, itemRoute(item.id)]]), source] }
 }
 
 /** A pack page's structured data (site/seo.md R20): the trail Home, Packs, pack, and its items as an `ItemList`. */
-export function packJsonLd(marca: PublicConfig['marca'], pack: Pack, items: readonly Item[]): Record<string, unknown> | null {
-  if (!marca.url) return null
+export function packJsonLd(brand: PublicConfig['brand'], pack: Pack, items: readonly Item[]): Record<string, unknown> | null {
+  if (!brand.url) return null
   const name = english(pack, 'name')
-  const list = itemList(marca, name, items.map((m) => [english(m, 'name'), itemRoute(m.id)] as const))
-  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(marca, [['Home', '/'], [pageTitle('nav.packs'), '/packs'], [name, packRoute(pack.id)]]), list] }
+  const list = itemList(brand, name, items.map((m) => [english(m, 'name'), itemRoute(m.id)] as const))
+  return { '@context': 'https://schema.org', '@graph': [breadcrumbs(brand, [['Home', '/'], [pageTitle('nav.packs'), '/packs'], [name, packRoute(pack.id)]]), list] }
 }
 
 /** The packs page's structured data (site/seo.md R20): every official pack as an `ItemList`. */
-export function packsJsonLd(marca: PublicConfig['marca'], packs: readonly Pack[]): Record<string, unknown> | null {
-  if (!marca.url) return null
-  return { '@context': 'https://schema.org', ...itemList(marca, pageTitle('nav.packs'), packs.map((p) => [english(p, 'name'), packRoute(p.id)] as const)) }
+export function packsJsonLd(brand: PublicConfig['brand'], packs: readonly Pack[]): Record<string, unknown> | null {
+  if (!brand.url) return null
+  return { '@context': 'https://schema.org', ...itemList(brand, pageTitle('nav.packs'), packs.map((p) => [english(p, 'name'), packRoute(p.id)] as const)) }
 }
 
 /**
@@ -185,10 +185,10 @@ export function packsJsonLd(marca: PublicConfig['marca'], packs: readonly Pack[]
  * page), the brand and its category. The description is the page's own, otherwise the one ROUTE_DESCRIPTIONS has for
  * the route, otherwise the English slogan (the home page); the image is `/og.png`
  * unless the page has its own. The locale is English, with Portuguese as the alternate, like the HTML (site/language.md
- * R4). Without `marca.url`, no canonical, alternates or `og:url` (R7).
+ * R4). Without `brand.url`, no canonical, alternates or `og:url` (R7).
  */
-export function routeMetadata(marca: PublicConfig['marca'], route: string, title?: string, ownDescription?: string, image: string = DEFAULT_IMAGE): Metadata {
-  const url = !!marca.url
+export function routeMetadata(brand: PublicConfig['brand'], route: string, title?: string, ownDescription?: string, image: string = DEFAULT_IMAGE): Metadata {
+  const url = !!brand.url
   // A route without a description of its own takes the one written for it, never the slogan of every page (R2).
   const description = ownDescription || ROUTE_DESCRIPTIONS[route]
   return {
@@ -197,9 +197,9 @@ export function routeMetadata(marca: PublicConfig['marca'], route: string, title
     alternates: url ? { canonical: route, languages: routeAlternates(route) } : undefined,
     openGraph: {
       type: 'website',
-      siteName: marca.nome,
-      title: title ? `${title} · ${marca.nome}` : homeTitle(marca),
-      description: description || sloganOf(marca),
+      siteName: brand.name,
+      title: title ? `${title} · ${brand.name}` : homeTitle(brand),
+      description: description || sloganOf(brand),
       url: url ? route : undefined,
       images: [image || DEFAULT_IMAGE],
       locale: 'en_US',
@@ -215,8 +215,8 @@ export const itemImage = (id: string) => `/og/items/${id}.png`
  * An item page: its name as the title, what it does as the description, in English like the HTML (each text from the
  * item's `en` block, falling back to Portuguese), and its own share image (site/item-page.md R3, site/share.md R6).
  */
-export const itemMetadata = (marca: PublicConfig['marca'], item: Item): Metadata =>
-  routeMetadata(marca, itemRoute(item.id), english(item, 'name'), english(item, 'what') || english(item, 'sub') || undefined, itemImage(item.id))
+export const itemMetadata = (brand: PublicConfig['brand'], item: Item): Metadata =>
+  routeMetadata(brand, itemRoute(item.id), english(item, 'name'), english(item, 'what') || english(item, 'sub') || undefined, itemImage(item.id))
 
 /** The size every cover has (site/pack-cover.md R1); `/og.png` has the same, so the screens reserve the space before it loads. */
 export const COVER_SIZE = { width: 1200, height: 630 } as const
@@ -232,24 +232,24 @@ export const packCover = (pack: Pick<Pack, 'cover'>): string => pack.cover || DE
  * the HTML (each text from the pack's `en` block, falling back to Portuguese); the image is the pack's cover
  * (site/pack-page.md R11, site/pack-cover.md R4).
  */
-export const packMetadata = (marca: PublicConfig['marca'], pack: Pack): Metadata =>
-  routeMetadata(marca, packRoute(pack.id), english(pack, 'name'), english(pack, 'pitch') || english(pack, 'goal') || undefined, packCover(pack))
+export const packMetadata = (brand: PublicConfig['brand'], pack: Pack): Metadata =>
+  routeMetadata(brand, packRoute(pack.id), english(pack, 'name'), english(pack, 'pitch') || english(pack, 'goal') || undefined, packCover(pack))
 
 /**
  * An issue page: its English title (the Portuguese one without it), and its week as the description, in English like
  * the HTML (site/newsletter.md R7).
  */
-export function newsletterMetadata(marca: PublicConfig['marca'], issue: IssueSummary): Metadata {
+export function newsletterMetadata(brand: PublicConfig['brand'], issue: IssueSummary): Metadata {
   const week = weekParts(issue.week)
-  return routeMetadata(marca, newsletterRoute(issue.week), issueTitle(issue, true), week ? `Newsletter for week ${week.number} of ${week.year}.` : undefined)
+  return routeMetadata(brand, newsletterRoute(issue.week), issueTitle(issue, true), week ? `Newsletter for week ${week.number} of ${week.year}.` : undefined)
 }
 
 /**
  * A creator page: the creator's name as the title and how many videos and projects as the description, in English like
  * the HTML; the default image (site/creator-page.md R4).
  */
-export function creatorMetadata(marca: PublicConfig['marca'], slug: string, creator: { name: string; videos: number; items: readonly string[] }): Metadata {
+export function creatorMetadata(brand: PublicConfig['brand'], slug: string, creator: { name: string; videos: number; items: readonly string[] }): Metadata {
   const videos = creator.videos === 1 ? '1 video' : `${creator.videos} videos`
   const items = creator.items.length === 1 ? '1 project' : `${creator.items.length} projects`
-  return routeMetadata(marca, creatorRoute(slug), creator.name, `${videos} by ${creator.name} about ${items} in the catalog.`)
+  return routeMetadata(brand, creatorRoute(slug), creator.name, `${videos} by ${creator.name} about ${items} in the catalog.`)
 }

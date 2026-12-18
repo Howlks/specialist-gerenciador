@@ -184,7 +184,7 @@ describe('size, title, metadata and sitemap (R4, R6)', () => {
     expect(titleOf('/compare', EN, 'Specialist Agent')).toBe('Compare items · Specialist Agent')
     expect(metadata.robots).toMatchObject({ index: false })
     expect(metadata.title).toBe('Compare items')
-    expect(sitemapXml(config.marca.url, '2026-12-12')).not.toContain('/compare')
+    expect(sitemapXml(config.brand.url, '2026-12-12')).not.toContain('/compare')
   })
 })
 

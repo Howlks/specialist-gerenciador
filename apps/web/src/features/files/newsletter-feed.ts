@@ -30,7 +30,7 @@ const rfc822 = (day: string) => new Date(`${day}T12:00:00Z`).toUTCString()
 /**
  * A line of the body as HTML: text, code and links. A feed is read out of the site, so a link has its full address:
  * one to this site goes to the page its issue page goes to (R5), any other stays as typed. An address that is not
- * https shows its text (R11). `site` is `marca.url`.
+ * https shows its text (R11). `site` is `brand.url`.
  */
 const inline = (parts: readonly NewsletterInline[], site: string) =>
   parts
@@ -58,7 +58,7 @@ function block(b: NewsletterBlock, site: string): string {
 const issueHtml = (issue: NewsletterIssue, site: string) => issue.blocks.map((b) => block(b, site)).join('\n')
 
 /**
- * The feed: up to the 20 newest issues, in the order given (newest first). Without `marca.url` the addresses of the
+ * The feed: up to the 20 newest issues, in the order given (newest first). Without `brand.url` the addresses of the
  * site are paths. An issue whose week cannot be read has no date and no page: it is left out.
  */
 export function newsletterFeedXml(url: string, brand: string, issues: readonly NewsletterIssue[]): string {

@@ -95,8 +95,8 @@ describe('Support page', () => {
   })
   it('with Pix, GitHub Sponsors and an affiliate: QR made here, the Sponsors link and the affiliate marked', () => {
     const config = buildPublicConfig({
-      apoio: { githubSponsors: 'Howlks', pix: { chave: '123e4567-e12b-12d1-a456-426655440000', nome: 'Howlks', cidade: 'Sao Paulo' } },
-      afiliados: { aviso: 'Link de afiliado: pode render comissão.', nuvem: { nome: 'RunPod', url: 'https://runpod.example/?ref=x' } },
+      funding: { githubSponsors: 'Howlks', pix: { key: '123e4567-e12b-12d1-a456-426655440000', name: 'Howlks', city: 'Sao Paulo' } },
+      affiliates: { notice: 'Link de afiliado: pode render comissão.', cloud: { name: 'RunPod', url: 'https://runpod.example/?ref=x' } },
     })
     const { container } = render(<Providers config={config}><Support /></Providers>)
     expect(screen.getByRole('link', { name: /Apoiar pelo GitHub Sponsors/ }).getAttribute('href')).toBe('https://github.com/sponsors/Howlks')
@@ -116,8 +116,8 @@ describe('comments (giscus)', () => {
     expect(container.querySelector('script, .giscus')).toBeNull()
   })
   it('with the config, giscus.app loads only after the click, with the pack\'s fixed term', () => {
-    const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
-    const { container } = render(<Providers config={buildPublicConfig({ comunidade: { giscus } })}><Comments item={itemById('ollama')!} /></Providers>)
+    const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', category: 'Pacotes', categoryId: 'DIC_kwDOabc123' }
+    const { container } = render(<Providers config={buildPublicConfig({ community: { giscus } })}><Comments item={itemById('ollama')!} /></Providers>)
     expect(container.querySelector('script')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Ver comentários' }))
     const sc = container.querySelector('script')!
@@ -148,7 +148,7 @@ describe('My setup', () => {
   })
 
   it('with the agent published, the scripts come collapsed on a computer and expanded on a phone', () => {
-    const config = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    const config = buildPublicConfig({ app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
     const scripts = () => screen.getByText(/Prefere scripts\?|Instalar com scripts/).closest('details')!
     act(() => changeState((e) => ({ ...e, setup: ['superpowers'], pc: { ...e.pc, os: 'win' } })))
     const { unmount } = render(<Providers config={config}><MySetup /></Providers>)
@@ -178,7 +178,7 @@ describe('drawer', () => {
 })
 
 describe('scripts on Linux (scripts-and-zip R1)', () => {
-  const withAgent = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+  const withAgent = buildPublicConfig({ app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
   it('the system: a saved Windows or Mac wins; otherwise Linux from My PC, else Windows', () => {
     expect(scriptSystem('', 'linux')).toBe('linux')
     expect(scriptSystem('mac', 'linux')).toBe('mac')
@@ -228,7 +228,7 @@ describe('Explore', () => {
 })
 
 describe('no "em breve": what appears depends on the config', () => {
-  const withAgent = buildPublicConfig({ marca: { url: 'https://specialistagent.com.br' }, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+  const withAgent = buildPublicConfig({ brand: { url: 'https://specialistagent.com.br' }, app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
   it('without a published agent: no install command, install button or "em breve"', () => {
     const { container } = render(<Providers><Hero /><Steps /></Providers>)
     expect(container.textContent).not.toMatch(/em breve|coming soon|Instalar o Specialist Agent|install\.ps1|instalar\.ps1/i)
@@ -265,7 +265,7 @@ describe('no "em breve": what appears depends on the config', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
       expect(screen.queryByRole('button', { name: /Apoiar/ })).toBeNull()
       unmount()
-      render(<Providers config={buildPublicConfig({ apoio: { githubSponsors: 'fulano' } })}><Header /></Providers>)
+      render(<Providers config={buildPublicConfig({ funding: { githubSponsors: 'fulano' } })}><Header /></Providers>)
       fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
       expect(screen.getByRole('button', { name: /Apoiar|Apoie/ })).toBeTruthy()
     } finally {

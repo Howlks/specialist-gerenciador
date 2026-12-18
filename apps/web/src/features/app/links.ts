@@ -21,4 +21,4 @@ export function installCommand(os: OperatingSystem, site: string) {
 export const INSTALLER_SOURCE = 'https://github.com/Howlks/specialist-gerenciador/tree/v3/apps/web/public'
 
 /** The agent package is already published in a Release (it is what the command downloads). */
-export const hasAgent = (app: { agente: { url: string } }) => !!app.agente.url
+export const hasAgent = (app: { agent: { url: string } }) => !!app.agent.url

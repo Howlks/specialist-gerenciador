@@ -64,8 +64,8 @@ const tabHidden = () => typeof document !== 'undefined' && document.visibilitySt
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const config = useConfig()
-  const { conta } = config
-  const clientId = conta.googleClientIdWeb
+  const { account } = config
+  const clientId = account.googleClientIdWeb
   // only in the browser and after hydration: the generated HTML never has the account button
   const mounted = useMounted()
   const login = useMemo<WebLogin | null>(() => (clientId && mounted ? createWebLogin({ clientId, storage: browserStorage() }) : null), [clientId, mounted])
@@ -78,15 +78,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 function AccountOn({ login, driveOn, children }: { login: WebLogin; driveOn: boolean; children: ReactNode }) {
   const T = useT()
   const notify = useToast()
-  const { conta } = useConfig()
+  const { account } = useConfig()
   const { setup } = useAppState()
   const [user, setUser] = useState<User | null>(null)
   // One Drive access per account: signing out or another account gets a new one, and the old token is
   // forgotten, never revoked (site/drive-share.md R3).
   const driveAccount = user ? user.id || user.email : ''
   const driveFile = useMemo<DriveFile | null>(
-    () => (driveOn && driveAccount ? createDriveFile({ clientId: conta.googleClientIdWeb, appId: conta.googlePickerAppId, apiKey: conta.googlePickerKey }) : null),
-    [driveOn, driveAccount, conta.googleClientIdWeb, conta.googlePickerAppId, conta.googlePickerKey],
+    () => (driveOn && driveAccount ? createDriveFile({ clientId: account.googleClientIdWeb, appId: account.googlePickerAppId, apiKey: account.googlePickerKey }) : null),
+    [driveOn, driveAccount, account.googleClientIdWeb, account.googlePickerAppId, account.googlePickerKey],
   )
   useEffect(() => () => driveFile?.forget(), [driveFile])
   const [active, setActive] = useState(false)

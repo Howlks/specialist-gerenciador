@@ -717,8 +717,8 @@ test("coverage: conteudo is null with nothing read; cobertura and via in the fou
   assert.deepEqual([old.reading, content(old)], [undefined, true]);
 });
 
-test("size: a repository over limiteTamanhoKb is skipped and keeps its findings, history and released commit (catalog-security R25)", () => {
-  assert.equal(read("data/config.json").curadoria.limiteTamanhoKb, 1000000);
+test("size: a repository over sizeLimitKb is skipped and keeps its findings, history and released commit (catalog-security R25)", () => {
+  assert.equal(read("data/config.json").curation.sizeLimitKb, 1000000);
   assert.equal(overSizeLimit(1000001, 1000000), true);
   assert.equal(overSizeLimit(1000000, 1000000), false);
   assert.equal(overSizeLimit(5000000, undefined), false, "without the key, there is no limit");
@@ -1013,7 +1013,7 @@ test("seal outside the catalog: no reputation finding or check without stats; to
   assert.deepEqual(address.checks.filter((c) => c.ok === null).map((c) => c.id), ["origem", "comunidade", "oficial", "comandos", "conteudo"]);
   const item = { id: "fora", repo: "dono/x", kind: "plugin", i: { t: "cmd", c: ["claude plugin marketplace add dono/x"] } };
   for (const stats of [{ stars: 12, license: null, push: "2024-01-01" }, { stars: 900, license: "MIT", push: "2026-10-20", archived: true }]) {
-    assert.deepEqual(buildSecurity({ item, stats, hoje, outsideCatalog: true, limiteEstrelas: 300 }), buildSecurity({ item, stats, hoje, limiteEstrelas: 300 }));
+    assert.deepEqual(buildSecurity({ item, stats, hoje, outsideCatalog: true, starThreshold: 300 }), buildSecurity({ item, stats, hoje, starThreshold: 300 }));
   }
   assert.ok(ids(buildSecurity({ item, stats: { stars: 12, push: "2024-01-01" }, hoje, outsideCatalog: true }).findings).includes("sem-licenca"));
   // Without the option, empty stats keep the catalog rules of before: sem-licenca and novo, no license and not popular,

@@ -97,7 +97,7 @@ describe('the items (R10, R11, R13)', () => {
     expect(list[5]).toContain(`<link>${URL}/items/stale</link>`)
   })
 
-  it('without marca.url the links are paths', () => {
+  it('without brand.url the links are paths', () => {
     const xml = changesFeedXml('', 'SA', data)
     expect(xml).toContain('<link>/items/fresh</link>')
     expect(xml).toContain('<link>/explore</link>')
@@ -114,9 +114,9 @@ describe('the route and the head link (R9, R12)', () => {
     const { GET } = await import('@/app/feed.xml/route')
     const res = GET()
     expect(res.headers.get('content-type')).toBe('application/rss+xml; charset=utf-8')
-    const { marca } = publicConfig()
+    const { brand } = publicConfig()
     const changes = JSON.parse(readFileSync(join(ROOT, 'data/changes.json'), 'utf8'))
-    expect(await res.text()).toBe(changesFeedXml(marca.url, marca.nome, changes, ITEMS.map((item) => item.id)))
+    expect(await res.text()).toBe(changesFeedXml(brand.url, brand.name, changes, ITEMS.map((item) => item.id)))
   })
 
   it('every page of the (site) group links the feed in its head', () => {

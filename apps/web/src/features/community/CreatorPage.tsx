@@ -120,12 +120,12 @@ export function CreatorPage({ slug, courses: allCourses = CREATOR_COURSES }: { s
 
       <p className={s.note}>
         {T.t('cp.note')}{' '}
-        <a className="link" href={creatorFixUrl(config.comunidade.repositorio, creator.name, creatorRoute(slug))} {...OUT}>
+        <a className="link" href={creatorFixUrl(config.community.repository, creator.name, creatorRoute(slug))} {...OUT}>
           {T.t('cp.fix')}
           <span className="sr"> {T.t('hub.newTab')}</span>
         </a>
         {' · '}
-        <a className="link" href={creatorCourseUrl(config.comunidade.repositorio, creator.name, creator.channel)} {...OUT}>
+        <a className="link" href={creatorCourseUrl(config.community.repository, creator.name, creator.channel)} {...OUT}>
           {T.t('cp.courseAsk')}
           <span className="sr"> {T.t('hub.newTab')}</span>
         </a>

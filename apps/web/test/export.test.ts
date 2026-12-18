@@ -45,10 +45,10 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(files.filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     // Nothing shipped reads /cursos.json, so it is gone; the old logo names too.
     expect(['cursos.json', 'logo-completo.svg', 'logo-completo-animado.svg'].filter((f) => existsSync(join(OUT, f)))).toEqual([])
-    expect(read('CNAME')).toBe(new URL(config.marca.url).hostname + '\n')
+    expect(read('CNAME')).toBe(new URL(config.brand.url).hostname + '\n')
     expect(JSON.parse(read('catalog.json'))).toEqual(JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')))
-    // geradoEm changes on every "node scripts/data.mjs" (typecheck, dev, preview): compares the rest of the feed.
-    const withoutTime = (text: string) => ({ ...JSON.parse(text), geradoEm: null })
+    // generatedAt changes on every "node scripts/data.mjs" (typecheck, dev, preview): compares the rest of the feed.
+    const withoutTime = (text: string) => ({ ...JSON.parse(text), generatedAt: null })
     expect(withoutTime(read('app.json'))).toEqual(withoutTime(readFileSync(join(ROOT, 'catalog/app.json'), 'utf8')))
     // generatedAt also changes on every data build: compares the packs.
     const withoutStamp = (text: string) => ({ ...JSON.parse(text), generatedAt: null })
@@ -57,7 +57,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
   })
   it('the feed carries the sha256 of the bytes /catalog.json serves (core/catalog-validate-download.md R23)', () => {
     const served = createHash('sha256').update(readFileSync(join(OUT, 'catalog.json'))).digest('hex')
-    expect(JSON.parse(read('app.json')).catalogo).toEqual({ sha256: served })
+    expect(JSON.parse(read('app.json')).catalog).toEqual({ sha256: served })
   })
   it('each page with a data folder also has an index.html inside it', () => {
     const pages = readdirSync(OUT).filter((n) => n.endsWith('.html') && n !== 'index.html' && existsSync(join(OUT, n.slice(0, -5))))
@@ -80,29 +80,29 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     const html = read('index.html')
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true)
     expect(html).toContain('<html lang="en"')
-    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/?lang=en"`)
-    expect(html).toContain(`hrefLang="pt-BR" href="${config.marca.url}/?lang=pt"`)
-    expect(html).toContain(`hrefLang="x-default" href="${config.marca.url}"`)
+    expect(html).toContain(`hrefLang="en" href="${config.brand.url}/?lang=en"`)
+    expect(html).toContain(`hrefLang="pt-BR" href="${config.brand.url}/?lang=pt"`)
+    expect(html).toContain(`hrefLang="x-default" href="${config.brand.url}"`)
     expect(html).toContain('<meta property="og:locale" content="en_US"')
     expect(html).toContain('<meta property="og:locale:alternate" content="pt_BR"')
     expect(html).toContain('Specialist <b>Agent</b>')
     const graph: Record<string, unknown>[] = ldOf(html)['@graph'] ?? []
     const app = graph.find((x) => x['@type'] === 'SoftwareApplication')!
     expect(app.inLanguage).toEqual(['en', 'pt-BR'])
-    expect(app.description).toBe(config.en?.slogan || config.marca.slogan)
-    expect(graph.find((x) => x['@type'] === 'WebSite')).toMatchObject({ url: `${config.marca.url}/` })
+    expect(app.description).toBe(config.en?.slogan || config.brand.slogan)
+    expect(graph.find((x) => x['@type'] === 'WebSite')).toMatchObject({ url: `${config.brand.url}/` })
     // The title says what the product is (seo.md R1).
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${config.marca.nome} · Package manager for AI coding agents`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${config.brand.name} · Package manager for AI coding agents`)
     expect(html).not.toMatch(/Plugaí|Pacotaí|sem fins lucrativos/i)
   })
   it('each route page has its own canonical, alternates and og:url (not the home page\'s), and an English title', () => {
     const html = read('explore.html')
     expect(html).toContain('<html lang="en"')
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/explore"`)
-    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/explore?lang=en"`)
-    expect(html).toContain(`<meta property="og:url" content="${config.marca.url}/explore"`)
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Explore · ${config.marca.nome}`)
-    expect(html).toContain(`<meta property="og:title" content="Explore · ${config.marca.nome}"`)
+    expect(html).toContain(`<link rel="canonical" href="${config.brand.url}/explore"`)
+    expect(html).toContain(`hrefLang="en" href="${config.brand.url}/explore?lang=en"`)
+    expect(html).toContain(`<meta property="og:url" content="${config.brand.url}/explore"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Explore · ${config.brand.name}`)
+    expect(html).toContain(`<meta property="og:title" content="Explore · ${config.brand.name}"`)
   })
   it('every catalog item has items/<id>.html and items/<id>/index.html, with its own title and canonical (item-page.md R1, R3)', () => {
     const items: { id: string; name: string; what?: string; en?: { what?: string } }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).items
@@ -115,11 +115,11 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     expect(html).toContain('<html lang="en"')
     expect(decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '')).toBe(item.en?.what || item.what)
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/items/superpowers"`)
-    expect(html).toContain(`hrefLang="en" href="${config.marca.url}/items/superpowers?lang=en"`)
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Superpowers · ${config.marca.nome}`)
+    expect(html).toContain(`<link rel="canonical" href="${config.brand.url}/items/superpowers"`)
+    expect(html).toContain(`hrefLang="en" href="${config.brand.url}/items/superpowers?lang=en"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Superpowers · ${config.brand.name}`)
     expect(html).toMatch(/<h1[^>]*>Superpowers<\/h1>/)
-    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/items/superpowers</loc>`)
+    expect(read('sitemap.xml')).toContain(`<loc>${config.brand.url}/items/superpowers</loc>`)
   })
   it('every catalog item has its report in both languages, with its folders, and none in the sitemap (security-and-seals.md R20)', () => {
     const items: { id: string }[] = JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')).items
@@ -127,7 +127,7 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(missing).toEqual([])
     const html = read('pt/security/superpowers.html')
     expect(html).toContain('<html lang="pt-BR"')
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/pt/security/superpowers"`)
+    expect(html).toContain(`<link rel="canonical" href="${config.brand.url}/pt/security/superpowers"`)
     expect(read('security/superpowers.html')).toContain('<html lang="en"')
     expect(read('sitemap.xml')).not.toContain('/security/')
   })
@@ -138,12 +138,12 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(missing).toEqual([])
     const pack = packs.find((p) => p.id === 'agencia')!
     const html = read('packs/agencia.html')
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/packs/agencia"`)
+    expect(html).toContain(`<link rel="canonical" href="${config.brand.url}/packs/agencia"`)
     // The English name of the pack, the Portuguese one without it (language.md R4, R10).
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${pack.en?.name || pack.name} · ${config.marca.nome}`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${pack.en?.name || pack.name} · ${config.brand.name}`)
     expect(html).toMatch(/<h1[^>]*>[^<]+<\/h1>/)
     expect(read('packs/index.html')).toBe(read('packs.html'))
-    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/packs/agencia</loc>`)
+    expect(read('sitemap.xml')).toContain(`<loc>${config.brand.url}/packs/agencia</loc>`)
   })
   it('every creator of the catalog videos has creators/<name>.html and creators/<name>/index.html, with its own title and canonical (creator-page.md R1, R4)', () => {
     expect(CREATOR_PAGES.length).toBeGreaterThan(5)
@@ -151,22 +151,22 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(missing).toEqual([])
     const page = CREATOR_PAGES[0]!
     const html = read(`creators/${page.slug}.html`)
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/creators/${page.slug}"`)
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${page.creator.name} · ${config.marca.nome}`)
-    expect(read('sitemap.xml')).toContain(`<loc>${config.marca.url}/creators/${page.slug}</loc>`)
+    expect(html).toContain(`<link rel="canonical" href="${config.brand.url}/creators/${page.slug}"`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`${page.creator.name} · ${config.brand.name}`)
+    expect(read('sitemap.xml')).toContain(`<loc>${config.brand.url}/creators/${page.slug}</loc>`)
   })
   it('the newsletter list is exported, with one page per published issue; the footer link, the sitemap, the feed and the noindex follow the data (newsletter.md R1, R7 to R10, R12)', () => {
     const issues: { week: string; title: string; titleEn?: string }[] =JSON.parse(readFileSync(join(ROOT, 'catalog/newsletter.json'), 'utf8')).issues
     const html = read('newsletter.html')
-    expect(html).toContain(`<link rel="canonical" href="${config.marca.url}/newsletter"`)
-    expect(html).toContain(`<meta property="og:title" content="Newsletter · ${config.marca.nome}"`)
+    expect(html).toContain(`<link rel="canonical" href="${config.brand.url}/newsletter"`)
+    expect(html).toContain(`<meta property="og:title" content="Newsletter · ${config.brand.name}"`)
     expect(html).toMatch(/<h1[^>]*>Newsletter<\/h1>/)
     expect(read('newsletter/index.html')).toBe(html)
     expect(issues.flatMap((i) => [`newsletter/${i.week}.html`, `newsletter/${i.week}/index.html`]).filter((f) => !existsSync(join(OUT, f)))).toEqual([])
     // A title is what a person typed: the HTML writes its quotes, `&`, `<` and `>` as entities.
     const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'" }
     const typed = (html: string) => html.replace(/&(?:amp|lt|gt|quot|#x27);/g, (entity) => ENTITIES[entity])
-    for (const i of issues) expect(typed(/<title>([^<]*)<\/title>/.exec(read(`newsletter/${i.week}.html`))?.[1] ?? ''), i.week).toBe(`${i.titleEn || i.title} · ${config.marca.nome}`)
+    for (const i of issues) expect(typed(/<title>([^<]*)<\/title>/.exec(read(`newsletter/${i.week}.html`))?.[1] ?? ''), i.week).toBe(`${i.titleEn || i.title} · ${config.brand.name}`)
     // With no issue published: the page says so, search engines are asked not to keep it, and nothing points to it.
     const some = issues.length > 0
     expect(html.includes('No issue published yet.')).toBe(!some)
@@ -176,9 +176,9 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     // The feed is always there, with one item per issue up to 20; the head names it only when there is an issue.
     const feed = read('newsletter.xml')
     expect(feed.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')).toBe(true)
-    expect(feed).toContain(`<atom:link href="${config.marca.url}/newsletter.xml" rel="self" type="application/rss+xml"/>`)
+    expect(feed).toContain(`<atom:link href="${config.brand.url}/newsletter.xml" rel="self" type="application/rss+xml"/>`)
     expect(feed.split('<item>').length - 1).toBe(Math.min(issues.length, 20))
-    for (const i of issues.slice(0, 20)) expect(feed, i.week).toContain(`<link>${config.marca.url}/newsletter/${i.week}</link>`)
+    for (const i of issues.slice(0, 20)) expect(feed, i.week).toContain(`<link>${config.brand.url}/newsletter/${i.week}</link>`)
     expect(read('index.html').includes('href="/newsletter.xml"')).toBe(some)
     expect(html.includes('href="/newsletter.xml"')).toBe(some)
   })
@@ -190,24 +190,24 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
       expect(p.cover).toMatch(/^\/covers\/[a-z0-9._-]+\.png$/)
       expect(existsSync(join(OUT, p.cover!.slice(1))), p.cover).toBe(true)
       const html = read(`packs/${p.id}.html`)
-      expect(html, p.id).toContain(`<meta property="og:image" content="${config.marca.url}${p.cover}"`)
-      expect(html, p.id).toContain(`<meta name="twitter:image" content="${config.marca.url}${p.cover}"`)
+      expect(html, p.id).toContain(`<meta property="og:image" content="${config.brand.url}${p.cover}"`)
+      expect(html, p.id).toContain(`<meta name="twitter:image" content="${config.brand.url}${p.cover}"`)
     }
     // A pack with no cover of its own or of its theme keeps the default image.
-    for (const p of packs.filter((x) => !x.cover)) expect(read(`packs/${p.id}.html`), p.id).toContain(`<meta property="og:image" content="${config.marca.url}/og.png"`)
+    for (const p of packs.filter((x) => !x.cover)) expect(read(`packs/${p.id}.html`), p.id).toContain(`<meta property="og:image" content="${config.brand.url}/og.png"`)
   })
   it('each old Portuguese address is a redirect page to its new address (R18)', () => {
     for (const [old, to] of Object.entries(REDIRECTS)) {
       const html = read(`${old.slice(1)}.html`)
       const head = html.slice(0, html.indexOf('</head>'))
       expect(head, old).toContain(`<meta http-equiv="refresh" content="0; url=${to}"`)
-      expect(head, old).toContain(`<link rel="canonical" href="${config.marca.url}${to}"`)
+      expect(head, old).toContain(`<link rel="canonical" href="${config.brand.url}${to}"`)
       expect(head, old).toMatch(/<meta name="robots" content="noindex/)
       expect(html, old).toContain(`<script>${redirectScript(to)}</script>`)
       expect(html, old).toContain(`<a href="${to}">`)
     }
     const sitemap = read('sitemap.xml')
-    for (const old of Object.keys(REDIRECTS)) expect(sitemap, old).not.toMatch(new RegExp(`${config.marca.url}${old}(?![\\w-])`))
+    for (const old of Object.keys(REDIRECTS)) expect(sitemap, old).not.toMatch(new RegExp(`${config.brand.url}${old}(?![\\w-])`))
   })
   it('the old file names answer with the same bytes as the current files (R19)', () => {
     for (const [old, current] of Object.entries(LEGACY_FILES)) {
@@ -225,12 +225,12 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     const pages = ['index.html', 'explore.html', 'packs.html', 'how-it-works.html', 'create-skill.html', 'community.html', 'setup.html', 'support.html', 'badge.html']
     expect(new Set(pages.map(desc)).size).toBe(pages.length)
     expect(read('llms.txt')).toContain('package manager for AI coding agents')
-    expect(read('llms-full.txt')).toContain(`(${config.marca.url}/items/superpowers)`)
+    expect(read('llms-full.txt')).toContain(`(${config.brand.url}/items/superpowers)`)
   })
   it('the 404 has the content policy and the brand name from the config in its title', () => {
     const html = read('404.html')
     expect(html).toContain('http-equiv="Content-Security-Policy"')
-    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Página não encontrada · Page not found · ${config.marca.nome}`)
+    expect(/<title>([^<]*)<\/title>/.exec(html)?.[1]).toBe(`Página não encontrada · Page not found · ${config.brand.name}`)
   })
   it('legal pages in both languages, linked to each other', () => {
     expect(read('terms.html')).toContain('<html lang="en"')
@@ -240,8 +240,8 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     expect(read('terms.html')).toContain('href="/pt/terms"')
     expect(read('pt/terms.html')).toContain('href="/pt/security"')
     expect(read('pt/privacy.html')).toContain('hrefLang="en"')
-    expect(read('pt/privacy.html')).toContain(`<link rel="canonical" href="${config.marca.url}/pt/privacy"`)
-    expect(read('pt/privacy.html')).toContain(config.responsavel.nome)
+    expect(read('pt/privacy.html')).toContain(`<link rel="canonical" href="${config.brand.url}/pt/privacy"`)
+    expect(read('pt/privacy.html')).toContain(config.owner.name)
   })
   // The search goes through every file of the exported site; with a page per item and per pack, on Windows it takes longer than the default limit.
   it('"em breve" only on the Support page, no ads, and no config secret on the site', () => {
@@ -251,9 +251,9 @@ describe.skipIf(!existsSync(join(OUT, 'index.html')))('exported site', () => {
     const html = texts.filter((f) => f.endsWith('.html') && !isSupportPage(f)).map((f) => readFileSync(f, 'utf8')).join('\n')
     expect(html).not.toMatch(/em breve|coming soon/i)
     expect(html + js).not.toMatch(/Anuncie aqui|Advertise here/)
-    expect(js).not.toContain(config.responsavel.email)
-    expect(js).not.toMatch(/"responsavel"|supabaseAnonKey|googleClientIdDesktop/)
-    if (config.responsavel.cnpj) expect(js).not.toContain(config.responsavel.cnpj)
+    expect(js).not.toContain(config.owner.email)
+    expect(js).not.toMatch(/"owner"|supabaseAnonKey|googleClientIdDesktop/)
+    if (config.owner.cnpj) expect(js).not.toContain(config.owner.cnpj)
     expect(js).not.toContain('window.claude')
   }, 120000)
 })

@@ -51,26 +51,26 @@ The comments of each package are stored as replies in Discussions. The site only
 2. Open <https://giscus.app>, enter `Howlks/specialist-gerenciador`, choose the **Packs** category and the "specific term" mapping. The page shows the `data-repo-id` and the `data-category-id` (done).
 3. Fill in `data/config.json` (done):
    ```json
-   "comunidade": {
-    "repositorio": "",
-    "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_kgDORV50oA", "categoria": "Packs", "categoriaId": "DIC_kwDORV50oM4DMnDF" }
+   "community": {
+    "repository": "",
+    "giscus": { "repo": "Howlks/specialist-gerenciador", "repoId": "R_kgDORV50oA", "category": "Packs", "categoryId": "DIC_kwDORV50oM4DMnDF" }
    }
    ```
 4. Run `npm test` and publish the site. With the four fields filled in, each package's page gets the comments area and the privacy policy gets the "Comentários" (Comments) section. With any field empty, nothing shows. While maintenance mode is on, the package pages go out as the notice, so only the privacy policy (a legal page, which stays live) gets the section; the comments area shows when the site leaves maintenance.
 
 Each package uses the fixed term `pacote:<id>` (for example `pacote:ollama`). So changing the page address does not lose the comments.
 
-giscus finds a package's conversation by the category **name** (`categoria`), and creates new ones in the category **id** (`categoriaId`). The id does not change with a rename; the name does. So the data build reads the current name of the category with that id (same GraphQL call as the community page) and the site uses it instead of `categoria`; without a token it uses `categoria` from the config. The category was created as **Pacotes** and renamed to **Packs** on 2026-12-09; `categoria` in `data/config.json` says `"Packs"` since then, so a local build without a token matches too.
+giscus finds a package's conversation by the category **name** (`category`), and creates new ones in the category **id** (`categoryId`). The id does not change with a rename; the name does. So the data build reads the current name of the category with that id (same GraphQL call as the community page) and the site uses it instead of `category`; without a token it uses `category` from the config. The category was created as **Pacotes** and renamed to **Packs** on 2026-12-09; `category` in `data/config.json` says `"Packs"` since then, so a local build without a token matches too.
 
 **After renaming a category, republish the site.** The giscus name is read only at build time: until the next publication the live site still sends the old name, so an item's existing comments do not load and a first comment can open a second conversation for the same item. Run **Actions > Publish site > Run workflow** as soon as the category is renamed, or change `categoria` in `data/config.json` in the same sitting and push it to `v3`, which publishes the site (`site/community-hub.md`, Known failures).
 
 ## Support: Pix and GitHub Sponsors
 
-Both live in `apoio` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/support` page, with no link. Both are on since 2026-12-04.
+Both live in `funding` in `data/config.json`. An empty channel shows as "em breve" (Coming soon) on the `/support` page, with no link. Both are on since 2026-12-04.
 
 - **Pix:** the key is the maintainer's e-mail (an e-mail or a random key; never a CPF or a phone number, which would be public). The QR code and the copy-and-paste code are generated in the browser, with no outside service. Test with R$ 1 after each change of key.
-- **GitHub Sponsors:** `apoio.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/support` page (`custom:`), where Pix is.
-- **Pro:** stays closed while `pro.ligado` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account. Access in exchange for a sponsorship is a sale, so the data build refuses `true` while `responsavel.cnpj` is empty (`site/legal-pages.md` R28).
+- **GitHub Sponsors:** `funding.githubSponsors` is the sponsored account: `HerbertJulio`, the maintainer's personal account, which already has a public Sponsors profile. It turns on the site's button. `.github/FUNDING.yml` carries the same account (`github:`) and the `/support` page (`custom:`), where Pix is.
+- **Pro:** stays closed while `pro.enabled` is `false` (the default), even with Sponsors filled in for donations. With `true`, `specialist-agent pro install` starts downloading `<conta patrocinada>/specialist-agent-pro`, because GitHub Sponsors only gives access to repositories of the sponsored account. Access in exchange for a sponsorship is a sale, so the data build refuses `true` while `owner.cnpj` is empty (`site/legal-pages.md` R28).
 
 ## Curation of community packs
 

@@ -277,7 +277,7 @@ describe('shared pack: texts and page (R9, R10)', () => {
     expect(metadata.robots).toMatchObject({ index: false })
     expect(metadata.alternates?.canonical).toBe('/pack')
     expect(metadata.openGraph).toMatchObject({ images: ['/og.png'] })
-    expect(metadata.openGraph).toEqual(routeMetadata(buildPublicConfig(realConfig).marca, '/pack', 'Shared pack').openGraph)
+    expect(metadata.openGraph).toEqual(routeMetadata(buildPublicConfig(realConfig).brand, '/pack', 'Shared pack').openGraph)
     expect(SITE_ROUTES).not.toContain('/pack')
     const sm = sitemapXml('https://example.org', '2026-12-05')
     const paths = sm.split('https://example.org').slice(1).map((rest) => rest.split(/[<"\s]/)[0])

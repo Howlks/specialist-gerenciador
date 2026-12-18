@@ -71,11 +71,11 @@ describe('English routes and the redirects of the old addresses', () => {
   })
 
   it('the sitemap has the new routes and no old one', () => {
-    const sm = sitemapXml(config.marca.url, '2026-12-04')
-    for (const route of ['/explore', '/community', '/how-it-works', '/support', '/badge', '/pt/terms', '/pt/privacy', '/pt/security', '/pt/transparency']) expect(sm).toContain(`<loc>${config.marca.url}${route}</loc>`)
-    for (const old of OLD) expect(sm, old).not.toMatch(new RegExp(`${config.marca.url}${old}(?![\\w-])`))
+    const sm = sitemapXml(config.brand.url, '2026-12-04')
+    for (const route of ['/explore', '/community', '/how-it-works', '/support', '/badge', '/pt/terms', '/pt/privacy', '/pt/security', '/pt/transparency']) expect(sm).toContain(`<loc>${config.brand.url}${route}</loc>`)
+    for (const old of OLD) expect(sm, old).not.toMatch(new RegExp(`${config.brand.url}${old}(?![\\w-])`))
     // The Portuguese and English legal pages point to each other.
-    expect(sm).toContain(`<loc>${config.marca.url}/pt/terms</loc><lastmod>2026-12-04</lastmod>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${config.marca.url}/pt/terms"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${config.marca.url}/terms"/>`)
+    expect(sm).toContain(`<loc>${config.brand.url}/pt/terms</loc><lastmod>2026-12-04</lastmod>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${config.brand.url}/pt/terms"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${config.brand.url}/terms"/>`)
   })
 })
 

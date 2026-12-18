@@ -16,7 +16,7 @@ function fakeRun({ version = "3.10.1", runs = [{ status: "completed", conclusion
     if (cmd === "git" && args[0] === "fetch") return "";
     if (line === "git show origin/v3:package.json") return JSON.stringify({ version });
     if (line === "git show origin/v3:packages/cli/package.json") return JSON.stringify({ name: "specialist-agent", version });
-    if (line === "git show origin/v3:data/config.json") return JSON.stringify({ marca: { url: "https://site.test/" } });
+    if (line === "git show origin/v3:data/config.json") return JSON.stringify({ brand: { url: "https://site.test/" } });
     if (cmd === "git" && args[0] === "rev-parse") return SHA;
     if (cmd === "gh" && args[0] === "run") return JSON.stringify(runs);
     throw new Error(`unexpected command: ${line}`);
@@ -50,7 +50,7 @@ test("the arguments: nothing, or --site with a commit", () => {
 
 test("live: npm and the site carry the version of origin/v3", async () => {
   const { run, calls } = fakeRun();
-  const { f, urls } = fakeFetch({ [NPM]: { version: "3.10.1" }, [SITE]: { app: { versao: "3.10.1" } } });
+  const { f, urls } = fakeFetch({ [NPM]: { version: "3.10.1" }, [SITE]: { app: { version: "3.10.1" } } });
   const r = await checkVersions({ run, f });
   assert.equal(r.ok, true);
   assert.deepEqual(r.lines, ["v3    3.10.1", "npm   3.10.1  ok", "site  3.10.1  ok", "Live: specialist-agent 3.10.1."]);
@@ -62,7 +62,7 @@ test("live: npm and the site carry the version of origin/v3", async () => {
 
 test("not live: a target with another version, with no answer or with no version", async () => {
   const { run } = fakeRun();
-  const behind = await checkVersions({ run, f: fakeFetch({ [NPM]: { version: "3.10.0" }, [SITE]: { app: { versao: "3.10.1" } } }).f });
+  const behind = await checkVersions({ run, f: fakeFetch({ [NPM]: { version: "3.10.0" }, [SITE]: { app: { version: "3.10.1" } } }).f });
   assert.equal(behind.ok, false);
   assert.deepEqual(behind.lines, ["v3    3.10.1", "npm   3.10.0  differs", "site  3.10.1  ok", "Not live: npm."]);
 
@@ -107,7 +107,7 @@ test("--site: the last \"Publish site\" run of that commit ended in success", ()
 test("the exit code: 0 live, 1 not live, 2 for a wrong argument", async () => {
   const printed = [];
   const out = (s) => printed.push(s);
-  const live = fakeFetch({ [NPM]: { version: "3.10.1" }, [SITE]: { app: { versao: "3.10.1" } } }).f;
+  const live = fakeFetch({ [NPM]: { version: "3.10.1" }, [SITE]: { app: { version: "3.10.1" } } }).f;
   assert.equal(await main([], { run: fakeRun().run, f: live, out }), 0);
   assert.equal(printed.at(-1), "Live: specialist-agent 3.10.1.");
   assert.equal(await main([], { run: fakeRun({ version: "3.11.0" }).run, f: live, out }), 1);

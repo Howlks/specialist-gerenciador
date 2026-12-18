@@ -23,7 +23,7 @@ R7. A name outside `^[A-Za-z0-9][\w.:-]{0,63}$` comes out as `(nome fora do padr
 R8. With no component, no scan result is used and no package is asked: the comment carries only the facts (R5), says "nenhum componente detectado" and leaves the type to curation.
 
 **Security**
-R9. With a component, it runs the build's scan over what was read, without writing: `scanFile` and `hookFindings` (`catalog-security.md` R7 to R9), the packages checked in the registry and in OSV (R10 to R12 there; `SA_NO_NET=1` skips) and `buildSecurity` with the draft (R11), the facts (R5) and `curadoria.limiteEstrelas`. The result is the `security` of `catalog-format.md` R5: `nivel` and the 8 `checks`. No rule there changes.
+R9. With a component, it runs the build's scan over what was read, without writing: `scanFile` and `hookFindings` (`catalog-security.md` R7 to R9), the packages checked in the registry and in OSV (R10 to R12 there; `SA_NO_NET=1` skips) and `buildSecurity` with the draft (R11), the facts (R5) and `curation.starThreshold`. The result is the `security` of `catalog-format.md` R5: `nivel` and the 8 `checks`. No rule there changes.
 R10. The comment shows the `level`, the `checks` (`ok`, `não` or `não conferido`) and up to 12 findings, each with `id`, `level` and `file:linha` or `package`, never the `trecho`. It says "lido por padrões no commit <7 primeiros hex>; não é veredito" and does not use "seguro". With `risk`, it warns that the item only goes in as advanced use (`catalog-security.md` R14).
 
 **The card**
@@ -38,7 +38,7 @@ R16. The issue body enters the script through an environment variable, never pas
 R17. `npm run propose -- <endereço>` prints the comment (R13) without creating or editing anything and only writes to the temporary folder, deleted at the end. `GITHUB_TOKEN` is optional. A rejected address (R2) exits with 1; the other cases, with 0.
 
 **Limits**
-R18. The reading does not depend on stars: a repository below `curadoria.limiteEstrelas` is read and scanned like the others. The `novo` finding and the `popular` check only show in the result (R9 and R10).
+R18. The reading does not depend on stars: a repository below `curation.starThreshold` is read and scanned like the others. The `novo` finding and the `popular` check only show in the result (R9 and R10).
 R19. No AI model writes the comment, and the Action uses no provider key. The card's `name`, `sub` and `what` are always left to curation (R11); the comment does not ask for or keep any secret beyond the Action's own `GITHUB_TOKEN`.
 
 ## Files

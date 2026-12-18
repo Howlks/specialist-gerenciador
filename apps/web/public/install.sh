@@ -144,12 +144,12 @@ else
   baixar "$SITE/app.json" "$TMP/app.json"
   INFO="$("$NODE" -e '
     const a = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).app || {}
-    const g = a.agente || {}
-    const ok = /^\d+\.\d+\.\d+$/.test(a.versao || "") &&
+    const g = a.agent || {}
+    const ok = /^\d+\.\d+\.\d+$/.test(a.version || "") &&
       /^https:\/\/github\.com\/(?:Howlks\/specialist-gerenciador|HerbertJulio\/specialist-agent)\/releases\/download\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$/.test(g.url || "") &&
       /^[0-9a-f]{64}$/.test(g.sha256 || "")
     if (!ok) process.exit(1)
-    console.log(g.url + " " + g.sha256 + " " + a.versao)
+    console.log(g.url + " " + g.sha256 + " " + a.version)
   ' "$TMP/app.json")" || falha "O site ainda não publicou o pacote do agente. Tente de novo em alguns minutos." "The website has not published the agent package yet. Try again in a few minutes."
   URL="${INFO%% *}"
   RESTO="${INFO#* }"

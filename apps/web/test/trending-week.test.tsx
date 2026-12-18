@@ -74,7 +74,7 @@ describe('the Amazon Associates line (R5)', () => {
     const { unmount } = render(<Providers><Footer /></Providers>)
     expect(document.body.textContent).not.toContain(line)
     unmount()
-    const config = buildPublicConfig({ afiliados: { amazonTag: 'abc-20' } })
+    const config = buildPublicConfig({ affiliates: { amazonTag: 'abc-20' } })
     const footer = render(<Providers config={config}><Footer /></Providers>)
     expect(document.body.textContent).toContain(line)
     footer.unmount()

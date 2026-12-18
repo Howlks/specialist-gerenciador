@@ -10,7 +10,7 @@ export const NEWS_FEED_SIZE = 50
 
 /**
  * The feed: up to the 50 newest entries, each with its title and text in Portuguese and English, the address it leads
- * to, its date at 12:00 UTC and its kind as a tag. Without `marca.url`, the addresses of the site are paths.
+ * to, its date at 12:00 UTC and its kind as a tag. Without `brand.url`, the addresses of the site are paths.
  */
 export function newsFeedJson(url: string, brand: string, entries: readonly NewsEntry[]): string {
   const u = String(url || '').replace(/\/$/, '')

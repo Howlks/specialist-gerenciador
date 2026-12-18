@@ -27,7 +27,7 @@ vi.mock('next/navigation', () => ({
 const CLIENT = 'teste.apps.googleusercontent.com'
 const APP_ID = '906855993915'
 const KEY = 'AIzaFakeBrowserKeyForTests_0123456789'
-const configWith = (conta: Record<string, string>, key = '') => buildPublicConfig({ conta }, {}, {}, { SA_GOOGLE_PICKER_KEY: key })
+const configWith = (account: Record<string, string>, key = '') => buildPublicConfig({ account }, {}, {}, { SA_GOOGLE_PICKER_KEY: key })
 const ON = configWith({ googleClientIdWeb: CLIENT, googlePickerAppId: APP_ID }, KEY)
 const CODE = setupCode(['ollama', 'open-webui'])
 const LINK = `https://specialistagent.com.br/pack?c=${encodeURIComponent(CODE)}`
@@ -177,15 +177,15 @@ function renderShare(config: PublicConfig = ON, onCode = vi.fn()) {
 describe('Drive share: config (R1)', () => {
   it('on only with the client ID, the app id (digits) and the key from the build variable', () => {
     expect(driveShareOn(ON)).toBe(true)
-    expect(ON.conta).toEqual({ googleClientIdWeb: CLIENT, googlePickerAppId: APP_ID, googlePickerKey: KEY })
+    expect(ON.account).toEqual({ googleClientIdWeb: CLIENT, googlePickerAppId: APP_ID, googlePickerKey: KEY })
     expect(driveShareOn(configWith({ googleClientIdWeb: CLIENT }, KEY))).toBe(false)
     expect(driveShareOn(configWith({ googleClientIdWeb: CLIENT, googlePickerAppId: APP_ID }))).toBe(false)
     expect(driveShareOn(configWith({ googlePickerAppId: APP_ID }, KEY))).toBe(false)
     // the app id is the project number, digits only
-    expect(configWith({ googlePickerAppId: 'meu-projeto' }).conta.googlePickerAppId).toBe('')
+    expect(configWith({ googlePickerAppId: 'meu-projeto' }).account.googlePickerAppId).toBe('')
     // a key written in the config file is never read: only the build variable counts
-    expect(configWith({ googleClientIdWeb: CLIENT, googlePickerAppId: APP_ID, googlePickerKey: KEY }).conta.googlePickerKey).toBe('')
-    expect(configWith({}, 'not a key!').conta.googlePickerKey).toBe('')
+    expect(configWith({ googleClientIdWeb: CLIENT, googlePickerAppId: APP_ID, googlePickerKey: KEY }).account.googlePickerKey).toBe('')
+    expect(configWith({}, 'not a key!').account.googlePickerKey).toBe('')
   })
 
   it('the repository config has no key, so the published site keeps it off until the owner sets the variable', () => {

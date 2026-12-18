@@ -6,7 +6,7 @@ import '../globals.css'
 import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 
-const url = publicConfig().marca.url
+const url = publicConfig().brand.url
 
 export const metadata: Metadata = {
   metadataBase: url ? new URL(url) : undefined,

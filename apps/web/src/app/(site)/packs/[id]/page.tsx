@@ -18,14 +18,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pack = packById((await params).id)
-  return pack ? packMetadata(publicConfig().marca, pack) : {}
+  return pack ? packMetadata(publicConfig().brand, pack) : {}
 }
 
 export default async function Page({ params }: Props) {
   const pack = packById((await params).id)
   if (!pack) notFound()
   // The trail Home, Packs, pack and the pack's items as a list (site/seo.md R20).
-  const data = packJsonLd(publicConfig().marca, pack, pack.mods.flatMap((id) => itemById(id) ?? []))
+  const data = packJsonLd(publicConfig().brand, pack, pack.mods.flatMap((id) => itemById(id) ?? []))
   return (
     <>
       {data && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />}

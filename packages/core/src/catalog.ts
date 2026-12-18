@@ -294,7 +294,7 @@ export function catalogUrl(cat: Pick<Catalog, 'site'> | null | undefined, env: R
   return null
 }
 
-/** The site feed next to the catalog: `<site>/app.json`, whose `catalogo.sha256` checks a downloaded catalog (R23). */
+/** The site feed next to the catalog: `<site>/app.json`, whose `catalog.sha256` checks a downloaded catalog (R23). */
 export function feedUrl(cat: Pick<Catalog, 'site'> | null | undefined): string | null {
   if (cat && typeof cat.site === 'string' && cat.site.trim()) return cat.site.trim().replace(/\/+$/, '') + '/app.json'
   return null
@@ -394,7 +394,7 @@ async function getHttps(url: string, what: string, fetchImpl: typeof fetch, time
 
 /**
  * Downloads a new catalog, only over https, and checks the format before using it. With `feedUrl` (the site's
- * `app.json`), also downloads that feed and keeps the catalog only when its text has the feed's `catalogo.sha256` (R23).
+ * `app.json`), also downloads that feed and keeps the catalog only when its text has the feed's `catalog.sha256` (R23).
  */
 export async function downloadCatalog(
   url: string,
@@ -409,7 +409,7 @@ export async function downloadCatalog(
 }
 
 /**
- * R23: the sha256 of the catalog text must be the `catalogo.sha256` of the site feed at `url`; anything else is a `hash`
+ * R23: the sha256 of the catalog text must be the `catalog.sha256` of the site feed at `url`; anything else is a `hash`
  * error. `downloadCatalog` calls it with `feedUrl`; the agent calls it itself, only for a catalog newer than its own.
  */
 export async function checkCatalogFeed(
@@ -426,7 +426,7 @@ export async function checkCatalogFeed(
   }
   let expected: unknown
   try {
-    expected = (JSON.parse(feedText) as { catalogo?: { sha256?: unknown } } | null)?.catalogo?.sha256
+    expected = (JSON.parse(feedText) as { catalog?: { sha256?: unknown } } | null)?.catalog?.sha256
   } catch {
     expected = undefined
   }

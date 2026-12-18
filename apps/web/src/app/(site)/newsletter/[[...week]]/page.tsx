@@ -29,14 +29,14 @@ const placeOf = (week: string[]) => (week.length === 1 ? NEWSLETTERS.findIndex((
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { week = [] } = await params
-  const marca = publicConfig().marca
+  const brand = publicConfig().brand
   if (!week.length) {
     // The HTML is in English (site/language.md R4). With no issue the page has nothing to index yet (R7).
-    const list = routeMetadata(marca, NEWSLETTER_ROUTE, pageTitle('nav.newsletter'), pageTitle('nl.sub'))
+    const list = routeMetadata(brand, NEWSLETTER_ROUTE, pageTitle('nav.newsletter'), pageTitle('nl.sub'))
     return NEWSLETTERS.length ? list : { ...list, robots: { index: false, follow: true } }
   }
   const issue = NEWSLETTERS[placeOf(week)]
-  return issue ? newsletterMetadata(marca, issue) : {}
+  return issue ? newsletterMetadata(brand, issue) : {}
 }
 
 export default async function Page({ params }: Props) {

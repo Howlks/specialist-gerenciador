@@ -47,7 +47,7 @@ vi.mock('@/lib/newsletter.server', () => ({
 }))
 vi.mock('@/lib/data.server', async () => {
   const { buildPublicConfig } = await import('@/lib/config')
-  return { publicConfig: () => buildPublicConfig({ marca: { nome: 'SA', url: 'https://site.example' } }) }
+  return { publicConfig: () => buildPublicConfig({ brand: { name: 'SA', url: 'https://site.example' } }) }
 })
 
 const items = (xml: string) => xml.split('<item>').slice(1)
@@ -91,7 +91,7 @@ describe('the channel (R10)', () => {
     expect(list[19]).toContain('<guid isPermaLink="false">newsletter:2026-W06</guid>')
   })
 
-  it('without marca.url the addresses of the site are paths, and a link of the body stays whole', () => {
+  it('without brand.url the addresses of the site are paths, and a link of the body stays whole', () => {
     const xml = newsletterFeedXml('', 'SA', ISSUES)
     expect(xml).toContain('<link>/newsletter</link>')
     expect(xml).toContain('<atom:link href="/newsletter.xml" rel="self"')

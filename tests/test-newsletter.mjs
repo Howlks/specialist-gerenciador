@@ -246,7 +246,7 @@ test("the draft script and the data build read `published` the same way, and the
 
 // --- A repository made for the test, with made-up data that the real catalog builder reads. ---
 
-const CONFIG = { marca: { nome: "Made Up", url: "https://site.example/" } };
+const CONFIG = { brand: { name: "Made Up", url: "https://site.example/" } };
 /** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
 const dataOf = ({ ids, day, stars, seguranca = { versao: 1, conteudo: {} }, revisao = {}, config = CONFIG }) => ({
   "catalog.json": { levels: { easy: "Fácil" }, items: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), packs: [] },
@@ -458,6 +458,24 @@ test("a catalog from before the English values is skipped for the first commit t
   assert.equal(counts(lines[0]), counts(run8(false).lines[0]));
 });
 
+test("a config from before the English keys is skipped for the first commit that has them (R6, english-names R24)", (t) => {
+  // An older config has `marca`, not `brand`: read as it is, it builds no catalog and the run would stop.
+  const oldConfig = { marca: { nome: CONFIG.brand.name, url: CONFIG.brand.url } };
+  const run9 = (withOld) => {
+    const { root, commit, write } = repository(t);
+    commit("2026-12-01T10:00:00Z", withOld ? { ...OLD, "config.json": oldConfig } : OLD);
+    if (withOld) commit("2026-12-05T10:00:00Z", OLD);
+    commit("2026-12-06T10:00:00Z", { "note.json": { later: true } });
+    write(TODAY);
+    return run(root);
+  };
+  const { code, lines } = run9(true);
+  assert.equal(code, 0, lines.join("\n"));
+  assert.match(lines[0], /against the commit [0-9a-f]{9} of 2026-12-05\.$/);
+  const counts = (line) => line.replace(/, against the commit .*$/, "");
+  assert.equal(counts(lines[0]), counts(run9(false).lines[0]));
+});
+
 test("nothing to compare with, or a data file that cannot be read: exit 1 and nothing written (R6)", (t) => {
   const nothing = (repo, expected, now) => {
     const result = run(repo.root, now);
@@ -501,9 +519,9 @@ test("nothing to compare with, or a data file that cannot be read: exit 1 and no
   nothing(broken, "newsletter: data/catalog.json of today cannot be read. Nothing written.");
   broken.write({ ...TODAY, "catalog.json": { packs: [] } });
   nothing(broken, /^newsletter: the data of today does not build a catalog \(.+\)\. Nothing written\.$/);
-  for (const config of [{}, { marca: { nome: "Made Up" } }, { marca: { nome: "Made Up", url: "http://site.example" } }]) {
+  for (const config of [{}, { brand: { name: "Made Up" } }, { brand: { name: "Made Up", url: "http://site.example" } }]) {
     broken.write({ ...TODAY, "config.json": config });
-    nothing(broken, /^newsletter: (data\/config\.json of today has no https address in `marca\.url`|the data of today does not build a catalog \(.+\))\. Nothing written\.$/);
+    nothing(broken, /^newsletter: (data\/config\.json of today has no https address in `brand\.url`|the data of today does not build a catalog \(.+\))\. Nothing written\.$/);
   }
   const shape = repository(t);
   shape.commit("2026-12-03T10:00:00Z", { ...OLD, "catalog.json": { packs: [] } });

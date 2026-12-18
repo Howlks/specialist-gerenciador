@@ -56,10 +56,10 @@ export function titleOf(route: string, T: Translator, brand: string, own: OwnTit
 export function PageTitle() {
   const T = useT()
   const route = usePathname() || '/'
-  const { marca } = useConfig()
+  const { brand } = useConfig()
   const own = useSyncExternalStore(subscribeOwnTitle, ownTitle, () => null)
   useEffect(() => {
-    const title = titleOf(route, T, marca.nome, own)
+    const title = titleOf(route, T, brand.name, own)
     if (title === null) return
     const apply = () => {
       if (document.title !== title) document.title = title
@@ -69,6 +69,6 @@ export function PageTitle() {
     const obs = new MutationObserver(apply)
     obs.observe(document.head, { subtree: true, childList: true, characterData: true })
     return () => obs.disconnect()
-  }, [route, T, marca.nome, own])
+  }, [route, T, brand.name, own])
   return null
 }

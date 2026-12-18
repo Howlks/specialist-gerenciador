@@ -29,7 +29,7 @@ function Card({ title, sub, brief, children }: { title: string; sub: string; bri
 /** "Quem apoia": names only, in the file's order, never amounts (site/supporters.md R4 to R6). */
 export function Supporters({ list = SUPPORTERS }: { list?: readonly Supporter[] }) {
   const T = useT()
-  const { comunidade } = useConfig()
+  const { community } = useConfig()
   return (
     <section className={s.section} aria-labelledby="support-people">
       <h2 id="support-people">{T.t('supportPage.peopleH')}</h2>
@@ -53,7 +53,7 @@ export function Supporters({ list = SUPPORTERS }: { list?: readonly Supporter[] 
         <p className={s.soonNote}>{T.t('supportPage.peopleNone')}</p>
       )}
       <p className="note">
-        <a className="link" href={supporterFormUrl(comunidade.repositorio)} target="_blank" rel="noopener noreferrer">
+        <a className="link" href={supporterFormUrl(community.repository)} target="_blank" rel="noopener noreferrer">
           {T.t('supportPage.peopleAsk')}
         </a>
       </p>
@@ -69,11 +69,11 @@ function monthLabel(since: string, lang: string): string {
 
 function Affiliates() {
   const T = useT()
-  const { afiliados: a } = useConfig()
+  const { affiliates: a } = useConfig()
   const list: { name: string; url: string }[] = []
-  if (a.nuvem.url) list.push({ name: T.t('supportPage.affiliateCloud') + (a.nuvem.nome ? ` (${a.nuvem.nome})` : ''), url: a.nuvem.url })
+  if (a.cloud.url) list.push({ name: T.t('supportPage.affiliateCloud') + (a.cloud.name ? ` (${a.cloud.name})` : ''), url: a.cloud.url })
   if (!T.en && a.amazonTag) list.push({ name: T.t('supportPage.affiliateAmazon'), url: `https://www.amazon.com.br/?tag=${encodeURIComponent(a.amazonTag)}` })
-  if (!T.en && a.lojaPecas.url) list.push({ name: T.t('supportPage.affiliateStore') + (a.lojaPecas.nome ? ` (${a.lojaPecas.nome})` : ''), url: a.lojaPecas.url })
+  if (!T.en && a.partsStore.url) list.push({ name: T.t('supportPage.affiliateStore') + (a.partsStore.name ? ` (${a.partsStore.name})` : ''), url: a.partsStore.url })
   return (
     <section className={s.section} aria-labelledby="support-affiliates">
       <h2 id="support-affiliates">{T.t('supportPage.affiliatesH')}</h2>
@@ -93,7 +93,7 @@ function Affiliates() {
       ) : (
         <p className={s.soonNote}>{T.t('supportPage.affiliatesNone')}</p>
       )}
-      <p className={s.notice}>{(T.en && a.avisoEn) || a.aviso || T.t('affiliate.default')}</p>
+      <p className={s.notice}>{(T.en && a.noticeEn) || a.notice || T.t('affiliate.default')}</p>
       {a.amazonTag && <p className={s.notice}>{T.t('foot.amazon')}</p>}
     </section>
   )
@@ -101,9 +101,9 @@ function Affiliates() {
 
 export function Support() {
   const T = useT()
-  const { apoio, comunidade } = useConfig()
-  const repo = `https://github.com/${comunidade.repositorio}`
-  const sponsors = apoio.githubSponsors ? `https://github.com/sponsors/${encodeURIComponent(apoio.githubSponsors)}` : ''
+  const { funding, community } = useConfig()
+  const repo = `https://github.com/${community.repository}`
+  const sponsors = funding.githubSponsors ? `https://github.com/sponsors/${encodeURIComponent(funding.githubSponsors)}` : ''
   const gh = (
     <Card key="gh" title={T.t('supportPage.ghH')} sub={T.t('supportPage.ghSub')} brief={!sponsors}>
       <Button variant="pri" icon="heart" href={sponsors} external>
@@ -112,7 +112,7 @@ export function Support() {
     </Card>
   )
   const pix = (
-    <Card key="pix" title={T.t('supportPage.pixH')} sub={T.t('supportPage.pixSub')} brief={!apoio.pix.chave}>
+    <Card key="pix" title={T.t('supportPage.pixH')} sub={T.t('supportPage.pixSub')} brief={!funding.pix.key}>
       <Pix />
     </Card>
   )
@@ -126,11 +126,11 @@ export function Support() {
         <h2 id="support-donate">{T.t('supportPage.donateH')}</h2>
         <p className="note">{T.t('supportPage.donateSub')}</p>
         <div className={s.grid}>{T.en ? [gh, pix] : [pix, gh]}</div>
-        {apoio.outros.length > 0 && (
+        {funding.others.length > 0 && (
           <div className="row-btns">
-            {apoio.outros.map((o) => (
+            {funding.others.map((o) => (
               <Button key={o.url} icon="ext" href={o.url} external>
-                {o.nome || T.t('support.other')}
+                {o.name || T.t('support.other')}
               </Button>
             ))}
           </div>

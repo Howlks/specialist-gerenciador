@@ -260,7 +260,7 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const readData = (name, fallback) => readJsonOr(join(ROOT, "data", name), fallback);
   const sizes = readData("stats.json", { repos: {} }).repos || {};
-  const limitKb = readData("config.json", {}).curadoria?.limiteTamanhoKb;
+  const limitKb = readData("config.json", {}).curation?.sizeLimitKb;
   let doneItems = 0;
   let unchanged = 0;
   let skippedBySize = 0;

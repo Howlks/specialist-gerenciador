@@ -36,7 +36,7 @@ export function useOneClick() {
     setOpening(true)
     const opened = await openThroughProtocol(oneClickLink(action, target, action === 'install' ? combo : undefined))
     setOpening(false)
-    if (!opened) setFailure({ action, href: action === 'install' ? installLink(target, app.porta) : actionLink('remove', target, app.porta) })
+    if (!opened) setFailure({ action, href: action === 'install' ? installLink(target, app.port) : actionLink('remove', target, app.port) })
   }
   return { tryOpen, failure, opening }
 }

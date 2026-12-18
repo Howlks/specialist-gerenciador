@@ -51,7 +51,7 @@ describe('install.sh', () => {
   })
   it('the version of the package must be x.y.z and, when it came from app.json, the announced one (R7)', () => {
     expect(sh.indexOf('versao_valida "$VERSAO" "$VERSAO_APP" || falha')).toBeLessThan(sh.indexOf('DESTINO="$RAIZ/agente/versoes/$VERSAO"'))
-    expect(sh).toContain('console.log(g.url + " " + g.sha256 + " " + a.versao)')
+    expect(sh).toContain('console.log(g.url + " " + g.sha256 + " " + a.version)')
   })
   it('runs the English commands: agent stop, agent setup [--no-autostart] and open [--no-window]', () => {
     expect(sh).toContain('set -- agent setup')

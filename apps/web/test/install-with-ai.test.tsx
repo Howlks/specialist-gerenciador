@@ -16,7 +16,7 @@ import { isOfferable, skillZipFile, webPath } from '@specialist-agent/core/web-i
 import { PT, Providers } from './support'
 
 /** The config with the agent published (site/one-click.md R1). */
-const WITH_AGENT = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+const WITH_AGENT = buildPublicConfig({ app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
 
 // Items picked from the catalog by what the test needs, so a catalog change does not break the test by itself.
 const WITH_COMMANDS = ITEMS.filter((m) => webPath('claude', m).kind === 'commands' && securityLevel(m) && !isBlocked(m))

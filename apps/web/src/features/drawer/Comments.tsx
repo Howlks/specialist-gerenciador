@@ -1,6 +1,6 @@
 'use client'
 // Comments for each package with giscus (stored in GitHub Discussions). Only shows with the four
-// comunidade.giscus fields filled in data/config.json, and the giscus.app script only loads when the user clicks.
+// community.giscus fields filled in data/config.json, and the giscus.app script only loads when the user clicks.
 // Each package has its own thread, through the fixed term "pacote:<id>": changing the page address loses nothing.
 import { useEffect, useRef, useState } from 'react'
 import type { Item } from '@/lib/catalog'
@@ -31,7 +31,7 @@ function CommentsBox({ item }: { item: Item }) {
   const { id, H } = usePanelScope()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
-  const g = config.comunidade.giscus
+  const g = config.community.giscus
   const on = giscusOn(config)
   useEffect(() => {
     const target = box.current
@@ -43,8 +43,8 @@ function CommentsBox({ item }: { item: Item }) {
     const data: Record<string, string> = {
       repo: g.repo,
       'repo-id': g.repoId,
-      category: g.categoria,
-      'category-id': g.categoriaId,
+      category: g.category,
+      'category-id': g.categoryId,
       mapping: 'specific',
       term: giscusTerms(item.id),
       strict: '1',
@@ -60,7 +60,7 @@ function CommentsBox({ item }: { item: Item }) {
     return () => {
       target.replaceChildren()
     }
-  }, [open, on, g.repo, g.repoId, g.categoria, g.categoriaId, item.id, T.en])
+  }, [open, on, g.repo, g.repoId, g.category, g.categoryId, item.id, T.en])
   if (!on) return null
   return (
     <section className={s.block} aria-labelledby={id('comments')}>

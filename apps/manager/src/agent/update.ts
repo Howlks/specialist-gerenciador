@@ -24,10 +24,10 @@ export interface NewVersion {
 
 /** Reads the site's app.json: version, package address and sha256. Discards anything that is not from this repository's Releases. */
 export function readAgentFeed(data: unknown): NewVersion | null {
-  const app = (data as { app?: { versao?: unknown; agente?: { url?: unknown; sha256?: unknown } } })?.app
-  const version = typeof app?.versao === 'string' && /^\d+\.\d+\.\d+$/.test(app.versao) ? app.versao : null
-  const url = app?.agente?.url
-  const hash = app?.agente?.sha256
+  const app = (data as { app?: { version?: unknown; agent?: { url?: unknown; sha256?: unknown } } })?.app
+  const version = typeof app?.version === 'string' && /^\d+\.\d+\.\d+$/.test(app.version) ? app.version : null
+  const url = app?.agent?.url
+  const hash = app?.agent?.sha256
   return version && isPackageUrl(url) && isValidSha256(hash) ? { version, url, sha256: hash } : null
 }
 

@@ -16,12 +16,12 @@ import { giscusOn, buildPublicConfig, hasSupport } from '@/lib/config'
 const ROOT = join(__dirname, '..', '..', '..')
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
 const config = read('data/config.json')
-const SECRETS = { nome: 'Pessoa Secreta', cnpj: '00.000.000/0001-00', email: 'secreto@exemplo.com' }
+const SECRETS = { name: 'Pessoa Secreta', cnpj: '00.000.000/0001-00', email: 'secreto@exemplo.com' }
 const secretConfig = {
   ...config,
-  responsavel: SECRETS,
-  apoio: { githubSponsors: 'fulano', pix: { chave: 'chave-secreta', nome: 'X', cidade: 'Y' } },
-  cursos: { ...config.cursos, supabaseAnonKey: 'sb_publishable_x', supabaseUrl: 'https://abc.supabase.co' },
+  owner: SECRETS,
+  funding: { githubSponsors: 'fulano', pix: { key: 'chave-secreta', name: 'X', city: 'Y' } },
+  courses: { ...config.courses, supabaseAnonKey: 'sb_publishable_x', supabaseUrl: 'https://abc.supabase.co' },
   // Leftovers of old configs (ad, paid sponsorship and Pro for sale) never reach the feed or the site.
   patrocinios: [{ nome: 'Ativo', url: 'https://a.example', texto: 'Oi', contrato: 'privado' }],
   anuncieEmail: 'anuncie@exemplo.com',
@@ -67,26 +67,26 @@ describe('data build', () => {
   })
   it('app feed: the sha256 of the catalog text, the one written to catalog/catalog.json and served at /catalog.json (R7)', () => {
     const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
-    expect(data.app.catalogo).toEqual({ sha256: sha256(JSON.stringify(data.catalogo, null, 1) + '\n') })
+    expect(data.app.catalog).toEqual({ sha256: sha256(JSON.stringify(data.catalogo, null, 1) + '\n') })
     // The files the data build wrote before the tests: the feed names the catalog next to it, as the site route serves it
     // (the same text on any line ending of the checkout).
     const served = JSON.stringify(JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')), null, 1) + '\n'
-    expect(read('catalog/app.json').catalogo.sha256).toBe(sha256(served))
+    expect(read('catalog/app.json').catalog.sha256).toBe(sha256(served))
   })
   it('app feed: only the agreed fields and nothing private', () => {
-    expect(Object.keys(data.app)).toEqual(['versao', 'geradoEm', 'app', 'afiliados', 'apoio', 'cursos', 'catalogo'])
-    expect(data.app.cursos).toBe(false)
-    expect(data.app.app.agente).toEqual(config.app.agente)
-    expect(buildAppFeed({ config: { app: { versao: '9.9.9', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agente).toEqual({ url: '', sha256: '' })
+    expect(Object.keys(data.app)).toEqual(['version', 'generatedAt', 'app', 'affiliates', 'funding', 'courses', 'catalog'])
+    expect(data.app.courses).toBe(false)
+    expect(data.app.app.agent).toEqual(config.app.agent)
+    expect(buildAppFeed({ config: { app: { version: '9.9.9', agent: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } } }).app.agent).toEqual({ url: '', sha256: '' })
     // This repository (Howlks/specialist-gerenciador) and its old name (HerbertJulio/specialist-agent, owner transition) are accepted.
     for (const repo of ['HerbertJulio/specialist-agent', 'Howlks/specialist-gerenciador']) {
-      const agente = { url: `https://github.com/${repo}/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
-      expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente } } }).app.agente).toEqual(agente)
-      expect(buildPublicConfig({ app: { versao: '3.3.0', agente } }).app.agente).toEqual(agente)
+      const agent = { url: `https://github.com/${repo}/releases/download/v3.3.0/specialist-agent-3.3.0.tgz`, sha256: 'b'.repeat(64) }
+      expect(buildAppFeed({ config: { app: { version: '3.3.0', agent } } }).app.agent).toEqual(agent)
+      expect(buildPublicConfig({ app: { version: '3.3.0', agent } }).app.agent).toEqual(agent)
     }
     const fake = buildAppFeed({ agora: new Date('2026-11-01T12:00:00Z'), config: secretConfig })
     const text = JSON.stringify(fake)
-    expect(fake.apoio.temPix).toBe(true)
+    expect(fake.funding.hasPix).toBe(true)
     for (const s of [...Object.values(SECRETS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(text).not.toContain(s)
   })
   it('app feed: the video thumbnails switch goes out only as true (manager/drawer-and-media.md R27)', () => {
@@ -136,35 +136,35 @@ describe('data build', () => {
     expect(checkCoursesConfig({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc' })).toEqual([])
   })
   it('the Pix key must be a CPF, CNPJ, e-mail, +55 phone or random key; another value stops the build (support R20)', () => {
-    const pix = (chave: string) => checkSupportConfig({ pix: { chave } })
+    const pix = (chave: string) => checkSupportConfig({ pix: { key: chave } })
     for (const ok of ['', '12345678909', '12345678000195', 'apoio@example.org', '+5511987654321', '+551133334444', '123e4567-e89b-12d3-a456-426614174000']) expect(pix(ok)).toEqual([])
     for (const bad of ['fulano', '1234', '+1 555 0100', '11987654321x', 'a@b', `${'a'.repeat(70)}@example.org`]) expect(pix(bad)).toHaveLength(1)
     expect(pix('123.456.789-09')[0]).toContain('digits only')
     expect(pix('12.345.678/0001-95')[0]).toContain('CNPJ')
     expect(checkSupportConfig(undefined)).toEqual([])
-    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { apoio: { pix: { chave: 'fulano' } } } }
-    expect(() => generateData(base as never)).toThrow(/apoio\.pix\.chave/)
+    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { funding: { pix: { key: 'fulano' } } } }
+    expect(() => generateData(base as never)).toThrow(/funding\.pix\.key/)
   })
   it('a course for sale or Pro turned on needs a CNPJ; with none, the build stops (legal-pages R28)', () => {
     const sale = { versao: 1, cursos: [{ id: 'c1', checkout: 'https://pay.example' }, { id: 'c2', checkout: '' }] }
-    expect(checkSalesConfig({ responsavel: { cnpj: '' } }, sale)).toEqual([expect.stringContaining('course c1')])
-    expect(checkSalesConfig({ pro: { ligado: true } }, undefined)).toEqual([expect.stringContaining('pro.ligado')])
-    expect(checkSalesConfig({ responsavel: { cnpj: '12345678000195' }, pro: { ligado: true } }, sale)).toEqual([])
-    expect(checkSalesConfig({ pro: { ligado: false } }, { versao: 1, cursos: [{ id: 'c2' }] })).toEqual([])
+    expect(checkSalesConfig({ owner: { cnpj: '' } }, sale)).toEqual([expect.stringContaining('course c1')])
+    expect(checkSalesConfig({ pro: { enabled: true } }, undefined)).toEqual([expect.stringContaining('pro.enabled')])
+    expect(checkSalesConfig({ owner: { cnpj: '12345678000195' }, pro: { enabled: true } }, sale)).toEqual([])
+    expect(checkSalesConfig({ pro: { enabled: false } }, { versao: 1, cursos: [{ id: 'c2' }] })).toEqual([])
     // The real data sells nothing.
     expect(checkSalesConfig(read('data/config.json'), read('data/courses.json'))).toEqual([])
-    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { pro: { ligado: true } } }
-    expect(() => generateData(base as never)).toThrow(/pro\.ligado/)
+    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { pro: { enabled: true } } }
+    expect(() => generateData(base as never)).toThrow(/pro\.enabled/)
   })
   it('a Pix name over 25 characters or a city over 15 stops the build instead of being cut (support R6)', () => {
-    expect(checkPixFields({ pix: { nome: 'Herbert Vicente Cotta Julio' } })).toEqual([expect.stringContaining('has 27')])
-    expect(checkPixFields({ pix: { cidade: 'Sao Jose dos Campos' } })).toEqual([expect.stringContaining('apoio.pix.cidade')])
+    expect(checkPixFields({ pix: { name: 'Herbert Vicente Cotta Julio' } })).toEqual([expect.stringContaining('has 27')])
+    expect(checkPixFields({ pix: { city: 'Sao Jose dos Campos' } })).toEqual([expect.stringContaining('funding.pix.city')])
     // Accents and characters the code drops do not count.
-    expect(checkPixFields({ pix: { nome: 'José Antônio da Conceição', cidade: 'São Paulo' } })).toEqual([])
+    expect(checkPixFields({ pix: { name: 'José Antônio da Conceição', city: 'São Paulo' } })).toEqual([])
     expect(checkPixFields(undefined)).toEqual([])
-    expect(checkPixFields(read('data/config.json').apoio)).toEqual([])
-    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { apoio: { pix: { chave: 'apoio@example.org', nome: 'Herbert Vicente Cotta Julio' } } } }
-    expect(() => generateData(base as never)).toThrow(/apoio\.pix\.nome/)
+    expect(checkPixFields(read('data/config.json').funding)).toEqual([])
+    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { funding: { pix: { key: 'apoio@example.org', name: 'Herbert Vicente Cotta Julio' } } } }
+    expect(() => generateData(base as never)).toThrow(/funding\.pix\.name/)
   })
   it('npm: only version 3 or newer counts; without internet it is "not published"', async () => {
     const response = (version: string) => (async () => new Response(JSON.stringify({ version }))) as unknown as typeof fetch
@@ -302,39 +302,39 @@ describe('config sent to the browser', () => {
   it('never carries the responsible party or the course keys', () => {
     const publicJson = JSON.stringify(buildPublicConfig(secretConfig, { versao: '3.0.0' }))
     for (const s of Object.values(SECRETS)) expect(publicJson).not.toContain(s)
-    expect(publicJson).not.toMatch(/responsavel|supabase|sb_publishable/)
+    expect(publicJson).not.toMatch(/"owner"|cnpj|supabase|sb_publishable/)
   })
   it('no ads or Pro for sale, the community repository has a default and npm only with a version', () => {
     const c = buildPublicConfig(secretConfig)
     expect(JSON.stringify(c)).not.toMatch(/anuncie|proUrl|proPreco|patrocinios|pro\.example/)
-    expect(c.comunidade.repositorio).toBe('Howlks/specialist-gerenciador')
+    expect(c.community.repository).toBe('Howlks/specialist-gerenciador')
     expect(c.npm.versao).toBe('')
     expect(hasSupport(c)).toBe(true)
-    expect(hasSupport(buildPublicConfig({ ...config, apoio: { githubSponsors: '', pix: { chave: '' }, outros: [] } }))).toBe(false)
+    expect(hasSupport(buildPublicConfig({ ...config, funding: { githubSponsors: '', pix: { key: '' }, others: [] } }))).toBe(false)
     // Pix and GitHub Sponsors are on in data/config.json.
     expect(hasSupport(buildPublicConfig(config))).toBe(true)
   })
   it('the manager port is an integer from 1 to 65535, otherwise 47821 (one-click R8)', () => {
-    for (const porta of [-1, 0, 70000, 3.5, 'abc', '', null, undefined]) expect(buildPublicConfig({ app: { porta } }).app.porta, String(porta)).toBe(47821)
-    expect(buildPublicConfig({ app: { porta: 47822 } }).app.porta).toBe(47822)
-    expect(buildPublicConfig({ app: { porta: '47823' } }).app.porta).toBe(47823)
-    expect(buildPublicConfig({ app: { porta: 65535 } }).app.porta).toBe(65535)
+    for (const port of [-1, 0, 70000, 3.5, 'abc', '', null, undefined]) expect(buildPublicConfig({ app: { port } }).app.port, String(port)).toBe(47821)
+    expect(buildPublicConfig({ app: { port: 47822 } }).app.port).toBe(47822)
+    expect(buildPublicConfig({ app: { port: '47823' } }).app.port).toBe(47823)
+    expect(buildPublicConfig({ app: { port: 65535 } }).app.port).toBe(65535)
   })
 })
 
 describe('comments (giscus)', () => {
   it('on in the repository config, with the Packs category of this repository', () => {
-    expect(config.comunidade.giscus).toEqual({ repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDORV50oA', categoria: 'Packs', categoriaId: 'DIC_kwDORV50oM4DMnDF' })
-    expect(buildPublicConfig(config).comunidade.giscus).toEqual(config.comunidade.giscus)
+    expect(config.community.giscus).toEqual({ repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDORV50oA', category: 'Packs', categoryId: 'DIC_kwDORV50oM4DMnDF' })
+    expect(buildPublicConfig(config).community.giscus).toEqual(config.community.giscus)
     expect(giscusOn(buildPublicConfig(config))).toBe(true)
   })
   it('off with an empty config; on only with the four fields valid', () => {
     expect(giscusOn(buildPublicConfig({}))).toBe(false)
-    expect(giscusOn(buildPublicConfig({ comunidade: { giscus: { repo: '', repoId: '', categoria: '', categoriaId: '' } } }))).toBe(false)
-    const g = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
-    expect(giscusOn(buildPublicConfig({ comunidade: { giscus: g } }))).toBe(true)
-    expect(giscusOn(buildPublicConfig({ comunidade: { giscus: { ...g, categoriaId: '' } } }))).toBe(false)
-    expect(buildPublicConfig({ comunidade: { giscus: { ...g, repo: 'x; y' } } }).comunidade.giscus.repo).toBe('')
+    expect(giscusOn(buildPublicConfig({ community: { giscus: { repo: '', repoId: '', category: '', categoryId: '' } } }))).toBe(false)
+    const g = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', category: 'Pacotes', categoryId: 'DIC_kwDOabc123' }
+    expect(giscusOn(buildPublicConfig({ community: { giscus: g } }))).toBe(true)
+    expect(giscusOn(buildPublicConfig({ community: { giscus: { ...g, categoryId: '' } } }))).toBe(false)
+    expect(buildPublicConfig({ community: { giscus: { ...g, repo: 'x; y' } } }).community.giscus.repo).toBe('')
   })
 })
 
@@ -447,7 +447,7 @@ describe('data build inputs (data-pipeline R3)', () => {
 
 describe('newsletters in the data build (weekly-newsletter R9, R11; data-pipeline R25)', () => {
   const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config }
-  const site = String(config.marca.url).replace(/\/$/, '')
+  const site = String(config.brand.url).replace(/\/$/, '')
   const here = read('data/catalog.json').items[0].id as string
   const pack = read('data/catalog.json').packs[0].id as string
   const issue = (week: string, header: string, body: string) => ({ name: `${week}.md`, text: `---\nweek: ${week}\n${header}\n---\n\n${body}` })
@@ -605,7 +605,7 @@ describe('community tips (routes-and-static-export R3, community-tips R11, R12)'
     expect(served).toEqual(read('catalog/tips.json'))
     expect(Object.keys(served)).toEqual(['version', 'generatedAt', 'enabled', 'repository', 'tips'])
     expect(Number.isNaN(Date.parse(served.generatedAt))).toBe(false)
-    expect(served.enabled).toBe(read('data/config.json').comunidade.tips === true)
+    expect(served.enabled).toBe(read('data/config.json').community.tips === true)
     expect(readTips(served).tips).toEqual(served.tips)
     expect(readFileSync(join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/)).toContain('catalog/tips.json')
     const pkg = readFileSync(join(ROOT, 'packages', 'cli', 'scripts', 'package.mjs'), 'utf8')

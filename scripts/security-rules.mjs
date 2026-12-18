@@ -147,7 +147,7 @@ export function readingCoverage(item, conteudo) {
 // outsideCatalog (analyze-outside-item R10): an item from outside the catalog without `stats` says nothing about its
 // repository, so it gets no reputation finding and the six checks that depend on it stay null; with no install line,
 // `comandos` is null. Without the option, the output does not change.
-export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), limiteEstrelas = 500, outsideCatalog = false }) {
+export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [], revisao = null, hoje = Date.now(), starThreshold = 500, outsideCatalog = false }) {
   const inst = checkInstallation(item);
   const findings = [...inst.findings];
   const unknownRepo = outsideCatalog && (!stats || !Object.keys(stats).length);
@@ -162,7 +162,7 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     if (/n[aã]o comercial|non-commercial|\bNC\b/i.test(item.note || "") || /-NC-/i.test(lic || "")) findings.push({ id: "nao-comercial", level: "info" });
     if (stats.archived) findings.push({ id: "arquivado", level: "risk" });
     else if (stale) findings.push({ id: "parado", level: "warning" });
-    if (stars < limiteEstrelas && !item.official) findings.push({ id: "novo", level: "warning" });
+    if (stars < starThreshold && !item.official) findings.push({ id: "novo", level: "warning" });
   }
   const fromCode = (conteudo && Array.isArray(conteudo.findings) ? conteudo.findings : []).map((a) => ({ ...a, level: a.level || FINDING_LEVEL[a.id] || "warning" }));
   findings.push(...fromCode, ...dePacotes);
@@ -170,7 +170,7 @@ export function buildSecurity({ item, stats = {}, conteudo = null, dePacotes = [
     { id: "origem", ok: inst.origem },
     { id: "licenca", ok: !lic ? (item.official ? null : false) : lic === "NOASSERTION" ? null : OPEN_LICENSES.test(lic) ? true : null },
     { id: "manutencao", ok: !stats.push ? null : !stats.archived && !stale },
-    { id: "popular", ok: stars >= limiteEstrelas },
+    { id: "popular", ok: stars >= starThreshold },
     { id: "comunidade", ok: stats.contributors == null ? null : stats.contributors >= 3 },
     { id: "oficial", ok: item.official ? true : null },
     { id: "comandos", ok: outsideCatalog && !installationLines(item.i || {}).length ? null : inst.comandos },
@@ -671,7 +671,7 @@ export function rescanRecord(before, scan, { today, cited = [], rules, max = 12 
 }
 
 /**
- * The record of a repository over `config.curadoria.limiteTamanhoKb` (catalog-security R25): not cloned, marked `skipped`,
+ * The record of a repository over `config.curation.sizeLimitKb` (catalog-security R25): not cloned, marked `skipped`,
  * with the previous findings, package list, history and released commit, so an alert is not lost. Nothing was read, so
  * `checkedAt` stays the previous reading's (none without one) and the skip date goes in `skippedAt`.
  */

@@ -136,7 +136,7 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
 
   test('the round asks for app.json and then community.json; only a newer file sends the event and reaches boot', async () => {
     let generatedAt = now()
-    const appFeed = { versao: 1, geradoEm: now(), app: {}, apoio: {}, afiliados: {} }
+    const appFeed = { version: 1, generatedAt: now(), app: {}, funding: {}, affiliates: {} }
     const { c, asked, events, boot } = agentWith((url) => {
       if (url.endsWith('/app.json')) return new Response(JSON.stringify(appFeed))
       if (url.endsWith('/community.json')) return new Response(JSON.stringify(feed(generatedAt, [pack(7)])))
@@ -166,7 +166,7 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
   test('the round hands its log to the catalog download: a catalog that does not match app.json is not used and writes a warn line (catalog-and-feed.md R2)', async () => {
     const warn = vi.fn()
     const fresh = JSON.stringify({ ...JSON.parse(bundledCatalogText()), updatedAt: now() })
-    const appFeed = { versao: 1, geradoEm: now(), app: {}, apoio: {}, afiliados: {}, catalogo: { sha256: 'a'.repeat(64) } }
+    const appFeed = { version: 1, generatedAt: now(), app: {}, funding: {}, affiliates: {}, catalog: { sha256: 'a'.repeat(64) } }
     const { c, ctx, events } = agentWith((url) => {
       if (url.endsWith('/catalog.json')) return new Response(fresh)
       if (url.endsWith('/app.json')) return new Response(JSON.stringify(appFeed))
@@ -186,7 +186,7 @@ describe('community packs in the agent fetch round (catalog-and-feed.md R5, comm
       let sha256 = 'a'.repeat(64)
       const site = (url: string) => {
         if (url.endsWith('/catalog.json')) return new Response(fresh)
-        if (url.endsWith('/app.json')) return new Response(JSON.stringify({ versao: 1, geradoEm: now(), app: {}, apoio: {}, afiliados: {}, catalogo: { sha256 } }))
+        if (url.endsWith('/app.json')) return new Response(JSON.stringify({ version: 1, generatedAt: now(), app: {}, funding: {}, affiliates: {}, catalog: { sha256 } }))
         return new Response('', { status: 404 })
       }
       const catalogAsks = (asked: string[]) => asked.filter((u) => u.endsWith('/catalog.json')).length

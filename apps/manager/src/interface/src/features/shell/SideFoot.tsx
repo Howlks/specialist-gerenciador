@@ -65,7 +65,7 @@ export function SideFoot() {
           <Icon name="heart" />
           {t('side.support')}
         </ExternalLink>
-        {feed.cursos && (
+        {feed.courses && (
           <ExternalLink href={site + '/#cursos'} className={s.link}>
             <Icon name="play" />
             {t('side.courses')}

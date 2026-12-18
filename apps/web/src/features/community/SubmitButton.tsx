@@ -15,14 +15,14 @@ export function SubmitButton({ pri, lg }: { pri?: boolean; lg?: boolean }) {
   const T = useT()
   const notify = useToast()
   const router = useRouter()
-  const { comunidade } = useConfig()
+  const { community } = useConfig()
   const submit = () => {
     const { setup } = readState()
     if (!setup.length) {
       notify(T.t('comm.needItemsSend'))
       return router.push('/explore')
     }
-    const url = submitPackUrl(comunidade.repositorio, setupCode(setup), setupItems(setup).map((m) => m.name))
+    const url = submitPackUrl(community.repository, setupCode(setup), setupItems(setup).map((m) => m.name))
     window.open(url, '_blank', 'noopener')
   }
   return (

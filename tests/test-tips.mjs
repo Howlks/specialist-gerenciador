@@ -96,18 +96,18 @@ test("searchIssues with labels ['tip']: only tip issues come, API errors throw b
   assert.deepEqual(issueFromGraphQL(withEvent).aprovacao, approval);
 });
 
-test("the public file: enabled from comunidade.tips, the repository, removed items cut, a broken file stops (R11)", () => {
+test("the public file: enabled from community.tips, the repository, removed items cut, a broken file stops (R11)", () => {
   const now = new Date("2026-12-12T00:00:00Z");
   const tips = { version: 1, tips: [buildTips([issue(2)], known).tips[0], { ...buildTips([issue(3)], known).tips[0], about: { kind: "item", id: "gone" } }] };
-  const on = publicTips(tips, { comunidade: { tips: true, repositorio: "" } }, new Set(["ollama"]), now);
+  const on = publicTips(tips, { community: { tips: true, repository: "" } }, new Set(["ollama"]), now);
   assert.deepEqual(Object.keys(on), ["version", "generatedAt", "enabled", "repository", "tips"]);
   assert.equal(on.generatedAt, "2026-12-12T00:00:00.000Z");
   assert.equal(on.enabled, true);
   assert.equal(on.repository, "Howlks/specialist-gerenciador");
   assert.deepEqual(on.tips.map((t) => t.number), [2]);
-  assert.deepEqual(publicTips(tips, { comunidade: { tips: false } }, new Set(["ollama"]), now).tips, []);
-  assert.equal(publicTips(tips, { comunidade: { tips: "true" } }, new Set(["ollama"]), now).enabled, false);
-  assert.deepEqual(publicTips(null, { comunidade: { tips: true } }, new Set(), now).tips, []);
+  assert.deepEqual(publicTips(tips, { community: { tips: false } }, new Set(["ollama"]), now).tips, []);
+  assert.equal(publicTips(tips, { community: { tips: "true" } }, new Set(["ollama"]), now).enabled, false);
+  assert.deepEqual(publicTips(null, { community: { tips: true } }, new Set(), now).tips, []);
   for (const broken of [{ version: 2, tips: [] }, { version: 1 }, [], "x"]) assert.throws(() => publicTips(broken, {}, new Set(), now), /data\/tips\.json/);
 });
 
@@ -125,5 +125,5 @@ test("data/tips.json is committed and valid; data/config.json turns the tips on 
   const data = JSON.parse(read("data/tips.json"));
   assert.equal(data.version, 1);
   assert.ok(Array.isArray(data.tips));
-  assert.equal(JSON.parse(read("data/config.json")).comunidade.tips, true);
+  assert.equal(JSON.parse(read("data/config.json")).community.tips, true);
 });

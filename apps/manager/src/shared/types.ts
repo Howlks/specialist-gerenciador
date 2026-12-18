@@ -430,13 +430,13 @@ export type SkillCreateError = 'answers' | 'blocked' | 'exists' | 'no-folder' | 
 export type SkillCreateResult = { ok: true; files: string[] } | { ok: false; error: SkillCreateError; paths: string[] }
 
 export interface Feed {
-  versao?: number
-  geradoEm?: string
+  version?: number
+  generatedAt?: string
   /** `videoThumbnails`: the owner's switch for the YouTube thumbnails in the window (drawer-and-media.md R27); only `true` counts. */
-  app?: { versao?: string; downloads?: Partial<Record<OS, string>>; videoThumbnails?: boolean }
-  afiliados?: { aviso?: string; avisoEn?: string; nuvem?: { nome?: string; url?: string } }
-  apoio?: { githubSponsors?: string; temPix?: boolean }
-  cursos?: boolean
+  app?: { version?: string; downloads?: Partial<Record<OS, string>>; videoThumbnails?: boolean }
+  affiliates?: { notice?: string; noticeEn?: string; cloud?: { name?: string; url?: string } }
+  funding?: { githubSponsors?: string; hasPix?: boolean }
+  courses?: boolean
   /** The product repository and its counts from the data build (community.md R11); a count of `null` is unknown. */
   github?: { repo: string; stars: number | null; forks: number | null }
 }

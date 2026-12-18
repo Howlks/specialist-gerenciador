@@ -57,7 +57,7 @@ function Install() {
             {T.t('qa.appSee')}
           </Button>
           {!phone && (
-            <Button size="sm" icon="app" href={managerAddress(app.porta)} external>
+            <Button size="sm" icon="app" href={managerAddress(app.port)} external>
               {T.t('qa.appOpen')}
             </Button>
           )}

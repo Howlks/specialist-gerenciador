@@ -103,7 +103,7 @@ export function AuthorSection({ items = ITEMS, packs = COMMUNITY_PACKS }: { item
 
 function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item, CommunityPack> }) {
   const T = useT()
-  const { comunidade, marca } = useConfig()
+  const { community, brand } = useConfig()
   return (
     <div className={s.stack}>
       <p className="note" role="status">
@@ -118,7 +118,7 @@ function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item
             {view.unclaimed.length > 0 ? (
               T.t('account.au.projectsEmptyBelow')
             ) : (
-              <a className="link" href={claimFormUrl(comunidade.repositorio)} {...GITHUB}>
+              <a className="link" href={claimFormUrl(community.repository)} {...GITHUB}>
                 {T.t('account.au.claimForm')}
               </a>
             )}
@@ -160,7 +160,7 @@ function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item
       <div>
         <h3>{T.t('account.au.trafficH')}</h3>
         <ul className={s.drive}>
-          <li>{T.t('account.au.traffic1', { host: hostOf(marca.url) })}</li>
+          <li>{T.t('account.au.traffic1', { host: hostOf(brand.url) })}</li>
           <li>{T.t('account.au.traffic2')}</li>
           <li>{T.t('account.au.traffic3')}</li>
           <li>{T.t('account.au.traffic4')}</li>
@@ -187,7 +187,7 @@ function numbersOf(m: Item, T: ReturnType<typeof useT>): string[] {
 
 function Project({ item: m, claimable }: { item: Item; claimable?: boolean }) {
   const T = useT()
-  const { comunidade, marca } = useConfig()
+  const { community, brand } = useConfig()
   const reviewed = reviewedClaim(m)
   const numbers = numbersOf(m, T)
   return (
@@ -205,7 +205,7 @@ function Project({ item: m, claimable }: { item: Item; claimable?: boolean }) {
           {T.t('account.au.traffic')}
         </a>
         {claimable && (
-          <Button size="sm" icon="github" href={claimItemUrl(comunidade.repositorio, marca.url, m.id, m.name)} external rel={GITHUB.rel} aria-label={T.t('account.au.claimAria', { x: T.name(m) })}>
+          <Button size="sm" icon="github" href={claimItemUrl(community.repository, brand.url, m.id, m.name)} external rel={GITHUB.rel} aria-label={T.t('account.au.claimAria', { x: T.name(m) })}>
             {T.t('account.au.claim')}
           </Button>
         )}

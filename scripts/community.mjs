@@ -19,7 +19,7 @@ const MAX_LABELS = 100;
 
 /** "owner/repo" from the config (accepts the GitHub address); empty or invalid uses the project's repository. */
 export function repository(config) {
-  const s = String(config?.comunidade?.repositorio ?? "").trim().replace(/\.git$/, "").replace(/\/+$/, "");
+  const s = String(config?.community?.repository ?? "").trim().replace(/\.git$/, "").replace(/\/+$/, "");
   const m = s.match(/^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+)$/);
   return m ? m[1] : DEFAULT_REPO;
 }

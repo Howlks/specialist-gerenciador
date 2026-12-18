@@ -196,7 +196,7 @@ describe('/feed.json (R8)', () => {
     })
     expect(feed.items.find((x: { id: string }) => x.id === `pack:${p2.id}`).url).toBe(`https://site.example/packs/${p2.id}`)
   })
-  it('only the 50 newest; without marca.url the addresses of the site are paths', () => {
+  it('only the 50 newest; without brand.url the addresses of the site are paths', () => {
     const many = Array.from({ length: 60 }, (_, n) => ({ ...R0, version: `3.${n}.0`, date: new Date(Date.UTC(2026, 0, 1 + n)).toISOString().slice(0, 10) }))
     const feed = JSON.parse(newsFeedJson('', 'SA', newsEntries({ ...sources(), releases: many })))
     expect(feed.items).toHaveLength(NEWS_FEED_SIZE)

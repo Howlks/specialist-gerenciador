@@ -7,5 +7,5 @@ export const dynamic = 'force-static'
 
 export function GET() {
   const config = publicConfig()
-  return response(llmsTxt(config.marca, PACKS, { manager: hasAgent(config.app) }), 'text/plain; charset=utf-8')
+  return response(llmsTxt(config.brand, PACKS, { manager: hasAgent(config.app) }), 'text/plain; charset=utf-8')
 }

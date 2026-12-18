@@ -25,7 +25,7 @@ R13. An edit to an approved issue by someone without write permission: `scripts/
 R14. The issue data reaches the script through an environment variable, never pasted into the command.
 R15. If `data/community.json` changed, it commits and pushes as `github-actions[bot]`, rebasing on the branch first (`git pull --rebase`); if the push fails, it rebases and tries once more (`operations/gates-and-secrets.md` R25). Without a change, it does not commit.
 R16. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `comunidade`, without canceling the run in progress.
-R17. The repository it reads comes from `comunidade.repositorio` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
+R17. The repository it reads comes from `community.repository` in `data/config.json`, as `dono/repo` or a GitHub address. Empty or invalid, it uses `Howlks/specialist-gerenciador`.
 R18. "Publish site" does not run from the showcase push. It runs when the showcase finishes with success, only with `SA_AUTOMACAO=ligada`, even if the showcase ran through "Run workflow" and even without a change in the file.
 R19. On every run, the Action ensures the `pack`, `approved` and `in-review` labels, with a fixed color and an "English · Português" description, renaming an old Portuguese label in place (`scripts/github.mjs labels`, `github-surfaces.md` R2).
 R20. A community pack has no seal of its own: each item keeps its catalog seal and advanced-use warning.

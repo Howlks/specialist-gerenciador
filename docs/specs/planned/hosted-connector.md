@@ -19,7 +19,7 @@ R4. `tools/list` returns exactly `search_catalog`, `get_item`, `list_packs`, `fi
 
 **No record of who uses it**
 
-R5. No account and no record: the server does not read `Authorization` or cookies and does not store IP, header or call argument, not even in the log; the only data kept are numeric counters: the day's and, when the count of `planned/install-ranking.md` comes in, one per item. Limit: `SA_CONECTOR_LIMITE` `tools/call` calls per day (UTC); empty or `0` means no limit. Above it, `tools/call` does not run the tool and returns `isError: true` with the site address (`config.marca.url`).
+R5. No account and no record: the server does not read `Authorization` or cookies and does not store IP, header or call argument, not even in the log; the only data kept are numeric counters: the day's and, when the count of `planned/install-ranking.md` comes in, one per item. Limit: `SA_CONECTOR_LIMITE` `tools/call` calls per day (UTC); empty or `0` means no limit. Above it, `tools/call` does not run the tool and returns `isError: true` with the site address (`config.brand.url`).
 
 **Where it runs and how to turn it on**
 

@@ -52,8 +52,8 @@ export function CommunityHub({ courses = CREATOR_COURSES }: { courses?: readonly
   const packs = COMMUNITY_PACKS.length
   const creators = CREATORS
   const config = useConfig()
-  const discussions = config.comunidade.giscus.repo
-  const discord = config.comunidade.discord
+  const discussions = config.community.giscus.repo
+  const discord = config.community.discord
   const contributors = config.contributors
   return (
     <div className="screen">
@@ -74,7 +74,7 @@ export function CommunityHub({ courses = CREATOR_COURSES }: { courses?: readonly
         <Section id="hubCourses" title={T.t('hub.coursesH')} sub={T.t(courses.length > 0 ? 'hub.coursesSub' : 'hub.coursesEmpty')}>
           {courses.length > 0 && <CourseList courses={courses} withCreator />}
           <div className="row-btns">
-            <a className="link" href={creatorCourseFormUrl(config.comunidade.repositorio)} {...OUT}>
+            <a className="link" href={creatorCourseFormUrl(config.community.repository)} {...OUT}>
               {T.t('hub.coursesAsk')}
               <span className="sr"> {T.t('hub.newTab')}</span>
             </a>

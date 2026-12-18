@@ -19,7 +19,7 @@ R6. Keeps the refresh token and the user in a "vault" that the caller provides. 
 R7. `token()` returns the token from memory only if `expiraEm - 60_000 > agora()`. With no token in memory, with 60 s or less to expire, or with `token(true)`, it renews through the refresh token.
 R8. A renewal with the error `signed-out` clears the vault.
 R9. `signOut` revokes the refresh token and clears the vault. `forget` clears the vault and the token in memory without revoking: revocation cuts the app's access to the account on every computer. The manager's "Sair" (Sign out) uses `forget`; only "Apagar meus dados do Drive" (Delete my data from Drive) uses `signOut` (`manager/google-account.md` R3). `cancel` ends a sign-in in progress, and `signIn()` also cancels the previous one before starting.
-R10. The client ID comes from `conta.googleClientIdDesktop` in the config; the installed-app secret comes only from the build variable `SA_GOOGLE_DESKTOP_SECRET`.
+R10. The client ID comes from `account.googleClientIdDesktop` in the config; the installed-app secret comes only from the build variable `SA_GOOGLE_DESKTOP_SECRET`.
 
 **Site (browser)**
 R11. Loads Google Identity Services and asks for the token in a popup, with the hint of the last e-mail.

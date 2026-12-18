@@ -13,7 +13,7 @@ import { MARKER, repositoryField, alreadyKnown, detectComponents, draftCard, nam
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const text = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const TODAY = "2026-12-12";
-const noData = { catalogo: { items: [], packs: [] }, ignorados: [], config: { curadoria: { limiteEstrelas: 500 } } };
+const noData = { catalogo: { items: [], packs: [] }, ignorados: [], config: { curation: { starThreshold: 500 } } };
 
 // Git with no configuration of the developer, and the temporary folder of the scan in a folder of the test, so the test
 // can see it was deleted (the same isolation as tests/test-security.mjs).

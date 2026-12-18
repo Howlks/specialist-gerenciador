@@ -35,7 +35,7 @@ describe('community page: route, title and header (R1, R2)', () => {
   it('the page has its title, canonical and alternates, and is in SITE_ROUTES and the sitemap', () => {
     expect(metadata.title).toBe('Community')
     expect(metadata.alternates?.canonical).toBe('/community')
-    expect(metadata).toEqual(routeMetadata(buildPublicConfig(realConfig).marca, '/community', 'Community'))
+    expect(metadata).toEqual(routeMetadata(buildPublicConfig(realConfig).brand, '/community', 'Community'))
     expect(SITE_ROUTES).toContain('/community')
     const sm = sitemapXml('https://example.org', '2026-12-05')
     expect(sm).toContain('<loc>https://example.org/community</loc>')
@@ -120,12 +120,12 @@ describe('community page: sections (R3 to R12)', () => {
   })
 
   it('giscus uses the category name the build read by its id; without it, the config name (R14)', () => {
-    expect(buildPublicConfig(realConfig).comunidade.giscus.categoria).toBe(realConfig.comunidade.giscus.categoria)
-    expect(buildPublicConfig(realConfig, {}, { discussions: { giscusCategory: 'Packs' } }).comunidade.giscus.categoria).toBe('Packs')
-    expect(buildPublicConfig(realConfig, {}, { discussions: { giscusCategory: '' } }).comunidade.giscus.categoria).toBe(realConfig.comunidade.giscus.categoria)
+    expect(buildPublicConfig(realConfig).community.giscus.category).toBe(realConfig.community.giscus.category)
+    expect(buildPublicConfig(realConfig, {}, { discussions: { giscusCategory: 'Packs' } }).community.giscus.category).toBe('Packs')
+    expect(buildPublicConfig(realConfig, {}, { discussions: { giscusCategory: '' } }).community.giscus.category).toBe(realConfig.community.giscus.category)
     // Without the category id the build has nothing to look up: the config name stays.
-    const noId = { ...realConfig, comunidade: { ...realConfig.comunidade, giscus: { ...realConfig.comunidade.giscus, categoriaId: '' } } }
-    expect(buildPublicConfig(noId, {}, { discussions: { giscusCategory: 'Packs' } }).comunidade.giscus.categoria).toBe(realConfig.comunidade.giscus.categoria)
+    const noId = { ...realConfig, community: { ...realConfig.community, giscus: { ...realConfig.community.giscus, categoryId: '' } } }
+    expect(buildPublicConfig(noId, {}, { discussions: { giscusCategory: 'Packs' } }).community.giscus.category).toBe(realConfig.community.giscus.category)
   })
 
   it('Discord: only discord.gg or discord.com/invite with a code; anything else hides the section (R7)', () => {
@@ -134,7 +134,7 @@ describe('community page: sections (R3 to R12)', () => {
     for (const bad of ['', 'http://discord.gg/abc', 'https://discord.gg/a', 'https://discord.gg/abc/def', 'https://discord.gg/abc?x=1', 'https://discord.com/abc', 'https://evil.example/discord.gg/abc', 'https://discord.gg.evil.example/abc', 'javascript:alert(1)', 42, null])
       expect(discordInvite(bad), String(bad)).toBe('')
 
-    const { unmount } = render(<Providers config={buildPublicConfig({ comunidade: { discord: 'https://discord.gg/specialist' } })}><CommunityHub /></Providers>)
+    const { unmount } = render(<Providers config={buildPublicConfig({ community: { discord: 'https://discord.gg/specialist' } })}><CommunityHub /></Providers>)
     const join = within(section('Discord')!).getByRole('link', { name: /Entrar no Discord/ })
     expect(join.getAttribute('href')).toBe('https://discord.gg/specialist')
     expect(join.getAttribute('target')).toBe('_blank')
@@ -144,7 +144,7 @@ describe('community page: sections (R3 to R12)', () => {
     expect(document.querySelectorAll('[src*="discord"]')).toHaveLength(0)
     unmount()
 
-    render(<Providers config={buildPublicConfig({ comunidade: { discord: 'https://discord.gg/abc/../evil' } })}><CommunityHub /></Providers>)
+    render(<Providers config={buildPublicConfig({ community: { discord: 'https://discord.gg/abc/../evil' } })}><CommunityHub /></Providers>)
     expect(section('Discord')).toBeNull()
   })
 
@@ -188,7 +188,7 @@ describe('community page: sections (R3 to R12)', () => {
 
   it('in English (R12)', () => {
     act(() => changeState((e) => ({ ...e, lang: 'en' })))
-    render(<Providers config={buildPublicConfig({ ...realConfig, comunidade: { ...realConfig.comunidade, discord: 'https://discord.gg/specialist' } }, {}, { contributors: people })}><CommunityHub /></Providers>)
+    render(<Providers config={buildPublicConfig({ ...realConfig, community: { ...realConfig.community, discord: 'https://discord.gg/specialist' } }, {}, { contributors: people })}><CommunityHub /></Providers>)
     expect(screen.getByRole('heading', { level: 1, name: 'Community' })).toBeTruthy()
     expect(within(section('Show your setup')!).getByRole('button', { name: 'Submit my pack' })).toBeTruthy()
     expect(section('Creators who show the items')).toBeTruthy()

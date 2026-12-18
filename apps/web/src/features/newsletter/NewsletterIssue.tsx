@@ -67,7 +67,7 @@ interface Props {
 
 export function NewsletterIssuePage({ issue, older, newer }: Props) {
   const T = useT()
-  const site = useConfig().marca.url
+  const site = useConfig().brand.url
   const route = newsletterRoute(issue.week)
   // The tab title in the chosen language: this page knows its titles, the script every page loads does not (R7).
   useEffect(() => {

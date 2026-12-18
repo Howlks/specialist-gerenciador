@@ -17,11 +17,11 @@ R4. "Validate", "Install test" and the `conferir` job of "Catalog security" (on 
 R4a. The `cleanup` job of "Suggest videos" has no gate on purpose and runs on every schedule tick (its own daily cron and the weekly one) and first on "Run workflow": it only deletes the robot's own marked comments older than 28 days on the issues with the label `videos`, so each is gone by day 29 (YouTube API data is kept at most 30 days, `operations/video-suggestions.md` R17), with `GITHUB_TOKEN` only, and writes nothing to the repository. It is one of the two jobs with `issues: write` that run on their own without `SA_AUTOMACAO` (R4b).
 R4b. The `watch` job of "Robot watch" has no gate on purpose: with the gate off a robot started by hand can still fail, and the failure must be seen. It opens, comments on and closes only the issue of the failing workflow, creates or updates its `robot` label, and reads the jobs of a run (`actions: read`), with `GITHUB_TOKEN` only, and writes nothing to the repository (`operations/method-gates.md` R23).
 R5. Order to turn on: switch the npm trusted publishing to `Howlks/specialist-gerenciador` + `lancar-versao.yml`, create `SA_NPM` (both done); with the repository public, Pages on and `specialistagent.com.br` as this repository's custom domain (all done, the domain on 2026-12-03; `docs/PUBLISHING.md`, "Move the domain"), create `SA_AUTOMACAO` (done on 2026-12-09).
-R5a. `SA_GOOGLE_PICKER_KEY` (optional): the browser key of the Google Picker for the Drive share (`site/drive-share.md` R1). It is not a secret, since it reaches the browser, but it never goes into the repository; the owner restricts it in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Only the "Gerar os dados e o site" step of "Publish site" reads it. Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden.
+R5a. `SA_GOOGLE_PICKER_KEY` (optional): the browser key of the Google Picker for the Drive share (`site/drive-share.md` R1). It is not a secret, since it reaches the browser, but it never goes into the repository; the owner restricts it in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Only the "Gerar os dados e o site" step of "Publish site" reads it. Empty, or with `account.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden.
 
 **Secrets**
 R6. `GITHUB_TOKEN` (automatic): used by every workflow that writes or reads the API.
-R7. `SA_GOOGLE_DESKTOP_SECRET` (optional): secret of the Google installed app, read only in the package build. Without it or without `conta.googleClientIdDesktop`, the agent's account stays hidden.
+R7. `SA_GOOGLE_DESKTOP_SECRET` (optional): secret of the Google installed app, read only in the package build. Without it or without `account.googleClientIdDesktop`, the agent's account stays hidden.
 R8. npm uses no secret: publishing is through OIDC.
 R8a. `SA_YOUTUBE_API_KEY` (set on 2026-12-05): a YouTube Data API v3 key restricted to that API, read only in the search step of "Suggest videos", which has no GitHub token (both checkouts use `persist-credentials: false`), and sent only in the `x-goog-api-key` header. Without it the script prints that the suggestions are off and exits with 0 (`operations/video-suggestions.md` R1).
 
@@ -34,17 +34,17 @@ R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`. `SA_NO
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 
 **Configuration that hides a feature** (`data/config.json`)
-R15. An empty field hides the feature: support (`apoio.githubSponsors`, `apoio.pix.chave` and `apoio.outros`, all three empty), `afiliados`, `comunidade.giscus` (hidden if one of the four fields is missing), the account on the site (`conta.googleClientIdWeb`) and the "Ajuda" tab of the pack pages (`help.url`, only with an https address, `site/pack-page.md` R7).
-R16. `pro.ligado: false` keeps Pro closed even with Sponsors filled in.
+R15. An empty field hides the feature: support (`funding.githubSponsors`, `funding.pix.key` and `funding.others`, all three empty), `affiliates`, `community.giscus` (hidden if one of the four fields is missing), the account on the site (`account.googleClientIdWeb`) and the "Ajuda" tab of the pack pages (`help.url`, only with an https address, `site/pack-page.md` R7).
+R16. `pro.enabled: false` keeps Pro closed even with Sponsors filled in.
 
 **More gates, secrets and configuration**
 R17. "Publish site" after "Update catalog", "Community showcase" or "Community tips" (`workflow_run` event, which names them by their display names, "Update catalog · Atualizar catálogo", "Community showcase · Vitrine da comunidade" and "Community tips · Dicas da comunidade") only runs with `SA_AUTOMACAO` and with the other workflow in `success`: running those by hand does not publish the site without the gate. When called by "Release", it inherits the caller's event.
 R18. "Run workflow" of "Release" with the `npm` field filled in skips the `versao` and `lancar` jobs and runs only `npm`, which still requires `SA_NPM`.
 R19. "Code security" (CodeQL and Scorecard) does not use `SA_AUTOMACAO`: the gate is the repository being public. It runs on push and pull request on `v3`, on the schedule and through "Run workflow"; Scorecard does not run on pull requests and publishes the score externally (`publish_results: true`).
-R20. `cursos.supabaseUrl` and `cursos.supabaseAnonKey` live in `data/config.json`. The build stops if the key is the `service_role` one (`sb_secret_...` or the `service_role` role). The site does not take these fields to the browser.
+R20. `courses.supabaseUrl` and `courses.supabaseAnonKey` live in `data/config.json`. The build stops if the key is the `service_role` one (`sb_secret_...` or the `service_role` role). The site does not take these fields to the browser.
 R21. Analytics only turns on with `analyticsToken` filled in and `analytics` with a name that contains "cloudflare".
-R22. Courses: in the agent, the link only appears with `cursos.mostrar === true`; on the site, the student area only exists with `cursos.supabaseUrl` filled in.
-R23. An empty or invalid `comunidade.repositorio` hides nothing: it falls back to `Howlks/specialist-gerenciador`.
+R22. Courses: in the agent, the link only appears with `courses.show === true`; on the site, the student area only exists with `courses.supabaseUrl` filled in.
+R23. An empty or invalid `community.repository` hides nothing: it falls back to `Howlks/specialist-gerenciador`.
 
 **Protected environments**
 R24. In "Release", the `lancar` job (version commit, tag and Release) runs in the GitHub environment `lancar` and the `npm` job in the environment `npm`. GitHub creates them on the first run with no rule; the owner limited each one to the `v3` and `main` branches (the release triggers on a push to either, R7 of `operations/versioning-and-release.md`) and added himself as required reviewer (`docs/PUBLISHING.md`, "Set up once"), so a changed workflow cannot release or publish without approval. The npm trusted publisher may name the environment `npm`. The other writing jobs (site, catalog, showcase, discovery, security scan) stay on the `SA_AUTOMACAO` variable while the owner is the only one with write access.
@@ -69,7 +69,7 @@ R27. A `run` line never carries a secret, `github.token` or event data (`${{ git
 ## Tests
 
 - `packages/core/test/core.test.ts:336-363` — `SPECIALIST_CATALOG_URL` and http refused (R9)
-- `packages/cli/test/cli.test.ts:119-127` — `pro.ligado`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
+- `packages/cli/test/cli.test.ts:119-127` — `pro.enabled`, `SPECIALIST_PRO_REPO`, `SPECIALIST_PRO_URL` (R10, R16)
 - The `specialist-context` library's `test/core/controller-adapters.test.ts` reads `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH`; `packages/cli/test/controller.test.ts:26` — the manager's terminal tests clear `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `ENABLE_TOOL_SEARCH` (R14)
 - `apps/web/test/data.test.ts:95-96,123-130`, `components.test.tsx:85-130` — `service_role` refused, support and giscus (R15, R20)
 - `apps/web/test/export.test.ts:104` — the generated site does not carry `supabaseAnonKey` (R20)

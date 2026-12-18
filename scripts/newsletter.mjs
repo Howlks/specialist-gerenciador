@@ -224,8 +224,9 @@ function dataCommit(git) {
  */
 /**
  * `commit` itself when its catalog has the English envelope (`items`) and English values (the `levels` map of
- * english-names R23), its stats the English keys (a repository with `stars`, or none) and its security record the
- * English seal (a record with `findings` or `checkedAt`, or none); otherwise the first commit after it, on this branch's
+ * english-names R23), its stats the English keys (a repository with `stars`, or none), its security record the
+ * English seal (a record with `findings` or `checkedAt`, or none) and its config the English keys (`brand`, R24);
+ * otherwise the first commit after it, on this branch's
  * own line, that has all of them (weekly-newsletter R6). Without one, `commit`.
  */
 function sinceEnglishKeys(git, commit) {
@@ -236,8 +237,11 @@ function sinceEnglishKeys(git, commit) {
       const repos = Object.values(read("data/stats.json").repos ?? {});
       const records = Object.values(read("data/security.json").conteudo ?? {});
       const catalog = read("data/catalog.json");
+      const config = read("data/config.json");
       return (
         Array.isArray(catalog.items) &&
+        !!config.brand &&
+        typeof config.brand === "object" &&
         !!catalog.levels &&
         typeof catalog.levels === "object" &&
         (!repos.length || repos.some((r) => Number.isInteger(r?.stars))) &&
@@ -270,8 +274,8 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
   const name = `${FOLDER}/${week}.md`;
   try {
     const today = load((file) => readFileSync(join(root, "data", file), "utf8"), "today");
-    const site = String(today.config?.marca?.url ?? "").replace(/\/+$/, "");
-    if (!site.startsWith("https://")) throw new Error("data/config.json of today has no https address in `marca.url`");
+    const site = String(today.config?.brand?.url ?? "").replace(/\/+$/, "");
+    if (!site.startsWith("https://")) throw new Error("data/config.json of today has no https address in `brand.url`");
     // The branch's own line only: a commit of a branch merged later is older than its merge, and is not what the
     // branch had that day. What the draft before names counts when it is one of the ids of that line, written in full:
     // nothing else read from a file reaches git as a commit. Without it, 7 days back.
@@ -290,8 +294,8 @@ export function main({ root = ROOT, now = new Date(), out = console.log, git = g
     }
     if (!commit) throw new Error("no commit made at least 7 days ago");
     // A catalog from before the English envelope (english-names R18) has no `items`, stats from before R21 no `stars`,
-    // a security record from before R22 no `findings`, and a catalog from before R23 no `levels` (its seal levels are
-    // the Portuguese ones): compare from the first commit of this line that has all of them, so a renamed key or value
+    // a security record from before R22 no `findings`, a catalog from before R23 no `levels` (its seal levels are
+    // the Portuguese ones), and a config from before R24 no `brand` (it builds no catalog): compare from the first commit of this line that has all of them, so a renamed key or value
     // never makes every item and pack read as new, nor every seal or finding as changed.
     commit = sinceEnglishKeys(git, commit);
     at = namesAt(git, commit);

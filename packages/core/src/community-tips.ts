@@ -27,7 +27,7 @@ export interface TipsFile {
   version: 1
   /** When the data build wrote the file (ISO 8601); empty for the built-in empty file. */
   generatedAt: string
-  /** `comunidade.tips === true` in data/config.json: off, no screen shows a tip block. */
+  /** `community.tips === true` in data/config.json: off, no screen shows a tip block. */
   enabled: boolean
   /** "owner/repo" where the tips are sent; empty hides the send button. */
   repository: string

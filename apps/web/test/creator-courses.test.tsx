@@ -65,7 +65,7 @@ describe('the creator page (R4)', () => {
   })
 
   it('an affiliate course carries rel="sponsored" and the notice; two courses take the plural heading', () => {
-    const config = buildPublicConfig({ afiliados: { aviso: 'Link de afiliado: o projeto recebe uma parte.' } })
+    const config = buildPublicConfig({ affiliates: { notice: 'Link de afiliado: o projeto recebe uma parte.' } })
     render(<Providers config={config}><CreatorPage slug={SLUG} courses={[course({ affiliate: true }), course({ url: 'https://www.udemy.com/c', host: 'udemy.com', lang: 'en', title: 'Second' })]} /></Providers>)
     const region = screen.getByRole('region', { name: `Cursos de ${page.creator.name}` })
     const [first, second] = within(region).getAllByRole('listitem')
@@ -132,7 +132,7 @@ describe('"Cursos dos criadores" on the community page (R8)', () => {
   })
 
   it('every course in the file order, with the creator, the button to the sales page and the affiliate notice', () => {
-    const config = buildPublicConfig({ afiliados: { aviso: 'Link de afiliado: o projeto recebe uma parte.' } })
+    const config = buildPublicConfig({ affiliates: { notice: 'Link de afiliado: o projeto recebe uma parte.' } })
     const list = [course(), course({ channel: other.channel, url: 'https://pay.kiwify.com.br/B2', host: 'pay.kiwify.com.br', title: 'Agentes na prática', affiliate: true })]
     render(<Providers config={config}><CommunityHub courses={list} /></Providers>)
     const region = screen.getByRole('region', { name: 'Cursos dos criadores' })

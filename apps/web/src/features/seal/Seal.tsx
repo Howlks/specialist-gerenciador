@@ -36,14 +36,14 @@ function Snippet({ text, label }: { text: string; label: string }) {
 
 export function Seal() {
   const T = useT()
-  const { marca } = useConfig()
+  const { brand } = useConfig()
   const [target, setTarget] = useState('item:superpowers')
   // The seal language follows the page's (only known after opening) until the user picks another.
   const [chosen, setLang] = useState<Language | null>(null)
   const lang = chosen ?? T.lang
   const [format, setFormat] = useState<Format>('markdown')
   const [type, id] = target.split(':') as ['item' | 'pack', string]
-  const t = sealSnippets(marca.url, type === 'pack' ? { pack: id } : { item: id }, lang)
+  const t = sealSnippets(brand.url, type === 'pack' ? { pack: id } : { item: id }, lang)
   return (
     <div className="screen">
       <div>

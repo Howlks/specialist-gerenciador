@@ -8,7 +8,7 @@ The item page and the pack page have "Compartilhar" ("Share") at the right of th
 
 ## Rules
 
-R1. The address shared is the page on the site's own domain (`marca.url` + `/items/<id>` or `/packs/<id>`), with no language or other parameter (`shareUrl`). Without `marca.url`, it is the path, and "Copiar link" and the system sheet use the address of the tab. The text is "<name> no <marca>" ("<name> on <marca>"), with the item or pack name in the page language.
+R1. The address shared is the page on the site's own domain (`brand.url` + `/items/<id>` or `/packs/<id>`), with no language or other parameter (`shareUrl`). Without `brand.url`, it is the path, and "Copiar link" and the system sheet use the address of the tab. The text is "<name> no <marca>" ("<name> on <marca>"), with the item or pack name in the page language.
 R2. The menu, in this order: WhatsApp (`wa.me`), LinkedIn (`share-offsite`), X (`intent/tweet`), Facebook (`sharer.php`), Threads (`intent/post`) and Bluesky (`intent/compose`), each with the address and the text encoded (`shareLinks`), each in a new tab with `rel="noopener noreferrer"`. They are plain links: nothing of a network loads before a click, and no cookie of theirs enters the site. Under them, "Copiar link".
 R3. On a screen whose main pointer is coarse (`(pointer: coarse)`) and with `navigator.share`, the button opens the system sheet with the name, the text and the address, and the menu stays closed. With a mouse, it opens the menu. A sheet the user closes is not an error.
 R4. The menu is a `details` element: the button is its `summary`, so it works with the keyboard and without the script. Esc closes it and gives the focus back to the button; a click outside closes it.

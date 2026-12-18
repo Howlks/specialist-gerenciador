@@ -12,7 +12,7 @@ R1. `npm run build -w specialist-agent` and `prepack` run `packages/cli/scripts/
 R2. The `dist` folder is deleted and recreated on every build.
 R3. The window (`apps/manager`) is built by Vite into `dist/interface`.
 R4. esbuild generates three ESM files for Node 20: `specialist-agent.mjs`, `hw-worker.mjs` and `usage-worker.mjs`.
-R5. Values fixed at build time: `__SA_GOOGLE_CLIENT_ID__` (`conta.googleClientIdDesktop` from the config), `__SA_GOOGLE_SECRET__` (variable `SA_GOOGLE_DESKTOP_SECRET`), `__SA_SPONSORS__` (R14) and `__SA_FEED__` (R15). Without a value in the config or the variable, the first three come out as empty text.
+R5. Values fixed at build time: `__SA_GOOGLE_CLIENT_ID__` (`account.googleClientIdDesktop` from the config), `__SA_GOOGLE_SECRET__` (variable `SA_GOOGLE_DESKTOP_SECRET`), `__SA_SPONSORS__` (R14) and `__SA_FEED__` (R15). Without a value in the config or the variable, the first three come out as empty text.
 R6. Also included: `dist/catalog.json` (copy of `catalog/catalog.json`), `dist/tips.json` (copy of `catalog/tips.json`, the community tips the agent starts with, `operations/community-tips.md` R17), `dist/icones/` (`icone.png` and `icone.ico`) and `dist/licencas/`.
 R7. `dist/licencas/` carries the fonts' `OFL-*.txt`, `LICENSE-CONTENT.md`, `BRAND.md` and `TERCEIROS.txt`. `TERCEIROS.txt` lists every third-party npm package that Vite bundles in `dist/interface` and esbuild bundles in the `.mjs` files (from the modules each build reports: Vite's `moduleIds` and esbuild's `metafile`), with its version and license text (`LICENSE`, `LICENSE.md`, `LICENSE.txt`, `LICENCE` and the like, without case). The repository's own packages are left out. A bundled package without a license file stops the build, naming the package. Today the list is `react`, `react-dom` and `scheduler`.
 R8. Each font family in `packages/brand/fonts` (the name of a `.woff2` before `-latin`) needs its own `OFL-<Família>.txt` (compared without case, hyphens or spaces): a missing one stops the build, naming the family. Every `OFL-*.txt` is copied.
@@ -21,8 +21,8 @@ R10. Declared license: `MIT AND CC-BY-4.0 AND OFL-1.1`. `publishConfig`: `access
 R11. The package requires Node 20 or newer. The repository, for development, requires Node 22.22 or newer.
 R12. The terminal finds the catalog in `dist/catalog.json`; running from source, it uses the root `catalog/catalog.json`. A downloaded copy in `~/.specialist-agent/catalog.json` takes precedence when its `updatedAt` is equal or greater; a broken copy causes a warning and the terminal keeps the package's (details in `core/catalog-validate-download.md`, R9 and R10).
 R13. `npm run app` runs `scripts/data.mjs`, then `package.mjs`, and opens `dist/specialist-agent.mjs abrir`. Without `--instalar`, it passes `SA_SEM_INSTALAR=1`. It stops at the first step that fails.
-R14. `__SA_SPONSORS__` is the login of `apoio.githubSponsors` only when `pro.ligado === true` and the login matches `^[A-Za-z0-9-]{1,39}$`; otherwise, empty text.
-R15. `__SA_FEED__` is `buildAppFeed({ config })`, with `geradoEm` equal to the build time. The agent package only goes in with a Release URL of `Howlks/specialist-gerenciador` or `HerbertJulio/specialist-agent` (old name, owner transition) ending in `.tgz` and a 64-hex sha256; otherwise `url` and `sha256` are empty. `Howlks/specialist-agent` is another repository and is refused.
+R14. `__SA_SPONSORS__` is the login of `funding.githubSponsors` only when `pro.enabled === true` and the login matches `^[A-Za-z0-9-]{1,39}$`; otherwise, empty text.
+R15. `__SA_FEED__` is `buildAppFeed({ config })`, with `generatedAt` equal to the build time. The agent package only goes in with a Release URL of `Howlks/specialist-gerenciador` or `HerbertJulio/specialist-agent` (old name, owner transition) ending in `.tgz` and a 64-hex sha256; otherwise `url` and `sha256` are empty. `Howlks/specialist-agent` is another repository and is refused.
 R16. esbuild strips the license comments (`legalComments: 'none'`) from the three files of R4, not only from the window.
 R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which triggers `prepack`) and the `SHA256SUMS.txt`, and the `npm` job publishes that same file (details in `operations/versioning-and-release.md`).
 
@@ -40,7 +40,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 
 ## Tests
 
-- `packages/cli/test/cli.test.ts:119` — `proOwner` (R14): Sponsors without `pro.ligado`, Pro on, odd login and the repository's config.
+- `packages/cli/test/cli.test.ts:119` — `proOwner` (R14): Sponsors without `pro.enabled`, Pro on, odd login and the repository's config.
 - `apps/web/test/data.test.ts:80` — `buildAppFeed` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:409` — `loadCatalog` (R12): newer, older and broken copy.
 - `packages/cli/test/licenses.test.ts` — the package of each bundled module (plain, scoped, nested, Vite id, relative), the text with version and license, the build stopping on a package without a license, and a font family without its OFL (R7, R8).

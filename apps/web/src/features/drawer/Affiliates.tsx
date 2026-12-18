@@ -16,13 +16,13 @@ function partSearch(m: Item): string {
 
 export function Affiliates({ item, v }: { item: Item; v: Verdict }) {
   const T = useT()
-  const { afiliados: a } = useConfig()
+  const { affiliates: a } = useConfig()
   if (!item.env.includes('app') || !(v.k === 'no' || v.k === 'slow')) return null
   const links: { url: string; text: string }[] = []
-  if (a.nuvem.url) links.push({ url: a.nuvem.url, text: T.t('affiliate.cloud') + (a.nuvem.nome ? ` (${a.nuvem.nome})` : '') })
+  if (a.cloud.url) links.push({ url: a.cloud.url, text: T.t('affiliate.cloud') + (a.cloud.name ? ` (${a.cloud.name})` : '') })
   const q = T.en ? '' : partSearch(item)
   if (q && a.amazonTag) links.push({ url: `https://www.amazon.com.br/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(a.amazonTag)}`, text: T.t('affiliate.see', { x: q }) })
-  else if (q && a.lojaPecas.url) links.push({ url: a.lojaPecas.url, text: a.lojaPecas.nome ? T.t('affiliate.partsAt', { x: a.lojaPecas.nome }) : T.t('affiliate.parts') })
+  else if (q && a.partsStore.url) links.push({ url: a.partsStore.url, text: a.partsStore.name ? T.t('affiliate.partsAt', { x: a.partsStore.name }) : T.t('affiliate.parts') })
   if (!links.length) return null
   return (
     <div className={s.box}>
@@ -35,7 +35,7 @@ export function Affiliates({ item, v }: { item: Item; v: Verdict }) {
           </Button>
         ))}
       </div>
-      <span className={s.notice}>{(T.en && a.avisoEn) || a.aviso || T.t('affiliate.default')}</span>
+      <span className={s.notice}>{(T.en && a.noticeEn) || a.notice || T.t('affiliate.default')}</span>
     </div>
   )
 }

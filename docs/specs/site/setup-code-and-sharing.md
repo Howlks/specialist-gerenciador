@@ -45,7 +45,7 @@ R17. Pasting a valid code clears the field. An invalid code stays in the field.
 
 ## Tests
 
-- `apps/web/test/logic.test.ts` — round trip with the core `SA-` prefix, old `PLUG-` prefix, an id outside the catalog, the card's `?code=` decoded by the core, and a `marca.prefixoCodigo` in the config that is ignored (R1)
+- `apps/web/test/logic.test.ts` — round trip with the core `SA-` prefix, old `PLUG-` prefix, an id outside the catalog, the card's `?code=` decoded by the core, and a `brand.prefixoCodigo` in the config that is ignored (R1)
 - `apps/web/test/data.test.ts` — a catalog id cannot start like a code
 - `apps/web/test/setup-code.test.tsx` — the share box: the `/pack?c=` link, copied on open, a new link on each change, the copy toasts and "Limpar" (R5, R10 to R13); `?setup=` leads to `/pack?c=` once, without adding and without a toast, keeping the other parameters (R14 to R16); the paste field: a valid code adds and clears the field, items already there give `toast.already`, an invalid code shows `import.bad` and stays (R8, R9, R17)
 

@@ -53,7 +53,7 @@ describe('manager content policy', () => {
   })
 
   test('the content policy origin is the site of the catalog the agent ships (a domain change must move SITE_ORIGIN too)', () => {
-    expect(new URL(config.marca.url).origin).toBe(SITE_ORIGIN)
+    expect(new URL(config.brand.url).origin).toBe(SITE_ORIGIN)
     expect(new URL(catalogJson.site).origin).toBe(SITE_ORIGIN)
   })
 })
@@ -95,7 +95,7 @@ describe('video thumbnails switch (drawer-and-media.md R27)', () => {
     for (const v of [false, 'true', 1, null]) expect(videoThumbnailsOn({ app: { videoThumbnails: v } }), String(v)).toBe(false)
     expect(videoThumbnailsOn({ app: { videoThumbnails: true } })).toBe(true)
     // The feed the agent keeps drops any other value, so the window and the policy read the same thing.
-    expect(sanitizeFeed({ versao: 1, app: { versao: '3.4.0', videoThumbnails: 'sim' as unknown as boolean } }).app).toEqual({ versao: '3.4.0' })
-    expect(sanitizeFeed({ versao: 1, app: { versao: '3.4.0', videoThumbnails: true } }).app).toEqual({ versao: '3.4.0', videoThumbnails: true })
+    expect(sanitizeFeed({ version: 1, app: { version: '3.4.0', videoThumbnails: 'sim' as unknown as boolean } }).app).toEqual({ version: '3.4.0' })
+    expect(sanitizeFeed({ version: 1, app: { version: '3.4.0', videoThumbnails: true } }).app).toEqual({ version: '3.4.0', videoThumbnails: true })
   })
 })

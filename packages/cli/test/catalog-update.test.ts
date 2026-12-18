@@ -57,7 +57,7 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
   it('a catalog that does not match app.json is not kept, and the message says why', async () => {
     // Blank is not set: the address is the site's, so the check runs.
     vi.stubEnv('SPECIALIST_CATALOG_URL', '  ')
-    for (const feed of [{ catalogo: { sha256: 'a'.repeat(64) } }, { versao: 1 }]) {
+    for (const feed of [{ catalog: { sha256: 'a'.repeat(64) } }, { version: 1 }]) {
       const asked = site(feed)
       const { res, log } = await update()
       expect(asked).toEqual([`${SITE}/catalog.json`, `${SITE}/app.json`])
@@ -71,7 +71,7 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
 
   it('a catalog that matches is saved, with no warning line', async () => {
     vi.stubEnv('SPECIALIST_CATALOG_URL', '')
-    const asked = site({ catalogo: { sha256: sha256(CATALOG_TEXT) } })
+    const asked = site({ catalog: { sha256: sha256(CATALOG_TEXT) } })
     const { res, log } = await update()
     expect(asked).toEqual([`${SITE}/catalog.json`, `${SITE}/app.json`])
     expect(res.source).toBe('cache')
@@ -84,7 +84,7 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
     vi.stubEnv('SPECIALIST_CATALOG_URL', '')
     const other = JSON.stringify({ ...JSON.parse(CATALOG_TEXT), site: 'https://outro.example' })
     const asked: string[] = []
-    vi.stubGlobal('fetch', vi.fn(async (url: string) => (asked.push(String(url)), new Response(String(url).endsWith('/app.json') ? JSON.stringify({ catalogo: { sha256: sha256(other) } }) : other))))
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (asked.push(String(url)), new Response(String(url).endsWith('/app.json') ? JSON.stringify({ catalog: { sha256: sha256(other) } }) : other))))
     const { res, log } = await update()
     expect(asked).toEqual([`${SITE}/catalog.json`])
     expect(res.source).not.toBe('cache')
@@ -96,7 +96,7 @@ describe('--update checks the catalog against the site feed (R11, R23)', () => {
 
   it('with SPECIALIST_CATALOG_URL the feed is not asked for, and a line before the download says so', async () => {
     vi.stubEnv('SPECIALIST_CATALOG_URL', 'https://catalog.example.test/catalog.json')
-    const asked = site({ catalogo: { sha256: 'a'.repeat(64) } })
+    const asked = site({ catalog: { sha256: 'a'.repeat(64) } })
     const { res, log } = await update()
     expect(asked).toEqual(['https://catalog.example.test/catalog.json'])
     expect(res.source).toBe('cache')

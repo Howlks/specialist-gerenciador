@@ -8,7 +8,7 @@ import { contactPhrase, esc, language, text, type LegalContext, type GeneratedPa
 export function securityPage(ctx: LegalContext): GeneratedPage {
   const { cfg } = ctx;
   const lang = language(ctx);
-  const n = esc(cfg.marca.nome);
+  const n = esc(cfg.brand.name);
   const checks = SECURITY_IDS.checks.map((id) => `<li><b>${esc(text("security.c." + id, lang))}.</b> ${esc(text("security.cd." + id, lang))}</li>`).join("\n");
   // Each warning with its general text and, under it, the per-level texts the drawer shows first (security.f.<id>.<level>).
   const levels = (id: string) =>
@@ -22,7 +22,7 @@ export function securityPage(ctx: LegalContext): GeneratedPage {
     })
     .join("\n");
   const seal = (k: string) => esc(text("security.b." + k, lang));
-  const repo = String(cfg.comunidade?.repositorio || "").trim();
+  const repo = String(cfg.community?.repository || "").trim();
   const code = /^https:\/\/\S+$/.test(repo) ? ` <a href="${esc(repo)}">${esc(repo.replace(/^https:\/\//, ""))}</a>` : "";
   if (lang === "en") {
     const body = `
@@ -76,7 +76,7 @@ ${notices}
 </ul>
 <p class="muted">Security contact in the standard format: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
 <p class="muted">This is a translation of the Portuguese page. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return { title: "Security", description: `How ${cfg.marca.nome} checks catalog projects and protects the people who install them.`, body };
+    return { title: "Security", description: `How ${cfg.brand.name} checks catalog projects and protects the people who install them.`, body };
   }
   const body = `
 <p>O ${n} junta projetos feitos por outras pessoas. Esta página explica, sem letra miúda, o que fazemos para você instalar com tranquilidade, o que a checagem automática olha e o que ela não consegue garantir.</p>
@@ -128,5 +128,5 @@ ${notices}
 <li>Se o problema estiver no código de um projeto do catálogo, avise também os autores dele no GitHub.</li>
 </ul>
 <p class="muted">Contato de segurança no formato padrão: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>`;
-  return { title: "Segurança", description: `Como o ${cfg.marca.nome} checa os projetos do catálogo e protege quem instala.`, body };
+  return { title: "Segurança", description: `Como o ${cfg.brand.name} checa os projetos do catálogo e protege quem instala.`, body };
 }

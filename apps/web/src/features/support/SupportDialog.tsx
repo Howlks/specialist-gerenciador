@@ -14,10 +14,10 @@ import s from './SupportDialog.module.css'
 export function Pix() {
   const T = useT()
   const notify = useToast()
-  const { apoio } = useConfig()
+  const { funding } = useConfig()
   const [qr, setQr] = useState('')
   const field = useRef<HTMLTextAreaElement>(null)
-  const code = pixPayload(apoio.pix)
+  const code = pixPayload(funding.pix)
   useEffect(() => {
     makeQR(code).then(setQr, () => setQr(''))
   }, [code])
@@ -31,7 +31,7 @@ export function Pix() {
         <Button size="sm" icon="copy" onClick={() => void copy(code, field.current).then((r) => notify(T.t(r === 'ok' ? 'copy.ok' : 'copy.sel')))}>
           {T.t('support.pixCopy')}
         </Button>
-        <span className="note">{T.t('support.pixKey', { x: apoio.pix.chave })}</span>
+        <span className="note">{T.t('support.pixKey', { x: funding.pix.key })}</span>
       </div>
     </div>
   )
@@ -40,25 +40,25 @@ export function Pix() {
 export function SupportDialog() {
   const T = useT()
   const { current, close } = useWindows()
-  const { apoio } = useConfig()
-  const gh: ReactNode = apoio.githubSponsors ? (
+  const { funding } = useConfig()
+  const gh: ReactNode = funding.githubSponsors ? (
     <>
-      <Button variant="pri" icon="heart" href={`https://github.com/sponsors/${encodeURIComponent(apoio.githubSponsors)}`} external>
+      <Button variant="pri" icon="heart" href={`https://github.com/sponsors/${encodeURIComponent(funding.githubSponsors)}`} external>
         {T.t('support.gh')}
       </Button>
       <p className="note">{T.t('support.ghNote')}</p>
     </>
   ) : null
-  const pix = apoio.pix.chave ? <Pix /> : null
+  const pix = funding.pix.key ? <Pix /> : null
   return (
     <Dialog open={current === 'support'} onClose={close} title={T.t('support.h')}>
       <p className="note">{T.t('support.note')}</p>
       <div className={s.body}>
         {T.en ? gh : pix}
         {T.en ? pix : gh}
-        {apoio.outros.map((o) => (
+        {funding.others.map((o) => (
           <Button key={o.url} icon="ext" href={o.url} external>
-            {o.nome || T.t('support.other')}
+            {o.name || T.t('support.other')}
           </Button>
         ))}
         <a className="link" href="/support" onClick={close}>

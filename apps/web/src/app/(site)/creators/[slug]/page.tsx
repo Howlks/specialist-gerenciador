@@ -18,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = creatorBySlug((await params).slug)
-  return page ? creatorMetadata(publicConfig().marca, page.slug, page.creator) : {}
+  return page ? creatorMetadata(publicConfig().brand, page.slug, page.creator) : {}
 }
 
 export default async function Page({ params }: Props) {

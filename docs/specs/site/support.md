@@ -7,7 +7,7 @@ Shows how to support the project: Pix with a QR code generated in the browser, G
 Today Pix and GitHub Sponsors are turned on in `data/config.json`; `outros` is empty.
 
 ## Rules
-R1. Everything comes from `apoio` in the config: `githubSponsors`, `pix` (`chave`, `nome`, `cidade`) and `outros` (only `https://` links; the others disappear).
+R1. Everything comes from `funding` in the config: `githubSponsors`, `pix` (`key`, `name`, `city`) and `others` (only `https://` links; the others disappear).
 R2. With no support turned on (`hasSupport` false), the header's "Apoiar" button and the banner at the end of "Como funciona" do not show.
 R3. The `/support` page always exists. What is not turned on shows as "em breve" ("Coming soon"), with no broken link.
 R4. `/support` is the only page where the text "em breve" can appear.
@@ -24,7 +24,7 @@ R14. The Pix key shows as text ("Chave Pix: …" ("Pix key: …")). The copy but
 R15. The window always carries the "Ver todas as formas de apoiar" ("See every way to support") link to `/support`. It only opens with some support turned on (R2), so it has no empty state.
 R16. An `outros` link with no name shows as "Outro jeito de apoiar" ("Another way to support"), on the page and in the window.
 R17. Affiliates on `/support`: "GPU na nuvem" ("Cloud GPU") in both languages; Amazon and the parts store only in Portuguese. With none, it shows "Nenhum programa de afiliado está ligado agora." ("No affiliate program is active right now.")
-R18. With the Amazon tag, the Amazon Associates line shows too ([trending-week.md](trending-week.md) R5). The affiliate notice is `en.avisoAfiliado` in English (if present), else `afiliados.aviso`, else the default text `affiliate.default`.
+R18. With the Amazon tag, the Amazon Associates line shows too ([trending-week.md](trending-week.md) R5). The affiliate notice is `en.affiliateNotice` in English (if present), else `affiliates.notice`, else the default text `affiliate.default`.
 R19. `/support` also shows "Outras formas de ajudar" ("Other ways to help") (star on the repository, `/setup` and the `CONTRIBUTING.md` of `v3`) and the link to the transparency page.
 R20. The Pix key must be a CPF or CNPJ (digits only), an e-mail, a `+55` phone or a random key (UUID), up to 77 characters; another value stops the build, and a CPF or CNPJ with dots, dash or slash gets an error that says to write the digits only. An empty key leaves Pix off.
 R21. The legal pages (transparency, terms and privacy) name only the support channels turned on here; with none, they say donations are not open yet (`site/legal-pages.md` R21).

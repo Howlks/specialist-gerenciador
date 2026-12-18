@@ -95,7 +95,7 @@ export function createDemoApi(): SaApi {
   return {
     boot: async () => {
       if (phase === 'reading' && !loading) loading = firstRun()
-      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), afiliados: {} } : demoFeed(autoLang), community: demoCommunity(), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
+      return { version: desktopPkg.version, os, demo: true, lang: lang(), autoLang, settings, catalog: cat, feed: scenario('clean') ? { ...demoFeed(autoLang), affiliates: {} } : demoFeed(autoLang), community: demoCommunity(), registry, state: state(), hw, usage, jobs: jobs.list(), paths, request: null, update, account: account.get() }
     },
     scan: async () => state(),
     check: async () => {

@@ -103,7 +103,7 @@ test("new entries go first and only the newest 200 stay (R4)", () => {
 const inputs = (items, seguranca = { conteudo: {} }) => ({
   catalogo: { version: 1, categories: {}, kinds: {}, environments: {}, prerequisites: {}, items, packs: [] },
   estatisticas: { atualizadoEm: DAY, repos: { "o/a": { stars: 900, push: DAY }, "o/b": { stars: 900, push: DAY, archived: true } } },
-  config: { marca: { nome: "SA" }, curadoria: { limiteEstrelas: 500 } },
+  config: { brand: { name: "SA" }, curation: { starThreshold: 500 } },
   seguranca,
   revisao: {},
 });

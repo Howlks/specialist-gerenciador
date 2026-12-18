@@ -19,11 +19,11 @@ const REPO = /^[\w.-]+\/[\w.-]+$/
 
 export function reportMetadata(item: Item, lang: Language): Metadata {
   const T = createTranslator(lang)
-  const marca = publicConfig().marca
-  const url = String(marca.url || '').replace(/\/$/, '')
+  const brand = publicConfig().brand
+  const url = String(brand.url || '').replace(/\/$/, '')
   const name = T.name(item)
   return {
-    title: `${T.t('security.rep.title', { n: name })} · ${marca.nome}`,
+    title: `${T.t('security.rep.title', { n: name })} · ${brand.name}`,
     description: T.t('security.rep.desc', { n: name }),
     alternates: url
       ? { canonical: `${url}${reportLink(item.id, lang)}`, languages: { 'pt-BR': `${url}${reportLink(item.id, 'pt')}`, en: `${url}${reportLink(item.id, 'en')}`, 'x-default': `${url}${reportLink(item.id, 'pt')}` } }
@@ -144,7 +144,7 @@ export function SecurityReport({ item, lang }: { item: Item; lang: Language }) {
   const T = createTranslator(lang)
   const other: Language = lang === 'en' ? 'pt' : 'en'
   return (
-    <LegalShell lang={lang} otherHref={reportLink(item.id, other)} brand={publicConfig().marca.nome}>
+    <LegalShell lang={lang} otherHref={reportLink(item.id, other)} brand={publicConfig().brand.name}>
       <h1 className={legal.title}>{T.t('security.rep.title', { n: T.name(item) })}</h1>
       <div className={s.report}>
         {item.security ? (
