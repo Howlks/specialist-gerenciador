@@ -27,6 +27,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
+- 2026-12-18 · English names, slice 15b: the tests' own helper names are English, which ends the English names work except the CI and GitHub names of slice 14 (`specs/planned/english-names.md` R30, R13c) · #380
 - 2026-12-18 · English names, slice 15a: English is canonical for the user docs, each with a `.pt-BR.md` copy next to it; the screenshots moved to `docs/screenshots/` with English names; the docs name the real buttons (`specs/planned/english-names.md` R30) · #379
 - 2026-12-18 · English names, slice 13c: the 3.2.0 MCP tool names (`achar_skills`, `carregar_skill`, `ativar_perfil`) are gone and answer `Unknown tool` (`specs/planned/english-names.md` R28) · #377 · 3.59.12
 - 2026-12-18 · English names, slice 13b: the 3.2.0 agent API is gone (old paths, cookie, header, `pronto` event, link actions, window parameters and storage keys), so a 3.2.0 agent no longer answers the site (`specs/planned/english-names.md` R28) · #376 · 3.59.11
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-18 · English names, slice 12a: the CLI's Portuguese commands and flags are gone with no alias (`instalar`, `--sim`, `--compacto`…); a typed one gets the normal unknown command or flag error (`specs/planned/english-names.md` R27) · #370 · 3.59.7
 - 2026-12-18 · English names, slice 11: the home folder file and folder names (`agent/`, `agent.json`, `current.json`, `windows.json`, `account/`, `trash/`, `library/manifest.json`…), the shared profile keys and ids, on specialist-context 3.0.0 with `contextCatalog` and `fromLibrarySeal` gone; an older install needs a reinstall (`specs/planned/english-names.md` R26) · #369 · 3.59.6
 - 2026-12-18 · English names, slice 10b: the keys left in the other data files (`courses.json` and its status values, `security.json`, `stats.json`, `maintenance.json`, `community.json`, `catalog/npm.json`) and the scripts' parameter names, with the newsletter baseline (`specs/planned/english-names.md` R25a) · #367 · 3.59.5
-- 2026-12-18 · The release-diff test turns off git's automatic maintenance, whose lock file could appear in a folder snapshot and failed the 3.59.4 release once · #366
