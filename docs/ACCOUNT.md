@@ -1,5 +1,7 @@
 # Account and sync (sign in with Google)
 
+*Em português: [ACCOUNT.pt-BR.md](ACCOUNT.pt-BR.md).*
+
 With the account connected, what the user picks on the site shows up in the manager on the computer, and what the manager installed shows up on the site. Everything lives in one file in the **app's hidden folder in the user's own Google Drive** (`appDataFolder`). There is no Specialist Agent server in between, no database of ours and no cost.
 
 ## What is saved

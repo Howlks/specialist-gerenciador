@@ -24,7 +24,7 @@ Specialist Agent is a free, open source package manager that fixes this, for Win
 
 Site and manager in Portuguese and English, with automatic switching.
 
-*Resumo em português no fim.*
+*Em português: [README.pt-BR.md](README.pt-BR.md).*
 
 ## Install
 
@@ -38,7 +38,7 @@ One command, the same way Claude Code is installed. No store, no administrator a
 
 The installer puts a small agent in your home folder, creates the shortcut and opens the manager in the browser, in its own window (in Chrome and Edge it can be installed as an app). The installers' code is in [apps/web/public](apps/web/public). To uninstall: `specialist-agent agent uninstall`.
 
-<p align="center"><img src="docs/capturas/pt-1-instalados.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
+<p align="center"><img src="docs/screenshots/en-1-installed.png" alt="The manager's Installed screen: plugins, mods, skills, connectors and programs with version, status and uses" width="760"></p>
 
 ## What it has
 
@@ -163,19 +163,3 @@ Specialist Agent is not the owner, author or maintainer of the listed projects. 
 ## License
 
 The code uses the [MIT](LICENSE) license. The catalog and the documentation use [CC BY 4.0](LICENSE-CONTENT.md). The Specialist Agent name and logos are not licensed ([BRAND.md](BRAND.md)). The fonts in `packages/brand/fonts` use the SIL Open Font License 1.1.
-
----
-
-## Em português
-
-**O problema:** skills, plugins e conectores MCP para agentes de IA estão espalhados por centenas de repositórios do GitHub, cada um com seu jeito de instalar, e nada mostra o que você tem instalado, o que está desatualizado, o que é seguro ou o que o agente carrega em toda sessão.
-
-O Specialist Agent é um gerenciador de pacotes de IA grátis, de código aberto e sem anúncios, para o Claude Code e para IA no seu computador, no Windows, no Mac e no Linux. Ele instala projetos famosos do GitHub (mods, skills, plugins, conectores MCP e programas) a partir de um catálogo com curadoria e packs prontos, confere o que roda no seu PC e deixa atualizar, ligar, desligar e remover tudo num gerenciador local que abre no navegador. O site e o gerenciador estão em português e em inglês.
-
-- Projetos do catálogo podem pôr o selo "Instalar com Specialist Agent" no README (`https://specialistagent.com.br/badge/install-pt.svg`); gere o trecho em [specialistagent.com.br/badge](https://specialistagent.com.br/badge).
-- Instalar: `irm https://specialistagent.com.br/install.ps1 | iex` (Windows) ou `curl -fsSL https://specialistagent.com.br/install.sh | sh` (Mac e Linux), ou `npx specialist-agent open` com Node.js.
-- Controle de contexto: `specialist-agent context` mostra o que o Claude Code, o Cursor e o Codex carregam em toda sessão e o custo em tokens; `library` tira itens do contexto (com um manifesto, nada é apagado) e `profile video|web|data|games` deixa ligado só o que a tarefa usa (`profile --restore` desfaz). O conector MCP traz `find_skills`, `load_skill` e `activate_profile`, e `mcp --compact` dá respostas curtas.
-- Engenharia reversa, análise de malware e ferramentas parecidas de uso duplo são marcadas como **uso avançado** e mostram um aviso de risco no site, no gerenciador e no terminal antes de instalar qualquer coisa.
-- Dúvidas e ideias: [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md). Contato: hello@howlks.com.
-- Apoio: Pix e GitHub Sponsors na página [Apoie](https://specialistagent.com.br/support). Links de afiliado são sempre sinalizados e nunca mudam a ordem do catálogo.
-- Licença: código em [MIT](LICENSE), catálogo e documentação em [CC BY 4.0](LICENSE-CONTENT.md); o nome e os logos não são licenciados ([BRAND.md](BRAND.md)). Não é afiliado à Anthropic.

@@ -2,7 +2,7 @@
 
 Thank you for wanting to help Specialist Agent. You can contribute without coding: suggesting a project for the catalog, sending a pack, reporting a bug or helping in [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). By taking part, you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
-*Resumo em português no fim.*
+*Em português: [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md).*
 
 ## Ways to help
 
@@ -12,7 +12,7 @@ Thank you for wanting to help Specialist Agent. You can contribute without codin
 | Request a feature or a pack that does not exist yet | Discussions > Ideas (Ideias until the rename) |
 | Suggest a GitHub project for the catalog | [Issue "Suggest a project · Sugerir um projeto"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=suggest-project.yml) |
 | Claim a catalog item I maintain | [Issue "Claim an item · Reivindicar um item"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=claim.yml) (see below) |
-| Send my setup to the community showcase | On the site, in **Meu setup (My setup) > Enviar para a vitrine** (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
+| Send my setup to the community showcase | On the site, with **Enviar meu pack** (Submit my pack), on the Community page or in your account (opens the [issue "Send a pack · Enviar um pack"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=pack.yml) already filled in) |
 | Report a bug | [Issue "Report a bug · Relatar um erro"](https://github.com/Howlks/specialist-gerenciador/issues/new?template=bug.yml) |
 | Report a security flaw | **Never in a public issue.** See [SECURITY.md](SECURITY.md) |
 | Change code or documentation | Pull request (see below) |
@@ -37,7 +37,7 @@ Support and affiliate links **never** change the order, the stars, the filters o
 
 ### Community packs
 
-1. Build the setup on the site and click **Enviar para a vitrine**.
+1. Build the setup on the site and click **Enviar meu pack** (Submit my pack).
 2. GitHub opens the form already with the `SA-` code and the items. Say what the pack is for and check the rule boxes.
 3. The issue is created with the `pack` label. When curation approves it, it gets the `approved` label (`aprovado` before the rename, which still counts) and the pack shows in the site's showcase with your GitHub user.
 4. If the text or the title changes after the approval, by someone other than the approver, the pack leaves the showcase until curation approves it again.
@@ -79,9 +79,3 @@ npm run typecheck  # checks the types
 ## License of contributions
 
 By contributing, you agree that your code enters under the [MIT](LICENSE) license and your text or catalog data under [CC BY 4.0](LICENSE-CONTENT.md), the same as the project. The Specialist Agent name and logos are not licensed ([BRAND.md](BRAND.md)).
-
----
-
-## Resumo em português
-
-Dúvidas e ideias vão para as [Discussions](https://github.com/Howlks/specialist-gerenciador/discussions). Sugira um projeto para o catálogo, mande um pack da comunidade, reivindique um item que você mantém ou relate um erro pelos formulários de issue (um robô lê o projeto sugerido, sem rodar nada, e comenta um rascunho de ficha; quem decide é a curadoria); falhas de segurança, só em particular (veja [SECURITY.md](SECURITY.md)). Projetos precisam de 500 estrelas ou mais, instruções de instalação para Windows ou Mac e licença clara; nada de pirataria, trapaça em jogo online, ataque a sistemas de outras pessoas ou malware. Ferramentas de uso duplo podem entrar como **uso avançado**, com aviso de risco em português e em inglês. Pull requests precisam passar no `npm test` e no `npm run typecheck`, seguir os Conventional Commits e ter a assinatura DCO (`git commit -s`). Só pessoas assinam commits: nada de ferramenta de IA como autora ou coautora. Um `fix` que muda código vem com um teste. Código entra como MIT; dados do catálogo e documentação, como CC BY 4.0.

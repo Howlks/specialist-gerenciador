@@ -1,5 +1,7 @@
 # Specialist Agent manager (Windows, Mac and Linux)
 
+*Em português: [APP.pt-BR.md](APP.pt-BR.md).*
+
 The manager is an AI package manager, in the style of game mod managers. It shows everything installed in Claude Code and on the computer, warns about what has an update, what was discontinued and what is stale, and lets you enable, disable, update and remove with one click.
 
 It has two parts:
@@ -80,7 +82,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 
 - **Roll back.** Before each update, the agent keeps the version in use of each item in `~/.specialist-agent/previous-versions.json` (up to 5 per item): the git commit (skills and folders), the npm version, the pip versions of the item's packages and the version of the plugin or program, together with the plan's `SA-` code. The **Voltar versão** (Roll back) button (in the item drawer) and the `specialist-agent rollback <id>` command show which version it goes to; the rollback only runs after confirmation in the window. Skills and folders go back with `git reset --keep <commit>` (it refuses if there is a local change, nothing is deleted), npm programs with `npm install -g pacote@versão`, pip packages with the kept versions. Plugins and system programs have no way to pin a version: the manager opens the version's page on GitHub for you to download.
 - **Skip a version.** In the drawer of an item with an update, **Ignorar a versão X** (Ignore version X) hides the warning until a version different from X comes out. **Voltar a avisar** (Notify me again) undoes it.
-- **What's new.** In the drawer and in each update in the **Fila** (Activity), **Novidades da versão** (What's new) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
+- **What's new.** In the drawer and in each update in the **Fila** (Activity), **O que mudou** (What changed) fetches the Release notes on GitHub (tag `v<versão>`, then `<versão>`) only when you open it. For items that update by commit, the compare link shows (`/compare/<antes>...<depois>`). The notes show as plain text.
 
 ### Agent self-update
 
@@ -99,7 +101,7 @@ Claude.ai has no API for another app to install, list or remove skills, plugins 
 - The manager builds one `.zip` per skill (the folder with `SKILL.md`, without `.git` or `node_modules`) in the `~/SpecialistAgent/Para a web` folder. For a plugin, it builds one `.zip` for each skill inside it.
 - The user uploads it once in Claude.ai, in **Customize › Skills › +**, with code execution on. It works on all plans.
 - The skill uploaded to Claude.ai also works in Claude Code sessions on the web.
-- To remove it, the user removes it in Claude.ai and clicks **Tirar da lista** (Remove from list) in the manager. After an update, **Gerar de novo** (Build again) and upload the new file.
+- To remove it, the user removes it in Claude.ai and clicks **Tirar da lista** (Remove from list) in the manager. After an update, **Enviar de novo** (Send again) and upload the new file.
 - Commands, agents and connectors of a plugin do not go by file. Connectors are added in Claude.ai in **Customize › Connectors**. In Claude Code on the web, the repository can carry the skills in `.claude/skills` and the connectors in `.mcp.json`; plugins declared in the repository are not installed by themselves in the cloud.
 - Teams (Team and Enterprise) have one more path: the organization owner syncs a plugin marketplace from GitHub (private repository) and chooses what is available or installed for everyone.
 
