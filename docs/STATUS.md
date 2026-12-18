@@ -27,7 +27,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-18 · Windows uninstall: the separate cmd that deletes the folders starts with a hidden console, so its waits no longer flash a `ping` window (`specs/core/cli-open-and-agent.md` R16) · #372
+- 2026-12-18 · Windows uninstall: the separate cmd that deletes the folders starts with a hidden console, so its waits no longer flash a `ping` window (`specs/core/cli-open-and-agent.md` R16) · #373
 - 2026-12-18 · English names, slice 12b: the user `SA_*` variables (`SA_NO_OPEN`, `SA_NO_START`, `SA_NO_INSTALL`, `SA_CONNECTOR_LIMIT`, `SA_CONNECTOR_PORT`, `SA_PACKAGE`, `SA_PROOF`, `SA_ISOLATION`) in the code and both installers; an old name is ignored (`specs/planned/english-names.md` R27) · #371 · 3.59.8
 - 2026-12-18 · English names, slice 12a: the CLI's Portuguese commands and flags are gone with no alias (`instalar`, `--sim`, `--compacto`…); a typed one gets the normal unknown command or flag error (`specs/planned/english-names.md` R27) · #370 · 3.59.7
 - 2026-12-18 · English names, slice 11: the home folder file and folder names (`agent/`, `agent.json`, `current.json`, `windows.json`, `account/`, `trash/`, `library/manifest.json`…), the shared profile keys and ids, on specialist-context 3.0.0 with `contextCatalog` and `fromLibrarySeal` gone; an older install needs a reinstall (`specs/planned/english-names.md` R26) · #369 · 3.59.6
