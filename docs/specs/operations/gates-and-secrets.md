@@ -29,7 +29,7 @@ R8a. `SA_YOUTUBE_API_KEY` (set on 2026-12-05): a YouTube Data API v3 key restric
 R9. `SPECIALIST_CATALOG_URL`: https address the terminal downloads the catalog from with `--update`.
 R10. `SPECIALIST_PRO_REPO` (format `dono/repositorio`), `SPECIALIST_PRO_URL` (`https:` only, like the catalog; any other scheme is ignored): repository and page of Pro.
 R11. `SA_HOME`: changes the agent's home folder. `SA_SEM_INSTALAR`: runs the agent from the package, without copying. The Pro folder is always at `~/.specialist-agent/pro`.
-R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode (with `ligada: true` in `data/maintenance.json`); the build step of "Publish site" sets it, and so does a local publish by hand.
+R12. `SA_NO_NET`: turns off the agent's network and skips the registry and OSV check of `scripts/security.mjs`; the install CI runs with it on. `MANUTENCAO=1`: applies maintenance mode (with `enabled: true` in `data/maintenance.json`); the build step of "Publish site" sets it, and so does a local publish by hand.
 R13. Installers: `SA_SITE`, `SA_PACOTE`, `SA_SEM_INICIO`, `SA_SEM_ABRIR`. `SA_NODE_PROPRIO` is no longer read: the installers always use their own Node (`site/installers.md` R3).
 R14. `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `ENABLE_TOOL_SEARCH`: read by the context controller, the same way the AIs themselves read them.
 

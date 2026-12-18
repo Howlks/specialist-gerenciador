@@ -349,22 +349,22 @@ test("videoQuery: optional text of 3 to 80 characters on an item, never on a pac
   assert.deepEqual(validateVideoQuery("abc", "item x"), []);
   assert.deepEqual(validateVideoQuery("a".repeat(80), "item x"), []);
   for (const bad of ["ab", "a".repeat(81), " padded", "two\nlines", 42, ""]) assert.equal(validateVideoQuery(bad, "item x").length, 1, JSON.stringify(bad));
-  const catalogo = read("data/catalog.json");
-  catalogo.items[0] = { ...catalogo.items[0], videoQuery: "ab" };
-  catalogo.items[1] = { ...catalogo.items[1], videoQuery: "termo bom" };
-  catalogo.packs[0] = { ...catalogo.packs[0], videoQuery: "termo" };
-  const errors = validateCatalog({ catalogo, estatisticas: read("data/stats.json") });
+  const catalog = read("data/catalog.json");
+  catalog.items[0] = { ...catalog.items[0], videoQuery: "ab" };
+  catalog.items[1] = { ...catalog.items[1], videoQuery: "termo bom" };
+  catalog.packs[0] = { ...catalog.packs[0], videoQuery: "termo" };
+  const errors = validateCatalog({ catalog, stats: read("data/stats.json") });
   assert.deepEqual(errors.filter((e) => e.includes("videoQuery")), [
-    `item ${catalogo.items[0].id}: "videoQuery" é um texto de 3 a 80 caracteres, sem quebra de linha nem espaço nas pontas`,
-    `pack ${catalogo.packs[0].id}: "videoQuery" vale só para itens`,
+    `item ${catalog.items[0].id}: "videoQuery" é um texto de 3 a 80 caracteres, sem quebra de linha nem espaço nas pontas`,
+    `pack ${catalog.packs[0].id}: "videoQuery" vale só para itens`,
   ]);
 });
 
 test("videoQuery stays out of the public catalog (catalog-format R4; video-suggestions R7)", () => {
-  const catalogo = read("data/catalog.json");
-  const target = catalogo.items[0];
-  catalogo.items[0] = { ...target, videoQuery: "termo de busca" };
-  const pub = buildPublicCatalog({ catalogo, estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} });
+  const catalog = read("data/catalog.json");
+  const target = catalog.items[0];
+  catalog.items[0] = { ...target, videoQuery: "termo de busca" };
+  const pub = buildPublicCatalog({ catalog, stats: read("data/stats.json"), config: read("data/config.json"), security: { repos: {} }, review: {} });
   const item = pub.items.find((i) => i.id === target.id);
   assert.ok(item);
   assert.ok(!("videoQuery" in item));

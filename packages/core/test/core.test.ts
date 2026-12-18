@@ -348,7 +348,7 @@ describe('core', () => {
       copy.items[0].i = { t: 'one', win, mac }
       if (os) copy.items[0].os = os
       else delete copy.items[0].os
-      return validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${copy.items[0].id}`))
+      return validateBuild({ catalog: copy, stats: null }).filter((e: string) => e.startsWith(`item ${copy.items[0].id}`))
     }
     eq(oneWith('', 'brew install x', { win: 0 }), [], 'one with only the Mac line passes when Windows is off')
     eq(oneWith('winget install x', '', { mac: 0, linux: 0 }), [], 'one with only the Windows line passes when Mac and Linux are off')
@@ -409,7 +409,7 @@ describe('core', () => {
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'newer.json') }).source, 'cache', 'usa a cópia baixada quando é mais nova')
     eq(loadCatalog({ path: basePath, cachePath: join(cacheDir, 'older.json') }).source, 'pacote', 'ignora cópia mais velha')
     ok(!!loadCatalog({ path: basePath, cachePath: join(cacheDir, 'broken.json') }).cacheProblem, 'cópia quebrada é avisada e ignorada')
-    // atualizadoEm is compared as a date: an offset or milliseconds do not change the instant.
+    // updatedAt is compared as a date: an offset or milliseconds do not change the instant.
     const at = (name: string, updatedAt: string) => (writeFileSync(join(cacheDir, name), JSON.stringify({ ...good, updatedAt })), join(cacheDir, name))
     const bundled = at('bundled.json', '2025-06-01T05:00:00Z')
     eq(loadCatalog({ path: bundled, cachePath: at('offset.json', '2025-06-01T03:00:00-03:00') }).source, 'cache', 'a later instant written with an offset is newer')

@@ -134,7 +134,7 @@ function SecurityPanel({ items }: { items: readonly Item[] }) {
   )
 }
 
-function courseText(c: PackCourse, field: 'titulo' | 'subtitulo' | 'nivel', en: boolean): string {
+function courseText(c: PackCourse, field: 'title' | 'subtitle' | 'level', en: boolean): string {
   return (en && c.en?.[field]) || c[field]
 }
 
@@ -151,9 +151,9 @@ function LearnPanel({ videos, courses }: { videos: ReturnType<typeof packVideos>
           <ul className={s.courses}>
             {courses.map((c) => (
               <li key={c.id}>
-                <b>{courseText(c, 'titulo', T.en)}</b>
-                {courseText(c, 'subtitulo', T.en) && <span className="note">{courseText(c, 'subtitulo', T.en)}</span>}
-                {courseText(c, 'nivel', T.en) && <span className={s.meta}>{courseText(c, 'nivel', T.en)}</span>}
+                <b>{courseText(c, 'title', T.en)}</b>
+                {courseText(c, 'subtitle', T.en) && <span className="note">{courseText(c, 'subtitle', T.en)}</span>}
+                {courseText(c, 'level', T.en) && <span className={s.meta}>{courseText(c, 'level', T.en)}</span>}
               </li>
             ))}
           </ul>

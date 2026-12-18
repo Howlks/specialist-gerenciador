@@ -160,9 +160,9 @@ export function usualPace(stars, created, previousRun) {
  * gain, so a manual rerun does not wipe the week. Returns { final, report }.
  */
 export function mergeStats(previousStats, added, contribs, repos, today) {
-  const final = { atualizadoEm: today, repos: {} };
+  const final = { updatedAt: today, repos: {} };
   const report = { subiram: [], arquivados: [], sumiram: [], renomeados: [], offPace: [] };
-  const sameDay = previousStats.atualizadoEm === today;
+  const sameDay = previousStats.updatedAt === today;
   repos.forEach((repo, i) => {
     const previousRepo = previousStats.repos?.[repo] || {};
     const n = added[repo];
@@ -185,7 +185,7 @@ export function mergeStats(previousStats, added, contribs, repos, today) {
     if (weekGain > 0) report.subiram.push([repo, weekGain]);
     const field = (key) => (n[key] !== undefined ? n[key] : previousRepo[key] ?? null);
     if (weekGain >= SPIKE_MIN) {
-      const pace = usualPace(previousRepo.stars, field("created"), previousStats.atualizadoEm);
+      const pace = usualPace(previousRepo.stars, field("created"), previousStats.updatedAt);
       if (pace !== null && weekGain >= SPIKE_FACTOR * pace) report.offPace.push([repo, weekGain, Math.round(pace)]);
     }
     final.repos[repo] = {

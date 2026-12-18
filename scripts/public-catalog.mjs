@@ -14,15 +14,15 @@ const readIfExists = (name, defaultValue) => (existsSync(join(DATA, name)) ? JSO
 
 
 // Security seal: build checks + code scan (data/security.json) + curation review.
-function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
-  const raw = seguranca.conteudo?.[item.repo] || null;
+function sealOf(item, s, { security, review, stats, limite }) {
+  const raw = security.repos?.[item.repo] || null;
   // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
   // reading's while none is released, with today's package findings (catalog-security R13, R20).
   const conteudo = shouldScan(item) ? sealContent(raw) : null;
-  const security = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), starThreshold: limite });
-  security.checkedAt = security.checkedAt || estatisticas.atualizadoEm || null;
-  security.findings = security.findings.map(({ trecho, linha, ...a }) => a);
-  return security;
+  const seal = buildSecurity({ item, stats: s, conteudo, revisao: review[item.id] || null, hoje: Date.parse(stats.updatedAt) || Date.now(), starThreshold: limite });
+  seal.checkedAt = seal.checkedAt || stats.updatedAt || null;
+  seal.findings = seal.findings.map(({ trecho, linha, ...a }) => a);
+  return seal;
 }
 
 // An item that the security analysis marks as risk becomes advanced use: in the manager and in the terminal it only installs
@@ -40,14 +40,14 @@ function gateRisk(item) {
 
 // `covers` is what readCovers found in apps/web/public/covers; without it, no pack gets a cover (pack-cover R3).
 // `added` is data/added.json; an id it does not have yet takes `today` (catalog-added-date R6).
-export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("security.json", { conteudo: {} }), revisao = readIfExists("security-review.json", {}), covers, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
+export function buildPublicCatalog({ catalog, stats, config, security = readIfExists("security.json", { repos: {} }), review = readIfExists("security-review.json", {}), covers, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
   const limite = config.curation?.starThreshold ?? 500;
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
   // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
-  const items = catalogo.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
-    const s = estatisticas.repos[item.repo] || {};
-    const tok = shouldScan(item) ? itemTok(item, seguranca.conteudo?.[item.repo]?.tokens) : undefined;
+  const items = catalog.items.map(({ tok: _handWritten, trending: _handTrending, toolsTok: _handTools, videoQuery: _curationOnly, added: _handAdded, ...item }) => {
+    const s = stats.repos[item.repo] || {};
+    const tok = shouldScan(item) ? itemTok(item, security.repos?.[item.repo]?.tokens) : undefined;
     return gateRisk({
       ...item,
       ...(tok !== undefined ? { tok } : {}),
@@ -68,7 +68,7 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
         language: s.language ?? null,
         size: s.size ?? null,
       },
-      security: sealOf(item, s, { seguranca, revisao, estatisticas, limite }),
+      security: sealOf(item, s, { security, review, stats, limite }),
     });
   });
   const atRisk = new Set(items.filter((m) => effectiveLevel(m.security) === "risk").map((m) => m.id));
@@ -90,18 +90,18 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
   return {
     name: config.brand.name,
     site: config.brand.url || null,
-    version: catalogo.version,
-    updatedAt: estatisticas.atualizadoEm,
+    version: catalog.version,
+    updatedAt: stats.updatedAt,
     starThreshold: config.curation?.starThreshold ?? 500,
-    categories: catalogo.categories,
-    kinds: catalogo.kinds,
-    environments: catalogo.environments,
-    prerequisites: catalogo.prerequisites,
-    prerequisiteInfo: catalogo.prerequisiteInfo || {},
-    themes: catalogo.themes || {},
-    levels: catalogo.levels || {},
-    en: catalogo.en || {},
+    categories: catalog.categories,
+    kinds: catalog.kinds,
+    environments: catalog.environments,
+    prerequisites: catalog.prerequisites,
+    prerequisiteInfo: catalog.prerequisiteInfo || {},
+    themes: catalog.themes || {},
+    levels: catalog.levels || {},
+    en: catalog.en || {},
     items,
-    packs: catalogo.packs.map((p) => withCover(noRisk(p))),
+    packs: catalog.packs.map((p) => withCover(noRisk(p))),
   };
 }

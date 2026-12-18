@@ -49,8 +49,8 @@ function worst(findings) {
 export function compare(before, now) {
   const diff = { seals: [], findings: [], itemsIn: [], itemsOut: [], packsIn: [], packsOut: [], archived: [], rising: [] };
   // The days the two counts of stars are from: a week apart only when "Update catalog" ran in both weeks.
-  diff.starsFrom = before.stats.atualizadoEm ?? null;
-  diff.starsTo = now.stats.atualizadoEm ?? null;
+  diff.starsFrom = before.stats.updatedAt ?? null;
+  diff.starsTo = now.stats.updatedAt ?? null;
   const was = new Map((before.catalog.items ?? []).map((item) => [item.id, item]));
   const is = new Map((now.catalog.items ?? []).map((item) => [item.id, item]));
   for (const entry of compareCatalogs(before.catalog, now.catalog, "")) {
@@ -161,7 +161,7 @@ function load(read, where) {
     }
   }
   try {
-    const catalog = buildPublicCatalog({ catalogo: data[FILES[0]], estatisticas: data[FILES[1]], config: data[FILES[2]], seguranca: data[FILES[3]], revisao: data[FILES[4]] });
+    const catalog = buildPublicCatalog({ catalog: data[FILES[0]], stats: data[FILES[1]], config: data[FILES[2]], security: data[FILES[3]], review: data[FILES[4]] });
     return { catalog, stats: data[FILES[1]], config: data[FILES[2]] };
   } catch (e) {
     throw new Error(`the data of ${where} does not build a catalog (${e.message})`);
@@ -224,8 +224,9 @@ function dataCommit(git) {
  */
 /**
  * `commit` itself when its catalog has the English envelope (`items`) and English values (the `levels` map of
- * english-names R23), its stats the English keys (a repository with `stars`, or none), its security record the
- * English seal (a record with `findings` or `checkedAt`, or none) and its config the English keys (`brand`, R24);
+ * english-names R23), its stats the English keys (`updatedAt`, and a repository with `stars` or none), its security
+ * record the English keys (`repos`, and a record with `findings` or `checkedAt` or none) and its config the English
+ * keys (`brand`, R24);
  * otherwise the first commit after it, on this branch's
  * own line, that has all of them (weekly-newsletter R6). Without one, `commit`.
  */
@@ -234,8 +235,10 @@ function sinceEnglishKeys(git, commit) {
     try {
       const names = namesAt(git, c);
       const read = (file) => JSON.parse(git(["show", `${c}:./${names.get(file) ?? file}`]));
-      const repos = Object.values(read("data/stats.json").repos ?? {});
-      const records = Object.values(read("data/security.json").conteudo ?? {});
+      const stats = read("data/stats.json");
+      const security = read("data/security.json");
+      const repos = Object.values(stats.repos ?? {});
+      const records = Object.values(security.repos ?? {});
       const catalog = read("data/catalog.json");
       const config = read("data/config.json");
       return (
@@ -244,6 +247,9 @@ function sinceEnglishKeys(git, commit) {
         typeof config.brand === "object" &&
         !!catalog.levels &&
         typeof catalog.levels === "object" &&
+        typeof stats.updatedAt === "string" &&
+        !!security.repos &&
+        typeof security.repos === "object" &&
         (!repos.length || repos.some((r) => Number.isInteger(r?.stars))) &&
         (!records.length || records.some((r) => Array.isArray(r?.findings) || typeof r?.checkedAt === "string"))
       );

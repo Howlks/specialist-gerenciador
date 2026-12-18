@@ -12,7 +12,7 @@ import s from './Community.module.css'
 export function CommunityGrid({ packs }: { packs: readonly CommunityPack[] }) {
   return (
     <div className={s.grid}>
-      {packs.map((p) => <CommunityCard key={p.numero || p.url} pack={p} />)}
+      {packs.map((p) => <CommunityCard key={p.number || p.url} pack={p} />)}
     </div>
   )
 }
@@ -20,22 +20,22 @@ export function CommunityGrid({ packs }: { packs: readonly CommunityPack[] }) {
 function CommunityCard({ pack }: { pack: CommunityPack }) {
   const T = useT()
   const { add } = useSetupActions()
-  const items = pack.itens.flatMap((id) => itemById(id) ?? [])
+  const items = pack.items.flatMap((id) => itemById(id) ?? [])
   return (
     <article className={s.pack}>
-      <h3>{pack.titulo}</h3>
+      <h3>{pack.title}</h3>
       <div className={s.author}>
-        {pack.autor.avatar && <img src={avatarSrc(pack.autor.avatar, 44)} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
+        {pack.author.avatar && <img src={avatarSrc(pack.author.avatar, 44)} alt="" width={22} height={22} loading="lazy" referrerPolicy="no-referrer" />}
         <span>
-          {pack.autor.login && T.t('comm.by', { x: pack.autor.login })}
-          {pack.criadoEm && ` · ${T.data(pack.criadoEm)}`}
+          {pack.author.login && T.t('comm.by', { x: pack.author.login })}
+          {pack.createdAt && ` · ${T.data(pack.createdAt)}`}
         </span>
       </div>
       <div className={s.mini}>
         {items.map((m) => <span key={m.id}>{T.name(m)}</span>)}
       </div>
       <div className={s.actions}>
-        <Button size="sm" variant="pri" icon="plug" onClick={() => add(pack.itens, pack.titulo)}>
+        <Button size="sm" variant="pri" icon="plug" onClick={() => add(pack.items, pack.title)}>
           {T.t('comm.use')}
         </Button>
         <a className="link" href={pack.url} target="_blank" rel="noopener">

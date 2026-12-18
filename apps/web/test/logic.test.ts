@@ -317,14 +317,14 @@ describe('community', () => {
   it('in the browser, only packs with catalog items and GitHub links', () => {
     const list = readCommunity({
       packs: [
-        { numero: 1, titulo: 'Bom', autor: { login: 'a', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' }, url: 'https://github.com/x/y/issues/1', criadoEm: '2026-11-01', itens: ['ollama', 'nao-existe'] },
-        { numero: 2, titulo: 'Sem itens', url: 'https://github.com/x/y/issues/2', itens: ['nao-existe'] },
-        { numero: 3, titulo: 'Link ruim', url: 'javascript:alert(1)', itens: ['ollama'] },
-        { numero: 4, titulo: 'Avatar ruim', autor: { login: 'b', avatar: 'https://evil.example/a.png' }, url: 'https://github.com/x/y/issues/4', itens: ['ollama'] },
+        { number: 1, title: 'Bom', author: { login: 'a', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' }, url: 'https://github.com/x/y/issues/1', createdAt: '2026-11-01', items: ['ollama', 'nao-existe'] },
+        { number: 2, title: 'Sem itens', url: 'https://github.com/x/y/issues/2', items: ['nao-existe'] },
+        { number: 3, title: 'Link ruim', url: 'javascript:alert(1)', items: ['ollama'] },
+        { number: 4, title: 'Avatar ruim', author: { login: 'b', avatar: 'https://evil.example/a.png' }, url: 'https://github.com/x/y/issues/4', items: ['ollama'] },
       ],
     })
-    expect(list.map((p) => p.numero)).toEqual([1, 4])
-    expect(list[0].itens).toEqual(['ollama'])
-    expect(list[1].autor.avatar).toBe('')
+    expect(list.map((p) => p.number)).toEqual([1, 4])
+    expect(list[0].items).toEqual(['ollama'])
+    expect(list[1].author.avatar).toBe('')
   })
 })

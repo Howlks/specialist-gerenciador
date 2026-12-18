@@ -11,7 +11,7 @@ import { TEXTS } from '@/lib/i18n/texts'
 import { SECURITY_IDS } from '@/lib/i18n/security-ids'
 
 const cfg = config as unknown as LegalConfig
-const ctx = (lang: 'pt' | 'en', extra: Partial<LegalConfig> = {}, cursos: { checkout?: string }[] = []) => ({ cfg: { ...cfg, ...extra }, lang, cursos })
+const ctx = (lang: 'pt' | 'en', extra: Partial<LegalConfig> = {}, courses: { checkout?: string }[] = []) => ({ cfg: { ...cfg, ...extra }, lang, courses })
 const numbers = (html: string) => [...html.matchAll(/<h2(?: id="[\w-]+")?>(\d+)\. /g)].map((m) => Number(m[1]))
 const PIX = { funding: { githubSponsors: '', pix: { key: 'apoio@example.org' } } }
 const SPONSORS_AND_PIX = { funding: { githubSponsors: 'someone', pix: { key: 'apoio@example.org' } } }

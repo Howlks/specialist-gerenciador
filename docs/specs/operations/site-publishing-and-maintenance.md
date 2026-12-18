@@ -4,7 +4,7 @@
 
 ## What it does
 
-The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br` (this repository's custom domain since 2026-12-03, HTTPS enforced; `docs/PUBLISHING.md`, "Move the domain"). The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Maintenance has been off since 2026-12-04 (`data/maintenance.json:2` has `ligada: false`), so every publish goes out as the full site.
+The site is exported as static pages in `apps/web/out` and published to the `gh-pages` branch, which GitHub Pages serves at `specialistagent.com.br` (this repository's custom domain since 2026-12-03, HTTPS enforced; `docs/PUBLISHING.md`, "Move the domain"). The build ends with maintenance mode, which can replace the pages with a notice before publishing. The rules of the mode are in [site/maintenance-mode.md](../site/maintenance-mode.md). Maintenance has been off since 2026-12-04 (`data/maintenance.json:2` has `enabled: false`), so every publish goes out as the full site.
 
 ## Rules
 
@@ -19,7 +19,7 @@ R5. `npm run build && npm run publish-site`. The script checks the four files an
 R6. Each publish is a new commit on `gh-pages`. A site equal to the published one: it does nothing.
 
 **Build**
-R11. `npm run build` runs, in this order: `scripts/data.mjs`, the `apps/web` build (with `postbuild`) and `scripts/maintenance.mjs`. The mode acts only with `ligada: true` and `MANUTENCAO=1`, which only the build step of "Publish site" sets (R3): Validate, the `testar` job of "Release" and `npm test` build and test the real site. When it acts, every `.html` in `apps/web/out` except the legal pages becomes the notice, `404.html` included; when it does not act, the script exits with 0 without touching anything.
+R11. `npm run build` runs, in this order: `scripts/data.mjs`, the `apps/web` build (with `postbuild`) and `scripts/maintenance.mjs`. The mode acts only with `enabled: true` and `MANUTENCAO=1`, which only the build step of "Publish site" sets (R3): Validate, the `testar` job of "Release" and `npm test` build and test the real site. When it acts, every `.html` in `apps/web/out` except the legal pages becomes the notice, `404.html` included; when it does not act, the script exits with 0 without touching anything.
 
 **Edge cases**
 R12. An Action called by another one accepts the `tag` input and checks it out. "Release" passes the tag of the new version, which its own job created: the site goes out from the tag, not from the branch. Empty (push, "Run workflow", after another workflow) it checks out the run's commit. The input was `ref`; it is named for what it carries, and CodeQL no longer takes it for a pull request's head (its heuristic flags a checkout from a field named like `ref`, `head` or `branch` in a workflow that `workflow_run` starts).

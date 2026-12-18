@@ -32,8 +32,8 @@ const FAKE: Item[] = [
   { ...F!, repo: 'carla/zeta', claim: undefined },
 ]
 const PACKS: CommunityPack[] = [
-  { numero: 9, titulo: 'Pack da Ana', autor: { login: 'ANA-dev', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/9', criadoEm: '2026-11-15', itens: [A!.id, C!.id] },
-  { numero: 8, titulo: 'Pack do Bruno', autor: { login: 'bruno', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/8', criadoEm: '2026-11-10', itens: [E!.id] },
+  { number: 9, title: 'Pack da Ana', author: { login: 'ANA-dev', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/9', createdAt: '2026-11-15', items: [A!.id, C!.id] },
+  { number: 8, title: 'Pack do Bruno', author: { login: 'bruno', avatar: '' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/8', createdAt: '2026-11-10', items: [E!.id] },
 ]
 
 const section = () => screen.getByRole('region', { name: 'Seus projetos e packs' })

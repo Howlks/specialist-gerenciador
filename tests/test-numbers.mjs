@@ -43,7 +43,7 @@ function folder(t, files = {}) {
   mkdirSync(join(root, "data"));
   const all = {
     "data/catalog.json": JSON.stringify({ items: [{}, {}, {}], packs: [{}, {}] }),
-    "data/community.json": JSON.stringify({ versao: 1, packs: [{}] }),
+    "data/community.json": JSON.stringify({ version: 1, packs: [{}] }),
     ...files,
   };
   for (const [path, text] of Object.entries(all)) if (text !== null) writeFileSync(join(root, path), text);

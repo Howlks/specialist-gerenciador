@@ -633,10 +633,10 @@ const joinPackages = (...lists) => {
 // Packages to check per repository: those of the install commands of every catalog item of the repository plus those
 // of its scanned files. With `only`, the repositories of the selected items. A repository whose record still carries
 // package findings is visited even when it no longer cites any package, so the check drops those findings.
-export function packagesByRepo(itens, conteudo = {}, only = null) {
+export function packagesByRepo(itens, repos = {}, only = null) {
   const byRepo = new Map();
   for (const repo of new Set(itens.filter((m) => !only || only.has(m.id)).map((m) => m.repo))) {
-    const record = conteudo[repo];
+    const record = repos[repo];
     const list = joinPackages(...itens.filter((m) => m.repo === repo).map(itemPackages), record?.pacotes || []);
     if (list.length || (record?.findings || []).some((a) => a.package)) byRepo.set(repo, list);
   }
@@ -793,20 +793,20 @@ export function shouldSkip(before, head, { rules, force = false }) {
  * repository has an official catalog item; the `release` commits of its items' reviews no longer held) and returns the
  * log lines: `liberado` for a commit just released, `retido` for a held one with the findings that hold it.
  */
-export function releaseAll(conteudo, itens, { today, revisao = {} }) {
+export function releaseAll(repos, itens, { today, review = {} }) {
   const out = {};
   const log = [];
-  for (const repo of Object.keys(conteudo)) {
+  for (const repo of Object.keys(repos)) {
     const mine = itens.filter((m) => m.repo === repo);
     const official = mine.some((m) => m.official);
-    const reviewed = mine.flatMap((m) => [].concat(revisao[m.id]?.release || []));
-    const before = conteudo[repo]?.released?.commit;
-    out[repo] = releaseRecord(conteudo[repo], { today, official, reviewed });
+    const reviewed = mine.flatMap((m) => [].concat(review[m.id]?.release || []));
+    const before = repos[repo]?.released?.commit;
+    out[repo] = releaseRecord(repos[repo], { today, official, reviewed });
     const after = out[repo]?.released?.commit;
     if (after && after !== before) log.push(`>  ${repo} · liberado ${after.slice(0, 7)}`);
     for (const h of heldCommits(out[repo], { reviewed })) log.push(`>  ${repo} · retido ${h.commit.slice(0, 7)} (${h.findings.map((a) => `${a.id} ${a.file || ""}`.trim()).join(", ")})`);
   }
-  return { conteudo: out, log };
+  return { repos: out, log };
 }
 
 /**

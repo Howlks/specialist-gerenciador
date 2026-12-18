@@ -29,45 +29,45 @@ const secretConfig = {
 }
 
 describe('data build', () => {
-  const data = generateData({ catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config, cursos: read('data/courses.json'), covers: readCovers(), agora: new Date('2026-12-12T12:00:00Z') })
+  const data = generateData({ catalog: read('data/catalog.json'), stats: read('data/stats.json'), config, courses: read('data/courses.json'), covers: readCovers(), now: new Date('2026-12-12T12:00:00Z') })
   it('catalog with every item and pack, equal to catalog/catalog.json', () => {
-    expect(data.catalogo.items).toHaveLength(read('data/catalog.json').items.length)
-    expect(data.catalogo.packs).toHaveLength(read('data/catalog.json').packs.length)
-    expect(data.catalogo).toEqual(read('catalog/catalog.json'))
+    expect(data.catalog.items).toHaveLength(read('data/catalog.json').items.length)
+    expect(data.catalog.packs).toHaveLength(read('data/catalog.json').packs.length)
+    expect(data.catalog).toEqual(read('catalog/catalog.json'))
   })
   it('stops on an inconsistent catalog', () => {
-    const catalogo = read('data/catalog.json')
-    catalogo.packs[0].mods.push('nao-existe')
-    expect(() => generateData({ catalogo, estatisticas: read('data/stats.json'), config })).toThrow(/não existe/)
+    const catalog = read('data/catalog.json')
+    catalog.packs[0].mods.push('nao-existe')
+    expect(() => generateData({ catalog, stats: read('data/stats.json'), config })).toThrow(/não existe/)
   })
   it('stops when the public catalog fails the core validation, the one a downloaded catalog goes through', () => {
-    const catalogo = read('data/catalog.json')
-    const pip = catalogo.items.findIndex((m: { i: { t: string } }) => m.i.t === 'pip')
-    catalogo.items[pip].i = { t: 'pip', dir: '../x', pkgs: 'a' }
+    const catalog = read('data/catalog.json')
+    const pip = catalog.items.findIndex((m: { i: { t: string } }) => m.i.t === 'pip')
+    catalog.items[pip].i = { t: 'pip', dir: '../x', pkgs: 'a' }
     // The build validation alone accepts it: only the core refuses a dir outside the folder.
-    expect(validateCatalog({ catalogo, estatisticas: read('data/stats.json') })).toEqual([])
-    expect(() => generateData({ catalogo, estatisticas: read('data/stats.json'), config })).toThrow(/validação do core\): item \d+ \([^)]+\): pasta ou pacotes inválidos/)
+    expect(validateCatalog({ catalog, stats: read('data/stats.json') })).toEqual([])
+    expect(() => generateData({ catalog, stats: read('data/stats.json'), config })).toThrow(/validação do core\): item \d+ \([^)]+\): pasta ou pacotes inválidos/)
   })
   it('advanced use: the notice must come in both languages', () => {
-    const catalogo = read('data/catalog.json')
-    const frida = catalogo.items.find((m: { id: string }) => m.id === 'frida')
+    const catalog = read('data/catalog.json')
+    const frida = catalog.items.find((m: { id: string }) => m.id === 'frida')
     delete frida.en.risk
-    const ollama = catalogo.items.find((m: { id: string }) => m.id === 'ollama')
+    const ollama = catalog.items.find((m: { id: string }) => m.id === 'ollama')
     ollama.risk = 'Um aviso sem a marca de uso avançado.'
-    catalogo.packs[0].advanced = 1
+    catalog.packs[0].advanced = 1
     let error = ''
     try {
-      generateData({ catalogo, estatisticas: read('data/stats.json'), config })
+      generateData({ catalog, stats: read('data/stats.json'), config })
     } catch (e) {
       error = String((e as Error).message)
     }
     expect(error).toContain('item frida: falta "en.risk"')
     expect(error).toContain('item ollama: "risk" só vale com "advanced": 1')
-    expect(error).toContain(`pack ${catalogo.packs[0].id}: uso avançado sem o aviso "risk"`)
+    expect(error).toContain(`pack ${catalog.packs[0].id}: uso avançado sem o aviso "risk"`)
   })
   it('app feed: the sha256 of the catalog text, the one written to catalog/catalog.json and served at /catalog.json (R7)', () => {
     const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
-    expect(data.app.catalog).toEqual({ sha256: sha256(JSON.stringify(data.catalogo, null, 1) + '\n') })
+    expect(data.app.catalog).toEqual({ sha256: sha256(JSON.stringify(data.catalog, null, 1) + '\n') })
     // The files the data build wrote before the tests: the feed names the catalog next to it, as the site route serves it
     // (the same text on any line ending of the checkout).
     const served = JSON.stringify(JSON.parse(readFileSync(join(ROOT, 'catalog/catalog.json'), 'utf8')), null, 1) + '\n'
@@ -84,7 +84,7 @@ describe('data build', () => {
       expect(buildAppFeed({ config: { app: { version: '3.3.0', agent } } }).app.agent).toEqual(agent)
       expect(buildPublicConfig({ app: { version: '3.3.0', agent } }).app.agent).toEqual(agent)
     }
-    const fake = buildAppFeed({ agora: new Date('2026-11-01T12:00:00Z'), config: secretConfig })
+    const fake = buildAppFeed({ now: new Date('2026-11-01T12:00:00Z'), config: secretConfig })
     const text = JSON.stringify(fake)
     expect(fake.funding.hasPix).toBe(true)
     for (const s of [...Object.values(SECRETS), 'chave-secreta', 'anuncie@exemplo.com', 'pro.example', 'a.example']) expect(text).not.toContain(s)
@@ -102,18 +102,18 @@ describe('data build', () => {
     expect(githubOf(null)).toEqual({})
   })
   it('courses: only public fields, no paid video or PDF', () => {
-    const fields = ['id', 'status', 'titulo', 'subtitulo', 'nivel', 'duracao', 'preco', 'checkout', 'certificado', 'gratis', 'en', 'packs', 'modulos']
-    expect(data.cursos.cursos.every((c: object) => Object.keys(c).every((k) => fields.includes(k)))).toBe(true)
-    const fakes = buildPublicCourses({ cursos: [{ id: 't', status: 'aberto', titulo: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modulos: [{ titulo: 'M', aulas: [{ titulo: 'Paga', previa: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { titulo: 'Prévia', previa: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
+    const fields = ['id', 'status', 'title', 'subtitle', 'level', 'duration', 'price', 'checkout', 'certificate', 'free', 'en', 'packs', 'modules']
+    expect(data.courses.courses.every((c: object) => Object.keys(c).every((k) => fields.includes(k)))).toBe(true)
+    const fakes = buildPublicCourses({ courses: [{ id: 't', status: 'open', title: 'C', checkout: 'http://inseguro.example', notaInterna: 'segredo', modules: [{ title: 'M', lessons: [{ title: 'Paga', preview: false, video: 'SECRETVID01', pdf: 'a.pdf' }, { title: 'Prévia', preview: true, video: 'https://youtu.be/PREVIEW0001' }] }] }] })
     const t = JSON.stringify(fakes)
     expect(t).not.toMatch(/SECRETVID01|a\.pdf|segredo/)
-    expect(fakes.cursos[0].modulos[0].aulas[1].video).toBe('PREVIEW0001')
-    expect(fakes.cursos[0].checkout).toBe('')
+    expect(fakes.courses[0].modules[0].lessons[1].video).toBe('PREVIEW0001')
+    expect(fakes.courses[0].checkout).toBe('')
     expect(validateCourses({}).length).toBe(1)
-    expect(fakes.cursos[0]).not.toHaveProperty('packs')
+    expect(fakes.courses[0]).not.toHaveProperty('packs')
   })
   it('courses: packs[] must name catalog packs, with no repeats, and goes to the public file (pack-page.md R5)', () => {
-    const course = (packs: unknown) => ({ cursos: [{ id: 'c', status: 'aberto', titulo: 'C', packs, modulos: [{ titulo: 'M', aulas: [{ titulo: 'A' }] }] }] })
+    const course = (packs: unknown) => ({ courses: [{ id: 'c', status: 'open', title: 'C', packs, modules: [{ title: 'M', lessons: [{ title: 'A' }] }] }] })
     const ids = ['agencia', 'dev']
     expect(validateCourses(course(['agencia', 'dev']), ids)).toEqual([])
     expect(validateCourses(course(undefined), ids)).toEqual([])
@@ -121,12 +121,12 @@ describe('data build', () => {
     expect(validateCourses(course(['agencia', 'agencia']), ids)).toEqual(['curso c: o pack "agencia" está repetido'])
     expect(validateCourses(course('agencia'), ids)).toEqual(['curso c: "packs" precisa ser uma lista de ids de packs'])
     expect(validateCourses(course([1]), ids).length).toBe(1)
-    expect(buildPublicCourses(course(['agencia'])).cursos[0].packs).toEqual(['agencia'])
-    expect(buildPublicCourses(course([])).cursos[0]).not.toHaveProperty('packs')
+    expect(buildPublicCourses(course(['agencia'])).courses[0].packs).toEqual(['agencia'])
+    expect(buildPublicCourses(course([])).courses[0]).not.toHaveProperty('packs')
     // The build stops on a course that cites a pack outside the catalog.
-    const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config, agora: new Date('2026-12-12T12:00:00Z') }
-    expect(() => generateData({ ...inputs, cursos: course(['nao-existe']) })).toThrow(/o pack "nao-existe" não existe no catálogo/)
-    expect(generateData({ ...inputs, cursos: course([read('data/catalog.json').packs[0].id]) }).cursos.cursos[0].packs).toEqual([read('data/catalog.json').packs[0].id])
+    const inputs = { catalog: read('data/catalog.json'), stats: read('data/stats.json'), config, now: new Date('2026-12-12T12:00:00Z') }
+    expect(() => generateData({ ...inputs, courses: course(['nao-existe']) })).toThrow(/o pack "nao-existe" não existe no catálogo/)
+    expect(generateData({ ...inputs, courses: course([read('data/catalog.json').packs[0].id]) }).courses.courses[0].packs).toEqual([read('data/catalog.json').packs[0].id])
     expect(youTubeId('javascript:alert(1)')).toBe('')
   })
   it('refuses the Supabase secret key', () => {
@@ -142,18 +142,18 @@ describe('data build', () => {
     expect(pix('123.456.789-09')[0]).toContain('digits only')
     expect(pix('12.345.678/0001-95')[0]).toContain('CNPJ')
     expect(checkSupportConfig(undefined)).toEqual([])
-    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { funding: { pix: { key: 'fulano' } } } }
+    const base = { catalog: { items: [], packs: [] }, stats: {}, config: { funding: { pix: { key: 'fulano' } } } }
     expect(() => generateData(base as never)).toThrow(/funding\.pix\.key/)
   })
   it('a course for sale or Pro turned on needs a CNPJ; with none, the build stops (legal-pages R28)', () => {
-    const sale = { versao: 1, cursos: [{ id: 'c1', checkout: 'https://pay.example' }, { id: 'c2', checkout: '' }] }
+    const sale = { version: 1, courses: [{ id: 'c1', checkout: 'https://pay.example' }, { id: 'c2', checkout: '' }] }
     expect(checkSalesConfig({ owner: { cnpj: '' } }, sale)).toEqual([expect.stringContaining('course c1')])
     expect(checkSalesConfig({ pro: { enabled: true } }, undefined)).toEqual([expect.stringContaining('pro.enabled')])
     expect(checkSalesConfig({ owner: { cnpj: '12345678000195' }, pro: { enabled: true } }, sale)).toEqual([])
-    expect(checkSalesConfig({ pro: { enabled: false } }, { versao: 1, cursos: [{ id: 'c2' }] })).toEqual([])
+    expect(checkSalesConfig({ pro: { enabled: false } }, { version: 1, courses: [{ id: 'c2' }] })).toEqual([])
     // The real data sells nothing.
     expect(checkSalesConfig(read('data/config.json'), read('data/courses.json'))).toEqual([])
-    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { pro: { enabled: true } } }
+    const base = { catalog: { items: [], packs: [] }, stats: {}, config: { pro: { enabled: true } } }
     expect(() => generateData(base as never)).toThrow(/pro\.enabled/)
   })
   it('a Pix name over 25 characters or a city over 15 stops the build instead of being cut (support R6)', () => {
@@ -163,7 +163,7 @@ describe('data build', () => {
     expect(checkPixFields({ pix: { name: 'José Antônio da Conceição', city: 'São Paulo' } })).toEqual([])
     expect(checkPixFields(undefined)).toEqual([])
     expect(checkPixFields(read('data/config.json').funding)).toEqual([])
-    const base = { catalogo: { items: [], packs: [] }, estatisticas: {}, config: { funding: { pix: { key: 'apoio@example.org', name: 'Herbert Vicente Cotta Julio' } } } }
+    const base = { catalog: { items: [], packs: [] }, stats: {}, config: { funding: { pix: { key: 'apoio@example.org', name: 'Herbert Vicente Cotta Julio' } } } }
     expect(() => generateData(base as never)).toThrow(/funding\.pix\.name/)
   })
   it('npm: only version 3 or newer counts; without internet it is "not published"', async () => {
@@ -224,7 +224,7 @@ describe('data build', () => {
       { login: 'renovate', avatar_url: `${A}4?v=4`, type: 'Bot' },
       { login: 'ana', avatar_url: 'https://evil.example/a.png', type: 'User' },
     ]
-    const packs = [{ autor: { login: 'herbertjulio', avatar: `${A}1` } }, { autor: { login: 'maria', avatar: `${A}9` } }, { autor: { login: '' } }, { autor: { login: 'bad login' } }]
+    const packs = [{ author: { login: 'herbertjulio', avatar: `${A}1` } }, { author: { login: 'maria', avatar: `${A}9` } }, { author: { login: '' } }, { author: { login: 'bad login' } }]
     expect(mergeContributors(code, packs)).toEqual([
       { login: 'HerbertJulio', avatar: `${A}1?v=4`, roles: ['code', 'pack'] },
       { login: 'ana', avatar: '', roles: ['code'] },
@@ -239,18 +239,18 @@ describe('data build', () => {
       }) as unknown as typeof fetch
     // Only the packs the showcase shows count: a title, a github.com address and an item still in the catalog.
     const ids = new Set(['ollama'])
-    const shown = (login: string, extra: Record<string, unknown> = {}) => ({ titulo: 'Meu pack', url: 'https://github.com/Howlks/specialist-gerenciador/issues/1', itens: ['ollama'], autor: { login, avatar: `${A}9` }, ...extra })
+    const shown = (login: string, extra: Record<string, unknown> = {}) => ({ title: 'Meu pack', url: 'https://github.com/Howlks/specialist-gerenciador/issues/1', items: ['ollama'], author: { login, avatar: `${A}9` }, ...extra })
     const community = {
       packs: [
         shown('herbertjulio'),
         shown('maria'),
-        shown('gone', { itens: ['left-the-catalog'] }),
-        shown('no-title', { titulo: undefined }),
+        shown('gone', { items: ['left-the-catalog'] }),
+        shown('no-title', { title: undefined }),
         shown('elsewhere', { url: 'https://evil.example/issues/1' }),
-        shown('no-items', { itens: 'ollama' }),
+        shown('no-items', { items: 'ollama' }),
       ],
     }
-    expect(shownPacks(community.packs, ids).map((p: { autor: { login: string } }) => p.autor.login)).toEqual(['herbertjulio', 'maria'])
+    expect(shownPacks(community.packs, ids).map((p: { author: { login: string } }) => p.author.login)).toEqual(['herbertjulio', 'maria'])
     expect(shownPacks(undefined, ids)).toEqual([])
     expect(await contributorList(reply(200, code), 5000, PRODUCT_REPO, community, ids)).toHaveLength(3)
     expect(asked[0]![0]).toBe('https://api.github.com/repos/Howlks/specialist-gerenciador/contributors?per_page=100')
@@ -300,7 +300,7 @@ describe('data build', () => {
 
 describe('config sent to the browser', () => {
   it('never carries the responsible party or the course keys', () => {
-    const publicJson = JSON.stringify(buildPublicConfig(secretConfig, { versao: '3.0.0' }))
+    const publicJson = JSON.stringify(buildPublicConfig(secretConfig, { version: '3.0.0' }))
     for (const s of Object.values(SECRETS)) expect(publicJson).not.toContain(s)
     expect(publicJson).not.toMatch(/"owner"|cnpj|supabase|sb_publishable/)
   })
@@ -308,7 +308,7 @@ describe('config sent to the browser', () => {
     const c = buildPublicConfig(secretConfig)
     expect(JSON.stringify(c)).not.toMatch(/anuncie|proUrl|proPreco|patrocinios|pro\.example/)
     expect(c.community.repository).toBe('Howlks/specialist-gerenciador')
-    expect(c.npm.versao).toBe('')
+    expect(c.npm.version).toBe('')
     expect(hasSupport(c)).toBe(true)
     expect(hasSupport(buildPublicConfig({ ...config, funding: { githubSponsors: '', pix: { key: '' }, others: [] } }))).toBe(false)
     // Pix and GitHub Sponsors are on in data/config.json.
@@ -341,7 +341,7 @@ describe('comments (giscus)', () => {
 describe('catalog ids', () => {
   const catalog = read('data/catalog.json')
   const withId = (id: string) => ({ ...catalog, items: catalog.items.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, id })) })
-  const errors = (id: string) => validateCatalog({ catalogo: withId(id), estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
+  const errors = (id: string) => validateCatalog({ catalog: withId(id), stats: null }).filter((e: string) => e.startsWith(`item ${id}:`) && /id "/.test(e))
   it('refuses an id that starts like a setup or profile code (sa-, sap-, pac-, plug-), in any case', () => {
     for (const id of ['sa-tools', 'sap-x', 'SAP-x', 'pac-video', 'plug-x', 'SA-tools', 'Plug-x']) {
       expect(errors(id).length, id).toBeGreaterThan(0)
@@ -354,19 +354,19 @@ describe('catalog ids', () => {
     expect(errors('sapo')).toEqual([])
     expect(errors('Com Espaço').length).toBeGreaterThan(0)
     const pack = { ...catalog, packs: [{ ...catalog.packs[0], id: 'sa-pack' }, ...catalog.packs.slice(1)] }
-    expect(validateCatalog({ catalogo: pack, estatisticas: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
+    expect(validateCatalog({ catalog: pack, stats: null }).join()).toMatch(/pack sa-pack: id "sa-pack" não pode começar/)
   })
 })
 
 describe('catalog without its top-level lists (catalog-validation R15)', () => {
   it('lists what is missing instead of throwing', () => {
-    expect(() => validateCatalog({ catalogo: {}, estatisticas: null })).not.toThrow()
-    expect(validateCatalog({ catalogo: {}, estatisticas: null })).toEqual([
+    expect(() => validateCatalog({ catalog: {}, stats: null })).not.toThrow()
+    expect(validateCatalog({ catalog: {}, stats: null })).toEqual([
       'falta a lista "items"', 'falta a lista "packs"', 'falta o mapa "kinds"', 'falta o mapa "categories"', 'falta o mapa "environments"', 'falta o mapa "prerequisites"',
     ])
-    expect(validateCatalog({ catalogo: null, estatisticas: null })).toEqual(['o catálogo não é um objeto JSON'])
+    expect(validateCatalog({ catalog: null, stats: null })).toEqual(['o catálogo não é um objeto JSON'])
     const catalog = read('data/catalog.json')
-    expect(validateCatalog({ catalogo: { ...catalog, items: [null, ...catalog.items.slice(1)], packs: [7] }, estatisticas: {} })).toEqual([
+    expect(validateCatalog({ catalog: { ...catalog, items: [null, ...catalog.items.slice(1)], packs: [7] }, stats: {} })).toEqual([
       'falta o mapa "repos" em data/stats.json', 'item 1: não é um objeto', 'pack 1: não é um objeto',
     ])
   })
@@ -374,7 +374,7 @@ describe('catalog without its top-level lists (catalog-validation R15)', () => {
     const catalog = read('data/catalog.json')
     const stats = read('data/stats.json')
     const repo = catalog.items[0].repo
-    const statsErrors = (entry: unknown) => validateCatalog({ catalogo: catalog, estatisticas: { ...stats, repos: { ...stats.repos, [repo]: entry } } }).filter((e: string) => /estatísticas/.test(e))
+    const statsErrors = (entry: unknown) => validateCatalog({ catalog: catalog, stats: { ...stats, repos: { ...stats.repos, [repo]: entry } } }).filter((e: string) => /estatísticas/.test(e))
     expect(statsErrors(stats.repos[repo])).toEqual([])
     const refused = [`item ${catalog.items[0].id}: sem estatísticas para ${repo} (repositório não encontrado?)`]
     expect(statsErrors({})).toEqual(refused)
@@ -382,13 +382,13 @@ describe('catalog without its top-level lists (catalog-validation R15)', () => {
     expect(statsErrors({ stars: '10' })).toEqual(refused)
   })
   it('stops the data build with the list', () => {
-    expect(() => generateData({ catalogo: { version: 1 }, estatisticas: read('data/stats.json'), config })).toThrow(/falta a lista "items"/)
+    expect(() => generateData({ catalog: { version: 1 }, stats: read('data/stats.json'), config })).toThrow(/falta a lista "items"/)
   })
 })
 
 describe('item level (catalog-format R13)', () => {
   const catalog = read('data/catalog.json')
-  const levelErrors = (lvl: string, cat = catalog) => validateCatalog({ catalogo: { ...cat, items: [{ ...cat.items[0], lvl }, ...cat.items.slice(1)] }, estatisticas: null }).filter((e: string) => /nível/.test(e))
+  const levelErrors = (lvl: string, cat = catalog) => validateCatalog({ catalog: { ...cat, items: [{ ...cat.items[0], lvl }, ...cat.items.slice(1)] }, stats: null }).filter((e: string) => /nível/.test(e))
   it('is one of the keys of en.levels, each with its Portuguese name in levels', () => {
     expect(Object.keys(catalog.en.levels)).toEqual(['easy', 'medium', 'advanced'])
     expect(catalog.levels).toEqual({ easy: 'Fácil', medium: 'Médio', advanced: 'Avançado' })
@@ -419,14 +419,14 @@ describe('data build inputs (data-pipeline R3)', () => {
     try {
       mkdirSync(join(root, 'data'))
       for (const f of files) writeFileSync(join(root, 'data', f), readFileSync(join(ROOT, 'data', f)))
-      expect(readInputs(root).cursos).toEqual(read('data/courses.json'))
-      writeFileSync(join(root, 'data', 'courses.json'), '{ "versao": 1, ')
+      expect(readInputs(root).courses).toEqual(read('data/courses.json'))
+      writeFileSync(join(root, 'data', 'courses.json'), '{ "version": 1, ')
       expect(() => readInputs(root)).toThrow(/^data\/courses\.json: JSON inválido \(/)
       writeFileSync(join(root, 'data', 'catalog.json'), '{')
       expect(() => readInputs(root)).toThrow(/^data\/catalog\.json: JSON inválido/)
       unlinkSync(join(root, 'data', 'courses.json'))
       writeFileSync(join(root, 'data', 'catalog.json'), readFileSync(join(ROOT, 'data', 'catalog.json')))
-      expect(readInputs(root).cursos).toBeUndefined()
+      expect(readInputs(root).courses).toBeUndefined()
     } finally {
       for (const f of files) if (existsSync(join(root, 'data', f))) unlinkSync(join(root, 'data', f))
       rmdirSync(join(root, 'data'))
@@ -446,7 +446,7 @@ describe('data build inputs (data-pipeline R3)', () => {
 })
 
 describe('newsletters in the data build (weekly-newsletter R9, R11; data-pipeline R25)', () => {
-  const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config }
+  const inputs = { catalog: read('data/catalog.json'), stats: read('data/stats.json'), config }
   const site = String(config.brand.url).replace(/\/$/, '')
   const here = read('data/catalog.json').items[0].id as string
   const pack = read('data/catalog.json').packs[0].id as string
@@ -632,7 +632,7 @@ describe('pack covers (site/pack-cover.md)', () => {
     return head
   }
   const cover = (name: string, over: object = {}) => ({ name, bytes: 50_000, head: png(), file: true, ...over })
-  const problems = (...covers: object[]) => validateCatalog({ catalogo: catalog, estatisticas: null, covers }).filter((e: string) => e.startsWith('covers/'))
+  const problems = (...covers: object[]) => validateCatalog({ catalog: catalog, stats: null, covers }).filter((e: string) => e.startsWith('covers/'))
 
   it('a pack cover and a theme cover with the right name, size and weight pass (R1)', () => {
     expect(problems(cover(`${first.id}.png`), cover(`theme-${theme}.png`), cover(`${catalog.packs[1].id}.png`, { bytes: COVER_MAX_BYTES }))).toEqual([])
@@ -665,12 +665,12 @@ describe('pack covers (site/pack-cover.md)', () => {
     expect(coverProblems([], clash)).toEqual([`pack theme-${theme}: the id is the cover name of the theme "${theme}" (covers/theme-${theme}.png); pick another id`])
   })
   it('without the covers the catalog check reads no cover, and the data build stops with the list (R2)', () => {
-    expect(validateCatalog({ catalogo: catalog, estatisticas: read('data/stats.json') })).toEqual([])
+    expect(validateCatalog({ catalog: catalog, stats: read('data/stats.json') })).toEqual([])
     // A catalog the real folder would refuse (a pack id that is a theme cover name): nothing about covers comes back.
     const clash = { ...catalog, packs: [{ ...first, id: `theme-${theme}` }, ...catalog.packs.slice(1)] }
     expect(coverProblems(readCovers(), clash).length).toBeGreaterThan(0)
-    expect(validateCatalog({ catalogo: clash, estatisticas: null }).filter((e: string) => e.includes('cover'))).toEqual([])
-    expect(() => generateData({ catalogo: catalog, estatisticas: read('data/stats.json'), config, covers: [cover('nao-existe.png')] })).toThrow(/covers\/nao-existe\.png: the name is neither/)
+    expect(validateCatalog({ catalog: clash, stats: null }).filter((e: string) => e.includes('cover'))).toEqual([])
+    expect(() => generateData({ catalog: catalog, stats: read('data/stats.json'), config, covers: [cover('nao-existe.png')] })).toThrow(/covers\/nao-existe\.png: the name is neither/)
   })
   it('pngSize reads the width and the height of a PNG and nothing of another file', () => {
     expect(pngSize(png(1200, 630))).toEqual({ width: 1200, height: 630 })
@@ -707,8 +707,8 @@ describe('pack covers (site/pack-cover.md)', () => {
     }
   })
   it('the build writes the cover of each pack: its own, otherwise its theme\'s, otherwise none (R3)', () => {
-    const inputs = { catalogo: catalog, estatisticas: read('data/stats.json'), config }
-    const packs: PublicPack[] = generateData({ ...inputs, covers: [cover(`${first.id}.png`), cover(`theme-${first.theme}.png`)] }).catalogo.packs
+    const inputs = { catalog: catalog, stats: read('data/stats.json'), config }
+    const packs: PublicPack[] = generateData({ ...inputs, covers: [cover(`${first.id}.png`), cover(`theme-${first.theme}.png`)] }).catalog.packs
     expect(packs.find((p) => p.id === first.id)!.cover).toBe(`/covers/${first.id}.png`)
     const sameTheme = packs.filter((p) => p.theme === first.theme && p.id !== first.id)
     expect(sameTheme.length).toBeGreaterThan(0)
@@ -717,13 +717,13 @@ describe('pack covers (site/pack-cover.md)', () => {
     expect(otherThemes.length).toBeGreaterThan(0)
     for (const p of otherThemes) expect(p).not.toHaveProperty('cover')
     // Without the covers, no pack gets one.
-    for (const p of generateData(inputs).catalogo.packs) expect(p).not.toHaveProperty('cover')
+    for (const p of generateData(inputs).catalog.packs) expect(p).not.toHaveProperty('cover')
   })
   it('a cover written by hand in the catalog is refused: only the files decide it (R3)', () => {
     const hand = { ...catalog, packs: [{ ...first, cover: 'https://example.com/x.png' }, ...catalog.packs.slice(1)] }
-    expect(validateCatalog({ catalogo: hand, estatisticas: null }).filter((e: string) => e.includes('"cover"'))).toEqual([`pack ${first.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`])
+    expect(validateCatalog({ catalog: hand, stats: null }).filter((e: string) => e.includes('"cover"'))).toEqual([`pack ${first.id}: "cover" is not written in the catalog; it comes from the file in apps/web/public/covers`])
     // Called outside the data build (no check before it), the public catalog still never carries that one.
-    const direct = (covers?: object[]) => buildPublicCatalog({ catalogo: hand, estatisticas: read('data/stats.json'), config, covers }).packs.find((p: PublicPack) => p.id === first.id)
+    const direct = (covers?: object[]) => buildPublicCatalog({ catalog: hand, stats: read('data/stats.json'), config, covers }).packs.find((p: PublicPack) => p.id === first.id)
     expect(direct()).not.toHaveProperty('cover')
     expect(direct([cover(`theme-${first.theme}.png`)]).cover).toBe(`/covers/theme-${first.theme}.png`)
   })
@@ -738,10 +738,10 @@ describe('reference setups in the build (core/reference-setups.md R1 to R4)', ()
   const real = catalog.packs.filter((p: { source?: unknown }) => p.source)
   const one = real[0]
   const withPack = (over: object, cat = catalog) => ({ ...cat, packs: [...cat.packs.filter((p: { id: string }) => p.id !== one.id), { ...one, ...over }] })
-  const errors = (over: object, hoje = new Date('2026-12-12T12:00:00Z')) => validateCatalog({ catalogo: withPack(over), estatisticas: null, hoje }).filter((e: string) => e.startsWith(`pack ${one.id}:`))
+  const errors = (over: object, today = new Date('2026-12-12T12:00:00Z')) => validateCatalog({ catalog: withPack(over), stats: null, today }).filter((e: string) => e.startsWith(`pack ${one.id}:`))
   it('the real catalog has reference setups and passes, with the theme at the end in both languages', () => {
     expect(real.length).toBeGreaterThanOrEqual(1)
-    expect(validateCatalog({ catalogo: catalog, estatisticas: null, hoje: new Date('2026-12-12T12:00:00Z') })).toEqual([])
+    expect(validateCatalog({ catalog: catalog, stats: null, today: new Date('2026-12-12T12:00:00Z') })).toEqual([])
     expect(Object.keys(catalog.themes).at(-1)).toBe('reference')
     expect(Object.keys(catalog.en.themes).at(-1)).toBe('reference')
     for (const p of real) {
@@ -769,13 +769,13 @@ describe('reference setups in the build (core/reference-setups.md R1 to R4)', ()
   it('a pack without a source with the reference theme, or a theme out of place, is refused', () => {
     const plain = { ...catalog.packs.find((p: { source?: unknown }) => !p.source), theme: 'reference' }
     const cat = { ...catalog, packs: [...catalog.packs.filter((p: { id: string }) => p.id !== plain.id), plain] }
-    expect(validateCatalog({ catalogo: cat, estatisticas: null }).join()).toMatch(/theme "reference" is only for a reference setup/)
+    expect(validateCatalog({ catalog: cat, stats: null }).join()).toMatch(/theme "reference" is only for a reference setup/)
     const { reference, ...rest } = catalog.themes
-    expect(validateCatalog({ catalogo: { ...catalog, themes: { reference, ...rest } }, estatisticas: null }).join()).toMatch(/"reference" must be the last theme/)
+    expect(validateCatalog({ catalog: { ...catalog, themes: { reference, ...rest } }, stats: null }).join()).toMatch(/"reference" must be the last theme/)
   })
   it('the build clock decides: a source checked after it stops the build, a stale one (181 days) does not', () => {
-    const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config, covers: readCovers() }
-    expect(() => generateData({ ...inputs, agora: new Date('2026-12-01T12:00:00Z') })).toThrow(/after today/)
-    expect(() => generateData({ ...inputs, agora: new Date('2027-06-11T12:00:00Z') })).not.toThrow()
+    const inputs = { catalog: read('data/catalog.json'), stats: read('data/stats.json'), config, covers: readCovers() }
+    expect(() => generateData({ ...inputs, now: new Date('2026-12-01T12:00:00Z') })).toThrow(/after today/)
+    expect(() => generateData({ ...inputs, now: new Date('2027-06-11T12:00:00Z') })).not.toThrow()
   })
 })

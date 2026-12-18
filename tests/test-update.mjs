@@ -14,7 +14,7 @@ test("a field that came null becomes null; one that did not come keeps the old v
   const added = { "a/x": { nomeAtual: "a/x", stars: 12, license: null, push: "2026-11-01", created: "2020-01-01", archived: false, language: null, size: 60 } };
   const { final } = mergeStats(previous, added, [], ["a/x"], "2026-12-01");
   assert.deepEqual(final.repos["a/x"], { stars: 12, contributors: 4, funding: true, license: null, push: "2026-11-01", created: "2020-01-01", language: null, size: 60, weekGain: 2 });
-  assert.equal(final.atualizadoEm, "2026-12-01");
+  assert.equal(final.updatedAt, "2026-12-01");
 });
 
 test("the report lists renamed, newly archived and not found repositories, and the review text has them", () => {
@@ -61,14 +61,14 @@ test("REST search: a renamed repository stays under the catalog name and goes in
 
 test("weekly gain: the star difference is stored per repository, unknown for a repository seen for the first time (R21)", () => {
   const added = { "a/x": { nomeAtual: "a/x", stars: 7 }, "new/one": { nomeAtual: "new/one", stars: 900 } };
-  const { final, report } = mergeStats({ atualizadoEm: "2026-11-24", repos: previous.repos }, added, [], ["a/x", "new/one"], "2026-12-01");
+  const { final, report } = mergeStats({ updatedAt: "2026-11-24", repos: previous.repos }, added, [], ["a/x", "new/one"], "2026-12-01");
   assert.equal(final.repos["a/x"].weekGain, -3, "a loss is stored too");
   assert.equal(Object.hasOwn(final.repos["new/one"], "weekGain"), false, "no previous count, no gain");
   assert.deepEqual(report.subiram, [], "only known gains above zero go to the log");
 });
 
 test("weekly gain: a repository not found loses the stale gain; a second run on the same day adds to the first (R21)", () => {
-  const before = { atualizadoEm: "2026-12-01", repos: { "a/x": { ...previous.repos["a/x"], weekGain: 30 }, "a/gone": { stars: 3, weekGain: 9 } } };
+  const before = { updatedAt: "2026-12-01", repos: { "a/x": { ...previous.repos["a/x"], weekGain: 30 }, "a/gone": { stars: 3, weekGain: 9 } } };
   const { final } = mergeStats(before, { "a/x": { nomeAtual: "a/x", stars: 15 } }, [], ["a/x", "a/gone"], "2026-12-01");
   assert.equal(final.repos["a/x"].weekGain, 35);
   assert.deepEqual(final.repos["a/gone"], { stars: 3 });
@@ -81,7 +81,7 @@ test("a gain far above the usual pace goes to the review issue (R23)", () => {
   assert.equal(Math.round(usualPace(520, "2025-12-01", "2026-11-30")), 10);
   assert.equal(usualPace(520, null, "2026-11-30"), null);
   assert.equal(usualPace(5, "2026-11-29", "2026-11-30"), 5, "at least one week");
-  const before = { atualizadoEm: "2026-11-30", repos: { "a/spike": { stars: 520, created: "2025-12-01" }, "a/steady": { stars: 52000, created: "2025-12-01" }, "a/small": { stars: 10, created: "2025-12-01" } } };
+  const before = { updatedAt: "2026-11-30", repos: { "a/spike": { stars: 520, created: "2025-12-01" }, "a/steady": { stars: 52000, created: "2025-12-01" }, "a/small": { stars: 10, created: "2025-12-01" } } };
   const added = { "a/spike": { nomeAtual: "a/spike", stars: 520 + SPIKE_MIN + 10 }, "a/steady": { nomeAtual: "a/steady", stars: 52900 }, "a/small": { nomeAtual: "a/small", stars: 10 + SPIKE_MIN - 1 } };
   const { report } = mergeStats(before, added, [], ["a/spike", "a/steady", "a/small"], "2026-12-07");
   assert.deepEqual(report.offPace, [["a/spike", SPIKE_MIN + 10, 10]], "steady grows at its pace; small is under the minimum");
@@ -93,14 +93,14 @@ test("a gain far above the usual pace goes to the review issue (R23)", () => {
 
 test("the public catalog carries the weekly gain as trending, and drops a hand-written one (catalog-format R22)", () => {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-  const catalogo = read("data/catalog.json");
-  const estatisticas = read("data/stats.json");
-  const [first] = catalogo.items;
-  const other = catalogo.items.find((m) => m.repo !== first.repo);
-  const { weekGain: _known, ...otherStats } = estatisticas.repos[other.repo];
-  estatisticas.repos = { ...estatisticas.repos, [first.repo]: { ...estatisticas.repos[first.repo], weekGain: 42 }, [other.repo]: otherStats };
-  catalogo.items = catalogo.items.map((m) => (m.id === other.id ? { ...m, trending: 999 } : m));
-  const pub = buildPublicCatalog({ catalogo, estatisticas, config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} });
+  const catalog = read("data/catalog.json");
+  const stats = read("data/stats.json");
+  const [first] = catalog.items;
+  const other = catalog.items.find((m) => m.repo !== first.repo);
+  const { weekGain: _known, ...otherStats } = stats.repos[other.repo];
+  stats.repos = { ...stats.repos, [first.repo]: { ...stats.repos[first.repo], weekGain: 42 }, [other.repo]: otherStats };
+  catalog.items = catalog.items.map((m) => (m.id === other.id ? { ...m, trending: 999 } : m));
+  const pub = buildPublicCatalog({ catalog, stats, config: read("data/config.json"), security: { repos: {} }, review: {} });
   assert.equal(pub.items.find((m) => m.id === first.id).trending, 42);
   assert.equal(Object.hasOwn(pub.items.find((m) => m.id === other.id), "trending"), false);
 });

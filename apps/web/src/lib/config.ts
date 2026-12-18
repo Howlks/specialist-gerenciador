@@ -35,7 +35,7 @@ export interface PublicConfig {
    */
   account: { googleClientIdWeb: string; googlePickerAppId: string; googlePickerKey: string }
   /** Version 3 or newer of the CLI on npm; empty while it is not published yet. */
-  npm: { versao: string }
+  npm: { version: string }
   /** The product repository on GitHub and its stars and forks at build time (null when the data step had no internet). */
   github: GitHubRepo
   /** The community page's contributors from the build (null when the data step had no internet or the list is empty). */
@@ -99,7 +99,7 @@ export function buildPublicConfig(config: unknown, npm: unknown = {}, repo: unkn
       googlePickerAppId: /^\d{4,24}$/.test(txt(obj(c.account).googlePickerAppId)) ? txt(obj(c.account).googlePickerAppId) : '',
       googlePickerKey: /^[\w-]{20,100}$/.test(txt(env.SA_GOOGLE_PICKER_KEY)) ? txt(env.SA_GOOGLE_PICKER_KEY) : '',
     },
-    npm: { versao: /^\d+\./.test(txt(obj(npm).versao)) ? txt(obj(npm).versao) : '' },
+    npm: { version: /^\d+\./.test(txt(obj(npm).version)) ? txt(obj(npm).version) : '' },
     github: githubRepo(repo),
     contributors: readContributors(obj(repo).contributors),
     discussions: readDiscussionSlugs(obj(obj(repo).discussions).slugs),

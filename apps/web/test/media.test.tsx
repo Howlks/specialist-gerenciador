@@ -53,9 +53,9 @@ describe('preview rules', () => {
     const first = cat.items[0]
     const withPreview = (preview: unknown) => ({ ...cat, items: [{ ...first, preview }, ...cat.items.slice(1)] })
     const inFolder = { ...preview, before: image(`/previas/${first.id}/antes.webp`), after: image(`/previas/${first.id}/depois.webp`) }
-    const options = { estatisticas: null, tamanho: exists, conteudo: (s: string) => s }
-    expect(validateCatalog({ catalogo: withPreview(inFolder), ...options })).toEqual([])
-    expect(validateCatalog({ catalogo: withPreview(preview), ...options }).join()).toMatch(new RegExp(`item ${first.id}: "preview.before.src" precisa ficar em /previas/${first.id}/`))
+    const options = { stats: null, tamanho: exists, conteudo: (s: string) => s }
+    expect(validateCatalog({ catalog: withPreview(inFolder), ...options })).toEqual([])
+    expect(validateCatalog({ catalog: withPreview(preview), ...options }).join()).toMatch(new RegExp(`item ${first.id}: "preview.before.src" precisa ficar em /previas/${first.id}/`))
   })
   it('before and after with the same content under two names are the same image (R1)', () => {
     expect(validatePreview(preview, 'pack x', { tamanho: exists, conteudo: () => 'mesmo-hash' }).join()).toMatch(/mesma imagem \(o mesmo arquivo com outro nome\)/)
@@ -84,8 +84,8 @@ describe('video rules', () => {
     expect(packVideos({ videos: many(5) }, [], 'pt')).toHaveLength(MAX_PACK_VIDEOS)
     const cat = read('data/catalog.json')
     const errors = (videosOfItem: unknown, videosOfPack: unknown) => validateCatalog({
-      catalogo: { ...cat, items: [{ ...cat.items[0], videos: videosOfItem }, ...cat.items.slice(1)], packs: [{ ...cat.packs[0], videos: videosOfPack }, ...cat.packs.slice(1)] },
-      estatisticas: null,
+      catalog: { ...cat, items: [{ ...cat.items[0], videos: videosOfItem }, ...cat.items.slice(1)], packs: [{ ...cat.packs[0], videos: videosOfPack }, ...cat.packs.slice(1)] },
+      stats: null,
     }).filter((e: string) => /"videos"/.test(e))
     expect(errors(many(6), many(4))).toEqual([])
     expect(errors(many(7), many(4))).toEqual([`item ${cat.items[0].id}: "videos" precisa ser uma lista de 1 a 6 vídeos`])
@@ -102,7 +102,7 @@ describe('video rules', () => {
       expect(itemById(id)!.videos!.some((v) => v.url === `https://www.youtube.com/watch?v=${yt}`)).toBe(true)
     }
     const old = { ...cat, items: cat.items.map((m: Record<string, unknown>, i: number) => (i ? m : { ...m, video: 'https://youtu.be/NTUUzC7L_NQ' })) }
-    expect(validateCatalog({ catalogo: old, estatisticas: null }).join()).toMatch(/virou "videos"/)
+    expect(validateCatalog({ catalog: old, stats: null }).join()).toMatch(/virou "videos"/)
   })
   it('official player without autoplay, and the ones in the page language first', () => {
     expect(videoPlayer(video.url)).toBe('https://www.youtube-nocookie.com/embed/UtSSMs6ObqY')
@@ -197,6 +197,6 @@ describe('site content policy', () => {
   it('the whole catalog passes the rules', () => {
     expect(ITEMS.length).toBeGreaterThan(100)
     expect(PACKS.length).toBeGreaterThan(10)
-    expect(validateCatalog({ catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json') })).toEqual([])
+    expect(validateCatalog({ catalog: read('data/catalog.json'), stats: read('data/stats.json') })).toEqual([])
   })
 })

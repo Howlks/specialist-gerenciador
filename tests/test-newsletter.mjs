@@ -19,9 +19,9 @@ const item = (id, { name = id, repo = `o/${id}`, level = "ok", reviewed, finding
 });
 const pack = (id, name) => ({ id, name });
 /** One side of the comparison: a public catalog and the stars of its repositories. */
-const side = (items, packs = [], stars = {}, atualizadoEm = "2026-12-09") => ({
+const side = (items, packs = [], stars = {}, updatedAt = "2026-12-09") => ({
   catalog: { items, packs },
-  stats: { atualizadoEm, repos: Object.fromEntries(Object.entries(stars).map(([repo, count]) => [repo, { stars: count }])) },
+  stats: { updatedAt, repos: Object.fromEntries(Object.entries(stars).map(([repo, count]) => [repo, { stars: count }])) },
 });
 const text = (...lines) => `${lines.join("\n")}\n`;
 
@@ -248,12 +248,12 @@ test("the draft script and the data build read `published` the same way, and the
 
 const CONFIG = { brand: { name: "Made Up", url: "https://site.example/" } };
 /** The five data files of one side. An item with 500 stars or more, an open license and a recent push is "Analisado". */
-const dataOf = ({ ids, day, stars, seguranca = { versao: 1, conteudo: {} }, revisao = {}, config = CONFIG }) => ({
+const dataOf = ({ ids, day, stars, security = { version: 1, repos: {} }, review = {}, config = CONFIG }) => ({
   "catalog.json": { levels: { easy: "Fácil" }, items: ids.map((id) => ({ id, name: id.toUpperCase(), repo: `o/${id}`, kind: "skill" })), packs: [] },
-  "stats.json": { atualizadoEm: day, repos: Object.fromEntries(Object.entries(stars).map(([id, count]) => [`o/${id}`, { stars: count, license: "MIT", push: day }])) },
+  "stats.json": { updatedAt: day, repos: Object.fromEntries(Object.entries(stars).map(([id, count]) => [`o/${id}`, { stars: count, license: "MIT", push: day }])) },
   "config.json": config,
-  "security.json": seguranca,
-  "security-review.json": revisao,
+  "security.json": security,
+  "security-review.json": review,
 });
 const OLD = dataOf({ ids: ["a", "b", "c"], day: "2026-11-30", stars: { a: 1500, b: 2000, c: 3000 } });
 const TODAY = dataOf({
@@ -261,8 +261,8 @@ const TODAY = dataOf({
   day: "2026-12-09",
   stars: { a: 2500, b: 2000, d: 10 },
   // The scan found obfuscated code in "a", and the curation marked "b" as a risk: one change from each security file.
-  seguranca: { versao: 1, conteudo: { "o/a": { checkedAt: "2026-12-09", commit: "a".repeat(40), findings: [{ id: "ofuscado", level: "risk", file: "x.js", trecho: "SECRET", linha: 2 }] } } },
-  revisao: { b: { level: "risk", note: "nota", noteEn: "note" } },
+  security: { version: 1, repos: { "o/a": { checkedAt: "2026-12-09", commit: "a".repeat(40), findings: [{ id: "ofuscado", level: "risk", file: "x.js", trecho: "SECRET", linha: 2 }] } } },
+  review: { b: { level: "risk", note: "nota", noteEn: "note" } },
 });
 const NOW_AT = "2026-12-11T12:00:00Z";
 const DRAFT = "data/newsletter/2026-W50.md";
@@ -420,7 +420,7 @@ test("stats from before the English keys are skipped for the first commit that h
 test("a security record from before the English seal is skipped for the first commit that has it (R6, english-names R22)", (t) => {
   // The same finding of "a" on both sides: read from the old keys it would be a new risk, a changed seal and a new finding.
   const english = TODAY["security.json"];
-  const old = { versao: 1, conteudo: { "o/a": { verificadoEm: "2026-12-01", commit: "a".repeat(40), achados: [{ id: "ofuscado", nivel: "risco", arquivo: "x.js" }] } } };
+  const old = { version: 1, repos: { "o/a": { verificadoEm: "2026-12-01", commit: "a".repeat(40), achados: [{ id: "ofuscado", nivel: "risco", arquivo: "x.js" }] } } };
   const run7 = (withOld) => {
     const { root, commit, write } = repository(t);
     commit("2026-12-01T10:00:00Z", { ...OLD, "security.json": withOld ? old : english });
@@ -440,8 +440,8 @@ test("a security record from before the English seal is skipped for the first co
 test("a catalog from before the English values is skipped for the first commit that has them (R6, english-names R23)", (t) => {
   // The same finding of "a" on both sides: read with the old level it would be a new risk, a changed seal and a new finding.
   const english = TODAY["security.json"];
-  const record = english.conteudo["o/a"];
-  const old = { ...english, conteudo: { "o/a": { ...record, findings: record.findings.map((f) => ({ ...f, level: "risco" })) } } };
+  const record = english.repos["o/a"];
+  const old = { ...english, repos: { "o/a": { ...record, findings: record.findings.map((f) => ({ ...f, level: "risco" })) } } };
   const { levels: _, ...oldCatalog } = OLD["catalog.json"];
   const run8 = (withOld) => {
     const { root, commit, write } = repository(t);
@@ -456,6 +456,29 @@ test("a catalog from before the English values is skipped for the first commit t
   assert.match(lines[0], /against the commit [0-9a-f]{9} of 2026-12-05\.$/);
   const counts = (line) => line.replace(/, against the commit .*$/, "");
   assert.equal(counts(lines[0]), counts(run8(false).lines[0]));
+});
+
+test("stats or a security file from before the English file keys are skipped for the first commit that has them (R6, english-names R25a)", (t) => {
+  // Read from `atualizadoEm` and `conteudo`, the stats would have no day and the scan of "a" no record: a new finding.
+  const english = TODAY["security.json"];
+  const { updatedAt, ...stats } = OLD["stats.json"];
+  const olds = [{ "stats.json": { atualizadoEm: updatedAt, ...stats } }, { "security.json": { versao: 1, conteudo: english.repos } }];
+  const runOld = (old) => {
+    const { root, commit, write } = repository(t);
+    commit("2026-12-01T10:00:00Z", { ...OLD, "security.json": english, ...old });
+    if (old) commit("2026-12-05T10:00:00Z", { ...OLD, "security.json": english });
+    commit("2026-12-06T10:00:00Z", { "note.json": { later: true } });
+    write(TODAY);
+    return run(root);
+  };
+  const counts = (line) => line.replace(/, against the commit .*$/, "");
+  const fresh = counts(runOld(null).lines[0]);
+  for (const old of olds) {
+    const { code, lines } = runOld(old);
+    assert.equal(code, 0, lines.join("\n"));
+    assert.match(lines[0], /against the commit [0-9a-f]{9} of 2026-12-05\.$/, Object.keys(old)[0]);
+    assert.equal(counts(lines[0]), fresh, Object.keys(old)[0]);
+  }
 });
 
 test("a config from before the English keys is skipped for the first commit that has them (R6, english-names R24)", (t) => {
@@ -595,7 +618,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
   assert.match(again.lines[0], /, rising 1\), against the commit [0-9a-f]{9} of 2026-12-03\.$/);
   assert.equal(readFileSync(file, "utf8"), first);
   // A data file changed in the folder and not committed: today's side is no commit, and the line goes away.
-  write({ "stats.json": { ...TODAY["stats.json"], atualizadoEm: "2026-12-12" } });
+  write({ "stats.json": { ...TODAY["stats.json"], updatedAt: "2026-12-12" } });
   assert.equal(run(root, "2026-12-12T10:00:00Z").code, 0);
   assert.ok(readFileSync(file, "utf8").startsWith(start("")));
   // Committed: the line is back, with that commit.
@@ -632,7 +655,7 @@ test("a draft names the newest commit of the branch's own line that changed a da
 
 test("the next draft compares from the commit the draft before names (R14)", (t) => {
   const { root, git, commit } = repository(t);
-  const security = { seguranca: TODAY["security.json"], revisao: TODAY["security-review.json"] };
+  const security = { security: TODAY["security.json"], review: TODAY["security-review.json"] };
   commit("2026-12-03T10:00:00Z", OLD);
   commit("2026-12-10T10:00:00Z", TODAY);
   const first = head(git);

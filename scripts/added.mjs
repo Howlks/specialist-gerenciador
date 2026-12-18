@@ -15,15 +15,15 @@ export const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const isDay = (v) => typeof v === "string" && DAY_RE.test(v);
 
 /**
- * The next file for a catalog (R2 to R4): each item and pack id of `catalogo` with its stored day, or `date` when it has
+ * The next file for a catalog (R2 to R4): each item and pack id of `catalog` with its stored day, or `date` when it has
  * none or a malformed one; ids that left are dropped. Ids sorted, so the same data gives the same file.
  */
-export function nextAdded(stored, catalogo, date) {
+export function nextAdded(stored, catalog, date) {
   const pick = (ids, known) => Object.fromEntries([...new Set(ids)].sort().map((id) => [id, isDay(known?.[id]) ? known[id] : date]));
   return {
     version: 1,
-    items: pick((catalogo.items || []).map((m) => m.id), stored?.items),
-    packs: pick((catalogo.packs || []).map((p) => p.id), stored?.packs),
+    items: pick((catalog.items || []).map((m) => m.id), stored?.items),
+    packs: pick((catalog.packs || []).map((p) => p.id), stored?.packs),
   };
 }
 
@@ -82,10 +82,10 @@ export function seedFromHistory(root = ROOT) {
 const text = (value) => JSON.stringify(value, null, 1) + "\n";
 
 /** Runs on data/ and writes the file when it changes (R5). Returns how many ids came in and left. */
-export function run({ file = ADDED_FILE, date = new Date().toISOString().slice(0, 10), catalogo, seed = false } = {}) {
+export function run({ file = ADDED_FILE, date = new Date().toISOString().slice(0, 10), catalog, seed = false } = {}) {
   const current = readText(file);
   const stored = seed ? seedFromHistory() : current === null ? null : JSON.parse(current);
-  const next = nextAdded(stored, catalogo || JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8")), date);
+  const next = nextAdded(stored, catalog || JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8")), date);
   const count = (kind, a, b) => Object.keys(a?.[kind] || {}).filter((id) => !(id in (b?.[kind] || {}))).length;
   const came = count("items", next, stored) + count("packs", next, stored);
   const left = count("items", stored, next) + count("packs", stored, next);

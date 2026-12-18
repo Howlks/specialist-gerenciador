@@ -1,7 +1,7 @@
 {
- "versao": 1,
- "atualizadoEm": "2026-12-18",
- "conteudo": {
+ "version": 1,
+ "updatedAt": "2026-12-18",
+ "repos": {
   "21st-dev/magic-mcp": {
    "checkedAt": "2026-12-09",
    "commit": "4c9de1cef4d47d37a5a5a02880c93e4a8c3b0847",

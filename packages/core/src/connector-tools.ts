@@ -37,7 +37,7 @@ function checkedAtProblem(v: unknown, now: number | null): string {
 /**
  * The problems of an item's `tools`, `toolsCheckedAt` and `toolsSource` (connector-tools.md R2, R3), each with the
  * `where` prefix. An item without any of the three fields has none. `now` null skips the future-date check: the core
- * only applies it to a downloaded or cached catalog, as it does for `atualizadoEm`, so a computer whose clock is behind
+ * only applies it to a downloaded or cached catalog, as it does for `updatedAt`, so a computer whose clock is behind
  * still reads the bundled catalog.
  */
 export function connectorToolsProblems(m: Obj, where: string, now: number | null = Date.now()): string[] {

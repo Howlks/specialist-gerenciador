@@ -70,14 +70,14 @@ describe('the format of a tool list (R1, R2, R3)', () => {
     const core = validateCatalog(copy, { checkFuture: true }).filter((e) => e.startsWith(at))
     expect(core.join()).toContain('nome inválido')
     expect(core.join()).toContain('futuro')
-    // The bundled catalog is read without the future check, as `atualizadoEm`: a clock behind never refuses it.
+    // The bundled catalog is read without the future check, as `updatedAt`: a clock behind never refuses it.
     expect(validateCatalog(copy).filter((e) => e.startsWith(at)).join()).not.toContain('futuro')
-    const build = validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`))
+    const build = validateBuild({ catalog: copy, stats: null }).filter((e: string) => e.startsWith(`item ${id}`))
     expect(build.join()).toContain('nome inválido')
     expect(build.join()).toContain('futuro')
     Object.assign(copy.items[n], listed({ tools: [tool('ok', { descEn: undefined })] }))
     expect(validateCatalog(copy).filter((e) => e.startsWith(at))).toEqual([])
-    expect(validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('falta "descEn"')
+    expect(validateBuild({ catalog: copy, stats: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('falta "descEn"')
   })
 
   it('both validations refuse a list on an item that is not an MCP connector', () => {
@@ -86,7 +86,7 @@ describe('the format of a tool list (R1, R2, R3)', () => {
     const id = copy.items[n].id
     Object.assign(copy.items[n], listed())
     expect(validateCatalog(copy).filter((e) => e.startsWith(`item ${n + 1} (`)).join()).toContain('só num conector MCP')
-    expect(validateBuild({ catalogo: copy, estatisticas: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('só num conector MCP')
+    expect(validateBuild({ catalog: copy, stats: null }).filter((e: string) => e.startsWith(`item ${id}`)).join()).toContain('só num conector MCP')
   })
 
   it('the English description falls back to the Portuguese one', () => {
@@ -103,14 +103,14 @@ describe('the estimate and the public catalog (R4)', () => {
   })
 
   it('the public catalog passes the list through, writes toolsTok and drops one written by hand', () => {
-    const catalogo = structuredClone(source)
-    const item = catalogo.items.find((m: { kind: string }) => m.kind === 'mcp')
+    const catalog = structuredClone(source)
+    const item = catalog.items.find((m: { kind: string }) => m.kind === 'mcp')
     Object.assign(item, listed({ toolsTok: 99999 }))
-    const other = catalogo.items.find((m: { kind: string; tools?: unknown }) => m.kind === 'skill' && !m.tools)
+    const other = catalog.items.find((m: { kind: string; tools?: unknown }) => m.kind === 'skill' && !m.tools)
     other.toolsTok = 5
     const stats = JSON.parse(readFileSync(join(ROOT, 'data', 'stats.json'), 'utf8'))
     const config = JSON.parse(readFileSync(join(ROOT, 'data', 'config.json'), 'utf8'))
-    const pub = buildPublicCatalog({ catalogo, estatisticas: stats, config, seguranca: { conteudo: {} }, revisao: {} })
+    const pub = buildPublicCatalog({ catalog, stats: stats, config, security: { repos: {} }, review: {} })
     const out = pub.items.find((m: { id: string }) => m.id === item.id)
     expect(out.tools).toEqual(item.tools)
     expect(out.toolsCheckedAt).toBe('2026-12-01')

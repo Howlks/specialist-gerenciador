@@ -150,7 +150,7 @@ interface LlmsItem {
 /**
  * `/llms-full.txt`: the same opening as llms.txt, then every official pack with its goal and items, then every catalog
  * item with its type, what it does, source and license, in English with the Portuguese fallback (site/seo.md R21).
- * `date` is the catalog's `atualizadoEm`.
+ * `date` is the catalog's `updatedAt`.
  */
 export function llmsFullTxt(brand: LlmsBrand, packs: readonly (LlmsPack & { mods?: readonly string[] })[], items: readonly LlmsItem[], date: string): string {
   const u = clean(brand.url)

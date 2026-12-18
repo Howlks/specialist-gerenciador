@@ -1,7 +1,7 @@
 // "Da comunidade" and "Em alta esta semana" above the Discover list (community.md R5 to R9). Everything comes from the
 // agent: the packs from /community.json, the weekly gain from the catalog. No avatar and no request to GitHub (R12).
 import { useMemo, type ReactNode } from 'react'
-import { readCommunityFeed, type CommunityFeedPack } from '@specialist-agent/core/community'
+import { readCommunityFeed, type CommunityPack } from '@specialist-agent/core/community'
 import { emptyFilter, filterEntries, type Entry, type FilterContext } from '@specialist-agent/core/filters'
 import type { CatalogItem } from '../../../../shared/catalog'
 import { Got, Kind, Tag, VerdictTag } from '../../components/Badges'
@@ -30,7 +30,7 @@ function Section({ id, title, sub, children }: { id: string; title: string; sub:
   )
 }
 
-function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
+function PackCard({ p, have }: { p: CommunityPack; have: Set<string> }) {
   const { t, tx } = useI18n()
   const a = useActions()
   const byId = useUi((st) => st.byId)
@@ -81,7 +81,7 @@ function PackCard({ p, have }: { p: CommunityFeedPack; have: Set<string> }) {
 }
 
 /** The community packs with the window's own catalog check: unknown ids dropped, a pack left empty hidden (R5). */
-export function useCommunityPacks(): CommunityFeedPack[] {
+export function useCommunityPacks(): CommunityPack[] {
   const community = useUi((st) => st.community)
   const byId = useUi((st) => st.byId)
   return useMemo(() => (readCommunityFeed(community, (id) => !!byId[id])?.packs || []).slice(0, COMMUNITY_MAX), [community, byId])
