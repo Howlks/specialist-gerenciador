@@ -24,7 +24,7 @@ R11. An item in `risk` (with the review) becomes advanced use at build time: it 
 R12. The `/pt/security` and `/security` pages explain the 8 checks with the seal texts and the 22 warnings with the general text `security.f.<id>` and, under each one, its per-level texts `security.f.<id>.<nivel>` when they exist, labeled with `security.nv.<nivel>`. They say the check runs every day, like the home page texts (`how.trustD`, `trust.1T`, `trust.1D`).
 
 ### README seal (`/badge`)
-R13. Two SVG images of our own: `/badge/install-pt.svg` (Portuguese) and `/badge/install.svg` (English). The old `/selo/instalar.svg` and `/selo/install.svg` stay served for good, as copies (`site/routes-and-static-export.md` R19).
+R13. Two SVG images of our own: `/badge/install-pt.svg` (Portuguese) and `/badge/install.svg` (English). The old `/selo/instalar.svg` and `/selo/install.svg` get the 404 (`site/routes-and-static-export.md` R19).
 R14. The snippet comes out in Markdown or HTML, for an item or a pack.
 R15. The seal goes to `/explore?item=<id>` or `/packs?pack=<id>`, with `&lang=en` in English. Never to a link that installs.
 R16. The seal language follows the page's until the user picks another.

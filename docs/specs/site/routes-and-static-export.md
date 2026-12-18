@@ -6,7 +6,7 @@
 
 The site is a static Next export (`output: 'export'`), served by GitHub Pages.
 Besides the pages, the build generates the files that the CLI, the manager and the installers read.
-Every address is English. The old Portuguese addresses keep working as redirect pages and copies, so old links and the installed 3.2.0 keep working, but nothing new points to them.
+Every address is English. The old Portuguese addresses and file names are gone and get the 404 (R18 to R20).
 The component that redirects old hash links also reads `?setup=`, `?item=` and `?pack=`. Their rules are in [setup-code-and-sharing.md](setup-code-and-sharing.md) (with [shared-pack.md](shared-pack.md)), [item-drawer.md](item-drawer.md) and [packs.md](packs.md). Publishing is in [site-publishing-and-maintenance.md](../operations/site-publishing-and-maintenance.md). Maintenance is in [maintenance-mode.md](maintenance-mode.md) and the metadata in [seo.md](seo.md).
 
 ## Rules
@@ -19,51 +19,49 @@ R5. `CNAME` comes out empty on `*.github.io`, `localhost` and `127.0.0.1`.
 R6. Before the build, `prepare.mjs` copies the logos and stops if one of these is missing from `catalog/`: `catalog.json`, `app.json`, `courses.json`, `npm.json`, `repo.json`, `community.json`, `newsletter.json`, `tips.json`. `npm.json`, `repo.json` and `newsletter.json` are not served by any route: the site uses them at build time, the third for the newsletter pages and their feed ([newsletter.md](newsletter.md)).
 R7. After the build, `post-build.mjs` copies each `<rota>.html` to `<rota>/index.html` when the folder exists, in any folder (`pt/terms.html` too). For each catalog item, each official pack, the newsletter list and each published newsletter it makes the `items/<id>/`, `security/<id>/`, `pt/security/<id>/`, `packs/<id>/`, `newsletter/` and `newsletter/<week>/` folders first, so every item has `items/<id>/index.html` and its two reports `index.html`, every pack `packs/<id>/index.html`, every exported creator page `creators/<name>/index.html` (the names come from the export itself), the list `newsletter/index.html` and every issue `newsletter/<week>/index.html`.
 R8. `post-build.mjs` also copies the navigation data in `__next.<x>/` folders to the dotted name. Only the build on Windows creates those folders.
-R9. The build stops if one of these is missing: `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `courses.json`, `community.json`, `tips.json`, `feed.xml`, `feed.json`, `news.html`, `newsletter.xml`, `install.ps1`, `install.sh`, `badge/install.svg`, `terms.html`, `pt/terms.html`, `packs.html` and `packs/index.html` (the `packs/` folder always exists because of the pack pages, so a host that serves the folder first needs the copy), `security/index.html` and `pt/security/index.html` (the same, because of the item reports), `.well-known/security.txt`, `robots.txt`, the redirect page of each old route (R18), an old file name (R19), the `items/<id>.html` and `items/<id>/index.html` of a catalog item and its two reports (`security/<id>` and `pt/security/<id>`), the `packs/<id>.html` and `packs/<id>/index.html` of an official pack, `newsletter.html` and `newsletter/index.html`, or the `newsletter/<week>.html` and `newsletter/<week>/index.html` of a published newsletter. `skills/` is not required: its step runs after `post-build.mjs`. A `skills/index.json` already in `out/` (a build run again after the step) is allowed and checked: the build stops if a `.zip` it lists is missing or has another size.
+R9. The build stops if one of these is missing: `.nojekyll`, `index.html`, `404.html`, `catalog.json`, `app.json`, `courses.json`, `community.json`, `tips.json`, `feed.xml`, `feed.json`, `news.html`, `newsletter.xml`, `install.ps1`, `install.sh`, `badge/install.svg`, `terms.html`, `pt/terms.html`, `packs.html` and `packs/index.html` (the `packs/` folder always exists because of the pack pages, so a host that serves the folder first needs the copy), `security/index.html` and `pt/security/index.html` (the same, because of the item reports), `.well-known/security.txt`, `robots.txt`, the `items/<id>.html` and `items/<id>/index.html` of a catalog item and its two reports (`security/<id>` and `pt/security/<id>`), the `packs/<id>.html` and `packs/<id>/index.html` of an official pack, `newsletter.html` and `newsletter/index.html`, or the `newsletter/<week>.html` and `newsletter/<week>/index.html` of a published newsletter. `skills/` is not required: its step runs after `post-build.mjs`. A `skills/index.json` already in `out/` (a build run again after the step) is allowed and checked: the build stops if a `.zip` it lists is missing or has another size.
 R10. An address that does not exist falls on `404.html`, with text in Portuguese and in English.
 R11. Old hash links go to the new page and keep the query: `#inicio` and `#cursos` go to `/`; `#explorar` to `/explore`; `#pacotes` and `#packs` to `/packs`; `#setup` to `/setup`; `#como-funciona` to `/how-it-works`. The hash is cut at the first `#` or `/` (`#cursos/zero` goes to `/`). A hash outside the list changes nothing.
-R12. The content policy goes in a meta tag on the pages of the `(site)` group, on the legal ones, on the redirect pages and on the 404: `frame-src` only for the video player, the Google sign-in, the Google Picker (`docs.google.com`, [drive-share.md](drive-share.md) R8) and giscus; `object-src 'none'`; `base-uri 'self'`.
-R13. The hash redirect only runs on the pages of the `(site)` group, once per load, after the language is ready. It does not exist on the legal pages, on the redirect pages or on the 404.
+R12. The content policy goes in a meta tag on the pages of the `(site)` group, on the legal ones and on the 404: `frame-src` only for the video player, the Google sign-in, the Google Picker (`docs.google.com`, [drive-share.md](drive-share.md) R8) and giscus; `object-src 'none'`; `base-uri 'self'`.
+R13. The hash redirect only runs on the pages of the `(site)` group, once per load, after the language is ready. It does not exist on the legal pages or on the 404.
 R14. `.nojekyll`, `install.ps1`, `install.sh`, `og.png`, `covers/` (the pack covers, `pack-cover.md` R1), `badge/` (`install.svg` in English, `install-pt.svg` in Portuguese) and `vendor/` (`jszip.min.js`, `qrcode.js`) come from `apps/web/public/`, versioned. The logos (`logo.svg` and `logo-full*.svg`), `favicon.svg` and `apple-touch-icon.png` come from `packages/brand/logos/`, through the R6 copy.
 R15. `next.config.ts` uses `trailingSlash: false` (each page comes out as `<rota>.html` in `out/`) and `images.unoptimized` (no Next image optimization).
 R16. Publishing, by CI or by `npm run publish-site`, requires a non-empty `CNAME`: the site is only published to its own domain (`brand.url`), and an empty `CNAME` on `gh-pages` would drop it. An empty `CNAME` (R5) is only for serving on the computer.
 R17. Every route, sub-route and public file name is English; Portuguese stays only in the screen texts and in the user docs. A new route or public file gets only an English name. Route group folders, `/app.json`, `/catalog.json`, `/packs`, `/setup`, URL parameters and JSON keys keep their names. A cover file takes the name of its pack id or of its theme key, as the catalog writes them (R14).
-R18. Each old Portuguese page route is a static redirect page, kept for good, in the `(redirects)` group, made by one component (`RedirectPage`): `/apoie` to `/support`, `/como-funciona` to `/how-it-works`, `/explorar` to `/explore`, `/selo` to `/badge`, `/privacidade` to `/pt/privacy`, `/termos` to `/pt/terms`, `/seguranca` to `/pt/security`, `/transparencia` to `/pt/transparency`. GitHub Pages has no server redirects, so the page carries: a meta refresh with `0`, a `canonical` to the new address, `noindex`, a script that goes there with `location.replace` keeping `location.search` and `location.hash`, and a visible link for those without JavaScript.
-R19. Old public file names stay served for good, as copies that `post-build.mjs` makes from the current file, never a second source: `/instalar.ps1` and `/instalar.sh` (the 3.2.0 install commands and old docs run them) copy `/install.ps1` and `/install.sh`; `/selo/instalar.svg` and `/selo/install.svg` (other projects' READMEs embed them) copy `/badge/install-pt.svg` and `/badge/install.svg`. The full logos went from `logo-completo*.svg` to `logo-full*.svg` with no copy: nothing outside this repository linked them.
-R20. Nothing links to an old address: the site, the manager, the CLI, the installers, the CI, the READMEs and the docs use the new ones, and `sitemap.xml` lists no old route. The only source file that names them is the redirect table, `apps/web/src/lib/redirects.ts` (`REDIRECTS` and `LEGACY_FILES`), with the redirect pages built from it.
+R18. The old Portuguese page routes (`/apoie`, `/como-funciona`, `/explorar`, `/selo`, `/privacidade`, `/termos`, `/seguranca`, `/transparencia`) have no page and no redirect: they get the 404 (`planned/english-names.md` R28). Their redirect pages left in slice 13.
+R19. The old public file names `/instalar.ps1`, `/instalar.sh`, `/selo/instalar.svg` and `/selo/install.svg` are not served: they get the 404, so the 3.2.0 install commands and the old badges in other READMEs break. The full logos went from `logo-completo*.svg` to `logo-full*.svg` with no copy.
+R20. Nothing links to an old address: the site, the manager, the CLI, the installers, the CI, the READMEs and the docs use the new ones, and no source file names an old route or old file name.
 
 ## Files
 
 - `apps/web/next.config.ts:8` — static export, `trailingSlash` and `images`
 - `apps/web/src/features/files/public-files.ts:48` — sitemap, robots and CNAME
 - `apps/web/scripts/prepare.mjs:14` — logos and data check
-- `apps/web/scripts/post-build.mjs:13` — old file names (R19); `:66`, export check (R9); `:87`, the `skills/` check
-- `apps/web/src/lib/redirects.ts:5` — `REDIRECTS`; `:23`, `LEGACY_FILES` (R18 to R20)
-- `apps/web/src/features/redirect/RedirectPage.tsx:22` — `RedirectPage`; `apps/web/src/app/(redirects)/layout.tsx` — root of the redirect pages (R18)
+- `apps/web/scripts/post-build.mjs:58` — export check (R9); `:79`, the `skills/` check
 - `apps/web/src/lib/pages.ts:5` — `PAGES`, the address of each legal page in each language (R2)
 - `apps/web/src/features/layout/UrlEffects.tsx:13` — old hash routes
 - `apps/web/src/features/layout/Frame.tsx:38` — only place that mounts `UrlEffects`
 - `apps/web/src/lib/csp.ts:9` — content policy
-- `apps/web/src/app/(site)/layout.tsx:53`, `apps/web/src/features/legal/LegalRoot.tsx:12`, `apps/web/src/app/(redirects)/layout.tsx:20` and `apps/web/src/app/global-not-found.tsx:16` — where the meta goes
+- `apps/web/src/app/(site)/layout.tsx:53`, `apps/web/src/features/legal/LegalRoot.tsx:12` and `apps/web/src/app/global-not-found.tsx:16` — where the meta goes
 - `apps/web/src/app/global-not-found.tsx` — 404 page
 - `apps/web/public/.nojekyll` — GitHub Pages file; the installers, `apps/web/public/badge/` and `apps/web/public/vendor/` sit in the same folder
 
 ## Tests
 
-- `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12), each redirect page in `out/` (meta refresh and canonical in `<head>`, `noindex`, the script and the link) and the old file names with the same bytes as the current ones (R18, R19). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:14`): without the build first, R1-R4, R7-R9, R18 and R19 have no proof in the export.
-- `apps/web/test/routes.test.ts` — the routes of each group (R1, R2, `/account` included); every old route has its redirect page, to a page that exists, and no other page answers at an old address; the redirect page's tags and its script keep the query and the hash; the sitemap has the new routes and no old one; no source file names an old address outside the redirect table; the old file names are not versioned (R17 to R20)
+- `apps/web/test/export.test.ts` — export files, `index.html` per folder, navigation data, the content policy of the 404 (R12) and no old route or old file name in `out/` (R18, R19). The whole file is skipped when `apps/web/out/index.html` is missing (`apps/web/test/export.test.ts:14`): without the build first, R1-R4, R7-R9, R18 and R19 have no proof in the export.
+- `apps/web/test/routes.test.ts` — the route groups and the routes of each (R1, R2, `/account` included); the sitemap has the new routes; no page answers at an old route, no public file has an old name and no source file names one (R17 to R20)
 - `apps/web/test/legal.test.ts:168` — sitemap, robots, CNAME and security.txt
 - `apps/web/test/data.test.ts` — `/community.json` equal to `catalog/community.json`, with `version`, `generatedAt` and the shown packs (R3, R4)
 - `apps/web/test/changes-feed.test.ts` — `/feed.xml` equal to the feed built from `data/changes.json` (R3)
 - `apps/web/test/newsletter-feed.test.ts` — `/newsletter.xml` equal to the feed built from the published newsletters (R3)
 - `apps/web/test/logic.test.ts:225` — old hash links (`#explorar`, `#pacotes`, `#cursos/zero` and an unknown hash)
 - `apps/web/test/media.test.tsx:160` — content policy: `frame-src` origins and `object-src 'none'`
-- `tests/test-maintenance.mjs` — the redirect pages and the `/pt/` legal pages stay live in maintenance
+- `tests/test-maintenance.mjs` — the `/pt/` legal pages stay live in maintenance
 - `tests/test-publish-site.mjs` — `npm run publish-site` refuses an empty `CNAME` (R16)
 - No test for `base-uri`, for R13 and R15, or for the `skills/` check of R9.
 
 ## Known failures
 
 - The site depends on GitHub Pages, which on the free plan requires a public repository.
-- Outside this repository, the Discord bot (Howlks/specialist-agent-bot) still links items to `/explorar?item=<id>`; the redirect keeps the query, so it works until the bot moves to `/explore`.
-- The Google sign-in consent screen was set up with the old legal addresses (`docs/ACCOUNT.md`); they are redirect pages now, so the console should get the new ones.
+- Outside this repository, the Discord bot (Howlks/specialist-agent-bot) still links items to `/explorar?item=<id>`, which gets the 404 until the bot moves to `/explore`.
+- The Google sign-in consent screen was set up with the old legal addresses (`docs/ACCOUNT.md`); they get the 404 now, so the console needs the new ones.

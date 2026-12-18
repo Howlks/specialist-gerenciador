@@ -40,7 +40,7 @@ R21. `/llms-full.txt`: the same title, summary and two paragraphs as `llms.txt` 
 - `apps/web/src/features/legal/LegalRoot.tsx` — legal root, without Open Graph, JSON-LD or stats
 - `apps/web/src/features/analytics/Analytics.tsx:6` — stats
 - `apps/web/src/app/global-not-found.tsx:10` — 404 title
-- `scripts/maintenance.mjs:80` — `noindex` of the maintenance page; `:96` — sitemap in maintenance
+- `scripts/maintenance.mjs:79` — `noindex` of the maintenance page; `:96` — sitemap in maintenance
 
 ## Tests
 - `apps/web/test/legal.test.ts` — sitemap, robots and CNAME

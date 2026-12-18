@@ -51,7 +51,7 @@ R24. Every week one issue says what was left behind: the robots failing, the for
 - `.github/workflows/seguranca.yml:68`, `.github/workflows/atualizar-catalogo.yml:47` — "Test before saving" (R23a)
 - `docs/STATUS.md` — the registry (R13); `docs/FLOWS.md` — the flows; `.claude/commands/` — the `/slice`, `/bug` and `/handoff` shortcuts
 - `scripts/boundaries.mjs:44` — `specifiers`, what a file imports; `:98` — `judge`, the rule one import breaks and its fix (R1 to R6, R8); `:149` — `violations`; `:165` — `compare`, new and gone against the list (R7); `:172` — `bareErrors` (R9); `:196` — `readModules`
-- `tests/test-boundaries.mjs:16` — `KNOWN`, the listed exceptions (R7); `:47` — `ERROR_CEILING` (R9)
+- `tests/test-boundaries.mjs:16` — `KNOWN`, the listed exceptions (R7); `:46` — `ERROR_CEILING` (R9)
 - `docs/adr/0001-module-boundaries-check.md` — the decision behind R1 to R9
 - `tests/test-context-budget.mjs:22` — `LISTED` (R11); `:62` — `problems`, every rule broken (R10 to R13)
 ## Tests

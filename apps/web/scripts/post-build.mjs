@@ -1,20 +1,13 @@
 #!/usr/bin/env node
-// After next build: checks what GitHub Pages needs, makes the old file names and also leaves each page at <rota>/index.html.
+// After next build: checks what GitHub Pages needs and also leaves each page at <rota>/index.html.
 // Next writes the navigation data for /packs into a folder out/packs/; if the server treats /packs as
 // that folder, it finds the index.html in it. /terms.html and /terms keep working, and so do /pt/terms.html and /pt/terms.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LEGACY_FILES, REDIRECTS } from "../src/lib/redirects.ts";
 import { feedHashProblem } from "./feed-hash.mjs";
 
 const OUT = fileURLToPath(new URL("../out", import.meta.url));
-
-// Old public file names (site/routes-and-static-export.md R19): a copy of the current file, never a second source.
-for (const [old, current] of Object.entries(LEGACY_FILES)) {
-  mkdirSync(dirname(join(OUT, old)), { recursive: true });
-  copyFileSync(join(OUT, current), join(OUT, old));
-}
 
 // One page per catalog item (site/item-page.md R1), its report in each language (site/security-and-seals.md R20) and one
 // per official pack (site/pack-page.md R1): the folder copy below needs items/<id>/, security/<id>/, pt/security/<id>/ and
@@ -62,8 +55,7 @@ for (const [parent, name] of nextFolders(OUT)) {
   }
 }
 
-const redirectPages = Object.keys(REDIRECTS).map((route) => route.slice(1) + ".html");
-const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...redirectPages, ...Object.keys(LEGACY_FILES), ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
+const required = [".nojekyll", "index.html", "404.html", "catalog.json", "app.json", "courses.json", "community.json", "tips.json", "feed.xml", "feed.json", "news.html", "newsletter.xml", "install.ps1", "install.sh", "badge/install.svg", "terms.html", "pt/terms.html", "packs.html", "packs/index.html", "security/index.html", "pt/security/index.html", ".well-known/security.txt", "robots.txt", ...foldered.flatMap((p) => [p + ".html", p + "/index.html"])];
 const missing = required.filter((f) => !existsSync(join(OUT, f)));
 if (missing.length) {
   console.error("Export incompleto, faltam: " + missing.join(", "));

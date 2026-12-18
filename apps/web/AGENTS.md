@@ -5,7 +5,7 @@ The site: Next.js with a static export to GitHub Pages, published by "Publish si
 ## Work here
 
 - `npm run check -- web` before a commit: the types, then the tests (`test/`, Vitest).
-- `npm run dev` at the root builds the data, then serves the site on port 4321. `scripts/prepare.mjs` runs first (the brand files into `public/`; it stops when the data was not built) and `scripts/post-build.mjs` after a build (what Pages needs, the old file names).
+- `npm run dev` at the root builds the data, then serves the site on port 4321. `scripts/prepare.mjs` runs first (the brand files into `public/`; it stops when the data was not built) and `scripts/post-build.mjs` after a build (what Pages needs).
 - The behavior is in `docs/specs/site/`.
 
 ## Boundaries

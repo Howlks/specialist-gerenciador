@@ -36,9 +36,8 @@ const KNOWN = [
   "R3 packages/cli/test/remove.test.ts -> ../../core/test/fake-home.ts",
   "R3 packages/cli/test/report.test.ts -> ../../core/test/fake-home.ts",
   "R3 packages/cli/test/report.test.ts -> ../../core/test/report-home.ts",
-  // Two styles of `app` read from a feature, and the site's settings read two texts of the community feature.
+  // One style of `app` read from a feature, and the site's settings read two texts of the community feature.
   "R5 apps/web/src/features/legal/LegalRoot.tsx -> @/app/globals.css",
-  "R5 apps/web/src/features/redirect/RedirectPage.tsx -> @/app/not-found.module.css",
   "R5 apps/web/src/lib/config.ts -> @/features/community/hub",
   "R5 apps/web/src/lib/config.ts -> @/features/community/submit",
 ];

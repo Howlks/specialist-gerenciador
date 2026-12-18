@@ -53,10 +53,10 @@ test("the sitemap keeps only the pages that stay live", () => {
   assert.match(out, /<\/urlset>/);
 });
 
-test("the live pages are every page.tsx of the legal and redirect groups, nested ones included", () => {
+test("the live pages are every page.tsx of the legal groups, nested ones included", () => {
   const repo = fakeRepository();
   try {
-    assert.deepEqual(livePages(join(repo.root, "apps/web/src/app")).sort(), ["pt/terms", "security", "termos", "terms"]);
+    assert.deepEqual(livePages(join(repo.root, "apps/web/src/app")).sort(), ["pt/terms", "security", "terms"]);
   } finally {
     repo.done();
   }
@@ -71,17 +71,16 @@ function fakeRepository({ enabled = true, config = { brand: { name: "Specialist 
   };
   write("data/maintenance.json", JSON.stringify({ enabled, text: "Volta logo." }));
   if (config) write("data/config.json", JSON.stringify(config));
-  for (const p of ["(legal-pt)/pt/terms/page.tsx", "(legal-en)/terms/page.tsx", "(legal-en)/security/page.tsx", "(redirects)/termos/page.tsx", "(site)/explore/page.tsx"]) write(`apps/web/src/app/${p}`, "");
+  for (const p of ["(legal-pt)/pt/terms/page.tsx", "(legal-en)/terms/page.tsx", "(legal-en)/security/page.tsx", "(site)/explore/page.tsx"]) write(`apps/web/src/app/${p}`, "");
   const files = {
     "index.html": "<!DOCTYPE html>real", "index.txt": "rsc", "404.html": "real", "_not-found.html": "real", "_not-found.txt": "rsc",
     "explore.html": "real", "explore.txt": "rsc", "explore/index.html": "real", "explore/__next._tree.txt": "rsc", "explore/__next.!KHNpdGUp/explore/__PAGE__.txt": "rsc",
     "__next._full.txt": "rsc", "__next.!KHNpdGUp/__PAGE__.txt": "rsc",
     "pt/terms.html": "legal", "pt/terms.txt": "legal-rsc", "pt/terms/index.html": "legal", "pt/terms/__next._tree.txt": "legal-rsc",
     "terms.html": "legal", "security.html": "legal", "security.txt": "legal-rsc",
-    "termos.html": "redirect", "termos.txt": "redirect-rsc", "termos/index.html": "redirect",
     "robots.txt": "User-agent: *\nAllow: /\n", ".well-known/security.txt": "Contact: mailto:hello@x.example\n",
-    "catalog.json": "{}", "app.json": "{}", "courses.json": "{}", "install.sh": "sh", "install.ps1": "ps", "instalar.sh": "sh", "instalar.ps1": "ps",
-    "badge/install.svg": "<svg/>", "selo/instalar.svg": "<svg/>", "_next/static/a.js": "js",
+    "catalog.json": "{}", "app.json": "{}", "courses.json": "{}", "install.sh": "sh", "install.ps1": "ps",
+    "badge/install.svg": "<svg/>", "_next/static/a.js": "js",
     "sitemap.xml": '<urlset>\n  <url><loc>https://x.example/</loc></url>\n  <url><loc>https://x.example/pt/terms</loc></url>\n</urlset>\n',
   };
   for (const [p, text] of Object.entries(files)) write(`apps/web/out/${p}`, text);
@@ -89,7 +88,7 @@ function fakeRepository({ enabled = true, config = { brand: { name: "Specialist 
   return { root, read, files, done: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-test("with MANUTENCAO=1: pages become the notice, the legal pages, the redirects and the public files stay, the navigation data of the notice pages goes", () => {
+test("with MANUTENCAO=1: pages become the notice, the legal pages and the public files stay, the navigation data of the notice pages goes", () => {
   const repo = fakeRepository();
   try {
     const logs = [];
@@ -99,8 +98,8 @@ test("with MANUTENCAO=1: pages become the notice, the legal pages, the redirects
       assert.match(repo.read(p), /mailto:hello@x.example/, p);
     }
     for (const p of ["index.txt", "_not-found.txt", "explore.txt", "explore/__next._tree.txt", "explore/__next.!KHNpdGUp/explore/__PAGE__.txt", "__next._full.txt", "__next.!KHNpdGUp/__PAGE__.txt"]) assert.equal(repo.read(p), null, p);
-    const kept = ["pt/terms.html", "pt/terms.txt", "pt/terms/index.html", "pt/terms/__next._tree.txt", "terms.html", "security.html", "security.txt", "termos.html", "termos.txt", "termos/index.html"];
-    const publicFiles = ["robots.txt", ".well-known/security.txt", "catalog.json", "app.json", "courses.json", "install.sh", "install.ps1", "instalar.sh", "instalar.ps1", "badge/install.svg", "selo/instalar.svg", "_next/static/a.js"];
+    const kept = ["pt/terms.html", "pt/terms.txt", "pt/terms/index.html", "pt/terms/__next._tree.txt", "terms.html", "security.html", "security.txt"];
+    const publicFiles = ["robots.txt", ".well-known/security.txt", "catalog.json", "app.json", "courses.json", "install.sh", "install.ps1", "badge/install.svg", "_next/static/a.js"];
     for (const p of [...kept, ...publicFiles]) assert.equal(repo.read(p), repo.files[p], p);
     assert.doesNotMatch(repo.read("sitemap.xml"), /<loc>https:\/\/x.example\/<\/loc>/);
     assert.match(repo.read("sitemap.xml"), /<loc>https:\/\/x.example\/pt\/terms<\/loc>/);
@@ -140,9 +139,8 @@ test("applyMaintenance without kept pages replaces every page", () => {
   const repo = fakeRepository();
   try {
     const { replaced } = applyMaintenance(join(repo.root, "apps/web/out"), "notice", []);
-    assert.equal(replaced, 11);
+    assert.equal(replaced, 9);
     assert.equal(repo.read("pt/terms.html"), "notice");
-    assert.equal(repo.read("termos.html"), "notice");
     assert.equal(repo.read("robots.txt"), repo.files["robots.txt"]);
     assert.equal(repo.read(".well-known/security.txt"), repo.files[".well-known/security.txt"]);
   } finally {
