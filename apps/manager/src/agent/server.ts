@@ -20,7 +20,6 @@ import { CLAIM_FRAGMENT, COOKIE, ROUTES, WINDOW_HEADER } from '../shared/routes.
 import { SITE_ORIGIN } from '../shared/site.ts'
 import type { Events } from './events.ts'
 import { writeText } from './files.ts'
-import { LEGACY_COOKIE, LEGACY_QUERY, LEGACY_WINDOW_HEADER, currentPath, fromLegacy, toLegacy } from './legacy-api.ts'
 import { type Log, errorText, errorTextWithoutPath } from './log.ts'
 
 export const DEFAULT_PORT = 47821
@@ -267,8 +266,8 @@ export function createLocalServer(o: ServerOptions) {
 
   /** The terminal and the MCP connector (secret code in Authorization). */
   const fromTerminal = (req: IncomingMessage) => sameCode(/^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ''))?.[1], o.token)
-  /** The window (the cookie, which is not the secret code; or the one 3.2.0 set) or the terminal. */
-  const withCookie = (req: IncomingMessage) => [cookieName(port), `${LEGACY_COOKIE}_${port}`].some((name) => sameCode(readCookie(req.headers.cookie, name), cookie))
+  /** The window (the cookie, which is not the secret code) or the terminal. */
+  const withCookie = (req: IncomingMessage) => sameCode(readCookie(req.headers.cookie, cookieName(port)), cookie)
   const authenticated = (req: IncomingMessage) => fromTerminal(req) || (withCookie(req) && fromOwnWindow(req))
   /**
    * A cookie has no port scope: another local server, on another port, also receives it. It only counts if the request says it comes
@@ -278,8 +277,8 @@ export function createLocalServer(o: ServerOptions) {
     const origin = req.headers.origin
     return (!!origin && origins().has(origin)) || req.headers['sec-fetch-site'] === 'same-origin'
   }
-  /** Only a window opened through the entry path has the key. The cookie alone is never enough. A 3.2.0 window sends the old header. */
-  const windowKey = (req: IncomingMessage) => req.headers[WINDOW_HEADER] ?? req.headers[LEGACY_WINDOW_HEADER]
+  /** Only a window opened through the entry path has the key. The cookie alone is never enough. */
+  const windowKey = (req: IncomingMessage) => req.headers[WINDOW_HEADER]
   const withWindowKey = (req: IncomingMessage) => windows.isValid(windowKey(req))
 
   function newClaim() {
@@ -333,15 +332,12 @@ export function createLocalServer(o: ServerOptions) {
     createReadStream(file).on('error', () => res.destroy()).pipe(res)
   }
 
-  /**
-   * The API. `legacy`: the request came on a 3.2.0 path (`legacy-api.ts`), so the reply keeps the 3.2.0 keys and error codes,
-   * the body is read with them and the events start with the old ready event.
-   */
-  async function api(req: IncomingMessage, res: ServerResponse, route: string, legacy: boolean) {
-    const reply = (status: number, body: unknown) => json(res, status, legacy ? toLegacy(body) : body)
+  /** The API. */
+  async function api(req: IncomingMessage, res: ServerResponse, route: string) {
+    const reply = (status: number, body: unknown) => json(res, status, body)
     if (!originOk(req)) return reply(403, { error: 'origin' })
     if (!authenticated(req)) return reply(401, { error: 'no-session' })
-    if (route === ROUTES.events && req.method === 'GET') return o.events.connect(res, o.version, legacy)
+    if (route === ROUTES.events && req.method === 'GET') return o.events.connect(res, o.version)
     // The window checks whether the session is still valid (the 401 above already responds when it is not).
     if (route === ROUTES.session && req.method === 'GET') return reply(200, { ok: true })
     if (req.method !== 'POST') return reply(405, { error: 'method' })
@@ -352,7 +348,6 @@ export function createLocalServer(o: ServerOptions) {
     } catch (e) {
       return reply(errorText(e) === 'too-large' ? 413 : 400, { error: 'body' })
     }
-    if (legacy) body = fromLegacy(body)
     const m = route.startsWith(ROUTES.call) ? /^([A-Za-z]+)$/.exec(route.slice(ROUTES.call.length)) : null
     if (m) {
       const metodo = m[1]!
@@ -421,11 +416,8 @@ export function createLocalServer(o: ServerOptions) {
   async function handle(req: IncomingMessage, res: ServerResponse) {
     baseHeaders(res)
     const url = new URL(req.url || '/', `http://127.0.0.1:${port}`)
-    // An old path is answered as the English one, in the 3.2.0 words (legacy-api.ts).
-    const old = currentPath(url.pathname)
-    const legacy = old !== null
-    const route = old ?? url.pathname
-    const reply = (status: number, body: unknown) => json(res, status, legacy ? toLegacy(body) : body)
+    const route = url.pathname
+    const reply = (status: number, body: unknown) => json(res, status, body)
     if (!hosts().has(String(req.headers.host || '').toLowerCase())) return reply(421, { error: 'host' })
     if (route === ROUTES.health) return reply(200, { app: 'specialist-agent', version: o.version, pid: process.pid })
     if (route === ROUTES.enter) {
@@ -433,18 +425,13 @@ export function createLocalServer(o: ServerOptions) {
         o.log.warn('entry refused')
         return page(res, 403, 'Specialist Agent', 'Abra o Specialist Agent pelo atalho do computador ou rode <code>specialist-agent open</code> no terminal.')
       }
-      // The cookie of a 3.2.0 agent leaves: from now on the window uses the current one.
-      res.setHeader('Set-Cookie', [
-        `${cookieName(port)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`,
-        `${LEGACY_COOKIE}_${port}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,
-      ])
+      res.setHeader('Set-Cookie', `${cookieName(port)}=${encodeURIComponent(cookie)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`)
       // The code that becomes the window key goes in the #: it stays only in the browser, never in a request nor in the cookie.
-      // The window this agent serves reads the current fragment, whichever path the entry came through.
-      const destination = safeDestination(url.searchParams.get(legacy ? LEGACY_QUERY.to! : 'to')).split('#')[0]
+      const destination = safeDestination(url.searchParams.get('to')).split('#')[0]
       res.writeHead(302, { Location: `${destination}#${CLAIM_FRAGMENT}=${newClaim()}`, 'Cache-Control': 'no-store' })
       return res.end()
     }
-    if (route.startsWith('/api/')) return api(req, res, route, legacy)
+    if (route.startsWith('/api/')) return api(req, res, route)
     if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405, { error: 'method' })
     return serveFile(req, res, route)
   }

@@ -32,16 +32,16 @@ const WITH_AGENT = buildPublicConfig({ app: { version: '3.2.0', agent: { url: 'h
 
 describe('site links', () => {
   it('the whole pack goes as a combo, a large list as an SA- code, and the agent accepts both', () => {
-    // Until the owner's cutover (planned/english-names.md, P2) the buttons carry the 3.2.0 action name, which every agent reads.
-    expect(oneClickLink('install', ['ollama'], 'ia-local')).toBe(buildLink('install', ['combo:ia-local'], { legacy: true }))
-    expect(oneClickLink('install', ['ollama'], 'ia-local')).not.toBe(buildLink('install', ['combo:ia-local']))
+    // The buttons carry the English action name (planned/english-names.md R28).
+    expect(oneClickLink('install', ['ollama'], 'ia-local')).toBe(buildLink('install', ['combo:ia-local']))
+    expect(oneClickLink('remove', ['ollama'])).toBe('specialist-agent://remove?ids=ollama')
     expect(readLink(oneClickLink('install', ['ollama'], 'ia-local'), index)?.ids).toEqual(CATALOG.packs.find((p) => p.id === 'ia-local')!.mods)
     const many = CATALOG.items.slice(0, 35).map((m) => m.id)
     expect(linkTargets(many)[0]!.startsWith('SA-')).toBe(true)
     expect(readLink(oneClickLink('install', many), index)?.ids).toEqual(many)
     expect(readLink(oneClickLink('remove', ['ollama']), index)).toEqual({ action: 'remove', targets: ['ollama'], ids: ['ollama'] })
-    // The local address also keeps the 3.2.0 parameter name until the cutover (planned/english-names.md R11).
-    expect(actionLink('remove', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remover=ollama')
+    // The local address carries the English parameter name too.
+    expect(actionLink('remove', ['ollama'], 47821)).toBe('http://127.0.0.1:47821/?remove=ollama')
   })
 
   it('opened when the page loses focus; not opened when nothing happens', async () => {
@@ -73,7 +73,7 @@ describe('Install and Remove buttons', () => {
     vi.useRealTimers()
     error.mockRestore()
     await waitFor(() => expect(screen.getByText(/não abriu pelo link/)).toBeTruthy())
-    expect(screen.getByRole('link', { name: 'Remover no gerenciador' }).getAttribute('href')).toBe('http://127.0.0.1:47821/?remover=ollama')
+    expect(screen.getByRole('link', { name: 'Remover no gerenciador' }).getAttribute('href')).toBe('http://127.0.0.1:47821/?remove=ollama')
     expect(screen.getByRole('button', { name: /Instalar com um clique/ })).toBeTruthy()
   })
 

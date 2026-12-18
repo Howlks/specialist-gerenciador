@@ -14,14 +14,6 @@ export const PROTOCOL = 'specialist-agent'
 export const LINK_ACTIONS = ['install', 'remove', 'disable'] as const
 export type LinkAction = (typeof LINK_ACTIONS)[number]
 
-/**
- * The 3.2.0 action names, kept only as hidden compatibility (planned/english-names.md, P2). Every agent reads them, and an
- * installed 3.2.0 agent reads only them until it updates itself: so `readLink` accepts them for good, and the site still
- * builds them (`buildLink` with `legacy`) until the owner moves it to the English ones. This file is the only source
- * file that names them; packages/core/test/link.test.ts checks each one and that no other source file builds them.
- */
-export const LEGACY_LINK_ACTIONS: Readonly<Record<string, LinkAction>> = { instalar: 'install', remover: 'remove', desligar: 'disable' }
-
 export interface LinkRequest {
   action: LinkAction
   /** The targets as they came (ids, combo:<id> and SA- codes), without repeats. */
@@ -55,8 +47,8 @@ export function readLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'pack
   }
   if (u.protocol !== PROTOCOL + ':' || u.username || u.password || u.port || u.hash) return null
   const host = u.hostname.toLowerCase()
-  const action = isLinkAction(host) ? host : Object.hasOwn(LEGACY_LINK_ACTIONS, host) ? LEGACY_LINK_ACTIONS[host]! : null
-  if (!action || (u.pathname !== '' && u.pathname !== '/')) return null
+  const action = isLinkAction(host) ? host : null
+  if (!action ||(u.pathname !== '' && u.pathname !== '/')) return null
   const keys = [...u.searchParams.keys()]
   if (keys.length !== 1 || keys[0] !== 'ids') return null
   const parts = String(u.searchParams.get('ids') || '')
@@ -89,13 +81,9 @@ export function readLink(link: unknown, index: Pick<CatalogIndex, 'byId' | 'pack
   return { action, targets, ids }
 }
 
-/**
- * Builds a link. The targets go separated by commas, each one encoded. `legacy`: the action under its 3.2.0 name, which
- * every installed agent reads (the site, until the owner moves it to the English names; planned/english-names.md P2).
- */
-export function buildLink(action: LinkAction, targets: readonly string[], { legacy = false }: { legacy?: boolean } = {}): string {
-  const name = legacy ? Object.keys(LEGACY_LINK_ACTIONS).find((old) => LEGACY_LINK_ACTIONS[old] === action)! : action
-  return `${PROTOCOL}://${name}?ids=${targets.map(encodeURIComponent).join(',')}`
+/** Builds a link. The targets go separated by commas, each one encoded. */
+export function buildLink(action: LinkAction, targets: readonly string[]): string {
+  return `${PROTOCOL}://${action}?ids=${targets.map(encodeURIComponent).join(',')}`
 }
 
 /** Where the manager window goes: the install plan or the confirmation to remove or disable (window-parameters.ts names the parameters). */

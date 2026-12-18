@@ -14,7 +14,7 @@ const urlList = (v: string) =>
 /**
  * Reads the request from the URL (which is cleared right after): ?install=a,b or ?code=SA-... open the plan; ?remove=a, ?disable=a
  * and ?rollback=<key> open the confirmation. ?from=terminal marks the request from the terminal `open` (source app), which the plan
- * must not show as coming from the site. Each parameter also reads under its 3.2.0 name (core/window-parameters.ts).
+ * must not show as coming from the site (core/window-parameters.ts names the parameters).
  */
 export async function requestFromUrl(api: SaApi): Promise<PlanRequest | null> {
   const q = new URLSearchParams(location.search)

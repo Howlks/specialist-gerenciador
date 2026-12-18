@@ -3,7 +3,7 @@
 // a window that can confirm. Fake network: nothing leaves the test.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from '@specialist-agent/core/storage-keys'
+import { STORAGE_KEYS } from '@specialist-agent/core/storage-keys'
 import { App } from '../../src/interface/src/App'
 import { createDemoApi } from '../../src/interface/src/api/demo'
 import { AgentError, NO_KEY_EVENT, createHttpApi, claimWindow } from '../../src/interface/src/api/http'
@@ -34,18 +34,6 @@ describe('window key', () => {
     await createHttpApi().install(['ollama'])
     expect((requests[1]!.init.headers as Record<string, string>)['x-sa-window']).toBe('k'.repeat(43))
     expect(localStorage.getItem(STORAGE_KEYS.windowKey)).toBe('k'.repeat(43))
-  })
-
-  test('a key a 3.2.0 window stored under its old name is sent, and moves to the English name (english-names R11)', async () => {
-    vi.resetModules()
-    const http = await import('../../src/interface/src/api/http')
-    localStorage.setItem(LEGACY_STORAGE_KEYS[STORAGE_KEYS.windowKey]!, 'o'.repeat(43))
-    const requests: RequestInit[] = []
-    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => (requests.push(init), Response.json({ ok: true, value: null })))
-    await http.createHttpApi().install(['ollama'])
-    expect((requests[0]!.headers as Record<string, string>)['x-sa-window']).toBe('o'.repeat(43))
-    expect(localStorage.getItem(STORAGE_KEYS.windowKey)).toBe('o'.repeat(43))
-    expect(localStorage.getItem(LEGACY_STORAGE_KEYS[STORAGE_KEYS.windowKey]!)).toBeNull()
   })
 
   test('without the key, the change does not run: the call comes back empty and the window warns', async () => {

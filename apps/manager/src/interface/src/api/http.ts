@@ -2,7 +2,7 @@
 // The session goes on its own in the cookie (HttpOnly): the window JavaScript never sees the secret code.
 // Changing what is installed also requires the window key, which arrives once in the # of the entry URL. It stays in
 // memory and in the storage of this address (other ports and other sites cannot read it), never in a cookie.
-import { STORAGE_KEYS, migrateStorageKeys } from '@specialist-agent/core/storage-keys'
+import { STORAGE_KEYS } from '@specialist-agent/core/storage-keys'
 import { CALLS, EVENTS, type ClickHandoff, type SaApi, type SaEvent, type SaEvents } from '../../../shared/api'
 import { CLAIM_FRAGMENT, READY_EVENT, ROUTES, WINDOW_HEADER } from '../../../shared/routes'
 import type { OpenTarget } from '../../../shared/types'
@@ -12,10 +12,9 @@ export type ErrorCode = 'no-agent' | 'no-session' | 'error'
 /** The window does not have the key: the change became a pending request and the window shows how to confirm. */
 export const NO_KEY_EVENT = 'sa:no-key'
 
-/** This address's storage, with a key a 3.2.0 window left moved to its English name first; null when the browser blocks it. */
+/** This address's storage; null when the browser blocks it. */
 function storage(): Storage | null {
   try {
-    migrateStorageKeys(localStorage)
     return localStorage
   } catch {
     return null

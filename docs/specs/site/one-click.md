@@ -10,12 +10,12 @@ The site does not talk to the computer: it only opens a link. The install plan a
 ## Rules
 
 R1. The buttons only appear with the agent published and, in the drawer, on the pack page and in My setup, with `gerenciador` chosen in "Instalar na sua IA" ([install-with-ai.md](install-with-ai.md) R3); with another AI there is no `specialist-agent://` button. The config only accepts an `app.agent.url` from a Release of `Howlks/specialist-gerenciador` or of `HerbertJulio/specialist-agent` (the old name, owner transition) ending in `.tgz`, with a 64-hex `sha256` (the rule of `operations/supply-chain.md` R4). `Howlks/specialist-agent` is another repository and is refused. Otherwise the url is empty and there is no agent.
-R2. Format: `specialist-agent://<action>?ids=<target>,<target>`, with the install and remove actions; the site does not generate disable. The buttons write the 3.2.0 names of the actions (`buildLink` with `legacy`, `core/specialist-agent-links.md` R2): an installed 3.2.0 agent knows only those, refuses an English link without showing anything, and the page would count the click as opened (R6), so "Não abriu?" would never show. Every newer agent reads both. Switching the site to the English names is an owner step of `docs/specs/planned/english-names.md` (P2), once the 3.2.0 installs have updated.
+R2. Format: `specialist-agent://<action>?ids=<target>,<target>`, with the install and remove actions; the site does not generate disable. The buttons write the English actions. A 3.2.0 agent knows only the Portuguese ones and refuses the link without showing anything, and the page counts the click as opened (R6), so "Não abriu?" does not show (`planned/english-names.md` R28).
 R3. A target is an item id, `combo:<pack id>` or an `SA-` code.
 R4. A whole pack goes as `combo:<id>`. A list with more than 30 ids goes as an `SA-` code, in Install and in Remove.
 R5. Remove never uses `combo`: it carries the ids, or the `SA-` code above 30 ids (R4).
 R6. The site waits 1500 ms. If the page loses focus or becomes hidden, it counts as opened. Detection is an approximation (browsers do not tell whether a `specialist-agent://` handler exists): a browser prompt that does not take focus counts as not opened, so "Não abriu?" may show while the manager still opens after the prompt.
-R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?install=<ids>` with the whole list, even above 30 ids, or `?remove=<ids>`. Until the cutover of `planned/english-names.md` R11 these addresses carry the 3.2.0 parameter names (`instalar`, `remover`, `codigo`), which every window reads. It is a link the user clicks, opened in a new tab (a top-level navigation, never a fetch from the page), so mixed-content blocking does not apply to it.
+R7. If nothing happens, "Não abriu?" shows with the local address: `http://127.0.0.1:<porta>/?install=<ids>` with the whole list, even above 30 ids, or `?remove=<ids>`. It is a link the user clicks, opened in a new tab (a top-level navigation, never a fetch from the page), so mixed-content blocking does not apply to it.
 R8. The port comes from `app.port` in the config. Outside an integer from 1 to 65535 (empty, zero, negative, a fraction or not a number) it becomes 47821. An agent on another port of its range is reached only through the `specialist-agent://` link, which reads the port from `agent.json` (`manager/local-server.md` R21).
 R9. The manager card also offers the direct local address: `?install=` up to 30 ids, `?code=SA-...` above that, and only the manager address with no items.
 R10. While a link is opening, the buttons are disabled.
@@ -32,9 +32,9 @@ R20. With the agent published, the first of the home page's three steps shows th
 
 ## Files
 
-- `apps/web/src/features/app/protocol.ts:8` — link targets; `:18` the button link, with the 3.2.0 action names (R2); `:21` open and detect by focus
+- `apps/web/src/features/app/protocol.ts:8` — link targets; `:15` the button link (R2); `:21` open and detect by focus
 - `apps/web/src/features/app/AppLinks.tsx:27` — attempt and fallback path; `:56` drawer and pack buttons, with the phone notice
-- `apps/web/src/features/app/links.ts:10` — local addresses; `:24` agent published
+- `apps/web/src/features/app/links.ts:9` — local addresses; `:23` agent published
 - `apps/web/src/lib/config.ts:37` — accepted agent url; `:45` port
 - `apps/web/src/features/app/AppCard.tsx:16` — manager card and phone notice (`:43`)
 - `apps/web/src/features/app/useHasApp.ts:20` — `useOnPhone`, the one phone rule of R11
@@ -45,7 +45,7 @@ R20. With the agent published, the first of the home page's three steps shows th
 
 ## Tests
 
-- `apps/web/test/one-click.test.tsx` — the 3.2.0 action names on the buttons (R2), combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack page (R11); no one-click link on the pack card, even with the agent (R15, R18)
+- `apps/web/test/one-click.test.tsx` — the English action names on the buttons (R2), combo, `SA-` code in Install, detection by focus, "Não abriu?" for Remove, no Install or Remove on a phone in the drawer links and on the pack page (R11); no one-click link on the pack card, even with the agent (R15, R18)
 - `apps/web/test/logic.test.ts` — local addresses, the card's `?code=` with `SA-` (R19) and agent published
 - `apps/web/test/data.test.ts:72` — Release URLs of `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent` accepted by the config; the port outside 1 to 65535 becomes 47821 (R8)
 - `apps/web/test/package-url-allowlist.test.ts` — R1: accepted and refused URLs, the same cases as the other copies of the rule

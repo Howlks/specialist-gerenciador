@@ -178,8 +178,8 @@ describe('terminal', () => {
   it('open with a combo, an SA- code and an unknown id', () => {
     const { catalog } = loadCliCatalog()
     const channel = indexCatalog(catalog).packById['canal']!.mods
-    eq(openDestination(['combo:canal'], catalog), { goTo: '/?instalar=' + channel.join(',') + '&de=terminal', unknown: [] }, 'combo: vira os itens que o gerenciador entende')
-    eq(openDestination([encodeSetup(['kokoro', 'ollama'])], catalog).goTo, '/?instalar=kokoro,ollama&de=terminal', 'código SA- vira os itens')
+    eq(openDestination(['combo:canal'], catalog), { goTo: '/?install=' + channel.join(',') + '&from=terminal', unknown: [] }, 'combo: vira os itens que o gerenciador entende')
+    eq(openDestination([encodeSetup(['kokoro', 'ollama'])], catalog).goTo, '/?install=kokoro,ollama&from=terminal', 'código SA- vira os itens')
     eq(openDestination(['olama'], catalog).unknown.map((u) => u.target), ['olama'], 'id desconhecido volta para avisar')
     eq(openDestination([], catalog).goTo, '/', 'sem itens abre o início')
   })

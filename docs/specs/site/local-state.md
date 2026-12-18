@@ -17,7 +17,7 @@ R6. Unknown fields (from old versions) are kept on write. They are read again wh
 R7. Every change goes through `changeState`: it writes the whole JSON (unknown fields and current state) and notifies the screens. If the function returns the same object, nothing is written or notified.
 R8. During build and hydration the empty initial state applies. The saved one comes in afterwards.
 R9. Read or write errors are swallowed: nothing breaks in a private tab. Invalid JSON is read as `null`.
-R10. The Google account uses two other keys: `sa-account` and `sa-profile` (`sa-conta` and `sa-perfil` before `planned/english-names.md` P3, which move on the first read) (see [site-google-account.md](site-google-account.md)).
+R10. The Google account uses two other keys: `sa-account` and `sa-profile` (see [site-google-account.md](site-google-account.md)).
 R11. `pc.brand` accepts `nvidia`, `amd`, `intel`, `apple` or `none`. `pc.src` accepts `auto`, `manual` or `ia`. `pc.note` only goes in if it is an object with `k` as text. `pc.lap` becomes 0 or 1. `pc.vram`, `pc.ram` and `pc.gpu` accept any text.
 R12. GPU names from old versions: `Chip Apple`, `Intel integrada` and `Radeon integrada` become `''`. The `(notebook)` suffix leaves the name and `pc.lap` becomes 1.
 R13. `lang` goes through `normLang`: only the first 2 characters, trimmed and in lowercase; valid values are `pt` or `en`. `theme` accepts any text. `disclaimerAccepted`, `notice` and `incl` become booleans. `f` only goes in if it is an object.
@@ -46,7 +46,7 @@ R20. `ia` is the AI of "Instalar na sua IA" ([install-with-ai.md](install-with-a
 - `apps/web/src/lib/inline-script.ts:10` — `scriptValue`, the values written into those scripts (R16)
 - `apps/web/src/features/layout/GitHubStars.tsx:16` — `GITHUB_SESSION_KEY`, the session key (R18)
 - `packages/sync/src/web.ts:73` — `sa-account` key
-- `packages/core/src/storage-keys.ts:15` — `STORAGE_KEYS`, with `githubLogin` (R19)
+- `packages/core/src/storage-keys.ts:7` — `STORAGE_KEYS`, with `githubLogin` (R19)
 - `apps/web/src/features/account/github-login.ts:8` — `loadGitHubLogin`; `:11` — `saveGitHubLogin`; `:18` — `forgetGitHubLogin` (R19)
 
 ## Tests

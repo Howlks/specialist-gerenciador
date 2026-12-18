@@ -157,22 +157,11 @@ describe('pending request and modals', () => {
     }
   })
 
-  test('every request also reads under its 3.2.0 parameter names, which the site and the terminal still write (english-names R11)', async () => {
+  test('a 3.2.0 parameter name opens no request (english-names R28)', async () => {
     const api = createDemoApi()
-    const cases: [string, PlanRequest | null][] = [
-      ['/?instalar=ollama,kokoro', { ids: ['ollama', 'kokoro'], from: 'site' }],
-      ['/?instalar=ollama&de=terminal', { ids: ['ollama'], from: 'app' }],
-      ['/?remover=ollama', { ids: ['ollama'], from: 'site', action: 'remove' }],
-      ['/?desligar=context7', { ids: ['context7'], from: 'site', action: 'disable' }],
-      ['/?voltar=' + encodeURIComponent('skill:x y'), { ids: ['skill:x y'], from: 'link', action: 'rollback' }],
-      ['/?install=n8n&instalar=ollama', { ids: ['n8n'], from: 'site' }],
-      // The demo decodes no code: the window keeps it as it came, to warn that it found nothing.
-      ['/?codigo=SA-abc', { ids: ['SA-abc'], from: 'site' }],
-    ]
-    for (const [url, request] of cases) {
+    for (const url of ['/?instalar=ollama', '/?remover=ollama', '/?desligar=context7', '/?voltar=skill%3Ax', '/?codigo=SA-abc']) {
       history.replaceState(null, '', url)
-      expect(await requestFromUrl(api), url).toEqual(request)
-      expect(location.search).toBe('')
+      expect(await requestFromUrl(api), url).toBeNull()
     }
   })
 

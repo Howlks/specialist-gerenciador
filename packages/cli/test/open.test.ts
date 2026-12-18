@@ -43,8 +43,8 @@ function fakeAgent(version: string, port = 0, pid = PID): Promise<number> {
 const oldPaths: string[] = []
 
 /**
- * Fake 3.2.0 agent: it knows only the old paths and keys. GET of an unknown path gets its window page (HTML), POST of an
- * unknown /api path gets 404 `{ erro: 'nao-achei' }`, as the real one did.
+ * Fake 3.2.0 agent: it knows only the old health path. GET of another path gets its window page (HTML), a POST gets 404
+ * `{ erro: 'nao-achei' }`, as the real one did.
  */
 function fakeOldAgent(pid = PID): Promise<number> {
   return new Promise((ok, error) => {
@@ -59,9 +59,6 @@ function fakeOldAgent(pid = PID): Promise<number> {
         res.writeHead(200, { 'content-type': 'text/html' })
         return res.end('<!doctype html><title>Specialist Agent</title>')
       }
-      if (req.url === '/api/entrada') return json(200, { codigo: 'old-code' })
-      if (req.url === '/api/pedido') return json(200, { ok: true })
-      if (req.url === '/api/chamar/x') return json(500, { ok: false, erro: 'interno' })
       json(404, { erro: 'nao-achei' })
     })
     s.once('error', error)
@@ -182,38 +179,17 @@ describe('the secret code only goes to whoever the state names (#130)', () => {
   })
 })
 
-describe('a terminal newer than the agent (3.2.0, old API paths)', () => {
-  it('health falls back to the old path only when the English one is not the agent JSON, and says legacy', async () => {
+describe('a 3.2.0 agent (old API paths only)', () => {
+  it('is not the agent: health asks only the English path, and a POST is sent once', async () => {
     const port = await fakeOldAgent(7)
     oldPaths.length = 0
-    expect(await health(port)).toEqual({ app: 'specialist-agent', version: '3.2.0', pid: 7, legacy: true })
-    expect(oldPaths).toEqual(['GET /health', 'GET /saude'])
-    // A new agent answers the English path: the old one is never asked.
-    const now = await fakeAgent('3.3.0', 0, 8)
-    expect(await health(now)).toEqual({ app: 'specialist-agent', version: '3.3.0', pid: 8 })
-  })
-
-  it('a POST that gets 404 goes again to the old path; the reply comes with the English keys and error codes', async () => {
-    const port = await fakeOldAgent()
+    expect(await health(port)).toBeNull()
+    expect(oldPaths).toEqual(['GET /health'])
     oldPaths.length = 0
-    expect(await postAgent(port, TOKEN, '/api/entry', {})).toEqual({ status: 200, ok: true, json: { code: 'old-code' }, legacy: true })
-    expect(oldPaths).toEqual(['POST /api/entry', 'POST /api/entrada'])
-    expect(await postAgent(port, TOKEN, '/api/call/x', [])).toMatchObject({ status: 500, json: { ok: false, error: 'internal' }, legacy: true })
-    // A path with no old name is not sent twice.
-    oldPaths.length = 0
-    expect(await postAgent(port, TOKEN, '/api/other', {})).toMatchObject({ status: 404, json: { error: 'not-found' }, legacy: false })
-    expect(oldPaths).toEqual(['POST /api/other'])
-  })
-
-  it('the request from the terminal reaches the old agent of the state', async () => {
-    const port = await fakeOldAgent()
-    const { c } = fakeHome(port)
-    oldPaths.length = 0
-    expect(await askAgent(c, ['x'])).toBe(true)
-    expect(oldPaths).toContain('POST /api/pedido')
+    expect(await postAgent(port, TOKEN, '/api/entry', {})).toMatchObject({ status: 404, ok: false })
+    expect(oldPaths).toEqual(['POST /api/entry'])
   })
 })
-
 describe('stop and remove when the state does not find the agent (#130)', () => {
   const withHome = async (home: string, fn: () => Promise<void>) => {
     const before = process.env.SA_HOME

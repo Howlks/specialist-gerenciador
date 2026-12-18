@@ -1,7 +1,6 @@
 // The manager runs on the user's computer (the local agent, at 127.0.0.1). The site does not talk to it:
 // it only opens links, and it is the manager that shows the install plan and waits for confirmation. Installing is one command per system.
-// The parameter names come from core/window-parameters.ts: the 3.2.0 ones until the owner's cutover, since the installed
-// agent may still serve a 3.2.0 window.
+// The parameter names come from core/window-parameters.ts.
 import { windowParameter } from '@specialist-agent/core/window-parameters'
 import type { OperatingSystem } from '@/lib/catalog'
 import { setupCode } from '@/lib/codes'

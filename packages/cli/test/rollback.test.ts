@@ -31,7 +31,7 @@ describe('roll back from the terminal', () => {
     const lines: string[] = []
     expect(await rollback({ target: 'roblox', call: f.chamar, open: f.abrir, say: (l = '') => void lines.push(l) })).toBe(0)
     expect(f.chamadas).toEqual(['boot'])
-    expect(f.abertos).toEqual(['/?voltar=skill%3Aroblox-game'])
+    expect(f.abertos).toEqual(['/?rollback=skill%3Aroblox-game'])
     expect(lines.join('\n')).toContain('9f2c1ab → 4d1e0b7')
     expect(lines.join('\n')).toContain('SA-cm9ibG94')
   })
@@ -50,8 +50,8 @@ describe('roll back from the terminal', () => {
     }
     const ok = await run('skill:Minha Skill de ação')
     expect(ok.code).toBe(0)
-    expect(ok.opened).toEqual(['/?voltar=' + encodeURIComponent('skill:Minha Skill de ação')])
-    expect(isRollbackKey(decodeURIComponent(ok.opened[0]!.slice('/?voltar='.length)))).toBe(true)
+    expect(ok.opened).toEqual(['/?rollback=' + encodeURIComponent('skill:Minha Skill de ação')])
+    expect(isRollbackKey(decodeURIComponent(ok.opened[0]!.slice('/?rollback='.length)))).toBe(true)
     const bad = await run('skill:a' + String.fromCharCode(27) + '[31mb')
     expect(bad.code).toBe(1)
     expect(bad.opened).toEqual([])

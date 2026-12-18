@@ -1,6 +1,5 @@
 // The local agent's HTTP API: its paths, the window key header, the session cookie and the events' ready message.
-// The window, the terminal, the MCP connector and the scripts use only these names. The 3.2.0 names live in
-// apps/manager/src/agent/legacy-api.ts, the only file that may name them (planned/english-names.md, P2).
+// The window, the terminal, the MCP connector and the scripts use only these names.
 
 export const ROUTES = {
   /** GET, no session: `{ app, version, pid }`. Tells the terminal whether the port is this user's agent. */
