@@ -27,7 +27,7 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-18 · English names, slice 11: the home folder file and folder names (`agent/`, `agent.json`, `current.json`, `windows.json`, `account/`, `trash/`, `library/manifest.json`…), the shared profile keys and ids, on specialist-context 3.0.0 with `contextCatalog` and `fromLibrarySeal` gone; an older install needs a reinstall (`specs/planned/english-names.md` R26) · #368
+- 2026-12-18 · English names, slice 11: the home folder file and folder names (`agent/`, `agent.json`, `current.json`, `windows.json`, `account/`, `trash/`, `library/manifest.json`…), the shared profile keys and ids, on specialist-context 3.0.0 with `contextCatalog` and `fromLibrarySeal` gone; an older install needs a reinstall (`specs/planned/english-names.md` R26) · #369
 - 2026-12-18 · English names, slice 10b: the keys left in the other data files (`courses.json` and its status values, `security.json`, `stats.json`, `maintenance.json`, `community.json`, `catalog/npm.json`) and the scripts' parameter names, with the newsletter baseline (`specs/planned/english-names.md` R25a) · #367 · 3.59.5
 - 2026-12-18 · The release-diff test turns off git's automatic maintenance, whose lock file could appear in a folder snapshot and failed the 3.59.4 release once · #366
 - 2026-12-18 · English names, slice 10: the keys inside the home folder files (`agente.json`, `atual.json`, `janelas.json`, `status.json` and its values, the usage history, the vault user and the synced Drive profile); an older file reads as empty, never crashes the start (`specs/planned/english-names.md` R25) · #364 · 3.59.4
