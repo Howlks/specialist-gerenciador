@@ -1,7 +1,0 @@
-:HL["/_next/static/chunks/3c0bet6u0w4gj.css","style"]
-:HC["/",""]
-:HL["/_next/static/chunks/18jjm_t0it9ge.css","style"]
-3:[["children",{"s":"__PAGE__","h":160}]]
-2:[["children",{"s":"selo","h":96,"c":"$Q3"}]]
-1:[["children",{"s":"(redirects)","h":112,"c":"$Q2"}]]
-0:{"b":"XnK12l9NCPguKdNsJEX08","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
