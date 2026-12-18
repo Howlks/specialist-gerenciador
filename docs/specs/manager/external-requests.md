@@ -32,7 +32,7 @@ R21. A modal opened by a click in the window itself stays open when another wind
 
 ## Files
 
-- `apps/manager/src/agent/server.ts:401` — `ROUTES.request` (the `/api/request` path)
+- `apps/manager/src/agent/server.ts:402` — `ROUTES.request` (the `/api/request` path)
 - `apps/manager/src/agent/start.ts:195` — `onRequest`: `/api/request` becomes a request with source `app`
 - `apps/manager/src/agent/controller.ts:253` — `handleRequest`; `:328` the leaving request sends `request` with `null`, and the rest of a partly served request goes in `request`
 - `apps/manager/src/agent/rpc.ts:148` — `inWindow`; `:334` and `:338` — `decode` and `dismissRequest`; `:469` — `handled` (R16)

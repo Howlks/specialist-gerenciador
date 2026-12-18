@@ -159,7 +159,7 @@ export function releaseRange(e: Entry, m: CatalogItem | null | undefined, status
     const saved = full(previous?.commit)
     return { from: saved && saved !== released ? saved : null, to: released }
   }
-  if (status?.status !== 'atualizar') return null
+  if (status?.status !== 'update') return null
   return { from: inUse ?? full(previous?.commit), to: released }
 }
 

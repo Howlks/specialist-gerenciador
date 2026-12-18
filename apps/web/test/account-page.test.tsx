@@ -23,7 +23,7 @@ import { sync as managerSyncEn } from '../../manager/src/interface/src/i18n/en/s
 import { EN, PT, Providers } from './support'
 
 const config = buildPublicConfig({ account: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
-const ANA = { id: '42', email: 'ana@exemplo.com', nome: 'Ana' }
+const ANA = { id: '42', email: 'ana@exemplo.com', name: 'Ana' }
 const AT = '2026-11-01T10:00:00.000Z'
 
 // Two packs of the real catalog with no item in common: one goes whole into My setup, the other is whole on a computer.
@@ -34,24 +34,24 @@ const [inSetup, onPc] = (() => {
 })()
 
 const installed = (ids: string[], extra: Record<string, object> = {}) => ({
-  ...Object.fromEntries(ids.map((id) => [`plugin:${id}`, { chave: `plugin:${id}`, nome: id, tipo: itemById(id)!.kind, itemId: id, ativo: true }])),
+  ...Object.fromEntries(ids.map((id) => [`plugin:${id}`, { key: `plugin:${id}`, name: id, kind: itemById(id)!.kind, itemId: id, enabled: true }])),
   ...extra,
 })
 
-const profile = (dispositivos: Record<string, object>, escolhas: Record<string, object> = {}) => ({ versao: 1, atualizadoEm: AT, escolhas, dispositivos, web: {} })
+const profile = (devices: Record<string, object>, choices: Record<string, object> = {}) => ({ version: 1, updatedAt: AT, choices, devices, web: {} })
 
 const HOME = {
   id: 'pc123456',
-  nome: 'PC de casa',
-  so: 'win',
-  vistoEm: '2026-11-02T10:00:00.000Z',
+  name: 'PC de casa',
+  os: 'win',
+  seenAt: '2026-11-02T10:00:00.000Z',
   app: '3.7.0',
   pc: { gpu: 'RTX 3060', vram: 12, ram: 32 },
-  instalados: installed(onPc.mods, {
-    'skill:anotacoes': { chave: 'skill:anotacoes', nome: 'anotacoes', tipo: 'skill', ativo: false },
+  installed: installed(onPc.mods, {
+    'skill:anotacoes': { key: 'skill:anotacoes', name: 'anotacoes', kind: 'skill', enabled: false },
   }),
 }
-const WORK = { id: 'pc999999', nome: 'Notebook do trabalho', so: 'mac', vistoEm: '2026-10-20T10:00:00.000Z', instalados: {} }
+const WORK = { id: 'pc999999', name: 'Notebook do trabalho', os: 'mac', seenAt: '2026-10-20T10:00:00.000Z', installed: {} }
 
 /** A session whose access expired, with the profile of the last sync stored: the page shows it with no request. */
 function stored(p: object | null) {
@@ -208,14 +208,14 @@ describe('account page: the sections with data (R4, R6 to R12)', () => {
   })
 
   it('packsComplete: a pack whole in My setup, a pack whole on a computer, and nothing for a pack with one item missing (R11)', () => {
-    const home = { ...HOME, instalados: installed(onPc.mods.slice(1)) } as never
+    const home = { ...HOME, installed: installed(onPc.mods.slice(1)) } as never
     expect(packsComplete(inSetup.mods.slice(1), [home])).toEqual([])
     const list = packsComplete(inSetup.mods, [HOME as never])
     expect(list.find((x) => x.pack.id === inSetup.id)).toMatchObject({ inSetup: true })
-    expect(list.find((x) => x.pack.id === onPc.id)).toMatchObject({ inSetup: false, on: [{ id: 'pc123456', nome: 'PC de casa' }] })
+    expect(list.find((x) => x.pack.id === onPc.id)).toMatchObject({ inSetup: false, on: [{ id: 'pc123456', name: 'PC de casa' }] })
     // two computers with the same name stay apart by their ids
     const twin = { ...HOME, id: 'pc777777' }
-    expect(packsComplete([], [HOME as never, twin as never]).find((x) => x.pack.id === onPc.id)?.on).toEqual([{ id: 'pc123456', nome: 'PC de casa' }, { id: 'pc777777', nome: 'PC de casa' }])
+    expect(packsComplete([], [HOME as never, twin as never]).find((x) => x.pack.id === onPc.id)?.on).toEqual([{ id: 'pc123456', name: 'PC de casa' }, { id: 'pc777777', name: 'PC de casa' }])
   })
 })
 
@@ -278,7 +278,7 @@ describe('the sign-in toast (R13) and the /setup line (my-setup.md R19)', () => 
 
   it('renewing the expired access of the same account shows no "Conta conectada", and a change from another device shows its own toast', async () => {
     stored(profile({ [HOME.id]: HOME }))
-    google(driveWith(profile({ [HOME.id]: HOME }, { ollama: { on: true, em: '2026-11-03T10:00:00.000Z' } })))
+    google(driveWith(profile({ [HOME.id]: HOME }, { ollama: { on: true, at: '2026-11-03T10:00:00.000Z' } })))
     render(<Providers config={config}><AccountButton /></Providers>)
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'O acesso ao Drive venceu. Sincronizar de novo' })))
     await waitFor(() => expect(readState().setup).toEqual(['ollama']))

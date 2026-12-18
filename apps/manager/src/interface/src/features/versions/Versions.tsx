@@ -54,7 +54,7 @@ export function WhatsNew({ entryKey, name }: { entryKey: string; name?: string }
 /** Whether the version actions have something to show for this entry (the drawer hides an empty "Instalar" tab). */
 export function hasVersionActions(scan: Pick<ScanState, 'previous' | 'statuses'>, entryKey: string) {
   const info = scan.statuses[entryKey]
-  return !!scan.previous?.[entryKey] || (info?.status === 'atualizar' && !!info.latest) || !!info?.ignored
+  return !!scan.previous?.[entryKey] || (info?.status === 'update' && !!info.latest) || !!info?.ignored
 }
 
 /** In the drawer: roll back and skip the new version (or warn again). */
@@ -63,7 +63,7 @@ export function VersionActions({ entryKey }: { entryKey: string }) {
   const a = useActions()
   const prev = useUi((st) => st.scan.previous?.[entryKey])
   const info = useUi((st) => st.scan.statuses[entryKey])
-  const newVersion = info?.status === 'atualizar' ? info.latest : undefined
+  const newVersion = info?.status === 'update' ? info.latest : undefined
   if (!prev && !newVersion && !info?.ignored) return null
   return (
     <div className={s.actions}>

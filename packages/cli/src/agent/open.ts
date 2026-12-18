@@ -41,7 +41,7 @@ function ensureInstallation(o: Opening): { entry: string; installed: boolean; ch
   markVersion(c, o.version)
   // On a version change, what the user chose before applies (--no-autostart, --no-desktop, --no-protocol); on the first copy, the default.
   const pref = installed ? readPreferences(c) : null
-  const done = configure({ os: o.os, c, node: process.execPath, version: o.version, distDir: join(c.versions, o.version, 'dist'), autoStart: pref ? pref.inicioAutomatico : true, desktop: pref ? pref.areaDeTrabalho : o.os === 'win', protocol: pref ? pref.protocolo : true, run: o.run })
+  const done = configure({ os: o.os, c, node: process.execPath, version: o.version, distDir: join(c.versions, o.version, 'dist'), autoStart: pref ? pref.autoStart : true, desktop: pref ? pref.desktop : o.os === 'win', protocol: pref ? pref.protocol : true, run: o.run })
   done.forEach((f) => o.say(f.startsWith(WARNING_PREFIX) ? `  ! ${f.slice(WARNING_PREFIX.length)}` : `  ✓ ${f}`))
   return { entry: c.launcher, installed: !installed, changed: !!installed }
 }

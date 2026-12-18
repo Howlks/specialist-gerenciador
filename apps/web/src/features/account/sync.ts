@@ -45,7 +45,7 @@ export function onTop(merged: readonly string[], before: readonly string[], here
 export function computersByItem(p: Profile | null): Map<string, string[]> {
   const map = new Map<string, string[]>()
   if (!p) return map
-  for (const [id, list] of installedByItem(p)) map.set(id, list.map((d) => d.nome))
+  for (const [id, list] of installedByItem(p)) map.set(id, list.map((d) => d.name))
   return map
 }
 

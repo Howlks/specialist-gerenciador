@@ -171,14 +171,14 @@ export function createSelfUpdate(d: SelfUpdateDeps) {
     }
     // The previous one is noted: if the new one does not even open, the loader goes back to it and marks the new one as bad.
     // proof 0: the new one has not yet confirmed that it started (the agent clears this once it is up).
-    const ruins = readCurrent(d.dir!).ruins
-    writeText(file, JSON.stringify({ versao: newVersion.version, anterior: d.version, prova: 0, ...(ruins?.length ? { ruins } : {}) }) + '\n')
+    const failed = readCurrent(d.dir!).failed
+    writeText(file, JSON.stringify({ version: newVersion.version, previous: d.version, proof: 0, ...(failed?.length ? { failed } : {}) }) + '\n')
     d.log.info('restarting on the new version', { from: d.version, to: newVersion.version })
     setTimeout(() => {
       // A job started in these 300 ms would be killed by the restart: undoes the switch.
       if (d.busy?.()) {
         // Without atual.json before, restores what was in effect: the version in use, with no pending proof.
-        writeText(file, before !== null ? before : JSON.stringify({ versao: d.version }) + '\n')
+        writeText(file, before !== null ? before : JSON.stringify({ version: d.version }) + '\n')
         set({ failure: 'queue' })
         return
       }
@@ -230,18 +230,19 @@ export function cleanVersions(dir: string, current: string) {
   for (const n of readdirSync(folder)) if (!keep.has(n)) remove(join(folder, n))
 }
 
+/** atual.json: the version in use, the previous one, the pending proof and the versions that did not start. */
 interface Current {
-  versao?: string
-  anterior?: string
-  prova?: number
-  provaEm?: number
-  ruins?: string[]
+  version?: string
+  previous?: string
+  proof?: number
+  proofAt?: number
+  failed?: string[]
 }
 
 function readCurrent(dir: string): Current {
   try {
     const j = JSON.parse(readFileSync(join(dir, 'atual.json'), 'utf8'))
-    return j && typeof j === 'object' ? { ...j, ruins: Array.isArray(j.ruins) ? j.ruins.filter((v: unknown) => typeof v === 'string') : undefined } : {}
+    return j && typeof j === 'object' ? { ...j, failed: Array.isArray(j.failed) ? j.failed.filter((v: unknown) => typeof v === 'string') : undefined } : {}
   } catch {
     return {}
   }
@@ -249,20 +250,20 @@ function readCurrent(dir: string): Current {
 
 /** Version the loader points to. */
 export function currentVersion(dir: string): string | null {
-  const v = readCurrent(dir).versao
+  const v = readCurrent(dir).version
   return typeof v === 'string' ? v : null
 }
 
 /** Version the loader already had to abandon (did not start): it is not offered nor reinstalled automatically. */
 export function isBadVersion(dir: string, version: string): boolean {
-  return !!readCurrent(dir).ruins?.includes(version)
+  return !!readCurrent(dir).failed?.includes(version)
 }
 
 /** The version in use really started: removes the "proof" from atual.json so the loader does not go back to the previous one. */
 export function confirmVersion(dir: string, version: string) {
   const a = readCurrent(dir)
-  if (a.versao !== version || a.prova === undefined) return
-  const { prova: _proof, provaEm: _provedAt, ...rest } = a
+  if (a.version !== version || a.proof === undefined) return
+  const { proof: _proof, proofAt: _provedAt, ...rest } = a
   writeText(join(dir, 'atual.json'), JSON.stringify(rest) + '\n')
 }
 

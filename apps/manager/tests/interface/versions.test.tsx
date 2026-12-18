@@ -50,10 +50,10 @@ describe('versions', () => {
     // The version actions live in the drawer's "Instalar" tab (drawer-and-media.md R25).
     fireEvent.click(within(drawer).getByRole('tab', { name: 'Instalar' }))
     fireEvent.click(within(drawer).getByRole('button', { name: 'Ignorar a versão 6.4.2' }))
-    await waitFor(() => expect(store.get().scan.statuses[key]).toMatchObject({ status: 'atualizado', ignored: '6.4.2' }))
+    await waitFor(() => expect(store.get().scan.statuses[key]).toMatchObject({ status: 'current', ignored: '6.4.2' }))
     expect(await within(drawer).findByText('6.4.2 ignorada')).toBeTruthy()
     fireEvent.click(within(drawer).getByRole('button', { name: 'Voltar a avisar' }))
-    await waitFor(() => expect(store.get().scan.statuses[key]?.status).toBe('atualizar'))
+    await waitFor(() => expect(store.get().scan.statuses[key]?.status).toBe('update'))
   })
 
   test('what\'s new: loads only when the person opens it, in the drawer and in the Fila', async () => {

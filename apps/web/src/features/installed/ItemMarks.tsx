@@ -9,8 +9,8 @@ import { useAccount } from '../account/AccountProvider'
 import { useInstalled, type InstalledInfo } from './useInstalled'
 import s from './ItemMarks.module.css'
 
-const STATUS_LABEL: Record<string, 'mk.st.ok' | 'mk.st.upd' | 'mk.st.dead' | 'mk.st.stale'> = { atualizado: 'mk.st.ok', atualizar: 'mk.st.upd', descontinuado: 'mk.st.dead', parado: 'mk.st.stale' }
-const CLASS_BY_STATUS: Record<string, string> = { atualizar: s.upd, descontinuado: s.dead, parado: s.upd }
+const STATUS_LABEL: Record<string, 'mk.st.ok' | 'mk.st.upd' | 'mk.st.dead' | 'mk.st.stale'> = { current: 'mk.st.ok', update: 'mk.st.upd', discontinued: 'mk.st.dead', stale: 'mk.st.stale' }
+const CLASS_BY_STATUS: Record<string, string> = { update: s.upd, discontinued: s.dead, stale: s.upd }
 
 function installedLabel(i: InstalledInfo, T: Translator): string {
   if (i.src !== 'app') return T.t('mk.inst')

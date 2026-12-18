@@ -117,7 +117,7 @@ describe('My PC', () => {
 
   test('without a PC read, the reported GPU does not show as "informado por você"', async () => {
     const noPc: Hardware = { pc: null, prereqs: {}, freeDisk: null, error: { code: 1 } }
-    await openMyPc({ hw: async () => noPc }, noPc, 'pt', { placa: { gpu: 'nvidia', vram: 12 } })
+    await openMyPc({ hw: async () => noPc }, noPc, 'pt', { reportedGpu: { gpu: 'nvidia', vram: 12 } })
     expect(await screen.findByText('Não identificada')).toBeTruthy()
     expect(screen.queryByText('informado por você')).toBeNull()
   })
@@ -185,11 +185,11 @@ describe('My PC', () => {
     fireEvent.change(screen.getByLabelText('Memória da placa em GB'), { target: { value: '16' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     await screen.findByText('informado por você')
-    expect(store.get().settings.placa).toEqual({ vram: 16 })
+    expect(store.get().settings.reportedGpu).toEqual({ vram: 16 })
     expect(store.get().hw?.pc?.vram).toBe(16)
     fireEvent.click(screen.getByRole('button', { name: 'Usar a detectada' }))
     await waitFor(() => expect(screen.queryByText('informado por você')).toBeNull())
-    expect(store.get().settings.placa).toBeNull()
+    expect(store.get().settings.reportedGpu).toBeNull()
     expect(store.get().hw?.pc?.vram).toBe(detected)
   })
 })

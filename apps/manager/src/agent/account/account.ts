@@ -68,7 +68,7 @@ export function createAccount(d: AccountDeps) {
     return state
   }
   const codeOf = (e: unknown): AccountErrorCode => (e instanceof AccountError ? e.code : 'network')
-  const userOf = (u: { nome: string; email: string; foto?: string }) => ({ name: u.nome, email: u.email, ...(u.foto ? { picture: u.foto } : {}) })
+  const userOf = (u: { name: string; email: string; picture?: string }) => ({ name: u.name, email: u.email, ...(u.picture ? { picture: u.picture } : {}) })
 
   /**
    * Called once nobody is signed in: the local profile still has this computer only after a lost session, because "Sair"
@@ -80,7 +80,7 @@ export function createAccount(d: AccountDeps) {
     try {
       if (await d.vault.read().catch(() => 'unreadable')) return false
       const p = d.local.read()
-      return Object.keys(p.dispositivos).length > 0 && !!p.dispositivos[d.local.deviceId()]
+      return Object.keys(p.devices).length > 0 && !!p.devices[d.local.deviceId()]
     } catch {
       return false
     }
@@ -114,7 +114,7 @@ export function createAccount(d: AccountDeps) {
       const dev = d.device()
       const id = d.local.deviceId()
       // Before a read of what is installed succeeds, a computer the profile does not have yet is not added (R18).
-      const withDevice = dev.entries || local.dispositivos[id] ? saveDevice(local, deviceSnapshot(local, { id, ...dev })) : local
+      const withDevice = dev.entries || local.devices[id] ? saveDevice(local, deviceSnapshot(local, { id, ...dev })) : local
       const r = await syncProfile(drive(l), withDevice)
       d.local.write(r.profile)
       set({ busy: null, lastSync: new Date().toISOString(), chosen: chosen(r.profile) })

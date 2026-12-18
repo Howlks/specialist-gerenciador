@@ -13,20 +13,29 @@ export const TOKEN_GENERATION = 2
 
 export interface AgentState {
   token: string
-  geracao?: number
-  porta?: number
+  generation?: number
+  port?: number
   pid?: number
-  versao?: string
-  iniciadoEm?: string
+  version?: string
+  startedAt?: string
 }
 
+/** Only the known keys with the right type: a key of another name or type (an older file, a hand edit) is left out. */
 export function readState(file: string): AgentState | null {
+  let e: Record<string, unknown>
   try {
-    const e = JSON.parse(readFileSync(file, 'utf8')) as AgentState
-    return typeof e?.token === 'string' && e.token.length >= 32 ? e : null
+    e = JSON.parse(readFileSync(file, 'utf8'))
   } catch {
     return null
   }
+  if (!e || typeof e !== 'object' || typeof e.token !== 'string' || e.token.length < 32) return null
+  const out: AgentState = { token: e.token }
+  if (typeof e.generation === 'number') out.generation = e.generation
+  if (typeof e.port === 'number') out.port = e.port
+  if (typeof e.pid === 'number') out.pid = e.pid
+  if (typeof e.version === 'string') out.version = e.version
+  if (typeof e.startedAt === 'string') out.startedAt = e.startedAt
+  return out
 }
 
 // Temporary file and rename: whoever reads it (the terminal, the connector) never gets a half-written file. On Windows the mode
@@ -39,9 +48,9 @@ function write(file: string, e: AgentState) {
 /** The secret code: created once (256 random bits) and stored. */
 export function ensureToken(file: string): string {
   const current = readState(file)
-  if (current && current.geracao === TOKEN_GENERATION) return current.token
+  if (current && current.generation === TOKEN_GENERATION) return current.token
   const token = randomBytes(32).toString('base64url')
-  write(file, { ...current, token, geracao: TOKEN_GENERATION })
+  write(file, { ...current, token, generation: TOKEN_GENERATION })
   return token
 }
 
@@ -55,7 +64,7 @@ export function writeState(file: string, patch: Partial<AgentState>) {
 export function clearProcess(file: string, pid: number) {
   const current = readState(file)
   if (!current || current.pid !== pid) return
-  const { pid: _p, iniciadoEm: _i, ...rest } = current
+  const { pid: _p, startedAt: _s, ...rest } = current
   write(file, rest)
 }
 

@@ -29,7 +29,7 @@ function NavBadge({ view }: { view: View }) {
     const n = counts(scan)
     if (n.up)
       return (
-        <span className={cx(s.badge, s.hot)} title={t('s.atualizar')}>
+        <span className={cx(s.badge, s.hot)} title={t('s.update')}>
           {n.up}
         </span>
       )

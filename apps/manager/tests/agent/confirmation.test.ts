@@ -178,7 +178,7 @@ describe('window confirmation', () => {
     expect(JSON.parse(r.corpo).value).toBeGreaterThanOrEqual(1)
     expect((await toggle(a.chave)).status).toBe(200)
     expect(JSON.parse((await toggle(b.chave)).corpo).error).toBe('confirm')
-    expect(JSON.parse(readFileSync(windowsFile, 'utf8')).janelas).toHaveLength(1)
+    expect(JSON.parse(readFileSync(windowsFile, 'utf8')).windows).toHaveLength(1)
   })
 
   test('a key stops working when the secret code changes; a file from before the fingerprint keeps its keys', async () => {
@@ -197,12 +197,12 @@ describe('window confirmation', () => {
     // janelas.json written before the fingerprint: the key goes on working and the file gets the fingerprint.
     const old = join(tmp(), 'janelas.json')
     const key = 'k'.repeat(43)
-    writeFileSync(old, JSON.stringify({ janelas: [createHash('sha256').update(key).digest('hex')] }))
+    writeFileSync(old, JSON.stringify({ windows: [createHash('sha256').update(key).digest('hex')] }))
     const third = createLocalServer({ ...options, windowsFile: old })
     const p3 = await third.start()
     try {
       expect((await toggle(p3, token, key)).status).toBe(200)
-      expect(JSON.parse(readFileSync(old, 'utf8')).de).toMatch(/^[0-9a-f]{64}$/)
+      expect(JSON.parse(readFileSync(old, 'utf8')).fingerprint).toMatch(/^[0-9a-f]{64}$/)
     } finally {
       await third.stop()
     }

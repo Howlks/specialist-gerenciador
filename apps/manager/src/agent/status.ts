@@ -6,7 +6,21 @@ import type { Claude } from './claude.ts'
 import type { ExecLike } from './exec.ts'
 import { repoFromUrl } from './files.ts'
 
-export const S = { OK: 'atualizado', UPDATE: 'atualizar', DEAD: 'descontinuado', STALE: 'parado', UNKNOWN: 'desconhecido' } as const
+export const S = { OK: 'current', UPDATE: 'update', DEAD: 'discontinued', STALE: 'stale', UNKNOWN: 'unknown' } as const
+
+const STATUSES: readonly string[] = Object.values(S)
+
+/**
+ * The saved statuses (status.json, `{ version: 1, items }`). Another format (an older version's, a hand edit) counts as empty,
+ * and an item whose status is not one of S is left out: the next check writes it again.
+ */
+export function readStatuses(raw: unknown): Record<string, StatusInfo> {
+  const items = (raw as { version?: unknown; items?: unknown } | null)?.items
+  if ((raw as { version?: unknown } | null)?.version !== 1 || !items || typeof items !== 'object' || Array.isArray(items)) return {}
+  const out: Record<string, StatusInfo> = {}
+  for (const [k, v] of Object.entries(items)) if (v && typeof v === 'object' && STATUSES.includes((v as StatusInfo).status)) out[k] = v as StatusInfo
+  return out
+}
 const YEAR = 365 * 864e5
 
 const PRE_RELEASE = new Set(['a', 'alpha', 'b', 'beta', 'c', 'rc', 'pre', 'preview', 'dev', 'canary', 'nightly', 'snapshot'])

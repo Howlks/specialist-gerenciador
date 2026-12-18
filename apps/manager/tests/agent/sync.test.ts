@@ -15,19 +15,19 @@ describe('computer profile', () => {
 
   test('installed items with key, type, catalog item, version and whether it is active', () => {
     expect(installedMap(dev.entries)).toEqual({
-      'plugin:a@m': { chave: 'plugin:a@m', nome: 'A', tipo: 'plugin', itemId: 'superpowers', versao: '6.3.1', ativo: true },
-      'skill:x': { chave: 'skill:x', nome: 'X', tipo: 'skill', versao: 'abcdef0', ativo: false },
+      'plugin:a@m': { key: 'plugin:a@m', name: 'A', kind: 'plugin', itemId: 'superpowers', version: '6.3.1', enabled: true },
+      'skill:x': { key: 'skill:x', name: 'X', kind: 'skill', version: 'abcdef0', enabled: false },
     })
   })
 
   test('without a change, "visto em" does not move and the Drive is not written for nothing', () => {
     const t0 = new Date('2026-11-02T10:00:00Z')
     const first = deviceSnapshot(emptyProfile(t0), dev, t0)
-    expect(first.pc).toEqual({ marca: 'nvidia', gpu: 'RTX 4060', vram: 8, ram: 32 })
+    expect(first.pc).toEqual({ brand: 'nvidia', gpu: 'RTX 4060', vram: 8, ram: 32 })
     const p = saveDevice(emptyProfile(t0), first, t0)
-    expect(deviceSnapshot(p, dev, new Date('2026-11-02T11:00:00Z')).vistoEm).toBe(first.vistoEm)
-    expect(deviceSnapshot(p, dev, new Date('2026-11-03T11:00:00Z')).vistoEm).not.toBe(first.vistoEm)
-    expect(deviceSnapshot(p, { ...dev, entries: dev.entries.slice(0, 1) }, new Date('2026-11-02T11:00:00Z')).vistoEm).not.toBe(first.vistoEm)
+    expect(deviceSnapshot(p, dev, new Date('2026-11-02T11:00:00Z')).seenAt).toBe(first.seenAt)
+    expect(deviceSnapshot(p, dev, new Date('2026-11-03T11:00:00Z')).seenAt).not.toBe(first.seenAt)
+    expect(deviceSnapshot(p, { ...dev, entries: dev.entries.slice(0, 1) }, new Date('2026-11-02T11:00:00Z')).seenAt).not.toBe(first.seenAt)
   })
 
   test('chosen on the site: only what is missing here and the catalog knows', () => {

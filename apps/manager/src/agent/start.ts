@@ -202,7 +202,7 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
 
   port = await server.start()
   try {
-    writeState(ctx.agentStateFile, { porta: port, pid: process.pid, versao: o.version, iniciadoEm: new Date().toISOString() })
+    writeState(ctx.agentStateFile, { port, pid: process.pid, version: o.version, startedAt: new Date().toISOString() })
   } catch (e) {
     // Without the state nobody finds this agent: does not leave the server up without an owner.
     await server.stop()

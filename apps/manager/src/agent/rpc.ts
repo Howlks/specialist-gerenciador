@@ -105,7 +105,7 @@ const FROM_URL: readonly JobSource[] = ['site', 'terminal', 'link']
 export const windowSource = (v: unknown): JobSource => (FROM_URL.includes(v as JobSource) ? (v as JobSource) : 'window')
 
 /** What the window can change (`lastCheck` belongs only to the agent). */
-const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'placa', 'contextWindow', 'accountHintClosed']
+const FROM_WINDOW: (keyof Settings)[] = ['lang', 'theme', 'base', 'autoCheck', 'notify', 'autoUpdate', 'reportedGpu', 'contextWindow', 'accountHintClosed']
 
 /** Lets through only known settings with valid values. */
 export const validSettings = (patch: unknown): Partial<Settings> => onlyValidSettings(patch, FROM_WINDOW)
@@ -308,7 +308,7 @@ export function createRpc(d: RpcDeps) {
         // The free disk in My PC is that of the base folder: another folder may be on another disk.
         c.detectHw(true).catch(() => undefined)
       }
-      if (valid.placa !== undefined) c.resendHw()
+      if (valid.reportedGpu !== undefined) c.resendHw()
       if (valid.autoUpdate !== undefined) selfUpdate.setAuto(s.autoUpdate)
       return { settings: s, lang: lang(), paths: paths() }
     },
@@ -493,7 +493,7 @@ export async function planFingerprint(p: { steps: readonly object[]; items: read
 
 /**
  * What runs on `install` is what the window showed: with `fingerprint` (that of the plan it showed) and the catalog, the PC
- * or the `placa` setting changed since `plan`, the call fails with `plan-changed` (400) and creates no job; the window then
+ * or the `reportedGpu` setting changed since `plan`, the call fails with `plan-changed` (400) and creates no job; the window then
  * shows the new plan. Without `fingerprint` (a window from before it), the plan built now runs, as before.
  */
 async function samePlan<P extends Parameters<typeof planFingerprint>[0]>(p: P, shown: unknown): Promise<P> {

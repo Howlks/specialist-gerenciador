@@ -60,9 +60,9 @@ describe('markVersion writes through a temporary file and a rename', () => {
     const currentBefore = photoByLink(c.current)
     const loaderBefore = photoByLink(c.launcher)
     markVersion(c, '3.2.0')
-    expect(JSON.parse(currentBefore())).toEqual({ versao: '3.1.0' })
+    expect(JSON.parse(currentBefore())).toEqual({ version: '3.1.0' })
     expect(loaderBefore()).toBe('// carregador antigo')
-    expect(JSON.parse(readFileSync(c.current, 'utf8'))).toEqual({ versao: '3.2.0', anterior: '3.1.0' })
+    expect(JSON.parse(readFileSync(c.current, 'utf8'))).toEqual({ version: '3.2.0', previous: '3.1.0' })
     expect(readFileSync(c.launcher, 'utf8')).toBe(LOADER)
     expect(readdirSync(c.agent).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'iniciar.mjs.link'])
   })
@@ -72,57 +72,57 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
   const VERSIONS = { '3.2.0': "console.log('SUBIU 3.2.0')", '3.10.0': "console.log('SUBIU 3.10.0')", '3.9.0.baixando': "console.log('SUBIU baixando')" }
 
   it('cut in the middle: opens the newest installed version and rewrites atual.json', () => {
-    const m = build(VERSIONS, '{"versao":"3.10')
+    const m = build(VERSIONS, '{"version":"3.10')
     const r = m.rodar()
     expect(r.status).toBe(0)
     expect(r.stdout).toContain('SUBIU 3.10.0')
     expect(r.stderr).toContain('atual.json')
-    expect(m.atual()).toEqual({ versao: '3.10.0', anterior: '3.2.0' })
+    expect(m.atual()).toEqual({ version: '3.10.0', previous: '3.2.0' })
     // Repaired: the next start opens without a warning.
     const again = m.rodar()
     expect(again.stdout).toContain('SUBIU 3.10.0')
     expect(again.stderr).toBe('')
   })
 
-  it('empty, without the version or missing: also repairs', () => {
-    for (const current of ['', '{"anterior":"3.2.0"}', '[]', null]) {
+  it('empty, without the version, missing or as an older version wrote it (Portuguese keys): also repairs', () => {
+    for (const current of ['', '{"previous":"3.2.0"}', '[]', null, '{"versao":"3.2.0","anterior":"3.1.0","prova":1,"provaEm":1}']) {
       const m = build(VERSIONS, current)
       expect(m.rodar().stdout).toContain('SUBIU 3.10.0')
-      expect(m.atual().versao).toBe('3.10.0')
+      expect(m.atual().version).toBe('3.10.0')
     }
   })
 
   it('a repaired version that does not even load rolls back to the other installed one', () => {
     const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "throw new Error('quebrou')" }, '{"ver')
     expect(m.rodar().stdout).toContain('SUBIU 3.2.0')
-    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+    expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
   })
 
   describe('with a downloaded version still waiting to install', () => {
     const DOWNLOADED = { '3.1.0': "console.log('SUBIU 3.1.0')", '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }
-    const state = (versao: unknown) => JSON.stringify({ token: 'x'.repeat(43), geracao: 2, versao })
+    const state = (version: unknown) => JSON.stringify({ token: 'x'.repeat(43), generation: 2, version })
 
     it('opens the last version that started (the one in agente.json), not the downloaded one, and the previous one is the installed one below it', () => {
-      const m = build(DOWNLOADED, '{"versao":"3.2', state('3.2.0'))
+      const m = build(DOWNLOADED, '{"version":"3.2', state('3.2.0'))
       const r = m.rodar()
       expect(r.stdout).toContain('SUBIU 3.2.0')
       expect(r.stderr).toContain('a última versão que subiu, a 3.2.0')
-      expect(m.atual()).toEqual({ versao: '3.2.0', anterior: '3.1.0' })
+      expect(m.atual()).toEqual({ version: '3.2.0', previous: '3.1.0' })
     })
 
     it('the oldest installed version that started has no previous one', () => {
       const m = build(DOWNLOADED, '', state('3.1.0'))
       expect(m.rodar().stdout).toContain('SUBIU 3.1.0')
-      expect(m.atual()).toEqual({ versao: '3.1.0' })
+      expect(m.atual()).toEqual({ version: '3.1.0' })
     })
 
     it('agente.json without a version, with a version that is not installed or unreadable: the newest installed one counts', () => {
-      for (const e of [state(undefined), state('9.9.9'), state(3), '{"versao":"3.1', 'null']) {
-        const m = build(DOWNLOADED, '{"versao":"3.2', e)
+      for (const e of [state(undefined), state('9.9.9'), state(3), '{"version":"3.1', 'null']) {
+        const m = build(DOWNLOADED, '{"version":"3.2', e)
         const r = m.rodar()
         expect(r.stdout, e).toContain('SUBIU 3.3.0')
         expect(r.stderr, e).toContain('a versão instalada mais nova, a 3.3.0')
-        expect(m.atual(), e).toEqual({ versao: '3.3.0', anterior: '3.2.0' })
+        expect(m.atual(), e).toEqual({ version: '3.3.0', previous: '3.2.0' })
       }
     })
   })
@@ -149,33 +149,33 @@ describe('loader: an atual.json that cannot be read', { timeout: 30000 }, () => 
   })
 
   it('the repair flushes atual.json to disk (fsync) before the rename, and the folder after it on Mac and Linux', () => {
-    const m = build(VERSIONS, '{"versao":"3.10')
+    const m = build(VERSIONS, '{"version":"3.10')
     const r = m.rodar({ antes: diskSpy(m.raiz) })
     expect(r.stdout).toContain('SUBIU 3.10.0')
     expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(ONE_WRITE)
   })
 
   it('the proof spent on the update restart replaces atual.json whole, with fsync, and leaves no temporary file', () => {
-    const before = '{"versao":"3.3.0","anterior":"3.2.0","prova":0}'
+    const before = '{"version":"3.3.0","previous":"3.2.0","proof":0}'
     const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "console.log('SUBIU 3.3.0')" }, before)
     const photo = photoByLink(join(m.dir, 'atual.json'))
     const r = m.rodar({ antes: diskSpy(m.raiz), prova: '1' })
     expect(r.stdout).toContain('SUBIU 3.3.0')
     expect(r.stderr.split(/\r?\n/).filter((l) => l.startsWith('['))).toEqual(ONE_WRITE)
     expect(photo()).toBe(before)
-    expect(m.atual()).toEqual({ versao: '3.3.0', anterior: '3.2.0', prova: 1, provaEm: expect.any(Number) })
+    expect(m.atual()).toEqual({ version: '3.3.0', previous: '3.2.0', proof: 1, proofAt: expect.any(Number) })
     expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
     // Another start (command, MCP, link) does not use up the proof: nothing is written.
     expect(m.rodar({ antes: diskSpy(m.raiz) }).stderr).toBe('')
   })
 
   it('the rollback to the previous one replaces atual.json whole and leaves no temporary file', () => {
-    const before = '{"versao":"3.3.0","anterior":"3.2.0","prova":0}'
+    const before = '{"version":"3.3.0","previous":"3.2.0","proof":0}'
     const m = build({ '3.2.0': "console.log('SUBIU 3.2.0')", '3.3.0': "throw new Error('quebrou')" }, before)
     const photo = photoByLink(join(m.dir, 'atual.json'))
     expect(m.rodar().stdout).toContain('SUBIU 3.2.0')
     expect(photo()).toBe(before)
-    expect(m.atual()).toEqual({ versao: '3.2.0', ruins: ['3.3.0'] })
+    expect(m.atual()).toEqual({ version: '3.2.0', failed: ['3.3.0'] })
     expect(readdirSync(m.dir).sort()).toEqual(['atual.json', 'atual.json.link', 'iniciar.mjs', 'versoes'])
   })
 })

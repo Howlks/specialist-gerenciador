@@ -100,7 +100,7 @@ describe('site header', () => {
     const restore = dialogs()
     try {
       // a stored session whose access expired: the account shows with no request
-      localStorage.setItem('sa-account', JSON.stringify({ user: { id: '42', email: 'ana@exemplo.com', nome: 'Ana' }, accessToken: 'tok', expiresAt: 0 }))
+      localStorage.setItem('sa-account', JSON.stringify({ user: { id: '42', email: 'ana@exemplo.com', name: 'Ana' }, accessToken: 'tok', expiresAt: 0 }))
       render(<Providers config={withSupport}><Header /></Providers>)
       fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
       const sheet = screen.getByRole('dialog', { name: 'Menu' })

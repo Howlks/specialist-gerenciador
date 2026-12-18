@@ -47,14 +47,14 @@ export function createDemoApi(): SaApi {
   const agentFiles = demoAgentFiles(paths)
   const hw = demoHardware(os)
   // The GPU entered in My PC on top of the sample one, as the agent does.
-  const withGpu = () => (settings.placa && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.placa) } : hw)
-  const registry: Registry = { versao: 1, items: {} }
+  const withGpu = () => (settings.reportedGpu && hw.pc ? { ...hw, pc: applyOverrides(hw.pc, settings.reportedGpu) } : hw)
+  const registry: Registry = { version: 1, items: {} }
   let web: WebRecord[] = []
   const webView = (): WebRecord[] => web.map((w) => ({ ...w, files: w.files.map((f) => ({ ...f, state: f.sentAt ? ('sent' as const) : ('new' as const) })) }))
   let update: AppUpdateState = scenario('update') ? { status: 'ready', version: nextVersion(desktopPkg.version), percent: 100, manual: false } : { status: 'idle', version: null, percent: null, manual: false }
   const previous = demoPrevious(entries)
   const ignored: Record<string, string> = {}
-  const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'atualizar' && s.latest === ignored[k] ? { ...s, status: 'atualizado' as const, ignored: ignored[k] } : s]))
+  const withIgnored = () => Object.fromEntries(Object.entries(statuses).map(([k, s]) => [k, ignored[k] && s.status === 'update' && s.latest === ignored[k] ? { ...s, status: 'current' as const, ignored: ignored[k] } : s]))
   // `first-run` scenario: the window opens before the first read and the first check (the loading panels of Installed).
   let phase: 'reading' | 'checking' | 'ready' = scenario('first-run') ? 'reading' : 'ready'
   // The Claude Code of the demo: up to date, or out of date with the `claude-old` scenario (and a permission error with
@@ -120,7 +120,7 @@ export function createDemoApi(): SaApi {
           const source = m.kind === 'mcp' ? 'mcp' : m.kind === 'skill' ? 'skill' : managed ? 'plugin' : 'program'
           const e: Entry = { key: 'demo:' + i.id, source, id: i.id, itemId: i.id, kind: m.kind, name: m.name, enabled: managed ? true : null, installedAt: new Date().toISOString(), inventory: { skills: [], commands: [], agents: [], mcp: [] }, can: { toggle: managed, update: true, remove: true, open: false } }
           entries.push(e)
-          statuses[e.key] = { status: 'atualizado', checkedAt: new Date().toISOString() }
+          statuses[e.key] = { status: 'current', checkedAt: new Date().toISOString() }
         }
         account.refresh()
       }))
@@ -137,7 +137,7 @@ export function createDemoApi(): SaApi {
           const c = released(e)
           if (c) e.commit = c
           else if (statuses[e.key]?.latest) e.version = statuses[e.key]!.latest
-          statuses[e.key] = { status: 'atualizado', checkedAt: new Date().toISOString() }
+          statuses[e.key] = { status: 'current', checkedAt: new Date().toISOString() }
         }
       }))
     },
@@ -190,7 +190,7 @@ export function createDemoApi(): SaApi {
     },
     settings: async (patch) => {
       Object.assign(settings, patch)
-      if (patch.placa !== undefined) emit('hw', withGpu())
+      if (patch.reportedGpu !== undefined) emit('hw', withGpu())
       return { settings: { ...settings }, lang: lang(), paths }
     },
     mark: async (id, on) => {

@@ -19,7 +19,7 @@ import type { Log } from './log.ts'
 import { createOps } from './ops.ts'
 import { createOwnTrash } from './own-trash.ts'
 import { type ScanResult, createScanner } from './scanner.ts'
-import { S, createUpdater } from './status.ts'
+import { S, createUpdater, readStatuses } from './status.ts'
 import type { RegistryStore, SettingsStore } from './store.ts'
 import { withSkipped, rollbackHow, createVersions } from './versions.ts'
 import { createWeb } from './web.ts'
@@ -80,7 +80,7 @@ export function createController(d: Deps) {
   let community = loadCommunity(ctx)
   let tips = loadTips(ctx)
   let lastScan: ScanResult | null = null
-  let statuses: Record<string, StatusInfo> = readJson<{ items?: Record<string, StatusInfo> } | null>(ctx.statusFile, {})?.items || {}
+  let statuses: Record<string, StatusInfo> = readStatuses(readJson<unknown>(ctx.statusFile, null))
   let hw: Hardware | null = null
   let usage: UsageByDays | null = null
   let checking = false
@@ -143,7 +143,7 @@ export function createController(d: Deps) {
       statuses = keys ? { ...statuses, ...res } : res
       if (!keys) settings.set({ lastCheck: new Date().toISOString() })
       try {
-        writeJson(ctx.statusFile, { versao: 1, items: statuses })
+        writeJson(ctx.statusFile, { version: 1, items: statuses })
       } catch {
         // without saving: checks again next time
       }
@@ -178,7 +178,7 @@ export function createController(d: Deps) {
 
   /** The PC as read, with the GPU the user entered in My PC on top (the same rule as the terminal's --gpu and --vram). */
   function withGpu(h: Hardware | null): Hardware | null {
-    const gpu = settings.get().placa
+    const gpu = settings.get().reportedGpu
     if (!h?.pc || !gpu) return h
     try {
       return { ...h, pc: applyOverrides(h.pc, gpu) }

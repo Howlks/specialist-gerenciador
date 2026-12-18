@@ -295,9 +295,9 @@ describe('previous versions', () => {
   test('what\'s new by commit starts at the commit in use, not at the one stored before the last update', async () => {
     const v = createVersions({ ctx: { data: tmp() } })
     await v.beforeUpdate([{ ...skill, itemId: 'x', commit: NEW }], byId)
-    const c = await whatsNew({ ...skill, commit: SHA }, byId.x, { status: 'atualizar', latest: '3333333' }, v.previous(skill.key), undefined, 'pt')
+    const c = await whatsNew({ ...skill, commit: SHA }, byId.x, { status: 'update', latest: '3333333' }, v.previous(skill.key), undefined, 'pt')
     expect(c?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...3333333`)
-    const without = await whatsNew({ ...skill, commit: undefined }, byId.x, { status: 'atualizar', latest: '3333333' }, v.previous(skill.key), undefined, 'pt')
+    const without = await whatsNew({ ...skill, commit: undefined }, byId.x, { status: 'update', latest: '3333333' }, v.previous(skill.key), undefined, 'pt')
     expect(without?.compare).toBe(`https://github.com/dono/x/compare/${NEW}...3333333`)
   })
 
@@ -306,21 +306,21 @@ describe('previous versions', () => {
     // On NEW, updated to SHA: the stored one is NEW and the one in use, SHA.
     await v.beforeUpdate([{ ...skill, itemId: 'x', commit: NEW }], byId)
     const after = { ...skill, commit: SHA }
-    const done = await whatsNew(after, byId.x, { status: 'atualizado' }, v.previous(skill.key), undefined, 'pt')
+    const done = await whatsNew(after, byId.x, { status: 'current' }, v.previous(skill.key), undefined, 'pt')
     expect(done?.compare).toBe(`https://github.com/dono/x/compare/${NEW}...HEAD`)
     // Before the check runs again, the status still says "atualizar" to the version already in use.
-    const stillOld = await whatsNew(after, byId.x, { status: 'atualizar', latest: SHA.slice(0, 7) }, v.previous(skill.key), undefined, 'pt')
+    const stillOld = await whatsNew(after, byId.x, { status: 'update', latest: SHA.slice(0, 7) }, v.previous(skill.key), undefined, 'pt')
     expect(stillOld?.compare).toBe(`https://github.com/dono/x/compare/${NEW}...${SHA.slice(0, 7)}`)
     // With no stored version, the one in use counts.
-    expect((await whatsNew(after, byId.x, { status: 'atualizado' }, null, undefined, 'pt'))?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...HEAD`)
+    expect((await whatsNew(after, byId.x, { status: 'current' }, null, undefined, 'pt'))?.compare).toBe(`https://github.com/dono/x/compare/${SHA}...HEAD`)
   })
 
   test('what\'s new by version: the "de" follows the same rule', async () => {
     const v = createVersions({ ctx: { data: tmp() } })
     await v.beforeUpdate([{ ...plug, version: '1.0.0' }], byId)
-    const pending = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizar', latest: '1.2.0' }, v.previous(plug.key), undefined, 'pt')
+    const pending = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'update', latest: '1.2.0' }, v.previous(plug.key), undefined, 'pt')
     expect(pending?.from).toBe('1.1.0')
-    const done = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'atualizado', latest: '1.1.0' }, v.previous(plug.key), undefined, 'pt')
+    const done = await whatsNew({ ...plug, version: '1.1.0' }, byId.x, { status: 'current', latest: '1.1.0' }, v.previous(plug.key), undefined, 'pt')
     expect(done?.from).toBe('1.0.0')
   })
 })

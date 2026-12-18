@@ -122,7 +122,7 @@ export function DiscoverBody() {
   const ctx = useMemo<FilterContext>(() => {
     const attrs = new Map(entries.map((e) => [e.id, e.attrs]))
     const have = installedIds(scan.entries)
-    const update = new Set(scan.entries.filter((e) => e.itemId && statusOf(scan, e) === 'atualizar').map((e) => e.itemId!))
+    const update = new Set(scan.entries.filter((e) => e.itemId && statusOf(scan, e) === 'update').map((e) => e.itemId!))
     return {
       now: Date.parse(catalog.updatedAt) || Date.now(),
       lang,

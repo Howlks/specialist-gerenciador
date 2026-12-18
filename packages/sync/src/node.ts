@@ -43,7 +43,7 @@ export interface DesktopLogin {
 
 interface Stored {
   refreshToken: string
-  usuario: User
+  user: User
 }
 
 interface TokenResponse {
@@ -87,7 +87,7 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
       const t = await op.vault.read()
       if (!t) return null
       const g = JSON.parse(t) as Stored
-      return g && typeof g.refreshToken === 'string' && g.usuario?.id ? g : null
+      return g && typeof g.refreshToken === 'string' && g.user?.id ? g : null
     } catch {
       return null
     }
@@ -171,7 +171,7 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
       }
       access = { token: d.access_token, expiresAt: now() + Number(d.expires_in || 3600) * 1000 }
       const user = await fetchUser(d.access_token, f)
-      await op.vault.write(JSON.stringify({ refreshToken: d.refresh_token, usuario: user } satisfies Stored))
+      await op.vault.write(JSON.stringify({ refreshToken: d.refresh_token, user } satisfies Stored))
       return user
     } finally {
       clearTimeout(timer)
@@ -226,7 +226,7 @@ export function createDesktopLogin(op: DesktopLoginOptions): DesktopLogin {
   }
 
   return {
-    user: async () => (await readVault())?.usuario || null,
+    user: async () => (await readVault())?.user || null,
     signIn,
     cancel,
     token,

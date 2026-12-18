@@ -53,7 +53,7 @@ describe('what is stored before updating', () => {
     expect(v.previous(folder.key)?.pip).toEqual({ kokoro: '0.9.4', soundfile: '0.12.1' })
     for (let i = 0; i < 6; i++) await v.beforeUpdate([{ ...skill, commit: String(i).repeat(40) }], byId)
     const saved = JSON.parse(readFileSync(versionsFile(ctx), 'utf8'))
-    expect(saved.anteriores[skill.key]).toHaveLength(5)
+    expect(saved.previous[skill.key]).toHaveLength(5)
     expect(v.previous(skill.key)?.commit).toBe('5'.repeat(40))
     v.markUsed(skill.key)
     expect(v.previous(skill.key)?.commit).toBe('4'.repeat(40))
@@ -88,18 +88,18 @@ describe('roll back version', () => {
 
 describe('skip a version', () => {
   test('hides only the skipped version; the next one notifies again', () => {
-    const st: Record<string, StatusInfo> = { a: { status: 'atualizar', latest: '6.4.2' }, b: { status: 'atualizar', latest: '7.0.0' }, c: { status: 'atualizado' } }
+    const st: Record<string, StatusInfo> = { a: { status: 'update', latest: '6.4.2' }, b: { status: 'update', latest: '7.0.0' }, c: { status: 'current' } }
     const r = withSkipped(st, { a: '6.4.2', b: '6.4.2', c: '1.0' })
-    expect(r.a).toEqual({ status: 'atualizado', latest: '6.4.2', ignored: '6.4.2' })
-    expect(r.b.status).toBe('atualizar')
-    expect(r.c).toEqual({ status: 'atualizado' })
+    expect(r.a).toEqual({ status: 'current', latest: '6.4.2', ignored: '6.4.2' })
+    expect(r.b.status).toBe('update')
+    expect(r.c).toEqual({ status: 'current' })
   })
 })
 
 describe('what\'s new', () => {
   test('by commit: comparison link, without calling the network', async () => {
     let called = false
-    const c = await whatsNew(skill, byId.roblox, { status: 'atualizar', latest: NEW.slice(0, 7) }, null, async () => ((called = true), new Response('{}')), 'pt')
+    const c = await whatsNew(skill, byId.roblox, { status: 'update', latest: NEW.slice(0, 7) }, null, async () => ((called = true), new Response('{}')), 'pt')
     expect(c?.compare).toBe(`https://github.com/brockmartin/roblox-game-skill/compare/${SHA}...1111111`)
     expect(called).toBe(false)
   })
@@ -111,7 +111,7 @@ describe('what\'s new', () => {
       if (url.endsWith('/tags/v6.4.2')) return new Response('', { status: 404 })
       return Response.json({ name: 'v6.4.2', body: '## Novo\n<script>alert(1)</script>- skill nova', html_url: 'https://evil.example/x' })
     }
-    const c = await whatsNew(plugin, byId.superpowers, { status: 'atualizar', latest: '6.4.2' }, null, f, 'pt')
+    const c = await whatsNew(plugin, byId.superpowers, { status: 'update', latest: '6.4.2' }, null, f, 'pt')
     expect(requests).toEqual(['https://api.github.com/repos/obra/superpowers/releases/tags/v6.4.2', 'https://api.github.com/repos/obra/superpowers/releases/tags/6.4.2'])
     expect(c).toMatchObject({ title: 'v6.4.2', to: '6.4.2', url: 'https://github.com/obra/superpowers/releases' })
     expect(c?.notes).toBe('## Novo\nalert(1)- skill nova')
@@ -123,13 +123,13 @@ describe('what\'s new', () => {
       requests.push(url)
       return url.endsWith('/latest') ? Response.json({ name: 'v9.9.9', body: 'outra versão' }) : new Response('', { status: 404 })
     }
-    const c = await whatsNew(plugin, byId.superpowers, { status: 'atualizar', latest: '6.4.2' }, null, f, 'pt')
+    const c = await whatsNew(plugin, byId.superpowers, { status: 'update', latest: '6.4.2' }, null, f, 'pt')
     expect(requests.some((u) => u.endsWith('/latest'))).toBe(false)
     expect(c).toMatchObject({ to: '6.4.2', notes: null, title: null })
   })
 
   test('without internet: only the versions link; without a repository: nothing', async () => {
-    const c = await whatsNew(plugin, byId.superpowers, { status: 'atualizar', latest: '6.4.2' }, null, undefined, 'en')
+    const c = await whatsNew(plugin, byId.superpowers, { status: 'update', latest: '6.4.2' }, null, undefined, 'en')
     expect(c).toMatchObject({ notes: null, url: 'https://github.com/obra/superpowers/releases' })
     expect(await whatsNew(mcp, null, null, null, undefined, 'pt')).toBeNull()
   })
@@ -149,7 +149,7 @@ describe('window calls', () => {
       entryByKey: (k: string) => entries.find((e) => e.key === k) || null,
       ops: { updateSteps: (e: Entry) => [{ k: 'header', key: e.key, label: e.name }, { k: 'exec', file: 'git', args: ['pull'] }] },
       jobs: { add: (j: { kind: string; steps: unknown[]; targets: string[] }) => (ordem.push('fila'), jobs.push(j), { id: '1', ...j }) },
-      statusInfo: () => ({ status: 'atualizar', latest: '6.4.2' }),
+      statusInfo: () => ({ status: 'update', latest: '6.4.2' }),
       pedidos: [] as unknown[][],
       handleRequest(...a: unknown[]) {
         this.pedidos.push(a)

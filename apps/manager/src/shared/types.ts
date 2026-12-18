@@ -25,7 +25,7 @@ export interface Settings {
   autoUpdate: boolean
   lastCheck: string | null
   /** The GPU the user entered in My PC, on top of the detected one (like the terminal's --gpu and --vram). */
-  placa?: ReportedGpu | null
+  reportedGpu?: ReportedGpu | null
   /** The context window picked on the Usage screen (200000 or 1000000); null follows the model (usage.md R27). */
   contextWindow?: number | null
   /** The "sign in with Google" line on the Installed screen was closed (google-account.md R20). */
@@ -89,7 +89,7 @@ export interface Entry {
  */
 export const isOtherAi = (e: { ai?: Ai | undefined }) => e.ai === 'cursor' || e.ai === 'codex'
 
-export type ItemStatus ='atualizado' | 'atualizar' | 'descontinuado' | 'parado' | 'desconhecido'
+export type ItemStatus = 'current' | 'update' | 'discontinued' | 'stale' | 'unknown'
 
 export interface StatusInfo {
   status: ItemStatus
@@ -449,7 +449,7 @@ export interface OwnTrashInfo {
 }
 
 export interface Registry {
-  versao: number
+  version: number
   items: Record<string, { at: string; via: string }>
 }
 

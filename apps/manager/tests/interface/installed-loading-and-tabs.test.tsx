@@ -164,7 +164,7 @@ describe('tabs (R27 to R30)', () => {
   test('type and status chips count only the open tab; changing tab keeps the search and sets the chips back to all', async () => {
     const { store } = await mount()
     const chip = (name: RegExp) => screen.queryByRole('button', { name })
-    const up = (list: Entry[]) => list.filter((e) => store.get().scan.statuses[e.key]?.status === 'atualizar').length
+    const up = (list: Entry[]) => list.filter((e) => store.get().scan.statuses[e.key]?.status === 'update').length
     expect(chip(/^Com atualização/)?.textContent).toBe('Com atualização' + up(switchable(store)))
     expect(chip(/^Programas\s?\d/)).toBeNull()
     expect(chip(/^Plugins\s?\d/)).toBeTruthy()

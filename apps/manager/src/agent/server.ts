@@ -146,19 +146,20 @@ export function safeDestination(goTo: string | null) {
 
 /**
  * Window keys: keeps only the digest, in the user's file (permission 600). With the secret code, the file also keeps its
- * fingerprint (`de`): when the code changes (a new generation, a file that could not be read), the keys of the old code
- * stop working, as the cookie does. A file without `de` (written before it existed) is kept and gets the fingerprint.
+ * `fingerprint`: when the code changes (a new generation, a file that could not be read), the keys of the old code
+ * stop working, as the cookie does. A file without `fingerprint` is kept and gets one. A file of another format (an
+ * older version's) has no `windows`: no key is valid and the windows enter again.
  */
 export function createWindows(file: string | null | undefined, token?: string) {
-  const de = token ? createHmac('sha256', token).update('sa-janelas').digest('hex') : null
+  const fingerprint = token ? createHmac('sha256', token).update('sa-janelas').digest('hex') : null
   let list: string[] = []
   let rewrite = false
   try {
-    if (file && existsSync(file)) {
-      const saved = JSON.parse(readFileSync(file, 'utf8')) as { janelas?: string[]; de?: unknown }
-      const sameCode = !de || saved.de === undefined || saved.de === de
-      list = sameCode ? saved.janelas?.filter((x) => /^[0-9a-f]{64}$/.test(x)) || [] : []
-      rewrite = !!de && saved.de !== de
+    if (file) {
+      const saved = (JSON.parse(readFileSync(file, 'utf8')) || {}) as { windows?: unknown; fingerprint?: unknown }
+      const sameCode = !fingerprint || saved.fingerprint === undefined || saved.fingerprint === fingerprint
+      list = sameCode && Array.isArray(saved.windows) ? saved.windows.filter((x): x is string => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x)) : []
+      rewrite = !!fingerprint && saved.fingerprint !== fingerprint
     }
   } catch {
     list = []
@@ -167,7 +168,7 @@ export function createWindows(file: string | null | undefined, token?: string) {
     if (!file) return
     try {
       mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
-      writeText(file, JSON.stringify(de ? { janelas: list, de } : { janelas: list }) + '\n', { mode: 0o600 })
+      writeText(file, JSON.stringify(fingerprint ? { windows: list, fingerprint } : { windows: list }) + '\n', { mode: 0o600 })
     } catch {
       // without saving: the key is valid until the agent restarts
     }

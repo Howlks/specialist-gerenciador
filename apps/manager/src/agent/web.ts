@@ -20,8 +20,8 @@ const SKIP = new Set(['.git', 'node_modules', '__pycache__', '.DS_Store', '.venv
 const LIMIT = 30 * 1024 * 1024
 
 interface WebDb {
-  versao: number
-  itens: Record<string, WebRecord>
+  version: number
+  items: Record<string, WebRecord>
 }
 
 // Files of a folder, without .git, node_modules and shortcuts.
@@ -79,7 +79,11 @@ type EntryOf = (key: string) => (Pick<Entry, 'key' | 'source' | 'path'> & Partia
 
 export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Date() } = {}) {
   const file = join(ctx.data, 'web.json')
-  const load = (): WebDb => readJson<WebDb | null>(file, null) || { versao: 1, itens: {} }
+  // Another format (an older version's, a hand edit) starts empty: the .zip files are built again.
+  const load = (): WebDb => {
+    const db = readJson<Partial<WebDb> | null>(file, null)
+    return db?.version === 1 && db.items && typeof db.items === 'object' && !Array.isArray(db.items) ? (db as WebDb) : { version: 1, items: {} }
+  }
   const save = (db: WebDb) => writeJson(file, db)
   // SHA-256 of each file already read, while its size and date stay the same: listing does not read every skill again.
   const known = new Map<string, { size: number; mtime: number; sha: string }>()
@@ -139,15 +143,15 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     if (!dirs.length) return { ok: false, code: 'no-skill' }
     const folder = join(ctx.base, WEB_FOLDER)
     const db = load()
-    const previous = db.itens[entry.key]
+    const previous = db.items[entry.key]
     if (onlyIfStale && upToDate(dirs, previous, folder)) return { ok: true, files: previous!.files, folder }
     mkdirSync(folder, { recursive: true })
     const files: WebFile[] = []
     // Two skills with the same folder (from different plugins, or a plugin and a standalone skill) do not share the .zip:
     // the name gets the item in parentheses. The item's own .zip files are reused when generating again.
-    const fromOthers = new Set(Object.values(db.itens).filter((r) => r.key !== entry.key).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
+    const fromOthers = new Set(Object.values(db.items).filter((r) => r.key !== entry.key).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
     // A file that is already in the folder and is not a .zip of this same item (from the previous registry) belongs to the user: it is not overwritten.
-    const ofItem = new Set((db.itens[entry.key]?.files || []).map((x) => x.file.toLowerCase()))
+    const ofItem = new Set((db.items[entry.key]?.files || []).map((x) => x.file.toLowerCase()))
     const busy = (target: string) =>
       fromOthers.has(target.toLowerCase()) || files.some((x) => x.file.toLowerCase() === target.toLowerCase()) || (existsSync(target) && !ofItem.has(target.toLowerCase()))
     const label = entry.key.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'item'
@@ -165,15 +169,15 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
       const read = fileList.map((f) => ({ rel: relIn(d, f.path), data: readFileSync(f.path), path: f.path }))
       const hash = contentHash(read.map((f) => ({ rel: f.rel, sha: fileSha(f.path, f.data) })))
       const root = zipRoot(d)
-      return { nome: name, root, hash, zip: zipFiles(read.map((f) => ({ name: root + '/' + f.rel, data: f.data })), now()) }
+      return { name, root, hash, zip: zipFiles(read.map((f) => ({ name: root + '/' + f.rel, data: f.data })), now()) }
     })
     try {
-      for (const { nome, root, hash, zip } of ready) {
-        const target = targetFor(nome)
+      for (const { name, root, hash, zip } of ready) {
+        const target = targetFor(name)
         writeFileSync(target, zip)
         // The upload mark stays with the skill: after an update the hash differs and the screen shows "Mudou desde o envio".
-        const before = previous?.files.find((x) => x.name === nome)
-        files.push({ name: nome, file: target, size: zip.length, hash, root, ...(before?.sentAt ? { sentAt: before.sentAt, sentHash: before.sentHash ?? before.hash ?? hash } : {}) })
+        const before = previous?.files.find((x) => x.name === name)
+        files.push({ name, file: target, size: zip.length, hash, root, ...(before?.sentAt ? { sentAt: before.sentAt, sentHash: before.sentHash ?? before.hash ?? hash } : {}) })
       }
     } catch (e) {
       // Write failure (locked .zip): deletes what this generation created that is not from the previous registry, and throws again.
@@ -189,7 +193,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     }
     // A .zip from the previous registry that the new generation no longer uses (name changed, skill left the plugin) becomes garbage: deletes it.
     const added = new Set(files.map((x) => x.file.toLowerCase()))
-    for (const f of db.itens[entry.key]?.files || []) {
+    for (const f of db.items[entry.key]?.files || []) {
       if (added.has(f.file.toLowerCase()) || fromOthers.has(f.file.toLowerCase()) || !deletable(f.file)) continue
       try {
         remove(f.file)
@@ -197,7 +201,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
         // locked file: stays on disk, only disappears from the list
       }
     }
-    db.itens[entry.key] = { key: entry.key, name: entry.name || '', itemId: entry.itemId || null, files: files, at: now().toISOString() }
+    db.items[entry.key] = { key: entry.key, name: entry.name || '', itemId: entry.itemId || null, files: files, at: now().toISOString() }
     save(db)
     return { ok: true, files: files, folder: folder }
   }
@@ -213,7 +217,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
    * the one that was uploaded, `changed` once it changed (an update); never uploaded, `new`.
    */
   const list = (entryOf?: EntryOf): WebRecord[] =>
-    Object.values(load().itens)
+    Object.values(load().items)
       .sort((a, b) => String(b.at).localeCompare(String(a.at)))
       .map((r) => ({ ...r, files: r.files.map((f) => ({ ...f, state: fileState(f, f.sentAt ? installedHash(entryOf, r.key, f.name) : null) })) }))
 
@@ -223,7 +227,7 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
    */
   function markSent(key: string, names: string[], on: boolean, entryOf?: EntryOf): WebRecord[] {
     const db = load()
-    const rec = db.itens[key]
+    const rec = db.items[key]
     if (!rec) return list(entryOf)
     const at = now().toISOString()
     rec.files = rec.files.map((f) => {
@@ -240,12 +244,12 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
   /** Removes from the list and deletes the .zip files (only the named skill's, with `name`); returns the new list. */
   function forget(key: string, name?: string | null, entryOf?: EntryOf): WebRecord[] {
     const db = load()
-    const it = db.itens[key]
+    const it = db.items[key]
     const gone = (it?.files || []).filter((f) => !name || f.name === name)
     if (it && name && gone.length < it.files.length) it.files = it.files.filter((f) => f.name !== name)
-    else delete db.itens[key]
+    else delete db.items[key]
     save(db)
-    const fromOthers = new Set(Object.values(db.itens).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
+    const fromOthers = new Set(Object.values(db.items).flatMap((r) => r.files.map((x) => x.file.toLowerCase())))
     for (const f of gone) {
       // A .zip that another item also lists (generated before this rule) stays on disk.
       if (fromOthers.has(f.file.toLowerCase()) || !deletable(f.file)) continue
@@ -258,5 +262,5 @@ export function createWeb(ctx: Pick<Ctx, 'data' | 'base'>, { now = () => new Dat
     return list(entryOf)
   }
 
-  return { skillDirs, skillHash, exportSkills, list, markSent, forget, get: (key: string) => load().itens[key] || null }
+  return { skillDirs, skillHash, exportSkills, list, markSent, forget, get: (key: string) => load().items[key] || null }
 }

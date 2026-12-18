@@ -166,7 +166,7 @@ describe('agent failure in the actions (item 5)', () => {
     const initial = initialState(await demo.boot())
     const entries = [ent('k', { itemId: 'x' })]
     const m = await setup(
-      { scan: { ...initial.scan, entries, statuses: { k: { status: 'atualizar' } as never } }, modal: { type: 'remove', key: 'k' } },
+      { scan: { ...initial.scan, entries, statuses: { k: { status: 'update' } as never } }, modal: { type: 'remove', key: 'k' } },
       { update: failure, toggle: failure, remove: failure, mark: failure, clearJobs: failure, cancel: failure, answer: failure },
     )
     const error = 'Não consegui fazer isso agora.'
@@ -191,7 +191,7 @@ describe('agent failure in the actions (item 5)', () => {
 describe('"Atualizar tudo" counts only what can update (item 6)', () => {
   async function renderTop(entries: Entry[]) {
     const m = await setup()
-    const statuses = Object.fromEntries(entries.map((e) => [e.key, { status: 'atualizar' }]))
+    const statuses = Object.fromEntries(entries.map((e) => [e.key, { status: 'update' }]))
     m.store.set({ scan: { ...m.store.get().scan, entries, statuses: statuses as never } })
     render(
       <AppProvider store={m.store} api={m.api}>

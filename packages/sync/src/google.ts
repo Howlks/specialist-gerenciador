@@ -18,8 +18,8 @@ export const URLS = {
 export interface User {
   id: string
   email: string
-  nome: string
-  foto?: string
+  name: string
+  picture?: string
 }
 
 /**
@@ -72,8 +72,8 @@ export async function fetchUser(accessToken: string, f: typeof fetch = globalThi
   if (!r.ok) throw new AccountError('google', `userinfo answered ${r.status}`, r.status)
   const d = (await r.json()) as { sub?: string; email?: string; name?: string; given_name?: string; picture?: string }
   if (!d.sub) throw new AccountError('google', 'userinfo without an id')
-  const u: User = { id: d.sub, email: d.email || '', nome: d.name || d.given_name || d.email || 'Conta Google' }
-  if (d.picture && /^https:\/\//.test(d.picture)) u.foto = d.picture
+  const u: User = { id: d.sub, email: d.email || '', name: d.name || d.given_name || d.email || 'Conta Google' }
+  if (d.picture?.startsWith('https://')) u.picture = d.picture
   return u
 }
 

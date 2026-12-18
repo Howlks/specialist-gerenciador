@@ -17,7 +17,7 @@ import { createRpc } from '../../src/agent/rpc'
 import type { BackupList, BackupResult, RestoreResult } from '../../src/shared/types'
 import { tempFolder } from '../temp-folder'
 
-const STORED = JSON.stringify({ refreshToken: 'r1', usuario: { id: 'u1', email: 'ana@exemplo.com', nome: 'Ana' } })
+const STORED = JSON.stringify({ refreshToken: 'r1', user: { id: 'u1', email: 'ana@exemplo.com', name: 'Ana' } })
 const DEVICE = 'pc-teste-1'
 
 interface FakeFile {
