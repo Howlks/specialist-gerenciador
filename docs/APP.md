@@ -86,7 +86,7 @@ Without the agent running (computer just turned on, agent stopped), the window i
 
 The agent reads the site's `/app.json` 30 seconds after it starts and every 6 hours. With a new version, it downloads the package from the Release, checks the sha256 and keeps it next to the version in use. With **Atualizar sozinho** (Update automatically) on (the default), the switch happens as soon as nobody is using it: no window open and nothing in the queue. With the window open, **Reiniciar e atualizar** (Restart and update) shows. The window reloads by itself on the new version.
 
-The previous version stays kept. If the new one does not even open, the loader (`~/.specialist-agent/agent/start.mjs`) goes back to the previous one. When running without installing (from the code, or through `npx` with `SA_SEM_INSTALAR`), the window only warns and shows how to update.
+The previous version stays kept. If the new one does not even open, the loader (`~/.specialist-agent/agent/start.mjs`) goes back to the previous one. When running without installing (from the code, or through `npx` with `SA_NO_INSTALL`), the window only warns and shows how to update.
 
 ### Skill usage
 

@@ -28,7 +28,7 @@ function build(versions: Record<string, string>, current: string | null, state: 
   }
   writeFileSync(join(dir, 'start.mjs'), LOADER)
   if (current !== null) writeFileSync(join(dir, 'current.json'), current)
-  const rodar = ({ antes = [], prova = '' }: { antes?: string[]; prova?: string } = {}) => spawnSync(process.execPath, [...antes, join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROVA: prova } })
+  const rodar = ({ antes = [], prova = '' }: { antes?: string[]; prova?: string } = {}) => spawnSync(process.execPath, [...antes, join(dir, 'start.mjs')], { encoding: 'utf8', env: { ...process.env, SA_PROOF: prova } })
   return { dir, raiz, rodar, atual: () => JSON.parse(readFileSync(join(dir, 'current.json'), 'utf8')) }
 }
 

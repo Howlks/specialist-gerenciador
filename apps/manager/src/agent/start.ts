@@ -58,7 +58,7 @@ export class AgentAlreadyRunning extends Error {
 
 export async function startAgent(o: AgentOptions): Promise<RunningAgent> {
   // Already read by the loader: not passed on to jobs and child processes, which are not the restart's launch.
-  delete process.env.SA_PROVA
+  delete process.env.SA_PROOF
   // The file errors of specialist-context (editConfig, moveDir) come out in Portuguese, like the agent's own.
   useManagerLanguage()
   const ctx = createEnv({ home: process.env.SA_HOME || undefined })
@@ -140,8 +140,8 @@ async function buildAgent(o: AgentOptions, ctx: ReturnType<typeof createEnv>, lo
   async function restart() {
     await shutDown(null)
     const loader = join(ctx.agentDir, 'start.mjs')
-    // SA_PROVA: only this launch counts as the first attempt of the new version (the loader uses up the proof).
-    spawn(process.execPath, [loader, 'agent', 'start'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROVA: '1' } }).unref()
+    // SA_PROOF: only this launch counts as the first attempt of the new version (the loader uses up the proof).
+    spawn(process.execPath, [loader, 'agent', 'start'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ctx.home, env: { ...process.env, SA_PROOF: '1' } }).unref()
     process.exit(0)
   }
 

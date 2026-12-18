@@ -49,7 +49,7 @@ export function windowsCommand(node: string, loader: string, profile?: string): 
   // With delayed expansion on (cmd /v:on, or through the registry), cmd would eat a ! in the path: the .cmd turns it off.
   const beginning = ['@echo off', 'setlocal DisableDelayedExpansion']
   if (asciiOnly(line)) return [...beginning, line, ''].join('\r\n')
-  return [...beginning, `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_PAGINA=%%a"`, 'chcp 65001 >nul', line, 'set "SA_SAIDA=%errorlevel%"', 'if defined SA_PAGINA chcp %SA_PAGINA% >nul', 'exit /b %SA_SAIDA%', ''].join('\r\n')
+  return [...beginning, `for /f "tokens=2 delims=:." %%a in ('chcp') do set "SA_CODEPAGE=%%a"`, 'chcp 65001 >nul', line, 'set "SA_EXIT=%errorlevel%"', 'if defined SA_CODEPAGE chcp %SA_CODEPAGE% >nul', 'exit /b %SA_EXIT%', ''].join('\r\n')
 }
 
 /** The configure script writes this line when it changed the user's PATH and saved the previous value in the backup. */
