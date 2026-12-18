@@ -12,8 +12,8 @@ import { checkProfiles } from '../../../scripts/profiles.mjs'
 const ROOT = join(__dirname, '..', '..', '..')
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'))
 const real = read('data/profiles.json')
-const inputs = { catalogo: read('data/catalog.json'), estatisticas: read('data/stats.json'), config: read('data/config.json'), cursos: read('data/courses.json') }
-const publicCatalog = generateData(inputs).catalogo
+const inputs = { catalog: read('data/catalog.json'), stats: read('data/stats.json'), config: read('data/config.json'), courses: read('data/courses.json') }
+const publicCatalog = generateData(inputs).catalog
 const withFirst = (changes: Record<string, unknown>) => ({ ...real, profiles: [{ ...real.profiles[0], ...changes }, ...real.profiles.slice(1)] })
 
 describe('data/profiles.json (R1, R2)', () => {

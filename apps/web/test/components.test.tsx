@@ -242,7 +242,7 @@ describe('no "em breve": what appears depends on the config', () => {
     expect(screen.getAllByRole('link', { name: /Abrir o gerenciador/ })[0]!.getAttribute('href')).toBe('http://127.0.0.1:47821/')
   })
   it('npx only with version 3 on npm; Pro never appears for sale', () => {
-    const { container } = render(<Providers config={buildPublicConfig({ pro: { proUrl: 'https://pro.example', proPreco: 'R$ 29' } }, { versao: '3.0.0' })}><Steps /><CtaBand /></Providers>)
+    const { container } = render(<Providers config={buildPublicConfig({ pro: { proUrl: 'https://pro.example', proPreco: 'R$ 29' } }, { version: '3.0.0' })}><Steps /><CtaBand /></Providers>)
     expect(container.textContent).toContain('npx specialist-agent')
     expect(container.textContent).not.toMatch(/specialist-agent (?:catalogo|instalar)/)
     expect(container.textContent).not.toMatch(/\bPro\b|R\$ 29/)

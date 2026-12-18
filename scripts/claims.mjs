@@ -66,16 +66,16 @@ export function checkClaim({ item, issue, repoInfo, claimText }) {
  * The catalog with `claim` written on the item (R5). `status`: "recorded" (new), "same" (this login already has it,
  * nothing changes), "other" (another login has it, nothing changes) or "missing" (no such item).
  */
-export function withClaim(catalogo, id, login, date) {
-  const at = catalogo.items.findIndex((m) => m.id === id);
-  if (at < 0) return { catalogo, status: "missing" };
-  const current = catalogo.items[at].claim;
+export function withClaim(catalog, id, login, date) {
+  const at = catalog.items.findIndex((m) => m.id === id);
+  if (at < 0) return { catalog, status: "missing" };
+  const current = catalog.items[at].claim;
   if (current && typeof current === "object") {
-    return { catalogo, status: String(current.login).toLowerCase() === String(login).toLowerCase() ? "same" : "other", owner: current.login };
+    return { catalog, status: String(current.login).toLowerCase() === String(login).toLowerCase() ? "same" : "other", owner: current.login };
   }
-  const items = catalogo.items.slice();
+  const items = catalog.items.slice();
   items[at] = { ...items[at], claim: { login, since: date } };
-  return { catalogo: { ...catalogo, items }, status: "recorded" };
+  return { catalog: { ...catalog, items }, status: "recorded" };
 }
 
 const PROBLEMS = {
@@ -197,9 +197,9 @@ async function main() {
     return;
   }
   const issue = { author: raw.user?.login || "", url: raw.html_url || `https://github.com/${home}/issues/${opts.issue}` };
-  const catalogo = JSON.parse(readFileSync(CATALOG, "utf8"));
+  const catalog = JSON.parse(readFileSync(CATALOG, "utf8"));
   const id = claimedItemId(raw.body);
-  const item = id ? catalogo.items.find((m) => m.id === id) : null;
+  const item = id ? catalog.items.find((m) => m.id === id) : null;
   let repoInfo = null;
   let claimText = null;
   if (item) {
@@ -213,9 +213,9 @@ async function main() {
   if (plan.record) {
     recorded = "failed";
     if (result.ok) {
-      const out = withClaim(catalogo, item.id, issue.author, new Date().toISOString().slice(0, 10));
+      const out = withClaim(catalog, item.id, issue.author, new Date().toISOString().slice(0, 10));
       recorded = out.status;
-      if (out.status === "recorded") writeFileSync(CATALOG, JSON.stringify(out.catalogo, null, 1) + "\n");
+      if (out.status === "recorded") writeFileSync(CATALOG, JSON.stringify(out.catalog, null, 1) + "\n");
     }
   }
   writeFileSync(opts.comment, claimComment(result, { item, issue, recorded, approved: plan.approved }));

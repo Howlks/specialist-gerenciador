@@ -130,7 +130,7 @@ export function mergeContributors(code, packs = []) {
     if (!c || typeof c !== "object" || c.type === "Bot" || /\[bot\]$/i.test(String(c.login ?? ""))) continue;
     add(c.login, c.avatar_url, "code");
   }
-  for (const p of packs) add(p?.autor?.login, p?.autor?.avatar, "pack");
+  for (const p of packs) add(p?.author?.login, p?.author?.avatar, "pack");
   return [...out.values()].slice(0, 100);
 }
 
@@ -224,7 +224,7 @@ export function checkSupportConfig(funding) {
 }
 
 /** The ids of the catalog's packs, which a course may cite in `packs` (site/pack-page.md R5). */
-const packIdsOf = (catalogo) => (Array.isArray(catalogo?.packs) ? catalogo.packs.map((p) => p && p.id).filter((id) => typeof id === "string") : []);
+const packIdsOf = (catalog) => (Array.isArray(catalog?.packs) ? catalog.packs.map((p) => p && p.id).filter((id) => typeof id === "string") : []);
 
 const problems = (errors) => new Error(`${errors.length} problema(s):\n- ` + errors.join("\n- "));
 
@@ -268,10 +268,10 @@ export function gonePage(site, catalog) {
  * The public catalog also goes through the core validation, the one the terminal, the manager and the connector
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
-export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, creatorCourses, covers, newsletters = [], agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas, covers, hoje: agora }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.courses), ...checkSupportConfig(config.funding), ...checkPixFields(config.funding), ...checkSalesConfig(config, cursos)];
+export function generateData({ catalog, stats, config, courses = { version: 1, courses: [] }, profiles, creatorCourses, covers, newsletters = [], now = new Date() }) {
+  const errors = [...validateCatalog({ catalog, stats, covers, today: now }),...validateCourses(courses, packIdsOf(catalog)),...checkCoursesConfig(config.courses), ...checkSupportConfig(config.funding), ...checkPixFields(config.funding), ...checkSalesConfig(config, courses)];
   if (errors.length) throw problems(errors);
-  const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config, covers });
+  const publicCatalog = buildPublicCatalog({ catalog, stats, config, covers });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
   if (coreErrors.length) throw problems(coreErrors);
   // The curated profiles of /profiles go only with items the public catalog has (profile-showcase R2).
@@ -286,10 +286,10 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   // The feed carries the sha256 of the catalog text, which the terminal and the agent check a download against (R7).
   const sha256 = createHash("sha256").update(jsonText(publicCatalog), "utf8").digest("hex");
   return {
-    catalogo: publicCatalog,
+    catalog: publicCatalog,
     newsletter: { issues: newsletter.issues },
-    app: { ...buildAppFeed({ config, agora }), catalog: { sha256 } },
-    cursos: buildPublicCourses(cursos),
+    app: { ...buildAppFeed({ config, now }), catalog: { sha256 } },
+    courses: buildPublicCourses(courses),
     marketplace: marketplaceText(publicCatalog),
   };
 }
@@ -346,10 +346,10 @@ function readNewsletterFiles(folder) {
  */
 export function readInputs(root = ROOT) {
   return {
-    catalogo: readJson("data/catalog.json", root),
-    estatisticas: readJson("data/stats.json", root),
+    catalog: readJson("data/catalog.json", root),
+    stats: readJson("data/stats.json", root),
     config: readJson("data/config.json", root),
-    cursos: readJson("data/courses.json", root, { optional: true }),
+    courses: readJson("data/courses.json", root, { optional: true }),
     profiles: readJson("data/profiles.json", root, { optional: true }),
     creatorCourses: readJson("data/creator-courses.json", root, { optional: true }),
     covers: readCovers(join(root, "apps", "web", "public", "covers")),
@@ -368,7 +368,7 @@ export async function main() {
   // A broken data/community.json stops the data step like the other inputs (the showcase would not build either).
   let community = {};
   let tips;
-  const itemIds = new Set(output.catalogo.items.map((m) => m.id));
+  const itemIds = new Set(output.catalog.items.map((m) => m.id));
   try {
     const shown = readJson("data/community.json", ROOT, { optional: true });
     if (shown !== undefined) community = shown;
@@ -380,17 +380,17 @@ export async function main() {
   }
   // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
   const giscusId = String(readJson("data/config.json", ROOT)?.community?.giscus?.categoryId ?? "");
-  const [versao, repo, contributors, discussions, releases] = await Promise.all([
+  const [version, repo, contributors, discussions, releases] = await Promise.all([
     npmVersion(),
     repoStats(),
     contributorList(globalThis.fetch, 5000, PRODUCT_REPO, community, itemIds),
     discussionInfo(globalThis.fetch, 5000, PRODUCT_REPO, process.env.GITHUB_TOKEN || "", giscusId),
     releaseList(),
   ]);
-  write("catalog/catalog.json", output.catalogo);
+  write("catalog/catalog.json", output.catalog);
   write("catalog/app.json", { ...output.app, ...githubOf(repo) });
-  write("catalog/courses.json", output.cursos);
-  write("catalog/npm.json", { pacote: "specialist-agent", versao });
+  write("catalog/courses.json", output.courses);
+  write("catalog/npm.json", { package: "specialist-agent", version });
   write("catalog/repo.json", { ...repo, contributors, discussions, releases });
   const communityFeed = buildCommunityFeed(community, (id) => itemIds.has(id));
   write("catalog/community.json", communityFeed);
@@ -398,8 +398,8 @@ export async function main() {
   write("catalog/tips.json", tips);
   writeFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), output.marketplace);
   console.log(
-    `Dados gerados em catalog/: ${output.catalogo.items.length} projetos, ${output.catalogo.packs.length} packs, ` +
-      `${output.cursos.cursos.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${versao || "ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
+    `Dados gerados em catalog/: ${output.catalog.items.length} projetos, ${output.catalog.packs.length} packs, ` +
+      `${output.courses.courses.length} cursos, ${communityFeed.packs.length} packs da comunidade, ${tips.tips.length} dicas, ${output.newsletter.issues.length} newsletters; CLI no npm: ${version ||"ainda não publicado (versão 3)"}; GitHub: ${repo.stars ?? "sem número"} estrelas.`,
   );
 }
 

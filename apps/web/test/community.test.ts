@@ -27,12 +27,12 @@ describe('community showcase (scripts/community.mjs)', () => {
       ],
       exists,
     )
-    expect(v.versao).toBe(1)
-    expect(v.packs.map((p: { numero: number }) => p.numero)).toEqual([6, 2, 1])
-    const p1 = v.packs.find((p: { numero: number }) => p.numero === 1)
-    expect(p1).toEqual({ numero: 1, titulo: 'Meu pack 1', autor: { login: 'ana-dev', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/1', criadoEm: '2026-10-30', itens: ['ollama', 'open-webui'] })
-    expect(v.packs.find((p: { numero: number }) => p.numero === 2).titulo.length).toBeLessThanOrEqual(80)
-    expect(v.packs.find((p: { numero: number }) => p.numero === 6).autor).toEqual({ login: '', avatar: '' })
+    expect(v.version).toBe(1)
+    expect(v.packs.map((p: { number: number }) => p.number)).toEqual([6, 2, 1])
+    const p1 = v.packs.find((p: { number: number }) => p.number === 1)
+    expect(p1).toEqual({ number: 1, title: 'Meu pack 1', author: { login: 'ana-dev', avatar: 'https://avatars.githubusercontent.com/u/1?v=4' }, url: 'https://github.com/Howlks/specialist-gerenciador/issues/1', createdAt: '2026-10-30', items: ['ollama', 'open-webui'] })
+    expect(v.packs.find((p: { number: number }) => p.number === 2).title.length).toBeLessThanOrEqual(80)
+    expect(v.packs.find((p: { number: number }) => p.number === 6).author).toEqual({ login: '', avatar: '' })
     expect(JSON.stringify(v)).not.toMatch(/IA no PC|nao-existe/)
   })
   it('reads a code in standard base64 whole, and not a prefix inside another word (setup-codes R5)', () => {
@@ -44,7 +44,7 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(issueCode('texto SA-ab+c/d== fim')).toBe('SA-ab+c/d==')
     const both = 'SA-' + Buffer.from('ollama,open-webui').toString('base64')
     expect(both).toMatch(/=$/)
-    expect(buildCommunity([issue(9, { body: `Código: ${both}` })], exists).packs[0].itens).toEqual(['ollama', 'open-webui'])
+    expect(buildCommunity([issue(9, { body: `Código: ${both}` })], exists).packs[0].items).toEqual(['ollama', 'open-webui'])
     expect(issueCode('SAP-abc-SA-defg')).toBe('')
     expect(issueCode('xSA-abc')).toBe('')
     expect(issueCode('(SA-abc)')).toBe('SA-abc')
@@ -63,7 +63,7 @@ describe('community showcase (scripts/community.mjs)', () => {
       issue(5),
     ]
     expect(cases.map(needsReview)).toEqual([false, true, false, true, false])
-    expect(buildCommunity(cases, exists).packs.map((p: { numero: number }) => p.numero)).toEqual([5, 3, 1])
+    expect(buildCommunity(cases, exists).packs.map((p: { number: number }) => p.number)).toEqual([5, 3, 1])
   })
   it('reads the approval, the text edits and the title changes from the GraphQL API', () => {
     const no = {

@@ -34,25 +34,25 @@ test("a stored day stays, a new id takes the run day, an id that left goes, a ma
 test("the file is written only when it changes, with the count of ids that came and left; invalid JSON stops (R5)", () => {
   withTemp((dir) => {
     const file = join(dir, "added.json");
-    assert.deepEqual(run({ file, date: DAY, catalogo: catalog(["a"], ["p"]) }), { written: true, came: 2, left: 0 });
+    assert.deepEqual(run({ file, date: DAY, catalog: catalog(["a"], ["p"]) }), { written: true, came: 2, left: 0 });
     assert.deepEqual(read(file), { version: 1, items: { a: DAY }, packs: { p: DAY } });
-    assert.deepEqual(run({ file, date: "2026-12-13", catalogo: catalog(["a"], ["p"]) }), { written: false, came: 0, left: 0 });
-    assert.deepEqual(run({ file, date: "2026-12-13", catalogo: catalog(["b"], ["p"]) }), { written: true, came: 1, left: 1 });
+    assert.deepEqual(run({ file, date: "2026-12-13", catalog: catalog(["a"], ["p"]) }), { written: false, came: 0, left: 0 });
+    assert.deepEqual(run({ file, date: "2026-12-13", catalog: catalog(["b"], ["p"]) }), { written: true, came: 1, left: 1 });
     assert.deepEqual(read(file).items, { b: "2026-12-13" });
     writeFileSync(file, "{ quebrado");
     assert.throws(() => readStored(file), SyntaxError);
-    assert.throws(() => run({ file, date: DAY, catalogo: catalog(["a"]) }), SyntaxError);
+    assert.throws(() => run({ file, date: DAY, catalog: catalog(["a"]) }), SyntaxError);
     assert.equal(readFileSync(file, "utf8"), "{ quebrado");
   });
 });
 
 test("the public catalog: each item and pack carries its day, today without one, and a hand-written day is dropped (R6)", () => {
-  const base = { estatisticas: read("data/stats.json"), config: read("data/config.json"), seguranca: { conteudo: {} }, revisao: {} };
+  const base = { stats: read("data/stats.json"), config: read("data/config.json"), security: { repos: {} }, review: {} };
   const real = read("data/catalog.json");
   const [first, second] = real.items;
   const pack = real.packs[0];
-  const catalogo = { ...real, items: real.items.map((m) => (m.id === second.id ? { ...m, added: "1999-01-01" } : m)), packs: real.packs.map((p) => (p.id === pack.id ? { ...p, added: "1999-01-01" } : p)) };
-  const pub = buildPublicCatalog({ ...base, catalogo, added: { items: { [first.id]: "2026-11-01" }, packs: {} }, today: DAY });
+  const withDays = { ...real, items: real.items.map((m) => (m.id === second.id ? { ...m, added: "1999-01-01" } : m)), packs: real.packs.map((p) => (p.id === pack.id ? { ...p, added: "1999-01-01" } : p)) };
+  const pub = buildPublicCatalog({ ...base, catalog: withDays, added: { items: { [first.id]: "2026-11-01" }, packs: {} }, today: DAY });
   assert.equal(pub.items.find((m) => m.id === first.id).added, "2026-11-01");
   assert.equal(pub.items.find((m) => m.id === second.id).added, DAY);
   assert.equal(pub.packs.find((p) => p.id === pack.id).added, DAY);

@@ -29,7 +29,7 @@ export function StartButtons() {
           {T.t('hero.ctaPacks')}
         </Button>
       )}
-      {npm.versao ? (
+      {npm.version ? (
         <Button size="lg" icon="plug" href="#connect">
           {T.t('hero.ctaConnect')}
         </Button>

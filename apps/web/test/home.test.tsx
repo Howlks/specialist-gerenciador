@@ -38,7 +38,7 @@ describe('home: works with', () => {
 
 describe('home: the page (R20)', () => {
   it('the sections in order, and nothing of the catalog browse, the highlights, the one-click table, the requests or the community', () => {
-    render(<Providers config={buildPublicConfig({}, { versao: '3.2.0' })}><Home /></Providers>)
+    render(<Providers config={buildPublicConfig({}, { version: '3.2.0' })}><Home /></Providers>)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Em números',
       'Packs prontos',
@@ -92,7 +92,7 @@ describe('how it works: ask your AI (R19)', () => {
     expect(container.textContent).toBe('')
   })
   it('on "Como funciona", after the one-click table: six requests to copy; the connector command is in the home page third step', () => {
-    render(<Providers config={buildPublicConfig({}, { versao: '3.2.0' })}><HowItWorks /></Providers>)
+    render(<Providers config={buildPublicConfig({}, { version: '3.2.0' })}><HowItWorks /></Providers>)
     const section = screen.getByRole('region', { name: 'Peça direto para a sua IA' })
     const table = document.getElementById('comoUmClique')!
     expect(table.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -104,7 +104,7 @@ describe('how it works: ask your AI (R19)', () => {
 
 describe('how it works: support banner (home-page.md R22)', () => {
   it('with a way to support set, the banner is on "Como funciona" and not on the home page', () => {
-    const config = buildPublicConfig({ funding: { githubSponsors: 'x' } }, { versao: '3.2.0' })
+    const config = buildPublicConfig({ funding: { githubSponsors: 'x' } }, { version: '3.2.0' })
     const how = render(<Providers config={config}><HowItWorks /></Providers>)
     expect(screen.getByText('Gostou do Specialist Agent?')).toBeTruthy()
     how.unmount()
@@ -266,7 +266,7 @@ describe('home: example conversation', () => {
 
 describe('home: three steps', () => {
   it('install command (at #instalar, the manager update address), the PC and the connector command (cmd /c on Windows, at #connect)', () => {
-    const { container } = render(<Providers config={buildPublicConfig({ app: { agent: AGENT } }, { versao: '3.2.0' })}><Steps /></Providers>)
+    const { container } = render(<Providers config={buildPublicConfig({ app: { agent: AGENT } }, { version: '3.2.0' })}><Steps /></Providers>)
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Passo 1: Instale o Specialist Agent',
       'Passo 2: Confira o seu PC',

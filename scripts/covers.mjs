@@ -50,17 +50,17 @@ export function readCovers(dir = COVERS_DIR) {
     });
 }
 
-const themesOf = (catalogo) => (catalogo?.themes && typeof catalogo.themes === "object" ? Object.keys(catalogo.themes) : []);
-const packIdsOf = (catalogo) => (Array.isArray(catalogo?.packs) ? catalogo.packs.map((p) => p?.id).filter((id) => typeof id === "string") : []);
+const themesOf = (catalog) => (catalog?.themes && typeof catalog.themes === "object" ? Object.keys(catalog.themes) : []);
+const packIdsOf = (catalog) => (Array.isArray(catalog?.packs) ? catalog.packs.map((p) => p?.id).filter((id) => typeof id === "string") : []);
 
 /**
  * The problems of the covers (pack-cover R2): a name that is not `<pack id>.png` nor `theme-<theme>.png`, an image that is
  * not 1200 by 630, a file over 200 KB or one that is not a PNG. A pack whose id is a theme cover name is refused too:
  * its cover and the theme's would be the same file.
  */
-export function coverProblems(covers, catalogo) {
-  const themes = themesOf(catalogo);
-  const packs = new Set(packIdsOf(catalogo));
+export function coverProblems(covers, catalog) {
+  const themes = themesOf(catalog);
+  const packs = new Set(packIdsOf(catalog));
   const errors = [];
   for (const id of packs) {
     const theme = id.startsWith(THEME_PREFIX) ? id.slice(THEME_PREFIX.length) : "";

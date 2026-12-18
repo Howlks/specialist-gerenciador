@@ -57,16 +57,16 @@ export function buildCommunity(issues, exists) {
   const packs = [];
   for (const i of Array.isArray(issues) ? issues : []) {
     if (!i || i.pull_request || needsReview(i)) continue;
-    const itens = decodeCode(issueCode(i.body)).filter(exists);
-    const titulo = cleanTitle(i.title);
+    const items = decodeCode(issueCode(i.body)).filter(exists);
+    const title = cleanTitle(i.title);
     const url = String(i.html_url || "");
-    if (!itens.length || !titulo || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(url)) continue;
+    if (!items.length || !title || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/.test(url)) continue;
     const login = /^[A-Za-z0-9-]{1,39}$/.test(String(i.user?.login || "")) ? i.user.login : "";
     const avatar = /^https:\/\/avatars\.githubusercontent\.com\/\S+$/.test(String(i.user?.avatar_url || "")) ? i.user.avatar_url : "";
-    const criadoEm = /^\d{4}-\d{2}-\d{2}/.test(String(i.created_at || "")) ? i.created_at.slice(0, 10) : "";
-    packs.push({ numero: Number(i.number) || 0, titulo, autor: { login, avatar }, url, criadoEm, itens });
+    const createdAt = /^\d{4}-\d{2}-\d{2}/.test(String(i.created_at || "")) ? i.created_at.slice(0, 10) : "";
+    packs.push({ number: Number(i.number) || 0, title, author: { login, avatar }, url, createdAt, items });
   }
-  return { versao: 1, packs: packs.sort((a, b) => b.numero - a.numero) };
+  return { version: 1, packs: packs.sort((a, b) => b.number - a.number) };
 }
 
 const QUERY = `query($owner: String!, $name: String!, $label: String!, $cursor: String) {

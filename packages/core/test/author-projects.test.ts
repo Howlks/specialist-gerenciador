@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { authorProjects, projectNumbers, readGitHubLogin, repoOwner, sameLogin } from '../src/author-projects.ts'
 
 const item = (id: string, repo: string, claim?: object) => ({ id, repo, ...(claim ? { claim } : {}) })
-const pack = (numero: number, login: string) => ({ numero, autor: { login, avatar: '' } })
+const pack = (number: number, login: string) => ({ number, author: { login, avatar: '' } })
 
 const ITEMS = [
   item('a', 'ana-dev/alpha', { login: 'Ana-Dev', since: '2026-11-01', reviewedAt: '2026-11-20' }),
@@ -49,8 +49,8 @@ describe('the author projects and packs (R16 to R18)', () => {
   })
 
   it('community packs by author login, ignoring case, in file order; a pack with no login is nobody\'s', () => {
-    expect(authorProjects('ana-dev', ITEMS, PACKS).packs.map((p) => p.numero)).toEqual([9, 6])
-    expect(authorProjects('bruno', ITEMS, PACKS).packs.map((p) => p.numero)).toEqual([8])
+    expect(authorProjects('ana-dev', ITEMS, PACKS).packs.map((p) => p.number)).toEqual([9, 6])
+    expect(authorProjects('bruno', ITEMS, PACKS).packs.map((p) => p.number)).toEqual([8])
   })
 
   it('a login that is not a GitHub login lists nothing', () => {

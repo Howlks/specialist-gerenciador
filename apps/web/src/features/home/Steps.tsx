@@ -67,7 +67,7 @@ function Install() {
   return (
     <Step n={1} title={T.t('qa.instH')} id={INSTALL_ANCHOR}>
       <p className="note">{T.t('qa.instSub')}</p>
-      {npm.versao && (
+      {npm.version && (
         <>
           <span className="note">{T.t('qa.instCli')}</span>
           <pre className={s.cmd}>npx specialist-agent</pre>
@@ -139,7 +139,7 @@ function Connect() {
   const command = commandSystem(pc.os, browser) === 'win' ? winMcp(CONNECT_COMMAND) : CONNECT_COMMAND
   return (
     <Step n={3} title={T.t('steps.3T')} id="connect">
-      {npm.versao ? (
+      {npm.version ? (
         <>
           <p className="note">{T.t('steps.3sub')}</p>
           <span className="lbl">{T.t('ask.connect')}</span>

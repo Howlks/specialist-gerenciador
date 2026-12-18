@@ -8,9 +8,9 @@ export const PACK_TABS = ['install', 'mode', 'security', 'learn', 'community', '
 export type PackTab = (typeof PACK_TABS)[number]
 
 interface CourseTexts {
-  titulo?: string
-  subtitulo?: string
-  nivel?: string
+  title?: string
+  subtitle?: string
+  level?: string
 }
 
 /** A course from the public `catalog/courses.json`, with what the "Aprender" tab shows. */
@@ -27,31 +27,31 @@ const txt = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 
 /** The public courses, each with its `packs` (empty when the course cites none). A course with no title is dropped. */
 export function readCourses(raw: unknown): PackCourse[] {
-  const list = Array.isArray(obj(raw).cursos) ? (obj(raw).cursos as unknown[]) : []
+  const list = Array.isArray(obj(raw).courses) ? (obj(raw).courses as unknown[]) : []
   return list.flatMap((x) => {
     const c = obj(x)
     const en = obj(c.en)
-    if (!txt(c.id) || !txt(c.titulo)) return []
+    if (!txt(c.id) || !txt(c.title)) return []
     const packs = Array.isArray(c.packs) ? c.packs.filter((p): p is string => typeof p === 'string') : []
-    return [{ id: txt(c.id), status: txt(c.status), titulo: txt(c.titulo), subtitulo: txt(c.subtitulo), nivel: txt(c.nivel), en: { titulo: txt(en.titulo), subtitulo: txt(en.subtitulo), nivel: txt(en.nivel) }, packs }]
+    return [{ id: txt(c.id), status: txt(c.status), title: txt(c.title), subtitle: txt(c.subtitle), level: txt(c.level), en: { title: txt(en.title), subtitle: txt(en.subtitle), level: txt(en.level) }, packs }]
   })
 }
 
 export const COURSES = readCourses(publicCourses)
 
 /** The open courses that cite the pack in `packs[]`; a course not open yet does not show, since only /support may announce what is not open (R4, site/support.md R4). */
-export const packCourses = (packId: string, courses: readonly PackCourse[] = COURSES): PackCourse[] => courses.filter((c) => c.status === 'aberto' && c.packs.includes(packId))
+export const packCourses = (packId: string, courses: readonly PackCourse[] = COURSES): PackCourse[] => courses.filter((c) => c.status === 'open' && c.packs.includes(packId))
 
 /** The most community variations the "Comunidade" tab shows (R6). */
 export const MAX_VARIATIONS = 6
 
-/** Approved community packs that contain every item of the pack, newest first by `criadoEm`, up to 6 (R6). */
+/** Approved community packs that contain every item of the pack, newest first by `createdAt`, up to 6 (R6). */
 export function communityVariations(pack: Pick<Pack, 'mods'>, list: readonly CommunityPack[], max = MAX_VARIATIONS): CommunityPack[] {
   if (!pack.mods.length) return []
   return list
-    .filter((p) => pack.mods.every((id) => p.itens.includes(id)))
+    .filter((p) => pack.mods.every((id) => p.items.includes(id)))
     .map((p, i) => ({ p, i }))
-    .sort((a, b) => b.p.criadoEm.localeCompare(a.p.criadoEm) || a.i - b.i)
+    .sort((a, b) => b.p.createdAt.localeCompare(a.p.createdAt) || a.i - b.i)
     .slice(0, max)
     .map((x) => x.p)
 }

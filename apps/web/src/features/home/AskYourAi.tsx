@@ -49,7 +49,7 @@ export function CopyLine({ text, okKey, label, className, children }: { text: st
 export function AskYourAi() {
   const T = useT()
   const { npm } = useConfig()
-  if (!npm.versao) return null
+  if (!npm.version) return null
   return (
     <Section id="askYourAi" title={T.t('ask.h')} sub={T.t('ask.sub')}>
       <ul className={s.requests}>

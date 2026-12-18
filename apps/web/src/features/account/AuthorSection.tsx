@@ -149,7 +149,7 @@ function AuthorLists({ login, view }: { login: string; view: AuthorProjects<Item
         ) : (
           <ul className={s.projects}>
             {view.packs.map((p) => (
-              <AuthorPack key={p.numero || p.url} pack={p} />
+              <AuthorPack key={p.number || p.url} pack={p} />
             ))}
           </ul>
         )}
@@ -216,12 +216,12 @@ function Project({ item: m, claimable }: { item: Item; claimable?: boolean }) {
 
 function AuthorPack({ pack }: { pack: CommunityPack }) {
   const T = useT()
-  const items = pack.itens.flatMap((id) => itemById(id) ?? [])
+  const items = pack.items.flatMap((id) => itemById(id) ?? [])
   return (
     <li className={s.project}>
       <div className={s.projectHead}>
-        <b>{pack.titulo}</b>
-        {pack.criadoEm && <span className="note">{T.data(pack.criadoEm)}</span>}
+        <b>{pack.title}</b>
+        {pack.createdAt && <span className="note">{T.data(pack.createdAt)}</span>}
       </div>
       <ul className={s.chips}>
         {items.map((m) => (

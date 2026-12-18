@@ -9,7 +9,7 @@ Every quarter, a public report sums up what the catalog's security read found: h
 ## Rules
 
 R1. `node scripts/relatorio.mjs --trimestre AAAA-Tn` reads `data/catalog.json`, `data/security.json` and `data/security-review.json` and writes `data/relatorios/AAAA-Tn.json`.
-R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`atualizadoEm`) and `RULES_VERSION`.
+R2. The file carries: items in the catalog; items read, per type; items per effective seal; findings per id and level; packages checked and packages flagged, per finding type; date of the data (`updatedAt`) and `RULES_VERSION`.
 R3. From the second report on, it also carries how many items changed seal since the previous one, by direction (improved, worsened).
 R4. The report counts, it does not accuse. A finding of level `warning` only goes into the total, with no item name. An item with effective seal `risk` is cited by id, with the link to its details. Never `trecho` or `linha`.
 R5. The file is born with `publicado: false` and the fields `resumo` and `resumoEn` empty, which a person writes. The site only shows it with `publicado: true`; the build stops with `publicado: true` and an empty `resumo`.

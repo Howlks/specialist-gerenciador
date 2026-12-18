@@ -41,11 +41,11 @@ export function repositoryField(body) {
 }
 
 /** A repository already in the catalog (its item `id`) or already rejected, case ignored (R3); null otherwise. */
-export function alreadyKnown(repo, { catalogo, ignorados }) {
+export function alreadyKnown(repo, { catalog, ignored }) {
   const key = repo.toLowerCase();
-  const item = (catalogo?.items || []).find((m) => String(m.repo || "").toLowerCase() === key);
+  const item = (catalog?.items || []).find((m) => String(m.repo || "").toLowerCase() === key);
   if (item) return { id: item.id };
-  if ((ignorados || []).some((r) => String(r).toLowerCase() === key)) return { ignorado: true };
+  if ((ignored || []).some((r) => String(r).toLowerCase() === key)) return { ignorado: true };
   return null;
 }
 
@@ -239,9 +239,9 @@ const readData = (name, fallback) => {
 export async function propose(address, { token = "", fetch = globalThis.fetch, query, base, data, scan = scanRepo, today = new Date().toISOString().slice(0, 10), noNet = !!process.env.SA_NO_NET } = {}) {
   const a = githubAddress(String(address ?? "").trim());
   if (!a) return { today, refused: true };
-  const catalogo = data?.catalogo ?? readData("catalog.json", { items: [], packs: [] });
-  const ignorados = data?.ignorados ?? readData("ignored.json", []);
-  const known = alreadyKnown(a.repo, { catalogo, ignorados });
+  const catalog = data?.catalog ?? readData("catalog.json", { items: [], packs: [] });
+  const ignored = data?.ignored ?? readData("ignored.json", []);
+  const known = alreadyKnown(a.repo, { catalog, ignored });
   if (known) return { today, known };
   const r = await scan(a.repo, { ...(base ? { base } : {}) });
   if (r.erro) return { today, cloneFailed: true };
@@ -251,7 +251,7 @@ export async function propose(address, { token = "", fetch = globalThis.fetch, q
   const read = { today, commit: r.commit, facts, componentes, files: r.files, reading: r.reading };
   // R8: with no component the findings of the reading are left out and no package is asked.
   if (!["plugins", "skills", "agents", "commands", "connectors"].some((k) => componentes[k].length)) return read;
-  const ids = new Set([...(catalogo.items || []), ...(catalogo.packs || [])].map((m) => m.id));
+  const ids = new Set([...(catalog.items || []), ...(catalog.packs || [])].map((m) => m.id));
   const card = draftCard({ repo, componentes, manifestos: r.manifestos, ids });
   const dePacotes = noNet ? [] : (await checkPackages(r.pacotes || [], { query: query || ((p) => queryPackage(p, { fetch })), totalMs: PACKAGES_TOTAL_MS })).findings;
   const config = data?.config ?? readData("config.json", {});

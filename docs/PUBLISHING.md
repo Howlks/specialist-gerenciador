@@ -140,7 +140,7 @@ npm run build      # builds the data and the site in apps/web/out (with CNAME an
 npm run publish-site   # sends apps/web/out to the gh-pages branch
 ```
 
-With maintenance mode on (`"ligada": true` in `data/maintenance.json`), build with `MANUTENCAO=1 npm run build` so the notice goes out, as the **Publish site** Action does. `npm run publish-site` refuses an empty `CNAME`: the site is only published to its own domain.
+With maintenance mode on (`"enabled": true` in `data/maintenance.json`), build with `MANUTENCAO=1 npm run build` so the notice goes out, as the **Publish site** Action does. `npm run publish-site` refuses an empty `CNAME`: the site is only published to its own domain.
 
 GitHub Pages updates the domain in a minute or two. Each publication becomes a new commit on `gh-pages`, so the old site stays in the history and you can go back.
 

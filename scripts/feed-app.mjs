@@ -17,13 +17,13 @@ function agentPackage(agent) {
   return ok ? { url, sha256 } : { url: "", sha256: "" };
 }
 
-export function buildAppFeed({ config, agora = new Date() }) {
+export function buildAppFeed({ config, now = new Date() }) {
   const app = config.app || {};
   const affiliates = config.affiliates || {};
   const funding = config.funding || {};
   return {
     version: 1,
-    generatedAt: agora.toISOString(),
+    generatedAt: now.toISOString(),
     app: {
       version: text(app.version),
       agent: agentPackage(app.agent),

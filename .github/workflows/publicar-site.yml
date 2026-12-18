@@ -48,7 +48,7 @@ jobs:
           cache: npm
       - run: npm ci
       # MANUTENCAO=1: only this step applies maintenance mode (scripts/maintenance.mjs, when data/maintenance.json
-      # has "ligada": true). It holds when "Release" calls this workflow too; the tests never set it.
+      # has "enabled": true). It holds when "Release" calls this workflow too; the tests never set it.
       # SA_GOOGLE_PICKER_KEY: the Google Picker browser key, a repository variable (never in the repository); empty keeps
       # "Salvar no Google Drive" and "Abrir um pack do Drive" hidden (docs/specs/site/drive-share.md R1).
       - name: Build the data and the site · Gerar os dados e o site

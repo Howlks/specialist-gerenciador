@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 }
 
 // The product and the site, with its catalog search (site/seo.md R4, R5).
-const structuredData = jsonLd(siteJsonLd(config.brand, config.github.repo, config.npm.versao))
+const structuredData = jsonLd(siteJsonLd(config.brand, config.github.repo, config.npm.version))
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

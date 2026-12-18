@@ -243,34 +243,34 @@ function validateTools(item, where) {
 }
 
 /** The top-level lists and maps the checks read: without them the catalog is reported, never an exception. */
-function validateShape(catalogo, estatisticas) {
-  if (!isMap(catalogo)) return ["o catálogo não é um objeto JSON"];
+function validateShape(catalog, stats) {
+  if (!isMap(catalog)) return ["o catálogo não é um objeto JSON"];
   const errors = [];
-  for (const k of ["items", "packs"]) if (!Array.isArray(catalogo[k])) errors.push(`falta a lista "${k}"`);
-  for (const k of ["kinds", "categories", "environments", "prerequisites"]) if (!isMap(catalogo[k])) errors.push(`falta o mapa "${k}"`);
-  if (estatisticas && !isMap(estatisticas.repos)) errors.push('falta o mapa "repos" em data/stats.json');
-  for (const [what, list] of [["item", catalogo.items], ["pack", catalogo.packs]]) {
+  for (const k of ["items", "packs"]) if (!Array.isArray(catalog[k])) errors.push(`falta a lista "${k}"`);
+  for (const k of ["kinds", "categories", "environments", "prerequisites"]) if (!isMap(catalog[k])) errors.push(`falta o mapa "${k}"`);
+  if (stats && !isMap(stats.repos)) errors.push('falta o mapa "repos" em data/stats.json');
+  for (const [what, list] of [["item", catalog.items], ["pack", catalog.packs]]) {
     if (Array.isArray(list)) list.forEach((x, n) => isMap(x) || errors.push(`${what} ${n + 1}: não é um objeto`));
   }
   return errors;
 }
 
 // `covers` is what readCovers found in apps/web/public/covers (pack-cover R2); without it, no cover file is checked.
-// `hoje` is the build's clock (reference-setups R4): a reference setup checked after it is refused. Without it, today.
-export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, conteudo = publicHash, covers, hoje = new Date() }) {
-  const shape = validateShape(catalogo, estatisticas);
+// `today` is the build's clock (reference-setups R4): a reference setup checked after it is refused. Without it, today.
+export function validateCatalog({ catalog, stats, tamanho = publicSize, conteudo = publicHash, covers, today = new Date() }) {
+  const shape = validateShape(catalog, stats);
   if (shape.length) return shape;
   const errors = [];
   const ids = new Set();
-  const levels = catalogo.en?.levels && typeof catalogo.en.levels === "object" ? catalogo.en.levels : null;
+  const levels = catalog.en?.levels && typeof catalog.en.levels === "object" ? catalog.en.levels : null;
   // Each computer tool needs the explanation that shows in the app's "?" (in Portuguese and English)
-  for (const n of Object.keys(catalogo.prerequisites || {})) {
-    if (!String(catalogo.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisiteInfo`);
-    if (catalogo.en?.prerequisites && !String(catalogo.en?.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisiteInfo`);
+  for (const n of Object.keys(catalog.prerequisites || {})) {
+    if (!String(catalog.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em prerequisiteInfo`);
+    if (catalog.en?.prerequisites && !String(catalog.en?.prerequisiteInfo?.[n] || "").trim()) errors.push(`pré-requisito ${n}: falta a explicação em inglês em en.prerequisiteInfo`);
   }
   // Each level id has its Portuguese name in `levels`, which the Portuguese screens show (catalog-format R13).
-  for (const k of Object.keys(levels || {})) if (!String(catalogo.levels?.[k] || "").trim()) errors.push(`nível ${k}: falta o nome em português em levels`);
-  for (const item of catalogo.items) {
+  for (const k of Object.keys(levels || {})) if (!String(catalog.levels?.[k] || "").trim()) errors.push(`nível ${k}: falta o nome em português em levels`);
+  for (const item of catalog.items) {
     const where = `item ${item.id || "(sem id)"}`;
     for (const field of REQUIRED) if (item[field] === undefined || item[field] === "") errors.push(`${where}: falta "${field}"`);
     // The level is one of the English names the catalog knows, so the English site never shows it untranslated.
@@ -279,10 +279,10 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     if (ids.has(item.id)) errors.push(`${where}: id repetido`);
     ids.add(item.id);
     if (!/^[\w.-]+\/[\w.-]+$/.test(item.repo || "")) errors.push(`${where}: repo inválido "${item.repo}"`);
-    if (!catalogo.kinds[item.kind]) errors.push(`${where}: tipo desconhecido "${item.kind}"`);
-    for (const c of item.cats || []) if (!catalogo.categories[c]) errors.push(`${where}: categoria desconhecida "${c}"`);
-    for (const e of item.env || []) if (!catalogo.environments[e]) errors.push(`${where}: ambiente desconhecido "${e}"`);
-    for (const n of item.need || []) if (!catalogo.prerequisites[n]) errors.push(`${where}: pré-requisito desconhecido "${n}"`);
+    if (!catalog.kinds[item.kind]) errors.push(`${where}: tipo desconhecido "${item.kind}"`);
+    for (const c of item.cats || []) if (!catalog.categories[c]) errors.push(`${where}: categoria desconhecida "${c}"`);
+    for (const e of item.env || []) if (!catalog.environments[e]) errors.push(`${where}: ambiente desconhecido "${e}"`);
+    for (const n of item.need || []) if (!catalog.prerequisites[n]) errors.push(`${where}: pré-requisito desconhecido "${n}"`);
     // "Mais detalhes" of My setup: powers (2 to 4 short sentences, in Portuguese and English) and a YouTube video
     const sentences = (l) => Array.isArray(l) && l.length >= 2 && l.length <= 4 && l.every((x) => typeof x === "string" && x.trim() && x.length <= 120);
     if (item.powers !== undefined && !sentences(item.powers)) errors.push(`${where}: "powers" precisa ter de 2 a 4 frases curtas`);
@@ -295,27 +295,27 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     else if (item.i.t === "one") errors.push(...validateOneLines(item, where));
     errors.push(...validatePinning(item, where));
     // An entry without a star count (a repository never found) would publish the item with 0 stars.
-    if (estatisticas && !Number.isInteger(estatisticas.repos[item.repo]?.stars)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
+    if (stats && !Number.isInteger(stats.repos[item.repo]?.stars)) errors.push(`${where}: sem estatísticas para ${item.repo} (repositório não encontrado?)`);
     errors.push(...validateAdvanced(item, where), ...validateFilters(item, where), ...validateTools(item, where), ...validateClaim(item, where));
   }
   // The item's Claude Code plugin, for the generated marketplace (site/install-with-ai.md R7): the core rule.
-  errors.push(...pluginProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
+  errors.push(...pluginProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   // The MCP server of the Cursor and VS Code links (site/install-with-ai.md R12): the core rule.
-  errors.push(...mcpProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
+  errors.push(...mcpProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
   // The skill folders of the .zip files (site/install-with-ai.md R14): the core rule.
-  errors.push(...skillsProblems(catalogo.items, (m) => `item ${m.id || "(sem id)"}`));
-  for (const item of catalogo.items) {
+  errors.push(...skillsProblems(catalog.items, (m) => `item ${m.id || "(sem id)"}`));
+  for (const item of catalog.items) {
     for (const d of item.deps || []) if (!ids.has(d)) errors.push(`item ${item.id}: depende de "${d}", que não existe`);
     if (item.req?.from && !ids.has(item.req.from)) errors.push(`item ${item.id}: req.from "${item.req.from}" não existe`);
   }
   const packages = new Set();
-  for (const p of catalogo.packs) {
+  for (const p of catalog.packs) {
     errors.push(...validateId(p.id, `pack ${p.id}`));
     if (packages.has(p.id)) errors.push(`pack ${p.id}: id repetido`);
     packages.add(p.id);
     if (!p.name || !p.goal || !Array.isArray(p.mods) || !p.mods.length) errors.push(`pack ${p.id}: incompleto`);
     for (const id of p.mods || []) if (!ids.has(id)) errors.push(`pack ${p.id}: item "${id}" não existe`);
-    if (catalogo.themes && !catalogo.themes[p.theme]) errors.push(`pack ${p.id}: tema desconhecido "${p.theme}"`);
+    if (catalog.themes && !catalog.themes[p.theme]) errors.push(`pack ${p.id}: tema desconhecido "${p.theme}"`);
     if (p.network !== undefined) errors.push(`pack ${p.id}: "network" vale só para itens`);
     if (p.videoQuery !== undefined) errors.push(`pack ${p.id}: "videoQuery" vale só para itens`);
     // The build writes it from the files (pack-cover R3); a hand-written one could point outside the site.
@@ -323,17 +323,17 @@ export function validateCatalog({ catalogo, estatisticas, tamanho = publicSize, 
     errors.push(...validateVideos(p.videos, `pack ${p.id}`, MAX_PACK_VIDEOS), ...validatePreview(p.preview, `pack ${p.id}`, { tamanho, conteudo, id: p.id }));
     errors.push(...validateAdvanced(p, `pack ${p.id}`));
     // Reference setup (reference-setups R1 to R3): the source, curation's summary and what the catalog lacks.
-    errors.push(...referenceProblems(p, `pack ${p.id}`, hoje));
+    errors.push(...referenceProblems(p, `pack ${p.id}`, today));
   }
-  errors.push(...referenceThemeProblems(catalogo.themes, catalogo.en?.themes));
-  if (covers) errors.push(...coverProblems(covers, catalogo));
+  errors.push(...referenceThemeProblems(catalog.themes, catalog.en?.themes));
+  if (covers) errors.push(...coverProblems(covers, catalog));
   return errors;
 }
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
-  const errors = validateCatalog({ catalogo: read("data/catalog.json"), estatisticas: read("data/stats.json"), covers: readCovers() });
+  const errors = validateCatalog({ catalog: read("data/catalog.json"), stats: read("data/stats.json"), covers: readCovers() });
   if (errors.length) {
     console.error(`Catálogo com ${errors.length} problema(s):\n- ` + errors.join("\n- "));
     process.exit(1);

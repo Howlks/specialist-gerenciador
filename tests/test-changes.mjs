@@ -100,12 +100,12 @@ test("new entries go first and only the newest 200 stay (R4)", () => {
   assert.equal(next.entries.at(-1).id, `old-${MAX_ENTRIES - 2}`);
 });
 
-const inputs = (items, seguranca = { conteudo: {} }) => ({
-  catalogo: { version: 1, categories: {}, kinds: {}, environments: {}, prerequisites: {}, items, packs: [] },
-  estatisticas: { atualizadoEm: DAY, repos: { "o/a": { stars: 900, push: DAY }, "o/b": { stars: 900, push: DAY, archived: true } } },
+const inputs = (items, security = { repos: {} }) => ({
+  catalog: { version: 1, categories: {}, kinds: {}, environments: {}, prerequisites: {}, items, packs: [] },
+  stats: { updatedAt: DAY, repos: { "o/a": { stars: 900, push: DAY }, "o/b": { stars: 900, push: DAY, archived: true } } },
   config: { brand: { name: "SA" }, curation: { starThreshold: 500 } },
-  seguranca,
-  revisao: {},
+  security,
+  review: {},
 });
 const item = (id, repo, name = id) => ({ id, name, repo, kind: "app", env: ["ccpc"], i: { t: "info", msg: "x" } });
 
@@ -137,11 +137,11 @@ test("a snapshot stored before the English seal keys reads the same seal and ver
     writeFileSync(file, JSON.stringify({ version: 1, snapshot: { a: { name: "a", seal: "risk", version: COMMIT_A, archived: false, stale: false } }, entries: [] }));
     const reading = { commit: COMMIT_A, checkedAt: DAY, regras: 4, files: 2, filesSha256: "f".repeat(64), reading: { large: 0, overLimit: 0, binaries: 0, otherSource: 0 } };
     const finding = { id: "ofuscado", level: "risk", file: "x.js" };
-    const english = { conteudo: { "o/a": { ...reading, findings: [finding], released: { ...reading, findings: [finding] } } } };
+    const english = { repos: { "o/a": { ...reading, findings: [finding], released: { ...reading, findings: [finding] } } } };
     assert.deepEqual(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], english) }), { written: false, added: 0, first: false });
     // The same record in the old keys is no seal at all to the build: the feed would list a change for every item.
     const before = { commit: COMMIT_A, verificadoEm: DAY, regras: 4, arquivos: 2, achados: [{ id: "ofuscado", nivel: "risk", arquivo: "x.js" }] };
-    const old = { conteudo: { "o/a": before } };
+    const old = { repos: { "o/a": before } };
     assert.equal(run({ file, date: DAY, inputs: inputs([item("a", "o/a")], old) }).added, 1);
   });
 });

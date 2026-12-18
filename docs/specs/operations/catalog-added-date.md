@@ -11,7 +11,7 @@ Keeps the day each item and pack entered the catalog, in `data/added.json`, and 
 R1. `data/added.json` has a valid day for every item and pack id of `data/catalog.json`. A pull request that adds an item or a pack runs `npm run added`, so the merge day is kept; `npm test` fails without it and names the id.
 R2. File: `{ version: 1, items: { <id>: "AAAA-MM-DD" }, packs: { <id>: "AAAA-MM-DD" } }`, ids sorted. It is a new contract, so its keys are in English.
 R3. `node scripts/added.mjs` (or `npm run added`) keeps the stored day of each id, gives an id without one (or with a malformed day) the run day in UTC, and drops an id that left the catalog. An item that comes back gets a new day.
-R4. `nextAdded(stored, catalogo, date)` is pure and exported; `addedDay(added, kind, id, today)` gives the day the public catalog uses.
+R4. `nextAdded(stored, catalog, date)` is pure and exported; `addedDay(added, kind, id, today)` gives the day the public catalog uses.
 R5. The file is rewritten only when its text changes, so a run with nothing new leaves no diff. Invalid JSON in it stops the script with exit code 1, and nothing is written.
 R6. `buildPublicCatalog` writes `added` on each item and pack from `data/added.json`; an id the file does not have yet takes the build day, and an `added` written by hand in `data/catalog.json` is dropped.
 R7. `node scripts/added.mjs --seed` builds the file from the git history of `data/catalog.json` (the first commit day of each id), following the file across renames: each commit is read under the name the file had then. It ran once, on a full clone: every id of the catalog of 2026-12-12 dates from 2026-11-01, the day the repository restarted.

@@ -194,7 +194,7 @@ describe('the tabs with content (R4, R6, R7)', () => {
   })
 
   it('community variations: only packs with every item, newest first, up to 6', () => {
-    const cp = (n: number, itens: string[], criadoEm: string): CommunityPack => ({ numero: n, titulo: `P${n}`, autor: { login: '', avatar: '' }, url: `https://github.com/o/r/issues/${n}`, criadoEm, itens })
+    const cp = (n: number, items: string[], createdAt: string): CommunityPack => ({ number: n, title: `P${n}`, author: { login: '', avatar: '' }, url: `https://github.com/o/r/issues/${n}`, createdAt, items })
     const all = AGENCIA.mods
     const list = [
       cp(1, [...all, 'superpowers'], '2026-10-01T00:00:00Z'),
@@ -204,30 +204,30 @@ describe('the tabs with content (R4, R6, R7)', () => {
     ]
     const out = communityVariations(AGENCIA, list)
     expect(out.length).toBe(MAX_VARIATIONS)
-    expect(out.map((p) => p.numero)).toEqual([8, 7, 6, 5, 4, 3])
-    expect(communityVariations(AGENCIA, list, 20).map((p) => p.numero)).toEqual([8, 7, 6, 5, 4, 3, 1, 9])
+    expect(out.map((p) => p.number)).toEqual([8, 7, 6, 5, 4, 3])
+    expect(communityVariations(AGENCIA, list, 20).map((p) => p.number)).toEqual([8, 7, 6, 5, 4, 3, 1, 9])
     expect(communityVariations({ mods: [] }, list)).toEqual([])
   })
 
   it('courses by packs[]: only the open courses that cite the pack, with their texts', () => {
-    const courses = readCourses({ cursos: [
-      { id: 'a', status: 'aberto', titulo: 'Curso A', subtitulo: 'Sub', nivel: 'Iniciante', en: { titulo: 'Course A' }, packs: ['agencia', 'dev'] },
-      { id: 'b', status: 'aberto', titulo: 'Curso B', packs: ['dev'] },
-      { id: 'c', status: 'em-breve', titulo: 'Curso C', packs: ['dev'] },
-      { id: 'd', titulo: '' },
+    const courses = readCourses({ courses: [
+      { id: 'a', status: 'open', title: 'Curso A', subtitle: 'Sub', level: 'Iniciante', en: { title: 'Course A' }, packs: ['agencia', 'dev'] },
+      { id: 'b', status: 'open', title: 'Curso B', packs: ['dev'] },
+      { id: 'c', status: 'coming-soon', title: 'Curso C', packs: ['dev'] },
+      { id: 'd', title: '' },
     ] })
     expect(courses.map((c) => c.id)).toEqual(['a', 'b', 'c'])
     expect(packCourses('agencia', courses).map((c) => c.id)).toEqual(['a'])
     // A course not open yet does not show: only /support announces what is not open (site/support.md R4).
     expect(packCourses('dev', courses).map((c) => c.id)).toEqual(['a', 'b'])
     expect(packCourses('canal', courses)).toEqual([])
-    expect(courses[0].en?.titulo).toBe('Course A')
+    expect(courses[0].en?.title).toBe('Course A')
   })
 
   it('"Aprender" lists the open courses with title, subtitle and level, in English when the course has them', () => {
-    const courses = readCourses({ cursos: [
-      { id: 'a', status: 'aberto', titulo: 'Curso A', subtitulo: 'Do zero', nivel: 'Iniciante', en: { titulo: 'Course A', nivel: 'Beginner' }, packs: [NO_VIDEOS.id] },
-      { id: 'c', status: 'em-breve', titulo: 'Curso C', packs: [NO_VIDEOS.id] },
+    const courses = readCourses({ courses: [
+      { id: 'a', status: 'open', title: 'Curso A', subtitle: 'Do zero', level: 'Iniciante', en: { title: 'Course A', level: 'Beginner' }, packs: [NO_VIDEOS.id] },
+      { id: 'c', status: 'coming-soon', title: 'Curso C', packs: [NO_VIDEOS.id] },
     ] })
     at(`/packs/${NO_VIDEOS.id}?tab=learn`)
     const { unmount } = render(<Providers><PackPage id={NO_VIDEOS.id} courses={courses} /></Providers>)

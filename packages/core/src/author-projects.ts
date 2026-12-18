@@ -22,7 +22,7 @@ interface AuthorItem {
 }
 
 interface AuthorPack {
-  autor: { login: string }
+  author: { login: string }
 }
 
 export interface AuthorProjects<I, P> {
@@ -44,7 +44,7 @@ export function authorProjects<I extends AuthorItem, P extends AuthorPack>(login
   return {
     claimed: items.filter((m) => sameLogin(claimLogin(m), login)),
     unclaimed: items.filter((m) => m.claim === undefined && sameLogin(repoOwner(m.repo), login)),
-    packs: packs.filter((p) => sameLogin(p.autor.login, login)),
+    packs: packs.filter((p) => sameLogin(p.author.login, login)),
   }
 }
 

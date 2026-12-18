@@ -186,9 +186,9 @@ export async function summarizeChanges(repo, from, to, { base = "https://github.
  * Adds the `summarizeChanges` part to each released commit that moved today and has none yet (R27), in place. Without an
  * answer, `from`, `at` and `findings` stay as they are. Returns the log lines. `summarize` is replaceable for the tests.
  */
-export async function addChangeSummaries(conteudo, { today, summarize = summarizeChanges }) {
+export async function addChangeSummaries(records, { today, summarize = summarizeChanges }) {
   const log = [];
-  for (const [repo, record] of Object.entries(conteudo)) {
+  for (const [repo, record] of Object.entries(records)) {
     const changes = record?.released?.changes;
     if (!changes || changes.at !== today || changes.instructions) continue;
     const diff = await summarize(repo, changes.from, record.released.commit);
@@ -201,17 +201,17 @@ export async function addChangeSummaries(conteudo, { today, summarize = summariz
 
 // Packages of each repository: those of the scanned files plus those of the catalog's install commands.
 async function checkCatalogPackages(catalog, data, only, today) {
-  const byRepo = packagesByRepo(catalog.items, data.conteudo, only);
+  const byRepo = packagesByRepo(catalog.items, data.repos, only);
   const seen = new Map();
   let total = 0;
   for (const [repo, list] of byRepo) {
     // Past the limit per repository, a package is not checked on this run: like one with no answer, it keeps its previous findings.
     const { findings: fresh, unanswered } = await checkPackages(list, { cache: seen });
-    const before = data.conteudo[repo] || { checkedAt: today, findings: [] };
+    const before = data.repos[repo] || { checkedAt: today, findings: [] };
     const { record, fromPackages } = withPackageFindings(before, fresh, unanswered, list, MAX_FINDINGS);
-    if (!data.conteudo[repo] && !fromPackages.length) continue;
+    if (!data.repos[repo] && !fromPackages.length) continue;
     // A repository that could not be downloaded ("erro") keeps the error and also carries its package findings.
-    data.conteudo[repo] = record;
+    data.repos[repo] = record;
     total += fromPackages.length;
     for (const a of fromPackages) console.log(`${a.level === "risk" ? "!!" : "? "} ${repo} · ${a.id} · ${a.package}`);
   }
@@ -221,14 +221,14 @@ async function checkCatalogPackages(catalog, data, only, today) {
 // For the pull request: builds the seal with the result of this run, without writing, and rejects an item at risk.
 // The curation review (data/security-review.json) overrides it: it is the way to accept a false alarm.
 // The items the seal puts at risk with this run's data, the same way the build does (the tests call it directly).
-export function itemsAtRisk(catalogo, data, { estatisticas, config, revisao } = {}) {
+export function itemsAtRisk(catalog, data, { stats, config, review } = {}) {
   const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
-  const pub = buildPublicCatalog({ catalogo, estatisticas: estatisticas || read("stats.json"), config: config || read("config.json"), seguranca: data, ...(revisao ? { revisao } : {}) });
+  const pub = buildPublicCatalog({ catalog, stats: stats || read("stats.json"), config: config || read("config.json"), security: data, ...(review ? { review } : {}) });
   return pub.items.filter((m) => effectiveLevel(m.security) === "risk");
 }
 
-function check(catalogo, data) {
-  const atRisk = itemsAtRisk(catalogo, data);
+function check(catalog, data) {
+  const atRisk = itemsAtRisk(catalog, data);
   for (const m of atRisk) console.error(`RISCO  ${m.id} (${m.repo}): ${m.security.findings.filter((a) => a.level === "risk").map((a) => a.id + (a.package ? " " + a.package : a.file ? " " + a.file : "")).join(", ")}`);
   if (atRisk.length) {
     console.error(`\n${atRisk.length} item(ns) em risco. Tire do catálogo ou registre a revisão em data/security-review.json.`);
@@ -254,8 +254,8 @@ async function main() {
   const force = args.includes("--forcar");
   const only = args.includes("--so") ? new Set(args[args.indexOf("--so") + 1].split(",")) : null;
   const catalog = JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8"));
-  const data = readJsonOr(FILE, { versao: 1, conteudo: {} });
-  data.conteudo = data.conteudo || {};
+  const data = readJsonOr(FILE, { version: 1, repos: {} });
+  data.repos = data.repos || {};
   const repos = [...new Set(catalog.items.filter((m) => shouldScan(m) && (!only || only.has(m.id))).map((m) => m.repo))];
   const today = new Date().toISOString().slice(0, 10);
   const readData = (name, fallback) => readJsonOr(join(ROOT, "data", name), fallback);
@@ -268,10 +268,10 @@ async function main() {
   const work = async () => {
     while (queue.length) {
       const repo = queue.shift();
-      const before = data.conteudo[repo];
+      const before = data.repos[repo];
       // Over the size limit: not cloned, marked as skipped and looked at again on the next run (R25).
       if (overSizeLimit(sizes[repo]?.size, limitKb)) {
-        data.conteudo[repo] = skippedRecord(before, { today, rules: RULES_VERSION });
+        data.repos[repo] = skippedRecord(before, { today, rules: RULES_VERSION });
         skippedBySize++;
         console.log(`-  ${repo} (pulado: ${sizes[repo].size} KB, acima de ${limitKb} KB)`);
         continue;
@@ -290,7 +290,7 @@ async function main() {
       }
       // The package findings of the previous result stay until the package check answers again, while the repository still cites the package.
       const cited = catalog.items.filter((m) => m.repo === repo).flatMap(itemPackages);
-      data.conteudo[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
+      data.repos[repo] = rescanRecord(before, r, { today, cited, rules: RULES_VERSION, max: MAX_FINDINGS });
       doneItems++;
       const n = r.findings ? r.findings.filter((a) => a.level !== "info").length : 0;
       console.log(`${r.erro ? "!" : n ? "?" : "ok"}  ${repo}${r.erro ? " (não deu para baixar)" : ` · ${r.commit.slice(0, 7)} · ${r.files} arquivos · ${n} achado(s)`}`);
@@ -298,18 +298,18 @@ async function main() {
   };
   await Promise.all([work(), work(), work()]);
   // Every record, read today or not, moves its released commit on its own date and drops the history past 30 days.
-  const revisaoFile = join(ROOT, "data", "security-review.json");
-  const revisao = readJsonOr(revisaoFile, {});
-  const released = releaseAll(data.conteudo, catalog.items, { today, revisao });
-  data.conteudo = released.conteudo;
+  const reviewFile = join(ROOT, "data", "security-review.json");
+  const review = readJsonOr(reviewFile, {});
+  const released = releaseAll(data.repos, catalog.items, { today, review });
+  data.repos = released.repos;
   for (const line of released.log) console.log(line);
   if (!process.env.SA_NO_NET) await checkCatalogPackages(catalog, data, only, today);
   if (args.includes("--falhar-em-risco")) return check(catalog, data);
   // A released commit that just moved gets the summary of what changed against the previous one (R27).
-  for (const line of await addChangeSummaries(data.conteudo, { today })) console.log(line);
-  data.atualizadoEm = today;
-  const sorted = Object.fromEntries(Object.keys(data.conteudo).sort().map((k) => [k, data.conteudo[k]]));
-  writeFileSync(FILE, JSON.stringify({ versao: 1, atualizadoEm: today, conteudo: sorted }, null, 1) + "\n");
+  for (const line of await addChangeSummaries(data.repos, { today })) console.log(line);
+  data.updatedAt = today;
+  const sorted = Object.fromEntries(Object.keys(data.repos).sort().map((k) => [k, data.repos[k]]));
+  writeFileSync(FILE, JSON.stringify({ version: 1, updatedAt: today, repos: sorted }, null, 1) + "\n");
   console.log(`\nVarridos: ${doneItems}. Sem mudança desde a última vez: ${unchanged}. Pulados pelo tamanho: ${skippedBySize}. Resultado em data/security.json.`);
 }
 

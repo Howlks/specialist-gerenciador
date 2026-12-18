@@ -4,7 +4,7 @@
 // Paid lesson videos and PDFs stay only in the student area (Supabase). If someone puts them in data/courses.json,
 // the build drops them, field by field.
 
-const STATUS = ["em-breve", "aberto"];
+const STATUS = ["coming-soon", "open"];
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 const linkHttps = (v) => (/^https:\/\/\S+$/.test(text(v)) ? text(v) : "");
 
@@ -31,8 +31,8 @@ function englishTexts(origin, fields) {
  * each id must be a catalog pack, with no repeats.
  */
 export function validateCourses(data, packIds = []) {
-  const list = data && Array.isArray(data.cursos) ? data.cursos : null;
-  if (!list) return ['data/courses.json: falta a lista "cursos"'];
+  const list = data && Array.isArray(data.courses) ? data.courses : null;
+  if (!list) return ['data/courses.json: falta a lista "courses"'];
   const errors = [];
   const ids = new Set();
   const known = new Set(packIds);
@@ -52,18 +52,18 @@ export function validateCourses(data, packIds = []) {
         }
       }
     }
-    if (!STATUS.includes(c && c.status)) errors.push(`${where}: status precisa ser "em-breve" ou "aberto"`);
-    if (!text(c && c.titulo)) errors.push(`${where}: falta o título`);
+    if (!STATUS.includes(c && c.status)) errors.push(`${where}: status precisa ser "coming-soon" ou "open"`);
+    if (!text(c && c.title)) errors.push(`${where}: falta o título`);
     if (text(c && c.checkout) && !linkHttps(c.checkout)) errors.push(`${where}: o link de compra precisa começar com https://`);
-    const modules = c && Array.isArray(c.modulos) ? c.modulos : [];
+    const modules = c && Array.isArray(c.modules) ? c.modules : [];
     if (!modules.length) errors.push(`${where}: precisa de pelo menos um módulo`);
     modules.forEach((m, j) => {
-      if (!text(m && m.titulo)) errors.push(`${where}, módulo ${j + 1}: falta o título`);
-      const lessons = m && Array.isArray(m.aulas) ? m.aulas : [];
+      if (!text(m && m.title)) errors.push(`${where}, módulo ${j + 1}: falta o título`);
+      const lessons = m && Array.isArray(m.lessons) ? m.lessons : [];
       if (!lessons.length) errors.push(`${where}, módulo ${j + 1}: precisa de pelo menos uma aula`);
       lessons.forEach((a, k) => {
-        if (!text(a && a.titulo)) errors.push(`${where}, aula ${j + 1}.${k + 1}: falta o título`);
-        if (a && a.previa && text(a.video) && !youTubeId(a.video)) errors.push(`${where}, aula ${j + 1}.${k + 1}: vídeo do YouTube inválido`);
+        if (!text(a && a.title)) errors.push(`${where}, aula ${j + 1}.${k + 1}: falta o título`);
+        if (a && a.preview && text(a.video) && !youTubeId(a.video)) errors.push(`${where}, aula ${j + 1}.${k + 1}: vídeo do YouTube inválido`);
       });
     });
   });
@@ -71,33 +71,33 @@ export function validateCourses(data, packIds = []) {
 }
 
 export function buildPublicCourses(data) {
-  const list = data && Array.isArray(data.cursos) ? data.cursos : [];
-  const cursos = list.map((c) => ({
+  const list = data && Array.isArray(data.courses) ? data.courses : [];
+  const courses = list.map((c) => ({
     id: text(c.id),
-    status: STATUS.includes(c.status) ? c.status : "em-breve",
-    titulo: text(c.titulo),
-    subtitulo: text(c.subtitulo),
-    nivel: text(c.nivel),
-    duracao: text(c.duracao),
-    preco: text(c.preco),
+    status: STATUS.includes(c.status) ? c.status : "coming-soon",
+    title: text(c.title),
+    subtitle: text(c.subtitle),
+    level: text(c.level),
+    duration: text(c.duration),
+    price: text(c.price),
     checkout: linkHttps(c.checkout),
-    certificado: !!c.certificado,
-    gratis: !!c.gratis,
-    ...englishTexts(c, ["titulo", "subtitulo", "nivel", "duracao", "preco"]),
+    certificate: !!c.certificate,
+    free: !!c.free,
+    ...englishTexts(c, ["title", "subtitle", "level", "duration", "price"]),
     // The packs the course teaches (site/pack-page.md R5), only when there are any.
     ...(Array.isArray(c.packs) && c.packs.length ? { packs: c.packs.filter((p) => typeof p === "string") } : {}),
-    modulos: (Array.isArray(c.modulos) ? c.modulos : []).map((m) => ({
-      titulo: text(m.titulo),
-      ...englishTexts(m, ["titulo"]),
-      aulas: (Array.isArray(m.aulas) ? m.aulas : []).map((a) => {
-        const previa = !!a.previa;
+    modules: (Array.isArray(c.modules) ? c.modules : []).map((m) => ({
+      title: text(m.title),
+      ...englishTexts(m, ["title"]),
+      lessons: (Array.isArray(m.lessons) ? m.lessons : []).map((a) => {
+        const preview = !!a.preview;
         // Only the preview lesson can take the video to the site. The rest stays in the student area.
-        const video = previa ? youTubeId(a.video) : "";
-        return { titulo: text(a.titulo), ...englishTexts(a, ["titulo"]), duracao: text(a.duracao), previa, ...(video ? { video } : {}) };
+        const video = preview ? youTubeId(a.video) : "";
+        return { title: text(a.title), ...englishTexts(a, ["title"]), duration: text(a.duration), preview, ...(video ? { video } : {}) };
       }),
     })),
   }));
-  return { versao: 1, cursos };
+  return { version: 1, courses };
 }
 
 // Reads the "role" of an old Supabase key (a JWT). The new keys start with sb_publishable_ or sb_secret_.
@@ -137,11 +137,11 @@ export function checkCoursesConfig(cfg) {
  * receives is a donation (site/legal-pages.md R28). A course with a purchase link or Pro turned on (access in exchange
  * for a sponsorship) stops the build until the CNPJ is in the config.
  */
-export function checkSalesConfig(config, cursos) {
+export function checkSalesConfig(config, courses) {
   const cfg = config && typeof config === "object" ? config : {};
   const cnpj = typeof cfg.owner?.cnpj === "string" ? cfg.owner.cnpj.trim() : "";
   if (cnpj) return [];
-  const list = cursos && Array.isArray(cursos.cursos) ? cursos.cursos : [];
+  const list = courses && Array.isArray(courses.courses) ? courses.courses : [];
   const errors = [];
   for (const c of list)
     if (c && typeof c.checkout === "string" && c.checkout.trim())

@@ -20,13 +20,13 @@ export interface LegalConfig {
 
 export interface PublicCourse {
   checkout?: string
-  modulos?: { aulas?: { video?: string }[] }[]
+  modules?: { lessons?: { video?: string }[] }[]
 }
 
 export interface LegalContext {
   cfg: LegalConfig
   lang: 'pt' | 'en'
-  cursos?: PublicCourse[]
+  courses?: PublicCourse[]
   /** Sending and opening a pack through Drive is on (it needs the build key, so it comes from the public config; site/drive-share.md R9). */
   driveShare?: boolean
 }
@@ -95,8 +95,8 @@ export const loginMethods = (cfg: LegalConfig): string[] => {
   const l = Array.isArray(cfg.courses?.login) ? cfg.courses.login.filter((x) => x === 'google' || x === 'email') : []
   return l.length ? l : ['google', 'email']
 }
-const coursesOf = (ctx: LegalContext): PublicCourse[] => (Array.isArray(ctx.cursos) ? ctx.cursos : (publicCourses.cursos as PublicCourse[]))
-export const hasVideo = (ctx: LegalContext) => coursesOf(ctx).some((c) => (c.modulos || []).some((m) => (m.aulas || []).some((a) => a.video)))
+const coursesOf = (ctx: LegalContext): PublicCourse[] => (Array.isArray(ctx.courses) ? ctx.courses : (publicCourses.courses as PublicCourse[]))
+export const hasVideo = (ctx: LegalContext) => coursesOf(ctx).some((c) => (c.modules || []).some((m) => (m.lessons || []).some((a) => a.video)))
 export const hasSale = (ctx: LegalContext) => coursesOf(ctx).some((c) => !!c.checkout)
 /** giscus comments turned on (the four fields filled): the privacy policy gets the comments section. */
 export const commentsOn = (cfg: LegalConfig) => {

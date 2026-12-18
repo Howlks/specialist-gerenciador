@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Site maintenance mode. With "ligada": true in data/maintenance.json and MANUTENCAO=1 in the environment, replaces
+// Site maintenance mode. With "enabled": true in data/maintenance.json and MANUTENCAO=1 in the environment, replaces
 // the pages of the exported site (apps/web/out) with a maintenance notice in Portuguese and English. The legal pages
 // (terms, privacy, transparency, security, in both languages) stay live, and so do the redirect pages of the old
 // addresses, which carry no content. What the manager and the installers read stays the same: app.json,
@@ -58,16 +58,16 @@ export function withGate(html, hash) {
   return m ? html.slice(0, m.index + m[0].length) + snippet + html.slice(m.index + m[0].length) : snippet + html;
 }
 
-/** The mode acts only when ligada is the boolean true and the publish step asked for it (MANUTENCAO=1). */
-export const shouldApply = (config, env) => config?.ligada === true && env?.MANUTENCAO === "1";
+/** The mode acts only when enabled is the boolean true and the publish step asked for it (MANUTENCAO=1). */
+export const shouldApply = (config, env) => config?.enabled === true && env?.MANUTENCAO === "1";
 
 const escapeText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** The notice page: Portuguese first, then English (lang="en"), like the 404. Brand and e-mail come from data/config.json. */
-export function noticePage({ texto, textoEn, marca, email } = {}) {
-  const brand = escapeText(marca || DEFAULT_BRAND);
-  const text = escapeText(texto || DEFAULT_TEXT);
-  const textEn = escapeText(textoEn || DEFAULT_TEXT_EN);
+export function noticePage({ text: ptText, textEn: enText, brand: brandName, email } = {}) {
+  const brand = escapeText(brandName || DEFAULT_BRAND);
+  const text = escapeText(ptText || DEFAULT_TEXT);
+  const textEn = escapeText(enText || DEFAULT_TEXT_EN);
   const mail = email ? escapeText(email) : "";
   const contact = mail
     ? `\n  <p class="contato">Fale com a gente pelo <a href="mailto:${mail}">${mail}</a><span class="en" lang="en">Talk to us at <a href="mailto:${mail}">${mail}</a></span></p>`
@@ -221,7 +221,7 @@ export function run({ root = ROOT, env = process.env, log = console.log, warn = 
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
   }
-  if ("ligada" in config && typeof config.ligada !== "boolean") warn(`data/maintenance.json: "ligada" must be true or false, got ${JSON.stringify(config.ligada)}; maintenance stays off.`);
+  if ("enabled" in config && typeof config.enabled !== "boolean") warn(`data/maintenance.json: "enabled" must be true or false, got ${JSON.stringify(config.enabled)}; maintenance stays off.`);
   if (!shouldApply(config, env)) return 0;
   const site = join(root, "apps", "web", "out");
   if (!existsSync(site)) {
@@ -230,7 +230,7 @@ export function run({ root = ROOT, env = process.env, log = console.log, warn = 
   }
   // A config read failure must not break the build: the notice goes out with the default brand and no contact line.
   const siteConfig = readJson(join(root, "data", "config.json"));
-  const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.brand?.name, email: siteConfig.owner?.email });
+  const page = noticePage({ text: config.text, textEn: config.textEn, brand: siteConfig.brand?.name, email: siteConfig.owner?.email });
   const kept = livePages(join(root, "apps", "web", "src", "app"));
   if (config.previewHash !== undefined && !isPreviewHash(config.previewHash)) warn(`data/maintenance.json: "previewHash" must be 64 lowercase hex; the pages are replaced by the notice, with no preview.`);
   const gate = isPreviewHash(config.previewHash);

@@ -9,19 +9,19 @@ import { createHash, webcrypto } from "node:crypto";
 import vm from "node:vm";
 import { NOTICE_FILE, applyMaintenance, filterSitemap, gateSnippet, isPreviewHash, livePages, noticePage, run, shouldApply, withGate } from "../scripts/maintenance.mjs";
 
-test("it acts only with ligada as the boolean true and MANUTENCAO=1", () => {
-  assert.equal(shouldApply({ ligada: true }, { MANUTENCAO: "1" }), true);
+test("it acts only with enabled as the boolean true and MANUTENCAO=1", () => {
+  assert.equal(shouldApply({ enabled: true }, { MANUTENCAO: "1" }), true);
   // The tests of "Release" and "Validate" run the build in an Action without the variable: the real site is tested.
-  assert.equal(shouldApply({ ligada: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }), false);
-  assert.equal(shouldApply({ ligada: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Validate · Validar" }), false);
-  assert.equal(shouldApply({ ligada: true }, {}), false);
-  assert.equal(shouldApply({ ligada: false }, { MANUTENCAO: "1" }), false);
-  for (const ligada of ["false", "true", 1, "sim"]) assert.equal(shouldApply({ ligada }, { MANUTENCAO: "1" }), false, JSON.stringify(ligada));
+  assert.equal(shouldApply({ enabled: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }), false);
+  assert.equal(shouldApply({ enabled: true }, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Validate · Validar" }), false);
+  assert.equal(shouldApply({ enabled: true }, {}), false);
+  assert.equal(shouldApply({ enabled: false }, { MANUTENCAO: "1" }), false);
+  for (const enabled of ["false", "true", 1, "sim"]) assert.equal(shouldApply({ enabled }, { MANUTENCAO: "1" }), false, JSON.stringify(enabled));
   assert.equal(shouldApply({}, { MANUTENCAO: "1" }), false);
 });
 
 test("the notice is in Portuguese and English, with the brand and the e-mail of the config, escaped", () => {
-  const page = noticePage({ texto: "Volta <logo> & já", marca: "Marca \"X\"", email: "a@b.example" });
+  const page = noticePage({ text: "Volta <logo> & já", brand: "Marca \"X\"", email: "a@b.example" });
   assert.match(page, /<html lang="pt-BR">/);
   assert.match(page, /<meta name="robots" content="noindex">/);
   assert.match(page, /<title>Em manutenção · Under maintenance · Marca &quot;X&quot;<\/title>/);
@@ -30,7 +30,7 @@ test("the notice is in Portuguese and English, with the brand and the e-mail of 
   assert.match(page, /<p>Volta &lt;logo&gt; &amp; já<\/p>/);
   assert.match(page, /<p lang="en">The site will be back soon.<\/p>/);
   assert.match(page, /href="mailto:a@b.example"/);
-  assert.match(noticePage({ textoEn: "Back <soon>" }), /<p lang="en">Back &lt;soon&gt;<\/p>/);
+  assert.match(noticePage({ textEn: "Back <soon>" }), /<p lang="en">Back &lt;soon&gt;<\/p>/);
   const noMail = noticePage({});
   assert.doesNotMatch(noMail, /mailto:/, "with no e-mail in the config, no contact line");
   assert.match(noMail, /<p>O site volta em breve.<\/p>/);
@@ -63,13 +63,13 @@ test("the live pages are every page.tsx of the legal and redirect groups, nested
 });
 
 /** A small exported site, with the files the real export has. */
-function fakeRepository({ ligada = true, config = { brand: { name: "Specialist Agent" }, owner: { email: "hello@x.example" } } } = {}) {
+function fakeRepository({ enabled = true, config = { brand: { name: "Specialist Agent" }, owner: { email: "hello@x.example" } } } = {}) {
   const root = mkdtempSync(join(tmpdir(), "sa-maintenance-"));
   const write = (p, text) => {
     mkdirSync(dirname(join(root, p)), { recursive: true });
     writeFileSync(join(root, p), text);
   };
-  write("data/maintenance.json", JSON.stringify({ ligada, texto: "Volta logo." }));
+  write("data/maintenance.json", JSON.stringify({ enabled, text: "Volta logo." }));
   if (config) write("data/config.json", JSON.stringify(config));
   for (const p of ["(legal-pt)/pt/terms/page.tsx", "(legal-en)/terms/page.tsx", "(legal-en)/security/page.tsx", "(redirects)/termos/page.tsx", "(site)/explore/page.tsx"]) write(`apps/web/src/app/${p}`, "");
   const files = {
@@ -110,14 +110,14 @@ test("with MANUTENCAO=1: pages become the notice, the legal pages, the redirects
   }
 });
 
-test("without MANUTENCAO=1, or with ligada not the boolean true, nothing changes", () => {
-  for (const [ligada, env] of [[true, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }], ["false", { MANUTENCAO: "1" }], [false, { MANUTENCAO: "1" }]]) {
-    const repo = fakeRepository({ ligada });
+test("without MANUTENCAO=1, or with enabled not the boolean true, nothing changes", () => {
+  for (const [enabled, env] of [[true, { GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Release · Lançar versão" }], ["false", { MANUTENCAO: "1" }], [false, { MANUTENCAO: "1" }]]) {
+    const repo = fakeRepository({ enabled });
     try {
       const warnings = [];
       assert.equal(run({ root: repo.root, env, log: () => {}, warn: (l) => warnings.push(l) }), 0);
-      for (const [p, text] of Object.entries(repo.files)) assert.equal(repo.read(p), text, `${JSON.stringify(ligada)} ${p}`);
-      assert.equal(warnings.length, typeof ligada === "boolean" ? 0 : 1, "a ligada that is not a boolean is reported");
+      for (const [p, text] of Object.entries(repo.files)) assert.equal(repo.read(p), text, `${JSON.stringify(enabled)} ${p}`);
+      assert.equal(warnings.length, typeof enabled === "boolean" ? 0 : 1, "an enabled that is not a boolean is reported");
     } finally {
       repo.done();
     }
@@ -227,7 +227,7 @@ test("with previewHash: pages keep their content behind the gate, navigation dat
     writeFileSync(join(out, "explore.txt"), "rsc");
     writeFileSync(join(out, "terms.html"), "<html><head></head><body>terms</body></html>");
     writeFileSync(join(out, "sitemap.xml"), "<urlset>\n<url><loc>https://example.org/terms</loc></url>\n<url><loc>https://example.org/explore</loc></url>\n</urlset>");
-    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ligada: true, previewHash: HASH }));
+    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ enabled: true, previewHash: HASH }));
     const logs = [];
     assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: () => {} }), 0);
     const explore = readFileSync(join(out, "explore.html"), "utf8");
@@ -250,7 +250,7 @@ test("a previewHash that is not 64 lowercase hex warns and falls back to the not
     mkdirSync(out, { recursive: true });
     mkdirSync(join(root, "data"), { recursive: true });
     writeFileSync(join(out, "index.html"), "<html><head></head><body>home</body></html>");
-    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ligada: true, previewHash: "ABC" }));
+    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ enabled: true, previewHash: "ABC" }));
     const warns = [];
     assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: () => {}, warn: (m) => warns.push(m) }), 0);
     assert.ok(readFileSync(join(out, "index.html"), "utf8").includes("Em manutenção"));
@@ -265,7 +265,7 @@ test("run reads data/maintenance.json, the repository's file: its preview hash i
   // The repository's own config is at data/maintenance.json and reads as the mode expects.
   const real = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "maintenance.json"), "utf8"));
   assert.equal(typeof real, "object");
-  if ("ligada" in real) assert.equal(typeof real.ligada, "boolean");
+  if ("enabled" in real) assert.equal(typeof real.enabled, "boolean");
   if (real.previewHash !== undefined) assert.ok(isPreviewHash(real.previewHash), "previewHash is 64 lowercase hex");
   const root = mkdtempSync(join(tmpdir(), "sa-gate-"));
   try {
@@ -279,7 +279,7 @@ test("run reads data/maintenance.json, the repository's file: its preview hash i
     assert.equal(readFileSync(join(out, "index.html"), "utf8"), page);
     // The repository's file, turned on: the gate carries its preview hash (or the test's when it has none).
     const hash = isPreviewHash(real.previewHash) ? real.previewHash : HASH;
-    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ...real, ligada: true, previewHash: hash }));
+    writeFileSync(join(root, "data", "maintenance.json"), JSON.stringify({ ...real, enabled: true, previewHash: hash }));
     const logs = [];
     assert.equal(run({ root, env: { MANUTENCAO: "1" }, log: (m) => logs.push(m), warn: (m) => logs.push(m) }), 0);
     assert.ok(readFileSync(join(out, "index.html"), "utf8").includes(`var H="${hash}"`));
