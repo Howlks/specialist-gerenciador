@@ -27,7 +27,8 @@ Not in the queue until the line says what unblocks it.
 
 Newest first, ten at most; older ones are in Releases. `date · slice · pull request · version, when one was released`.
 
-- 2026-12-13 · English names, slice 8, mechanical: the catalog values (categories, themes, levels, uses, access, seal and reading levels, status filter) with their i18n keys, CSS classes and theme covers; an old Explore link opens without that filter (`specs/planned/english-names.md` R23) · #356
+- 2026-12-18 · README opens with the problem it solves and five lines on what the tool does (find, install, manage, check the PC, keep the context lean), in English and in the Portuguese summary · #362
+- 2026-12-13 · English names, slice 8, mechanical: the catalog values (categories, themes, levels, uses, access, seal and reading levels, status filter) with their i18n keys, CSS classes and theme covers; an old Explore link opens without that filter (`specs/planned/english-names.md` R23) · #356 · 3.59.2
 - 2026-12-13 · Flaky tests made deterministic under load: waits instead of instant focus checks, real-command tests run four at a time, explicit timeouts for the heavy tests and retried temp-folder cleanup on Windows; no test skipped and no assertion removed · #355
 - 2026-12-13 · English names, slice 7, mechanical: the security seal (`security` with `level`, `checkedAt`, `findings`, `reading`, `reviewed`…), the security record and review files and the `security.*` i18n keys (`specs/planned/english-names.md` R22) · #354 · 3.59.1
 - 2026-12-13 · Creator courses on the community page: each approved course with its creator and a direct "Ver o curso" link to the creator's sales page (affiliate links marked), and an invitation to ask while the list is empty (`specs/site/creator-courses.md` R8) · #353 · 3.59.0
@@ -36,4 +37,3 @@ Newest first, ten at most; older ones are in Releases. `date · slice · pull re
 - 2026-12-12 · English names, slice 5: advanced use on items and packs (`advanced`, `risk`, `network`, `en.risk`, `en.network`), also written by the risk gate (`specs/planned/english-names.md` R20) · #350 · 3.57.1
 - 2026-12-12 · Install with your AI, slice 3: the `mcp` item field and the "Abrir no Cursor" / "Abrir no VS Code" links, with the command or address shown whole (`specs/site/install-with-ai.md` R12, R13) · #349 · 3.57.0
 - 2026-12-12 · English names, slice 4: the media keys (`videos[]` `title`, `creator`, `channel`, `language`, `checked`; `preview` and its fields) (`specs/planned/english-names.md` R19) · #347 · 3.56.1
-- 2026-12-12 · Install with your AI, slice 2: `.claude-plugin/marketplace.json` is generated from the catalog, pinned to the analyzed commits and validated in CI; the site shows the `marketplace add` and `install` commands (`specs/site/install-with-ai.md` R7 to R11) · #346 · 3.56.0
