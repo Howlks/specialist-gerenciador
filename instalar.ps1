@@ -96,8 +96,8 @@ function Install-SpecialistAgent {
     # Package URL rule (case-sensitive, same as isPackageUrl in apps/manager/src/agent/agent-package.ts): Howlks/specialist-gerenciador
     # or HerbertJulio/specialist-agent (owner transition). Never Howlks/specialist-agent, which is another repository.
     $versaoApp = $null
-    if ($env:SA_PACOTE) {
-      $pacote = $env:SA_PACOTE
+    if ($env:SA_PACKAGE) {
+      $pacote = $env:SA_PACKAGE
     } else {
       Diga 'Baixando o agente...' 'Downloading the agent...'
       $app = (Invoke-RestMethod -Uri "$site/app.json" -UseBasicParsing).app
@@ -154,12 +154,12 @@ function Install-SpecialistAgent {
     if ($guardou) { Remove-Item -LiteralPath $velho -Recurse -Force -ErrorAction SilentlyContinue }
 
     $configurar = @('agent', 'setup')
-    if ($env:SA_SEM_INICIO) { $configurar += '--no-autostart' }
+    if ($env:SA_NO_START) { $configurar += '--no-autostart' }
     & $node (Join-Path $destino 'dist\specialist-agent.mjs') @configurar | Out-Host
     if ($LASTEXITCODE -ne 0) { Erro 'N\u00e3o consegui criar os atalhos.' 'Could not create the shortcuts.'; return $false }
 
     $abrir = @('open')
-    if ($env:SA_SEM_ABRIR) { $abrir += '--no-window' }
+    if ($env:SA_NO_OPEN) { $abrir += '--no-window' }
     & $node $carregador @abrir | Out-Host
     if ($LASTEXITCODE -ne 0) { Erro 'O agente n\u00e3o ligou. Veja o registro em %USERPROFILE%\.specialist-agent\logs\agent.log' 'The agent did not start. See %USERPROFILE%\.specialist-agent\logs\agent.log'; return $false }
     Diga 'Pronto. Da pr\u00f3xima vez, abra pelo atalho Specialist Agent no menu Iniciar.' 'Done. Next time, open it from the Specialist Agent shortcut in the Start menu.'
