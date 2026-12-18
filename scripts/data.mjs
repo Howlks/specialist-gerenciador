@@ -144,7 +144,7 @@ export function shownPacks(packs, itemIds) {
 
 /**
  * The public tips file (operations/community-tips.md R11): `{ version: 1, generatedAt, enabled, repository, tips }`.
- * `enabled` is `comunidade.tips === true`; off, the list is empty. A tip about an item the catalog no longer has is cut
+ * `enabled` is `community.tips === true`; off, the list is empty. A tip about an item the catalog no longer has is cut
  * without an error (the core check, the same the screens apply). A data/tips.json without `version: 1` and a `tips`
  * list stops the build; a missing one (null) means no tips.
  */
@@ -152,7 +152,7 @@ export function publicTips(raw, config, itemIds, now = new Date()) {
   if (raw !== null && raw !== undefined && (!raw || typeof raw !== "object" || raw.version !== 1 || !Array.isArray(raw.tips))) {
     throw new Error("data/tips.json: needs version 1 and a tips list");
   }
-  const enabled = config?.comunidade?.tips === true;
+  const enabled = config?.community?.tips === true;
   return { version: 1, generatedAt: now.toISOString(), enabled, repository: repository(config), tips: enabled && raw ? checkTips(raw.tips, (id) => itemIds.has(id)) : [] };
 }
 
@@ -205,9 +205,9 @@ export async function discussionInfo(f = globalThis.fetch, ms = 5000, repo = PRO
  * no one: it must be a CPF (11 digits), a CNPJ (14 digits), an e-mail, a +55 phone or a random key (UUID), up to 77
  * characters. CPF and CNPJ go with digits only.
  */
-export function checkSupportConfig(apoio) {
-  const pix = apoio && typeof apoio === "object" && apoio.pix && typeof apoio.pix === "object" ? apoio.pix : {};
-  const key = typeof pix.chave === "string" ? pix.chave.trim() : "";
+export function checkSupportConfig(funding) {
+  const pix = funding && typeof funding === "object" && funding.pix && typeof funding.pix === "object" ? funding.pix : {};
+  const key = typeof pix.key === "string" ? pix.key.trim() : "";
   if (!key) return [];
   const ok =
     key.length <= 77 &&
@@ -219,8 +219,8 @@ export function checkSupportConfig(apoio) {
   if (ok) return [];
   const digits = key.replace(/[.\-/\s]/g, "");
   if (/^\d{11}$|^\d{14}$/.test(digits))
-    return [`apoio.pix.chave: write the ${digits.length === 11 ? "CPF" : "CNPJ"} with digits only, without dots, dash or slash ("${digits}").`];
-  return ["apoio.pix.chave: not a Pix key. Use a CPF or CNPJ (digits only), an e-mail, a phone as +55 with the area code, or a random key (UUID)."];
+    return [`funding.pix.key: write the ${digits.length === 11 ? "CPF" : "CNPJ"} with digits only, without dots, dash or slash ("${digits}").`];
+  return ["funding.pix.key: not a Pix key. Use a CPF or CNPJ (digits only), an e-mail, a phone as +55 with the area code, or a random key (UUID)."];
 }
 
 /** The ids of the catalog's packs, which a course may cite in `packs` (site/pack-page.md R5). */
@@ -269,7 +269,7 @@ export function gonePage(site, catalog) {
  * apply to a downloaded catalog, so the build never publishes a catalog they would refuse.
  */
 export function generateData({ catalogo, estatisticas, config, cursos = { versao: 1, cursos: [] }, profiles, creatorCourses, covers, newsletters = [], agora = new Date() }) {
-  const errors = [...validateCatalog({ catalogo, estatisticas, covers, hoje: agora }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.cursos), ...checkSupportConfig(config.apoio), ...checkPixFields(config.apoio), ...checkSalesConfig(config, cursos)];
+  const errors = [...validateCatalog({ catalogo, estatisticas, covers, hoje: agora }),...validateCourses(cursos, packIdsOf(catalogo)),...checkCoursesConfig(config.courses), ...checkSupportConfig(config.funding), ...checkPixFields(config.funding), ...checkSalesConfig(config, cursos)];
   if (errors.length) throw problems(errors);
   const publicCatalog = buildPublicCatalog({ catalogo, estatisticas, config, covers });
   const coreErrors = validateCoreCatalog(publicCatalog).map((e) => `catálogo público (validação do core): ${e}`);
@@ -288,7 +288,7 @@ export function generateData({ catalogo, estatisticas, config, cursos = { versao
   return {
     catalogo: publicCatalog,
     newsletter: { issues: newsletter.issues },
-    app: { ...buildAppFeed({ config, agora }), catalogo: { sha256 } },
+    app: { ...buildAppFeed({ config, agora }), catalog: { sha256 } },
     cursos: buildPublicCourses(cursos),
     marketplace: marketplaceText(publicCatalog),
   };
@@ -379,7 +379,7 @@ export async function main() {
     process.exit(1);
   }
   // Only GITHUB_TOKEN (the publish workflow's), never another token of the machine: without it the site uses the defaults.
-  const giscusId = String(readJson("data/config.json", ROOT)?.comunidade?.giscus?.categoriaId ?? "");
+  const giscusId = String(readJson("data/config.json", ROOT)?.community?.giscus?.categoryId ?? "");
   const [versao, repo, contributors, discussions, releases] = await Promise.all([
     npmVersion(),
     repoStats(),
@@ -410,13 +410,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await
  * as apps/web/src/features/support/pix.ts. A longer value would be cut in the middle of a word without warning, so the
  * build stops and asks for an abbreviation (support R6).
  */
-export function checkPixFields(apoio) {
-  const pix = apoio && typeof apoio === "object" && apoio.pix && typeof apoio.pix === "object" ? apoio.pix : {};
+export function checkPixFields(funding) {
+  const pix = funding && typeof funding === "object" && funding.pix && typeof funding.pix === "object" ? funding.pix : {};
   const clean = (v) => (typeof v === "string" ? v : "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 .-]/g, "").trim();
   const errors = [];
-  for (const [field, max, hint] of [["nome", 25, 'abbreviate a middle name, as in "Herbert V Cotta Julio"'], ["cidade", 15, "abbreviate it"]]) {
+  for (const [field, max, hint] of [["name", 25, 'abbreviate a middle name, as in "Herbert V Cotta Julio"'], ["city", 15, "abbreviate it"]]) {
     const value = clean(pix[field]);
-    if (value.length > max) errors.push(`apoio.pix.${field}: the Pix standard holds ${max} characters and "${value}" has ${value.length}; ${hint}.`);
+    if (value.length > max) errors.push(`funding.pix.${field}: the Pix standard holds ${max} characters and "${value}" has ${value.length}; ${hint}.`);
   }
   return errors;
 }

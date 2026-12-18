@@ -7,6 +7,6 @@ import { response } from '@/features/files/public-files'
 export const dynamic = 'force-static'
 
 export function GET() {
-  const { marca } = publicConfig()
-  return response(newsFeedJson(marca.url, marca.nome, NEWS), 'application/feed+json; charset=utf-8')
+  const { brand } = publicConfig()
+  return response(newsFeedJson(brand.url, brand.name, NEWS), 'application/feed+json; charset=utf-8')
 }

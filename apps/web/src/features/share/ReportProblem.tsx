@@ -17,11 +17,11 @@ export function reportUrl(repo: string, site: string, path: string, name: string
 
 export function ReportProblem({ kind, path, name }: { kind: 'item' | 'pack'; path: string; name: string }) {
   const T = useT()
-  const { marca, comunidade } = useConfig()
+  const { brand, community } = useConfig()
   return (
     <p className={s.report}>
       <span>{T.t(kind === 'item' ? 'report.item' : 'report.pack')}</span>
-      <a className={s.link} href={reportUrl(comunidade.repositorio, marca.url, path, name)} target="_blank" rel="noopener noreferrer">
+      <a className={s.link} href={reportUrl(community.repository, brand.url, path, name)} target="_blank" rel="noopener noreferrer">
         <Icon name="github" />
         {T.t('report.link')}
         <span className="sr"> {T.t('report.newTab')}</span>

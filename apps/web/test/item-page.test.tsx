@@ -150,8 +150,8 @@ describe('the links to the item page (R5)', () => {
 })
 
 describe('the drawer over the item page (R2, R6)', () => {
-  const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', categoria: 'Pacotes', categoriaId: 'DIC_kwDOabc123' }
-  const withGiscus = buildPublicConfig({ comunidade: { giscus } })
+  const giscus = { repo: 'Howlks/specialist-gerenciador', repoId: 'R_kgDOabc123', category: 'Pacotes', categoryId: 'DIC_kwDOabc123' }
+  const withGiscus = buildPublicConfig({ community: { giscus } })
 
   function OpenButton({ id }: { id: string }) {
     const { openItem } = useDrawer()
@@ -284,7 +284,7 @@ describe('route, metadata and comments (R1, R3, R6)', () => {
     expect(m.description).toBe(EN.tx(item, 'what'))
     expect(item.en?.what).toBeTruthy()
     expect(m.description).toBe(item.en!.what)
-    expect(m.alternates?.canonical).toBe(buildPublicConfig(realConfig).marca.url ? '/items/superpowers' : undefined)
+    expect(m.alternates?.canonical).toBe(buildPublicConfig(realConfig).brand.url ? '/items/superpowers' : undefined)
     expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
   })
 

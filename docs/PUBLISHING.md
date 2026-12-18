@@ -42,7 +42,7 @@ To turn the automation on, in **Settings > Secrets and variables > Actions > Var
 
 To turn it off again, delete the variable (or change its value). Nothing else changes.
 
-One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PICKER_KEY`, the browser key of the Google Picker for "Salvar no Google Drive" and "Abrir um pack do Drive". It is not a secret (it reaches the browser), but it stays out of the repository: only the "Gerar os dados e o site" step of **Publish site** reads it. Restrict the key in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Empty, or with `conta.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden (`docs/specs/operations/gates-and-secrets.md` R5a, [ACCOUNT.md](ACCOUNT.md)).
+One optional variable turns on a site feature instead of a robot: `SA_GOOGLE_PICKER_KEY`, the browser key of the Google Picker for "Salvar no Google Drive" and "Abrir um pack do Drive". It is not a secret (it reaches the browser), but it stays out of the repository: only the "Gerar os dados e o site" step of **Publish site** reads it. Restrict the key in Google Cloud by website (`https://specialistagent.com.br/*` and `https://docs.google.com/*`) and by API (Google Picker API only). Empty, or with `account.googlePickerAppId` empty in `data/config.json`, the Drive share stays hidden (`docs/specs/operations/gates-and-secrets.md` R5a, [ACCOUNT.md](ACCOUNT.md)).
 
 ## What happens by itself (with the automation on)
 

@@ -13,7 +13,7 @@ describe('the item share image (R6 to R8)', () => {
     expect(generateStaticParams()).toEqual(ITEMS.map((m) => ({ file: `${m.id}.png` })))
     const item = itemById('superpowers')!
     expect(itemImage(item.id)).toBe('/og/items/superpowers.png')
-    expect(itemMetadata(buildPublicConfig({}).marca, item).openGraph?.images).toEqual(['/og/items/superpowers.png'])
+    expect(itemMetadata(buildPublicConfig({}).brand, item).openGraph?.images).toEqual(['/og/items/superpowers.png'])
   })
 
   it('the text: the kind, the name, what it does cut at 120 characters on a word, and the repository', () => {

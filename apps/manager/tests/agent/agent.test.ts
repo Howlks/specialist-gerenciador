@@ -322,14 +322,14 @@ describe('agent package', () => {
 describe('agent update', () => {
   const pkg = createTgz({ 'package/dist/specialist-agent.mjs': 'export {}', 'package/package.json': '{"version":"3.3.0"}' })
   const url = 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz'
-  const feed = (hash: string) => ({ app: { versao: '3.3.0', agente: { url, sha256: hash } } })
+  const feed = (hash: string) => ({ app: { version: '3.3.0', agent: { url, sha256: hash } } })
   const fakeFetch = (hash: string) =>
     (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed(hash))) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
 
   test('reads the site feed and drops what is not from the Releases', () => {
     expect(readAgentFeed(feed('a'.repeat(64)))).toEqual({ version: '3.3.0', url, sha256: 'a'.repeat(64) })
     expect(readAgentFeed(feed('curto'))).toBeNull()
-    expect(readAgentFeed({ app: { versao: '3.3.0', agente: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } })).toBeNull()
+    expect(readAgentFeed({ app: { version: '3.3.0', agent: { url: 'https://evil.example/x.tgz', sha256: 'a'.repeat(64) } } })).toBeNull()
   })
 
   test('downloads, checks the sha256, stores it alongside and only then points the loader and restarts', async () => {

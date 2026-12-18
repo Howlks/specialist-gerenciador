@@ -9,13 +9,13 @@ import { PAGES } from '@/lib/pages'
 export { PAGES }
 
 export interface LegalConfig {
-  marca: { nome: string; url?: string }
-  responsavel?: { nome?: string; cnpj?: string; email?: string }
+  brand: { name: string; url?: string }
+  owner?: { name?: string; cnpj?: string; email?: string }
   analytics?: string
-  comunidade?: { repositorio?: string; tips?: boolean; giscus?: { repo?: string; repoId?: string; categoria?: string; categoriaId?: string } }
-  cursos?: { supabaseUrl?: string; login?: string[] }
-  conta?: { googleClientIdWeb?: string; googleClientIdDesktop?: string }
-  apoio?: { githubSponsors?: string; pix?: { chave?: string }; outros?: unknown[] }
+  community?: { repository?: string; tips?: boolean; giscus?: { repo?: string; repoId?: string; category?: string; categoryId?: string } }
+  courses?: { supabaseUrl?: string; login?: string[] }
+  account?: { googleClientIdWeb?: string; googleClientIdDesktop?: string }
+  funding?: { githubSponsors?: string; pix?: { key?: string }; others?: unknown[] }
 }
 
 export interface PublicCourse {
@@ -66,19 +66,19 @@ export const renumber = (html: string) => {
   })
 }
 
-/** Host of the site (from marca.url), as the agent passages name it. */
+/** Host of the site (from brand.url), as the agent passages name it. */
 export const siteHost = (cfg: LegalConfig) => {
   try {
-    return new URL(String(cfg.marca.url || '')).hostname || 'specialistagent.com.br'
+    return new URL(String(cfg.brand.url || '')).hostname || 'specialistagent.com.br'
   } catch {
     return 'specialistagent.com.br'
   }
 }
 
-/** The support channels turned on in `apoio`, with the same rules as the site (`buildPublicConfig`). */
+/** The support channels turned on in `funding`, with the same rules as the site (`buildPublicConfig`). */
 export function supportChannels(cfg: LegalConfig) {
-  const a = buildPublicConfig({ apoio: cfg.apoio }).apoio
-  return { sponsors: !!a.githubSponsors, pix: !!a.pix.chave, others: a.outros.length > 0 }
+  const a = buildPublicConfig({ funding: cfg.funding }).funding
+  return { sponsors: !!a.githubSponsors, pix: !!a.pix.key, others: a.others.length > 0 }
 }
 
 /** The names of the support channels turned on, for a sentence: "GitHub Sponsors e Pix"; empty with none. */
@@ -90,9 +90,9 @@ export function supportNames(cfg: LegalConfig, lang: 'pt' | 'en') {
 }
 
 /** The student area only exists when Supabase is configured; video and purchase depend on the courses. */
-export const studentAreaOn = (cfg: LegalConfig) => !!(cfg.cursos && String(cfg.cursos.supabaseUrl || '').trim())
+export const studentAreaOn = (cfg: LegalConfig) => !!(cfg.courses && String(cfg.courses.supabaseUrl || '').trim())
 export const loginMethods = (cfg: LegalConfig): string[] => {
-  const l = Array.isArray(cfg.cursos?.login) ? cfg.cursos.login.filter((x) => x === 'google' || x === 'email') : []
+  const l = Array.isArray(cfg.courses?.login) ? cfg.courses.login.filter((x) => x === 'google' || x === 'email') : []
   return l.length ? l : ['google', 'email']
 }
 const coursesOf = (ctx: LegalContext): PublicCourse[] => (Array.isArray(ctx.cursos) ? ctx.cursos : (publicCourses.cursos as PublicCourse[]))
@@ -100,13 +100,13 @@ export const hasVideo = (ctx: LegalContext) => coursesOf(ctx).some((c) => (c.mod
 export const hasSale = (ctx: LegalContext) => coursesOf(ctx).some((c) => !!c.checkout)
 /** giscus comments turned on (the four fields filled): the privacy policy gets the comments section. */
 export const commentsOn = (cfg: LegalConfig) => {
-  const g = cfg.comunidade?.giscus || {}
-  return !!(String(g.repo || '').trim() && String(g.repoId || '').trim() && String(g.categoria || '').trim() && String(g.categoriaId || '').trim())
+  const g = cfg.community?.giscus || {}
+  return !!(String(g.repo || '').trim() && String(g.repoId || '').trim() && String(g.category || '').trim() && String(g.categoryId || '').trim())
 }
-/** Community tips turned on (`comunidade.tips` true): the privacy policy gets the tips section (community-tips R21). */
-export const tipsOn = (cfg: LegalConfig) => cfg.comunidade?.tips === true
+/** Community tips turned on (`community.tips` true): the privacy policy gets the tips section (community-tips R21). */
+export const tipsOn = (cfg: LegalConfig) => cfg.community?.tips === true
 /** Sign in with Google (site or app) configured: the privacy policy gets the account section. */
-export const accountOn = (cfg: LegalConfig) => !!(String(cfg.conta?.googleClientIdWeb || '').trim() || String(cfg.conta?.googleClientIdDesktop || '').trim())
+export const accountOn = (cfg: LegalConfig) => !!(String(cfg.account?.googleClientIdWeb || '').trim() || String(cfg.account?.googleClientIdDesktop || '').trim())
 
 export const UI = {
   pt: {
@@ -135,16 +135,16 @@ export const language = (ctx: LegalContext): 'pt' | 'en' => (ctx.lang === 'en' ?
  * With no CNPJ the project is kept by a private individual: the GitHub organization (Howlks) is only a name, not a
  * company, and every donation goes to that person (legal-pages R28).
  */
-export const isIndividual = (cfg: LegalConfig) => !String(cfg.responsavel?.cnpj || '').trim()
+export const isIndividual = (cfg: LegalConfig) => !String(cfg.owner?.cnpj || '').trim()
 
 /** The GitHub organization or account that holds the project's repository ("Howlks"). */
-export const repoOwner = (cfg: LegalConfig) => normalizeRepo(cfg.comunidade?.repositorio).split('/')[0]
+export const repoOwner = (cfg: LegalConfig) => normalizeRepo(cfg.community?.repository).split('/')[0]
 
 export function responsibleParty(cfg: LegalConfig, lang: 'pt' | 'en') {
-  const r = cfg.responsavel || {}
-  const parts = [esc(r.nome || UI[lang].owner)]
+  const r = cfg.owner || {}
+  const parts = [esc(r.name || UI[lang].owner)]
   if (r.cnpj) parts.push('CNPJ ' + esc(r.cnpj))
-  else if (r.nome) parts.push(lang === 'en' ? 'a private individual' : 'pessoa física')
+  else if (r.name) parts.push(lang === 'en' ? 'a private individual' : 'pessoa física')
   return parts.join(', ')
 }
 
@@ -154,11 +154,11 @@ export function responsibleParty(cfg: LegalConfig, lang: 'pt' | 'en') {
  */
 export function individualNote(cfg: LegalConfig, lang: 'pt' | 'en') {
   if (!isIndividual(cfg)) return ''
-  const who = esc(cfg.responsavel?.nome || UI[lang].owner)
+  const who = esc(cfg.owner?.name || UI[lang].owner)
   const org = esc(repoOwner(cfg))
   return lang === 'en'
-    ? `${esc(cfg.marca.nome)} is a personal project kept by ${who}, a private individual. ${org} is the name of the project's organization on GitHub, not a company: it has no company registration (CNPJ) and sells no products or services.`
-    : `O ${esc(cfg.marca.nome)} é um projeto pessoal, mantido por ${who}, pessoa física. ${org} é o nome da organização do projeto no GitHub, não uma empresa: não tem CNPJ e não vende produtos nem serviços.`
+    ? `${esc(cfg.brand.name)} is a personal project kept by ${who}, a private individual. ${org} is the name of the project's organization on GitHub, not a company: it has no company registration (CNPJ) and sells no products or services.`
+    : `O ${esc(cfg.brand.name)} é um projeto pessoal, mantido por ${who}, pessoa física. ${org} é o nome da organização do projeto no GitHub, não uma empresa: não tem CNPJ e não vende produtos nem serviços.`
 }
 
 /**
@@ -166,9 +166,9 @@ export function individualNote(cfg: LegalConfig, lang: 'pt' | 'en') {
  * the community repository (community R12).
  */
 export function contact(cfg: LegalConfig, lang: 'pt' | 'en') {
-  const email = cfg.responsavel?.email
+  const email = cfg.owner?.email
   if (email) return `<a href="mailto:${esc(email)}">${esc(email)}</a>`
-  return `<a href="https://github.com/${esc(normalizeRepo(cfg.comunidade?.repositorio))}/issues">${UI[lang].contact}</a>`
+  return `<a href="https://github.com/${esc(normalizeRepo(cfg.community?.repository))}/issues">${UI[lang].contact}</a>`
 }
 
 /**
@@ -176,5 +176,5 @@ export function contact(cfg: LegalConfig, lang: 'pt' | 'en') {
  * channels text, which carries its own ("pelos canais…", "through the…").
  */
 export function contactPhrase(cfg: LegalConfig, lang: 'pt' | 'en', preposition: string) {
-  return cfg.responsavel?.email ? `${preposition} ${contact(cfg, lang)}` : contact(cfg, lang)
+  return cfg.owner?.email ? `${preposition} ${contact(cfg, lang)}` : contact(cfg, lang)
 }

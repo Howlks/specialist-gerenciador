@@ -66,7 +66,7 @@ const comments = {
 </ul>`,
 }
 
-// Community tips (operations/community-tips.md R21): only with comunidade.tips on. The tip is a public GitHub issue.
+// Community tips (operations/community-tips.md R21): only with community.tips on. The tip is a public GitHub issue.
 const tips = {
   pt: `
 <h2>0. Dicas da comunidade</h2>
@@ -213,7 +213,7 @@ function outsideBrazil(lang: "pt" | "en", f: Features) {
 export function privacyPage(ctx: LegalContext): GeneratedPage {
   const { cfg } = ctx;
   const lang = language(ctx);
-  const n = esc(cfg.marca.nome);
+  const n = esc(cfg.brand.name);
   const student = studentAreaOn(cfg);
   const account = accountOn(cfg) ? withDriveShare(googleAccount[lang], ctx.driveShare ? driveShareText[lang] : "") : "";
   const courses = privacyCourses(lang, { student, video: hasVideo(ctx), login: loginMethods(cfg) }) + account + (commentsOn(cfg) ? comments[lang] : "") + (tipsOn(cfg) ? tips[lang] : "");
@@ -257,7 +257,7 @@ ${donations}${courses}${usesAndServices}
 <h2>10. Changes</h2>
 <p>This policy may change. The date at the top shows the latest update.</p>
 <p class="muted">This is a translation of the Portuguese policy. If there is any difference between them, the Portuguese version prevails.</p>`;
-    return { title: "Privacy policy", description: `How ${cfg.marca.nome} handles personal data.`, body: renumber(body) };
+    return { title: "Privacy policy", description: `How ${cfg.brand.name} handles personal data.`, body: renumber(body) };
   }
   const analytics = cfg.analytics
     ? `<p>Usamos estatísticas de visita sem cookies (${esc(cfg.analytics)}) para saber quantas pessoas usam o site e quais páginas mais abrem. Esses números não identificam você.</p>`
@@ -292,5 +292,5 @@ ${donations}${courses}${usesAndServices}
 <p>O ${n} é feito para quem configura ferramentas de programação e de IA, não para crianças e adolescentes. O site não tem chat nem perfil de publicidade e não coleta dados deles de propósito. A conta Google e os comentários seguem as idades mínimas do Google e do GitHub. Se você souber que temos dados de uma criança, escreva para o contato acima e nós apagamos.</p>
 <h2>10. Mudanças</h2>
 <p>Esta política pode mudar. A data no topo mostra a última atualização.</p>`;
-  return { title: "Política de privacidade", description: `Como o ${cfg.marca.nome} trata dados pessoais.`, body: renumber(body) };
+  return { title: "Política de privacidade", description: `Como o ${cfg.brand.name} trata dados pessoais.`, body: renumber(body) };
 }

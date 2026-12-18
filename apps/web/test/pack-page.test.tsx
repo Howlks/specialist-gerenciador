@@ -108,7 +108,7 @@ describe('pack page: header and tabs (R2, R9)', () => {
   })
 
   it('"Instalar" keeps the add button as the main one and, with the agent published, the one-click links (R2)', () => {
-    const withAgent = buildPublicConfig({ ...realConfig, app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+    const withAgent = buildPublicConfig({ ...realConfig, app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
     // The one-click links are the manager row of "Instalar na sua IA" (site/install-with-ai.md R3).
     act(() => changeState((e) => ({ ...e, ia: 'gerenciador' })))
     at(`/packs/${AGENCIA.id}`)
@@ -438,7 +438,7 @@ describe('routes, metadata and texts (R1, R11, R12)', () => {
     expect(m.title).toBe(name)
     expect(m.description).toBe(pitch)
     expect(m.openGraph).toMatchObject({ title: `${name} · Specialist Agent`, description: pitch, images: [AGENCIA.cover ?? '/og.png'], locale: 'en_US' })
-    if (realConfig.marca.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCIA.id}`)
+    if (realConfig.brand.url) expect(m.alternates?.canonical).toBe(`/packs/${AGENCIA.id}`)
     expect(await generateMetadata({ params: Promise.resolve({ id: 'nao-existe' }) })).toEqual({})
   })
 

@@ -28,10 +28,10 @@ const buildPage = (page: LegalPageId, lang: Lang) => GENERATORS[page]({ cfg: CFG
 
 export function legalMetadata(page: LegalPageId, lang: Lang): Metadata {
   const { title, description } = buildPage(page, lang)
-  const url = String(CFG.marca.url || '').replace(/\/$/, '')
+  const url = String(CFG.brand.url || '').replace(/\/$/, '')
   const p = PAGES[page]
   return {
-    title: `${title} · ${CFG.marca.nome}`,
+    title: `${title} · ${CFG.brand.name}`,
     description: description,
     alternates: url ? { canonical: `${url}/${p[lang]}`, languages: { 'pt-BR': `${url}/${p.pt}`, en: `${url}/${p.en}`, 'x-default': `${url}/${p.pt}` } } : undefined,
     icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/apple-touch-icon.png' },
@@ -43,7 +43,7 @@ export function LegalPage({ page, lang }: { page: LegalPageId; lang: Lang }) {
   const other: Lang = lang === 'en' ? 'pt' : 'en'
   const { title, body } = buildPage(page, lang)
   return (
-    <LegalShell lang={lang} current={page} otherHref={`/${PAGES[page][other]}`} brand={CFG.marca.nome}>
+    <LegalShell lang={lang} current={page} otherHref={`/${PAGES[page][other]}`} brand={CFG.brand.name}>
       <h1 className={s.title}>{title}</h1>
       <p className={s.muted}>{ui.updated(longDate(CATALOG.updatedAt, lang))}</p>
       <div className={s.body} dangerouslySetInnerHTML={{ __html: body }} />

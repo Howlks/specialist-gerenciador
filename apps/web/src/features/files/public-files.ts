@@ -68,15 +68,15 @@ interface LlmsPack {
 const field = (o: unknown, k: string) => (o && typeof o === 'object' && typeof (o as Record<string, unknown>)[k] === 'string' ? ((o as Record<string, string>)[k] || '').trim() : '')
 const oneLine = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim()
 
-type LlmsBrand = { nome: string; slogan: string; sloganEn: string; url: string }
+type LlmsBrand = { name: string; slogan: string; sloganEn: string; url: string }
 
 /** The connector command of the home page's third step (home-page.md R19); a test keeps the two the same. */
 export const LLMS_CONNECT_COMMAND = 'claude mcp add --scope user specialist-agent -- npx -y specialist-agent mcp'
 
 /** The opening of llms.txt and llms-full.txt: the title, the slogan, what the product is in English and in Portuguese. */
-function llmsIntro(marca: LlmsBrand): string[] {
-  const name = oneLine(marca.nome)
-  const summary = oneLine(marca.sloganEn || marca.slogan)
+function llmsIntro(brand: LlmsBrand): string[] {
+  const name = oneLine(brand.name)
+  const summary = oneLine(brand.sloganEn || brand.slogan)
   return [
     `# ${name}`,
     '',
@@ -90,14 +90,14 @@ function llmsIntro(marca: LlmsBrand): string[] {
 
 /**
  * `/llms.txt` (llmstxt.org): a short, plain map of the site for AI assistants. Facts and links only, in English with
- * one paragraph in Portuguese; absolute links with `marca.url`, root-relative without it. `manager`: the manager's
+ * one paragraph in Portuguese; absolute links with `brand.url`, root-relative without it. `manager`: the manager's
  * install commands, only once its package is published (site/seo.md R19).
  */
-export function llmsTxt(marca: LlmsBrand, packs: readonly LlmsPack[], { manager = false }: { manager?: boolean } = {}): string {
-  const u = clean(marca.url)
+export function llmsTxt(brand: LlmsBrand, packs: readonly LlmsPack[], { manager = false }: { manager?: boolean } = {}): string {
+  const u = clean(brand.url)
   const link = (path: string) => u + path
   const lines = [
-    ...llmsIntro(marca),
+    ...llmsIntro(brand),
     '## Install',
     '',
     `- Claude Code: \`${LLMS_CONNECT_COMMAND}\` turns on the connector, then ask in the chat`,
@@ -152,13 +152,13 @@ interface LlmsItem {
  * item with its type, what it does, source and license, in English with the Portuguese fallback (site/seo.md R21).
  * `date` is the catalog's `atualizadoEm`.
  */
-export function llmsFullTxt(marca: LlmsBrand, packs: readonly (LlmsPack & { mods?: readonly string[] })[], items: readonly LlmsItem[], date: string): string {
-  const u = clean(marca.url)
+export function llmsFullTxt(brand: LlmsBrand, packs: readonly (LlmsPack & { mods?: readonly string[] })[], items: readonly LlmsItem[], date: string): string {
+  const u = clean(brand.url)
   const link = (path: string) => u + path
   const byId = new Map(items.map((m) => [m.id, m]))
   const itemName = (m: LlmsItem) => oneLine(field(m.en, 'name') || m.name)
   const lines = [
-    ...llmsIntro(marca),
+    ...llmsIntro(brand),
     `Every official pack with its items, then every catalog item. The same data as [catalog.json](${link('/catalog.json')})${date ? `, updated ${oneLine(date)}` : ''}.`,
     '',
     '## Packs',

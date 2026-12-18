@@ -65,11 +65,11 @@ describe('package URL allowlist: the same rule in all five copies', () => {
   })
 
   it.each(CASES)('site config (agentPackage): %s -> %s', (url, ok) => {
-    expect(buildPublicConfig({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
+    expect(buildPublicConfig({ app: { version: '3.3.0', agent: { url, sha256: SHA } } }).app.agent).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
   })
 
   it.each(CASES)('agent feed (scripts/feed-app.mjs): %s -> %s', (url, ok) => {
-    expect(buildAppFeed({ config: { app: { versao: '3.3.0', agente: { url, sha256: SHA } } } }).app.agente).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
+    expect(buildAppFeed({ config: { app: { version: '3.3.0', agent: { url, sha256: SHA } } } }).app.agent).toEqual(ok ? { url, sha256: SHA } : { url: '', sha256: '' })
   })
 
   // One real Node start per case (37): they run a few at a time, and the limit is sized for a busy machine (about 7 s one
@@ -84,7 +84,7 @@ describe('package URL allowlist: the same rule in all five copies', () => {
       const check = (url: string, i: number) =>
         new Promise<boolean>((done) => {
           const file = join(dir, `app-${i}.json`)
-          writeFileSync(file, JSON.stringify({ app: { versao: '3.3.0', agente: { url, sha256: SHA } } }))
+          writeFileSync(file, JSON.stringify({ app: { version: '3.3.0', agent: { url, sha256: SHA } } }))
           const p = spawn(process.execPath, ['-e', script!, file], { stdio: 'ignore', timeout: 60000 })
           p.on('error', () => done(false))
           p.on('close', (code) => done(code === 0))
@@ -111,7 +111,7 @@ describe('package URL allowlist: the same rule in all five copies', () => {
     try {
       const run = (sha256: string) => {
         const file = join(dir, 'app.json')
-        writeFileSync(file, JSON.stringify({ app: { versao: '3.3.0', agente: { url: ACCEPTED[0], sha256 } } }))
+        writeFileSync(file, JSON.stringify({ app: { version: '3.3.0', agent: { url: ACCEPTED[0], sha256 } } }))
         return spawnSync(process.execPath, ['-e', script, file], { encoding: 'utf8' }).status === 0
       }
       expect([run(SHA), run(SHA.toUpperCase())]).toEqual([true, false])

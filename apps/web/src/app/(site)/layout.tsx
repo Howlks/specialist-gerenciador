@@ -14,15 +14,15 @@ import { NEWSLETTERS } from '@/lib/newsletter.server'
 import { homeTitle, jsonLd, NEWSLETTER_FEED, routeMetadata, siteJsonLd, sloganOf } from '@/lib/seo'
 
 const config = publicConfig()
-const url = config.marca.url
+const url = config.brand.url
 
 export const metadata: Metadata = {
   metadataBase: url ? new URL(url) : undefined,
   // The home page says what the product is; every other page is `<page> · <brand>` (site/seo.md R1).
-  title: { default: homeTitle(config.marca), template: `%s · ${config.marca.nome}` },
-  description: sloganOf(config.marca),
+  title: { default: homeTitle(config.brand), template: `%s · ${config.brand.name}` },
+  description: sloganOf(config.brand),
   // The home page's; each route page replaces them with its own (routeMetadata).
-  ...routeMetadata(config.marca, '/'),
+  ...routeMetadata(config.brand, '/'),
   twitter: { card: 'summary_large_image' },
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/apple-touch-icon.png' },
 }
@@ -38,7 +38,7 @@ export const viewport: Viewport = {
 }
 
 // The product and the site, with its catalog search (site/seo.md R4, R5).
-const structuredData = jsonLd(siteJsonLd(config.marca, config.github.repo, config.npm.versao))
+const structuredData = jsonLd(siteJsonLd(config.brand, config.github.repo, config.npm.versao))
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -54,9 +54,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         {/* The plain-text map for AI assistants, with the full catalog in llms-full.txt (site/seo.md R19, R21). */}
         <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
         {/* The catalog changes feed (operations/catalog-changes-feed.md R12). */}
-        <link rel="alternate" type="application/rss+xml" title={`${config.marca.nome} · Mudanças no catálogo`} href="/feed.xml" />
+        <link rel="alternate" type="application/rss+xml" title={`${config.brand.name} · Mudanças no catálogo`} href="/feed.xml" />
         {/* The newsletter feed, once there is an issue to read (site/newsletter.md R12). */}
-        {NEWSLETTERS.length > 0 && <link rel="alternate" type="application/rss+xml" title={`${config.marca.nome} · Newsletter`} href={NEWSLETTER_FEED} />}
+        {NEWSLETTERS.length > 0 && <link rel="alternate" type="application/rss+xml" title={`${config.brand.name} · Newsletter`} href={NEWSLETTER_FEED} />}
       </head>
       <body>
         <Frame config={config} initialNow={Date.now()} newsletter={NEWSLETTERS.length > 0}>

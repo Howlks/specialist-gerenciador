@@ -4,10 +4,10 @@ import { studentAreaOn, esc, individualNote, language, hasSale, supportNames, ty
 export function transparencyPage(ctx: LegalContext): GeneratedPage {
   const { cfg } = ctx;
   const lang = language(ctx);
-  const n = esc(cfg.marca.nome);
+  const n = esc(cfg.brand.name);
   const student = studentAreaOn(cfg);
   const sale = hasSale(ctx);
-  // Donations: only the support channels turned on in `apoio`; with none, they are not open yet.
+  // Donations: only the support channels turned on in `funding`; with none, they are not open yet.
   const names = esc(supportNames(cfg, lang));
   // With no CNPJ the money goes to a private individual, and the GitHub organization is not a company (legal-pages R28).
   const who = individualNote(cfg, lang);
@@ -37,7 +37,7 @@ ${sale ? "<li><b>Courses.</b> Courses made by the project owner, with video less
 <li>An affiliate program is dropped if the product becomes unsafe or misleading.</li>
 </ul>
 <p class="muted">This page follows the guidelines of Conar, Brazil's advertising self-regulation council, which treats affiliate commissions as advertising.</p>`;
-    return { title: "Transparency", description: `How ${cfg.marca.nome} is funded.`, body };
+    return { title: "Transparency", description: `How ${cfg.brand.name} is funded.`, body };
   }
   const body = `
 <p>O ${n} é gratuito, de código aberto e sem anúncios. Esta página mostra, sem letra miúda, de onde vem o dinheiro que mantém o projeto e o que nunca está à venda.</p>
@@ -64,5 +64,5 @@ ${sale ? "<li><b>Cursos.</b> Cursos feitos pelo responsável pelo projeto, com a
 <li>O programa sai do ar se o produto ficar inseguro ou enganoso.</li>
 </ul>
 <p class="muted">Esta página segue o guia do Conar, que trata comissão de afiliado como publicidade.</p>`;
-  return { title: "Transparência", description: `Como o ${cfg.marca.nome} se mantém.`, body };
+  return { title: "Transparência", description: `Como o ${cfg.brand.name} se mantém.`, body };
 }

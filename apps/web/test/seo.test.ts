@@ -6,37 +6,37 @@ import { CATEGORY, homeTitle, itemJsonLd, itemMetadata, itemRoute, jsonLd, packC
 import { TEXTS } from '@/lib/i18n/texts'
 import { EN } from './support'
 
-const marca = { nome: 'Specialist Agent', slogan: 'Slogan', sloganEn: 'Slogan', url: 'https://example.org', prefixoCodigo: 'SA' }
+const brand = { name: 'Specialist Agent', slogan: 'Slogan', sloganEn: 'Slogan', url: 'https://example.org', prefixoCodigo: 'SA' }
 
 /** The alternates of a sitemap entry, by its address. */
 function sitemapAlternates(xml: string, loc: string) {
-  const entry = xml.split('<url>').find((e) => e.includes(`<loc>${marca.url}${loc.replace(/&/g, '&amp;')}</loc>`))
+  const entry = xml.split('<url>').find((e) => e.includes(`<loc>${brand.url}${loc.replace(/&/g, '&amp;')}</loc>`))
   if (!entry) return undefined
-  const links = [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1]!, m[2]!.replace(marca.url, '')] as const)
+  const links = [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1]!, m[2]!.replace(brand.url, '')] as const)
   return Object.fromEntries(links)
 }
 
 describe('routeMetadata (seo.md R3, R6, R7)', () => {
-  const xml = sitemapXml(marca.url, '2026-01-01')
+  const xml = sitemapXml(brand.url, '2026-01-01')
 
   it.each(['/', ...SITE_ROUTES])('%s: the canonical is the route and the alternates match the sitemap', (route) => {
-    const m = routeMetadata(marca, route, route === '/' ? undefined : 'Page')
+    const m = routeMetadata(brand, route, route === '/' ? undefined : 'Page')
     expect(m.alternates?.canonical).toBe(route)
     expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, route))
     expect(m.alternates?.languages).toEqual({ 'pt-BR': `${route}?lang=pt`, en: `${route}?lang=en`, 'x-default': route })
   })
 
   it('og:url is the route; og:title is "<page> · <brand>", the brand name on the home page', () => {
-    const page = routeMetadata(marca, '/explore', 'Explorar')
+    const page = routeMetadata(brand, '/explore', 'Explorar')
     expect(page.title).toBe('Explorar')
     expect(page.openGraph).toMatchObject({ url: '/explore', title: 'Explorar · Specialist Agent', siteName: 'Specialist Agent', description: ROUTE_DESCRIPTIONS['/explore'], images: ['/og.png'] })
-    const home = routeMetadata(marca, '/')
+    const home = routeMetadata(brand, '/')
     expect(home.title).toBeUndefined()
     expect(home.openGraph).toMatchObject({ url: '/', title: 'Specialist Agent · Package manager for AI coding agents', description: 'Slogan' })
   })
 
   it('in English like the HTML: locale en_US with pt_BR as the alternate, the English slogan, the Portuguese one without it (site/language.md R4, R10)', () => {
-    const both = { ...marca, slogan: 'Slogan em português', sloganEn: 'Slogan in English' }
+    const both = { ...brand, slogan: 'Slogan em português', sloganEn: 'Slogan in English' }
     expect(routeMetadata(both, '/').openGraph).toMatchObject({ locale: 'en_US', alternateLocale: ['pt_BR'], description: 'Slogan in English' })
     expect(routeMetadata({ ...both, sloganEn: '' }, '/').openGraph).toMatchObject({ description: 'Slogan em português' })
     // The page titles come from the dictionary, in English.
@@ -53,7 +53,7 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
 
   it('an item page: its name, its description, its route as canonical and the same alternates as its sitemap entry (item-page.md R3, R4)', () => {
     const item = itemById('superpowers')!
-    const m = itemMetadata(marca, item)
+    const m = itemMetadata(brand, item)
     // In English like the HTML, from the item's en block, with the Portuguese fallback of site/language.md R10.
     expect(m.title).toBe(EN.name(item))
     expect(m.description).toBe(EN.tx(item, 'what'))
@@ -62,34 +62,34 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     expect(m.alternates?.languages).toEqual({ 'pt-BR': '/items/superpowers?lang=pt', en: '/items/superpowers?lang=en', 'x-default': '/items/superpowers' })
     expect(m.openGraph).toMatchObject({ url: '/items/superpowers', title: `${EN.name(item)} · Specialist Agent`, description: EN.tx(item, 'what') })
     // Without its own description, the slogan stays.
-    expect(routeMetadata(marca, '/explore', 'Explorar').description).toBe(ROUTE_DESCRIPTIONS['/explore'])
+    expect(routeMetadata(brand, '/explore', 'Explorar').description).toBe(ROUTE_DESCRIPTIONS['/explore'])
   })
 
   it('an item or pack page uses its en block and falls back to Portuguese, text by text (site/language.md R10)', () => {
     const item = { ...itemById('superpowers')!, name: 'Nome', what: 'O que faz', sub: 'Resumo' }
-    expect(itemMetadata(marca, { ...item, en: { name: 'Name', what: 'What it does' } })).toMatchObject({ title: 'Name', description: 'What it does' })
-    expect(itemMetadata(marca, { ...item, en: { name: '  ', what: '' } })).toMatchObject({ title: 'Nome', description: 'O que faz' })
-    expect(itemMetadata(marca, { ...item, en: undefined })).toMatchObject({ title: 'Nome', description: 'O que faz' })
+    expect(itemMetadata(brand, { ...item, en: { name: 'Name', what: 'What it does' } })).toMatchObject({ title: 'Name', description: 'What it does' })
+    expect(itemMetadata(brand, { ...item, en: { name: '  ', what: '' } })).toMatchObject({ title: 'Nome', description: 'O que faz' })
+    expect(itemMetadata(brand, { ...item, en: undefined })).toMatchObject({ title: 'Nome', description: 'O que faz' })
     // Without what in either language, the summary: the English one, then the Portuguese one.
-    expect(itemMetadata(marca, { ...item, what: '', en: { sub: 'Summary' } }).description).toBe('Summary')
-    expect(itemMetadata(marca, { ...item, what: '', en: {} }).description).toBe('Resumo')
+    expect(itemMetadata(brand, { ...item, what: '', en: { sub: 'Summary' } }).description).toBe('Summary')
+    expect(itemMetadata(brand, { ...item, what: '', en: {} }).description).toBe('Resumo')
     const pack = { ...packById('agencia')!, name: 'Agência', pitch: 'Chamada', goal: 'Objetivo' }
-    expect(packMetadata(marca, { ...pack, en: { name: 'Agency', pitch: 'Tagline' } })).toMatchObject({ title: 'Agency', description: 'Tagline' })
-    expect(packMetadata(marca, { ...pack, en: { name: 'Agency' } })).toMatchObject({ title: 'Agency', description: 'Chamada' })
-    expect(packMetadata(marca, { ...pack, pitch: '', en: { goal: 'Goal' } })).toMatchObject({ title: 'Agência', description: 'Goal' })
-    expect(packMetadata(marca, { ...pack, en: undefined })).toMatchObject({ title: 'Agência', description: 'Chamada' })
+    expect(packMetadata(brand, { ...pack, en: { name: 'Agency', pitch: 'Tagline' } })).toMatchObject({ title: 'Agency', description: 'Tagline' })
+    expect(packMetadata(brand, { ...pack, en: { name: 'Agency' } })).toMatchObject({ title: 'Agency', description: 'Chamada' })
+    expect(packMetadata(brand, { ...pack, pitch: '', en: { goal: 'Goal' } })).toMatchObject({ title: 'Agência', description: 'Goal' })
+    expect(packMetadata(brand, { ...pack, en: undefined })).toMatchObject({ title: 'Agência', description: 'Chamada' })
   })
 
   it('the sitemap has one entry per item, with the alternates of the page (item-page.md R4)', () => {
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(marca.url, ''))
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(brand.url, ''))
     const items = locs.filter((l) => l.startsWith('/items/'))
     expect(items).toEqual(ITEMS.map((m) => `/items/${m.id}`))
-    for (const m of ITEMS) expect(sitemapAlternates(xml, itemRoute(m.id)), m.id).toEqual(routeMetadata(marca, itemRoute(m.id), m.name).alternates?.languages)
+    for (const m of ITEMS) expect(sitemapAlternates(xml, itemRoute(m.id)), m.id).toEqual(routeMetadata(brand, itemRoute(m.id), m.name).alternates?.languages)
   })
 
   it('a pack page: its name, its tagline, its route as canonical, /og.png and the same alternates as its sitemap entry (pack-page.md R11, R12)', () => {
     const pack = packById('agencia')!
-    const m = packMetadata(marca, pack)
+    const m = packMetadata(brand, pack)
     expect(m.title).toBe(EN.tx(pack, 'name'))
     expect(m.description).toBe(EN.tx(pack, 'pitch'))
     expect(m.alternates?.canonical).toBe('/packs/agencia')
@@ -97,23 +97,23 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
     expect(m.alternates?.languages).toEqual(sitemapAlternates(xml, '/packs/agencia'))
     // The share image is the pack's cover: its own, its theme's, or /og.png without one (pack-cover.md R4).
     expect(m.openGraph).toMatchObject({ url: '/packs/agencia', title: `${EN.tx(pack, 'name')} · Specialist Agent`, description: EN.tx(pack, 'pitch'), images: [pack.cover ?? '/og.png'] })
-    expect(packMetadata(marca, { ...pack, cover: '/covers/agencia.png' }).openGraph).toMatchObject({ images: ['/covers/agencia.png'] })
-    expect(packMetadata(marca, { ...pack, cover: undefined }).openGraph).toMatchObject({ images: ['/og.png'] })
+    expect(packMetadata(brand, { ...pack, cover: '/covers/agencia.png' }).openGraph).toMatchObject({ images: ['/covers/agencia.png'] })
+    expect(packMetadata(brand, { ...pack, cover: undefined }).openGraph).toMatchObject({ images: ['/og.png'] })
     expect(packCover({ cover: '/covers/theme-design.png' })).toBe('/covers/theme-design.png')
     expect(packCover({})).toBe('/og.png')
     // Without a tagline, the goal; a page with its own image passes it.
-    expect(packMetadata(marca, { ...pack, pitch: '', en: { ...pack.en, pitch: '' } }).description).toBe(EN.tx(pack, 'goal'))
-    expect(routeMetadata(marca, '/packs/agencia', pack.name, undefined, '/covers/agencia.png').openGraph).toMatchObject({ images: ['/covers/agencia.png'] })
+    expect(packMetadata(brand, { ...pack, pitch: '', en: { ...pack.en, pitch: '' } }).description).toBe(EN.tx(pack, 'goal'))
+    expect(routeMetadata(brand, '/packs/agencia', pack.name, undefined, '/covers/agencia.png').openGraph).toMatchObject({ images: ['/covers/agencia.png'] })
   })
 
   it('the sitemap has one entry per pack, with the alternates of the page (pack-page.md R12)', () => {
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(marca.url, ''))
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]!.replace(brand.url, ''))
     expect(locs.filter((l) => l.startsWith('/packs/'))).toEqual(PACKS.map((p) => `/packs/${p.id}`))
-    for (const p of PACKS) expect(sitemapAlternates(xml, packRoute(p.id)), p.id).toEqual(packMetadata(marca, p).alternates?.languages)
+    for (const p of PACKS) expect(sitemapAlternates(xml, packRoute(p.id)), p.id).toEqual(packMetadata(brand, p).alternates?.languages)
   })
 
-  it('without marca.url: no canonical, alternates or og:url', () => {
-    const m = routeMetadata({ ...marca, url: '' }, '/packs', 'Packs')
+  it('without brand.url: no canonical, alternates or og:url', () => {
+    const m = routeMetadata({ ...brand, url: '' }, '/packs', 'Packs')
     expect(m.alternates).toBeUndefined()
     expect(m.openGraph?.url).toBeUndefined()
     expect(m.openGraph?.title).toBe('Packs · Specialist Agent')
@@ -122,7 +122,7 @@ describe('routeMetadata (seo.md R3, R6, R7)', () => {
 
 describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20)', () => {
   it('the home page title names the category; every other page is <page> · <brand>', () => {
-    expect(homeTitle(marca)).toBe(`Specialist Agent · ${CATEGORY.en}`)
+    expect(homeTitle(brand)).toBe(`Specialist Agent · ${CATEGORY.en}`)
     expect(CATEGORY.en).toBe('Package manager for AI coding agents')
     expect(CATEGORY.pt).toBe('Gerenciador de pacotes para agentes de IA')
     // The hero eyebrow names it too, in each language (R1).
@@ -136,17 +136,17 @@ describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20
       const d = ROUTE_DESCRIPTIONS[route]
       expect(d, route).toBeTruthy()
       expect(d!.length, route).toBeLessThanOrEqual(160)
-      expect(routeMetadata(marca, route, 'Page').description, route).toBe(d)
+      expect(routeMetadata(brand, route, 'Page').description, route).toBe(d)
     }
     const all = Object.values(ROUTE_DESCRIPTIONS)
     expect(new Set(all).size).toBe(all.length)
     expect(all.join(' ')).not.toMatch(/\b(guarantee|best|#1|number one|rank)/i)
     // A page that passes its own keeps it.
-    expect(routeMetadata(marca, '/explore', 'Explore', 'Own').description).toBe('Own')
+    expect(routeMetadata(brand, '/explore', 'Explore', 'Own').description).toBe('Own')
   })
 
   it('the site JSON-LD: WebSite with the catalog search and the SoftwareApplication, facts only (R4)', () => {
-    const ld = siteJsonLd(marca, 'Howlks/specialist-gerenciador', '3.0.0') as { '@graph': Record<string, unknown>[] }
+    const ld = siteJsonLd(brand, 'Howlks/specialist-gerenciador', '3.0.0') as { '@graph': Record<string, unknown>[] }
     const [site, app] = ld['@graph']
     expect(site).toMatchObject({ '@type': 'WebSite', url: 'https://example.org/', name: 'Specialist Agent', inLanguage: ['en', 'pt-BR'] })
     expect(site!.potentialAction).toEqual({ '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: 'https://example.org/explore?q={search_term_string}' }, 'query-input': 'required name=search_term_string' })
@@ -166,8 +166,8 @@ describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20
     })
     // Nothing made up: no rating, review, download count or award.
     expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|review|interactionStatistic|award|downloads/i)
-    // Without marca.url: the application alone, with no address and no WebSite; without a version, no softwareVersion.
-    const bare = siteJsonLd({ ...marca, url: '' }, 'Howlks/specialist-gerenciador', '') as Record<string, unknown>
+    // Without brand.url: the application alone, with no address and no WebSite; without a version, no softwareVersion.
+    const bare = siteJsonLd({ ...brand, url: '' }, 'Howlks/specialist-gerenciador', '') as Record<string, unknown>
     expect(bare['@type']).toBe('SoftwareApplication')
     expect(bare).not.toHaveProperty('url')
     expect(bare).not.toHaveProperty('softwareVersion')
@@ -182,7 +182,7 @@ describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20
 
   it('an item page: the trail Home, Explore, item and the project with its repository and license (R20)', () => {
     const item = itemById('superpowers')!
-    const ld = itemJsonLd(marca, item) as { '@graph': Record<string, unknown>[] }
+    const ld = itemJsonLd(brand, item) as { '@graph': Record<string, unknown>[] }
     const [trail, code] = ld['@graph']
     expect(trail).toEqual({
       '@type': 'BreadcrumbList',
@@ -194,21 +194,21 @@ describe('category, descriptions and structured data (seo.md R1, R2, R4, R5, R20
     })
     expect(code).toMatchObject({ '@type': 'SoftwareSourceCode', name: EN.name(item), url: 'https://example.org/items/superpowers', codeRepository: `https://github.com/${item.repo}` })
     expect(code!.license).toBe(item.gh.license || undefined)
-    expect((itemJsonLd(marca, { ...item, gh: { ...item.gh, license: null } }) as { '@graph': Record<string, unknown>[] })['@graph'][1]).not.toHaveProperty('license')
-    expect(itemJsonLd({ ...marca, url: '' }, item)).toBeNull()
+    expect((itemJsonLd(brand, { ...item, gh: { ...item.gh, license: null } }) as { '@graph': Record<string, unknown>[] })['@graph'][1]).not.toHaveProperty('license')
+    expect(itemJsonLd({ ...brand, url: '' }, item)).toBeNull()
   })
 
   it('a pack page: the trail Home, Packs, pack and its items as a list; the packs page lists every pack (R20)', () => {
     const pack = packById('agencia')!
     const items = pack.mods.map((id) => itemById(id)!)
-    const ld = packJsonLd(marca, pack, items) as { '@graph': Record<string, unknown>[] }
+    const ld = packJsonLd(brand, pack, items) as { '@graph': Record<string, unknown>[] }
     const [trail, list] = ld['@graph']
     expect((trail!.itemListElement as { item: string }[]).map((x) => x.item)).toEqual(['https://example.org/', 'https://example.org/packs', 'https://example.org/packs/agencia'])
     expect(list).toMatchObject({ '@type': 'ItemList', numberOfItems: items.length })
     expect((list!.itemListElement as { url: string; position: number }[]).map((x) => x.url)).toEqual(items.map((m) => `https://example.org/items/${m.id}`))
-    const all = packsJsonLd(marca, PACKS) as { itemListElement: { url: string }[] }
+    const all = packsJsonLd(brand, PACKS) as { itemListElement: { url: string }[] }
     expect(all.itemListElement.map((x) => x.url)).toEqual(PACKS.map((p) => `https://example.org/packs/${p.id}`))
-    expect(packJsonLd({ ...marca, url: '' }, pack, items)).toBeNull()
-    expect(packsJsonLd({ ...marca, url: '' }, PACKS)).toBeNull()
+    expect(packJsonLd({ ...brand, url: '' }, pack, items)).toBeNull()
+    expect(packsJsonLd({ ...brand, url: '' }, PACKS)).toBeNull()
   })
 })

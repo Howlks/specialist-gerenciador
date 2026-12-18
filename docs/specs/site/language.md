@@ -19,7 +19,7 @@ R6. The PT and EN buttons save the choice in `lang` in the local state and show 
 R7. If the URL already has `?lang=`, the switch updates the parameter. If it does not, the URL does not change.
 R8. `?lang=` alone does not save the choice. It applies to navigation within the site, even after the parameter leaves the URL. On reload without the parameter, the saved language and the automatic one apply.
 R9. The tab title follows the language on every page, also after each navigation.
-R10. Catalog texts in English fall back to Portuguese when a translation is missing. The metadata follows the same rule: an item's or pack's name and description come from its `en` block, text by text, and a newsletter issue's title from `titleEn`, each falling back to the Portuguese one; the description of a page without its own is `marca.sloganEn`, or `marca.slogan` without it.
+R10. Catalog texts in English fall back to Portuguese when a translation is missing. The metadata follows the same rule: an item's or pack's name and description come from its `en` block, text by text, and a newsletter issue's title from `titleEn`, each falling back to the Portuguese one; the description of a page without its own is `brand.sloganEn`, or `brand.slogan` without it.
 R11. Every dictionary key has Portuguese and English.
 R12. The legal pages do not use this mechanism: each language has its own address (see [legal-pages.md](legal-pages.md)).
 R13. Dates and relative dates use the build time during hydration and the real time afterwards.

@@ -9,6 +9,6 @@ import { response } from '@/features/files/public-files'
 export const dynamic = 'force-static'
 
 export function GET() {
-  const { marca } = publicConfig()
-  return response(changesFeedXml(marca.url, marca.nome, changes, ITEMS.map((item) => item.id)), 'application/rss+xml; charset=utf-8')
+  const { brand } = publicConfig()
+  return response(changesFeedXml(brand.url, brand.name, changes, ITEMS.map((item) => item.id)), 'application/rss+xml; charset=utf-8')
 }

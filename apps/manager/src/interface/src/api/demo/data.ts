@@ -143,9 +143,9 @@ export const demoCommunity = (): CommunityFeed => ({
 })
 
 export const demoFeed = (lang: Lang): Feed => ({
-  versao: 1,
-  afiliados: { aviso: 'Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.', avisoEn: 'Affiliate link: Specialist Agent may earn a commission at no extra cost to you.', nuvem: { nome: 'RunPod', url: 'https://www.runpod.io' } },
-  apoio: {},
+  version: 1,
+  affiliates: { notice: 'Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.', noticeEn: 'Affiliate link: Specialist Agent may earn a commission at no extra cost to you.', cloud: { name: 'RunPod', url: 'https://www.runpod.io' } },
+  funding: {},
   // Sample counts for the sidebar's GitHub link (community.md R11).
   github: { repo: 'Howlks/specialist-gerenciador', stars: 1234, forks: 56 },
 })

@@ -14,14 +14,14 @@ const git = (args, cwd = ROOT) => execFileSync("git", args, { cwd, stdio: ["igno
 
 /**
  * What stops the publish, or null. The same check as the "Publish site" Action: the four files exist, and CNAME is
- * not empty, because the site is only published to its own domain (marca.url). An empty CNAME on gh-pages would drop
+ * not empty, because the site is only published to its own domain (brand.url). An empty CNAME on gh-pages would drop
  * the custom domain; it only comes out empty for serving on the computer or on *.github.io.
  */
 export function checkExport(site) {
   for (const f of ["index.html", "CNAME", ".nojekyll", "catalog.json"]) {
     if (!existsSync(join(site, f))) return `Falta apps/web/out/${f}. Rode npm run build antes.`;
   }
-  if (statSync(join(site, "CNAME")).size === 0) return "apps/web/out/CNAME is empty: the site is only published to its own domain (marca.url in data/config.json).";
+  if (statSync(join(site, "CNAME")).size === 0) return "apps/web/out/CNAME is empty: the site is only published to its own domain (brand.url in data/config.json).";
   return null;
 }
 

@@ -104,7 +104,7 @@ describe('how it works: ask your AI (R19)', () => {
 
 describe('how it works: support banner (home-page.md R22)', () => {
   it('with a way to support set, the banner is on "Como funciona" and not on the home page', () => {
-    const config = buildPublicConfig({ apoio: { githubSponsors: 'x' } }, { versao: '3.2.0' })
+    const config = buildPublicConfig({ funding: { githubSponsors: 'x' } }, { versao: '3.2.0' })
     const how = render(<Providers config={config}><HowItWorks /></Providers>)
     expect(screen.getByText('Gostou do Specialist Agent?')).toBeTruthy()
     how.unmount()
@@ -266,7 +266,7 @@ describe('home: example conversation', () => {
 
 describe('home: three steps', () => {
   it('install command (at #instalar, the manager update address), the PC and the connector command (cmd /c on Windows, at #connect)', () => {
-    const { container } = render(<Providers config={buildPublicConfig({ app: { agente: AGENT } }, { versao: '3.2.0' })}><Steps /></Providers>)
+    const { container } = render(<Providers config={buildPublicConfig({ app: { agent: AGENT } }, { versao: '3.2.0' })}><Steps /></Providers>)
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Passo 1: Instale o Specialist Agent',
       'Passo 2: Confira o seu PC',

@@ -163,7 +163,7 @@ describe('agent files written through a temporary file and a rename', () => {
     writeFileSync(current, '{"versao":"3.2.0"}\n')
     const pkg = createTgz({ 'package/dist/specialist-agent.mjs': 'export {}', 'package/package.json': '{"version":"3.3.0"}' })
     const url = 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.3.0/specialist-agent-3.3.0.tgz'
-    const feed = { app: { versao: '3.3.0', agente: { url, sha256: sha256(pkg) } } }
+    const feed = { app: { version: '3.3.0', agent: { url, sha256: sha256(pkg) } } }
     const fakeFetch = (async (u: string) => (String(u).endsWith('app.json') ? new Response(JSON.stringify(feed)) : new Response(pkg, { headers: { 'content-length': String(pkg.length) } }))) as unknown as typeof fetch
     let busy = false
     const a = createSelfUpdate({ version: '3.2.0', dir, auto: () => false, fetch: fakeFetch, emit: () => undefined, log: createLog({ dir: null }), restart: () => undefined, busy: () => busy })

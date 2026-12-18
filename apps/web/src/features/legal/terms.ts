@@ -19,7 +19,7 @@ ${sale ? "<li>You have 7 days from the purchase to cancel and get your money bac
 </ul>`,
 };
 
-// How the project is funded: names only the support channels turned on in `apoio`.
+// How the project is funded: names only the support channels turned on in `funding`.
 const funding = {
   pt: (names: string) =>
     names
@@ -42,9 +42,9 @@ const donationRules = {
 export function termsPage(ctx: LegalContext): GeneratedPage {
   const { cfg } = ctx;
   const lang = language(ctx);
-  const n = esc(cfg.marca.nome);
+  const n = esc(cfg.brand.name);
   const host = esc(siteHost(cfg));
-  const repo = `https://github.com/${esc(normalizeRepo(cfg.comunidade?.repositorio))}`;
+  const repo = `https://github.com/${esc(normalizeRepo(cfg.community?.repository))}`;
   const sale = hasSale(ctx);
   const courses = studentAreaOn(cfg) || sale ? termsCourses[lang](sale) : "";
   const names = supportNames(cfg, lang);
@@ -152,6 +152,6 @@ ${donations}${courses}
 <h2 id="contato">12. Contato</h2>
 <p>Responsável: ${responsibleParty(cfg, lang)}. Fale com a gente ${contactPhrase(cfg, lang, "em")}.</p>`;
   const title = lang === "en" ? "Terms of use" : "Termos de uso";
-  const description = lang === "en" ? `Terms of use for ${cfg.marca.nome}.` : `Termos de uso do ${cfg.marca.nome}.`;
+  const description = lang === "en" ? `Terms of use for ${cfg.brand.name}.` : `Termos de uso do ${cfg.brand.name}.`;
   return { title, description, body: renumber(body) };
 }

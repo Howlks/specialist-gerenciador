@@ -32,8 +32,8 @@ const file = join(ROOT, "data/config.json");
 const config = JSON.parse(readFileSync(file, "utf8"));
 config.app = {
   ...(config.app || {}),
-  versao,
-  agente: { url: `https://github.com/${repo}/releases/download/${tag}/${basename(pkg)}`, sha256 },
+  version: versao,
+  agent: { url: `https://github.com/${repo}/releases/download/${tag}/${basename(pkg)}`, sha256 },
 };
 writeFileSync(file, JSON.stringify(config, null, 1) + "\n");
 console.log(`Agente ${versao} ligado em data/config.json (sha256 ${sha256.slice(0, 12)}...).`);

@@ -15,7 +15,7 @@ function OpenManager({ ids }: { ids: readonly string[] }) {
   const T = useT()
   const { app } = useConfig()
   const { tryOpen, failure, opening } = useOneClick()
-  const href = ids.length ? (ids.length > 30 ? setupLink(ids, app.porta) : installLink(ids, app.porta)) : managerAddress(app.porta)
+  const href = ids.length ? (ids.length > 30 ? setupLink(ids, app.port) : installLink(ids, app.port)) : managerAddress(app.port)
   return (
     <div className={s.have}>
       <span className="lbl">{T.t('app.haveQ')}</span>

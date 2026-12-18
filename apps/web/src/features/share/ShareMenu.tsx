@@ -29,11 +29,11 @@ export const shareUrl = (site: string, path: string) => `${String(site || '').re
 
 export function ShareMenu({ path, name }: { path: string; name: string }) {
   const T = useT()
-  const { marca } = useConfig()
+  const { brand } = useConfig()
   const notify = useToast()
   const ref = useRef<HTMLDetailsElement>(null)
-  const url = shareUrl(marca.url, path)
-  const text = T.t('share.text', { x: name, brand: marca.nome })
+  const url = shareUrl(brand.url, path)
+  const text = T.t('share.text', { x: name, brand: brand.name })
   // Esc and a click outside close the menu, and Esc gives the focus back to the button (R4).
   useEffect(() => {
     const el = ref.current

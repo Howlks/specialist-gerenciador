@@ -10,12 +10,12 @@ import { REDIRECTS, type OldRoute } from '@/lib/redirects'
 export const redirectScript = (to: string) => `location.replace(${JSON.stringify(to)}+location.search+location.hash)`
 
 export function redirectMetadata(from: OldRoute): Metadata {
-  const { marca } = publicConfig()
+  const { brand } = publicConfig()
   return {
-    title: `Página movida · Page moved · ${marca.nome}`,
+    title: `Página movida · Page moved · ${brand.name}`,
     robots: { index: false, follow: true },
-    // Absolute through the layout's metadataBase; without marca.url there is no canonical, as on the other pages.
-    alternates: marca.url ? { canonical: REDIRECTS[from] } : undefined,
+    // Absolute through the layout's metadataBase; without brand.url there is no canonical, as on the other pages.
+    alternates: brand.url ? { canonical: REDIRECTS[from] } : undefined,
   }
 }
 

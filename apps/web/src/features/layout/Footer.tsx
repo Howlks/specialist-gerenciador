@@ -17,7 +17,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
   const config = useConfig()
   const { open } = useWindows()
   const hasApp = useHasApp()
-  const slogan = (T.en && config.marca.sloganEn) || config.marca.slogan
+  const slogan = (T.en && config.brand.sloganEn) || config.brand.slogan
   return (
     <footer className={`${s.footer} gutter`}>
       <div className="wrap">
@@ -57,7 +57,7 @@ export function Footer({ newsletter = false }: { newsletter?: boolean }) {
         <div className={s.legal}>
           <span>{T.t('foot.legal', { date: T.data(CATALOG.updatedAt) })}</span>
           <span>{T.t('foot.owners')}</span>
-          {config.afiliados.amazonTag && <span>{T.t('foot.amazon')}</span>}
+          {config.affiliates.amazonTag && <span>{T.t('foot.amazon')}</span>}
         </div>
       </div>
     </footer>

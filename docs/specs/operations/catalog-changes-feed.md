@@ -20,7 +20,7 @@ R8. It runs in "Update catalog", after the security read and before the catalog 
 **The feed**
 R9. `/feed.xml` is RSS 2.0, built at site build time from `data/changes.json` (`changesFeedXml`): channel title `<marca> · Mudanças no catálogo`, link `<url>/explore`, `atom:link` `rel="self"` to `<url>/feed.xml`, language `pt-BR`, and the newest entry's date as the channel `pubDate` and `lastBuildDate`, so the same data gives the same file.
 R10. Up to the 50 newest entries, one `<item>` each: the title in Portuguese and English, the link `<url>/items/<id>` (`<url>/explore` for a removed item, and for any entry of an item that is no longer in the catalog being built, since its page is gone), a `guid` with `isPermaLink="false"` made of the date, the kind, the id and the new values, `pubDate` at 12:00 UTC of the entry's date, the kind as `category`, and a description in Portuguese and English. The seal shows with the site's names (Analisado, Revise antes, Risco · Analyzed, Review first, Risk) and the version as the first 7 characters of the commit.
-R11. An entry with an unknown kind, an id outside the item id format (`core/catalog-format.md` R6) or a date outside `AAAA-MM-DD` is skipped. Every text is escaped for XML. Without `marca.url`, the links are paths.
+R11. An entry with an unknown kind, an id outside the item id format (`core/catalog-format.md` R6) or a date outside `AAAA-MM-DD` is skipped. Every text is escaped for XML. Without `brand.url`, the links are paths.
 R12. Every page of the `(site)` group has `<link rel="alternate" type="application/rss+xml" href="/feed.xml">` in its head (`site/seo.md` R18).
 R13. No text of the feed says "seguro", "segura", "safe" or "secure".
 
@@ -37,7 +37,7 @@ R13. No text of the feed says "seguro", "segura", "safe" or "secure".
 ## Tests
 
 - `tests/test-changes.mjs` — the snapshot of an item, each kind of entry, no entry for a version change alone or the first release, no rewrite when only the order changes, the order and the cut at 200, the first run without entries, no rewrite without a change, the stored name of a removed item, both entries for an archived item, invalid JSON stopping the script (R1 to R7)
-- `apps/web/test/changes-feed.test.ts` — the channel and its dates, the 50 newest, link, guid and description of each kind, the Explore link for an item that left the catalog, the seal names, the malformed entries skipped, the escaping, paths without `marca.url`, no "seguro" (R9 to R11, R13); the route equal to the builder; the `alternate` link in the `(site)` layout (R12)
+- `apps/web/test/changes-feed.test.ts` — the channel and its dates, the 50 newest, link, guid and description of each kind, the Explore link for an item that left the catalog, the seal names, the malformed entries skipped, the escaping, paths without `brand.url`, no "seguro" (R9 to R11, R13); the route equal to the builder; the `alternate` link in the `(site)` layout (R12)
 - `tests/test-workflows.mjs` — the two workflows run `scripts/changes.mjs` and commit `data/changes.json` (R8)
 
 ## Known failures

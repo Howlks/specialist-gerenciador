@@ -7,7 +7,7 @@ import s from './not-found.module.css'
 import { CSP_SITE } from '@/lib/csp'
 import { publicConfig } from '@/lib/data.server'
 
-export const metadata: Metadata = { title: `Página não encontrada · Page not found · ${publicConfig().marca.nome}` }
+export const metadata: Metadata = { title: `Página não encontrada · Page not found · ${publicConfig().brand.name}` }
 
 export default function GlobalNotFound() {
   return (

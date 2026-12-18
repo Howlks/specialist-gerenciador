@@ -136,7 +136,7 @@ describe('the projects and packs (R16 to R18)', () => {
   })
 
   it('No seu GitHub, sem pedido de autoria: the owner\'s unclaimed items, each with Reivindicar filled with its /items/<id> address', () => {
-    author(buildPublicConfig({ marca: { url: 'https://example.org/' } }))
+    author(buildPublicConfig({ brand: { url: 'https://example.org/' } }))
     type('ana-dev')
     const list = within(listUnder('No seu GitHub, sem pedido de autoria'))
     expect(list.getByRole('link', { name: PT.name(C!) }).getAttribute('href')).toBe(`/items/${C!.id}`)
@@ -150,7 +150,7 @@ describe('the projects and packs (R16 to R18)', () => {
     expect(list.getAllByRole('link', { name: /^Reivindicar/ })).toHaveLength(1)
   })
 
-  it('without marca.url the claim link uses the public site address', () => {
+  it('without brand.url the claim link uses the public site address', () => {
     author()
     type('ana-dev')
     const claim = screen.getByRole('link', { name: `Reivindicar: ${PT.name(C!)}` })
@@ -210,7 +210,7 @@ describe('the public numbers (R19)', () => {
 
 describe('visits from the site: the Traffic guide (R20)', () => {
   it('each project links to its Traffic page; the guide says where, who sees it, the 14 days and top 10, and that we count nothing', () => {
-    author(buildPublicConfig({ marca: { url: 'https://example.org' } }))
+    author(buildPublicConfig({ brand: { url: 'https://example.org' } }))
     type('ana-dev')
     const traffic = screen.getByRole('link', { name: 'Ver o Traffic no GitHub: ana-dev/alpha' })
     expect(traffic.getAttribute('href')).toBe('https://github.com/ana-dev/alpha/graphs/traffic')

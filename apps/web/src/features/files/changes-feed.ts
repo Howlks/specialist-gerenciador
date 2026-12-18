@@ -73,7 +73,7 @@ function guid(e: ChangeEntry): string {
 }
 
 /**
- * The feed: up to the 50 newest entries. Without `marca.url`, links are paths (R11). With `currentIds`, the ids of the
+ * The feed: up to the 50 newest entries. Without `brand.url`, links are paths (R11). With `currentIds`, the ids of the
  * catalog being built, an entry of an item that is no longer there links to Explore, since its page is gone (R10).
  */
 export function changesFeedXml(url: string, brand: string, raw: unknown, currentIds?: Iterable<string>): string {

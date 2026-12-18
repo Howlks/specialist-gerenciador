@@ -9,7 +9,7 @@ import { PackPage } from '@/features/packs/PackPage'
 import { shareLinks, shareUrl } from '@/features/share/ShareMenu'
 import { Providers } from './support'
 
-const config = buildPublicConfig({ marca: { nome: 'SA', url: 'https://site.example/' } })
+const config = buildPublicConfig({ brand: { name: 'SA', url: 'https://site.example/' } })
 const itemPage = () => render(<Providers config={config}><ItemPage id="superpowers" /></Providers>)
 const summary = () => screen.getByText('Compartilhar').closest('summary')!
 const details = () => summary().parentElement as HTMLDetailsElement

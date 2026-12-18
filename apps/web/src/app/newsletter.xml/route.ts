@@ -8,6 +8,6 @@ import { response } from '@/features/files/public-files'
 export const dynamic = 'force-static'
 
 export function GET() {
-  const { marca } = publicConfig()
-  return response(newsletterFeedXml(marca.url, marca.nome, NEWSLETTERS), 'application/rss+xml; charset=utf-8')
+  const { brand } = publicConfig()
+  return response(newsletterFeedXml(brand.url, brand.name, NEWSLETTERS), 'application/rss+xml; charset=utf-8')
 }

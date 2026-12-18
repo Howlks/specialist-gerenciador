@@ -19,7 +19,7 @@ function sealOf(item, s, { seguranca, revisao, estatisticas, limite }) {
   // Every item, of any kind, takes its repository's record: the released commit's code findings, or the newest
   // reading's while none is released, with today's package findings (catalog-security R13, R20).
   const conteudo = shouldScan(item) ? sealContent(raw) : null;
-  const security = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), limiteEstrelas: limite });
+  const security = buildSecurity({ item, stats: s, conteudo, revisao: revisao[item.id] || null, hoje: Date.parse(estatisticas.atualizadoEm) || Date.now(), starThreshold: limite });
   security.checkedAt = security.checkedAt || estatisticas.atualizadoEm || null;
   security.findings = security.findings.map(({ trecho, linha, ...a }) => a);
   return security;
@@ -41,7 +41,7 @@ function gateRisk(item) {
 // `covers` is what readCovers found in apps/web/public/covers; without it, no pack gets a cover (pack-cover R3).
 // `added` is data/added.json; an id it does not have yet takes `today` (catalog-added-date R6).
 export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca = readIfExists("security.json", { conteudo: {} }), revisao = readIfExists("security-review.json", {}), covers, added = readIfExists("added.json", {}), today = new Date().toISOString().slice(0, 10) }) {
-  const limite = config.curadoria?.limiteEstrelas ?? 500;
+  const limite = config.curation?.starThreshold ?? 500;
   // `tok` comes only from the scan of the item's repository (catalog-security R28) and `trending` only from the weekly
   // stats run (catalog-format R22); one written by hand is dropped. `toolsTok` comes only from the listed tools
   // (connector-tools R4); the list itself passes through as it is. `videoQuery` is curation only (catalog-format R4).
@@ -88,11 +88,11 @@ export function buildPublicCatalog({ catalogo, estatisticas, config, seguranca =
     return { ...p, ...(cover ? { cover } : {}), added: addedDay(added, "packs", p.id, today) };
   };
   return {
-    name: config.marca.nome,
-    site: config.marca.url || null,
+    name: config.brand.name,
+    site: config.brand.url || null,
     version: catalogo.version,
     updatedAt: estatisticas.atualizadoEm,
-    starThreshold: config.curadoria?.limiteEstrelas ?? 500,
+    starThreshold: config.curation?.starThreshold ?? 500,
     categories: catalogo.categories,
     kinds: catalogo.kinds,
     environments: catalogo.environments,

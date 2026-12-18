@@ -39,7 +39,7 @@ function readBranch(run) {
   const show = (file) => JSON.parse(run("git", ["show", `origin/${BRANCH}:${file}`]));
   const { version } = show("package.json");
   const { name } = show("packages/cli/package.json");
-  const site = String(show("data/config.json").marca?.url || "").replace(/\/+$/, "");
+  const site = String(show("data/config.json").brand?.url || "").replace(/\/+$/, "");
   if (!version || !name || !site) throw new Error("no version, package name or site address on the branch");
   return { version, name, site };
 }
@@ -64,7 +64,7 @@ export async function checkVersions({ run = exec, f = globalThis.fetch } = {}) {
   const targets = [
     ["npm", `https://registry.npmjs.org/${branch.name}/latest`, (j) => j.version],
     // `?v=` asks past the copy of the previous version that the site's cache may still hold.
-    ["site", `${branch.site}/app.json?v=${branch.version}`, (j) => j.app?.versao],
+    ["site", `${branch.site}/app.json?v=${branch.version}`, (j) => j.app?.version],
   ];
   const read = await Promise.all(targets.map(([, url, pick]) => readVersion(url, pick, f).then((v) => ({ v }), (e) => ({ e }))));
   const lines = [`${label("v3")}${branch.version}`];

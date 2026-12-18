@@ -42,7 +42,7 @@ export const titleLang = (issue: IssueSummary, en: boolean): 'pt-BR' | undefined
 /**
  * Where a link of the body goes (R5): `path` for an address of this site, which the page follows in the same tab;
  * `href` for any other https address, which opens in a new tab; null for anything else, which shows as text.
- * `site` is `marca.url`; without it every link goes out.
+ * `site` is `brand.url`; without it every link goes out.
  */
 export function linkTarget(href: string, site: string): { path: string } | { href: string } | null {
   if (!href.startsWith('https://')) return null

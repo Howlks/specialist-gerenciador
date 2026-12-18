@@ -50,8 +50,8 @@ describe('community showcase (scripts/community.mjs)', () => {
     expect(issueCode('(SA-abc)')).toBe('SA-abc')
   })
   it('repository from the config or the default', () => {
-    expect(repository({ comunidade: { repositorio: '' } })).toBe('Howlks/specialist-gerenciador')
-    expect(repository({ comunidade: { repositorio: 'https://github.com/fulano/x' } })).toBe('fulano/x')
+    expect(repository({ community: { repository: '' } })).toBe('Howlks/specialist-gerenciador')
+    expect(repository({ community: { repository: 'https://github.com/fulano/x' } })).toBe('fulano/x')
   })
   it('an edit after approval, by someone who did not approve, removes the pack from the showcase until it is approved again', () => {
     const aprovacao = { em: '2026-11-02T10:00:00Z', por: 'curadora' }

@@ -46,8 +46,8 @@ describe('setup codes', () => {
     expect(setupLink(['ollama'], 47821)).toMatch(/^http:\/\/127\.0\.0\.1:47821\/\?codigo=SA-[\w-]+$/)
     expect(decodeCore(new URL(setupLink(['ollama', 'comfyui'], 47821)).searchParams.get('codigo'))).toEqual(['ollama', 'comfyui'])
   })
-  it('the config has no code prefix: a custom marca.prefixoCodigo is ignored (setup-code-and-sharing R1)', () => {
-    expect(buildPublicConfig({ marca: { prefixoCodigo: 'XYZ' } }).marca).not.toHaveProperty('prefixoCodigo')
+  it('the config has no code prefix: a custom brand.prefixoCodigo is ignored (setup-code-and-sharing R1)', () => {
+    expect(buildPublicConfig({ brand: { prefixoCodigo: 'XYZ' } }).brand).not.toHaveProperty('prefixoCodigo')
     expect(managerAddress(47822)).toBe('http://127.0.0.1:47822/')
   })
 })
@@ -57,7 +57,7 @@ describe('Pix', () => {
     expect(crc16('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***6304')).toBe('1D3D')
   })
   it('well-formed copy-and-paste code, without accents and with the right CRC', () => {
-    const pix = pixPayload({ chave: 'teste@exemplo.com', nome: 'Fulana Júlia', cidade: 'Sao Paulo' })
+    const pix = pixPayload({ key: 'teste@exemplo.com', name: 'Fulana Júlia', city: 'Sao Paulo' })
     expect(pix.startsWith('000201')).toBe(true)
     expect(pix).toContain('br.gov.bcb.pix')
     expect(pix).toContain('FULANA JULIA')
@@ -268,8 +268,8 @@ describe('Explore, setup and security', () => {
     expect(hashRoute('#qualquer')).toBe('')
   })
   it('published agent and the install command for each system', () => {
-    expect(hasAgent({ agente: { url: '' } })).toBe(false)
-    expect(hasAgent({ agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz' } })).toBe(true)
+    expect(hasAgent({ agent: { url: '' } })).toBe(false)
+    expect(hasAgent({ agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz' } })).toBe(true)
     expect(installCommand('win', 'https://specialistagent.com.br/')).toBe('irm https://specialistagent.com.br/install.ps1 | iex')
     expect(installCommand('mac', 'https://specialistagent.com.br')).toBe('curl -fsSL https://specialistagent.com.br/install.sh | sh')
   })

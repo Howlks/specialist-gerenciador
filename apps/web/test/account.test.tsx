@@ -11,7 +11,7 @@ import { ItemMarks } from '@/features/installed/ItemMarks'
 import { useToast } from '@/components/Toast'
 import { PT, Providers } from './support'
 
-const config = buildPublicConfig({ conta: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
+const config = buildPublicConfig({ account: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
 const remote = {
   versao: 1,
   atualizadoEm: '2026-11-01T10:00:00.000Z',

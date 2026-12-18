@@ -28,7 +28,7 @@ function fakeWindow() {
 }
 
 /** The config with the agent published (R1). */
-const WITH_AGENT = buildPublicConfig({ app: { versao: '3.2.0', agente: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
+const WITH_AGENT = buildPublicConfig({ app: { version: '3.2.0', agent: { url: 'https://github.com/HerbertJulio/specialist-agent/releases/download/v3.2.0/specialist-agent-3.2.0.tgz', sha256: 'a'.repeat(64) } } })
 
 describe('site links', () => {
   it('the whole pack goes as a combo, a large list as an SA- code, and the agent accepts both', () => {

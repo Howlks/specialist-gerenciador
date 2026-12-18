@@ -33,7 +33,7 @@ function dialogs(): () => void {
   }
 }
 
-const withSupport = buildPublicConfig({ apoio: { githubSponsors: 'fulano' }, conta: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } }, {}, { stars: 1284, forks: 97 })
+const withSupport = buildPublicConfig({ funding: { githubSponsors: 'fulano' }, account: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } }, {}, { stars: 1284, forks: 97 })
 
 /** The text on screen: without what only screen readers get. */
 function seen(el: Element): string {

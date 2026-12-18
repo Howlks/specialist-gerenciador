@@ -1,85 +1,85 @@
 {
- "marca": {
-  "nome": "Specialist Agent",
+ "brand": {
+  "name": "Specialist Agent",
   "slogan": "Gerenciador de pacotes para agentes de IA, grátis e de código aberto: packs de skills, plugins, MCP e mods para Claude Code, Cursor e Codex, instalados de uma vez.",
   "url": "https://specialistagent.com.br"
  },
- "responsavel": {
-  "nome": "Herbert Vicente Cotta Julio",
+ "owner": {
+  "name": "Herbert Vicente Cotta Julio",
   "cnpj": "",
   "email": "hello@howlks.com"
  },
- "curadoria": {
-  "limiteEstrelas": 500,
-  "limiteTamanhoKb": 1000000
+ "curation": {
+  "starThreshold": 500,
+  "sizeLimitKb": 1000000
  },
- "apoio": {
+ "funding": {
   "githubSponsors": "HerbertJulio",
   "pix": {
-   "chave": "hvcotta@gmail.com",
-   "nome": "Herbert V Cotta Julio",
-   "cidade": ""
+   "key": "hvcotta@gmail.com",
+   "name": "Herbert V Cotta Julio",
+   "city": ""
   },
-  "outros": []
+  "others": []
  },
  "pro": {
-  "ligado": false
+  "enabled": false
  },
- "afiliados": {
-  "aviso": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
-  "nuvem": {
-   "nome": "RunPod",
+ "affiliates": {
+  "notice": "Link de afiliado: o Specialist Agent pode ganhar uma comissão, sem custo extra para você.",
+  "cloud": {
+   "name": "RunPod",
    "url": ""
   },
   "amazonTag": "",
-  "lojaPecas": {
-   "nome": "",
+  "partsStore": {
+   "name": "",
    "url": ""
   }
  },
- "comunidade": {
-  "repositorio": "",
+ "community": {
+  "repository": "",
   "tips": true,
   "discord": "",
   "giscus": {
    "repo": "Howlks/specialist-gerenciador",
    "repoId": "R_kgDORV50oA",
-   "categoria": "Packs",
-   "categoriaId": "DIC_kwDORV50oM4DMnDF"
+   "category": "Packs",
+   "categoryId": "DIC_kwDORV50oM4DMnDF"
   }
  },
  "analytics": "",
  "analyticsToken": "",
  "app": {
-  "versao": "3.59.2",
-  "agente": {
+  "version": "3.59.2",
+  "agent": {
    "url": "https://github.com/HerbertJulio/specialist-agent/releases/download/v3.59.2/specialist-agent-3.59.2.tgz",
    "sha256": "db20fde6bf67a3e152fb707c7f993a1d0617c68a52683324a664c1ad3ef572a6"
   },
-  "porta": 47821,
+  "port": 47821,
   "videoThumbnails": false,
   "marketplaceOpen": true
  },
- "conta": {
+ "account": {
   "googleClientIdWeb": "906855993915-eigr5hadevv8fovidh7uest791b9v3es.apps.googleusercontent.com",
   "googleClientIdDesktop": "906855993915-paolmupkca2941qmvtv6sl465u6nfn9e.apps.googleusercontent.com",
   "googlePickerAppId": "906855993915"
  },
- "cursos": {
-  "mostrar": false,
+ "courses": {
+  "show": false,
   "supabaseUrl": "",
   "supabaseAnonKey": "",
   "login": [
    "google"
   ],
   "bucket": "cursos",
-  "listaEspera": ""
+  "waitlist": ""
  },
  "help": {
   "url": ""
  },
  "en": {
   "slogan": "Free, open source package manager for AI coding agents: packs of skills, plugins, MCP servers and mods for Claude Code, Cursor and Codex, installed in one go.",
-  "avisoAfiliado": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."
+  "affiliateNotice": "Affiliate link: Specialist Agent may earn a commission at no extra cost to you."
  }
 }

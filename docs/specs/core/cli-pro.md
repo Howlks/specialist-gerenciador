@@ -4,11 +4,11 @@
 
 ## What it does
 
-`specialist-agent pro install` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet. Pro is off in the published package (`pro.ligado: false` and an empty `githubSponsors` in `data/config.json`, so `pro install` stops with "ainda não abriu"); only `SPECIALIST_PRO_REPO` turns it on. It stays off until the private repository has at least one pack and the Sponsors account is approved.
+`specialist-agent pro install` downloads packs from a private repository and copies agents and skills into the open project. The code exists and is turned off: the command without an argument says that Pro has not opened yet. Pro is off in the published package (`pro.enabled: false` and an empty `githubSponsors` in `data/config.json`, so `pro install` stops with "ainda não abriu"); only `SPECIALIST_PRO_REPO` turns it on. It stays off until the private repository has at least one pack and the Sponsors account is approved.
 
 ## Rules
 
-R1. The repository owner is decided at build time: it only exists when `pro.ligado` is `true` and `apoio.githubSponsors` is a valid account in `data/config.json`.
+R1. The repository owner is decided at build time: it only exists when `pro.enabled` is `true` and `funding.githubSponsors` is a valid account in `data/config.json`.
 R2. The repository is `<dono>/specialist-agent-pro`. The variable `SPECIALIST_PRO_REPO` (`dono/repositorio`) overrides it.
 R3. `pro` without an argument: shows "ainda não disponível", the support link and exits with 0.
 R4. `pro <anything else>`: usage message and exit 1.

@@ -63,7 +63,7 @@ test("the live pages are every page.tsx of the legal and redirect groups, nested
 });
 
 /** A small exported site, with the files the real export has. */
-function fakeRepository({ ligada = true, config = { marca: { nome: "Specialist Agent" }, responsavel: { email: "hello@x.example" } } } = {}) {
+function fakeRepository({ ligada = true, config = { brand: { name: "Specialist Agent" }, owner: { email: "hello@x.example" } } } = {}) {
   const root = mkdtempSync(join(tmpdir(), "sa-maintenance-"));
   const write = (p, text) => {
     mkdirSync(dirname(join(root, p)), { recursive: true });

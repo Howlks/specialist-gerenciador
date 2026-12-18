@@ -174,7 +174,7 @@ export const validDate = (d: string | undefined) => {
   return !Number.isNaN(t) && t <= Date.now() + 24 * 60 * 60 * 1000
 }
 
-const EMPTY_FEED: Feed = { versao: 1, afiliados: {}, apoio: {}, app: {} }
+const EMPTY_FEED: Feed = { version: 1, affiliates: {}, funding: {}, app: {} }
 
 const isText = (v: unknown): v is string => typeof v === 'string'
 const isWebUrl = (v: unknown): v is string => {
@@ -189,36 +189,36 @@ const isWebUrl = (v: unknown): v is string => {
 
 /**
  * The feed fields the window turns into text and links, only with the expected type: the affiliate offer only with an
- * http(s) address (a `javascript:` one would become a link), its texts only as text, `cursos` only as `true`. The rest of the
+ * http(s) address (a `javascript:` one would become a link), its texts only as text, `courses` only as `true`. The rest of the
  * feed is kept as it came.
  */
 export function sanitizeFeed(f: Feed): Feed {
   let changed = false
   const drop = () => (changed = true)
-  const a = f.afiliados as unknown
-  let afiliados = f.afiliados
+  const a = f.affiliates as unknown
+  let affiliates = f.affiliates
   if (a !== undefined) {
-    if (!a || typeof a !== 'object' || Array.isArray(a)) afiliados = (drop(), {})
+    if (!a || typeof a !== 'object' || Array.isArray(a)) affiliates = (drop(), {})
     else {
       const copy = { ...(a as Record<string, unknown>) }
-      for (const k of ['aviso', 'avisoEn']) if (k in copy && !isText(copy[k])) (drop(), delete copy[k])
-      if ('nuvem' in copy) {
-        const n = copy.nuvem as Record<string, unknown> | null
-        if (!n || typeof n !== 'object' || !isWebUrl(n.url)) (drop(), delete copy.nuvem)
-        else if ('nome' in n && !isText(n.nome)) copy.nuvem = (drop(), { url: n.url })
+      for (const k of ['notice', 'noticeEn']) if (k in copy && !isText(copy[k])) (drop(), delete copy[k])
+      if ('cloud' in copy) {
+        const n = copy.cloud as Record<string, unknown> | null
+        if (!n || typeof n !== 'object' || !isWebUrl(n.url)) (drop(), delete copy.cloud)
+        else if ('name' in n && !isText(n.name)) copy.cloud = (drop(), { url: n.url })
       }
-      afiliados = copy as Feed['afiliados']
+      affiliates = copy as Feed['affiliates']
     }
   }
-  const badCourses = f.cursos !== undefined && f.cursos !== true
+  const badCourses = f.courses !== undefined && f.courses !== true
   const app = f.app as unknown
   const badThumbs = !!app && typeof app === 'object' && 'videoThumbnails' in app && (app as { videoThumbnails?: unknown }).videoThumbnails !== true
   // The feed's `github` through the core's rule (readGithubCounts): `repo` only as `owner/name`, counts only as whole numbers of 0 or more.
   const github = f.github === undefined ? undefined : (readGithubCounts(f.github) ?? undefined)
   const badGithub = f.github !== undefined && JSON.stringify(github) !== JSON.stringify(f.github)
   if (!changed && !badCourses && !badThumbs && !badGithub) return f
-  const out: Feed = { ...f, afiliados }
-  if (badCourses) delete out.cursos
+  const out: Feed = { ...f, affiliates }
+  if (badCourses) delete out.courses
   if (badGithub) {
     // The repository link and its counts (community.md R10, R11): only `owner/name`, counts only as whole numbers of 0 or more.
     if (github) out.github = github
@@ -236,8 +236,8 @@ export function sanitizeFeed(f: Feed): Feed {
 export function loadFeed(ctx: Pick<Ctx, 'feedCache'>, bundled: Feed | null = typeof __SA_FEED__ === 'undefined' ? null : __SA_FEED__): Feed {
   let cached = readJson<Feed | null>(ctx.feedCache, null)
   // A cache with an unreadable or future date would block every update: discards it.
-  if (cached && (typeof cached !== 'object' || !validDate(cached.geradoEm))) cached = null
-  if (cached && bundled) return sanitizeFeed(Date.parse(cached.geradoEm || '') >= Date.parse(bundled.geradoEm || '') ? cached : bundled)
+  if (cached && (typeof cached !== 'object' || !validDate(cached.generatedAt))) cached = null
+  if (cached && bundled) return sanitizeFeed(Date.parse(cached.generatedAt || '') >= Date.parse(bundled.generatedAt || '') ? cached : bundled)
   return sanitizeFeed(cached || bundled || EMPTY_FEED)
 }
 
@@ -248,9 +248,9 @@ export async function refreshFeed(ctx: Pick<Ctx, 'feedCache'>, site: string | un
     const res = await fetchImpl(siteFile(site, 'app.json'), { signal: AbortSignal.timeout(15000) })
     if (!res.ok) return null
     const raw = (await res.json()) as Feed
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.versao !== 1) return null
-    const generatedAt = Date.parse(raw.geradoEm || '')
-    if (current?.geradoEm && validDate(current.geradoEm) && !(generatedAt > Date.parse(current.geradoEm))) return null
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.version !== 1) return null
+    const generatedAt = Date.parse(raw.generatedAt || '')
+    if (current?.generatedAt && validDate(current.generatedAt) && !(generatedAt > Date.parse(current.generatedAt))) return null
     if (generatedAt > Date.now() + 24 * 60 * 60 * 1000) return null
     const feed = sanitizeFeed(raw)
     writeJson(ctx.feedCache, feed)

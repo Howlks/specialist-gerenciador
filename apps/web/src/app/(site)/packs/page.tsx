@@ -3,12 +3,12 @@ import { PACKS } from '@/lib/catalog'
 import { publicConfig } from '@/lib/data.server'
 import { jsonLd, packsJsonLd, pageTitle, routeMetadata } from '@/lib/seo'
 
-const marca = publicConfig().marca
+const brand = publicConfig().brand
 
-export const metadata = routeMetadata(marca, '/packs', pageTitle('nav.packs'))
+export const metadata = routeMetadata(brand, '/packs', pageTitle('nav.packs'))
 
 // Every official pack as a list, for search engines and AI assistants (site/seo.md R20).
-const data = packsJsonLd(marca, PACKS)
+const data = packsJsonLd(brand, PACKS)
 
 export default function Page() {
   return (

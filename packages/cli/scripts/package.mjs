@@ -49,9 +49,9 @@ const nodeBuild = await build({
   legalComments: 'none',
   logLevel: 'warning',
   define: {
-    __SA_GOOGLE_CLIENT_ID__: JSON.stringify(String(config.conta?.googleClientIdDesktop || '')),
+    __SA_GOOGLE_CLIENT_ID__: JSON.stringify(String(config.account?.googleClientIdDesktop || '')),
     __SA_GOOGLE_SECRET__: JSON.stringify(String(process.env.SA_GOOGLE_DESKTOP_SECRET || '')),
-    // Pro only opens with pro.ligado = true; its repository lives in the sponsored account (apoio.githubSponsors).
+    // Pro only opens with pro.enabled = true; its repository lives in the sponsored account (funding.githubSponsors).
     // Filling in Sponsors only to receive donations does not turn Pro on.
     __SA_SPONSORS__: JSON.stringify(proOwner(config)),
     // Affiliates, support and courses for the first use without internet (the agent downloads the new feed later).

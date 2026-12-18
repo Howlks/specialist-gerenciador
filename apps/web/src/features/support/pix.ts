@@ -2,9 +2,9 @@
 import { withoutAccents } from '@/lib/format'
 
 export interface PixKey {
-  chave: string
-  nome?: string
-  cidade?: string
+  key: string
+  name?: string
+  city?: string
 }
 
 const field = (id: string, v: string) => id + String(v.length).padStart(2, '0') + v
@@ -30,9 +30,9 @@ const clean = (s: string | undefined, n: number) =>
     .trim()
 
 export function pixPayload(p: PixKey): string {
-  const account = field('00', 'br.gov.bcb.pix') + field('01', String(p.chave).trim())
+  const account = field('00', 'br.gov.bcb.pix') + field('01', String(p.key).trim())
   const base =
     field('00', '01') + field('26', account) + field('52', '0000') + field('53', '986') + field('58', 'BR') +
-    field('59', clean(p.nome, 25) || 'APOIO') + field('60', clean(p.cidade, 15) || 'BRASIL') + field('62', field('05', '***')) + '6304'
+    field('59', clean(p.name, 25) || 'APOIO') + field('60', clean(p.city, 15) || 'BRASIL') + field('62', field('05', '***')) + '6304'
   return base + crc16(base)
 }

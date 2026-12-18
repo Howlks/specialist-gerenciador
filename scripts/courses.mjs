@@ -120,33 +120,33 @@ export function checkCoursesConfig(cfg) {
   const url = text(c.supabaseUrl).replace(/\/+$/, "");
   const key = text(c.supabaseAnonKey);
   if (/^sb_secret_/.test(key) || keyRole(key) === "service_role")
-    errors.push("cursos.supabaseAnonKey: essa é a chave secreta (service_role). Ela dá acesso total ao banco e nunca pode ir para o site. Use a chave publishable (sb_publishable_...) ou a anon.");
+    errors.push("courses.supabaseAnonKey: essa é a chave secreta (service_role). Ela dá acesso total ao banco e nunca pode ir para o site. Use a chave publishable (sb_publishable_...) ou a anon.");
   if (url && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url))
-    errors.push('cursos.supabaseUrl: use o endereço do projeto, como "https://abcd.supabase.co", sem nada depois.');
-  if (url && !key) errors.push("cursos.supabaseAnonKey: falta a chave publishable do projeto.");
-  if (key && !url) errors.push("cursos.supabaseUrl: falta o endereço do projeto.");
-  if (text(c.listaEspera) && !linkHttps(c.listaEspera)) errors.push("cursos.listaEspera: o link do formulário precisa começar com https://");
-  if (text(c.bucket) && !/^[a-z0-9][a-z0-9_.-]*$/.test(text(c.bucket))) errors.push("cursos.bucket: use só letras minúsculas, números, ponto, hífen e sublinhado.");
+    errors.push('courses.supabaseUrl: use o endereço do projeto, como "https://abcd.supabase.co", sem nada depois.');
+  if (url && !key) errors.push("courses.supabaseAnonKey: falta a chave publishable do projeto.");
+  if (key && !url) errors.push("courses.supabaseUrl: falta o endereço do projeto.");
+  if (text(c.waitlist) && !linkHttps(c.waitlist)) errors.push("courses.waitlist: o link do formulário precisa começar com https://");
+  if (text(c.bucket) && !/^[a-z0-9][a-z0-9_.-]*$/.test(text(c.bucket))) errors.push("courses.bucket: use só letras minúsculas, números, ponto, hífen e sublinhado.");
   if (c.login !== undefined && (!Array.isArray(c.login) || !c.login.length || c.login.some((x) => x !== "google" && x !== "email")))
-    errors.push('cursos.login: use ["google"], ["email"] ou ["google", "email"].');
+    errors.push('courses.login: use ["google"], ["email"] ou ["google", "email"].');
   return errors;
 }
 
 /**
- * Selling needs a company: with no `responsavel.cnpj`, the project is kept by a private individual and everything it
+ * Selling needs a company: with no `owner.cnpj`, the project is kept by a private individual and everything it
  * receives is a donation (site/legal-pages.md R28). A course with a purchase link or Pro turned on (access in exchange
  * for a sponsorship) stops the build until the CNPJ is in the config.
  */
 export function checkSalesConfig(config, cursos) {
   const cfg = config && typeof config === "object" ? config : {};
-  const cnpj = typeof cfg.responsavel?.cnpj === "string" ? cfg.responsavel.cnpj.trim() : "";
+  const cnpj = typeof cfg.owner?.cnpj === "string" ? cfg.owner.cnpj.trim() : "";
   if (cnpj) return [];
   const list = cursos && Array.isArray(cursos.cursos) ? cursos.cursos : [];
   const errors = [];
   for (const c of list)
     if (c && typeof c.checkout === "string" && c.checkout.trim())
-      errors.push(`course ${c.id || "?"}: a purchase link (checkout) needs responsavel.cnpj in data/config.json. Until there is a company, the project only takes donations.`);
-  if (cfg.pro && cfg.pro.ligado === true)
-    errors.push("pro.ligado: Pro gives access in exchange for a sponsorship, which is a sale, so it needs responsavel.cnpj in data/config.json. Until there is a company, keep it false.");
+      errors.push(`course ${c.id || "?"}: a purchase link (checkout) needs owner.cnpj in data/config.json. Until there is a company, the project only takes donations.`);
+  if (cfg.pro && cfg.pro.enabled === true)
+    errors.push("pro.enabled: Pro gives access in exchange for a sponsorship, which is a sale, so it needs owner.cnpj in data/config.json. Until there is a company, keep it false.");
   return errors;
 }

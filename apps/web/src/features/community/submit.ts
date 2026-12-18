@@ -13,7 +13,7 @@ export function submitPackUrl(repo: string, codigo: string, names: readonly stri
   return `https://github.com/${normalizeRepo(repo)}/issues/new?${q}`
 }
 
-/** The site's address (`marca.url`), without the final slash; the public site when it is empty. */
+/** The site's address (`brand.url`), without the final slash; the public site when it is empty. */
 export const siteBase = (site: string): string => (site || 'https://specialistagent.com.br').replace(/\/+$/, '')
 
 /**

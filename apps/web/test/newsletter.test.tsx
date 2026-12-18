@@ -19,7 +19,7 @@ import { NewsletterList } from '@/features/newsletter/NewsletterList'
 import { EN, PT, Providers } from './support'
 
 const SITE = 'https://site.example'
-const config = buildPublicConfig({ marca: { nome: 'SA', url: SITE } })
+const config = buildPublicConfig({ brand: { name: 'SA', url: SITE } })
 
 const W51: NewsletterIssue = { week: '2026-W51', title: 'A mais nova', titleEn: 'The newest', blocks: [{ type: 'paragraph', content: [{ text: 'Texto.' }] }] }
 const W50: NewsletterIssue = {
@@ -75,7 +75,7 @@ vi.mock('@/lib/newsletter.server', () => ({
 }))
 vi.mock('@/lib/data.server', async () => {
   const { buildPublicConfig: build } = await import('@/lib/config')
-  return { publicConfig: () => build({ marca: { nome: 'SA', url: 'https://site.example' } }) }
+  return { publicConfig: () => build({ brand: { name: 'SA', url: 'https://site.example' } }) }
 })
 
 const english = () => act(() => changeState((s) => ({ ...s, lang: 'en' })))
@@ -326,7 +326,7 @@ describe('the route that serves both (R1 to R3, R7)', () => {
     expect(list.openGraph).toMatchObject({ title: 'Newsletter · SA', url: '/newsletter', description: list.description })
     expect(list.robots).toBeUndefined()
     const issue = await generateMetadata(params('2026-W50'))
-    expect(issue).toEqual(newsletterMetadata(config.marca, W50))
+    expect(issue).toEqual(newsletterMetadata(config.brand, W50))
     expect(newsletterRoute('2026-W50')).toBe('/newsletter/2026-W50')
     expect(issue.title).toBe('Seals of the week')
     expect(issue.description).toBe('Newsletter for week 50 of 2026.')

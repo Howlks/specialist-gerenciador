@@ -22,7 +22,7 @@ import { base as managerBaseEn } from '../../manager/src/interface/src/i18n/en/b
 import { sync as managerSyncEn } from '../../manager/src/interface/src/i18n/en/sync'
 import { EN, PT, Providers } from './support'
 
-const config = buildPublicConfig({ conta: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
+const config = buildPublicConfig({ account: { googleClientIdWeb: 'teste.apps.googleusercontent.com' } })
 const ANA = { id: '42', email: 'ana@exemplo.com', nome: 'Ana' }
 const AT = '2026-11-01T10:00:00.000Z'
 

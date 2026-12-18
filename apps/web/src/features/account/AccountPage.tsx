@@ -27,14 +27,14 @@ const SETUP_SHOWN = 6
 
 export function AccountPage() {
   const T = useT()
-  const { conta } = useConfig()
+  const config = useConfig()
   const mounted = useMounted()
   const account = useAccount()
   let body: ReactNode
   // The subtitle lists what the signed-in account brings together: only with the sections (R4).
   let signedIn = false
   // Without the client ID, the account does not exist on this site (R2).
-  if (!conta.googleClientIdWeb) body = <Off />
+  if (!config.account.googleClientIdWeb) body = <Off />
   // The generated HTML and the hydration: the account is read only in the browser.
   else if (!mounted || !account.enabled) body = <p className="note" role="status">{T.t('account.loading')}</p>
   else if (!account.user) body = <SignedOut signIn={account.signIn} />

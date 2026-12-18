@@ -20,7 +20,7 @@ R8. The showcase is on `/packs` and on `/community`, with all of its packs, only
 R9. With no pack, `/community` shows the invitation to send the first pack ("Mostre o seu setup", [community-hub.md](community-hub.md) R4) and, as its main action, the "Enviar meu pack" ("Submit my pack") button in the primary style; `/packs` shows nothing of the community.
 R10. "Enviar meu pack" ("Submit my pack") opens a new issue with the `pack.yml` template, the setup code and the item names filled in.
 R11. With an empty setup, the button warns ("Adicione alguns itens antes de enviar.", "Add some items before submitting.") and goes to `/explore`.
-R12. The issue repository comes from `comunidade.repositorio` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
+R12. The issue repository comes from `community.repository` in the config. It strips `.git` and trailing slashes, and accepts `dono/repo` or `https://github.com/dono/repo`. Empty or outside that format falls back to `Howlks/specialist-gerenciador`.
 R13. Per-item comments use giscus (see [item-drawer.md](item-drawer.md)).
 R14. A pack number that is not a number becomes 0. With number 0, the card key becomes the url.
 R15. With packs in the showcase, the "Enviar meu pack" ("Submit my pack") button and the note appear below the grid.

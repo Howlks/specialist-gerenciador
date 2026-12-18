@@ -20,14 +20,14 @@ type System = 'win' | 'mac' | 'linux'
 export function InstallCommand({ compact }: { compact?: boolean }) {
   const T = useT()
   const notify = useToast()
-  const { marca } = useConfig()
+  const { brand } = useConfig()
   const { pc } = useAppState()
   const mounted = useMounted()
   const [chosen, setChosen] = useState<System | null>(null)
   const field = useRef<HTMLPreElement>(null)
   const browser = mounted ? browserSystem() : ''
   const os = chosen || commandSystem(pc.os, browser)
-  const command = installCommand(os, marca.url)
+  const command = installCommand(os, brand.url)
   const copyCommand = async () => {
     const r = await copy(command, field.current)
     notify(T.t(r === 'ok' ? 'app.copied' : 'app.copyManual'))

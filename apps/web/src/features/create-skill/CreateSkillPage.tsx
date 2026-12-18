@@ -42,7 +42,7 @@ const code = (text: string) => <code className={s.cmd}>{text}</code>
 
 export function CreateSkillPage() {
   const T = useT()
-  const { comunidade } = useConfig()
+  const { community } = useConfig()
   const [form, setForm] = useState<Record<AnswerField, string>>({ name: '', description: '', steps: '', examples: '' })
   const [touched, setTouched] = useState<Partial<Record<AnswerField, boolean>>>({})
   const [manual, setManual] = useState(false)
@@ -147,7 +147,7 @@ export function CreateSkillPage() {
         </ol>
         {text && !hidden && (
           <div className={s.row}>
-            <Button href={suggestProjectUrl(comunidade.repositorio, answers)} external rel="noopener noreferrer" icon="github">
+            <Button href={suggestProjectUrl(community.repository, answers)} external rel="noopener noreferrer" icon="github">
               {T.t('cs.suggest')}
             </Button>
             <p className="note">{T.t('cs.suggestNote')}</p>

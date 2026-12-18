@@ -14,7 +14,7 @@ export function feedHashProblem(out) {
   } catch {
     return "o app.json exportado não é um JSON válido";
   }
-  const expected = feed?.catalogo?.sha256;
+  const expected = feed?.catalog?.sha256;
   if (expected === served) return null;
   return typeof expected === "string" ? `o sha256 do catálogo no app.json (${expected}) não é o do catalog.json exportado (${served})` : "o app.json exportado não traz o sha256 do catálogo";
 }

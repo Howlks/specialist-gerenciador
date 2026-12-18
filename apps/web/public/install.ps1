@@ -101,13 +101,13 @@ function Install-SpecialistAgent {
     } else {
       Diga 'Baixando o agente...' 'Downloading the agent...'
       $app = (Invoke-RestMethod -Uri "$site/app.json" -UseBasicParsing).app
-      $url = [string]$app.agente.url
-      $sha = [string]$app.agente.sha256
-      if ([string]$app.versao -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $url -cnotmatch '^https://github\.com/(Howlks/specialist-gerenciador|HerbertJulio/specialist-agent)/releases/download/v[0-9]+\.[0-9]+\.[0-9]+/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$' -or $sha -cnotmatch '^[0-9a-f]{64}$') {
+      $url = [string]$app.agent.url
+      $sha = [string]$app.agent.sha256
+      if ([string]$app.version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $url -cnotmatch '^https://github\.com/(Howlks/specialist-gerenciador|HerbertJulio/specialist-agent)/releases/download/v[0-9]+\.[0-9]+\.[0-9]+/[A-Za-z0-9][A-Za-z0-9._-]*\.tgz$' -or $sha -cnotmatch '^[0-9a-f]{64}$') {
         Erro 'O site ainda n\u00e3o publicou o pacote do agente. Tente de novo em alguns minutos.' 'The website has not published the agent package yet. Try again in a few minutes.'
         return $false
       }
-      $versaoApp = [string]$app.versao
+      $versaoApp = [string]$app.version
       $pacote = Join-Path $tmp 'pacote.tgz'
       Invoke-WebRequest -Uri $url -OutFile $pacote -UseBasicParsing
       if ((Get-FileHash -LiteralPath $pacote -Algorithm SHA256).Hash.ToLower() -cne $sha) {

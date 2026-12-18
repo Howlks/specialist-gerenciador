@@ -230,7 +230,7 @@ export function run({ root = ROOT, env = process.env, log = console.log, warn = 
   }
   // A config read failure must not break the build: the notice goes out with the default brand and no contact line.
   const siteConfig = readJson(join(root, "data", "config.json"));
-  const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.marca?.nome, email: siteConfig.responsavel?.email });
+  const page = noticePage({ texto: config.texto, textoEn: config.textoEn, marca: siteConfig.brand?.name, email: siteConfig.owner?.email });
   const kept = livePages(join(root, "apps", "web", "src", "app"));
   if (config.previewHash !== undefined && !isPreviewHash(config.previewHash)) warn(`data/maintenance.json: "previewHash" must be 64 lowercase hex; the pages are replaced by the notice, with no preview.`);
   const gate = isPreviewHash(config.previewHash);
