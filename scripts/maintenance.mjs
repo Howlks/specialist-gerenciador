@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Site maintenance mode. With "enabled": true in data/maintenance.json and MANUTENCAO=1 in the environment, replaces
+// Site maintenance mode. With "enabled": true in data/maintenance.json and SA_MAINTENANCE=1 in the environment, replaces
 // the pages of the exported site (apps/web/out) with a maintenance notice in Portuguese and English. The legal pages
 // (terms, privacy, transparency, security, in both languages) stay live. What the manager and the installers read
 // stays the same: app.json, catalog.json, courses.json, install.sh and install.ps1; robots.txt and
 // .well-known/security.txt stay too. sitemap.xml keeps only the pages that stay live, and the navigation data
 // (*.txt) of the replaced pages is deleted, so their real content does not leak.
-// The build step of "Publish site" sets MANUTENCAO=1; "Validate", the tests of "Release" and a local build do not.
-// To publish in maintenance from your computer: MANUTENCAO=1 npm run build && npm run publish-site.
+// The build step of "Publish site" sets SA_MAINTENANCE=1; "Validate", the tests of "Release" and a local build do not.
+// To publish in maintenance from your computer: SA_MAINTENANCE=1 npm run build && npm run publish-site.
 // With "previewHash" (the SHA-256 of a preview key, 64 hex) the pages are not replaced: each one gets a gate that sends
 // visitors to /maintenance.html and shows the real page only to a browser that opened the site once with
 // ?preview=<key> (docs/specs/site/maintenance-mode.md R14 to R19). The key itself is never in the repository.
@@ -57,8 +57,8 @@ export function withGate(html, hash) {
   return m ? html.slice(0, m.index + m[0].length) + snippet + html.slice(m.index + m[0].length) : snippet + html;
 }
 
-/** The mode acts only when enabled is the boolean true and the publish step asked for it (MANUTENCAO=1). */
-export const shouldApply = (config, env) => config?.enabled === true && env?.MANUTENCAO === "1";
+/** The mode acts only when enabled is the boolean true and the publish step asked for it (SA_MAINTENANCE=1). */
+export const shouldApply = (config, env) => config?.enabled === true && env?.SA_MAINTENANCE === "1";
 
 const escapeText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 

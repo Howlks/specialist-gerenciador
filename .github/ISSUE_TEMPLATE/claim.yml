@@ -30,7 +30,7 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: prova
+    id: proof
     attributes:
       label: "Proof · Prova"
       options:
@@ -39,7 +39,7 @@ body:
     validations:
       required: true
   - type: checkboxes
-    id: regras
+    id: rules
     attributes:
       label: Rules · Regras
       description: "See CONTRIBUTING.md. · Veja o CONTRIBUTING.md."

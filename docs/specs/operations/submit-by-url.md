@@ -33,7 +33,7 @@ R12. Repository text (README, plugin or GitHub `description`, `trecho`) never go
 **Comment and Action**
 R13. One comment per issue, from `github-actions[bot]`, with the marker `<!-- proposta-de-ficha -->` on the first line. A new reading edits that comment and does not create another. Fixed text, English first and Portuguese after (`AGENTS.md`), with the date (`AAAA-MM-DD`), the commit read and the notice "Rascunho: quem decide é a curadoria."
 R14. The proposal does not write to `data/`, does not change labels, does not open a pull request, does not close the issue and does not keep the submitter's data outside the issue. The `i` command only shows as text: nothing is installed. Going into the catalog follows `curation-and-discovery.md` R16 and R17, through a commit by a person. The reading does not go to `data/security.json`: the item only enters the daily round after it goes into the catalog.
-R15. `.github/workflows/propor-projeto.yml` runs on `issues` (`opened`, `edited`, and `labeled` when the label added is `curation` or `curadoria`) and on "Run workflow" with the issue number. The issue needs the `curation` label (or `curadoria`, its name before the rename). The issue event only runs with `SA_AUTOMACAO=ligada`; "Run workflow" always runs, and the script then reads the issue by its number and checks the label. Permissions `contents: read` and `issues: write`, 10-minute limit, one concurrency group per issue that cancels the previous reading.
+R15. `.github/workflows/propose-project.yml` runs on `issues` (`opened`, `edited`, and `labeled` when the label added is `curation` or `curadoria`) and on "Run workflow" with the issue number. The issue needs the `curation` label (or `curadoria`, its name before the rename). The issue event only runs with `SA_AUTOMATION=on`; "Run workflow" always runs, and the script then reads the issue by its number and checks the label. Permissions `contents: read` and `issues: write`, 10-minute limit, one concurrency group per issue that cancels the previous reading.
 R16. The issue body enters the script through an environment variable, never pasted into the command (like `community-showcase.md` R14); the title is not read. The workflow checks out the default branch, and nothing from the read repository is executed.
 R17. `npm run propose -- <endereço>` prints the comment (R13) without creating or editing anything and only writes to the temporary folder, deleted at the end. `GITHUB_TOKEN` is optional. A rejected address (R2) exits with 1; the other cases, with 0.
 
@@ -47,7 +47,7 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - `scripts/security.mjs:57` — `scanRepo` (exported, with `base` and the clone's commit) also returns `caminhos`, every path of the tree, and `manifestos`, the `.mcp.json` and `plugin.json` read plus the root `.claude-plugin/marketplace.json`, read only for detection (R4, R6, R9); the daily record does not keep them
 - `scripts/security-rules.mjs:211` — `IGNORE`, already exported (R6); `buildSecurity` with `outsideCatalog` (R9)
 - `scripts/github.mjs:130-131` — `comments` and `updateComment`, the robot's one comment (R13)
-- `.github/workflows/propor-projeto.yml` — the Action (R15, R16)
+- `.github/workflows/propose-project.yml` — the Action (R15, R16)
 - `.github/ISSUE_TEMPLATE/suggest-project.yml:9` — the "Repository · Repositório" label is the key of R1; the description states the format of R2 and that a robot comments
 - `package.json:22` — `propose` script; the test is found by the `npm test` pattern
 - `docs/CURATION.md` and `CONTRIBUTING.md` — the suggestion gets the reading
@@ -70,6 +70,6 @@ R19. No AI model writes the comment, and the Action uses no provider key. The ca
 - R17: an unexpected error (git missing, for example) also exits with 1, and any value of `SA_NO_NET` skips the packages, as in `scripts/security.mjs`.
 - Not read or detected: a `SKILL.md` above 300 KB, a skill without `SKILL.md`, a command or agent outside `commands/` and `agents/`, a connector that is only an `npx` package without `.mcp.json`, a marketplace other than the root one, and a marketplace's remote `source`.
 - Outside this spec: a button on the site that opens the issue already filled with the URL, as `site/community.md` R10 does with the pack. No owning spec yet; it is the first to write after this one.
-- Outside this spec: the same reading on the weekly candidate list (`.github/workflows/descobrir-projetos.yml:34-42`). No owning spec yet; it comes after the button.
+- Outside this spec: the same reading on the weekly candidate list (`.github/workflows/discover-projects.yml:34-42`). No owning spec yet; it comes after the button.
 - Outside this spec: a folder URL (`/tree/<ref>/<pasta>`) of a monorepo, which needs resolving the `ref` and limiting the reading to the folder; another host (GitLab, Codeberg) and `.zip`; a whole pack by URL. No owning spec yet.
 - Outside this spec: the Action opening a pull request with the card. It will not be done: it takes human review out of the path (R14).

@@ -34,7 +34,7 @@ R15. Creators: "Criadores que mostram os itens" ("Creators who show the items"),
 - `packages/core/src/discussions.ts:19` — `DISCUSSION_CATEGORIES`; `:56` — `matchDiscussionSlugs`; `:68` — `readDiscussionSlugs`; `:79` — `categoryNameById` (R6, R14)
 - `scripts/data.mjs:182` — `discussionInfo` (R14)
 - `apps/web/src/lib/config.ts:123` — `giscus`, the category name the build read (R14)
-- `.github/workflows/publicar-site.yml` — `GITHUB_TOKEN` and `discussions: read` for the build (R14)
+- `.github/workflows/publish-site.yml` — `GITHUB_TOKEN` and `discussions: read` for the build (R14)
 - `apps/web/src/features/community/data.ts:14` — `avatarSrc`, the avatar size (R10)
 - `apps/web/src/lib/config.ts:143` — `discordInvite` (R7)
 - `apps/web/src/features/layout/Header.tsx:25` — `ROUTES` (R2)

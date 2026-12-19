@@ -37,7 +37,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 
 - `data/profiles.json` and `scripts/profiles.mjs` (new) — curated profiles and the build check; `scripts/data.mjs:278` — `checkProfiles`, after the public catalog (R1, R2)
 - `packages/core/src/profile-showcase.ts` (new) — `PROFILE_TASKS`, `curatedProfileProblems`, `readCuratedProfiles`, `profileImportCommand`, `profileTaskOfTheme` and the re-exported `profilePreview` (R1, R2, R11 to R14, R19)
-- `.github/ISSUE_TEMPLATE/profile.yml` (new) and `.github/workflows/comunidade.yml:27` and `:37` — form, filter by label and `profile` label (R3, R4)
+- `.github/ISSUE_TEMPLATE/profile.yml` (new) and `.github/workflows/community.yml:27` and `:37` — form, filter by label and `profile` label (R3, R4)
 - `scripts/community.mjs:56` — `buildCommunity`; `:71` — query with `reactions`; `:121` — `searchIssues` (R4 to R9)
 - `apps/web/src/app/(site)/profiles/page.tsx` and `apps/web/src/features/profiles/` (new) — page, data, card, preview and chips (R10 to R15); `packages/core/src/community.ts:36` — `readCommunityPacks`, model for the check (R11)
 - `apps/web/src/features/community/submit.ts:11` — `submitProfileUrl` next to `submitPackUrl` (R10, with R3)
@@ -55,7 +55,7 @@ R19. In "Ache o seu pack" ("Find your pack"), a result with a pack of theme `des
 ## Known failures
 
 - The five curated profiles are a draft made from the catalog: the owner still has to approve their items. `data` and `writing` have few items in today's categories (only `docs`: `anthropic-skills`, `anythingllm`, `graphify`, the last two programs), so they lean on `anthropic-skills`, `supabase-mcp`, `context7` and memory items.
-- Community profiles do not exist yet: the query and the filter only look at `pack` (`scripts/community.mjs:129`, `.github/workflows/comunidade.yml:27`), `data/community.json` has no `perfis`, and the empty state has no "Enviar meu perfil" button until R3 (PR 2).
+- Community profiles do not exist yet: the query and the filter only look at `pack` (`scripts/community.mjs:129`, `.github/workflows/community.yml:27`), `data/community.json` has no `perfis`, and the empty state has no "Enviar meu perfil" button until R3 (PR 2).
 - Only part of the catalog has `tok`: the security scan of 2026-12-09 filled it for the items whose plugin or skills are in the clone (`operations/catalog-security.md` Known failures lists the kinds that get none). A profile made only of the others still says "sem estimativa".
 - A curated item that the security scan later marks `risk` stops the data build (R2) until the profile is changed. This is on purpose, so a curated profile never hands over a `risk` item, but it ties the daily data run to the curation.
 - suspected: GitHub reactions get inflated by new accounts and count the author's own; R15 only warns that it does not prove use, and the number has no minimum account age.

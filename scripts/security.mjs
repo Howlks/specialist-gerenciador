@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Daily scan of the code of every catalog item's repository, of any kind.
 // Usage: node scripts/security.mjs              (only what changed since last time)
-//      node scripts/security.mjs --forcar     (scans everything again)
-//      node scripts/security.mjs --so a,b     (only these ids)
-//      node scripts/security.mjs --falhar-em-risco   (does not write; exits with an error if any item ends up at risk)
+//      node scripts/security.mjs --force     (scans everything again)
+//      node scripts/security.mjs --only a,b     (only these ids)
+//      node scripts/security.mjs --fail-on-risk   (does not write; exits with an error if any item ends up at risk)
 // Downloads only the small text files (shallow clone), looks for dangerous patterns and saves to data/security.json (with the clone's commit, 30 days of history and the released commit).
 // The packages each item runs through npx or uvx are checked every time in the registry (npm, PyPI) and in the OSV vulnerability database:
 // a package can become dangerous without the repository changing. SA_NO_NET=1 skips this part.
@@ -251,8 +251,8 @@ function readJsonOr(file, fallback) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const force = args.includes("--forcar");
-  const only = args.includes("--so") ? new Set(args[args.indexOf("--so") + 1].split(",")) : null;
+  const force = args.includes("--force");
+  const only = args.includes("--only") ? new Set(args[args.indexOf("--only") + 1].split(",")) : null;
   const catalog = JSON.parse(readFileSync(join(ROOT, "data", "catalog.json"), "utf8"));
   const data = readJsonOr(FILE, { version: 1, repos: {} });
   data.repos = data.repos || {};
@@ -304,7 +304,7 @@ async function main() {
   data.repos = released.repos;
   for (const line of released.log) console.log(line);
   if (!process.env.SA_NO_NET) await checkCatalogPackages(catalog, data, only, today);
-  if (args.includes("--falhar-em-risco")) return check(catalog, data);
+  if (args.includes("--fail-on-risk")) return check(catalog, data);
   // A released commit that just moved gets the summary of what changed against the previous one (R27).
   for (const line of await addChangeSummaries(data.repos, { today })) console.log(line);
   data.updatedAt = today;

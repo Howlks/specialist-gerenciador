@@ -6,7 +6,7 @@ name: Numbers dashboard · Painel de números
 # It installs nothing: scripts/numbers.mjs uses only Node. The bot pushes straight to the branch, like the other data
 # robots. It runs one at a time with "Update catalog" and "Catalog security" (same concurrency group); the rebase before
 # the push covers the robots of the other groups (docs/specs/operations/numbers-dashboard.md).
-# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: push, schedule and events only run with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   schedule:
@@ -17,13 +17,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: catalogo
+  group: catalog
   cancel-in-progress: false
 
 jobs:
   numbers:
     name: Gather the numbers · Juntar os números
-    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,11 +47,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(numbers): add the week's numbers"
           # Another robot or a merge may have pushed meanwhile: rebase on the branch first, and try once more if the push fails.
-          for tentativa in 1 2; do
+          for attempt in 1 2; do
             if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
-            echo "The push failed (attempt $tentativa)."
+            echo "The push failed (attempt $attempt)."
           done
           exit 1

@@ -26,7 +26,7 @@ R7. The page is in the `(site)` group, with its canonical and alternates (`site/
 
 ## Tests
 
-- `apps/web/test/create-skill.test.tsx` — R2: the preview is the core's `buildSkill` to the character, blank lines dropped, `manual`; R5: the download's name and its address decoded back to the same text; R3: no field marked before typing, the status counting, a bad name with `aria-invalid` and `aria-describedby`, the description's limit; R5: U+202E as `?`, no download and no form link, the reason; the install lines; R4: the note and the `skill validate` command, no "seguro"; R6: the steps, the form link in a new tab parsed with `new URL` (host, path, template, title, `motivo`), the note that nothing is sent, the `skill publish` command; no `fetch`; R7: the title, `SITE_ROUTES`, the sitemap and the footer link.
+- `apps/web/test/create-skill.test.tsx` — R2: the preview is the core's `buildSkill` to the character, blank lines dropped, `manual`; R5: the download's name and its address decoded back to the same text; R3: no field marked before typing, the status counting, a bad name with `aria-invalid` and `aria-describedby`, the description's limit; R5: U+202E as `?`, no download and no form link, the reason; the install lines; R4: the note and the `skill validate` command, no "seguro"; R6: the steps, the form link in a new tab parsed with `new URL` (host, path, template, title, `reason`), the note that nothing is sent, the `skill publish` command; no `fetch`; R7: the title, `SITE_ROUTES`, the sitemap and the footer link.
 - `apps/web/test/routes.test.ts` — the route in the `(site)` group; `apps/web/test/seo.test.ts` — its canonical and alternates; `apps/web/test/texts.test.ts` — every `cs.*` key in both languages.
 
 ## Known failures

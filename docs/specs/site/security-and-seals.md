@@ -67,4 +67,4 @@ R23. A finding shows as in R8 and R17: the text, the file, the package and up to
 - No test: R5 (`noteEn`, the security page link), R7 (drop), R17 and R18.
 
 ## Known failures
-- Waits on the owner: the scheduled daily check only runs with the repository variable `SA_AUTOMACAO=ligada` (`.github/workflows/seguranca.yml:49`, `operations/gates-and-secrets.md`). Until it is turned on, the "todo dia" (every day) of the pages does not hold.
+- Waits on the owner: the scheduled daily check only runs with the repository variable `SA_AUTOMATION=on` (`.github/workflows/catalog-security.yml:49`, `operations/gates-and-secrets.md`). Until it is turned on, the "todo dia" (every day) of the pages does not hold.

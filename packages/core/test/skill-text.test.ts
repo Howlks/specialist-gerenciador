@@ -23,7 +23,7 @@ describe('R17: publishing a skill', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({
       template: 'suggest-project.yml',
       title: 'Project · Projeto: pdf-tools',
-      motivo: 'Extracts text and tables from PDF files. Use when the user mentions a PDF.',
+      reason: 'Extracts text and tables from PDF files. Use when the user mentions a PDF.',
     })
   })
 
@@ -37,8 +37,8 @@ describe('R17: publishing a skill', () => {
   it('a name or description with & and # stays inside its own field', () => {
     const url = new URL(suggestProjectUrl('a/b', { name: 'x', description: 'one & two #three ?four=5' }))
     expect(url.hash).toBe('')
-    expect(url.searchParams.get('motivo')).toBe('one & two #three ?four=5')
-    expect([...url.searchParams.keys()]).toEqual(['template', 'title', 'motivo'])
+    expect(url.searchParams.get('reason')).toBe('one & two #three ?four=5')
+    expect([...url.searchParams.keys()]).toEqual(['template', 'title', 'reason'])
   })
 
   it('the fixed steps, in order', () => {

@@ -5,7 +5,7 @@ Instale, atualize, ligue e desligue skills, plugins, servidores MCP, mods e apps
 
 <p align="center">
 <a href="https://www.npmjs.com/package/specialist-agent"><img src="https://img.shields.io/npm/v/specialist-agent?label=npm" alt="versão no npm"></a>
-<a href="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml"><img src="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validar.yml/badge.svg?branch=v3" alt="Validar"></a>
+<a href="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validate.yml"><img src="https://github.com/Howlks/specialist-gerenciador/actions/workflows/validate.yml/badge.svg?branch=v3" alt="Validar"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue" alt="Código: MIT"></a>
 <a href="LICENSE-CONTENT.md"><img src="https://img.shields.io/badge/catalog-CC%20BY%204.0-lightgrey" alt="Catálogo: CC BY 4.0"></a>
 </p>
@@ -110,7 +110,7 @@ Abra http://localhost:4321. Para parar, aperte Ctrl+C.
 
 ## Automação de custo zero
 
-As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até existir a variável `SA_AUTOMACAO=ligada` no repositório; o npm também precisa de `SA_NPM=ligado`. Detalhes em [docs/PUBLISHING.md](docs/PUBLISHING.md#automation-stays-off-until-you-turn-it-on).
+As Actions que publicam, lançam versão ou gravam no repositório ficam desligadas até existir a variável `SA_AUTOMATION=on` no repositório; o npm também precisa de `SA_NPM=on`. Detalhes em [docs/PUBLISHING.md](docs/PUBLISHING.md#automation-stays-off-until-you-turn-it-on).
 
 | Quando (com a automação ligada) | O que acontece |
 |---|---|

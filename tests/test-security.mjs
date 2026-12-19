@@ -265,7 +265,7 @@ test("packages: a rescanned repository that no longer cites a package drops its 
   const byRepo = packagesByRepo(items, records);
   assert.deepEqual([...byRepo.keys()], ["o/a"], "a repository with no package and no package finding is skipped");
   assert.deepEqual(withPackageFindings(records["o/a"], [], [], byRepo.get("o/a")).record.findings, []);
-  // With --so, every item of the selected repository counts: another item's install command keeps its package.
+  // With --only, every item of the selected repository counts: another item's install command keeps its package.
   const shared = [items[0], { id: "a2", repo: "o/a", i: { t: "cmd", c: ["claude mcp add x -- npx -y bad-pkg"] } }];
   assert.deepEqual(packagesByRepo(shared, records, new Set(["a"])).get("o/a").map((p) => p.nome), ["bad-pkg"]);
 });
@@ -422,7 +422,7 @@ test("seal: security.commit, files and filesSha256 are the released commit's, wi
   assert.ok(security.findings.some((a) => a.id === "injecao"), "the held HEAD's finding is in the seal of what HEAD installs");
 });
 
-test("seal and gate: a held HEAD with a risk finding puts the item at risk and fails --falhar-em-risco (catalog-security R15, R20)", () => {
+test("seal and gate: a held HEAD with a risk finding puts the item at risk and fails --fail-on-risk (catalog-security R15, R20)", () => {
   const risk = { id: "envia-dados", level: "risk", file: "src/run.js" };
   const catalog = read("data/catalog.json");
   const target = catalog.items.find((m) => m.kind === "plugin" && !m.advanced && !m.official);
@@ -477,7 +477,7 @@ test("run: the skip check and the release step over every record, read or skippe
   assert.equal(shouldSkip({ commit: C1, regras: 3 }, C1, { rules: 3 }), false, "a record read before the token estimate is read again (R28)");
   assert.equal(shouldSkip(stored, C2, { rules: 3 }), false, "a new commit");
   assert.equal(shouldSkip(stored, C1, { rules: 4 }), false, "new rules");
-  assert.equal(shouldSkip(stored, C1, { rules: 3, force: true }), false, "--forcar");
+  assert.equal(shouldSkip(stored, C1, { rules: 3, force: true }), false, "--force");
   assert.equal(shouldSkip({ ...stored, erro: "clone" }, C1, { rules: 3 }), false);
   assert.equal(shouldSkip(stored, null, { rules: 3 }), false, "ls-remote did not answer");
   assert.equal(shouldSkip({ ...stored, commit: C1.slice(0, 12) }, C1, { rules: 3 }), false, "a 12-hex record is read again");

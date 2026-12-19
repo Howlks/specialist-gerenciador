@@ -3,7 +3,7 @@ name: Sync labels · Sincronizar rótulos
 # Creates or updates every label the robots and the issue forms use, with its color and "English · Português"
 # description; a label that still has its earlier Portuguese name (aprovado, curadoria, em-analise) is renamed in place,
 # so it keeps its issues. docs/specs/operations/github-surfaces.md (R2)
-# Runs when the label list changes and when you ask. Push runs only with the repository variable SA_AUTOMACAO=ligada
+# Runs when the label list changes and when you ask. Push runs only with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   push:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   sync:
     name: Sync labels · Sincronizar rótulos
-    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

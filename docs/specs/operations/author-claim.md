@@ -19,7 +19,7 @@ R8. A claim lets the author propose by pull request the description (`sub`, `wha
 R9. The mark says nothing about security: no text says "seguro", "segura", "safe" or "secure".
 
 **Action**
-R10. Triggers: an issue opened, edited, reopened or labeled, and "Run workflow" with the issue number. Issue runs only happen with `SA_AUTOMACAO=ligada`, on an issue with the `claim` label. It writes only when the run is the approval label being added (`approved`, or `aprovado` before the rename), or "Run workflow" on an issue that has one of them (`runPlan`: a pull request or an issue without `claim` gets no comment, and `--record` without the approval label writes nothing).
+R10. Triggers: an issue opened, edited, reopened or labeled, and "Run workflow" with the issue number. Issue runs only happen with `SA_AUTOMATION=on`, on an issue with the `claim` label. It writes only when the run is the approval label being added (`approved`, or `aprovado` before the rename), or "Run workflow" on an issue that has one of them (`runPlan`: a pull request or an issue without `claim` gets no comment, and `--record` without the approval label writes nothing).
 R11. The issue data and the token reach the script through environment variables, never pasted into the command (`operations/gates-and-secrets.md` R27). On every run it creates or forces the `claim` label.
 R12. Permissions: `contents: write`, `issues: write`. 10-minute limit. Concurrency group `claims`, without canceling the run in progress. The push rebases first and tries once more (`operations/gates-and-secrets.md` R25).
 R13. A network error reading the issue or the repository stops the script with exit code 1 and writes nothing; a repository that does not exist is a failed proof, commented.
@@ -51,5 +51,5 @@ R14. The account page lists, for the GitHub username the person types, the items
 
 ## Known failures
 
-- Issue runs only happen with `SA_AUTOMACAO=ligada` (R10), which does not exist yet: until then a claim is only checked through "Run workflow".
+- Issue runs only happen with `SA_AUTOMATION=on` (R10), which does not exist yet: until then a claim is only checked through "Run workflow".
 - R8 is not checked by code: curation reads the author's pull request and refuses a change outside the allowed fields.

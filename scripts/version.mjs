@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Product version: a single one for the app and for the npm package.
-// Picks the next one from the commits since the last tag (pattern "tipo(escopo): mensagem"):
+// Picks the next one from the commits since the last tag (pattern "type(scope): message"):
 //   feat -> new version (3.1.0); fix, perf, refactor, revert -> fix (3.0.1);
 //   "!" after the type or "BREAKING CHANGE" in the text -> major version (4.0.0);
 //   only docs, ci, chore, test, style or build -> releases nothing.
 // Without the tag of the version in package.json (first time), releases that version.
 //
 // Usage:
-//   node scripts/version.mjs [--tipo auto|patch|minor|major]   writes lancar=, versao= and tag= (for GITHUB_OUTPUT)
-//   node scripts/version.mjs --aplicar 3.1.0                    writes the version to the product's package.json files
-//   node scripts/version.mjs --notas                            release notes in Markdown, since the last tag
+//   node scripts/version.mjs [--bump auto|patch|minor|major]   writes release=, version= and tag= (for GITHUB_OUTPUT)
+//   node scripts/version.mjs --apply 3.1.0                    writes the version to the product's package.json files
+//   node scripts/version.mjs --notes                            release notes in Markdown, since the last tag
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -52,12 +52,12 @@ export function bump(version, type) {
 }
 
 /** Decides whether it releases and which number. `tags` are the versions already published (without the "v"). */
-export function nextVersion({ atual, tags, commits, tipo = "auto" }) {
-  if (!tags.includes(atual)) return { lancar: true, versao: atual };
+export function nextVersion({ current, tags, commits, weight: forced = "auto" }) {
+  if (!tags.includes(current)) return { release: true, version: current };
   const weights = commits.map(classify).filter(Boolean);
-  const weight = tipo !== "auto" ? tipo : weights.sort((a, b) => ORDER[b] - ORDER[a])[0];
-  if (!weight) return { lancar: false, versao: atual };
-  return { lancar: true, versao: bump(atual, weight) };
+  const weight = forced !== "auto" ? forced : weights.sort((a, b) => ORDER[b] - ORDER[a])[0];
+  if (!weight) return { release: false, version: current };
+  return { release: true, version: bump(current, weight) };
 }
 
 // English first, then the Portuguese translation (github-surfaces R1). Nothing parses these headings: the manager shows the
@@ -119,24 +119,24 @@ export function apply(version) {
 
 function main(argv) {
   const pos = (name) => argv.indexOf(name);
-  if (pos("--aplicar") >= 0) {
-    apply(argv[pos("--aplicar") + 1]);
-    console.log(`Versão ${argv[pos("--aplicar") + 1]} gravada em ${[...FILES, CONNECTOR].join(", ")}.`);
+  if (pos("--apply") >= 0) {
+    apply(argv[pos("--apply") + 1]);
+    console.log(`Versão ${argv[pos("--apply") + 1]} gravada em ${[...FILES, CONNECTOR].join(", ")}.`);
     return;
   }
   const tags = publishedTags();
   const previous = lastTag(tags);
-  if (pos("--notas") >= 0) {
+  if (pos("--notes") >= 0) {
     console.log(notes(commitsSince(previous)) || "Internal changes. · Ajustes internos.");
     return;
   }
-  const tipo = pos("--tipo") >= 0 ? argv[pos("--tipo") + 1] : "auto";
-  if (!["auto", "patch", "minor", "major"].includes(tipo)) throw new Error(`tipo inválido: ${tipo}`);
-  const atual = readJson("package.json").version;
-  const r = nextVersion({ atual, tags, commits: commitsSince(previous), tipo });
-  console.log(`lancar=${r.lancar}`);
-  console.log(`versao=${r.versao}`);
-  console.log(`tag=v${r.versao}`);
+  const weight = pos("--bump") >= 0 ? argv[pos("--bump") + 1] : "auto";
+  if (!["auto", "patch", "minor", "major"].includes(weight)) throw new Error(`invalid --bump: ${weight}`);
+  const current = readJson("package.json").version;
+  const r = nextVersion({ current, tags, commits: commitsSince(previous), weight });
+  console.log(`release=${r.release}`);
+  console.log(`version=${r.version}`);
+  console.log(`tag=v${r.version}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv.slice(2));

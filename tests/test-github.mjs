@@ -263,18 +263,18 @@ const yamlList = (text, key) => (text.match(new RegExp(`^${key}: \\[([^\\]]*)\\]
 const ids = (text) => [...text.matchAll(/^\s+id: (\S+)$/gm)].map((m) => m[1]);
 const quoted = (s) => s.trim().replace(/^"(.*)"$/, "$1");
 
-test("issue forms: English first, the field ids kept, labels that exist (R5)", () => {
+test("issue forms: English first, English field ids, labels that exist (R5)", () => {
   const dir = new URL(".github/ISSUE_TEMPLATE/", ROOT);
   const forms = readdirSync(dir).filter((f) => f.endsWith(".yml") && f !== "config.yml").sort();
   assert.deepEqual(forms, ["bug.yml", "claim.yml", "creator-course.yml", "pack.yml", "report.yml", "suggest-project.yml", "supporter.yml", "tip.yml"]);
   // The site's prefill links and the parsers read these ids.
   const expected = {
-    "bug.yml": ["onde", "oque", "passos", "versao", "sistema", "registro", "cuidado"],
-    "claim.yml": ["item", "prova", "regras"],
-    "creator-course.yml": ["canal", "curso", "titulo", "idioma", "afiliado", "regras"],
-    "pack.yml": ["codigo", "itens", "objetivo", "regras"],
-    "report.yml": ["pagina", "problema", "detalhes", "cuidado"],
-    "suggest-project.yml": ["repositorio", "motivo", "uso", "regras"],
+    "bug.yml": ["where", "what", "steps", "version", "system", "log", "care"],
+    "claim.yml": ["item", "proof", "rules"],
+    "creator-course.yml": ["channel", "course", "course-title", "language", "affiliate", "rules"],
+    "pack.yml": ["code", "items", "goal", "rules"],
+    "report.yml": ["page", "problem", "details", "care"],
+    "suggest-project.yml": ["repository", "reason", "use", "rules"],
     "supporter.yml": ["name", "link", "via", "consent"],
     "tip.yml": ["about", "tip", "rules"],
   };

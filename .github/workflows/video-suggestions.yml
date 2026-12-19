@@ -2,7 +2,7 @@ name: Suggest videos · Sugerir vídeos
 
 # Every Tuesday, looks on YouTube (YouTube Data API) for new videos about a share of the catalog items and comments
 # them on the standing issue "Video suggestions · Sugestões de vídeos" for the curation. Nothing gets into the catalog on its own.
-# The suggest job only runs on its own with SA_AUTOMACAO=ligada and SA_VIDEOS=ligado; "Run workflow" always runs it.
+# The suggest job only runs on its own with SA_AUTOMATION=on and SA_VIDEOS=on; "Run workflow" always runs it.
 # The cleanup job has no gate on purpose: it only deletes the robot's own comments older than 28 days (YouTube API
 # data is kept at most 30 days) and writes nothing to the repository, so the deletion goes on while the rest is off.
 # It runs every day (the second cron), so a comment is gone by day 29; the daily tick runs only the cleanup.
@@ -52,7 +52,7 @@ jobs:
     needs: cleanup
     # !cancelled(): a failed cleanup does not hold the suggestions (it runs again the next day), but a cancel stops them.
     # On the schedule only the weekly cron searches; the daily one is the cleanup's.
-    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.schedule == '29 11 * * 2' && vars.SA_AUTOMACAO == 'ligada' && vars.SA_VIDEOS == 'ligado')) }}
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.schedule == '29 11 * * 2' && vars.SA_AUTOMATION == 'on' && vars.SA_VIDEOS == 'on')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -84,6 +84,6 @@ jobs:
             echo "No new suggestion."
             exit 0
           fi
-          node scripts/video-suggestions.mjs issue-body > corpo.md
-          n="$(node scripts/github.mjs standing-issue videos corpo.md)"
+          node scripts/video-suggestions.mjs issue-body > body.md
+          n="$(node scripts/github.mjs standing-issue videos body.md)"
           gh issue comment "$n" --body-file sugestoes.md

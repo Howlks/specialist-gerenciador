@@ -4,7 +4,7 @@ name: Repository health · Saúde do repositório
 # Keeps one issue with what was left behind: the robots failing, the branches older than 14 days with no open pull
 # request, the pull requests open for more than 7 days and the specs with the partial status. It reads the repository
 # and writes only that issue and its label, with GITHUB_TOKEN, and installs nothing. The robot watch sees it fail.
-# Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMACAO=ligada
+# Disabled until the owner turns it on: the schedule only runs with the repository variable SA_AUTOMATION=on
 # (Settings > Secrets and variables > Actions > Variables). "Run workflow" in the Actions tab always runs. See docs/PUBLISHING.md.
 on:
   schedule:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   report:
     name: Write the report · Escrever o relatório
-    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'
+    if: github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The code (the specs), the branches and the pull requests read; only the issue written.

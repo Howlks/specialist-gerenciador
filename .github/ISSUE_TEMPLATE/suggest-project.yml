@@ -4,7 +4,7 @@ title: "Project · Projeto: "
 labels: [curation]
 body:
   - type: input
-    id: repositorio
+    id: repository
     attributes:
       label: "Repository · Repositório"
       description: "The address on GitHub, as https://github.com/owner/project. A robot reads it, without running anything, and comments a draft card; curation decides. · O endereço no GitHub, como https://github.com/dono/projeto. Um robô lê o projeto, sem rodar nada, e comenta um rascunho de ficha; quem decide é a curadoria."
@@ -12,13 +12,13 @@ body:
     validations:
       required: true
   - type: textarea
-    id: motivo
+    id: reason
     attributes:
       label: "What it is for and why it is worth it · Para que serve e por que vale a pena"
     validations:
       required: true
   - type: dropdown
-    id: uso
+    id: use
     attributes:
       label: "Use · Uso"
       description: "Reverse engineering, malware analysis, security testing and mods that change installed games come in as advanced use, with a risk warning. · Engenharia reversa, análise de malware, teste de segurança e mods que mexem em jogos instalados entram como uso avançado, com aviso de risco."
@@ -28,7 +28,7 @@ body:
     validations:
       required: true
   - type: checkboxes
-    id: regras
+    id: rules
     attributes:
       label: "Showcase rules · Regras da vitrine"
       options:

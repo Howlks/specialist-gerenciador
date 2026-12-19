@@ -157,6 +157,6 @@ export const PUBLISH_STEPS = ['repository', 'license', 'suggest', 'curation'] as
  */
 export function suggestProjectUrl(repository: string, skill: { name: string; description: string }): string {
   const repo = GITHUB_REPO.test(repository) ? repository : PRODUCT_REPO
-  const q = new URLSearchParams({ template: 'suggest-project.yml', title: `Project · Projeto: ${skill.name.trim()}`, motivo: normalizeDescription(skill.description) })
+  const q = new URLSearchParams({ template: 'suggest-project.yml', title: `Project · Projeto: ${skill.name.trim()}`, reason: normalizeDescription(skill.description) })
   return `https://github.com/${repo}/issues/new?${q}`
 }

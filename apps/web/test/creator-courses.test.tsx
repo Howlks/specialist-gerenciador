@@ -93,10 +93,10 @@ describe('asking to show a course (R6)', () => {
     expect(url.pathname).toMatch(/\/issues\/new$/)
     expect(url.searchParams.get('template')).toBe('creator-course.yml')
     expect(url.searchParams.get('title')).toBe(`Creator course · Curso do criador: ${page.creator.name}`)
-    expect(url.searchParams.get('canal')).toBe(channel)
+    expect(url.searchParams.get('channel')).toBe(channel)
     expect(ask.getAttribute('rel')).toBe('noopener noreferrer')
     expect(creatorCourseUrl('Howlks/x', 'Ana', 'https://www.youtube.com/@ana')).toBe(
-      'https://github.com/Howlks/x/issues/new?template=creator-course.yml&title=Creator+course+%C2%B7+Curso+do+criador%3A+Ana&canal=https%3A%2F%2Fwww.youtube.com%2F%40ana',
+      'https://github.com/Howlks/x/issues/new?template=creator-course.yml&title=Creator+course+%C2%B7+Curso+do+criador%3A+Ana&channel=https%3A%2F%2Fwww.youtube.com%2F%40ana',
     )
   })
 })
@@ -125,7 +125,7 @@ describe('"Cursos dos criadores" on the community page (R8)', () => {
     expect(url.pathname).toMatch(/\/issues\/new$/)
     expect(url.searchParams.get('template')).toBe('creator-course.yml')
     expect(url.searchParams.get('title')).toBe('Creator course · Curso do criador: ')
-    expect(url.searchParams.has('canal')).toBe(false)
+    expect(url.searchParams.has('channel')).toBe(false)
     expect(ask.getAttribute('target')).toBe('_blank')
     expect(ask.getAttribute('rel')).toBe('noopener noreferrer')
     expect(creatorCourseFormUrl('Howlks/x')).toBe('https://github.com/Howlks/x/issues/new?template=creator-course.yml&title=Creator+course+%C2%B7+Curso+do+criador%3A+')

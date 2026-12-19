@@ -21,7 +21,7 @@ R7. `author` is only the GitHub login (`GITHUB_LOGIN`, the showcase's test); wit
 R8. `scripts/tips.mjs` writes `data/tips.json`: `{ version: 1, tips: [{ number, about: { kind, id }, text, author, url, createdAt }] }`, from the highest number to the lowest, at most 5 per item (the newest), through the core check (`checkTips`). Without `GITHUB_TOKEN`, with an HTTP error or without the list, it exits with 1 and does not write.
 
 **Action**
-R9. `.github/workflows/tips.yml` ("Community tips · Dicas da comunidade", job and step names English first) follows `comunidade.yml`: issue triggers (label, edit, close, reopen; removing `tip` too), cron `43 8 * * *`, "Run workflow", the `SA_AUTOMACAO=ligada` gate for every run but "Run workflow", `contents: write` and `issues: write`, 10 minutes, the concurrency group `tips` without canceling. It ensures the labels with `node scripts/github.mjs labels tip approved in-review` (`tip` is in `LABELS`; never `gh label create`). An edit of an approved tip by someone without write access goes through `node scripts/github.mjs back-to-review <n> tip`: the approval label leaves under either name, `in-review` comes in and the comment (`BACK_TO_REVIEW_TIP`) is English first. The conditions read the approval under both names. Issue data only through environment variables.
+R9. `.github/workflows/tips.yml` ("Community tips · Dicas da comunidade", job and step names English first) follows `community.yml`: issue triggers (label, edit, close, reopen; removing `tip` too), cron `43 8 * * *`, "Run workflow", the `SA_AUTOMATION=on` gate for every run but "Run workflow", `contents: write` and `issues: write`, 10 minutes, the concurrency group `tips` without canceling. It ensures the labels with `node scripts/github.mjs labels tip approved in-review` (`tip` is in `LABELS`; never `gh label create`). An edit of an approved tip by someone without write access goes through `node scripts/github.mjs back-to-review <n> tip`: the approval label leaves under either name, `in-review` comes in and the comment (`BACK_TO_REVIEW_TIP`) is English first. The conditions read the approval under both names. Issue data only through environment variables.
 R10. If `data/tips.json` changed, it commits `chore(community): update the tips` as `github-actions[bot]`, rebases on the branch (`git pull --rebase`) and pushes, trying once more if the push fails (`gates-and-secrets.md` R25). "Publish site" runs after a successful "Community tips" (`site-publishing-and-maintenance.md` R1), and the robot watch follows it (`method-gates.md` R23).
 
 **Public data**
@@ -43,7 +43,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 
 - `.github/ISSUE_TEMPLATE/tip.yml` (new) — form (R1); `.github/workflows/tips.yml` (new) — Action, `:70` — rebase before the push (R9, R10)
 - `scripts/github.mjs:30` — the `tip` label; `:86` — `BACK_TO_REVIEW_TIP`; `:223` — `backToReview` (R9)
-- `.github/workflows/publicar-site.yml:15` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
+- `.github/workflows/publish-site.yml:15` — `workflow_run`; `.github/workflows/robot-watch.yml:14` — the watch (R10)
 - `scripts/tips.mjs:20` — `bodySection`; `:38` — `buildTips` (R5 to R8); `scripts/community.mjs:121` — `searchIssues`; `:48` — `needsReview` (R3, R4); `data/tips.json` (new, written by the Action)
 - `scripts/data.mjs:151` — `publicTips`; `:384` — the write of `catalog/tips.json` (R11); `data/config.json:42` — `community.tips`
 - `apps/web/scripts/prepare.mjs:18`, `apps/web/scripts/post-build.mjs:66`, `packages/cli/scripts/package.mjs:65`, `scripts/check.mjs:27` and `.gitignore:17` — the generated file (R13); `apps/web/src/app/tips.json/route.ts` (new)
@@ -65,7 +65,7 @@ R21. The new texts exist in Portuguese and English on the site and in the window
 
 ## Known failures
 
-- `SA_AUTOMACAO` is not set yet: the Action only runs through "Run workflow", so an approved tip only reaches the site after someone runs it by hand (and then "Publish site").
+- `SA_AUTOMATION` is not set yet: the Action only runs through "Run workflow", so an approved tip only reaches the site after someone runs it by hand (and then "Publish site").
 - No test runs the Action itself: the labels, the `back-to-review` comment and the push are only seen in a real run.
 - Later phase: tips about a controller profile (`perfil:<id>` in the form, the ids of `perfisPadrao`) and the sixth part, "Dicas da comunidade", of `profile <id> --explain` in the terminal (`planned/guides-and-tips.md` R14, R15). Today a `perfil:` or `profile:` tip stays out (R5).
 - `searchIssues` only brings the last 100 label and title events per issue (`scripts/community.mjs:82`), so an old approval is lost and the tip stays out until approved again (it fails closed, as the showcase).

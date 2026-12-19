@@ -700,7 +700,7 @@ const codeAlerts = (findings = []) => findings.filter((a) => !a.package && a.lev
 const alertKey = (a) => `${a.id}\u0000${a.file || ""}`;
 
 /**
- * Records one reading of a commit in the repository's history. A commit read again (new rules, --forcar, or HEAD back at
+ * Records one reading of a commit in the repository's history. A commit read again (new rules, --force, or HEAD back at
  * an older commit) keeps the date of its first reading, gets the new findings and moves to the end: the history is in
  * reading order, the newest reading last. When it is the released one, the released copy gets the findings too.
  */

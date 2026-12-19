@@ -9,15 +9,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import { NEEDED } from "../scripts/ship.mjs";
 
 const DIR = new URL("../.github/workflows/", import.meta.url);
-const GATE = "vars.SA_AUTOMACAO == 'ligada'";
+const GATE = "vars.SA_AUTOMATION == 'on'";
 // Triggers that start a run with nobody asking: these need the gate (R1, R2).
 const AUTOMATIC = new Set(["push", "schedule", "issues", "issue_comment", "workflow_run", "release", "pull_request_target", "discussion"]);
-// R19: "Code security" is gated by the repository being public, not by SA_AUTOMACAO.
-const OTHER_GATES = { "codigo.yml": "github.event.repository.visibility == 'public'" };
+// R19: "Code security" is gated by the repository being public, not by SA_AUTOMATION.
+const OTHER_GATES = { "code-security.yml": "github.event.repository.visibility == 'public'" };
 // R25: the release does not retry; after its pull it checks the tested commit again and stops otherwise.
-const NO_RETRY = new Set(["lancar-versao.yml"]);
-// R1: the workflows whose automatic runs wait for SA_AUTOMACAO.
-const GATED = ["atualizar-catalogo.yml", "claims.yml", "comunidade.yml", "descobrir-projetos.yml", "health.yml", "labels.yml", "lancar-versao.yml", "newsletter.yml", "numbers.yml", "propor-projeto.yml", "publicar-site.yml", "seguranca.yml", "tips.yml", "video-suggestions.yml"];
+const NO_RETRY = new Set(["release.yml"]);
+// R1: the workflows whose automatic runs wait for SA_AUTOMATION.
+const GATED = ["catalog-security.yml", "claims.yml", "community.yml", "discover-projects.yml", "health.yml", "labels.yml", "newsletter.yml", "numbers.yml", "propose-project.yml", "publish-site.yml", "release.yml", "tips.yml", "update-catalog.yml", "video-suggestions.yml"];
 // R4a: the named jobs that write on their own without the gate. The cleanup of "Suggest videos" only deletes the
 // robot's own comments older than 28 days (YouTube API data is kept at most 30 days) and writes nothing to the repository.
 // method-gates R23: the robot watch only writes the issue of a failing workflow, and must see a failure with the gate off.
@@ -212,14 +212,14 @@ function canRun(wf, event, vars, visibility = U, schedule = U) {
 
 test("the condition reader: the gate joined with || to another trigger does not count", () => {
   const wf = (cond) => ({ file: "x.yml", jobs: { j: { if: cond, needs: [] } } });
-  const closed = { SA_AUTOMACAO: "" };
-  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'"), "schedule", closed).j, false);
-  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada' || github.event_name == 'schedule'"), "schedule", closed).j, true);
-  assert.equal(canRun(wf("vars.SA_AUTOMACAO == 'ligada' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')"), "workflow_dispatch", closed).j, false);
-  assert.equal(canRun(wf("vars.SA_AUTOMACAO == 'ligada' || github.event.action == 'edited'"), "issues", closed).j, U);
-  assert.equal(canRun(wf("${{ !inputs.npm && vars.SA_AUTOMACAO == 'ligada' }}"), "push", { SA_AUTOMACAO: "ligada" }).j, true);
+  const closed = { SA_AUTOMATION: "" };
+  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'"), "schedule", closed).j, false);
+  assert.equal(canRun(wf("github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on' || github.event_name == 'schedule'"), "schedule", closed).j, true);
+  assert.equal(canRun(wf("vars.SA_AUTOMATION == 'on' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')"), "workflow_dispatch", closed).j, false);
+  assert.equal(canRun(wf("vars.SA_AUTOMATION == 'on' || github.event.action == 'edited'"), "issues", closed).j, U);
+  assert.equal(canRun(wf("${{ !inputs.npm && vars.SA_AUTOMATION == 'on' }}"), "push", { SA_AUTOMATION: "on" }).j, true);
   const chain = { file: "x.yml", jobs: {
-    a: { if: "vars.SA_AUTOMACAO == 'ligada'", needs: [] },
+    a: { if: "vars.SA_AUTOMATION == 'on'", needs: [] },
     b: { if: "needs.a.outputs.go == 'true'", needs: ["a"] },
     c: { if: "always() && needs.a.result == 'success'", needs: ["a"] },
     d: { if: "always()", needs: ["a"] },
@@ -237,8 +237,8 @@ test("the reader finds every workflow, its triggers and its jobs", () => {
     assert.ok(wf.triggers.length, `${wf.file} has no trigger`);
     assert.ok(Object.keys(wf.jobs).length, `${wf.file} has no job`);
   }
-  assert.deepEqual(byFile["comunidade.yml"].triggers, ["issues", "schedule", "workflow_dispatch"]);
-  assert.deepEqual(Object.keys(byFile["lancar-versao.yml"].jobs), ["versao", "pacote", "testar", "instalacao", "lancar", "npm", "site"]);
+  assert.deepEqual(byFile["community.yml"].triggers, ["issues", "schedule", "workflow_dispatch"]);
+  assert.deepEqual(Object.keys(byFile["release.yml"].jobs), ["version", "package", "test", "install-test", "release", "npm", "site"]);
 });
 
 test("every workflow declares its permissions (gates-and-secrets R26)", () => {
@@ -250,10 +250,10 @@ test("automatic runs carry the gate and Run workflow stays free (gates-and-secre
   let checked = 0;
   for (const wf of workflows) {
     if (Object.values(wf.jobs).some((j) => j.if.includes(GATE))) withGate.push(wf.file);
-    // codigo.yml waits for a public repository instead: closed means private there (R19).
+    // code-security.yml waits for a public repository instead: closed means private there (R19).
     const other = wf.file in OTHER_GATES;
-    const closed = other ? {} : { SA_AUTOMACAO: "" };
-    const open = other ? {} : { SA_AUTOMACAO: "ligada" };
+    const closed = other ? {} : { SA_AUTOMATION: "" };
+    const open = other ? {} : { SA_AUTOMATION: "on" };
     const opens = new Set();
     const automatic = wf.triggers.filter((t) => AUTOMATIC.has(t));
     for (const event of automatic) {
@@ -261,56 +261,56 @@ test("automatic runs carry the gate and Run workflow stays free (gates-and-secre
       const on = canRun(wf, event, open, other ? "public" : U);
       for (const [name, job] of Object.entries(wf.jobs)) {
         if (on[name] !== false) opens.add(name);
-        if ((writes(wf, job) || job.uses.includes("publicar-site")) && !UNGATED[wf.file]?.includes(name)) {
+        if ((writes(wf, job) || job.uses.includes("publish-site")) && !UNGATED[wf.file]?.includes(name)) {
           checked++;
           assert.equal(shut[name], false, `${wf.file} job ${name} can write on ${event} without the gate`);
         }
       }
     }
-    // The gate must open something: a condition that stays false with SA_AUTOMACAO on would be a dead job.
+    // The gate must open something: a condition that stays false with SA_AUTOMATION on would be a dead job.
     for (const [name, job] of Object.entries(wf.jobs)) {
       if (automatic.length && job.if.includes(GATE)) assert.ok(opens.has(name), `${wf.file} job ${name} never runs on its own, even with the gate`);
     }
-    // R2: Run workflow, with SA_AUTOMACAO unset and the inputs empty, runs every job that carries the gate.
+    // R2: Run workflow, with SA_AUTOMATION unset and the inputs empty, runs every job that carries the gate.
     if (wf.triggers.includes("workflow_dispatch")) {
-      const manual = canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" });
+      const manual = canRun(wf, "workflow_dispatch", { SA_AUTOMATION: "" });
       for (const [name, job] of Object.entries(wf.jobs)) {
-        if (job.if.includes("vars.SA_AUTOMACAO")) assert.equal(manual[name], true, `${wf.file} job ${name}: Run workflow must not need the gate`);
+        if (job.if.includes("vars.SA_AUTOMATION")) assert.equal(manual[name], true, `${wf.file} job ${name}: Run workflow must not need the gate`);
       }
     }
   }
   assert.ok(checked >= 10, `only ${checked} writing jobs checked on an automatic trigger`);
   assert.deepEqual(withGate.sort(), GATED);
   // R19: CodeQL and Scorecard wait for a public repository; Scorecard skips pull requests.
-  const code = byFile["codigo.yml"];
-  for (const job of Object.values(code.jobs)) assert.ok(job.if.includes(OTHER_GATES["codigo.yml"]));
+  const code = byFile["code-security.yml"];
+  for (const job of Object.values(code.jobs)) assert.ok(job.if.includes(OTHER_GATES["code-security.yml"]));
   assert.match(code.jobs.scorecard.if, /github\.event_name != 'pull_request'/);
   // R4: the pull request check of "Catalog security" only reads.
-  const sec = byFile["seguranca.yml"];
-  assert.equal(sec.jobs.conferir.if, "github.event_name == 'pull_request'");
+  const sec = byFile["catalog-security.yml"];
+  assert.equal(sec.jobs.check.if, "github.event_name == 'pull_request'");
   assert.equal(sec.permissions.contents, "read");
-  assert.equal(sec.jobs.conferir.permissions, null);
-  assert.match(sec.jobs.varrer.if, /github\.event_name == 'schedule' && vars\.SA_AUTOMACAO == 'ligada'/);
+  assert.equal(sec.jobs.check.permissions, null);
+  assert.match(sec.jobs.scan.if, /github\.event_name == 'schedule' && vars\.SA_AUTOMATION == 'on'/);
 });
 
 test("npm waits for SA_NPM, and the npm field skips the new version (gates-and-secrets R3, R18, R24)", () => {
-  const rel = byFile["lancar-versao.yml"];
-  assert.match(rel.jobs.npm.if, /vars\.SA_NPM == 'ligado'/);
-  assert.match(rel.jobs.npm.if, /needs\.lancar\.result == 'success'/);
-  assert.match(rel.jobs.versao.if, /!inputs\.npm &&/);
-  assert.equal(rel.jobs.lancar.environment, "lancar");
+  const rel = byFile["release.yml"];
+  assert.match(rel.jobs.npm.if, /vars\.SA_NPM == 'on'/);
+  assert.match(rel.jobs.npm.if, /needs\.release\.result == 'success'/);
+  assert.match(rel.jobs.version.if, /!inputs\.npm &&/);
+  assert.equal(rel.jobs.release.environment, "release");
   assert.equal(rel.jobs.npm.environment, "npm");
   assert.deepEqual(rel.jobs.npm.permissions, { contents: "read", "id-token": "write" });
 });
 
 test("the site is published after the showcase and the catalog only on success, with the gate (R17; community-showcase R18)", () => {
-  const site = byFile["publicar-site.yml"];
+  const site = byFile["publish-site.yml"];
   const wr = children(children(site.on).workflow_run.lines);
   const names = list(wr.workflows.value);
-  assert.deepEqual(names.sort(), [byFile["atualizar-catalogo.yml"].name, byFile["comunidade.yml"].name, byFile["tips.yml"].name].sort());
+  assert.deepEqual(names.sort(), [byFile["update-catalog.yml"].name, byFile["community.yml"].name, byFile["tips.yml"].name].sort());
   for (const n of names) assert.ok(workflows.some((w) => w.name === n), `"${n}" is not the name of a workflow`);
   assert.deepEqual(list(wr.types.value), ["completed"]);
-  const job = site.jobs.publicar;
+  const job = site.jobs.publish;
   assert.ok(job.if.includes(GATE));
   assert.match(job.if, /github\.event_name != 'workflow_run' \|\| github\.event\.workflow_run\.conclusion == 'success'/);
   // The showcase push itself does not publish: its data file is under data/**, but the push is made with GITHUB_TOKEN,
@@ -319,15 +319,15 @@ test("the site is published after the showcase and the catalog only on success, 
 });
 
 test("the showcase: triggers, permissions, limit and concurrency (community-showcase R12, R16)", () => {
-  const wf = byFile["comunidade.yml"];
+  const wf = byFile["community.yml"];
   const on = children(wf.on);
   assert.deepEqual(list(children(on.issues.lines).types.value), ["labeled", "unlabeled", "edited", "closed", "reopened"]);
   assert.match(on.schedule.lines.join("\n"), /cron: "23 8 \* \* \*"/);
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
-  assert.equal(wf.jobs.vitrine.timeout, "10");
-  assert.deepEqual(wf.concurrency, { group: "comunidade", "cancel-in-progress": "false" });
-  assert.match(wf.jobs.vitrine.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
-  assert.match(wf.jobs.vitrine.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'pack'/);
+  assert.equal(wf.jobs.showcase.timeout, "10");
+  assert.deepEqual(wf.concurrency, { group: "community", "cancel-in-progress": "false" });
+  assert.match(wf.jobs.showcase.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMATION == 'on'\)/);
+  assert.match(wf.jobs.showcase.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'pack'/);
 });
 
 test("the tips: triggers, gate, permissions, limit, concurrency and the data file it saves (community-tips R9, R10)", () => {
@@ -339,7 +339,7 @@ test("the tips: triggers, gate, permissions, limit, concurrency and the data fil
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
   assert.equal(wf.jobs.tips.timeout, "10");
   assert.deepEqual(wf.concurrency, { group: "tips", "cancel-in-progress": "false" });
-  assert.match(wf.jobs.tips.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMACAO == 'ligada'\)/);
+  assert.match(wf.jobs.tips.if, /^\(github\.event_name == 'workflow_dispatch' \|\| vars\.SA_AUTOMATION == 'on'\)/);
   assert.match(wf.jobs.tips.if, /contains\(github\.event\.issue\.labels\.\*\.name, 'tip'\)/);
   assert.match(wf.jobs.tips.if, /github\.event\.action == 'unlabeled' && github\.event\.label\.name == 'tip'/);
   assert.match(wf.text, /node scripts\/tips\.mjs/);
@@ -379,7 +379,7 @@ test("every bot push rebases first and tries once more (gates-and-secrets R25; c
           : "";
         assert.match(script, new RegExp(String.raw`for (\w+) in 1 2; do\n\s*if git pull --rebase origin "\$GITHUB_REF_NAME"( && |; then\n)[\s\S]*?git push origin "HEAD:\$GITHUB_REF_NAME"; then\n${outputs}\s*exit 0\n\s*fi\n[\s\S]*?git rebase --abort 2>\/dev\/null \|\| true\n[\s\S]*?done\n\s*exit 1`), `${where} must retry the push once`);
         // The catalog bot ran npm test before the rebase: when the rebase brings in commits it builds and validates again.
-        if (wf.file === "atualizar-catalogo.yml") {
+        if (wf.file === "update-catalog.yml") {
           const pulled = script.indexOf('git pull --rebase');
           const check = script.indexOf("node scripts/build.mjs && node scripts/validate.mjs || exit 1");
           assert.ok(check > pulled && check < script.indexOf('git push origin'), `${where} must build and validate again after a rebase that brings commits`);
@@ -429,11 +429,11 @@ test("the author claim: triggers, gate, write only on approval, permissions, lim
   assert.deepEqual(wf.concurrency, { group: "claims", "cancel-in-progress": "false" });
   const job = wf.jobs.check;
   assert.equal(job.timeout, "10");
-  assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMACAO == 'ligada' && contains\(github\.event\.issue\.labels\.\*\.name, 'claim'\)/);
+  assert.match(job.if, /^github\.event_name == 'workflow_dispatch' \|\| \(vars\.SA_AUTOMATION == 'on' && contains\(github\.event\.issue\.labels\.\*\.name, 'claim'\)/);
   // The record flag only goes with the approval label being added (new or old name), or Run workflow; the data reach the script through env.
-  assert.match(wf.text, /APROVADO: \$\{\{ github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.action == 'labeled' && \(github\.event\.label\.name == 'approved' \|\| github\.event\.label\.name == 'aprovado'\)\) \}\}/);
+  assert.match(wf.text, /APPROVED: \$\{\{ github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.action == 'labeled' && \(github\.event\.label\.name == 'approved' \|\| github\.event\.label\.name == 'aprovado'\)\) \}\}/);
   assert.match(job.if, /github\.event\.label\.name == 'approved' \|\| github\.event\.label\.name == 'aprovado'/);
-  assert.match(wf.text, /if \[ "\$APROVADO" = "true" \]; then\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md" --record\n\s*else\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md"\n/);
+  assert.match(wf.text, /if \[ "\$APPROVED" = "true" \]; then\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md" --record\n\s*else\n\s*node scripts\/claims\.mjs --issue "\$ISSUE" --comment "\$RUNNER_TEMP\/claim\.md"\n/);
   assert.equal(job.runs.filter((r) => /--record/.test(r)).length, 1);
   assert.ok(job.runs.some((r) => /^node scripts\/github\.mjs labels claim approved$/.test(r)));
   // It commits only data/catalog.json, after the build validation.
@@ -449,7 +449,7 @@ test("the author claim: triggers, gate, write only on approval, permissions, lim
 });
 
 test("the catalog robots record the changes and commit data/changes.json (catalog-changes-feed R8)", () => {
-  for (const [file, job] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {
+  for (const [file, job] of [["update-catalog.yml", "update"], ["catalog-security.yml", "scan"]]) {
     const runs = byFile[file].jobs[job].runs;
     const at = (re) => runs.findIndex((r) => re.test(r));
     const changes = at(/^node scripts\/changes\.mjs$/);
@@ -460,7 +460,7 @@ test("the catalog robots record the changes and commit data/changes.json (catalo
 });
 
 test("the catalog robots commit the generated marketplace with the catalog (data-pipeline R2)", () => {
-  for (const [file, job] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {
+  for (const [file, job] of [["update-catalog.yml", "update"], ["catalog-security.yml", "scan"]]) {
     const adds = byFile[file].jobs[job].runs.join("\n").match(/git add [^\n]*/g) ?? [];
     const withCatalog = adds.filter((line) => /(^| )catalog( |$)/.test(line));
     assert.ok(withCatalog.length > 0, `${file}: a git add with catalog`);
@@ -502,13 +502,13 @@ test("video suggestions: the gated suggest job, the ungated cleanup and the YouT
   assert.deepEqual([...cleanup.lines.join("\n").matchAll(/secrets\.(\w+)/g)].map((m) => m[1]), ["GITHUB_TOKEN"]);
   // The suggest job comes after the cleanup; on the schedule it needs both variables.
   assert.deepEqual(suggest.needs, ["cleanup"]);
-  assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "", SA_VIDEOS: "ligado" }).suggest, false);
-  assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "ligada", SA_VIDEOS: "" }).suggest, false);
-  const on = { SA_AUTOMACAO: "ligada", SA_VIDEOS: "ligado" };
+  assert.equal(canRun(wf, "schedule", { SA_AUTOMATION: "", SA_VIDEOS: "on" }).suggest, false);
+  assert.equal(canRun(wf, "schedule", { SA_AUTOMATION: "on", SA_VIDEOS: "" }).suggest, false);
+  const on = { SA_AUTOMATION: "on", SA_VIDEOS: "on" };
   assert.equal(canRun(wf, "schedule", on, U, "29 11 * * 2").suggest, true);
   assert.equal(canRun(wf, "schedule", on, U, "17 3 * * *").suggest, false, "the daily tick only cleans");
-  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "", SA_VIDEOS: "" }).suggest, true);
-  for (const tick of ["29 11 * * 2", "17 3 * * *"]) assert.equal(canRun(wf, "schedule", { SA_AUTOMACAO: "" }, U, tick).cleanup, true);
+  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMATION: "", SA_VIDEOS: "" }).suggest, true);
+  for (const tick of ["29 11 * * 2", "17 3 * * *"]) assert.equal(canRun(wf, "schedule", { SA_AUTOMATION: "" }, U, tick).cleanup, true);
   // A failed cleanup does not hold the suggestions; a cancel stops them.
   assert.match(suggest.if, /^\$\{\{ !cancelled\(\) && \(/);
   // No job keeps the GitHub token in .git/config, where the step with the YouTube key could read it (R8a).
@@ -534,9 +534,9 @@ test("names on GitHub: every workflow, job and step name is English first, the P
   let stepsSeen = 0;
   for (const wf of workflows) {
     assert.match(wf.name, english, `${wf.file}: workflow name "${wf.name}"`);
-    // Without a name, the Actions tab and the pull request checks show the job id, which stays Portuguese.
+    // Without a name, the Actions tab and the pull request checks show only the English job id.
     for (const [id, job] of Object.entries(wf.jobs)) {
-      if (id === "instalar") continue; // the matrix job, named per case below
+      if (id === "install") continue; // the matrix job, named per case below
       assert.match(job.name, english, `${wf.file}: job ${id} named "${job.name}"`);
     }
     for (const line of wf.lines) {
@@ -550,9 +550,9 @@ test("names on GitHub: every workflow, job and step name is English first, the P
     assert.doesNotMatch(wf.text, /--(add-|remove-)?label[ =]?["']?(aprovado|curadoria|em-analise)\b/, `${wf.file}: an old label name used to write`);
   }
   assert.ok(stepsSeen >= 40, `only ${stepsSeen} named steps`);
-  // The matrix job: the system and the Node case, English first; the matrix values stay (check-agent.mjs reads them).
-  const install = byFile["testar-instalacao.yml"].jobs.instalar;
-  assert.equal(install.name, "${{ matrix.os }} (${{ matrix.node == 'sistema' && 'system Node · Node do sistema' || 'own Node · Node próprio' }})");
+  // The matrix job: the system and the Node case, English first (check-agent.mjs reads the node value).
+  const install = byFile["install-test.yml"].jobs.install;
+  assert.equal(install.name, "${{ matrix.os }} (${{ matrix.node == 'system' && 'system Node · Node do sistema' || 'own Node · Node próprio' }})");
   assert.match(install.runs.join("\n"), /check-agent\.mjs --node=\$\{\{ matrix\.node \}\}/);
 });
 
@@ -561,31 +561,31 @@ test("the label sync: gated on push, free on Run workflow, every label through t
   assert.deepEqual(wf.triggers, ["push", "workflow_dispatch"]);
   assert.deepEqual(wf.permissions, { contents: "read", issues: "write" });
   assert.deepEqual(wf.jobs.sync.runs, ["node scripts/github.mjs labels --all"]);
-  assert.equal(canRun(wf, "push", { SA_AUTOMACAO: "" }).sync, false);
-  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" }).sync, true);
+  assert.equal(canRun(wf, "push", { SA_AUTOMATION: "" }).sync, false);
+  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMATION: "" }).sync, true);
   // Every robot that writes a label goes through the script, with the labels it uses.
   const uses = (file) => workflows.find((w) => w.file === file).text.match(/node scripts\/github\.mjs [^\n]+/g) ?? [];
-  assert.deepEqual(uses("comunidade.yml"), ["node scripts/github.mjs labels pack approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE"']);
+  assert.deepEqual(uses("community.yml"), ["node scripts/github.mjs labels pack approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE"']);
   assert.deepEqual(uses("tips.yml"), ["node scripts/github.mjs labels tip approved in-review", 'node scripts/github.mjs back-to-review "$ISSUE" tip']);
   assert.match(byFile["tips.yml"].text, /contains\(github\.event\.issue\.labels\.\*\.name, 'approved'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'aprovado'\)/);
-  assert.deepEqual(uses("descobrir-projetos.yml"), ["node scripts/github.mjs weekly-list candidates candidatos.md"]);
-  assert.deepEqual(uses("atualizar-catalogo.yml"), ['node scripts/github.mjs weekly-list review "$RUNNER_TEMP/revisar.md"']);
-  assert.deepEqual(uses("video-suggestions.yml"), ['node scripts/github.mjs standing-issue videos corpo.md)"']);
+  assert.deepEqual(uses("discover-projects.yml"), ["node scripts/github.mjs weekly-list candidates candidates.md"]);
+  assert.deepEqual(uses("update-catalog.yml"), ['node scripts/github.mjs weekly-list review "$RUNNER_TEMP/review.md"']);
+  assert.deepEqual(uses("video-suggestions.yml"), ['node scripts/github.mjs standing-issue videos body.md)"']);
   // The edit check reads the approval label under both names.
-  assert.match(byFile["comunidade.yml"].text, /contains\(github\.event\.issue\.labels\.\*\.name, 'approved'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'aprovado'\)/);
+  assert.match(byFile["community.yml"].text, /contains\(github\.event\.issue\.labels\.\*\.name, 'approved'\) \|\| contains\(github\.event\.issue\.labels\.\*\.name, 'aprovado'\)/);
 });
 
 test("the site build reads the Discussions categories with the workflow token (community-hub R14)", () => {
-  const site = byFile["publicar-site.yml"];
+  const site = byFile["publish-site.yml"];
   assert.equal(site.permissions.discussions, "read");
   assert.match(site.text, /- name: Build the data and the site[^\n]*\n\s+env:\n\s+GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   // The release calls it: the caller grants the same permission.
-  assert.deepEqual(byFile["lancar-versao.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
+  assert.deepEqual(byFile["release.yml"].jobs.site.permissions, { contents: "write", discussions: "read" });
 });
 
 test("the skill .zip step runs after the build and before publishing, with no secret (site/install-with-ai.md R15)", () => {
-  const site = byFile["publicar-site.yml"];
-  const runsOf = site.jobs.publicar.runs;
+  const site = byFile["publish-site.yml"];
+  const runsOf = site.jobs.publish.runs;
   const build = runsOf.indexOf("npm run build");
   const zip = runsOf.indexOf("node scripts/zip-skills.mjs");
   assert.ok(build >= 0 && zip > build, "the .zip step comes after the build");
@@ -596,7 +596,7 @@ test("the skill .zip step runs after the build and before publishing, with no se
 });
 
 test("the pull request policy: only on a pull request, read only, the number through env (method-gates R18)", () => {
-  const wf = byFile["validar.yml"];
+  const wf = byFile["validate.yml"];
   assert.deepEqual(wf.triggers, ["push", "pull_request"]);
   assert.deepEqual(wf.permissions, { contents: "read" });
   const job = wf.jobs.policy;
@@ -604,7 +604,7 @@ test("the pull request policy: only on a pull request, read only, the number thr
   assert.equal(job.timeout, "5");
   assert.equal(canRun(wf, "push", {}).policy, false);
   assert.equal(canRun(wf, "pull_request", {}).policy, true);
-  assert.equal(canRun(wf, "push", {}).validar, true, "the tests run on a push too");
+  assert.equal(canRun(wf, "push", {}).validate, true, "the tests run on a push too");
   assert.deepEqual(job.runs, ['node scripts/pr-policy.mjs "$PR_NUMBER"']);
   const text = job.lines.join("\n");
   assert.match(text, /PR_NUMBER: \$\{\{ github\.event\.pull_request\.number \}\}/);
@@ -625,16 +625,16 @@ test("the robot watch: every robot in its list, no gate, issues only, the run th
   const wf = byFile["robot-watch.yml"];
   assert.deepEqual(wf.triggers, ["workflow_run", "workflow_dispatch"]);
   // Every workflow with a schedule, plus the release and the site. A new robot must join the list, by its exact name.
-  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["lancar-versao.yml", "publicar-site.yml"].includes(w.file)).map((w) => w.name);
+  const robots = workflows.filter((w) => w.triggers.includes("schedule") || ["release.yml", "publish-site.yml"].includes(w.file)).map((w) => w.name);
   const on = children(children(wf.on).workflow_run.lines);
   const watched = on.workflows.lines.filter((l) => l.trim().startsWith("- ")).map((l) => unquote(l.trim().slice(2)));
   assert.deepEqual([...watched].sort(), [...robots].sort());
   assert.ok(watched.length >= 8 && !watched.includes(wf.name), "the watch does not watch itself");
   assert.deepEqual(list(on.types.value), ["completed"]);
-  // No gate: a failure is seen with SA_AUTOMACAO off. A check of a pull request is not a robot.
+  // No gate: a failure is seen with SA_AUTOMATION off. A check of a pull request is not a robot.
   const job = wf.jobs.watch;
-  assert.ok(!wf.text.includes("SA_AUTOMACAO =="), "the watch has no gate");
-  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMACAO: "" }).watch, true);
+  assert.ok(!wf.text.includes("SA_AUTOMATION =="), "the watch has no gate");
+  assert.equal(canRun(wf, "workflow_dispatch", { SA_AUTOMATION: "" }).watch, true);
   assert.match(job.if, /github\.event\.workflow_run\.event != 'pull_request'/);
   // It reads the repository and the jobs of a run, and writes issues, nothing else.
   assert.deepEqual(wf.permissions, { contents: "read" });
@@ -675,7 +675,7 @@ test("the health robot: Monday, gated, reads and writes issues only, nothing ins
   assert.deepEqual(wf.concurrency, { group: "health", "cancel-in-progress": "false" });
   assert.deepEqual(Object.keys(wf.jobs), ["report"]);
   const job = wf.jobs.report;
-  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
+  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'");
   assert.deepEqual(job.permissions, { contents: "read", issues: "write", "pull-requests": "read" });
   assert.equal(job.timeout, "5");
   assert.deepEqual(job.runs, ["node scripts/health.mjs"]);
@@ -702,10 +702,10 @@ test("the numbers dashboard: weekly, gated, contents only, its own file, nothing
   assert.match(children(wf.on).schedule.lines.join("\n"), /cron: "\d+ \d+ \* \* 1"/);
   assert.deepEqual(wf.permissions, { contents: "write" });
   // One at a time with "Update catalog", which pushes to the same branch on the same morning.
-  assert.deepEqual(wf.concurrency, { group: "catalogo", "cancel-in-progress": "false" });
-  assert.deepEqual(wf.concurrency, byFile["atualizar-catalogo.yml"].concurrency);
+  assert.deepEqual(wf.concurrency, { group: "catalog", "cancel-in-progress": "false" });
+  assert.deepEqual(wf.concurrency, byFile["update-catalog.yml"].concurrency);
   const job = wf.jobs.numbers;
-  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
+  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'");
   assert.equal(job.permissions, null);
   assert.equal(job.timeout, "10");
   // The script, then the commit of its file and of nothing else. A file that is new counts as a change.
@@ -748,7 +748,7 @@ test("the weekly newsletter: one Friday tick, gated, two jobs, each with only wh
   const job = wf.jobs.draft;
   assert.deepEqual(Object.keys(children(job.lines)), ["name", "if", "runs-on", "timeout-minutes", "outputs", "steps"]);
   assert.equal(job.permissions, null);
-  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMACAO == 'ligada'");
+  assert.equal(job.if, "github.event_name == 'workflow_dispatch' || vars.SA_AUTOMATION == 'on'");
   assert.equal(job.timeout, "10");
   // What it hands to the notice: the file saved and the commit that saved it, from the save step only.
   assert.deepEqual(code(children(job.lines).outputs.lines), ["file: ${{ steps.save.outputs.file }}", "commit: ${{ steps.save.outputs.commit }}"]);
@@ -780,7 +780,7 @@ test("the weekly newsletter: one Friday tick, gated, two jobs, each with only wh
     'git config user.name "github-actions[bot]"',
     'git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
     'git commit -m "chore(newsletter): write the draft of the week"',
-    "for tentativa in 1 2; do",
+    "for attempt in 1 2; do",
     'if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then',
     'if [ -n "$(git rev-list FETCH_HEAD..HEAD)" ]; then',
     'echo "file=$(git diff-tree --no-commit-id --name-only -r HEAD -- data/newsletter | head -n 1)" >> "$GITHUB_OUTPUT"',
@@ -789,7 +789,7 @@ test("the weekly newsletter: one Friday tick, gated, two jobs, each with only wh
     "exit 0",
     "fi",
     "git rebase --abort 2>/dev/null || true",
-    'echo "The push failed (attempt $tentativa)."',
+    'echo "The push failed (attempt $attempt)."',
     "done",
     "exit 1",
   ]);
@@ -815,13 +815,13 @@ test("the weekly newsletter: one Friday tick, gated, two jobs, each with only wh
     "env:",
     "FILE: ${{ needs.draft.outputs.file }}",
     "COMMIT: ${{ needs.draft.outputs.commit }}",
-    'run: node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/aviso.md"',
+    'run: node scripts/newsletter-notice.mjs "$FILE" "$COMMIT" > "$RUNNER_TEMP/notice.md"',
   ]);
   assert.deepEqual(told[3], [
     "- name: Open the issue · Abrir a issue",
     "env:",
     "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
-    'run: node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/aviso.md"',
+    'run: node scripts/github.mjs weekly-list newsletter "$RUNNER_TEMP/notice.md"',
   ]);
   // The only expressions, variables and token of the file, in these places: the job that runs npm ci sees no token
   // but the one its checkout keeps for the push, and a value from the first job reaches a run line only as a variable.
@@ -838,7 +838,7 @@ test("the weekly newsletter: one Friday tick, gated, two jobs, each with only wh
   assert.ok(code(job.lines).every((l) => !/\bsecrets\b|GITHUB_TOKEN|\benv:/.test(l)));
 });
 test("a robot that saves catalog data runs npm test first, on what it is about to save (method-gates R23a)", () => {
-  for (const [file, name] of [["atualizar-catalogo.yml", "atualizar"], ["seguranca.yml", "varrer"]]) {
+  for (const [file, name] of [["update-catalog.yml", "update"], ["catalog-security.yml", "scan"]]) {
     const runs = byFile[file].jobs[name].runs;
     const at = (re) => runs.findIndex((r) => re.test(r));
     const tested = at(/^npm test$/);

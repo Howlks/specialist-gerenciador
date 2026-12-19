@@ -4,7 +4,7 @@
 
 ## What it does
 
-The daily code read starts covering every catalog item, not only `plugin`, `mod`, `skill` and `mcp`. The seal shows what was read and what was left out: large files, binaries, code in other languages, the cut by limit and what the item really installs. It changes nothing on the user's computer. Phase 1 is in `operations/catalog-security.md`. Installing the analyzed commit and warning those who already have the item are in `planned/security-phase-2.md`. It is built in two PRs: PR1 in operations (R1 to R10 and R14), PR2 in the screens (R11 to R13), after PR1 produces `security.reading`. PR1 is built: R1 to R10 are now `operations/catalog-security.md` R3, R4, R9, R13 and R22 to R26, with the change summary of a released commit (R27) and the R12 finding ids and texts; the R14 run (`--forcar`, rules 4) is in its `data/security.json`, with the curation reviews it needed.
+The daily code read starts covering every catalog item, not only `plugin`, `mod`, `skill` and `mcp`. The seal shows what was read and what was left out: large files, binaries, code in other languages, the cut by limit and what the item really installs. It changes nothing on the user's computer. Phase 1 is in `operations/catalog-security.md`. Installing the analyzed commit and warning those who already have the item are in `planned/security-phase-2.md`. It is built in two PRs: PR1 in operations (R1 to R10 and R14), PR2 in the screens (R11 to R13), after PR1 produces `security.reading`. PR1 is built: R1 to R10 are now `operations/catalog-security.md` R3, R4, R9, R13 and R22 to R26, with the change summary of a released commit (R27) and the R12 finding ids and texts; the R14 run (`--force`, rules 4) is in its `data/security.json`, with the curation reviews it needed.
 
 ## Rules
 
@@ -36,7 +36,7 @@ R12. The texts of the `conteudo` check (`security.c.conteudo`, `security.cd.cont
 R13. The seal tip (`securityTip`) adds "leitura parcial" when `coverage` is `partial` and "código não lido" when it is `none`. With `full`, or without `security.reading`, the tip stays as today.
 
 **First run**
-R14. The run that reads the 142 repositories again is manual and local (`node scripts/security.mjs --forcar`). The pull request carries the redone `data/security.json`, and the items that move to `risk` or `warning` are reviewed by curation before the merge. The timeouts of `.github/workflows/seguranca.yml` (30 min in `conferir`, 45 in the daily run) do not change.
+R14. The run that reads the 142 repositories again is manual and local (`node scripts/security.mjs --force`). The pull request carries the redone `data/security.json`, and the items that move to `risk` or `warning` are reviewed by curation before the merge. The timeouts of `.github/workflows/catalog-security.yml` (30 min in `check`, 45 in the daily run) do not change.
 
 ## Files
 

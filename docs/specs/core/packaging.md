@@ -24,7 +24,7 @@ R13. `npm run app` runs `scripts/data.mjs`, then `package.mjs`, and opens `dist/
 R14. `__SA_SPONSORS__` is the login of `funding.githubSponsors` only when `pro.enabled === true` and the login matches `^[A-Za-z0-9-]{1,39}$`; otherwise, empty text.
 R15. `__SA_FEED__` is `buildAppFeed({ config })`, with `generatedAt` equal to the build time. The agent package only goes in with a Release URL of `Howlks/specialist-gerenciador` or `HerbertJulio/specialist-agent` (old name, owner transition) ending in `.tgz` and a 64-hex sha256; otherwise `url` and `sha256` are empty. `Howlks/specialist-agent` is another repository and is refused.
 R16. esbuild strips the license comments (`legalComments: 'none'`) from the three files of R4, not only from the window.
-R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which triggers `prepack`) and the `SHA256SUMS.txt`, and the `npm` job publishes that same file (details in `operations/versioning-and-release.md`).
+R17. On release, `release.yml` builds the `.tgz` with `npm pack` (which triggers `prepack`) and the `SHA256SUMS.txt`, and the `npm` job publishes that same file (details in `operations/versioning-and-release.md`).
 
 ## Files
 
@@ -36,7 +36,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `packages/cli/src/pro/owner.ts:10` — `proOwner`, value of `__SA_SPONSORS__`
 - `scripts/feed-app.mjs:20` — `buildAppFeed`, used in the build
 - `scripts/app.mjs:2` — `npm run app`
-- `.github/workflows/lancar-versao.yml:90-92` — `npm pack` and `SHA256SUMS.txt` on release (job `pacote`, once per version)
+- `.github/workflows/release.yml:90-92` — `npm pack` and `SHA256SUMS.txt` on release (job `package`, once per version)
 
 ## Tests
 
@@ -44,7 +44,7 @@ R17. On release, `lancar-versao.yml` builds the `.tgz` with `npm pack` (which tr
 - `apps/web/test/data.test.ts:80` — `buildAppFeed` (R15): refuses a package outside the Releases, accepts `Howlks/specialist-gerenciador` and `HerbertJulio/specialist-agent`; `apps/web/test/package-url-allowlist.test.ts` runs the full list of accepted and refused URLs.
 - `packages/core/test/core.test.ts:409` — `loadCatalog` (R12): newer, older and broken copy.
 - `packages/cli/test/licenses.test.ts` — the package of each bundled module (plain, scoped, nested, Vite id, relative), the text with version and license, the build stopping on a package without a license, and a font family without its OFL (R7, R8).
-- The rest of the build has no unit test. The generated package is really installed in `.github/workflows/testar-instalacao.yml:83`.
+- The rest of the build has no unit test. The generated package is really installed in `.github/workflows/install-test.yml:83`.
 
 ## Known failures
 
