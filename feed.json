@@ -7,26 +7,6 @@
  "language": "pt-BR",
  "items": [
   {
-   "id": "release:3.59.13",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.13",
-   "title": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13 · Manager release: Specialist Agent 3.59.3 to 3.59.13",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.59.3 a 3.59.13. English names for the tests' own helpers Drop the 3.2.0 MCP tool names Drop the 3.2.0 agent API, link actions, window parameters and storage keys Remove the site's redirect pages and old public file names Start the uninstall's separate cmd with a hidden console so no ping window shows Rename the Portuguese SA_* variables (english-names slice 12, part 2) Drop the Portuguese CLI commands and flags (english-names slice 12, part 1) English home folder file names and specialist-context 3.0.0 (english-names R26)\n\nManager release: Specialist Agent 3.59.3 to 3.59.13. English names for the tests' own helpers Drop the 3.2.0 MCP tool names Drop the 3.2.0 agent API, link actions, window parameters and storage keys Remove the site's redirect pages and old public file names Start the uninstall's separate cmd with a hidden console so no ping window shows Rename the Portuguese SA_* variables (english-names slice 12, part 2) Drop the Portuguese CLI commands and flags (english-names slice 12, part 1) English home folder file names and specialist-context 3.0.0 (english-names R26)",
-   "date_published": "2026-12-18T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
-   "id": "release:3.59.2",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.59.2",
-   "title": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2 · Manager release: Specialist Agent 3.56.1 to 3.59.2",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.56.1 a 3.59.2. English catalog values (english-names R23) English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog\n\nManager release: Specialist Agent 3.56.1 to 3.59.2. English catalog values (english-names R23) English keys for the security seal (english-names R22) Creator courses showcase on the community page Rename the repository stats keys to English (english-names R21) Skill .zip files for the Claude chat Rename the advanced-use catalog keys to English Cursor and VS Code install links for MCP connectors The catalog robots commit the generated marketplace with the catalog",
-   "date_published": "2026-12-13T12:00:00Z",
-   "tags": [
-    "app"
-   ]
-  },
-  {
    "id": "added:brand-in-ai-answers",
    "url": "https://specialistagent.com.br/items/brand-in-ai-answers",
    "title": "Novo no catálogo: Marca nas respostas das IAs · New in the catalog: Brand in AI answers",
@@ -194,16 +174,6 @@
    "date_published": "2026-12-12T12:00:00Z",
    "tags": [
     "pack"
-   ]
-  },
-  {
-   "id": "release:3.56.0",
-   "url": "https://github.com/Howlks/specialist-gerenciador/releases/tag/v3.56.0",
-   "title": "Versão do gerenciador: Specialist Agent 3.50.0 a 3.56.0 · Manager release: Specialist Agent 3.50.0 to 3.56.0",
-   "content_text": "Versão do gerenciador: Specialist Agent 3.50.0 a 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names\n\nManager release: Specialist Agent 3.50.0 to 3.56.0. Offer catalog plugins through the generated marketplace Compare from the first commit with the English catalog envelope English names for the catalog envelope and pack theme Usability review 2 for Fila, Uso, Meu PC, Ajustes, Na web and the menu Install with your AI, slice 1 Name the category in search and AI answers Take the site out of maintenance Give the data files English names",
-   "date_published": "2026-12-12T12:00:00Z",
-   "tags": [
-    "app"
    ]
   },
   {
